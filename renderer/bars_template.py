@@ -71,7 +71,7 @@ class BarsScene(TimelineScene):
             if self.is_on_screen(mobject):
                 continue
             block, value, label = mobject.d2v_parts
-            # a fast start: with an even growth over the whole beat, the scene's first half-second showed bars a few pixels
+            # a fast start: with an even growth over the whole animation, the scene's first half-second showed bars a few pixels
             # high and the frame covered 13% of a tall screen; with this curve they stand at about 80% by then
             rate = _rush_to_full
             animations += [GrowFromEdge(block, DOWN, rate_func=rate), FadeIn(value, shift=0.2 * UP, rate_func=rate),

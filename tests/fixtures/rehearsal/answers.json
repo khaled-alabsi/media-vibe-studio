@@ -21,24 +21,24 @@
   },
   "script": {
     "scenes": [
-      {"id": "s01-intro", "beats": [
+      {"id": "s01-intro", "animations": [
         {"text": "Have you ever wondered where your coffee goes?", "cue": "the title appears"},
         {"text": "You pay, and soon a cup has your name on it.", "cue": "the title stays"},
         {"text": "Behind it is the order system.", "cue": "the rule stays"},
         {"text": "Let us follow one order to the cup.", "cue": "the subtitle appears"}]},
-      {"id": "s02-agenda", "beats": [
+      {"id": "s02-agenda", "animations": [
         {"text": "First, the path an order takes.", "cue": "the route appears, its first stop lit"},
         {"text": "Then, why orders wait in line.", "cue": "the second stop lights"},
         {"text": "And at the end, the whole trip at once.", "cue": "the last stop lights"}]},
-      {"id": "s03-order-path", "beats": [
+      {"id": "s03-order-path", "animations": [
         {"text": "The cashier takes your order and sends it to the kitchen.", "cue": "the cashier appears"},
         {"text": "In the kitchen the ticket waits on a rail until the barista is free.", "cue": "the kitchen with rail and barista appears"},
         {"text": "Then the barista picks it up.", "cue": "a ticket travels from rail to barista"}]},
-      {"id": "s04-order-line", "beats": [
+      {"id": "s04-order-line", "animations": [
         {"text": "Orders wait in a line, in the order they arrived.", "cue": "a row of numbered orders"},
         {"text": "Each new order joins the end of the line.", "cue": "a new order is appended"},
         {"text": "The cook always takes the next order from the front.", "cue": "the cook takes the first order"}]},
-      {"id": "s05-summary", "beats": [
+      {"id": "s05-summary", "animations": [
         {"text": "So an order moves from the cashier, to the rail, to the barista.", "cue": "the first point appears"},
         {"text": "And every step keeps the orders in line.", "cue": "the second point appears"}]}
     ]
@@ -46,35 +46,35 @@
   "visuals": {
     "s01-intro": {"template": "title", "header": "Introduction",
       "title_card": {"title": "How a Coffee Order Flows", "subtitle": "From the counter to your cup"},
-      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]},
-                {"beat": 2, "events": [{"action": "show", "targets": ["rule"]}]},
-                {"beat": 3, "events": [{"action": "show", "targets": ["subtitle"]}]},
-                {"beat": 4, "events": []}]},
+      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]},
+                {"animation": 2, "events": [{"action": "show", "targets": ["rule"]}]},
+                {"animation": 3, "events": [{"action": "show", "targets": ["subtitle"]}]},
+                {"animation": 4, "events": []}]},
     "s02-agenda": {"template": "agenda", "header": "Where we are going",
       "web_data": {"look": "road_trip", "stops": [{"label": "The order's path"}, {"label": "Waiting in line"},
                                                   {"label": "The whole trip"}]},
-      "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1]}]},
-                {"beat": 2, "events": [{"action": "light", "targets": [2]}]},
-                {"beat": 3, "events": [{"action": "light", "targets": [3]}]}]},
+      "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1]}]},
+                {"animation": 2, "events": [{"action": "light", "targets": [2]}]},
+                {"animation": 3, "events": [{"action": "light", "targets": [3]}]}]},
     "s03-order-path": {"template": "diagram", "header": "The order's path",
       "diagram_source": "flowchart LR\n  C[Cashier] --> R\n  subgraph K[\"Kitchen\"]\n    R[Ticket rail]\n    B[Barista]\n  end\n  R --> B",
       "node_styles": {"C": "secondary"},
-      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C"]}]},
-                {"beat": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]}]},
-                {"beat": 3, "events": [{"action": "send", "from": "R", "to": "B", "label": "latte"}, {"action": "highlight", "targets": ["B"]}]}]},
+      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["C"]}]},
+                {"animation": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]}]},
+                {"animation": 3, "events": [{"action": "send", "from": "R", "to": "B", "label": "latte"}, {"action": "highlight", "targets": ["B"]}]}]},
     "s04-order-line": {"template": "log", "header": "Orders wait in line",
       "log": {"rows": [{"id": "line", "label": "Order line", "cells": ["1", "2", "3"]}],
               "actors": [{"id": "C", "label": "Cashier", "side": "left"}, {"id": "B", "label": "Barista", "side": "right"}],
               "pointers": [{"id": "next", "label": "next up", "row": "line", "index": 0}]},
-      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["line"]}]},
-                {"beat": 2, "events": [{"action": "show", "targets": ["C"]}, {"action": "append", "row": "line", "label": "4", "from": "C"}]},
-                {"beat": 3, "events": [{"action": "show", "targets": ["B", "next"]}, {"action": "read", "row": "line", "index": 0, "to": "B"},
+      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["line"]}]},
+                {"animation": 2, "events": [{"action": "show", "targets": ["C"]}, {"action": "append", "row": "line", "label": "4", "from": "C"}]},
+                {"animation": 3, "events": [{"action": "show", "targets": ["B", "next"]}, {"action": "read", "row": "line", "index": 0, "to": "B"},
                                        {"action": "move_pointer", "pointer": "next", "index": 1}]}]},
     "s05-summary": {"template": "bullets", "header": "Summary",
       "bullets": [{"id": "b1", "text": "An order goes from the cashier to the rail to the barista"},
                   {"id": "b2", "text": "Orders are served in the order they arrive"}],
-      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["b1"]}]},
-                {"beat": 2, "events": [{"action": "show", "targets": ["b2"]}]}]}
+      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["b1"]}]},
+                {"animation": 2, "events": [{"action": "show", "targets": ["b2"]}]}]}
   },
   "direction": {
     "style": "whiteboard",
@@ -85,29 +85,29 @@
       {"id": "line", "label": "Order line", "style": "primary", "shape": "box", "stands_for": "orders in arrival order"}],
     "scenes": [
       {"id": "s01-intro", "template": "title", "shots": [
-        {"beat": 1, "on_screen": [], "action": "the title appears"},
-        {"beat": 2, "on_screen": [], "action": "a rule appears under the title"},
-        {"beat": 3, "on_screen": [], "action": "the subtitle appears"},
-        {"beat": 4, "on_screen": [], "action": "the title card holds"}]},
+        {"animation": 1, "on_screen": [], "action": "the title appears"},
+        {"animation": 2, "on_screen": [], "action": "a rule appears under the title"},
+        {"animation": 3, "on_screen": [], "action": "the subtitle appears"},
+        {"animation": 4, "on_screen": [], "action": "the title card holds"}]},
       {"id": "s02-agenda", "template": "agenda", "shots": [
-        {"beat": 1, "on_screen": [], "action": "the route is drawn, the first stop lights"},
-        {"beat": 2, "on_screen": [], "action": "the second stop lights"},
-        {"beat": 3, "on_screen": [], "action": "the last stop lights"}]},
+        {"animation": 1, "on_screen": [], "action": "the route is drawn, the first stop lights"},
+        {"animation": 2, "on_screen": [], "action": "the second stop lights"},
+        {"animation": 3, "on_screen": [], "action": "the last stop lights"}]},
       {"id": "s03-order-path", "template": "diagram", "shots": [
-        {"beat": 1, "on_screen": ["C"], "action": "the cashier appears"},
-        {"beat": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"},
-        {"beat": 3, "on_screen": ["C", "R", "B"], "action": "a ticket travels from the rail to the barista"}]},
+        {"animation": 1, "on_screen": ["C"], "action": "the cashier appears"},
+        {"animation": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"},
+        {"animation": 3, "on_screen": ["C", "R", "B"], "action": "a ticket travels from the rail to the barista"}]},
       {"id": "s04-order-line", "template": "log", "shots": [
-        {"beat": 1, "on_screen": ["line"], "action": "a row of numbered orders appears"},
-        {"beat": 2, "on_screen": ["line", "C"], "action": "the cashier adds a new order at the end"},
-        {"beat": 3, "on_screen": ["line", "C", "B"], "action": "the barista takes the first order"}]},
+        {"animation": 1, "on_screen": ["line"], "action": "a row of numbered orders appears"},
+        {"animation": 2, "on_screen": ["line", "C"], "action": "the cashier adds a new order at the end"},
+        {"animation": 3, "on_screen": ["line", "C", "B"], "action": "the barista takes the first order"}]},
       {"id": "s05-summary", "template": "bullets", "shots": [
-        {"beat": 1, "on_screen": [], "action": "the first point appears"},
-        {"beat": 2, "on_screen": [], "action": "the second point appears"}]}]},
+        {"animation": 1, "on_screen": [], "action": "the first point appears"},
+        {"animation": 2, "on_screen": [], "action": "the second point appears"}]}]},
   "rejected_visual": {"slug": "s03-order-path", "unknown_target": "Waiter"},
   "repair": {
-    "s03-order-path": {"edits": [{"op": "replace_beat", "beat": 1, "events": [{"action": "show", "targets": ["C"]}]}]},
-    "s05-summary": {"edits": [{"op": "replace_beat", "beat": 1, "events": [{"action": "show", "targets": ["b1"]}]}]}},
+    "s03-order-path": {"edits": [{"op": "replace_animation", "animation": 1, "events": [{"action": "show", "targets": ["C"]}]}]},
+    "s05-summary": {"edits": [{"op": "replace_animation", "animation": 1, "events": [{"action": "show", "targets": ["b1"]}]}]}},
   "review": {"issues": [], "summary": "every still shows its narration clearly"},
   "casting": [
     {"looks": [

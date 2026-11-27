@@ -70,8 +70,8 @@
              "root": {"id": "site", "label": "my-site/", "children": [
                {"id": "src", "label": "src/", "children": [{"id": "app", "label": "app.js"}]},
                {"id": "public", "label": "public/", "children": [{"id": "index", "label": "index.html"}]}]}},
-    "events": [{"beat": 1, "action": "show", "targets": ["site", "src", "public"]},
-               {"beat": 2, "action": "show", "targets": ["app", "index"]},
-               {"beat": 3, "action": "walk", "targets": ["site", "public", "index"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["site", "src", "public"]},
+               {"animation": 2, "action": "show", "targets": ["app", "index"]},
+               {"animation": 3, "action": "walk", "targets": ["site", "public", "index"]}]
   }
 }

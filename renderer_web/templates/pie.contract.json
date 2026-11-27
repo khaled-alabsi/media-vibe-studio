@@ -60,6 +60,6 @@
     "data": {"donut": true, "centre": {"value": "48,000", "caption": "visits a month"},
              "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
                         {"id": "direct", "label": "Direct", "value": 27}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["search"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["search"]}]
   }
 }

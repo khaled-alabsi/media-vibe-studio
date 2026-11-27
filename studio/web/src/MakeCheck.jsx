@@ -1,4 +1,4 @@
-// The check before a video is made: what will look unfinished (a scene still named by its tool, one still showing the tool's example, beats
+// The check before a video is made: what will look unfinished (a scene still named by its tool, one still showing the tool's example, animations
 // with no words), each line a button that opens its scene. Nothing is blocked: the video can be made anyway.
 import {Text, UnstyledButton} from "@mantine/core";
 import {listUnfinishedScenes} from "./experience_model.js";

@@ -305,8 +305,8 @@ def test_a_resource_name_is_drawn_from_the_runs_copy_and_an_unknown_one_is_refus
     spec = {"template": "motion", "header": "The counter",
             "web_data": {"objects": [{"id": "logo", "src": "resource:logo.png", "width": 300, "height": 300,
                                       "x": 900, "y": 500}]},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["logo"]}]}]}
-    scene = {"slug": "s01-counter", "duration": 2.0, "beats": [{"index": 1, "start": 0.0, "end": 2.0}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["logo"]}]}]}
+    scene = {"slug": "s01-counter", "duration": 2.0, "animations": [{"index": 1, "start": 0.0, "end": 2.0}]}
     plan = ScenePlanRequest(template="motion", cast_dict={}, on_screen_dict={1: []}, resource_dir=resource_dir)
     timeline, compiled = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene,
                                                                    (1920, 1080), 30, plan=plan)
@@ -314,5 +314,5 @@ def test_a_resource_name_is_drawn_from_the_runs_copy_and_an_unknown_one_is_refus
     harness.check("a scene's resource: object compiles to the run's copy", drawn == str(logo),
                   f"{drawn} {compiled.findings}")
     entries = casting_service.build_scene_entries(web_data=spec["web_data"], resolved_data=(timeline or {}).get("data", {}),
-                                                  beat_events=spec["beats"], beats=[{"index": 1, "text": "words"}])
+                                                  animation_events=spec["animations"], animations=[{"index": 1, "text": "words"}])
     harness.check("the owner's own picture is not sent to casting to be judged", entries == [], str(entries))

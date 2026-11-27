@@ -61,7 +61,7 @@ STEM_OPACITY = 0.3                                           # the thin line fro
 
 class TitleScene(TimelineScene):
     """Objects: `title`, `subtitle` (when given) and `rule`; over a photo or a drawn backdrop, a panel behind them that
-    comes in with the first of them. `isShownAtStart` puts the words on screen from the first frame: the beats kept for
+    comes in with the first of them. `isShownAtStart` puts the words on screen from the first frame: the animations kept for
     an opening picture that never came are not left empty."""
 
     has_header = False
@@ -227,7 +227,7 @@ class TitleScene(TimelineScene):
     def _add_backdrop(self, image_path: str, credit: str, is_opening: bool = False) -> None:
         """A photo filling the whole frame from the first frame on, under a veil of the background colour so the
         title stays readable, with its credit in the corner. The video's opening picture has a light veil: it is
-        looked at for several beats before the title comes, and the title's own panel keeps the words readable."""
+        looked at for several animations before the title comes, and the title's own panel keeps the words readable."""
 
         photo = ImageMobject(image_path)
         photo.scale(max(theme.FRAME_WIDTH / photo.width, theme.FRAME_HEIGHT / photo.height))

@@ -78,6 +78,6 @@
                         {"id": "box", "shape": "box", "x": 980, "y": 900, "size": 110, "mass": 20},
                         {"id": "bob", "shape": "ball", "x": 1230, "y": 140, "size": 80, "style": "secondary"}],
              "pendulums": [{"id": "swing", "pivot": [1000, 140], "body": "bob"}]},
-    "events": [{"beat": 1, "action": "highlight", "targets": ["ball"]}, {"beat": 2, "action": "release", "targets": ["ball"]}]
+    "events": [{"animation": 1, "action": "highlight", "targets": ["ball"]}, {"animation": 2, "action": "release", "targets": ["ball"]}]
   }
 }

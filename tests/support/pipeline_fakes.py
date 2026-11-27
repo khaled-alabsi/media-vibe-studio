@@ -88,7 +88,7 @@ class PipelineChatModel(BaseChatModel):
         spec = copy.deepcopy(self.answers["visuals"][slug])
         earlier = [call for call in self.calls if call["kind"] == "visualize" and call["slug"] == slug]
         if slug == self.answers["rejected_visual"]["slug"] and len(earlier) == 1:
-            spec["beats"][0]["events"][0]["targets"] = [self.answers["rejected_visual"]["unknown_target"]]
+            spec["animations"][0]["events"][0]["targets"] = [self.answers["rejected_visual"]["unknown_target"]]
 
         return spec
 

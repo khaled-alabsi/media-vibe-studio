@@ -43,7 +43,7 @@ MAX_MILESTONE_TEXT_CHARS = 40                                 # two short lines 
 MIN_BARS = 2                                                 # one bar compares nothing
 MAX_BARS = 6                                                  # labels still fit under each bar
 MAX_BAR_LABEL_CHARS = 16                                      # one line under a bar
-MAX_HEADLINES = 6                                            # one per beat, at most a scene's beats
+MAX_HEADLINES = 6                                            # one per animation, at most a scene's animations
 MAX_HEADLINE_CHARS = 40                                       # two lines of large type at most
 MIN_TABLE_COLUMNS = 2                                        # one column is a list: use bullets
 MAX_TABLE_COLUMNS = 4                                         # more do not fit the width at a readable size
@@ -291,7 +291,7 @@ def _build_title(spec: VisualSpec,
 def _add_opening_fallback(card,
                           card_data_dict: dict) -> None:
     """The opening when its picture was neither drawn nor found by its backup words: a backdrop drawn in the video's
-    colours, with the title's words from the first frame, since the beats kept for the picture held nothing else. A
+    colours, with the title's words from the first frame, since the animations kept for the picture held nothing else. A
     video once opened on 12 s of an empty page. No photo is searched by the title's own words: nobody judges that
     photo, and a title's words rarely name a thing ("A video, written by your agent" found a music poster)."""
 
@@ -488,9 +488,9 @@ def _build_milestones(spec: VisualSpec,
 
 def _build_custom(spec: VisualSpec,
                   report: ValidationReport,
-                  beat_count: int) -> tuple[dict, dict] | None:
+                  animation_count: int) -> tuple[dict, dict] | None:
     try:
-        custom_code_check_utils.check_custom_code(spec.custom_code, beat_count)
+        custom_code_check_utils.check_custom_code(spec.custom_code, animation_count)
     except CustomCodeError as refused:
         report.add("CODE_FORBIDDEN", str(refused), fix="follow the custom-scene rules in the template catalogue")
         return None
@@ -512,7 +512,7 @@ TEMPLATE_BUILDERS = {"title": _build_title, "bullets": _build_bullets, "sequence
 
 
 def build_template_data(spec: VisualSpec,
-                        beat_count: int,
+                        animation_count: int,
                         report: ValidationReport,
                         cast_dict: dict[str, dict],
                         frame_px: tuple[int, int] | None = None) -> tuple[dict, dict] | None:
@@ -523,7 +523,7 @@ def build_template_data(spec: VisualSpec,
     if spec.template == "custom":
         if not _require(report, spec.custom_code, "custom", "custom_code"):
             return None
-        return _build_custom(spec, report, beat_count)
+        return _build_custom(spec, report, animation_count)
     if not _require(report, getattr(spec, TEMPLATE_FIELDS[spec.template]), spec.template, TEMPLATE_FIELDS[spec.template]):
         return None
     if spec.template == "diagram":

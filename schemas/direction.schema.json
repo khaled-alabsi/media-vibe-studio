@@ -153,15 +153,15 @@
       "type": "object"
     },
     "Shot": {
-      "description": "What the viewer sees at the end of one beat, and what happens during it.",
+      "description": "What the viewer sees at the end of one animation, and what happens during it.",
       "properties": {
-        "beat": {
-          "description": "the beat number, from 1, as numbered in the request",
-          "title": "Beat",
+        "animation": {
+          "description": "the animation number, from 1, as numbered in the request",
+          "title": "Animation",
           "type": "integer"
         },
         "on_screen": {
-          "description": "cast ids visible when the beat ends; empty for title, bullets, equation and plot scenes",
+          "description": "cast ids visible when the animation ends; empty for title, bullets, equation and plot scenes",
           "items": {
             "type": "string"
           },
@@ -169,7 +169,7 @@
           "type": "array"
         },
         "action": {
-          "description": "what changes during the beat, at most 15 words",
+          "description": "what changes during the animation, at most 15 words",
           "title": "Action",
           "type": "string"
         },
@@ -197,7 +197,7 @@
         }
       },
       "required": [
-        "beat",
+        "animation",
         "action"
       ],
       "title": "Shot",

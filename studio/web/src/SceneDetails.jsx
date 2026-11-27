@@ -1,5 +1,5 @@
 // The details panel on the right: the settings of the one part of the scene that is chosen. The tool (its title,
-// content and the actions on each beat), the words (what the voice says in each beat, and its mood), the avatar, or
+// content and the actions on each animation), the words (what the voice says in each animation, and its mood), the avatar, or
 // the scene itself (its look and the problems d2v's checks found).
 import {Fragment, createContext, useContext, useState} from "react";
 import {Button, NativeSelect, Tabs, Text, Textarea, TextInput} from "@mantine/core";
@@ -18,10 +18,10 @@ import {RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
-  MAX_TITLE_CHARS, addBeat, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
-  completeEvent, describeTargetRule, estimateBeatSeconds, findTargetNumberRule, formatTargetText, listActionTargetIds,
+  MAX_TITLE_CHARS, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
+  completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, listActionTargetIds,
   listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
-  parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeBeat, replaceBeat, sayFileName, sayToolName, splitShortText,
+  parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
 } from "./project_model.js";
 
 const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
@@ -155,7 +155,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
 // words or the positions of a list is a choice. A value the place does not take, or none, stays shown as such (marked) until another is
 // chosen. `choiceList` is every part the content holds (collectTargetChoices), `positionLists` the numbers each place of positions
 // chooses from, `hint` the contract's line under the boxes (its `target_hint`, empty when it has none), `labelEnd` says whose boxes they
-// are ("action 2 of beat 1").
+// are ("action 2 of animation 1").
 function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, onChange}) {
   const held = Array.isArray(value) ? value : [];
   const context = {positionLists};
@@ -299,7 +299,7 @@ function formatOptionsText(text) {
 // The settings of an action that its contract describes (`event_fields`: the host that raises a hologram, the label under it, where it
 // floats to), each in a box of its own kind: a choice of the hosts of the cast, a text with its length, a choice of words. A setting
 // the action does not require is taken out of the action when its box is emptied. `labelEnd` says whose settings they are.
-function EventFields({fieldList, event, entry, data, beatCount, beatNumber, labelEnd, onChange}) {
+function EventFields({fieldList, event, entry, data, animationCount, animationNumber, labelEnd, onChange}) {
   if (fieldList.length === 0) {
     return null;
   }
@@ -313,11 +313,11 @@ function EventFields({fieldList, event, entry, data, beatCount, beatNumber, labe
     onChange(updated);
   };
   return (
-    <ContentContext.Provider value={{schema: entry.dataSchema, data, beatCount}}>
+    <ContentContext.Provider value={{schema: entry.dataSchema, data, animationCount}}>
       <div className="event-fields">
         {fieldList.map(({key, schema}) => (
           <SchemaField key={key} label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`} shownLabel={schema.title || makeFieldLabel(key)}
-                       fieldKey={key} schema={schema.beat_number === true ? {...schema, minimum: beatNumber} : schema} value={event[key]} isRequired={schema.required === true}
+                       fieldKey={key} schema={schema.animation_number === true ? {...schema, minimum: animationNumber} : schema} value={event[key]} isRequired={schema.required === true}
                        onChange={(next) => changeField(key, schema, next)} />
         ))}
       </div>
@@ -326,7 +326,7 @@ function EventFields({fieldList, event, entry, data, beatCount, beatNumber, labe
 }
 
 // The settings of an action besides its targets (the host that raises the hologram, the label under it, when in the
-// beat it happens): typed as a JSON object. `hiddenKeys` are settings a control above already sets: they are left out
+// animation it happens): typed as a JSON object. `hiddenKeys` are settings a control above already sets: they are left out
 // of the box and kept in the action.
 function ActionOptions({event, hiddenKeys, onChange}) {
   const {action, targets, ...allOptions} = event;
@@ -366,12 +366,12 @@ function ActionOptions({event, hiddenKeys, onChange}) {
   );
 }
 
-// The actions the tool plays while one beat is said.
-function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, isSelected, onSelect, onChange}) {
+// The actions the tool plays while one animation is said.
+function AnimationActions({animation, animationIndex, animationCount, entry, data, earlierEvents, isSelected, onSelect, onChange}) {
   const markUndo = useUndoMark();
   const actionNames = listOfferedActions(entry, data);
-  const events = beat.events || [];
-  // `earlierEvents` are the events of the beats before this one; the ones of this beat before an action are added: a list the actions
+  const events = animation.events || [];
+  // `earlierEvents` are the events of the animations before this one; the ones of this animation before an action are added: a list the actions
   // change (the linked list's nodes) holds what they left, so each action chooses from the nodes at its own moment.
   const playedBefore = (eventIndex) => [...earlierEvents, ...events.slice(0, eventIndex)];
   // The ids an action can name: the chalkboard's by group, else the contract's fixed ones, the numbers it counts, or the
@@ -387,25 +387,25 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
   const choiceList = collectTargetChoices(entry, data);
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
-  const changeEvent = (eventIndex, event) => onChange({...beat, events: events.map((old, place) => (place === eventIndex ? event : old))});
+  const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
   return (
-    <div className={isSelected ? "beat selected" : "beat"} onFocus={onSelect}>
-      <div className="beat-head"><strong>Beat {beatIndex + 1}</strong>
-        <Text size="sm" c="dimmed" className="beat-words">{beat.words || "(no words yet)"}</Text></div>
+    <div className={isSelected ? "animation selected" : "animation"} onFocus={onSelect}>
+      <div className="animation-head"><strong>Animation {animationIndex + 1}</strong>
+        <Text size="sm" c="dimmed" className="animation-words">{animation.words || "(no words yet)"}</Text></div>
       {events.map((event, eventIndex) => (
         <div className="event" key={eventIndex}>
           <div className="event-head">
-            <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-action-${eventIndex + 1}`}
+            <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}`}
                           data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames])} className="event-select"
                           onChange={(change) => {
                             const next = change.currentTarget.value;
                             changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
                                                                   event.action, playedBefore(eventIndex)));
                           }} />
-            <RemoveButton label={`Remove action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+            <RemoveButton label={`Remove action ${eventIndex + 1} of animation ${animationIndex + 1}`}
                           onClick={() => {
                             markUndo("Action removed");
-                            onChange({...beat, events: events.filter((_, place) => place !== eventIndex)});
+                            onChange({...animation, events: events.filter((_, place) => place !== eventIndex)});
                           }} />
           </div>
           <ShortText text={(entry.actions[event.action] || {}).does || "not an action of this tool"} hint={(entry.actions[event.action] || {}).hint} />
@@ -415,12 +415,12 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
                         brokenStepList={listBrokenPathSteps(entry, event.action, data, event.targets)}
                         positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
                         slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
-                        labelEnd={`action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                        labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
                         value={event.targets} onChange={(targets) => changeEvent(eventIndex, {...event, targets})} />
-          <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} beatCount={beatCount} beatNumber={beatIndex + 1}
-                       labelEnd={`action ${eventIndex + 1} of beat ${beatIndex + 1}`} onChange={(next) => changeEvent(eventIndex, next)} />
+          <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} animationCount={animationCount} animationNumber={animationIndex + 1}
+                       labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} onChange={(next) => changeEvent(eventIndex, next)} />
           {entry.name === "chalkboard" && event.action === "point" && (
-            <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-action-${eventIndex + 1}-laser`}
+            <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}-laser`}
                           value={event.trace || ""} data={LASER_TRACES.map(([value, label]) => ({value, label}))}
                           onChange={(change) => changeEvent(eventIndex, setLaserTrace(event, change.currentTarget.value))} />
           )}
@@ -429,30 +429,30 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
                          onChange={(next) => changeEvent(eventIndex, next)} />
         </div>
       ))}
-      <Button size="compact-md" variant="default" aria-label={`Add action to beat ${beatIndex + 1}`}
-              onClick={() => onChange({...beat, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
+      <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
+              onClick={() => onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
                                                                                   undefined, playedBefore(events.length))]})}>+ Action</Button>
     </div>
   );
 }
 
-// What the voice says in one beat, and its mood.
-function BeatWords({project, scene, beat, beatIndex, beatCount, moods, isSelected, onSelect, onChange, onRemove}) {
+// What the voice says in one animation, and its mood.
+function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, isSelected, onSelect, onChange, onRemove}) {
   return (
-    <div className={isSelected ? "beat selected" : "beat"} onFocus={onSelect}>
-      <div className="beat-head">
-        <strong>Beat {beatIndex + 1}</strong>
-        <Text size="sm" c="dimmed">{estimateBeatSeconds(beat).toFixed(1)} s{beat.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
-        <NativeSelect className="mood-select" value={beat.mood} aria-label={`Mood of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-mood`}
-                      data={toNames(moods)} onChange={(event) => onChange({...beat, mood: event.currentTarget.value})} />
-        {beatCount > 1 && (
-          <RemoveButton label={`Remove beat ${beatIndex + 1}`} onClick={onRemove} />
+    <div className={isSelected ? "animation selected" : "animation"} onFocus={onSelect}>
+      <div className="animation-head">
+        <strong>Animation {animationIndex + 1}</strong>
+        <Text size="sm" c="dimmed">{estimateAnimationSeconds(animation).toFixed(1)} s{animation.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
+        <NativeSelect className="mood-select" value={animation.mood} aria-label={`Mood of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-mood`}
+                      data={toNames(moods)} onChange={(event) => onChange({...animation, mood: event.currentTarget.value})} />
+        {animationCount > 1 && (
+          <RemoveButton label={`Remove animation ${animationIndex + 1}`} onClick={onRemove} />
         )}
       </div>
-      <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this beat, one sentence" value={beat.words}
-                aria-label={`Words of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-words`}
-                onChange={(event) => onChange({...beat, words: event.currentTarget.value})} />
-      <VoiceMaker project={project} scene={scene} beat={beat} beatIndex={beatIndex} />
+      <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
+                aria-label={`Words of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
+                onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
+      <VoiceMaker project={project} scene={scene} animation={animation} animationIndex={animationIndex} />
     </div>
   );
 }
@@ -475,7 +475,7 @@ function Section({title, children, isOpen = true}) {
   );
 }
 
-function ToolSettings({scene, entry, frame, knownNames, madePictures, beatIndex, onBeatIndex, onChange, onPickTool}) {
+function ToolSettings({scene, entry, frame, knownNames, madePictures, animationIndex, onAnimationIndex, onChange, onPickTool}) {
   const isTitleTooLong = scene.title.length > MAX_TITLE_CHARS;
   return (
     <>
@@ -498,42 +498,42 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, beatIndex,
           <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
         )}
         <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
-                     idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} beatCount={scene.beats.length} frame={frame}
+                     idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
                      knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
           {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} onChange={onChange} />}
         </ContentForm>
       </Section>
-      <Section title="Actions on each beat">
-        {scene.beats.map((beat, index) => (
-          <BeatActions key={`${scene.id}-${index}`} beat={beat} beatIndex={index} beatCount={scene.beats.length} entry={entry} data={scene.data}
-                       earlierEvents={scene.beats.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === beatIndex} onSelect={() => onBeatIndex(index)}
-                       onChange={(next) => onChange(replaceBeat(scene, index, next))} />
+      <Section title="Actions on each animation">
+        {scene.animations.map((animation, index) => (
+          <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
+                       earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                       onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
         ))}
       </Section>
     </>
   );
 }
 
-function WordsSettings({project, scene, moods, beatIndex, onBeatIndex, onChange, onProjectChange}) {
+function WordsSettings({project, scene, moods, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
   const markUndo = useUndoMark();
   return (
     <>
       <Section title="Words and voice">
-        <Text size="sm" c="dimmed" className="beat-explain">
-          One beat is one sentence the voice says; the picture changes when the next beat starts.
+        <Text size="sm" c="dimmed" className="animation-explain">
+          One animation is one sentence the voice says; the picture changes when the next animation starts.
         </Text>
-        {scene.beats.map((beat, index) => (
-          <BeatWords key={`${scene.id}-${index}`} project={project} scene={scene} beat={beat} beatIndex={index}
-                     beatCount={scene.beats.length}
-                     moods={moods} isSelected={index === beatIndex} onSelect={() => onBeatIndex(index)}
-                     onChange={(next) => onChange(replaceBeat(scene, index, next))}
+        {scene.animations.map((animation, index) => (
+          <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} animation={animation} animationIndex={index}
+                     animationCount={scene.animations.length}
+                     moods={moods} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                     onChange={(next) => onChange(replaceAnimation(scene, index, next))}
                      onRemove={() => {
-                       markUndo("Beat removed");
-                       onChange(removeBeat(scene, index));
-                       onBeatIndex(Math.max(0, Math.min(beatIndex, scene.beats.length - 2)));
+                       markUndo("Animation removed");
+                       onChange(removeAnimation(scene, index));
+                       onAnimationIndex(Math.max(0, Math.min(animationIndex, scene.animations.length - 2)));
                      }} />
         ))}
-        <Button size="compact-md" variant="default" onClick={() => { onChange(addBeat(scene)); onBeatIndex(scene.beats.length); }}>+ Beat</Button>
+        <Button size="compact-md" variant="default" onClick={() => { onChange(addAnimation(scene)); onAnimationIndex(scene.animations.length); }}>+ Animation</Button>
       </Section>
       <Section title="Write with the model" isOpen={false}>
         <WordsMaker project={project} scene={scene} onChange={onChange} />
@@ -642,9 +642,9 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
         <Section title="Problems">
           <ul className="findings" aria-label="Problems">
             {missingList.map((missing) => (
-              <li key={`${missing.beatIndex}-${missing.eventIndex}-${missing.slotTitle ?? ""}-${missing.id}`}>
+              <li key={`${missing.animationIndex}-${missing.eventIndex}-${missing.slotTitle ?? ""}-${missing.id}`}>
                 {missing.slotTitle === undefined
-                  ? <strong>Beat {missing.beatIndex + 1}: the action {missing.action} names {missing.id}, which the content no longer holds</strong>
+                  ? <strong>Animation {missing.animationIndex + 1}: the action {missing.action} names {missing.id}, which the content no longer holds</strong>
                   : <strong>{sayMissingTarget(missing).headline}</strong>}
                 <small>{sayMissingTarget(missing).fix}</small>
               </li>
@@ -662,7 +662,7 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
   );
 }
 
-export function SceneDetails({project, scene, catalogue, findings, component, onComponent, beatIndex, onBeatIndex,
+export function SceneDetails({project, scene, catalogue, findings, component, onComponent, animationIndex, onAnimationIndex,
                               onChange, onProjectChange, onPickTool}) {
   const entry = catalogue.templates.find((item) => item.name === scene.template);
   if (!entry) {
@@ -670,10 +670,10 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
   }
   const settingsByComponent = {
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
-                              madePictures={{folder: project.folder, pictureList: project.pictures || []}} beatIndex={beatIndex} onBeatIndex={onBeatIndex}
+                              madePictures={{folder: project.folder, pictureList: project.pictures || []}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
                               onChange={onChange} onPickTool={onPickTool} />,
-    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} beatIndex={beatIndex}
-                                onBeatIndex={onBeatIndex} onChange={onChange} onProjectChange={onProjectChange} />,
+    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} animationIndex={animationIndex}
+                                onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
     picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}
                                   onProjectChange={onProjectChange} />,

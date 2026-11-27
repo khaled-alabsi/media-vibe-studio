@@ -1,6 +1,6 @@
 """Every template draws a picture that fills a short video's 9:16 screen: each template's own example (the catalogue's for
 a Manim template, the contract's for a web one) is rendered for the tall scene, put on the 1080 x 1920 screen as the
-assembly does, and its last beat is measured by the tall check. It renders every template: about 20 minutes, so it
+assembly does, and its last animation is measured by the tall check. It renders every template: about 20 minutes, so it
 runs in the background. `motion` and `custom` are left out: a worker draws them for the frame it is told, so a real
 video's frames check them (`mvs check-tall`)."""
 
@@ -29,7 +29,7 @@ from services import video_format_service
 from models import video_format
 
 WORKER_DRAWN_TEMPLATES = {"motion", "custom"}                 # laid out by a worker for the frame it is told
-BEAT_S = 2.0
+ANIMATION_S = 2.0
 CATALOGUE = config.PLAYBOOK_ROOT / "agent-context" / "contracts" / "template-catalogue.md"
 WEB_TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
 EXAMPLE_PHOTO = config.PLAYBOOK_ROOT / "assets" / "sceneries" / "stormy-sky.jpg"
@@ -55,12 +55,12 @@ def _read_web_examples() -> dict[str, dict]:
     for path in sorted(WEB_TEMPLATES.glob("*.contract.json")):
         name = path.name.removesuffix(".contract.json")
         example = json.loads(path.read_text(encoding="utf-8"))["example"]
-        beat_number_list = sorted({event["beat"] for event in example["events"]})
-        beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                      for event in example["events"] if event["beat"] == number]}
-                          for number in beat_number_list]
+        animation_number_list = sorted({event["animation"] for event in example["events"]})
+        animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                      for event in example["events"] if event["animation"] == number]}
+                          for number in animation_number_list]
         example_dict[name] = {"template": name, "header": name.replace("_", " ").capitalize(),
-                              "web_data": example["data"], "beats": beat_spec_list}
+                              "web_data": example["data"], "animations": animation_spec_list}
 
     return example_dict
 
@@ -69,18 +69,18 @@ def _render_on_tall_screen(spec: dict,
                            work_dir: Path,
                            avatar_corner: str | None = None,
                            language: str | None = None) -> Path | str:
-    """Render `spec` for the tall scene, put its last beat on the tall screen, and give me that screen's still, or
+    """Render `spec` for the tall scene, put its last animation on the tall screen, and give me that screen's still, or
     why it could not be made. With `avatar_corner`, a small avatar stands in that corner, as a studio scene's
     avatar does, and the drawing keeps clear of it. With `language`, the scene is the video's in that language, as the
     scene build writes it into the timeline."""
 
-    beat_count = len(spec["beats"])
-    beats = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number}
-             for number in range(1, beat_count + 1)]
+    animation_count = len(spec["animations"])
+    animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number}
+             for number in range(1, animation_count + 1)]
     canvas = video_format_service.read_scene_canvas(video_format.SHORTS)
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-tall", "beats": beats,
-                                                                  "duration": BEAT_S * beat_count + 0.5},
+                                                                 {"slug": "s01-tall", "animations": animations,
+                                                                  "duration": ANIMATION_S * animation_count + 0.5},
                                                                  canvas, 15)
     if not report.ok:
         return f"does not compile: {report.render_summary()}"
@@ -95,7 +95,7 @@ def _render_on_tall_screen(spec: dict,
     if not rendered["ok"]:
         return f"does not render: {(rendered.get('error') or '')[-200:]}"
 
-    return _cut_tall_screen(work_dir=work_dir, second=BEAT_S * beat_count - 0.2)
+    return _cut_tall_screen(work_dir=work_dir, second=ANIMATION_S * animation_count - 0.2)
 
 
 def _cut_tall_screen(work_dir: Path,
@@ -157,10 +157,10 @@ def test_a_room_thing_that_grows_past_the_rooms_end_is_shoved_out_and_the_scene_
     # properties of undefined (reading 'y')", and the scene's clip could not be drawn. Fix: a thing that no longer fits
     # is shoved out in the places it held before.
     spec = _read_web_examples()["unit_chart"]
-    spec["beats"] = [
-        {"beat": 1, "events": [{"action": "show"}]},
-        {"beat": 2, "events": [{"action": "put", "targets": [name]} for name in ("umbrella", "call", "gift", "worry")]},
-        {"beat": 3, "events": [{"action": "grow", "targets": ["worry", 3]}]},
+    spec["animations"] = [
+        {"animation": 1, "events": [{"action": "show"}]},
+        {"animation": 2, "events": [{"action": "put", "targets": [name]} for name in ("umbrella", "call", "gift", "worry")]},
+        {"animation": 3, "events": [{"action": "grow", "targets": ["worry", 3]}]},
     ]
     screen = _render_on_tall_screen(spec=spec, work_dir=Path(tempfile.mkdtemp()))
     harness.check("a room whose last thing grows past its end draws", isinstance(screen, Path), str(screen))
@@ -207,9 +207,9 @@ def test_a_tall_linked_list_whose_head_node_is_removed_keeps_its_head_pointer_in
     # cut at the frame's left edge. Fix: a pointer on a removed node moves on to the node that takes its place, and a
     # pointer stands on the side its node rests on, whatever the node does while it slides.
     spec = _read_web_examples()["linked_list"]
-    spec["beats"] = [{"beat": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["head", 0]}]},
-                     {"beat": 2, "events": [{"action": "insert", "targets": [1, 9]}]},
-                     {"beat": 3, "events": [{"action": "remove", "targets": [0]}]}]
+    spec["animations"] = [{"animation": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["head", 0]}]},
+                     {"animation": 2, "events": [{"action": "insert", "targets": [1, 9]}]},
+                     {"animation": 3, "events": [{"action": "remove", "targets": [0]}]}]
     work_dir = Path(tempfile.mkdtemp())
     screen = _render_on_tall_screen(spec=spec, work_dir=work_dir, avatar_corner="bottom-left")
     harness.check("the list with a removed head node renders for the tall scene", isinstance(screen, Path), str(screen))
@@ -291,21 +291,21 @@ def test_a_tall_physics_world_fills_the_screen_with_sky_and_ground_defect():
                                  "label": "20 kg"},
                                 {"id": "crate", "shape": "box", "x": 1300, "y": 900, "size": 100, "style": "secondary",
                                  "bounce": 0.2}]},
-            "beats": [{"beat": 1, "events": [{"action": "highlight", "targets": ["ball"]}]},
-                      {"beat": 2, "events": [{"action": "release", "targets": ["ball"]}]},
-                      {"beat": 3, "events": [{"action": "push", "targets": ["crate", -6, 0]}]}]},
+            "animations": [{"animation": 1, "events": [{"action": "highlight", "targets": ["ball"]}]},
+                      {"animation": 2, "events": [{"action": "release", "targets": ["ball"]}]},
+                      {"animation": 3, "events": [{"action": "push", "targets": ["crate", -6, 0]}]}]},
         "pendulum and a bouncing ball": {
             "data": {"gravity": 1.2,
                      "bodies": [{"id": "bob", "shape": "ball", "x": 1230, "y": 140, "size": 80, "style": "secondary"},
                                 {"id": "drop", "shape": "ball", "x": 600, "y": 300, "size": 90, "held": True,
                                  "bounce": 0.8, "style": "success", "label": "bounce"}],
                      "pendulums": [{"id": "swing", "pivot": [1000, 140], "body": "bob"}]},
-            "beats": [{"beat": 1, "events": [{"action": "highlight", "targets": ["bob"]}]},
-                      {"beat": 2, "events": [{"action": "release", "targets": ["drop"]}]},
-                      {"beat": 3, "events": [{"action": "push", "targets": ["bob", 4, 0]}]}]}}
+            "animations": [{"animation": 1, "events": [{"action": "highlight", "targets": ["bob"]}]},
+                      {"animation": 2, "events": [{"action": "release", "targets": ["drop"]}]},
+                      {"animation": 3, "events": [{"action": "push", "targets": ["bob", 4, 0]}]}]}}
     for scene_name, scene in scene_list.items():
         spec = {"template": "physics", "header": scene_name.capitalize(), "web_data": scene["data"],
-                "beats": scene["beats"]}
+                "animations": scene["animations"]}
         screen = _render_on_tall_screen(spec=spec, work_dir=Path(tempfile.mkdtemp()))
         harness.check(f"the {scene_name} renders for the tall scene", isinstance(screen, Path), str(screen))
         frame = tall_check_service.measure_frame(Image.open(screen))
@@ -319,8 +319,8 @@ def test_a_gauge_writes_a_space_between_its_number_and_a_word_unit_defect():
     percent_spec = _read_web_examples()["gauge"]
     money_spec = {"template": "gauge", "header": "Price",
                   "web_data": {"kind": "dial", "min": 0, "max": 1000, "unit": "EUR", "caption": "Price"},
-                  "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "set", "targets": [250]}]},
-                            {"beat": 2, "events": [{"action": "set", "targets": [600]}]}]}
+                  "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "set", "targets": [250]}]},
+                            {"animation": 2, "events": [{"action": "set", "targets": [600]}]}]}
     for spec, expected_text in ((money_spec, "600 EUR"), (percent_spec, "92%")):
         work_dir = Path(tempfile.mkdtemp())
         screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
@@ -336,8 +336,8 @@ def test_a_tall_gauge_reading_with_a_long_unit_stays_on_one_line_above_the_capti
     # the number and its second line stood on the caption. Fix: the reading never breaks and is centred on the hub.
     spec = {"template": "gauge", "header": "Heat",
             "web_data": {"kind": "dial", "min": 0, "max": 30000, "unit": "C", "caption": "Heat of a bolt"},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "set", "targets": [5500]}]},
-                      {"beat": 2, "events": [{"action": "set", "targets": [30000]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "set", "targets": [5500]}]},
+                      {"animation": 2, "events": [{"action": "set", "targets": [30000]}]}]}
     work_dir = Path(tempfile.mkdtemp())
     screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
     harness.check("the gauge with a long reading renders for the tall scene", isinstance(screen, Path), str(screen))
@@ -353,7 +353,7 @@ def test_a_tall_chapter_title_of_one_long_word_stands_on_one_line_defect():
     # shrunk until its longest word fits the card's width.
     spec = {"template": "chapter", "header": "Storm",
             "web_data": {"label": "Weather", "title": "Thunderstorm", "subtitle": "from warm air to a flash"},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}]}
     work_dir = Path(tempfile.mkdtemp())
     screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
     harness.check("the chapter card renders for the tall scene", isinstance(screen, Path), str(screen))
@@ -390,8 +390,8 @@ def test_a_quiz_option_that_starts_with_the_word_a_does_not_read_as_its_letter_w
     spec = {"template": "text_card", "header": "Quiz",
             "web_data": {"kind": "quiz", "question": "Which picture shows how values spread around an average?",
                          "choices": ["A pie chart", "B) A bell curve", "A flow chart", "(D) A map"], "answer": 1},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": [{"action": "think"}]},
-                      {"beat": 3, "events": [{"action": "reveal"}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": [{"action": "think"}]},
+                      {"animation": 3, "events": [{"action": "reveal"}]}]}
     work_dir = Path(tempfile.mkdtemp())
     screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
     harness.check("the quiz card renders for the tall scene", isinstance(screen, Path), str(screen))
@@ -426,8 +426,8 @@ def test_a_tall_funnels_leaving_dots_stay_beside_the_band_they_left_defect():
     # (500 px from the middle), far from the narrow lower bands they left, and fell down the screen's sides. Fix: a
     # leaving dot slides out of the gap just beside the band it left and falls a short way while it fades.
     spec = _read_web_examples()["funnel"]
-    spec["beats"] = [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": [{"action": "pour"}]},
-                     {"beat": 3, "events": [{"action": "highlight", "targets": ["cart"]}]}]
+    spec["animations"] = [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": [{"action": "pour"}]},
+                     {"animation": 3, "events": [{"action": "highlight", "targets": ["cart"]}]}]
     work_dir = Path(tempfile.mkdtemp())
     screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
     harness.check("the funnel renders for the tall scene", isinstance(screen, Path), str(screen))

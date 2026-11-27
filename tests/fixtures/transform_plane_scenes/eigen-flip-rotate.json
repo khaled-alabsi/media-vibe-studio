@@ -1,7 +1,7 @@
 {
  "scene": "eigen-flip-rotate",
  "title": "A negative eigenvalue, and a rotation",
- "beats": [
+ "animations": [
   3.4,
   4,
   4.6,
@@ -29,52 +29,52 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show",
    "targets": [
     "fan"
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "eigen",
    "targets": [
     "next"
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "eigenvalues"
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "matrix",
    "targets": [1, 2, 2, -2],
    "text": "Apply the matrix A"
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "equation",
    "targets": [
     "numbers"
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "undo",
    "targets": [
     "all"
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "rotate",
    "targets": [
     90
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "eigen"
   }
  ]

@@ -1,5 +1,5 @@
 """The small pictures of scenes the page shows in the scene list, the tool picker, the look cards and the start screen: one
-still of each scene's tool page at the end of its first beat, drawn by the same template pages the live view uses (never
+still of each scene's tool page at the end of its first animation, drawn by the same template pages the live view uses (never
 by a model) and kept as a file named by what it shows, so the same scene is never drawn twice."""
 
 from __future__ import annotations
@@ -49,10 +49,10 @@ def _build_job(item: dict) -> tuple[str, dict | None, str]:
                                                                            style_name=style["NAME"], fps=FPS)
     if timeline is None:
         return "", None, finding_list[0]["detail"] if finding_list else "the scene cannot be drawn yet"
-    first_beat_end = timing["beats"][0]["end"] if timing["beats"] else 0.0
-    key = _make_key(timeline=timeline, style=style, second=first_beat_end)
+    first_animation_end = timing["animations"][0]["end"] if timing["animations"] else 0.0
+    key = _make_key(timeline=timeline, style=style, second=first_animation_end)
 
-    return key, {"timeline": timeline, "style": style, "second": first_beat_end}, ""
+    return key, {"timeline": timeline, "style": style, "second": first_animation_end}, ""
 
 
 def _draw_stills(job_list: list[dict],

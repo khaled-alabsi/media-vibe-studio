@@ -1,4 +1,4 @@
-// Features: the scene list's buttons, beat timing, the tool change and the targets an action can name.
+// Features: the scene list's buttons, animation timing, the tool change and the targets an action can name.
 // Run: node --test studio/tests/project_model.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
@@ -22,24 +22,24 @@ function readEntry(name) {
 const PIE = {
   name: "pie", useFor: "shares", ids: {slice: "slices[].id"}, actions: {show: {}, highlight: {}},
   example: {data: {slices: [{id: "a", label: "A", value: 1}, {id: "b", label: "B", value: 2}]},
-            events: [{beat: 1, action: "show"}, {beat: 2, action: "highlight", targets: ["a"]}]},
+            events: [{animation: 1, action: "show"}, {animation: 2, action: "highlight", targets: ["a"]}]},
 };
 const CARD = {name: "chapter", useFor: "a card", ids: {}, actions: {show: {}},
-              example: {data: {label: "L", title: "T"}, events: [{beat: 1, action: "show"}]}};
+              example: {data: {label: "L", title: "T"}, events: [{animation: 1, action: "show"}]}};
 
 function buildProject() {
   return {name: "P", scenes: [model.buildSceneFromTemplate(CARD, "scene-1", "One")]};
 }
 
-test("a model's draft of words goes into the beats that are still there and adds no beat defect", () => {
-  // Defect: a beat removed after the model wrote its draft made "Use these words" add a last beat with no mood and no
-  // actions. Fix: a draft sentence whose beat is gone is left out.
-  const scene = {beats: [{words: "", mood: "calm", events: [{action: "show"}]}, {words: "", mood: "happy", events: []}]};
+test("a model's draft of words goes into the animations that are still there and adds no animation defect", () => {
+  // Defect: an animation removed after the model wrote its draft made "Use these words" add a last animation with no mood and no
+  // actions. Fix: a draft sentence whose animation is gone is left out.
+  const scene = {animations: [{words: "", mood: "calm", events: [{action: "show"}]}, {words: "", mood: "happy", events: []}]};
   const filled = model.applyDraftWords(scene, ["One.", "Two.", "Three."]);
-  assert.equal(filled.beats.length, 2);
-  assert.deepEqual(filled.beats.map((beat) => [beat.words, beat.mood]), [["One.", "calm"], ["Two.", "happy"]]);
-  assert.deepEqual(filled.beats[0].events, [{action: "show"}]);
-  assert.equal(model.applyDraftWords(scene, ["Only one."]).beats[1].words, "");
+  assert.equal(filled.animations.length, 2);
+  assert.deepEqual(filled.animations.map((animation) => [animation.words, animation.mood]), [["One.", "calm"], ["Two.", "happy"]]);
+  assert.deepEqual(filled.animations[0].events, [{action: "show"}]);
+  assert.equal(model.applyDraftWords(scene, ["Only one."]).animations[1].words, "");
 });
 
 test("a new scene goes after the chosen one, filled with the tool's example, with a fresh id", () => {
@@ -47,7 +47,7 @@ test("a new scene goes after the chosen one, filled with the tool's example, wit
   assert.equal(index, 1);
   assert.deepEqual(project.scenes.map((scene) => scene.id), ["scene-1", "scene-2"]);
   assert.equal(project.scenes[1].template, "pie");
-  assert.deepEqual(project.scenes[1].beats.map((beat) => beat.events.map((event) => event.action)), [["show"], ["highlight"]]);
+  assert.deepEqual(project.scenes[1].animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["highlight"]]);
 });
 
 test("a copied scene is a separate scene: changing the copy leaves the original", () => {
@@ -71,9 +71,9 @@ test("moving and deleting scenes keep the selection on the moved scene and never
   assert.equal(model.deleteScene(single, 0).project.scenes.length, 1);
 });
 
-test("a beat lasts its words at the voice's pace, and the video's total adds every scene", () => {
-  const scene = {beats: [{words: "one two three four five six"}, {words: ""}]};
-  const expected = 6 / model.WORDS_PER_SECOND + model.BEAT_GAP_SECONDS + model.EMPTY_BEAT_SECONDS + model.BEAT_GAP_SECONDS;
+test("an animation lasts its words at the voice's pace, and the video's total adds every scene", () => {
+  const scene = {animations: [{words: "one two three four five six"}, {words: ""}]};
+  const expected = 6 / model.WORDS_PER_SECOND + model.ANIMATION_GAP_SECONDS + model.EMPTY_ANIMATION_SECONDS + model.ANIMATION_GAP_SECONDS;
   assert.ok(Math.abs(model.estimateSceneSeconds(scene) - expected) < 1e-9);
   assert.ok(Math.abs(model.estimateProjectSeconds({scenes: [scene, scene]}) - 2 * expected) < 1e-9);
   assert.equal(model.formatSeconds(65.4), "1:05");
@@ -81,23 +81,23 @@ test("a beat lasts its words at the voice's pace, and the video's total adds eve
 
 test("changing the tool takes the new tool's data and actions and keeps the words and moods", () => {
   const scene = {...model.buildSceneFromTemplate(CARD, "scene-1", "One")};
-  scene.beats[0] = {...scene.beats[0], words: "Hello there.", mood: "happy"};
+  scene.animations[0] = {...scene.animations[0], words: "Hello there.", mood: "happy"};
   const changed = model.changeSceneTemplate(scene, PIE);
   assert.equal(changed.template, "pie");
   assert.deepEqual(changed.data, PIE.example.data);
-  assert.deepEqual(changed.beats.map((beat) => [beat.words, beat.mood]), [["Hello there.", "happy"], ["", "calm"]]);
-  assert.deepEqual(changed.beats[1].events, [{action: "highlight", targets: ["a"]}]);
+  assert.deepEqual(changed.animations.map((animation) => [animation.words, animation.mood]), [["Hello there.", "happy"], ["", "calm"]]);
+  assert.deepEqual(changed.animations[1].events, [{action: "highlight", targets: ["a"]}]);
 });
 
-test("changing to a tool with fewer beats drops the old tool's empty beats and keeps every beat with words defect", () => {
-  // Defect: a chalkboard scene changed to a chapter card kept the board's 3 beats, 2 with no words, so the card ran silent.
-  // Fix: beats past the new tool's count are kept only up to the last one that holds words.
+test("changing to a tool with fewer animations drops the old tool's empty animations and keeps every animation with words defect", () => {
+  // Defect: a chalkboard scene changed to a chapter card kept the board's 3 animations, 2 with no words, so the card ran silent.
+  // Fix: animations past the new tool's count are kept only up to the last one that holds words.
   const empty = model.changeSceneTemplate(model.buildSceneFromTemplate(PIE, "scene-1", "One"), CARD);
-  assert.deepEqual(empty.beats.map((beat) => beat.words), [""]);
+  assert.deepEqual(empty.animations.map((animation) => animation.words), [""]);
   const spoken = model.buildSceneFromTemplate(PIE, "scene-2", "Two");
-  spoken.beats[1] = {...spoken.beats[1], words: "Still said."};
+  spoken.animations[1] = {...spoken.animations[1], words: "Still said."};
   const kept = model.changeSceneTemplate(spoken, CARD);
-  assert.deepEqual(kept.beats.map((beat) => [beat.words, beat.events]), [["", [{action: "show"}]], ["Still said.", []]]);
+  assert.deepEqual(kept.animations.map((animation) => [animation.words, animation.events]), [["", [{action: "show"}]], ["Still said.", []]]);
 });
 
 test("the targets an action can name are read from the scene's own data", () => {
@@ -119,12 +119,12 @@ test("a typed list of targets keeps numbers, null and words as they were typed d
   assert.equal(model.formatTargetText(undefined), "");
 });
 
-test("beats are added and removed, and the last beat stays", () => {
+test("animations are added and removed, and the last animation stays", () => {
   const scene = model.buildSceneFromTemplate(CARD, "scene-1", "One");
-  const longer = model.addBeat(scene);
-  assert.equal(longer.beats.length, 2);
-  assert.equal(model.removeBeat(longer, 0).beats.length, 1);
-  assert.equal(model.removeBeat(scene, 0).beats.length, 1);
+  const longer = model.addAnimation(scene);
+  assert.equal(longer.animations.length, 2);
+  assert.equal(model.removeAnimation(longer, 0).animations.length, 1);
+  assert.equal(model.removeAnimation(scene, 0).animations.length, 1);
 });
 
 test("a tool's help text is cut at its first semicolon or its first 120 characters, without backticks", () => {
@@ -156,7 +156,7 @@ test("the undo steps keep the newest ones, the newest last", () => {
 test("a change that leaves the project as it was is told apart from one that changes it", () => {
   const project = buildProject();
   assert.equal(model.isSameProject(project, model.replaceScene(project, 0, project.scenes[0])), true);
-  assert.equal(model.isSameProject(project, model.replaceScene(project, 0, model.addBeat(project.scenes[0]))), false);
+  assert.equal(model.isSameProject(project, model.replaceScene(project, 0, model.addAnimation(project.scenes[0]))), false);
 });
 
 test("Ctrl+Z is left to a box where the typing is taken back, and is the page's anywhere else", () => {
@@ -172,8 +172,8 @@ test("Ctrl+Z is left to a box where the typing is taken back, and is the page's 
 });
 
 test("a text card offers only the actions of its kind, and a change of kind drops the events of the old kind defect", () => {
-  // Defect: choosing "quote" on a new text card left the myth card's actions `stamp` and `fact` in its beats and offered
-  // the actions of all four kinds, so the card stayed empty until each beat was repaired by hand.
+  // Defect: choosing "quote" on a new text card left the myth card's actions `stamp` and `fact` in its animations and offered
+  // the actions of all four kinds, so the card stayed empty until each animation was repaired by hand.
   // Fix: the actions offered are the ones whose contract text names the card's kind (or no kind); a change of the
   // content drops the events whose action the new kind lacks.
   const card = readEntry("text_card");
@@ -187,7 +187,7 @@ test("a text card offers only the actions of its kind, and a change of kind drop
     assert.ok(!named || kindList.includes(named[1]), `${name} names a kind the card does not have: ${action.does}`);
   }
   const scene = model.buildSceneFromTemplate(card, "scene-1", "Card");
-  const actionNames = (changed) => changed.beats.map((beat) => beat.events.map((event) => event.action));
+  const actionNames = (changed) => changed.animations.map((animation) => animation.events.map((event) => event.action));
   assert.deepEqual(actionNames(scene), [["show"], ["stamp"], ["fact"]]);
   assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quote", text: "T", author: "A"})), [["show"], [], []]);
   assert.deepEqual(actionNames(model.changeSceneContent(card, scene, {kind: "quiz", question: "Q"})), [["show"], [], []]);
@@ -218,14 +218,14 @@ test("the fields of the chosen kind are marked required, and the fields only ano
   }
 });
 
-test("renaming a list item's id renames it in every beat's action, and a move or a taken name does not defect", () => {
-  // Defect: typing "intro" over the id "p1" of a kinetic text phrase left the beat's action naming p1, so the picture went
-  // empty ("`say` names p1") and the beat showed a red "p1 (missing)".
+test("renaming a list item's id renames it in every animation's action, and a move or a taken name does not defect", () => {
+  // Defect: typing "intro" over the id "p1" of a kinetic text phrase left the animation's action naming p1, so the picture went
+  // empty ("`say` names p1") and the animation showed a red "p1 (missing)".
   // Fix: when exactly one item's id changes, every action naming the old id names the new one.
   const kinetic = readEntry("kinetic_text");
   const scene = model.buildSceneFromTemplate(kinetic, "scene-1", "Words");
   const [first, second] = scene.data.phrases;
-  const targetsOf = (changed) => changed.beats.map((beat) => beat.events.map((event) => event.targets));
+  const targetsOf = (changed) => changed.animations.map((animation) => animation.events.map((event) => event.targets));
   assert.deepEqual(targetsOf(scene), [[["p1"]], [["p2"]]]);
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [{...first, id: "intro"}, second]})), [[["intro"]], [["p2"]]]);
   let typing = scene;                                                // each keystroke of a new id is a rename
@@ -277,7 +277,7 @@ test("an action's targets text tells whether it needs a target, takes none, or t
 });
 
 test("a new action that needs a target starts with the first target the tool offers defect", () => {
-  // Defect: "+ Action" on a kinetic text beat added `say` with no phrase, the page said "none chosen: all" under it and the
+  // Defect: "+ Action" on a kinetic text animation added `say` with no phrase, the page said "none chosen: all" under it and the
   // picture showed "event names phrase undefined".
   // Fix: an action that needs a target starts with the first offered one; one that takes none or means all starts with none.
   assert.deepEqual(model.buildNewAction("say", "one phrase id", ["p1", "p2"]), {action: "say", targets: ["p1"]});
@@ -400,10 +400,10 @@ test("a data structure offers each kind its own actions, and a change of kind dr
   assert.deepEqual(model.listOfferedActions(readEntry("clock"), {mode: "clock"}), ["show", "run", "mark", "highlight"], "a tool with no for_kinds offers all");
   const scene = model.buildSceneFromTemplate(structure, "scene-1", "Search");
   const asStack = model.changeSceneContent(structure, scene, {...scene.data, kind: "stack"});
-  const actionList = asStack.beats.flatMap((beat) => beat.events.map((event) => event.action));
+  const actionList = asStack.animations.flatMap((animation) => animation.events.map((event) => event.action));
   assert.deepEqual(actionList, ["show", "count", "cross_out", "count", "done"], "compare and point are gone, the rest stays");
   const backToArray = model.changeSceneContent(structure, asStack, {...asStack.data, kind: "array"});
-  assert.deepEqual(backToArray.beats.flatMap((beat) => beat.events.map((event) => event.action)), actionList, "nothing else is dropped");
+  assert.deepEqual(backToArray.animations.flatMap((animation) => animation.events.map((event) => event.action)), actionList, "nothing else is dropped");
 });
 
 // Defect: highlight, done and cross_out of a data structure showed one button, the counter, and no box for the cells; compare,
@@ -431,11 +431,11 @@ test("a data structure's cell actions offer one button for each cell of an array
   assert.equal(model.describeTargetRule(structure, "compare", data).need, "values");
   const agenda = readEntry("agenda");
   assert.equal(model.findTargetNumberRule(agenda, "light", agenda.example.data).from, 1, "a rule with no shown_for holds for every content");
-  const stackScene = {data: {...data, kind: "stack", values: [1, 2]}, beats: [{events: [{action: "highlight", targets: [5]}]}]};
+  const stackScene = {data: {...data, kind: "stack", values: [1, 2]}, animations: [{events: [{action: "highlight", targets: [5]}]}]};
   assert.deepEqual(findMissingTargets(structure, stackScene), [], "a stack's position the content does not count yet is not missing");
-  const arrayScene = {data, beats: [{events: [{action: "highlight", targets: [9]}, {action: "compare", targets: [2, 9]}]}]};
-  assert.deepEqual(findMissingTargets(structure, arrayScene), [{beatIndex: 0, eventIndex: 0, action: "highlight", id: "9", hasButtons: true},
-                                                               {beatIndex: 0, eventIndex: 1, action: "compare", id: "9", slotTitle: "Other cell"}],
+  const arrayScene = {data, animations: [{events: [{action: "highlight", targets: [9]}, {action: "compare", targets: [2, 9]}]}]};
+  assert.deepEqual(findMissingTargets(structure, arrayScene), [{animationIndex: 0, eventIndex: 0, action: "highlight", id: "9", hasButtons: true},
+                                                               {animationIndex: 0, eventIndex: 1, action: "compare", id: "9", slotTitle: "Other cell"}],
                    "an array's cell it lacks is missing, a compare's second cell too (named by its box)");
 });
 
@@ -510,23 +510,23 @@ test("a renamed box, person or task follows into every field that is a choice fr
   const renamed = model.changeSceneContent(flowchart, scene, {...scene.data, nodes: scene.data.nodes.map((node) => (node.id === "check" ? {...node, id: "decide"} : node))});
   assert.deepEqual(renamed.data.edges.map((edge) => `${edge.from}->${edge.to}`), ["start->decide", "decide->session", "decide->retry", "retry->start"]);
   assert.deepEqual(renamed.data.edges.map((edge) => edge.label), [undefined, "yes", "no", undefined], "an arrow's word stays");
-  assert.deepEqual(renamed.beats.map((beat) => beat.events.map((event) => event.targets)),
+  assert.deepEqual(renamed.animations.map((animation) => animation.events.map((event) => event.targets)),
                    [[["start", "start->decide", "decide"]], [["decide->session", "session", "decide->retry", "retry", "retry->start"]], [["start->decide", "decide->session"]]]);
   assert.deepEqual(findMissingTargets(flowchart, renamed), [], "no action names a box that is gone");
   const moved = model.changeSceneContent(flowchart, scene, {...scene.data, nodes: [scene.data.nodes[1], scene.data.nodes[0], ...scene.data.nodes.slice(2)]});
   assert.deepEqual(moved.data.edges, scene.data.edges, "moving a box is no rename: nothing else changes");
-  assert.deepEqual(moved.beats, scene.beats);
+  assert.deepEqual(moved.animations, scene.animations);
   const dialogue = readEntry("dialogue");
   const talk = model.buildSceneFromTemplate(dialogue, "scene-1", "Talk");
   const maria = model.changeSceneContent(dialogue, talk, {...talk.data, characters: [{...talk.data.characters[0], id: "maria"}, talk.data.characters[1]]});
   assert.deepEqual(maria.data.lines.map((line) => line.by), ["maria", "sam"]);
-  assert.deepEqual(maria.beats[0].events[0].targets, ["maria", "sam"]);
-  assert.deepEqual(maria.beats[1].events[0].targets, ["q"], "a line's name is not a person's: it stays");
+  assert.deepEqual(maria.animations[0].events[0].targets, ["maria", "sam"]);
+  assert.deepEqual(maria.animations[1].events[0].targets, ["q"], "a line's name is not a person's: it stays");
   const gantt = readEntry("gantt");
   const plan = model.buildSceneFromTemplate(gantt, "scene-1", "Plan");
   const make = model.changeSceneContent(gantt, plan, {...plan.data, tasks: plan.data.tasks.map((task) => (task.id === "build" ? {...task, id: "make"} : task))});
   assert.deepEqual(make.data.tasks.map((task) => task.after), [undefined, ["plan"], ["make"]], "a plain text in a list of waits follows; a task with none gets none");
-  assert.deepEqual(make.beats[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
+  assert.deepEqual(make.animations[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
   const twoWaits = {...plan.data, tasks: [plan.data.tasks[0], plan.data.tasks[1], {...plan.data.tasks[2], after: ["build", "plan", "build"]}]};
   const again = model.changeSceneContent(gantt, {...plan, data: twoWaits}, {...twoWaits, tasks: twoWaits.tasks.map((task) => (task.id === "plan" ? {...task, id: "design"} : task))});
   assert.deepEqual(again.data.tasks[2].after, ["build", "design", "build"], "each entry that names it follows, the others stay");
@@ -536,7 +536,7 @@ test("a renamed box, person or task follows into every field that is a choice fr
   assert.equal(model.changeSceneContent(pie, pieScene, pieData).data.slices[0].id, "found", "a tool with no choice fields renames as before");
 });
 
-// Defect: with "Funnel or pyramid" set to pyramid, beat 2 kept `pour` and the picture failed; the action select still offered it.
+// Defect: with "Funnel or pyramid" set to pyramid, animation 2 kept `pour` and the picture failed; the action select still offered it.
 // Fix: the funnel's choice is named by `kind_field`, and `pour` is for a funnel only.
 test("a funnel offers pour only as a funnel and a change to a pyramid drops it defect", () => {
   const funnel = readEntry("funnel");
@@ -546,7 +546,7 @@ test("a funnel offers pour only as a funnel and a change to a pyramid drops it d
   assert.deepEqual(model.listOfferedActions(funnel, {shape: "cone"}), ["show", "highlight", "pour"], "a shape the contract does not know: every action");
   const scene = model.buildSceneFromTemplate(funnel, "scene-1", "Shop");
   const pyramid = model.changeSceneContent(funnel, scene, {...scene.data, shape: "pyramid"});
-  assert.deepEqual(pyramid.beats.flatMap((beat) => beat.events.map((event) => event.action)), ["show", "highlight"]);
+  assert.deepEqual(pyramid.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "highlight"]);
   const clock = readEntry("clock");
   assert.deepEqual(model.listOfferedActions(clock, {mode: "clock"}), ["show", "run", "mark", "highlight"], "a tool with no kind_field still reads `kind`");
 });
@@ -645,12 +645,12 @@ test("a renamed branch follows into the commits on it and the actions that name 
   const scene = model.buildSceneFromTemplate(history, "scene-1", "History");
   const renamed = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", "feature", "tidy-up"]});
   assert.deepEqual(renamed.data.commits.map((commit) => commit.branch), ["main", "feature", "tidy-up", "feature", "feature"]);
-  assert.deepEqual(renamed.beats.map((beat) => beat.events.map((event) => event.targets)),
+  assert.deepEqual(renamed.animations.map((animation) => animation.events.map((event) => event.targets)),
                    [[["c1"], ["main", "c1"], ["feature", "c1"], ["c1"]], [["c2"], ["main", "c2"]], [["c3", "c4"], ["c4", "c3"]], [["c5"], ["c5"]]]);
   assert.deepEqual(findMissingTargets(history, renamed), [], "no action names a branch that is gone");
   const moved = model.changeSceneContent(history, scene, {...scene.data, branches: ["search", "main", "tidy-up"]});
   assert.deepEqual(moved.data.commits, scene.data.commits, "moving a branch is no rename");
-  assert.deepEqual(moved.beats, scene.beats);
+  assert.deepEqual(moved.animations, scene.animations);
   const taken = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", "main", "tidy-up"]});
   assert.deepEqual(taken.data.commits, scene.data.commits, "a name another branch holds is no rename");
   const shorter = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", "search"]});
@@ -661,9 +661,9 @@ test("a renamed branch follows into the commits on it and the actions that name 
   assert.deepEqual(withoutList.data.commits, scene.data.commits, "no earlier list: nothing to rename");
   // the hosts' cast is a list of plain values too, but no box chooses from it: a change of host renames nothing
   const hosts = readEntry("hosts");
-  const studio = {id: "scene-1", template: "hosts", data: {cast: ["ada"]}, beats: [{words: "", mood: "calm", events: [{action: "show", targets: ["ada"]}]}]};
+  const studio = {id: "scene-1", template: "hosts", data: {cast: ["ada"]}, animations: [{words: "", mood: "calm", events: [{action: "show", targets: ["ada"]}]}]};
   const swapped = model.changeSceneContent(hosts, studio, {cast: ["milo"]});
-  assert.deepEqual(swapped.beats[0].events[0].targets, ["ada"]);
+  assert.deepEqual(swapped.animations[0].events[0].targets, ["ada"]);
 });
 
 // Defect: a `branch` action showed one row of buttons, the commit and the branch, saved in the order they were clicked, so a click on the
@@ -754,9 +754,9 @@ test("a gauge offers highlight only as bars and a change to a dial drops it defe
   assert.deepEqual(model.listOfferedActions(gauge, {kind: "bars"}), ["show", "set", "highlight"]);
   assert.deepEqual(model.listOfferedActions(gauge, undefined), ["show", "set", "highlight"], "no content yet: every action");
   const scene = {id: "scene-1", template: "gauge", data: {kind: "bars", bars: [{id: "disk", label: "Disk"}]},
-                 beats: [{words: "", mood: "calm", events: [{action: "show"}, {action: "highlight", targets: ["disk"]}]}]};
+                 animations: [{words: "", mood: "calm", events: [{action: "show"}, {action: "highlight", targets: ["disk"]}]}]};
   const dial = model.changeSceneContent(gauge, scene, {kind: "dial"});
-  assert.deepEqual(dial.beats[0].events.map((event) => event.action), ["show"]);
+  assert.deepEqual(dial.animations[0].events.map((event) => event.action), ["show"]);
 });
 
 // Defect (found in the round 7 sweep of the tools not yet reviewed): the isometric, state machine, sankey and map had the ends of a

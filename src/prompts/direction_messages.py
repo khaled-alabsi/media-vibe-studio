@@ -1,4 +1,4 @@
-"""The director's one call: every scene with its suggested template and its spoken beats, words, cues and lengths."""
+"""The director's one call: every scene with its suggested template and its spoken animations, words, cues and lengths."""
 
 from __future__ import annotations
 
@@ -20,26 +20,26 @@ Allowed templates: {allowed}.
 
 Characters who talk besides the narrator (each needs a cast entry and one look, except one shown by a talking face: its face is its look, laid over every scene it speaks in, so it gets no cast entry and is never drawn in a picture): {characters}
 
-Scenes, in order, each with its beats {beats_as}:
+Scenes, in order, each with its animations {animations_as}:
 {scenes}
 {owner}{previous_findings}""")
 NO_CHARACTERS = "none; only the narrator speaks"               # the script named no characters
-SPOKEN_BEATS = "as spoken"                                    # a narrated video's beats are timed by the voice
-TIMED_BEATS = "and how long each lasts; nothing is spoken"    # every other kind's beats are timed by a rule
+SPOKEN_ANIMATIONS = "as spoken"                                    # a narrated video's animations are timed by the voice
+TIMED_ANIMATIONS = "and how long each lasts; nothing is spoken"    # every other kind's animations are timed by a rule
 __all__ = ["build_direction_messages", "PHASE"]
 
 
 def _render_scene(item: dict,
                   scene_timing: dict) -> str:
     # a character's line names its speaker, so the director knows who must be on screen to say it
-    beats = [f"  beat {beat['index']} ({beat['seconds']:.1f} s)"
-             f"{'' if beat.get('speaker', 'narrator') == 'narrator' else ', said by ' + beat['speaker']}: "
-             f"\"{beat['text']}\"\n      cue: {beat['cue']}"
-             for beat in scene_timing["beats"]]
+    animations = [f"  animation {animation['index']} ({animation['seconds']:.1f} s)"
+             f"{'' if animation.get('speaker', 'narrator') == 'narrator' else ', said by ' + animation['speaker']}: "
+             f"\"{animation['text']}\"\n      cue: {animation['cue']}"
+             for animation in scene_timing["animations"]]
     heading = (f"- {item['slug']} \"{item['title']}\" ({item['role']}; suggested template: {item['kind']})\n"
                f"  Goal: {item['goal']}")
 
-    return "\n".join([heading, *beats])
+    return "\n".join([heading, *animations])
 
 
 def build_direction_messages(request: AttemptRequest) -> list[BaseMessage]:
@@ -48,7 +48,7 @@ def build_direction_messages(request: AttemptRequest) -> list[BaseMessage]:
     outline = request.inputs["outline"]
     timing_dict = {scene["slug"]: scene for scene in request.inputs["timing"]["scenes"]}
     scene_blocks = [_render_scene(item, timing_dict[item["slug"]]) for item in outline["items"]]
-    beats_as = SPOKEN_BEATS if request.inputs["output_kind"] in output_kind.VOICED_KINDS else TIMED_BEATS
+    animations_as = SPOKEN_ANIMATIONS if request.inputs["output_kind"] in output_kind.VOICED_KINDS else TIMED_ANIMATIONS
     # the director is given the catalogue's entries of the templates the planner chose for its scenes, and the index of all
     suggested_template_list = [item["kind"] for item in outline["items"]]
     system_text = system_prompt_builder.build_system_prompt(phase=PHASE,
@@ -58,7 +58,7 @@ def build_direction_messages(request: AttemptRequest) -> list[BaseMessage]:
                                                                   worker=request_sections.DIRECTOR_WORKER)
     human_text = DIRECTION_HUMAN_MESSAGE.format(title=outline["title"], audience=outline.get("audience", "newcomers"),
                                                 allowed=", ".join(request.inputs["allowed"]),
-                                                beats_as=beats_as,
+                                                animations_as=animations_as,
                                                 characters=", ".join(f"{character['id']} ({character['name']}, "
                                                                      f"{character['voice']}"
                                                                      + (f", speaks {character['language']}"

@@ -6,7 +6,7 @@ import {makeHintLine, removeBackticks} from "./project_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 
 const PATH_AFTER_TOOL = /^(the data|\w+(?:\/\w+)*): /;     // d2v's schema finding: "<tool>: <path or "the data">: <message>"
-const NAMED_TARGET = /^(?:beat \d+: )?`[^`]+` names (.+)$/;   // d2v's finding about an action: "<tool>: `enter` names sam"
+const NAMED_TARGET = /^(?:animation \d+: )?`[^`]+` names (.+)$/;   // d2v's finding about an action: "<tool>: `enter` names sam"
 
 export const PAGE_PROBLEM_CHARS = 80;      // the first words of a page's own error that the live view shows; the whole text stays under More
 const PAGE_PROBLEM_START = "This scene cannot be drawn";
@@ -111,17 +111,17 @@ export function sayPageProblem(message) {
   return {detail: first === "" ? PAGE_PROBLEM_START : `${PAGE_PROBLEM_START}: ${first}`, raw};
 }
 
-// Give me "Action 2 of beat 1 names sam, which the content no longer holds" for the checker's "dialogue: `enter` names sam": the
-// first action of the beats that names one of those ids the content does not hold, in the words of the form's own boxes; when none of
+// Give me "Action 2 of animation 1 names sam, which the content no longer holds" for the checker's "dialogue: `enter` names sam": the
+// first action of the animations that names one of those ids the content does not hold, in the words of the form's own boxes; when none of
 // the missing ones is named so (the checker says "names layer there" for the layer `there`), the first the form finds missing. Empty
-// when the beats are not given or every id they name is held.
-function sayMissingTargetOfFinding(entry, data, text, beatList) {
+// when the animations are not given or every id they name is held.
+function sayMissingTargetOfFinding(entry, data, text, animationList) {
   const named = NAMED_TARGET.exec(text);
   if (!named) {
     return "";
   }
   const nameSet = new Set(named[1].replace(/^\[|\]$/g, "").split(",").map((name) => name.trim().replace(/^['"]|['"]$/g, "")));
-  const missingList = findMissingTargets(entry, {data, beats: beatList});
+  const missingList = findMissingTargets(entry, {data, animations: animationList});
   const missing = missingList.find((target) => nameSet.has(target.id)) ?? missingList[0];
   return missing ? sayMissingTarget(missing).headline : "";
 }
@@ -135,10 +135,10 @@ export function sayCheckerSentence(entry, finding) {
   return finding.code === "OBJECT_OUTSIDE_FRAME" ? removeBackticks(prefix !== "" && detail.startsWith(prefix) ? detail.slice(prefix.length) : detail) : detail;
 }
 
-const MOVE_FINDING = /^beat (\d+): `([^`]+)` of ([^:]+?)(?:: (no person or object has that id)| (has no `to`))$/;     // d2v's finding about a move of the 3D scene: "<tool>: beat 2: `walk` of lena has no `to`"
+const MOVE_FINDING = /^animation (\d+): `([^`]+)` of ([^:]+?)(?:: (no person or object has that id)| (has no `to`))$/;     // d2v's finding about a move of the 3D scene: "<tool>: animation 2: `walk` of lena has no `to`"
 
 // Give me the checker's finding about a move of the 3D scene in the words of the form's boxes ("Who does it (What people do 2) names nobody the scene
-// holds", "Place they go to (What people do 2) is needed"): the first move of the content that has the finding's beat, action and person. Empty when the
+// holds", "Place they go to (What people do 2) is needed"): the first move of the content that has the finding's animation, action and person. Empty when the
 // text is no such finding or the content holds no such move.
 function sayMoveFinding(entry, data, text) {
   const found = MOVE_FINDING.exec(text);
@@ -146,8 +146,8 @@ function sayMoveFinding(entry, data, text) {
   if (!found || !isRecord(moveSchema) || !isRecord(moveSchema.items) || !Array.isArray((data || {}).moves)) {
     return "";
   }
-  const [, beat, action, who, noPerson] = found;
-  const index = data.moves.findIndex((move) => isRecord(move) && String(move.beat) === beat && move.do === action && String(move.who) === who);
+  const [, animation, action, who, noPerson] = found;
+  const index = data.moves.findIndex((move) => isRecord(move) && String(move.animation) === animation && move.do === action && String(move.who) === who);
   const fieldKey = noPerson === undefined ? "to" : "who";
   const fieldSchema = (moveSchema.items.properties || {})[fieldKey];
   if (index < 0 || !isRecord(fieldSchema)) {
@@ -159,8 +159,8 @@ function sayMoveFinding(entry, data, text) {
 
 // Give me the checker's finding about the scene's content in the form's words ("Name of the stop (Stops of the route 4)
 // is empty"), or "" when the finding is not about the content's shape or names a place the form does not show. An action
-// that names what the content no longer holds is said by the action and its beat, which `beatList` (the scene's beats) gives.
-export function sayFormProblem(entry, data, finding, beatList = []) {
+// that names what the content no longer holds is said by the action and its animation, which `animationList` (the scene's animations) gives.
+export function sayFormProblem(entry, data, finding, animationList = []) {
   const prefix = `${entry.name}: `;
   if (!String(finding.detail).startsWith(prefix)) {
     return "";
@@ -170,7 +170,7 @@ export function sayFormProblem(entry, data, finding, beatList = []) {
     return moveSentence;
   }
   if (finding.code === "EVENT_TARGET_UNKNOWN") {
-    return sayMissingTargetOfFinding(entry, data, String(finding.detail).slice(prefix.length), beatList);
+    return sayMissingTargetOfFinding(entry, data, String(finding.detail).slice(prefix.length), animationList);
   }
   if (finding.code !== "SPEC_SCHEMA") {
     return "";

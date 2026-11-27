@@ -3,7 +3,7 @@
 // scenes a plan from a topic builds. Every function takes a project or a scene and gives back a new one, never changing what it
 // was given, like project_model.js.
 import {
-  EMPTY_BEAT_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
+  EMPTY_ANIMATION_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
   listOfferedActions, makeDefaultSceneTitle, makeSceneId,
 } from "./project_model.js";
 
@@ -33,9 +33,9 @@ export function listUnfinishedScenes(project, entryList) {
     if (entry && isExampleContent(scene, entry, project.resolution)) {
       add("example", `${name} still shows the tool's example, not your own content.`);
     }
-    const silentCount = scene.beats.filter((beat) => (beat.words || "").trim() === "").length;
+    const silentCount = scene.animations.filter((animation) => (animation.words || "").trim() === "").length;
     if (silentCount > 0) {
-      add("words", `${name} has ${silentCount} of its ${scene.beats.length} beats with no words: the voice is silent for ${EMPTY_BEAT_SECONDS} s in each.`);
+      add("words", `${name} has ${silentCount} of its ${scene.animations.length} animations with no words: the voice is silent for ${EMPTY_ANIMATION_SECONDS} s in each.`);
     }
   });
   return lineList;
@@ -65,10 +65,10 @@ export function useFaceInEveryScene(project, face) {
   return {...project, face, scenes};
 }
 
-export const MAX_PLAN_BEATS = 8;     // the beats of one planned scene that are kept
+export const MAX_PLAN_ANIMATIONS = 8;     // the animations of one planned scene that are kept
 
-// Give me the events of a planned scene's beats when the model wrote the scene's own content: for each beat the action it named, if the
-// content's kind offers it (the first beat shows the content when it named none), so the scene plays its own content and never the example's.
+// Give me the events of a planned scene's animations when the model wrote the scene's own content: for each animation the action it named, if the
+// content's kind offers it (the first animation shows the content when it named none), so the scene plays its own content and never the example's.
 function buildPlannedEvents(entry, data, wordCount, actionList) {
   const offeredList = listOfferedActions(entry, data);
   const events = [];
@@ -80,9 +80,9 @@ function buildPlannedEvents(entry, data, wordCount, actionList) {
   return events;
 }
 
-// Give me the scenes a plan builds: `plan` is [{tool, title, words: [one sentence per beat], content?, actions?}], `entryList` the
+// Give me the scenes a plan builds: `plan` is [{tool, title, words: [one sentence per animation], content?, actions?}], `entryList` the
 // catalogue's tools. A scene holds its tool's example content and example actions, or the content and the actions the plan wrote for it;
-// its beats start with the planned words, and its title is the planned one, so it is the person's own and is printed. A tool the
+// its animations start with the planned words, and its title is the planned one, so it is the person's own and is printed. A tool the
 // catalogue lacks is left out. `previousScene` is the scene the first new one follows: its small face is carried on.
 export function buildScenesFromPlan(project, entryList, plan, previousScene = project.scenes[project.scenes.length - 1]) {
   const sceneList = [];
@@ -95,16 +95,16 @@ export function buildScenesFromPlan(project, entryList, plan, previousScene = pr
     const plannedTitle = String(planned.title || "").trim().slice(0, MAX_TITLE_CHARS);
     const title = plannedTitle || makeDefaultSceneTitle(entry, idProject.scenes);
     const base = {...buildSceneFromTemplate(entry, makeSceneId(idProject), title, project.resolution), ...(plannedTitle ? {} : {titleIsDefault: true})};
-    const wordList = (planned.words || []).slice(0, MAX_PLAN_BEATS);
+    const wordList = (planned.words || []).slice(0, MAX_PLAN_ANIMATIONS);
     const hasContent = planned.content !== undefined && planned.content !== null && typeof planned.content === "object";
     const data = hasContent ? JSON.parse(JSON.stringify(planned.content)) : base.data;
-    const exampleBeats = hasContent ? buildPlannedEvents(entry, data, wordList.length, planned.actions || []) : groupExampleEvents(entry);
-    const beatCount = Math.max(wordList.length, exampleBeats.length);
-    const beats = [];
-    for (let place = 0; place < beatCount; place += 1) {
-      beats.push({words: wordList[place] || "", mood: "calm", events: JSON.parse(JSON.stringify(exampleBeats[place] || []))});
+    const exampleAnimations = hasContent ? buildPlannedEvents(entry, data, wordList.length, planned.actions || []) : groupExampleEvents(entry);
+    const animationCount = Math.max(wordList.length, exampleAnimations.length);
+    const animations = [];
+    for (let place = 0; place < animationCount; place += 1) {
+      animations.push({words: wordList[place] || "", mood: "calm", events: JSON.parse(JSON.stringify(exampleAnimations[place] || []))});
     }
-    sceneList.push({...base, data, beats, avatar: carryAvatar(sceneList.length > 0 ? sceneList[sceneList.length - 1] : previousScene)});
+    sceneList.push({...base, data, animations, avatar: carryAvatar(sceneList.length > 0 ? sceneList[sceneList.length - 1] : previousScene)});
   }
   return sceneList;
 }

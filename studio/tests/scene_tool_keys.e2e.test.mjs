@@ -131,7 +131,7 @@ function makeToolProject(page, name, toolName, edit = () => {}) {
   });
 }
 
-const eventTargets = (scene) => scene.beats.map((beat) => beat.events.map((event) => event.targets));
+const eventTargets = (scene) => scene.animations.map((animation) => animation.events.map((event) => event.targets));
 
 describe("the round 7 tool fixes", () => {
   before(async () => {
@@ -159,9 +159,9 @@ describe("the round 7 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const typedBox = (event) => event.getByRole("textbox", {name: "Targets, typed", exact: true});
@@ -329,7 +329,7 @@ describe("the round 7 tool fixes", () => {
         const folder = await makeToolProject(page, `Pairs ${size.name}`, "git_history");
         await openTool(folder);
         const branch = eventOf(1, 2);
-        const place = (event, title, number, beat) => event.getByLabel(`${title} of action ${number} of beat ${beat}`, {exact: true});
+        const place = (event, title, number, animation) => event.getByLabel(`${title} of action ${number} of animation ${animation}`, {exact: true});
         await place(branch, "Branch", 2, 1).waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await targetButtons(branch).count(), 0, "no row of buttons for a pair");
         assert.equal(await typedBox(branch).count(), 0, "no typed box for a pair");
@@ -338,43 +338,43 @@ describe("the round 7 tool fixes", () => {
                          ["first page", "add search box", "rename menu", "rename menu again", "keep both names"]);
         assert.equal(await place(branch, "Branch", 2, 1).inputValue(), "main");
         assert.equal(await place(branch, "Starts on", 2, 1).inputValue(), "c1");
-        let saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets.join() === "main,c2");
+        let saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets.join() === "main,c2");
         await place(branch, "Starts on", 2, 1).selectOption("c2");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["main", "c2"]);
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets.join() === "tidy-up,c2");
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["main", "c2"]);
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets.join() === "tidy-up,c2");
         await place(branch, "Branch", 2, 1).selectOption("tidy-up");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["tidy-up", "c2"], "the branch comes first whatever was chosen first");
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["tidy-up", "c2"], "the branch comes first whatever was chosen first");
 
         const conflict = eventOf(3, 2);
         assert.equal(await place(conflict, "Merged into", 2, 3).inputValue(), "c4");
         assert.equal(await place(conflict, "Merged", 2, 3).inputValue(), "c3");
-        saved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.join() === "c4,c5");
+        saved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.join() === "c4,c5");
         await place(conflict, "Merged", 2, 3).selectOption("c5");
-        assert.deepEqual((await saved).beats[2].events[1].targets, ["c4", "c5"]);
+        assert.deepEqual((await saved).animations[2].events[1].targets, ["c4", "c5"]);
         const forward = eventOf(2, 2);
         assert.equal(await place(forward, "Moves to", 2, 2).inputValue(), "c2");
 
-        await details.getByRole("button", {name: "Add action to beat 4", exact: true}).click();
-        saved = waitForSave(page, (scene) => scene.beats[3].events[2].action === "branch");
+        await details.getByRole("button", {name: "Add action to animation 4", exact: true}).click();
+        saved = waitForSave(page, (scene) => scene.animations[3].events[2].action === "branch");
         await eventOf(4, 3).getByRole("combobox").first().selectOption("branch");
-        assert.deepEqual((await saved).beats[3].events[2].targets, ["main", "c1"], "a new pair starts with the first branch and the first commit");
+        assert.deepEqual((await saved).animations[3].events[2].targets, ["main", "c1"], "a new pair starts with the first branch and the first commit");
         await shot("pair-slots");
         await expectNoSidewaysOverflow(page, "the pair choices");
 
         const swapped = await makeToolProject(page, `Swapped ${size.name}`, "git_history", (scene) => {
-          scene.beats[0].events[1].targets = ["c1", "main"];
+          scene.animations[0].events[1].targets = ["c1", "main"];
           return scene;
         });
         await openTool(swapped);
         const wrong = eventOf(1, 2);
         assert.equal(await place(wrong, "Branch", 2, 1).inputValue(), "c1", "the wrong id stays chosen, marked");
         assert.deepEqual((await optionList(place(wrong, "Branch", 2, 1))).map(([, text]) => text)[0], "c1 (not in the list)");
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets[0] === "main");
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets[0] === "main");
         await place(wrong, "Branch", 2, 1).selectOption("main");
-        assert.equal((await saved).beats[0].events[1].targets[0], "main");
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets.join() === "main,c1");
+        assert.equal((await saved).animations[0].events[1].targets[0], "main");
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets.join() === "main,c1");
         await place(wrong, "Starts on", 2, 1).selectOption("c1");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["main", "c1"], "both places chosen again: the pair is right");
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["main", "c1"], "both places chosen again: the pair is right");
       });
 
       test("an action offers only the ids of its kind, takes one where the page reads one and shows no typed box beside them defect", async () => {
@@ -388,9 +388,9 @@ describe("the round 7 tool fixes", () => {
         assert.deepEqual(await buttonTexts(visit), ["A", "B", "C"], "only the nodes, each by its text");
         assert.equal(await typedBox(visit).count(), 0, "no typed box beside the buttons");
         assert.equal(await visit.getByText("[node id]", {exact: true}).count(), 0, "no bracket words");
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.join() === "b");
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "b");
         await visit.getByRole("button", {name: "B", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["b"], "one node: the second choice replaces the first");
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["b"], "one node: the second choice replaces the first");
         assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["A", "B", "C"], "frontier: nodes only");
         assert.deepEqual(await targetButtons(eventOf(3, 1)).evaluateAll((list) => list.map((button) => button.textContent)), ["A → B", "A → C"], "explore: lines only, each by the two nodes it joins");
         assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["A", "B", "C", "A → B", "A → C"], "show may name a node or a line");
@@ -403,9 +403,9 @@ describe("the round 7 tool fixes", () => {
         assert.deepEqual(await buttonTexts(head), ["first page", "add search box", "rename menu", "rename menu again", "keep both names"],
                          "commits only, each by its message, no branch name");
         assert.equal(await typedBox(head).count(), 0);
-        const headSaved = waitForSave(page, (scene) => scene.beats[0].events[3].targets.join() === "c2");
+        const headSaved = waitForSave(page, (scene) => scene.animations[0].events[3].targets.join() === "c2");
         await head.getByRole("button", {name: "add search box", exact: true}).click();
-        assert.deepEqual((await headSaved).beats[0].events[3].targets, ["c2"], "HEAD stands on one commit");
+        assert.deepEqual((await headSaved).animations[0].events[3].targets, ["c2"], "HEAD stands on one commit");
         assert.deepEqual(await targetButtons(eventOf(1, 1)).evaluateAll((list) => list.map((button) => button.title)), ["c1", "c2", "c3", "c4", "c5"],
                          "show offers the commits, the ids in the tooltips");
 
@@ -414,9 +414,9 @@ describe("the round 7 tool fixes", () => {
         const turn = eventOf(2, 1);
         await targetButtons(turn).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await buttonTexts(turn), ["Frankfurt", "Tokyo"], "places only, each by its name");
-        const turnSaved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.join() === "fra");
+        const turnSaved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "fra");
         await turn.getByRole("button", {name: "Frankfurt", exact: true}).click();
-        assert.deepEqual((await turnSaved).beats[1].events[0].targets, ["fra"], "the globe turns to one place");
+        assert.deepEqual((await turnSaved).animations[1].events[0].targets, ["fra"], "the globe turns to one place");
         assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["Frankfurt", "Tokyo"], "mark: places only");
         assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["flight"], "arc: the arc, by its id");
         assert.equal(await typedBox(turn).count(), 0);
@@ -471,7 +471,7 @@ describe("the round 7 tool fixes", () => {
 
         const barsFolder = await makeToolProject(page, `Bars ${size.name}`, "gauge", (scene) => {
           scene.data = {kind: "bars", min: 0, max: 100, unit: "%", bars: [{id: "disk", label: "Disk"}, {id: "net", label: "Network"}]};
-          scene.beats = [{words: "", mood: "calm", events: [{action: "show"}, {action: "set", targets: ["disk", 35]}]},
+          scene.animations = [{words: "", mood: "calm", events: [{action: "show"}, {action: "set", targets: ["disk", 35]}]},
                          {words: "", mood: "calm", events: [{action: "highlight", targets: ["net"]}]}];
           return scene;
         });
@@ -481,12 +481,12 @@ describe("the round 7 tool fixes", () => {
         assert.equal(await typedBox(barSet).inputValue(), "disk, 35");
         assert.equal(await targetButtons(barSet).count(), 0, "a typed pair: no bar button");
         assert.deepEqual(await buttonTexts(eventOf(2, 1)), ["Disk", "Network"], "highlight offers the bars by their names");
-        const highlighted = waitForSave(page, (scene) => scene.beats[1].events[0].targets.join() === "net,disk");
+        const highlighted = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "net,disk");
         await eventOf(2, 1).getByRole("button", {name: "Disk", exact: true}).click();
-        assert.deepEqual((await highlighted).beats[1].events[0].targets, ["net", "disk"]);
+        assert.deepEqual((await highlighted).animations[1].events[0].targets, ["net", "disk"]);
         const backToDial = waitForSave(page, (scene) => scene.data.kind === "dial");
         await details.getByLabel("Dial or bars", {exact: true}).selectOption("dial");
-        assert.deepEqual((await backToDial).beats.flatMap((beat) => beat.events.map((event) => event.action)), ["show", "set"], "highlight goes with the bars");
+        assert.deepEqual((await backToDial).animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "set"], "highlight goes with the bars");
       });
 
       test("a new place, node or commit starts with a name and a new bar starts red defect", async () => {

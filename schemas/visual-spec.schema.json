@@ -1,5 +1,26 @@
 {
   "$defs": {
+    "AnimationEvents": {
+      "properties": {
+        "animation": {
+          "description": "the animation number, from 1, as numbered in the request",
+          "title": "Animation",
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/SpecEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "animation"
+      ],
+      "title": "AnimationEvents",
+      "type": "object"
+    },
     "BarChartSpec": {
       "properties": {
         "bars": {
@@ -52,27 +73,6 @@
         "amount"
       ],
       "title": "BarSpec",
-      "type": "object"
-    },
-    "BeatEvents": {
-      "properties": {
-        "beat": {
-          "description": "the beat number, from 1, as numbered in the request",
-          "title": "Beat",
-          "type": "integer"
-        },
-        "events": {
-          "items": {
-            "$ref": "#/$defs/SpecEvent"
-          },
-          "title": "Events",
-          "type": "array"
-        }
-      },
-      "required": [
-        "beat"
-      ],
-      "title": "BeatEvents",
       "type": "object"
     },
     "BigNumberSpec": {
@@ -813,7 +813,7 @@
             }
           ],
           "default": null,
-          "description": "how long the animation takes; the beat's time decides",
+          "description": "how long the motion takes; the animation's time decides",
           "title": "Seconds"
         },
         "step": {
@@ -839,7 +839,7 @@
             }
           ],
           "default": null,
-          "description": "optional: when the event starts, as a share of its beat's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the beat's events are spread evenly in their order",
+          "description": "optional: when the event starts, as a share of its animation's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the animation's events are spread evenly in their order",
           "title": "At"
         },
         "until": {
@@ -853,7 +853,7 @@
             }
           ],
           "default": null,
-          "description": "chalkboard `mark`: the number of the beat at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
+          "description": "chalkboard `mark`: the number of the animation at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
           "title": "Until"
         },
         "trace": {
@@ -947,7 +947,7 @@
         },
         "image_prompt": {
           "default": "",
-          "description": "optional: one sentence for a generated picture that fills the frame from the first beat, with the title coming after it (the video's opening)",
+          "description": "optional: one sentence for a generated picture that fills the frame from the first animation, with the title coming after it (the video's opening)",
           "title": "Image Prompt",
           "type": "string"
         },
@@ -1271,18 +1271,18 @@
       "description": "a web template (linked_list, globe, ...): the scene's data, in the shape its catalogue entry gives",
       "title": "Web Data"
     },
-    "beats": {
+    "animations": {
       "items": {
-        "$ref": "#/$defs/BeatEvents"
+        "$ref": "#/$defs/AnimationEvents"
       },
-      "title": "Beats",
+      "title": "Animations",
       "type": "array"
     }
   },
   "required": [
     "template",
     "header",
-    "beats"
+    "animations"
   ],
   "title": "VisualSpec",
   "type": "object"

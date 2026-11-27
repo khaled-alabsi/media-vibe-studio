@@ -1,4 +1,4 @@
-"""English spoken by Kokoro for the tests that speak real English beats: the default Chatterbox would load a speech
+"""English spoken by Kokoro for the tests that speak real English animations: the default Chatterbox would load a speech
 model onto the graphics card."""
 
 from __future__ import annotations

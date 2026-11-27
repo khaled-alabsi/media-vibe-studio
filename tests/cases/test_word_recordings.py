@@ -81,7 +81,7 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
         harness.check("Kerstin's single words have a speaker by default",
                       config.settings.narration.word_speakers.get("de_DE-kerstin-low") == "Natschoba",
                       str(config.settings.narration.word_speakers))
-        spoken = tts_service.speak_beat(text="„Wir!“", language="de", voice="de_DE-kerstin-low")
+        spoken = tts_service.speak_animation(text="„Wir!“", language="de", voice="de_DE-kerstin-low")
         samples, rate = soundfile.read(spoken)
         harness.check("the word is the recording, its silence trimmed, at its peak",
                       rate == 44100 and 0.3 < len(samples) / rate < 0.55
@@ -94,17 +94,17 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
                       str(credit_dict))
 
         asked_count = len(fake_commons.url_list)
-        tts_service.speak_beat(text="wir", language="de", voice="de_DE-kerstin-low")
+        tts_service.speak_animation(text="wir", language="de", voice="de_DE-kerstin-low")
         harness.check("a word fetched once is never fetched again", len(fake_commons.url_list) == asked_count,
                       str(fake_commons.url_list))
 
-        tts_service.speak_beat(text="Wir sind hier.", language="de", voice="de_DE-kerstin-low")
-        tts_service.speak_beat(text="Ihr!", language="de", voice="de_DE-kerstin-low")
-        tts_service.speak_beat(text="Wir!", language="de", voice="de_DE-thorsten-medium")
+        tts_service.speak_animation(text="Wir sind hier.", language="de", voice="de_DE-kerstin-low")
+        tts_service.speak_animation(text="Ihr!", language="de", voice="de_DE-kerstin-low")
+        tts_service.speak_animation(text="Wir!", language="de", voice="de_DE-thorsten-medium")
         harness.check("a sentence, a word she never recorded and a voice with no speaker are spoken by the voice",
                       fake_piper.text_list == ["Wir sind hier.", "Ihr!", "Wir!"], str(fake_piper.text_list))
         asked_count = len(fake_commons.url_list)
-        tts_service.speak_beat(text="Ihr?", language="de", voice="de_DE-kerstin-low")
+        tts_service.speak_animation(text="Ihr?", language="de", voice="de_DE-kerstin-low")
         harness.check("a word she never recorded is not asked for again", len(fake_commons.url_list) == asked_count,
                       str(fake_commons.url_list))
     finally:

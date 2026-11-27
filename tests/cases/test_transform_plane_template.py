@@ -32,7 +32,7 @@ MAX_FLOOR_LINES_3D = 10                                       # the 3D floor pat
 BACK_EDGE_COUNT = 3                                           # the edges of a cube that lie behind it
 MAX_BACK_EDGE_OPACITY = 0.4                                   # and are drawn at most this strong
 MIN_TALL_TEXT_PX = config.settings.render.min_text_px         # a word of the tall frame is at least this high, in pixels
-MOVE_START_S = 3.0                                            # the probe's second beat starts here
+MOVE_START_S = 3.0                                            # the probe's second animation starts here
 MOVE_SECONDS = 2.0
 MIXED_MATRIX = [2, 1, 0, 1]                                   # [[2, 1], [0, 1]], row by row: not symmetric, eigenvalues 2 (along x) and 1 (along y = -x)
 SYMMETRIC_MATRIX = [1.75, 1.25, 1.25, 1.75]                   # eigenvalues 3 and 0.5
@@ -97,31 +97,31 @@ SPACE_EVENTS = [(1, {"action": "show", "targets": ["cube"]}), (2, {"action": "st
 
 
 def _fixture_scene(name: str) -> tuple[dict, list[tuple[int, dict]]]:
-    """Give me an example scene's data and its events, the beats spread over the probe's three."""
+    """Give me an example scene's data and its events, the animations spread over the probe's three."""
 
     scene = json.loads((FIXTURE_DIR / f"{name}.json").read_text(encoding="utf-8"))
-    beat_count = len(scene["beats"])
-    event_list = [(min(3, (event["beat"] - 1) * 3 // beat_count + 1), {key: value for key, value in event.items() if key != "beat"})
+    animation_count = len(scene["animations"])
+    event_list = [(min(3, (event["animation"] - 1) * 3 // animation_count + 1), {key: value for key, value in event.items() if key != "animation"})
                   for event in scene["events"]]
 
     return scene["data"], event_list
 
 
 def _long_case(name: str, script: str) -> dict:
-    """Give me one case for the example scene `name`, played at its own pace: each beat as long as the example says, not
-    squeezed into the probe's three beats of three seconds."""
+    """Give me one case for the example scene `name`, played at its own pace: each animation as long as the example says, not
+    squeezed into the probe's three animations of three seconds."""
 
     scene = json.loads((FIXTURE_DIR / f"{name}.json").read_text(encoding="utf-8"))
-    beat_list, start = [], 0.0
-    for number, length in enumerate(scene["beats"], 1):
-        beat_list.append({"index": number, "start": start, "end": start + length})
+    animation_list, start = [], 0.0
+    for number, length in enumerate(scene["animations"], 1):
+        animation_list.append({"index": number, "start": start, "end": start + length})
         start += length
     spec = {"template": "transform_plane", "header": "Round 19", "web_data": scene["data"],
-            "beats": [{"beat": beat["index"], "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                         for event in scene["events"] if event["beat"] == beat["index"]]} for beat in beat_list
-                      if any(event["beat"] == beat["index"] for event in scene["events"])]}
+            "animations": [{"animation": animation["index"], "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                         for event in scene["events"] if event["animation"] == animation["index"]]} for animation in animation_list
+                      if any(event["animation"] == animation["index"] for event in scene["events"])]}
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-round19", "duration": start + 0.6, "beats": beat_list}, page_probe.WIDE, 15)
+        VisualSpec.model_validate(spec), {"slug": "s01-round19", "duration": start + 0.6, "animations": animation_list}, page_probe.WIDE, 15)
     harness.check(f"the example {name} compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     case = page_probe.make_case("transform_plane", *_fixture_scene(name), script, 0.3)   # the style and the page; the timeline is replaced below
     case["timeline"] = event_timing.place_event_starts(timeline=timeline) if timeline else timeline
@@ -185,7 +185,7 @@ def test_the_eight_example_scenes_and_the_contracts_example_pass_the_contract():
 
 def test_an_action_the_tool_lacks_and_data_of_the_wrong_shape_are_refused_by_the_contract():
     report = ValidationReport(subject="transform_plane")
-    web_template_contract_service.check_scene("transform_plane", RICH_DATA, [{"beat": 1, "action": "spin", "targets": ["f"]}], report)
+    web_template_contract_service.check_scene("transform_plane", RICH_DATA, [{"animation": 1, "action": "spin", "targets": ["f"]}], report)
     harness.check("an action the tool lacks is a finding", not report.ok, "no finding")
     report = ValidationReport(subject="transform_plane")
     web_template_contract_service.check_scene("transform_plane", {"dimension": "4d"}, [], report)

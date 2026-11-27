@@ -1,10 +1,10 @@
-// The project's scenes and beats changed by the editor's buttons. Every function takes a project or a scene and gives
+// The project's scenes and animations changed by the editor's buttons. Every function takes a project or a scene and gives
 // back a new one, never changing what it was given, so the page can save and show each version.
-import {collectBeatNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
+import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
 
-export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/beat_timing_service.py: the voice's median pace
-export const BEAT_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two beats
-export const EMPTY_BEAT_SECONDS = 2.0;   // copy of the same file: a beat with no words yet
+export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
+export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
+export const EMPTY_ANIMATION_SECONDS = 2.0;   // copy of the same file: an animation with no words yet
 export const MAX_TITLE_CHARS = 48;       // d2v's MAX_HEADER_CHARS: a scene's title fits the top-left corner
 
 export function countWords(text) {
@@ -12,19 +12,19 @@ export function countWords(text) {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-// Give me a beat's spoken seconds, at the pace the voice speaks.
-export function estimateBeatSeconds(beat) {
-  const wordCount = countWords(beat.words);
-  return wordCount ? wordCount / WORDS_PER_SECOND : EMPTY_BEAT_SECONDS;
+// Give me an animation's spoken seconds, at the pace the voice speaks.
+export function estimateAnimationSeconds(animation) {
+  const wordCount = countWords(animation.words);
+  return wordCount ? wordCount / WORDS_PER_SECOND : EMPTY_ANIMATION_SECONDS;
 }
 
-// Give me a scene's length in seconds: its beats and the pause after each.
+// Give me a scene's length in seconds: its animations and the pause after each.
 export function estimateSceneSeconds(scene) {
   let seconds = 0;
-  for (const beat of scene.beats) {
-    seconds += estimateBeatSeconds(beat) + BEAT_GAP_SECONDS;
+  for (const animation of scene.animations) {
+    seconds += estimateAnimationSeconds(animation) + ANIMATION_GAP_SECONDS;
   }
-  return scene.beats.length ? seconds : EMPTY_BEAT_SECONDS;
+  return scene.animations.length ? seconds : EMPTY_ANIMATION_SECONDS;
 }
 
 // Give me the whole video's length in seconds.
@@ -81,22 +81,22 @@ function deepCopy(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-// Give me the beats' events of a template's example, beat by beat: [[events of beat 1], [events of beat 2], ...]. The beats of the
-// example's own data count too (a move or a scenery whose field is a `beat_number`): a scene starts with every beat its data names.
+// Give me the animations' events of a template's example, animation by animation: [[events of animation 1], [events of animation 2], ...]. The animations of the
+// example's own data count too (a move or a scenery whose field is a `animation_number`): a scene starts with every animation its data names.
 export function groupExampleEvents(entry) {
-  const eventsByBeat = [];
+  const eventsByAnimation = [];
   for (const event of entry.example.events || []) {
-    const {beat, ...rest} = event;
-    while (eventsByBeat.length < beat) {
-      eventsByBeat.push([]);
+    const {animation, ...rest} = event;
+    while (eventsByAnimation.length < animation) {
+      eventsByAnimation.push([]);
     }
-    eventsByBeat[beat - 1].push(rest);
+    eventsByAnimation[animation - 1].push(rest);
   }
-  const namedBeatCount = Math.max(0, ...collectBeatNumbers(entry.dataSchema, entry.example.data));
-  while (eventsByBeat.length < namedBeatCount) {
-    eventsByBeat.push([]);
+  const namedAnimationCount = Math.max(0, ...collectAnimationNumbers(entry.dataSchema, entry.example.data));
+  while (eventsByAnimation.length < namedAnimationCount) {
+    eventsByAnimation.push([]);
   }
-  return eventsByBeat.length ? eventsByBeat : [[]];
+  return eventsByAnimation.length ? eventsByAnimation : [[]];
 }
 
 // Give me a tool's example data for the project's frame (`resolution`, [width, height]): the places the tool writes for the wide frame
@@ -107,8 +107,8 @@ export function copyExampleData(entry, resolution) {
 
 // Give me a new scene drawn with one tool, filled with the tool's own example, so it shows something at once.
 export function buildSceneFromTemplate(entry, sceneId, title, resolution) {
-  const beats = groupExampleEvents(entry).map((events) => ({words: "", mood: "calm", events}));
-  return {id: sceneId, title, template: entry.name, data: copyExampleData(entry, resolution), beats,
+  const animations = groupExampleEvents(entry).map((events) => ({words: "", mood: "calm", events}));
+  return {id: sceneId, title, template: entry.name, data: copyExampleData(entry, resolution), animations,
           avatar: {shape: "none", corner: "top-right", size: "small"}};
 }
 
@@ -143,18 +143,18 @@ export function carryAvatar(scene) {
 // Give me the scene drawn with another tool: the tool's example data and actions, the scene's words and moods kept. A scene still
 // named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given).
 export function changeSceneTemplate(scene, entry, resolution, project = null) {
-  const eventsByBeat = groupExampleEvents(entry);
-  const lastSpokenBeatCount = scene.beats.findLastIndex((beat) => beat.words.trim() !== "") + 1;   // an old empty beat past the new tool's beats is dropped
-  const beatCount = Math.max(lastSpokenBeatCount, eventsByBeat.length);
-  const beats = [];
-  for (let index = 0; index < beatCount; index += 1) {
-    const oldBeat = scene.beats[index] || {words: "", mood: "calm"};
-    beats.push({words: oldBeat.words, mood: oldBeat.mood, events: deepCopy(eventsByBeat[index] || [])});
+  const eventsByAnimation = groupExampleEvents(entry);
+  const lastSpokenAnimationCount = scene.animations.findLastIndex((animation) => animation.words.trim() !== "") + 1;   // an old empty animation past the new tool's animations is dropped
+  const animationCount = Math.max(lastSpokenAnimationCount, eventsByAnimation.length);
+  const animations = [];
+  for (let index = 0; index < animationCount; index += 1) {
+    const oldAnimation = scene.animations[index] || {words: "", mood: "calm"};
+    animations.push({words: oldAnimation.words, mood: oldAnimation.mood, events: deepCopy(eventsByAnimation[index] || [])});
   }
   const title = scene.titleIsDefault
     ? makeDefaultSceneTitle(entry, project ? project.scenes.filter((other) => other.id !== scene.id) : [])
     : scene.title;
-  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), beats};
+  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), animations};
 }
 
 // Add a scene after the one at `afterIndex`; give me the project and the new scene's place. The scene is named by its tool, takes the
@@ -224,27 +224,27 @@ export function replaceScene(project, index, scene) {
   return {...project, scenes};
 }
 
-export function addBeat(scene) {
-  return {...scene, beats: [...scene.beats, {words: "", mood: "calm", events: []}]};
+export function addAnimation(scene) {
+  return {...scene, animations: [...scene.animations, {words: "", mood: "calm", events: []}]};
 }
 
-export function removeBeat(scene, beatIndex) {
-  if (scene.beats.length === 1) {
+export function removeAnimation(scene, animationIndex) {
+  if (scene.animations.length === 1) {
     return scene;
   }
-  return {...scene, beats: scene.beats.filter((_, place) => place !== beatIndex)};
+  return {...scene, animations: scene.animations.filter((_, place) => place !== animationIndex)};
 }
 
-export function replaceBeat(scene, beatIndex, beat) {
-  const beats = [...scene.beats];
-  beats[beatIndex] = beat;
-  return {...scene, beats};
+export function replaceAnimation(scene, animationIndex, animation) {
+  const animations = [...scene.animations];
+  animations[animationIndex] = animation;
+  return {...scene, animations};
 }
 
-// Give me the scene with the model's draft sentences put into its beats, one each; a sentence whose beat is gone (the
-// owner removed it after the draft was written) is left out, so no beat appears with no mood and no actions.
+// Give me the scene with the model's draft sentences put into its animations, one each; a sentence whose animation is gone (the
+// owner removed it after the draft was written) is left out, so no animation appears with no mood and no actions.
 export function applyDraftWords(scene, draft) {
-  return {...scene, beats: scene.beats.map((beat, index) => (index < draft.length ? {...beat, words: draft[index]} : beat))};
+  return {...scene, animations: scene.animations.map((animation, index) => (index < draft.length ? {...animation, words: draft[index]} : animation))};
 }
 
 const PLAIN_ID_PATH =/^[A-Za-z_]\w*(\[\]|\{\})?(\.{1,2}[A-Za-z_]\w*(\[\]|\{\})?)*$/;
@@ -369,9 +369,9 @@ export function makeFreeId(usedIdList, base) {
 // Give me the scene's events with `change` applied to each target of every event `isAffected` accepts (every event when
 // it is left out); an event left with no target is dropped, one that named none stays.
 export function changeEventTargets(scene, change, isAffected = () => true) {
-  const beatList = scene.beats.map((beat) => {
+  const animationList = scene.animations.map((animation) => {
     const eventList = [];
-    for (const event of beat.events || []) {
+    for (const event of animation.events || []) {
       if (!Array.isArray(event.targets) || !isAffected(event)) {
         eventList.push(event);
         continue;
@@ -381,9 +381,9 @@ export function changeEventTargets(scene, change, isAffected = () => true) {
         eventList.push({...event, targets: targetList});
       }
     }
-    return {...beat, events: eventList};
+    return {...animation, events: eventList};
   });
-  return {...scene, beats: beatList};
+  return {...scene, animations: animationList};
 }
 
 // What a tool's form reads from the tool's contract: the actions of the card's kind, the list ids a rename must follow,
@@ -464,10 +464,10 @@ export function listOfferedActions(entry, data) {
 export function dropUnofferedEvents(entry, scene) {
   const offeredSet = new Set(listOfferedActions(entry, scene.data));
   const isUnoffered = (event) => Object.hasOwn(entry.actions || {}, event.action) && !offeredSet.has(event.action);
-  if (!scene.beats.some((beat) => (beat.events || []).some(isUnoffered))) {
+  if (!scene.animations.some((animation) => (animation.events || []).some(isUnoffered))) {
     return scene;
   }
-  return {...scene, beats: scene.beats.map((beat) => ({...beat, events: (beat.events || []).filter((event) => !isUnoffered(event))}))};
+  return {...scene, animations: scene.animations.map((animation) => ({...animation, events: (animation.events || []).filter((event) => !isUnoffered(event))}))};
 }
 
 // Does some action's choice of cells (`target_cells`) take its rows or its columns from the list at `idPath`?

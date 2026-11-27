@@ -61,35 +61,35 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // Objects (pictures, drawn SVG pieces, cut-outs) that move about the frame: in from outside, along a curve, many at
-  // once or one after another, bobbing, shaking, growing, hopping, saying a word. A move is data tied to a beat, so new
+  // once or one after another, bobbing, shaking, growing, hopping, saying a word. A move is data tied to an animation, so new
   // moves are appended to the list without touching the ones before.
   // data: {background?: {color} or {top, bottom, ground, ground_y},
-  //        sceneries?: [{src, beat, zoom?: "in"|"out"|"none"}]   pictures behind the objects; each fades in at its
-  //                                                              beat over the one before, the same objects stay
+  //        sceneries?: [{src, animation, zoom?: "in"|"out"|"none"}]   pictures behind the objects; each fades in at its
+  //                                                              animation over the one before, the same objects stay
   //        look?: "clean" | "sticker" | "paper"   sticker: a white outline and a shadow round every object; paper:
   //                                               that, the pictures faded like print, and moves in stop-motion steps
   //        objects: [{id, src, width, height, x, y, label?, visible?: false,       x, y: the object's centre at the start
-  //                   props?: [{src, on, beat?, scale?}]}]   a comic prop the object wears from `beat` on, at a spot:
+  //                   props?: [{src, on, animation?, scale?}]}]   a comic prop the object wears from `animation` on, at a spot:
   //                   head (sits on top), above (floats over it), eyes, nose, body (the object becomes the head on
   //                   it), behind, beside, under; it pops on and moves with the object
-  //        moves: [{object: id or [ids], beat, kind?: "move", to?: [x, y], from?: [x, y], via?: [[x, y], ...],
+  //        moves: [{object: id or [ids], animation, kind?: "move", to?: [x, y], from?: [x, y], via?: [[x, y], ...],
   //                 scale?, rotate?, start?: 0..1, length?: 0..1, ease?: "smooth"|"linear"|"bounce"|"spring",
   //                 stagger?: seconds, text?: "for say", trail?: true}]}
   //        kind: move (to a place; `from` makes it enter from there; `via` bends the path through points),
   //              hop (to a place in small jumps, squashing as it lands: only for a thing that really jumps, a frog or a
   //              ball, never a person, who `appear`s in place or `move`s along the ground), say (a speech bubble with `text` above it),
   //              think (a cloud with circles down to the head, holding `text`, a picture `src` or both), appear, vanish, bob (up and down), shake (side to side), pulse (grows and back), spin (one turn)
-  //        trail: a move or a hop leaves a dotted line behind it, drawn as the object goes and gone after its beat
+  //        trail: a move or a hop leaves a dotted line behind it, drawn as the object goes and gone after its animation
   //        faces?: "right" (the default: every library picture faces right) | "left" | "none": the way
   //        the picture's front points; a move or a hop that goes the other way mirrors the picture, and one that goes
   //        back turns it again, so nobody walks backwards; "none" never mirrors (a sign, a word, a round thing)
   //        a name sits under what its picture shows, travels with it, and fades while its thing is inside a bigger
   //        thing that shows (a drop in the sea), coming back when it leaves
-  //        start and length are shares of the beat: start 0.5 begins halfway through it; length 1 lasts the beat
-  // events: show       targets: object ids that appear in place at the beat; none shows every object
+  //        start and length are shares of the animation: start 0.5 begins halfway through it; length 1 lasts the animation
+  // events: show       targets: object ids that appear in place at the animation; none shows every object
   //                    seconds?: how long one object takes to fade in (0.4); step?: the gap between two objects (0.15)
   //         highlight  targets: object ids that glow; the ones lit before go back; seconds?: how long it takes (0.3)
-  //         (a move's own timing is `start`, `length` and `stagger` on the move, shares of its beat)
+  //         (a move's own timing is `start`, `length` and `stagger` on the move, shares of its animation)
   gsap.registerPlugin(MotionPathPlugin);
   const EASES = {smooth: "power2.inOut", linear: "none", bounce: "bounce.out", spring: "back.out(1.7)"};
   const MARGIN = 40;                        // an object's centre must end at least this far inside the frame
@@ -178,7 +178,7 @@
   // or the soil): its name fades out over this depth, since the bigger picture covered it while it stood there
   const INSIDE_FADE_PX = 60;
   const REST_BEFORE_MOVE_S = 0.05;          // the layout is measured this long before a move starts
-  const TRAIL_FADE_S = 0.5;                // a trail fades out over this, from the end of its move's beat
+  const TRAIL_FADE_S = 0.5;                // a trail fades out over this, from the end of its move's animation
   const MIN_TURN_PX = 8;                    // a move this short sideways (up, down) never turns the picture
   const TURN_S = 0.2;                       // a picture turns round over this, as its move starts
   const STEPS_PER_SECOND = 8;             // the paper look moves in this many still steps a second, like stop-motion
@@ -225,13 +225,13 @@
     const look = data.look || "clean";
     document.body.dataset.look = look;
     document.body.dataset.scenery = String((data.sceneries || []).length > 0);
-    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
-    const beatOf = (beatIndex) => {
-      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
-      if (!beat) {
-        throw new Error(`a move or a scenery names beat ${beatIndex}, which the timeline does not have`);
+    const sceneEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+    const animationOf = (animationIndex) => {
+      const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
+      if (!animation) {
+        throw new Error(`a move or a scenery names animation ${animationIndex}, which the timeline does not have`);
       }
-      return beat;
+      return animation;
     };
 
     // 1. The background: one colour, or a sky and a ground; then the pictures behind the objects, one after another.
@@ -260,7 +260,7 @@
       root.setProperty("--text-muted", DARK_TEXT_MUTED);
       root.setProperty("--background", background.top || background.color);
     }
-    const sceneryList = [...(data.sceneries || [])].sort((one, other) => one.beat - other.beat);
+    const sceneryList = [...(data.sceneries || [])].sort((one, other) => one.animation - other.animation);
     sceneryList.forEach((scenery, order) => {
       const picture = document.createElement("img");
       picture.className = "scenery";
@@ -269,8 +269,8 @@
         picture.style.filter = "saturate(0.55) sepia(0.3) contrast(0.95) brightness(1.03)";
       }
       document.getElementById("sceneries").appendChild(picture);
-      const from = order === 0 ? 0 : beatOf(scenery.beat).start;
-      const until = order + 1 < sceneryList.length ? beatOf(sceneryList[order + 1].beat).start + SCENERY_FADE_S : sceneEnd;
+      const from = order === 0 ? 0 : animationOf(scenery.animation).start;
+      const until = order + 1 < sceneryList.length ? animationOf(sceneryList[order + 1].animation).start + SCENERY_FADE_S : sceneEnd;
       masterTimeline.to(picture, {opacity: 1, duration: order === 0 ? 0.4 : SCENERY_FADE_S}, from);
       const zoom = scenery.zoom || "in";
       if (zoom !== "none") {
@@ -384,7 +384,7 @@
         kit.registerMover(`${item.id}:prop:${wornList.length}`, wear, ownTextIds);
         gsap.set(wear, {xPercent: spot.shift[0], yPercent: spot.shift[1], opacity: 0, scale: 0.3});
         masterTimeline.to(wear, {opacity: 1, scale: 1, duration: 0.45, ease: EASES.spring},
-                          prop.beat ? beatOf(prop.beat).start + 0.2 : 0);
+                          prop.animation ? animationOf(prop.animation).start + 0.2 : 0);
       }
     }
     await Promise.all([...objects.values()].map((object) => object.picture)
@@ -465,7 +465,7 @@
     const SVG_NS = "http://www.w3.org/2000/svg";
     // a dotted line that grows behind the mover, along the same path and with the same ease, so it never shows where
     // the mover has not been yet (the whole line faded in at the move's start, and stood above a rising drop); it fades
-    // out once its move's beat ends, so it does not run through the names drawn later
+    // out once its move's animation ends, so it does not run through the names drawn later
     const drawTrail = ({points, isCurved, at, seconds, ease, fadeAt}) => {
       const pointList = points.map(([x, y]) => ({x, y}));
       const pathText = isCurved
@@ -514,8 +514,8 @@
 
     // 3. The moves, in list order; each object's place is tracked, so a later move starts where the last one ended.
     for (const move of data.moves || []) {
-      const beat = beatOf(move.beat);
-      const beatLength = beat.end - beat.start;
+      const animation = animationOf(move.animation);
+      const animationLength = animation.end - animation.start;
       const startShare = Math.max(0, Math.min(1, move.start ?? 0));
       const lengthShare = Math.max(0.05, Math.min(1 - startShare, move.length ?? (1 - startShare) * 0.9));
       const ease = EASES[move.ease || "smooth"] || EASES.smooth;
@@ -523,12 +523,12 @@
       const kind = move.kind || "move";
       ids.forEach((objectId, order) => {
         const object = objectAt(objectId);
-        const at = beat.start + startShare * beatLength + order * (move.stagger ?? 0);
-        const seconds = lengthShare * beatLength;
+        const at = animation.start + startShare * animationLength + order * (move.stagger ?? 0);
+        const seconds = lengthShare * animationLength;
         // the layout is measured where the object stands still, just before this move and where it ends: a packet's
         // name stood on the server's picture between appearing and moving off, and no check looked
-        kit.addLayoutMoment(beat.index, Math.max(0, at - REST_BEFORE_MOVE_S));
-        kit.addLayoutMoment(beat.index, Math.min(sceneEnd, at + seconds));
+        kit.addLayoutMoment(animation.index, Math.max(0, at - REST_BEFORE_MOVE_S));
+        kit.addLayoutMoment(animation.index, Math.min(sceneEnd, at + seconds));
         const element = object.element;
         if (kind === "move" || kind === "hop") {
           const target = move.to || object.place;
@@ -553,7 +553,7 @@
             // a hop covers its path at an even pace, a move with its own ease; the paper look in its stop-motion steps
             drawTrail({points: [start, ...(move.via || []), target], isCurved: kind === "move" && (move.via || []).length > 0,
                        at, seconds, ease: kind === "hop" ? stepEase("none", seconds) : stepEase(ease, seconds),
-                       fadeAt: Math.max(beat.end, at + seconds)});
+                       fadeAt: Math.max(animation.end, at + seconds)});
           }
           if (kind === "hop") {
             const hops = Math.max(2, Math.round(seconds / HOP_SECONDS));
@@ -606,7 +606,7 @@
             bubble.style.setProperty("--tail", `${tail}px`);
           }
           kit.registerText(`say:${objectId}:${object.bubbles}`, bubble);
-          // a bubble shows for a moment inside a beat, so the beat-end check never saw one over a name; it is
+          // a bubble shows for a moment inside an animation, so the animation-end check never saw one over a name; it is
           // sampled with the moving pictures, and covers no text of its own object
           kit.registerMover(`say:${objectId}:${object.bubbles}`, bubble, object.ownTextIds);
           masterTimeline.fromTo(bubble, {opacity: 0, scale: 0.5}, {opacity: 1, scale: 1, duration: 0.3, ease: EASES.spring},
@@ -681,7 +681,7 @@
             kit.registerText(`label:${objectId}:${object.labelChanges}`, next);
             object.ownTextIds.push(`label:${objectId}:${object.labelChanges}`);   // it travels with its picture
             // fromTo with both ends named: a plain `to` took its start from whatever the page showed when the timeline
-            // was first rendered, and the new label showed from the first beat, over the old one
+            // was first rendered, and the new label showed from the first animation, over the old one
             masterTimeline.fromTo(old, {autoAlpha: 1}, {autoAlpha: 0, duration: 0.25}, at);
             masterTimeline.fromTo(next, {autoAlpha: 0}, {autoAlpha: 1, duration: 0.25}, at);
             // `object.label` stays the first one: the events that show and hide a name still act on it

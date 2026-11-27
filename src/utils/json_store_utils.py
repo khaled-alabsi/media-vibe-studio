@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import retired_names_service
+
 
 def format_utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -43,4 +45,6 @@ def write_json(path: Path,
 
 
 def read_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    """A saved file's JSON, with any retired key (an older run's or project's) renamed to its new name."""
+
+    return retired_names_service.upgrade_retired_names(json.loads(path.read_text(encoding="utf-8")))

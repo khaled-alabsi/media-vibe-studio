@@ -47,17 +47,17 @@ FAST_FORWARD_AND_CONFLICT = {"branches": ["main", "feature", "colleague"],
                                          {"id": "m2", "branch": "main", "message": "title says Hi", "parents": ["f2"]},
                                          {"id": "m3", "branch": "main", "message": "keep Hello",
                                           "parents": ["m2", "o1"]}]}
-FOUR_BEATS = [{"index": index + 1, "start": index * 3.0, "end": index * 3.0 + 2.6} for index in range(4)]
+FOUR_ANIMATIONS = [{"index": index + 1, "start": index * 3.0, "end": index * 3.0 + 2.6} for index in range(4)]
 
 
 def _render(spec: dict,
-            beats: list[dict],
+            animations: list[dict],
             canvas: tuple[int, int] = (1920, 1080)) -> Path:
     """Compile and render a git_history scene at `canvas` through the program's own steps, and give me its folder."""
 
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-git", "duration": beats[-1]["end"] + 0.6,
-                                                                  "beats": beats}, canvas, 15)
+                                                                 {"slug": "s01-git", "duration": animations[-1]["end"] + 0.6,
+                                                                  "animations": animations}, canvas, 15)
     harness.check("the git scene compiles", report.ok, [finding.as_dict() for finding in report.findings])
     scene_dir = Path(tempfile.mkdtemp())
     if not report.ok:
@@ -72,34 +72,34 @@ def _render(spec: dict,
 @lru_cache(maxsize=1)
 def _render_branch_and_merge() -> Path:
     spec = {"template": "git_history", "header": "Your change on its own branch", "web_data": BRANCH_AND_MERGE,
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["m1", "m2", "m3"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["m1", "m2", "m3"]},
                                              {"action": "head", "targets": ["m3"], "at": 0.4},
                                              {"action": "show", "targets": ["b1"], "at": 0.7}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["b2"]}]},
-                      {"beat": 3, "events": [{"action": "show", "targets": ["m4"]}]},
-                      {"beat": 4, "events": [{"action": "show", "targets": ["m5"]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["b2"]}]},
+                      {"animation": 3, "events": [{"action": "show", "targets": ["m4"]}]},
+                      {"animation": 4, "events": [{"action": "show", "targets": ["m5"]},
                                              {"action": "head", "targets": ["m5"], "at": 0.5}]}]}
 
-    return _render(spec=spec, beats=FOUR_BEATS)
+    return _render(spec=spec, animations=FOUR_ANIMATIONS)
 
 
 @lru_cache(maxsize=1)
 def _render_fast_forward_and_conflict() -> Path:
     spec = {"template": "git_history", "header": "A fast-forward, then a clash", "web_data": FAST_FORWARD_AND_CONFLICT,
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["m1"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["m1"]},
                                              {"action": "branch", "targets": ["main", "m1"]},
                                              {"action": "branch", "targets": ["feature", "m1"], "at": 0.5}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["f1", "f2"]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["f1", "f2"]},
                                              {"action": "fast_forward", "targets": ["main", "f2"], "at": 0.6}]},
-                      {"beat": 3, "events": [{"action": "show", "targets": ["o1", "m2"]},
+                      {"animation": 3, "events": [{"action": "show", "targets": ["o1", "m2"]},
                                              {"action": "conflict", "targets": ["m2", "o1"], "at": 0.6}]},
-                      {"beat": 4, "events": [{"action": "show", "targets": ["m3"]}]}]}
+                      {"animation": 4, "events": [{"action": "show", "targets": ["m3"]}]}]}
 
-    return _render(spec=spec, beats=FOUR_BEATS)
+    return _render(spec=spec, animations=FOUR_ANIMATIONS)
 
 
 def _read_snapshots(scene_dir: Path) -> list[dict]:
-    """Give me, per beat's end, the boxes of the texts shown then, by text id."""
+    """Give me, per animation's end, the boxes of the texts shown then, by text id."""
 
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
 
@@ -140,22 +140,22 @@ def _count_pixels_near(frame_path: Path,
 
 
 def test_a_commit_not_shown_yet_draws_no_dot_or_link_defect():
-    # Defect: in round 7's s03, a small purple dot stood where the second branch commit would come, a beat before it
+    # Defect: in round 7's s03, a small purple dot stood where the second branch commit would come, an animation before it
     # was shown: the hidden line to it still drew its round end. Fix: a commit's lines are hidden until it shows.
     scene_dir = _render_branch_and_merge()
     snapshots = _read_snapshots(scene_dir=scene_dir)
     keyframes = sorted((scene_dir / "keyframes").glob("t*.png"))
-    harness.check("one snapshot and one keyframe per beat", len(snapshots) == 4 and len(keyframes) == 4,
+    harness.check("one snapshot and one keyframe per animation", len(snapshots) == 4 and len(keyframes) == 4,
                   f"{len(snapshots)} snapshots, {len(keyframes)} keyframes")
     if len(snapshots) != 4 or len(keyframes) != 4:
         return
     b2_dot = _find_dot_centre(message_box=snapshots[1]["commit:b2"]["box"],
                               lane_name_box=snapshots[1]["branch:login-button"]["box"])
-    harness.check("b2's place shows nothing at beat 1's end, and its dot at beat 2's",
+    harness.check("b2's place shows nothing at animation 1's end, and its dot at animation 2's",
                   _count_drawn_pixels(frame_path=keyframes[0], centre=b2_dot) == 0
                   and _count_drawn_pixels(frame_path=keyframes[1], centre=b2_dot) > 200,
-                  f"beat 1: {_count_drawn_pixels(frame_path=keyframes[0], centre=b2_dot)}, "
-                  f"beat 2: {_count_drawn_pixels(frame_path=keyframes[1], centre=b2_dot)} drawn pixels at {b2_dot}")
+                  f"animation 1: {_count_drawn_pixels(frame_path=keyframes[0], centre=b2_dot)}, "
+                  f"animation 2: {_count_drawn_pixels(frame_path=keyframes[1], centre=b2_dot)} drawn pixels at {b2_dot}")
 
 
 def test_the_graph_fills_the_frame_with_readable_messages_defect():
@@ -185,8 +185,8 @@ def test_a_hyphenated_word_in_a_message_is_never_split_defect():
                                               {"id": "c2", "branch": "main", "message": "fast-forward-merge"},
                                               {"id": "c3", "branch": "main", "message": "release"}]}
     spec = {"template": "git_history", "header": "One word", "web_data": data,
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
-    scene_dir = _render(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 2.4}])
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
+    scene_dir = _render(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 2.4}])
     message = _read_snapshots(scene_dir=scene_dir)[-1].get("commit:c2")
     line_count = round((message["box"][3] - message["box"][1]) / message["lineHeightPx"]) if message else None
     harness.check("the one-word message stands on one line", line_count == 1, str(message))
@@ -198,7 +198,7 @@ def test_a_branch_made_before_its_first_commit_shows_its_name_where_it_starts_de
     # on the commit it starts from, and its lane's name at the left.
     scene_dir = _render_fast_forward_and_conflict()
     first = _read_snapshots(scene_dir=scene_dir)[0]
-    harness.check("at beat 1's end the feature branch's tag and lane name show, and none of its commits",
+    harness.check("at animation 1's end the feature branch's tag and lane name show, and none of its commits",
                   {"tag:feature", "branch:feature", "tag:main"} <= set(first)
                   and not any(text_id in first for text_id in ("commit:f1", "commit:f2")), str(sorted(first)))
     if "tag:feature" not in first or "commit:m1" not in first:
@@ -237,18 +237,18 @@ def test_a_merge_stopped_by_a_conflict_draws_no_merge_commit_until_resolved_defe
     snapshots = _read_snapshots(scene_dir=scene_dir)
     keyframes = sorted((scene_dir / "keyframes").glob("t*.png"))
     third, fourth = snapshots[2], snapshots[3]
-    harness.check("at beat 3's end the conflict mark shows and no merge commit",
+    harness.check("at animation 3's end the conflict mark shows and no merge commit",
                   "conflict:m2+o1" in third and "commit:m3" not in third, str(sorted(third)))
-    harness.check("at beat 4's end the merge commit shows in the mark's column, and the mark is gone",
+    harness.check("at animation 4's end the merge commit shows in the mark's column, and the mark is gone",
                   "commit:m3" in fourth and "conflict:m2+o1" not in fourth
                   and "conflict:m2+o1" in third
                   and abs(_find_centre_x(third["conflict:m2+o1"]["box"]) - _find_centre_x(fourth["commit:m3"]["box"]))
                   < 4, f"{third.get('conflict:m2+o1')}, {fourth.get('commit:m3')}")
     m2_dot = _find_dot_centre(message_box=third["commit:m2"]["box"], lane_name_box=third["branch:main"]["box"])
-    red_by_beat = {beat: _count_pixels_near(frame_path=keyframes[beat - 1], centre=m2_dot, colour=CROSS_OUT_RGB)
-                   for beat in (2, 3, 4)}
+    red_by_animation = {animation: _count_pixels_near(frame_path=keyframes[animation - 1], centre=m2_dot, colour=CROSS_OUT_RGB)
+                   for animation in (2, 3, 4)}
     harness.check("m2 is ringed red while the conflict stands, and not before or after",
-                  red_by_beat[3] > 200 and red_by_beat[2] == 0 and red_by_beat[4] < 20, str(red_by_beat))
+                  red_by_animation[3] > 200 and red_by_animation[2] == 0 and red_by_animation[4] < 20, str(red_by_animation))
 
 
 def test_a_branch_name_moving_on_in_a_tall_frame_never_crosses_a_message_defect():
@@ -258,24 +258,24 @@ def test_a_branch_name_moving_on_in_a_tall_frame_never_crosses_a_message_defect(
     contract = json.loads((config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "git_history.contract.json")
                           .read_text(encoding="utf-8"))
     example = contract["example"]
-    beat_number_list = sorted({event["beat"] for event in example["events"]})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in example["events"] if event["beat"] == number]}
-                      for number in beat_number_list]
-    spec = {"template": "git_history", "header": "Git history", "web_data": example["data"], "beats": beat_spec_list}
-    beats = [{"index": number, "start": 2.0 * (number - 1), "end": 2.0 * number} for number in beat_number_list]
-    scene_dir = _render(spec=spec, beats=beats, canvas=(1080, 1040))
+    animation_number_list = sorted({event["animation"] for event in example["events"]})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in example["events"] if event["animation"] == number]}
+                      for number in animation_number_list]
+    spec = {"template": "git_history", "header": "Git history", "web_data": example["data"], "animations": animation_spec_list}
+    animations = [{"index": number, "start": 2.0 * (number - 1), "end": 2.0 * number} for number in animation_number_list]
+    scene_dir = _render(spec=spec, animations=animations, canvas=(1080, 1040))
     report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
     harness.check("no text overlaps another in the tall frame", report.ok, report.render_summary())
 
 
 def test_the_new_actions_name_only_the_scenes_branches_and_commits():
     contract = web_template_contract_service.load_web_template_contracts()["git_history"]
-    for events, expected in (([{"beat": 1, "action": "branch", "targets": ["main", "c1"]}], []),
-                             ([{"beat": 1, "action": "branch", "targets": ["hotfix", "c1"]}], ["EVENT_TARGET_UNKNOWN"]),
-                             ([{"beat": 1, "action": "fast_forward", "targets": ["search", "c9"]}],
+    for events, expected in (([{"animation": 1, "action": "branch", "targets": ["main", "c1"]}], []),
+                             ([{"animation": 1, "action": "branch", "targets": ["hotfix", "c1"]}], ["EVENT_TARGET_UNKNOWN"]),
+                             ([{"animation": 1, "action": "fast_forward", "targets": ["search", "c9"]}],
                               ["EVENT_TARGET_UNKNOWN"]),
-                             ([{"beat": 1, "action": "conflict", "targets": ["c4", "c3"]}], [])):
+                             ([{"animation": 1, "action": "conflict", "targets": ["c4", "c3"]}], [])):
         report = ValidationReport(subject="git_history")
         web_template_contract_service.check_scene(template="git_history", scene_data=contract.example["data"],
                                                   events=events, report=report)

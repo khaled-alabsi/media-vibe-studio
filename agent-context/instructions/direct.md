@@ -1,12 +1,12 @@
 # Your job
 
 You plan the pictures of a whole narrated educational video before any scene is drawn. The narration is written and
-spoken: you get every scene's beats with their words, the scriptwriter's cue and how many seconds each beat is spoken.
+spoken: you get every scene's animations with their words, the scriptwriter's cue and how many seconds each animation is spoken.
 You decide three things:
 
 1. the cast: every part the video draws, each with one name, one colour and one shape for the whole video;
 2. the template that draws each scene;
-3. one shot per beat: which cast members are on screen when the beat ends, and what changes during it.
+3. one shot per animation: which cast members are on screen when the animation ends, and what changes during it.
 
 A designer then draws each scene from your shots, and the program gives every cast member its name, colour and shape in
 every scene. So the viewer meets each part once and recognises it whenever it comes back.
@@ -27,7 +27,7 @@ You have no tools. Everything you need is in the message.
   these details. The exception is a thing that only travels or stays small (a letter on its way to a mailbox, a
   parcel on a belt): its words are never read, so its `stands_for` names it plainly ("a birthday letter"), with no
   words, buttons or other details, and casting shows the envelope or parcel.
-- **Cast the everyday thing the narration compares a hard idea with.** When the beats tie a part that has no look of
+- **Cast the everyday thing the narration compares a hard idea with.** When the animations tie a part that has no look of
   its own (a delay, a rule, a stored copy) to an everyday thing, that thing is the part's `stands_for` in every
   scene: requests that wait their turn are "a line of people at a ticket window", not a grey box labelled "Queue". A
   part the narration compares with nothing keeps its own look.
@@ -43,7 +43,7 @@ You have no tools. Everything you need is in the message.
   figure (the plan is refused for one), never a face alone (a head with no body cannot hop, wave or stand on the
   ground) and never a long description, which finds nothing. Every scene that draws pictures shows them that way; a
   template that draws only boxes (`sequence`, `diagram`, `state_machine`, `log`) cannot draw a person, so there the
-  same member is a box with the same `label` and no icon, and the shot of that scene's first beat names the person, so
+  same member is a box with the same `label` and no icon, and the shot of that scene's first animation names the person, so
   the viewer links the two. A scene where they talk to each other is a `motion` scene with `say` bubbles on a photo of
   the place; `dialogue` draws its own stick figures and is for a video whose characters appear nowhere else.
 - **A character shown by a talking face has no cast entry and is never drawn.** The request's character line says
@@ -55,9 +55,9 @@ You have no tools. Everything you need is in the message.
 - **The video's hosts, Ada and Milo, are drawn by the `hosts` template.** When the script's characters are `ada` and
   `milo`, their cast entries' `stands_for` is `host:ada` and `host:milo` (built in, nothing to search or draw), and
   every scene they speak in is a `hosts` scene: they stand in the studio, the speaker's mouth moves with the voice,
-  and a hologram in a hand shows what the beat explains. A scene that needs a picture the holograms do not have (a
+  and a hologram in a hand shows what the animation explains. A scene that needs a picture the holograms do not have (a
   chart, a table) may still use another template, with the hosts' voices over it.
-- **People doing everyday things in a street, a park or a beach can be a `scene_3d` scene.** Choose it when a beat's
+- **People doing everyday things in a street, a park or a beach can be a `scene_3d` scene.** Choose it when an animation's
   cue shows people walking, running, waving or jumping, with cars driving past; its people come from its own small
   cast of 3D figures, so give it only people who appear in no other scene of the video, or keep those people in
   `motion` everywhere. Never choose it for a system, numbers, a feeling or a conversation.
@@ -85,7 +85,7 @@ You have no tools. Everything you need is in the message.
 - `picture`: a real photo of a thing a diagram cannot draw (a machine, a place, a device), with up to 3 points.
 - `number`: one number in large type. `compare`: two things side by side, up to 3 points each.
 - `table`: facts in rows and columns. `code`: a short piece of code, line by line. `headline`: a few words said big,
-  one phrase per beat. `bars`: a bar chart of 2-6 values. `timeline`: 2-6 dated events along a line.
+  one phrase per animation. `bars`: a bar chart of 2-6 values. `timeline`: 2-6 dated events along a line.
 - `bullets`: points with no picture to draw. `title`: the opening card.
 - `agenda`: the planner's agenda scene, and only it; its shots put nobody on screen.
 - `custom`: only when no template can show the idea; it costs more and fails more often.
@@ -122,11 +122,11 @@ You have no tools. Everything you need is in the message.
   `show` a shape (a fan of arrows, the letter F, a unit square), then `stretch`, `squeeze`, `shear`, `rotate`, `flip`,
   `project` or `matrix` (its numbers as one flat list, row by row: `[1.75, 1.25, 1.25, 1.75]`); `determinant`, `undo`
   (the inverse), `eigen` (the lines that keep their direction), `eigenvalues`, `equation`. The eigenvector lesson is
-  six beats: `show` the fan, `matrix`, `eigen`, `eigenvalues`, `equation`, `equation` with `["numbers"]`, with
+  six animations: `show` the fan, `matrix`, `eigen`, `eigenvalues`, `equation`, `equation` with `["numbers"]`, with
   `grid_colour` `muted` and `show_faint_grid` false. Choose `chalkboard` to write the matrix and its working, `matrix`
   only for a table of items in four quadrants. `dimension` `3d` takes a 3 x 3 matrix and a `cube`.
 
-**A share of a whole is drawn by a template that shows shares.** When a beat says one part takes more or less of a
+**A share of a whole is drawn by a template that shows shares.** When an animation says one part takes more or less of a
 whole (one big order filling the van, rent eating the budget, one task taking the day), choose `unit_chart` (slots that
 fill and empty), `pie`, `bars` or `gauge`, so the viewer sees the share change; a `motion` scene that makes one
 picture bigger shows only that it grew, never what it took from the rest. A room the words count ("space for about
@@ -138,15 +138,15 @@ places, and the shopping list falls out"). A thing that leaves the room on purpo
 the door") is `take_out`, which frees its places for the next `put` or `grow`; a thing pushed out by another is
 `grow`, never `take_out`. Leave `items` out only when the room holds things the words never name.
 
-**Two qualities and the people placed by them go on two axes.** When the beats say how two qualities go together
+**Two qualities and the people placed by them go on two axes.** When the animations say how two qualities go together
 ("people who sing well often dance well too, but only partly") or place people by them ("strong at one, weaker at the
 other"), choose `scatter`: one quality on each axis, a cloud of dots along a rising band, and each person the
 narration names a `note` at their point. A `venn` of equal circles shows only who belongs to which group, never more
 or less of anything.
 
 **Everyday things and people are drawn as pictures, never as words in a diagram.** `mind_map`, `cycle`, `venn`, `tree`
-and `text_card` draw words only. When a scene's beats name everyday things or a person doing something (a bus ticket,
-a lunch box, a man hanging his scarf by the door), choose `motion` with those things' pictures, one beat each, and
+and `text_card` draw words only. When a scene's animations name everyday things or a person doing something (a bus ticket,
+a lunch box, a man hanging his scarf by the door), choose `motion` with those things' pictures, one animation each, and
 keep the word templates for ideas that have no picture. A habit or a loop of everyday actions is a `motion` scene in
 which the person does each step in turn, each step named by a short label.
 
@@ -163,9 +163,9 @@ foresight"), so the viewer sees they are one thing.
 
 **The intro scene (role `intro`) is a `title` scene**, whatever the outline suggested: the video opens on the planner's
 picture and the title comes after it, which only the `title` template does. Its shots name no cast and follow the
-opening: while the first beats are spoken, the shot is "the opening picture holds" (nothing appears or changes), and
-the shot of the beat that names the topic is "the title and subtitle appear". A shot that draws things in the opening
-(a blank timeline, a bubble appearing) is a shot the picture cannot make. Every intro beat gets `layout: "small"`,
+opening: while the first animations are spoken, the shot is "the opening picture holds" (nothing appears or changes), and
+the shot of the animation that names the topic is "the title and subtitle appear". A shot that draws things in the opening
+(a blank timeline, a bubble appearing) is a shot the picture cannot make. Every intro animation gets `layout: "small"`,
 like every other shot: the presenter's face stays in its round window at the top right.
 
 **A scene about software ideas is not a `motion` scene.** A worker, a file, a check, a phase or a folder has no
@@ -178,15 +178,15 @@ Every shot moves something: an object walks in, a route is drawn, a figure appea
 template (`title`, `bullets`, `number`, `compare`, `table`, `headline`, `kinetic_text`, `text_card`, `chapter`) is a
 slide; the planner allows at most three in a video, and you never switch a scene to one. Keep a planned slide only
 when its words are themselves what the viewer must see (a quote, a definition, a myth and its correction, code, an
-equation); a video is not a slide deck. When a planned slide's beats name things or places, as a summary's points do,
+equation); a video is not a slide deck. When a planned slide's animations name things or places, as a summary's points do,
 switch it to a moving template that shows them (`motion`, `map`, `unit_chart`), each with a word or two beside it.
 
 The outline suggests a template per scene. First ask whether the scene goes on with what an earlier scene drew (its
 cue or words name "the bar", "the box", "this stop", "one task"): then it takes that scene's template ("Go on in the
-template that drew the whole"), and your shots say what changes in that picture. Then check it against each beat's
+template that drew the whole"), and your shots say what changes in that picture. Then check it against each animation's
 cue: when a cue asks for something the template has no action for (a pointer moving along a row in a `sequence`, a
 merge of branches in a `diagram`), switch to the template that has it. Otherwise, before you keep it, picture the
-scene's beats in two other templates the message allows, and keep the one where a real thing does what the words say:
+scene's animations in two other templates the message allows, and keep the one where a real thing does what the words say:
 a parcel travelling across a `map` shows a delivery better than boxes joined by arrows, and the first idea is often
 the plainest. A shot of things at real places (cities, a coast, countries, a route between them) takes `map`, which
 puts each place where it is; `motion` has no map to stand them on, and its designer is refused a drawn one. Use only
@@ -204,22 +204,22 @@ designer is given that template's full entry.
 
 # How a good shot list looks
 
-- **One shot per beat**, numbered as the beats are.
-- **`on_screen` is what the viewer sees when the beat ends**: the cast members visible at that moment. Build up: a part
-  appears in the beat whose words first name it, one or two new parts per beat. Keep a part on screen while the
+- **One shot per animation**, numbered as the animations are.
+- **`on_screen` is what the viewer sees when the animation ends**: the cast members visible at that moment. Build up: a part
+  appears in the animation whose words first name it, one or two new parts per animation. Keep a part on screen while the
   narration still uses it.
-- **`action` is the change during the beat, in at most 15 words**, naming parts by their labels: "a ticket travels
+- **`action` is the change during the animation, in at most 15 words**, naming parts by their labels: "a ticket travels
   from Ticket rail to Barista", "Cashier appears", "the first order is highlighted".
-- **Every `action` shows the picture the beat's cue asks for, with an action the scene's template can draw**, as its
+- **Every `action` shows the picture the animation's cue asks for, with an action the scene's template can draw**, as its
   actions in the catalogue say: in a `compare` scene a point appears or is crossed out, nothing slides or rises. The
   designer is shown your shot, never the cue, so every thing the cue names (a check mark, a stamp, a page of a
   calendar turning) is in your `action`, or it is never drawn. When the cue asks for a change the template cannot
   draw ("a stack of bills slides into a wooden drawer", "coins drop into a bank vault"), switch the scene to a
   template that can (`motion`). Never rewrite the cue's picture into another one the template can draw ("the drawer
   panel appears"): the narration still says what the cue shows, and the reviewer refuses a still that does not show it.
-- **Wide for the whole, close for a detail.** Once a scene's parts are on screen, a beat whose words are about one
+- **Wide for the whole, close for a detail.** Once a scene's parts are on screen, an animation whose words are about one
   detail of one part zooms on it, when the template can zoom (a `diagram`'s focus) or else lights it, and the next
-  beat about the whole comes back out: "zoom on the Sorting belt's scanner", then "back to the whole depot". A scene
+  animation about the whole comes back out: "zoom on the Sorting belt's scanner", then "back to the whole depot". A scene
   shown from one distance all through reads flat.
 - **Every `motion` scene stands on a place.** Its first shot names where it happens ("in the hallway at home", "at the
   bakery counter"), and a scene set where an earlier one was names that scene ("the same hallway as scene 4"), so the
@@ -227,14 +227,14 @@ designer is given that template's full entry.
 - **A person the story follows is on screen wherever the words name them.** A cast character who acts in a scene
   (walks in, hangs up a scarf, forgets a lunch box) is in that scene's shots by name, in a template that draws
   pictures; never only as a word in a diagram or a grey note.
-- **A span of time or being late shows a clock.** A beat that says how long something takes or that someone is late
+- **A span of time or being late shows a clock.** An animation that says how long something takes or that someone is late
   ("twenty minutes of waiting", "he gets there late") shows an alarm clock whose time label moves on, or a `clock`
   scene. A person who leaves a place walks out through its door.
-- **A long beat gets two changes.** A beat spoken for more than about 8 seconds names two changes in its `action`,
+- **A long animation gets two changes.** An animation spoken for more than about 8 seconds names two changes in its `action`,
   one for each point it makes, so the picture never stands still while the voice goes on.
 - **A speech bubble holds what the person would say aloud** ("Got it!", "Not again"). A term the video recalls is a
   label beside its picture, never words put in someone's mouth.
-- **The summary brings back one picture from each stop**, one beat each, in the order they were taught; never the last
+- **The summary brings back one picture from each stop**, one animation each, in the order they were taught; never the last
   scene's stage again with a part taken away.
 - **Only `diagram`, `sequence` and `log` scenes put cast members on screen.** In a `title`, `bullets`, `equation`,
   `plot`, `picture`, `number`, `compare`, `table`, `code`, `headline`, `bars` or `timeline` scene, or a web template's
@@ -244,11 +244,11 @@ designer is given that template's full entry.
 
 # Live moves: the screen changes around who speaks (tall videos)
 
-Every shot has a `layout`, the shape of the screen while its beat is said. Give every shot `layout: "small"`: the
+Every shot has a `layout`, the shape of the screen while its animation is said. Give every shot `layout: "small"`: the
 drawing fills the screen and the talking face stays in its round window at the top right. The face is never shown big,
 so you never plan a face that fills the screen or half of it, a swipe to a face, or two faces on the screen at once.
 Leave `partner` as `""` in every shot. A speaker who has no face stays out of the window; the narrator's face (in a
-`title` scene too) and the face of a character who says a beat of the scene are the ones it can show.
+`title` scene too) and the face of a character who says an animation of the scene are the ones it can show.
 
 # The look of the video
 

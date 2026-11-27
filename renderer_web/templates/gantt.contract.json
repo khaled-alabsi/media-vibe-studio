@@ -40,8 +40,8 @@
              "tasks": [{"id": "plan", "name": "Plan", "start": 0, "length": 2},
                        {"id": "build", "name": "Build", "start": 2, "length": 5, "after": ["plan"]},
                        {"id": "ship", "name": "Ship", "start": 7, "length": 1, "after": ["build"]}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "grow"},
-               {"beat": 3, "action": "today", "targets": [4]}, {"beat": 3, "action": "progress", "targets": ["build", 0.4]},
-               {"beat": 4, "action": "delay", "targets": ["build", 1]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "grow"},
+               {"animation": 3, "action": "today", "targets": [4]}, {"animation": 3, "action": "progress", "targets": ["build", 0.4]},
+               {"animation": 4, "action": "delay", "targets": ["build", 1]}]
   }
 }

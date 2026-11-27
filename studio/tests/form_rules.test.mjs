@@ -214,7 +214,7 @@ test("a wrong kind of value, a stack's 11th cell and a clock's start are said in
 test("a sentence the form cannot place gets no words of its own, so the live view points at the Problems list", () => {
   const agenda = readEntry("agenda");
   const data = agenda.example.data;
-  assert.equal(problem.sayFormProblem(agenda, data, {code: "EVENT_TARGET_UNKNOWN", detail: "agenda: beat 1: `light` names 9"}), "");
+  assert.equal(problem.sayFormProblem(agenda, data, {code: "EVENT_TARGET_UNKNOWN", detail: "agenda: animation 1: `light` names 9"}), "");
   assert.equal(problem.sayFormProblem(agenda, data, {code: "SPEC_SCHEMA", detail: "atom: protons: 99 is greater"}), "", "another tool's sentence");
   assert.equal(problem.sayFormProblem(agenda, data, {code: "SPEC_SCHEMA", detail: "agenda: nothing/here: 1 is wrong"}), "", "a path the schema lacks");
   assert.equal(problem.sayFormProblem(agenda, data, {code: "STUDIO", detail: "the server did not answer"}), "");
@@ -283,26 +283,26 @@ test("a new item copies the example's number for an optional number every item b
 });
 
 // Defect: with a person removed, the live view said the checker's "dialogue: `enter` names sam". Fix: it says which action of which
-// beat names a person or a box the content no longer holds, in the words of the form's own boxes.
-test("a checker's sentence about an action that names what is gone is said by the action and the beat defect", () => {
+// animation names a person or a box the content no longer holds, in the words of the form's own boxes.
+test("a checker's sentence about an action that names what is gone is said by the action and the animation defect", () => {
   const dialogue = readEntry("dialogue");
-  const beats = [{words: "", mood: "calm", events: [{action: "enter", targets: ["mia", "sam"]}]},
+  const animations = [{words: "", mood: "calm", events: [{action: "enter", targets: ["mia", "sam"]}]},
                  {words: "", mood: "calm", events: [{action: "say", targets: ["q"]}, {action: "say", targets: ["a"]}]}];
   const lines = dialogue.example.data.lines;
   const alone = {characters: [dialogue.example.data.characters[0]], lines};
   const finding = {code: "EVENT_TARGET_UNKNOWN", detail: "dialogue: `enter` names sam"};
-  assert.equal(problem.sayFormProblem(dialogue, alone, finding, beats), "Action 1 of beat 1 names sam, which the content no longer holds");
-  assert.equal(problem.sayFormProblem(dialogue, alone, finding, []), "", "no beats given: the checker's own sentence");
-  assert.equal(problem.sayFormProblem(dialogue, alone, finding), "", "no beats given at all");
-  assert.equal(problem.sayFormProblem(dialogue, dialogue.example.data, finding, beats), "", "nothing is missing: the sentence is not this one");
-  assert.equal(problem.sayFormProblem(dialogue, alone, {...finding, detail: "flowchart: `show` names sam"}, beats), "", "another tool's sentence");
-  const second = [beats[0], {words: "", mood: "calm", events: [{action: "say", targets: ["q"]}, {action: "wave", targets: ["sam"]}]}];
+  assert.equal(problem.sayFormProblem(dialogue, alone, finding, animations), "Action 1 of animation 1 names sam, which the content no longer holds");
+  assert.equal(problem.sayFormProblem(dialogue, alone, finding, []), "", "no animations given: the checker's own sentence");
+  assert.equal(problem.sayFormProblem(dialogue, alone, finding), "", "no animations given at all");
+  assert.equal(problem.sayFormProblem(dialogue, dialogue.example.data, finding, animations), "", "nothing is missing: the sentence is not this one");
+  assert.equal(problem.sayFormProblem(dialogue, alone, {...finding, detail: "flowchart: `show` names sam"}, animations), "", "another tool's sentence");
+  const second = [animations[0], {words: "", mood: "calm", events: [{action: "say", targets: ["q"]}, {action: "wave", targets: ["sam"]}]}];
   assert.equal(problem.sayFormProblem(dialogue, alone, finding, [{words: "", mood: "calm", events: []}, second[1]]),
-               "Action 2 of beat 2 names sam, which the content no longer holds", "the first one gone is named");
+               "Action 2 of animation 2 names sam, which the content no longer holds", "the first one gone is named");
   const agenda = readEntry("agenda");
-  assert.equal(problem.sayFormProblem(agenda, agenda.example.data, {code: "EVENT_TARGET_UNKNOWN", detail: "agenda: beat 1: `light` names 9"},
+  assert.equal(problem.sayFormProblem(agenda, agenda.example.data, {code: "EVENT_TARGET_UNKNOWN", detail: "agenda: animation 1: `light` names 9"},
                                       [{words: "", mood: "calm", events: [{action: "light", targets: [9]}]}]),
-               "Action 1 of beat 1 names 9, which the content no longer holds", "a number the content does not count");
+               "Action 1 of animation 1 names 9, which the content no longer holds", "a number the content does not count");
 });
 
 // Defect: the live view printed the tool's page's own words. Fix: "This scene cannot be drawn: <first words>", the page's text kept

@@ -43,7 +43,7 @@ def test_a_project_saved_with_a_box_avatar_opens_with_a_circle_defect(tmp_path):
     project = project_store.create_project(projects_dir=tmp_path, project_name="Old box", kind="long", owner=OWNER)
     boxed = {**project, "scenes": [{**project["scenes"][0], "avatar": {"shape": "box", "corner": "bottom-left",
                                                                          "size": "small"}},
-                                   {"id": "scene-2", "title": "Two", "template": "pie", "data": {}, "beats": [],
+                                   {"id": "scene-2", "title": "Two", "template": "pie", "data": {}, "animations": [],
                                     "avatar": {"shape": "none"}}]}
     project_store.save_project(projects_dir=tmp_path, folder_name="old-box", project=boxed, user_name=OWNER)
 
@@ -51,6 +51,25 @@ def test_a_project_saved_with_a_box_avatar_opens_with_a_circle_defect(tmp_path):
 
     assert reopened["scenes"][0]["avatar"] == {"shape": "circle", "corner": "bottom-left", "size": "small"}
     assert reopened["scenes"][1]["avatar"] == {"shape": "none"}
+
+
+def test_a_project_saved_with_the_old_beats_key_opens_with_animations(tmp_path):
+    # Defect: a studio project written before the rename holds `beats` in each scene; it must still open, with the scene's
+    # animations under the new key, and the next save writes only the new key.
+    project = project_store.create_project(projects_dir=tmp_path, project_name="Old beats", kind="long", owner=OWNER)
+    old_scene = {key: value for key, value in project["scenes"][0].items() if key != "animations"}
+    old_scene["beats"] = [{"words": "Hello.", "mood": "calm", "events": [{"action": "show", "targets": []}]}]
+    old = {**project, "scenes": [old_scene]}
+    (tmp_path / "old-beats" / "project.json").write_text(json.dumps(old), encoding="utf-8")
+
+    reopened = project_store.load_project(projects_dir=tmp_path, folder_name="old-beats", user_name=OWNER)
+    [summary] = project_store.list_projects(projects_dir=tmp_path, user_name=OWNER)
+    project_store.save_project(projects_dir=tmp_path, folder_name="old-beats", project=reopened, user_name=OWNER)
+    saved = json.loads((tmp_path / "old-beats" / "project.json").read_text(encoding="utf-8"))
+
+    assert reopened["scenes"][0]["animations"][0]["words"] == "Hello." and "beats" not in reopened["scenes"][0]
+    assert "beats" not in summary["firstScene"] and summary["firstScene"]["animations"][0]["words"] == "Hello."
+    assert "animations" in saved["scenes"][0] and "beats" not in saved["scenes"][0]
 
 
 def test_an_unknown_kind_and_a_name_with_no_letters_are_refused(tmp_path):
@@ -72,7 +91,7 @@ def test_a_saved_project_opens_again_with_its_changes_and_a_new_time(tmp_path):
     project = project_store.create_project(projects_dir=tmp_path, project_name="Edit me", kind="short", owner=OWNER)
     changed = {**project, "updatedAt": "2000-01-01T00:00:00+00:00",
                "scenes": [*project["scenes"], {"id": "scene-2", "title": "Two", "template": "pie", "data": {},
-                                               "beats": []}]}
+                                               "animations": []}]}
 
     project_store.save_project(projects_dir=tmp_path, folder_name="edit-me", project=changed, user_name=OWNER)
     reopened = project_store.load_project(projects_dir=tmp_path, folder_name="edit-me", user_name=OWNER)

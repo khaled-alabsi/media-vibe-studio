@@ -114,26 +114,26 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     });
     after(async () => context.close());
 
-    test("the model writes the words of each beat, and the owner keeps them", async () => {
+    test("the model writes the words of each animation, and the owner keeps them", async () => {
       await showSettings(page, isPhone, "Words");
-      await page.getByRole("button", {name: "+ Beat"}).click();
+      await page.getByRole("button", {name: "+ Animation"}).click();
       await openSection(page, "Write with the model");
       await sectionButton(page, "Write with the model").click();
       const draft = page.getByRole("group", {name: "Words the model wrote"});
       await draft.waitFor();
-      assert.equal(await draft.getByRole("listitem").count(), 2, "one sentence for each of the 2 beats");
+      assert.equal(await draft.getByRole("listitem").count(), 2, "one sentence for each of the 2 animations");
       assert.match(await draft.getByRole("listitem").first().textContent(), new RegExp(`^Part 1 of ${projectName}`));
       await draft.getByRole("button", {name: "Use these words"}).click();
-      assert.match(await page.getByLabel("Words of beat 2").inputValue(), new RegExp(`^Part 2 of ${projectName}`));
+      assert.match(await page.getByLabel("Words of animation 2").inputValue(), new RegExp(`^Part 2 of ${projectName}`));
       await draft.waitFor({state: "detached"});
       await page.screenshot({path: path.join(SHOT_DIR, `words-${screenName}.png`)});
     });
 
-    test("the voice of a beat is really spoken by Kokoro and played on the page", async () => {
+    test("the voice of an animation is really spoken by Kokoro and played on the page", async () => {
       await showSettings(page, isPhone, "Words");
-      await page.getByLabel("Words of beat 1").fill("The heart pumps blood around the whole body.");
-      await page.getByRole("button", {name: "Make the voice of beat 1"}).click();
-      const player = page.getByLabel("Voice of beat 1", {exact: true});
+      await page.getByLabel("Words of animation 1").fill("The heart pumps blood around the whole body.");
+      await page.getByRole("button", {name: "Make the voice of animation 1"}).click();
+      const player = page.getByLabel("Voice of animation 1", {exact: true});
       await player.waitFor({timeout: MAKE_LIMIT_MS});
       await page.waitForFunction(() => {
         const audio = document.querySelector("audio");
@@ -207,8 +207,8 @@ describe("with no model host that answers", () => {
       await sectionButton(page, "Make a picture").click();
       await page.getByRole("alert").filter({hasText: "No picture host is set"}).waitFor();
       await showSettings(page, false, "Words");
-      await page.getByLabel("Words of beat 1").fill("Still typing works.");
-      assert.equal(await page.getByLabel("Words of beat 1").inputValue(), "Still typing works.");
+      await page.getByLabel("Words of animation 1").fill("Still typing works.");
+      assert.equal(await page.getByLabel("Words of animation 1").inputValue(), "Still typing works.");
     } finally {
       await context.close();
     }
@@ -223,27 +223,27 @@ async function pickTool(page, toolName) {
 
 describe("the actions editor and the content form of the details panel", () => {
   for (const width of [320, 768, 1440]) {
-    test(`a beat with long words never pushes its actions past the panel at ${width} px defect`, async () => {
-      // Seen: a beat whose words are one long sentence made its row, its action select and its hint wider than the
-      // panel, cut off at the right edge. Fix: the beat's column may shrink, so the words end in an ellipsis.
+    test(`an animation with long words never pushes its actions past the panel at ${width} px defect`, async () => {
+      // Seen: an animation whose words are one long sentence made its row, its action select and its hint wider than the
+      // panel, cut off at the right edge. Fix: the animation's column may shrink, so the words end in an ellipsis.
       const isPhone = width < 820;
       const context = await browser.newContext(isPhone ? {...PHONE, viewport: {width, height: 700}} : {viewport: {width, height: 900}});
       const page = await context.newPage();
       try {
         await openNewProject(page, serverUrl, `Long words ${width}`);
         await showSettings(page, isPhone, "Words");
-        await page.getByLabel("Words of beat 1").fill("Two matrices of the same size can be added, and the rule fits in one sentence.");
+        await page.getByLabel("Words of animation 1").fill("Two matrices of the same size can be added, and the rule fits in one sentence.");
         await showSettings(page, isPhone, "Tool");
-        await page.getByLabel("Action 1 of beat 1", {exact: true}).waitFor();
+        await page.getByLabel("Action 1 of animation 1", {exact: true}).waitFor();
         const overflowList = await page.evaluate(() => {
           const panelRight = document.querySelector(".details").getBoundingClientRect().right;
-          return [...document.querySelectorAll(".details .beat, .details .event, .details .event-select")]
+          return [...document.querySelectorAll(".details .animation, .details .event, .details .event-select")]
             .filter((element) => element.getBoundingClientRect().right > panelRight + 1)
             .map((element) => element.className.slice(0, 30));
         });
         assert.deepEqual(overflowList, [], "nothing of the actions runs past the panel's right edge");
         await expectNoSidewaysScroll(page, `the actions at ${width}`);
-        await page.screenshot({path: path.join(SHOT_DIR, `beat-long-words-${width}.png`)});
+        await page.screenshot({path: path.join(SHOT_DIR, `animation-long-words-${width}.png`)});
       } finally {
         await context.close();
       }
@@ -271,7 +271,7 @@ describe("the actions editor and the content form of the details panel", () => {
   });
 
   test("an action target the content no longer holds is shown as missing, removable, and listed as a problem defect", async () => {
-    // Seen: after the content was replaced through "Edit as JSON", a beat's action still named `wir`; the page showed
+    // Seen: after the content was replaced through "Edit as JSON", an animation's action still named `wir`; the page showed
     // only the ids the data holds, so `wir` was invisible and unremovable, and the build refused the scene. Fix: the
     // missing target shows as "wir (missing)", a tap removes it, and the Scene part lists it under Problems.
     const context = await browser.newContext(DESKTOP);
@@ -284,11 +284,11 @@ describe("the actions editor and the content form of the details panel", () => {
       await page.getByLabel("Content as JSON").fill('{"cells": [{"id": "a", "text": "a", "stage": 1}], "sentences": [{"id": "rule", "text": "a"}]}');
       const missing = page.getByRole("button", {name: "wir (missing)"});
       await missing.first().waitFor();
-      assert.equal(await missing.count(), 2, "the example names wir in beat 1 and in beat 3");
+      assert.equal(await missing.count(), 2, "the example names wir in animation 1 and in animation 3");
       await showSettings(page, false, "Scene");
       const problems = page.getByRole("list", {name: "Problems"});
-      await problems.getByText("Beat 1: the action write names wir").waitFor();
-      await problems.getByText("Beat 3: the action mark names wir").waitFor();
+      await problems.getByText("Animation 1: the action write names wir").waitFor();
+      await problems.getByText("Animation 3: the action mark names wir").waitFor();
       await showSettings(page, false, "Tool");
       await missing.first().click();
       await missing.first().click();

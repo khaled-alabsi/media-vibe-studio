@@ -20,7 +20,7 @@ import numpy as np
 import scipy.signal
 import soundfile
 
-import beat_timing_service
+import animation_timing_service
 import repo_paths
 import scene_preview_service
 from studio_errors import StudioRequestError
@@ -93,7 +93,7 @@ class Speaker:
 
         narration = self.config.settings.narration
         if self.language != KOKORO_LANGUAGE:
-            path = self.tts_service.speak_beat(text=text, language=self.language, mood=mood)
+            path = self.tts_service.speak_animation(text=text, language=self.language, mood=mood)
             samples, rate = soundfile.read(path, dtype="float32")
 
             return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
@@ -111,45 +111,45 @@ class Speaker:
         return samples, int(rate)
 
     def read_gaps(self) -> tuple[float, float, float]:
-        """The pause between beats, after a question, and at a scene's end, as d2v's own narration keeps them."""
+        """The pause between animations, after a question, and at a scene's end, as d2v's own narration keeps them."""
 
         narration = self.config.settings.narration
 
-        return narration.beat_gap_s, narration.question_gap_s, narration.tail_s
+        return narration.animation_gap_s, narration.question_gap_s, narration.tail_s
 
 
 def speak_scene(scene: dict,
                 speak,
                 gap_seconds: tuple[float, float, float]) -> tuple[np.ndarray, dict]:
-    """Give me a scene's whole voice track and its timing: every beat's start and end second, measured from the
-    sound. `speak(text, mood)` gives the samples and rate of one sentence; a beat with no words is silent for the time
+    """Give me a scene's whole voice track and its timing: every animation's start and end second, measured from the
+    sound. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
     the live view gives it. The track is at OUTPUT_SAMPLE_RATE."""
 
-    beat_gap, question_gap, tail = gap_seconds
+    animation_gap, question_gap, tail = gap_seconds
     piece_list: list[np.ndarray] = []
-    beat_list = []
+    animation_list = []
     cursor = 0.0
     pause = 0.0
-    for index, beat in enumerate(scene["beats"], start=1):
-        words = (beat.get("words") or "").strip()
+    for index, animation in enumerate(scene["animations"], start=1):
+        words = (animation.get("words") or "").strip()
         if pause:
             piece_list.append(np.zeros(int(round(pause * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
             cursor += pause
         if words:
-            samples, rate = speak(words, beat.get("mood") or "calm")
+            samples, rate = speak(words, animation.get("mood") or "calm")
             samples = _resample(samples=samples, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE)
         else:
-            samples = np.zeros(int(round(beat_timing_service.EMPTY_BEAT_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
+            samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
         seconds = len(samples) / OUTPUT_SAMPLE_RATE
-        beat_list.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+        animation_list.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
                           "words": len(words.split())})
         piece_list.append(samples)
         cursor += seconds
-        pause = question_gap if words.endswith("?") else beat_gap
+        pause = question_gap if words.endswith("?") else animation_gap
     piece_list.append(np.zeros(int(round(tail * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
     track = np.concatenate(piece_list)
 
-    return track, {"slug": scene["id"], "duration": round(len(track) / OUTPUT_SAMPLE_RATE, 3), "beats": beat_list}
+    return track, {"slug": scene["id"], "duration": round(len(track) / OUTPUT_SAMPLE_RATE, 3), "animations": animation_list}
 
 
 def _render_clip(timeline: dict,
@@ -225,7 +225,7 @@ def make_preview(project: dict,
     language = project.get("language") or "en"
     total = len(scene_list)
 
-    # 1. The voice of every scene, and with it every beat's real start and end.
+    # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
     speaker = Speaker(cache_dir=preview_dir / "cache" / VOICE_CACHE_NAME, language=language)
     track_list, timeline_list = [], []

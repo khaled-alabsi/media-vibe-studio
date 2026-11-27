@@ -31,9 +31,9 @@
 <script src="../kit/page_kit.js"></script>
 <script type="module">
   // The video's two hosts, Ada and Milo, in a dark studio with glowing rings and drifting lights.
-  // data: {cast: ["ada", "milo"], steps?: [{beat, who, start?, feeling?, move?, look?, head?}],
-  //        shots?: [{beat, start?, size: "two-shot" | "medium" | "close", on?}],
-  //        voice: [{beat, who, start, end, rate, values}]   (written by the compile step from the beats' audio)}
+  // data: {cast: ["ada", "milo"], steps?: [{animation, who, start?, feeling?, move?, look?, head?}],
+  //        shots?: [{animation, start?, size: "two-shot" | "medium" | "close", on?}],
+  //        voice: [{animation, who, start, end, rate, values}]   (written by the compile step from the animations' audio)}
   // events: show (the studio lights come up), hologram (targets [show], from, text?), hologram_move (to),
   //         hologram_off; each carries `seconds` (how long it takes): the lights' rise, the picture opening (and the
   //         hand rising with it), the picture floating to another place, the picture folding away
@@ -49,7 +49,7 @@
   const HOST_TURN_DEGREES = 26;          // and turns this far toward the other
   const LISTEN_MOVE = "listen";
   const TALK_MOVE = "talk";
-  const SYLLABLE_RATE = 4.6;             // a beat with no measured voice moves the mouth at this many syllables a second
+  const SYLLABLE_RATE = 4.6;             // an animation with no measured voice moves the mouth at this many syllables a second
   const STUDIO_DIM_SHARE = 0.35;         // the studio before its lights come up
   const STUDIO_RISE_SECONDS = 0.9;
   const HOLOGRAM_OPEN_SECONDS = 0.45;
@@ -516,17 +516,17 @@
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
-    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
-    const beatOf = (beatIndex) => {
-      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
-      if (!beat) {
-        throw new Error(`a step, a shot or an event names beat ${beatIndex}, which the timeline does not have`);
+    const sceneEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+    const animationOf = (animationIndex) => {
+      const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
+      if (!animation) {
+        throw new Error(`a step, a shot or an event names animation ${animationIndex}, which the timeline does not have`);
       }
-      return beat;
+      return animation;
     };
     const findStepStart = (step) => {
-      const beat = beatOf(step.beat);
-      return beat.start + (step.start ?? 0) * (beat.end - beat.start);
+      const animation = animationOf(step.animation);
+      return animation.start + (step.start ?? 0) * (animation.end - animation.start);
     };
 
     // 1. Renderer, lights, studio. The picture is the frame's own size.
@@ -578,20 +578,20 @@
       hostDict[hostId] = character;
     }
 
-    // 3. Each host's performance: moves, feelings, looks, head moves, and the voice from the beats it speaks.
+    // 3. Each host's performance: moves, feelings, looks, head moves, and the voice from the animations it speaks.
     const speakerSpanList = (data.voice || []).map((voice) => ({who: voice.who, start: voice.start, end: voice.end,
-                                                                beat: voice.beat}));
+                                                                animation: voice.animation}));
     const stepList = (data.steps || []).map((step) => ({...step, time: findStepStart(step)}))
                                        .sort((first, second) => first.time - second.time);
     for (const [hostId, character] of Object.entries(hostDict)) {
       const ownStepList = stepList.filter((step) => step.who === hostId);
       const otherId = castList.find((candidate) => candidate !== hostId);
 
-      // a move holds until the host's next move step; while the host speaks a beat that gives it no move, it talks
+      // a move holds until the host's next move step; while the host speaks an animation that gives it no move, it talks
       const moveStepList = ownStepList.filter((step) => step.move);
       const findMove = (time) => {
         const speaking = speakerSpanList.find((span) => span.who === hostId && span.start <= time && time < span.end);
-        if (speaking && !moveStepList.some((step) => step.beat === speaking.beat)) {
+        if (speaking && !moveStepList.some((step) => step.animation === speaking.animation)) {
           return TALK_MOVE;
         }
         return [...moveStepList].reverse().find((step) => step.time <= time)?.move ?? LISTEN_MOVE;
@@ -613,7 +613,7 @@
       const look = [{at: 0, target: otherId ?? "camera"},
                     ...ownStepList.filter((step) => step.look).map((step) => ({at: step.time, target: step.look}))];
       const head = ownStepList.filter((step) => step.head)
-                              .map((step) => ({from: step.time, to: beatOf(step.beat).end, do: step.head}));
+                              .map((step) => ({from: step.time, to: animationOf(step.animation).end, do: step.head}));
       const ownVoiceList = (data.voice || []).filter((voice) => voice.who === hostId);
       const voice = ownVoiceList.filter((entry) => entry.values.length > 0)
                                 .map((entry) => ({start: entry.start, rate: entry.rate, values: entry.values}));
@@ -718,7 +718,7 @@
       character.holder.updateMatrixWorld(true);
       return characterKit.calculateEyeMidpoint(character);
     };
-    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{beat: timeline.beats[0].index,
+    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{animation: timeline.animations[0].index,
                                                                             size: "two-shot"}])
       .map((shot) => ({...shot, start: findStepStart(shot)}))
       .sort((first, second) => first.start - second.start);

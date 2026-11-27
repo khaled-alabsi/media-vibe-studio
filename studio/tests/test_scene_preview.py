@@ -10,13 +10,13 @@ TALL = (1080, 1920)                                           # a Short's frame
 
 def _load_example_scene(template: str) -> dict:
     contract = json.loads((repo_paths.TEMPLATES_DIR / f"{template}.contract.json").read_text(encoding="utf-8"))
-    beat_count = max(event["beat"] for event in contract["example"]["events"])
-    beat_list = [{"words": "A short sentence for this beat.", "mood": "calm", "events": []} for _ in range(beat_count)]
+    animation_count = max(event["animation"] for event in contract["example"]["events"])
+    animation_list = [{"words": "A short sentence for this animation.", "mood": "calm", "events": []} for _ in range(animation_count)]
     for event in contract["example"]["events"]:
-        beat_list[event["beat"] - 1]["events"].append({key: value for key, value in event.items() if key != "beat"})
+        animation_list[event["animation"] - 1]["events"].append({key: value for key, value in event.items() if key != "animation"})
 
     return {"id": "scene-1", "title": "A pie of visits", "template": template, "data": contract["example"]["data"],
-            "beats": beat_list}
+            "animations": animation_list}
 
 
 def test_a_scene_built_from_the_tool_example_gives_a_timeline_with_every_event_start():
@@ -28,7 +28,7 @@ def test_a_scene_built_from_the_tool_example_gives_a_timeline_with_every_event_s
     assert preview["timeline"]["resolution"] == [1080, 1920]
     assert all("start" in event for event in preview["timeline"]["events"])
     assert preview["style"]["NAME"] == "whiteboard"
-    assert [beat["index"] for beat in preview["timing"]["beats"]] == [1, 2]
+    assert [animation["index"] for animation in preview["timing"]["animations"]] == [1, 2]
 
 
 def test_a_title_too_long_and_data_of_the_wrong_shape_show_as_problems_not_a_crash():
@@ -45,7 +45,7 @@ def test_a_title_too_long_and_data_of_the_wrong_shape_show_as_problems_not_a_cra
 
 def test_an_action_the_tool_does_not_have_is_a_problem_of_the_scene():
     scene = _load_example_scene(template="pie")
-    scene["beats"][0]["events"] = [{"action": "fly_away", "targets": []}]
+    scene["animations"][0]["events"] = [{"action": "fly_away", "targets": []}]
 
     preview = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="dark")
 

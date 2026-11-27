@@ -227,8 +227,8 @@ def _build_presenter_clips(ctx: RunContext,
         face_path = (presenter_service.find_draft_face(face_name) if is_still
                      else presenter_service.find_face(face_name))
         audio_path = ctx.paths.output_root / scene_timing["audio"]
-        # her lips move on her own beats only: a character who speaks in the scene does so with a closed-mouth narrator
-        if any(beat.get("speaker", "narrator") != "narrator" for beat in scene_timing.get("beats", [])):
+        # her lips move on her own animations only: a character who speaks in the scene does so with a closed-mouth narrator
+        if any(animation.get("speaker", "narrator") != "narrator" for animation in scene_timing.get("animations", [])):
             audio_path = character_face_service.build_character_audio(
                 scene_timing=scene_timing, character_id="narrator", output_root=ctx.paths.output_root,
                 target=cache_dir / "audio" / f"{clip['slug']}-narrator" / "character.wav")
@@ -247,7 +247,7 @@ def _build_character_clips(ctx: RunContext,
                            timing: dict,
                            run_input: dict) -> tuple[dict[str, list[dict]], str]:
     """Each scene's slug and, for every script character with a face who speaks in it, the clip of that face speaking
-    only that character's beats (the scene's audio is silent elsewhere, so the lips move only on its words) and the
+    only that character's animations (the scene's audio is silent elsewhere, so the lips move only on its words) and the
     place it stands at and its listening clip (the face's own, played while another speaks), made here or on a machine of
     `presenter.hosts`; or no clips and the reason, when no machine can
     make them now: the video is then made without the faces, and the run says it is not whole. A title, the hosts, a
@@ -431,7 +431,7 @@ def _describe_output(report: dict) -> str:
     """The finished file in a few words for the phase's last line: its length and parts, or the still's moment."""
 
     if report["kind"] == output_kind.IMAGE:
-        return f"the last beat at {report['seconds']:.2f} s, from the {report['source']}"
+        return f"the last animation at {report['seconds']:.2f} s, from the {report['source']}"
     if report["kind"] == output_kind.ANIMATION:
         return f"{report['totalSeconds']:.1f} s, {report['format']}"
 
@@ -456,7 +456,7 @@ def finalize_node(state: RunState,
         ctx.log.info(f"phase {PHASE_NUMBER}: [dry-run] the assembly is plain code and writes nothing here")
         return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
 
-    # STEP 3: read the beat timing, and refuse by name when it is not there; then what this run makes
+    # STEP 3: read the animation timing, and refuse by name when it is not there; then what this run makes
     ctx.log.info("")
     handles = performance_log_service.start_unit(ctx, PHASE, None)
     try:

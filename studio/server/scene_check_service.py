@@ -16,7 +16,7 @@ from pathlib import Path
 
 import repo_paths
 import scene_preview_service
-from beat_timing_service import estimate_scene_timing
+from animation_timing_service import estimate_scene_timing
 
 sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
 
@@ -24,7 +24,7 @@ import config  # noqa: E402  d2v's settings
 from services import scene_render_service  # noqa: E402
 from validators import scene_validator  # noqa: E402
 
-CHECK_FPS = 2                                             # the checks read the layout at each beat, so few frames are drawn
+CHECK_FPS = 2                                             # the checks read the layout at each animation, so few frames are drawn
 CACHE_SIZE = 64                                           # an unchanged scene is not drawn again
 RENDER_FAILED_CODE = "RENDER_FAILED"                      # d2v's own code for a scene its renderer refuses
 PAGE_ERROR_LINE = re.compile(r"(?:^|\s)[A-Za-z]*Error: (.+)$")   # "Error: ..." and "TypeError: ..." alike
@@ -56,8 +56,8 @@ def check_scene(scene: dict,
     if key in CACHE:
         CACHE.move_to_end(key)
         return CACHE[key]
-    beat_text_list = [beat.get("words", "") for beat in scene["beats"]]
-    timing = estimate_scene_timing(slug=scene["id"], beat_text_list=beat_text_list)
+    animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
+    timing = estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
     timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
                                                                style_name=style_name, fps=CHECK_FPS)
     finding_list: list[dict] = []

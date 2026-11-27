@@ -28,7 +28,7 @@ function buildScene() {
       arrows: [{from: "A:row 1", to: "A:row 2"}, {from: "ich", to: "bars"}],
       sentences: [{id: "sum", text: "ich + du = wir", underline: "pink"}],
     },
-    beats: [
+    animations: [
       {words: "one", mood: "calm", events: [{action: "write", targets: ["A", "ich"]}]},
       {words: "two", mood: "calm", events: [{action: "arrow", targets: ["A:row 1->A:row 2", "ich->bars"]},
                                              {action: "go", targets: ["plural"]}, {action: "mark", targets: ["ich"]}]},
@@ -129,50 +129,50 @@ test("renaming a cell renames it in the arrows' ends, in an arrow's name and in 
   const renamed = board.renameItemId(buildScene(), "cell", "A", "left");
   assert.deepEqual(renamed.data.cells.map((cell) => cell.id), ["left", "ich", "bars"]);
   assert.deepEqual(renamed.data.arrows, [{from: "left:row 1", to: "left:row 2"}, {from: "ich", to: "bars"}]);
-  assert.deepEqual(renamed.beats[0].events[0].targets, ["left", "ich"]);
-  assert.deepEqual(renamed.beats[1].events[0].targets, ["left:row 1->left:row 2", "ich->bars"]);
+  assert.deepEqual(renamed.animations[0].events[0].targets, ["left", "ich"]);
+  assert.deepEqual(renamed.animations[1].events[0].targets, ["left:row 1->left:row 2", "ich->bars"]);
   assert.equal(buildScene().data.cells[0].id, "A", "the scene given is not changed");
 });
 
 test("renaming a cell leaves a cell whose id only starts with the same letters alone", () => {
   const scene = buildScene();
   scene.data.cells.push({id: "Ab", text: "ab", stage: 1});
-  scene.beats[0].events[0].targets.push("Ab");
+  scene.animations[0].events[0].targets.push("Ab");
   const renamed = board.renameItemId(scene, "cell", "A", "left");
-  assert.deepEqual(renamed.beats[0].events[0].targets, ["left", "ich", "Ab"]);
+  assert.deepEqual(renamed.animations[0].events[0].targets, ["left", "ich", "Ab"]);
   assert.equal(renamed.data.cells[3].id, "Ab");
 });
 
 test("renaming a sentence renames it in the actions", () => {
   const scene = buildScene();
-  scene.beats.push({words: "three", mood: "calm", events: [{action: "write", targets: ["sum"]}]});
+  scene.animations.push({words: "three", mood: "calm", events: [{action: "write", targets: ["sum"]}]});
   const renamed = board.renameItemId(scene, "sentence", "sum", "total");
   assert.equal(renamed.data.sentences[0].id, "total");
-  assert.deepEqual(renamed.beats[2].events[0].targets, ["total"]);
+  assert.deepEqual(renamed.animations[2].events[0].targets, ["total"]);
 });
 
 test("removing a cell removes its arrows and its targets, and an action left with nothing to name goes too", () => {
   const removed = board.removeItem(buildScene(), "cell", "ich");
   assert.deepEqual(removed.data.cells.map((cell) => cell.id), ["A", "bars"]);
   assert.deepEqual(removed.data.arrows, [{from: "A:row 1", to: "A:row 2"}]);
-  assert.deepEqual(removed.beats[0].events[0].targets, ["A"]);
-  assert.deepEqual(removed.beats[1].events.map((event) => event.action), ["arrow", "go"], "the mark that named only ich is gone");
-  assert.deepEqual(removed.beats[1].events[0].targets, ["A:row 1->A:row 2"]);
+  assert.deepEqual(removed.animations[0].events[0].targets, ["A"]);
+  assert.deepEqual(removed.animations[1].events.map((event) => event.action), ["arrow", "go"], "the mark that named only ich is gone");
+  assert.deepEqual(removed.animations[1].events[0].targets, ["A:row 1->A:row 2"]);
 });
 
 test("removing the cell an arrow ends at removes that arrow too", () => {
   const removed = board.removeItem(buildScene(), "cell", "bars");
   assert.deepEqual(removed.data.arrows, [{from: "A:row 1", to: "A:row 2"}]);
-  assert.deepEqual(removed.beats[1].events[0].targets, ["A:row 1->A:row 2"]);
+  assert.deepEqual(removed.animations[1].events[0].targets, ["A:row 1->A:row 2"]);
 });
 
 test("changing or removing one arrow changes the action that names it", () => {
   const scene = buildScene();
   const replaced = board.replaceArrow(scene, 1, {from: "ich", to: "A"});
-  assert.deepEqual(replaced.beats[1].events[0].targets, ["A:row 1->A:row 2", "ich->A"]);
+  assert.deepEqual(replaced.animations[1].events[0].targets, ["A:row 1->A:row 2", "ich->A"]);
   const removed = board.removeArrow(scene, 0);
   assert.deepEqual(removed.data.arrows, [{from: "ich", to: "bars"}]);
-  assert.deepEqual(removed.beats[1].events[0].targets, ["ich->bars"]);
+  assert.deepEqual(removed.animations[1].events[0].targets, ["ich->bars"]);
 });
 
 test("renaming a part renames it for the cells, the sentences, the heading, the starting part and the camera's moves", () => {
@@ -180,7 +180,7 @@ test("renaming a part renames it for the cells, the sentences, the heading, the 
   assert.deepEqual(renamed.data.parts, ["rules", "many"]);
   assert.equal(renamed.data.cells[1].part, "many");
   assert.deepEqual(renamed.data.part_titles, {many: "Plural"});
-  assert.deepEqual(renamed.beats[1].events[1].targets, ["many"]);
+  assert.deepEqual(renamed.animations[1].events[1].targets, ["many"]);
   const first = board.renamePart(buildScene(), "rules", "start");
   assert.equal(first.data.starts_on, "start");
 });
@@ -190,7 +190,7 @@ test("removing a part puts what stood on it back on the first part and drops the
   assert.deepEqual(removed.data.parts, ["rules"]);
   assert.equal("part" in removed.data.cells[1], false);
   assert.equal("part_titles" in removed.data, false);
-  assert.deepEqual(removed.beats[1].events.map((event) => event.action), ["arrow", "mark"]);
+  assert.deepEqual(removed.animations[1].events.map((event) => event.action), ["arrow", "mark"]);
   const none = board.removePart(removed, "rules");
   assert.equal("parts" in none.data || "starts_on" in none.data, false, "a board with no parts is one screen again");
 });

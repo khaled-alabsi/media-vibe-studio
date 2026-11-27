@@ -1,8 +1,8 @@
-"""The body of a `POST /v1/audio/speech` request: written by the program that asks for a beat, read by the server that
+"""The body of a `POST /v1/audio/speech` request: written by the program that asks for an animation, read by the server that
 speaks it, so both sides keep the same fields.
 
 The fields are OpenAI's (`model` is the engine, `voice`, `input`, `speed`, `response_format`) and three of ours that a
-provider that does not know them ignores: `language`, `instructions` (the beat's mood) and, for Chatterbox,
+provider that does not know them ignores: `language`, `instructions` (the animation's mood) and, for Chatterbox,
 `exaggeration` and `cfg_weight`.
 """
 
@@ -64,7 +64,7 @@ def build_speech_request_body(request: SpeechRequest,
 
 
 def read_speech_request_body(body: dict) -> SpeechRequest:
-    """Give me the beat of speech a request body asks for; a missing or wrong field is refused by its name."""
+    """Give me the animation of speech a request body asks for; a missing or wrong field is refused by its name."""
 
     response_format = body.get("response_format", RESPONSE_FORMAT)
     if response_format != RESPONSE_FORMAT:

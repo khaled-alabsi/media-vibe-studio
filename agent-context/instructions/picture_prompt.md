@@ -32,7 +32,7 @@ the words the designer gave. When a critic sent your last description back, you 
   adds itself, and anything else drawn around it is cut out with it. Describe it with no writing on it: a viewer
   names the thing by its shape, and a word or a number printed on it makes it read as a label. Writing is only for a
   thing whose job is to carry fixed words (a street sign, a shop sign). **Never a number, an amount or an arrow on a
-  thing**: the scene shows its values as a label the program writes and changes beat by beat, while a number drawn on
+  thing**: the scene shows its values as a label the program writes and changes animation by animation, while a number drawn on
   the picture stays the same and contradicts the narration when the amount changes. A price tag, a ticket or a
   banknote is drawn blank where its amount would be, and has no arrow, no trend and no symbol of a change.
 - **A whole scene** (`scene`): describe the place and everything in it, from the front to the back, and where each

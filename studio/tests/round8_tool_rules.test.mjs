@@ -1,5 +1,5 @@
 // Features: the form's rules of round 8 (hash table, heat map, hosts, isometric): a pair's places, a number's limits from the content or
-// the scene's beats, the places no two items share, the grid of numbers that follows its rows and columns, an action's cells, its
+// the scene's animations, the places no two items share, the grid of numbers that follows its rows and columns, an action's cells, its
 // settings besides targets, the names of links and of a new tile, and the actions a table's content offers.
 // Run: node --test studio/tests/round8_tool_rules.test.mjs
 import {test} from "node:test";
@@ -32,17 +32,17 @@ test("a short list whose places have their own kinds is a pair, and a plain list
   assert.equal(rules.isPairSchema({...PAIR, prefixItems: [PAIR.prefixItems[0]]}), false, "one place is no pair");
 });
 
-test("a number's greatest value comes from the content's number it stays below or from the scene's beats, and the smaller limit wins", () => {
+test("a number's greatest value comes from the content's number it stays below or from the scene's animations, and the smaller limit wins", () => {
   const bucket = PAIR.prefixItems[1];
   assert.equal(rules.resolveNumberLimits(bucket, {buckets: 4}, 3).maximum, 3, "below 4 buckets is 3");
   assert.equal(rules.resolveNumberLimits(bucket, {resize: {buckets: 8}}, 3), bucket, "a table with no such number leaves the box as it is");
   assert.equal(rules.resolveNumberLimits({...bucket, less_than: "resize.buckets"}, {resize: {buckets: 8}}, 3).maximum, 7, "a number inside an object");
-  const beat = {type: "integer", minimum: 1, beat_number: true};
-  assert.equal(rules.resolveNumberLimits(beat, {}, 3).maximum, 3);
-  assert.equal(rules.resolveNumberLimits(beat, {}, undefined), beat, "no beats given: no limit");
-  assert.equal(rules.resolveNumberLimits({...beat, maximum: 2}, {}, 3).maximum, 2, "the schema's own smaller maximum stays");
+  const animation = {type: "integer", minimum: 1, animation_number: true};
+  assert.equal(rules.resolveNumberLimits(animation, {}, 3).maximum, 3);
+  assert.equal(rules.resolveNumberLimits(animation, {}, undefined), animation, "no animations given: no limit");
+  assert.equal(rules.resolveNumberLimits({...animation, maximum: 2}, {}, 3).maximum, 2, "the schema's own smaller maximum stays");
   assert.equal(rules.isNumberOutside(rules.resolveNumberLimits(bucket, {buckets: 4}, 3), 9), true);
-  assert.equal(rules.describeNumberRange(rules.resolveNumberLimits(beat, {}, 3)), "1 to 3");
+  assert.equal(rules.describeNumberRange(rules.resolveNumberLimits(animation, {}, 3)), "1 to 3");
 });
 
 test("the number a content holds is read by its path, and a missing part or a text gives nothing", () => {
@@ -98,8 +98,8 @@ test("an action that needs a part of the content is offered only while the conte
   assert.ok(model.listOfferedActions(entry, entry.example.data).includes("resize"));
   assert.equal(model.listOfferedActions(entry, noResize).includes("resize"), false);
   assert.ok(model.listOfferedActions(entry, undefined).includes("resize"), "no content yet: every action");
-  const scene = {data: noResize, beats: [{events: [{action: "put", targets: ["a", 0]}, {action: "resize"}]}]};
-  assert.deepEqual(model.dropUnofferedEvents(entry, scene).beats[0].events.map((event) => event.action), ["put"], "the action goes with its part");
+  const scene = {data: noResize, animations: [{events: [{action: "put", targets: ["a", 0]}, {action: "resize"}]}]};
+  assert.deepEqual(model.dropUnofferedEvents(entry, scene).animations[0].events.map((event) => event.action), ["put"], "the action goes with its part");
 });
 
 test("a hologram offers its nine shows and one is chosen, and a host is no show defect", () => {
@@ -110,9 +110,9 @@ test("a hologram offers its nine shows and one is chosen, and a host is no show 
   assert.equal(ids.length, 9);
   assert.ok(ids.includes("rocket_launch") && !ids.includes("ada"));
   assert.equal(model.describeTargetRule(entry, "hologram", {}).maxTargets, 1);
-  assert.deepEqual(findMissingTargets(entry, {data: entry.example.data, beats: [{events: [{action: "hologram", targets: ["ada"]}]}]}).map((target) => target.id),
+  assert.deepEqual(findMissingTargets(entry, {data: entry.example.data, animations: [{events: [{action: "hologram", targets: ["ada"]}]}]}).map((target) => target.id),
                    ["ada"], "a host named as a show is missing");
-  assert.deepEqual(findMissingTargets(entry, {data: entry.example.data, beats: [{events: [{action: "hologram", targets: ["trip"]}]}]}), []);
+  assert.deepEqual(findMissingTargets(entry, {data: entry.example.data, animations: [{events: [{action: "hologram", targets: ["trip"]}]}]}), []);
 });
 
 test("an action's own settings are read from the contract, and a new action starts every required one defect", () => {
@@ -220,14 +220,14 @@ test("a heat map names its rows and columns as ids and its cells by the row and 
   assert.equal(model.findTargetCells(entry, "show"), null);
   assert.deepEqual(model.findTargetCells({actions: {x: {target_cells: {rows: "r[]", columns: "", join: "|"}}}}, "x"), null, "a half-written rule is none");
 
-  const scene = {data, beats: [{events: [{action: "show"}]}, {events: [{action: "highlight", targets: ["South|Jul", "North", "Jan", "Gone|Jul"]}]}]};
+  const scene = {data, animations: [{events: [{action: "show"}]}, {events: [{action: "highlight", targets: ["South|Jul", "North", "Jan", "Gone|Jul"]}]}]};
   const renamed = model.changeSceneContent(entry, scene, {...data, rows: ["North", "Mid"]});
-  assert.deepEqual(renamed.beats[1].events[0].targets, ["Mid|Jul", "North", "Jan", "Gone|Jul"], "the renamed row follows into its cell and its own button");
+  assert.deepEqual(renamed.animations[1].events[0].targets, ["Mid|Jul", "North", "Jan", "Gone|Jul"], "the renamed row follows into its cell and its own button");
   const renamedColumn = model.changeSceneContent(entry, scene, {...data, columns: ["Jan", "July"]});
-  assert.deepEqual(renamedColumn.beats[1].events[0].targets, ["South|July", "North", "Jan", "Gone|July"], "every cell with the column in it follows, a stale one too");
-  const missing = findMissingTargets(entry, {data, beats: scene.beats});
+  assert.deepEqual(renamedColumn.animations[1].events[0].targets, ["South|July", "North", "Jan", "Gone|July"], "every cell with the column in it follows, a stale one too");
+  const missing = findMissingTargets(entry, {data, animations: scene.animations});
   assert.deepEqual(missing.map((target) => target.id), ["Gone|Jul"], "a cell that names a row the content lacks is missing; a row, a column and a held cell are not");
-  const stale = findMissingTargets(entry, {data, beats: [{events: [{action: "highlight", targets: ["South|Nov"]}]}]});
+  const stale = findMissingTargets(entry, {data, animations: [{events: [{action: "highlight", targets: ["South|Nov"]}]}]});
   assert.deepEqual(stale.map((target) => target.id), ["South|Nov"], "a held row with a column that is gone");
 });
 

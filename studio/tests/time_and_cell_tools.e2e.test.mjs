@@ -166,9 +166,9 @@ describe("the round 5 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const typedBox = (event) => event.getByRole("textbox", {name: "Targets, typed", exact: true});
@@ -221,16 +221,16 @@ describe("the round 5 tool fixes", () => {
         assert.equal(await crossOut.getByRole("button", {name: "1", exact: true}).getAttribute("aria-pressed"), "true");
         assert.equal(await crossOut.getByRole("button", {name: "4", exact: true}).getAttribute("aria-pressed"), "false");
         assert.equal(await details.getByText("(missing)").count(), 0, "no target of the example is missing");
-        for (const [beat, number, typed] of [[1, 2, "mid, 2"], [2, 1, "2"], [2, 2, "looks, 1"], [3, 2, "mid, 4"]]) {
-          const event = eventOf(beat, number);
-          assert.equal(await targetButtons(event).count(), 0, `beat ${beat} action ${number}: no button`);
+        for (const [animation, number, typed] of [[1, 2, "mid, 2"], [2, 1, "2"], [2, 2, "looks, 1"], [3, 2, "mid, 4"]]) {
+          const event = eventOf(animation, number);
+          assert.equal(await targetButtons(event).count(), 0, `animation ${animation} action ${number}: no button`);
           // round 14: each place of such an action has a box of its own kind, so no typed line is left
-          assert.equal(await typedBox(event).count(), 0, `beat ${beat} action ${number}: no typed line (the example typed "${typed}")`);
+          assert.equal(await typedBox(event).count(), 0, `animation ${animation} action ${number}: no typed line (the example typed "${typed}")`);
         }
-        const saved = waitForSave(page, (scene) => scene.beats[2].events[0].targets.includes(4));
+        const saved = waitForSave(page, (scene) => scene.animations[2].events[0].targets.includes(4));
         await crossOut.getByRole("button", {name: "4", exact: true}).click();
-        assert.deepEqual((await saved).beats[2].events[0].targets, [0, 1, 2, 4]);
-        await details.getByRole("button", {name: "Add action to beat 4", exact: true}).click();
+        assert.deepEqual((await saved).animations[2].events[0].targets, [0, 1, 2, 4]);
+        await details.getByRole("button", {name: "Add action to animation 4", exact: true}).click();
         const added = eventOf(4, 3);
         await added.getByRole("combobox").selectOption("highlight");
         assert.deepEqual(await targetButtons(added).allInnerTexts(), ["0", "1", "2", "3", "4", "5"]);
@@ -244,7 +244,7 @@ describe("the round 5 tool fixes", () => {
         // Fix: a stack's cells change with each push and pop, so its cell actions take the positions typed.
         const folder = await makeToolProject(page, `Stack ${size.name}`, "data_structure", (scene) => {
           const stack = changeStructure(scene, {kind: "stack", values: [1, 2, 3]});
-          stack.beats[3].events.push({action: "highlight", targets: []});
+          stack.animations[3].events.push({action: "highlight", targets: []});
           return stack;
         });
         await openTool(folder);
@@ -256,9 +256,9 @@ describe("the round 5 tool fixes", () => {
         const empty = eventOf(4, 3);
         assert.equal(await targetButtons(empty).count(), 0, "no counter button");
         await empty.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
-        const saved = waitForSave(page, (scene) => scene.beats[3].events[2].targets.length === 1);
+        const saved = waitForSave(page, (scene) => scene.animations[3].events[2].targets.length === 1);
         await typedBox(empty).fill("1");
-        assert.deepEqual((await saved).beats[3].events[2].targets, [1]);
+        assert.deepEqual((await saved).animations[3].events[2].targets, [1]);
       });
 
       test("a cycle's advance and spin take typed numbers with no stage buttons, and start takes one stage defect", async () => {
@@ -279,9 +279,9 @@ describe("the round 5 tool fixes", () => {
         const stage = start.getByLabel(/^Stage of/);
         assert.deepEqual(await stage.locator("option").allInnerTexts(), ["plan", "do", "check", "act"]);
         assert.equal(await stage.inputValue(), "plan");
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets[0] === "check");
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === "check");
         await stage.selectOption("check");
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["check"], "one stage, and it replaces the one before");
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["check"], "one stage, and it replaces the one before");
         await shot("cycle-targets");
       });
 
@@ -371,7 +371,7 @@ describe("the round 5 tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.data.kind === "stack");
         await details.getByLabel("Array, stack or queue", {exact: true}).selectOption("stack");
         const scene = await saved;
-        assert.deepEqual(scene.beats.flatMap((beat) => beat.events.map((event) => event.action)), ["show", "count", "cross_out", "count", "done"],
+        assert.deepEqual(scene.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "count", "cross_out", "count", "done"],
                          "compare and point are gone");
         assert.deepEqual(await optionTexts(eventOf(3, 1)), ["show", "highlight", "done", "cross out", "count", "push", "pop"]);
         assert.equal(await eventOf(3, 1).getByRole("combobox").inputValue(), "cross_out", "the value stays the contract's name");

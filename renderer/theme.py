@@ -42,7 +42,7 @@ SMALL_SIZE = 22                                               # Manim font size 
 TITLE_SIZE = 64                                               # Manim font size of a title card's title
 BODY_SIZE = 34                                                # Manim font size of a bullet or a card's body
 
-DEFAULT_EVENT_SECONDS = 0.8                                   # one event's animation when the spec gives none
+DEFAULT_EVENT_SECONDS = 0.8                                   # one event's motion when the spec gives none
 MIN_EVENT_SECONDS = 0.25                                      # an event is never squeezed below this
 TAIL_FADE_SECONDS = 0.5                                       # the scene's closing fade-out, inside the audio tail
 

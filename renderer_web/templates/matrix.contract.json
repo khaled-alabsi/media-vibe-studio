@@ -72,7 +72,7 @@
              "y_axis": {"name": "Value", "low": "Low", "high": "High"},
              "quadrants": {"top_left": "Quick wins", "top_right": "Big bets"},
              "items": [{"id": "cache", "text": "Add a cache", "x": 0.2, "y": 0.8}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "place"},
-               {"beat": 3, "action": "highlight", "targets": ["top_left"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "place"},
+               {"animation": 3, "action": "highlight", "targets": ["top_left"]}]
   }
 }

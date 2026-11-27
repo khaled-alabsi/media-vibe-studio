@@ -21,8 +21,8 @@ and make one video for each.
 - **Subgraph direction:** `direction TB` inside a subgraph of a left-to-right flowchart
   is ignored, since Graphviz lays out a whole diagram in one direction. Offsets written as a column
   inside a partition came out as a row beside it.
-- **Timing of changes:** the picture changes only when a beat starts, and never at a word in the
-  middle of a beat. End a beat where the picture should change.
+- **Timing of changes:** the picture changes only when an animation starts, and never at a word in the
+  middle of an animation. End an animation where the picture should change.
 - **Layout check:** it finds cut, overlapping, and tiny text, but not an arrow crossing a label or
   a box covering another box. The reviewer looks for those, and a scene that passes every other check
   is never blocked by its judgement alone. Look at the frames of the finished video.

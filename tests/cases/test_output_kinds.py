@@ -1,7 +1,7 @@
 """A run makes one output kind: a narrated video, a silent video, an animation or one image.
 
 How the kind is chosen (the option, the output's ending, the request's words), what `00_input.json` keeps of it, how
-phase 3 times beats with no voice, and that a narrated video's requests are the ones sent before kinds existed.
+phase 3 times animations with no voice, and that a narrated video's requests are the ones sent before kinds existed.
 """
 
 import argparse
@@ -21,7 +21,7 @@ from cli import run_command
 from models import output_contract
 from models import output_kind
 from models.run_paths import RunPaths
-from services import beat_timing_service
+from services import animation_timing_service
 from services import presenter_service
 from services import run_input_service
 from utils import output_kind_utils
@@ -39,22 +39,22 @@ VIDEO_HUMAN_MESSAGE_HASHES = {
     "outline": "f3e598b7a7046ec3024bb2e573115da5e02f88f1a908fb0f5833f97d6d4f7b19",
     # the scriptwriter's message carries the planner's introduction plan, its field and thing named, and its agenda; the
     # coffee story's intro is planned at 15 s and its agenda at 8 s, the least the plan check allows, so the word budgets moved;
-    # the intro's fifth beat says what the viewer takes away and no longer names the stops the agenda names next
+    # the intro's fifth animation says what the viewer takes away and no longer names the stops the agenda names next
     # a narrated video's scriptwriter is also told the faces a character may be shown by (the list of faces is left
     # out of the hash, like the library pictures); the agenda is asked for in the `excited` mood, a few words a stop
-    "script": "3f8ec066ead1cec4035c74b41603c34459648b7b8e7dc734dfb10cc3028110f0",
+    "script": "9fb07d23dccd208368c84128f940d76724ae3c30e13a75ad5cf6d0224d13a070",
     # the coffee story has an agenda scene second, so the critic, the director and every later scene's slug moved; the
-    # critic is told which scene is the agenda and the mood of each of its beats
-    "fact-check": "5089757810a3bd0f279d1589a84fe10329df064c564397df5eeca93a3ea52127",
+    # critic is told which scene is the agenda and the mood of each of its animations
+    "fact-check": "f4788f370a4bcec8bcbc37d56bbb679c5669de1bd5072e44e0300c4136175e62",
     # the director's message names the script's characters ("none; only the narrator speaks" here), and lists no icons:
     # the video draws none; the presenter is the planner's choice, so it has no presenter line
     # and tells the director that a character shown by a talking face needs no cast entry
-    "direct": "9e252f14af8f0563d5d2489e4bf165014fbc65cafee32cc08dffa79d8a70080f",
+    "direct": "1a29421408f121d9d03f26c323dfbc5fd9b53e83018b29eedce2fc7569dd600f",
     # the designer's message lists the previous scene's parts: ids, words, pictures and where each ended; an English
     # video's language line no longer adds "never in English unless the video is English"
-    "visualize": "406637af51ae80cd06a3849a3064fad73aecd5b99da3241e21d28c6293c1cd29",
-    "enhance": "0fe3257fa64c5d693fb9f6461637da0ec5c9c35e0c9ac79b9dbd608953df666e",
-    "review": "4106f451a2956bee8e655bec568d0a09873d3a713c771820f98dbde219b469df",
+    "visualize": "1b8e32a0206dca119d24b641ab04040d491558463fca48380b15d40d22f86fa1",
+    "enhance": "de27840486ffb1b45b935abcab05ebf4d1a6aff2ac3374546dbcc2a2205a4435",
+    "review": "14ef904dd69e059af721de9931f62057f5c0ecb991cdf1fd7d34e3a97b7b53ac",
     # each cut is one picture, the scene that ends on its left and the one that begins on its right, so a local model
     # can read all of a long video's request (`test_final_review_pictures`)
     "final-review": "ac3e4962969fb99e6f93e33ed3daf74d710f8b1d37bcd29ff9351fc943433850",
@@ -132,7 +132,7 @@ def _resolve_kind(*words: str) -> tuple[str, str]:
     return run_command._resolve_output_kind(args=args, topic_text=args.topic_text)
 
 
-def test_the_option_beats_the_ending_and_the_ending_beats_the_words():
+def test_the_option_wins_over_the_ending_and_the_ending_wins_over_the_words():
     kind, reason = _resolve_kind("--topic", "animation of a queue", "--kind", "video", "--output", "x.mp4")
     harness.check("--kind wins over the words", (kind, reason) == ("video", "from --kind"), f"{kind} {reason}")
     kind, reason = _resolve_kind("--topic", "a queue", "--kind", "image", "--output", "x.gif")
@@ -280,20 +280,20 @@ def test_max_attempts_one_means_no_retry_and_a_resume_can_change_it():
 
 
 def _build_script(*texts: str) -> dict:
-    return {"scenes": [{"id": "s01-a", "beats": [{"text": text, "cue": "a row"} for text in texts]}]}
+    return {"scenes": [{"id": "s01-a", "animations": [{"text": text, "cue": "a row"} for text in texts]}]}
 
 
-def test_a_silent_beat_lasts_its_reading_time_and_never_under_its_floor():
+def test_a_silent_animation_lasts_its_reading_time_and_never_under_its_floor():
     long_text = "The ticket waits on the rail until the barista is free."
-    timing = beat_timing_service.time_script_without_voice(_build_script(long_text, "Go."), "en", "silent", 90.0)
-    first, second = timing["scenes"][0]["beats"]
+    timing = animation_timing_service.time_script_without_voice(_build_script(long_text, "Go."), "en", "silent", 90.0)
+    first, second = timing["scenes"][0]["animations"]
     harness.check("a long caption lasts its characters at 15 a second",
                   abs(first["seconds"] - len(long_text) / config.settings.narration.chars_per_second["en"]) < 0.001,
                   str(first))
-    harness.check("a short one lasts the floor", second["seconds"] == config.settings.output_kinds.min_caption_beat_s,
+    harness.check("a short one lasts the floor", second["seconds"] == config.settings.output_kinds.min_caption_animation_s,
                   str(second))
     harness.check("the second starts after the first and the gap",
-                  abs(second["start"] - first["end"] - config.settings.output_kinds.beat_gap_s) < 0.002, str(timing))
+                  abs(second["start"] - first["end"] - config.settings.output_kinds.animation_gap_s) < 0.002, str(timing))
     harness.check("the file says nothing was spoken, and by which rule",
                   (timing["voice"], timing["timedBy"]) == ("none", "reading time"), str(timing))
     harness.check("no audio and no sample rate anywhere", "audio" not in json.dumps(timing)
@@ -301,25 +301,25 @@ def test_a_silent_beat_lasts_its_reading_time_and_never_under_its_floor():
 
 
 def test_an_animation_lasts_the_asked_length_within_one_frame():
-    for beat_count in (1, 4, 6):
-        texts = [f"Step {index} moves." for index in range(beat_count)]
-        timing = beat_timing_service.time_script_without_voice(_build_script(*texts), "en", "animation", 10.0)
+    for animation_count in (1, 4, 6):
+        texts = [f"Step {index} moves." for index in range(animation_count)]
+        timing = animation_timing_service.time_script_without_voice(_build_script(*texts), "en", "animation", 10.0)
         scene = timing["scenes"][0]
-        harness.check(f"{beat_count} beats: the scene lasts 10 s", abs(scene["duration"] - 10.0) < FRAME_S,
+        harness.check(f"{animation_count} animations: the scene lasts 10 s", abs(scene["duration"] - 10.0) < FRAME_S,
                       str(scene["duration"]))
-        harness.check(f"{beat_count} beats: every beat is as long", len({beat["seconds"] for beat in scene["beats"]})
-                      == 1, str(scene["beats"]))
-    timing = beat_timing_service.time_script_without_voice(_build_script("a.", "b.", "c.", "d."), "en", "animation", 10.0)
-    harness.check("the design's example: 10 s over 4 beats is 2.16 s each",
-                  abs(timing["scenes"][0]["beats"][0]["seconds"] - 2.1625) < 0.001, str(timing["scenes"][0]["beats"][0]))
+        harness.check(f"{animation_count} animations: every animation is as long", len({animation["seconds"] for animation in scene["animations"]})
+                      == 1, str(scene["animations"]))
+    timing = animation_timing_service.time_script_without_voice(_build_script("a.", "b.", "c.", "d."), "en", "animation", 10.0)
+    harness.check("the design's example: 10 s over 4 animations is 2.16 s each",
+                  abs(timing["scenes"][0]["animations"][0]["seconds"] - 2.1625) < 0.001, str(timing["scenes"][0]["animations"][0]))
 
 
-def test_an_image_beat_lasts_its_fixed_time():
-    timing = beat_timing_service.time_script_without_voice(_build_script("a.", "b.", "c."), "en", "image", 0.0)
+def test_an_image_animation_lasts_its_fixed_time():
+    timing = animation_timing_service.time_script_without_voice(_build_script("a.", "b.", "c."), "en", "image", 0.0)
     scene = timing["scenes"][0]
-    harness.check("each beat lasts 2.5 s", [beat["seconds"] for beat in scene["beats"]] == [2.5, 2.5, 2.5],
-                  str(scene["beats"]))
-    harness.check("three beats make an 8.6 s clip", abs(scene["duration"] - 8.6) < 0.001, str(scene["duration"]))
+    harness.check("each animation lasts 2.5 s", [animation["seconds"] for animation in scene["animations"]] == [2.5, 2.5, 2.5],
+                  str(scene["animations"]))
+    harness.check("three animations make an 8.6 s clip", abs(scene["duration"] - 8.6) < 0.001, str(scene["duration"]))
 
 
 def _write_timing_folder(timing: dict, script: dict) -> RunPaths:
@@ -330,22 +330,22 @@ def _write_timing_folder(timing: dict, script: dict) -> RunPaths:
     return RunPaths(repository=root, module="m", output_root_override=root)
 
 
-def test_the_timing_check_passes_a_file_with_no_voice_and_still_refuses_a_cut_beat():
+def test_the_timing_check_passes_a_file_with_no_voice_and_still_refuses_a_cut_animation():
     script = _build_script("The ticket waits on the rail until the barista is free.", "Go.")
-    timing = beat_timing_service.time_script_without_voice(script, "en", "silent", 90.0)
+    timing = animation_timing_service.time_script_without_voice(script, "en", "silent", 90.0)
     report = timing_validator.validate_timing_file(_write_timing_folder(timing, script))
     harness.check("a silent timing with no WAV passes", report.ok, report.render_summary())
-    timing["scenes"][0]["beats"][1]["seconds"] = 0.2
+    timing["scenes"][0]["animations"][1]["seconds"] = 0.2
     codes = harness.codes(timing_validator.validate_timing_file(_write_timing_folder(timing, script)))
-    harness.check("a beat of 0.2 s is refused, and only for its length", codes == {"TIMING_BEAT"}, str(codes))
+    harness.check("an animation of 0.2 s is refused, and only for its length", codes == {"TIMING_ANIMATION"}, str(codes))
     # a spoken timing as phase 3's voice writes it: no `voice` field, and audio paths, here pointing at no file
     spoken = json.loads(json.dumps(timing))
     del spoken["voice"]
     spoken["scenes"][0]["audio"] = "03_audio/s01-a/scene.wav"
-    for beat in spoken["scenes"][0]["beats"]:
-        beat["audio"] = f"03_audio/s01-a/beat-{beat['index']:02d}.wav"
+    for animation in spoken["scenes"][0]["animations"]:
+        animation["audio"] = f"03_audio/s01-a/animation-{animation['index']:02d}.wav"
     codes = harness.codes(timing_validator.validate_timing_file(_write_timing_folder(spoken, script)))
-    harness.check("a spoken timing still needs its audio", {"C_MISSING", "TIMING_BEAT"} <= codes, str(codes))
+    harness.check("a spoken timing still needs its audio", {"C_MISSING", "TIMING_ANIMATION"} <= codes, str(codes))
 
 
 def _drop_library_line(human_text: str) -> str:
@@ -401,7 +401,7 @@ def test_each_kind_asks_its_planner_and_scriptwriter_for_what_it_makes():
     harness.check("an animation asks for one scene of the asked length",
                   "Plan exactly one scene, role body, whose target_seconds is 40" in animation["outline"][1],
                   animation["outline"][1][:300])
-    harness.check("an image's and an animation's beats have no word budget",
+    harness.check("an image's and a GIF clip's animations have no word budget",
                   "words," not in image["script"][1] and "words," not in animation["script"][1]
                   and "fixed pace" not in image["script"][1], image["script"][1][:400])
     harness.check("a silent video's captions keep their budgets, read and not spoken",
@@ -413,7 +413,7 @@ def test_each_kind_asks_its_planner_and_scriptwriter_for_what_it_makes():
     harness.check("the final critic of a silent video reads captions at each cut",
                   "Caption before the cut" in silent["final-review"][1] and "Heard" not in silent["final-review"][1],
                   silent["final-review"][1][:300])
-    harness.check("the designer of an image is told beat lengths, not spoken lengths",
+    harness.check("the designer of an image is told animation lengths, not spoken lengths",
                   "each with its length and" in image["visualize"][1] and "spoken" not in image["visualize"][1],
                   image["visualize"][1][:400])
     harness.check("one scene has no cut: no final critic is asked", "final-review" not in image)

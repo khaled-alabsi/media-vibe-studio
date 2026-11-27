@@ -7,9 +7,8 @@ import json
 import shutil
 from pathlib import Path
 
-from pydantic import ValidationError
-
 import config
+import retired_names_service
 from models import output_contract
 from models import output_kind
 from models import video_format
@@ -45,8 +44,8 @@ WEB_TEMPLATES_DIR_NAME = "templates"                           # under the web s
 ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", scene_validator.COMPILE_REPORT_FILE,
                  scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
                  scene_validator.CASTING_FILE)
-KEYFRAME_DIR = "keyframes"                                    # one still per beat, what the reviewer is shown
-KEYFRAME_LEAD_S = 0.15                                        # a beat's still is cut this long before the beat ends
+KEYFRAME_DIR = "keyframes"                                    # one still per animation, what the reviewer is shown
+KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
 
 
@@ -95,10 +94,10 @@ def _render_with_cache(scene_dir: Path,
     return {**outcome, "fromCache": False}
 
 
-def _list_face_beats(scene_timing: dict,
+def _list_face_animations(scene_timing: dict,
                      request: AttemptRequest,
                      presenter: str) -> list[dict]:
-    """Give me the beats of this scene that a talking face will fill after the review (the director's `full`, `split` and
+    """Give me the animations of this scene that a talking face will fill after the review (the director's `full`, `split` and
     `swipe-` layouts as the assembly will really draw them); none outside a narrated tall video."""
 
     if (request.inputs["output_kind"] != output_kind.VIDEO
@@ -110,7 +109,7 @@ def _list_face_beats(scene_timing: dict,
         template=plan.get("template") or "", is_tall=True, has_presenter=bool(presenter),
         character_id_list=[character["id"] for character in character_list])
 
-    return live_layout_service.build_face_beat_list(scene_timing=scene_timing, shot_list=plan.get("shots") or [],
+    return live_layout_service.build_face_animation_list(scene_timing=scene_timing, shot_list=plan.get("shots") or [],
                                                     face_speaker_list=face_speaker_list)
 
 
@@ -118,13 +117,13 @@ def _review_scene(ctx: RunContext,
                   scene_dir: Path,
                   scene_timing: dict,
                   request: AttemptRequest) -> None:
-    """Cut two stills per beat, halfway and as it ends, and ask the reviewer what a viewer would find unclear; a failed
+    """Cut two stills per animation, halfway and as it ends, and ask the reviewer what a viewer would find unclear; a failed
     call reviews nothing."""
 
-    # the end still alone showed no packet that had travelled along its link during the beat and arrived, and the
+    # the end still alone showed no packet that had travelled along its link during the animation and arrived, and the
     # reviewer refused the scene for a packet it never saw: the halfway still shows what moves
-    end_seconds = [max(0.0, beat["end"] - KEYFRAME_LEAD_S) for beat in scene_timing["beats"]]
-    mid_seconds = [(beat["start"] + beat["end"]) / 2 for beat in scene_timing["beats"]]
+    end_seconds = [max(0.0, animation["end"] - KEYFRAME_LEAD_S) for animation in scene_timing["animations"]]
+    mid_seconds = [(animation["start"] + animation["end"]) / 2 for animation in scene_timing["animations"]]
     frames = media_probe_service.extract_frames(scene_dir / "video.mp4", end_seconds, scene_dir / KEYFRAME_DIR)
     mid_frames = media_probe_service.extract_frames(scene_dir / "video.mp4", mid_seconds, scene_dir / KEYFRAME_DIR)
     presenter = presenter_service.read_video_face(output_root=ctx.paths.output_root,
@@ -134,11 +133,11 @@ def _review_scene(ctx: RunContext,
                                     inputs={"slug": request.inputs["slug"], "frames": [str(path) for path in frames],
                                             "mid_frames": [str(path) for path in mid_frames],
                                             "role": (request.inputs.get("item") or {}).get("role", ""),
-                                            "beats": scene_timing["beats"],
+                                            "animations": scene_timing["animations"],
                                             "shots": (request.inputs.get("plan") or {}).get("shots", []),
                                             "presenter": presenter,
                                             "character_faces": request.inputs.get("character_faces") or [],
-                                            "face_beats": _list_face_beats(scene_timing=scene_timing,
+                                            "face_animations": _list_face_animations(scene_timing=scene_timing,
                                                                            request=request, presenter=presenter),
                                             "output_kind": request.inputs["output_kind"]})
     messages = chain_dispatch_service.build_messages(review_request)
@@ -157,7 +156,7 @@ def _read_video_style(output_root: Path) -> str:
     """The look the director chose for the whole video, so a text card matches the scenes around it."""
 
     try:
-        return json.loads((output_root / output_contract.DIRECTION_FILE).read_text(encoding="utf-8")).get("style") \
+        return json_store_utils.read_json(output_root / output_contract.DIRECTION_FILE).get("style") \
             or "dark"
     except (OSError, ValueError):
         return "dark"
@@ -176,11 +175,11 @@ def render_fallback_card(output_root: Path,
     # a short video's blocked scene was drawn 1920 x 1080 and shrunk into its tall place: a wide card on a tall screen
     scene_width, scene_height = video_format_service.read_scene_canvas(video_format_service.read_format(run_input),
                                                                        run_input.get("outputKind") or "")
-    body = " ".join(beat["text"] for beat in scene_timing["beats"])
+    body = " ".join(animation["text"] for animation in scene_timing["animations"])
     timeline = {"scene": scene_timing["slug"], "template": "card", "title": header,
                 "resolution": [scene_width, scene_height], "fps": video.fps, "duration": scene_timing["duration"],
-                "beats": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene_timing["beats"]],
-                "data": {"body": body}, "events": [{"beat": 1, "action": "show", "targets": ["body"]}],
+                "animations": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene_timing["animations"]],
+                "data": {"body": body}, "events": [{"animation": 1, "action": "show", "targets": ["body"]}],
                 "style": _read_video_style(output_root)}
     json_store_utils.write_json(card_dir / "timeline.json", timeline)
     outcome = scene_render_service.render_scene(card_dir / "timeline.json", card_dir)
@@ -199,7 +198,7 @@ def _build_plan(plan: dict | None,
     if plan is None:
         return None
     cast_dict = {member["id"]: member for member in plan["cast"]}
-    on_screen_dict = {int(shot["beat"]): list(shot.get("on_screen", [])) for shot in plan["shots"]}
+    on_screen_dict = {int(shot["animation"]): list(shot.get("on_screen", [])) for shot in plan["shots"]}
 
     return ScenePlanRequest(template=plan["template"], cast_dict=cast_dict, on_screen_dict=on_screen_dict,
                             resource_dir=output_root / request_sections.RUN_RESOURCES_DIR,
@@ -239,8 +238,8 @@ def _render_scene_from_record(ctx: RunContext,
     if not record_path.is_file():
         return None
     try:
-        spec = VisualSpec.model_validate_json(record_path.read_text(encoding="utf-8"))
-    except ValidationError:
+        spec = VisualSpec.model_validate(json_store_utils.read_json(record_path))
+    except ValueError:                                        # not JSON, or not a visual spec (pydantic's error is one too)
         return None
     video = config.settings.video
     language = request.inputs.get("language") or "en"                # a request made before languages were passed
@@ -332,7 +331,7 @@ def draw_chalkboard_scene_again(ctx: RunContext,
     scene_dir = build_scene_dir(ctx, slug)
     timeline_path = scene_dir / "timeline.json"
     old_timeline = timeline_path.read_text(encoding="utf-8")
-    timeline = json.loads(old_timeline)
+    timeline = retired_names_service.upgrade_retired_names(json.loads(old_timeline))
     timeline["board"] = lesson["board"]
     timeline["marked"] = lesson["marked"]
     timeline["carried"] = lesson["carried"]

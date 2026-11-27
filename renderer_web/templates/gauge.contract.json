@@ -75,7 +75,7 @@
   "example": {
     "data": {"kind": "dial", "min": 0, "max": 100, "unit": "%", "caption": "CPU load",
              "zones": [{"to": 60, "style": "success"}, {"to": 85, "style": "warning"}, {"to": 100, "style": "danger"}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 1, "action": "set", "targets": [35]},
-               {"beat": 2, "action": "set", "targets": [92]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 1, "action": "set", "targets": [35]},
+               {"animation": 2, "action": "set", "targets": [92]}]
   }
 }

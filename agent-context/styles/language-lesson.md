@@ -85,27 +85,27 @@ mistakes.
 - The narrator is the teacher and speaks the viewer's language. The natives are characters with the taught language
   (`language: "de"` for German), one man and one woman, each with a `face` from the presenter list, never the teacher's
   face; each one's name is the face's name (Zoe, Finn), and it says only words and sentences of that language, one
-  short beat each. Give the words to the natives by turns: a word's scene belongs to one of them from its first native
-  beat to its last, and the next word's scene to the other.
-- Every native beat has `repeat: 2`: the native says it, a pause leaves the learner time to say it along, and the
+  short animation each. Give the words to the natives by turns: a word's scene belongs to one of them from its first native
+  animation to its last, and the next word's scene to the other.
+- Every native animation has `repeat: 2`: the native says it, a pause leaves the learner time to say it along, and the
   native says it again. Write the word or sentence once in `text`; the voice says it twice, a little louder than the
   teacher. The owner: the natives "have to be a little bit louder and they have to repeat, pause and repeat two times
   at least".
-- The intro has five beats, each said by the teacher: the question, what the viewer can say after the lesson, the topic
+- The intro has five animations, each said by the teacher: the question, what the viewer can say after the lesson, the topic
   ("Today we learn the German personal pronouns, the short words for people."), how the lesson goes ("one word at a
   time, each in three easy sentences, nice and slowly"), and how many words the viewer will know at the end and who
   helps (the natives, by name).
-- The "what it is" scene is four beats in the viewer's language before any taught word: what a pronoun is, an example
+- The "what it is" scene is four animations in the viewer's language before any taught word: what a pronoun is, an example
   where the name is said again and again (surprised: "That sounds strange, right?"), the same example with the pronoun,
-  and a closing beat that names the pronoun in it and what it saves.
-- A word's scene is nine beats, always in this order:
+  and a closing animation that names the pronoun in it and what it saves.
+- A word's scene is nine animations, always in this order:
   1. The teacher says what the word is for and how it differs from the viewer's word, then "Listen to <the native's
      name>."
-  2. The native says the word alone (`repeat: 2`), nothing else in the beat.
-  3. For each of three examples, two beats: the teacher says the sentence in the viewer's language, then the native
+  2. The native says the word alone (`repeat: 2`), nothing else in the animation.
+  3. For each of three examples, two animations: the teacher says the sentence in the viewer's language, then the native
      repeats it in the taught language. Every example is a different everyday situation, short enough to say along
      (three to six words), and uses only words the lesson already taught or the viewer can guess.
-  4. One closing beat of the teacher that sums up what the word did in the three sentences ("Three sentences, and each
+  4. One closing animation of the teacher that sums up what the word did in the three sentences ("Three sentences, and each
      time the short word stood for one man."), and, when one example was a question, says where the word stands in a
      question.
   Say what the word is for as the taught language uses it, even when the outline's goal says it more loosely: "es is
@@ -114,19 +114,19 @@ mistakes.
   English line says which ("You are loud, all of you."), and the cue writes that same line.
 - An example that names a person names the lesson's other native, so the viewer meets the faces they see: the woman
   says "his name is" sentences about the man and the man says "her name is" sentences about the woman.
-- A lesson on a sentence pattern rather than on single words (a verb's forms, word order) adds a beat after an example:
+- A lesson on a sentence pattern rather than on single words (a verb's forms, word order) adds an animation after an example:
   the teacher explains the whole sentence word by word ("wohne is live, with the -e that goes with ich; Spanien is
   Spain, and German writes it with a capital S because every noun has one.").
 - In the practice scene the teacher opens (excited: "Now it is your turn! I ask in English, and you answer in
   German."), then asks three questions, each followed by a pause ("Pause the video and say it out loud.") and then the
   native's answer, the word alone. Ask about words from the later part of the set, and give the answers to the
   natives by turns.
-- The summary scene has three beats: the teacher says the table holds every word with its meaning, a native says all
-  the words in the table's order in one beat, and the teacher says goodbye ("Say them every day, and see you in the
+- The summary scene has three animations: the teacher says the table holds every word with its meaning, a native says all
+  the words in the table's order in one animation, and the teacher says goodbye ("Say them every day, and see you in the
   next lesson!").
-- Write the taught words exactly as the language spells them; never put them inside the teacher's beats, where the
+- Write the taught words exactly as the language spells them; never put them inside the teacher's animations, where the
   wrong voice would say them.
-- A cue that writes a sentence on the board writes the sentence its beat says, word for word: a beat that says "Tom is
+- A cue that writes a sentence on the board writes the sentence its animation says, word for word: an animation that says "Tom is
   hungry. He wants to eat." writes `He wants to eat.`, never `He is hungry.`. The viewer reads along while the voice
   speaks, and a board that shows other words than the voice teaches the wrong sentence. The cue names the line's place
   as well: the teacher's English line is written in the soft colour, and the native's line "above it, with a line
@@ -139,8 +139,8 @@ mistakes.
   sentence a native would not say is a major fault.
 - Check that every word-by-word explanation is right (what each word is, why it has its ending or its capital).
 - Check that no taught word is said by the teacher's voice.
-- Check that every sentence a cue writes on the board is the sentence its beat says; a cue that writes other words
-  ("He is hungry." for a beat that says "He wants to eat.") is a minor fault.
+- Check that every sentence a cue writes on the board is the sentence its animation says; a cue that writes other words
+  ("He is hungry." for an animation that says "He wants to eat.") is a minor fault.
 - Check that the intro names the topic and does not imagine a situation.
 - Check that every taught word has three example sentences, each given in both languages, the teacher's first; a word
   with fewer is a major fault.
@@ -158,9 +158,9 @@ mistakes.
   school board, the chalk written as the voice says it, with the sound of chalk.
 - Each word's scene starts on a wiped board: the earlier words are gone, and the scene's board holds only its own word
   and its three sentences. Only the lesson's first board scene (what the thing is) opens the lesson's board. Every
-  board scene writes everything live, slowly, at a hand's pace, one letter after another, each thing in the beat whose
+  board scene writes everything live, slowly, at a hand's pace, one letter after another, each thing in the animation whose
   words name it, in the order the voice says it: the teacher's English line, then the native's German line above it.
-  A plural word's scene writes the singular word it grows from small beside the taught word in its last beat, with an
+  A plural word's scene writes the singular word it grows from small beside the taught word in its last animation, with an
   arrow from it (ich to wir, du to ihr).
 - A word keeps its chalk colour through the lesson, so a colour always means the same thing: yellow for the taught word,
   its box, the rings and the arrows; white for the native's sentences and their lines; the soft colour for the
@@ -171,8 +171,8 @@ mistakes.
 - In a `small` shot the teacher is a small round face at the top right, the native who speaks in this scene a larger
   round face in the middle of the board under the title, and in the practice both natives side by side. Leave both
   faces' places free of words and drawings.
-- A word scene's shots say what the chalk writes at that beat ("chalk writes `Ich mag Tee.` above it, white line under
-  it"), in the order of the script's beats.
+- A word scene's shots say what the chalk writes at that animation ("chalk writes `Ich mag Tee.` above it, white line under
+  it"), in the order of the script's animations.
 - The trap scene, when there is one, uses `compare`: two or three columns, the same spelling, a different meaning.
 - The summary is a `table`: the taught word, its meaning, one row per word; it is the only summary table.
 - The practice scene shows the question first, the answer word only when the native says it.
@@ -182,13 +182,13 @@ mistakes.
 - A word's scene is a `chalkboard` with `clean_board` and `title_written` true and a yellow `underline`; its `header` is
   `<word>: <meaning>`, which the board writes as its title.
 - The taught word is one cell (`frame` box, `colour` yellow, stage 1) with its meaning as the `note`, the largest text
-  on screen (at least 90 px tall in the tall frame) and its note at about half that size. It is written in beat 1
-  (`at` about 0.3 s, so the pen starts as the voice does) and `mark`ed in beat 2, when the native says it.
+  on screen (at least 90 px tall in the tall frame) and its note at about half that size. It is written in animation 1
+  (`at` about 0.3 s, so the pen starts as the voice does) and `mark`ed in animation 2, when the native says it.
 - The three examples are six `sentences`: each German line first in the list, then its English line, so the German
   stands above the English. The German line has `underline` white and `mark` yellow, the English line `colour` soft.
-  The English line is written in the beat the teacher says it, the German line in the beat the native says it. A
+  The English line is written in the animation the teacher says it, the German line in the animation the native says it. A
   German line that points at one word (a question's `du`) has `mark_word`.
-- The last beat `mark`s the three German lines together while the teacher sums up. A plural word's last beat writes the
+- The last animation `mark`s the three German lines together while the teacher sums up. A plural word's last animation writes the
   singular word's cell (stage 2, `frame` box, its note) and an arrow from it to the taught word, yellow.
 - From the top, the board is: the title with the teacher's round face at its right, the native's round face in the
   middle, the taught word and its meaning under it, then the sentence pairs, all clear of both faces.
@@ -196,12 +196,12 @@ mistakes.
   meaning, the example with the name repeated (white line), the same example with the pronoun (yellow line), an arrow
   from the name to the pronoun and a ring round the pronoun.
 - The practice scene wipes the board and writes each question as a cell with `=` after it (`we =`), its answer as a
-  yellow boxed cell next to it in the beat the native says it, and one soft sentence asking the viewer to say it out
+  yellow boxed cell next to it in the animation the native says it, and one soft sentence asking the viewer to say it out
   loud.
 - The summary `table` has a column for each group of the lesson's own grouping (for pronouns: one person, more people)
   and one cell per word reading `word = meaning`; keep each cell short so that every row is set in one size, none like
   a footnote.
-- A word appears on the beat the native says it, and stays until the board is wiped for the next word.
+- A word appears on the animation the native says it, and stays until the board is wiped for the next word.
 
 ## Voice
 
@@ -210,7 +210,7 @@ mistakes.
   `de_DE-kerstin-low` for a woman). The teacher's English voice is the voice of the teacher's face.
 - A German woman's line of one word ("Wir!") is played from a real native speaker's recording (Natschoba on Lingua
   Libre, fetched by the program), never synthesised: the owner heard every synthetic woman's voice as broken on a word
-  said alone. So write a word the native says alone as a beat of that one word, with nothing else in it.
+  said alone. So write a word the native says alone as an animation of that one word, with nothing else in it.
 - A word said alone is said slowly and clearly; the sentence after it at normal speed.
 
 ## Assembly

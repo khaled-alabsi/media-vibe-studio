@@ -108,10 +108,10 @@ same change that builds it, and each one names the test that covers it. The page
   after the opening scene (one Undo takes them back). The same dialog is "Draft for me" (its own section, below), which also
   has a button of that name under the scene list of every project. A tool the model made up becomes a text card. (4) The Avatar tab has "Use this face in every
   scene": the chosen scene's face becomes the project's face and no scene keeps a face of its own. (5) A click on the
-  words strip opens Words with the cursor in that beat's box; a click on a text of the stage opens Tool with the cursor
-  in the box that holds that text. (6) Words say "One beat is one sentence the voice says; the picture changes when the
-  next beat starts." and an empty beat says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
-  line for each scene with a studio-given title, the tool's example or beats with no words, each line opening its scene;
+  words strip opens Words with the cursor in that animation's box; a click on a text of the stage opens Tool with the cursor
+  in the box that holds that text. (6) Words say "One animation is one sentence the voice says; the picture changes when the
+  next animation starts." and an empty animation says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
+  line for each scene with a studio-given title, the tool's example or animations with no words, each line opening its scene;
   nothing is blocked. (8) The Fast preview dialog also has "Preview scene N only", which makes the preview of the
   chosen scene alone.
 - **Involved components:** `web/src/experience_model.js`, `web/src/DraftDialog.jsx`, `web/src/MakeCheck.jsx`,
@@ -128,7 +128,7 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What it does:** the scene list, the tool picker, the component bar, the start screen's project cards, the look cards
   and the Make dialogs show a small picture of a scene or of a tool's example. A picture is the scene's own page drawn at
-  the video's size at the end of its first beat, never made by a model. A picture waits as a flat block until it is
+  the video's size at the end of its first animation, never made by a model. A picture waits as a flat block until it is
   drawn, is drawn only when it comes on screen, keeps the old picture until the new one is drawn after a change (a
   changed title, words, content, look or accent colour draw a new one; a change of the avatar does not), and a scene
   that cannot be drawn shows a flat block with no picture. The server draws many pictures with one browser at a time and
@@ -140,7 +140,7 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## Undo for delete, change tool and remove
 
-- **What it does:** Delete scene, Change tool and every Remove button (a beat, an action, a list item, a chalkboard
+- **What it does:** Delete scene, Change tool and every Remove button (an animation, an action, a list item, a chalkboard
   cell, arrow, sentence or part) ask no question: the page keeps the project as it was just before the change and shows
   a notice at the bottom ("Scene deleted." with an Undo button, 8 seconds). Undo in the top bar (greyed out when there is
   nothing to take back), the notice's Undo and Ctrl+Z or Cmd+Z put the project back as it was, with the same scene
@@ -149,20 +149,20 @@ same change that builds it, and each one names the test that covers it. The page
   as it was before the change, so words typed after the change are taken back with it.
 - **Involved components:** `web/src/App.jsx` (`markUndo`, `undo`, `changeProject`, the top bar's Undo, the notice),
   `web/src/undo_mark.js` (`useUndoMark`, which each Remove button calls right before its change),
-  `web/src/SceneDetails.jsx` (the beat and action Remove), `web/src/SchemaForm.jsx` and `web/src/ChalkboardDiagrams.jsx`
+  `web/src/SceneDetails.jsx` (the animation and action Remove), `web/src/SchemaForm.jsx` and `web/src/ChalkboardDiagrams.jsx`
   (the list, map, edge and coordinate Remove), `web/src/ChalkboardForm.jsx` (`ItemButtons`),
   `web/src/project_model.js` (`addUndoStep`, `isSameProject`, `isTypingIn`), `web/src/app.css` (`.undo-notice`).
 - **Tests:** `tests/undo_and_stop.e2e.test.mjs` (at 1280 and 375 px: the delete, the several steps by Ctrl+Z, Cmd+Z and the
-  top bar's Undo, the text box that keeps Ctrl+Z, the tool change, the beat, action and list item, the chalkboard's
+  top bar's Undo, the text box that keeps Ctrl+Z, the tool change, the animation, action and list item, the chalkboard's
   piece; each read back from the saved project), `tests/project_model.test.mjs` ("the undo steps keep the newest ones").
 
-## Beat timing from the words
+## Animation timing from the words
 
-- **What it does:** each beat lasts as long as the voice takes to say its words, at 3.1 words a second with a 0.63 s
-  pause between beats (both measured on 7 finished videos); a beat with no words yet lasts 2 s. The scene list, the
-  beat bar and the live view all use it.
-- **Involved components:** `server/beat_timing_service.py`, `web/src/project_model.js` (a copy of the same numbers).
-- **Tests:** `tests/test_beat_timing.py` (also checks the page's copy matches), `tests/project_model.test.mjs`.
+- **What it does:** each animation lasts as long as the voice takes to say its words, at 3.1 words a second with a 0.63 s
+  pause between animations (both measured on 7 finished videos); an animation with no words yet lasts 2 s. The scene list, the
+  animation bar and the live view all use it.
+- **Involved components:** `server/animation_timing_service.py`, `web/src/project_model.js` (a copy of the same numbers).
+- **Tests:** `tests/test_animation_timing.py` (also checks the page's copy matches), `tests/project_model.test.mjs`.
 
 ## Tool picker
 
@@ -178,8 +178,8 @@ same change that builds it, and each one names the test that covers it. The page
   program's own file `agent-context/tool_groups.json`, the one the workers' tool index is written
   from. A row of use-case buttons and a search box sit above the cards. A tool whose name holds the search words comes before one whose
   description only mentions them. "Change tool" changes the chosen scene's tool: the scene is filled with the new tool's own example,
-  so it shows something at once; the beats' words and moods are kept, and the scene takes the new tool's number of
-  beats, plus any later beat that holds words. "All tools…" in the component bar adds a new scene with the picked tool
+  so it shows something at once; the animations' words and moods are kept, and the scene takes the new tool's number of
+  animations, plus any later animation that holds words. "All tools…" in the component bar adds a new scene with the picked tool
   after the chosen scene, and leaves the chosen scene as it was. The dialog's title and the line under it say which one
   it is: "Add a scene with this tool" ("It comes after scene N; this scene stays as it is.") or "Change this scene's
   tool" ("The content is replaced by the tool's example; the words stay."). A tool's line in the list, and the tool's
@@ -204,7 +204,7 @@ same change that builds it, and each one names the test that covers it. The page
   the parts as lists, picks the unit (cm, m, mm, km or none), the decimals of lengths and of angles, the size of the
   words and the graph paper, and under "Look of the figure" the thickness of the lines, the size of a point, whether
   the names of the points, the names of the parts and the measures are written, and the colour of each kind of part
-  (a name of the look or an own `#rrggbb`). Each beat's actions are one of place, draw, label, measure, highlight,
+  (a name of the look or an own `#rrggbb`). Each animation's actions are one of place, draw, label, measure, highlight,
   move, orbit, shade, equation, caption, clear, show grid, hide grid; an action may carry the seconds it takes. The
   scene's tool example is an angle sum: the three corners, the triangle, the angles with their degrees, a corner that
   moves while the degrees change and add up to 180. The live view plays the figure with the figure's own page, in a
@@ -220,18 +220,18 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What the function plot does:** the card "function_plot" (in the use case "Maths graphs and geometry") draws one to
   four curves written as formulas (`x^2 - 3`, `2*sin(x)`) and works them. Its card says "A maths graph of formulas, with
-  a moving point, tangent, area, roots and tops". Each beat's actions are one of draw, formula, trace, tangent, slide,
+  a moving point, tangent, area, roots and tops". Each animation's actions are one of draw, formula, trace, tangent, slide,
   area, roots, maxima, minima, zoom, reset view, show grid, hide grid, clear; an action may carry the seconds it takes.
   The teacher edits the curves as a list (a formula, the text shown for it, a colour, a width, dashed or not), the
   range of both axes, the numbers on the horizontal axis (counted or in multiples of pi), the grid, the size of the
   words, and under "Look of the plot" the width of the curves, axes, grid and tangent, the size of the rings, the
   strength of the grid and of the area, the decimals, the numbers and the curves' names on or off, and the colour of
-  each part (a name of the look or an own `#rrggbb`). The tool's example is a cubic and a dashed sine, 12 beats from
+  each part (a name of the look or an own `#rrggbb`). The tool's example is a cubic and a dashed sine, 12 animations from
   drawing to roots, tangent, area and a zoom.
 - **What the number line does:** the card "number_line" (in the use cases "Maths graphs and geometry" and "Maths equations and numbers") draws numbers
   on a line: points, jumps that add and take away, a shaded interval for an inequality, a unit split into equal parts
   for fractions, two numbers compared, a zoom into tenths. Its card says "A number line for jumps, inequalities,
-  fractions and comparing numbers". Each beat's actions are one of show, mark, jump, shade, split, take, compare, zoom,
+  fractions and comparing numbers". Each animation's actions are one of show, mark, jump, shade, split, take, compare, zoom,
   clear, caption. The teacher edits the line's range and ticks, the direction (a phone frame stands the line upright by
   itself), the points, jumps, intervals, splits and zooms as lists with a colour for each, and under "Look of the line"
   the thickness, the size of a dot, the height of the arcs, the strength of a shaded band, and the numbers and arrows
@@ -253,11 +253,11 @@ same change that builds it, and each one names the test that covers it. The page
   from, adds shapes as a list (a fan of arrows, the letter F, a square, a circle, one arrow; in space a cube and a
   sphere) and, under "Look of the picture", the thickness of the lines, the decimals, which parts are drawn (the
   matrix panel, the faint grid, the numbers, the basis arrows, the ghost of each shape, the determinant) and the colour
-  of each part (a name of the look or an own `#rrggbb`). Each beat's actions are one of show, hide, stretch, squeeze,
+  of each part (a name of the look or an own `#rrggbb`). Each animation's actions are one of show, hide, stretch, squeeze,
   shear, rotate, flip, project, matrix, undo, determinant, eigen, eigenvalues, equation, camera. Stretch, squeeze,
   shear, rotate, flip and project offer their axis, direction or mirror as buttons (different ones in 2D and in 3D),
   the matrix action offers one number box for each entry, and show and hide offer the parts of the picture and then the
-  shapes of the scene as buttons. The tool's example is the eigenvector lesson in six beats.
+  shapes of the scene as buttons. The tool's example is the eigenvector lesson in six animations.
 - **Involved components:** no code of the studio's own beyond one rule: an action with fixed names and ids of a kind
   (`fixed_targets` with `target_ids`) offers the names first and then the ids, in `web/src/project_model.js`
   (`listActionTargetIds`) and `web/src/target_check.js` (`findMissingTargets`). The card, the form, the live view and the
@@ -280,8 +280,8 @@ same change that builds it, and each one names the test that covers it. The page
   its content as JSON. A text box stops at the limit its contract gives and counts against it. Under a box sits the first
   sentence of the contract's help for the field. A tool whose content has a kind (a text card: quote, definition, myth
   and fact, quiz) shows only the boxes of the chosen kind, a star on the ones it needs, and none of the other kinds'
-  boxes; a change of kind also removes the actions of the old kind from the beats. A new item of a list whose items
-  have an id gets a free id (`phrase`, `phrase2`), and a changed id of such an item is changed in the beats' actions
+  boxes; a change of kind also removes the actions of the old kind from the animations. A new item of a list whose items
+  have an id gets a free id (`phrase`, `phrase2`), and a changed id of such an item is changed in the animations' actions
   that name it and in every box that is a choice from its list. A box that must name another part of the content (a
   flowchart arrow's two ends, a dialogue line's speaker, a gantt task's waits: `choose_from`) is a choice of the scene's own
   boxes, people or tasks, each shown by its text and saved by its id; a new arrow starts joining two different boxes no
@@ -296,8 +296,8 @@ same change that builds it, and each one names the test that covers it. The page
   saved value is the contract's. A list item that is a pair whose places have their own kinds (`prefixItems`: a hash
   table's key, text or number, and its bucket, a whole number) is one row of boxes titled by the places, a new entry starts
   with a key no entry has ("key") and bucket 0, and a bucket outside the table (`less_than`: below the table's buckets, or
-  the buckets after a resize) turns red with its range; a number that names a beat of the scene (`beat_number`: the hosts'
-  steps and shots) is red past the scene's last beat and says "1 to 3". A list of numbers that fills a grid of two other lists
+  the buckets after a resize) turns red with its range; a number that names an animation of the scene (`animation_number`: the hosts'
+  steps and shots) is red past the scene's last animation and says "1 to 3". A list of numbers that fills a grid of two other lists
   (`grid_of`: the heat map's numbers under its rows and columns) is one box for each cell under its row's name, a new row or
   column adds zeros, and a moved or removed row or column moves or removes its numbers. A list that may not repeat a value
   (`uniqueItems`: the hosts' cast) starts a new value with one it does not hold and has no "+ Add" when none is left. Items
@@ -355,8 +355,8 @@ same change that builds it, and each one names the test that covers it. The page
   Each tool, each action with code words in its model text, and about twenty fields say in everyday words what they do (`hint` on the contract, the
   tool's `useFor` stays the models' text): the tool picker, the component bar's tooltip and the Tool tab show the sentence, with no "More" for the
   models' long text. A picture box of a tool offers "A picture you made" (`resource:`) when the project has pictures: a choice by the picture's words
-  with its small picture, never the saved prefix. A chalkboard `mark` has a box "Wiped off at the end of beat": empty, the ring stays until the
-  scene ends and in the scenes after it; a beat number, the chalk wipes the ring off over half a second ending with that beat, and no later scene
+  with its small picture, never the saved prefix. A chalkboard `mark` has a box "Wiped off at the end of animation": empty, the ring stays until the
+  scene ends and in the scenes after it; an animation number, the chalk wipes the ring off over half a second ending with that animation, and no later scene
   starts with it (`until` on the event).
   Seven tools let a teacher change how they look, each in its "Look of ..." group of the Tool tab, every box left empty keeping today's picture:
   the gauge (decimals, numbers on the scale, marks across the arc, the dial's shape and thickness, the needle's colour, the number and caption under the
@@ -398,7 +398,7 @@ same change that builds it, and each one names the test that covers it. The page
   blue-grey, the size of the words and the pointer's colour; every chalk colour box takes "A colour of my own"). All seven also take "Size of the
   words" (Small, Normal, Large), and every colour box offers "A colour of my own", which opens a colour picker and saves `#rrggbb`; a name of the
   look still saves as the name. An action that moves has "How long it takes" and, where it brings in parts one by one, "Gap between the parts"
-  (`seconds` and `step` on the action; empty keeps today's timing). Every tool of the program has these two boxes on its moving actions, not only the seven; where today's timing follows the beat's length, the box shows the longest time and the hint says so.
+  (`seconds` and `step` on the action; empty keeps today's timing). Every tool of the program has these two boxes on its moving actions, not only the seven; where today's timing follows the animation's length, the box shows the longest time and the hint says so.
 - **Involved components:** `web/src/SchemaForm.jsx` (`ChoiceField`, `ContentContext`, `PairField`, `GridField`, `MapKeysField`, `JsonField`),
   `web/src/schema_rules.js` (which boxes a kind needs, `isOverFit`, `fillRequiredText`, `isPairSchema`,
   `resolveNumberLimits`, `findSharedPlaces`, `findFreePlace`, `followGridEdit`, `findLoopFlows`, `readJsonBoxText`, `readDefaultOf`,
@@ -492,18 +492,18 @@ same change that builds it, and each one names the test that covers it. The page
   Words, Avatar, Scene) or by tapping that part on the live view: the drawing opens the tool's settings, the avatar its
   own, the words line under the scene the words. The Scene tab holds the look and, when d2v's checks find any, the
   problems; the tab carries no count. Each part is a section the user opens or folds, and the choice is remembered for the scene in that browser
-  (the language and "Write with the model" start folded, the content and the actions on each beat start open). The Avatar tab names each face as
+  (the language and "Write with the model" start folded, the content and the actions on each animation start open). The Avatar tab names each face as
   a person ("Young woman, long dark hair") and "See every face" shows a card with each face's picture.
 - **Involved components:** `web/src/SceneDetails.jsx` (`SceneDetails`, `COMPONENT_TABS`), `web/src/LiveView.jsx` (the
   tool layer, the avatar, the words line), `web/src/App.jsx` (`chooseComponent`).
 - **Tests:** `tests/studio_page.e2e.test.mjs` ("tapping the avatar or the words on the scene opens their settings").
 
-## Beats: words, mood and actions
+## Animations: words, mood and actions
 
-- **What it does:** each beat holds the sentence the voice says and its mood (calm, happy, surprised, sad, angry, warm,
+- **What it does:** each animation holds the sentence the voice says and its mood (calm, happy, surprised, sad, angry, warm,
   excited, serious, curious), in the Words settings, and the actions on screen while it is said, in the Tool settings:
   chosen from the tool's own actions, each with one line on what it does and the things it acts on as buttons to tick.
-  Beats are added and removed. The title of the scene shows its length against the limit of 48 characters. An action
+  Animations are added and removed. The title of the scene shows its length against the limit of 48 characters. An action
   whose targets are not ids of the content (a cell number, a count, a word, a key and a bucket, `null`) takes them as a
   typed line labelled "Targets, typed" (shown only for an action that has no buttons, or whose targets are typed
   values), where a number stays a number; an action that takes no target shows no target line at all. While no button
@@ -544,7 +544,7 @@ same change that builds it, and each one names the test that covers it. The page
   (`target_hint`: "A task, then the share done from 0 to 1"). The action list shows each name in plain words ("cross
   out"), the saved name unchanged. The settings of an action besides its targets that its contract describes
   (`event_fields`: the host that raises a hologram, chosen from the cast, the label under it, where it floats to, how far
-  into the beat it ends) each have a box of their own under the targets, and a new action starts every required one with a
+  into the animation it ends) each have a box of their own under the targets, and a new action starts every required one with a
   value that exists (a hologram opens from a host of the cast); a setting no contract describes is typed as a JSON object in
   a box labelled "Other settings", folded under "More settings", which leaves out a value a box
   above already sets (the laser's way of marking). An action that names one show of a fixed list (`fixed_targets` with
@@ -556,7 +556,7 @@ same change that builds it, and each one names the test that covers it. The page
   column follows into the cells. A link whose two ends are choices from the scene's own parts is a button named by those parts
   ("Your laptop → Web server", its id in the tooltip), the buttons of an action that plays its targets in order
   (`ordered_targets`) show the number of each chosen one, and an action may title its buttons by kind
-  (`target_group_titles`: "Tiles", "Links"). The words box of a beat grows with its sentence, up to six lines. The ids of
+  (`target_group_titles`: "Tiles", "Links"). The words box of an animation grows with its sentence, up to six lines. The ids of
   edges (`a->b`), cards (`order.request`) and parts inside parts (a memory frame's variable) are offered and known, so
   Problems lists only a target the content really lacks. An action whose places are of different kinds
   (`target_slots`) shows one box for each place of its own kind: a text with its length (a layer stack's packet, "Packet text"),
@@ -572,13 +572,13 @@ same change that builds it, and each one names the test that covers it. The page
   (default)", "The whole world", "A region" with its four edges: `kind_choices`); its country and river names suggest the names the
   map knows and are red when none (`names_from`, read by the server from the files the map draws from); "What travels the
   route" shows only the words and saves `object:<words>` (`value_prefix`). An action that names a layer, a node or a value the
-  content does not hold is told by its action, its beat and the place ("Action 1 of beat 2: Stops at layer is "transport", which the
+  content does not hold is told by its action, its animation and the place ("Action 1 of animation 2: Stops at layer is "transport", which the
   content does not hold") in the Problems list and in the live view in place of the page's own error.
   A new item of a list inside a list (a memory frame's variable, a mind map's idea) or of the pendulums gets a free id (free in the
   whole content, from the contract's id word or the list's own name) and the example's words, and a rename of such an id is followed
   into the actions. A new motion scene in a Short project has its places scaled to the 1080-wide frame, its place boxes say the frame's
   range (`frame_range`), and a picture outside the frame is told by the object's name without the tool's name and code marks. A motion
-  example names only beats its scene has, a move starts as a move with only the boxes of its kind, its object is a choice of the
+  example names only animations its scene has, a move starts as a move with only the boxes of its kind, its object is a choice of the
   scene's objects, its places are named boxes ("Place from the left", "Place from the top"), and its picture is a choice of where it
   comes from plus the words (`prefix_choices`). A memory push or free takes one id of its own kind, a pointer's "Object it points
   to" is a choice with "No object: cut the arrow" (`or_null`), a physics push has a speed to the right and a speed down (0 when
@@ -590,8 +590,8 @@ same change that builds it, and each one names the test that covers it. The page
   renamed period follows and a lost one is red. A sankey's trace and flow number their chosen buttons in play order (`ordered_targets`),
   a trace says "Choose at least two." until it has two boxes (`min_targets`), and a step no flow follows is red ("No flow runs from Food
   to Salary, so the path does not light it": `path_through`).
-- **Involved components:** `web/src/SceneDetails.jsx` (`BeatWords`, `BeatActions`, `TargetPicker`, `TargetText`,
-  `ActionOptions`), `web/src/project_model.js` (`addBeat`, `removeBeat`, `collectSceneTargets`, `collectIds`,
+- **Involved components:** `web/src/SceneDetails.jsx` (`AnimationWords`, `AnimationActions`, `TargetPicker`, `TargetText`,
+  `ActionOptions`), `web/src/project_model.js` (`addAnimation`, `removeAnimation`, `collectSceneTargets`, `collectIds`,
   `parseTargetText`, `describeTargetNeed`, `buildNewAction`, `changeEventAction`, `listFixedTargets`, `listTargetNumbers`,
   `describeTargetRule`, `collectTargetChoices`, `listActionTargetIds`), `web/src/target_check.js`.
 - **Tests:** `tests/tool_fixes.e2e.test.mjs` (the actions of a card's kind, a new action's first target and the red line,
@@ -602,16 +602,16 @@ same change that builds it, and each one names the test that covers it. The page
   `tests/test_web_template_page_only_keys.py`,
   `tests/project_model.test.mjs` ("a typed list of targets keeps numbers, null and words ... defect"),
   `tests/target_check.test.mjs` ("an edge, a card, a nested id and a typed action target are not missing defect"),
-  `tests/studio_page.e2e.test.mjs` ("writes a beat"), `tests/usability_fixes.e2e.test.mjs` ("the typed targets box
-  shows only when there are no target buttons ...", "the words of a beat show whole ...").
-- **Not done:** no event ends in the timeline, so the live view's glide of the laser cannot be shown ending at a beat
+  `tests/studio_page.e2e.test.mjs` ("writes an animation"), `tests/usability_fixes.e2e.test.mjs` ("the typed targets box
+  shows only when there are no target buttons ...", "the words of an animation show whole ...").
+- **Not done:** no event ends in the timeline, so the live view's glide of the laser cannot be shown ending at an animation
   (the timeline carries only an event's start).
 
 ## Live view
 
 - **What it does:** the middle is a stage: the scene as the video will be, the tool's real page at the video's size
-  scaled to the largest size the middle allows, at the chosen beat, on a dark backdrop with a darker floor (the panels
-  round it stay lighter, in light and in dark scheme). Play runs the scene with the beats' timing and Play all runs
+  scaled to the largest size the middle allows, at the chosen animation, on a dark backdrop with a darker floor (the panels
+  round it stay lighter, in light and in dark scheme). Play runs the scene with the animations' timing and Play all runs
   the scenes one after the other (see "Timeline"). It is rebuilt by d2v half a second after each change; nothing is
   rendered. While it is built, the old picture stays and a plain "Building the view…" line shows over it; the new
   picture takes its place once it is drawn. Pointing at the picture shows "Edit the drawing". The pictures a scene names (a library object, a photo d2v found) show too: the server
@@ -642,9 +642,9 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## Timeline
 
-- **What it does:** under the stage every scene is a block as long as its time, with its beats inside it (each as long
-  as its seconds, showing its first words) and a playhead. Clicking a beat jumps to it (the scene and the beat); the left
-  and right arrow keys on a beat step to the one before and after, across scenes. "Play all" plays the scenes one after
+- **What it does:** under the stage every scene is a block as long as its time, with its animations inside it (each as long
+  as its seconds, showing its first words) and a playhead. Clicking an animation jumps to it (the scene and the animation); the left
+  and right arrow keys on an animation step to the one before and after, across scenes. "Play all" plays the scenes one after
   the other from the chosen one, the playhead moves, the next scene's page is drawn when its time comes, and "Stop all"
   ends it; a click on the timeline during a play stops it. A label "0:07 / 0:21" says the second of the whole video.
   The timeline scrolls sideways inside its own box when the video is longer than the screen. A scene not built yet uses
@@ -676,7 +676,7 @@ same change that builds it, and each one names the test that covers it. The page
   page cannot draw it, the live view keeps the last picture of the same tool that was drawn, dimmed, and the message of a
   scene that cannot be built is in the form's
   words ("Name of the stop (Stops of the route 1) is empty", "Number of protons must be 1 to 36, not 99", "Action 1 of
-  beat 1 names sam, which the content no longer holds"); the checker's own
+  animation 1 names sam, which the content no longer holds"); the checker's own
   sentence ("agenda: stops/0/label: ...") stays only in the Problems list.
 - **Involved components:** `server/scene_preview_service.py`, `server/scene_check_service.py`, `web/src/SceneDetails.jsx`,
   `web/src/LiveView.jsx`, `web/src/App.jsx` (`reportPageProblem`).
@@ -782,13 +782,13 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## Words written by a model
 
-- **What it does:** in the Words part, "Write with the model" sends the scene's title, tool and content, what each beat
+- **What it does:** in the Words part, "Write with the model" sends the scene's title, tool and content, what each animation
   shows (its actions and their targets), and the words already written, to a language model, which answers one sentence
-  for each beat; it is told the words are spoken, so "3x3" comes back as "three by three". An answer that is a JSON
+  for each animation; it is told the words are spoken, so "3x3" comes back as "three by three". An answer that is a JSON
   list with its braces left off, or a list with a broken escape, is still read as the sentences it holds. "Use these
-  words" fills only the beats still there. The model tested is `qwen3.6-35b-a3b-mtp` in LM Studio on another Mac
+  words" fills only the animations still there. The model tested is `qwen3.6-35b-a3b-mtp` in LM Studio on another Mac
   (2.5 to 8 s a scene). The sentences show as a numbered
-  draft; "Use these words" puts them into the beats, "Discard" drops them. A language host that is not set, or does not
+  draft; "Use these words" puts them into the animations, "Discard" drops them. A language host that is not set, or does not
   answer, shows one plain line beside the button ("No language model host answers at <address>"). The host is any
   OpenAI-compatible chat host (LM Studio is one): `MVS_LM_URL` (without it, `lmstudioBaseUrl` of the program's
   `playbook.local.json`), `MVS_LM_MODEL`, `MVS_LM_API_KEY`, `MVS_HOST_TIMEOUT_S`.
@@ -797,19 +797,19 @@ same change that builds it, and each one names the test that covers it. The page
   `server/studio_server.py` (`POST /api/make/words`).
 - **Tests:** `tests/test_maker.py` (the prompt, the sentences, the missing and the dead host), `tests/project_model.test.mjs`
   (`applyDraftWords`),
-  `tests/details_makers.e2e.test.mjs` ("the model writes the words of each beat, and the owner keeps them", "each maker
+  `tests/details_makers.e2e.test.mjs` ("the model writes the words of each animation, and the owner keeps them", "each maker
   says in plain words that no host answers").
 
-## The voice of a beat, spoken by Kokoro
+## The voice of an animation, spoken by Kokoro
 
-- **What it does:** "Make the voice" under a beat's words has Kokoro, the fast local voice, speak them in the avatar
+- **What it does:** "Make the voice" under an animation's words has Kokoro, the fast local voice, speak them in the avatar
   face's own voice (`voice_id` of the face's entry in the presenter credits, else the narrator `bf_emma`) and plays the
   sound on the page, with a player to repeat it. The sound is a file of the project, made once for the same words and
   voice. Kokoro speaks English only: another language says so in one line.
 - **Involved components:** `web/src/MakerParts.jsx` (`VoiceMaker`), `server/maker_service.py` (`make_voice`),
   `server/studio_server.py` (`POST /api/make/voice`, `GET /api/projects/<folder>/media/<file>`).
 - **Tests:** `tests/test_maker.py` ("the voice is really spoken by kokoro ..."),
-  `tests/details_makers.e2e.test.mjs` ("the voice of a beat is really spoken by Kokoro and played on the page").
+  `tests/details_makers.e2e.test.mjs` ("the voice of an animation is really spoken by Kokoro and played on the page").
 
 ## Make a picture
 
@@ -840,9 +840,9 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## An action that names something the content no longer holds
 
-- **What it does:** when the content is replaced (for example through "Edit as JSON"), a beat's action can still name an
-  id the new content does not have. The beat's target buttons then show that id in red as "<id> (missing)", and a tap
-  removes it; the Scene part lists each one under Problems ("Beat 1: the action write names wir, which the content no
+- **What it does:** when the content is replaced (for example through "Edit as JSON"), an animation's action can still name an
+  id the new content does not have. The animation's target buttons then show that id in red as "<id> (missing)", and a tap
+  removes it; the Scene part lists each one under Problems ("Animation 1: the action write names wir, which the content no
   longer holds"), so it is fixed before a video is built, not refused during the build.
 - **Involved components:** `web/src/target_check.js` (`findMissingTargets`), `web/src/SceneDetails.jsx`
   (`TargetPicker`, `SceneSettings`).
@@ -855,7 +855,7 @@ same change that builds it, and each one names the test that covers it. The page
   `mvs run --request` and the vibe2video skill read: `request.md` with a section per worker (The video, Planner,
   Scriptwriter, Director, Scene designer, Notes) and `studio-project.json`, the whole project (not `project.json`, which
   d2v reads as a step-by-step project), plus `resources/` with the owner's pictures named `resource:<file>` in a scene's
-  content. Every scene's tool, content (as JSON), words with their mood, actions per beat, look and avatar are in it, and
+  content. Every scene's tool, content (as JSON), words with their mood, actions per animation, look and avatar are in it, and
   the Planner and Notes sections tell the agent to keep them. The dialog names the folder on the studio's machine, the
   command that makes the video from it, "Download as a zip" for an agent on another machine, and any picture a scene
   names that the project lacks. Its text says what the user gets ("Your scenes are saved as a folder an assistant can
@@ -875,7 +875,7 @@ same change that builds it, and each one names the test that covers it. The page
   with "Back to editing"; the button saves the project and makes a small MP4 of it: Kokoro speaks the words (the
   language's own d2v voice for German and Turkish, which Kokoro lacks), each scene's tool page is laid out at the video's
   size and drawn at a quarter of the pixels and half the frames (540 x 960 at 15 frames a second for a Short), no
-  avatar, no model. Each beat lasts as long as its spoken sentence. The dialog shows a progress bar (voice, drawing,
+  avatar, no model. Each animation lasts as long as its spoken sentence. The dialog shows a progress bar (voice, drawing,
   joining), then plays the MP4 and offers "Download the MP4", with the seconds of work per second of video. A scene d2v's
   checks refuse stops the preview and the dialog says which scene and why. A sentence already spoken and a scene
   already drawn at the same timing come from the project's `preview/cache/`, so a small change redoes little; a scene is
@@ -934,13 +934,13 @@ same change that builds it, and each one names the test that covers it. The page
   browser with an extension that reads WebMCP tools, such as the MCP-B extension) can work in the studio the user has
   open, wherever it is hosted: no export and no import. The page offers 34 tools: it lists, opens, makes and closes
   projects; reads the project, one scene, a tool's contract and the choices the studio offers; adds, copies, moves,
-  deletes and renames scenes, changes a scene's tool and fills its content; writes each beat's words, mood and
+  deletes and renames scenes, changes a scene's tool and fills its content; writes each animation's words, mood and
   actions; sets a scene's avatar and the project's name, language, face and look; checks a scene or the whole
   project and lists what still looks unfinished; starts the Fast preview and the Full video, reads their progress,
-  stops the Full video and shows a finished video on the stage; exports the project for the agent. Scene and beat
-  numbers are the ones the page shows (Scene 1, Beat 1). Each change goes through the same functions as the page's
+  stops the Full video and shows a finished video on the stage; exports the project for the agent. Scene and animation
+  numbers are the ones the page shows (Scene 1, Animation 1). Each change goes through the same functions as the page's
   buttons, so the user sees it appear at once and the Undo button takes it back; a wrong call (a mood or an action
-  the tool does not offer, a scene that does not exist, the last scene or beat) is answered with what to change, and
+  the tool does not offer, a scene that does not exist, the last scene or animation) is answered with what to change, and
   changes nothing. The tool `get_studio_guide` gives the agent a guide to the screens, the dialogs and the order that
   makes a video, which also serves an agent that clicks the page with a browser tool. The agent acts as the logged-in
   user and calls the routes the page calls: it has no tool to delete a project or a video, to share a project or to

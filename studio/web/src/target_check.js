@@ -1,4 +1,4 @@
-// The actions of a scene's beats name targets (a cell, a slice, a sentence) by the ids the scene's content holds. When
+// The actions of a scene's animations name targets (a cell, a slice, a sentence) by the ids the scene's content holds. When
 // the content is replaced, an action can keep naming an id the content no longer has: d2v's checks then refuse the
 // scene. This finds those ids, so the page can show them next to the action and list them as problems.
 import {
@@ -25,7 +25,7 @@ function findMissingSlots(slotList, event, choiceList, positionLists) {
   return missingList;
 }
 
-// Give me every target an action names that the content does not hold: [{beatIndex, eventIndex, action, id}], and for an action of
+// Give me every target an action names that the content does not hold: [{animationIndex, eventIndex, action, id}], and for an action of
 // places (`target_slots`) also {slotTitle} (the place's title: an empty place has the id ""). An action whose contract counts its
 // numbers from the content (`target_numbers`: the stops, the shells, the bits) is checked against those numbers; the numbers of a list
 // that the earlier actions change (the linked list's nodes) are counted at that moment. For the others, a tool that names no kind
@@ -41,13 +41,13 @@ export function findMissingTargets(entry, scene) {
   collectIdFields(scene.data, knownIds);                        // a slot or any other part with an `id` of its own
   const choiceList = collectTargetChoices(entry, scene.data);
   const missingList = [];
-  const playedList = [];                                        // the events of the beats and actions before the one being checked
-  scene.beats.forEach((beat, beatIndex) => {
-    (beat.events || []).forEach((event, eventIndex) => {
+  const playedList = [];                                        // the events of the animations and actions before the one being checked
+  scene.animations.forEach((animation, animationIndex) => {
+    (animation.events || []).forEach((event, eventIndex) => {
       const slotList = listTargetSlots(entry, event.action, scene.data);
       if (slotList.length > 0) {
         const positionLists = listSlotPositionLists(entry, event.action, scene.data, playedList);
-        findMissingSlots(slotList, event, choiceList, positionLists).forEach((missing) => missingList.push({beatIndex, eventIndex, action: event.action, ...missing}));
+        findMissingSlots(slotList, event, choiceList, positionLists).forEach((missing) => missingList.push({animationIndex, eventIndex, action: event.action, ...missing}));
         playedList.push(event);
         return;
       }
@@ -65,7 +65,7 @@ export function findMissingTargets(entry, scene) {
         const ofKindSet = new Set(choiceList.filter((choice) => kindList.includes(choice.idKind)).map((choice) => choice.id));
         for (const id of (event.targets || []).map(String)) {
           if (!ofKindSet.has(id)) {
-            missingList.push({beatIndex, eventIndex, action: event.action, id, hasButtons: ofKindSet.size > 0});
+            missingList.push({animationIndex, eventIndex, action: event.action, id, hasButtons: ofKindSet.size > 0});
           }
         }
         return;
@@ -77,7 +77,7 @@ export function findMissingTargets(entry, scene) {
         const isKnown = fixedSet.size > 0 ? fixedSet.has(id)
           : isNumbered ? numberSet.has(id) : knownIds.has(id.split(":")[0]) || knownIds.has(id) || (cells !== null && readCellTarget(cells, id) !== null);
         if (!isKnown) {
-          missingList.push({beatIndex, eventIndex, action: event.action, id, hasButtons: knownIds.size > 0 || fixedSet.size > 0 || isNumbered});
+          missingList.push({animationIndex, eventIndex, action: event.action, id, hasButtons: knownIds.size > 0 || fixedSet.size > 0 || isNumbered});
         }
       }
     });
@@ -86,18 +86,18 @@ export function findMissingTargets(entry, scene) {
 }
 
 // Give me the sentence for one missing target in the words of the form's own boxes: {headline, fix}. A target an action names that the
-// content does not hold: "Action 2 of beat 1 names sam, which the content no longer holds"; a place of an action's places that holds a
-// value the content does not have: `Action 1 of beat 3: Stops at layer is "there", which the content does not hold`; an empty place:
-// "Action 1 of beat 2 needs a value for Packet text".
+// content does not hold: "Action 2 of animation 1 names sam, which the content no longer holds"; a place of an action's places that holds a
+// value the content does not have: `Action 1 of animation 3: Stops at layer is "there", which the content does not hold`; an empty place:
+// "Action 1 of animation 2 needs a value for Packet text".
 export function sayMissingTarget(missing) {
-  const where = `Action ${missing.eventIndex + 1} of beat ${missing.beatIndex + 1}`;
+  const where = `Action ${missing.eventIndex + 1} of animation ${missing.animationIndex + 1}`;
   if (missing.slotTitle === undefined) {
     const headline = `${where} names ${missing.id}, which the content no longer holds`;
     // an action with things to choose from shows the missing one as a button; one with none shows only its typed box
-    return {headline, fix: missing.hasButtons === false ? `Remove it in the Tool part, under Actions on each beat: take ${missing.id} out of the box "Targets, typed".`
-      : `Remove it in the Tool part, under Actions on each beat: tap ${missing.id} (missing).`};
+    return {headline, fix: missing.hasButtons === false ? `Remove it in the Tool part, under Actions on each animation: take ${missing.id} out of the box "Targets, typed".`
+      : `Remove it in the Tool part, under Actions on each animation: tap ${missing.id} (missing).`};
   }
-  const fix = "Change it in the Tool part, under Actions on each beat.";
+  const fix = "Change it in the Tool part, under Actions on each animation.";
   return missing.id === "" ? {headline: `${where} needs a value for ${missing.slotTitle}`, fix}
     : {headline: `${where}: ${missing.slotTitle} is "${missing.id}", which the content does not hold`, fix};
 }

@@ -162,28 +162,28 @@ export function scaleToFrame(schema, value, frame) {
   return value;
 }
 
-// Give me every beat number the data holds in a field the schema marks `beat_number` (a move's beat, a scenery's), at any depth.
-export function collectBeatNumbers(schema, value) {
+// Give me every animation number the data holds in a field the schema marks `animation_number` (a move's animation, a scenery's), at any depth.
+export function collectAnimationNumbers(schema, value) {
   if (!isRecord(schema)) {
     return [];
   }
-  if (schema.beat_number === true) {
+  if (schema.animation_number === true) {
     return Number.isInteger(value) ? [value] : [];
   }
   if (Array.isArray(value)) {
-    return value.flatMap((item) => collectBeatNumbers(schema.items, item));
+    return value.flatMap((item) => collectAnimationNumbers(schema.items, item));
   }
   if (isRecord(value) && isRecord(schema.properties)) {
-    return Object.entries(schema.properties).flatMap(([key, child]) => collectBeatNumbers(child, value[key]));
+    return Object.entries(schema.properties).flatMap(([key, child]) => collectAnimationNumbers(child, value[key]));
   }
   return [];
 }
 
 // Give me the number box's schema with its greatest number filled in from the content: a whole number whose `less_than` ("buckets")
-// names a number of the content stays below it, and a number whose `beat_number` is true names a beat of the scene (1 to its last
-// beat, `beatCount`). A limit the content or the scene does not give is left out; a `maximum` the schema has stays when it is smaller.
+// names a number of the content stays below it, and a number whose `animation_number` is true names an animation of the scene (1 to its last
+// animation, `animationCount`). A limit the content or the scene does not give is left out; a `maximum` the schema has stays when it is smaller.
 // A place's number with a `frame_range` stays inside the project's `frame` (readFrameRange, with `record`, the object it is a part of).
-export function resolveNumberLimits(schema, data, beatCount, frame, record) {
+export function resolveNumberLimits(schema, data, animationCount, frame, record) {
   const frameRange = readFrameRange(schema, frame, record);
   if (frameRange !== undefined) {
     return {...schema, ...frameRange};
@@ -195,8 +195,8 @@ export function resolveNumberLimits(schema, data, beatCount, frame, record) {
       limitList.push(limit - 1);
     }
   }
-  if (schema.beat_number === true && Number.isInteger(beatCount) && beatCount > 0) {
-    limitList.push(beatCount);
+  if (schema.animation_number === true && Number.isInteger(animationCount) && animationCount > 0) {
+    limitList.push(animationCount);
   }
   if (limitList.length === 0) {
     return schema;

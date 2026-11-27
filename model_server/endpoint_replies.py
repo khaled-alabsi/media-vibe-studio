@@ -104,7 +104,7 @@ def build_speech_reply(request_body: bytes,
                        speech_engine_name_list: list[str],
                        speak: Callable[[SpeechRequest], tuple[np.ndarray, int]],
                        model_lock: threading.Lock) -> RouteReply:
-    """Give me the WAV of the beat a `POST /v1/audio/speech` body asks for, spoken by `speak` while no other request
+    """Give me the WAV of the animation a `POST /v1/audio/speech` body asks for, spoken by `speak` while no other request
     holds a model; a body that is not JSON, names no engine or misses a field is refused."""
 
     try:

@@ -46,7 +46,7 @@ def _make_project(first_avatar: dict,
 
     projects_dir = Path(tempfile.mkdtemp())
     project = project_store.create_project(projects_dir, "Traffic report", "short", "admin")
-    project["scenes"][0]["beats"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
+    project["scenes"][0]["animations"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
                                       "events": [{"action": "show", "targets": []}]}]
     project["scenes"][0]["avatar"] = first_avatar
     project["scenes"].append({"id": "scene-2", "title": "Traffic sources", "template": "pie",
@@ -54,7 +54,7 @@ def _make_project(first_avatar: dict,
                                        "slices": [{"id": "search", "label": "Search", "value": 52},
                                                   {"id": "social", "label": "Social", "value": 21},
                                                   {"id": "direct", "label": "Direct", "value": 27}]},
-                              "beats": [{"words": "Search brings more than half of the visits.", "mood": "happy",
+                              "animations": [{"words": "Search brings more than half of the visits.", "mood": "happy",
                                          "events": [{"action": "highlight", "targets": ["search"]}]}],
                               "avatar": second_avatar})
     project_store.save_project(projects_dir, project["folder"], project, "admin")

@@ -1,5 +1,5 @@
 """A video opens on a generated picture of its topic, and its title comes after it: the title card's `image_prompt`, the
-designer's brief for the intro, and the first beat that may be empty. The image model is faked."""
+designer's brief for the intro, and the first animation that may be empty. The image model is faked."""
 
 import json
 from pathlib import Path
@@ -27,19 +27,19 @@ from services import template_data_service
 from services import timeline_compile_service
 from validators import scene_validator
 
-TIMING = {"slug": "s01-intro", "beats": [{"index": number, "start": number * 4.0, "end": number * 4.0 + 4.0,
+TIMING = {"slug": "s01-intro", "animations": [{"index": number, "start": number * 4.0, "end": number * 4.0 + 4.0,
                                           "seconds": 4.0, "text": f"Words {number}."} for number in range(1, 5)],
           "duration": 20.0}
 
 
-def _title_spec(image_prompt: str, events_in_beat_3: bool = True) -> VisualSpec:
-    beats = [{"beat": 1, "events": []}, {"beat": 2, "events": []},
-             {"beat": 3, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}] if events_in_beat_3
-             else []}, {"beat": 4, "events": []}]
+def _title_spec(image_prompt: str, events_in_animation_3: bool = True) -> VisualSpec:
+    animations = [{"animation": 1, "events": []}, {"animation": 2, "events": []},
+             {"animation": 3, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}] if events_in_animation_3
+             else []}, {"animation": 4, "events": []}]
 
     return VisualSpec.model_validate({"template": "title", "header": "Leaks",
                                       "title_card": {"title": "How a leak spreads", "subtitle": "and where it ends",
-                                                     "image_prompt": image_prompt}, "beats": beats})
+                                                     "image_prompt": image_prompt}, "animations": animations})
 
 
 def _fake_scene(words: str) -> GeneratedPictureResult:
@@ -110,9 +110,9 @@ def test_an_opening_neither_drawn_nor_found_stands_on_a_drawn_backdrop_with_its_
                   and data["backdrop"] == template_data_service.DRAWN_BACKDROP and data["isShownAtStart"] is True,
                   report.render_summary() + str(data))
 
-    # rendered: the first beat, which the designer left for the picture, shows the title over the drawn backdrop
+    # rendered: the first animation, which the designer left for the picture, shows the title over the drawn backdrop
     timing = {"slug": "s01-intro", "duration": 3.0,
-              "beats": [{"index": number, "start": (number - 1) * 0.6, "end": number * 0.6} for number in range(1, 5)]}
+              "animations": [{"index": number, "start": (number - 1) * 0.6, "end": number * 0.6} for number in range(1, 5)]}
     real_find = image_search_service.find_picture
     image_search_service.find_picture = lambda words, is_place=False: None
     try:
@@ -127,10 +127,10 @@ def test_an_opening_neither_drawn_nor_found_stands_on_a_drawn_backdrop_with_its_
     harness.check("it renders", rendered["ok"], rendered["error"])
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     first_texts = {text["id"] for text in layout["snapshots"][0]["texts"]}
-    harness.check("the title stands at the end of beat 1", "title" in first_texts, str(first_texts))
+    harness.check("the title stands at the end of animation 1", "title" in first_texts, str(first_texts))
     frame = media_probe_service.extract_frames(scene_dir / "video.mp4", [0.3], scene_dir / "frames", width=960)[0]
     colours = np.asarray(Image.open(frame).convert("RGB"), dtype=float)
-    harness.check("the first beat's frame is no plain page", colours.std(axis=(0, 1)).max() > 8,
+    harness.check("the first animation's frame is no plain page", colours.std(axis=(0, 1)).max() > 8,
                   str(colours.std(axis=(0, 1))))
 
 
@@ -156,13 +156,13 @@ def test_a_backup_photo_found_for_a_missing_opening_picture_is_seen_as_the_openi
                   report.render_summary() + str(data))
 
 
-def test_the_first_beat_may_hold_only_the_picture_when_the_title_opens_on_one():
+def test_the_first_animation_may_hold_only_the_picture_when_the_title_opens_on_one():
     report = ValidationReport("title")
-    timeline_compile_service._check_beats(_title_spec("a flooded kitchen floor"), 4, report)
+    timeline_compile_service._check_animations(_title_spec("a flooded kitchen floor"), 4, report)
     plain = ValidationReport("title")
-    timeline_compile_service._check_beats(_title_spec(""), 4, plain)
-    harness.check("an opening picture needs no event in beat 1", report.ok, report.render_summary())
-    harness.check("a plain title with no event in beat 1 is still refused", "BEAT_MISSING" in harness.codes(plain),
+    timeline_compile_service._check_animations(_title_spec(""), 4, plain)
+    harness.check("an opening picture needs no event in animation 1", report.ok, report.render_summary())
+    harness.check("a plain title with no event in animation 1 is still refused", "ANIMATION_MISSING" in harness.codes(plain),
                   plain.render_summary())
 
 
@@ -173,14 +173,14 @@ def test_the_designer_is_given_the_opening_picture_for_the_intro_only():
         request = type("R", (), {})()
         request.inputs = {"slug": "s01-intro", "item": {"title": "Leaks", "role": "intro", "goal": "g"},
                           "plan": {"template": template, "cast": [], "shots": [
-                              {"beat": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
+                              {"animation": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
                           "timing": TIMING, "output_kind": "video", "video_title": "Leaks", "opening_image": opening,
                           "style": style}
         return visual_messages.render_scene_brief(request)
 
     text = build("title", "a flooded kitchen floor under a dripping ceiling")
-    harness.check("the intro's brief gives the picture and the beat the title comes at",
-                  "a flooded kitchen floor under a dripping ceiling" in text and "at beat 3" in text, text[-500:])
+    harness.check("the intro's brief gives the picture and the animation the title comes at",
+                  "a flooded kitchen floor under a dripping ceiling" in text and "at animation 3" in text, text[-500:])
     # an English video's opening picture could not be drawn (another program held the GPU) and its intro opened on a
     # blank page: the designer is asked for a photo of the same moment, which the title shows in its place
     harness.check("the brief asks for a backup photo", "Give `picture_query` too" in text, text[-500:])
@@ -192,7 +192,7 @@ def test_the_designer_is_given_the_opening_picture_for_the_intro_only():
     chalk = build("title", "a flooded kitchen floor", style="chalkboard")
     harness.check("a chalkboard video's title is asked for the grid page with the axes, not a picture or the board",
                   '`backdrop: "grid"`' in chalk and '`motif: "axes"`' in chalk
-                  and "leave `image_prompt` and `picture_query` empty" in chalk and "at beat 1" in chalk
+                  and "leave `image_prompt` and `picture_query` empty" in chalk and "at animation 1" in chalk
                   and "written in chalk" not in chalk, chalk[-700:])
 
 
@@ -203,7 +203,7 @@ def test_a_title_on_the_grid_page_draws_no_picture_and_carries_its_motif_defect(
     spec = VisualSpec.model_validate({"template": "title", "header": "Matrices",
                                       "title_card": {"title": "Matrix operations", "subtitle": "Add, scale, multiply",
                                                      "backdrop": "grid", "motif": "axes"},
-                                      "beats": [{"beat": 1, "events": [{"action": "show",
+                                      "animations": [{"animation": 1, "events": [{"action": "show",
                                                                          "targets": ["title", "rule", "subtitle"]}]}]})
     asked: list[str] = []
     report = ValidationReport("title")
@@ -228,7 +228,7 @@ def test_the_reviewer_is_told_beside_an_intros_stills_what_they_show_defect():
     def build_review_text(role: str) -> str:
         request = type("R", (), {})()
         request.inputs = {"slug": "s01-intro", "role": role, "output_kind": "video", "frames": [str(still)],
-                          "beats": [{"index": 1, "text": "Have you ever missed a launch?"}], "shots": []}
+                          "animations": [{"index": 1, "text": "Have you ever missed a launch?"}], "shots": []}
         human = review_messages.build_review_messages(request)[1]
         return " ".join(part["text"] for part in human.content if part["type"] == "text")
 
@@ -236,15 +236,15 @@ def test_the_reviewer_is_told_beside_an_intros_stills_what_they_show_defect():
                   review_messages.INTRO_NOTE in build_review_text("intro"), build_review_text("intro"))
     harness.check("a body scene's request does not", review_messages.INTRO_NOTE not in build_review_text("body"))
     # Defect: said once above the stills, the note was missed, and an opening picture was refused for not showing what
-    # beat 2's words describe. Fix: an intro's every beat repeats it.
-    harness.check("an intro's beat repeats the note beside its words",
-                  review_messages.INTRO_BEAT_NOTE in build_review_text("intro")
-                  and review_messages.INTRO_BEAT_NOTE not in build_review_text("body"))
+    # animation 2's words describe. Fix: an intro's every animation repeats it.
+    harness.check("an intro's animation repeats the note beside its words",
+                  review_messages.INTRO_ANIMATION_NOTE in build_review_text("intro")
+                  and review_messages.INTRO_ANIMATION_NOTE not in build_review_text("body"))
 
 
-def test_the_reviewer_sees_each_beat_halfway_as_well_as_at_its_end_defect():
-    # Defect: a packet sent along a link travelled during its beat and had arrived when the beat's only still was cut,
-    # so the reviewer refused the scene: "the picture shows no data packets moving". Fix: each beat is shown halfway
+def test_the_reviewer_sees_each_animation_halfway_as_well_as_at_its_end_defect():
+    # Defect: a packet sent along a link travelled during its animation and had arrived when the animation's only still was cut,
+    # so the reviewer refused the scene: "the picture shows no data packets moving". Fix: each animation is shown halfway
     # through, where a thing in flight is seen, and as it ends.
     with tempfile.TemporaryDirectory() as work_dir:
         end_still, mid_still = Path(work_dir) / "end.png", Path(work_dir) / "mid.png"
@@ -253,20 +253,20 @@ def test_the_reviewer_sees_each_beat_halfway_as_well_as_at_its_end_defect():
         request = type("R", (), {})()
         request.inputs = {"slug": "s03-a", "role": "body", "output_kind": "video", "frames": [str(end_still)],
                           "mid_frames": [str(mid_still)], "shots": [],
-                          "beats": [{"index": 1, "text": "Packets travel along the link."}]}
+                          "animations": [{"index": 1, "text": "Packets travel along the link."}]}
         human = review_messages.build_review_messages(request)[1]
     order = [part["text"] if part["type"] == "text" else "IMAGE" for part in human.content]
-    harness.check("the beat's words, then the halfway still, then the end still, each named",
-                  order[-4:] == ["Halfway through the beat:", "IMAGE", "As the beat ends:", "IMAGE"]
-                  and "two stills per beat" in order[0], str(order))
+    harness.check("the animation's words, then the halfway still, then the end still, each named",
+                  order[-4:] == ["Halfway through the animation:", "IMAGE", "As the animation ends:", "IMAGE"]
+                  and "two stills per animation" in order[0], str(order))
 
 
 def test_a_title_with_no_subtitle_is_not_refused_for_showing_one_defect():
-    # Defect: the designer was told to show the title and the subtitle at the topic beat, and a card with no subtitle was
+    # Defect: the designer was told to show the title and the subtitle at the topic animation, and a card with no subtitle was
     # refused four times for a `show` of a target that is not there. Fix: the compile step drops that target.
-    spec = VisualSpec.model_validate({"template": "title", "header": "x", "title_card": {"title": "A title"}, "beats": [
-        {"beat": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]})
-    scene = {"slug": "s01-intro", "beats": [{"index": 1, "start": 0.0, "end": 4.0}], "duration": 4.0}
+    spec = VisualSpec.model_validate({"template": "title", "header": "x", "title_card": {"title": "A title"}, "animations": [
+        {"animation": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]})
+    scene = {"slug": "s01-intro", "animations": [{"index": 1, "start": 0.0, "end": 4.0}], "duration": 4.0}
     timeline, report = timeline_compile_service.compile_timeline(spec, scene, (1920, 1080), 30)
     shown = [event["targets"] for event in (timeline or {}).get("events", []) if event.get("action") == "show"]
     harness.check("the subtitle is left out and the title and rule are shown",
@@ -280,7 +280,7 @@ def test_a_tall_motion_scenes_brief_gives_its_frame_and_a_wide_ones_does_not():
         request = type("R", (), {})()
         request.inputs = {"slug": "s01-a", "item": {"title": "Leaks", "role": "body", "goal": "g"},
                           "plan": {"template": template, "cast": [], "shots": [
-                              {"beat": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
+                              {"animation": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
                           "timing": TIMING, "output_kind": kind_name, "video_title": "Leaks", "video_format": video_format}
         return visual_messages.render_scene_brief(request)
 
@@ -315,7 +315,7 @@ def test_a_scene_designer_is_told_the_videos_language_defect():
     request = type("R", (), {})()
     request.inputs = {"slug": "s01-a", "item": {"title": "Kentler", "role": "body", "goal": "g"},
                       "plan": {"template": "custom", "cast": [], "shots": [
-                          {"beat": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
+                          {"animation": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
                       "timing": TIMING, "output_kind": "video", "video_title": "Kentler", "video_format": "landscape",
                       "language": "tr"}
     brief = visual_messages.render_scene_brief(request)
@@ -330,7 +330,7 @@ def test_a_tall_custom_scenes_brief_gives_its_own_x_range_defect():
     request = type("R", (), {})()
     request.inputs = {"slug": "s01-a", "item": {"title": "Leaks", "role": "body", "goal": "g"},
                       "plan": {"template": "custom", "cast": [], "shots": [
-                          {"beat": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
+                          {"animation": n, "on_screen": [], "action": "a"} for n in range(1, 5)], "agenda_stops": []},
                       "timing": TIMING, "output_kind": "video", "video_title": "Leaks", "video_format": "shorts"}
     tall = visual_messages.render_scene_brief(request)
     scene_width, scene_height = video_format_service.read_scene_canvas("shorts", "video")
@@ -362,8 +362,8 @@ def test_the_designer_is_told_the_videos_language_in_words_that_fit_it_defect():
     request = type("R", (), {})()
     request.inputs = {"slug": "s02-a", "item": {"title": "Shops", "role": "body", "goal": "g"},
                       "plan": {"template": "bars", "cast": [], "shots": [
-                          {"beat": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
-                      "timing": {"slug": "s02-a", "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+                          {"animation": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
+                      "timing": {"slug": "s02-a", "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                              "text": "Words."}], "duration": 3.5},
                       "output_kind": "video", "video_title": "Shops", "language": "en"}
     english = visual_messages.render_scene_brief(request)

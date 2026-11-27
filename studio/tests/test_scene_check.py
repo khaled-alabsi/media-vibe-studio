@@ -19,16 +19,16 @@ def _example(template: str) -> dict:
 def _scene(template: str,
            data: dict,
            events: list[dict]) -> dict:
-    beat_count = max(event["beat"] for event in events)
-    beat_list = [{"words": "A short sentence for this beat.", "mood": "calm", "events": []} for _ in range(beat_count)]
+    animation_count = max(event["animation"] for event in events)
+    animation_list = [{"words": "A short sentence for this animation.", "mood": "calm", "events": []} for _ in range(animation_count)]
     for event in events:
-        beat_list[event["beat"] - 1]["events"].append({key: value for key, value in event.items() if key != "beat"})
+        animation_list[event["animation"] - 1]["events"].append({key: value for key, value in event.items() if key != "animation"})
 
-    return {"id": "scene-1", "title": "A scene", "template": template, "data": data, "beats": beat_list}
+    return {"id": "scene-1", "title": "A scene", "template": template, "data": data, "animations": animation_list}
 
 
 def _hash_table_scene_naming_a_key_the_table_lacks() -> dict:
-    return _scene("hash_table", _example("hash_table")["data"], [{"beat": 1, "action": "get", "targets": ["eagle"]}])
+    return _scene("hash_table", _example("hash_table")["data"], [{"animation": 1, "action": "get", "targets": ["eagle"]}])
 
 
 def _findings_of_the_page(scene: dict) -> list[dict]:
@@ -46,7 +46,7 @@ def test_a_hash_table_step_naming_a_key_the_table_does_not_hold_yet_is_listed_wi
 
 
 def test_a_hash_table_scene_that_d2v_draws_fine_lists_no_problem():
-    scene = _scene("hash_table", _example("hash_table")["data"], [{"beat": 1, "action": "put", "targets": ["owl", 3]}])
+    scene = _scene("hash_table", _example("hash_table")["data"], [{"animation": 1, "action": "put", "targets": ["owl", 3]}])
 
     assert scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark") == []
 
@@ -54,7 +54,7 @@ def test_a_hash_table_scene_that_d2v_draws_fine_lists_no_problem():
 def test_a_3d_sit_given_a_to_is_listed_with_its_reason():
     example = _example("scene_3d")
     data = copy.deepcopy(example["data"])
-    data["moves"].append({"who": "lena", "beat": 1, "do": "sit", "to": [1, 1]})
+    data["moves"].append({"who": "lena", "animation": 1, "do": "sit", "to": [1, 1]})
 
     findings = _findings_of_the_page(_scene("scene_3d", data, example["events"]))
 
@@ -65,7 +65,7 @@ def test_a_3d_sit_given_a_to_is_listed_with_its_reason():
 def test_moving_pictures_placed_outside_a_short_frame_are_listed_with_their_reason():
     example = _example("motion")
 
-    findings = _findings_of_the_page(_scene("motion", example["data"], example["events"] + [{"beat": 3, "action": "show", "targets": ["guest"]}]))
+    findings = _findings_of_the_page(_scene("motion", example["data"], example["events"] + [{"animation": 3, "action": "show", "targets": ["guest"]}]))
 
     assert {finding["code"] for finding in findings} == {"OBJECT_OUTSIDE_FRAME"}
     assert any("`guest` starts at 1450,700" in finding["detail"] for finding in findings)

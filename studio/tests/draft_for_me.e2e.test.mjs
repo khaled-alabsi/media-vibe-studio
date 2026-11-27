@@ -238,7 +238,7 @@ describe("Draft for me", () => {
         assert.equal(card.template, "text_card");
         assert.equal(card.data.kind, "quote", "the card plays the content the model wrote, not the example");
         assert.match(card.data.text, /^A quote for /);
-        assert.deepEqual(card.beats.map((beat) => beat.events.map((event) => event.action)), [["show"], ["author"]]);
+        assert.deepEqual(card.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["author"]]);
         await undoButton().click();
         assert.equal((await readTitles()).length, 1, "one Undo takes every drafted scene away");
       });

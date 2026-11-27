@@ -53,6 +53,6 @@ def validate_still_image(paths,
     if brightness_range < MIN_BRIGHTNESS_RANGE:
         report.add("STILL_EMPTY", f"the picture's darkest and brightest pixels lie {brightness_range} apart: it is "
                                   f"blank, or was cut in the closing fade",
-                   fix="save the frame as the last beat settles, before the scene fades out")
+                   fix="save the frame as the last animation settles, before the scene fades out")
 
     return report

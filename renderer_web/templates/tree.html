@@ -249,7 +249,7 @@
       }
       return part;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     let litList = [];
     const light = (part, at, isOn) => {
       const stroke = strokeOf(part.node);
@@ -264,7 +264,7 @@
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
         // a teacher's own "how long it takes" is each node's time to appear
-        const stepSeconds = kit.readEventSeconds(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (beatEnd(event.beat) - start) / event.targets.length));
+        const stepSeconds = kit.readEventSeconds(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length));
         event.targets.forEach((nodeId, index) => {
           const part = findPart(nodeId);
           const at = start + index * stepSeconds;
@@ -283,7 +283,7 @@
         litList = [];
         const walkList = event.targets.map(findPart);
         // a teacher's own "how long it takes" is the whole walk
-        const walkSeconds = kit.readEventSeconds(event, Math.max(0.4 * walkList.length, (beatEnd(event.beat) - start) * 0.8));
+        const walkSeconds = kit.readEventSeconds(event, Math.max(0.4 * walkList.length, (animationEnd(event.animation) - start) * 0.8));
         const legSeconds = walkSeconds / walkList.length;
         const token = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         token.setAttribute("r", String(DOT_RADII_PX[look.dot_size || "normal"] * scale));

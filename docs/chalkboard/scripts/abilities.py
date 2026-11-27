@@ -16,10 +16,10 @@ from schemas.visual_spec import VisualSpec  # noqa: E402
 from services import scene_render_service, timeline_compile_service  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[4] / "temp" / "chalkboard-gallery" / "abilities"
-BEAT = 5.0
+ANIMATION = 5.0
 MATRIX_A = "A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"
 MATRIX_B = "B = \\begin{pmatrix} 5 & 6 \\\\ 7 & 8 \\end{pmatrix}"
-BOARDS = {   # board: (title, data, events as one list of (action, targets) per beat)
+BOARDS = {   # board: (title, data, events as one list of (action, targets) per animation)
     "words": ("Words", {"cells": [{"id": "ich", "text": "ich", "note": "I", "frame": "box", "stage": 1},
                                   {"id": "du", "text": "du", "note": "you", "frame": "box", "stage": 1, "colour": "pink"},
                                   {"id": "wir", "text": "wir", "note": "we", "frame": "circle", "colour": "yellow", "stage": 2}],
@@ -51,15 +51,15 @@ BOARDS = {   # board: (title, data, events as one list of (action, targets) per 
 
 
 def render(board: str) -> Path:
-    title, data, beats_events = BOARDS[board]
+    title, data, animations_events = BOARDS[board]
     data = {"title_written": True, **data}
     spec = {"template": "chalkboard", "header": title, "web_data": data,
-            "beats": [{"beat": number, "events": [{"action": action, "targets": targets} for action, targets in events]}
-                      for number, events in enumerate(beats_events, start=1)]}
-    count = len(beats_events)
-    beats = [{"index": number, "start": BEAT * (number - 1), "end": BEAT * number} for number in range(1, count + 1)]
+            "animations": [{"animation": number, "events": [{"action": action, "targets": targets} for action, targets in events]}
+                      for number, events in enumerate(animations_events, start=1)]}
+    count = len(animations_events)
+    animations = [{"index": number, "start": ANIMATION * (number - 1), "end": ANIMATION * number} for number in range(1, count + 1)]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{board}", "beats": beats, "duration": BEAT * count + 0.5}, (1080, 1920), 30)
+        VisualSpec.model_validate(spec), {"slug": f"s01-{board}", "animations": animations, "duration": ANIMATION * count + 0.5}, (1080, 1920), 30)
     if not report.ok:
         print(board, "REFUSED", report.render_summary(), flush=True)
     timeline["videoSeed"] = "showcase"
@@ -71,7 +71,7 @@ def render(board: str) -> Path:
         return work
     videos = sorted(work.rglob("*.mp4"))
     OUT.mkdir(exist_ok=True)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(BEAT * count - 0.2), "-i", str(videos[0]), "-frames:v", "1",
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(ANIMATION * count - 0.2), "-i", str(videos[0]), "-frames:v", "1",
                     str(OUT / f"{board}.png")], check=True)
     print(board, "->", OUT / f"{board}.png", flush=True)
     return work

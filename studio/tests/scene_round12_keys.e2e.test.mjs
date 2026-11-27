@@ -144,9 +144,9 @@ describe("the round 12 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const buttonTexts = (event) => targetButtons(event).evaluateAll((list) => list.map((button) => button.textContent));
@@ -205,7 +205,7 @@ describe("the round 12 tool fixes", () => {
         // drive and starts with a place, a move that stays in place keeps none, and a lost person says so in words.
         // No action names Omar, so the only fault left after he is removed is the move that names him.
         const folder = await makeToolProject(page, `Moves ${size.name}`, "scene_3d", {edit: (scene) => {
-          scene.beats.forEach((beat) => beat.events.forEach((event) => { event.targets = (event.targets || []).filter((target) => target !== "omar"); }));
+          scene.animations.forEach((animation) => animation.events.forEach((event) => { event.targets = (event.targets || []).filter((target) => target !== "omar"); }));
         }});
         await openDrawn(folder);
         const who = details.getByRole("combobox", {name: "Who does it", exact: true});
@@ -247,10 +247,10 @@ describe("the round 12 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the 3D scene's moves");
       });
 
-      test("a new person stands on a free place with a name of its own, a person shows as visible, and a beat stays inside the scene defect", async () => {
+      test("a new person stands on a free place with a name of its own, a person shows as visible, and an animation stays inside the scene defect", async () => {
         // Defect: a new person was a copy of Omar on top of him with no name, "Visible from the start" was unticked on a person who is visible, and a
-        // move's beat took any number.
-        // Fix: a new person takes a free place, a name and an id of its own, the box is ticked as the page draws it, and a beat stays inside the scene's.
+        // move's animation took any number.
+        // Fix: a new person takes a free place, a name and an id of its own, the box is ticked as the page draws it, and an animation stays inside the scene's.
         const folder = await makeToolProject(page, `People ${size.name}`, "scene_3d");
         await openDrawn(folder);
         const visible = details.getByRole("checkbox", {name: "Visible from the start", exact: true});
@@ -266,13 +266,13 @@ describe("the round 12 tool fixes", () => {
         await showPart("Tool");
         assert.equal(await details.getByRole("checkbox", {name: "Visible from the start", exact: true}).count(), 4);
         assert.deepEqual(await details.getByRole("checkbox", {name: "Visible from the start", exact: true}).evaluateAll((list) => list.map((box) => box.checked)), [true, true, true, true]);
-        const beat = details.getByLabel("Beat it happens in", {exact: true}).first();
-        assert.equal(await beat.getAttribute("max"), "2", "a move's beat stops at the scene's last beat");
-        await beat.fill("9");
-        assert.equal(await beat.getAttribute("aria-invalid"), "true", "and 9 is marked");
-        const shotBeat = details.getByLabel("Beat it starts in", {exact: true}).first();
-        assert.equal(await shotBeat.getAttribute("max"), "2", "so does a shot's beat");
-        await beat.fill("1");
+        const animation = details.getByLabel("Animation it happens in", {exact: true}).first();
+        assert.equal(await animation.getAttribute("max"), "2", "a move's animation stops at the scene's last animation");
+        await animation.fill("9");
+        assert.equal(await animation.getAttribute("aria-invalid"), "true", "and 9 is marked");
+        const shotAnimation = details.getByLabel("Animation it starts in", {exact: true}).first();
+        assert.equal(await shotAnimation.getAttribute("max"), "2", "so does a shot's animation");
+        await animation.fill("1");
         await shot("scene3d-new-person");
         await expectNoSidewaysOverflow(page, "the 3D scene's people");
       });
@@ -310,11 +310,11 @@ describe("the round 12 tool fixes", () => {
         await openDrawn(folder);
         const note = eventOf(3, 1);
         assert.equal(await note.getByLabel("Targets, typed").count(), 0, "no typed line for the note");
-        assert.equal(await note.getByLabel("Across of action 1 of beat 3", {exact: true}).inputValue(), "90");
-        assert.equal(await note.getByLabel("Up of action 1 of beat 3", {exact: true}).inputValue(), "88");
-        const saved = await changeAndSave((scene) => scene.beats[2].events[0].targets[2] === "great, really",
-                                          () => note.getByLabel("Words of the note of action 1 of beat 3", {exact: true}).fill("great, really"));
-        assert.deepEqual(saved.beats[2].events[0].targets, [90, 88, "great, really"], "a comma stays in the words");
+        assert.equal(await note.getByLabel("Across of action 1 of animation 3", {exact: true}).inputValue(), "90");
+        assert.equal(await note.getByLabel("Up of action 1 of animation 3", {exact: true}).inputValue(), "88");
+        const saved = await changeAndSave((scene) => scene.animations[2].events[0].targets[2] === "great, really",
+                                          () => note.getByLabel("Words of the note of action 1 of animation 3", {exact: true}).fill("great, really"));
+        assert.deepEqual(saved.animations[2].events[0].targets, [90, 88, "great, really"], "a comma stays in the words");
         assert.equal(await details.getByLabel("Line starts at Across", {exact: true}).inputValue(), "0");
         assert.equal(await details.getByLabel("Line starts at Up", {exact: true}).inputValue(), "30");
         assert.equal(await details.getByLabel("Line ends at Across", {exact: true}).inputValue(), "100");
@@ -331,11 +331,11 @@ describe("the round 12 tool fixes", () => {
       test("a trend and a curve are offered only while the content holds them, and a new bell curve is one that shows defect", async () => {
         // Defect: "trend" and "curve" were offered with no trend line or curve, and unticking the trend line left an action that stopped the scene;
         // ticking "Set Bell curve" started a curve of height 0, a flat line.
-        // Fix: each action is offered only while the content holds its part (and leaves the beats when the part goes), and a new curve starts with
+        // Fix: each action is offered only while the content holds its part (and leaves the animations when the part goes), and a new curve starts with
         // values that draw a bell.
         const folder = await makeToolProject(page, `Curve ${size.name}`, "scatter");
         await openDrawn(folder);
-        const firstAction = details.getByRole("combobox", {name: "Action 1 of beat 1", exact: true});
+        const firstAction = details.getByRole("combobox", {name: "Action 1 of animation 1", exact: true});
         let options = await optionTexts(firstAction);
         assert.equal(options.includes("curve"), false, `no curve in the content, so no "curve": ${JSON.stringify(options)}`);
         assert.equal(options.includes("trend"), true, "the content has a trend line");
@@ -345,7 +345,7 @@ describe("the round 12 tool fixes", () => {
         options = await optionTexts(firstAction);
         assert.equal(options.includes("curve"), true, "now a curve can be drawn");
         const without = await changeAndSave((scene) => scene.data.trend === undefined, () => details.getByRole("checkbox", {name: "Set Line of the trend", exact: true}).uncheck());
-        assert.equal(without.beats.some((beat) => beat.events.some((event) => event.action === "trend")), false, "the beat that drew the trend line lost that action");
+        assert.equal(without.animations.some((animation) => animation.events.some((event) => event.action === "trend")), false, "the animation that drew the trend line lost that action");
         assert.equal(await waitForNewPicture(), "drawn", "and the scene still draws");
         await showPart("Tool");
         await shot("scatter-curve");
@@ -363,20 +363,20 @@ describe("the round 12 tool fixes", () => {
         assert.equal(numbered.length, 2, `both chosen lines carry a number: ${JSON.stringify(await buttonTexts(first))}`);
         assert.match(numbered[0], /^1 git status/);
         assert.match(numbered[1], /^2 modified/);
-        await details.getByRole("button", {name: "Add action to beat 2", exact: true}).click();
+        await details.getByRole("button", {name: "Add action to animation 2", exact: true}).click();
         const added = eventOf(2, 2);
         await added.getByRole("combobox").selectOption("type");
         for (const text of (await buttonTexts(added)).filter((button) => /^\d/.test(button))) {      // a changed action may keep the lines it named: start from none
           await added.getByRole("button", {name: text.replace(/^\d+\s+/, ""), exact: false}).first().click();
         }
         assert.equal((await buttonTexts(added)).filter((button) => /^\d/.test(button)).length, 0, `no line is chosen yet: ${JSON.stringify(await buttonTexts(added))}`);
-        await changeAndSave((scene) => scene.beats[1].events[1]?.targets?.[0] === "o1", () => added.getByRole("button", {name: /^modified/}).click());
-        const reversed = await changeAndSave((scene) => (scene.beats[1].events[1]?.targets || []).join() === "o1,c1", () => added.getByRole("button", {name: /git status/}).click());
-        assert.deepEqual(reversed.beats[1].events[1].targets, ["o1", "c1"], "the click order is the play order");
+        await changeAndSave((scene) => scene.animations[1].events[1]?.targets?.[0] === "o1", () => added.getByRole("button", {name: /^modified/}).click());
+        const reversed = await changeAndSave((scene) => (scene.animations[1].events[1]?.targets || []).join() === "o1,c1", () => added.getByRole("button", {name: /git status/}).click());
+        assert.deepEqual(reversed.animations[1].events[1].targets, ["o1", "c1"], "the click order is the play order");
         assert.deepEqual((await buttonTexts(added)).filter((text) => /^\d/.test(text)).sort().map((text) => text.slice(0, 2)), ["1 ", "2 "]);
         assert.match((await buttonTexts(added)).find((text) => /^1 /.test(text)), /^1 modified/, "the output chosen first is number 1");
         const hints = await hintTexts();
-        assert.ok(hints.some((hint) => hint.includes("once an action under Actions on each beat names it")), `the list says when its lines show: ${JSON.stringify(hints)}`);
+        assert.ok(hints.some((hint) => hint.includes("once an action under Actions on each animation names it")), `the list says when its lines show: ${JSON.stringify(hints)}`);
         const grown = await changeAndSave((scene) => scene.data.lines.length === 3, () => details.getByRole("button", {name: "Add Lines on the screen", exact: true}).click());
         assert.ok(typeof grown.data.lines[2].text === "string" && grown.data.lines[2].text !== "", `a new line has words: ${JSON.stringify(grown.data.lines[2])}`);
         await shot("terminal-order");
@@ -395,8 +395,8 @@ describe("the round 12 tool fixes", () => {
         const texts = (await buttonTexts(show)).filter((text) => /^\d/.test(text));
         assert.deepEqual(texts.sort(), ["1 New", "2 New → Paid", "3 Paid", "4 Paid → Shipped", "5 Shipped"], "numbered in the order they are drawn");
         const hints = await hintTexts();
-        assert.ok(hints.some((hint) => hint.startsWith("A state shows in the picture once an action under Actions on each beat names it")), `the states' list says it: ${JSON.stringify(hints)}`);
-        assert.ok(hints.some((hint) => hint.startsWith("A move shows in the picture once an action under Actions on each beat names it")), `and the moves' list: ${JSON.stringify(hints)}`);
+        assert.ok(hints.some((hint) => hint.startsWith("A state shows once an action under Actions on each animation names it")), `the states' list says it: ${JSON.stringify(hints)}`);
+        assert.ok(hints.some((hint) => hint.startsWith("A move shows once an action under Actions on each animation names it")), `and the moves' list: ${JSON.stringify(hints)}`);
         await shot("state-machine-order");
         await expectNoSidewaysOverflow(page, "the state machine's form");
       });

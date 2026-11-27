@@ -1062,7 +1062,7 @@
 
     // ---- 9. The events: each one becomes tweens of the numbers above ----
 
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues,
       {...toValues, immediateRender: false}, start);
     masterTimeline.to(axisState, {opacity: 1, duration: 0.5}, 0.2);
@@ -1087,7 +1087,7 @@
     const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
     for (const event of sortedEventList) {
       const start = kit.findEventStart(timeline, event);
-      const span = beatEnd(event.beat) - start;
+      const span = animationEnd(event.animation) - start;
       const targets = event.targets || [];
       const curvesNamed = () => (targets.length > 0 ? targets.map(findCurve) : curveList);
       const addDrawing = (item) => { drawingList.push(item); liveDrawingList.push(item); };

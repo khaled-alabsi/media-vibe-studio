@@ -18,16 +18,16 @@ def _make_two_scene_project(projects_dir) -> dict:
 
     project = project_store.create_project(projects_dir=projects_dir, project_name="Visits by city", kind="short",
                                            owner="admin")
-    project["scenes"][0]["beats"] = [{"words": "Welcome to the visits report.", "mood": "happy",
+    project["scenes"][0]["animations"] = [{"words": "Welcome to the visits report.", "mood": "happy",
                                       "events": [{"action": "show", "targets": []}]}]
     contract = json.loads((repo_paths.TEMPLATES_DIR / "pie.contract.json").read_text(encoding="utf-8"))
-    beat_count = max(event["beat"] for event in contract["example"]["events"])
-    beat_list = [{"words": f"Beat {number} of the pie says one thing.", "mood": "serious", "events": []}
-                 for number in range(1, beat_count + 1)]
+    animation_count = max(event["animation"] for event in contract["example"]["events"])
+    animation_list = [{"words": f"Animation {number} of the pie says one thing.", "mood": "serious", "events": []}
+                 for number in range(1, animation_count + 1)]
     for event in contract["example"]["events"]:
-        beat_list[event["beat"] - 1]["events"].append({key: value for key, value in event.items() if key != "beat"})
+        animation_list[event["animation"] - 1]["events"].append({key: value for key, value in event.items() if key != "animation"})
     project["scenes"].append({"id": "scene-2", "title": "A pie of visits", "template": "pie",
-                              "data": contract["example"]["data"], "beats": beat_list,
+                              "data": contract["example"]["data"], "animations": animation_list,
                               "avatar": {"shape": "circle", "corner": "top-right", "size": "small", "face": "young-woman"}})
 
     return project
@@ -46,7 +46,7 @@ def test_the_export_is_a_request_folder_d2v_reads_with_the_owners_choices(tmp_pa
     assert request["durationSeconds"] > 0
     script_text = request["sections"]["scriptwriter"]
     assert "Welcome to the visits report. [said happy]" in script_text
-    assert "Beat 1 of the pie says one thing. [said serious]" in script_text
+    assert "Animation 1 of the pie says one thing. [said serious]" in script_text
     director_text = request["sections"]["director"]
     assert "1. Visits by city: chapter" in director_text and "2. A pie of visits: pie" in director_text
     assert "circle, top-right, small, face young-woman" in director_text
@@ -100,10 +100,10 @@ def test_the_zip_holds_the_request_folder_under_the_project_name(tmp_path):
 
 
 @pytest.mark.parametrize("words", ["", "   "])
-def test_a_beat_with_no_words_asks_the_scriptwriter_for_a_sentence(tmp_path, words):
+def test_an_animation_with_no_words_asks_the_scriptwriter_for_a_sentence(tmp_path, words):
     project = _make_two_scene_project(projects_dir=tmp_path)
-    project["scenes"][0]["beats"][0]["words"] = words
+    project["scenes"][0]["animations"][0]["words"] = words
 
     markdown = export_service.build_request_markdown(project=project)
 
-    assert "no words yet: write one sentence for this beat" in markdown
+    assert "no words yet: write one sentence for this animation" in markdown

@@ -1,4 +1,4 @@
-"""Turn a scene's visual spec and its measured beat times into the timeline the renderer plays, or say why it cannot."""
+"""Turn a scene's visual spec and its measured animation times into the timeline the renderer plays, or say why it cannot."""
 
 from __future__ import annotations
 
@@ -27,22 +27,22 @@ MAX_SAY_CHARS = 40                                            # a speech bubble 
 MAX_VALUE_CHARS = 12                                         # a value badge on a box's corner: a number and a word
 MAX_CAPTION_CHARS = 60                                       # a caption is one line in the bottom strip
 MAX_HEADER_CHARS = 48                                         # the scene heading fits the top-left corner
-CUSTOM_BEAT_SHARE = 0.9                                       # a custom beat's animations take 90% of the beat
+CUSTOM_ANIMATION_SHARE = 0.9                                  # a custom animation's board motions take 90% of the animation
 
 
 def _check_known(report: ValidationReport,
-                 beat: int,
+                 animation: int,
                  action: str,
                  names: list[str],
                  known: set[str]) -> None:
     unknown = [name for name in names if name not in known]
     if unknown:
-        report.add("EVENT_TARGET_UNKNOWN", f"beat {beat} `{action}` names {unknown}",
+        report.add("EVENT_TARGET_UNKNOWN", f"animation {animation} `{action}` names {unknown}",
                    fix=f"use ids that exist: {sorted(known)[:30]}")
 
 
 def _check_event(event: SpecEvent,
-                 beat: int,
+                 animation: int,
                  scope: EventCheckState,
                  report: ValidationReport) -> None:
     """Add a finding for each way this event names something that does not exist, or lacks a field its action needs."""
@@ -51,57 +51,57 @@ def _check_event(event: SpecEvent,
     every_id = set().union(*ids.values()) if ids else set()
     action = event.action
     if action not in COMMON_ACTIONS | TEMPLATE_ACTIONS[template]:
-        report.add("SPEC_SCHEMA", f"beat {beat}: `{action}` is not an action of template `{template}`",
+        report.add("SPEC_SCHEMA", f"animation {animation}: `{action}` is not an action of template `{template}`",
                    fix=f"use one of {sorted(COMMON_ACTIONS | TEMPLATE_ACTIONS[template])}")
         return
     if action in TARGET_ACTIONS:
         if not event.targets:
-            report.add("SPEC_SCHEMA", f"beat {beat}: `{action}` has no targets", fix="list the ids it applies to")
+            report.add("SPEC_SCHEMA", f"animation {animation}: `{action}` has no targets", fix="list the ids it applies to")
         known = ids.get("edge", set()) if action == "connect" else every_id
         known = ids.get("node", set()) if action in ("set_value", "say") else known
-        _check_known(report, beat, action, event.targets, known)
+        _check_known(report, animation, action, event.targets, known)
         if action == "set_value" and (not event.label or len(event.label) > MAX_VALUE_CHARS):
-            report.add("LABEL_TOO_LONG", f"beat {beat}: `set_value` needs a `label` of 1-{MAX_VALUE_CHARS} characters",
+            report.add("LABEL_TOO_LONG", f"animation {animation}: `set_value` needs a `label` of 1-{MAX_VALUE_CHARS} characters",
                        fix="give the value as a short text, such as `42` or `3 orders`")
         if action == "mark" and not event.text:
-            report.add("SPEC_SCHEMA", f"beat {beat}: `mark` needs the `text` to box inside the line",
+            report.add("SPEC_SCHEMA", f"animation {animation}: `mark` needs the `text` to box inside the line",
                        fix="give the piece of the line exactly as written, such as `i <= 3`")
         if action == "say" and (not event.text or len(event.text) > MAX_SAY_CHARS):
-            report.add("LABEL_TOO_LONG", f"beat {beat}: `say` needs a `text` of 1-{MAX_SAY_CHARS} characters",
+            report.add("LABEL_TOO_LONG", f"animation {animation}: `say` needs a `text` of 1-{MAX_SAY_CHARS} characters",
                        fix="give the bubble a few spoken words, such as `Where did my tokens go?`")
     elif action == "caption" and (not event.text or len(event.text) > MAX_CAPTION_CHARS):
-        report.add("LABEL_TOO_LONG", f"beat {beat}: a caption needs `text` of 1-{MAX_CAPTION_CHARS} characters",
+        report.add("LABEL_TOO_LONG", f"animation {animation}: a caption needs `text` of 1-{MAX_CAPTION_CHARS} characters",
                    fix="shorten the caption to a few words")
     elif action == "send" and template == "diagram":
-        _check_known(report, beat, action, [event.from_id or "", event.to or ""], ids["node"])
+        _check_known(report, animation, action, [event.from_id or "", event.to or ""], ids["node"])
     elif action == "send":
-        _check_known(report, beat, action, [event.message or ""], ids["message"])
+        _check_known(report, animation, action, [event.message or ""], ids["message"])
     elif action == "transform":
-        _check_known(report, beat, action, [event.from_id or "", event.to or ""], ids["step"])
+        _check_known(report, animation, action, [event.from_id or "", event.to or ""], ids["step"])
     elif action == "append":
-        _check_known(report, beat, action, [event.row or ""], ids["row"])
+        _check_known(report, animation, action, [event.row or ""], ids["row"])
         if event.from_id:
-            _check_known(report, beat, action, [event.from_id], ids["actor"])
+            _check_known(report, animation, action, [event.from_id], ids["actor"])
         if event.label is not None and not event.label.strip():
-            report.add("LABEL_EMPTY", f"beat {beat} `append` to `{event.row}` has an empty `label`",
+            report.add("LABEL_EMPTY", f"animation {animation} `append` to `{event.row}` has an empty `label`",
                        fix=template_data_service.EMPTY_CELL_FIX)
         if event.row in rows:
             ids["cell"].add(f"{event.row}:{rows[event.row]}")
             rows[event.row] += 1
     elif action in ("move_pointer", "read"):
         names = [event.pointer or ""] if action == "move_pointer" else [event.to or ""]
-        _check_known(report, beat, action, names, ids["pointer" if action == "move_pointer" else "actor"])
+        _check_known(report, animation, action, names, ids["pointer" if action == "move_pointer" else "actor"])
         row = event.row
         if action == "read":
-            _check_known(report, beat, action, [row or ""], ids["row"])
+            _check_known(report, animation, action, [row or ""], ids["row"])
         if event.index is None or (row in rows and not 0 <= event.index <= rows[row]):
-            report.add("EVENT_TARGET_UNKNOWN", f"beat {beat}: `{action}` index {event.index} is outside the row",
+            report.add("EVENT_TARGET_UNKNOWN", f"animation {animation}: `{action}` index {event.index} is outside the row",
                        fix="use an index of a cell that exists at that moment, counting from 0")
     elif action == "trace":
-        _check_known(report, beat, action, [event.function or ""], ids["function"])
+        _check_known(report, animation, action, [event.function or ""], ids["function"])
         values = [event.x_from, event.x_to]
         if None in values or not all(x_range[0] <= value <= x_range[1] for value in values):
-            report.add("PLOT_RANGE", f"beat {beat}: trace from {event.x_from} to {event.x_to}",
+            report.add("PLOT_RANGE", f"animation {animation}: trace from {event.x_from} to {event.x_to}",
                        fix=f"both ends inside x_range {x_range[:2]}")
 
 
@@ -170,23 +170,23 @@ def _find_members(template: str,
     return {}
 
 
-def _check_event_times(by_beat: dict[int, list[SpecEvent]],
+def _check_event_times(by_animation: dict[int, list[SpecEvent]],
                        report: ValidationReport) -> None:
-    """Refuse an event's `at` outside its beat, or earlier than the `at` of an event written before it."""
+    """Refuse an event's `at` outside its animation, or earlier than the `at` of an event written before it."""
 
-    for beat, events in sorted(by_beat.items()):
+    for animation, events in sorted(by_animation.items()):
         latest_at = 0.0
         for position, event in enumerate(events, start=1):
             if event.at is None:
                 continue
             if not 0.0 <= event.at < 1.0:
-                report.add("EVENT_TIME", f"beat {beat}, event {position} (`{event.action}`): `at` {event.at} is "
-                                         f"outside the beat", fix="give `at` from 0 (the beat's start) to below 1 (its "
+                report.add("EVENT_TIME", f"animation {animation}, event {position} (`{event.action}`): `at` {event.at} is "
+                                         f"outside the animation", fix="give `at` from 0 (the animation's start) to below 1 (its "
                                                                   "end), such as 0.5 where its words come halfway")
             elif event.at < latest_at:
-                report.add("EVENT_TIME", f"beat {beat}, event {position} (`{event.action}`): `at` {event.at} comes "
+                report.add("EVENT_TIME", f"animation {animation}, event {position} (`{event.action}`): `at` {event.at} comes "
                                          f"before the `at` {latest_at} of an event written ahead of it",
-                           fix="write the beat's events in the order they happen, each `at` no smaller than the one "
+                           fix="write the animation's events in the order they happen, each `at` no smaller than the one "
                                "before")
             latest_at = max(latest_at, event.at)
 
@@ -203,10 +203,10 @@ def _adapt_motion_events(scene_data: dict,
         action = event.get("action")
         targets = [target for target in event.get("targets") or [] if target is not None]
         if action == "hide" and targets:
-            moves += [{"object": target, "beat": event["beat"], "kind": "vanish", "start": event.get("at") or 0.0}
+            moves += [{"object": target, "animation": event["animation"], "kind": "vanish", "start": event.get("at") or 0.0}
                       for target in targets]
         elif action == "say" and targets and event.get("text"):
-            moves += [{"object": target, "beat": event["beat"], "kind": "say", "text": str(event["text"])[:28],
+            moves += [{"object": target, "animation": event["animation"], "kind": "say", "text": str(event["text"])[:28],
                        "start": event.get("at") or 0.0} for target in targets]
         elif action == "focus" and targets:
             kept.append({**event, "action": "highlight"})
@@ -218,40 +218,40 @@ def _adapt_motion_events(scene_data: dict,
     return ({**scene_data, "moves": moves} if moves != list(scene_data.get("moves") or []) else scene_data), kept
 
 
-def _drop_missing_subtitle(by_beat: dict[int, list]) -> dict[int, list]:
+def _drop_missing_subtitle(by_animation: dict[int, list]) -> dict[int, list]:
     """Give me the events of a title card with no subtitle, minus the `subtitle` they show: the designer was told to show
-    the title and the subtitle at the topic beat, and a card without one was refused for a target that is not there (round
+    the title and the subtitle at the topic animation, and a card without one was refused for a target that is not there (round
     13's intro, four attempts)."""
 
     cleaned = {}
-    for beat, events in by_beat.items():
+    for animation, events in by_animation.items():
         kept = []
         for event in events:
             targets = [target for target in event.targets if target != "subtitle"]
             if event.targets and not targets:
                 continue
             kept.append(event.model_copy(update={"targets": targets}) if len(targets) != len(event.targets) else event)
-        cleaned[beat] = kept
+        cleaned[animation] = kept
 
     return cleaned
 
 
-def _check_beats(spec: VisualSpec,
-                 beat_count: int,
+def _check_animations(spec: VisualSpec,
+                 animation_count: int,
                  report: ValidationReport) -> dict[int, list[SpecEvent]]:
-    by_beat = {entry.beat: entry.events for entry in spec.beats}
-    _check_event_times(by_beat=by_beat, report=report)
-    # a beat with no entry is a beat with no events, which is allowed ("a beat that only holds the picture"): a motion
-    # scene whose moves carry beats 2 and 3 was refused after a call of 11 minutes for leaving those two entries out
-    extra = [index for index in by_beat if not 1 <= index <= beat_count]
+    by_animation = {entry.animation: entry.events for entry in spec.animations}
+    _check_event_times(by_animation=by_animation, report=report)
+    # an animation with no entry is an animation with no events, which is allowed ("an animation that only holds the picture"): a motion
+    # scene whose moves carry animations 2 and 3 was refused after a call of 11 minutes for leaving those two entries out
+    extra = [index for index in by_animation if not 1 <= index <= animation_count]
     if extra:
-        report.add("BEAT_MISSING", f"beat(s) {extra} do not exist", fix=f"the scene has beats 1..{beat_count}")
-    # a title that opens on a generated picture shows that picture from the first beat: its title comes later
+        report.add("ANIMATION_MISSING", f"animation(s) {extra} do not exist", fix=f"the scene has animations 1..{animation_count}")
+    # a title that opens on a generated picture shows that picture from the first animation: its title comes later
     is_opening_picture = spec.template == "title" and spec.title_card is not None and bool(spec.title_card.image_prompt)
-    if spec.template != "custom" and not by_beat.get(1) and not is_opening_picture:
-        report.add("BEAT_MISSING", "beat 1 shows nothing", fix="show the first objects in beat 1")
+    if spec.template != "custom" and not by_animation.get(1) and not is_opening_picture:
+        report.add("ANIMATION_MISSING", "animation 1 shows nothing", fix="show the first objects in animation 1")
 
-    return by_beat
+    return by_animation
 
 
 def _set_log_capacity(log_data: dict,
@@ -273,28 +273,28 @@ def _check_plan(spec: VisualSpec,
     """Refuse a spec that leaves out a part the director's shots put on screen: code cannot draw a part the spec lacks."""
 
     known_ids = set().union(*ids.values()) if ids else set()
-    first_beat_dict: dict[str, int] = {}
-    for beat, names in sorted(plan.on_screen_dict.items()):
+    first_animation_dict: dict[str, int] = {}
+    for animation, names in sorted(plan.on_screen_dict.items()):
         for name in names:
             if name not in known_ids:
-                first_beat_dict.setdefault(name, beat)
-    for name, beat in first_beat_dict.items():
+                first_animation_dict.setdefault(name, animation)
+    for name, animation in first_animation_dict.items():
         label = plan.cast_dict.get(name, {}).get("label", name)
-        report.add("SHOT_CAST_MISSING", f"beat {beat}'s shot puts `{name}` ({label}) on screen, and the spec never "
+        report.add("SHOT_CAST_MISSING", f"animation {animation}'s shot puts `{name}` ({label}) on screen, and the spec never "
                                         f"draws a `{name}`",
                    fix=f"add `{name}` to this `{spec.template}` scene with the id `{name}`; the program gives it the "
                        f"name {label!r}")
 
 
 def _show_planned_cast(plan: ScenePlanRequest,
-                       beat: int,
+                       animation: int,
                        ids: dict[str, set[str]],
                        scope: EventCheckState) -> list[str]:
-    """Give me the cast members this beat's shot puts on screen that the spec has not shown by the beat's end, and
+    """Give me the cast members this animation's shot puts on screen that the spec has not shown by the animation's end, and
     count them as on screen from now. A forgotten `show` of a planned part comes from code, not from a paid retry."""
 
     known_ids = set().union(*ids.values()) if ids else set()
-    planned = [name for name in plan.on_screen_dict.get(beat, []) if name in known_ids]
+    planned = [name for name in plan.on_screen_dict.get(animation, []) if name in known_ids]
 
     return _find_and_mark_hidden(names=planned, scope=scope)
 
@@ -307,7 +307,7 @@ def _build_timeline(spec: VisualSpec,
                     events: list[dict]) -> dict:
     return {"scene": scene["slug"], "template": spec.template, "title": spec.header,
             "resolution": list(resolution), "fps": fps, "duration": scene["duration"],
-            "beats": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene["beats"]],
+            "animations": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene["animations"]],
             "data": template_data, "events": events}
 
 
@@ -315,7 +315,7 @@ def _compile_web_timeline(spec: VisualSpec,
                           scene: dict,
                           resolution: tuple[int, int],
                           fps: int,
-                          by_beat: dict[int, list[SpecEvent]],
+                          by_animation: dict[int, list[SpecEvent]],
                           report: ValidationReport,
                           resource_dir: Path | None,
                           agenda_stop_list: tuple[str, ...],
@@ -324,22 +324,22 @@ def _compile_web_timeline(spec: VisualSpec,
     """A web template's scene: its data and events go to the page as they are, once its contract accepts them.
     `resource_dir` holds the owner's pictures a `resource:` name draws; `agenda_stop_list` the planner's stop names,
     which an agenda scene draws whatever names its designer wrote; `run_dir` the run folder, where a `hosts` scene's
-    beats' audio is measured for the speaking host's mouth; `language` the video's, for the words a drawn screen
+    animations' audio is measured for the speaking host's mouth; `language` the video's, for the words a drawn screen
     prints itself."""
 
     if spec.web_data is None:
         # round 13's flowchart scene was repaired one finding at a time: first `web_data`, then each `connect` event,
         # which belongs to the `diagram` template; the first finding now says both
         contract = web_template_contract_service.load_web_template_contracts().get(spec.template)
-        actions = f" and write every beat's events with only this entry's actions ({', '.join(contract.actions)})" \
+        actions = f" and write every animation's events with only this entry's actions ({', '.join(contract.actions)})" \
             if contract is not None else ""
         report.add("SPEC_SCHEMA", f"a `{spec.template}` scene needs `web_data`",
                    fix=f"give `web_data` in the shape the `{spec.template}` catalogue entry shows{actions}; a "
                        f"`diagram_source` and the actions `connect` and `say` belong to the `diagram` template, "
                        f"never to a web template")
         return None, report
-    events = [{"beat": beat, **event.model_dump(by_alias=True, exclude_none=True)}
-              for beat in sorted(by_beat) for event in by_beat[beat]]
+    events = [{"animation": animation, **event.model_dump(by_alias=True, exclude_none=True)}
+              for animation in sorted(by_animation) for event in by_animation[animation]]
     scene_data = spec.web_data
     if spec.template == "motion":
         scene_data, events = _adapt_motion_events(scene_data, events)
@@ -356,7 +356,7 @@ def _compile_web_timeline(spec: VisualSpec,
     if report.ok and spec.template == "scene_3d":
         web_template_contract_service.check_scene_3d_steps(scene_data=spec.web_data, report=report)
     if report.ok and spec.template == "hosts":
-        speaker_dict = {beat["index"]: beat.get("speaker") or "narrator" for beat in scene["beats"]}
+        speaker_dict = {animation["index"]: animation.get("speaker") or "narrator" for animation in scene["animations"]}
         web_template_contract_service.check_hosts_steps(scene_data=spec.web_data, events=events,
                                                         speaker_dict=speaker_dict, report=report)
     if not report.ok:
@@ -386,7 +386,7 @@ def compile_timeline(spec: VisualSpec,
     director's plan for the scene; None when the scene has none (a run made before the director existed)."""
 
     report = ValidationReport(subject=scene["slug"])
-    beat_count = len(scene["beats"])
+    animation_count = len(scene["animations"])
     report.mark_ran("SPEC_SCHEMA")
     if plan is not None and spec.template != plan.template:
         report.add("SPEC_TEMPLATE", f"the spec draws this scene with `{spec.template}`; the director chose "
@@ -394,19 +394,19 @@ def compile_timeline(spec: VisualSpec,
         return None, report
     if len(spec.header) > MAX_HEADER_CHARS:
         report.add("LABEL_TOO_LONG", f"the header has {len(spec.header)} characters", fix=f"at most {MAX_HEADER_CHARS}")
-    by_beat = _check_beats(spec, beat_count, report)
+    by_animation = _check_animations(spec, animation_count, report)
     if spec.template == "title" and spec.title_card is not None and not spec.title_card.subtitle:
-        by_beat = _drop_missing_subtitle(by_beat)
+        by_animation = _drop_missing_subtitle(by_animation)
     if spec.template in config.WEB_TEMPLATE_NAMES:
         resource_dir = plan.resource_dir if plan is not None else None
         agenda_stop_list = plan.agenda_stop_list if plan is not None else ()
         run_dir = plan.run_dir if plan is not None else None
         language = plan.language if plan is not None else "en"
-        return _compile_web_timeline(spec=spec, scene=scene, resolution=resolution, fps=fps, by_beat=by_beat,
+        return _compile_web_timeline(spec=spec, scene=scene, resolution=resolution, fps=fps, by_animation=by_animation,
                                      report=report, resource_dir=resource_dir, agenda_stop_list=agenda_stop_list,
                                      run_dir=run_dir, language=language)
     cast_dict = plan.cast_dict if plan is not None else {}
-    built = template_data_service.build_template_data(spec, beat_count, report, cast_dict, resolution)
+    built = template_data_service.build_template_data(spec, animation_count, report, cast_dict, resolution)
     if built is None or not report.ok:
         return None, report
     data, ids = built
@@ -416,9 +416,9 @@ def compile_timeline(spec: VisualSpec,
             return None, report
     events = []
     if spec.template == "custom":
-        for beat in scene["beats"]:
-            seconds = max(0.3, (beat["end"] - beat["start"]) * CUSTOM_BEAT_SHARE)
-            events.append({"beat": beat["index"], "action": "custom_beat", "index": beat["index"], "seconds": seconds})
+        for animation in scene["animations"]:
+            seconds = max(0.3, (animation["end"] - animation["start"]) * CUSTOM_ANIMATION_SHARE)
+            events.append({"animation": animation["index"], "action": "custom_animation", "index": animation["index"], "seconds": seconds})
     else:
         rows = {row["id"]: len(row.get("cells", [])) for row in data.get("rows", [])}
         members = _find_members(template=spec.template, template_data=data)
@@ -426,18 +426,18 @@ def compile_timeline(spec: VisualSpec,
         scope = EventCheckState(template=spec.template, ids=ids, rows=rows, x_range=data.get("axes", {}).get("x_range"),
                                 members=members, pointer_rows=pointer_rows)
         is_screen_tracked = spec.template in SCREEN_TRACKED_TEMPLATES
-        for beat in range(1, beat_count + 1):
-            beat_start = len(events)
-            for event in by_beat.get(beat, []):
-                _check_event(event, beat, scope, report)
+        for animation in range(1, animation_count + 1):
+            animation_start = len(events)
+            for event in by_animation.get(animation, []):
+                _check_event(event, animation, scope, report)
                 shown_first = _track_screen(event=event, scope=scope) if is_screen_tracked else []
                 # an added show starts with the event that needs it, never a turn of its own before it
                 if shown_first:
-                    events.append({"beat": beat, "action": "show", "targets": shown_first, "joins_next": True})
-                events.append({"beat": beat, **event.model_dump(by_alias=True, exclude_none=True)})
-            planned_first = _show_planned_cast(plan, beat, ids, scope) if plan and is_screen_tracked else []
+                    events.append({"animation": animation, "action": "show", "targets": shown_first, "joins_next": True})
+                events.append({"animation": animation, **event.model_dump(by_alias=True, exclude_none=True)})
+            planned_first = _show_planned_cast(plan, animation, ids, scope) if plan and is_screen_tracked else []
             if planned_first:
-                events.insert(beat_start, {"beat": beat, "action": "show", "targets": planned_first, "joins_next": True})
+                events.insert(animation_start, {"animation": animation, "action": "show", "targets": planned_first, "joins_next": True})
         if spec.template == "log":
             _set_log_capacity(log_data=data, rows=rows, report=report)
     if not report.ok:

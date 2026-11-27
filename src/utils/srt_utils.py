@@ -1,4 +1,4 @@
-"""Build subtitle cues from timed narration beats and write them as SRT text."""
+"""Build subtitle cues from timed narration animations and write them as SRT text."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ SPLIT_POINT = re.compile(r"(?<=[.!?;:,])\s+")                 # cues break after
 
 
 def _split_text(text: str) -> list[str]:
-    """Cut a beat's text into pieces of at most two subtitle lines, at punctuation where possible."""
+    """Cut an animation's text into pieces of at most two subtitle lines, at punctuation where possible."""
 
     pieces, current = [], ""
     for part in SPLIT_POINT.split(text.strip()):
@@ -33,16 +33,16 @@ def _split_text(text: str) -> list[str]:
     return pieces
 
 
-def build_cues(beats: list[dict],
+def build_cues(animations: list[dict],
                offset: float) -> list[dict]:
-    """Give me cues for a scene's beats, shifted by the scene's start; a long beat's time is shared by text length."""
+    """Give me cues for a scene's animations, shifted by the scene's start; a long animation's time is shared by text length."""
 
     cues = []
-    for beat in beats:
-        pieces = _split_text(beat["text"])
+    for animation in animations:
+        pieces = _split_text(animation["text"])
         total_chars = sum(len(piece) for piece in pieces)
-        start = offset + beat["start"]
-        span = beat["end"] - beat["start"]
+        start = offset + animation["start"]
+        span = animation["end"] - animation["start"]
         for piece in pieces:
             end = start + span * len(piece) / total_chars
             cues.append({"start": round(start, 3), "end": round(end, 3), "text": piece})

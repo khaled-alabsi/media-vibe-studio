@@ -37,13 +37,13 @@
   //         highlight targets: tile ids; their tiles glow in the accent colour; the ones lit before go back
   //         alert     targets: tile ids; their tiles turn red (an attack, a failure)    recover: back to normal
   //         every action may carry `seconds` (how long it takes): a `show` takes it for each tile (a link takes 5/6 of it),
-  //         with `step` the gap between the parts; a `send` takes it for each link, and fits the beat when it is left out
+  //         with `step` the gap between the parts; a `send` takes it for each link, and fits the animation when it is left out
   import * as THREE from "../../node_modules/three/build/three.module.js";
 
   const TILE = 2.2;                       // a tile's side, in scene units
   const TILE_RISE_SECONDS = 0.6;          // a tile rises (`show`)
   const LINK_DRAW_SECONDS = 0.5;          // a link draws (`show`)
-  const SHOW_STEP_MAX_SECONDS = 0.5;      // the gap between two shown parts, at most (less when the beat is short)
+  const SHOW_STEP_MAX_SECONDS = 0.5;      // the gap between two shown parts, at most (less when the animation is short)
   const GLOW_SECONDS = 0.4;               // `highlight`
   const ALERT_SECONDS = 0.5;              // `alert` and `recover`
   const SPACING = 4.4;                    // from one tile's centre to the next, room for a label between tiles
@@ -303,12 +303,12 @@
     }
 
     const findPart = (target) => tiles.get(target) || links.get(target);
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const packets = [];
     let litList = [];
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
-      const beatSpan = beatEnd(event.beat) - start;
+      const animationSpan = animationEnd(event.animation) - start;
       const targets = event.targets || [];
       for (const target of targets) {
         if (!findPart(target)) {
@@ -316,7 +316,7 @@
         }
       }
       if (event.action === "show") {
-        const step = kit.readEventStep(event, Math.min(SHOW_STEP_MAX_SECONDS, beatSpan / Math.max(targets.length, 1)));
+        const step = kit.readEventStep(event, Math.min(SHOW_STEP_MAX_SECONDS, animationSpan / Math.max(targets.length, 1)));
         const tileSeconds = kit.readEventSeconds(event, TILE_RISE_SECONDS);
         const linkSeconds = tileSeconds * LINK_DRAW_SECONDS / TILE_RISE_SECONDS;     // 0.5 when `seconds` is left empty
         targets.forEach((target, index) => {
@@ -334,7 +334,7 @@
         packet.visible = false;
         scene.add(packet);
         const travel = {leg: 0, share: 0, visible: 0};
-        const legSeconds = kit.readEventSeconds(event, Math.max(0.5, beatSpan * 0.75 / targets.length));
+        const legSeconds = kit.readEventSeconds(event, Math.max(0.5, animationSpan * 0.75 / targets.length));
         masterTimeline.set(travel, {visible: 1}, start);
         targets.forEach((linkId, index) => {
           masterTimeline.set(travel, {leg: index, share: 0}, start + index * legSeconds);

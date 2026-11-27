@@ -96,7 +96,7 @@ class FakeModelHost:
         title = re.search(r"Scene title: (.*)", prompt).group(1)
         sentence_list = [f"Part {number} of {title}: a plain sentence the presenter says." for number in range(1, count + 1)]
 
-        return {"choices": [{"message": {"content": "<think>count the beats</think>"
+        return {"choices": [{"message": {"content": "<think>count the animations</think>"
                                                     + json.dumps({"sentences": sentence_list})}}]}
 
     def answer_picture(self,

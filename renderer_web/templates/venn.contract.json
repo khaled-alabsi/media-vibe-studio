@@ -56,7 +56,7 @@
     "data": {"sets": [{"id": "cats", "name": "Cats"}, {"id": "dogs", "name": "Dogs"}],
              "items": [{"id": "purr", "text": "Purr", "in": ["cats"]}, {"id": "bark", "text": "Bark", "in": ["dogs"]},
                        {"id": "pets", "text": "Kept as pets", "in": ["cats", "dogs"]}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "place"},
-               {"beat": 3, "action": "highlight", "targets": ["cats", "dogs"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "place"},
+               {"animation": 3, "action": "highlight", "targets": ["cats", "dogs"]}]
   }
 }

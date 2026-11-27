@@ -30,11 +30,11 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
   const first = {...model.addScene({name: "Heart", folder: "heart", kind: "short", resolution: [1080, 1920], language: "en", face: "kenji",
                                     style: "clean", owner: "ahmed", scenes: [model.buildSceneFromTemplate(CATALOGUE.templates[0], "scene-1", "Opening", [1080, 1920])]},
                                    CATALOGUE.templates[1], 0).project};
-  const page = {callList, refusedScenes: [], project: first, selectedIndex: 0, beatIndex: 0, undoStepList: [], watched: null, jobs: {preview: {status: "idle"}, full: {status: "idle"}}};
+  const page = {callList, refusedScenes: [], project: first, selectedIndex: 0, animationIndex: 0, undoStepList: [], watched: null, jobs: {preview: {status: "idle"}, full: {status: "idle"}}};
   const editor = {
     get project() { return page.project; },
     get selectedIndex() { return page.selectedIndex; },
-    get beatIndex() { return page.beatIndex; },
+    get animationIndex() { return page.animationIndex; },
     get undoCount() { return page.undoStepList.length; },
     saveProblem: "",
     change(label, next, index) {
@@ -43,7 +43,7 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
       page.project = next;
       page.selectedIndex = index;
     },
-    select(index, beat) { page.selectedIndex = index; page.beatIndex = beat; },
+    select(index, animation) { page.selectedIndex = index; page.animationIndex = animation; },
     undo() { page.project = page.undoStepList.pop(); },
     saveNow: async () => { callList.push("saveNow"); },
     watch(address) { page.watched = address; },
@@ -176,33 +176,33 @@ test("a tool's change goes through the editor's labelled change, so the page sho
 test("a scene's content is changed through the page's rename rule, so the actions that name an item follow it", async () => {
   const {page, call} = buildPage();
   const scene = (await call("get_scene", {scene: 2}));
-  assert.deepEqual(scene.beats.map((beat) => beat.actions.map((action) => action.action)), [["show"], ["highlight"]]);
+  assert.deepEqual(scene.animations.map((animation) => animation.actions.map((action) => action.action)), [["show"], ["highlight"]]);
   const slices = scene.content.slices.map((slice) => (slice.id === "search" ? {...slice, id: "web"} : slice));
   await call("set_scene_content", {scene: 2, content: {slices}});
   const changed = page.project.scenes[1];
   assert.equal(changed.data.slices[0].id, "web");
-  assert.deepEqual(changed.beats[1].events[0].targets, ["web"]);
+  assert.deepEqual(changed.animations[1].events[0].targets, ["web"]);
   assert.equal(changed.data.donut, true);
   assert.match((await call("set_scene_content", {scene: 2, content: [1]})).problem, /object of fields/);
 });
 
-test("the beats take words, a mood and actions, and refuse a mood or an action the studio does not offer", async () => {
+test("the animations take words, a mood and actions, and refuse a mood or an action the studio does not offer", async () => {
   const {page, call} = buildPage();
-  const beat = await call("set_beat", {scene: 2, beat: 2, words: "Search is the biggest share.", mood: "serious",
+  const animation = await call("set_animation", {scene: 2, animation: 2, words: "Search is the biggest share.", mood: "serious",
                                          actions: [{action: "highlight", targets: ["direct"]}]});
-  assert.deepEqual([beat.words, beat.mood, beat.actions[0].targets], ["Search is the biggest share.", "serious", ["direct"]]);
-  assert.equal(page.project.scenes[1].beats[1].events[0].action, "highlight");
-  assert.match((await call("set_beat", {scene: 2, beat: 1, mood: "furious"})).problem, /The mood is one of: calm, happy, serious/);
-  assert.match((await call("set_beat", {scene: 2, beat: 1, actions: [{action: "explode"}]})).problem, /does not offer the action "explode".*show, highlight/);
-  assert.match((await call("set_beat", {scene: 2, beat: 5, words: "x"})).problem, /Beat 5 does not exist.*add_beat/);
-  const added = await call("add_beat", {scene: 2, words: "A third beat.", mood: "happy"});
-  assert.deepEqual([added.beat, added.words], [3, "A third beat."]);
-  await call("remove_beat", {scene: 2, beat: 3});
-  assert.equal(page.project.scenes[1].beats.length, 2);
-  while (page.project.scenes[0].beats.length > 1) {
-    await call("remove_beat", {scene: 1, beat: 1});
+  assert.deepEqual([animation.words, animation.mood, animation.actions[0].targets], ["Search is the biggest share.", "serious", ["direct"]]);
+  assert.equal(page.project.scenes[1].animations[1].events[0].action, "highlight");
+  assert.match((await call("set_animation", {scene: 2, animation: 1, mood: "furious"})).problem, /The mood is one of: calm, happy, serious/);
+  assert.match((await call("set_animation", {scene: 2, animation: 1, actions: [{action: "explode"}]})).problem, /does not offer the action "explode".*show, highlight/);
+  assert.match((await call("set_animation", {scene: 2, animation: 5, words: "x"})).problem, /Animation 5 does not exist.*add_animation/);
+  const added = await call("add_animation", {scene: 2, words: "A third animation.", mood: "happy"});
+  assert.deepEqual([added.animation, added.words], [3, "A third animation."]);
+  await call("remove_animation", {scene: 2, animation: 3});
+  assert.equal(page.project.scenes[1].animations.length, 2);
+  while (page.project.scenes[0].animations.length > 1) {
+    await call("remove_animation", {scene: 1, animation: 1});
   }
-  assert.match((await call("remove_beat", {scene: 1, beat: 1})).problem, /last beat stays/);
+  assert.match((await call("remove_animation", {scene: 1, animation: 1})).problem, /last animation stays/);
 });
 
 test("the last scene stays, a long title is refused, and settings and the avatar are checked against the studio's choices", async () => {
@@ -225,10 +225,10 @@ test("the last scene stays, a long title is refused, and settings and the avatar
 
 test("a tool changes the tool of a scene and keeps its words; create and open show the project on the page", async () => {
   const {page, call} = buildPage();
-  await call("set_beat", {scene: 1, beat: 1, words: "Hello."});
+  await call("set_animation", {scene: 1, animation: 1, words: "Hello."});
   await call("change_tool", {scene: 1, tool: "pie"});
   assert.equal(page.project.scenes[0].template, "pie");
-  assert.equal(page.project.scenes[0].beats[0].words, "Hello.");
+  assert.equal(page.project.scenes[0].animations[0].words, "Hello.");
   assert.ok(page.callList.includes("change:Tool changed"));
   assert.equal((await call("create_project", {name: " The heart ", kind: "long"})).folder, "new-one");
   assert.equal((await call("open_project", {folder: "heart"})).folder, "heart");

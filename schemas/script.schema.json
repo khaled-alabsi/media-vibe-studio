@@ -1,6 +1,6 @@
 {
   "$defs": {
-    "ScriptBeat": {
+    "ScriptAnimation": {
       "description": "One or two spoken sentences, the picture that goes with them, and the mood they are spoken in.",
       "properties": {
         "text": {
@@ -38,13 +38,13 @@
         },
         "term": {
           "default": "",
-          "description": "the new technical term this beat names for the first time, exactly as written in `text`, 1 to 3 words; the voice says it deeper, louder and with an echo; empty for a beat that names none",
+          "description": "the new technical term this animation names for the first time, exactly as written in `text`, 1 to 3 words; the voice says it deeper, louder and with an echo; empty for an animation that names none",
           "title": "Term",
           "type": "string"
         },
         "repeat": {
           "default": 1,
-          "description": "how many times the beat is said, with a pause between for the viewer to say it along: 2 for a word or sentence a learner repeats after a native; 1 for every other beat",
+          "description": "how many times the animation is said, with a pause between for the viewer to say it along: 2 for a word or sentence a learner repeats after a native; 1 for every other animation",
           "maximum": 3,
           "minimum": 1,
           "title": "Repeat",
@@ -52,7 +52,7 @@
         },
         "hold": {
           "default": 0.0,
-          "description": "seconds of quiet after the beat's words, while what it wrote stays on the screen, so the viewer takes in a step before the next one: about 1.5 after each worked step of a calculation or a new rule; 0 for every other beat",
+          "description": "seconds of quiet after the animation's words, while what it wrote stays on the screen, so the viewer takes in a step before the next one: about 1.5 after each worked step of a calculation or a new rule; 0 for every other animation",
           "maximum": 3.0,
           "minimum": 0.0,
           "title": "Hold",
@@ -63,14 +63,14 @@
         "text",
         "cue"
       ],
-      "title": "ScriptBeat",
+      "title": "ScriptAnimation",
       "type": "object"
     },
     "ScriptCharacter": {
-      "description": "A person (or a talking thing) who says some beats in a voice of their own, besides the narrator.",
+      "description": "A person (or a talking thing) who says some animations in a voice of their own, besides the narrator.",
       "properties": {
         "id": {
-          "description": "a short lowercase id the beats name as their `speaker`, such as `ayse`",
+          "description": "a short lowercase id the animations name as their `speaker`, such as `ayse`",
           "title": "Id",
           "type": "string"
         },
@@ -90,7 +90,7 @@
         },
         "language": {
           "default": "",
-          "description": "the language this character speaks when it is not the video's, as a code such as `de`: a native who says the words a language lesson teaches; its beats are written in that language and spoken by its own voice; empty: the video's language",
+          "description": "the language this character speaks when it is not the video's, as a code such as `de`: a native who says the words a language lesson teaches; its animations are written in that language and spoken by its own voice; empty: the video's language",
           "title": "Language",
           "type": "string"
         },
@@ -116,17 +116,17 @@
           "title": "Id",
           "type": "string"
         },
-        "beats": {
+        "animations": {
           "items": {
-            "$ref": "#/$defs/ScriptBeat"
+            "$ref": "#/$defs/ScriptAnimation"
           },
-          "title": "Beats",
+          "title": "Animations",
           "type": "array"
         }
       },
       "required": [
         "id",
-        "beats"
+        "animations"
       ],
       "title": "ScriptScene",
       "type": "object"

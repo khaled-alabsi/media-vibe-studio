@@ -5,7 +5,7 @@ import {createContext, useContext, useId, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
-import {RemoveButton} from "./RemoveButton.jsx";
+import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
@@ -135,9 +135,9 @@ export function FieldHint({description, isRed = false}) {
 
 // The whole content and the schema it is written to, for a box that must name another part of the content: an arrow's end is a
 // box of the chart, a task's wait is another task, a number must fit inside the timeline.
-// `beatCount` is how many beats the scene has, for a number that names one of them (`beat_number`).
+// `animationCount` is how many animations the scene has, for a number that names one of them (`animation_number`).
 // `frame` is the picture's size [width, height] (the project's resolution), for a number that must stay inside it (`frame_range`).
-export const ContentContext = createContext({schema: undefined, data: undefined, beatCount: undefined, frame: undefined});
+export const ContentContext = createContext({schema: undefined, data: undefined, animationCount: undefined, frame: undefined});
 
 // A box that names another part of the content (`choose_from: "nodes[].id"`): a choice of that list's ids, each shown by its
 // text. The value stays the id. A value the list no longer holds stays chosen, marked red, so a change of the list does not
@@ -258,7 +258,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     );
   }
   if (schema.type === "number" || schema.type === "integer") {
-    const limited = resolveNumberLimits(schema, contentContext.data, contentContext.beatCount, contentContext.frame, record);     // a bucket stays below the table's buckets, a beat is one of the scene's, a place stays inside the picture
+    const limited = resolveNumberLimits(schema, contentContext.data, contentContext.animationCount, contentContext.frame, record);     // a bucket stays below the table's buckets, an animation is one of the scene's, a place stays inside the picture
     return (
       <>
         <NumberBox label={name} ariaLabel={label} value={value} step={schema.type === "integer" ? 1 : "any"}
@@ -547,12 +547,10 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
           ))}
           <div className="item-buttons">
             {index > 0 && (
-              <Button size="compact-sm" variant="subtle" aria-label={`Move ${label} ${index + 1} up`}
-                      onClick={() => moveItem(index, -1)}>↑</Button>
+              <ItemIconButton icon="up" label={`Move ${label} ${index + 1} up`} onClick={() => moveItem(index, -1)} />
             )}
             {index < itemList.length - 1 && (
-              <Button size="compact-sm" variant="subtle" aria-label={`Move ${label} ${index + 1} down`}
-                      onClick={() => moveItem(index, 1)}>↓</Button>
+              <ItemIconButton icon="down" label={`Move ${label} ${index + 1} down`} onClick={() => moveItem(index, 1)} />
             )}
             {canRemove && (
               <RemoveButton label={`Remove ${label} ${index + 1}`}
@@ -858,7 +856,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
 
 // The scene's content: the form, or the whole data as JSON when the owner wants to type it. A tool with a form of its
 // own gives it as `children` and the toggle shows it in place of the generic form.
-export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, madePictures = NO_MADE_PICTURES, beatCount, frame, children}) {
+export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, madePictures = NO_MADE_PICTURES, animationCount, frame, children}) {
   const [isJson, setIsJson] = useState(false);
   return (
     <div className="content-form">
@@ -869,7 +867,7 @@ export function ContentForm({schema, value, onChange, idWordByList = {}, example
       </div>
       {isJson ? <JsonField label="Content" value={value} onChange={onChange} />
         : children || (
-          <ContentContext.Provider value={{schema, data: value, beatCount, frame}}>
+          <ContentContext.Provider value={{schema, data: value, animationCount, frame}}>
             <ListIdWordContext.Provider value={idWordByList}>
               <ExampleDataContext.Provider value={exampleData}>
                 <KnownNamesContext.Provider value={knownNames}>

@@ -1,4 +1,4 @@
-"""Record where every visible text sits on screen, in pixels, at the end of each beat and as each event inside a beat
+"""Record where every visible text sits on screen, in pixels, at the end of each animation and as each event inside an animation
 ends, for the layout check."""
 
 from __future__ import annotations
@@ -46,9 +46,9 @@ def _convert_to_pixels(scene: Scene,
     return pixel_x, pixel_y
 
 
-def capture_beat(scene: Scene,
-                 beat_index: int) -> dict:
-    """Give me every visible tagged text with its pixel box and its line height, at this moment of the beat."""
+def capture_animation(scene: Scene,
+                 animation_index: int) -> dict:
+    """Give me every visible tagged text with its pixel box and its line height, at this moment of the animation."""
 
     texts = []
     pixels_per_unit = scene.camera.pixel_height / scene.camera.frame.height
@@ -68,4 +68,4 @@ def capture_beat(scene: Scene,
                       "lineHeightPx": round(line_height_px, 1)})
     frame = {"width": scene.camera.pixel_width, "height": scene.camera.pixel_height}
 
-    return {"beat": beat_index, "time": round(scene.time, 3), "frame": frame, "texts": texts}
+    return {"animation": animation_index, "time": round(scene.time, 3), "frame": frame, "texts": texts}

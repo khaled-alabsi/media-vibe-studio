@@ -1,8 +1,8 @@
 """Place every event of a timeline at the second it starts, the same for the Manim and the web renderer.
 
-A beat's events are spread across its speaking time in their written order: event k of n starts k/n into the beat. An
-event with `at` (a share of the beat, 0 to below 1) starts there, and the events without one are spread evenly between
-their neighbours. A caption without `at` starts with its beat and takes no turn; a `show` the compile step added for
+An animation's events are spread across its speaking time in their written order: event k of n starts k/n into the animation. An
+event with `at` (a share of the animation, 0 to below 1) starts there, and the events without one are spread evenly between
+their neighbours. A caption without `at` starts with its animation and takes no turn; a `show` the compile step added for
 the event after it (`joins_next`) starts with that event.
 """
 
@@ -14,7 +14,7 @@ START_DECIMALS = 3                                            # a millisecond: f
 
 
 def _find_shares(events: list[dict]) -> list[float]:
-    """Give me where each event starts as a share of its beat: its `at`, or evenly between its neighbours."""
+    """Give me where each event starts as a share of its animation: its `at`, or evenly between its neighbours."""
 
     share_list = [event.get("at") for event in events]
     if share_list and share_list[0] is None:
@@ -40,24 +40,24 @@ def _find_shares(events: list[dict]) -> list[float]:
     return share_list
 
 
-def _place_beat(beat: dict,
+def _place_animation(animation: dict,
                 events: list[dict]) -> None:
-    """Write `start` into each of one beat's events."""
+    """Write `start` into each of one animation's events."""
 
-    beat_start = float(beat["start"])
-    beat_length = float(beat["end"]) - beat_start
+    animation_start = float(animation["start"])
+    animation_length = float(animation["end"]) - animation_start
 
-    # 1. A caption without `at` labels the whole beat: it comes with the beat and takes no turn.
+    # 1. A caption without `at` labels the whole animation: it comes with the animation and takes no turn.
     is_caption = [event["action"] == "caption" and event.get("at") is None for event in events]
-    for event, is_beat_caption in zip(events, is_caption):
-        if is_beat_caption:
-            event["start"] = beat_start
+    for event, is_animation_caption in zip(events, is_caption):
+        if is_animation_caption:
+            event["start"] = animation_start
 
     # 2. Every other event, except the shows that join the next event, takes its turn in the spread.
-    spread_list = [event for event, is_beat_caption in zip(events, is_caption)
-                   if not is_beat_caption and not event.get("joins_next")]
+    spread_list = [event for event, is_animation_caption in zip(events, is_caption)
+                   if not is_animation_caption and not event.get("joins_next")]
     for event, share in zip(spread_list, _find_shares(events=spread_list)):
-        event["start"] = round(beat_start + share * beat_length, START_DECIMALS)
+        event["start"] = round(animation_start + share * animation_length, START_DECIMALS)
 
     # 3. A show the compile step added for the event after it starts with that event.
     next_start = None
@@ -65,7 +65,7 @@ def _place_beat(beat: dict,
         if not event.get("joins_next"):
             next_start = event["start"]
         elif next_start is None:
-            raise ValueError(f"beat {beat['index']} ends with a `{event['action']}` that joins an event after it")
+            raise ValueError(f"animation {animation['index']} ends with a `{event['action']}` that joins an event after it")
         else:
             event["start"] = next_start
 
@@ -74,8 +74,8 @@ def place_event_starts(timeline: dict) -> dict:
     """Give me a copy of the timeline in which every event holds `start`, the second it starts in the scene."""
 
     placed = copy.deepcopy(timeline)
-    for beat in placed["beats"]:
-        beat_events = [event for event in placed["events"] if event["beat"] == beat["index"]]
-        _place_beat(beat=beat, events=beat_events)
+    for animation in placed["animations"]:
+        animation_events = [event for event in placed["events"] if event["animation"] == animation["index"]]
+        _place_animation(animation=animation, events=animation_events)
 
     return placed

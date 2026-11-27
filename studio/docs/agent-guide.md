@@ -9,9 +9,9 @@ you see their projects and nothing else.
 1. A **project** is one video. Its **kind** is Short (tall, 1080 x 1920, up to about 90 s, for phones) or Long (wide, 1920 x 1080).
 2. A project holds **scenes**, played in order. Each scene is drawn with one **tool** (a pie chart, a flowchart, a chalkboard,
    a text card, ...). The tool decides what the scene's **content** looks like (its fields).
-3. A scene holds **beats**. One beat is one sentence the voice says, in a **mood**. The picture changes when the next beat
-   starts. A beat can also hold **actions**: what the tool does while that sentence is spoken (show an item, highlight a slice,
-   draw an arrow). The words you write set how long a beat lasts, about 3 words a second.
+3. A scene holds **animations**. One animation is one sentence the voice says, in a **mood**. The picture changes when the next animation
+   starts. An animation can also hold **actions**: what the tool does while that sentence is spoken (show an item, highlight a slice,
+   draw an arrow). The words you write set how long an animation lasts, about 3 words a second.
 4. A scene can show the presenter's **avatar** (a face in a circle in a corner, or large). The voice speaks in the project's
    **language** (en, de, tr).
 
@@ -22,8 +22,8 @@ you see their projects and nothing else.
 3. **Tool.** Choose the tool that shows the idea best. Read the tool's contract first: its example and its actions. A new scene
    shows the tool's example, so it looks finished before it is yours.
 4. **Content.** Replace the example with your own content (labels, numbers, items). Check the scene is accepted.
-5. **Beats.** Write the sentence for each beat and choose its mood. Add actions so the picture follows the words.
-6. **Check.** List what still looks unfinished (a scene still showing the example, still named by the studio, or with a beat
+5. **Animations.** Write the sentence for each animation and choose its mood. Add actions so the picture follows the words.
+6. **Check.** List what still looks unfinished (a scene still showing the example, still named by the studio, or with an animation
    that has no words). Fix every line.
 7. **Fast preview.** A small video with the quick voice and no faces, in a few minutes. Watch it and fix what is wrong.
 8. **Full video.** The whole video at full size with the talking face. It takes minutes to hours; only start it when the preview
@@ -48,10 +48,10 @@ scene or move; the page keeps the last 30.
     **+ Scene** (adds a text card after the chosen scene), **Copy**, up and down arrows, **Delete**. A card can be dragged to a
     new place. The total length is under the list.
   - **Live view (middle).** The chosen scene drawn by the studio, with a bar over it (the components: Words, Picture, Avatar and
-    the common tools; "All tools" opens the tool picker), the words of the chosen beat under it, the play buttons and the
+    the common tools; "All tools" opens the tool picker), the words of the chosen animation under it, the play buttons and the
     timeline of every scene. The scene's avatar can be dragged to a corner.
-  - **Details (right).** Tabs: **Tool** (the tool's content form, then "Actions on each beat"; "Change tool" opens the tool
-    picker), **Words** (one box and one mood per beat, **+ Beat**, a button that writes the words with a model, the language),
+  - **Details (right).** Tabs: **Tool** (the tool's content form, then "Actions on each animation"; "Change tool" opens the tool
+    picker), **Words** (one box and one mood per animation, **+ Animation**, a button that writes the words with a model, the language),
     **Picture** (a picture drawn by the picture model), **Avatar** (None or Circle, size, corner, face), **Scene** (the look).
     A red line at the top lists what d2v refuses in the scene.
 - **Dialogs.** The tool picker (cards with a small picture of each tool; choosing one adds a scene or changes the tool, and
@@ -62,8 +62,8 @@ scene or move; the page keeps the last 30.
 
 ## Using the WebMCP tools
 
-The tools do what the buttons do, so the person sees every change on the screen and can Undo it. Scene and beat numbers are the
-ones the page shows (Scene 1, Beat 1). Start with `get_status`, then:
+The tools do what the buttons do, so the person sees every change on the screen and can Undo it. Scene and animation numbers are the
+ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 
 | To do | Tools |
 |---|---|
@@ -71,7 +71,7 @@ ones the page shows (Scene 1, Beat 1). Start with `get_status`, then:
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |
-| Write the beats | `set_beat`, `add_beat`, `remove_beat` |
+| Write the animations | `set_animation`, `add_animation`, `remove_animation` |
 | Faces and settings | `set_avatar`, `set_project_settings` |
 | Take a change back | `undo` |
 | Make the video | `start_fast_preview`, `get_fast_preview_status`, `start_full_video`, `get_full_video_status`, `stop_full_video`, `watch_video`, `export_project` |
@@ -80,7 +80,7 @@ Rules that save you a round:
 
 - Call `get_tool` before you fill a scene: `set_scene_content` takes the fields the tool's schema names, and a field you give is
   replaced whole (a list is replaced by your list). A wrong shape shows as findings in `check_scene`.
-- `set_beat` takes `actions` as a list of `{action, targets}`; the action names and what a target can be come from `get_tool`
+- `set_animation` takes `actions` as a list of `{action, targets}`; the action names and what a target can be come from `get_tool`
   (`actions`, and `ids` for the names of items in the content). An action that names an item the content does not hold is
   refused by the check, so set the content first, then the actions.
 - Run `check_scene` for each scene and `check_project` for the whole video before a preview.
@@ -91,7 +91,7 @@ Rules that save you a round:
 ## Using the page with a browser tool (no WebMCP)
 
 Find controls by role and exact name, never by a loose text search. The names to use: "Project name", "Undo the last change",
-"Make the video" (the Make menu), "Scene 1: <title>" (a scene card), "Words of beat 1", "Mood of beat 1", "Avatar shape",
+"Make the video" (the Make menu), "Scene 1: <title>" (a scene card), "Words of animation 1", "Mood of animation 1", "Avatar shape",
 "Add Words" (the bar), "Close" (a dialog's close). Type into a box by its exact name, because "Title" and "Scene title" are two
 boxes. Open a menu and click its item: Make, then Fast preview. After a click that changes the project, wait for the page to show
 the change; do not sleep, wait for the element you expect.

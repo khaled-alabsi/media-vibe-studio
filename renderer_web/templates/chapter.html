@@ -64,7 +64,7 @@
 <script src="../kit/page_kit.js"></script>
 <script>
   // data: {label: "Part 2", title: "Partitions", subtitle: "how Kafka spreads a topic"}; the subtitle may be left out.
-  // events: show on the first beat brings the card in from the scene's first frame; a later "show" with target
+  // events: show on the first animation brings the card in from the scene's first frame; a later "show" with target
   // "subtitle" brings the subtitle in. `seconds` on either: how long each part takes (the title 0.7 s, the subtitle 0.6 s); `step`
   // on the card: the gap between its parts (0.15 s). A scene without them is drawn as before.
   const TALL_INSET_PX = 24;
@@ -117,7 +117,7 @@
     }
     gsap.set([label, title, rule, subtitle], {opacity: 0});
 
-    const firstBeatIndex = timeline.beats[0].index;
+    const firstAnimationIndex = timeline.animations[0].index;
     for (const event of timeline.events) {
       const eventStart = kit.findEventStart(timeline, event);
       if (event.action !== "show") {
@@ -127,9 +127,9 @@
         masterTimeline.to(subtitle, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), startAt: {y: 16}}, eventStart);
         continue;
       }
-      // a card shown on the first beat comes in from the scene's first frame: waiting for the voice after the opening
+      // a card shown on the first animation comes in from the scene's first frame: waiting for the voice after the opening
       // silence once left its empty border on screen for two seconds
-      const start = event.beat === firstBeatIndex ? 0 : eventStart;
+      const start = event.animation === firstAnimationIndex ? 0 : eventStart;
       // each part of the card takes the event's `seconds` (the label 0.5 s, the title 0.7 s and the rule 0.8 s when it has none);
       // the title follows the label after `step` (0.15 s) and the rule the title after two more
       const gap = kit.readEventStep(event, 0.15);

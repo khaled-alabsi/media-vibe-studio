@@ -39,7 +39,7 @@ REPO_ROOT = PROGRAM_ROOT.parent
 IMAGE_DIR = REPO_ROOT / "docs" / "sources" / "assets" / "templates"
 DEMO_DIR = REPO_ROOT / "output" / "template-demos"
 GALLERY_PAGE = REPO_ROOT / "docs" / "pages" / "templates.md"
-BEAT_SECONDS = 2.0
+ANIMATION_SECONDS = 2.0
 TAIL_SECONDS = 0.6
 FPS = 15
 # a tall run's presenter after the opening: her small round face at the top right, beside the scene's title
@@ -51,27 +51,27 @@ SCREENSHOT_WIDTH_BY_FORMAT = {"tall": 270, "wide": 480}
 
 def _build_spec(template: str,
                 example: dict) -> tuple[dict, list[dict]]:
-    """Give me a scene of `template`'s contract example, one beat per beat its events name, and its beats."""
-    beat_number_list = sorted({event["beat"] for event in example["events"]})
-    beat_spec_list = []
-    for number in beat_number_list:
-        event_list = [{key: value for key, value in event.items() if key != "beat"}
-                      for event in example["events"] if event["beat"] == number]
-        beat_spec_list.append({"beat": number, "events": event_list})
+    """Give me a scene of `template`'s contract example, one animation per animation its events name, and its animations."""
+    animation_number_list = sorted({event["animation"] for event in example["events"]})
+    animation_spec_list = []
+    for number in animation_number_list:
+        event_list = [{key: value for key, value in event.items() if key != "animation"}
+                      for event in example["events"] if event["animation"] == number]
+        animation_spec_list.append({"animation": number, "events": event_list})
     spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": example["data"],
-            "beats": beat_spec_list}
-    beat_list = [{"index": number, "start": BEAT_SECONDS * (number - 1), "end": BEAT_SECONDS * number}
-                 for number in range(1, len(beat_spec_list) + 1)]
+            "animations": animation_spec_list}
+    animation_list = [{"index": number, "start": ANIMATION_SECONDS * (number - 1), "end": ANIMATION_SECONDS * number}
+                 for number in range(1, len(animation_spec_list) + 1)]
 
-    return spec, beat_list
+    return spec, animation_list
 
 
 def _render_demo(template: str,
                  example: dict,
                  video_format: str) -> str:
     """Render one template's demo in one format; give me "" when it was made, else what went wrong."""
-    spec, beat_list = _build_spec(template=template, example=example)
-    scene = {"slug": f"demo-{template}", "beats": beat_list, "duration": BEAT_SECONDS * len(beat_list) + TAIL_SECONDS}
+    spec, animation_list = _build_spec(template=template, example=example)
+    scene = {"slug": f"demo-{template}", "animations": animation_list, "duration": ANIMATION_SECONDS * len(animation_list) + TAIL_SECONDS}
     visual_spec = VisualSpec.model_validate(spec)
     timeline, report = timeline_compile_service.compile_timeline(spec=visual_spec,
                                                                  scene=scene,

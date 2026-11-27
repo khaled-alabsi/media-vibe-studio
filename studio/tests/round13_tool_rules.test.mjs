@@ -170,7 +170,7 @@ test("the actions a room needs are offered only while the icon is a square, and 
   assert.deepEqual(asSquare.items, [], "a square starts a room with no thing");
   const scene = model.buildSceneFromTemplate(unit, "s1", "Room");
   const dotScene = model.changeSceneContent(unit, scene, asDot);
-  const played = dotScene.beats.flatMap((beat) => beat.events.map((event) => event.action));
+  const played = dotScene.animations.flatMap((animation) => animation.events.map((event) => event.action));
   assert.deepEqual(played, ["show", "caption"], "the actions of the room go with it");
 });
 
@@ -178,7 +178,7 @@ test("a grow names a thing from a list and a number of places, and a typed name 
   // Defect: a grow took "wory, 2" typed and never said the name was wrong.
   // Fix: the action has two places, a choice of the room's things and a number, so the name is checked like any other id.
   assert.deepEqual(model.listTargetSlots(unit, "grow").map((slot) => slot.title), ["Thing", "Places it takes"]);
-  const scene = (events) => ({...model.buildSceneFromTemplate(unit, "s1", "Room"), beats: [{words: "", mood: "calm", events}]});
+  const scene = (events) => ({...model.buildSceneFromTemplate(unit, "s1", "Room"), animations: [{words: "", mood: "calm", events}]});
   const missing = (targets) => findMissingTargets(unit, scene([{action: "grow", targets}])).map((target) => [target.id, target.slotTitle]);
   assert.deepEqual(missing(["worry", 2]), [], "a thing the room holds");
   assert.deepEqual(missing(["wory", 2]), [["wory", "Thing"]], "a name the room lacks");
@@ -193,7 +193,7 @@ test("a fix that names a button says so only when the action has buttons, and ot
   // Defect: the fix said to tap "worry (missing)" for an action with no things to choose from, where no such button is drawn.
   // Fix: the fix tells what the user sees: a button when the action has buttons, else the box "Targets, typed".
   const scene = (items, targets) => ({...model.buildSceneFromTemplate(unit, "s1", "Room"), data: {...unit.example.data, items},
-                                      beats: [{words: "", mood: "calm", events: [{action: "put", targets}]}]});
+                                      animations: [{words: "", mood: "calm", events: [{action: "put", targets}]}]});
   const noThings = findMissingTargets(unit, scene([], ["worry"]));
   assert.equal(noThings.length, 1);
   assert.equal(noThings[0].hasButtons, false);
@@ -203,7 +203,7 @@ test("a fix that names a button says so only when the action has buttons, and ot
   assert.equal(someThings[0].hasButtons, true);
   assert.match(sayMissingTarget(someThings[0]).fix, /tap worry \(missing\)/);
   assert.match(sayMissingTarget(someThings[0]).headline, /names worry/);
-  const slotMissing = findMissingTargets(unit, {...scene(unit.example.data.items, []), beats: [{words: "", mood: "calm", events: [{action: "grow", targets: ["wory", 2]}]}]});
+  const slotMissing = findMissingTargets(unit, {...scene(unit.example.data.items, []), animations: [{words: "", mood: "calm", events: [{action: "grow", targets: ["wory", 2]}]}]});
   assert.match(sayMissingTarget(slotMissing[0]).fix, /Change it in the Tool part/, "a place of an action keeps its own fix");
 });
 

@@ -1,7 +1,7 @@
 {
  "scene": "pythagoras",
  "title": "Pythagoras: squares on the sides",
- "beats": [
+ "animations": [
   2.6,
   3.6,
   3.0,
@@ -99,11 +99,11 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show_grid"
   },
   {
-   "beat": 1,
+   "animation": 1,
    "action": "place",
    "targets": [
     "A",
@@ -112,7 +112,7 @@
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "draw",
    "targets": [
     "sa",
@@ -121,14 +121,14 @@
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "draw",
    "targets": [
     "angC"
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "label",
    "targets": [
     "sa",
@@ -137,14 +137,14 @@
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "caption",
    "targets": [
     "The sides are **3**, **4** and **5** long"
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "draw",
    "targets": [
     "sqa",
@@ -153,7 +153,7 @@
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "shade",
    "targets": [
     "sqa",
@@ -162,7 +162,7 @@
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "measure",
    "targets": [
     "sqa",
@@ -171,7 +171,7 @@
    ]
   },
   {
-   "beat": 8,
+   "animation": 8,
    "action": "equation",
    "targets": [
     "sqa",
@@ -182,14 +182,14 @@
    ]
   },
   {
-   "beat": 9,
+   "animation": 9,
    "action": "highlight",
    "targets": [
     "sc"
    ]
   },
   {
-   "beat": 9,
+   "animation": 9,
    "action": "equation",
    "targets": [
     "a²",
@@ -200,7 +200,7 @@
    ]
   },
   {
-   "beat": 9,
+   "animation": 9,
    "action": "hide_grid",
    "at": 0.6
   }

@@ -90,7 +90,7 @@
                                                                  {"id": "user", "name": "user", "points_to": "u1"}]},
                         {"id": "greet", "name": "greet", "slots": [{"id": "who", "name": "who", "points_to": "u1", "arrow_colour": "warning"}]}],
              "objects": [{"id": "u1", "text": "User(\"Ana\")", "style": "success"}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["main", "u1"]}, {"beat": 2, "action": "push", "targets": ["greet"]},
-               {"beat": 3, "action": "pop"}]
+    "events": [{"animation": 1, "action": "show", "targets": ["main", "u1"]}, {"animation": 2, "action": "push", "targets": ["greet"]},
+               {"animation": 3, "action": "pop"}]
   }
 }

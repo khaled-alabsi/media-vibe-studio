@@ -280,7 +280,7 @@ def test_the_presenter_stands_in_its_corner_only_while_its_scene_plays():
         audio_dir.mkdir(parents=True)
         soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * seconds), dtype=np.float32), 24000)
         scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
-                       "beats": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
+                       "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
     _make_red_face(Path(), root / "03_audio" / "s02-a" / "scene.wav", root / "face.mp4")
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
     saved = config.settings.video
@@ -1033,7 +1033,7 @@ def _run_narration_phase(root: Path,
     (ctx.paths.output_root / output_contract.INPUT_FILE).write_text(json.dumps(run_input), encoding="utf-8")
     (ctx.paths.output_root / output_contract.LOOP_ITEMS_FILE).write_text(json.dumps({"presenter": planned_face}),
                                                                          encoding="utf-8")
-    script = {"characters": [], "scenes": [{"id": "s01-queue", "beats": [
+    script = {"characters": [], "scenes": [{"id": "s01-queue", "animations": [
         {"text": "Orders wait in a line.", "cue": "a row"}, {"text": "The cook takes the first one.", "cue": "a token"}]}]}
     (ctx.paths.output_root / output_contract.SCRIPT_FILE).write_text(json.dumps(script), encoding="utf-8")
     narration = config.settings.narration
@@ -1055,7 +1055,7 @@ def test_a_man_the_planner_chose_speaks_with_his_own_voice_in_phase_3_defect():
     fake = _FakeKokoro()
     _run_narration_phase(root=Path(tempfile.mkdtemp()), presenter="young-woman", planned_face="young-man-finn",
                          is_presenter_given=False, fake=fake)
-    harness.check("every beat is spoken in Finn's voice, bm_lewis",
+    harness.check("every animation is spoken in Finn's voice, bm_lewis",
                   [voice for _text, voice in fake.call_list] == ["bm_lewis", "bm_lewis"]
                   and {text for text, _voice in fake.call_list} == {"Orders wait in a line.",
                                                                     "The cook takes the first one."}

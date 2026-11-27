@@ -196,7 +196,7 @@ describe("the function plot and the number line in the studio", () => {
             await shot(`${tool.name}-picker`);
             await card.click();
             await showPart("Tool");
-            await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+            await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
             await expectNoSidewaysOverflow(page, `the ${tool.name} form`);
           });
 
@@ -204,7 +204,7 @@ describe("the function plot and the number line in the studio", () => {
             const folder = await makeToolProject(page, `Form ${tool.name} ${size.name}`, tool.name);
             await openProject(page, folder);
             await showPart("Tool");
-            await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+            await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
             for (const title of tool.titles) {
               await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
                 await shot(`${tool.name}-form-missing-title`);
@@ -232,7 +232,7 @@ describe("the function plot and the number line in the studio", () => {
             const folder = await makeToolProject(page, `Setting ${tool.name} ${size.name}`, tool.name);
             await openProject(page, folder);
             await showPart("Tool");
-            await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+            await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
             await page.getByRole("button", {name: "Edit as JSON"}).click();
             const box = page.getByRole("textbox", {name: "Content as JSON"});
             const content = JSON.parse(await box.inputValue());

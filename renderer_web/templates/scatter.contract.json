@@ -14,7 +14,7 @@
       "y_range": {"title": "Vertical axis from and to", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
                   "prefixItems": [{"title": "From", "type": "number"}, {"title": "To", "type": "number"}]},
       "groups": {"title": "Groups of points", "type": "array", "minItems": 1, "maxItems": 3,
-                 "hint": "A group shows once a Show action under Actions on each beat names it",
+                 "hint": "A group shows once a Show action under Actions on each animation names it",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "points"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Name of the group", "type": "string", "maxLength": 20, "hint": "Shown in the legend above the plot", "description": "the group's name in the legend; give it whenever there are two or more groups"},
                                           "style": {"title": "Colour of the group", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
@@ -73,7 +73,7 @@
     "data": {"x_label": "Hours of practice", "y_label": "Test score", "x_range": [0, 100], "y_range": [0, 100],
              "groups": [{"id": "students", "points": [[10, 35], [30, 48], [50, 60], [70, 74], [90, 88]]}],
              "trend": {"from": [0, 30], "to": [100, 92]}},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "trend"},
-               {"beat": 3, "action": "note", "targets": [90, 88, "practice pays off"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "trend"},
+               {"animation": 3, "action": "note", "targets": [90, 88, "practice pays off"]}]
   }
 }

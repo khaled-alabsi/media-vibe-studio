@@ -103,31 +103,31 @@ test("a linked list's positions are counted at the moment the action plays, afte
   assert.deepEqual(model.arrangeTargetsInSlots(pointList, [], [], {positionLists: [[], []]}), ["head", null], "an empty list: none");
 });
 
-test("a target that names what the content lost is told by its action, its beat and the place's title defect", () => {
-  // Defect: a layer removed that an action stopped at left the page with an error that named no beat; a typed position past the end was never
-  // marked in the form. Fix: each place is checked by its kind, and the words say the action, the beat and the place.
-  const lost = {data: layerStack.example.data, beats: [{events: [{action: "down", targets: ["a, b", "nowhere"]}, {action: "down", targets: []}, {action: "up", targets: ["x"]}]}]};
+test("a target that names what the content lost is told by its action, its animation and the place's title defect", () => {
+  // Defect: a layer removed that an action stopped at left the page with an error that named no animation; a typed position past the end was never
+  // marked in the form. Fix: each place is checked by its kind, and the words say the action, the animation and the place.
+  const lost = {data: layerStack.example.data, animations: [{events: [{action: "down", targets: ["a, b", "nowhere"]}, {action: "down", targets: []}, {action: "up", targets: ["x"]}]}]};
   assert.deepEqual(findMissingTargets(layerStack, lost), [
-    {beatIndex: 0, eventIndex: 0, action: "down", id: "nowhere", slotTitle: "Stops at layer"},
-    {beatIndex: 0, eventIndex: 1, action: "down", id: "", slotTitle: "Packet text"},
+    {animationIndex: 0, eventIndex: 0, action: "down", id: "nowhere", slotTitle: "Stops at layer"},
+    {animationIndex: 0, eventIndex: 1, action: "down", id: "", slotTitle: "Packet text"},
   ], "a lost layer and an empty text, and nothing for a layer left out");
-  assert.deepEqual(sayMissingTarget({beatIndex: 1, eventIndex: 0, action: "down", id: "nowhere", slotTitle: "Stops at layer"}).headline,
-                   'Action 1 of beat 2: Stops at layer is "nowhere", which the content does not hold');
-  assert.equal(sayMissingTarget({beatIndex: 0, eventIndex: 1, action: "down", id: "", slotTitle: "Packet text"}).headline, "Action 2 of beat 1 needs a value for Packet text");
-  assert.equal(sayMissingTarget({beatIndex: 0, eventIndex: 1, action: "mark", id: "sam"}).headline, "Action 2 of beat 1 names sam, which the content no longer holds",
+  assert.deepEqual(sayMissingTarget({animationIndex: 1, eventIndex: 0, action: "down", id: "nowhere", slotTitle: "Stops at layer"}).headline,
+                   'Action 1 of animation 2: Stops at layer is "nowhere", which the content does not hold');
+  assert.equal(sayMissingTarget({animationIndex: 0, eventIndex: 1, action: "down", id: "", slotTitle: "Packet text"}).headline, "Action 2 of animation 1 needs a value for Packet text");
+  assert.equal(sayMissingTarget({animationIndex: 0, eventIndex: 1, action: "mark", id: "sam"}).headline, "Action 2 of animation 1 names sam, which the content no longer holds",
                "a target with no place is told as before");
-  const list = {data: linkedList.example.data, beats: [{events: [{action: "insert", targets: [4, 9]}]}, {events: [{action: "remove", targets: [5]}, {action: "point", targets: ["head", null]}]}]};
-  assert.deepEqual(findMissingTargets(linkedList, list), [{beatIndex: 1, eventIndex: 0, action: "remove", id: "5", slotTitle: "Node"}],
+  const list = {data: linkedList.example.data, animations: [{events: [{action: "insert", targets: [4, 9]}]}, {events: [{action: "remove", targets: [5]}, {action: "point", targets: ["head", null]}]}]};
+  assert.deepEqual(findMissingTargets(linkedList, list), [{animationIndex: 1, eventIndex: 0, action: "remove", id: "5", slotTitle: "Node"}],
                    "node 5 does not exist after one insert; an insert after the last node and none for an arrow are held");
-  assert.deepEqual(findMissingTargets(linkedList, {data: linkedList.example.data, beats: [{events: [{action: "highlight", targets: [4]}]}]}),
-                   [{beatIndex: 0, eventIndex: 0, action: "highlight", id: "4", hasButtons: true}], "a highlight past the last node");
-  assert.deepEqual(findMissingTargets(matrix, {data: matrix.example.data, beats: [{events: [{action: "move", targets: ["cache", 2, 0.5]}, {action: "move", targets: ["gone", 0.5, 0.5]}]}]}),
-                   [{beatIndex: 0, eventIndex: 0, action: "move", id: "2", slotTitle: "Place from left to right"},
-                    {beatIndex: 0, eventIndex: 1, action: "move", id: "gone", slotTitle: "Item"}]);
-  assert.deepEqual(findMissingTargets(layerStack, {data: layerStack.example.data, beats: [{events: [{action: "show"}, {action: "highlight", targets: ["app"]}]}]}), [],
+  assert.deepEqual(findMissingTargets(linkedList, {data: linkedList.example.data, animations: [{events: [{action: "highlight", targets: [4]}]}]}),
+                   [{animationIndex: 0, eventIndex: 0, action: "highlight", id: "4", hasButtons: true}], "a highlight past the last node");
+  assert.deepEqual(findMissingTargets(matrix, {data: matrix.example.data, animations: [{events: [{action: "move", targets: ["cache", 2, 0.5]}, {action: "move", targets: ["gone", 0.5, 0.5]}]}]}),
+                   [{animationIndex: 0, eventIndex: 0, action: "move", id: "2", slotTitle: "Place from left to right"},
+                    {animationIndex: 0, eventIndex: 1, action: "move", id: "gone", slotTitle: "Item"}]);
+  assert.deepEqual(findMissingTargets(layerStack, {data: layerStack.example.data, animations: [{events: [{action: "show"}, {action: "highlight", targets: ["app"]}]}]}), [],
                    "an action with ids only is checked as before");
   const finding = {code: "EVENT_TARGET_UNKNOWN", detail: "layer_stack: `down` names nowhere"};
-  assert.equal(problem.sayFormProblem(layerStack, lost.data, finding, lost.beats), 'Action 1 of beat 1: Stops at layer is "nowhere", which the content does not hold');
+  assert.equal(problem.sayFormProblem(layerStack, lost.data, finding, lost.animations), 'Action 1 of animation 1: Stops at layer is "nowhere", which the content does not hold');
 });
 
 test("an action that needs a part of the content is offered only while the content holds it, a value of it too defect", () => {

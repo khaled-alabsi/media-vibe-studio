@@ -116,7 +116,7 @@ def _write_draft(args: argparse.Namespace,
         args.logger.error("the draft stopped before its script was accepted; the same command goes on from there")
         return code
 
-    # 3. every beat timed by its reading time, which is all the director needs: nothing is spoken
+    # 3. every animation timed by its reading time, which is all the director needs: nothing is spoken
     request_draft_service.write_reading_timing(paths)
 
     # 4. the direction and the casting, as `run --phase 4` makes them

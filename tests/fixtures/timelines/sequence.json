@@ -5,7 +5,7 @@
   "resolution": [1920, 1080],
   "fps": 30,
   "duration": 8.0,
-  "beats": [
+  "animations": [
     {"index": 1, "start": 0.0, "end": 2.0},
     {"index": 2, "start": 2.25, "end": 4.6},
     {"index": 3, "start": 4.85, "end": 7.4}
@@ -19,10 +19,10 @@
     ]
   },
   "events": [
-    {"beat": 1, "action": "show", "targets": ["client", "server"]},
-    {"beat": 2, "action": "send", "message": "m1"},
-    {"beat": 2, "action": "send", "message": "m2"},
-    {"beat": 3, "action": "send", "message": "m3"},
-    {"beat": 3, "action": "caption", "text": "Both sides now agree on sequence numbers"}
+    {"animation": 1, "action": "show", "targets": ["client", "server"]},
+    {"animation": 2, "action": "send", "message": "m1"},
+    {"animation": 2, "action": "send", "message": "m2"},
+    {"animation": 3, "action": "send", "message": "m3"},
+    {"animation": 3, "action": "caption", "text": "Both sides now agree on sequence numbers"}
   ]
 }

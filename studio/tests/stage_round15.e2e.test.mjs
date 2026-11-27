@@ -80,10 +80,10 @@ async function makeProject(page, name, kind, edit) {
   return made.folder;
 }
 
-// A scene of the tool `toolName`, its beats each saying a short sentence of words.
+// A scene of the tool `toolName`, its animations each saying a short sentence of words.
 function makeScene(project, toolName, number) {
   const scene = model.buildSceneFromTemplate(findTool(toolName), `scene-${number}`, `Scene ${number} ${toolName}`, project.resolution);
-  scene.beats = scene.beats.map((beat, index) => ({...beat, words: `Scene ${number} beat ${index + 1} says one short sentence.`}));
+  scene.animations = scene.animations.map((animation, index) => ({...animation, words: `Scene ${number} animation ${index + 1} says one short sentence.`}));
   return scene;
 }
 
@@ -283,7 +283,7 @@ describe("D3: transitions are short, and none when the system asks for less moti
       const element = document.querySelector(selector);
       return element ? getComputedStyle(element).transitionDuration : "none";
     };
-    return {panels: read(".panels"), sceneCard: read(".scene-card"), timelineBeat: read(".timeline-beat")};
+    return {panels: read(".panels"), sceneCard: read(".scene-card"), timelineAnimation: read(".timeline-animation")};
   });
 
   test("the panels and the cards move for a moment, never longer than 250 ms", async () => {
@@ -452,29 +452,29 @@ describe("D6: the start screen", () => {
 });
 
 describe("D7: the timeline", () => {
-  test("scenes are blocks as long as their time, their beats are inside, and a click on a beat goes there", async () => {
+  test("scenes are blocks as long as their time, their animations are inside, and a click on an animation goes there", async () => {
     const {context, page} = await openPage(DESKTOP);
     await openEditor(page, heartFolder);
     const scenes = page.locator(".timeline-scene");
     assert.equal(await scenes.count(), 4);
-    assert.equal(await page.locator(".timeline-beat").count(), await page.evaluate(() => document.querySelectorAll(".timeline-beat").length));
+    assert.equal(await page.locator(".timeline-animation").count(), await page.evaluate(() => document.querySelectorAll(".timeline-animation").length));
     const seconds = await scenes.evaluateAll((list) => list.map((element) => Number(element.dataset.seconds)));
     const widths = await scenes.evaluateAll((list) => list.map((element) => element.getBoundingClientRect().width));
     for (let index = 1; index < 4; index += 1) {
       const expected = seconds[index] / seconds[0];
       assert.ok(Math.abs(widths[index] / widths[0] - expected) <= expected * 0.08 + 0.05, `scene ${index + 1} is as long as its time: ${widths} for ${seconds}`);
     }
-    const beatsInThirdScene = await scenes.nth(2).locator(".timeline-beat").count();
-    assert.ok(beatsInThirdScene >= 2, "the beats of a scene are inside its block");
+    const animationsInThirdScene = await scenes.nth(2).locator(".timeline-animation").count();
+    assert.ok(animationsInThirdScene >= 2, "the animations of a scene are inside its block");
     const before = await page.getByTestId("playhead").evaluate((element) => element.getBoundingClientRect().left);
-    await scenes.nth(2).locator(".timeline-beat").nth(1).click();
+    await scenes.nth(2).locator(".timeline-animation").nth(1).click();
     await page.locator(".scene-card.selected").filter({hasText: "Scene 3"}).waitFor();
-    assert.match(await page.locator(".beat-count").innerText(), /Beat 2 of/);
-    assert.ok(await page.getByTestId("playhead").evaluate((element) => element.getBoundingClientRect().left) > before + 50, "the playhead moves to the beat");
+    assert.match(await page.locator(".animation-count").innerText(), /Animation 2 of/);
+    assert.ok(await page.getByTestId("playhead").evaluate((element) => element.getBoundingClientRect().left) > before + 50, "the playhead moves to the animation");
     assert.match(await page.getByLabel("Time in the video").innerText(), /^0:\d\d \/ 0:\d\d$/);
-    await scenes.nth(2).locator(".timeline-beat").nth(1).focus();
+    await scenes.nth(2).locator(".timeline-animation").nth(1).focus();
     await page.keyboard.press("ArrowRight");
-    await page.waitForFunction(() => document.querySelector(".timeline-beat.chosen")?.dataset.beat !== "1");
+    await page.waitForFunction(() => document.querySelector(".timeline-animation.chosen")?.dataset.animation !== "1");
     await context.close();
   });
 

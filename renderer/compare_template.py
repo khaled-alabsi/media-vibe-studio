@@ -41,7 +41,7 @@ class CompareScene(TimelineScene):
             self.objects[side["id"]] = item
             if is_tall:
                 # the panel's place, a faint dashed outline from the first frame, which the panel covers when it
-                # comes: stacked panels shown one by one left the lower half of the tall screen empty for beats
+                # comes: stacked panels shown one by one left the lower half of the tall screen empty for animations
                 place = DashedVMobject(RoundedRectangle(corner_radius=0.18, width=panel_width, height=panel_height),
                                        num_dashes=PLACE_DASHES)
                 place.set_stroke(stroke, 2, opacity=PLACE_OPACITY).move_to(panel.get_center())

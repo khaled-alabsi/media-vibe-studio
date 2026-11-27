@@ -293,7 +293,7 @@ class DiagramScene(TimelineScene):
         return animations
 
     def on_say(self, event: dict) -> list[Animation]:
-        """A speech bubble above a box with the words it says; it leaves when the next beat starts."""
+        """A speech bubble above a box with the words it says; it leaves when the next animation starts."""
 
         animations = []
         for target in event["targets"]:
@@ -307,7 +307,7 @@ class DiagramScene(TimelineScene):
                 bubble.shift(np.array([-overflow, 0, 0]))
             if bubble.get_top()[1] > theme.CONTENT_TOP:
                 bubble.next_to(outline, np.array([0, -1, 0]), buff=0.08)
-            self.beat_bubbles.append(bubble)
+            self.animation_bubbles.append(bubble)
             animations.append(FadeIn(bubble, scale=0.8))
 
         return animations

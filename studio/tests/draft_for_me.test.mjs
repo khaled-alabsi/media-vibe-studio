@@ -13,10 +13,10 @@ const CARD = {
             meaning: {targets: "none", does: "definition: the meaning appears"}},
   dataSchema: {type: "object", required: ["kind"], properties: {kind: {enum: ["quote", "definition"]}, text: {type: "string"}, author: {type: "string"},
                                                                   term: {type: "string"}, meaning: {type: "string"}}},
-  example: {data: {kind: "quote", text: "Example quote", author: "Example"}, events: [{beat: 1, action: "show"}]},
+  example: {data: {kind: "quote", text: "Example quote", author: "Example"}, events: [{animation: 1, action: "show"}]},
 };
 const PIE = {name: "pie", useFor: "shares", ids: {slice: "slices[].id"}, actions: {show: {targets: "none"}},
-             dataSchema: {type: "object", properties: {slices: {type: "array"}}}, example: {data: {slices: []}, events: [{beat: 1, action: "show"}]}};
+             dataSchema: {type: "object", properties: {slices: {type: "array"}}}, example: {data: {slices: []}, events: [{animation: 1, action: "show"}]}};
 const RESOLUTION = [1920, 1080];
 
 function buildProject() {
@@ -53,25 +53,25 @@ test("a drafted card plays its own content and the actions the model named, not 
   const card = built.project.scenes[3];
 
   assert.deepEqual(card.data, {kind: "quote", text: "Be curious.", author: "A teacher"});
-  assert.deepEqual(card.beats.map((beat) => beat.events.map((event) => event.action)), [["show"], ["author"], []],
-                   "a beat the model named no action for plays none, and the first beat shows the card");
-  assert.deepEqual(card.beats.map((beat) => beat.words), ["Hear this.", "It was said by a teacher.", "Think about it."]);
+  assert.deepEqual(card.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["author"], []],
+                   "an animation the model named no action for plays none, and the first animation shows the card");
+  assert.deepEqual(card.animations.map((animation) => animation.words), ["Hear this.", "It was said by a teacher.", "Think about it."]);
 });
 
-test("an action the content's kind does not offer is left out, and a card with no action named still shows at its first beat", () => {
+test("an action the content's kind does not offer is left out, and a card with no action named still shows at its first animation", () => {
   const plan = [{tool: "text_card", title: "A word", words: ["A word.", "Its meaning."],
                  content: {kind: "definition", term: "Heart", meaning: "A pump"}, actions: ["author", "meaning"]}];
   const card = experience.addPlannedScenes(buildProject(), [CARD], plan, 0).project.scenes[1];
 
-  assert.deepEqual(card.beats.map((beat) => beat.events.map((event) => event.action)), [["show"], ["meaning"]],
-                   "author is a quote's action, so the first beat shows the card instead");
+  assert.deepEqual(card.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], ["meaning"]],
+                   "author is a quote's action, so the first animation shows the card instead");
 });
 
 test("a scene of a tool that takes no written content keeps the tool's example and example actions", () => {
   const plan = [{tool: "pie", title: "Shares", words: ["Look."], content: {slices: [1]}, actions: ["show"]}];
   const pie = experience.addPlannedScenes(buildProject(), [CARD, PIE], plan, 0).project.scenes[1];
 
-  assert.deepEqual(pie.beats.map((beat) => beat.events.map((event) => event.action)), [["show"]]);
+  assert.deepEqual(pie.animations.map((animation) => animation.events.map((event) => event.action)), [["show"]]);
 });
 
 test("the microphone's problems are told in plain words, each with what to do", () => {

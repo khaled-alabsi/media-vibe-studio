@@ -14,7 +14,7 @@ from services import timeline_compile_service
 from validators import scene_validator
 
 WIDE = (1920, 1080)
-BEATS = [{"index": 1, "start": 0.0, "end": 3.0}]
+ANIMATIONS = [{"index": 1, "start": 0.0, "end": 3.0}]
 
 # a five-step cycle told left to right with two arrow labels: ELK lays it out 2151 px wide and 160 px high
 WATER_CYCLE = {"direction": "right",
@@ -39,9 +39,9 @@ def _render(data: dict) -> Path:
 
     targets = [node["id"] for node in data["nodes"]] + [f"{edge['from']}->{edge['to']}" for edge in data["edges"]]
     spec = {"template": "flowchart", "header": "Der Weg des Wassers", "web_data": data,
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": targets}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": targets}]}]}
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-flow", "duration": 3.6, "beats": BEATS}, WIDE, 15)
+        VisualSpec.model_validate(spec), {"slug": "s01-flow", "duration": 3.6, "animations": ANIMATIONS}, WIDE, 15)
     harness.check("the flowchart scene compiles", report.ok, [finding.as_dict() for finding in report.findings])
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")

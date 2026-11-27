@@ -40,6 +40,6 @@
     "data": {"client": {"label": "Browser"}, "server": {"label": "Shop API"},
              "exchanges": [{"id": "order", "request": {"method": "POST", "path": "/orders", "body": {"item": "mug"}},
                             "response": {"status": 201, "text": "Created", "body": {"id": 481}}}]},
-    "events": [{"beat": 1, "action": "send", "targets": ["order"]}, {"beat": 2, "action": "reply", "targets": ["order"]}]
+    "events": [{"animation": 1, "action": "send", "targets": ["order"]}, {"animation": 2, "action": "reply", "targets": ["order"]}]
   }
 }

@@ -1,7 +1,7 @@
 {
  "scene": "flat-det-zero",
  "title": "A determinant of zero",
- "beats": [
+ "animations": [
   3.2,
   3.4,
   4.4,
@@ -36,7 +36,7 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show",
    "targets": [
     "sq",
@@ -44,18 +44,18 @@
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "determinant"
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "project",
    "targets": [
     "diagonal"
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "hide",
    "targets": [
     "faint_grid",
@@ -63,7 +63,7 @@
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "show",
    "targets": [
     "faint_grid"

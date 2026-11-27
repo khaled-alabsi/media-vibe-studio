@@ -25,16 +25,16 @@ writes its own, so a run can stop after any phase and continue with `--resume`.
 | Phase | Name | What happens | Main file it writes |
 |---|---|---|---|
 | 1 | Outline | The planner chooses 4 to 12 scenes, each with a goal, a picture kind and a length. | `01_outline.json` |
-| 2 | Script | The scriptwriter writes each scene's narration in short beats. A critic checks the facts, and a major problem sends the script back once. | `02_script.json` |
-| 3 | Narrate | Local voices speak every beat. The audio is measured, and that decides the video's timing. | `03_timing.json`, `03_audio/` |
-| 4 | Direct | The director plans the whole video before any scene is drawn: the look, the cast that appears in several scenes, a template per scene and a shot per beat. A casting worker checks how each picture looks. | `04_direction.json` |
+| 2 | Script | The scriptwriter writes each scene's narration in short animations. A critic checks the facts, and a major problem sends the script back once. | `02_script.json` |
+| 3 | Narrate | Local voices speak every animation. The audio is measured, and that decides the video's timing. | `03_timing.json`, `03_audio/` |
+| 4 | Direct | The director plans the whole video before any scene is drawn: the look, the cast that appears in several scenes, a template per scene and a shot per animation. A casting worker checks how each picture looks. | `04_direction.json` |
 | 5 | Visualize | Each scene is designed, drawn and checked in turn. A refused scene is repaired and drawn again, up to 6 tries. A scene that fails all of them becomes a plain text card. | `05_scenes/` |
 | 6 | Assemble | A final critic looks at the cut between scenes. FFmpeg joins the clips with the audio and the subtitles, and the finished file is checked. | `06_report.json`, the MP4 and the `.srt` |
 
 A run also writes `00_input.json` first, which holds what you asked for. The run folder is the output path without
 its ending (`output/coffee.mp4` gives `output/coffee/`).
 
-Other kinds of output use the same phases: a silent video has no voice, an animation is one scene as an MP4 or a
+Other kinds of output use the same phases: a silent video has no voice, a scene animation is one scene as an MP4 or a
 GIF, and an image is one scene saved as a PNG.
 
 Redoing work: `--item <scene>` runs phase 5 for one scene, `--phase 6` joins the scenes again, and
@@ -42,9 +42,9 @@ Redoing work: `--item <scene>` runs phase 5 for one scene, `--phase 6` joins the
 
 ## How a scene is made
 
-1. The scene designer's answer is a spec: a template name, its data, and events per beat (`show`, `hide`,
+1. The scene designer's answer is a spec: a template name, its data, and events per animation (`show`, `hide`,
    `highlight` and the template's own).
-2. The program compiles the spec into a timeline that places each event at a second inside its beat.
+2. The program compiles the spec into a timeline that places each event at a second inside its animation.
 3. A renderer draws the timeline: Manim for 16 templates, a headless Chromium page animated with GSAP for the 42 web
    templates. The renderer is a separate process that gets only the timeline file.
 4. The renderer also writes a layout report with the pixel box of every text. A check on these boxes finds text cut by
@@ -107,7 +107,7 @@ the skill in `skill/media-vibe-studio/` works.
 ## Speech, pictures and sound
 
 - **Speech:** Chatterbox (English), Piper (German) and Pocket TTS (Turkish). Kokoro can be chosen for English. Each
-  beat is spoken on its own and cached by its text, so a second run speaks only the beats that changed.
+  animation is spoken on its own and cached by its text, so a second run speaks only the animations that changed.
 - **Pictures:** a scene names a picture with a prefix (`icon:`, `object:`, `photo:`, `make:`, `resource:` and others).
   The program looks in its own libraries first, then searches for a photo, then asks an image model.
 - **Sound:** a looped music track lowered under speech, and quiet sound effects on what the viewer sees happen.

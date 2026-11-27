@@ -290,13 +290,13 @@ def choose_cast_looks(ctx: RunContext) -> dict | None:
 
 def build_scene_entries(web_data: dict,
                         resolved_data: dict,
-                        beat_events: list[dict],
-                        beats: list[dict]) -> list[dict]:
+                        animation_events: list[dict],
+                        animations: list[dict]) -> list[dict]:
     """Give me one entry per object of a moving scene that a picture name draws: its look, its name, its file, and
-    the words spoken in the beats whose events name it (every beat's when none does)."""
+    the words spoken in the animations whose events name it (every animation's when none does)."""
 
     file_dict = {str(item.get("id")): item.get("src") for item in resolved_data.get("objects", [])}
-    text_dict = {int(beat["index"]): beat["text"] for beat in beats}
+    text_dict = {int(animation["index"]): animation["text"] for animation in animations}
     entries = []
     for item in web_data.get("objects", []):
         source = str(item.get("src", ""))
@@ -305,9 +305,9 @@ def build_scene_entries(web_data: dict,
                 (picture_source_service.SCENERY_PREFIX, picture_source_service.RESOURCE_PREFIX)):
             continue
         object_id = str(item.get("id"))
-        beat_numbers = sorted({int(beat["beat"]) for beat in beat_events for event in beat.get("events", [])
+        animation_numbers = sorted({int(animation["animation"]) for animation in animation_events for event in animation.get("events", [])
                                if object_id in [str(target) for target in event.get("targets", [])]})
-        words = [text_dict[number] for number in beat_numbers if number in text_dict] or list(text_dict.values())
+        words = [text_dict[number] for number in animation_numbers if number in text_dict] or list(text_dict.values())
         # an object with no name on screen is no thing called by its id (`liq1`): the judge goes by the words spoken
         entries.append({"id": object_id, "stands_for": _build_stands_for(label=item.get("label"), source=source),
                         "label": item.get("label"), "look": source, "file": file_dict.get(object_id), "words": words})
@@ -318,8 +318,8 @@ def build_scene_entries(web_data: dict,
         source = str(scenery.get("src", ""))
         if source.startswith(picture_source_service.RESOURCE_PREFIX):
             continue
-        words = [text_dict[int(scenery["beat"])]] if int(scenery.get("beat") or 0) in text_dict else []
-        entries.append({"id": f"{scene_validator.BACKGROUND_ID_PREFIX}{scenery.get('beat')}",
+        words = [text_dict[int(scenery["animation"])]] if int(scenery.get("animation") or 0) in text_dict else []
+        entries.append({"id": f"{scene_validator.BACKGROUND_ID_PREFIX}{scenery.get('animation')}",
                         "stands_for": "the place behind the scene: " + source.split(":", 1)[-1].strip(),
                         "label": "", "look": source,
                         "file": resolved_sceneries[index].get("src") if index < len(resolved_sceneries) else None,
@@ -352,7 +352,7 @@ def _build_stands_for(label: object,
 
 def build_title_entries(picture_query: str,
                         resolved_data: dict,
-                        beats: list[dict]) -> list[dict]:
+                        animations: list[dict]) -> list[dict]:
     """Give me the one entry of a title card's photo, the words of the whole title scene beside it; none when the card
     asks for no photo or none was found."""
 
@@ -362,7 +362,7 @@ def build_title_entries(picture_query: str,
     # a title's photo was never looked at: "rain puddle" showed autumn leaves on wide water under the video's title
     return [{"id": scene_validator.TITLE_PHOTO_ID, "stands_for": "the photo behind the video's title: " + picture_query,
              "label": "", "look": picture_source_service.SCENERY_PREFIX + picture_query,
-             "file": resolved_data["image"], "words": [beat["text"] for beat in beats]}]
+             "file": resolved_data["image"], "words": [animation["text"] for animation in animations]}]
 
 
 def _read_kept(kept_path: Path) -> set[str]:
@@ -401,11 +401,11 @@ def check_scene_objects(ctx: RunContext,
     if spec.template == TITLE_TEMPLATE:
         entries = build_title_entries(picture_query=spec.title_card.picture_query if spec.title_card else "",
                                       resolved_data=timeline.get("data") or {},
-                                      beats=scene_timing["beats"])
+                                      animations=scene_timing["animations"])
     else:
-        beat_events = [beat.model_dump(by_alias=True) for beat in spec.beats]
-        entries = build_scene_entries(spec.web_data or {}, timeline.get("data") or {}, beat_events,
-                                      scene_timing["beats"])
+        animation_events = [animation.model_dump(by_alias=True) for animation in spec.animations]
+        entries = build_scene_entries(spec.web_data or {}, timeline.get("data") or {}, animation_events,
+                                      scene_timing["animations"])
     # each picture is judged once in a run: the new picture that replaces a refused one is judged too (it was drawn
     # unseen while casting stopped after a scene's first refusal), and a picture judged before is never asked again,
     # in this scene or, once kept, in any later one

@@ -2,9 +2,9 @@
   "$defs": {
     "ReviewIssue": {
       "properties": {
-        "beat": {
-          "description": "the beat number the message names before the still the fault is seen in",
-          "title": "Beat",
+        "animation": {
+          "description": "the animation number the message names before the still the fault is seen in",
+          "title": "Animation",
           "type": "integer"
         },
         "kind": {
@@ -37,7 +37,7 @@
         }
       },
       "required": [
-        "beat",
+        "animation",
         "kind",
         "severity",
         "detail"

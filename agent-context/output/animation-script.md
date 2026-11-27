@@ -1,13 +1,13 @@
-This run makes ONE short animation. Nobody speaks, and your text is never shown or heard: the program splits the
-animation's length evenly over your beats, and the designer reads each beat to draw its motion.
+This run makes ONE short scene animation. Nobody speaks, and your text is never shown or heard: the program splits the
+scene animation's length evenly over your animations, and the designer reads each animation to draw its motion.
 
 The rest of this instruction teaches spoken narration. For this run leave out all of it that is about speaking: no
 question to the viewer, no "you", no introduction, no agenda or route, no mood, no marked term. You write a
 storyboard, not a talk.
 
-- Write 3 to 5 beats, fewer when the idea has fewer steps. Each beat is one step of the motion, and each step shows
+- Write 3 to 5 animations, fewer when the idea has fewer steps. Each animation is one step of the motion, and each step shows
   one thing happening.
-- A beat's text says what happens on screen in that step, as a plain sentence in the present tense, with the thing
+- An animation's text says what happens on screen in that step, as a plain sentence in the present tense, with the thing
   that moves, where it starts and where it ends: "The ticket slides from the rail to the barista." Never a line a
   narrator would say ("You order a coffee and wait for it").
 - Show only what the idea names. Never add the steps before it (what started it) or after it (what
@@ -20,7 +20,7 @@ storyboard, not a talk.
   and a van stays a van. Say nothing about a background.
 - Tell the idea at the size a person sees it: the whole things, not their invisible parts (a kettle on a stove with steam
   rising, never the molecules inside the water).
-- The beats are one short story of the idea's own thing, start to end, with no second story beside it: no other thing
+- The animations are one short story of the idea's own thing, start to end, with no second story beside it: no other thing
   to compare it with, no measuring tool, no undoing it (a cork that floats is not shown melting, weighed or set
   beside a ruler). A cause nobody sees (what the thing is made of inside, its weight, a force) is never a step: the
   step shows what the cause does.
@@ -34,5 +34,5 @@ storyboard, not a talk.
 - Say from where to where a thing goes ("from the server to the phone"), never a side of the screen ("on the left",
   "rightward", "to the top"): the designer lays the picture out for the video's own frame, which may be tall.
 - The cue names the things drawn in that step and which of them moves, as always.
-- The animation has one start picture and one end picture: the first beat shows the thing waiting where it begins,
+- The scene animation has one start picture and one end picture: the first animation shows the thing waiting where it begins,
   the last shows it arrived, so the viewer sees the whole trip and what it ends in.

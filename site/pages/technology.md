@@ -12,7 +12,7 @@ scene, and uses deterministic programs to turn that data into sound and pictures
 | -------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
 | Code2Video, showlab (MIT)              | A planner, a coder that writes raw Manim code, and a critic that looks at frames | It needs hosted models and an icon API, and a local model fails often at raw Manim code. d2v kept the planner and critic split and the retry of one scene at a time. |
 | TheoremExplainAgent, TIGER-AI-Lab (MIT) | A model writes Manim code with retrieval over the Manim docs, retries on errors, and speaks with Kokoro | It takes the same raw-code approach on hosted models. It confirmed that Kokoro and Manim work together. |
-| manim-voiceover (MIT)                  | Bookmarks in the narration and word timing through Whisper | It has no local neural voice. d2v gets the same timing by speaking each beat on its own and measuring it. |
+| manim-voiceover (MIT)                  | Bookmarks in the narration and word timing through Whisper | It has no local neural voice. d2v gets the same timing by speaking each animation on its own and measuring it. |
 
 None of them runs on local models alone or draws the picture deterministically, and d2v is built
 from scratch for that reason.
@@ -48,11 +48,11 @@ from scratch for that reason.
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Local hosts get the answer's JSON Schema in the prompt, and d2v parses and checks the reply (`prompted`) | On LM Studio with `qwen3.6-35b-a3b-mtp`, a plain reply ran at 43 tokens/s. The same outline with `tools` ran at 0.9 to 1.7 tokens/s, and with `json_schema` produced 72 tokens in 10 minutes. |
 | The reviewer runs with thinking off                                          | With thinking on, one review of two stills thought for 4.5 minutes and judged the wording of the cues instead of the picture. |
-| Timing comes from the measured audio of each beat                            | The model's own length estimates only check the script, and the clip is cut to the audio to the frame. |
+| Timing comes from the measured audio of each animation                            | The model's own length estimates only check the script, and the clip is cut to the audio to the frame. |
 | A scene's length is estimated from characters per second plus pauses         | English 16 characters/s with Kokoro `af_heart`, since two whole 90 s videos measured 15.25 and 16.6, and at 18 they came out 113 s and 115 s. German 20.4 with Piper thorsten. Two English scripts had 5.04 and 5.73 characters per word, and one words-per-second rate misjudges one of them by 14%. |
-| Text sizes, overlaps, and frame edges are checked in code, not by the vision model | The renderer writes every text's pixel box at each beat's end, and a check on those boxes is exact and costs no model call. |
+| Text sizes, overlaps, and frame edges are checked in code, not by the vision model | The renderer writes every text's pixel box at each animation's end, and a check on those boxes is exact and costs no model call. |
 | Rendering is cached by the timeline's content                                | Manim drew 10 s of 1080p30 with 3 boxes, 2 arrows, and a moving dot in 6.0 s using 0.94 GB of memory, and a scene redone with an unchanged timeline costs no render. |
-| Speech is cached per beat                                                    | Kokoro int8 spoke a 21-word beat, 7.9 s of speech, in 1.5 s after a 0.8 s load. |
+| Speech is cached per animation                                                    | Kokoro int8 spoke a 21-word animation, 7.9 s of speech, in 1.5 s after a 0.8 s load. |
 | A voice is handed a respelling of the words it misreads, from a list         | Kokoro said the g of "eigen" as a j ("eye-jen-vector"); the respelling "eyegunvector" gives the sounds of "eye-gen-vector". The subtitles keep the word as written. |
 | Kokoro int8 instead of the full model, and onnxruntime instead of PyTorch    | The development machine had 14 GB of free disk.                                |
 

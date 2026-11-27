@@ -1,6 +1,6 @@
 """The director's phase: one plan for the whole video, asked until it validates, written to `04_direction.json`.
 
-The plan names the cast every scene draws, each scene's template and one shot per beat. Once it is accepted, the casting
+The plan names the cast every scene draws, each scene's template and one shot per animation. Once it is accepted, the casting
 agent judges each cast member's picture and the look it chooses is written into the plan's cast (`04_casting.json` holds
 its decisions). A run that did not ask for this phase reads the file from disk when the scene phase needs it, judged by
 the same validator, and fails by name when it is missing; a plan written before casting existed has no `look` and is
@@ -68,7 +68,7 @@ def _build_direction_job(ctx: RunContext) -> JobRetryContext:
 
 def choose_shots_node(state: RunState,
                       config: RunnableConfig) -> dict:
-    """Ask the director for the cast, each scene's template and one shot per beat, or read the plan from disk."""
+    """Ask the director for the cast, each scene's template and one shot per animation, or read the plan from disk."""
 
     ctx: RunContext = config["configurable"]["ctx"]
     is_asked_for = state["first_phase"] <= PHASE_NUMBER <= state["last_phase"]

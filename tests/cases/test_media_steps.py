@@ -30,11 +30,11 @@ from models.scene_speaker_spec import SceneSpeakerSpec
 from models.term_split_result import TermSplitResult
 from models.validation_report import ValidationReport
 from prompts import final_review_messages
-from schemas.script_record import BeatMood
+from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import artifact_snapshot_service
 from services import asset_fetch_service
-from services import beat_timing_service
+from services import animation_timing_service
 from services import chatterbox_speech_service
 from services import final_review_service
 from services import media_probe_service
@@ -69,13 +69,13 @@ import text_factory  # noqa: E402
 import theme  # noqa: E402
 
 
-def test_a_long_beat_is_split_into_two_line_cues_that_share_its_time():
+def test_a_long_animation_is_split_into_two_line_cues_that_share_its_time():
     text = ("The cashier takes your order and sends it to the kitchen, where the ticket waits on a rail until the "
             "barista is free to start making your drink.")
     cues = srt_utils.build_cues([{"start": 1.0, "end": 9.0, "text": text}], offset=10.0)
     harness.check("split in two or more", len(cues) >= 2, str(cues))
     harness.check("every cue fits two lines", all(len(cue["text"]) <= srt_utils.CUE_CHARS for cue in cues), str(cues))
-    harness.check("the cues cover the beat, shifted by the scene start",
+    harness.check("the cues cover the animation, shifted by the scene start",
                   cues[0]["start"] == 11.0 and abs(cues[-1]["end"] - 19.0) < 0.01, str(cues))
     rendered = srt_utils.render_srt(cues)
     harness.check("SRT time format", "00:00:11,000 --> " in rendered, rendered[:80])
@@ -100,7 +100,7 @@ def test_a_language_set_to_chatterbox_finds_it_as_its_engine():
         narration.engines["tr"], narration.voices["tr"] = old_engine, old_voice
 
 
-def test_turkish_speaks_with_the_voice_the_owner_chose_and_each_beat_in_its_own_mood():
+def test_turkish_speaks_with_the_voice_the_owner_chose_and_each_animation_in_its_own_mood():
     harness.check("Turkish defaults to Pocket TTS female_1", tts_service.find_voice("tr") == ("pocket", "female_1"),
                   str(tts_service.find_voice("tr")))
     try:
@@ -117,22 +117,22 @@ def test_english_speaks_with_chatterbox_copying_bf_emma_and_kokoro_stays_selecta
     with kokoro_voice.speak_english_with_kokoro():
         harness.check("Kokoro af_heart is chosen by the settings alone",
                       tts_service.find_voice("en") == ("kokoro", "af_heart"), str(tts_service.find_voice("en")))
-    kokoro_key = tts_service._build_beat_cache_key(engine="kokoro", voice="bf_emma", speed=1.0, language="en",
+    kokoro_key = tts_service._build_animation_cache_key(engine="kokoro", voice="bf_emma", speed=1.0, language="en",
                                                    mood="calm", text="Orders wait in a line.")
-    chatterbox_key = tts_service._build_beat_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0, language="en",
+    chatterbox_key = tts_service._build_animation_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0, language="en",
                                                        mood="calm", text="Orders wait in a line.")
-    harness.check("a beat Kokoro spoke is never reused as Chatterbox's", kokoro_key != chatterbox_key)
+    harness.check("an animation Kokoro spoke is never reused as Chatterbox's", kokoro_key != chatterbox_key)
 
 
 def test_piper_says_a_short_german_line_slowly_defect():
     # Defect: Piper said "Tschüss!" in 0.27 s and "Du und ich!" in 0.58 s, far faster than a person says a word to a
-    # learner. Fix: a line of one or two words is stretched to 1.6 times, three to five words to 1.3 times, and a beat
+    # learner. Fix: a line of one or two words is stretched to 1.6 times, three to five words to 1.3 times, and an animation
     # spoken the old way is never reused.
     harness.check("one word is said slowest", tts_service._find_short_line_stretch("Tschüss!") == 1.6)
     harness.check("three words are said slower", tts_service._find_short_line_stretch("Du und ich!") == 1.3)
     long_line = "Ich trinke jeden Morgen eine Tasse Kaffee."
     harness.check("a long line keeps the voice's pace", tts_service._find_short_line_stretch(long_line) == 1.0)
-    piper_key = tts_service._build_beat_cache_key(engine="piper", voice="de_DE-kerstin-low", speed=1.0,
+    piper_key = tts_service._build_animation_cache_key(engine="piper", voice="de_DE-kerstin-low", speed=1.0,
                                                   language="de", mood="calm", text="Tschüss!")
     old_text = "piper|de_DE-kerstin-low|1.0|de|Tschüss!"
     old_key = hashlib.sha256(old_text.encode("utf-8")).hexdigest()[:24]
@@ -154,10 +154,10 @@ def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
         harness.check(f"{mood} speaks at {exaggeration}/{cfg_weight}",
                       delivery == chatterbox_speech_service.DeliverySettings(exaggeration=exaggeration,
                                                                              cfg_weight=cfg_weight), str(delivery))
-    calm_key, angry_key = (tts_service._build_beat_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0,
+    calm_key, angry_key = (tts_service._build_animation_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0,
                                                              language="en", mood=mood, text="Enough!")
                            for mood in ("calm", "angry"))
-    harness.check("a beat is cached apart per mood", calm_key != angry_key)
+    harness.check("an animation is cached apart per mood", calm_key != angry_key)
     try:
         tts_service._find_chatterbox_delivery("bored")
         harness.check("a mood with no setting is refused", False, "a delivery was found")
@@ -190,7 +190,7 @@ def test_chatterbox_copies_its_voice_from_a_clip_kokoro_speaks_once():
 
 
 def test_chatterbox_long_pauses_are_shortened_and_a_click_after_the_last_word_dropped_defect():
-    # Defect: a Turkish beat of 7 s of speech came out 20.6 s long (long silences, then a click 9 s after the last
+    # Defect: a Turkish animation of 7 s of speech came out 20.6 s long (long silences, then a click 9 s after the last
     # word), so phase 3 refused its pace and stopped the run. Fix: long pauses become 0.4 s, the stray click is dropped.
     rate = 24000
     speech = (0.3 * np.sin(np.arange(rate) * 0.05)).astype(np.float32)          # one second of loud sound
@@ -208,12 +208,12 @@ def test_chatterbox_long_pauses_are_shortened_and_a_click_after_the_last_word_dr
 
 def test_every_mood_a_script_may_give_has_a_voice_setting_and_a_turkish_emotion_defect():
     # Defect: the owner wanted news lines spoken warm, excited, serious or curious, but a script could only give calm,
-    # happy, surprised, sad or angry, so a greeting came out flat. Fix: the four news feelings are moods of a beat,
+    # happy, surprised, sad or angry, so a greeting came out flat. Fix: the four news feelings are moods of an animation,
     # each with its Chatterbox setting, and the Turkish voice, which knows five emotions, takes the nearest one.
-    mood_list = list(typing.get_args(BeatMood))
+    mood_list = list(typing.get_args(AnimationMood))
     pocket_emotion_list = ["calm", "happy", "surprised", "sad", "angry"]
     for mood in ("warm", "excited", "serious", "curious"):
-        harness.check(f"a beat may be {mood}", mood in mood_list, str(mood_list))
+        harness.check(f"an animation may be {mood}", mood in mood_list, str(mood_list))
     for mood in mood_list:
         harness.check(f"Chatterbox has a setting for {mood}", mood in config.settings.narration.chatterbox_moods,
                       str(sorted(config.settings.narration.chatterbox_moods)))
@@ -395,7 +395,7 @@ class _FakeTinyVoca:
         return (0.3 * np.sin(2 * np.pi * 220 * np.arange(rate) / rate)).astype(np.float32), rate
 
 
-def test_a_run_with_the_tiny_voca_profile_speaks_english_beats_with_tiny_voca():
+def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_voca():
     # The owner: "Yes keep the tiny model", as an extra English voice for the doodle characters; Chatterbox stays the
     # default. `--profile tiny-voca` picks it: the narrator in F2, a male character and a new term in M2.
     harness.check("English stays Chatterbox by default", tts_service.find_voice("en")[0] == "chatterbox",
@@ -411,23 +411,23 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_beats_with_tiny_voca():
                       str(tts_service.find_voice("en")))
         speaker_voices = tts_service.find_speaker_voices(characters=[{"id": "c1", "name": "Dot", "voice": "male"}],
                                                          language="en")
-        narrator_beat = tts_service.speak_beat(text="A small doodle waves hello.", language="en", mood="happy")
-        character_beat = tts_service.speak_beat(text="Hi there!", language="en", voice=speaker_voices["c1"])
+        narrator_animation = tts_service.speak_animation(text="A small doodle waves hello.", language="en", mood="happy")
+        character_animation = tts_service.speak_animation(text="Hi there!", language="en", voice=speaker_voices["c1"])
         harness.check("tiny-voca spoke the narrator in F2 and the male character in M2",
                       fake.call_list == [("A small doodle waves hello.", "F2", 1.0), ("Hi there!", "M2", 1.0)],
                       str(fake.call_list))
-        samples, rate = soundfile.read(narrator_beat)
-        harness.check("the beat's WAV holds what tiny-voca spoke, at its rate", rate == 24000 and len(samples) > 0.9 * rate,
+        samples, rate = soundfile.read(narrator_animation)
+        harness.check("the animation's WAV holds what tiny-voca spoke, at its rate", rate == 24000 and len(samples) > 0.9 * rate,
                       f"{len(samples)} samples at {rate}")
-        harness.check("each beat has its own WAV", narrator_beat != character_beat)
-        tts_service.speak_beat(text="A small doodle waves hello.", language="en", mood="happy")
-        harness.check("a beat spoken once is reused, not spoken again", len(fake.call_list) == 2, str(fake.call_list))
-        tiny_voca_key, chatterbox_key = (tts_service._build_beat_cache_key(engine=engine, voice="F2", speed=1.0,
+        harness.check("each animation has its own WAV", narrator_animation != character_animation)
+        tts_service.speak_animation(text="A small doodle waves hello.", language="en", mood="happy")
+        harness.check("an animation spoken once is reused, not spoken again", len(fake.call_list) == 2, str(fake.call_list))
+        tiny_voca_key, chatterbox_key = (tts_service._build_animation_cache_key(engine=engine, voice="F2", speed=1.0,
                                                                            language="en", mood="calm", text="Hi!")
                                          for engine in ("tiny-voca", "chatterbox"))
-        harness.check("a beat another engine spoke is never reused as tiny-voca's", tiny_voca_key != chatterbox_key)
+        harness.check("an animation another engine spoke is never reused as tiny-voca's", tiny_voca_key != chatterbox_key)
         try:
-            tts_service.speak_beat(text="Hi!", language="en", voice="af_heart")
+            tts_service.speak_animation(text="Hi!", language="en", voice="af_heart")
             harness.check("a Kokoro voice is refused", False, "tiny-voca spoke af_heart")
         except tts_service.NarrationUnavailable as refused:
             harness.check("a voice tiny-voca lacks is refused by the settings to fill",
@@ -437,8 +437,8 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_beats_with_tiny_voca():
         tiny_voca_speech_service.speak_tiny_voca, tts_service.CACHE_DIR = old_speak, old_cache_dir
 
 
-def test_a_run_with_the_ming_profile_speaks_english_beats_in_its_designed_voice():
-    # `--profile ming` speaks English in a voice Ming designs from the profile's description, every beat on its own
+def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_voice():
+    # `--profile ming` speaks English in a voice Ming designs from the profile's description, every animation on its own
     old_settings, old_overrides, old_profile = config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME
     old_speak_ming, old_cache_dir = ming_speech_service.speak_ming, tts_service.CACHE_DIR
     speak_call_list = []
@@ -457,29 +457,29 @@ def test_a_run_with_the_ming_profile_speaks_english_beats_in_its_designed_voice(
                       str(tts_service.find_voice("en")))
         try:
             config.settings.narration.ming.python, config.settings.narration.ming.repository_dir = "", ""
-            tts_service.speak_beat(text="Plants eat light.", language="en")
+            tts_service.speak_animation(text="Plants eat light.", language="en")
             harness.check("a machine without Ming is refused", False, "Ming spoke with no install set")
         except tts_service.NarrationUnavailable as refused:
             harness.check("a machine without Ming is refused by the settings to fill",
                           "narration.ming.python" in str(refused) and "playbook.local.json" in str(refused),
                           str(refused))
         config.settings.narration.ming.python, config.settings.narration.ming.repository_dir = "python", "/ming"
-        first_beat = tts_service.speak_beat(text="Plants eat light.", language="en", mood="excited")
-        tts_service.speak_beat(text="They make sugar.", language="en")
+        first_animation = tts_service.speak_animation(text="Plants eat light.", language="en", mood="excited")
+        tts_service.speak_animation(text="They make sugar.", language="en")
         kawaii_description = config.settings.narration.ming.voices["kawaii"]
-        harness.check("each beat is spoken in the voice the profile's description designs",
+        harness.check("each animation is spoken in the voice the profile's description designs",
                       speak_call_list == [("Plants eat light.", kawaii_description),
                                           ("They make sugar.", kawaii_description)],
                       str(speak_call_list))
-        samples, rate = soundfile.read(first_beat)
-        harness.check("the beat's WAV holds what Ming spoke, at its rate", rate == 44100 and len(samples) > 0.9 * rate,
+        samples, rate = soundfile.read(first_animation)
+        harness.check("the animation's WAV holds what Ming spoke, at its rate", rate == 44100 and len(samples) > 0.9 * rate,
                       f"{len(samples)} samples at {rate}")
-        key_before = tts_service._build_beat_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
+        key_before = tts_service._build_animation_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
                                                        mood="calm", text="Hi!")
         config.settings.narration.ming.voices["kawaii"] = "a calm, low voice"
-        key_after = tts_service._build_beat_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
+        key_after = tts_service._build_animation_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
                                                       mood="calm", text="Hi!")
-        harness.check("a changed description is never served from the old voice's beats", key_before != key_after)
+        harness.check("a changed description is never served from the old voice's animations", key_before != key_after)
         for language, voice in (("en", "af_heart"), ("de", "kawaii")):
             try:
                 tts_service._speak_ming(text="Hi!", voice=voice, speed=1.0, language=language, mood="calm")
@@ -526,13 +526,13 @@ def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
                       str(refused))
 
 
-def test_effects_mark_what_the_viewer_sees_at_most_one_per_beat():
-    beats = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3, 4, 5)]
-    map_scene = {"template": "map", "beats": beats,
-                 "events": [{"beat": 1, "action": "shade"}, {"beat": 2, "action": "mark"},
-                            {"beat": 2, "action": "highlight"}, {"beat": 3, "action": "highlight"},
-                            {"beat": 4, "action": "highlight"}, {"beat": 5, "action": "highlight"}]}
-    card = {"template": "card", "beats": beats, "events": [{"beat": 1, "action": "show"}]}
+def test_effects_mark_what_the_viewer_sees_at_most_one_per_animation():
+    animations = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3, 4, 5)]
+    map_scene = {"template": "map", "animations": animations,
+                 "events": [{"animation": 1, "action": "shade"}, {"animation": 2, "action": "mark"},
+                            {"animation": 2, "action": "highlight"}, {"animation": 3, "action": "highlight"},
+                            {"animation": 4, "action": "highlight"}, {"animation": 5, "action": "highlight"}]}
+    card = {"template": "card", "animations": animations, "events": [{"animation": 1, "action": "show"}]}
     planned = sound_effect_service.build_effect_plan([{"start": 10.0, "timeline": map_scene},
                                                 {"start": 30.0, "timeline": card}])
     harness.check("the scene arrives with a whoosh, the pin drops, highlights ding at most twice", planned ==
@@ -566,7 +566,7 @@ def test_each_character_gets_a_voice_of_its_own_kind_and_none_takes_the_narrator
 
 def test_a_german_native_in_an_english_video_speaks_with_a_german_voice_defect():
     # Defect: a run spoke one language, so the German words of an English lesson were said by an English voice (a
-    # female character got `af_bella`). Fix: a character's own `language` picks its voice and the language its beats
+    # female character got `af_bella`). Fix: a character's own `language` picks its voice and the language its animations
     # are spoken in; a German man falls back to the German narrator's voice, not the English one.
     characters = [{"id": "lena", "name": "Lena", "voice": "female", "language": "de"},
                   {"id": "jonas", "name": "Jonas", "voice": "male", "language": "de"},
@@ -584,21 +584,21 @@ def test_a_german_native_in_an_english_video_speaks_with_a_german_voice_defect()
 
 
 @kokoro_voice.speak_english_with_kokoro()
-def test_a_german_native_s_beat_is_spoken_by_the_german_engine_in_an_english_scene_defect():
-    # Defect: every beat of a scene was spoken in the video's language, so a German line went to the English engine.
-    # Fix: each beat is spoken in its speaker's language, then brought to the scene's rate.
+def test_a_german_native_s_animation_is_spoken_by_the_german_engine_in_an_english_scene_defect():
+    # Defect: every animation of a scene was spoken in the video's language, so a German line went to the English engine.
+    # Fix: each animation is spoken in its speaker's language, then brought to the scene's rate.
     root = Path(tempfile.mkdtemp())
-    beats = [{"text": "In German, the word for I is short.", "cue": "a woman points at herself"},
+    animations = [{"text": "In German, the word for I is short.", "cue": "a woman points at herself"},
              {"text": "Ich bin müde.", "cue": "Lena yawns", "speaker": "lena"}]
-    timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "en", root,
+    timing = narration_service.narrate_scene({"id": "s01-a", "animations": animations}, "en", root,
                                              SceneSpeakerSpec(voices={"narrator": tts_service.find_voice("en")[1],
                                                                    "lena": "de_DE-kerstin-low"},
                                                            languages={"narrator": "en", "lena": "de"}))
-    german_beat = tts_service.speak_beat(text="Ich bin müde.", language="de", voice="de_DE-kerstin-low")
-    german_samples, german_rate = soundfile.read(german_beat)
+    german_animation = tts_service.speak_animation(text="Ich bin müde.", language="de", voice="de_DE-kerstin-low")
+    german_samples, german_rate = soundfile.read(german_animation)
     scene_rate = timing["sampleRate"]
-    lena_samples, lena_rate = soundfile.read(root / timing["beats"][1]["audio"])
-    harness.check("Lena's beat is the German engine's, at the scene's rate",
+    lena_samples, lena_rate = soundfile.read(root / timing["animations"][1]["audio"])
+    harness.check("Lena's animation is the German engine's, at the scene's rate",
                   lena_rate == scene_rate
                   and abs(len(lena_samples) / lena_rate - len(german_samples) / german_rate) < 0.02,
                   f"{len(lena_samples) / lena_rate:.3f} s vs {len(german_samples) / german_rate:.3f} s")
@@ -606,60 +606,60 @@ def test_a_german_native_s_beat_is_spoken_by_the_german_engine_in_an_english_sce
     harness.check("a line in another language than the video's is louder than the engine said it, and never clips",
                   rms(lena_samples) > 1.3 * rms(german_samples) and float(np.max(np.abs(lena_samples))) < 1.0,
                   f"{rms(lena_samples):.4f} vs {rms(german_samples):.4f}")
-    repeated = narration_service.narrate_scene({"id": "s01-b", "beats": [{**beats[1], "repeat": 2}]}, "en", root,
+    repeated = narration_service.narrate_scene({"id": "s01-b", "animations": [{**animations[1], "repeat": 2}]}, "en", root,
                                                SceneSpeakerSpec(voices={"narrator": tts_service.find_voice("en")[1],
                                                                      "lena": "de_DE-kerstin-low"},
                                                              languages={"narrator": "en", "lena": "de"}))
     once = len(lena_samples) / lena_rate
-    harness.check("a beat with `repeat: 2` is said twice with the repeat pause between, all inside its beat",
-                  abs(repeated["beats"][0]["seconds"] - (2 * once + config.settings.narration.repeat_gap_s)) < 0.02,
-                  f"{repeated['beats'][0]['seconds']} vs {2 * once + config.settings.narration.repeat_gap_s:.3f}")
+    harness.check("an animation with `repeat: 2` is said twice with the repeat pause between, all inside its animation",
+                  abs(repeated["animations"][0]["seconds"] - (2 * once + config.settings.narration.repeat_gap_s)) < 0.02,
+                  f"{repeated['animations'][0]['seconds']} vs {2 * once + config.settings.narration.repeat_gap_s:.3f}")
 
 
 @kokoro_voice.speak_english_with_kokoro()
-def test_a_worked_step_s_hold_is_quiet_after_its_words_inside_its_beat():
-    # The owner, on a maths video: "Human need time to process steps ... slow a bit after it, like pause". A beat's
-    # `hold` adds that many seconds of quiet after its words, inside the beat, so the step stays on screen untalked over.
+def test_a_worked_step_s_hold_is_quiet_after_its_words_inside_its_animation():
+    # The owner, on a maths video: "Human need time to process steps ... slow a bit after it, like pause". An animation's
+    # `hold` adds that many seconds of quiet after its words, inside the animation, so the step stays on screen untalked over.
     root = Path(tempfile.mkdtemp())
-    beat = {"text": "Next, the top-right entry: one times six, plus two times eight, is twenty-two.", "cue": "writes it"}
-    plain = narration_service.narrate_scene({"id": "s01-a", "beats": [beat]}, "en", root)
-    held = narration_service.narrate_scene({"id": "s01-b", "beats": [{**beat, "hold": 1.5}]}, "en", root)
-    harness.check("a beat with `hold: 1.5` lasts its words plus 1.5 s",
-                  abs(held["beats"][0]["seconds"] - plain["beats"][0]["seconds"] - 1.5) < 0.02,
-                  f"{held['beats'][0]['seconds']} vs {plain['beats'][0]['seconds']}")
-    samples, rate = soundfile.read(root / held["beats"][0]["audio"])
+    animation = {"text": "Next, the top-right entry: one times six, plus two times eight, is twenty-two.", "cue": "writes it"}
+    plain = narration_service.narrate_scene({"id": "s01-a", "animations": [animation]}, "en", root)
+    held = narration_service.narrate_scene({"id": "s01-b", "animations": [{**animation, "hold": 1.5}]}, "en", root)
+    harness.check("an animation with `hold: 1.5` lasts its words plus 1.5 s",
+                  abs(held["animations"][0]["seconds"] - plain["animations"][0]["seconds"] - 1.5) < 0.02,
+                  f"{held['animations'][0]['seconds']} vs {plain['animations'][0]['seconds']}")
+    samples, rate = soundfile.read(root / held["animations"][0]["audio"])
     harness.check("the hold is quiet", float(np.max(np.abs(samples[-int(1.4 * rate):]))) < 1e-4)
     pace = narration_service.build_pace("en")
     harness.check("the script's length estimate counts the hold",
-                  abs(script_validator._estimate_scene_seconds([{**beat, "hold": 1.5}], pace)
-                      - script_validator._estimate_scene_seconds([beat], pace) - 1.5) < 1e-6)
+                  abs(script_validator._estimate_scene_seconds([{**animation, "hold": 1.5}], pace)
+                      - script_validator._estimate_scene_seconds([animation], pace) - 1.5) < 1e-6)
 
 
 @kokoro_voice.speak_english_with_kokoro()
-def test_a_scene_is_spoken_beat_by_beat_with_measured_times():
+def test_a_scene_is_spoken_animation_by_animation_with_measured_times():
     root = Path(tempfile.mkdtemp())
-    beats = [{"text": "Orders wait in a line.", "cue": "a row"}, {"text": "The cook takes the first one.", "cue": "a token"}]
-    timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "en", root)
-    first, second = timing["beats"]
-    harness.check("the second beat starts after the first plus the gap",
-                  abs(second["start"] - (first["end"] + config.settings.narration.beat_gap_s)) < 0.002,
-                  str(timing["beats"]))
+    animations = [{"text": "Orders wait in a line.", "cue": "a row"}, {"text": "The cook takes the first one.", "cue": "a token"}]
+    timing = narration_service.narrate_scene({"id": "s01-a", "animations": animations}, "en", root)
+    first, second = timing["animations"]
+    harness.check("the second animation starts after the first plus the gap",
+                  abs(second["start"] - (first["end"] + config.settings.narration.animation_gap_s)) < 0.002,
+                  str(timing["animations"]))
     samples, rate = soundfile.read(root / timing["audio"])
     harness.check("the scene lasts exactly its audio", abs(len(samples) / rate - timing["duration"]) < 0.002,
                   f"{len(samples) / rate} vs {timing['duration']}")
-    harness.check("a second run reuses the cached beat", tts_service.speak_beat(beats[0]["text"], "en").is_file())
+    harness.check("a second run reuses the cached animation", tts_service.speak_animation(animations[0]["text"], "en").is_file())
 
 
-def test_a_beat_s_text_is_cut_at_the_first_place_its_whole_term_is_written():
+def test_an_animation_s_text_is_cut_at_the_first_place_its_whole_term_is_written():
     pieces = spoken_term_utils.split_at_term(text="And the name is... crema.", term="crema")
-    harness.check("the term ends the beat with its full stop",
+    harness.check("the term ends the animation with its full stop",
                   pieces == TermSplitResult(lead_in="And the name is...", term="crema.", rest=""), str(pieces))
     pieces = spoken_term_utils.split_at_term(text="We call it crema, and it sits on top.", term="crema")
     harness.check("words after the term are the rest",
                   pieces == TermSplitResult(lead_in="We call it", term="crema,", rest="and it sits on top."),
                   str(pieces))
     pieces = spoken_term_utils.split_at_term(text="Crema! It sits on top.", term="Crema")
-    harness.check("a term that opens the beat has nothing before it",
+    harness.check("a term that opens the animation has nothing before it",
                   pieces == TermSplitResult(lead_in="", term="Crema!", rest="It sits on top."), str(pieces))
     harness.check("a term that is only part of a word is not found",
                   spoken_term_utils.split_at_term(text="The cremator is hot.", term="crema") is None)
@@ -674,22 +674,22 @@ def _read_samples(path: Path) -> np.ndarray:
 
 def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect():
     # Defect: the German term voice (Kerstin, 16000 Hz) is not recorded at the narrator's rate (Thorsten, 22050 Hz), so
-    # every German beat that named a term was refused ("came back at 16000 Hz, not 22050 Hz") and the run stopped; a
-    # German character in Kerstin's voice failed the same way. Fix: pieces and beats are resampled to the voice's rate.
+    # every German animation that named a term was refused ("came back at 16000 Hz, not 22050 Hz") and the run stopped; a
+    # German character in Kerstin's voice failed the same way. Fix: pieces and animations are resampled to the voice's rate.
     root = Path(tempfile.mkdtemp())
-    beats = [{"text": "Die Stadt plant ihr Geld.", "cue": "ein Rathaus"},
+    animations = [{"text": "Die Stadt plant ihr Geld.", "cue": "ein Rathaus"},
              {"text": "Dieser Plan heißt... Haushaltsplan.", "cue": "ein Plan", "term": "Haushaltsplan"},
              {"text": "Ich suche einen Kitaplatz.", "cue": "eine Mutter", "speaker": "lena"}]
-    timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "de", root,
+    timing = narration_service.narrate_scene({"id": "s01-a", "animations": animations}, "de", root,
                                              SceneSpeakerSpec(voices={"narrator": tts_service.find_voice("de")[1],
                                                                    "lena": "de_DE-kerstin-low"}))
-    narrator_rate = soundfile.info(tts_service.speak_beat("Die Stadt plant ihr Geld.", "de")).samplerate
+    narrator_rate = soundfile.info(tts_service.speak_animation("Die Stadt plant ihr Geld.", "de")).samplerate
     harness.check("the scene is narrated at the narrator's rate", timing["sampleRate"] == narrator_rate,
                   str(timing["sampleRate"]))
-    harness.check("every beat's file is at that rate",
-                  all(soundfile.info(root / beat["audio"]).samplerate == narrator_rate for beat in timing["beats"]))
+    harness.check("every animation's file is at that rate",
+                  all(soundfile.info(root / animation["audio"]).samplerate == narrator_rate for animation in timing["animations"]))
     # a scene that opens on the character's line is still at the narrator's rate
-    first_by_lena = narration_service.narrate_scene({"id": "s02-a", "beats": [beats[2], beats[0]]}, "de", root,
+    first_by_lena = narration_service.narrate_scene({"id": "s02-a", "animations": [animations[2], animations[0]]}, "de", root,
                                                     SceneSpeakerSpec(voices={"narrator": tts_service.find_voice("de")[1],
                                                                           "lena": "de_DE-kerstin-low"}))
     harness.check("a scene opened by another voice is at the narrator's rate",
@@ -697,81 +697,81 @@ def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect(
 
 
 @kokoro_voice.speak_english_with_kokoro()
-def test_a_beat_s_new_term_is_spoken_apart_with_the_effect_and_joined_into_the_beat():
+def test_an_animation_s_new_term_is_spoken_apart_with_the_effect_and_joined_into_the_animation():
     root = Path(tempfile.mkdtemp())
-    beats = [{"text": "The foam keeps the coffee warm.", "cue": "a cup"},
+    animations = [{"text": "The foam keeps the coffee warm.", "cue": "a cup"},
              {"text": "And the name is... crema.", "cue": "the foam is lit", "term": "crema"},
              {"text": "We call it crema, and it sits on top.", "cue": "the foam", "term": "crema"}]
-    timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "en", root)
-    plain_beat, term_beat, middle_term_beat = (_read_samples(root / beat["audio"]) for beat in timing["beats"])
+    timing = narration_service.narrate_scene({"id": "s01-a", "animations": animations}, "en", root)
+    plain_animation, term_animation, middle_term_animation = (_read_samples(root / animation["audio"]) for animation in timing["animations"])
     rate = timing["sampleRate"]
 
-    # 1. a beat with no term is the voice's own WAV, sample for sample
-    harness.check("a beat with no term is spoken as one piece, unchanged",
-                  np.array_equal(plain_beat, _read_samples(tts_service.speak_beat(beats[0]["text"], "en"))))
+    # 1. an animation with no term is the voice's own WAV, sample for sample
+    harness.check("an animation with no term is spoken as one piece, unchanged",
+                  np.array_equal(plain_animation, _read_samples(tts_service.speak_animation(animations[0]["text"], "en"))))
 
-    # 2. the term's piece is the word in the term voice through the effect, and it ends the beat. Defect: the owner
+    # 2. the term's piece is the word in the term voice through the effect, and it ends the animation. Defect: the owner
     #    heard the term in the narrator's own voice, right after fast words and a short pause: "start fast, then slow,
     #    then pause, then the terminology ... different voices, not always the same female". Fix: the term voice is
     #    of the other sex, the lead-in slows at its end, and the pause is 0.8 s.
     term_voice = tts_service.find_term_voice("en", None)
     harness.check("the term is said in another voice than the narrator's",
                   term_voice != tts_service.find_voice("en")[1], str(term_voice))
-    plain_term = _read_samples(tts_service.speak_beat("crema.", "en", voice=term_voice))
+    plain_term = _read_samples(tts_service.speak_animation("crema.", "en", voice=term_voice))
     effected_term = _read_samples(tts_service.speak_term("crema.", "en", voice=term_voice))
     harness.check("the effect changes the term's sound",
                   len(effected_term) != len(plain_term) or not np.array_equal(effected_term, plain_term))
-    harness.check("the effected term keeps the beat's sample rate",
+    harness.check("the effected term keeps the animation's sample rate",
                   soundfile.info(tts_service.speak_term("crema.", "en", voice=term_voice)).samplerate == rate)
-    harness.check("the beat ends with the effected term", np.array_equal(term_beat[-len(effected_term):], effected_term))
+    harness.check("the animation ends with the effected term", np.array_equal(term_animation[-len(effected_term):], effected_term))
 
-    # 3. the beat is its pieces joined, the term set apart by the pause, and its measured time is that length
-    plain_lead_in = _read_samples(tts_service.speak_beat("And the name is...", "en"))
+    # 3. the animation is its pieces joined, the term set apart by the pause, and its measured time is that length
+    plain_lead_in = _read_samples(tts_service.speak_animation("And the name is...", "en"))
     lead_in = _read_samples(tts_service.speak_lead_in("And the name is...", "en"))
     harness.check("the words before the term slow down at their end", len(lead_in) > len(plain_lead_in),
                   f"{len(lead_in)} vs {len(plain_lead_in)}")
     harness.check("the pause before the term is long enough to hear", narration_service.TERM_PAUSE_S >= 0.8)
     pause = int(round(narration_service.TERM_PAUSE_S * rate))
-    harness.check("the beat is the lead-in, the pause and the term, end to end",
-                  len(term_beat) == len(lead_in) + pause + len(effected_term),
-                  f"{len(term_beat)} vs {len(lead_in)} + {pause} + {len(effected_term)}")
-    harness.check("the beat starts with the lead-in", np.array_equal(term_beat[:len(lead_in)], lead_in))
-    term_timing = timing["beats"][1]
-    harness.check("the beat's measured time is its joined length",
-                  abs(term_timing["seconds"] - len(term_beat) / rate) < 0.002, str(term_timing))
+    harness.check("the animation is the lead-in, the pause and the term, end to end",
+                  len(term_animation) == len(lead_in) + pause + len(effected_term),
+                  f"{len(term_animation)} vs {len(lead_in)} + {pause} + {len(effected_term)}")
+    harness.check("the animation starts with the lead-in", np.array_equal(term_animation[:len(lead_in)], lead_in))
+    term_timing = timing["animations"][1]
+    harness.check("the animation's measured time is its joined length",
+                  abs(term_timing["seconds"] - len(term_animation) / rate) < 0.002, str(term_timing))
 
     # 4. words after the term are a third piece, spoken right after it
-    rest = _read_samples(tts_service.speak_beat("and it sits on top.", "en"))
+    rest = _read_samples(tts_service.speak_animation("and it sits on top.", "en"))
     middle_lead_in = _read_samples(tts_service.speak_lead_in("We call it", "en"))
     middle_term = _read_samples(tts_service.speak_term("crema,", "en", voice=term_voice))
     harness.check("a term inside a sentence is followed by the rest of it",
-                  len(middle_term_beat) == len(middle_lead_in) + pause + len(middle_term) + len(rest)
-                  and np.array_equal(middle_term_beat[-len(rest):], rest), f"{len(middle_term_beat)}")
+                  len(middle_term_animation) == len(middle_lead_in) + pause + len(middle_term) + len(rest)
+                  and np.array_equal(middle_term_animation[-len(rest):], rest), f"{len(middle_term_animation)}")
 
     # 5. every later time stays exact
     samples, scene_rate = soundfile.read(root / timing["audio"])
     harness.check("the scene lasts exactly its audio", abs(len(samples) / scene_rate - timing["duration"]) < 0.002)
-    harness.check("the third beat starts after the second plus the gap",
-                  abs(timing["beats"][2]["start"] - (term_timing["end"] + config.settings.narration.beat_gap_s)) < 0.002,
-                  str(timing["beats"]))
+    harness.check("the third animation starts after the second plus the gap",
+                  abs(timing["animations"][2]["start"] - (term_timing["end"] + config.settings.narration.animation_gap_s)) < 0.002,
+                  str(timing["animations"]))
 
 
 @kokoro_voice.speak_english_with_kokoro()
 def test_a_question_is_heard_apart_from_its_answer_and_the_video_opens_on_silence_defect():
     # Defect: the owner could not tell a question from its answer, nor one part from the next, and the video "started
-    # too quickly": beats were 0.25 s apart, a question too, and the first word came with the first frame.
+    # too quickly": animations were 0.25 s apart, a question too, and the first word came with the first frame.
     root = Path(tempfile.mkdtemp())
     narration = config.settings.narration
-    beats = [{"text": "Which cup is coldest?", "cue": "cups"}, {"text": "The one by the window.", "cue": "a cup"},
+    animations = [{"text": "Which cup is coldest?", "cue": "cups"}, {"text": "The one by the window.", "cue": "a cup"},
              {"text": "It cools first.", "cue": "steam"}]
-    timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "en", root, lead_in_s=narration.lead_in_s)
-    first, second, third = timing["beats"]
+    timing = narration_service.narrate_scene({"id": "s01-a", "animations": animations}, "en", root, lead_in_s=narration.lead_in_s)
+    first, second, third = timing["animations"]
     harness.check("the first word comes after the lead-in", abs(first["start"] - narration.lead_in_s) < 0.002,
                   str(first))
     harness.check("an answer starts after the longer question pause",
-                  abs(second["start"] - (first["end"] + narration.question_gap_s)) < 0.002, str(timing["beats"]))
-    harness.check("a plain beat follows after the plain gap",
-                  abs(third["start"] - (second["end"] + narration.beat_gap_s)) < 0.002, str(timing["beats"]))
+                  abs(second["start"] - (first["end"] + narration.question_gap_s)) < 0.002, str(timing["animations"]))
+    harness.check("a plain animation follows after the plain gap",
+                  abs(third["start"] - (second["end"] + narration.animation_gap_s)) < 0.002, str(timing["animations"]))
     samples, rate = soundfile.read(root / timing["audio"])
     harness.check("the scene lasts exactly its audio, lead-in included",
                   abs(len(samples) / rate - timing["duration"]) < 0.002, f"{len(samples) / rate} vs {timing['duration']}")
@@ -784,21 +784,21 @@ def _make_clip(path: Path,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", str(path)], check=True)
 
 
-def test_the_final_critics_first_still_of_a_scene_is_its_opening_not_its_first_beats_end_defect():
-    # Defect: the final critic's "first still" of a scene was cut at the end of its first beat, so it reported a scene
+def test_the_final_critics_first_still_of_a_scene_is_its_opening_not_its_first_animations_end_defect():
+    # Defect: the final critic's "first still" of a scene was cut at the end of its first animation, so it reported a scene
     # opening on a finished search that the viewer sees only seconds later. Fix: it is cut a moment after the scene
-    # starts, once its first event has played; a first beat shorter than that keeps its end.
+    # starts, once its first event has played; a first animation shorter than that keeps its end.
     root = Path(tempfile.mkdtemp())
     _make_clip(path=root / "clip.mp4", seconds=4.0)
-    timing = {"scenes": [{"slug": "s01-a", "beats": [{"start": 0.0, "end": 3.5, "text": "one"}]},
-                         {"slug": "s02-b", "beats": [{"start": 0.0, "end": 3.5, "text": "two"}]},
-                         {"slug": "s03-c", "beats": [{"start": 0.0, "end": 0.6, "text": "three"}]}]}
+    timing = {"scenes": [{"slug": "s01-a", "animations": [{"start": 0.0, "end": 3.5, "text": "one"}]},
+                         {"slug": "s02-b", "animations": [{"start": 0.0, "end": 3.5, "text": "two"}]},
+                         {"slug": "s03-c", "animations": [{"start": 0.0, "end": 0.6, "text": "three"}]}]}
     clips = [{"slug": slug, "path": str(root / "clip.mp4"), "isFallback": False} for slug in ("s01-a", "s02-b", "s03-c")]
     cuts = final_review_service.build_cuts(clips=clips, timing=timing, cut_dir=root / "cuts")
     names = [(Path(cut["before_still"]).name, Path(cut["after_still"]).name) for cut in cuts]
     opening = f"t{final_review_service.FIRST_STILL_S:07.2f}.png"
-    harness.check("the scene before a cut shows its last beat's end; the scene after it, its opening; a short first "
-                  "beat its end", names == [("t0003.35.png", opening), ("t0003.35.png", "t0000.45.png")], str(names))
+    harness.check("the scene before a cut shows its last animation's end; the scene after it, its opening; a short first "
+                  "animation its end", names == [("t0003.35.png", opening), ("t0003.35.png", "t0000.45.png")], str(names))
 
 
 def test_the_final_critic_sees_the_middle_of_long_scenes_and_whether_a_presenter_was_asked_for_defect():
@@ -809,9 +809,9 @@ def test_the_final_critic_sees_the_middle_of_long_scenes_and_whether_a_presenter
     root = Path(tempfile.mkdtemp())
     _make_clip(path=root / "short.mp4", seconds=4.0)
     _make_clip(path=root / "long.mp4", seconds=60.0)
-    timing = {"scenes": [{"slug": "s01-a", "beats": [{"start": 0.0, "end": 12.4, "text": "one"}]},
-                         {"slug": "s02-b", "beats": [{"start": 0.0, "end": 59.0, "text": "two"}]},
-                         {"slug": "s03-c", "beats": [{"start": 0.0, "end": 3.5, "text": "three"}]}]}
+    timing = {"scenes": [{"slug": "s01-a", "animations": [{"start": 0.0, "end": 12.4, "text": "one"}]},
+                         {"slug": "s02-b", "animations": [{"start": 0.0, "end": 59.0, "text": "two"}]},
+                         {"slug": "s03-c", "animations": [{"start": 0.0, "end": 3.5, "text": "three"}]}]}
     clips = [{"slug": "s01-a", "path": str(root / "long.mp4"), "isFallback": False},
              {"slug": "s02-b", "path": str(root / "long.mp4"), "isFallback": False},
              {"slug": "s03-c", "path": str(root / "short.mp4"), "isFallback": True}]
@@ -846,7 +846,7 @@ def test_two_clips_are_joined_under_their_narration_frame_exact():
         audio_dir.mkdir(parents=True)
         soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * (seconds - 0.01)), dtype=np.float32), 24000)
         scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
-                       "beats": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
+                       "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
     result = video_assembly_service.assemble_video(clips, {"language": "en", "scenes": scenes}, root, root / "out.mp4",
                                                    AssemblySettings(is_burning_captions=False))
@@ -891,11 +891,11 @@ def test_hiding_a_log_row_also_hides_the_cells_appended_to_it_defect():
     spec = {"template": "log", "header": "Two lines",
             "log": {"rows": [{"id": "p1", "label": "Line 1", "cells": ["0"]}, {"id": "p2", "label": "Line 2", "cells": ["1"]}],
                     "actors": [], "pointers": []},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["p1", "p2"]}]},
-                      {"beat": 2, "events": [{"action": "append", "row": "p2", "label": "rec B"}]},
-                      {"beat": 3, "events": [{"action": "hide", "targets": ["p2"]}]}]}
-    beats = [{"index": index, "start": 1.2 * (index - 1), "end": 1.2 * index - 0.2} for index in (1, 2, 3)]
-    scene = {"slug": "s01-rows", "duration": 3.8, "beats": beats}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["p1", "p2"]}]},
+                      {"animation": 2, "events": [{"action": "append", "row": "p2", "label": "rec B"}]},
+                      {"animation": 3, "events": [{"action": "hide", "targets": ["p2"]}]}]}
+    animations = [{"index": index, "start": 1.2 * (index - 1), "end": 1.2 * index - 0.2} for index in (1, 2, 3)]
+    scene = {"slug": "s01-rows", "duration": 3.8, "animations": animations}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -912,11 +912,11 @@ def test_a_token_sent_along_an_arrow_not_drawn_yet_draws_the_arrow_first_defect(
     # Defect: a diagram `send` along an arrow no `connect` had drawn moved the token over empty space; the reviewer
     # refused it ("no arrow joins the two boxes"). Fix: the send draws the arrow first, as a message chart's send does.
     spec = {"template": "diagram", "header": "A hop", "diagram_source": "flowchart LR\n  A[Writer] -->|order| B[Reader]",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["A", "B"]}]},
-                      {"beat": 2, "events": [{"action": "send", "from": "A", "to": "B", "label": "x"}]}]}
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["A", "B"]}]},
+                      {"animation": 2, "events": [{"action": "send", "from": "A", "to": "B", "label": "x"}]}]}
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-hop", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-hop", "duration": 3.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -934,10 +934,10 @@ def test_a_kinetic_text_phrase_measures_as_tall_as_its_words_not_its_box_defect(
     # 64 to 128 px, so the scene was always refused as text too small. Fix: a text measures by the smallest words in it.
     spec = {"template": "kinetic_text", "header": "Big words",
             "web_data": {"phrases": [{"id": "p1", "text": "Every record is **copied** to *three* brokers"}]},
-            "beats": [{"beat": 1, "events": [{"action": "say", "targets": ["p1"]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.8}]
+            "animations": [{"animation": 1, "events": [{"action": "say", "targets": ["p1"]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.8}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-big", "duration": 2.0, "beats": beats},
+                                                                 {"slug": "s01-big", "duration": 2.0, "animations": animations},
                                                                  (1920, 1080), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -955,20 +955,20 @@ NAMED_PERSON = {"template": "motion", "header": "Why Agree First?",
                 "web_data": {"look": "clean", "moves": [],
                              "objects": [{"id": "cleo", "src": str(PERSON_PICTURE), "width": 260, "height": 520,
                                           "x": 480, "y": 700, "label": "Client"}]},
-                "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["cleo"]}]}]}
+                "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["cleo"]}]}]}
 HEADED_BULLETS = {"template": "bullets", "header": "The Handshake in Three Steps",
                   "bullets": [{"id": "syn", "text": "SYN: the client sends its sequence number"}],
-                  "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["syn"]}]}]}
+                  "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["syn"]}]}]}
 
 
 def _render_full_size(spec: dict,
                       slug: str,
                       canvas: tuple[int, int] = (1920, 1080)) -> Path:
-    """Render a one-beat scene at `canvas` and give me its folder; its closing fade starts at 2.0 s, after the beat."""
+    """Render a one-animation scene at `canvas` and give me its folder; its closing fade starts at 2.0 s, after the animation."""
 
-    beats = [{"index": 1, "start": 0.0, "end": 1.3}]
+    animations = [{"index": 1, "start": 0.0, "end": 1.3}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": slug, "duration": 2.5, "beats": beats},
+                                                                 {"slug": slug, "duration": 2.5, "animations": animations},
                                                                  canvas, 15)
     harness.check(f"{slug} compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -985,7 +985,7 @@ def test_a_subtitle_wider_than_its_short_title_stays_inside_the_frame_defect():
     # as one block, so a wide subtitle moves the block left.
     spec = {"template": "title", "header": "Intro",
             "title_card": {"title": "Binary search", "subtitle": "Find one number in a sorted array, in a few looks"},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-wide-subtitle")
     subtitle = _find_last_text_box(scene_dir=scene_dir, text_id="subtitle")
     title = _find_last_text_box(scene_dir=scene_dir, text_id="title")
@@ -1002,7 +1002,7 @@ def test_a_tall_title_card_wraps_its_title_and_subtitle_inside_the_frame_defect(
     # the subtitle wrap at the frame's own content width.
     spec = {"template": "title", "header": "Intro",
             "title_card": {"title": "The Busy Kitchen at Noon", "subtitle": "How four cooks share one small stove top"},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title", "rule", "subtitle"]}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-tall-title", canvas=(1080, 1040))
     subtitle = _find_last_text_box(scene_dir=scene_dir, text_id="subtitle")
     title = _find_last_text_box(scene_dir=scene_dir, text_id="title")
@@ -1028,7 +1028,7 @@ def test_a_tall_picture_scene_stands_its_photo_over_full_size_points_defect():
                     {"id": "p1", "text": "Warm wet air rises fast"},
                     {"id": "p2", "text": "It cools and forms tall clouds"},
                     {"id": "p3", "text": "Ice inside them makes lightning"}]},
-                "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["photo", "p1", "p2", "p3"]}]}]}
+                "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["photo", "p1", "p2", "p3"]}]}]}
         scene_dir = _render_full_size(spec=spec, slug="s01-tall-picture", canvas=(1080, 1040))
     finally:
         image_search_service.find_picture = original_find_picture
@@ -1050,7 +1050,7 @@ def test_an_agenda_of_two_stops_is_two_numbered_cards_that_fill_the_tall_screen(
     # stops are drawn as two big numbered cards, one above the other, across the content area's whole width.
     spec = {"template": "agenda", "header": "Two parts",
             "web_data": {"look": "metro", "stops": [{"label": "Rising prices"}, {"label": "Protecting value"}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1], "at": 0.6}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1], "at": 0.6}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s02-two-parts",
                                   canvas=video_format_service.read_scene_canvas("shorts", "video"))
     first = _find_last_text_box(scene_dir=scene_dir, text_id="stop:1")
@@ -1072,7 +1072,7 @@ def test_a_tall_myth_card_spans_the_screen_with_its_stamp_clear_of_the_claim_def
     spec = {"template": "text_card", "header": "Myth",
             "web_data": {"kind": "myth_fact", "claim": "Incognito mode hides you from your internet provider.",
                          "fact": "It only keeps history off your own device."},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "stamp", "at": 0.5}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "stamp", "at": 0.5}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-tall-myth",
                                   canvas=video_format_service.read_scene_canvas("shorts", "video"))
     claim = _find_last_text_box(scene_dir=scene_dir, text_id="claim")
@@ -1090,7 +1090,7 @@ def test_a_tiny_bar_beside_a_huge_one_is_a_visible_bar_under_its_value_defect():
             "bar_chart": {"bars": [{"id": "linear", "label": "Linear", "amount": 1000000},
                                    {"id": "binary", "label": "Binary", "amount": 20},
                                    {"id": "hash", "label": "Hash", "amount": 1}]},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["linear", "binary", "hash"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["linear", "binary", "hash"]}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-tiny-bars")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.6", "-i", str(scene_dir / "video.mp4"), "-frames:v", "1",
                     str(scene_dir / "frame.png")], check=True)
@@ -1117,7 +1117,7 @@ def test_a_log_row_holds_twenty_numbers_readably_defect():
                 "log": {"rows": [{"id": "r", "label": "Sorted", "cells": numbers}], "actors": actors,
                         "pointers": [{"id": "lo", "label": "low", "row": "r", "index": 0},
                                      {"id": "hi", "label": "high", "row": "r", "index": 19}]},
-                "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["r", "lo", "hi", *[a["id"] for a in actors]]}]}]}
+                "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["r", "lo", "hi", *[a["id"] for a in actors]]}]}]}
         scene_dir = _render_full_size(spec=spec, slug=f"s01-log-{len(actors)}-actors")
         report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
         harness.check(f"20 cells with {len(actors)} actor(s): every number readable and inside the frame",
@@ -1126,7 +1126,7 @@ def test_a_log_row_holds_twenty_numbers_readably_defect():
 
 def _find_last_text_box(scene_dir: Path,
                         text_id: str) -> list[float]:
-    """Give me a text's box, [left, top, right, bottom] in pixels, at the scene's last beat end."""
+    """Give me a text's box, [left, top, right, bottom] in pixels, at the scene's last animation end."""
 
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     boxes = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"]}
@@ -1210,10 +1210,10 @@ def test_a_web_template_writes_numbers_the_way_the_videos_language_does_defect()
     # and "399.045". Fix: the timeline carries the run's language and the page kit formats numbers in it.
     spec = {"template": "heat_map", "header": "Sıcaklık",
             "web_data": {"rows": ["Antakya"], "columns": ["Oca", "Tem"], "values": [[8.5, 1250.5]], "unit": ""},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.8}]
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.8}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-heat", "duration": 2.0, "beats": beats},
+                                                                 {"slug": "s01-heat", "duration": 2.0, "animations": animations},
                                                                  (1920, 1080), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     timeline["language"] = "tr"
@@ -1279,17 +1279,17 @@ def test_a_scene_keeps_its_cached_clip_when_another_templates_page_or_a_contract
         scene_build_service.WEB_RENDERER_DIR = old_dir
 
 
-def test_a_caption_leaves_with_its_beat_unless_the_next_beat_brings_one_defect():
-    # Defect: a caption stayed on screen through the later beats, under narration it no longer matched. Fix: a beat with
+def test_a_caption_leaves_with_its_animation_unless_the_next_animation_brings_one_defect():
+    # Defect: a caption stayed on screen through the later animations, under narration it no longer matched. Fix: an animation with
     # no caption of its own clears the one before.
     spec = {"template": "bullets", "header": "Captions", "bullets": [{"id": "a", "text": "One"}, {"id": "b", "text": "Two"}],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["a"]}, {"action": "caption", "text": "first"}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["b"]}]},
-                      {"beat": 3, "events": [{"action": "caption", "text": "third"}]},
-                      {"beat": 4, "events": []}]}
-    beats = [{"index": index, "start": 1.2 * (index - 1), "end": 1.2 * index - 0.2} for index in (1, 2, 3, 4)]
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["a"]}, {"action": "caption", "text": "first"}]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["b"]}]},
+                      {"animation": 3, "events": [{"action": "caption", "text": "third"}]},
+                      {"animation": 4, "events": []}]}
+    animations = [{"index": index, "start": 1.2 * (index - 1), "end": 1.2 * index - 0.2} for index in (1, 2, 3, 4)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-captions", "duration": 5.0, "beats": beats},
+                                                                 {"slug": "s01-captions", "duration": 5.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -1298,7 +1298,7 @@ def test_a_caption_leaves_with_its_beat_unless_the_next_beat_brings_one_defect()
     harness.check("rendered", rendered["ok"], rendered["error"])
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     shown = [[text["text"] for text in snapshot["texts"] if text["id"] == "caption"] for snapshot in layout["snapshots"]]
-    harness.check("each caption is on screen in its own beat only", shown == [["first"], [], ["third"], []], str(shown))
+    harness.check("each caption is on screen in its own animation only", shown == [["first"], [], ["third"], []], str(shown))
 
 
 def _cut_caption_band(video: Path,
@@ -1313,42 +1313,42 @@ def _cut_caption_band(video: Path,
     return grey[grey.shape[0] * 8 // 9:, :]
 
 
-def test_a_beats_caption_comes_in_when_the_beat_starts_not_after_its_other_events_defect():
-    # Defect: a beat's events play one after another, so a caption written last came in after the others, and the last
-    # beat's caption stayed 2.4 s into the next beat under a picture that had moved on (a binary search's "found"
-    # pointer under "38 is bigger than 23"). Fix: a beat's caption comes in with the beat's first step.
+def test_an_animations_caption_comes_in_when_the_animation_starts_not_after_its_other_events_defect():
+    # Defect: an animation's events play one after another, so a caption written last came in after the others, and the last
+    # animation's caption stayed 2.4 s into the next animation under a picture that had moved on (a binary search's "found"
+    # pointer under "38 is bigger than 23"). Fix: an animation's caption comes in with the animation's first step.
     spec = {"template": "bullets", "header": "Captions",
             "bullets": [{"id": "a", "text": "One"}, {"id": "b", "text": "Two"}, {"id": "c", "text": "Three"}],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["a"]}, {"action": "caption", "text": "first"}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["b"]}, {"action": "highlight", "targets": ["b"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["a"]}, {"action": "caption", "text": "first"}]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["b"]}, {"action": "highlight", "targets": ["b"]},
                                              {"action": "show", "targets": ["c"]},
                                              {"action": "caption", "text": "the second caption"}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.25, "end": 6.0}]
+    animations = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.25, "end": 6.0}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s01-caption-time", "duration": 6.6,
-                                                                  "beats": beats}, (960, 540), 15)
+                                                                  "animations": animations}, (960, 540), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
     harness.check("rendered", rendered["ok"], rendered["error"])
-    end_of_beat_1, early_in_beat_2, end_of_beat_2 = (_cut_caption_band(scene_dir / "video.mp4", second)
+    end_of_animation_1, early_in_animation_2, end_of_animation_2 = (_cut_caption_band(scene_dir / "video.mp4", second)
                                                      for second in (1.9, 3.2, 5.9))
-    change_from_beat_1 = float(np.abs(early_in_beat_2 - end_of_beat_1).mean())
-    change_to_beat_2 = float(np.abs(early_in_beat_2 - end_of_beat_2).mean())
-    harness.check("1 s into beat 2 its caption already stands, the first one gone",
-                  change_from_beat_1 > 1.0 and change_to_beat_2 < 0.3,
-                  f"change from beat 1: {change_from_beat_1:.2f}, left to change: {change_to_beat_2:.2f}")
+    change_from_animation_1 = float(np.abs(early_in_animation_2 - end_of_animation_1).mean())
+    change_to_animation_2 = float(np.abs(early_in_animation_2 - end_of_animation_2).mean())
+    harness.check("1 s into animation 2 its caption already stands, the first one gone",
+                  change_from_animation_1 > 1.0 and change_to_animation_2 < 0.3,
+                  f"change from animation 1: {change_from_animation_1:.2f}, left to change: {change_to_animation_2:.2f}")
 
 
-def test_a_box_shows_a_live_value_that_changes_beat_by_beat():
+def test_a_box_shows_a_live_value_that_changes_animation_by_animation():
     spec = {"template": "diagram", "header": "Orders", "diagram_source": "flowchart LR\n  C[Cashier] --> R[Rail]",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C", "R"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["C", "R"]},
                                              {"action": "set_value", "targets": ["R"], "label": "3 orders"}]},
-                      {"beat": 2, "events": [{"action": "set_value", "targets": ["R"], "label": "4 orders"}]}]}
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+                      {"animation": 2, "events": [{"action": "set_value", "targets": ["R"], "label": "4 orders"}]}]}
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-value", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-value", "duration": 3.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -1357,23 +1357,23 @@ def test_a_box_shows_a_live_value_that_changes_beat_by_beat():
     harness.check("rendered", rendered["ok"], rendered["error"])
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     values = [[text["id"] for text in snapshot["texts"] if text["id"] == "value:R"] for snapshot in layout["snapshots"]]
-    harness.check("the badge is on screen in both beats", values == [["value:R"], ["value:R"]], str(values))
+    harness.check("the badge is on screen in both animations", values == [["value:R"], ["value:R"]], str(values))
     no_label = json.loads(json.dumps(spec))
-    del no_label["beats"][1]["events"][0]["label"]
+    del no_label["animations"][1]["events"][0]["label"]
     _, refused = timeline_compile_service.compile_timeline(VisualSpec.model_validate(no_label),
-                                                           {"slug": "s01-value", "duration": 3.0, "beats": beats},
+                                                           {"slug": "s01-value", "duration": 3.0, "animations": animations},
                                                            (480, 270), 15)
     harness.check("a set_value with no value is refused", "LABEL_TOO_LONG" in harness.codes(refused))
 
 
-def test_a_speech_bubble_belongs_to_its_beat():
+def test_a_speech_bubble_belongs_to_its_animation():
     spec = {"template": "diagram", "header": "Talk", "diagram_source": "flowchart LR\n  C[Cashier] --> R[Rail]",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C", "R"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["C", "R"]},
                                              {"action": "say", "targets": ["C"], "text": "Next, please!"}]},
-                      {"beat": 2, "events": [{"action": "highlight", "targets": ["R"]}]}]}
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+                      {"animation": 2, "events": [{"action": "highlight", "targets": ["R"]}]}]}
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-say", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-say", "duration": 3.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -1382,34 +1382,34 @@ def test_a_speech_bubble_belongs_to_its_beat():
     harness.check("rendered", rendered["ok"], rendered["error"])
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     said = [[text["id"] for text in snapshot["texts"] if text["id"] == "say:C"] for snapshot in layout["snapshots"]]
-    harness.check("the bubble is on screen in its beat only", said == [["say:C"], []], str(said))
+    harness.check("the bubble is on screen in its animation only", said == [["say:C"], []], str(said))
 
 
 def test_a_part_can_be_crossed_out_and_one_not_shown_yet_is_shown_first():
     spec = {"template": "diagram", "header": "Removed", "diagram_source": "flowchart LR\n  A[Old server] --> B[Users]",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["B"]}]},
-                      {"beat": 2, "events": [{"action": "cross_out", "targets": ["A"]}]}]}
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["B"]}]},
+                      {"animation": 2, "events": [{"action": "cross_out", "targets": ["A"]}]}]}
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-removed", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-removed", "duration": 3.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
-    beat_2 = [(event["action"], event.get("targets")) for event in timeline["events"] if event["beat"] == 2]
+    animation_2 = [(event["action"], event.get("targets")) for event in timeline["events"] if event["animation"] == 2]
     harness.check("the part not on screen is shown before it is crossed out",
-                  beat_2 == [("show", ["A"]), ("cross_out", ["A"])], str(beat_2))
+                  animation_2 == [("show", ["A"]), ("cross_out", ["A"])], str(animation_2))
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
     harness.check("rendered", rendered["ok"], rendered["error"])
 
 
-def test_many_short_events_in_one_beat_keep_the_clip_exactly_as_long_as_the_narration_defect():
-    # Defect: five events squeezed into one beat each drew one frame more than counted (Manim rounds run_time * fps
+def test_many_short_events_in_one_animation_keep_the_clip_exactly_as_long_as_the_narration_defect():
+    # Defect: five events squeezed into one animation each drew one frame more than counted (Manim rounds run_time * fps
     # up), so the clip ran 310 frames for 305 of narration and was refused as DURATION_MISMATCH.
     spec = {"template": "bullets", "header": "Many events",
             "bullets": [{"id": f"i{n}", "text": f"Point {n}"} for n in range(1, 6)],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": [f"i{n}"]} for n in range(1, 6)]}]}
-    scene = {"slug": "s01-many", "duration": 3.4, "beats": [{"index": 1, "start": 0.0, "end": 3.1}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": [f"i{n}"]} for n in range(1, 6)]}]}
+    scene = {"slug": "s01-many", "duration": 3.4, "animations": [{"index": 1, "start": 0.0, "end": 3.1}]}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 30)
     harness.check("compiles", report.ok, str(report.as_dict()))
     for event in timeline["events"]:
@@ -1429,7 +1429,7 @@ def test_a_message_charts_participant_takes_its_cast_members_colour_defect():
     # Defect: Leo was purple in every diagram and blue in the message chart: the cast's colour reached a row's actors
     # but never a chart's participants.
     spec = {"template": "sequence", "header": "Leo", "diagram_source": "sequenceDiagram\n  L->>A: mod\n  A-->>L: done",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["L", "A"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["L", "A"]}]}]}
     cast = {"L": {"label": "Leo", "shape": "box", "style": "secondary"}}
     report = ValidationReport("sequence")
     data, _ = template_data_service.build_template_data(VisualSpec.model_validate(spec), 1, report, cast)
@@ -1445,7 +1445,7 @@ def test_a_lost_message_keeps_its_label_readable_and_the_messages_fill_the_frame
     spec = {"template": "sequence", "header": "A lost SYN",
             "diagram_source": "sequenceDiagram\n  participant L as Laptop\n  participant S as Server\n"
                               "  L->>S: SYN seq=1000 (lost)\n  L->>S: SYN seq=1000 (sent again)",
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["L", "S", "m1", "m2"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["L", "S", "m1", "m2"]},
                                              {"action": "cross_out", "targets": ["m1"]}]}]}
     scene_dir = _render_full_size(spec=spec, slug="s01-lost-syn")
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
@@ -1474,8 +1474,8 @@ def test_two_writers_on_one_side_of_a_log_are_drawn_apart_defect():
             "log": {"rows": [{"id": "p1", "label": "Line 1", "cells": ["0"]}, {"id": "p2", "label": "Line 2", "cells": ["1"]}],
                     "actors": [{"id": "w1", "label": "Writer 1", "side": "left"},
                                {"id": "w2", "label": "Writer 2", "side": "left"}], "pointers": []},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["p1", "p2", "w1", "w2"]}]}]}
-    scene = {"slug": "s01-writers", "duration": 1.5, "beats": [{"index": 1, "start": 0.0, "end": 1.2}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["p1", "p2", "w1", "w2"]}]}]}
+    scene = {"slug": "s01-writers", "duration": 1.5, "animations": [{"index": 1, "start": 0.0, "end": 1.2}]}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -1494,8 +1494,8 @@ def test_a_word_with_no_tall_letters_measures_as_tall_as_one_with_them_defect():
     # capital height at the text's size and scale.
     spec = {"template": "log", "header": "Heights",
             "log": {"rows": [{"id": "p1", "label": "Line 1", "cells": ["rec", "Rec"]}], "actors": [], "pointers": []},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["p1"]}]}]}
-    scene = {"slug": "s01-heights", "duration": 1.5, "beats": [{"index": 1, "start": 0.0, "end": 1.2}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["p1"]}]}]}
+    scene = {"slug": "s01-heights", "duration": 1.5, "animations": [{"index": 1, "start": 0.0, "end": 1.2}]}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 15)
     scene_dir = Path(tempfile.mkdtemp())
     timeline_path = scene_dir / "timeline.json"
@@ -1513,10 +1513,10 @@ def test_a_pointer_label_set_by_a_move_measures_like_any_text_defect():
     spec = {"template": "log", "header": "Pointer",
             "log": {"rows": [{"id": "p1", "label": "Line 1", "cells": ["Rec", "Rec"]}], "actors": [],
                     "pointers": [{"id": "off", "label": "", "row": "p1", "index": 0}]},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["p1", "off"]}]},
-                      {"beat": 2, "events": [{"action": "move_pointer", "pointer": "off", "index": 1, "label": "Offset"}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.0}, {"index": 2, "start": 1.2, "end": 2.2}]
-    scene = {"slug": "s01-pointer", "duration": 2.5, "beats": beats}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["p1", "off"]}]},
+                      {"animation": 2, "events": [{"action": "move_pointer", "pointer": "off", "index": 1, "label": "Offset"}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.0}, {"index": 2, "start": 1.2, "end": 2.2}]
+    scene = {"slug": "s01-pointer", "duration": 2.5, "animations": animations}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 15)
     scene_dir = Path(tempfile.mkdtemp())
     timeline_path = scene_dir / "timeline.json"
@@ -1544,17 +1544,17 @@ def test_two_pointers_on_one_cell_or_side_by_side_never_draw_their_names_over_ea
                                  {"id": "high", "label": "high", "row": "nums", "index": 8},
                                  {"id": "mid", "label": "mid", "row": "nums", "index": 6}]},
             # mid comes on through its own move, as in the binary search video, never through `show`
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["nums", "low", "high"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["nums", "low", "high"]},
                                              {"action": "move_pointer", "pointer": "mid", "index": 6}]},
-                      {"beat": 2, "events": [{"action": "hide", "targets": ["low"]},
+                      {"animation": 2, "events": [{"action": "hide", "targets": ["low"]},
                                              {"action": "move_pointer", "pointer": "high", "index": 5,
                                               "label": "lo=hi"}]},
-                      {"beat": 3, "events": [{"action": "move_pointer", "pointer": "high", "index": 6,
+                      {"animation": 3, "events": [{"action": "move_pointer", "pointer": "high", "index": 6,
                                               "label": "hi"}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.0}, {"index": 2, "start": 1.2, "end": 3.0},
+    animations = [{"index": 1, "start": 0.0, "end": 1.0}, {"index": 2, "start": 1.2, "end": 3.0},
              {"index": 3, "start": 3.2, "end": 4.2}]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-pointers", "duration": 4.5, "beats": beats}, (1920, 1080), 15)
+        VisualSpec.model_validate(spec), {"slug": "s01-pointers", "duration": 4.5, "animations": animations}, (1920, 1080), 15)
     harness.check("compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
@@ -1580,8 +1580,8 @@ def test_a_long_cell_label_widens_its_cells_when_the_row_has_room_defect():
     # refused, though the row had room for wide cells. Fix: cells widen to fit their longest label when the row allows.
     spec = {"template": "log", "header": "Wide cells",
             "log": {"rows": [{"id": "p1", "label": "Line 1", "cells": ["fast data", "slow"]}], "actors": [], "pointers": []},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["p1"]}]}]}
-    scene = {"slug": "s01-wide", "duration": 1.5, "beats": [{"index": 1, "start": 0.0, "end": 1.2}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["p1"]}]}]}
+    scene = {"slug": "s01-wide", "duration": 1.5, "animations": [{"index": 1, "start": 0.0, "end": 1.2}]}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (480, 270), 15)
     scene_dir = Path(tempfile.mkdtemp())
     timeline_path = scene_dir / "timeline.json"
@@ -1659,47 +1659,47 @@ def test_a_rendered_diagrams_last_settled_frame_is_exported_full_size():
     timeline = json.loads((scene_dir / "timeline.json").read_text(encoding="utf-8"))
     rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
     harness.check("rendered", rendered["ok"], rendered["error"])
-    scene_timing = {"slug": "s01-order-path", "duration": timeline["duration"], "beats": timeline["beats"]}
+    scene_timing = {"slug": "s01-order-path", "duration": timeline["duration"], "animations": timeline["animations"]}
     output_png = scene_dir.parent / "kafka.png"
     exported = single_scene_export_service.export_still(scene_dir, scene_timing, output_png)
-    harness.check("cut from the clip as the last beat settles, before the fade",
-                  exported["source"] == "clip" and abs(exported["seconds"] - (timeline["beats"][-1]["end"] - 0.15))
+    harness.check("cut from the clip as the last animation settles, before the fade",
+                  exported["source"] == "clip" and abs(exported["seconds"] - (timeline["animations"][-1]["end"] - 0.15))
                   < 0.001, str(exported))
     harness.check("1920 x 1080 and not blank: the still check passes",
                   _judge_exported_still(exported, scene_dir.parent) == set(), str(exported))
 
 
 def test_a_web_scenes_picture_is_its_full_size_keyframe_not_the_reviewers_still():
-    # a scene folder as the web renderer and the reviewer leave it: the renderer's full-size still of each beat's
-    # settled moment, and beside it the reviewer's 960 px still of the same beat, cut 0.15 s before its end
+    # a scene folder as the web renderer and the reviewer leave it: the renderer's full-size still of each animation's
+    # settled moment, and beside it the reviewer's 960 px still of the same animation, cut 0.15 s before its end
     scene_dir = Path(tempfile.mkdtemp()) / "s01-order-path"
     keyframe_dir = scene_dir / scene_build_service.KEYFRAME_DIR
     keyframe_dir.mkdir(parents=True)
     web_template = config.WEB_TEMPLATE_NAMES[0]
     (scene_dir / "timeline.json").write_text(json.dumps({"template": web_template}), encoding="utf-8")
-    beats = [{"index": 1, "start": 0.0, "end": 2.5}, {"index": 2, "start": 2.75, "end": 5.25}]
+    animations = [{"index": 1, "start": 0.0, "end": 2.5}, {"index": 2, "start": 2.75, "end": 5.25}]
     (scene_dir / scene_validator.LAYOUT_REPORT_FILE).write_text(json.dumps(
-        {"snapshots": [{"beat": 1, "time": 2.4, "texts": []}, {"beat": 2, "time": 5.15, "texts": []}]}), encoding="utf-8")
+        {"snapshots": [{"animation": 1, "time": 2.4, "texts": []}, {"animation": 2, "time": 5.15, "texts": []}]}), encoding="utf-8")
     full = np.zeros((1080, 1920), dtype=np.uint8)
     full[400:600, 600:1300] = 230
     Image.fromarray(full).save(keyframe_dir / "t0005.15.png")
     Image.fromarray(np.full((540, 960), 120, dtype=np.uint8)).save(keyframe_dir / "t0005.10.png")
     output_png = scene_dir.parent / "picture.png"
     exported = single_scene_export_service.export_still(scene_dir, {"slug": "s01-order-path", "duration": 5.85,
-                                                                    "beats": beats}, output_png)
-    harness.check("the renderer's keyframe of the last beat is the picture",
+                                                                    "animations": animations}, output_png)
+    harness.check("the renderer's keyframe of the last animation is the picture",
                   exported["source"] == "web keyframe"
                   and output_png.read_bytes() == (keyframe_dir / "t0005.15.png").read_bytes(), str(exported))
     harness.check("and it passes the still check", _judge_exported_still(exported, scene_dir.parent) == set(),
                   str(exported))
 
 
-def test_a_silent_video_has_no_sound_and_shows_each_caption_only_while_its_beat_lasts():
+def test_a_silent_video_has_no_sound_and_shows_each_caption_only_while_its_animation_lasts():
     root = Path(tempfile.mkdtemp())
     texts = ("Orders wait in a line.", "The cook takes the first one.")
-    script = {"scenes": [{"id": f"s0{index}-a", "beats": [{"text": text, "cue": "a row"}]}
+    script = {"scenes": [{"id": f"s0{index}-a", "animations": [{"text": text, "cue": "a row"}]}
                          for index, text in enumerate(texts, start=1)]}
-    timing = beat_timing_service.time_script_without_voice(script, "en", "silent", 6.0)
+    timing = animation_timing_service.time_script_without_voice(script, "en", "silent", 6.0)
     for scene in timing["scenes"]:
         _make_clip(root / f"{scene['slug']}.mp4", round(scene["duration"] * 30) / 30, size="640x360")
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in timing["scenes"]]
@@ -1716,11 +1716,11 @@ def test_a_silent_video_has_no_sound_and_shows_each_caption_only_while_its_beat_
                   .exists())
     harness.check("as long as its clips", abs(facts["duration"] - result["totalSeconds"]) < 0.05, str(facts))
     harness.check("the subtitle file is written beside it", (root / "silent.srt").read_text(encoding="utf-8").count("-->") == 2)
-    first_beat = timing["scenes"][0]["beats"][0]
-    during, gap = media_probe_service.extract_frames(root / "silent.mp4", [first_beat["end"] - 0.3,
+    first_animation = timing["scenes"][0]["animations"][0]
+    during, gap = media_probe_service.extract_frames(root / "silent.mp4", [first_animation["end"] - 0.3,
                                                                           timing["scenes"][0]["duration"] - 0.1],
                                                      root / "frames", width=640)
-    harness.check("the caption is on the picture while its beat lasts", _count_bright_pixels(during) > 50,
+    harness.check("the caption is on the picture while its animation lasts", _count_bright_pixels(during) > 50,
                   str(_count_bright_pixels(during)))
     harness.check("and gone in the pause after it", _count_bright_pixels(gap) == 0, str(_count_bright_pixels(gap)))
 
@@ -1731,9 +1731,9 @@ def test_a_shorts_video_is_a_tall_canvas_with_the_scene_in_the_middle_and_its_ca
     # in the middle of a tall canvas, over a blurred copy of itself, and burns the captions into the part no feed covers.
     root = Path(tempfile.mkdtemp())
     texts = ("Orders wait in a line.", "The cook takes the first one.")
-    script = {"scenes": [{"id": f"s0{index}-a", "beats": [{"text": text, "cue": "a row"}]}
+    script = {"scenes": [{"id": f"s0{index}-a", "animations": [{"text": text, "cue": "a row"}]}
                          for index, text in enumerate(texts, start=1)]}
-    timing = beat_timing_service.time_script_without_voice(script, "en", "silent", 6.0)
+    timing = animation_timing_service.time_script_without_voice(script, "en", "silent", 6.0)
     for scene in timing["scenes"]:
         _make_clip(root / f"{scene['slug']}.mp4", round(scene["duration"] * 30) / 30, size="640x360")
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in timing["scenes"]]
@@ -1757,8 +1757,8 @@ def test_a_shorts_video_is_a_tall_canvas_with_the_scene_in_the_middle_and_its_ca
                   str(facts["video"]))
     harness.check("the scene sits between the margins the feeds cover", 80 <= scene_top <= 640 - 140 - 202,
                   str(scene_top))
-    first_beat = timing["scenes"][0]["beats"][0]
-    during, = media_probe_service.extract_frames(root / "tall.mp4", [first_beat["end"] - 0.3], root / "frames",
+    first_animation = timing["scenes"][0]["animations"][0]
+    during, = media_probe_service.extract_frames(root / "tall.mp4", [first_animation["end"] - 0.3], root / "frames",
                                                  width=360)
     pixels = np.asarray(Image.open(during).convert("L"))
     # Defect: the caption band grew up from the bottom margin into the scene and covered a chart's last rows. Fix: it
@@ -1778,8 +1778,8 @@ def test_a_shorts_video_keeps_the_agenda_route_at_the_top_with_a_marker_that_mov
     root = Path(tempfile.mkdtemp())
     texts = ("The intro.", "The agenda.", "First part.", "Second part.", "Third part.")
     slugs = ("s01-intro", "s02-agenda", "s03-a", "s04-b", "s05-c")
-    script = {"scenes": [{"id": slug, "beats": [{"text": text, "cue": "a row"}]} for slug, text in zip(slugs, texts)]}
-    timing = beat_timing_service.time_script_without_voice(script, "en", "silent", 20.0)
+    script = {"scenes": [{"id": slug, "animations": [{"text": text, "cue": "a row"}]} for slug, text in zip(slugs, texts)]}
+    timing = animation_timing_service.time_script_without_voice(script, "en", "silent", 20.0)
     for scene in timing["scenes"]:
         _make_clip(root / f"{scene['slug']}.mp4", round(scene["duration"] * 30) / 30, size="640x360")
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in timing["scenes"]]

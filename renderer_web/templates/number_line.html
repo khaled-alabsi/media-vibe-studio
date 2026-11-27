@@ -152,8 +152,8 @@
     const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
     const isWhole = (value) => Math.abs(value - Math.round(value)) < FLOAT_EPSILON;
     const keyOf = (axisId, value) => `${axisId}:${Math.round(value * 1e6)}`;
-    const beatSpan = (event) => kit.findEventSpan(timeline, event);
-    const fit = (wanted, event, share = 0.9) => Math.max(0.25, Math.min(kit.readEventSeconds(event, wanted), beatSpan(event) * share));
+    const animationSpan = (event) => kit.findEventSpan(timeline, event);
+    const fit = (wanted, event, share = 0.9) => Math.max(0.25, Math.min(kit.readEventSeconds(event, wanted), animationSpan(event) * share));
 
     // 1. The lines: the main one from `range`, and one more for every zoom, each beside the one it opens.
     if (!Array.isArray(data.range) || data.range.length !== 2 || !(data.range[0] < data.range[1])) {
@@ -1078,7 +1078,7 @@
       } else if (event.action === "mark") {
         targetList.forEach((pointId, index) => markPoint(pointId, start + index * kit.readEventStep(event, 0.25), event));
       } else if (event.action === "jump") {
-        const stepSeconds = kit.readEventStep(event, beatSpan(event) / Math.max(targetList.length, 1));
+        const stepSeconds = kit.readEventStep(event, animationSpan(event) / Math.max(targetList.length, 1));
         targetList.forEach((jumpId, index) => {
           const record = findOrThrow(jumpById, jumpId, "jump");
           const {axis, colour} = record;

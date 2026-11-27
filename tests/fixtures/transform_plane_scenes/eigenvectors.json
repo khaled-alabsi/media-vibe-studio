@@ -1,7 +1,7 @@
 {
  "scene": "eigenvectors",
  "title": "Eigenvectors: arrows that keep their line",
- "beats": [
+ "animations": [
   4,
   4.6,
   4.2,
@@ -28,32 +28,32 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show",
    "targets": [
     "fan"
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "matrix",
    "targets": [1.75, 1.25, 1.25, 1.75],
    "text": "Apply the matrix A"
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "eigen"
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "eigenvalues"
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "equation"
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "equation",
    "targets": [
     "numbers"

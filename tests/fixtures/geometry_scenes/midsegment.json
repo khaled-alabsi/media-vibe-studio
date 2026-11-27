@@ -1,7 +1,7 @@
 {
  "scene": "midsegment",
  "title": "The midsegment of a triangle",
- "beats": [3.4, 3.6, 3.0, 3.0, 3.6, 3.6],
+ "animations": [3.4, 3.6, 3.0, 3.0, 3.6, 3.6],
  "data": {
   "unit": "cm",
   "points": [
@@ -24,16 +24,16 @@
   ]
  },
  "events": [
-  {"beat": 1, "action": "place", "targets": ["A", "B", "C"]},
-  {"beat": 1, "action": "draw", "targets": ["sab", "sbc", "sca"]},
-  {"beat": 2, "action": "place", "targets": ["D", "E"]},
-  {"beat": 2, "action": "draw", "targets": ["half1", "half2"]},
-  {"beat": 3, "action": "draw", "targets": ["de"]},
-  {"beat": 4, "action": "draw", "targets": ["par"]},
-  {"beat": 5, "action": "measure", "targets": ["de", "sbc"]},
-  {"beat": 5, "action": "caption", "targets": ["The midsegment is **parallel** to the base and **half** as long"]},
-  {"beat": 6, "action": "draw", "targets": ["alt"]},
-  {"beat": 6, "action": "label", "targets": ["alt"]},
-  {"beat": 6, "action": "measure", "targets": ["alt"]}
+  {"animation": 1, "action": "place", "targets": ["A", "B", "C"]},
+  {"animation": 1, "action": "draw", "targets": ["sab", "sbc", "sca"]},
+  {"animation": 2, "action": "place", "targets": ["D", "E"]},
+  {"animation": 2, "action": "draw", "targets": ["half1", "half2"]},
+  {"animation": 3, "action": "draw", "targets": ["de"]},
+  {"animation": 4, "action": "draw", "targets": ["par"]},
+  {"animation": 5, "action": "measure", "targets": ["de", "sbc"]},
+  {"animation": 5, "action": "caption", "targets": ["The midsegment is **parallel** to the base and **half** as long"]},
+  {"animation": 6, "action": "draw", "targets": ["alt"]},
+  {"animation": 6, "action": "label", "targets": ["alt"]},
+  {"animation": 6, "action": "measure", "targets": ["alt"]}
  ]
 }

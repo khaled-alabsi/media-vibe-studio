@@ -28,11 +28,11 @@ import theme  # noqa: E402  the looks' colours
 
 PAGES = Path(os.environ.get("D2V_PAGES_UNDER_TEST") or config.WEB_TEMPLATES_DIR)
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
-BEAT_S = 3.0
+ANIMATION_S = 3.0
 RESOLUTION = (1920, 1080)
 RED = "#ff0000"
 RED_RGB = "rgb(255, 0, 0)"
-MOVING = 3.5          # a second just after the start of beat 2, where a slowed or a delayed action is still on its way
+MOVING = 3.5          # a second just after the start of animation 2, where a slowed or a delayed action is still on its way
 
 
 def _read_example(template: str) -> dict:
@@ -49,14 +49,14 @@ def _build_job(template: str,
     """Give me one job for the page probe: the timeline the program would build for this scene, or the words of the
     refusal when the program does not accept the scene."""
 
-    beat_number_list = sorted({event["beat"] for event in events})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in events if event["beat"] == number]}
-                      for number in beat_number_list]
-    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "beats": beat_spec_list}
-    beat_list = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number} for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in events})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in events if event["animation"] == number]}
+                      for number in animation_number_list]
+    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "animations": animation_spec_list}
+    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in animation_number_list]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "beats": beat_list, "duration": BEAT_S * len(beat_list) + 0.5},
+        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "animations": animation_list, "duration": ANIMATION_S * len(animation_list) + 0.5},
         RESOLUTION, 15)
     if timeline is None or not report.ok:
         return f"the program refuses the scene: {report.render_summary()}"
@@ -67,7 +67,7 @@ def _build_job(template: str,
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(PAGES), "timeline": timeline, "style": style,
-            "seek": BEAT_S * len(beat_list) - 0.1 if seek is None else seek, "expression": expression}
+            "seek": ANIMATION_S * len(animation_list) - 0.1 if seek is None else seek, "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list[dict]:
@@ -157,7 +157,7 @@ def _layer_stack(**extra) -> dict:
     return {**copy.deepcopy(_read_example("layer_stack")["data"]), **extra}
 
 
-LAYER_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["app"]}]
+LAYER_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["app"]}]
 
 
 def _map(**extra) -> dict:
@@ -169,19 +169,19 @@ def _map(**extra) -> dict:
     return data
 
 
-MARK_EVENTS = [{"beat": 1, "action": "mark", "targets": ["fra", "nyc"]}]
-ROUTE_EVENTS = [{"beat": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"beat": 2, "action": "route", "targets": ["atlantic"]}]
-SHADE_EVENTS = [{"beat": 1, "action": "mark", "targets": ["fra"]}, {"beat": 2, "action": "shade", "targets": ["Germany"]}]
-SHADE_BOTH_EVENTS = [{"beat": 1, "action": "shade", "targets": ["Germany", "France"]}]
-MAP_LIGHT_EVENTS = [{"beat": 1, "action": "mark", "targets": ["fra"]}, {"beat": 2, "action": "highlight", "targets": ["fra"]}]
+MARK_EVENTS = [{"animation": 1, "action": "mark", "targets": ["fra", "nyc"]}]
+ROUTE_EVENTS = [{"animation": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"animation": 2, "action": "route", "targets": ["atlantic"]}]
+SHADE_EVENTS = [{"animation": 1, "action": "mark", "targets": ["fra"]}, {"animation": 2, "action": "shade", "targets": ["Germany"]}]
+SHADE_BOTH_EVENTS = [{"animation": 1, "action": "shade", "targets": ["Germany", "France"]}]
+MAP_LIGHT_EVENTS = [{"animation": 1, "action": "mark", "targets": ["fra"]}, {"animation": 2, "action": "highlight", "targets": ["fra"]}]
 
 
 def _mind_map(**extra) -> dict:
     return {**copy.deepcopy(_read_example("mind_map")["data"]), **extra}
 
 
-MIND_SHOW_EVENTS = [{"beat": 1, "action": "show", "targets": ["web", "html", "css", "js"]}]
-MIND_LIGHT_EVENTS = [{"beat": 1, "action": "show", "targets": ["web", "html", "css", "js"]}, {"beat": 2, "action": "highlight", "targets": ["js"]}]
+MIND_SHOW_EVENTS = [{"animation": 1, "action": "show", "targets": ["web", "html", "css", "js"]}]
+MIND_LIGHT_EVENTS = [{"animation": 1, "action": "show", "targets": ["web", "html", "css", "js"]}, {"animation": 2, "action": "highlight", "targets": ["js"]}]
 
 
 def _motion(**extra) -> dict:
@@ -195,17 +195,17 @@ def _motion(**extra) -> dict:
     return data
 
 
-MOTION_SHOW_EVENTS = [{"beat": 1, "action": "show", "targets": ["cup", "umbrella", "bell"]}]
-MOTION_LIGHT_EVENTS = [{"beat": 1, "action": "show", "targets": ["cup", "umbrella"]}, {"beat": 2, "action": "highlight", "targets": ["cup"]}]
+MOTION_SHOW_EVENTS = [{"animation": 1, "action": "show", "targets": ["cup", "umbrella", "bell"]}]
+MOTION_LIGHT_EVENTS = [{"animation": 1, "action": "show", "targets": ["cup", "umbrella"]}, {"animation": 2, "action": "highlight", "targets": ["cup"]}]
 
 
 def _request(**extra) -> dict:
     return {**copy.deepcopy(_read_example("request_response")["data"]), **extra}
 
 
-SEND_EVENTS = [{"beat": 1, "action": "send", "targets": ["order"]}]
-REPLY_EVENTS = [{"beat": 1, "action": "send", "targets": ["order"]}, {"beat": 2, "action": "reply", "targets": ["order"]}]
-REQUEST_LIGHT_EVENTS = [{"beat": 1, "action": "send", "targets": ["order"]}, {"beat": 2, "action": "highlight", "targets": ["order.request"]}]
+SEND_EVENTS = [{"animation": 1, "action": "send", "targets": ["order"]}]
+REPLY_EVENTS = [{"animation": 1, "action": "send", "targets": ["order"]}, {"animation": 2, "action": "reply", "targets": ["order"]}]
+REQUEST_LIGHT_EVENTS = [{"animation": 1, "action": "send", "targets": ["order"]}, {"animation": 2, "action": "highlight", "targets": ["order.request"]}]
 
 
 def _scene_3d(**extra) -> dict:
@@ -223,18 +223,18 @@ def _hidden_people() -> list[dict]:
             {"id": "omar", "model": "man-a", "name": "Omar", "x": -2, "z": 2, "facing": 30, "visible": False}]
 
 
-SCENE_SHOW_EVENTS = [{"beat": 1, "action": "show", "targets": ["lena", "omar"]}]
-SCENE_LIGHT_EVENTS = [{"beat": 1, "action": "highlight", "targets": ["lena"]}]
-SCENE_TWO_LIGHT_EVENTS = [{"beat": 1, "action": "highlight", "targets": ["lena"]}, {"beat": 2, "action": "highlight", "targets": []}]
+SCENE_SHOW_EVENTS = [{"animation": 1, "action": "show", "targets": ["lena", "omar"]}]
+SCENE_LIGHT_EVENTS = [{"animation": 1, "action": "highlight", "targets": ["lena"]}]
+SCENE_TWO_LIGHT_EVENTS = [{"animation": 1, "action": "highlight", "targets": ["lena"]}, {"animation": 2, "action": "highlight", "targets": []}]
 
 
 def _terminal(**extra) -> dict:
     return {**copy.deepcopy(_read_example("terminal")["data"]), **extra}
 
 
-TYPE_EVENTS = [{"beat": 1, "action": "type", "targets": ["c1", "o1"]}]
-TYPE_OUTPUT_EVENTS = [{"beat": 1, "action": "type", "targets": ["o1"]}]
-TERMINAL_LIGHT_EVENTS = [{"beat": 1, "action": "type", "targets": ["c1", "o1"]}, {"beat": 2, "action": "highlight", "targets": ["o1"]}]
+TYPE_EVENTS = [{"animation": 1, "action": "type", "targets": ["c1", "o1"]}]
+TYPE_OUTPUT_EVENTS = [{"animation": 1, "action": "type", "targets": ["o1"]}]
+TERMINAL_LIGHT_EVENTS = [{"animation": 1, "action": "type", "targets": ["c1", "o1"]}, {"animation": 2, "action": "highlight", "targets": ["o1"]}]
 TERMINAL_LINES = [{"id": "c1", "kind": "command", "text": "git status"}, {"id": "o1", "kind": "output", "text": "modified:   index.html"}]
 
 
@@ -346,34 +346,34 @@ CASE_LIST = [
           _styles_of(".terminal-line", "backgroundColor"), lambda value, base: value[1] != base[1],
           events_with=_with(TERMINAL_LIGHT_EVENTS, "highlight", seconds=3), seek=MOVING),
     # text_card
-    _case("C14", "text_card: show seconds slows the claim fading in", "text_card", _myth, [{"beat": 1, "action": "show"}], _opacities_of(".claim"),
-          lambda value, base: value[0] < base[0] - 0.2, events_with=[{"beat": 1, "action": "show", "seconds": 3}], seek=0.5),
-    _case("C14", "text_card: show step delays the second part", "text_card", _definition, [{"beat": 1, "action": "show"}], _opacities_of(".term-kind"),
-          lambda value, base: value[0] < base[0] - 0.3, events_with=[{"beat": 1, "action": "show", "step": 2}], seek=0.8),
-    _case("C14", "text_card: fact seconds slows the label fading in", "text_card", _myth, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "fact"}],
+    _case("C14", "text_card: show seconds slows the claim fading in", "text_card", _myth, [{"animation": 1, "action": "show"}], _opacities_of(".claim"),
+          lambda value, base: value[0] < base[0] - 0.2, events_with=[{"animation": 1, "action": "show", "seconds": 3}], seek=0.5),
+    _case("C14", "text_card: show step delays the second part", "text_card", _definition, [{"animation": 1, "action": "show"}], _opacities_of(".term-kind"),
+          lambda value, base: value[0] < base[0] - 0.3, events_with=[{"animation": 1, "action": "show", "step": 2}], seek=0.8),
+    _case("C14", "text_card: fact seconds slows the label fading in", "text_card", _myth, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fact"}],
           _opacities_of(".fact-label"), lambda value, base: value[0] < base[0] - 0.3,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "fact", "seconds": 3}], seek=3.4),
-    _case("C14", "text_card: fact step delays the true statement", "text_card", _myth, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "fact"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "fact", "seconds": 3}], seek=3.4),
+    _case("C14", "text_card: fact step delays the true statement", "text_card", _myth, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fact"}],
           _opacities_of(".fact"), lambda value, base: value[0] < base[0] - 0.3,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "fact", "step": 2}], seek=3.6),
-    _case("C14", "text_card: author seconds slows the author fading in", "text_card", _quote, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "author"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "fact", "step": 2}], seek=3.6),
+    _case("C14", "text_card: author seconds slows the author fading in", "text_card", _quote, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "author"}],
           _opacities_of(".quote-author"), lambda value, base: value[0] < base[0] - 0.3,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "author", "seconds": 3}], seek=3.25),
-    _case("C14", "text_card: meaning seconds slows the meaning fading in", "text_card", _definition, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "meaning"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "author", "seconds": 3}], seek=3.25),
+    _case("C14", "text_card: meaning seconds slows the meaning fading in", "text_card", _definition, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "meaning"}],
           _opacities_of(".meaning"), lambda value, base: value[0] < base[0] - 0.3,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "meaning", "seconds": 3}], seek=3.25),
-    _case("C14", "text_card: example seconds slows the example fading in", "text_card", _definition, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "example"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "meaning", "seconds": 3}], seek=3.25),
+    _case("C14", "text_card: example seconds slows the example fading in", "text_card", _definition, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "example"}],
           _opacities_of(".example"), lambda value, base: value[0] < base[0] - 0.3,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "example", "seconds": 3}], seek=3.25),
-    _case("C14", "text_card: stamp seconds slows the stamp landing", "text_card", _myth, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "stamp"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "example", "seconds": 3}], seek=3.25),
+    _case("C14", "text_card: stamp seconds slows the stamp landing", "text_card", _myth, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "stamp"}],
           _gsap_of(".stamp", "scale"), lambda value, base: value[0] > base[0] + 0.5,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "stamp", "seconds": 3}], seek=3.33),
-    _case("C14", "text_card: think seconds sets how long the bar runs", "text_card", _quiz, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "think"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "stamp", "seconds": 3}], seek=3.33),
+    _case("C14", "text_card: think seconds sets how long the bar runs", "text_card", _quiz, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "think"}],
           _gsap_of(".countdown", "scaleX"), lambda value, base: value[0] < base[0] - 0.2,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "think", "seconds": 1}], seek=4.5),
-    _case("C14", "text_card: reveal seconds slows the wrong choices fading", "text_card", _quiz, [{"beat": 1, "action": "show"}, {"beat": 2, "action": "reveal"}],
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "think", "seconds": 1}], seek=4.5),
+    _case("C14", "text_card: reveal seconds slows the wrong choices fading", "text_card", _quiz, [{"animation": 1, "action": "show"}, {"animation": 2, "action": "reveal"}],
           _opacities_of(".choice"), lambda value, base: value[0] > base[0] + 0.15,
-          events_with=[{"beat": 1, "action": "show"}, {"beat": 2, "action": "reveal", "seconds": 3}], seek=3.2),
+          events_with=[{"animation": 1, "action": "show"}, {"animation": 2, "action": "reveal", "seconds": 3}], seek=3.2),
 ]
 
 

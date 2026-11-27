@@ -146,7 +146,7 @@ def test_a_gauge_of_bars_with_no_bar_and_an_item_with_no_name_are_refused_defect
 
 def test_an_event_naming_a_missing_node_is_refused():
     contract = web_template_contract_service.load_web_template_contracts()["flowchart"]
-    events = [{"beat": 1, "action": "show", "targets": ["start", "nowhere"]}]
+    events = [{"animation": 1, "action": "show", "targets": ["start", "nowhere"]}]
     report = _check_example(template="flowchart", data=contract.example["data"], events=events)
     codes = [finding.code for finding in report.findings]
     harness.check("the unknown node is named", codes == ["EVENT_TARGET_UNKNOWN"] and "nowhere" in report.findings[0].detail,
@@ -155,7 +155,7 @@ def test_an_event_naming_a_missing_node_is_refused():
 
 def test_an_action_the_template_lacks_is_refused():
     contract = web_template_contract_service.load_web_template_contracts()["tree"]
-    events = [{"beat": 1, "action": "swap", "targets": ["site"]}]
+    events = [{"animation": 1, "action": "swap", "targets": ["site"]}]
     report = _check_example(template="tree", data=contract.example["data"], events=events)
     harness.check("the action is refused with the list of known ones",
                   [finding.code for finding in report.findings] == ["UNKNOWN_ACTION"]
@@ -165,9 +165,9 @@ def test_an_action_the_template_lacks_is_refused():
 def test_a_web_scene_with_no_web_data_is_told_its_actions_too():
     # Defect: a flowchart scene written in the diagram's form was repaired for `web_data` alone, then refused for each
     # `connect` event, one finding at a time. Fix: the first finding names the template's actions as well.
-    spec = VisualSpec.model_validate({"template": "flowchart", "header": "x", "beats": [
-        {"beat": 1, "events": [{"action": "show", "targets": ["a"]}]}]})
-    scene = {"slug": "s01-a", "beats": [{"index": 1, "start": 0.0, "end": 4.0}], "duration": 4.0}
+    spec = VisualSpec.model_validate({"template": "flowchart", "header": "x", "animations": [
+        {"animation": 1, "events": [{"action": "show", "targets": ["a"]}]}]})
+    scene = {"slug": "s01-a", "animations": [{"index": 1, "start": 0.0, "end": 4.0}], "duration": 4.0}
     timeline, report = timeline_compile_service.compile_timeline(spec, scene, (1920, 1080), 30)
     harness.check("the fix lists the flowchart's actions and says connect is the diagram's",
                   timeline is None and "show, highlight, send" in report.findings[0].fix
@@ -195,9 +195,9 @@ def test_a_motion_scenes_diagram_actions_are_read_as_its_own():
     # refused for them, one finding at a time. Fix: `hide` and `say` are read as the moves they mean, `focus` as a highlight,
     # and `reset_view` is dropped.
     data = {"objects": [{"id": "a", "src": "icon:cpu", "width": 300, "height": 300, "x": 600, "y": 500}], "moves": []}
-    events = [{"beat": 1, "action": "show", "targets": ["a"]}, {"beat": 2, "action": "hide", "targets": ["a"]},
-              {"beat": 2, "action": "say", "targets": ["a"], "text": "Done"},
-              {"beat": 3, "action": "focus", "targets": ["a"]}, {"beat": 3, "action": "reset_view", "targets": []}]
+    events = [{"animation": 1, "action": "show", "targets": ["a"]}, {"animation": 2, "action": "hide", "targets": ["a"]},
+              {"animation": 2, "action": "say", "targets": ["a"], "text": "Done"},
+              {"animation": 3, "action": "focus", "targets": ["a"]}, {"animation": 3, "action": "reset_view", "targets": []}]
     new_data, new_events = timeline_compile_service._adapt_motion_events(data, events)
     harness.check("hide and say became moves, focus a highlight, reset_view went",
                   [event["action"] for event in new_events] == ["show", "highlight"]
@@ -211,7 +211,7 @@ def test_a_say_event_is_told_to_be_a_move():
     # Defect: two scenes were refused for a `say` event, and the finding's fix listed the actions without saying that a
     # speech bubble is a move. Fix: a motion scene's `say` event is told to be an entry of `moves`.
     contract = web_template_contract_service.load_web_template_contracts()["motion"]
-    events = [{"beat": 1, "action": "say", "targets": ["barista"]}]
+    events = [{"animation": 1, "action": "say", "targets": ["barista"]}]
     report = _check_example(template="motion", data=contract.example["data"], events=events)
     harness.check("the fix says say is a move", [finding.code for finding in report.findings] == ["UNKNOWN_ACTION"]
                   and "entry of `moves`" in report.findings[0].fix, report.findings)
@@ -241,9 +241,9 @@ def test_a_memory_slot_can_be_lit_and_an_unknown_name_is_refused_defect():
     id_list = web_template_contract_service.resolve_ids(id_path=contract.id_paths["slot"],
                                                         scene_data=contract.example["data"])
     harness.check("the slots of every frame are ids", id_list == ["count", "user", "who"], id_list)
-    lit_report = _check_example("memory", events=[{"beat": 1, "action": "highlight", "targets": ["who", "main"]}])
+    lit_report = _check_example("memory", events=[{"animation": 1, "action": "highlight", "targets": ["who", "main"]}])
     harness.check("a slot and a frame can be lit", lit_report.is_acceptable, lit_report.render_summary())
-    wrong_report = _check_example("memory", events=[{"beat": 1, "action": "highlight", "targets": ["nobody"]}])
+    wrong_report = _check_example("memory", events=[{"animation": 1, "action": "highlight", "targets": ["nobody"]}])
     harness.check("a name that is no part is refused", not wrong_report.is_acceptable and "nobody" in wrong_report.render_summary(),
                   wrong_report.render_summary())
 
@@ -256,18 +256,18 @@ def test_the_keys_of_an_object_are_ids():
 
 
 def _compile_spec(spec: dict) -> tuple[dict | None, ValidationReport]:
-    beats = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3)]
-    scene = {"slug": "s01-web", "duration": 6.0, "beats": beats}
+    animations = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3)]
+    scene = {"slug": "s01-web", "duration": 6.0, "animations": animations}
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (1920, 1080), 30)
 
 
 LINKED_LIST_SPEC = {"template": "linked_list", "header": "Inserting a node",
                     "web_data": {"values": [3, 7, 12], "show_null": True},
-                    "beats": [{"beat": 1, "events": [{"action": "show"},
+                    "animations": [{"animation": 1, "events": [{"action": "show"},
                                                      {"action": "point", "targets": ["head", 0]}]},
-                              {"beat": 2, "events": [{"action": "insert", "targets": [1, 5]}]},
-                              {"beat": 3, "events": [{"action": "point", "targets": ["head", None]}]}]}
+                              {"animation": 2, "events": [{"action": "insert", "targets": [1, 5]}]},
+                              {"animation": 3, "events": [{"action": "point", "targets": ["head", None]}]}]}
 
 
 def test_a_web_scene_compiles_to_the_timeline_its_page_reads():
@@ -275,10 +275,10 @@ def test_a_web_scene_compiles_to_the_timeline_its_page_reads():
     harness.check("the linked list spec compiles", report.ok, [finding.as_dict() for finding in report.findings])
     harness.check("its data reaches the page as given", timeline["data"] == LINKED_LIST_SPEC["web_data"],
                   timeline["data"])
-    expected_event_list = [{"beat": 1, "action": "show", "targets": []},
-                           {"beat": 1, "action": "point", "targets": ["head", 0]},
-                           {"beat": 2, "action": "insert", "targets": [1, 5]},
-                           {"beat": 3, "action": "point", "targets": ["head", None]}]
+    expected_event_list = [{"animation": 1, "action": "show", "targets": []},
+                           {"animation": 1, "action": "point", "targets": ["head", 0]},
+                           {"animation": 2, "action": "insert", "targets": [1, 5]},
+                           {"animation": 3, "action": "point", "targets": ["head", None]}]
     harness.check("its events keep their numbers and null", timeline["events"] == expected_event_list,
                   timeline["events"])
 
@@ -290,7 +290,7 @@ def test_a_web_scene_without_its_data_or_with_another_templates_action_is_refuse
     harness.check("a missing web_data is named", [finding.code for finding in report.findings] == ["SPEC_SCHEMA"]
                   and "web_data" in report.findings[0].detail, report.findings)
     wrong_action = copy.deepcopy(LINKED_LIST_SPEC)
-    wrong_action["beats"][1]["events"] = [{"action": "swap", "targets": [0, 1]}]
+    wrong_action["animations"][1]["events"] = [{"action": "swap", "targets": [0, 1]}]
     _, report = _compile_spec(spec=wrong_action)
     harness.check("an array's swap is refused in a linked list",
                   [finding.code for finding in report.findings] == ["UNKNOWN_ACTION"], report.findings)
@@ -323,11 +323,11 @@ def test_an_array_crosses_out_the_cells_a_search_drops_defect():
     # cell, which is dimmed and stays readable.
     spec = {"template": "data_structure", "header": "Binary search",
             "web_data": {"kind": "array", "values": [2, 5, 8, 12, 16, 23, 38]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["mid", 3]}]},
-                      {"beat": 2, "events": [{"action": "cross_out", "targets": [0, 1, 2, 3]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.4}, {"index": 2, "start": 1.6, "end": 2.6}]
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["mid", 3]}]},
+                      {"animation": 2, "events": [{"action": "cross_out", "targets": [0, 1, 2, 3]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.4}, {"index": 2, "start": 1.6, "end": 2.6}]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-search", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-search", "duration": 3.0, "animations": animations},
                                                                  (1920, 1080), 15)
     harness.check("an array's cross_out compiles", report.ok, [finding.as_dict() for finding in report.findings])
     if not report.ok:
@@ -339,17 +339,17 @@ def test_an_array_crosses_out_the_cells_a_search_drops_defect():
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     boxes = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"]}
     first_keyframe, last_keyframe = sorted((scene_dir / "keyframes").glob("t*.png"))
-    # cell:1 holds 2 (crossed out in beat 2), cell:6 holds 23 (never crossed out)
-    red_by_moment = {"crossed cell, beat 1": _count_pixels_near(first_keyframe, boxes["cell:1"], CROSS_OUT_RGB),
-                     "crossed cell, beat 2": _count_pixels_near(last_keyframe, boxes["cell:1"], CROSS_OUT_RGB),
-                     "kept cell, beat 2": _count_pixels_near(last_keyframe, boxes["cell:6"], CROSS_OUT_RGB)}
-    harness.check("the red line crosses the dropped cell only, from its beat on, and its number is still listed",
-                  red_by_moment["crossed cell, beat 1"] == 0 and red_by_moment["crossed cell, beat 2"] > 20
-                  and red_by_moment["kept cell, beat 2"] == 0 and "cell:1" in boxes, str(red_by_moment))
+    # cell:1 holds 2 (crossed out in animation 2), cell:6 holds 23 (never crossed out)
+    red_by_moment = {"crossed cell, animation 1": _count_pixels_near(first_keyframe, boxes["cell:1"], CROSS_OUT_RGB),
+                     "crossed cell, animation 2": _count_pixels_near(last_keyframe, boxes["cell:1"], CROSS_OUT_RGB),
+                     "kept cell, animation 2": _count_pixels_near(last_keyframe, boxes["cell:6"], CROSS_OUT_RGB)}
+    harness.check("the red line crosses the dropped cell only, from its animation on, and its number is still listed",
+                  red_by_moment["crossed cell, animation 1"] == 0 and red_by_moment["crossed cell, animation 2"] > 20
+                  and red_by_moment["kept cell, animation 2"] == 0 and "cell:1" in boxes, str(red_by_moment))
 
 
 def _render_web_scene(spec: dict,
-                      beats: list[dict],
+                      animations: list[dict],
                       duration: float,
                       resolution: tuple[int, int] = (1920, 1080),
                       presenter_box: dict | None = None,
@@ -359,7 +359,7 @@ def _render_web_scene(spec: dict,
 
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s01-web", "duration": duration,
-                                                                  "beats": beats}, resolution, 15)
+                                                                  "animations": animations}, resolution, 15)
     harness.check(f"{spec['template']} compiles", report.ok, [finding.as_dict() for finding in report.findings])
     if timeline is None:                                       # the refusal is recorded above; there is nothing to render
         return Path(tempfile.mkdtemp())
@@ -410,9 +410,9 @@ def test_twenty_numbers_fit_one_array_and_seven_fill_more_than_half_the_frame_de
     values = [2, 5, 8, 12, 16, 21, 25, 30, 37, 41, 45, 50, 56, 63, 70, 78, 85, 91, 99, 1000]
     spec = {"template": "data_structure", "header": "Twenty numbers",
             "web_data": {"kind": "array", "values": values, "show_indexes": True},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["low", 0]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "point", "targets": ["low", 0]},
                                              {"action": "point", "targets": ["high", 19]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 6.0}], duration=6.6)
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 6.0}], duration=6.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     cells = [text for text in layout["snapshots"][-1]["texts"] if text["id"].startswith("cell:")]
     harness.check("all 20 numbers are drawn inside the frame", len(cells) == 20
@@ -421,8 +421,8 @@ def test_twenty_numbers_fit_one_array_and_seven_fill_more_than_half_the_frame_de
     harness.check("no number is too small, cut or on another", report.ok, report.render_summary())
     seven = {"template": "data_structure", "header": "Seven numbers",
              "web_data": {"kind": "array", "values": [4, 9, 15, 23, 42, 57, 81]},
-             "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
-    seven_dir = _render_web_scene(spec=seven, beats=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.6)
+             "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
+    seven_dir = _render_web_scene(spec=seven, animations=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.6)
     texts = json.loads((seven_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"][-1]
     row_width = _measure_row_width(texts=texts["texts"])
     harness.check("seven cells fill more than half the frame's width", row_width > 960, f"{row_width:.0f} px")
@@ -433,10 +433,10 @@ def test_a_found_cell_is_filled_green_with_its_number_readable_defect():
     # find barely showed. Fix: `done` fills the cell green and writes its number in the background's colour.
     spec = {"template": "data_structure", "header": "Found",
             "web_data": {"kind": "array", "values": [4, 9, 15, 23, 42, 57, 81]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "done", "targets": [4]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 2.6}, {"index": 2, "start": 2.8, "end": 4.0}]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=4.6)
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "done", "targets": [4]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 2.6}, {"index": 2, "start": 2.8, "end": 4.0}]
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=4.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     number_box = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"]}["cell:5"]
     green_share, ink_gap = _measure_found_cell(frame_path=sorted((scene_dir / "keyframes").glob("t*.png"))[-1],
@@ -451,17 +451,17 @@ def test_an_array_counts_its_looks_in_a_counter_defect():
     spec = {"template": "data_structure", "header": "Counting looks",
             "web_data": {"kind": "array", "values": [4, 9, 15, 23, 42],
                          "counters": [{"id": "looks", "label": "Looks", "value": 0}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "highlight", "targets": [2]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "highlight", "targets": [2]},
                                              {"action": "count", "targets": ["looks", 1]}]},
-                      {"beat": 3, "events": [{"action": "count", "targets": ["looks", 2]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.8}, {"index": 2, "start": 2.0, "end": 3.8},
+                      {"animation": 3, "events": [{"action": "count", "targets": ["looks", 2]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.8}, {"index": 2, "start": 2.0, "end": 3.8},
              {"index": 3, "start": 4.0, "end": 5.0}]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=5.6)
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=5.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     shown = [[text["text"] for text in snapshot["texts"] if text["id"] == "counter:looks"]
              for snapshot in layout["eventSnapshots"] + layout["snapshots"]]
-    harness.check("the counter reads 0 before the beat's count, then 1, then 2",
+    harness.check("the counter reads 0 before the animation's count, then 1, then 2",
                   shown == [["Looks: 0"], ["Looks: 0"], ["Looks: 1"], ["Looks: 2"]], str(shown))
     report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
     harness.check("the counter covers no other text", report.ok, report.render_summary())
@@ -475,15 +475,15 @@ def test_a_counter_with_no_name_is_drawn_with_a_dash_defect():
                   '`${counter.label || "–"}: ${formatCount(value)}`' in page, "the counter's text is not made with a dash for an empty name")
     spec = {"template": "data_structure", "header": "Counting looks",
             "web_data": {"kind": "array", "values": [4, 9, 15], "counters": [{"id": "looks", "label": "", "value": 0}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
     _, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), {"slug": "s01-web", "duration": 2.4,
-                                                          "beats": [{"index": 1, "start": 0.0, "end": 1.8}]}, (1920, 1080), 15)
+                                                          "animations": [{"index": 1, "start": 0.0, "end": 1.8}]}, (1920, 1080), 15)
     harness.check("a new scene with an empty counter name is refused: the contract asks for at least one character", not report.ok,
                   str([finding.as_dict() for finding in report.findings]))
 
 
 def _read_last_boxes(scene_dir: Path) -> dict[str, list[float]]:
-    """Give me every text's box at the scene's last beat end, by its id."""
+    """Give me every text's box at the scene's last animation end, by its id."""
 
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
 
@@ -509,16 +509,16 @@ def test_a_counter_waits_for_its_pointer_and_a_lit_row_keeps_a_found_name_readab
     spec = {"template": "data_structure", "header": "Checking every name",
             "web_data": {"kind": "array", "values": ["ben", "lea", "omar", "kim", "anna", "max"],
                          "counters": [{"id": "looks", "label": "Looks", "value": 0}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "point", "targets": ["look", 0], "at": 0.1},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "point", "targets": ["look", 0], "at": 0.1},
                                              {"action": "count", "targets": ["looks", 1], "at": 0.12},
                                              {"action": "point", "targets": ["look", 1], "at": 0.5},
                                              {"action": "count", "targets": ["looks", 2], "at": 0.52},
                                              {"action": "done", "targets": [1], "at": 0.9}]},
-                      {"beat": 3, "events": [{"action": "highlight", "targets": [0, 1, 2, 3, 4, 5]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 1.8}, {"index": 2, "start": 2.0, "end": 6.0},
+                      {"animation": 3, "events": [{"action": "highlight", "targets": [0, 1, 2, 3, 4, 5]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 1.8}, {"index": 2, "start": 2.0, "end": 6.0},
              {"index": 3, "start": 6.2, "end": 7.6}]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=8.2)
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=8.2)
     boxes = _read_last_boxes(scene_dir=scene_dir)
     counter_box = boxes["counter:looks"]
     left, top, right, bottom = (int(round(value)) for value in (counter_box[0] - 40, counter_box[1] - 15,
@@ -538,9 +538,9 @@ def test_a_counter_waits_for_its_pointer_and_a_lit_row_keeps_a_found_name_readab
                   f"green share {green_share:.2f}, ink gap {ink_gap:.0f}")
 
 
-def test_an_isometric_scene_measures_its_labels_inside_the_frame_at_the_first_beats_end_defect():
+def test_an_isometric_scene_measures_its_labels_inside_the_frame_at_the_first_animations_end_defect():
     # Defect: the isometric page placed its labels with a camera three.js updates only when it draws, so on the page's
-    # first seek (the first beat's end) every label was measured far outside the frame while the video showed them
+    # first seek (the first animation's end) every label was measured far outside the frame while the video showed them
     # right, and a scene of five devices was refused as text outside the picture. Fix: the camera is updated once set.
     tiles = [{"id": tile_id, "label": label, "object": kind, "column": column, "row": 0}
              for column, (tile_id, label, kind) in enumerate([("pc", "A laptop", "laptop"), ("a", "Router A", "router"),
@@ -548,12 +548,12 @@ def test_an_isometric_scene_measures_its_labels_inside_the_frame_at_the_first_be
                                                                ("srv", "A server", "server")])]
     links = [{"from": first["id"], "to": second["id"]} for first, second in zip(tiles, tiles[1:])]
     spec = {"template": "isometric", "header": "Five devices", "web_data": {"tiles": tiles, "links": links},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": [tile["id"] for tile in tiles]}]},
-                      {"beat": 2, "events": [{"action": "highlight", "targets": ["b"]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 4.0},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": [tile["id"] for tile in tiles]}]},
+                      {"animation": 2, "events": [{"action": "highlight", "targets": ["b"]}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 4.0},
                                                     {"index": 2, "start": 4.2, "end": 5.4}], duration=6.0)
     report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
-    harness.check("every label is inside the frame at every beat's end", report.ok, report.render_summary())
+    harness.check("every label is inside the frame at every animation's end", report.ok, report.render_summary())
 
 
 LAYER_STACK_DATA = {"layers": [{"id": "screen", "name": "Screen", "note": "the form"},
@@ -593,18 +593,18 @@ def _find_nearest_layer(texts: list[dict],
     return nearest["id"].split(":")[2]
 
 
-def test_a_packet_steps_down_one_layer_per_beat_defect():
-    # Defect: `down` moved the packet through every layer in one beat, so a script that named one layer per beat
-    # ("the logic layer checks it", next beat "the store layer files it") saw the picture run ahead of its words.
+def test_a_packet_steps_down_one_layer_per_animation_defect():
+    # Defect: `down` moved the packet through every layer in one animation, so a script that named one layer per animation
+    # ("the logic layer checks it", next animation "the store layer files it") saw the picture run ahead of its words.
     # Fix: `down` takes a layer id after the packet text and stops there with the headers down to it; the next `down`
     # of the same text goes on from where it stopped. A layer the data lacks, or one already passed, is refused.
     spec = {"template": "layer_stack", "header": "Saving a note", "web_data": LAYER_STACK_DATA,
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "down", "targets": ["save note", "logic"]}]},
-                      {"beat": 3, "events": [{"action": "down", "targets": ["save note", "store"]}]},
-                      {"beat": 4, "events": [{"action": "down", "targets": ["save note"]}]}]}
-    beats = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3, 4)]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=8.4)
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "down", "targets": ["save note", "logic"]}]},
+                      {"animation": 3, "events": [{"action": "down", "targets": ["save note", "store"]}]},
+                      {"animation": 4, "events": [{"action": "down", "targets": ["save note"]}]}]}
+    animations = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3, 4)]
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=8.4)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
     where_list = []
@@ -618,18 +618,18 @@ def test_a_packet_steps_down_one_layer_per_beat_defect():
     harness.check("the stopped packet covers no layer's name or note", report.ok, report.render_summary())
 
     unknown = copy.deepcopy(spec)
-    unknown["beats"] = spec["beats"][:2] + [{"beat": 3, "events": [{"action": "down", "targets": ["save note",
+    unknown["animations"] = spec["animations"][:2] + [{"animation": 3, "events": [{"action": "down", "targets": ["save note",
                                                                                                     "cache"]}]}]
     _, report = _compile_spec(spec=unknown)
     harness.check("a layer the data lacks is refused by name", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"}
                   and "cache" in report.findings[0].detail, report.findings)
     backwards = copy.deepcopy(unknown)
-    backwards["beats"][2]["events"][0]["targets"] = ["save note", "screen"]
+    backwards["animations"][2]["events"][0]["targets"] = ["save note", "screen"]
     _, report = _compile_spec(spec=backwards)
     harness.check("a step back up to a layer already passed is refused", harness.codes(report) == {"PACKET_ALREADY_PAST"}
                   and "logic" in report.findings[0].fix, report.findings)
     fresh = copy.deepcopy(backwards)
-    fresh["beats"][2]["events"][0]["targets"] = ["load note", "screen"]
+    fresh["animations"][2]["events"][0]["targets"] = ["load note", "screen"]
     _, report = _compile_spec(spec=fresh)
     harness.check("another packet text starts a new packet from the top", report.ok, report.findings)
 
@@ -640,9 +640,9 @@ def test_a_single_stack_names_whose_stack_it_is_defect():
     # stack, one for a single stack, drawn above it; a pair still takes two.
     data = {**LAYER_STACK_DATA, "labels": ["Office PC"]}
     spec = {"template": "layer_stack", "header": "One stack", "web_data": data,
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "down", "targets": ["save note"]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 1.8},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "down", "targets": ["save note"]}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 1.8},
                                                     {"index": 2, "start": 2.0, "end": 4.0}], duration=4.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     boxes = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"]}
@@ -689,27 +689,27 @@ def _count_drawn_pixels(scene_dir: Path,
     return int((np.sqrt(((pixels - np.array(MOTION_BACKGROUND_RGB)) ** 2).sum(axis=2)) > DRAWN_DISTANCE).sum())
 
 
-def test_a_motion_trail_is_drawn_behind_its_mover_and_gone_after_its_beat_defect():
+def test_a_motion_trail_is_drawn_behind_its_mover_and_gone_after_its_animation_defect():
     # Defect: a rising drop's dotted trail faded in whole at the move's start, so the dots stood above the drop before
     # it got there, and the trail stayed to the scene's end, through the names drawn later.
-    # Fix: the trail grows behind the mover along its path with its ease, and fades out when the move's beat ends.
+    # Fix: the trail grows behind the mover along its path with its ease, and fades out when the move's animation ends.
     spec = {"template": "motion", "header": "A drop rises",
             "web_data": {"background": {"color": "#202020"},
                          "objects": [{"id": "drop", "src": "object:droplet", "width": 100, "height": 128,
                                       "x": 960, "y": 900}],
-                         "moves": [{"object": "drop", "beat": 1, "to": [960, 250], "trail": True, "start": 0,
+                         "moves": [{"object": "drop", "animation": 1, "to": [960, 250], "trail": True, "start": 0,
                                     "length": 1, "ease": "linear"}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": []}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 4.0},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": []}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 4.0},
                                                     {"index": 2, "start": 4.2, "end": 6.0}], duration=6.6)
     # halfway, the drop's centre is at y 575 and its picture's top near 511: the column above it is the way still to go
     ahead_count = _count_drawn_pixels(scene_dir=scene_dir, second=2.0, box=(940, 240, 980, 490))
     behind_count = _count_drawn_pixels(scene_dir=scene_dir, second=2.0, box=(940, 660, 980, 900))
     harness.check("no dot stands above the drop while it rises, and dots lie behind it",
                   ahead_count == 0 and behind_count > 50, f"ahead {ahead_count}, behind {behind_count}")
-    # in beat 2 the drop sits at the top: the column under it, where the trail ran, is empty again
+    # in animation 2 the drop sits at the top: the column under it, where the trail ran, is empty again
     after_count = _count_drawn_pixels(scene_dir=scene_dir, second=5.5, box=(940, 420, 980, 900))
-    harness.check("the trail is gone once its beat has ended", after_count == 0, f"{after_count} drawn pixels")
+    harness.check("the trail is gone once its animation has ended", after_count == 0, f"{after_count} drawn pixels")
 
 
 def test_a_motion_name_sits_under_its_picture_and_fades_inside_a_bigger_thing_defect():
@@ -727,9 +727,9 @@ def test_a_motion_name_sits_under_its_picture_and_fades_inside_a_bigger_thing_de
                                       "y": 300, "label": "Our drop"},
                                      {"id": "sun", "src": "object:sun", "width": 160, "height": 160, "x": 1050,
                                       "y": 700, "label": "Sun"}],
-                         "moves": [{"object": "drop", "beat": 1, "to": [1400, 720], "start": 0.1, "length": 0.6}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": []}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 3.0},
+                         "moves": [{"object": "drop", "animation": 1, "to": [1400, 720], "start": 0.1, "length": 0.6}]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": []}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 3.0},
                                                     {"index": 2, "start": 3.2, "end": 5.0}], duration=5.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     boxes = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"]}
@@ -756,11 +756,11 @@ def _build_packet_spec(packet_start_x: int) -> dict:
                 "label": "Shop server"},
                {"id": "synack", "src": "object:package", "width": 110, "height": 100, "x": packet_start_x, "y": 640,
                 "label": "SYN-ACK 5000/1001", "visible": False}]
-    moves = [{"object": "synack", "beat": 1, "kind": "appear", "start": 0.1, "length": 0.05},
-             {"object": "synack", "beat": 1, "kind": "move", "start": 0.3, "length": 0.3, "to": [800, 640]}]
+    moves = [{"object": "synack", "animation": 1, "kind": "appear", "start": 0.1, "length": 0.05},
+             {"object": "synack", "animation": 1, "kind": "move", "start": 0.3, "length": 0.3, "to": [800, 640]}]
 
     return {"template": "motion", "header": "Three messages", "web_data": {"objects": objects, "moves": moves},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
 
 
 def test_a_moving_name_that_stands_on_another_picture_is_refused_defect():
@@ -772,7 +772,7 @@ def test_a_moving_name_that_stands_on_another_picture_is_refused_defect():
     found_dict = {}
     for name, start_x in (("beside the server", 1300), ("clear of it", 1150)):
         scene_dir = _render_web_scene(spec=_build_packet_spec(packet_start_x=start_x),
-                                      beats=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.6)
+                                      animations=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.6)
         report = scene_validator.validate_layout_file(scene_dir=scene_dir, min_text_px=24.0)
         found_dict[name] = [finding.detail for finding in report.findings if finding.code == "TEXT_OVERLAP"]
     harness.check("the name standing on the server's picture is refused, and the one clear of it passes",
@@ -847,12 +847,12 @@ def test_a_picture_moving_left_faces_left_and_turns_back_moving_right_defect():
                                       "x": 1400, "y": 320},
                                      {"id": "still", "src": "object:articulated lorry", "width": 300, "height": 300,
                                       "x": 1400, "y": 780, "faces": "none"}],
-                         "moves": [{"object": "walker", "beat": 1, "to": [500, 320], "start": 0, "length": 0.4},
-                                   {"object": "still", "beat": 1, "to": [500, 780], "start": 0, "length": 0.4},
-                                   {"object": "walker", "beat": 2, "to": [1400, 320], "start": 0, "length": 0.4},
-                                   {"object": "still", "beat": 2, "to": [1400, 780], "start": 0, "length": 0.4}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": []}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 3.0},
+                         "moves": [{"object": "walker", "animation": 1, "to": [500, 320], "start": 0, "length": 0.4},
+                                   {"object": "still", "animation": 1, "to": [500, 780], "start": 0, "length": 0.4},
+                                   {"object": "walker", "animation": 2, "to": [1400, 320], "start": 0, "length": 0.4},
+                                   {"object": "still", "animation": 2, "to": [1400, 780], "start": 0, "length": 0.4}]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": []}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 3.0},
                                                     {"index": 2, "start": 3.2, "end": 6.0}], duration=6.6)
     lorry_path = picture_source_service.find_object_path("articulated lorry")
     seen = {}
@@ -875,12 +875,12 @@ FUNNEL_SPEC = {"template": "funnel", "header": "Ten thousand visitors through on
                                        {"id": "product", "name": "Product page", "value": 6000},
                                        {"id": "cart", "name": "Cart", "value": 600},
                                        {"id": "paid", "name": "Paid (2%)", "value": 200}]},
-               "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["visit"]}]},
-                         {"beat": 2, "events": [{"action": "show", "targets": ["product"]},
+               "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["visit"]}]},
+                         {"animation": 2, "events": [{"action": "show", "targets": ["product"]},
                                                 {"action": "highlight", "targets": ["product"], "at": 0.6}]},
-                         {"beat": 3, "events": [{"action": "show", "targets": ["cart"]},
+                         {"animation": 3, "events": [{"action": "show", "targets": ["cart"]},
                                                 {"action": "highlight", "targets": ["cart"], "at": 0.5}]},
-                         {"beat": 4, "events": [{"action": "show", "targets": ["paid"]},
+                         {"animation": 4, "events": [{"action": "show", "targets": ["paid"]},
                                                 {"action": "pour", "at": 0.2},
                                                 {"action": "highlight", "targets": ["paid"], "at": 0.6}]}]}
 
@@ -891,20 +891,20 @@ def test_a_funnel_shows_the_drop_hides_unspoken_levels_and_drops_people_out_at_t
     # leaving faded out on the spot, so nobody was seen leaving; "Visitors" on its dimmed band was pale on pale.
     # Fix: a band is as wide as its value against the first level's; a level not shown stays hidden; a leaving dot turns
     # red and falls down beside the funnel; a name inside a dimmed band takes the text colour.
-    beats = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.2, "end": 5.0},
+    animations = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.2, "end": 5.0},
              {"index": 3, "start": 5.2, "end": 8.0}, {"index": 4, "start": 8.2, "end": 12.0}]
-    scene_dir = _render_web_scene(spec=FUNNEL_SPEC, beats=beats, duration=12.6)
+    scene_dir = _render_web_scene(spec=FUNNEL_SPEC, animations=animations, duration=12.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
-    beat_three_boxes = {text["id"]: text["box"] for text in layout["snapshots"][2]["texts"]}
+    animation_three_boxes = {text["id"]: text["box"] for text in layout["snapshots"][2]["texts"]}
 
-    # 1. In beat 2, after Product page is lit, the places of Cart and Paid (y 595 to 960) are empty.
+    # 1. In animation 2, after Product page is lit, the places of Cart and Paid (y 595 to 960) are empty.
     pixels = _read_frame(scene_dir=scene_dir, second=4.6)
     background = pixels[1000, 1900]
     unspoken = pixels[595:960, FUNNEL_CENTRE_X - 60:FUNNEL_CENTRE_X + 60]
     unspoken_count = int((np.sqrt(((unspoken - background) ** 2).sum(axis=2)) > COLOUR_DISTANCE).sum())
     harness.check("the levels not spoken yet are not drawn", unspoken_count == 0, f"{unspoken_count} drawn pixels")
 
-    # 2. At beat 3's end the bands' middles: Cart (600) is far narrower than Product page (6,000 down to 600).
+    # 2. At animation 3's end the bands' middles: Cart (600) is far narrower than Product page (6,000 down to 600).
     pixels = _read_frame(scene_dir=scene_dir, second=7.9)
     product_width = _measure_run_width(pixels=pixels, row=496, centre_x=FUNNEL_CENTRE_X, background=background)
     cart_width = _measure_run_width(pixels=pixels, row=683, centre_x=FUNNEL_CENTRE_X, background=background)
@@ -912,7 +912,7 @@ def test_a_funnel_shows_the_drop_hides_unspoken_levels_and_drops_people_out_at_t
                   0 < cart_width < product_width / 5, f"cart {cart_width} px, product page {product_width} px")
 
     # 3. "Visitors" stands on its dimmed band in ink far from the band's fill.
-    left, top, right, bottom = (int(round(value)) for value in beat_three_boxes["level:visit"])
+    left, top, right, bottom = (int(round(value)) for value in animation_three_boxes["level:visit"])
     brightness = pixels[top:bottom, left:right].mean(axis=2)
     ink_gap = float(np.percentile(brightness, 95) - np.percentile(brightness, 5))
     harness.check("the name on a dimmed band is readable", ink_gap > 120, f"brightness gap {ink_gap:.0f} of 255")
@@ -939,8 +939,8 @@ TALL_FUNNEL_SPEC = {"template": "funnel", "header": "A shop's funnel",
                                             {"id": "cart", "name": "Added to cart", "value": 900},
                                             {"id": "pay", "name": "Reached checkout", "value": 300},
                                             {"id": "paid", "name": "Paid", "value": 90}]},
-                    "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["visit", "cart"]}]},
-                              {"beat": 2, "events": [{"action": "show", "targets": ["pay", "paid"]}]}]}
+                    "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["visit", "cart"]}]},
+                              {"animation": 2, "events": [{"action": "show", "targets": ["pay", "paid"]}]}]}
 TALL_FUNNEL_CENTRE_X = 540                                    # funnel.html's CENTRE_X on a 1080 px wide tall frame
 FUNNEL_NAME_OVERLAP_PX = 2                                    # a name may touch its band's edge by this much
 
@@ -951,7 +951,7 @@ def test_a_tall_funnel_never_draws_a_name_across_its_band_defect():
     # name was pushed against the frame's edge anyway.
     # Fix: a name that fits neither side stands inside the top of its band when it fits there, else on the side with
     # more room, wrapped to the room that side has.
-    scene_dir = _render_web_scene(spec=TALL_FUNNEL_SPEC, beats=[{"index": 1, "start": 0.0, "end": 2.0},
+    scene_dir = _render_web_scene(spec=TALL_FUNNEL_SPEC, animations=[{"index": 1, "start": 0.0, "end": 2.0},
                                                                 {"index": 2, "start": 2.2, "end": 5.0}],
                                   duration=5.6, resolution=(1080, 1920))
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
@@ -972,15 +972,15 @@ def test_a_tall_funnel_never_draws_a_name_across_its_band_defect():
 
 
 def _build_scene_3d_spec(data: dict,
-                         beat_count: int) -> dict:
-    """Give me a `scene_3d` spec of `beat_count` beats around `data`, with the contract example's events."""
+                         animation_count: int) -> dict:
+    """Give me a `scene_3d` spec of `animation_count` animations around `data`, with the contract example's events."""
 
     example = web_template_contract_service.load_web_template_contracts()["scene_3d"].example
-    beat_list = [{"beat": beat, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                           for event in example["events"] if event["beat"] == beat]}
-                 for beat in range(1, beat_count + 1)]
+    animation_list = [{"animation": animation, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                           for event in example["events"] if event["animation"] == animation]}
+                 for animation in range(1, animation_count + 1)]
 
-    return {"template": "scene_3d", "header": "Meeting in the park", "web_data": data, "beats": beat_list}
+    return {"template": "scene_3d", "header": "Meeting in the park", "web_data": data, "animations": animation_list}
 
 
 def test_the_3d_contract_names_exactly_the_models_and_moves_of_the_catalog():
@@ -1009,37 +1009,37 @@ def test_a_3d_scene_names_an_unknown_model_or_a_wrong_move_by_name():
     example_data = web_template_contract_service.load_web_template_contracts()["scene_3d"].example["data"]
     unknown_model = copy.deepcopy(example_data)
     unknown_model["people"][0]["model"] = "woman-z"
-    _, report = _compile_spec(spec=_build_scene_3d_spec(data=unknown_model, beat_count=3))
+    _, report = _compile_spec(spec=_build_scene_3d_spec(data=unknown_model, animation_count=3))
     harness.check("a person model the catalog lacks is refused, naming it", harness.codes(report) == {"SPEC_SCHEMA"}
                   and "woman-z" in report.findings[0].detail, report.findings)
 
     # the moves the schema cannot judge: each must be refused, and its lookalike must pass
     car = {"id": "taxi", "model": "car-taxi", "x": -30, "z": -4.4, "facing": 90}
-    case_list = [("a person driving", {"who": "lena", "beat": 2, "do": "drive", "to": [3, 1]}, {"MOVE_UNSUITED"}),
-                 ("a car waving", {"who": "taxi", "beat": 2, "do": "wave"}, {"MOVE_UNSUITED"}),
-                 ("a run with no `to`", {"who": "lena", "beat": 2, "do": "run"}, {"MOVE_UNSUITED"}),
-                 ("a nod with a `to`", {"who": "lena", "beat": 2, "do": "nod-yes", "to": [3, 1]}, {"MOVE_UNSUITED"}),
-                 ("a move by no one the scene has", {"who": "zoe", "beat": 2, "do": "wave"}, {"EVENT_TARGET_UNKNOWN"}),
-                 ("a car driving", {"who": "taxi", "beat": 2, "do": "drive", "to": [30, -4.4]}, set()),
-                 ("a run with a `to`", {"who": "lena", "beat": 2, "do": "run", "to": [3, 1]}, set())]
+    case_list = [("a person driving", {"who": "lena", "animation": 2, "do": "drive", "to": [3, 1]}, {"MOVE_UNSUITED"}),
+                 ("a car waving", {"who": "taxi", "animation": 2, "do": "wave"}, {"MOVE_UNSUITED"}),
+                 ("a run with no `to`", {"who": "lena", "animation": 2, "do": "run"}, {"MOVE_UNSUITED"}),
+                 ("a nod with a `to`", {"who": "lena", "animation": 2, "do": "nod-yes", "to": [3, 1]}, {"MOVE_UNSUITED"}),
+                 ("a move by no one the scene has", {"who": "zoe", "animation": 2, "do": "wave"}, {"EVENT_TARGET_UNKNOWN"}),
+                 ("a car driving", {"who": "taxi", "animation": 2, "do": "drive", "to": [30, -4.4]}, set()),
+                 ("a run with a `to`", {"who": "lena", "animation": 2, "do": "run", "to": [3, 1]}, set())]
     for name, move, expected_codes in case_list:
         data = copy.deepcopy(example_data)
         data["objects"].append(car)
         data["moves"] = [move]
-        _, report = _compile_spec(spec=_build_scene_3d_spec(data=data, beat_count=3))
+        _, report = _compile_spec(spec=_build_scene_3d_spec(data=data, animation_count=3))
         harness.check(f"{name}: {'refused' if expected_codes else 'kept'}", harness.codes(report) == expected_codes,
                       report.findings)
 
 
-def test_a_3d_scene_measures_every_name_inside_the_frame_at_every_beats_end():
+def test_a_3d_scene_measures_every_name_inside_the_frame_at_every_animations_end():
     example_data = web_template_contract_service.load_web_template_contracts()["scene_3d"].example["data"]
-    beats = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 5.4}]
-    scene_dir = _render_web_scene(spec=_build_scene_3d_spec(data=example_data, beat_count=2), beats=beats,
+    animations = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 5.4}]
+    scene_dir = _render_web_scene(spec=_build_scene_3d_spec(data=example_data, animation_count=2), animations=animations,
                                   duration=6.0)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     name_lists = [sorted(text["id"] for text in snapshot["texts"] if text["id"].startswith("name:"))
                   for snapshot in layout["snapshots"]]
-    harness.check("both names are measured at each beat's end", name_lists == [["name:lena", "name:omar"]] * 2,
+    harness.check("both names are measured at each animation's end", name_lists == [["name:lena", "name:omar"]] * 2,
                   str(name_lists))
     report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
     harness.check("no name is cut by the frame, too small or on another text", report.ok, report.render_summary())
@@ -1047,23 +1047,23 @@ def test_a_3d_scene_measures_every_name_inside_the_frame_at_every_beats_end():
 
 AGENDA_STOP_LIST = ("Why it matters", "How the parts fit", "Where it breaks, and why", "What to use instead",
                     "Wrap-up")                                # five names, one at the 24-character limit
-AGENDA_BEAT_S = 0.8                                           # each stop's beat, short: only its end is measured
+AGENDA_ANIMATION_S = 0.8                                           # each stop's animation, short: only its end is measured
 
 
 def _build_agenda_spec(look: str,
                        stop_count: int) -> tuple[dict, list[dict]]:
-    """An agenda scene of `stop_count` stops in `look`, one beat per stop lighting it, and its beats."""
+    """An agenda scene of `stop_count` stops in `look`, one animation per stop lighting it, and its animations."""
 
-    beat_list = [{"beat": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1]}]}]
-    beat_list += [{"beat": number, "events": [{"action": "light", "targets": [number]}]}
+    animation_list = [{"animation": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1]}]}]
+    animation_list += [{"animation": number, "events": [{"action": "light", "targets": [number]}]}
                   for number in range(2, stop_count + 1)]
     spec = {"template": "agenda", "header": "Where we are going",
             "web_data": {"look": look, "stops": [{"label": label} for label in AGENDA_STOP_LIST[:stop_count]]},
-            "beats": beat_list}
-    beats = [{"index": number, "start": AGENDA_BEAT_S * (number - 1), "end": AGENDA_BEAT_S * number}
+            "animations": animation_list}
+    animations = [{"index": number, "start": AGENDA_ANIMATION_S * (number - 1), "end": AGENDA_ANIMATION_S * number}
              for number in range(1, stop_count + 1)]
 
-    return spec, beats
+    return spec, animations
 
 
 def test_every_agenda_look_shows_every_stop_name_inside_the_frame_in_full_and_in_a_return():
@@ -1073,8 +1073,8 @@ def test_every_agenda_look_shows_every_stop_name_inside_the_frame_in_full_and_in
     look_list = web_template_contract_service.load_web_template_contracts()["agenda"].data_schema["properties"][
         "look"]["enum"]
     for look in look_list:
-        spec, beats = _build_agenda_spec(look=look, stop_count=len(AGENDA_STOP_LIST))
-        scene_dir = _render_web_scene(spec=spec, beats=beats, duration=AGENDA_BEAT_S * len(beats) + 0.6)
+        spec, animations = _build_agenda_spec(look=look, stop_count=len(AGENDA_STOP_LIST))
+        scene_dir = _render_web_scene(spec=spec, animations=animations, duration=AGENDA_ANIMATION_S * len(animations) + 0.6)
         return_dir = scene_dir / "return"
         agenda_return_service.render_return(agenda_timeline_path=scene_dir / "timeline.json",
                                             step=len(AGENDA_STOP_LIST),
@@ -1091,18 +1091,18 @@ def test_every_agenda_look_shows_every_stop_name_inside_the_frame_in_full_and_in
 
 
 def test_an_agenda_scene_draws_the_planners_stops_and_lights_only_stops_it_has():
-    spec, beats = _build_agenda_spec(look="metro", stop_count=3)
+    spec, animations = _build_agenda_spec(look="metro", stop_count=3)
     spec["web_data"]["stops"] = [{"label": "A name the designer made up"}] * 3
     plan = ScenePlanRequest(template="agenda", cast_dict={}, on_screen_dict={},
                             agenda_stop_list=("Calls and buttons", "Picking a floor", "Rush hour"))
-    scene = {"slug": "s02-agenda", "duration": 3.0, "beats": beats}
+    scene = {"slug": "s02-agenda", "duration": 3.0, "animations": animations}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (1920, 1080),
                                                                  15, plan=plan)
     harness.check("it compiles", report.ok, report.render_summary())
     harness.check("the planner's names are drawn, never the designer's",
                   [stop["label"] for stop in timeline["data"]["stops"]] == list(plan.agenda_stop_list),
                   str(timeline["data"]))
-    spec["beats"][2]["events"] = [{"action": "light", "targets": [4]}]
+    spec["animations"][2]["events"] = [{"action": "light", "targets": [4]}]
     _, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (1920, 1080), 15,
                                                           plan=plan)
     harness.check("lighting a fourth stop of three is refused, naming it",
@@ -1144,8 +1144,8 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
     stop_count = 4
     frame_by_look = {}
     for look in look_list:
-        spec, beats = _build_agenda_spec(look=look, stop_count=stop_count)
-        scene_dir = _render_web_scene(spec=spec, beats=beats, duration=AGENDA_BEAT_S * len(beats) + 0.6,
+        spec, animations = _build_agenda_spec(look=look, stop_count=stop_count)
+        scene_dir = _render_web_scene(spec=spec, animations=animations, duration=AGENDA_ANIMATION_S * len(animations) + 0.6,
                                       resolution=(1080, 1920), presenter_face=TALL_PRESENTER_FACE)
         frame_by_look[look] = sorted((scene_dir / "keyframes").glob("*.png"))[-1]
         layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
@@ -1180,19 +1180,19 @@ BOARD_TITLE_TEMPLATES = {"chalkboard"}                        # hide the kit's t
 
 
 def _build_example_spec(template: str) -> tuple[dict, list[dict]]:
-    """A scene of `template`'s contract example, one beat per beat its events name, and its beats."""
+    """A scene of `template`'s contract example, one animation per animation its events name, and its animations."""
 
     example = web_template_contract_service.load_web_template_contracts()[template].example
-    beat_number_list = sorted({event["beat"] for event in example["events"]})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in example["events"] if event["beat"] == number]}
-                      for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in example["events"]})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in example["events"] if event["animation"] == number]}
+                      for number in animation_number_list]
     spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": example["data"],
-            "beats": beat_spec_list}
-    beats = [{"index": number, "start": AGENDA_BEAT_S * 2 * (number - 1), "end": AGENDA_BEAT_S * 2 * number}
-             for number in range(1, len(beat_spec_list) + 1)]
+            "animations": animation_spec_list}
+    animations = [{"index": number, "start": AGENDA_ANIMATION_S * 2 * (number - 1), "end": AGENDA_ANIMATION_S * 2 * number}
+             for number in range(1, len(animation_spec_list) + 1)]
 
-    return spec, beats
+    return spec, animations
 
 
 def _check_tall_scene(template: str,
@@ -1227,8 +1227,8 @@ def _check_tall_templates(template_list: list[str],
 
     result_list = []
     for template in template_list:
-        spec, beats = _build_example_spec(template=template)
-        scene_dir = render_scene(spec=spec, beats=beats, duration=beats[-1]["end"] + 0.6, resolution=(1080, 1920),
+        spec, animations = _build_example_spec(template=template)
+        scene_dir = render_scene(spec=spec, animations=animations, duration=animations[-1]["end"] + 0.6, resolution=(1080, 1920),
                                  presenter_face=TALL_PRESENTER_FACE)
         result_list.extend(_check_tall_scene(template=template, scene_dir=scene_dir))
 
@@ -1250,7 +1250,7 @@ def test_a_tall_template_whose_render_fails_is_one_failed_check_and_the_others_a
     # was never written and stopped on a file error, so every template after it went unchecked.
     # Fix: a render that left no layout report is that template's failed check, and the loop goes on.
     def render_scene(spec: dict,
-                     beats: list[dict],
+                     animations: list[dict],
                      duration: float,
                      resolution: tuple[int, int],
                      presenter_face: dict) -> Path:
@@ -1283,19 +1283,19 @@ NODE_STROKE_RGB = (56, 189, 248)                              # the dark look's 
 
 
 def test_a_not_found_mark_leaves_before_the_same_key_is_put_in_its_place_defect():
-    # Defect: a lookup of a missing key late in a beat ran past the beat's end, and its "✗ eagle: not found" mark was
-    # kept until the step after the lookup ended, a beat too late: the next beat put "eagle" into the very place the
+    # Defect: a lookup of a missing key late in an animation ran past the animation's end, and its "✗ eagle: not found" mark was
+    # kept until the step after the lookup ended, an animation too late: the next animation put "eagle" into the very place the
     # mark stood, and the two texts overlapped. Fix: the mark leaves at the step after the lookup starts, once read.
-    beats = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.0, "end": 4.0},
+    animations = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.0, "end": 4.0},
              {"index": 3, "start": 4.0, "end": 6.0}]
     spec = {"template": "hash_table", "header": "Look up, then store",
             "web_data": {"buckets": 8, "entries": [["dog", 3]], "hash_rule": "len(key) % 8",
                          "missing_label": "not found"},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                      {"beat": 2, "events": [{"action": "get", "targets": ["dog"]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                      {"animation": 2, "events": [{"action": "get", "targets": ["dog"]},
                                              {"action": "get", "targets": ["eagle", 1]}]},
-                      {"beat": 3, "events": [{"action": "put", "targets": ["eagle", 1]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=6.5)
+                      {"animation": 3, "events": [{"action": "put", "targets": ["eagle", 1]}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=6.5)
     report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
     harness.check("the not-found mark and the key put in its place never overlap", report.ok, report.render_summary())
 
@@ -1307,15 +1307,15 @@ def test_a_hash_table_points_at_its_bucket_finds_no_key_grows_and_goes_on_from_t
     # Fix: an arrow runs from the hash function to the picked bucket; `get` with [key, bucket] reads a chain to its end
     # and marks the key missing; `resize` spreads the rows and moves every key; the table is laid out across the
     # frame's width; `start_shown` puts the table on screen from the first frame; a put keeps a lit bucket lit.
-    beats = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 6.4},
+    animations = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 6.4},
              {"index": 3, "start": 6.6, "end": 9.8}]
     store = {"template": "hash_table", "header": "Store and look up",
              "web_data": {"buckets": 8, "entries": [["anna", 3]], "hash_rule": "mix(letters) % 8",
                           "missing_label": "not found"},
-             "beats": [{"beat": 1, "events": [{"action": "show"}]},
-                       {"beat": 2, "events": [{"action": "put", "targets": ["ben", 6]}]},
-                       {"beat": 3, "events": [{"action": "get", "targets": ["zoe", 6]}]}]}
-    store_dir = _render_web_scene(spec=store, beats=beats, duration=10.4)
+             "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                       {"animation": 2, "events": [{"action": "put", "targets": ["ben", 6]}]},
+                       {"animation": 3, "events": [{"action": "get", "targets": ["zoe", 6]}]}]}
+    store_dir = _render_web_scene(spec=store, animations=animations, duration=10.4)
     store_boxes = _read_last_boxes(scene_dir=store_dir)
     hash_box, bucket_box = store_boxes["hash"], store_boxes["bucket:6"]
     # the hash's name sits inside its box, so the gap starts a little right of the box's own edge
@@ -1331,13 +1331,13 @@ def test_a_hash_table_points_at_its_bucket_finds_no_key_grows_and_goes_on_from_t
     went_on = {"template": "hash_table", "header": "Many keys in two buckets",
                "web_data": {"buckets": 8, "entries": [["anna", 3], ["carl", 3], ["ben", 6]],
                             "hash_rule": "mix(letters) % 8", "start_shown": True},
-               "beats": [{"beat": 1, "events": [{"action": "highlight", "targets": [6], "at": 0.35}]},
-                         {"beat": 2, "events": [{"action": "put", "targets": ["mia", 3], "at": 0.05},
+               "animations": [{"animation": 1, "events": [{"action": "highlight", "targets": [6], "at": 0.35}]},
+                         {"animation": 2, "events": [{"action": "put", "targets": ["mia", 3], "at": 0.05},
                                                 {"action": "put", "targets": ["leo", 6], "at": 0.2},
                                                 {"action": "put", "targets": ["eva", 3], "at": 0.35},
                                                 {"action": "put", "targets": ["sam", 6], "at": 0.5},
                                                 {"action": "highlight", "targets": [3, 6], "at": 0.7}]}]}
-    went_on_dir = _render_web_scene(spec=went_on, beats=[{"index": 1, "start": 0.0, "end": 4.0},
+    went_on_dir = _render_web_scene(spec=went_on, animations=[{"index": 1, "start": 0.0, "end": 4.0},
                                                          {"index": 2, "start": 4.6, "end": 9.5}], duration=10.8)
     went_on_boxes = _read_last_boxes(scene_dir=went_on_dir)
     first_frame = _read_frame(scene_dir=went_on_dir, second=0.05)
@@ -1363,8 +1363,8 @@ def test_a_hash_table_points_at_its_bucket_finds_no_key_grows_and_goes_on_from_t
                           "hash_rule": "len(key) % 4", "start_shown": True,
                           "resize": {"buckets": 8, "entries": [["cat", 3], ["dog", 3], ["owl", 3], ["eagle", 5]],
                                      "hash_rule": "len(key) % 8"}},
-             "beats": [{"beat": 1, "events": [{"action": "resize"}]}]}
-    grows_dir = _render_web_scene(spec=grows, beats=[{"index": 1, "start": 0.0, "end": 4.5}], duration=5.1)
+             "animations": [{"animation": 1, "events": [{"action": "resize"}]}]}
+    grows_dir = _render_web_scene(spec=grows, animations=[{"index": 1, "start": 0.0, "end": 4.5}], duration=5.1)
     grows_boxes = _read_last_boxes(scene_dir=grows_dir)
     harness.check("a resize shows eight buckets and moves eagle into bucket 5's row",
                   "bucket:7" in grows_boxes and abs(grows_boxes["entry:eagle"][1] - grows_boxes["bucket:5"][1]) < 3,
@@ -1387,22 +1387,22 @@ def test_a_room_of_four_places_fills_with_pictures_and_a_growing_thing_pushes_th
                  {"id": "coins", "src": str(PROPS_DIR / "gold-coins-stack.png"), "label": "Savings"}]
     spec = {"template": "unit_chart", "header": "Room for four things",
             "web_data": {"total": 4, "icon": "square", "groups": [], "items": item_list},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "put", "targets": ["worry"]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "put", "targets": ["worry"]},
                                              {"action": "put", "targets": ["cash"]},
                                              {"action": "put", "targets": ["crown"]},
                                              {"action": "put", "targets": ["coins"]}]},
-                      {"beat": 2, "events": [{"action": "grow", "targets": ["worry", 2]}]},
-                      {"beat": 3, "events": [{"action": "grow", "targets": ["worry", 3]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 2.4}, {"index": 2, "start": 2.6, "end": 4.0},
+                      {"animation": 2, "events": [{"action": "grow", "targets": ["worry", 2]}]},
+                      {"animation": 3, "events": [{"action": "grow", "targets": ["worry", 3]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 2.4}, {"index": 2, "start": 2.6, "end": 4.0},
              {"index": 3, "start": 4.2, "end": 5.6}]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=6.2)
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=6.2)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     snapshot_list = [{text["id"]: text for text in snapshot["texts"]} for snapshot in layout["snapshots"]]
-    names_by_beat = [sorted(name for name in texts if name.startswith("item:")) for texts in snapshot_list]
+    names_by_animation = [sorted(name for name in texts if name.startswith("item:")) for texts in snapshot_list]
     harness.check("four things fill the room, then the last one and the one before it are pushed out in turn",
-                  names_by_beat == [["item:cash", "item:coins", "item:crown", "item:worry"],
+                  names_by_animation == [["item:cash", "item:coins", "item:crown", "item:worry"],
                                     ["item:cash", "item:crown", "item:worry"], ["item:cash", "item:worry"]],
-                  str(names_by_beat))
+                  str(names_by_animation))
     first_worry, last_worry = snapshot_list[0]["item:worry"], snapshot_list[-1]["item:worry"]
     first_centre, last_centre = ((text["box"][0] + text["box"][2]) / 2 for text in (first_worry, last_worry))
     cash_left = snapshot_list[-1]["item:cash"]["box"][0]
@@ -1424,23 +1424,23 @@ def test_a_thing_taken_out_of_the_room_frees_its_place_and_the_others_close_the_
                  {"id": "trophy", "src": str(PROPS_DIR / "trophy.png"), "label": "Prize"}]
     spec = {"template": "unit_chart", "header": "Room for four things",
             "web_data": {"total": 4, "icon": "square", "groups": [], "items": item_list},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "put", "targets": ["cash"]},
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "put", "targets": ["cash"]},
                                              {"action": "put", "targets": ["crown"]},
                                              {"action": "put", "targets": ["coins"]}]},
-                      {"beat": 2, "events": [{"action": "take_out", "targets": ["crown"]}]},
-                      {"beat": 3, "events": [{"action": "put", "targets": ["trophy"]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 2.4}, {"index": 2, "start": 2.6, "end": 4.0},
+                      {"animation": 2, "events": [{"action": "take_out", "targets": ["crown"]}]},
+                      {"animation": 3, "events": [{"action": "put", "targets": ["trophy"]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 2.4}, {"index": 2, "start": 2.6, "end": 4.0},
              {"index": 3, "start": 4.2, "end": 5.6}]
-    scene_dir = _render_web_scene(spec=spec, beats=beats, duration=6.2)
+    scene_dir = _render_web_scene(spec=spec, animations=animations, duration=6.2)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     snapshot_list = [{text["id"]: text for text in snapshot["texts"]} for snapshot in layout["snapshots"]]
-    names_by_beat = [sorted(name for name in texts if name.startswith("item:")) for texts in snapshot_list]
+    names_by_animation = [sorted(name for name in texts if name.startswith("item:")) for texts in snapshot_list]
     harness.check("three things come in, the middle one leaves, and the next thing put in takes a free place",
-                  names_by_beat == [["item:cash", "item:coins", "item:crown"], ["item:cash", "item:coins"],
+                  names_by_animation == [["item:cash", "item:coins", "item:crown"], ["item:cash", "item:coins"],
                                     ["item:cash", "item:coins", "item:trophy"]],
-                  str(names_by_beat))
-    centre_by_name = {(beat_index, name): (text["box"][0] + text["box"][2]) / 2
-                      for beat_index, texts in enumerate(snapshot_list) for name, text in texts.items()}
+                  str(names_by_animation))
+    centre_by_name = {(animation_index, name): (text["box"][0] + text["box"][2]) / 2
+                      for animation_index, texts in enumerate(snapshot_list) for name, text in texts.items()}
     harness.check("the savings move back into the place the party left",
                   abs(centre_by_name[(1, "item:coins")] - centre_by_name[(0, "item:crown")]) < 3
                   and abs(centre_by_name[(1, "item:cash")] - centre_by_name[(0, "item:cash")]) < 3,
@@ -1481,16 +1481,16 @@ def test_a_grown_thing_spreads_its_box_over_its_places_and_the_pushed_one_is_see
     spec = {"template": "unit_chart", "header": "A small room",
             "web_data": {"total": 4, "icon": "square", "caption": "Room for about **four** things", "groups": [],
                          "items": item_list},
-            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "caption"},
+            "animations": [{"animation": 1, "events": [{"action": "show"}, {"action": "caption"},
                                              {"action": "put", "targets": ["keys"]},
                                              {"action": "put", "targets": ["dentist"]},
                                              {"action": "put", "targets": ["physics"]},
                                              {"action": "put", "targets": ["bill"]}]},
-                      {"beat": 2, "events": [{"action": "grow", "targets": ["physics", 2]}]}]}
-    beats = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 5.6}]
+                      {"animation": 2, "events": [{"action": "grow", "targets": ["physics", 2]}]}]}
+    animations = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.2, "end": 5.6}]
     shoved_second = 3.2 + 0.1 + 0.45                         # the grow's start, the push's delay, the shove
     for name, resolution, presenter_face in (("tall", (1080, 1920), TALL_PRESENTER_FACE), ("wide", (1920, 1080), None)):
-        scene_dir = _render_web_scene(spec=spec, beats=beats, duration=6.2, resolution=resolution,
+        scene_dir = _render_web_scene(spec=spec, animations=animations, duration=6.2, resolution=resolution,
                                       presenter_face=presenter_face)
         layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
         picture_box = {picture["id"]: picture["box"] for picture in layout["snapshots"][-1]["pictures"]}
@@ -1536,8 +1536,8 @@ def test_a_pendulum_swings_on_a_string_as_long_as_its_bob_starts_from_the_pivot_
     spec = {"template": "physics", "header": "Physics",
             "web_data": {"bodies": [{"id": "bob", "shape": "ball", "x": 1260, "y": 300, "size": 80, "label": "bob"}],
                          "pendulums": [{"id": "swing", "pivot": list(pivot), "body": "bob"}]},
-            "beats": [{"beat": 1, "events": [{"action": "highlight", "targets": ["bob"]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 2.0}], duration=2.6)
+            "animations": [{"animation": 1, "events": [{"action": "highlight", "targets": ["bob"]}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 2.0}], duration=2.6)
     snapshot_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))[
         "snapshots"]
     distance_list = []
@@ -1566,8 +1566,8 @@ def _render_tall_terminal(line_list: list[tuple[str, str]]) -> tuple[Path, list[
     lines = [{"id": f"l{number}", "kind": kind, "text": text} for number, (kind, text) in enumerate(line_list)]
     spec = {"template": "terminal", "header": "Terminal",
             "web_data": {"title": "bash", "prompt": "$", "lines": lines},
-            "beats": [{"beat": 1, "events": [{"action": "type", "targets": [line["id"] for line in lines]}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 8.0}], duration=8.6,
+            "animations": [{"animation": 1, "events": [{"action": "type", "targets": [line["id"] for line in lines]}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 8.0}], duration=8.6,
                                   resolution=(1080, 1920), presenter_face=TALL_PRESENTER_FACE)
     text_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))[
         "snapshots"][-1]["texts"]
@@ -1624,8 +1624,8 @@ def test_a_pie_with_two_small_neighbouring_slices_writes_their_labels_apart_defe
                          "slices": [{"id": "sea", "label": "Meer", "value": 97},
                                     {"id": "fresh", "label": "Süßwasser", "value": 2, "style": "success"},
                                     {"id": "ice", "label": "Eis", "value": 1, "style": "secondary"}]},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.5)
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 3.0}], duration=3.5)
     box_dict = {text_id: box for text_id, box in _read_last_boxes(scene_dir).items() if text_id.startswith("slice:")}
     harness.check("the pie writes the three labels", len(box_dict) == 3, str(sorted(box_dict)))
     overlap_list = []

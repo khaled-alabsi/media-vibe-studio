@@ -2,7 +2,7 @@
 // funnel level and gauge bar go on from the ones before, a key added to a hash table that grows is copied into the grown table, a quiz's right answer
 // is chosen by the answers' words, a new pendulum, a 3D walk and a tree walk start where they belong, the typed tools' actions have boxes of their own
 // kind, the face choices read as people with a picture, the details' sections are folded or open as the user left them for each scene, the tools and
-// their actions say what they do in everyday words, and a chalk mark can name the beat that wipes it. Screenshots go to temp/scene-round14-keys/.
+// their actions say what they do in everyday words, and a chalk mark can name the animation that wipes it. Screenshots go to temp/scene-round14-keys/.
 // Run: node --test --test-timeout=900000 studio/tests/scene_round14_keys.e2e.test.mjs
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built, or MVS_PAGE_DIR=<folder of another build> to serve that build (to see a test
 // fail on the older page: temp/round14-old-page/).
@@ -145,9 +145,9 @@ describe("the round 14 fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const buttonTexts = (event) => targetButtons(event).evaluateAll((list) => list.map((button) => button.textContent));
@@ -292,14 +292,14 @@ describe("the round 14 fixes", () => {
         // Fix: a new walk, and an action changed to a walk, begins with the top node.
         const tree = await makeToolProject(page, `Tree walk ${size.name}`, "tree");
         await openTool(tree);
-        await changeAndSave((scene) => scene.beats[0].events.length === 2, () => details.getByRole("button", {name: "Add action to beat 1"}).click());
-        const added = await changeAndSave((scene) => scene.beats[0].events[1].action === "walk",
-                                          () => details.getByLabel("Action 2 of beat 1", {exact: true}).selectOption({label: "walk"}));
-        assert.equal(added.beats[0].events[1].targets[0], "site", "a new walk starts at the top node");
-        // beat 2's action shows the nodes "app" and "index"; changed to a walk it must still begin at the top
-        const changed = await changeAndSave((scene) => scene.beats[1].events[0].action === "walk",
-                                            () => details.getByLabel("Action 1 of beat 2", {exact: true}).selectOption({label: "walk"}));
-        assert.deepEqual(changed.beats[1].events[0].targets, ["site", "app", "index"], "an action changed to a walk starts with the top node");
+        await changeAndSave((scene) => scene.animations[0].events.length === 2, () => details.getByRole("button", {name: "Add action to animation 1"}).click());
+        const added = await changeAndSave((scene) => scene.animations[0].events[1].action === "walk",
+                                          () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption({label: "walk"}));
+        assert.equal(added.animations[0].events[1].targets[0], "site", "a new walk starts at the top node");
+        // animation 2's action shows the nodes "app" and "index"; changed to a walk it must still begin at the top
+        const changed = await changeAndSave((scene) => scene.animations[1].events[0].action === "walk",
+                                            () => details.getByLabel("Action 1 of animation 2", {exact: true}).selectOption({label: "walk"}));
+        assert.deepEqual(changed.animations[1].events[0].targets, ["site", "app", "index"], "an action changed to a walk starts with the top node");
       });
 
       test("the typed tools' actions have boxes of their own kind, not one typed line defect", async () => {
@@ -307,9 +307,9 @@ describe("the round 14 fixes", () => {
         // Fix: a bit action has a place and a number of its own.
         const folder = await makeToolProject(page, `Bits ${size.name}`, "bits");
         await openTool(folder);
-        await changeAndSave((scene) => scene.beats[0].events.length === 2, () => details.getByRole("button", {name: "Add action to beat 1"}).click());
-        const set = await changeAndSave((scene) => scene.beats[0].events[1].action === "set", () => details.getByLabel("Action 2 of beat 1", {exact: true}).selectOption({label: "set"}));
-        assert.deepEqual(set.beats[0].events[1].targets, [0, 0], "a set starts with the first bit and the value 0");
+        await changeAndSave((scene) => scene.animations[0].events.length === 2, () => details.getByRole("button", {name: "Add action to animation 1"}).click());
+        const set = await changeAndSave((scene) => scene.animations[0].events[1].action === "set", () => details.getByLabel("Action 2 of animation 1", {exact: true}).selectOption({label: "set"}));
+        assert.deepEqual(set.animations[0].events[1].targets, [0, 0], "a set starts with the first bit and the value 0");
         assert.equal(await eventOf(1, 2).getByLabel("Targets, typed").count(), 0, "no typed line");
         await shot("bits-set");
         await expectNoSidewaysOverflow(page, "the bits' set action");
@@ -375,21 +375,21 @@ describe("the round 14 fixes", () => {
         assert.ok(!text.includes("start_between") && !text.includes("[x, z]"), "and no code word shows");
       });
 
-      test("a chalk mark names the beat that wipes it off defect", async () => {
+      test("a chalk mark names the animation that wipes it off defect", async () => {
         // Defect: a chalk ring stayed on its word until the scene ended, and the page had no box for how long a mark stays.
-        // Fix: a mark has a box "Wiped off at the end of beat"; left empty the ring stays until the scene ends.
+        // Fix: a mark has a box "Wiped off at the end of animation"; left empty the ring stays until the scene ends.
         const folder = await makeToolProject(page, `Chalk mark ${size.name}`, "chalkboard");
         await openTool(folder);
         const mark = eventOf(3, 1);
-        const until = mark.getByLabel("Wiped off at the end of beat of action 1 of beat 3", {exact: true});
+        const until = mark.getByLabel("Wiped off at the end of animation of action 1 of animation 3", {exact: true});
         await until.waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await until.inputValue(), "", "empty: the ring stays until the scene ends");
-        const saved = await changeAndSave((scene) => scene.beats[2].events[0].until === 3, () => until.fill("3"));
-        assert.equal(saved.beats[2].events[0].action, "mark");
-        const cleared = await changeAndSave((scene) => scene.beats[2].events[0].until === undefined, () => until.fill(""));
-        assert.equal(cleared.beats[2].events[0].until, undefined, "emptied, the ring stays again");
+        const saved = await changeAndSave((scene) => scene.animations[2].events[0].until === 3, () => until.fill("3"));
+        assert.equal(saved.animations[2].events[0].action, "mark");
+        const cleared = await changeAndSave((scene) => scene.animations[2].events[0].until === undefined, () => until.fill(""));
+        assert.equal(cleared.animations[2].events[0].until, undefined, "emptied, the ring stays again");
         await shot("chalk-mark-end");
-        await expectNoSidewaysOverflow(page, "the chalk mark's end beat");
+        await expectNoSidewaysOverflow(page, "the chalk mark's end animation");
       });
     });
   }

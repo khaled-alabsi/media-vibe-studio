@@ -17,7 +17,7 @@ class RunInputRequest:
     output_file: Path                                         # the MP4, PNG or GIF to write
     is_duration_hard: bool = False                            # `--duration`: plans and scripts are refused for their length
     output_kind: str = output_kind.DEFAULT_OUTPUT_KIND        # video, silent, animation or image
-    has_captions: bool = True                                 # a silent video burns each beat's text on the picture
+    has_captions: bool = True                                 # a silent video burns each animation's text on the picture
     owner_request: dict | None = None                         # a request folder's sections and pictures; None without one
     video_format: str = "landscape"                           # `--format`: landscape (1920 x 1080) or shorts (1080 x 1920)
     presenter: str = ""                                       # `--presenter` or the default face; "" for none

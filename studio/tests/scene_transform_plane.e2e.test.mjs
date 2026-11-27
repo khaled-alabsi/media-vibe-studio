@@ -170,7 +170,7 @@ describe("the transform plane tool in the studio", () => {
         await shot("picker");
         await card.click();
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the transform plane tool's form");
       });
 
@@ -178,7 +178,7 @@ describe("the transform plane tool in the studio", () => {
         const folder = await makePlaneProject(page, `Form ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         for (const title of ["Plane or space", "Shapes and arrows drawn on the grid", "Speed of the movements", "Letter of the matrix in the equation",
                              "Look of the picture"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
@@ -196,7 +196,7 @@ describe("the transform plane tool in the studio", () => {
         const folder = await makePlaneProject(page, `Buttons ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         const showButtons = await details.getByRole("group", {name: "Targets"}).first().getByRole("button").allInnerTexts();
         assert.ok(showButtons.some((text) => /fan/i.test(text)), `the shape fan is offered beside the parts: ${JSON.stringify(showButtons)}`);
         assert.ok(showButtons.some((text) => /grid/i.test(text)), `a part of the picture is offered: ${JSON.stringify(showButtons)}`);
@@ -221,7 +221,7 @@ describe("the transform plane tool in the studio", () => {
         const folder = await makePlaneProject(page, `Setting ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByRole("button", {name: "Edit as JSON"}).click();
         const box = page.getByRole("textbox", {name: "Content as JSON"});
         const content = JSON.parse(await box.inputValue());

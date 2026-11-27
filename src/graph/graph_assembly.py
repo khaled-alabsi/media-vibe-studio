@@ -39,9 +39,9 @@ def build_graph(ctx: RunContext):
     builder = StateGraph(RunState)
 
     builder.add_node("enumerate", enumerate_items_node.enumerate_node)       # phase 1, the planner's outline
-    builder.add_node("script", write_script_node.write_script_node)          # phase 2, the narration in beats
-    builder.add_node("narrate", narrate_node.narrate_node)                   # phase 3, local TTS and measured beat times
-    builder.add_node("direct", choose_shots_node.choose_shots_node)          # phase 4, the cast and a shot per beat
+    builder.add_node("script", write_script_node.write_script_node)          # phase 2, the narration in animations
+    builder.add_node("narrate", narrate_node.narrate_node)                   # phase 3, local TTS and measured animation times
+    builder.add_node("direct", choose_shots_node.choose_shots_node)          # phase 4, the cast and a shot per animation
     builder.add_node("work_one", work_one_node.work_node)                    # phase 5, one scene per pass: spec, render
     builder.add_node("finalize", finalize_run_node.finalize_node)            # phase 6, the finished MP4
 

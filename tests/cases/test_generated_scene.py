@@ -273,7 +273,7 @@ def test_a_place_with_no_photo_is_drawn_whole_by_the_image_model_as_scene_defect
         harness.check("a place that is not a map is drawn", drawn == ["busy street"] and street.ok, str(drawn))
     finally:
         image_generation_service.build_generated_scene = original
-    fix = scene_validator._build_recast_fix({"id": "background-beat-1", "look": "scenery:kitchen counter"})
+    fix = scene_validator._build_recast_fix({"id": "background-animation-1", "look": "scenery:kitchen counter"})
     harness.check("a background no photo shows is offered as a drawn place", "`scene:kitchen counter`" in fix, fix)
 
 

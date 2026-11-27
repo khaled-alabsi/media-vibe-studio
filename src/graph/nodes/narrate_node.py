@@ -1,11 +1,9 @@
-"""Phase 3: speak every beat with the local voice and write each beat's measured start and end to `03_timing.json`.
+"""Phase 3: speak every animation with the local voice and write each animation's measured start and end to `03_timing.json`.
 
 Plain code: no model, no retry. A run that did not ask for it reads the file when a later phase needs it.
 """
 
 from __future__ import annotations
-
-import json
 
 from langchain_core.runnables import RunnableConfig
 
@@ -14,7 +12,7 @@ from graph.nodes.retry_loop import attempt_request_builder
 from models import output_contract
 from models import output_kind
 from models.run_context import RunContext
-from services import beat_timing_service
+from services import animation_timing_service
 from services import narration_service
 from services import performance_log_service
 from services import phase_file_service
@@ -22,6 +20,7 @@ from services import presenter_service
 from services import run_input_service
 from services import tts_service
 from services import validation_service
+from utils import json_store_utils
 
 PHASE = "narrate"
 PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
@@ -73,16 +72,16 @@ def narrate_node(state: RunState,
         ctx.log.info(f"phase {PHASE_NUMBER}: [dry-run] narration is local TTS and writes nothing here")
         return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
 
-    # STEP 3: speak every beat, or time it by the kind's rule when the run has no voice, and write the file
+    # STEP 3: speak every animation, or time it by the kind's rule when the run has no voice, and write the file
     run_input = run_input_service.read_run_input(ctx.paths.output_root)
     kind = run_input["outputKind"]
     is_voiced = kind in output_kind.VOICED_KINDS
     ctx.log.info("")
     ctx.log.info(f"phase {PHASE_NUMBER}: " + ("speaking the narration" if is_voiced
-                                               else "timing the beats without a voice"))
+                                               else "timing the animations without a voice"))
     handles = performance_log_service.start_unit(ctx, PHASE, None)
     script_path = phase_file_service.build_phase_file_path(ctx.paths, output_contract.PHASE_NUMBERS["script"])
-    script = json.loads(script_path.read_text(encoding="utf-8"))
+    script = json_store_utils.read_json(script_path)
     if is_voiced:
         # the narrator speaks with the voice of the face that will say it on screen: the planner chose the face in phase 1
         face = presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input)
@@ -101,13 +100,13 @@ def narrate_node(state: RunState,
             performance_log_service.record_phase(ctx, PHASE, "failed", handles)
             return _end(ctx, state, "failed")
     else:
-        timing = beat_timing_service.time_script_without_voice(script, run_input["language"], kind,
+        timing = animation_timing_service.time_script_without_voice(script, run_input["language"], kind,
                                                                float(run_input["durationSeconds"]))
     phase_file_service.write_phase_file(ctx.paths, PHASE_NUMBER, timing)
 
-    # STEP 4: judge the file, and say once when the beats miss the asked length; an image asks for none
+    # STEP 4: judge the file, and say once when the animations miss the asked length; an image asks for none
     asked = float(run_input["durationSeconds"])
-    what, lasts = ("narration", "lasts") if is_voiced else ("beats", "last")
+    what, lasts = ("narration", "lasts") if is_voiced else ("animations", "last")
     if kind != output_kind.IMAGE and abs(timing["totalSeconds"] - asked) > LENGTH_WARNING_SHARE * asked:
         ctx.log.warning(f"  the {what} {lasts} {timing['totalSeconds']:.0f} s; {asked:.0f} s was asked")
     else:

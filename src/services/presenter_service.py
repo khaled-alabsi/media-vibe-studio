@@ -32,6 +32,7 @@ from services import language_model_host_service
 from services import machine_host_service
 from services import model_endpoint_client
 from services import presenter_wire_service
+from utils import json_store_utils
 
 FACES_DIR = config.PLAYBOOK_ROOT / "assets" / "presenters"     # the faces a presenter is named by
 FACE_SUFFIXES = (".png", ".jpg", ".jpeg")                      # the picture files a face may be
@@ -174,7 +175,7 @@ def read_video_face(output_root: Path,
     outline_path = output_root / output_contract.LOOP_ITEMS_FILE
     outline = json.loads(outline_path.read_text(encoding="utf-8")) if outline_path.is_file() else {}
     direction_path = output_root / output_contract.DIRECTION_FILE
-    direction = json.loads(direction_path.read_text(encoding="utf-8")) if direction_path.is_file() else {}
+    direction = json_store_utils.read_json(direction_path) if direction_path.is_file() else {}
 
     return choose_video_face(run_input=run_input,
                              outline=outline,

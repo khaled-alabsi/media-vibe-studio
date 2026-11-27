@@ -1,4 +1,4 @@
-"""What the storyboarder returns for one scene: the template, what it draws, and the events of every beat."""
+"""What the storyboarder returns for one scene: the template, what it draws, and the events of every animation."""
 
 from __future__ import annotations
 
@@ -39,16 +39,16 @@ class SpecEvent(BaseModel):
     function: str | None = Field(default=None, description="trace: the function id")
     x_from: float | None = Field(default=None, description="trace: start x")
     x_to: float | None = Field(default=None, description="trace: end x")
-    seconds: float | None = Field(default=None, description="how long the animation takes; the beat's time decides")
+    seconds: float | None = Field(default=None, description="how long the motion takes; the animation's time decides")
     step: float | None = Field(default=None, description="a web tool's action that brings parts in one by one (dots, "
                                                          "items, circles): the gap in seconds between one part and "
                                                          "the next; left out, the tool's own gap")
-    at: float | None = Field(default=None, description="optional: when the event starts, as a share of its beat's "
+    at: float | None = Field(default=None, description="optional: when the event starts, as a share of its animation's "
                                                        "speaking time, from 0 (the start) to below 1, e.g. 0.6 when "
-                                                       "its words come at three fifths; without it the beat's events "
+                                                       "its words come at three fifths; without it the animation's events "
                                                        "are spread evenly in their order")
     until: int | None = Field(default=None, ge=1,
-                              description="chalkboard `mark`: the number of the beat at whose end the chalk wipes the "
+                              description="chalkboard `mark`: the number of the animation at whose end the chalk wipes the "
                                           "ring or the second line off; left out, it stays until the scene ends "
                                           "(and on, in the scenes after it)")
     trace: Literal["underline", "circle"] | None = Field(default=None,
@@ -61,8 +61,8 @@ class SpecEvent(BaseModel):
                                                                      "target")
 
 
-class BeatEvents(BaseModel):
-    beat: int = Field(description="the beat number, from 1, as numbered in the request")
+class AnimationEvents(BaseModel):
+    animation: int = Field(description="the animation number, from 1, as numbered in the request")
     events: list[SpecEvent] = Field(default_factory=list)
 
 
@@ -72,7 +72,7 @@ class TitleCard(BaseModel):
     picture_query: str = Field(default="", description="optional: 2-4 plain words naming a photo that fills the "
                                                        "frame behind the title, e.g. `espresso cup`")
     image_prompt: str = Field(default="", description="optional: one sentence for a generated picture that fills the "
-                                                      "frame from the first beat, with the title coming after it "
+                                                      "frame from the first animation, with the title coming after it "
                                                       "(the video's opening)")
     backdrop: Literal["picture", "grid"] = Field(default="picture", description="what stands behind the title: "
                                                  "`picture` (the `image_prompt` or `picture_query` photo), or `grid`, "
@@ -230,4 +230,4 @@ class VisualSpec(BaseModel):
     web_data: dict[str, Any] | None = Field(default=None, description="a web template (linked_list, globe, ...): the "
                                                                       "scene's data, in the shape its catalogue entry "
                                                                       "gives")
-    beats: list[BeatEvents]
+    animations: list[AnimationEvents]

@@ -5,7 +5,7 @@
   "resolution": [1920, 1080],
   "fps": 30,
   "duration": 9.0,
-  "beats": [
+  "animations": [
     {"index": 1, "start": 0.0, "end": 2.6},
     {"index": 2, "start": 2.85, "end": 5.4},
     {"index": 3, "start": 5.65, "end": 8.4}
@@ -29,12 +29,12 @@
     ]
   },
   "events": [
-    {"beat": 1, "action": "show", "targets": ["P"]},
-    {"beat": 1, "action": "show", "targets": ["T"]},
-    {"beat": 2, "action": "connect", "targets": ["P->P0", "P->P1", "P->P2"]},
-    {"beat": 2, "action": "send", "from": "P", "to": "P1", "label": "order-17"},
-    {"beat": 3, "action": "show", "targets": ["C", "P1->C"]},
-    {"beat": 3, "action": "highlight", "targets": ["P1"]},
-    {"beat": 3, "action": "focus", "targets": ["P1", "C"]}
+    {"animation": 1, "action": "show", "targets": ["P"]},
+    {"animation": 1, "action": "show", "targets": ["T"]},
+    {"animation": 2, "action": "connect", "targets": ["P->P0", "P->P1", "P->P2"]},
+    {"animation": 2, "action": "send", "from": "P", "to": "P1", "label": "order-17"},
+    {"animation": 3, "action": "show", "targets": ["C", "P1->C"]},
+    {"animation": 3, "action": "highlight", "targets": ["P1"]},
+    {"animation": 3, "action": "focus", "targets": ["P1", "C"]}
   ]
 }

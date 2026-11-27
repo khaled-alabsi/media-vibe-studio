@@ -24,7 +24,7 @@
   "actions": {
     "show": {"targets": "none", "does": "the clock or the ring appears at its start time",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
-    "run": {"targets": "[to]: \"17:30\" for a clock, seconds for a countdown or stopwatch", "target_hint": "A time such as 17:30 for a clock, seconds for a countdown or a stopwatch", "target_slots": [{"title": "Run to", "value": true}], "does": "the time runs to that value over the beat"},
+    "run": {"targets": "[to]: \"17:30\" for a clock, seconds for a countdown or stopwatch", "target_hint": "A time such as 17:30 for a clock, seconds for a countdown or a stopwatch", "target_slots": [{"title": "Run to", "value": true}], "does": "the time runs to that value over the animation"},
     "mark": {"targets": "[label, at most 24 characters]", "target_slots": [{"title": "Label", "text": 24}], "does": "a label pops up beside the face and stays",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
     "highlight": {"targets": "none", "does": "the face's rim lights",
@@ -32,7 +32,7 @@
   },
   "example": {
     "data": {"mode": "countdown", "start": 30, "caption": "the session times out"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "run", "targets": [0]},
-               {"beat": 3, "action": "mark", "targets": ["logged out"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "run", "targets": [0]},
+               {"animation": 3, "action": "mark", "targets": ["logged out"]}]
   }
 }

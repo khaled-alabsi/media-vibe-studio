@@ -12,6 +12,7 @@ from models.attempt_request import AttemptRequest
 from prompts import review_messages
 from prompts import system_prompt_builder
 from services import picture_source_service
+from utils import json_store_utils
 
 PHASE = "casting"                                             # the `context_map.json` key of the casting instruction
 
@@ -43,8 +44,8 @@ def _render_entry(number: int,
 
 def _render_scene_words(request: AttemptRequest,
                         slug: str) -> str:
-    """The scene's title and every beat's words, from the run's outline and timing, so a picture is judged against what
-    its scene is about (a scene's request named only the slug, and the words of the beats its object was in); empty
+    """The scene's title and every animation's words, from the run's outline and timing, so a picture is judged against what
+    its scene is about (a scene's request named only the slug, and the words of the animations its object was in); empty
     when the run holds neither."""
 
     outline_path = request.paths.loop_items
@@ -52,12 +53,12 @@ def _render_scene_words(request: AttemptRequest,
     titles = ({item["slug"]: item.get("title", "") for item in
                json.loads(outline_path.read_text(encoding="utf-8")).get("items", [])}
               if outline_path.is_file() else {})
-    beats = ([beat for scene in json.loads(timing_path.read_text(encoding="utf-8")).get("scenes", [])
-              if scene.get("slug") == slug for beat in scene.get("beats", [])] if timing_path.is_file() else [])
+    animations = ([animation for scene in json_store_utils.read_json(timing_path).get("scenes", [])
+              if scene.get("slug") == slug for animation in scene.get("animations", [])] if timing_path.is_file() else [])
     lines = [f"The scene's title: \"{titles[slug]}\"."] if titles.get(slug) else []
-    if beats:
-        lines.append("Its narration, beat by beat:")
-        lines += [f"{beat['index']}. \"{beat['text']}\"" for beat in beats]
+    if animations:
+        lines.append("Its narration, animation by animation:")
+        lines += [f"{animation['index']}. \"{animation['text']}\"" for animation in animations]
 
     return "\n".join(lines)
 

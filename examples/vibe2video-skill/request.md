@@ -63,7 +63,7 @@ The scenes, in this order:
 
 <!-- The tone, words to use or to avoid, and characters who speak besides the narrator (a name, a woman's or a man's voice). -->
 
-The words of every scene, one numbered line per beat; after `screen:`, what the screen shows while it is said.
+The words of every scene, one numbered line per animation; after `screen:`, what the screen shows while it is said.
 
 ### Scene 1: A video, written by your agent
 
@@ -157,7 +157,7 @@ The template of each scene:
 
 <!-- Scene by scene, what each picture shows; a heading such as ### Scene 1 per scene helps. A picture of yours is named resource:<file name>, such as resource:logo.png. -->
 
-What each scene shows, one numbered line per beat.
+What each scene shows, one numbered line per animation.
 
 ### Scene 1: A video, written by your agent (title)
 

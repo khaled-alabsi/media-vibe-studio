@@ -1,7 +1,7 @@
 // The chalkboard's content form: every option of the tool as its own control. The board (title, line, wiped board,
 // parts), the cells (a word, a formula, a ready-made or a drawn diagram, each with its frame, chalk, stage and part),
 // the arrows between them, and the sentences. Renaming or removing a cell, a sentence, an arrow or a part also changes the
-// arrows and the beats' actions that name it, so no action is left pointing at nothing.
+// arrows and the animations' actions that name it, so no action is left pointing at nothing.
 import {useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
@@ -17,7 +17,7 @@ import {FieldHint, SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
-import {RemoveButton} from "./RemoveButton.jsx";
+import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 
 const toOptions = (valueList) => valueList.map((value) => ({value, label: value}));
 const CONTENT_KEY_SET = new Set(CELL_KIND_LIST.map((kind) => kind.key));   // text, math, chart, plot: a cell keeps its own
@@ -113,9 +113,9 @@ function ItemButtons({name, index, count, onMove, onCopy, onRemove}) {
   const markUndo = useUndoMark();
   return (
     <div className="item-buttons">
-      {index > 0 && <Button size="compact-sm" variant="subtle" aria-label={`Move ${name} up`} onClick={() => onMove(-1)}>↑</Button>}
-      {index < count - 1 && <Button size="compact-sm" variant="subtle" aria-label={`Move ${name} down`} onClick={() => onMove(1)}>↓</Button>}
-      {onCopy && <Button size="compact-sm" variant="subtle" aria-label={`Copy ${name}`} onClick={onCopy}>Copy</Button>}
+      {index > 0 && <ItemIconButton icon="up" label={`Move ${name} up`} onClick={() => onMove(-1)} />}
+      {index < count - 1 && <ItemIconButton icon="down" label={`Move ${name} down`} onClick={() => onMove(1)} />}
+      {onCopy && <ItemIconButton icon="copy" label={`Copy ${name}`} onClick={onCopy} />}
       <RemoveButton label={`Remove ${name}`} onClick={() => { markUndo("Item removed"); onRemove(); }} />
     </div>
   );

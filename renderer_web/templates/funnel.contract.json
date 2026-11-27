@@ -55,7 +55,7 @@
   },
   "ids": {"level": "levels[].id"},
   "actions": {
-    "show": {"targets": "level ids, or none for every level (a funnel from the top, a pyramid from the bottom)", "does": "the named levels appear in order; a level not shown yet stays hidden, so show each level in the beat that names it"},
+    "show": {"targets": "level ids, or none for every level (a funnel from the top, a pyramid from the bottom)", "does": "the named levels appear in order; a level not shown yet stays hidden, so show each level in the animation that names it"},
     "highlight": {"targets": "level ids", "does": "outlines the named levels and dims the other shown ones, their names kept readable"},
     "pour": {"targets": "none", "for_kinds": ["funnel"], "does": "funnel whose every level has a value: dots pour in at the top, and at each level the share that does not go on turns red and falls out beside the funnel"}
   },
@@ -64,7 +64,7 @@
                                            {"id": "cart", "name": "Added to cart", "value": 300},
                                            {"id": "paid", "name": "Paid", "value": 90}],
              "value_suffix": " people"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "pour"},
-               {"beat": 3, "action": "highlight", "targets": ["cart"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "pour"},
+               {"animation": 3, "action": "highlight", "targets": ["cart"]}]
   }
 }

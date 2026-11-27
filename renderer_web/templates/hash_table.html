@@ -512,7 +512,7 @@
     }
 
     // a missing key's mark stays until the step after its lookup starts, and at least MISSING_MARK_MIN_S after it shows:
-    // counted from the lookup's end, a lookup that ran past its beat kept the mark through the next beat, where the
+    // counted from the lookup's end, a lookup that ran past its animation kept the mark through the next animation, where the
     // same key was put into the very place the mark stood ("✗ eagle: not found" over "eagle")
     const eventStarts = timeline.events.map((event) => kit.findEventStart(timeline, event));
     for (const {mark, lookupStart, shownAt} of missingMarks) {

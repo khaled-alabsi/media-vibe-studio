@@ -26,7 +26,7 @@ scenes: it may join small parts, and it adds the introduction, the agenda scene 
    files on disk, never by trusting the worker's word.
 3. Phase 1, the outline: the planner turns the topic into scenes, each with a goal and a length.
 4. Phase 2, the script: the scriptwriter writes each scene's words, and a fact critic reads them for false claims.
-5. Phase 3, the voice: the words are spoken aloud and timed, so every beat has its length.
+5. Phase 3, the voice: the words are spoken aloud and timed, so every animation has its length.
 6. Phase 4, the direction: the director chooses a template for each scene and the cast, and a casting worker checks
    that every picture is one a viewer would recognise.
 7. Phase 5, the scenes: a designer lays out each scene, the program draws it, and a reviewer looks at the pictures.
@@ -36,8 +36,8 @@ scenes: it may join small parts, and it adds the introduction, the agenda scene 
 
 ## Scriptwriter
 
-Facts to use, and no others: phase 3 is the program itself, with no language model: a speech engine reads each beat
-aloud, and the program measures how long each beat lasts, so the scenes later fit the voice. Phase 4's director is a
+Facts to use, and no others: phase 3 is the program itself, with no language model: a speech engine reads each animation
+aloud, and the program measures how long each animation lasts, so the scenes later fit the voice. Phase 4's director is a
 worker too; a second worker, the casting worker, looks at each picture and says whether a viewer would recognise it.
 Phase 5's designer is a worker; the program draws the scene, and a reviewer worker looks at stills of it. Phase 6 is
 the program again: it joins the scenes under the voice with captions into one MP4. Nobody types or records anything.

@@ -1,5 +1,5 @@
 """The pronunciation list: a voice is given the respelling of a word it misreads ("eigenvector" said "eye-jen-vector"),
-while the beat's text, which the subtitles and the picture text are made from, keeps the word as written."""
+while the animation's text, which the subtitles and the picture text are made from, keeps the word as written."""
 
 from __future__ import annotations
 
@@ -85,10 +85,10 @@ def test_the_list_file_refuses_a_word_in_capitals_and_a_missing_respelling():
         pronunciation_service.PRONUNCIATION_DIR = old_dir
 
 
-def test_the_voice_is_given_the_respelling_and_the_beat_keeps_its_word_defect():
+def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defect():
     # Defect: the owner asked for a video on eigenvectors and eigenvalues; Kokoro's text-to-sounds step said "eigen" with
-    # a j ("eye-jen"), and the program had no way to give a voice another spelling of a word. Fix: `speak_beat` hands the
-    # voice the language's respelling of each listed word; the beat's own text, which the subtitles are made from, is
+    # a j ("eye-jen"), and the program had no way to give a voice another spelling of a word. Fix: `speak_animation` hands the
+    # voice the language's respelling of each listed word; the animation's own text, which the subtitles are made from, is
     # untouched.
     fake_voice = _FakeVoice()
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
@@ -97,26 +97,26 @@ def test_the_voice_is_given_the_respelling_and_the_beat_keeps_its_word_defect():
     try:
         harness.check("English is spoken by the engine the test replaced", tts_service.find_voice("en")[0] == "chatterbox",
                       str(tts_service.find_voice("en")))
-        beat = {"text": "An eigenvector keeps its direction, and its eigenvalue says how much it stretches.",
+        animation = {"text": "An eigenvector keeps its direction, and its eigenvalue says how much it stretches.",
                 "mood": "calm"}
-        beat_path = Path(tempfile.mkdtemp()) / "beat.wav"
-        narration_service._write_beat_audio(beat=beat, language="en", voice=None, beat_path=beat_path)
+        animation_path = Path(tempfile.mkdtemp()) / "animation.wav"
+        narration_service._write_animation_audio(animation=animation, language="en", voice=None, animation_path=animation_path)
         harness.check("the voice was given the respelled words",
                       fake_voice.text_list == ["An eyegunvector keeps its direction, and its eyegunvalue says how much it "
                                                "stretches."], str(fake_voice.text_list))
-        harness.check("the beat's text, for the subtitles, still says eigenvector and eigenvalue",
-                      "eigenvector" in beat["text"] and "eigenvalue" in beat["text"] and "eyegun" not in beat["text"],
-                      beat["text"])
+        harness.check("the animation's text, for the subtitles, still says eigenvector and eigenvalue",
+                      "eigenvector" in animation["text"] and "eigenvalue" in animation["text"] and "eyegun" not in animation["text"],
+                      animation["text"])
 
         fake_voice.text_list.clear()
-        term_beat = {"text": "Today we meet the eigenvector, which keeps its direction.", "term": "eigenvector",
+        term_animation = {"text": "Today we meet the eigenvector, which keeps its direction.", "term": "eigenvector",
                      "mood": "calm"}
-        narration_service._write_beat_audio(beat=term_beat, language="en", voice=None, beat_path=beat_path)
-        harness.check("a new term the beat marks is spoken respelled, with the words around it",
+        narration_service._write_animation_audio(animation=term_animation, language="en", voice=None, animation_path=animation_path)
+        harness.check("a new term the animation marks is spoken respelled, with the words around it",
                       fake_voice.text_list[:1] == ["eyegunvector,"] and "Today we meet the" in fake_voice.text_list
                       and "which keeps its direction." in fake_voice.text_list, str(fake_voice.text_list))
-        harness.check("the beat's term and text still say eigenvector",
-                      term_beat["term"] == "eigenvector" and "eigenvector" in term_beat["text"], str(term_beat))
+        harness.check("the animation's term and text still say eigenvector",
+                      term_animation["term"] == "eigenvector" and "eigenvector" in term_animation["text"], str(term_animation))
     finally:
         tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
@@ -127,7 +127,7 @@ def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
     tts_service.ENGINES["chatterbox"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     try:
-        tts_service.speak_beat(text="A small doodle waves hello.", language="en")
+        tts_service.speak_animation(text="A small doodle waves hello.", language="en")
         harness.check("the voice got the line as written", fake_voice.text_list == ["A small doodle waves hello."],
                       str(fake_voice.text_list))
     finally:

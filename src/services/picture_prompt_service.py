@@ -36,14 +36,14 @@ def _read_video_context(ctx: RunContext) -> dict:
 
     output_root = ctx.paths.output_root
     outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
-    script = json.loads((output_root / output_contract.SCRIPT_FILE).read_text(encoding="utf-8"))
+    script = json_store_utils.read_json(output_root / output_contract.SCRIPT_FILE)
     direction_path = output_root / output_contract.DIRECTION_FILE
-    direction = json.loads(direction_path.read_text(encoding="utf-8")) if direction_path.is_file() else {"scenes": []}
+    direction = json_store_utils.read_json(direction_path) if direction_path.is_file() else {"scenes": []}
     title_dict = {item["slug"]: item["title"] for item in outline["items"]}
     shot_dict = {scene["id"]: scene.get("shots", []) for scene in direction["scenes"]}
     scene_list = [{"id": scene["id"], "title": title_dict.get(scene["id"], scene["id"]),
-                   "narration": " ".join(beat["text"] for beat in scene["beats"]),
-                   "shots": [{"beat": shot["beat"], "action": shot.get("action", "")}
+                   "narration": " ".join(animation["text"] for animation in scene["animations"]),
+                   "shots": [{"animation": shot["animation"], "action": shot.get("action", "")}
                              for shot in shot_dict.get(scene["id"], [])]}
                   for scene in script["scenes"]]
     run_input = run_input_service.read_run_input(output_root)

@@ -1,4 +1,4 @@
-"""Draw each ready-made chart on the chalkboard one step a beat, and save a strip of the board after every step.
+"""Draw each ready-made chart on the chalkboard one step an animation, and save a strip of the board after every step.
 
 Run from the repository root: .venv/bin/python docs/chalkboard/scripts/charts.py [kind ...]
 Strips land in temp/chalkboard-gallery/charts/<kind>.png at the repository root
@@ -16,7 +16,7 @@ from schemas.visual_spec import VisualSpec  # noqa: E402
 from services import scene_render_service, timeline_compile_service  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[4] / "temp" / "chalkboard-gallery" / "charts"
-BEAT = 5.0
+ANIMATION = 5.0
 CHARTS = {   # kind: (title, chart, steps)
     "bar_chart": ("Sales", {"kind": "bar_chart", "names": ["Jan", "Feb", "Mar"], "values": [3, 5, 2], "labels": ["", "sales"]}, 4),
     "histogram": ("Heights", {"kind": "histogram", "values": [1, 3, 6, 4, 2], "from": 150, "width": 10, "labels": ["cm", ""]}, 3),
@@ -42,11 +42,11 @@ def render(kind: str) -> Path:
     title, chart, steps = CHARTS[kind]
     cells = [{"id": "c", "stage": 1, "chart": chart}]
     targets = ["c"] + [f"c:{number}" for number in range(2, steps + 1)]
-    events = [{"beat": index + 1, "events": [{"action": "write", "targets": [target]}]} for index, target in enumerate(targets)]
-    spec = {"template": "chalkboard", "header": title, "web_data": {"title_written": True, "cells": cells}, "beats": events}
-    beats = [{"index": number, "start": BEAT * (number - 1), "end": BEAT * number} for number in range(1, steps + 1)]
+    events = [{"animation": index + 1, "events": [{"action": "write", "targets": [target]}]} for index, target in enumerate(targets)]
+    spec = {"template": "chalkboard", "header": title, "web_data": {"title_written": True, "cells": cells}, "animations": events}
+    animations = [{"index": number, "start": ANIMATION * (number - 1), "end": ANIMATION * number} for number in range(1, steps + 1)]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{kind}", "beats": beats, "duration": BEAT * steps + 0.5}, (1080, 1920), 30)
+        VisualSpec.model_validate(spec), {"slug": f"s01-{kind}", "animations": animations, "duration": ANIMATION * steps + 0.5}, (1080, 1920), 30)
     if not report.ok:
         print(kind, "REFUSED", report.render_summary())
     timeline["videoSeed"] = "showcase"
@@ -62,9 +62,9 @@ def render(kind: str) -> Path:
         return work
     OUT.mkdir(exist_ok=True)
     frames = []
-    for number in range(1, steps + 1):   # the board at the end of each step's beat, cropped to its middle
+    for number in range(1, steps + 1):   # the board at the end of each step's animation, cropped to its middle
         frame = work / f"step{number}.png"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(BEAT * number - 0.2), "-i", str(videos[0]), "-frames:v", "1",
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(ANIMATION * number - 0.2), "-i", str(videos[0]), "-frames:v", "1",
                         "-vf", "crop=1080:1500:0:200,scale=400:-1", str(frame)], check=True)
         frames.append(frame)
     inputs = [arg for frame in frames for arg in ("-i", str(frame))]

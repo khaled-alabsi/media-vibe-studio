@@ -14,9 +14,9 @@ ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the cata
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data",
                            "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint")   # read by the studio's page only
-FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "beat_number", "grid_of",
+FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range",
-                          "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of")   # on a data field: the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names a beat, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
+                          "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of")   # on a data field: the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
 CONTENT_KEYS_OF_THE_PAGE = ("kind_field",)                      # on the data schema itself: the field that holds the content's kind
 LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.id$")                   # `elements[].id`: the ids of the items of a list
 ANY_LIST_ID_PATH = re.compile(r"^(\w+)\[\]\.(\w+)(?:->(\w+))?$")   # `nodes[].id`, or an arrow's `edges[].from->to`
@@ -644,50 +644,50 @@ def _find_places_with(key: str) -> list[tuple[str, dict]]:
     return found_list
 
 
-def test_beat_number_marks_a_whole_number_that_names_a_beat_and_the_example_stays_inside_its_scene():
-    found_list = _find_fields_with(key="beat_number")
-    harness.check("the hosts' steps and shots name a beat", {(template, name) for template, _, name, _ in found_list} >= {("hosts", "beat")},
+def test_animation_number_marks_a_whole_number_that_names_an_animation_and_the_example_stays_inside_its_scene():
+    found_list = _find_fields_with(key="animation_number")
+    harness.check("the hosts' steps and shots name an animation", {(template, name) for template, _, name, _ in found_list} >= {("hosts", "animation")},
                   str([(template, name) for template, _, name, _ in found_list]))
     wrong_list = [(template, name, field) for template, _, name, field in found_list
-                  if not (field["beat_number"] is True and field.get("type") == "integer" and field.get("minimum") == 1)]
-    harness.check("each beat_number is true on a whole number that counts from 1", not wrong_list, str(wrong_list))
+                  if not (field["animation_number"] is True and field.get("type") == "integer" and field.get("minimum") == 1)]
+    harness.check("each animation_number is true on a whole number that counts from 1", not wrong_list, str(wrong_list))
     contract_dict = web_template_contract_service.load_web_template_contracts()
-    beat_count = max(event["beat"] for event in contract_dict["hosts"].example["events"])
-    past_list = [item for list_key in ("steps", "shots") for item in contract_dict["hosts"].example["data"][list_key] if item["beat"] > beat_count]
-    harness.check("the hosts' own steps and shots name beats the example's events reach", not past_list, str(past_list))
-    harness.check("the motion's sceneries, moves and props name a beat of the scene",
-                  {(template, name) for template, _, name, _ in found_list} >= {("motion", "beat")} and
+    animation_count = max(event["animation"] for event in contract_dict["hosts"].example["events"])
+    past_list = [item for list_key in ("steps", "shots") for item in contract_dict["hosts"].example["data"][list_key] if item["animation"] > animation_count]
+    harness.check("the hosts' own steps and shots name animations the example's events reach", not past_list, str(past_list))
+    harness.check("the motion's sceneries, moves and props name an animation of the scene",
+                  {(template, name) for template, _, name, _ in found_list} >= {("motion", "animation")} and
                   len([1 for template, _, _, _ in found_list if template == "motion"]) == 3,
                   str([(template, name) for template, _, name, _ in found_list]))
 
 
-def _read_beat_numbers(schema: object, value: object) -> list[int]:
-    """Give me every beat number the data holds in a field the schema marks `beat_number` (at any depth)."""
+def _read_animation_numbers(schema: object, value: object) -> list[int]:
+    """Give me every animation number the data holds in a field the schema marks `animation_number` (at any depth)."""
 
     found_list = []
-    if isinstance(schema, dict) and schema.get("beat_number") is True and isinstance(value, int):
+    if isinstance(schema, dict) and schema.get("animation_number") is True and isinstance(value, int):
         found_list.append(value)
     if isinstance(schema, dict) and isinstance(value, dict):
         for name, child in schema.get("properties", {}).items():
-            found_list += _read_beat_numbers(schema=child, value=value.get(name))
+            found_list += _read_animation_numbers(schema=child, value=value.get(name))
     if isinstance(schema, dict) and isinstance(value, list):
         for item in value:
-            found_list += _read_beat_numbers(schema=schema.get("items", {}), value=item)
+            found_list += _read_animation_numbers(schema=schema.get("items", {}), value=item)
 
     return found_list
 
 
-def test_every_contracts_example_names_only_beats_its_scene_has_defect():
-    # Defect: a new motion scene was made from the contract's example, whose moves and second scenery named beat 3 while its actions reached
-    # beat 2, so the scene started with 2 beats and the page refused it ("names beat 3, which the timeline does not have").
-    # Fix: the example's events reach beat 3 (a `show` of the guest), and this test keeps every example's beat numbers inside its events' beats.
+def test_every_contracts_example_names_only_animations_its_scene_has_defect():
+    # Defect: a new motion scene was made from the contract's example, whose moves and second scenery named animation 3 while its actions reached
+    # animation 2, so the scene started with 2 animations and the page refused it ("names animation 3, which the timeline does not have").
+    # Fix: the example's events reach animation 3 (a `show` of the guest), and this test keeps every example's animation numbers inside its events' animations.
     wrong_list = []
     for template, contract in web_template_contract_service.load_web_template_contracts().items():
-        named_list = _read_beat_numbers(schema=contract.data_schema, value=contract.example["data"])
-        event_beat = max((event["beat"] for event in contract.example["events"]), default=1)
-        if named_list and max(named_list) > event_beat:
-            wrong_list.append((template, max(named_list), event_beat))
-    harness.check("no example's data names a beat past the last beat of its events", not wrong_list, str(wrong_list))
+        named_list = _read_animation_numbers(schema=contract.data_schema, value=contract.example["data"])
+        event_animation = max((event["animation"] for event in contract.example["events"]), default=1)
+        if named_list and max(named_list) > event_animation:
+            wrong_list.append((template, max(named_list), event_animation))
+    harness.check("no example's data names an animation past the last animation of its events", not wrong_list, str(wrong_list))
 
 
 def test_grid_of_names_the_two_lists_whose_sizes_the_numbers_follow_and_the_example_fills_them():
@@ -755,7 +755,7 @@ def test_event_fields_describe_the_settings_of_an_action_and_the_example_uses_on
                 wrong_list.append((template, action_name, key))
         for event in contract.example["events"]:
             if event["action"] == action_name:
-                extra = set(event) - {"beat", "action", "targets", "at"} - set(action["event_fields"])
+                extra = set(event) - {"animation", "action", "targets", "at"} - set(action["event_fields"])
                 wrong_list += [(template, action_name, sorted(extra))] if extra else []
     harness.check("each event field is a typed box whose choices, default and titles agree, and the example's events name no setting the action lacks",
                   not wrong_list, str(wrong_list))

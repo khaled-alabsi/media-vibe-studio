@@ -1,6 +1,6 @@
 // The tools critic's round 3 fixes (chalkboard, chapter, text card, kinetic text), each checked in a real browser at
 // 1280 px and on a 375 px phone with touch: a text card's actions and fields follow its kind, a text box stops at its
-// limit, the chalkboard's counters and "+" buttons follow the contract, a renamed id is followed by the beats, a new
+// limit, the chalkboard's counters and "+" buttons follow the contract, a renamed id is followed by the animations, a new
 // action starts with a target, the chapter offers its two targets, the empty target and settings boxes are gone, and
 // a field's help shows as one line. Screenshots go to temp/tool-fixes/.
 // Run: node --test --test-timeout=900000 studio/tests/tool_fixes.e2e.test.mjs
@@ -141,9 +141,9 @@ describe("the tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const fieldLabel = (text) => details.locator(".mantine-InputWrapper-label", {hasText: text});
       const shot = (name) => page.screenshot({path: path.join(SHOT_DIR, `${name}-${size.name}.png`)});
@@ -159,20 +159,20 @@ describe("the tool fixes", () => {
       after(async () => context?.close());
 
       test("a text card offers only the actions of its kind, and a change of kind drops the old kind's actions (defect)", async () => {
-        // Defect: choosing "quote" on a new text card left the myth card's actions "stamp" and "fact" in its beats and
-        // offered the actions of all four kinds, so the card stayed empty until each beat was repaired by hand.
+        // Defect: choosing "quote" on a new text card left the myth card's actions "stamp" and "fact" in its animations and
+        // offered the actions of all four kinds, so the card stayed empty until each animation was repaired by hand.
         // Fix: each action list holds only the actions of the card's kind, and a change of kind drops the other events.
         const folder = await makeToolProject(page, `Kind ${size.name}`, "text_card");
         await openTool(folder);
-        const beatTwoAction = details.getByLabel("Action 1 of beat 2", {exact: true});
-        assert.deepEqual(await beatTwoAction.locator("option").allInnerTexts(), ["show", "stamp", "fact"], "a myth card offers its own actions");
+        const animationTwoAction = details.getByLabel("Action 1 of animation 2", {exact: true});
+        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "stamp", "fact"], "a myth card offers its own actions");
         const saved = waitForSave(page, (scene) => scene.data.kind === "quote");
         await details.getByLabel("Kind of card", {exact: true}).selectOption("quote");
         const scene = await saved;
-        assert.deepEqual(scene.beats.map((beat) => beat.events.map((event) => event.action)), [["show"], [], []]);
-        assert.equal(await beatTwoAction.count(), 0, "the myth card's stamp is gone from beat 2");
-        await page.getByRole("button", {name: "Add action to beat 2"}).click();
-        assert.deepEqual(await beatTwoAction.locator("option").allInnerTexts(), ["show", "author"], "a quote offers its own actions");
+        assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.action)), [["show"], [], []]);
+        assert.equal(await animationTwoAction.count(), 0, "the myth card's stamp is gone from animation 2");
+        await page.getByRole("button", {name: "Add action to animation 2"}).click();
+        assert.deepEqual(await animationTwoAction.locator("option").allInnerTexts(), ["show", "author"], "a quote offers its own actions");
         await shot("kind");
       });
 
@@ -181,7 +181,7 @@ describe("the tool fixes", () => {
         // Fix: the chosen kind's required boxes carry a star, and the boxes only another kind requires are not shown.
         const folder = await makeToolProject(page, `Fields ${size.name}`, "text_card", (scene) => {
           scene.data = {kind: "quiz", question: "Which one is round?", choices: ["A circle", "A square"], answer: 0};
-          scene.beats = scene.beats.map((beat) => ({...beat, events: []}));
+          scene.animations = scene.animations.map((animation) => ({...animation, events: []}));
         });
         await openTool(folder);
         await details.getByLabel("The question", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
@@ -224,7 +224,7 @@ describe("the tool fixes", () => {
         const sentenceLimit = limits.sentences.items.properties.text.maxLength;
         const folder = await makeToolProject(page, `Counters ${size.name}`, "chalkboard", (scene) => {
           scene.data = {cells: [{id: "ich", text: "ich", note: "I", stage: 1}], sentences: [{id: "sum", text: "ich + du"}]};
-          scene.beats = scene.beats.map((beat) => ({...beat, events: []}));
+          scene.animations = scene.animations.map((animation) => ({...animation, events: []}));
         });
         await openTool(folder);
         assert.match(await fieldLabel(/^Word/).first().innerText(), new RegExp(`/${wordLimit}$`));
@@ -247,7 +247,7 @@ describe("the tool fixes", () => {
           scene.data = {cells: Array.from({length: cellMax - 1}, (_, index) => ({id: `w${index + 1}`, text: `w${index + 1}`, stage: 1})),
                         arrows: Array.from({length: arrowMax - 1}, () => ({from: "w1", to: "w2"})),
                         sentences: Array.from({length: sentenceMax - 1}, (_, index) => ({id: `s${index + 1}`, text: "x"}))};
-          scene.beats = scene.beats.map((beat) => ({...beat, events: []}));
+          scene.animations = scene.animations.map((animation) => ({...animation, events: []}));
         });
         await openTool(folder);
         for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
@@ -269,16 +269,16 @@ describe("the tool fixes", () => {
         await shot("limits");
       });
 
-      test("renaming a phrase's id in the form renames it in the beats, and a new phrase gets an id (defect)", async () => {
-        // Defect: typing "intro" over the id "p1" left the beat naming p1, the picture went empty and the beat showed a red
+      test("renaming a phrase's id in the form renames it in the animations, and a new phrase gets an id (defect)", async () => {
+        // Defect: typing "intro" over the id "p1" left the animation naming p1, the picture went empty and the animation showed a red
         // "p1 (missing)"; "+ Add" gave a phrase with an empty id.
-        // Fix: the beats follow a renamed id, and a new phrase gets a free id.
+        // Fix: the animations follow a renamed id, and a new phrase gets a free id.
         const folder = await makeToolProject(page, `Rename ${size.name}`, "kinetic_text");
         await openTool(folder);
         let saved = waitForSave(page, (scene) => scene.data.phrases[0].id === "intro");
         await details.getByLabel("Name to refer to it", {exact: true}).first().fill("intro");
         const scene = await saved;
-        assert.deepEqual(scene.beats.map((beat) => beat.events.map((event) => event.targets)), [[["intro"]], [["p2"]]]);
+        assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.targets)), [[["intro"]], [["p2"]]]);
         assert.equal(await details.getByRole("button", {name: /\(missing\)/}).count(), 0, "no red missing chip");
         assert.equal(await eventOf(1, 1).locator("button[title='intro']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
         saved = waitForSave(page, (changed) => changed.data.phrases.length === 3);
@@ -291,16 +291,16 @@ describe("the tool fixes", () => {
       });
 
       test("a new action that needs a target starts with one, and an empty one says so in red (defect)", async () => {
-        // Defect: "+ Action" on a kinetic text beat added "say" with no phrase and the page said "none chosen: all" under
+        // Defect: "+ Action" on a kinetic text animation added "say" with no phrase and the page said "none chosen: all" under
         // it, while the picture showed "event names phrase undefined"; the chapter's "show" really does mean all.
         // Fix: the new action takes the first phrase; with none chosen the line reads "Choose at least one." in red; the
         // chapter's action keeps "none chosen: all".
         const folder = await makeToolProject(page, `Need ${size.name}`, "kinetic_text");
         await openTool(folder);
-        const saved = waitForSave(page, (scene) => scene.beats[0].events.length === 2);
-        await page.getByRole("button", {name: "Add action to beat 1"}).click();
+        const saved = waitForSave(page, (scene) => scene.animations[0].events.length === 2);
+        await page.getByRole("button", {name: "Add action to animation 1"}).click();
         const added = eventOf(1, 2);
-        assert.deepEqual((await saved).beats[0].events[1], {action: "say", targets: ["p1"]});
+        assert.deepEqual((await saved).animations[0].events[1], {action: "say", targets: ["p1"]});
         assert.equal(await added.locator("button[title='p1']").getAttribute("aria-pressed"), "true", "a phrase's button shows its words, its id is in the tooltip");
         assert.equal(await added.getByText("none chosen: all").count(), 0);
         await added.locator("button[title='p1']").click();
@@ -312,7 +312,7 @@ describe("the tool fixes", () => {
 
         const chapter = await makeToolProject(page, `Need chapter ${size.name}`, "chapter");
         await openTool(chapter);
-        await page.getByRole("button", {name: "Add action to beat 1"}).click();
+        await page.getByRole("button", {name: "Add action to animation 1"}).click();
         const show = eventOf(1, 2);
         await show.getByText("none chosen: all").waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await show.getByText("Choose at least one.").count(), 0);
@@ -329,9 +329,9 @@ describe("the tool fixes", () => {
         assert.deepEqual(await second.getByRole("group", {name: "Targets"}).getByRole("button").allInnerTexts(), ["card", "subtitle"]);
         assert.equal(await second.getByRole("textbox", {name: "Targets, typed"}).count(), 0);
         assert.equal(await second.getByRole("button", {name: "subtitle", exact: true}).getAttribute("aria-pressed"), "true");
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.includes("card"));
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("card"));
         await second.getByRole("button", {name: "card", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["subtitle", "card"]);
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["subtitle", "card"]);
         await shot("chapter");
       });
 

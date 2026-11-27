@@ -41,6 +41,7 @@ from services import scene_build_service
 from services import validation_service
 from services import video_format_service
 from utils import chain_response_utils
+from utils import json_store_utils
 from validators import scene_validator
 
 PHASE = "work"
@@ -116,7 +117,7 @@ def _list_earlier_places(ctx: RunContext,
         if not word_list or not timeline_path.is_file():
             continue
         # the render's timeline holds each scenery as the file it was fetched into, in the spec's order
-        drawn_list = (json.loads(timeline_path.read_text(encoding="utf-8")).get("data") or {}).get("sceneries") or []
+        drawn_list = (json_store_utils.read_json(timeline_path).get("data") or {}).get("sceneries") or []
         for words, drawn in zip(word_list, drawn_list):
             is_new_place = words not in {place["words"] for place in place_list}
             if is_new_place and Path(drawn.get("src") or "").is_file():

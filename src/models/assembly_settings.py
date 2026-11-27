@@ -1,4 +1,4 @@
-"""How the joined video shows its picture: the beats' text burned in or not, and the shape of the canvas."""
+"""How the joined video shows its picture: the animations' text burned in or not, and the shape of the canvas."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from models import video_format
 class AssemblySettings:
     """The choices the assembly makes about the picture, read from the run's input."""
 
-    is_burning_captions: bool                                 # each beat's text is written on the picture
+    is_burning_captions: bool                                 # each animation's text is written on the picture
     video_format_name: str = video_format.LANDSCAPE           # shorts puts the picture on a 1080 x 1920 canvas
     # `--presenter`: each scene's slug and the clip of the presenter speaking its narration; a scene with none (a
     # title, the hosts, a fallback card) shows no presenter
@@ -22,7 +22,7 @@ class AssemblySettings:
     # the presenter's listening clip, played while a character speaks and she is on the screen; "" for none
     presenter_listening_clip: str = ""
     # the script characters a face shows: each scene's slug and, for every character who speaks in it, the clip of its
-    # face speaking only its own beats, who it is and the face's place on the screen as
+    # face speaking only its own animations, who it is and the face's place on the screen as
     # `{"speaker": character id, "clip": path, "place": (left, top, side), "listening": path}`; "listening" is the
     # face's listening clip, played while another speaks, and may be left out
     character_clips: dict[str, list[dict]] = field(default_factory=dict)

@@ -31,7 +31,7 @@ from services.run_store_service import RunStore
 from validators import script_validator
 
 ANSWERS = json.loads(pipeline_fakes.ANSWERS_FILE.read_text(encoding="utf-8"))
-WRONG_FACT = {"scene": "s03-order-path", "beat": 2, "kind": "wrong_fact", "severity": "major",
+WRONG_FACT = {"scene": "s03-order-path", "animation": 2, "kind": "wrong_fact", "severity": "major",
               "detail": "the ticket waits on the rail, not in the oven", "fix": "say the ticket waits on the rail"}
 
 
@@ -108,7 +108,7 @@ def test_the_critic_is_asked_only_for_a_script_the_code_checks_pass():
     harness.check("a script the code checks pass, in a fresh run: one critic call", _count_critic_calls(ctx) == 1)
     refused = _load_run_context()
     script = copy.deepcopy(ANSWERS["script"])
-    script["scenes"][2]["beats"][0]["text"] = "The cashier takes 12 orders."
+    script["scenes"][2]["animations"][0]["text"] = "The cashier takes 12 orders."
     chain_dispatch_service.RECORD_WRITERS["script"](attempt_request_builder.build_standalone_request(refused, "script"),
                                                     script)
     harness.check("a script the digits check refuses: no call", _count_critic_calls(refused) == 0)
@@ -172,35 +172,35 @@ def test_the_scriptwriter_is_told_each_scenes_budget_in_words_and_in_the_charact
     harness.check("each scene's budget names words and characters", " characters): " in human_text, human_text[:700])
 
 
-def test_the_critic_is_sent_every_beat_by_scene_and_number():
+def test_the_critic_is_sent_every_animation_by_scene_and_number():
     ctx = _load_run_context()
     request = attempt_request_builder.build_standalone_request(ctx, "fact-check", inputs={
         "outline": json.loads(ctx.paths.loop_items.read_text(encoding="utf-8")),
         "script": json.loads((ctx.paths.output_root / output_contract.SCRIPT_FILE).read_text(encoding="utf-8")),
         "output_kind": "video"})
     human_text = str(fact_check_messages.build_fact_check_messages(request)[-1].content)
-    first_beat = ANSWERS["script"]["scenes"][2]["beats"][1]["text"]
-    harness.check("each beat is named by its scene and number", "s03-order-path beat 2" in human_text
-                  and first_beat in human_text, human_text[:600])
+    first_animation = ANSWERS["script"]["scenes"][2]["animations"][1]["text"]
+    harness.check("each animation is named by its scene and number", "s03-order-path animation 2" in human_text
+                  and first_animation in human_text, human_text[:600])
 
 
-def test_the_critic_sees_which_scene_is_the_agenda_and_the_mood_of_its_beats_defect():
+def test_the_critic_sees_which_scene_is_the_agenda_and_the_mood_of_its_animations_defect():
     # Defect: a roadmap read out calm as "First ..., then ..." passed, because the critic was shown neither which scene
-    # was the agenda nor any beat's mood. Fix: the agenda scene is named, and its beats carry their mood.
+    # was the agenda nor any animation's mood. Fix: the agenda scene is named, and its animations carry their mood.
     ctx = _load_run_context()
     outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
     script = json.loads((ctx.paths.output_root / output_contract.SCRIPT_FILE).read_text(encoding="utf-8"))
     outline["items"][1]["role"] = "agenda"
     agenda_slug = outline["items"][1]["slug"]
     agenda_scene = next(scene for scene in script["scenes"] if scene["id"] == agenda_slug)
-    agenda_scene["beats"][0]["mood"] = "excited"
+    agenda_scene["animations"][0]["mood"] = "excited"
     request = attempt_request_builder.build_standalone_request(ctx, "fact-check", inputs={
         "outline": outline, "script": script, "output_kind": "video"})
     human_text = str(fact_check_messages.build_fact_check_messages(request)[-1].content)
-    other_lines = [line for line in human_text.splitlines() if " beat " in line and not line.strip().startswith(agenda_slug)]
+    other_lines = [line for line in human_text.splitlines() if " animation " in line and not line.strip().startswith(agenda_slug)]
     harness.check("the agenda scene is named as such", f"Scene {agenda_slug} (the agenda scene)." in human_text,
                   human_text[:600])
-    harness.check("an agenda beat carries its mood", f"{agenda_slug} beat 1 (mood excited):" in human_text,
+    harness.check("an agenda animation carries its mood", f"{agenda_slug} animation 1 (mood excited):" in human_text,
                   human_text[:600])
-    harness.check("a beat of another scene carries no mood", not any("(mood " in line for line in other_lines),
+    harness.check("an animation of another scene carries no mood", not any("(mood " in line for line in other_lines),
                   other_lines[:3])

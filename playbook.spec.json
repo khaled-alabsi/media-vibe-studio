@@ -46,7 +46,7 @@
         "SPEC_SCHEMA",
         "DIAGRAM_SYNTAX",
         "EVENT_TARGET_UNKNOWN",
-        "BEAT_MISSING",
+        "ANIMATION_MISSING",
         "LABEL_TOO_LONG",
         "CODE_FORBIDDEN",
         "RENDER_FAILED",

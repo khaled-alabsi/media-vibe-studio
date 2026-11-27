@@ -45,10 +45,10 @@
                          {"id": "c3", "branch": "tidy-up", "message": "rename menu", "parents": ["c2"]},
                          {"id": "c4", "branch": "search", "message": "rename menu again"},
                          {"id": "c5", "branch": "search", "message": "keep both names", "parents": ["c4", "c3"]}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["c1"]}, {"beat": 1, "action": "branch", "targets": ["main", "c1"]},
-               {"beat": 1, "action": "branch", "targets": ["search", "c1"]}, {"beat": 1, "action": "head", "targets": ["c1"]},
-               {"beat": 2, "action": "show", "targets": ["c2"]}, {"beat": 2, "action": "fast_forward", "targets": ["main", "c2"]},
-               {"beat": 3, "action": "show", "targets": ["c3", "c4"]}, {"beat": 3, "action": "conflict", "targets": ["c4", "c3"]},
-               {"beat": 4, "action": "show", "targets": ["c5"]}, {"beat": 4, "action": "head", "targets": ["c5"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["c1"]}, {"animation": 1, "action": "branch", "targets": ["main", "c1"]},
+               {"animation": 1, "action": "branch", "targets": ["search", "c1"]}, {"animation": 1, "action": "head", "targets": ["c1"]},
+               {"animation": 2, "action": "show", "targets": ["c2"]}, {"animation": 2, "action": "fast_forward", "targets": ["main", "c2"]},
+               {"animation": 3, "action": "show", "targets": ["c3", "c4"]}, {"animation": 3, "action": "conflict", "targets": ["c4", "c3"]},
+               {"animation": 4, "action": "show", "targets": ["c5"]}, {"animation": 4, "action": "head", "targets": ["c5"]}]
   }
 }

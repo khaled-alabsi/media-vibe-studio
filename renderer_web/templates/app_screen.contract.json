@@ -45,8 +45,8 @@
                           {"id": "email", "kind": "input", "placeholder": "Email", "text": "sam@example.com"},
                           {"id": "go", "kind": "button", "text": "Sign in"},
                           {"id": "ok", "kind": "notice", "tone": "success", "text": "Signed in"}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["h", "email", "go"]},
-               {"beat": 2, "action": "type", "targets": ["email"]},
-               {"beat": 3, "action": "click", "targets": ["go"]}, {"beat": 3, "action": "show", "targets": ["ok"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["h", "email", "go"]},
+               {"animation": 2, "action": "type", "targets": ["email"]},
+               {"animation": 3, "action": "click", "targets": ["go"]}, {"animation": 3, "action": "show", "targets": ["ok"]}]
   }
 }

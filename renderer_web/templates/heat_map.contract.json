@@ -62,6 +62,6 @@
   },
   "example": {
     "data": {"rows": ["North", "South"], "columns": ["Jan", "Jul"], "values": [[2, 18], [9, 27]], "unit": "°"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["South|Jul"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["South|Jul"]}]
   }
 }

@@ -5,7 +5,7 @@
   "resolution": [1920, 1080],
   "fps": 30,
   "duration": 7.0,
-  "beats": [
+  "animations": [
     {"index": 1, "start": 0.0, "end": 2.6},
     {"index": 2, "start": 2.85, "end": 6.4}
   ],
@@ -18,10 +18,10 @@
     "tangents": [{"id": "t", "x": 2, "y": 4, "slope": 4, "half_width": 0.6}]
   },
   "events": [
-    {"beat": 1, "action": "show", "targets": ["axes"]},
-    {"beat": 1, "action": "plot", "targets": ["f"]},
-    {"beat": 2, "action": "show", "targets": ["t"]},
-    {"beat": 2, "action": "trace", "function": "f", "x_from": 2.5, "x_to": 0},
-    {"beat": 2, "action": "show", "targets": ["min"]}
+    {"animation": 1, "action": "show", "targets": ["axes"]},
+    {"animation": 1, "action": "plot", "targets": ["f"]},
+    {"animation": 2, "action": "show", "targets": ["t"]},
+    {"animation": 2, "action": "trace", "function": "f", "x_from": 2.5, "x_to": 0},
+    {"animation": 2, "action": "show", "targets": ["min"]}
   ]
 }

@@ -57,7 +57,7 @@
              "links": [{"from": "pay", "to": "rent", "value": 1200}, {"from": "pay", "to": "food", "value": 500},
                        {"from": "pay", "to": "save", "value": 300}],
              "unit": "EUR"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "flow"},
-               {"beat": 3, "action": "highlight", "targets": ["save"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "flow"},
+               {"animation": 3, "action": "highlight", "targets": ["save"]}]
   }
 }

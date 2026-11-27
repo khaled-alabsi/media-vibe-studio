@@ -45,7 +45,7 @@ def route_after_script(state: RunState) -> Literal["narrate", "failed"]:
 
 
 def route_after_narrate(state: RunState) -> Literal["direct", "failed"]:
-    """Without measured beat times there is nothing to plan or time; with them, on to the director."""
+    """Without measured animation times there is nothing to plan or time; with them, on to the director."""
 
     if state.get("phases", {}).get("narrate") != "complete":
         return "failed"

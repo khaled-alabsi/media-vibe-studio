@@ -1,5 +1,5 @@
 // Undo and Stop in a real browser, at 1280 px and on a 375 px phone with touch. Undo: Delete scene, Change tool and every
-// Remove (a beat, an action, a list item) are taken back by the notice's Undo button, the top bar's Undo button and
+// Remove (an animation, an action, a list item) are taken back by the notice's Undo button, the top bar's Undo button and
 // Ctrl+Z, with no dialog asked, and the saved project follows each way; a box keeps its own Ctrl+Z. Stop: a running full
 // video is ended from its dialog, the dialog reads "Stopped", and a new start makes the video. d2v's build is the stand-in
 // `fake_full_build.py`, held at the face by a named pipe, so no test waits on the clock. Screenshots go to
@@ -156,15 +156,15 @@ describe("undo and stop", () => {
 
       after(async () => context?.close());
 
-      // each test starts from its own project: three scenes (words, a text card, a pie with two beats and actions)
+      // each test starts from its own project: three scenes (words, a text card, a pie with two animations and actions)
       beforeEach(async () => {
         await page.keyboard.press("Escape");
         folder = await makeProject(page, `Undo ${size.name} ${Date.now()}`, (project) => {
           project.scenes[0].title = "First";
-          project.scenes[0].beats[0].words = "The first scene says hello.";
+          project.scenes[0].animations[0].words = "The first scene says hello.";
           project.scenes.push(model.buildSceneFromTemplate(findTool("pie"), "scene-2", "Second"));
-          project.scenes[1].beats[0].words = "The pie shows three shares.";
-          project.scenes[1].beats[1].words = "Search is the biggest.";
+          project.scenes[1].animations[0].words = "The pie shows three shares.";
+          project.scenes[1].animations[1].words = "Search is the biggest.";
           project.scenes.push(model.buildSceneFromTemplate(findTool("chapter"), "scene-3", "Third"));
         });
         await openProject(page, folder);
@@ -248,23 +248,23 @@ describe("undo and stop", () => {
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the pie, its data, its actions and its words are back");
       });
 
-      test("Remove of a beat, an action and a list item is taken back each time", async () => {
+      test("Remove of an animation, an action and a list item is taken back each time", async () => {
         const before = await readSaved();
         await selectScene(2);
 
-        // a beat
+        // an animation
         await showPart("Words");
-        await saveAfter(() => page.getByRole("button", {name: "Remove beat 2"}).click());
-        assert.equal((await readSaved()).scenes[1].beats.length, 1);
+        await saveAfter(() => page.getByRole("button", {name: "Remove animation 2"}).click());
+        assert.equal((await readSaved()).scenes[1].animations.length, 1);
         await notice().waitFor({timeout: SEEN_LIMIT_MS});
-        assert.match(await notice().innerText(), /^Beat removed\./);
+        assert.match(await notice().innerText(), /^Animation removed\./);
         await saveAfter(() => noticeUndo().click());
-        assert.deepEqual((await readSaved()).scenes, before.scenes, "the beat and its words are back");
+        assert.deepEqual((await readSaved()).scenes, before.scenes, "the animation and its words are back");
 
         // an action
         await showPart("Tool");
-        await saveAfter(() => page.getByRole("button", {name: "Remove action 1 of beat 2"}).click());
-        assert.equal((await readSaved()).scenes[1].beats[1].events.length, before.scenes[1].beats[1].events.length - 1);
+        await saveAfter(() => page.getByRole("button", {name: "Remove action 1 of animation 2"}).click());
+        assert.equal((await readSaved()).scenes[1].animations[1].events.length, before.scenes[1].animations[1].events.length - 1);
         assert.match(await notice().innerText(), /^Action removed\./);
         await saveAfter(() => noticeUndo().click());
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the action is back");

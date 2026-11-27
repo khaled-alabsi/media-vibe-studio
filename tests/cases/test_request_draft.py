@@ -94,9 +94,9 @@ def test_a_refused_direction_stops_the_draft_and_keeps_its_working_run():
                   kinds == {"outline", "script", "fact-check", "direct"}, str(kinds))
 
 
-def test_phase_3_times_the_beats_by_reading_and_speaks_nothing():
+def test_phase_3_times_the_animations_by_reading_and_speaks_nothing():
     harness.check("the timing has no voice", FIRST_TIMING["voice"] == output_kind.NO_VOICE, str(FIRST_TIMING)[:200])
-    harness.check("each beat is timed by its reading time", FIRST_TIMING["timedBy"] == "reading time",
+    harness.check("each animation is timed by its reading time", FIRST_TIMING["timedBy"] == "reading time",
                   FIRST_TIMING["timedBy"])
     harness.check("every scene of the script is timed", [scene["slug"] for scene in FIRST_TIMING["scenes"]]
                   == [scene["id"] for scene in ANSWERS["script"]["scenes"]], str(FIRST_TIMING["scenes"])[:300])
@@ -138,11 +138,11 @@ def test_the_planner_section_lists_every_scene_in_order_with_its_length_and_goal
                   and "The order's path (scene 3)" in planner, planner)
 
 
-def test_the_scriptwriter_section_holds_every_beat_of_every_scene():
+def test_the_scriptwriter_section_holds_every_animation_of_every_scene():
     script = SECTIONS["scriptwriter"]
-    beat_list = [beat["text"] for scene in ANSWERS["script"]["scenes"] for beat in scene["beats"]]
-    missing = [text for text in beat_list if text not in script]
-    harness.check("every beat's words", missing == [], str(missing))
+    animation_list = [animation["text"] for scene in ANSWERS["script"]["scenes"] for animation in scene["animations"]]
+    missing = [text for text in animation_list if text not in script]
+    harness.check("every animation's words", missing == [], str(missing))
     harness.check("each scene under its own heading, with what the screen shows",
                   "### Scene 1: From counter to cup" in script and "(screen: the title appears)" in script, script[:600])
 
@@ -167,7 +167,7 @@ def test_the_cast_members_library_picture_is_copied_and_credited():
                   (FOLDER / request_sections.RESOURCES_DIR / request_sections.RESOURCES_NOTE_FILE).is_file())
 
 
-def test_the_scene_designer_section_says_what_each_beat_shows():
+def test_the_scene_designer_section_says_what_each_animation_shows():
     designer = SECTIONS["sceneDesigner"]
     action_list = [shot["action"] for scene in ANSWERS["direction"]["scenes"] for shot in scene["shots"]]
     missing = [action for action in action_list if action not in designer]

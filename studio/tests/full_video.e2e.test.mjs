@@ -128,7 +128,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         const folder = `full-${width}`;
         // the opening card speaks one sentence and has a round avatar at the top right, put there through the API
         const project = await (await context.request.get(`${serverUrl}/api/projects/${folder}`)).json();
-        project.scenes[0].beats[0].words = "Welcome. This is the whole video.";
+        project.scenes[0].animations[0].words = "Welcome. This is the whole video.";
         project.scenes[0].avatar = {shape: "circle", corner: "top-right", size: "small"};
         assert.equal((await context.request.put(`${serverUrl}/api/projects/${folder}`, {data: project})).status(), 200);
         await page.reload();

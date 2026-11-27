@@ -16,7 +16,7 @@ from schemas.visual_spec import VisualSpec  # noqa: E402
 from services import scene_render_service, timeline_compile_service  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[4] / "temp" / "chalkboard-gallery" / "showcase"
-BEAT = 8.0                                   # seconds a beat: a diagram takes longer than a formula
+ANIMATION = 8.0                                   # seconds an animation: a diagram takes longer than a formula
 GROUPS = {
     "powers": ("Powers and e", [r"e^{\frac{1}{2}x} \cdot x^{2}", r"e^{i\pi} + 1 = 0", r"x^{2^{n}} = x^{(2^{n})}", r"a_{n+1} = a_{n} \cdot q"]),
     "fractions": ("Fractions and roots", [r"\frac{\frac{1}{2}}{1 + \frac{1}{x}}", r"\sqrt{\sqrt{x} + 1}", r"\sqrt[n]{a^{m}} = a^{\frac{m}{n}}",
@@ -53,11 +53,11 @@ GROUPS = {
 def render(group: str) -> Path:
     title, formulas = GROUPS[group]
     cells = [{"id": f"f{index}", "stage": index + 1, **({"math": math} if isinstance(math, str) else math)} for index, math in enumerate(formulas)]
-    events = [{"beat": index + 1, "events": [{"action": "write", "targets": [cell["id"]]}]} for index, cell in enumerate(cells)]
-    spec = {"template": "chalkboard", "header": title, "web_data": {"title_written": True, "cells": cells}, "beats": events}
-    beats = [{"index": number, "start": BEAT * (number - 1), "end": BEAT * number} for number in range(1, len(events) + 1)]
+    events = [{"animation": index + 1, "events": [{"action": "write", "targets": [cell["id"]]}]} for index, cell in enumerate(cells)]
+    spec = {"template": "chalkboard", "header": title, "web_data": {"title_written": True, "cells": cells}, "animations": events}
+    animations = [{"index": number, "start": ANIMATION * (number - 1), "end": ANIMATION * number} for number in range(1, len(events) + 1)]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{group}", "beats": beats, "duration": BEAT * len(events) + 0.5}, (1080, 1920), 30)
+        VisualSpec.model_validate(spec), {"slug": f"s01-{group}", "animations": animations, "duration": ANIMATION * len(events) + 0.5}, (1080, 1920), 30)
     if not report.ok:
         print(group, "REFUSED", report.render_summary())
     timeline["videoSeed"] = "showcase"
@@ -70,7 +70,7 @@ def render(group: str) -> Path:
     videos = sorted(work.rglob("*.mp4"))
     OUT.mkdir(exist_ok=True)
     if videos:
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(BEAT * len(events) - 0.2), "-i", str(videos[0]), "-frames:v", "1",
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(ANIMATION * len(events) - 0.2), "-i", str(videos[0]), "-frames:v", "1",
                         str(OUT / f"{group}.png")], check=True)
         print(group, "->", OUT / f"{group}.png")
     else:

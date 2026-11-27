@@ -8,7 +8,6 @@ scene keeps its narration and its timing.
 
 from __future__ import annotations
 
-import json
 import logging
 from pathlib import Path
 
@@ -17,9 +16,9 @@ from utils import json_store_utils
 
 RETURN_SECONDS = 1.8                                          # the route, the check, the marker's move and the light
 FADE_OUT_SECONDS = 0.5                                        # every web page fades out in its last half second
-# its one beat ends where the page's closing fade begins, as a scene's last beat does: measured at 1.7 s, the return's
+# its one animation ends where the page's closing fade begins, as a scene's last animation does: measured at 1.7 s, the return's
 # names were already faded out and the layout check saw none
-RETURN_BEAT_END_S = RETURN_SECONDS - FADE_OUT_SECONDS
+RETURN_ANIMATION_END_S = RETURN_SECONDS - FADE_OUT_SECONDS
 RETURN_DIR_NAME = "agenda-returns"                            # inside the assembly's working folder, one per stop
 
 
@@ -52,9 +51,9 @@ def render_return(agenda_timeline_path: Path,
                   return_dir: Path) -> Path:
     """Give me the clip of one return: the agenda scene's timeline with `step`, as long as `RETURN_SECONDS`."""
 
-    timeline = json.loads(agenda_timeline_path.read_text(encoding="utf-8"))
+    timeline = json_store_utils.read_json(agenda_timeline_path)
     returned = {**timeline, "scene": f"{timeline['scene']}-return-{step}", "duration": RETURN_SECONDS,
-                "beats": [{"index": 1, "start": 0.0, "end": RETURN_BEAT_END_S}], "events": [],
+                "animations": [{"index": 1, "start": 0.0, "end": RETURN_ANIMATION_END_S}], "events": [],
                 "data": {**timeline["data"], "step": step}}
     return_dir.mkdir(parents=True, exist_ok=True)
     json_store_utils.write_json(path=return_dir / "timeline.json", payload=returned)

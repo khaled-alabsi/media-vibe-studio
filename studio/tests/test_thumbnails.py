@@ -14,13 +14,13 @@ TALL = [1080, 1920]
 
 def _load_example_scene(template: str) -> dict:
     contract = json.loads((repo_paths.TEMPLATES_DIR / f"{template}.contract.json").read_text(encoding="utf-8"))
-    beat_count = max(event["beat"] for event in contract["example"]["events"])
-    beat_list = [{"words": "", "mood": "calm", "events": []} for _ in range(beat_count)]
+    animation_count = max(event["animation"] for event in contract["example"]["events"])
+    animation_list = [{"words": "", "mood": "calm", "events": []} for _ in range(animation_count)]
     for event in contract["example"]["events"]:
-        beat_list[event["beat"] - 1]["events"].append({key: value for key, value in event.items() if key != "beat"})
+        animation_list[event["animation"] - 1]["events"].append({key: value for key, value in event.items() if key != "animation"})
 
     return {"id": "scene-1", "title": "A pie of visits", "template": template, "data": contract["example"]["data"],
-            "beats": beat_list}
+            "animations": animation_list}
 
 
 def test_a_scene_is_drawn_once_by_its_tool_page_and_the_same_scene_is_not_drawn_again(tmp_path, monkeypatch):
@@ -75,11 +75,11 @@ def test_a_scene_that_makes_the_builder_raise_gives_its_reason_and_never_sinks_t
     # Defect: the tool picker asked for six pictures at once, one scene (a tool whose example holds no "foot") raised a KeyError, the server
     # answered 400 for the whole call and the other five pictures were never drawn. Now that scene has its own error and the rest are drawn.
     good = _load_example_scene(template="pie")
-    without_beats = {key: value for key, value in good.items() if key != "beats"}
+    without_animations = {key: value for key, value in good.items() if key != "animations"}
     without_resolution = {"scene": good, "style": "dark"}
 
     answer_list = thumbnail_service.make_thumbnails(
-        item_list=[{"scene": without_beats, "resolution": TALL, "style": "dark"}, without_resolution,
+        item_list=[{"scene": without_animations, "resolution": TALL, "style": "dark"}, without_resolution,
                    {"scene": good, "resolution": TALL, "style": "dark"}],
         projects_dir=tmp_path)
 

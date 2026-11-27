@@ -1025,7 +1025,7 @@
     kit.onSeek(drawScene);
 
     // ---- 9. The events: each becomes tweens of the numbers above ----
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues, {...toValues, immediateRender: false}, start);
     const liveHighlightList = [];
     const liveNoteList = [];
@@ -1044,7 +1044,7 @@
     const startPlaceById = new Map(pointList.map((point) => [point.id, {...positionNow.get(point.id)}]));
     for (const event of sortedEventList) {
       const start = kit.findEventStart(timeline, event);
-      const span = beatEnd(event.beat) - start;
+      const span = animationEnd(event.animation) - start;
       const targets = event.targets || [];
       const action = event.action;
       let glideSeconds = CAMERA_SECONDS;     // a moved point and the window follow the same curve over the same time
@@ -1054,7 +1054,7 @@
         list.forEach((point, index) => popPoint(point.id, start + index * each));
       } else if (action === "draw") {
         const list = partsOrAll(targets);
-        const fitEach = clamp(span * 0.85 / list.length, 0.45, 2.4);        // the parts share the beat unless the event says how long
+        const fitEach = clamp(span * 0.85 / list.length, 0.45, 2.4);        // the parts share the animation unless the event says how long
         const duration = kit.readEventSeconds(event, fitEach * 0.92);
         const each = kit.readEventStep(event, typeof event.seconds === "number" ? duration : fitEach);
         list.forEach((part, index) => {

@@ -138,14 +138,14 @@ def _write_motion_scene(ctx: RunContext,
     the photo it was fetched into, as phase 5 writes them."""
 
     record_file_service.write_record(ctx.paths, slug, {"template": "motion", "header": slug, "web_data": {
-        "sceneries": [{"src": words, "beat": 1} for words in word_list], "objects": []}})
+        "sceneries": [{"src": words, "animation": 1} for words in word_list], "objects": []}})
     scene_dir = scene_build_service.build_scene_dir(ctx, slug)
     scene_dir.mkdir(parents=True, exist_ok=True)
     drawn_list = []
     for index, _words in enumerate(word_list):
         photo_path = scene_dir / f"place-{index}.jpg"
         Image.new("RGB", (1600, 1064), colour).save(photo_path)
-        drawn_list.append({"src": str(photo_path), "beat": 1})
+        drawn_list.append({"src": str(photo_path), "animation": 1})
     (scene_dir / "timeline.json").write_text(json.dumps({"template": "motion", "data": {"sceneries": drawn_list}}),
                                              encoding="utf-8")
 
@@ -170,9 +170,9 @@ def test_a_motion_designer_sees_every_place_an_earlier_scene_stood_on_defect():
     request.findings = []                                         # a first attempt: nothing refused yet
     request.inputs = {"slug": SLUGS[3], "item": {"title": "Back home", "role": "body", "goal": "g"},
                       "plan": {"template": "motion", "cast": [], "agenda_stops": [],
-                               "shots": [{"beat": 1, "on_screen": [], "action": "she comes home"}]},
+                               "shots": [{"animation": 1, "on_screen": [], "action": "she comes home"}]},
                       "timing": {"slug": SLUGS[3], "duration": 4.0,
-                                 "beats": [{"index": 1, "start": 0.0, "end": 4.0, "seconds": 4.0, "text": "Home."}]},
+                                 "animations": [{"index": 1, "start": 0.0, "end": 4.0, "seconds": 4.0, "text": "Home."}]},
                       "output_kind": "video", "video_title": "Days", "earlier_places": place_list}
     human = visual_messages.build_visual_messages(request)[1].content
     text_list = [part["text"] for part in human if part["type"] == "text"]
@@ -309,7 +309,7 @@ def test_a_script_refused_to_the_end_is_kept_under_its_refused_name_defect():
     # Defect: the scriptwriter's last refused answer stayed on disk as `02_script.json`, the name of an accepted
     # script, so a later `--phase 3` could speak a script the checks had refused.
     model = pipeline_fakes.build_pipeline_model()
-    model.answers["script"]["scenes"][2]["beats"][0]["text"] = "The cashier takes 12 orders."
+    model.answers["script"]["scenes"][2]["animations"][0]["text"] = "The cashier takes 12 orders."
     ctx = _load_run_context(model)
     _write_outline(ctx)
     script_number = output_contract.PHASE_NUMBERS["script"]
@@ -326,7 +326,7 @@ def test_a_script_refused_once_is_never_left_as_the_accepted_one_when_the_run_st
     # stayed on disk as `02_script.json`, the resume read it as the finished script, and the video spoke its wrong
     # fact. Fix: a refused script leaves the accepted name at once, before the next attempt is asked.
     model = pipeline_fakes.build_pipeline_model()
-    model.answers["script"]["scenes"][2]["beats"][0]["text"] = "The cashier takes 12 orders."
+    model.answers["script"]["scenes"][2]["animations"][0]["text"] = "The cashier takes 12 orders."
     ctx = _load_run_context(model)
     _write_outline(ctx)
     checks = iter([None, "stop"])

@@ -9,7 +9,7 @@ import threading
 
 import pydantic
 
-import beat_timing_service
+import animation_timing_service
 import repo_paths
 from studio_errors import StudioRequestError
 
@@ -29,12 +29,12 @@ COLOUR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")         # a colour the page's 
 
 
 def _build_visual_spec(scene: dict) -> VisualSpec:
-    beat_event_list = [{"beat": index, "events": beat.get("events", [])}
-                       for index, beat in enumerate(scene["beats"], start=1)]
+    animation_event_list = [{"animation": index, "events": animation.get("events", [])}
+                       for index, animation in enumerate(scene["animations"], start=1)]
 
     header = studio_project_service.find_scene_header(scene=scene)
 
-    return VisualSpec(template=scene["template"], header=header, web_data=scene["data"], beats=beat_event_list)
+    return VisualSpec(template=scene["template"], header=header, web_data=scene["data"], animations=animation_event_list)
 
 
 def _make_paths_servable(value: object) -> object:
@@ -83,21 +83,21 @@ def list_style_colours() -> dict[str, dict]:
 
 
 def estimate_timing(scene: dict) -> dict:
-    """Give me a scene's beats with their start and end seconds, from their words at the voice's pace."""
+    """Give me a scene's animations with their start and end seconds, from their words at the voice's pace."""
 
-    beat_text_list = [beat.get("words", "") for beat in scene["beats"]]
+    animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
 
-    return beat_timing_service.estimate_scene_timing(slug=scene["id"], beat_text_list=beat_text_list)
+    return animation_timing_service.estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
 
 
 def build_scene_preview(scene: dict,
                         resolution: tuple[int, int],
                         style_name: str,
                         colours: dict | None = None) -> dict:
-    """Give me what the live view needs to show one scene: the page's timeline and colours, the beats' timing, and
+    """Give me what the live view needs to show one scene: the page's timeline and colours, the animations' timing, and
     every problem d2v's checks found. `colours` changes the look's own colours ({"accent": "#rrggbb"})."""
 
-    # 1. Each beat's start and end, from its words at the voice's pace.
+    # 1. Each animation's start and end, from its words at the voice's pace.
     timing = estimate_timing(scene=scene)
 
     # 2. d2v's checks and the page's timeline, with each event's start second.
@@ -116,7 +116,7 @@ def compile_scene_timeline(scene: dict,
                            resolution: tuple[int, int],
                            style_name: str,
                            fps: int) -> tuple[dict | None, list[dict]]:
-    """Give me d2v's timeline of one scene at the given beat timing, its every event placed at its start second, and
+    """Give me d2v's timeline of one scene at the given animation timing, its every event placed at its start second, and
     every problem d2v's checks found; the timeline is None when a check refuses the scene. A scene of the wrong shape is
     a finding, never a crash."""
 

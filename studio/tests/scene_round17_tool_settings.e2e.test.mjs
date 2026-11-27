@@ -290,7 +290,7 @@ describe("the round 17 settings of seven tools", () => {
         const seconds = details.getByLabel(/^How long it takes of /).first();
         await seconds.waitFor({timeout: SEEN_LIMIT_MS});
         assert.ok((await details.getByLabel(/^Gap between the .* of /).count()) >= 1, "an action that brings in parts one by one has a gap box");
-        const saved = waitForSave(page, (scene) => (scene.beats || []).some((beat) => (beat.events || []).some((event) => event.seconds === 2)));
+        const saved = waitForSave(page, (scene) => (scene.animations || []).some((animation) => (animation.events || []).some((event) => event.seconds === 2)));
         await seconds.fill("2");
         await seconds.blur();
         await saved;

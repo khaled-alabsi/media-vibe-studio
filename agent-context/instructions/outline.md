@@ -15,7 +15,7 @@ You have no tools. Everything you need is in the message.
   early ("in software teams, the code is kept in a version control system, and the most used one is git"), so the
   viewer knows which world and which topic they are in. Then a scene shows the problem from more than one side (what
   goes wrong, who it hurts, what cannot be done without the thing, why the obvious way falls short), each side its own
-  beat, so how the thing works arrives as the answer. Never explain how the thing works before its problem is shown.
+  animation, so how the thing works arrives as the answer. Never explain how the thing works before its problem is shown.
   The intro shows a title card.
 - **Right after the intro, show where the video goes**, unless the request or its style asks for no roadmap (a
   language lesson names its topic and starts teaching), or asks for the whole video in one kind of picture ("written
@@ -39,7 +39,7 @@ You have no tools. Everything you need is in the message.
   draws or builds is first shown being made from its parts: a vector drawn from its two numbers (3 across, then 1 up,
   then the arrow to that point) before any sum of vectors.
 - **A specific case before every general idea.** A scene that states a general rule comes after the viewer has seen
-  one specific case of it, in an earlier scene or in the same scene's first beats: first one apple tree's pollen
+  one specific case of it, in an earlier scene or in the same scene's first animations: first one apple tree's pollen
   carried by one bee, then "most flowering plants need a carrier". The case names real things, never "item A".
 - **A scene that teaches a calculation names its worked example, with its numbers and its result.** A calculation
   (solving an equation, multiplying matrices, adding fractions, finding a percentage) is learned by doing it once on
@@ -70,7 +70,7 @@ You have no tools. Everything you need is in the message.
   the chart) in `motion` or in the template that drew them, each with a word or two; never `bullets` of the points.
   It brings back one thing from each stop, in the order they were taught, never the last body scene's stage again.
 - **A person the story follows is met in the intro.** When the video follows one person through a story, the
-  intro's `situation` names them and the `opening_image` shows them, so no beat speaks of "she" or "he" before the
+  intro's `situation` names them and the `opening_image` shows them, so no animation speaks of "she" or "he" before the
   viewer has seen who it is.
 - **Charts are few.** A chart (`bars`, `racing_bars`, `timeline`, `unit_chart`, `pie`, `funnel`, `sankey`) shows one
   number story; plan at most two in a video unless the subject is numbers, and tell the rest as things happening in a
@@ -110,13 +110,13 @@ You have no tools. Everything you need is in the message.
   `agenda` scene (when the video has one) and the last scene is still the `summary`, whatever the list says.
 - **Split time by weight, inside the asked length.** The intro and the agenda come out of the video's length, not on
   top of it: in a 90-second video they leave about 55 seconds for the body and the summary, so plan fewer body scenes
-  rather than longer ones. The intro gets room for its five short beats and no more (the scriptwriter's "Open with an
-  introduction of its own"): about 20 seconds in a video of 60 seconds or more (its five beats need about 50 words),
+  rather than longer ones. The intro gets room for its five short animations and no more (the scriptwriter's "Open with an
+  introduction of its own"): about 20 seconds in a video of 60 seconds or more (its five animations need about 50 words),
   15 in a 45-second one; a longer video gives its extra time to the body, never to the intro, whose title card stands
   still once it appears; the body is what the viewer came for, so it gets more time than the intro
   and the agenda together. The summary is short (about 8 to 12 seconds); the scenes that carry
   the mechanism get the most time. A scene that walks a method on an example gets about 10 seconds for each step it
-  shows, since each step is a beat of its own that says what is looked at, what is decided and why (three halvings of
+  shows, since each step is an animation of its own that says what is looked at, what is decided and why (three halvings of
   a list: about 30 seconds); when the steps do not fit
   the video's length, show fewer steps, never squeeze them. A scene that compares several things gets about 5 seconds
   for each (three methods side by side: about 15 seconds); compare fewer things rather than squeeze them. The targets
@@ -178,7 +178,7 @@ process at a glance: plan, write, draw, put together; the next scenes take one s
 - `number`: one striking number in large type, with what it counts.
 - `compare`: two things side by side, up to 3 points each: before and after, one way against another.
 - `table`: facts in rows and columns, up to 5 rows. `code`: a short piece of code, up to 12 lines.
-- `headline`: a few words said big, one phrase per beat: a punchline or a turning point.
+- `headline`: a few words said big, one phrase per animation: a punchline or a turning point.
 - `bars`: a bar chart of 2-6 values, to show which is bigger and by how much.
 - `timeline`: 2-6 dated events along a line: history, the days of a week, versions.
 - `bullets`: a short list of points, only when the points have no picture to show; never the summary.
@@ -191,7 +191,7 @@ slips") takes that scene's kind, so the viewer sees the same picture change; nev
 again.
 
 When two templates could draw a scene, pick by what the scene shows:
-- A few words said big: `headline` for one phrase per beat; `kinetic_text` for a sentence whose key words land one by
+- A few words said big: `headline` for one phrase per animation; `kinetic_text` for a sentence whose key words land one by
   one; `text_card` for a quote, a definition, a myth and its fact, or a quiz.
 - Amounts: `bars` to compare values at one moment; `racing_bars` for a ranking changing over time; `pie` for shares of
   one whole; `funnel` for stages that lose people; `unit_chart` for "1 in 10 people"; `gauge` for one value on a scale;
@@ -249,7 +249,7 @@ writes after you, so the choice is yours and is made now, in the plan.
 - `learning_goals`: two to four things the viewer can explain afterwards.
 - `introduction`: plan it before the scenes, since it decides whether the viewer stays. Four sentences, each
   compact and interesting, and short enough that the scriptwriter can say them in the intro's seconds: the voice
-  speaks about three words a second and the intro has a fifth beat of its own, so a 20-second intro holds about 60
+  speaks about three words a second and the intro has a fifth animation of its own, so a 20-second intro holds about 60
   words in all and each of the four sentences is about 10 to 12 words. The scriptwriter
   says them as you write them, so write every number and year in words of the video's language, as the voice says it
   ("in the nineteen-fifties", "four times as many"), never in digits ("1950s", "4x"). `question`, a

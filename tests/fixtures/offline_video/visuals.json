@@ -2,19 +2,19 @@
   "s01-intro": {
     "template": "title", "header": "Introduction",
     "title_card": {"title": "How Apache Kafka Works", "subtitle": "Producers, topics, partitions and consumers"},
-    "beats": [
-      {"beat": 1, "events": [{"action": "show", "targets": ["title"]}, {"action": "show", "targets": ["rule"]}]},
-      {"beat": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}
+    "animations": [
+      {"animation": 1, "events": [{"action": "show", "targets": ["title"]}, {"action": "show", "targets": ["rule"]}]},
+      {"animation": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}
     ]
   },
   "s02-producers": {
     "template": "diagram", "header": "Producers write to a topic",
     "diagram_source": "flowchart LR\n  P[Producer] --> P0\n  P --> P1\n  P --> P2\n  subgraph T[\"Topic: orders\"]\n    P0[Partition 0]\n    P1[Partition 1]\n    P2[Partition 2]\n  end",
     "node_styles": {"P": "secondary"},
-    "beats": [
-      {"beat": 1, "events": [{"action": "show", "targets": ["P"]}, {"action": "show", "targets": ["T"]}]},
-      {"beat": 2, "events": [{"action": "connect", "targets": ["P->P0", "P->P1", "P->P2"]}]},
-      {"beat": 3, "events": [{"action": "send", "from": "P", "to": "P1", "label": "key=42"}, {"action": "highlight", "targets": ["P1"]}]}
+    "animations": [
+      {"animation": 1, "events": [{"action": "show", "targets": ["P"]}, {"action": "show", "targets": ["T"]}]},
+      {"animation": 2, "events": [{"action": "connect", "targets": ["P->P0", "P->P1", "P->P2"]}]},
+      {"animation": 3, "events": [{"action": "send", "from": "P", "to": "P1", "label": "key=42"}, {"action": "highlight", "targets": ["P1"]}]}
     ]
   },
   "s03-offsets": {
@@ -22,10 +22,10 @@
     "log": {"rows": [{"id": "P0", "label": "Partition 0", "cells": ["0", "1", "2", "3"]}],
             "actors": [{"id": "prod", "label": "Producer", "side": "left"}, {"id": "cons", "label": "Consumer", "side": "right"}],
             "pointers": [{"id": "off", "label": "offset 1", "row": "P0", "index": 1}]},
-    "beats": [
-      {"beat": 1, "events": [{"action": "show", "targets": ["P0"]}]},
-      {"beat": 2, "events": [{"action": "show", "targets": ["prod"]}, {"action": "append", "row": "P0", "label": "4", "from": "prod"}]},
-      {"beat": 3, "events": [{"action": "show", "targets": ["cons", "off"]}, {"action": "read", "row": "P0", "index": 1, "to": "cons"},
+    "animations": [
+      {"animation": 1, "events": [{"action": "show", "targets": ["P0"]}]},
+      {"animation": 2, "events": [{"action": "show", "targets": ["prod"]}, {"action": "append", "row": "P0", "label": "4", "from": "prod"}]},
+      {"animation": 3, "events": [{"action": "show", "targets": ["cons", "off"]}, {"action": "read", "row": "P0", "index": 1, "to": "cons"},
                              {"action": "move_pointer", "pointer": "off", "index": 2, "label": "offset 2"}]}
     ]
   }

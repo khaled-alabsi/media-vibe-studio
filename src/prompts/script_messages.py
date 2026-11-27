@@ -20,7 +20,7 @@ PHASE = "script"                                              # the `context_map
 
 SCRIPT_HUMAN_MESSAGE = PromptTemplate.from_template("""\
 Write the {text_name} of the {product} "{title}" for {audience}, in {language}.
-{pace_line}{beat_count_line}a beat is one or two sentences of at most {max_beat_words} words; a cue is at most \
+{pace_line}{animation_count_line}an animation is one or two sentences of at most {max_animation_words} words; a cue is at most \
 {max_cue_words} words.
 
 {scenes}
@@ -34,15 +34,15 @@ CHARACTER_FACES = ("\nA character who speaks on screen may be given one of these
                    "Leave `face` empty for a character who is only heard.\n{face_lines}\n"
                    "{presenter_line}")
 PRESENTER_FACE_LINE = ("The presenter's face `{presenter}` belongs to the narrator: never give it to a character.\n")
-# How many beats a scene has: a hard count only where the check counts them (an image), a guide everywhere else, since
-# a style can need more (a lesson's word takes nine: the word, three examples in two beats each, a sum-up).
-BEAT_COUNT_LINES = {output_kind.IMAGE: "Each scene has 1 to {max_beats} beats; "}
-GUIDE_BEAT_COUNT_LINE = ("Each scene usually has 1 to {max_beats} beats, more when the style or the owner's instructions "
-                         "ask for them; ")
-# What the beats' text is and what it is the text of, named by the run's kind.
+# How many animations a scene has: a hard count only where the check counts them (an image), a guide everywhere else, since
+# a style can need more (a lesson's word takes nine: the word, three examples in two animations each, a sum-up).
+ANIMATION_COUNT_LINES = {output_kind.IMAGE: "Each scene has 1 to {max_animations} animations; "}
+GUIDE_ANIMATION_COUNT_LINE = ("Each scene usually has 1 to {max_animations} animations, more when the style or the owner's "
+                              "instructions ask for them; ")
+# What the animations' text is and what it is the text of, named by the run's kind.
 TEXT_NAMES = {output_kind.VIDEO: ("narration", "video"), output_kind.SILENT: ("captions", "video"),
-              output_kind.ANIMATION: ("beats", "animation"), output_kind.IMAGE: ("beats", "picture")}
-# Why each scene's budget sets its length, for the kinds whose beats last as long as their text takes.
+              output_kind.ANIMATION: ("animations", "animation"), output_kind.IMAGE: ("animations", "picture")}
+# Why each scene's budget sets its length, for the kinds whose animations last as long as their text takes.
 PACE_LINES = {output_kind.VIDEO: "The voice speaks at a fixed pace, so each scene's word budget below sets its length; "
                                  "keep close to it.\n",
               output_kind.SILENT: "The captions are read at a fixed pace, so each scene's word budget below sets its "
@@ -55,10 +55,10 @@ SOFT_PACE_LINES = {output_kind.VIDEO: "The voice speaks at a fixed pace, so each
 
 # An animation's or a picture's text is read by the designer only: without this line the worker wrote spoken narration
 # ("When you ask for a reset link, ...") and the fact check refused its loose claims.
-STORYBOARD_LINES = {output_kind.ANIMATION: "Nobody speaks and nobody reads these beats: write a storyboard. Each beat's "
+STORYBOARD_LINES = {output_kind.ANIMATION: "Nobody speaks and nobody reads these animations: write a storyboard. Each animation's "
                                            "text is one step saying what moves from where to where, in the present "
                                            "tense, and never talks to the viewer.\n",
-                    output_kind.IMAGE: "Nobody speaks and nobody reads these beats: write a storyboard. Each beat's "
+                    output_kind.IMAGE: "Nobody speaks and nobody reads these animations: write a storyboard. Each animation's "
                                        "text says what the picture shows, in the present tense, and never talks to the "
                                        "viewer.\n"}
 
@@ -72,7 +72,7 @@ def _render_scenes(items: list[dict],
     for item in items:
         budget = script_validator.calculate_word_budget(float(item["targetSeconds"]), pace)
         chars = script_validator.calculate_char_budget(float(item["targetSeconds"]), pace)
-        # an animation's or an image's beats are timed by its length, so their text has no budget
+        # an animation's or an image's animations are timed by its length, so their text has no budget
         length = f", about {budget} words, {chars} characters" if kind in PACE_LINES else ""
         # named "Key terms", the list read as terms to mark with the echo voice, one a scene, against the rule that
         # the echo is for the video's one frightening term
@@ -86,7 +86,7 @@ def _render_scenes(items: list[dict],
 
 
 def _render_introduction(outline: dict) -> str:
-    """The planner's introduction plan, for the intro scene's first three beats; nothing when there is none."""
+    """The planner's introduction plan, for the intro scene's first three animations; nothing when there is none."""
 
     plan = outline.get("introduction")
     intro_slug = next((item["slug"] for item in outline["items"] if item.get("role") == "intro"), None)
@@ -95,12 +95,12 @@ def _render_introduction(outline: dict) -> str:
 
     stops = [stop["label"] for stop in (outline.get("agenda") or {}).get("stops") or []]
 
-    return (f"\nThe introduction the planner planned, for {intro_slug}: say each part as its own beat, in this order, "
+    return (f"\nThe introduction the planner planned, for {intro_slug}: say each part as its own animation, in this order, "
             f"in your own spoken words.\n- The question to the viewer: {plan['question']}\n"
             f"- The everyday situation: {plan['situation']}\n"
             f"- The field and the thing, named: {plan.get('topic') or ''}\n"
             f"- What this video will show: {plan['promise']}\n"
-            + ("- What the viewer will be able to do at the end, as its own fifth beat, one short spoken sentence that "
+            + ("- What the viewer will be able to do at the end, as its own fifth animation, one short spoken sentence that "
                "never names the stops: the agenda scene right after it names them\n"
                if stops else ""))
 
@@ -115,7 +115,7 @@ def _render_agenda(outline: dict) -> str:
     stop_lines = [f"- Stop {position}: {stop['label']} ({', '.join(stop['scenes'])})"
                   for position, stop in enumerate(agenda["stops"], start=1)]
 
-    return (f"\nThe agenda the planner planned, for {agenda_slug}: one beat per stop, in this order, each with the mood "
+    return (f"\nThe agenda the planner planned, for {agenda_slug}: one animation per stop, in this order, each with the mood "
             f"`excited`, naming the stop and adding a few words on what the viewer gets there.\n"
             + "\n".join(stop_lines) + "\n")
 
@@ -146,16 +146,16 @@ def build_script_messages(request: AttemptRequest) -> list[BaseMessage]:
     pace_lines = PACE_LINES if run_input.get("isDurationHard") else SOFT_PACE_LINES
     system_text = system_prompt_builder.build_system_prompt(phase=PHASE, item={"outputKind": kind})
     document = outline_messages.render_document(run_input)
-    beat_count_template = BEAT_COUNT_LINES.get(kind, GUIDE_BEAT_COUNT_LINE)
-    beat_count_line = beat_count_template.format(max_beats=script_validator.find_max_beats(kind))
+    animation_count_template = ANIMATION_COUNT_LINES.get(kind, GUIDE_ANIMATION_COUNT_LINE)
+    animation_count_line = animation_count_template.format(max_animations=script_validator.find_max_animations(kind))
     owner_text = owner_request_messages.render_owner_instructions(owner_request=run_input.get("request"),
                                                                   worker=request_sections.SCRIPTWRITER_WORKER)
     human_text = SCRIPT_HUMAN_MESSAGE.format(text_name=text_name, product=product, title=outline["title"],
                                              audience=outline.get("audience", "newcomers"),
                                              language=outline_messages.LANGUAGE_NAMES[run_input["language"]],
                                              pace_line=pace_lines.get(kind) or STORYBOARD_LINES.get(kind, ""),
-                                             beat_count_line=beat_count_line,
-                                             max_beat_words=script_validator.MAX_BEAT_WORDS,
+                                             animation_count_line=animation_count_line,
+                                             max_animation_words=script_validator.MAX_ANIMATION_WORDS,
                                              max_cue_words=script_validator.MAX_CUE_WORDS,
                                              scenes=_render_scenes(outline["items"], pace, kind),
                                              introduction=_render_introduction(outline) + _render_agenda(outline),

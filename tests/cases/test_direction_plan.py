@@ -1,4 +1,4 @@
-"""The director's plan: the cast every scene draws, each scene's template and one shot per beat, and the checks that
+"""The director's plan: the cast every scene draws, each scene's template and one shot per animation, and the checks that
 judge it against the outline and the script before any scene is drawn."""
 
 import copy
@@ -75,7 +75,7 @@ def test_the_director_is_told_the_characters_and_who_says_each_line():
     ctx = _load_run_context()
     outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
     first = outline["items"][0]["slug"]
-    timing = {"scenes": [{"slug": item["slug"], "beats": [
+    timing = {"scenes": [{"slug": item["slug"], "animations": [
         {"index": 1, "seconds": 2.0, "text": "Hello there.", "cue": "a cafe", "speaker": "narrator"},
         {"index": 2, "seconds": 2.0, "text": "Where is my coffee?", "cue": "Ayse waves", "speaker": "ayse"}]}
         for item in outline["items"]]}
@@ -85,7 +85,7 @@ def test_the_director_is_told_the_characters_and_who_says_each_line():
     text = direction_messages.build_direction_messages(request)[1].content
     harness.check("the characters are listed", "ayse (Ayşe, female)" in text, text[:600])
     harness.check("a character's line names its speaker, the narrator's does not",
-                  "beat 2 (2.0 s), said by ayse:" in text and "beat 1 (2.0 s): " in text, first)
+                  "animation 2 (2.0 s), said by ayse:" in text and "animation 1 (2.0 s): " in text, first)
 
 
 def test_the_rehearsal_plan_passes_every_check():
@@ -142,21 +142,21 @@ def test_the_agenda_scene_and_only_it_is_drawn_as_an_agenda():
     harness.check("a body scene drawn as an agenda is refused", "DIRECTION_TEMPLATE" in _judge(borrowed))
 
 
-def test_every_beat_of_the_script_gets_one_shot():
+def test_every_animation_of_the_script_gets_one_shot():
     plan = _plan()
     plan["scenes"][DIAGRAM_SCENE]["shots"].pop()
-    harness.check("a scene missing its last beat's shot is refused", "DIRECTION_SHOTS" in _judge(plan))
+    harness.check("a scene missing its last animation's shot is refused", "DIRECTION_SHOTS" in _judge(plan))
 
 
 def test_a_term_is_marked_only_the_first_time_it_is_used_defect():
-    # Defect: the voice said the same term deeper, louder and with an echo every time a beat marked it. Fix: the writer
+    # Defect: the voice said the same term deeper, louder and with an echo every time an animation marked it. Fix: the writer
     # keeps the mark of a term's first use in the video and empties every later one.
-    scenes = [{"id": "s01", "beats": [{"text": "A worker does one job.", "term": "worker", "cue": "a"}]},
-              {"id": "s02", "beats": [{"text": "The worker writes.", "term": "Worker", "cue": "b"},
+    scenes = [{"id": "s01", "animations": [{"text": "A worker does one job.", "term": "worker", "cue": "a"}]},
+              {"id": "s02", "animations": [{"text": "The worker writes.", "term": "Worker", "cue": "b"},
                                       {"text": "Then a check runs.", "term": "check", "cue": "c"}]},
-              {"id": "s03", "beats": [{"text": "Each check reads files.", "term": "check", "cue": "d"}]}]
+              {"id": "s03", "animations": [{"text": "Each check reads files.", "term": "check", "cue": "d"}]}]
     cleaned = chain_dispatch_service.clear_unspoken_terms(scenes)
-    marks = [[beat["term"] for beat in scene["beats"]] for scene in cleaned]
+    marks = [[animation["term"] for animation in scene["animations"]] for scene in cleaned]
     harness.check("only the first use of each term stays marked", marks == [["worker"], ["", "check"], [""]], str(marks))
 
 
@@ -176,22 +176,22 @@ def test_a_stop_label_over_the_limit_is_cut_at_a_word_before_the_check_defect():
                   and cut["stops"][0]["scenes"] == ["s03"], str(labels))
 
 
-def test_a_term_the_beat_never_says_is_cleared_before_the_check_defect():
-    # Defect: the scriptwriter marked the term 'timing' in a beat that said "the beat's length", and whole scripts were
-    # refused for it (rounds 12 and 13). Fix: the writer empties a term its beat's text never says.
-    scenes = [{"id": "s01", "beats": [{"text": "The voice gives every beat its length.", "term": "timing", "cue": "a"},
-                                      {"text": "A beat has a length.", "term": "length", "cue": "b"},
+def test_a_term_the_animation_never_says_is_cleared_before_the_check_defect():
+    # Defect: the scriptwriter marked the term 'timing' in an animation that said "the animation's length", and whole scripts were
+    # refused for it (rounds 12 and 13). Fix: the writer empties a term its animation's text never says.
+    scenes = [{"id": "s01", "animations": [{"text": "The voice gives every animation its length.", "term": "timing", "cue": "a"},
+                                      {"text": "An animation has a length.", "term": "length", "cue": "b"},
                                       {"text": "No term here.", "term": "", "cue": "c"}]}]
     cleaned = chain_dispatch_service.clear_unspoken_terms(scenes)
     harness.check("the unspoken term is emptied, the spoken one and the empty one stay",
-                  [beat["term"] for beat in cleaned[0]["beats"]] == ["", "length", ""], str(cleaned))
+                  [animation["term"] for animation in cleaned[0]["animations"]] == ["", "length", ""], str(cleaned))
 
 
 def test_a_cast_id_with_a_hyphen_is_cleaned_before_the_check_defect():
     # Defect: the director wrote `d2v-system` and `worker-icon` for 22 cast ids (the scene ids it sees are kebab-case)
     # and the whole plan was refused. Fix: the writer turns a hyphen into `_` in the cast and in every shot.
     cast = [{"id": "d2v-system", "label": "D2V"}, {"id": "worker icon", "label": "Worker"}, {"id": "cook", "label": "C"}]
-    scenes = [{"template": "diagram", "shots": [{"beat": 1, "on_screen": ["d2v-system", "cook"]}]}]
+    scenes = [{"template": "diagram", "shots": [{"animation": 1, "on_screen": ["d2v-system", "cook"]}]}]
     new_cast, new_scenes = chain_dispatch_service.clean_cast_ids(cast, scenes)
     harness.check("ids and shots follow", [member["id"] for member in new_cast] == ["d2v_system", "worker_icon", "cook"]
                   and new_scenes[0]["shots"][0]["on_screen"] == ["d2v_system", "cook"], str(new_cast) + str(new_scenes))

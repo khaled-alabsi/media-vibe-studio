@@ -25,17 +25,17 @@ from support import pipeline_fakes
 ALLOWED_TEMPLATES = ["title", "diagram", "log", "bullets"]    # fixed, so a new template elsewhere changes no message
 SLUG = "s03-order-path"                                       # the scene the per-scene requests are built for
 REQUEST_KINDS = ("outline", "script", "fact-check", "direct", "visualize", "enhance", "review", "final-review")
-SECONDS_PER_BEAT = 3.0                                        # every beat's length in the invented timing
+SECONDS_PER_ANIMATION = 3.0                                        # every animation's length in the invented timing
 # the scene before the designed one, as its record holds it: a moving scene whose cup moves and whose till goes away
 PREVIOUS_SPEC = {"template": "motion", "header": "The order arrives",
                  "web_data": {"objects": [{"id": "cup", "src": "object:coffee cup", "label": "Order", "x": 600,
                                            "y": 540, "visible": False},
                                           {"id": "till", "src": "object:cash register", "label": "Till", "x": 1300,
                                            "y": 560}],
-                              "moves": [{"object": "cup", "beat": 1, "kind": "appear"},
-                                        {"object": "cup", "beat": 2, "kind": "move", "to": [1200, 540]},
-                                        {"object": "till", "beat": 2, "kind": "vanish", "start": 0.8}]},
-                 "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["cup"]}]}]}
+                              "moves": [{"object": "cup", "animation": 1, "kind": "appear"},
+                                        {"object": "cup", "animation": 2, "kind": "move", "to": [1200, 540]},
+                                        {"object": "till", "animation": 2, "kind": "vanish", "start": 0.8}]},
+                 "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["cup"]}]}]}
 
 
 def _build_outline_file(answers: dict) -> dict:
@@ -52,15 +52,15 @@ def _build_outline_file(answers: dict) -> dict:
 
 
 def _build_timing(answers: dict) -> dict:
-    """Phase 3's file for the invented script: every beat the same length, end to end."""
+    """Phase 3's file for the invented script: every animation the same length, end to end."""
 
     scenes = []
     for scene in answers["script"]["scenes"]:
-        beats = [{"index": index, "start": (index - 1) * SECONDS_PER_BEAT, "end": index * SECONDS_PER_BEAT,
-                  "seconds": SECONDS_PER_BEAT, "words": len(beat["text"].split()), "text": beat["text"],
-                  "cue": beat["cue"]}
-                 for index, beat in enumerate(scene["beats"], start=1)]
-        scenes.append({"slug": scene["id"], "duration": len(beats) * SECONDS_PER_BEAT, "beats": beats})
+        animations = [{"index": index, "start": (index - 1) * SECONDS_PER_ANIMATION, "end": index * SECONDS_PER_ANIMATION,
+                  "seconds": SECONDS_PER_ANIMATION, "words": len(animation["text"].split()), "text": animation["text"],
+                  "cue": animation["cue"]}
+                 for index, animation in enumerate(scene["animations"], start=1)]
+        scenes.append({"slug": scene["id"], "duration": len(animations) * SECONDS_PER_ANIMATION, "animations": animations})
 
     return {"language": "en", "scenes": scenes}
 
@@ -96,12 +96,12 @@ def _build_inputs(kind: str,
     by_kind = {
         "outline": {"run_input": run_input, "allowed": ALLOWED_TEMPLATES},
         "script": {"run_input": run_input, "outline": outline,
-                   "pace": {"chars_per_second": 15.0, "beat_gap_s": 0.25, "tail_s": 0.6}},
+                   "pace": {"chars_per_second": 15.0, "animation_gap_s": 0.25, "tail_s": 0.6}},
         "fact-check": {"outline": outline, "script": answers["script"], "paragraphs": {}},
         "direct": {"outline": outline, "timing": timing, "allowed": ALLOWED_TEMPLATES},
         "visualize": {"slug": SLUG, "item": item, "video_title": outline["title"], "timing": scene_timing,
                       "previous_spec": PREVIOUS_SPEC, "style": "whiteboard", "plan": plan},
-        "review": {"slug": SLUG, "frames": [still] * len(scene_timing["beats"]), "beats": scene_timing["beats"],
+        "review": {"slug": SLUG, "frames": [still] * len(scene_timing["animations"]), "animations": scene_timing["animations"],
                    "shots": shots},
         "final-review": {"cuts": [{"number": 1, "before": "s01-intro", "after": SLUG, "before_text": "first words",
                                    "after_text": "next words", "before_still": still, "after_still": still,
@@ -146,7 +146,7 @@ def render_requests(output_kind: str,
     request_kinds = [kind for kind in REQUEST_KINDS
                      if not (kind == "final-review" and output_kind in output_kinds.SINGLE_SCENE_KINDS)]
     for kind in request_kinds:
-        findings = [{"code": "EVENT_TARGET_UNKNOWN", "detail": "beat 1 names Waiter", "fix": "name a cast id"}]
+        findings = [{"code": "EVENT_TARGET_UNKNOWN", "detail": "animation 1 names Waiter", "fix": "name a cast id"}]
         inputs = _build_inputs(kind=kind, output_kind=output_kind, answers=answers, root=root,
                                owner_request=owner_request)
         request = AttemptRequest(job_kind=kind, attempt=1, repository=root, module="m", paths=paths,

@@ -2,7 +2,7 @@
 // phone with touch: a key and its bucket are two boxes of their own kinds and a bucket stays in the table; the table after a resize can
 // be left out; a heat map's rows, columns and numbers are one grid; its cells are chosen from the scene's own rows and columns; a hologram
 // is one of the nine shows, raised by a host of the cast, with its label and its place in boxes; a host is never added twice; a step
-// names a beat the scene has; two tiles never share a place; the links of an action are named by their tiles and numbered in order.
+// names an animation the scene has; two tiles never share a place; the links of an action are named by their tiles and numbered in order.
 // Screenshots go to temp/scene-round8-keys/.
 // Run: node --test --test-timeout=900000 studio/tests/scene_round8_keys.e2e.test.mjs
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built (to see a test fail on older code).
@@ -131,7 +131,7 @@ function makeToolProject(page, name, toolName, edit = () => {}) {
   });
 }
 
-const eventTargets = (scene) => scene.beats.map((beat) => beat.events.map((event) => event.targets));
+const eventTargets = (scene) => scene.animations.map((animation) => animation.events.map((event) => event.targets));
 
 describe("the round 8 tool fixes", () => {
   before(async () => {
@@ -159,9 +159,9 @@ describe("the round 8 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const typedBox = (event) => event.getByRole("textbox", {name: "Targets, typed", exact: true});
@@ -212,7 +212,7 @@ describe("the round 8 tool fixes", () => {
         // (a table that grows names every key again in `resize.entries`, so the table here has no resize: a new key must be in both lists)
         const folder = await makeToolProject(page, `Hash ${size.name}`, "hash_table", (scene) => {
           delete scene.data.resize;
-          scene.beats[3].events = [];
+          scene.animations[3].events = [];
           return scene;
         });
         await openDrawn(folder);
@@ -241,15 +241,15 @@ describe("the round 8 tool fixes", () => {
 
         const put = eventOf(1, 1);
         await put.getByText("The key, then its bucket number: from 0 to one less than the number of buckets", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
-        await details.getByRole("button", {name: "Add action to beat 1", exact: true}).click();
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].action === "highlight");
+        await details.getByRole("button", {name: "Add action to animation 1", exact: true}).click();
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].action === "highlight");
         await eventOf(1, 2).getByRole("combobox").first().selectOption("highlight");
         await saved;
         assert.deepEqual(await buttonTexts(eventOf(1, 2)), ["0", "1", "2", "3"], "the table's buckets are the buttons");
         assert.equal(await typedBox(eventOf(1, 2)).count(), 0, "no typed box beside them");
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets.join() === "2");
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets.join() === "2");
         await eventOf(1, 2).getByRole("button", {name: "2", exact: true}).click();
-        assert.deepEqual((await saved).beats[0].events[1].targets, [2], "a bucket stays a number");
+        assert.deepEqual((await saved).animations[0].events[1].targets, [2], "a bucket stays a number");
         await shot("hash-entries");
         await expectNoSidewaysOverflow(page, "the hash table's entries");
       });
@@ -269,7 +269,7 @@ describe("the round 8 tool fixes", () => {
         await isSet.uncheck();
         const withoutResize = await saved;
         assert.equal("resize" in withoutResize.data, false, "the table is saved with no resize");
-        assert.deepEqual(withoutResize.beats[3].events, [], "the resize action goes with the resize it plays");
+        assert.deepEqual(withoutResize.animations[3].events, [], "the resize action goes with the resize it plays");
         assert.equal((await optionList(eventOf(1, 1).getByRole("combobox").first())).map(([value]) => value).includes("resize"), false);
         assert.equal(await details.getByLabel("New number of buckets", {exact: true}).count(), 0, "no fields of a resize that is not set");
         saved = waitForSave(page, (scene) => scene.data.resize !== undefined);
@@ -333,7 +333,7 @@ describe("the round 8 tool fixes", () => {
         // Fix: rows and columns are ids (`ids`), the buttons name them, a choice of a row and a column adds a cell (`target_cells`), a
         // renamed row or column follows into the cells and a cell naming a missing row or column is shown red as missing.
         const folder = await makeToolProject(page, `Cells ${size.name}`, "heat_map", (scene) => {
-          scene.beats[1].events[0].targets = ["South|Jul", "Gone|Jul"];
+          scene.animations[1].events[0].targets = ["South|Jul", "Gone|Jul"];
           return scene;
         });
         await openTool(folder);
@@ -343,16 +343,16 @@ describe("the round 8 tool fixes", () => {
                          "rows and columns as buttons, the chosen cell by its two names, a cell of a row that is gone marked");
         assert.equal(await frame.getByRole("button", {name: "South | Jul", exact: true}).getAttribute("aria-pressed"), "true");
         assert.equal(await typedBox(frame).count(), 0, "no typed box");
-        let saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.includes("North|Jan"));
-        await frame.getByLabel("Row of the cell of action 1 of beat 2", {exact: true}).selectOption("North");
-        await frame.getByLabel("Column of the cell of action 1 of beat 2", {exact: true}).selectOption("Jan");
-        await frame.getByRole("button", {name: "Add the cell of action 1 of beat 2", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["South|Jul", "Gone|Jul", "North|Jan"], "a cell is a row, a bar and a column");
-        saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.includes("Mid|Jul"));
+        let saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("North|Jan"));
+        await frame.getByLabel("Row of the cell of action 1 of animation 2", {exact: true}).selectOption("North");
+        await frame.getByLabel("Column of the cell of action 1 of animation 2", {exact: true}).selectOption("Jan");
+        await frame.getByRole("button", {name: "Add the cell of action 1 of animation 2", exact: true}).click();
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["South|Jul", "Gone|Jul", "North|Jan"], "a cell is a row, a bar and a column");
+        saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("Mid|Jul"));
         await details.getByLabel("Names of the rows 2", {exact: true}).fill("Mid");
         const renamed = await saved;
         assert.deepEqual(renamed.data.rows, ["North", "Mid"]);
-        assert.deepEqual(renamed.beats[1].events[0].targets, ["Mid|Jul", "Gone|Jul", "North|Jan"], "the renamed row follows into its cell");
+        assert.deepEqual(renamed.animations[1].events[0].targets, ["Mid|Jul", "Gone|Jul", "North|Jan"], "the renamed row follows into its cell");
         assert.deepEqual(await buttonTexts(eventOf(2, 1)), ["North", "Mid", "Jan", "Jul", "Mid | Jul", "North | Jan", "Gone|Jul (missing)"]);
         await shot("heat-cells");
         await expectNoSidewaysOverflow(page, "the heat map's cells");
@@ -362,7 +362,7 @@ describe("the round 8 tool fixes", () => {
         // Defect: the hologram offered the host buttons "ada" and "milo" as its show (the scene stopped), the nine shows were only in the
         // help text, and the host that raises it, its label and its place could only be typed as JSON; a new hologram opened from no one.
         // Fix: `fixed_targets` lists the nine shows (one is chosen), `event_fields` gives each setting its box: "Raised by" is a choice of
-        // the cast, "Label under it" a text, "Floats to" a choice, "How far into the beat" a number from 0 to 1; a new hologram starts
+        // the cast, "Label under it" a text, "Floats to" a choice, "How far into the animation" a number from 0 to 1; a new hologram starts
         // with a host of the cast.
         const folder = await makeToolProject(page, `Holo ${size.name}`, "hosts");
         await openTool(folder);
@@ -371,48 +371,48 @@ describe("the round 8 tool fixes", () => {
         assert.deepEqual(await buttonTexts(hologram), ["rocket_launch", "booster_return", "orbit_refuel", "transfer_window", "trip", "mars_landing", "earth", "mars", "rocket"],
                          "the nine shows, no host");
         assert.equal(await typedBox(hologram).count(), 0, "no typed box");
-        let saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.join() === "trip");
+        let saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "trip");
         await hologram.getByRole("button", {name: "trip", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["trip"], "one show: the second choice replaces the first");
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["trip"], "one show: the second choice replaces the first");
 
-        const raisedBy = hologram.getByLabel("Raised by of action 1 of beat 2", {exact: true});
+        const raisedBy = hologram.getByLabel("Raised by of action 1 of animation 2", {exact: true});
         assert.equal(await raisedBy.inputValue(), "ada");
         assert.deepEqual((await optionList(raisedBy)).map(([value]) => value), ["ada", "milo"], "the hosts of the cast");
-        saved = waitForSave(page, (scene) => scene.beats[1].events[0].from === "milo");
+        saved = waitForSave(page, (scene) => scene.animations[1].events[0].from === "milo");
         await raisedBy.selectOption("milo");
-        assert.equal((await saved).beats[1].events[0].from, "milo");
-        const label = hologram.getByLabel("Label under it of action 1 of beat 2", {exact: true});
+        assert.equal((await saved).animations[1].events[0].from, "milo");
+        const label = hologram.getByLabel("Label under it of action 1 of animation 2", {exact: true});
         assert.equal(await label.inputValue(), "Starship");
-        saved = waitForSave(page, (scene) => !("text" in scene.beats[1].events[0]));
+        saved = waitForSave(page, (scene) => !("text" in scene.animations[1].events[0]));
         await label.fill("");
-        assert.equal("text" in (await saved).beats[1].events[0], false, "an emptied label is left out");
+        assert.equal("text" in (await saved).animations[1].events[0], false, "an emptied label is left out");
 
         const move = eventOf(3, 1);
-        const floatsTo = move.getByLabel("Floats to of action 1 of beat 3", {exact: true});
+        const floatsTo = move.getByLabel("Floats to of action 1 of animation 3", {exact: true});
         assert.deepEqual(await optionList(floatsTo), [["ada", "ada"], ["milo", "milo"], ["middle", "Between the two hosts"]]);
         assert.equal(await floatsTo.inputValue(), "middle");
-        const off = eventOf(3, 2).getByLabel("How far into the beat of action 2 of beat 3", {exact: true});
+        const off = eventOf(3, 2).getByLabel("How far into the animation of action 2 of animation 3", {exact: true});
         assert.equal(await off.inputValue(), "0.8");
         await off.fill("2");
-        assert.equal(await off.getAttribute("aria-invalid"), "true", "a share of the beat past 1 is red");
+        assert.equal(await off.getAttribute("aria-invalid"), "true", "a share of the animation past 1 is red");
         await off.fill("0.5");
 
-        await details.getByRole("button", {name: "Add action to beat 1", exact: true}).click();
-        const previewed = waitForPreview(page, (scene) => scene.beats[0].events.length === 2 && scene.beats[0].events[1].action === "hologram");
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].action === "hologram");
+        await details.getByRole("button", {name: "Add action to animation 1", exact: true}).click();
+        const previewed = waitForPreview(page, (scene) => scene.animations[0].events.length === 2 && scene.animations[0].events[1].action === "hologram");
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].action === "hologram");
         await eventOf(1, 2).getByRole("combobox").first().selectOption("hologram");
-        assert.deepEqual((await saved).beats[0].events[1], {action: "hologram", targets: [], from: "ada"},
+        assert.deepEqual((await saved).animations[0].events[1], {action: "hologram", targets: [], from: "ada"},
                          "a new hologram starts with a host of the cast (its show is chosen from the nine buttons)");
         assert.equal((await previewed).findings?.some((finding) => finding.code === "EVENT_TARGET_UNKNOWN") ?? false, false, "d2v finds no host missing");
         await shot("hosts-hologram");
         await expectNoSidewaysOverflow(page, "the hosts' hologram");
       });
 
-      test("a host is never added twice and a step names a beat the scene has defect", async () => {
+      test("a host is never added twice and a step names an animation the scene has defect", async () => {
         // Defect: with milo removed, "+ Add" on the hosts gave ada twice and the scene stopped ("has non-unique elements"); a step could
-        // name beat 9 in a scene of 3 beats and then never happened, with no word said.
-        // Fix: a list that may not repeat (`uniqueItems`) starts a new value with one it does not hold; a number that names a beat
-        // (`beat_number`) is red past the scene's last beat and says "1 to 3".
+        // name animation 9 in a scene of 3 animations and then never happened, with no word said.
+        // Fix: a list that may not repeat (`uniqueItems`) starts a new value with one it does not hold; a number that names an animation
+        // (`animation_number`) is red past the scene's last animation and says "1 to 3".
         const folder = await makeToolProject(page, `Cast ${size.name}`, "hosts");
         await openDrawn(folder);
         await details.getByRole("button", {name: "Remove Hosts in the studio 2", exact: true}).click();
@@ -421,13 +421,13 @@ describe("the round 8 tool fixes", () => {
         assert.deepEqual((await saved).data.cast, ["ada", "milo"], "the new host is the one the list does not hold");
         assert.equal(await details.getByRole("button", {name: "Add Hosts in the studio", exact: true}).count(), 0, "no host left to add");
 
-        const beatBox = details.getByLabel("Beat it happens in", {exact: true}).first();
-        await beatBox.fill("9");
-        assert.equal(await beatBox.getAttribute("aria-invalid"), "true", "beat 9 of 3 is red");
+        const animationBox = details.getByLabel("Animation it happens in", {exact: true}).first();
+        await animationBox.fill("9");
+        assert.equal(await animationBox.getAttribute("aria-invalid"), "true", "animation 9 of 3 is red");
         await details.getByText("1 to 3", {exact: true}).first().waitFor({timeout: SEEN_LIMIT_MS});
-        await beatBox.fill("2");
-        assert.equal(await beatBox.getAttribute("aria-invalid"), null);
-        await shot("hosts-beat");
+        await animationBox.fill("2");
+        assert.equal(await animationBox.getAttribute("aria-invalid"), null);
+        await shot("hosts-animation");
       });
 
       test("two tiles never share a place, a new tile is a new name and the links are named by their tiles and numbered defect", async () => {
@@ -441,7 +441,7 @@ describe("the round 8 tool fixes", () => {
           scene.data.tiles[1].column = 1;
           scene.data.tiles[1].row = 0;
           scene.data.links.push({from: "server", to: "laptop"});
-          scene.beats[1].events[0].targets = ["server->laptop"];
+          scene.animations[1].events[0].targets = ["server->laptop"];
           return scene;
         });
         await openDrawn(folder);
@@ -465,9 +465,9 @@ describe("the round 8 tool fixes", () => {
         await targetButtons(send).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await buttonTexts(send), ["Your laptop → Web server", "1 Web server → Your laptop"], "links by their tiles, the chosen one numbered");
         assert.deepEqual(await targetButtons(send).evaluateAll((list) => list.map((button) => button.title)), ["laptop->server", "server->laptop"], "the ids in the tooltips");
-        const both = waitForSave(page, (scene) => scene.beats[1].events[0].targets.join() === "server->laptop,laptop->server");
+        const both = waitForSave(page, (scene) => scene.animations[1].events[0].targets.join() === "server->laptop,laptop->server");
         await send.getByRole("button", {name: "Your laptop → Web server", exact: true}).click();
-        assert.deepEqual((await both).beats[1].events[0].targets, ["server->laptop", "laptop->server"]);
+        assert.deepEqual((await both).animations[1].events[0].targets, ["server->laptop", "laptop->server"]);
         assert.deepEqual(await buttonTexts(send), ["2 Your laptop → Web server", "1 Web server → Your laptop"], "the order the links play in");
 
         const show = eventOf(1, 1);

@@ -44,11 +44,11 @@
   // data: {phrases: [{id, text: "Data is **copied** to *three* brokers"}]}
   //       **word** is strong (large, accent), *word* is soft (smaller, muted), other words are plain
   // events: say  targets: [phrase id]; the phrase before leaves, then this one's words fly in one after another
-  //              over the beat, a strong word landing with a bounce; `seconds` is how long a plain word takes (a strong
-  //              word takes 0.5/0.35 of it), `step` the gap between two words (left empty it fits the beat)
+  //              over the animation, a strong word landing with a bounce; `seconds` is how long a plain word takes (a strong
+  //              word takes 0.5/0.35 of it), `step` the gap between two words (left empty it fits the animation)
   const WORD_SECONDS = 0.35;             // a plain word flies in; a strong word takes STRONG_SECONDS
   const STRONG_SECONDS = 0.5;
-  const WORD_STEP_MAX_SECONDS = 0.22;    // the gap between two words, at most (less when the beat is short)
+  const WORD_STEP_MAX_SECONDS = 0.22;    // the gap between two words, at most (less when the animation is short)
   const TALL_INSET_PX = 24;
   const TALL_MAX_WORD_PX = 116;         // a tall frame's plain word at most; a strong one is 1.36 times, a soft one 0.76
   const TALL_MIN_WORD_PX = 62;          // so a soft word stays at 47 px
@@ -131,7 +131,7 @@
       gsap.set(box, {opacity: 0});
       phrases.set(phrase.id, {box, wordElements});
     }
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     let shown = null;
     for (const event of timeline.events) {
       if (event.action !== "say") {
@@ -148,7 +148,7 @@
         at += 0.3;
       }
       masterTimeline.set(phrase.box, {opacity: 1, y: 0}, at);
-      const step = kit.readEventStep(event, Math.min(WORD_STEP_MAX_SECONDS, (beatEnd(event.beat) - at) * 0.6 / phrase.wordElements.length));
+      const step = kit.readEventStep(event, Math.min(WORD_STEP_MAX_SECONDS, (animationEnd(event.animation) - at) * 0.6 / phrase.wordElements.length));
       const wordSeconds = kit.readEventSeconds(event, WORD_SECONDS);
       const strongSeconds = wordSeconds * STRONG_SECONDS / WORD_SECONDS;
       phrase.wordElements.forEach(({element, weight}, index) => {

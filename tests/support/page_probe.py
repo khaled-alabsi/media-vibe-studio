@@ -28,8 +28,8 @@ PAGES = Path(os.environ.get("D2V_PAGES_UNDER_TEST") or config.WEB_TEMPLATES_DIR)
 WIDE = (1920, 1080)
 TALL = (1080, 1920)
 SCENE_SECONDS = 9.6
-BEAT_LIST = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.0, "end": 6.0}, {"index": 3, "start": 6.0, "end": 9.0}]
-LATE = 8.7                                                     # a moment after every beat's animations have settled
+ANIMATION_LIST = [{"index": 1, "start": 0.0, "end": 3.0}, {"index": 2, "start": 3.0, "end": 6.0}, {"index": 3, "start": 6.0, "end": 9.0}]
+LATE = 8.7                                                     # a moment after every animation of the scene has settled
 STYLE_NAME = "dark"
 STROKES = theme.STYLES[STYLE_NAME].get("STYLE_STROKES", theme.STYLE_STROKES)
 ACCENT = theme.STYLES[STYLE_NAME]["ACCENT"]
@@ -45,12 +45,12 @@ def rgb(colour: str) -> str:
 
 
 def make_timeline(template: str, data: dict, event_list: list[tuple[int, dict]], resolution: tuple[int, int] = WIDE) -> dict:
-    """Compile a scene of `template` through the program's own step; `event_list` holds (beat, event) pairs."""
+    """Compile a scene of `template` through the program's own step; `event_list` holds (animation, event) pairs."""
 
-    beat_list = [{"beat": beat["index"], "events": [event for number, event in event_list if number == beat["index"]]} for beat in BEAT_LIST]
-    spec = {"template": template, "header": "Round 19", "web_data": data, "beats": [beat for beat in beat_list if beat["events"]]}
+    animation_list = [{"animation": animation["index"], "events": [event for number, event in event_list if number == animation["index"]]} for animation in ANIMATION_LIST]
+    spec = {"template": template, "header": "Round 19", "web_data": data, "animations": [animation for animation in animation_list if animation["events"]]}
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-round19", "duration": SCENE_SECONDS, "beats": BEAT_LIST}, resolution, 15)
+        VisualSpec.model_validate(spec), {"slug": "s01-round19", "duration": SCENE_SECONDS, "animations": ANIMATION_LIST}, resolution, 15)
     harness.check(f"the {template} scene compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
 
     return event_timing.place_event_starts(timeline=timeline) if timeline else timeline

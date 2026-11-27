@@ -33,36 +33,36 @@ CHARACTER_FACES_NOTE = ("These characters are shown by a talking face: {characte
                         "a drawing pushed up under the title, over that place, still is.")
 NO_PRESENTER_NOTE =("The run asks for no presenter: no corner is kept free for one, so a picture squeezed into one "
                      "part of the screen with the rest empty is an issue.")
-# the beats of a tall lively video a talking face fills: the face is laid over the drawing after this review
-FACE_BEATS_NOTE = ("In this tall video a talking face fills the whole screen, or half of it, in the beats below. It is "
-                   "laid over the drawing after this review, so a still of such a beat shows only the drawing under "
-                   "the face, and the viewer sees the face. A drawing that is empty or plain in these beats is no "
-                   "issue. Every beat not listed shows the drawing with the small faces, as the stills show it. "
+# the animations of a tall lively video a talking face fills: the face is laid over the drawing after this review
+FACE_ANIMATIONS_NOTE = ("In this tall video a talking face fills the whole screen, or half of it, in the animations below. It is "
+                   "laid over the drawing after this review, so a still of such an animation shows only the drawing under "
+                   "the face, and the viewer sees the face. A drawing that is empty or plain in these animations is no "
+                   "issue. Every animation not listed shows the drawing with the small faces, as the stills show it. "
                    "The seconds are on the scene's own clock, the same as in the labels of the stills:")
 # a video with more cuts than the request can show: which cuts are shown, so the critic reads the numbers right
 SOME_CUTS_NOTE = (" The video has {cut_total} cuts; to keep this request short enough to read, only {shown} of them are "
                   "shown, spread over the whole video, each under its own number in the video. The end of the video is "
                   "cut {end}.")
-FACE_BEAT_LINE = "- {slug}, beat {beat}, {start:.1f} to {end:.1f} s: {phrase}"
-FACE_STILL_NOTE = " (beat {beat}: {phrase}, laid over this still after this review)"
+FACE_ANIMATION_LINE = "- {slug}, animation {animation}, {start:.1f} to {end:.1f} s: {phrase}"
+FACE_STILL_NOTE = " (animation {animation}: {phrase}, laid over this still after this review)"
 
 __all__ = ["build_final_review_messages", "PHASE"]
 
 
 def _build_face_note_dict(request: AttemptRequest) -> dict[str, list[dict]]:
-    """Give me each scene's face beats, every one with the phrase that says how its face covers the screen."""
+    """Give me each scene's face animations, every one with the phrase that says how its face covers the screen."""
 
     presenter = request.inputs.get("presenter") or ""
     character_dict = {character["id"]: character for character in request.inputs.get("characters") or []}
-    face_beats = request.inputs.get("face_beats") or {}
+    face_animations = request.inputs.get("face_animations") or {}
 
     face_note_dict = {}
-    for slug, face_beat_list in face_beats.items():
-        face_note_dict[slug] = [{**face_beat,
-                                 "phrase": review_messages.build_face_beat_phrase(face_beat=face_beat,
+    for slug, face_animation_list in face_animations.items():
+        face_note_dict[slug] = [{**face_animation,
+                                 "phrase": review_messages.build_face_animation_phrase(face_animation=face_animation,
                                                                                   presenter=presenter,
                                                                                   character_dict=character_dict)}
-                                for face_beat in face_beat_list]
+                                for face_animation in face_animation_list]
 
     return face_note_dict
 
@@ -70,11 +70,11 @@ def _build_face_note_dict(request: AttemptRequest) -> dict[str, list[dict]]:
 def _find_still_note(face_note_dict: dict[str, list[dict]],
                      slug: str,
                      second: float) -> str:
-    """Give me what a still of scene `slug` at `second` is told when a face fills its beat, else an empty text."""
+    """Give me what a still of scene `slug` at `second` is told when a face fills its animation, else an empty text."""
 
     for face_note in face_note_dict.get(slug, []):
         if face_note["start"] <= second < face_note["end"]:
-            return FACE_STILL_NOTE.format(beat=face_note["beat"], phrase=face_note["phrase"])
+            return FACE_STILL_NOTE.format(animation=face_note["animation"], phrase=face_note["phrase"])
 
     return ""
 
@@ -98,10 +98,10 @@ def build_final_review_messages(request: AttemptRequest) -> list[BaseMessage]:
         presenter_note += "\n\n" + CHARACTER_FACES_NOTE.format(characters="; ".join(character_lines))
     face_note_dict = _build_face_note_dict(request)
     if face_note_dict:
-        face_beat_lines = [FACE_BEAT_LINE.format(slug=slug, beat=face_note["beat"], start=face_note["start"],
+        face_animation_lines = [FACE_ANIMATION_LINE.format(slug=slug, animation=face_note["animation"], start=face_note["start"],
                                                  end=face_note["end"], phrase=face_note["phrase"])
                            for slug, face_note_list in face_note_dict.items() for face_note in face_note_list]
-        presenter_note += "\n\n" + FACE_BEATS_NOTE + "\n" + "\n".join(face_beat_lines)
+        presenter_note += "\n\n" + FACE_ANIMATIONS_NOTE + "\n" + "\n".join(face_animation_lines)
     cut_list = request.inputs["cuts"]
     cut_total = request.inputs.get("cut_total") or len(cut_list)
     intro = f"{presenter_note}\n\nThe cuts of the video, in order."

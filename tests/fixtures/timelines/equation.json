@@ -5,7 +5,7 @@
   "resolution": [1920, 1080],
   "fps": 30,
   "duration": 7.0,
-  "beats": [
+  "animations": [
     {"index": 1, "start": 0.0, "end": 2.6},
     {"index": 2, "start": 2.85, "end": 6.4}
   ],
@@ -16,8 +16,8 @@
     ]
   },
   "events": [
-    {"beat": 1, "action": "write", "targets": ["e1"], "seconds": 1.5},
-    {"beat": 2, "action": "transform", "from": "e1", "to": "e2"},
-    {"beat": 2, "action": "box", "targets": ["e2"]}
+    {"animation": 1, "action": "write", "targets": ["e1"], "seconds": 1.5},
+    {"animation": 2, "action": "transform", "from": "e1", "to": "e2"},
+    {"animation": 2, "action": "box", "targets": ["e2"]}
   ]
 }

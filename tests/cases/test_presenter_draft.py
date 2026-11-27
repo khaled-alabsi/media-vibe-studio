@@ -249,7 +249,7 @@ def test_the_final_step_makes_only_her_clips_and_keeps_the_scenes_and_the_critic
     (scene_dir / "timeline.json").write_text(json.dumps({"template": "motion"}), encoding="utf-8")
     _write_narration(ctx.paths.output_root, "s02-a")
     clip_list = [{"slug": "s02-a", "path": str(scene_dir / "video.mp4"), "isFallback": False}]
-    timing = {"scenes": [{"slug": "s02-a", "audio": "03_audio/s02-a/scene.wav", "beats": []}]}
+    timing = {"scenes": [{"slug": "s02-a", "audio": "03_audio/s02-a/scene.wav", "animations": []}]}
     ctx.paths.loop_items.write_text("{}", encoding="utf-8")
     run_input = {"outputKind": "video", "outputFile": str(root / "talk.mp4"), "hasCaptions": True,
                  "presenter": "young-woman", "presenterStage": presenter_stage.DRAFT}

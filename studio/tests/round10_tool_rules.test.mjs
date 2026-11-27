@@ -1,5 +1,5 @@
 // Features: the form's rules of round 10 (memory, mind map, motion, physics): a new scene of a Short project stands inside its frame, the numbers
-// of a place stay inside the picture, the beats an example names are beats the scene has, an id and its renames inside a list inside a list,
+// of a place stay inside the picture, the animations an example names are animations the scene has, an id and its renames inside a list inside a list,
 // the ids a new nested item takes, the choice of an object for a move, a pointer that may be cut, and the live view's sentence for a picture
 // outside the frame.
 // Run: node --test studio/tests/round10_tool_rules.test.mjs
@@ -65,17 +65,17 @@ test("a place number keeps inside the picture: scaling reaches a pair's places a
   assert.deepEqual(rules.scaleToFrame(objectSchema, {id: "a", x: 960}, [1920, 1080]), {id: "a", x: 960}, "the wide frame is as it was");
 });
 
-test("the example names only beats its scene has: a beat of a move counts, and the box takes the scene's beats only defect", () => {
-  // Defect: the motion example had 3 beats of moves but 2 of actions, so a new scene had 2 beats and the third beat's move never showed;
-  // a beat box accepted 9. Fix: the beats of the data's `beat_number` boxes count when a scene is made, and the box stops at the last beat.
-  const beatList = rules.collectBeatNumbers(motion.dataSchema, motion.example.data);
-  assert.ok(beatList.length > 0 && Math.max(...beatList) <= 3, `beats named: ${beatList}`);
+test("the example names only animations its scene has: an animation of a move counts, and the box takes the scene's animations only defect", () => {
+  // Defect: the motion example had 3 animations of moves but 2 of actions, so a new scene had 2 animations and the third animation's move never showed;
+  // an animation box accepted 9. Fix: the animations of the data's `animation_number` boxes count when a scene is made, and the box stops at the last animation.
+  const animationList = rules.collectAnimationNumbers(motion.dataSchema, motion.example.data);
+  assert.ok(animationList.length > 0 && Math.max(...animationList) <= 3, `animations named: ${animationList}`);
   const scene = model.buildSceneFromTemplate(motion, "s1", "Move");
-  assert.ok(scene.beats.length >= Math.max(...beatList), "the scene has every beat the data names");
-  const beatBox = motion.dataSchema.properties.moves.items.properties.beat;
-  assert.equal(rules.resolveNumberLimits(beatBox, {}, scene.beats.length).maximum, scene.beats.length);
-  assert.deepEqual(rules.collectBeatNumbers({type: "object", properties: {beat: {type: "integer"}}}, {beat: 4}), [], "a plain number is no beat");
-  assert.deepEqual(rules.collectBeatNumbers(undefined, {beat: 4}), [], "no schema");
+  assert.ok(scene.animations.length >= Math.max(...animationList), "the scene has every animation the data names");
+  const animationBox = motion.dataSchema.properties.moves.items.properties.animation;
+  assert.equal(rules.resolveNumberLimits(animationBox, {}, scene.animations.length).maximum, scene.animations.length);
+  assert.deepEqual(rules.collectAnimationNumbers({type: "object", properties: {animation: {type: "integer"}}}, {animation: 4}), [], "a plain number is no animation");
+  assert.deepEqual(rules.collectAnimationNumbers(undefined, {animation: 4}), [], "no schema");
 });
 
 test("a rename of an idea of a mind map or a variable of a memory scene is followed into the actions, at any depth defect", () => {
@@ -85,16 +85,16 @@ test("a rename of an idea of a mind map or a variable of a memory scene is follo
   const children = scene.data.centre.children;
   const renamed = {...scene.data, centre: {...scene.data.centre, children: [{...children[0], children: [{...children[0].children[0], id: "markup"}]}, ...children.slice(1)]}};
   const next = model.changeSceneContent(mindMap, scene, renamed);
-  const targetList = next.beats.flatMap((beat) => beat.events.flatMap((event) => event.targets));
+  const targetList = next.animations.flatMap((animation) => animation.events.flatMap((event) => event.targets));
   assert.ok(targetList.includes("markup") && !targetList.includes("tags"), `targets: ${targetList}`);
   const memoryScene = model.buildSceneFromTemplate(memory, "s2", "Memory");
   const frame = memoryScene.data.frames[0];
   const renamedMemory = {...memoryScene.data, frames: [{...frame, slots: [{...frame.slots[0], id: "total"}, ...frame.slots.slice(1)]}, ...memoryScene.data.frames.slice(1)]};
   const moved = model.changeSceneContent(memory, memoryScene, renamedMemory);
-  assert.ok(!JSON.stringify(moved.beats).includes('"count"') || !JSON.stringify(memoryScene.beats).includes('"count"'), "a name the actions did not use stays out");
-  const pointScene = {...memoryScene, beats: [{events: [{action: "point", targets: ["user", "u1"]}]}]};
+  assert.ok(!JSON.stringify(moved.animations).includes('"count"') || !JSON.stringify(memoryScene.animations).includes('"count"'), "a name the actions did not use stays out");
+  const pointScene = {...memoryScene, animations: [{events: [{action: "point", targets: ["user", "u1"]}]}]};
   const pointed = model.changeSceneContent(memory, pointScene, {...memoryScene.data, objects: [{id: "box1", text: "User(\"Ana\")"}], frames: memoryScene.data.frames.map((item) => ({...item, slots: item.slots.map((slot) => (slot.points_to === "u1" ? {...slot, points_to: "box1"} : slot))}))});
-  assert.deepEqual(pointed.beats[0].events[0].targets, ["user", "box1"], "an object renamed is followed in a pointer's place");
+  assert.deepEqual(pointed.animations[0].events[0].targets, ["user", "box1"], "an object renamed is followed in a pointer's place");
 });
 
 test("a list inside a list gives its new item the word of its list, and an id the whole content has never repeats defect", () => {
@@ -135,7 +135,7 @@ test("push and free of a memory scene take one id of their own kind, and a point
   assert.equal(model.isSlotValueHeld(slotList[1], "main", choiceList), false, "a frame is no object");
   assert.deepEqual(model.changeSlotTarget(slotList, choiceList, ["user", "u1"], 1, ""), ["user", null], "choosing 'No object' saves null");
   assert.deepEqual(model.arrangeTargetsInSlots(slotList, choiceList, ["user", null], {previousSlotList: slotList}), ["user", null], "a cut arrow stays cut");
-  const scene = (action, targets) => ({data: memory.example.data, beats: [{events: [{action, targets}]}]});
+  const scene = (action, targets) => ({data: memory.example.data, animations: [{events: [{action, targets}]}]});
   assert.deepEqual(findMissingTargets(memory, scene("push", ["greet"])), []);
   assert.deepEqual(findMissingTargets(memory, scene("push", ["u1"])).map((missing) => missing.id), ["u1"], "an object is no frame");
   assert.deepEqual(findMissingTargets(memory, scene("free", ["u1"])), []);

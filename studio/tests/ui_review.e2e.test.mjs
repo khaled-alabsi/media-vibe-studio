@@ -206,10 +206,10 @@ for (const size of SIZE_LIST) {
       assert.deepEqual(bare, [], "no visible button without a background or a border");
     });
 
-    test("scenes are added from the component bar only, and the timeline has one round card per scene whose beats join with a radius at the row's two ends only (defect)", async () => {
+    test("scenes are added from the component bar only, and the timeline has one round card per scene whose animations join with a radius at the row's two ends only (defect)", async () => {
       // Defect: the timeline's blocks were the parts of a scene, round on every side with a gap between them, so a scene had no block of its own.
-      // Fix: each scene is one card (round, with a gap to the next card) and its beats are smaller blocks inside it that touch, and only the
-      // first beat's left corners and the last beat's right corners are round.
+      // Fix: each scene is one card (round, with a gap to the next card) and its animations are smaller blocks inside it that touch, and only the
+      // first animation's left corners and the last animation's right corners are round.
       await addTextCardScene();
       await addTextCardScene();
       assert.equal((await readTitles()).length, 3);
@@ -222,28 +222,28 @@ for (const size of SIZE_LIST) {
         cardBoxes.push(await cards.nth(index).boundingBox());
       }
       assert.ok(cardBoxes[1].x - (cardBoxes[0].x + cardBoxes[0].width) >= 2, "a gap between two cards");
-      for (let sceneIndex = 0; sceneIndex < 3; sceneIndex += 1) {   // a text card has one beat; a scene of several beats is checked in timeline_two_strips.e2e.test.mjs
-        const beats = page.locator(".timeline-scene").nth(sceneIndex).locator(".timeline-beat");
-        const count = await beats.count();
-        assert.ok(count >= 1, `scene ${sceneIndex + 1} has a beat inside its card`);
+      for (let sceneIndex = 0; sceneIndex < 3; sceneIndex += 1) {   // a text card has one animation; a scene of several animations is checked in timeline_two_strips.e2e.test.mjs
+        const animations = page.locator(".timeline-scene").nth(sceneIndex).locator(".timeline-animation");
+        const count = await animations.count();
+        assert.ok(count >= 1, `scene ${sceneIndex + 1} has an animation inside its card`);
         const radii = [];
         for (let index = 0; index < count; index += 1) {
-          radii.push(await beats.nth(index).evaluate((element) => {
+          radii.push(await animations.nth(index).evaluate((element) => {
             const style = getComputedStyle(element);
             return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
           }));
         }
-        assert.ok(radii[0][0] !== "0px" && radii[0][3] !== "0px", "the first beat is round at its left");
-        assert.ok(radii[count - 1][1] !== "0px" && radii[count - 1][2] !== "0px", "the last beat is round at its right");
+        assert.ok(radii[0][0] !== "0px" && radii[0][3] !== "0px", "the first animation is round at its left");
+        assert.ok(radii[count - 1][1] !== "0px" && radii[count - 1][2] !== "0px", "the last animation is round at its right");
         if (count > 1) {
-          assert.deepEqual([radii[0][1], radii[0][2]], ["0px", "0px"], "and the first beat is square at its right");
+          assert.deepEqual([radii[0][1], radii[0][2]], ["0px", "0px"], "and the first animation is square at its right");
         }
         for (let index = 1; index < count - 1; index += 1) {
-          assert.deepEqual(radii[index], ["0px", "0px", "0px", "0px"], `beat ${index + 1} is square on every side`);
+          assert.deepEqual(radii[index], ["0px", "0px", "0px", "0px"], `animation ${index + 1} is square on every side`);
         }
         for (let index = 1; index < count; index += 1) {
-          const [before, after] = [await beats.nth(index - 1).boundingBox(), await beats.nth(index).boundingBox()];
-          assert.ok(after.x - (before.x + before.width) <= 0.5, "no gap between two beats");
+          const [before, after] = [await animations.nth(index - 1).boundingBox(), await animations.nth(index).boundingBox()];
+          assert.ok(after.x - (before.x + before.width) <= 0.5, "no gap between two animations");
         }
       }
       await shot("timeline");
@@ -311,17 +311,17 @@ for (const size of SIZE_LIST) {
       await showPanel("Scenes");
       await click(page.locator(".scene-card").first());
       await showPart("Words");
-      await page.getByRole("button", {name: "+ Beat"}).click();
-      await page.getByRole("button", {name: "Remove beat 2"}).waitFor();
-      const words = page.getByRole("textbox", {name: "Words of beat 2"});
+      await page.getByRole("button", {name: "+ Animation"}).click();
+      await page.getByRole("button", {name: "Remove animation 2"}).waitFor();
+      const words = page.getByRole("textbox", {name: "Words of animation 2"});
       await words.fill("one two");
       await words.press("Home");
       await words.press("Delete");
       assert.equal(await words.inputValue(), "ne two", "the key deleted a letter in the box");
-      assert.equal(await page.getByRole("button", {name: "Remove beat 2"}).count(), 1, "and no beat was removed");
-      await page.getByRole("button", {name: "Remove beat 2"}).focus();
+      assert.equal(await page.getByRole("button", {name: "Remove animation 2"}).count(), 1, "and no animation was removed");
+      await page.getByRole("button", {name: "Remove animation 2"}).focus();
       await page.keyboard.press("Delete");
-      await page.getByRole("button", {name: "Remove beat 2"}).waitFor({state: "detached"});
+      await page.getByRole("button", {name: "Remove animation 2"}).waitFor({state: "detached"});
     });
 
     test("a dragged scene carries its own kind of data, and a box inside the timeline's reach still selects its text (defect)", async () => {

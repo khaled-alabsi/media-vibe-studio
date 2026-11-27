@@ -137,7 +137,7 @@ test("a 3D move to a place starts a step from the person it belongs to defect", 
   assert.deepEqual(model.findStartBetween(toField.start_between, {who: "car", do: "drive"}, data), [-2, 0.5], "a thing of the second list");
   assert.equal(model.findStartBetween(toField.start_between, {who: "nobody"}, data), undefined, "a person the scene lacks leaves the plain start");
   const moveSchema = scene3d.dataSchema.properties.moves.items;
-  const record = {who: "lena", beat: 1, do: "idle"};
+  const record = {who: "lena", animation: 1, do: "idle"};
   const followed = rules.followShownBoxes(moveSchema, {...record, do: "walk"}, "do", (child, shown) => model.findStartBetween(child.start_between, shown, data) ?? [0, 0]);
   assert.deepEqual(followed.to, [4, 1], "choosing Walk gives the place a step from the person");
 });
@@ -217,18 +217,18 @@ test("a section a user opens or folds stays so for that scene and no other defec
   assert.deepEqual(readSectionStates("folder/scene-1", {getItem: () => "not json"}), {});
 });
 
-test("a chalkboard mark has a box for the beat that wipes it, and every tool says what it is for in everyday words defect", () => {
+test("a chalkboard mark has a box for the animation that wipes it, and every tool says what it is for in everyday words defect", () => {
   // Defect: the chalkboard's mark had no end the page could show, and the page drew the models' long sentences with code words in backticks.
-  // Fix: the mark has an `until` setting (a beat number, empty: the ring stays), and every tool, and each action whose model text holds a code word, has a `hint`.
+  // Fix: the mark has an `until` setting (an animation number, empty: the ring stays), and every tool, and each action whose model text holds a code word, has a `hint`.
   const chalkboard = readEntry("chalkboard");
   const fields = model.listEventFields(chalkboard, "mark");
   assert.deepEqual(fields.map((field) => field.key), ["until"]);
-  assert.equal(fields[0].schema.title, "Wiped off at the end of beat");
+  assert.equal(fields[0].schema.title, "Wiped off at the end of animation");
   assert.equal(fields[0].schema.required, undefined, "left empty, the ring stays until the scene ends");
   const completed = model.completeEvent(chalkboard, chalkboard.example.data, {action: "mark", targets: ["wir"]}, "write");
   assert.equal(completed.until, undefined, "a new mark starts with no end");
   const moved = model.completeEvent(chalkboard, chalkboard.example.data, {action: "write", targets: ["wir"], until: 3}, "mark");
-  assert.equal(moved.until, undefined, "an end beat does not follow the mark into another action");
+  assert.equal(moved.until, undefined, "an end animation does not follow the mark into another action");
   const names = readdirSync(TEMPLATES_DIR).filter((file) => file.endsWith(".contract.json")).map((file) => file.replace(".contract.json", ""));
   for (const name of names) {
     const entry = readEntry(name);

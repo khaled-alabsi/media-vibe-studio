@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-
-from pydantic import ValidationError
 
 from models import output_contract
 from models.scene_check_request import SceneCheckRequest
@@ -14,6 +11,7 @@ from schemas.visual_spec import VisualSpec
 from services import call_log_service
 from services import record_file_service
 from services import spec_edit_service
+from utils import json_store_utils
 from validators import chain_response_validator
 
 # The contracts this validator enforces: the catalogues' templates, ids, actions and limits (the web templates' part
@@ -22,11 +20,11 @@ from validators import chain_response_validator
 ENFORCES = ("template-catalogue.md", "web-template-catalogue.md", "web-template-design-notes.md")
 COMPILE_REPORT_FILE = "compile-report.json"                   # what the compile step found wrong, if anything
 RENDER_REPORT_FILE = "render-report.json"                     # how the render ended, and the clip's measured facts
-LAYOUT_REPORT_FILE = "layout-report.json"                     # every visible text's pixel box at each beat end
+LAYOUT_REPORT_FILE = "layout-report.json"                     # every visible text's pixel box at each animation end
 REVIEW_FILE = "review.json"                                   # the vision reviewer's answer
 CASTING_FILE = "casting.json"                                 # the casting agent's decision on each object's picture
 CAST_REFUSED = "CAST_REFUSED"                                 # an object's picture a viewer would not recognise
-BACKGROUND_ID_PREFIX = "background-beat-"                     # a judged background's id: the beat it fades in at
+BACKGROUND_ID_PREFIX = "background-animation-"                     # a judged background's id: the animation it fades in at
 TITLE_PHOTO_ID = "title-photo"                                 # a judged title card's photo (`picture_query`)
 # the looks a title card's `picture_query` can take: a searched photo, so a suggestion of another kind keeps its kind
 # (`object:mobile phone` was turned into photo words, and the search found another wrong phone)
@@ -48,8 +46,8 @@ TEXT_ON_PICTURE_SHARE = 0.10
 TEXT_ON_PICTURE_FIX = ("place the objects so every name stands clear of every other picture at each moment: start or "
                        "end a moving object further from the others, shorten its name, or leave the name out (`label` is optional) when "
                        "its picture shows what it is: a thing that lands inside another picture needs no name under it")
-# inside a beat the usual cause is a text drawn anew on top of the one it replaces
-OVERLAP_INSIDE_BEAT_FIX = ("a text that changes inside a beat takes the old one's place: hide the old one first, or "
+# inside an animation the usual cause is a text drawn anew on top of the one it replaces
+OVERLAP_INSIDE_ANIMATION_FIX = ("a text that changes inside an animation takes the old one's place: hide the old one first, or "
                            "change the one text, never draw a new one on top of it; else shorten labels or show "
                            "fewer items at once")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
@@ -66,7 +64,7 @@ SMALL_TEXT_FIX_BY_TEMPLATE = {
 
 
 def _read_json(path: Path) -> dict | None:
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return json_store_utils.read_json(path) if path.is_file() else None
 
 
 def _describe_refused_look(look: dict) -> str:
@@ -75,7 +73,7 @@ def _describe_refused_look(look: dict) -> str:
     if look_id == TITLE_PHOTO_ID:
         what = "the photo behind the title"
     elif look_id.startswith(BACKGROUND_ID_PREFIX):
-        what = f"the background that fades in at beat {look_id[len(BACKGROUND_ID_PREFIX):]}"
+        what = f"the background that fades in at animation {look_id[len(BACKGROUND_ID_PREFIX):]}"
     else:
         what = f"object `{look_id}`"
 
@@ -107,17 +105,17 @@ def _build_recast_fix(look: dict) -> str:
         return (f"`{look.get('look')}` gives the very picture refused before: give `{look.get('id')}` other words, an "
                 f"`object:` from the library, or take the object out of the scene with its events")
     if str(look.get("id", "")).startswith(BACKGROUND_ID_PREFIX):
-        beat = str(look.get("id"))[len(BACKGROUND_ID_PREFIX):]
+        animation = str(look.get("id"))[len(BACKGROUND_ID_PREFIX):]
         # no photo shows the place: the image model draws it whole (`scene:`), which fills the tall screen as a photo
         # does; a plain colour behind a few small things leaves the video not tall
         place = str(look.get("look", "")).split(":", 1)[-1].strip()
-        return (f"give the scenery of beat {beat} the `src` `{new_look}`" if new_look else
-                f"no photo found shows that place: give the scenery of beat {beat} the `src` `scene:{place}`, which "
+        return (f"give the scenery of animation {animation} the `src` `{new_look}`" if new_look else
+                f"no photo found shows that place: give the scenery of animation {animation} the `src` `scene:{place}`, which "
                 f"the image model draws whole, unless the place is a real named one")
     if new_look:
         return f"give object `{look.get('id')}` the `src` `{new_look}`"
 
-    # "let its words carry it" was read as taking the words out too, and a beat about two numbers showed one
+    # "let its words carry it" was read as taking the words out too, and an animation about two numbers showed one
     # "take its picture out" was read as leaving `src` out of the object, which every spec needs, and the repair was refused
     return (f"take object `{look.get('id')}` out of the scene with its events (an object always has a `src`), and keep "
             f"its words on screen: its name and number go into a `say` move (an entry of `moves` with `kind` `say` and a "
@@ -147,7 +145,7 @@ def _read_template(scene_dir: Path) -> str:
 def _is_one_drawing(first_id: str,
                     second_id: str) -> bool:
     """True when both ids are steps of one board drawing (`cell:pl` and `cell:pl:3`): a plot's arrows are drawn in its
-    own space, one step a beat, so its steps always share one box and are not words written over each other."""
+    own space, one step an animation, so its steps always share one box and are not words written over each other."""
 
     first_cell, second_cell = str(first_id).split(":")[:2], str(second_id).split(":")[:2]
 
@@ -206,10 +204,10 @@ def _check_layout(report: ValidationReport,
     for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_TOO_SMALL"):
         report.mark_ran(code)
     seen = set()
-    last_boxes = {}                                           # text id -> its box in the previous beat's snapshot
+    last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
     for snapshot in layout.get("snapshots", []):
         width, height = snapshot["frame"]["width"], snapshot["frame"]["height"]
-        # an empty text draws nothing: a form field filled in a later beat measured as a 0 x 0 box at the frame's corner
+        # an empty text draws nothing: a form field filled in a later animation measured as a 0 x 0 box at the frame's corner
         # and was refused as shown outside the picture
         texts = [text for text in snapshot["texts"] if text["text"].strip()]
         for text in texts:
@@ -221,31 +219,31 @@ def _check_layout(report: ValidationReport,
             if is_layout_fault and ("off", text["id"]) not in seen:
                 seen.add(("off", text["id"]))
                 problem, fix = OFF_FRAME_WORDS[fault]
-                report.add("TEXT_OFF_FRAME", f"beat {snapshot['beat']}: {text['text'][:40]!r} {problem}", fix=fix)
+                report.add("TEXT_OFF_FRAME", f"animation {snapshot['animation']}: {text['text'][:40]!r} {problem}", fix=fix)
             # 10% below the limit is hardly another text to the eye: round 13's labels at 23.9 and 22.6 px held a scene for four
             # attempts while the repairs moved them by a pixel
             if text["lineHeightPx"] < min_text_px * TEXT_SIZE_TOLERANCE and ("small", text["id"]) not in seen:
                 seen.add(("small", text["id"]))
-                report.add("TEXT_TOO_SMALL", f"beat {snapshot['beat']}: {text['text'][:40]!r} is {text['lineHeightPx']} px "
+                report.add("TEXT_TOO_SMALL", f"animation {snapshot['animation']}: {text['text'][:40]!r} is {text['lineHeightPx']} px "
                                              f"tall", fix=SMALL_TEXT_FIX_BY_TEMPLATE.get(template, SMALL_TEXT_FIX))
         _add_overlaps(report=report,
                       texts=texts,
                       seen=seen,
-                      where=f"beat {snapshot['beat']}",
+                      where=f"animation {snapshot['animation']}",
                       fix=OVERLAP_FIX)
-        _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"beat {snapshot['beat']}")
+        _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
         boxes_now = {text["id"]: text["box"] for text in texts}
         last_boxes.update(boxes_now)
-    # the texts as each event inside a beat ended: two counters drawn over each other for 4 s inside a beat passed,
-    # since only the beat's end was read, where one of them was gone
+    # the texts as each event inside an animation ended: two counters drawn over each other for 4 s inside an animation passed,
+    # since only the animation's end was read, where one of them was gone
     for snapshot in layout.get("eventSnapshots", []):
         _add_overlaps(report=report,
                       texts=snapshot["texts"],
                       seen=seen,
-                      where=f"beat {snapshot['beat']} at {snapshot['time']} s, inside the beat",
-                      fix=OVERLAP_INSIDE_BEAT_FIX)
+                      where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation",
+                      fix=OVERLAP_INSIDE_ANIMATION_FIX)
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen,
-                               where=f"beat {snapshot['beat']} at {snapshot['time']} s, inside the beat")
+                               where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
     # a moving object (a web template's picture) that passes over a text hides its words while it passes
     report.mark_ran("MOTION_CROSSES_TEXT")
     for crossing in layout.get("crossings", []):
@@ -325,8 +323,8 @@ def validate_scene(paths,
     report.mark_ran("SPEC_SCHEMA")
     record_path = record_file_service.build_record_path(paths, slug)
     try:
-        VisualSpec.model_validate_json(record_path.read_text(encoding="utf-8"))
-    except (OSError, ValidationError) as broken:
+        VisualSpec.model_validate(json_store_utils.read_json(record_path))
+    except (OSError, ValueError) as broken:                   # pydantic's ValidationError is a ValueError
         report.add("SPEC_SCHEMA", f"{slug}: the visual spec is missing or malformed: {str(broken)[:300]}",
                    fix="answer with every required field of the visual spec")
         return report
@@ -363,7 +361,7 @@ def validate_scene(paths,
     if review:
         for issue in review.get("issues", []):
             if issue.get("severity") == "major":
-                report.add("VISUAL_ISSUE", f"beat {issue.get('beat')}: {issue.get('kind')}: {issue.get('detail')}",
-                           fix="change what is shown in that beat so the frame reads clearly")
+                report.add("VISUAL_ISSUE", f"animation {issue.get('animation')}: {issue.get('kind')}: {issue.get('detail')}",
+                           fix="change what is shown in that animation so the frame reads clearly")
 
     return report

@@ -107,7 +107,7 @@
       found.pivot = pendulum.pivot;
     }
 
-    // 2. Simulate the whole scene now, applying each release and push at its beat, and record every frame.
+    // 2. Simulate the whole scene now, applying each release and push at its animation, and record every frame.
     const timedActions = [];
     for (const event of timeline.events) {
       const at = kit.findEventStart(timeline, event);

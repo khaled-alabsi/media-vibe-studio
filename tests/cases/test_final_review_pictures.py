@@ -88,7 +88,7 @@ def _review_scenes(scene_length_list: list[float]) -> tuple[list[dict], list[str
     model = _CountingModel(answers={"final_review": ANSWER}, calls=[], picture_counts=[])
     ctx = _build_run_context(root, model)
     slug_list = [f"s{number:02d}-scene" for number in range(1, len(scene_length_list) + 1)]
-    timing = {"scenes": [{"slug": slug, "beats": [{"start": 0.0, "end": length, "text": f"words of {slug}"}]}
+    timing = {"scenes": [{"slug": slug, "animations": [{"start": 0.0, "end": length, "text": f"words of {slug}"}]}
                          for slug, length in zip(slug_list, scene_length_list)]}
     clips = [{"slug": slug, "path": str(root / ("red.mp4" if index % 2 == 0 else "blue.mp4")), "isFallback": False}
              for index, slug in enumerate(slug_list)]
@@ -165,8 +165,8 @@ def test_a_cut_is_one_picture_holding_the_scene_that_ends_on_its_left_and_the_on
     root = Path(tempfile.mkdtemp())
     _make_colour_clip(root / "red.mp4", "red")
     _make_colour_clip(root / "blue.mp4", "blue")
-    timing = {"scenes": [{"slug": "s01-a", "beats": [{"start": 0.0, "end": 6.0, "text": "one"}]},
-                         {"slug": "s02-b", "beats": [{"start": 0.0, "end": 6.0, "text": "two"}]}]}
+    timing = {"scenes": [{"slug": "s01-a", "animations": [{"start": 0.0, "end": 6.0, "text": "one"}]},
+                         {"slug": "s02-b", "animations": [{"start": 0.0, "end": 6.0, "text": "two"}]}]}
     clips = [{"slug": "s01-a", "path": str(root / "red.mp4"), "isFallback": False},
              {"slug": "s02-b", "path": str(root / "blue.mp4"), "isFallback": False}]
     cut = final_review_service.build_cuts(clips=clips, timing=timing, cut_dir=root / "cuts")[0]
@@ -179,7 +179,7 @@ def test_a_cut_is_one_picture_holding_the_scene_that_ends_on_its_left_and_the_on
                   picture.width >= 2 * Image.open(cut["before_still"]).width, str(picture.size))
     request = type("R", (), {})()
     request.inputs = {"output_kind": "video", "presenter": "", "cuts": [cut], "ending": None, "scene_stills": [],
-                      "characters": [], "face_beats": {}, "cut_total": 1}
+                      "characters": [], "face_animations": {}, "cut_total": 1}
     parts = final_review_messages.build_final_review_messages(request)[1].content
     harness.check("the request shows that one picture for the cut, no more",
                   sum(part["type"] == "image_url" for part in parts) == 1, str(len(parts)))

@@ -1,7 +1,7 @@
 {
  "scene": "inscribed-angle",
  "title": "The inscribed angle",
- "beats": [
+ "animations": [
   3.4,
   3.0,
   3.4,
@@ -99,7 +99,7 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "place",
    "targets": [
     "O",
@@ -108,14 +108,14 @@
    ]
   },
   {
-   "beat": 1,
+   "animation": 1,
    "action": "draw",
    "targets": [
     "k"
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "draw",
    "targets": [
     "oa",
@@ -123,35 +123,35 @@
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "draw",
    "targets": [
     "angO"
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "label",
    "targets": [
     "angO"
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "measure",
    "targets": [
     "angO"
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "place",
    "targets": [
     "P"
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "draw",
    "targets": [
     "pa",
@@ -159,35 +159,35 @@
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "draw",
    "targets": [
     "angP"
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "label",
    "targets": [
     "angP"
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "measure",
    "targets": [
     "angP"
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "highlight",
    "targets": [
     "angP"
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "orbit",
    "targets": [
     "P",
@@ -195,7 +195,7 @@
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "orbit",
    "targets": [
     "P",
@@ -203,14 +203,14 @@
    ]
   },
   {
-   "beat": 8,
+   "animation": 8,
    "action": "unhighlight",
    "targets": [
     "angP"
    ]
   },
   {
-   "beat": 8,
+   "animation": 8,
    "action": "equation",
    "targets": [
     "angO",

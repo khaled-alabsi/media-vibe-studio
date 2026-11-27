@@ -16,7 +16,7 @@ from studio_errors import StudioHostError, StudioRequestError
 USERS = {"admin": "admin", "sara": "sara-password"}
 SCENE = {"id": "scene-1", "title": "How a heart beats", "template": "text_card",
          "data": {"title": "The heart", "lines": ["Four chambers", "One pump"]},
-         "beats": [{"words": "", "mood": "calm", "events": []}, {"words": "", "mood": "calm", "events": []}]}
+         "animations": [{"words": "", "mood": "calm", "events": []}, {"words": "", "mood": "calm", "events": []}]}
 DEAD_URL = "http://127.0.0.1:1/v1"                       # nothing listens on port 1
 
 
@@ -60,22 +60,22 @@ def test_an_answer_with_the_json_braces_left_off_gives_its_sentences_without_the
                                                                                                     "Second."]
 
 
-def test_the_model_is_told_the_words_are_spoken_and_what_each_beat_shows(fake_host, settings):
-    # Defect: the local model wrote "thirty-three matrix" for a 3x3 matrix, and wrote the words of a beat without
-    # knowing what the board draws at that beat. Fix: the prompt says the words are heard, so signs and digits are
-    # written as they are spoken, and lists each beat's actions with their targets.
-    scene = {**SCENE, "beats": [{"words": "", "mood": "calm", "events": [{"action": "write", "targets": ["e1"]}]},
+def test_the_model_is_told_the_words_are_spoken_and_what_each_animation_shows(fake_host, settings):
+    # Defect: the local model wrote "thirty-three matrix" for a 3x3 matrix, and wrote the words of an animation without
+    # knowing what the board draws at that animation. Fix: the prompt says the words are heard, so signs and digits are
+    # written as they are spoken, and lists each animation's actions with their targets.
+    scene = {**SCENE, "animations": [{"words": "", "mood": "calm", "events": [{"action": "write", "targets": ["e1"]}]},
                                 {"words": "", "mood": "calm",
                                  "events": [{"action": "arrow", "targets": ["e1->e2", "e2->e3"]},
                                             {"action": "mark", "targets": []}]}]}
     maker_service.write_words(settings=settings, scene=scene, tool_use="", language="en")
     prompt = fake_host.request_list[0]["messages"][-1]["content"]
     assert "spoken aloud" in prompt and "three by three" in prompt
-    assert "Beat 1 shows: write e1" in prompt
-    assert "Beat 2 shows: arrow e1->e2, e2->e3; mark" in prompt
+    assert "Animation 1 shows: write e1" in prompt
+    assert "Animation 2 shows: arrow e1->e2, e2->e3; mark" in prompt
 
 
-def test_the_model_is_asked_for_one_sentence_per_beat_from_the_scene_title_tool_and_content(fake_host, settings):
+def test_the_model_is_asked_for_one_sentence_per_animation_from_the_scene_title_tool_and_content(fake_host, settings):
     sentence_list = maker_service.write_words(settings=settings, scene=SCENE, tool_use="a card of lines", language="en")
 
     assert len(sentence_list) == 2
@@ -90,7 +90,7 @@ def test_the_model_is_asked_for_one_sentence_per_beat_from_the_scene_title_tool_
 
 
 def test_words_already_written_go_to_the_model_to_be_improved(fake_host, settings):
-    scene = {**SCENE, "beats": [{"words": "The heart pumps blood.", "mood": "calm", "events": []}]}
+    scene = {**SCENE, "animations": [{"words": "The heart pumps blood.", "mood": "calm", "events": []}]}
     maker_service.write_words(settings=settings, scene=scene, tool_use="", language="de")
 
     prompt = fake_host.request_list[0]["messages"][-1]["content"]

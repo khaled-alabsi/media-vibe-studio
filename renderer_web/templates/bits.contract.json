@@ -52,7 +52,7 @@
   },
   "example": {
     "data": {"bits": "00101101", "label": "a byte"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "flip", "targets": [1]},
-               {"beat": 3, "action": "shift", "targets": ["left", 1]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "flip", "targets": [1]},
+               {"animation": 3, "action": "shift", "targets": ["left", 1]}]
   }
 }

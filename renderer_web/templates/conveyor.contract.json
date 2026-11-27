@@ -27,6 +27,6 @@
   "example": {
     "data": {"stations": [{"id": "build", "label": "Build", "seconds": 0.6}, {"id": "test", "label": "Test", "seconds": 1.8}],
              "item_every": 0.7, "item_count": 10, "done_label": "shipped"},
-    "events": [{"beat": 1, "action": "start"}, {"beat": 2, "action": "highlight", "targets": ["test"]}]
+    "events": [{"animation": 1, "action": "start"}, {"animation": 2, "action": "highlight", "targets": ["test"]}]
   }
 }

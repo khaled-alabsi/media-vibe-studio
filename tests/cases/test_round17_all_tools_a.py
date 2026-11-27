@@ -29,7 +29,7 @@ import theme  # noqa: E402  the looks' colours
 
 PAGES = Path(os.environ.get("D2V_PAGES_UNDER_TEST") or config.WEB_TEMPLATES_DIR)
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
-BEAT_S = 3.0
+ANIMATION_S = 3.0
 RESOLUTION = (1920, 1080)
 
 
@@ -47,14 +47,14 @@ def _build_job(template: str,
     """Give me one job for the page probe: the timeline the program would build for this scene, or the words of the
     refusal when the program does not accept the scene."""
 
-    beat_number_list = sorted({event["beat"] for event in events})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in events if event["beat"] == number]}
-                      for number in beat_number_list]
-    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "beats": beat_spec_list}
-    beat_list = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number} for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in events})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in events if event["animation"] == number]}
+                      for number in animation_number_list]
+    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "animations": animation_spec_list}
+    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in animation_number_list]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "beats": beat_list, "duration": BEAT_S * len(beat_list) + 0.5},
+        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "animations": animation_list, "duration": ANIMATION_S * len(animation_list) + 0.5},
         RESOLUTION, 15)
     if timeline is None or not report.ok:
         return f"the program refuses the scene: {report.render_summary()}"
@@ -65,7 +65,7 @@ def _build_job(template: str,
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(PAGES), "timeline": timeline, "style": style,
-            "seek": BEAT_S * len(beat_list) - 0.1 if seek is None else seek, "expression": expression}
+            "seek": ANIMATION_S * len(animation_list) - 0.1 if seek is None else seek, "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list[dict]:
@@ -122,7 +122,7 @@ def _agenda(**extra) -> dict:
     return data
 
 
-AGENDA_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "light", "targets": [1]}]
+AGENDA_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "light", "targets": [1]}]
 TWO_STOPS = {"stops": [{"label": "Why it matters"}, {"label": "How it works"}]}
 
 
@@ -133,10 +133,10 @@ def _screen(**extra) -> dict:
     return data
 
 
-SCREEN_SHOW = [{"beat": 1, "action": "show", "targets": ["h", "email", "go"]}]
-SCREEN_TYPE = [{"beat": 1, "action": "show", "targets": ["h", "email", "go"]}, {"beat": 2, "action": "type", "targets": ["email"]}]
-SCREEN_CLICK = [{"beat": 1, "action": "show", "targets": ["h", "email", "go"]}, {"beat": 2, "action": "click", "targets": ["go"]}]
-SCREEN_RING = [{"beat": 1, "action": "show", "targets": ["h", "email", "go"]}, {"beat": 2, "action": "highlight", "targets": ["h"]}]
+SCREEN_SHOW = [{"animation": 1, "action": "show", "targets": ["h", "email", "go"]}]
+SCREEN_TYPE = [{"animation": 1, "action": "show", "targets": ["h", "email", "go"]}, {"animation": 2, "action": "type", "targets": ["email"]}]
+SCREEN_CLICK = [{"animation": 1, "action": "show", "targets": ["h", "email", "go"]}, {"animation": 2, "action": "click", "targets": ["go"]}]
+SCREEN_RING = [{"animation": 1, "action": "show", "targets": ["h", "email", "go"]}, {"animation": 2, "action": "highlight", "targets": ["h"]}]
 
 
 def _atom(**extra) -> dict:
@@ -146,11 +146,11 @@ def _atom(**extra) -> dict:
     return data
 
 
-ATOM_SHOW = [{"beat": 1, "action": "show"}]
-ATOM_LIGHT = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": [3]}]
-ATOM_ADD = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "add", "targets": [3]}]
-ATOM_REMOVE = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "remove", "targets": [3]}]
-ATOM_NUCLEUS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "nucleus"}]
+ATOM_SHOW = [{"animation": 1, "action": "show"}]
+ATOM_LIGHT = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": [3]}]
+ATOM_ADD = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "add", "targets": [3]}]
+ATOM_REMOVE = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "remove", "targets": [3]}]
+ATOM_NUCLEUS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "nucleus"}]
 
 
 def _chapter(**extra) -> dict:
@@ -170,9 +170,9 @@ def _clock(**extra) -> dict:
     return data
 
 
-CLOCK_SHOW = [{"beat": 1, "action": "show"}]
-CLOCK_MARK = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "mark", "targets": ["logged out"]}]
-CLOCK_RIM = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight"}]
+CLOCK_SHOW = [{"animation": 1, "action": "show"}]
+CLOCK_MARK = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "mark", "targets": ["logged out"]}]
+CLOCK_RIM = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight"}]
 
 
 def _conveyor(**extra) -> dict:
@@ -192,9 +192,9 @@ def _cycle(**extra) -> dict:
     return data
 
 
-CYCLE_SHOW = [{"beat": 1, "action": "show"}]
-CYCLE_LIGHT = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["plan"]}]
-CYCLE_START = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "start", "targets": ["plan"]}]
+CYCLE_SHOW = [{"animation": 1, "action": "show"}]
+CYCLE_LIGHT = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["plan"]}]
+CYCLE_START = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "start", "targets": ["plan"]}]
 
 
 def _with(events: list[dict], action: str, **settings) -> list[dict]:
@@ -212,7 +212,7 @@ def _case(name: str, template: str, builder, events: list[dict], expression: str
             "base_events": events, "expression": expression, "check": check, "seek": seek}
 
 
-# a second just after an action starts (beat 1 starts at 0, beat 2 at 3), where a slowed or delayed action is still on its way
+# a second just after an action starts (animation 1 starts at 0, animation 2 at 3), where a slowed or delayed action is still on its way
 FIRST = 0.3
 SECOND = 3.3
 

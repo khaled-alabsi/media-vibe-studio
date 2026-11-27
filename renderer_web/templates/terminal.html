@@ -80,8 +80,8 @@
 <script>
   // A terminal session: a command typed letter by letter, then its output printed.
   // data: {title: "bash", prompt: "$", lines: [{id, kind: "command" | "output" | "error", text}]}
-  // events: type      targets: line ids; a command is typed over the beat, an output or error line appears whole
-  //                   seconds?: how long a command takes to type (18 letters a second, at most 0.7 of the beat) or an
+  // events: type      targets: line ids; a command is typed over the animation, an output or error line appears whole
+  //                   seconds?: how long a command takes to type (18 letters a second, at most 0.7 of the animation) or an
   //                   output takes to fade in (0.25); step?: the pause after a line (0.35 after a command, 0.3 after an output)
   //         highlight targets: line ids marked with an accent band; the ones marked before go back; seconds?: 0.3
   const TYPE_CHARS_PER_SECOND = 18;       // a person typing fast, slow enough to read along
@@ -211,7 +211,7 @@
       }
       return part;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     masterTimeline.fromTo(windowElement, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5}, 0);
 
@@ -232,7 +232,7 @@
             continue;
           }
           const typeSeconds = kit.readEventSeconds(event, Math.max(0.2, Math.min(part.line.text.length / TYPE_CHARS_PER_SECOND,
-                                                                                 (beatEnd(event.beat) - at) * 0.7)));
+                                                                                 (animationEnd(event.animation) - at) * 0.7)));
           typingList.push({part, start: at, seconds: typeSeconds});
           at += typeSeconds + kit.readEventStep(event, 0.35);     // the Enter key: a short pause before the output comes
         }

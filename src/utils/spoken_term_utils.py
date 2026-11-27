@@ -1,4 +1,4 @@
-"""Find the new technical term a beat names in its text, and cut the text around it, for the script check and the
+"""Find the new technical term an animation names in its text, and cut the text around it, for the script check and the
 voice alike."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ SPOKEN_WORD = re.compile(r"\w")                               # a piece with no 
 
 def split_at_term(text: str,
                   term: str) -> TermSplitResult | None:
-    """Give me the beat's text cut at the first place the whole term is written: what comes before it, the term with
+    """Give me the animation's text cut at the first place the whole term is written: what comes before it, the term with
     the punctuation right after it, and what follows; None when the text never says the term as whole words."""
 
     if not term.strip():

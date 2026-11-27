@@ -82,7 +82,7 @@
   //         highlight targets: element ids ringed in the accent colour; the ones ringed before go back
   // Every event may carry `seconds` (how long it takes: an element coming in 0.4 s, the pointer reaching its target
   // 0.7 s, a ring 0.3 s); `show` may carry `step` (the gap between the elements, 0.5 s at most). How fast text is typed
-  // follows the text's length and the beat, not `seconds`. A scene without them is drawn as before.
+  // follows the text's length and the animation, not `seconds`. A scene without them is drawn as before.
   const TYPE_CHARS_PER_SECOND = 14;
   const TALL_PHONE_WIDTH = 600;           // tall: a phone wide enough for 46 px words
 
@@ -142,7 +142,7 @@
       }
       return part;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     const pointAt = (node) => {
       const box = node.getBoundingClientRect();
@@ -155,7 +155,7 @@
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
-        const stepSeconds = kit.readEventStep(event, Math.min(0.5, (beatEnd(event.beat) - start) / event.targets.length));
+        const stepSeconds = kit.readEventStep(event, Math.min(0.5, (animationEnd(event.animation) - start) / event.targets.length));
         const comeInSeconds = kit.readEventSeconds(event, 0.4);
         event.targets.forEach((elementId, index) => {
           const part = findPart(elementId);
@@ -175,7 +175,7 @@
         } else {
           masterTimeline.to(part.node, {borderColor: "#2563eb", duration: 0.2}, start + travelSeconds);
           const text = part.element.text;
-          const seconds = Math.max(0.3, Math.min(text.length / TYPE_CHARS_PER_SECOND, (beatEnd(event.beat) - start) - (travelSeconds + 0.5)));
+          const seconds = Math.max(0.3, Math.min(text.length / TYPE_CHARS_PER_SECOND, (animationEnd(event.animation) - start) - (travelSeconds + 0.5)));
           typingList.push({part, start: start + travelSeconds + 0.2, seconds});
           masterTimeline.to(part.node, {borderColor: "#cbd5e1", duration: 0.2}, start + travelSeconds + 0.2 + seconds + 0.2);
         }

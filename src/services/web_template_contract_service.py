@@ -139,8 +139,8 @@ def check_motion_frame(scene_data: dict,
         report.add("MOTION_NO_PLACE",
                    "motion: the scene stands on no picture of a place, so in a tall video a few things sit on a plain "
                    "colour and the picture fills under a third of the screen",
-                   fix="add `sceneries` with a picture of the place the story happens in, shown from beat 1: "
-                       "`{\"src\": \"scene:<place words>\", \"beat\": 1}` (the image model draws it, for a place with "
+                   fix="add `sceneries` with a picture of the place the story happens in, shown from animation 1: "
+                       "`{\"src\": \"scene:<place words>\", \"animation\": 1}` (the image model draws it, for a place with "
                        "no name of its own), or `scenery:<real place name>` for a photo of a named place")
     sizes = {item.get("id"): (float(item.get("width") or 0), float(item.get("height") or 0))
              for item in scene_data.get("objects") or []}
@@ -149,7 +149,7 @@ def check_motion_frame(scene_data: dict,
     for move in scene_data.get("moves") or []:
         if (move.get("kind") or "move") in ("move", "hop") and move.get("to"):
             ids = move["object"] if isinstance(move.get("object"), list) else [move.get("object")]
-            places += [(object_id, tuple(move["to"]), f"ends a move in beat {move.get('beat')}") for object_id in ids]
+            places += [(object_id, tuple(move["to"]), f"ends a move in animation {move.get('animation')}") for object_id in ids]
     for object_id, (x, y), when in places:
         if object_id not in sizes or x is None or y is None:
             continue
@@ -181,14 +181,14 @@ def check_layer_stack_steps(scene_data: dict,
             continue
         target_list = event.get("targets") or []
         if action == "send" and len(target_list) > 1:
-            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: beat {event.get('beat')}: `send` names "
+            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: animation {event.get('animation')}: `send` names "
                                                f"{', '.join(str(target) for target in target_list[1:])}",
                        fix="give `send` only the packet text; to stop at a layer, use `down` or `up` with a layer id")
             return
         text = str(target_list[0]) if target_list else None   # the page names a packet with no text by its count
         stop_id = str(target_list[1]) if len(target_list) > 1 else None
         if stop_id is not None and stop_id not in layer_id_list:
-            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: beat {event.get('beat')}: `{action}` names layer "
+            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: animation {event.get('animation')}: `{action}` names layer "
                                                f"{stop_id}",
                        fix=f"name one of the scene's layers: {', '.join(layer_id_list)}")
             return
@@ -212,7 +212,7 @@ def check_layer_stack_steps(scene_data: dict,
             stop_index = 0
             is_past = False
         if is_past:
-            report.add("PACKET_ALREADY_PAST", f"layer_stack: beat {event.get('beat')}: `{action}` of {text} to "
+            report.add("PACKET_ALREADY_PAST", f"layer_stack: animation {event.get('animation')}: `{action}` of {text} to "
                                               f"{stop_id}, but that packet already stopped at "
                                               f"{layer_id_list[journey[2]]}",
                        fix=f"name a layer further {action} than {layer_id_list[journey[2]]}, or give the packet "
@@ -233,7 +233,7 @@ def check_agenda_stops(scene_data: dict,
         unknown_list = [str(target) for target in event.get("targets") or []
                         if not isinstance(target, int) or not 1 <= target <= stop_count]
         if unknown_list or not event.get("targets"):
-            report.add("EVENT_TARGET_UNKNOWN", f"agenda: beat {event.get('beat')}: `light` names stop "
+            report.add("EVENT_TARGET_UNKNOWN", f"agenda: animation {event.get('animation')}: `light` names stop "
                                                f"{', '.join(unknown_list) or 'none'}",
                        fix=f"name one stop by its number, 1 to {stop_count}, as [2]")
     step = scene_data.get("step")
@@ -262,7 +262,7 @@ def check_scene_3d_steps(scene_data: dict,
     all_id_list = person_id_list + list(object_model_dict)
     for move in scene_data.get("moves") or []:
         who, action = str(move["who"]), move["do"]
-        where = f"scene_3d: beat {move['beat']}: `{action}` of {who}"
+        where = f"scene_3d: animation {move['animation']}: `{action}` of {who}"
 
         # 1. The move names someone the scene has, of the kind the move is for.
         if who not in all_id_list:
@@ -279,7 +279,7 @@ def check_scene_3d_steps(scene_data: dict,
 
         # 2. A move that travels says where to; one that stays in place does not.
         if action in travel_list and "to" not in move:
-            report.add("MOVE_UNSUITED", f"{where} has no `to`", fix="give `to` as [x, z], where it arrives by the beat's end")
+            report.add("MOVE_UNSUITED", f"{where} has no `to`", fix="give `to` as [x, z], where it arrives by the animation's end")
         if action not in travel_list and "to" in move:
             report.add("MOVE_UNSUITED", f"{where} has a `to`, but `{action}` stays in place",
                        fix=f"move with one of {', '.join(travel_list)}, then `{action}` in the next move")
@@ -291,7 +291,7 @@ def check_scene_3d_steps(scene_data: dict,
     for shot in scene_data.get("shots") or []:
         unknown_list = [str(shot_id) for shot_id in shot.get("on") or [] if str(shot_id) not in all_id_list]
         if unknown_list:
-            report.add("EVENT_TARGET_UNKNOWN", f"scene_3d: the shot of beat {shot['beat']} frames "
+            report.add("EVENT_TARGET_UNKNOWN", f"scene_3d: the shot of animation {shot['animation']} frames "
                                                f"{', '.join(unknown_list)}, which the scene lacks",
                        fix=f"name one of: {', '.join(all_id_list)}")
 
@@ -307,8 +307,8 @@ def check_hosts_steps(scene_data: dict,
                       speaker_dict: dict[int, str],
                       report: ValidationReport) -> None:
     """Add to `report` every `hosts` step, shot or hologram that names a host the studio lacks, a hologram show the
-    catalog lacks, a hologram moved or closed while none is open, a label too long for its line, and a beat spoken by
-    a host who is not in the studio. `speaker_dict` is each beat's speaker, from the narration's timing."""
+    catalog lacks, a hologram moved or closed while none is open, a label too long for its line, and an animation spoken by
+    a host who is not in the studio. `speaker_dict` is each animation's speaker, from the narration's timing."""
 
     catalog = load_hosts_catalog()
     cast_list = [str(host) for host in scene_data["cast"]]
@@ -318,45 +318,45 @@ def check_hosts_steps(scene_data: dict,
     for step in scene_data.get("steps") or []:
         for field in ("who", "look"):
             if step.get(field) in catalog["characters"] and step[field] not in cast_list:
-                report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {step['beat']}: a step's `{field}` names "
+                report.add("EVENT_TARGET_UNKNOWN", f"hosts: animation {step['animation']}: a step's `{field}` names "
                                                    f"{step[field]}, who is not in this scene's cast",
                            fix=f"name one of the cast: {cast_text}, or add {step[field]} to `cast`")
     for shot in scene_data.get("shots") or []:
         if shot["size"] != "two-shot" and shot.get("on") not in cast_list:
-            report.add("EVENT_TARGET_UNKNOWN", f"hosts: the {shot['size']} shot of beat {shot['beat']} frames "
+            report.add("EVENT_TARGET_UNKNOWN", f"hosts: the {shot['size']} shot of animation {shot['animation']} frames "
                                                f"{shot.get('on') or 'no one'}",
                        fix=f"give a {shot['size']} shot `on`, one of the cast: {cast_text}")
 
     # 2. Holograms: a known show, from a host's hand, moved and closed only while one is open.
     is_open = False
     for event in events:
-        action, beat = event.get("action"), event.get("beat")
+        action, animation = event.get("action"), event.get("animation")
         if action == "hologram":
             show_list = [str(target) for target in event.get("targets") or []]
             if len(show_list) != 1 or show_list[0] not in catalog["holograms"]:
-                report.add("HOLOGRAM_UNKNOWN", f"hosts: beat {beat}: `hologram` names {', '.join(show_list) or 'no show'}",
+                report.add("HOLOGRAM_UNKNOWN", f"hosts: animation {animation}: `hologram` names {', '.join(show_list) or 'no show'}",
                            fix=f"name exactly one show: {', '.join(catalog['holograms'])}")
             if event.get("from") not in cast_list:
-                report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {beat}: `hologram` opens from "
+                report.add("EVENT_TARGET_UNKNOWN", f"hosts: animation {animation}: `hologram` opens from "
                                                    f"{event.get('from') or 'no one'}",
                            fix=f"give `from` the host whose hand holds it: {cast_text}")
             if len(event.get("text") or "") > MAX_HOLOGRAM_LABEL_CHARS:
-                report.add("LABEL_TOO_LONG", f"hosts: beat {beat}: the hologram's label has {len(event['text'])} "
+                report.add("LABEL_TOO_LONG", f"hosts: animation {animation}: the hologram's label has {len(event['text'])} "
                                              "characters", fix=f"at most {MAX_HOLOGRAM_LABEL_CHARS}, a few words")
             is_open = True
         elif action in ("hologram_move", "hologram_off") and not is_open:
-            report.add("HOLOGRAM_NOT_OPEN", f"hosts: beat {beat}: `{action}` while no hologram is open",
-                       fix="open one with `hologram` in this beat or an earlier one, or leave this event out")
+            report.add("HOLOGRAM_NOT_OPEN", f"hosts: animation {animation}: `{action}` while no hologram is open",
+                       fix="open one with `hologram` in this animation or an earlier one, or leave this event out")
         elif action == "hologram_move" and event.get("to") not in [*cast_list, HOLOGRAM_MIDDLE]:
-            report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {beat}: `hologram_move` goes to {event.get('to')}",
+            report.add("EVENT_TARGET_UNKNOWN", f"hosts: animation {animation}: `hologram_move` goes to {event.get('to')}",
                        fix=f"give `to` one of: {', '.join([*cast_list, HOLOGRAM_MIDDLE])}")
         elif action == "hologram_off":
             is_open = False
 
-    # 3. A host who speaks a beat stands in the studio: a voice with no mouth to move it reads as wrong.
-    for beat, speaker in sorted(speaker_dict.items()):
+    # 3. A host who speaks an animation stands in the studio: a voice with no mouth to move it reads as wrong.
+    for animation, speaker in sorted(speaker_dict.items()):
         if speaker in catalog["characters"] and speaker not in cast_list:
-            report.add("HOST_SPEAKER_ABSENT", f"hosts: beat {beat} is spoken by {speaker}, who is not in the cast",
+            report.add("HOST_SPEAKER_ABSENT", f"hosts: animation {animation} is spoken by {speaker}, who is not in the cast",
                        fix=f"add {speaker} to `cast`")
 
 
@@ -417,7 +417,7 @@ def check_scene(template: str,
             # round 12 refused two scenes for a `say` event: a speech bubble, a hop or a pulse is a move, never an event
             move_hint = (f"`{action}` is a move: write it as an entry of `moves` with `kind` `{action}`, not as an event; "
                          if action in MOVE_KINDS and '"moves"' in json.dumps(contract.data_schema) else "")
-            report.add("UNKNOWN_ACTION", f"{template}: beat {event.get('beat')} uses action `{action}`",
+            report.add("UNKNOWN_ACTION", f"{template}: animation {event.get('animation')} uses action `{action}`",
                        fix=f"{move_hint}the events' actions are: {', '.join(contract.actions)}")
             continue
         target_text = contract.actions[action]["targets"]

@@ -29,7 +29,7 @@ import theme  # noqa: E402  the looks' colours
 
 PAGES = Path(os.environ.get("D2V_PAGES_UNDER_TEST") or config.WEB_TEMPLATES_DIR)
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
-BEAT_S = 3.0
+ANIMATION_S = 3.0
 RESOLUTION = (1920, 1080)
 RED = "#ff0000"
 SLOW = 3                     # seconds a teacher asks for where today's action takes well under that
@@ -50,19 +50,19 @@ def _build_job(template: str,
     """Give me one job for the page probe: the timeline the program would build for this scene, or the words of the
     refusal when the program does not accept the scene."""
 
-    beat_number_list = sorted({event["beat"] for event in events})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in events if event["beat"] == number]}
-                      for number in beat_number_list]
-    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "beats": beat_spec_list}
-    beat_list = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number} for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in events})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in events if event["animation"] == number]}
+                      for number in animation_number_list]
+    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "animations": animation_spec_list}
+    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in animation_number_list]
     plan = None
     if template == "hosts":
-        for position, beat in enumerate(beat_list):
-            beat["speaker"] = ["ada", "milo"][position % 2]
+        for position, animation in enumerate(animation_list):
+            animation["speaker"] = ["ada", "milo"][position % 2]
         plan = ScenePlanRequest(template="hosts", cast_dict={}, on_screen_dict={}, run_dir=None)
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "beats": beat_list, "duration": BEAT_S * len(beat_list) + 0.5},
+        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "animations": animation_list, "duration": ANIMATION_S * len(animation_list) + 0.5},
         RESOLUTION, 15, plan=plan)
     if timeline is None or not report.ok:
         return f"the program refuses the scene: {report.render_summary()}"
@@ -73,7 +73,7 @@ def _build_job(template: str,
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(PAGES), "timeline": timeline, "style": style,
-            "seek": BEAT_S * len(beat_list) - 0.1 if seek is None else seek, "expression": expression}
+            "seek": ANIMATION_S * len(animation_list) - 0.1 if seek is None else seek, "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list[dict]:
@@ -149,48 +149,48 @@ def _case(name: str, template: str, data: dict, events: list[dict], action: str,
 # ---- the scenes ----
 
 DIALOGUE = _read_example("dialogue")["data"]
-DIALOGUE_ENTER = [{"beat": 1, "action": "enter", "targets": ["mia", "sam"]}]
-DIALOGUE_SAY = DIALOGUE_ENTER + [{"beat": 2, "action": "say", "targets": ["q"]}]
-DIALOGUE_WAVE = DIALOGUE_ENTER + [{"beat": 2, "action": "wave", "targets": ["mia"]}]
-DIALOGUE_POINT = DIALOGUE_ENTER + [{"beat": 2, "action": "point", "targets": ["mia"]}]
-DIALOGUE_NOD = DIALOGUE_ENTER + [{"beat": 2, "action": "nod", "targets": ["mia"]}]
+DIALOGUE_ENTER = [{"animation": 1, "action": "enter", "targets": ["mia", "sam"]}]
+DIALOGUE_SAY = DIALOGUE_ENTER + [{"animation": 2, "action": "say", "targets": ["q"]}]
+DIALOGUE_WAVE = DIALOGUE_ENTER + [{"animation": 2, "action": "wave", "targets": ["mia"]}]
+DIALOGUE_POINT = DIALOGUE_ENTER + [{"animation": 2, "action": "point", "targets": ["mia"]}]
+DIALOGUE_NOD = DIALOGUE_ENTER + [{"animation": 2, "action": "nod", "targets": ["mia"]}]
 
 GANTT = _read_example("gantt")["data"]
-GANTT_SHOW = [{"beat": 1, "action": "show"}]
-GANTT_GROW = GANTT_SHOW + [{"beat": 2, "action": "grow"}]
-GANTT_LIGHT = GANTT_GROW + [{"beat": 3, "action": "highlight", "targets": ["plan", "build"]}]
-GANTT_TODAY = GANTT_GROW + [{"beat": 3, "action": "today", "targets": [4]}]
-GANTT_PROGRESS = GANTT_GROW + [{"beat": 3, "action": "progress", "targets": ["build", 0.4]}]
-GANTT_DELAY = GANTT_GROW + [{"beat": 3, "action": "delay", "targets": ["build", 1]}]
+GANTT_SHOW = [{"animation": 1, "action": "show"}]
+GANTT_GROW = GANTT_SHOW + [{"animation": 2, "action": "grow"}]
+GANTT_LIGHT = GANTT_GROW + [{"animation": 3, "action": "highlight", "targets": ["plan", "build"]}]
+GANTT_TODAY = GANTT_GROW + [{"animation": 3, "action": "today", "targets": [4]}]
+GANTT_PROGRESS = GANTT_GROW + [{"animation": 3, "action": "progress", "targets": ["build", 0.4]}]
+GANTT_DELAY = GANTT_GROW + [{"animation": 3, "action": "delay", "targets": ["build", 1]}]
 
 GIT = _read_example("git_history")["data"]
 GIT_EVENTS = _read_example("git_history")["events"]
-GIT_SHOW_THREE = [{"beat": 1, "action": "show", "targets": ["c1", "c2", "c3"]}]
-GIT_LIGHT = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["c1", "c2"]}]
-GIT_DONE = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "done", "targets": ["c1", "c2"]}]
+GIT_SHOW_THREE = [{"animation": 1, "action": "show", "targets": ["c1", "c2", "c3"]}]
+GIT_LIGHT = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["c1", "c2"]}]
+GIT_DONE = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "done", "targets": ["c1", "c2"]}]
 
 GLOBE = _read_example("globe")["data"]
-GLOBE_MARK = [{"beat": 1, "action": "mark", "targets": ["fra", "tyo"]}]
-GLOBE_TURN = GLOBE_MARK + [{"beat": 2, "action": "turn", "targets": ["tyo"]}]
-GLOBE_ARC = GLOBE_MARK + [{"beat": 2, "action": "arc", "targets": ["flight"]}]
+GLOBE_MARK = [{"animation": 1, "action": "mark", "targets": ["fra", "tyo"]}]
+GLOBE_TURN = GLOBE_MARK + [{"animation": 2, "action": "turn", "targets": ["tyo"]}]
+GLOBE_ARC = GLOBE_MARK + [{"animation": 2, "action": "arc", "targets": ["flight"]}]
 
 HOSTS = {"cast": ["ada", "milo"]}
-HOSTS_SHOW = [{"beat": 1, "action": "show"}]
-HOSTS_OPEN = HOSTS_SHOW + [{"beat": 2, "action": "hologram", "targets": ["rocket_launch"], "from": "ada", "text": "Starship"}]
-HOSTS_MOVE = HOSTS_OPEN + [{"beat": 3, "action": "hologram_move", "to": "middle"}]
-HOSTS_OFF = HOSTS_OPEN + [{"beat": 3, "action": "hologram_off", "at": 0}]
+HOSTS_SHOW = [{"animation": 1, "action": "show"}]
+HOSTS_OPEN = HOSTS_SHOW + [{"animation": 2, "action": "hologram", "targets": ["rocket_launch"], "from": "ada", "text": "Starship"}]
+HOSTS_MOVE = HOSTS_OPEN + [{"animation": 3, "action": "hologram_move", "to": "middle"}]
+HOSTS_OFF = HOSTS_OPEN + [{"animation": 3, "action": "hologram_off", "at": 0}]
 
 ISOMETRIC = {"tiles": [{"id": "laptop", "label": "Your laptop", "object": "laptop"}, {"id": "router", "label": "Router", "object": "router"},
                        {"id": "server", "label": "Web server", "object": "server"}],
              "links": [{"from": "laptop", "to": "router"}, {"from": "router", "to": "server"}]}
-ISO_SHOW = [{"beat": 1, "action": "show", "targets": ["laptop", "laptop->router", "router", "router->server", "server"]}]
-ISO_SEND = ISO_SHOW + [{"beat": 2, "action": "send", "targets": ["laptop->router", "router->server"]}]
-ISO_LIGHT = ISO_SHOW + [{"beat": 2, "action": "highlight", "targets": ["router"]}]
-ISO_ALERT = ISO_SHOW + [{"beat": 2, "action": "alert", "targets": ["router"]}]
-ISO_RECOVER = ISO_SHOW + [{"beat": 2, "action": "alert", "targets": ["router"]}, {"beat": 3, "action": "recover", "targets": ["router"]}]
+ISO_SHOW = [{"animation": 1, "action": "show", "targets": ["laptop", "laptop->router", "router", "router->server", "server"]}]
+ISO_SEND = ISO_SHOW + [{"animation": 2, "action": "send", "targets": ["laptop->router", "router->server"]}]
+ISO_LIGHT = ISO_SHOW + [{"animation": 2, "action": "highlight", "targets": ["router"]}]
+ISO_ALERT = ISO_SHOW + [{"animation": 2, "action": "alert", "targets": ["router"]}]
+ISO_RECOVER = ISO_SHOW + [{"animation": 2, "action": "alert", "targets": ["router"]}, {"animation": 3, "action": "recover", "targets": ["router"]}]
 
 KINETIC = _read_example("kinetic_text")["data"]
-KINETIC_SAY = [{"beat": 1, "action": "say", "targets": ["p1"]}]
+KINETIC_SAY = [{"animation": 1, "action": "say", "targets": ["p1"]}]
 
 
 def _shirt_case() -> dict:
@@ -202,7 +202,7 @@ def _shirt_case() -> dict:
             "expression": _count_of(f'#stage svg [fill="{RED}"]'), "check": lambda value, base: value > 0 and base == 0}
 
 
-MOVING = 3.5          # a second just after the start of beat 2, where a slowed action is still on its way
+MOVING = 3.5          # a second just after the start of animation 2, where a slowed action is still on its way
 
 CASE_LIST = [
     # ---- dialogue ----

@@ -1,5 +1,5 @@
 // A small picture of a scene: the scene drawn by its tool's page on the server (never by a model), at the end of its first
-// beat. It is asked for once the picture is on screen, a moment after the scene stops changing; the old picture stays
+// animation. It is asked for once the picture is on screen, a moment after the scene stops changing; the old picture stays
 // until the new one arrives. Where the scene cannot be drawn, the place stays empty.
 import {useEffect, useRef, useState} from "react";
 import {readKnownThumbnail, requestThumbnail} from "./thumbnail_client.js";

@@ -17,8 +17,8 @@ Every video of this concept:
   result is in that picture, why the number rule gives it, and one everyday case. Reading out the drawing ("the sum is
   the arrow from start to end") is not an intuition (the scriptwriter's "Give every new operation its intuition").
 - Gives the viewer time to follow each step, because a person needs time to take a step in: each step is its own
-  beat, named so the viewer sees a new step begins ("Next, the top-right entry"), said slowly in short sentences, and
-  followed by a pause of about a second and a half (the beat's `hold`) while it stays on the screen, before the next
+  animation, named so the viewer sees a new step begins ("Next, the top-right entry"), said slowly in short sentences, and
+  followed by a pause of about a second and a half (the animation's `hold`) while it stays on the screen, before the next
   step starts. A step is never folded into the sentence of the one before it.
 - Keeps its working surface (a board, a page of code) for the work: the introduction stands on a calm background of its
   own (a plain colour, or a calm picture of where the topic meets the viewer's day), never on the surface the lesson is

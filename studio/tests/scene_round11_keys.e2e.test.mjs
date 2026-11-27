@@ -143,9 +143,9 @@ describe("the round 11 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const buttonTexts = (event) => targetButtons(event).evaluateAll((list) => list.map((button) => button.textContent));
@@ -229,25 +229,25 @@ describe("the round 11 tool fixes", () => {
         assert.equal(await details.getByLabel("Number of bars shown", {exact: true}).getAttribute("placeholder"), "8", "the start is in the box");
         const play = eventOf(2, 1);
         assert.equal(await play.getByLabel("Targets, typed").count(), 0, "no box to type period names into");
-        const from = play.getByLabel("From period of action 1 of beat 2", {exact: true});
+        const from = play.getByLabel("From period of action 1 of animation 2", {exact: true});
         assert.deepEqual(await optionTexts(from), ["Current period", "2000", "2020"]);
-        assert.equal(await play.getByLabel("To period of action 1 of beat 2", {exact: true}).count(), 0, "an end shows once a start is chosen");
-        let saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.length === 1);
+        assert.equal(await play.getByLabel("To period of action 1 of animation 2", {exact: true}).count(), 0, "an end shows once a start is chosen");
+        let saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 1);
         await from.selectOption("2000");
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["2000"]);
-        const to = play.getByLabel("To period of action 1 of beat 2", {exact: true});
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["2000"]);
+        const to = play.getByLabel("To period of action 1 of animation 2", {exact: true});
         assert.deepEqual(await optionTexts(to), ["Last period", "2000", "2020"]);
-        saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.length === 2);
+        saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 2);
         await to.selectOption("2020");
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["2000", "2020"]);
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["2000", "2020"]);
         await shot("racing-play-range");
-        const renamed = await changeAndDraw((scene) => String(scene.beats[1].events[0].targets[1]) === "2021",
+        const renamed = await changeAndDraw((scene) => String(scene.animations[1].events[0].targets[1]) === "2021",
                                             () => details.getByLabel("Name of the period", {exact: true}).nth(1).fill("2021"));
-        assert.deepEqual(renamed.scene.beats[1].events[0].targets.map(String), ["2000", "2021"], "a renamed period follows into the range");
+        assert.deepEqual(renamed.scene.animations[1].events[0].targets.map(String), ["2000", "2021"], "a renamed period follows into the range");
         assert.equal(renamed.state, "drawn", "and the scene still draws");
-        saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.length === 0);
+        saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 0);
         await from.selectOption("");
-        assert.deepEqual((await saved).beats[1].events[0].targets, [], "no start: the current period to the last");
+        assert.deepEqual((await saved).animations[1].events[0].targets, [], "no start: the current period to the last");
         await expectNoSidewaysOverflow(page, "the racing bars' play range");
       });
 
@@ -258,16 +258,16 @@ describe("the round 11 tool fixes", () => {
         const folder = await makeToolProject(page, `Call ${size.name}`, "request_response");
         await openDrawn(folder);
         assert.deepEqual(await buttonTexts(eventOf(1, 1)), ["order"], "a send offers the exchanges only");
-        await details.getByRole("button", {name: "Add action to beat 2", exact: true}).click();
+        await details.getByRole("button", {name: "Add action to animation 2", exact: true}).click();
         const added = eventOf(2, 2);
         await added.getByRole("combobox").selectOption("highlight");
         assert.deepEqual(await buttonTexts(added), ["order.request", "order.response"], "a highlight offers the cards only");
         await added.getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[1]?.targets?.[0] === "order.request");
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[1]?.targets?.[0] === "order.request");
         await targetButtons(added).first().click();
-        assert.deepEqual((await saved).beats[1].events[1].targets, ["order.request"]);
+        assert.deepEqual((await saved).animations[1].events[1].targets, ["order.request"]);
         const renamed = await changeAndDraw((scene) => scene.data.exchanges[0].id === "buy", () => details.getByLabel("Name to refer to it", {exact: true}).first().fill("buy"));
-        assert.deepEqual(renamed.scene.beats[1].events.map((event) => event.targets), [["buy"], ["buy.request"]], "the send, the reply and the highlight follow");
+        assert.deepEqual(renamed.scene.animations[1].events.map((event) => event.targets), [["buy"], ["buy.request"]], "the send, the reply and the highlight follow");
         assert.equal(renamed.state, "drawn");
         assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["buy.request", "buy.response"]);
         await shot("request-response-cards");
@@ -328,28 +328,28 @@ describe("the round 11 tool fixes", () => {
         // Fix: the buttons are numbered in the order they are played, a step no flow follows is red, and a path says it needs two boxes.
         const folder = await makeToolProject(page, `Trace ${size.name}`, "sankey");
         await openTool(folder);
-        await details.getByRole("button", {name: "Add action to beat 3", exact: true}).click();
+        await details.getByRole("button", {name: "Add action to animation 3", exact: true}).click();
         const added = eventOf(3, 2);
         await added.getByRole("combobox").selectOption("trace");
         await added.getByText("Choose at least two.").waitFor({timeout: SEEN_LIMIT_MS});
-        let saved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.length === 1);
+        let saved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.length === 1);
         await added.getByRole("button", {name: "Food", exact: true}).click();
         await saved;
         await added.getByText("Choose at least two.").waitFor({timeout: SEEN_LIMIT_MS});
-        saved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.length === 2);
+        saved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.length === 2);
         await added.getByRole("button", {name: "Salary", exact: true}).click();
-        assert.deepEqual((await saved).beats[2].events[1].targets, ["food", "pay"]);
+        assert.deepEqual((await saved).animations[2].events[1].targets, ["food", "pay"]);
         assert.deepEqual((await buttonTexts(added)).filter((text) => /^\d/.test(text)).sort(), ["1 Food", "2 Salary"], "the chosen buttons carry their number in the path's order, and stay where the boxes are listed");
         const sentence = added.getByText("No flow runs from Food to Salary", {exact: false});
         await sentence.waitFor({timeout: SEEN_LIMIT_MS});
         await expectRed(sentence, "the broken step");
         await shot("sankey-trace-reversed");
-        saved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.length === 1);
+        saved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.length === 1);
         await added.getByRole("button", {name: "1 Food", exact: true}).click();
         await saved;
-        saved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.length === 2);
+        saved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.length === 2);
         await added.getByRole("button", {name: "Food", exact: true}).click();
-        assert.deepEqual((await saved).beats[2].events[1].targets, ["pay", "food"]);
+        assert.deepEqual((await saved).animations[2].events[1].targets, ["pay", "food"]);
         assert.equal(await added.getByText(/No flow runs from/).count(), 0, "Salary then Food follows a band");
         await shot("sankey-trace-ordered");
         await expectNoSidewaysOverflow(page, "the sankey's trace");

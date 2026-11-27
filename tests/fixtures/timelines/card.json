@@ -5,7 +5,7 @@
   "resolution": [1920, 1080],
   "fps": 30,
   "duration": 5.0,
-  "beats": [{"index": 1, "start": 0.0, "end": 4.4}],
+  "animations": [{"index": 1, "start": 0.0, "end": 4.4}],
   "data": {"body": "Producers append events to partitions, consumers in a group split the partitions between them, and each consumer keeps an offset that marks how far it has read."},
-  "events": [{"beat": 1, "action": "show", "targets": ["body"]}]
+  "events": [{"animation": 1, "action": "show", "targets": ["body"]}]
 }

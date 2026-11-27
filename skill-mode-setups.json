@@ -14,7 +14,7 @@
   "parts": {
     "voice": {
       "title": "Voice: Chatterbox Multilingual",
-      "does": "Speaks the narration in English, German and Turkish (and Arabic once d2v accepts it), each beat in its mood.",
+      "does": "Speaks the narration in English, German and Turkish (and Arabic once d2v accepts it), each animation in its mood.",
       "downloads": [
         {
           "repository": "ResembleAI/chatterbox",

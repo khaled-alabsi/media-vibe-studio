@@ -48,7 +48,7 @@ export function usePublishEditor(page) {
   const view = useMemo(() => ({
     get project() { return latest.current.project; },
     get selectedIndex() { return latest.current.selectedIndex; },
-    get beatIndex() { return latest.current.beatIndex; },
+    get animationIndex() { return latest.current.animationIndex; },
     get undoCount() { return latest.current.undoCount; },
     get saveProblem() { return latest.current.saveProblem; },
     change(label, next, sceneIndex) {
@@ -57,10 +57,10 @@ export function usePublishEditor(page) {
         latest.current.applyListChange({project: next, index: sceneIndex});
       });
     },
-    select(sceneIndex, beatIndex) {
+    select(sceneIndex, animationIndex) {
       flushSync(() => {
         latest.current.select(sceneIndex);
-        latest.current.setBeatIndex(beatIndex);
+        latest.current.setAnimationIndex(animationIndex);
       });
     },
     undo() { flushSync(() => latest.current.undo()); },

@@ -2,7 +2,7 @@
 // (the stage, with its timeline) in the middle, the chosen scene's details on the right. The two side panels can be
 // dragged wider or narrower, folded away, or both hidden for a stage-only view. On a phone the three are tabs.
 import {useEffect, useRef, useState} from "react";
-import {Button, Divider, Drawer, Tabs, Text, TextInput, UnstyledButton} from "@mantine/core";
+import {Button, Divider, Drawer, Tabs, Text, UnstyledButton} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
 import * as model from "./project_model.js";
@@ -16,6 +16,7 @@ import {LoginScreen} from "./LoginScreen.jsx";
 import {LogoMark} from "./Logo.jsx";
 import {MakeMenu} from "./MakeMenu.jsx";
 import {PanelHandle} from "./PanelHandle.jsx";
+import {ProjectName} from "./ProjectName.jsx";
 import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
@@ -67,7 +68,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [beatIndex, setBeatIndex] = useState(0);
+  const [animationIndex, setAnimationIndex] = useState(0);
   const [previewDict, setPreviewDict] = useState({});
   const [checkDict, setCheckDict] = useState({});   // what d2v refuses only once it draws the scene, by scene id
   const checkToken = useRef(0);
@@ -100,7 +101,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const changeProject = (next) => {
     if (markedUndo.current && !model.isSameProject(project, next)) {
       const label = markedUndo.current;
-      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, beatIndex}));
+      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, animationIndex}));
       setNotice({label});
     }
     markedUndo.current = "";
@@ -128,7 +129,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const select = (index) => {
     setSelectedIndex(index);
-    setBeatIndex(0);
+    setAnimationIndex(0);
   };
   const applyListChange = ({project: next, index}) => {
     changeProject(next);
@@ -150,7 +151,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setNotice(null);
     changeProject(step.project);
     setSelectedIndex(Math.min(step.selectedIndex, step.project.scenes.length - 1));
-    setBeatIndex(step.beatIndex);
+    setAnimationIndex(step.animationIndex);
   };
   undoRef.current = undo;
   const deleteSceneAt = (index) => {
@@ -173,7 +174,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       if (deleteAction === "delete-scene") {      // Delete or Backspace on a scene card removes that scene
         event.preventDefault();
         deleteSceneRef.current(place.sceneIndex);
-      } else if (deleteAction === "delete-item") {      // in the details, it removes the beat, action or list row the focus is in
+      } else if (deleteAction === "delete-item") {      // in the details, it removes the animation, action or list row the focus is in
         event.preventDefault();
         place.removeButton.click();
       }
@@ -213,7 +214,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const changeTool = (entry) => {
     markUndo("Tool changed");
     changeScene(model.changeSceneTemplate(scene, entry, project.resolution, project));
-    setBeatIndex(0);
+    setAnimationIndex(0);
     setPickMode("");
     chooseComponent("tool");
   };
@@ -225,16 +226,16 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPickMode("");
     chooseComponent(component === "scene" ? "tool" : component);
   };
-  // A click on the words strip puts the cursor in that beat's words box; a click on a text of the stage, in the box that holds the text.
+  // A click on the words strip puts the cursor in that animation's words box; a click on a text of the stage, in the box that holds the text.
   // The details panel is shown first (a folded one opens), and the box is looked for as soon as it is drawn.
   const requestFocus = (request) => {
     setIsStageOnly(false);
     setPanels((old) => ({...old, isDetailsFolded: false}));
     setFocusRequest({...request, count: (focusRequest ? focusRequest.count : 0) + 1});
   };
-  const editWords = (beat) => {
+  const editWords = (animation) => {
     chooseComponent("words");
-    requestFocus({label: `Words of beat ${beat + 1}`});
+    requestFocus({label: `Words of animation ${animation + 1}`});
   };
   const editStageText = (textList) => {
     chooseComponent("tool");
@@ -294,10 +295,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // the avatar dragged on the stage to a corner, or its size handle dragged out (large) or in (small)
   const changeAvatar = (part) => changeScene({...scene, avatar: {...scene.avatar, ...part}});
 
-  // 2b. The timeline and the play of all scenes: a beat clicked jumps there; Play all plays every scene in a row from the first.
-  const seek = (sceneIndex, beat) => {
+  // 2b. The timeline and the play of all scenes: an animation clicked jumps there; Play all plays every scene in a row from the first.
+  const seek = (sceneIndex, animation) => {
     select(sceneIndex);
-    setBeatIndex(beat);
+    setAnimationIndex(animation);
   };
   const stepScene = (direction) => {
     const next = selectedIndex + direction;
@@ -332,8 +333,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setIsStageOnly(false);
   };
   // an AI agent in the person's browser (WebMCP) drives the editor through the same functions the buttons call (webmcp_tools.js)
-  usePublishEditor({project, selectedIndex, beatIndex, undoCount: undoStepList.length, saveProblem, markUndo, applyListChange, select,
-                    setBeatIndex, undo, saveNow, watchOnStage});
+  usePublishEditor({project, selectedIndex, animationIndex, undoCount: undoStepList.length, saveProblem, markUndo, applyListChange, select,
+                    setAnimationIndex, undo, saveNow, watchOnStage});
 
   // 3. The chosen scene's live view is rebuilt by d2v after a short pause in editing.
   const sceneKey = JSON.stringify([scene, project.resolution, project.style, project.styleColours]);
@@ -398,8 +399,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <UnstyledButton className="logo-button" aria-label="All projects" onClick={onClose}>
           <LogoMark size={32} />
         </UnstyledButton>
-        <TextInput className="project-name" id="editor-project-name" name="project-name" aria-label="Project name" value={project.name}
-                   onChange={(event) => changeProject({...project, name: event.currentTarget.value})} />
+        <ProjectName name={project.name} onRename={(name) => changeProject({...project, name})} />
         <Text className="project-kind" size="sm" c="dimmed">{project.kind === "short" ? "Short · tall" : "Long · wide"}</Text>
         <div className="bar-group" role="group" aria-label="History">
           <Button size="compact-md" variant="default" leftSection={<Icon name="undo" />} aria-label="Undo the last change"
@@ -440,8 +440,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <div className="panel panel-view">
           {!isPhone && !isStageOnly && <ComponentBar {...barProps} onAdd={(added) => addComponent(added, null)} />}
           <LiveView key={scene.id} project={project} scene={scene} entry={catalogue.templates.find((item) => item.name === scene.template)} preview={preview}
-                    isBuilding={buildingId === scene.id} beatIndex={Math.min(beatIndex, scene.beats.length - 1)}
-                    onBeatIndex={setBeatIndex} component={component} onComponent={chooseComponent}
+                    isBuilding={buildingId === scene.id} animationIndex={Math.min(animationIndex, scene.animations.length - 1)}
+                    onAnimationIndex={setAnimationIndex} component={component} onComponent={chooseComponent}
                     onDropComponent={addComponent} onAvatarChange={changeAvatar} pageProblem={pageProblemDict[scene.id] || null}
                     onPageProblem={(message) => reportPageProblem(scene.id, message)}
                     sceneIndex={selectedIndex} timingList={timingList} onSeek={seek} onStepScene={stepScene}
@@ -454,7 +454,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
-                        beatIndex={beatIndex} onBeatIndex={setBeatIndex} onChange={changeScene}
+                        animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onChange={changeScene}
                         onProjectChange={changeProject} onPickTool={() => setPickMode("change")} />
         </div>
         <PanelHandle side="scenes" label="Resize the scene list" panelsRef={panelsRef} isHidden={isScenesHidden}

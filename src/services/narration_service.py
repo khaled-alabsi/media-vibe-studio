@@ -1,4 +1,4 @@
-"""Phase 3: speak every beat of the script and lay each scene's beats on a timeline measured from the audio itself."""
+"""Phase 3: speak every animation of the script and lay each scene's animations on a timeline measured from the audio itself."""
 
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from services import chatterbox_speech_service
 from services import tts_service
 from utils import spoken_term_utils
 
-AUDIO_DIR_NAME = "03_audio"                                   # one folder per scene: beat WAVs and the scene's WAV
-SCENE_AUDIO_FILE = "scene.wav"                                # a scene's beats with their gaps and tail, end to end
+AUDIO_DIR_NAME = "03_audio"                                   # one folder per scene: animation WAVs and the scene's WAV
+SCENE_AUDIO_FILE = "scene.wav"                                # a scene's animations with their gaps and tail, end to end
 TERM_PAUSE_S = 0.8                                            # the hush before a new term: 0.45 s was heard as no pause
 
 
@@ -34,7 +34,7 @@ def _to_rate(samples: np.ndarray,
              from_rate: int,
              to_rate: int) -> np.ndarray:
     """Give me the samples resampled to `to_rate`. Voices of one language record at different rates (Thorsten 22050 Hz,
-    Kerstin 16000 Hz), and a beat or a scene joins pieces of several voices."""
+    Kerstin 16000 Hz), and an animation or a scene joins pieces of several voices."""
 
     if from_rate == to_rate or not len(samples):
         return samples
@@ -48,36 +48,36 @@ def _speak_piece(text: str,
                  mood: str,
                  voice: str | None,
                  sample_rate: int) -> np.ndarray:
-    """Give me the samples of one piece of a beat spoken at `sample_rate`; none for an empty piece."""
+    """Give me the samples of one piece of an animation spoken at `sample_rate`; none for an empty piece."""
 
     if not text:
         return np.zeros(0, dtype=np.float32)
-    samples, piece_rate = _read_wav(tts_service.speak_beat(text=text, language=language, mood=mood, voice=voice))
+    samples, piece_rate = _read_wav(tts_service.speak_animation(text=text, language=language, mood=mood, voice=voice))
 
     return _to_rate(samples=samples, from_rate=piece_rate, to_rate=sample_rate)
 
 
-def _write_beat_audio(beat: dict,
+def _write_animation_audio(animation: dict,
                       language: str,
                       voice: str | None,
-                      beat_path: Path) -> None:
-    """Write the beat's WAV: its text spoken in one piece, or, when it marks a `term`, the words before the term, a
+                      animation_path: Path) -> None:
+    """Write the animation's WAV: its text spoken in one piece, or, when it marks a `term`, the words before the term, a
     pause, the term with its effect and the words after it, joined end to end."""
 
-    mood = beat.get("mood") or "calm"
-    pieces = spoken_term_utils.split_at_term(text=beat["text"], term=str(beat.get("term") or ""))
+    mood = animation.get("mood") or "calm"
+    pieces = spoken_term_utils.split_at_term(text=animation["text"], term=str(animation.get("term") or ""))
     if pieces is None:
-        cached = tts_service.speak_beat(text=beat["text"], language=language, mood=mood, voice=voice)
-        shutil.copyfile(cached, beat_path)
+        cached = tts_service.speak_animation(text=animation["text"], language=language, mood=mood, voice=voice)
+        shutil.copyfile(cached, animation_path)
         return
 
-    # 1. the words before the term in the beat's voice, slowing at their end; the term in the term voice, through the
-    #    effect; the words after it in the beat's voice
-    #    the beat is written at its own voice's rate; the term voice may record at another rate and is resampled to it
+    # 1. the words before the term in the animation's voice, slowing at their end; the term in the term voice, through the
+    #    effect; the words after it in the animation's voice
+    #    the animation is written at its own voice's rate; the term voice may record at another rate and is resampled to it
     term_voice = tts_service.find_term_voice(language=language, voice=voice)
     term_samples, term_rate = _read_wav(tts_service.speak_term(text=pieces.term, language=language, mood=mood,
                                                                voice=term_voice))
-    rate = (soundfile.info(tts_service.speak_beat(text=pieces.lead_in or pieces.rest, language=language, mood=mood,
+    rate = (soundfile.info(tts_service.speak_animation(text=pieces.lead_in or pieces.rest, language=language, mood=mood,
                                                   voice=voice)).samplerate
             if pieces.lead_in or pieces.rest else term_rate)
     term_samples = _to_rate(samples=term_samples, from_rate=term_rate, to_rate=rate)
@@ -88,11 +88,11 @@ def _write_beat_audio(beat: dict,
         lead_in_samples = _to_rate(samples=lead_in_samples, from_rate=lead_in_rate, to_rate=rate)
     rest_samples = _speak_piece(text=pieces.rest, language=language, mood=mood, voice=voice, sample_rate=rate)
 
-    # 2. the pieces end to end, the pause only after words, so the beat lasts exactly their joined length
+    # 2. the pieces end to end, the pause only after words, so the animation lasts exactly their joined length
     pause_length = int(round(TERM_PAUSE_S * rate)) if pieces.lead_in else 0
     pause_samples = np.zeros(pause_length, dtype=np.float32)
     joined_samples = np.concatenate([lead_in_samples, pause_samples, term_samples, rest_samples])
-    soundfile.write(beat_path, joined_samples, rate, subtype="PCM_16")
+    soundfile.write(animation_path, joined_samples, rate, subtype="PCM_16")
 
 
 def build_pace(language: str) -> NarrationPaceSettings:
@@ -100,7 +100,7 @@ def build_pace(language: str) -> NarrationPaceSettings:
 
     narration = config.settings.narration
 
-    return NarrationPaceSettings(chars_per_second=narration.chars_per_second[language], beat_gap_s=narration.beat_gap_s,
+    return NarrationPaceSettings(chars_per_second=narration.chars_per_second[language], animation_gap_s=narration.animation_gap_s,
                          tail_s=narration.tail_s)
 
 
@@ -108,7 +108,7 @@ def _apply_gain_and_repeat(samples: np.ndarray,
                            rate: int,
                            repeat: int,
                            gain_db: float) -> np.ndarray:
-    """Give me the beat raised by `gain_db`, its peaks rounded off softly so it never clips (the quiet and middle parts
+    """Give me the animation raised by `gain_db`, its peaks rounded off softly so it never clips (the quiet and middle parts
     keep the whole gain, which a plain cap on the peak would take back), and said `repeat` times, with the setting's
     repeat pause between the sayings."""
 
@@ -131,58 +131,58 @@ def narrate_scene(scene: dict,
                   output_root: Path,
                   speakers: SceneSpeakerSpec | None = None,
                   lead_in_s: float = 0.0) -> dict:
-    """Give me the scene's timing: every beat's measured start and end, and the scene's length, with its WAV written.
-    Each beat is said in its speaker's voice from `speakers.voices` and in its speaker's language from
+    """Give me the scene's timing: every animation's measured start and end, and the scene's length, with its WAV written.
+    Each animation is said in its speaker's voice from `speakers.voices` and in its speaker's language from
     `speakers.languages` (the scene's `language` when it names none); the narrator's when it names none. `lead_in_s` of
-    silence come before the first beat (the video's first scene); a beat that ends on a question is followed by the
+    silence come before the first animation (the video's first scene); an animation that ends on a question is followed by the
     longer question pause, so its answer is heard apart."""
 
     speakers = speakers or SceneSpeakerSpec()
-    slug, beats = scene["id"], scene["beats"]
+    slug, animations = scene["id"], scene["animations"]
     narration = config.settings.narration
     scene_dir = output_root / AUDIO_DIR_NAME / slug
     scene_dir.mkdir(parents=True, exist_ok=True)
-    pieces, timed_beats, cursor = [], [], lead_in_s
+    pieces, timed_animations, cursor = [], [], lead_in_s
     # every scene is at the narrator's rate, whoever speaks first: a scene that opened on a character's line took that
     # voice's 16000 Hz, and the video could not be joined with the other scenes at 22050 Hz
     narrator_voice = speakers.voices.get("narrator")
-    rate = soundfile.info(tts_service.speak_beat(text=beats[0]["text"], language=language,
+    rate = soundfile.info(tts_service.speak_animation(text=animations[0]["text"], language=language,
                                                  voice=narrator_voice)).samplerate
-    gap_s = narration.beat_gap_s
-    for index, beat in enumerate(beats, start=1):
-        speaker = beat.get("speaker") or "narrator"
-        beat_path = scene_dir / f"beat-{index:02d}.wav"
-        beat_language = speakers.languages.get(speaker, language)
-        _write_beat_audio(beat=beat, language=beat_language, voice=speakers.voices.get(speaker),
-                          beat_path=beat_path)
-        samples, sample_rate = _read_wav(beat_path)
-        # a character's voice may record at another rate than the narrator's: its beat is brought to the scene's rate
+    gap_s = narration.animation_gap_s
+    for index, animation in enumerate(animations, start=1):
+        speaker = animation.get("speaker") or "narrator"
+        animation_path = scene_dir / f"animation-{index:02d}.wav"
+        animation_language = speakers.languages.get(speaker, language)
+        _write_animation_audio(animation=animation, language=animation_language, voice=speakers.voices.get(speaker),
+                          animation_path=animation_path)
+        samples, sample_rate = _read_wav(animation_path)
+        # a character's voice may record at another rate than the narrator's: its animation is brought to the scene's rate
         if sample_rate != rate:
             samples = _to_rate(samples=samples, from_rate=sample_rate, to_rate=rate)
-            soundfile.write(beat_path, samples, rate, subtype="PCM_16")
-        repeat = max(1, int(beat.get("repeat") or 1))
-        if beat_language != language or repeat > 1:
+            soundfile.write(animation_path, samples, rate, subtype="PCM_16")
+        repeat = max(1, int(animation.get("repeat") or 1))
+        if animation_language != language or repeat > 1:
             samples = _apply_gain_and_repeat(samples=samples, rate=rate, repeat=repeat,
-                                             gain_db=narration.foreign_line_gain_db if beat_language != language
+                                             gain_db=narration.foreign_line_gain_db if animation_language != language
                                              else 0.0)
-            soundfile.write(beat_path, samples, rate, subtype="PCM_16")
-        # a beat's hold is quiet after its words, inside the beat, so what it wrote stands on the screen for the viewer
+            soundfile.write(animation_path, samples, rate, subtype="PCM_16")
+        # an animation's hold is quiet after its words, inside the animation, so what it wrote stands on the screen for the viewer
         # to take in before the next step starts (the owner: "human need time to process steps ... slow a bit after it")
-        hold_s = min(3.0, max(0.0, float(beat.get("hold") or 0.0)))
+        hold_s = min(3.0, max(0.0, float(animation.get("hold") or 0.0)))
         if hold_s:
             samples = np.concatenate([samples, np.zeros(int(round(hold_s * rate)), dtype=np.float32)])
-            soundfile.write(beat_path, samples, rate, subtype="PCM_16")
+            soundfile.write(animation_path, samples, rate, subtype="PCM_16")
         if index == 1 and lead_in_s:
             pieces.append(np.zeros(int(round(lead_in_s * rate)), dtype=np.float32))
         if index > 1:
             pieces.append(np.zeros(int(round(gap_s * rate)), dtype=np.float32))
             cursor += gap_s
-        gap_s = narration.question_gap_s if beat["text"].rstrip().endswith("?") else narration.beat_gap_s
+        gap_s = narration.question_gap_s if animation["text"].rstrip().endswith("?") else narration.animation_gap_s
         seconds = len(samples) / rate
-        timed_beats.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
-                            "seconds": round(seconds, 3), "words": len(beat["text"].split()),
-                            "text": beat["text"], "cue": beat["cue"], "speaker": speaker,
-                            "audio": beat_path.relative_to(output_root).as_posix()})
+        timed_animations.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+                            "seconds": round(seconds, 3), "words": len(animation["text"].split()),
+                            "text": animation["text"], "cue": animation["cue"], "speaker": speaker,
+                            "audio": animation_path.relative_to(output_root).as_posix()})
         pieces.append(samples)
         cursor += seconds
     pieces.append(np.zeros(int(round(narration.tail_s * rate)), dtype=np.float32))
@@ -194,7 +194,7 @@ def narrate_scene(scene: dict,
     # forward slashes in every audio path: a run spoken on a Windows machine is assembled on a Mac, which reads
     # "03_audio\s01\scene.wav" as one file name
     return {"slug": slug, "duration": round(duration, 3), "sampleRate": rate,
-            "audio": scene_path.relative_to(output_root).as_posix(), "beats": timed_beats}
+            "audio": scene_path.relative_to(output_root).as_posix(), "animations": timed_animations}
 
 
 def narrate_script(script: dict,

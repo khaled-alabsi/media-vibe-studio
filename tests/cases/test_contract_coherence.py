@@ -31,7 +31,7 @@ CATALOGUE = config.AGENT_CONTEXT_DIR / "contracts" / "template-catalogue.md"
 # kind -> (the instruction it is sent, the schemas whose fields that instruction must name)
 CONTRACTS = {
     "outline": ("outline.md", (outline_record.OutlineRecord, outline_record.OutlineScene)),
-    "script": ("script.md", (script_record.ScriptRecord, script_record.ScriptBeat)),
+    "script": ("script.md", (script_record.ScriptRecord, script_record.ScriptAnimation)),
     "visualize": ("visualize.md", (visual_spec.VisualSpec,)),
     "review": ("review.md", (review_record.ReviewRecord, review_record.ReviewIssue)),
 }
@@ -88,10 +88,10 @@ def test_the_validators_limits_reach_the_requests_from_one_place():
             scene_range = "Plan exactly one scene"
         check(f"{kind}: the outline request renders the validator's scene range", scene_range in outline_text,
               outline_text[:300])
-        # a hard count where the check counts beats (a picture), a guide for every other kind, both from the validator
-        beat_line = script_messages.BEAT_COUNT_LINES.get(kind, script_messages.GUIDE_BEAT_COUNT_LINE)
-        beat_range = beat_line.format(max_beats=script_validator.find_max_beats(kind))
-        check(f"{kind}: the script request renders the validator's beat limit", beat_range in script_text,
+        # a hard count where the check counts animations (a picture), a guide for every other kind, both from the validator
+        animation_line = script_messages.ANIMATION_COUNT_LINES.get(kind, script_messages.GUIDE_ANIMATION_COUNT_LINE)
+        animation_range = animation_line.format(max_animations=script_validator.find_max_animations(kind))
+        check(f"{kind}: the script request renders the validator's animation limit", animation_range in script_text,
               script_text[:300])
 
 

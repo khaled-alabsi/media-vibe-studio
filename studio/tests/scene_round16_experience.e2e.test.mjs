@@ -197,13 +197,13 @@ describe("the round 16 experience fixes", () => {
         assert.equal(await page.locator(".example-note").count(), 1, "the content is still the example, so the note stays");
       });
 
-      test("an empty beat says it is a pause, and a beat is explained", async () => {
+      test("an empty animation says it is a pause, and an animation is explained", async () => {
         await showPart("Words");
-        await page.getByText("One beat is one sentence the voice says; the picture changes when the next beat starts.").waitFor({timeout: SEEN_LIMIT_MS});
+        await page.getByText("One animation is one sentence the voice says; the picture changes when the next animation starts.").waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByText(/\(empty: a pause\)/).first().waitFor({timeout: SEEN_LIMIT_MS});
         const pauseCount = await page.getByText(/\(empty: a pause\)/).count();
-        await page.getByLabel("Words of beat 1").fill("The heart has four chambers.");
-        assert.equal(await page.getByText(/\(empty: a pause\)/).count(), pauseCount - 1, "a beat with words is no pause");
+        await page.getByLabel("Words of animation 1").fill("The heart has four chambers.");
+        assert.equal(await page.getByText(/\(empty: a pause\)/).count(), pauseCount - 1, "an animation with words is no pause");
       });
 
       test("the start screen plans the scenes from a topic, the plan is changed, and the scenes are built", async () => {
@@ -278,8 +278,8 @@ describe("the round 16 experience fixes", () => {
         await openProject(page, folder);
         await showPanel("View");
         await waitForHeader(page, "Hearts of glass");
-        await page.getByRole("button", {name: "The words of this beat"}).click();
-        await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "Words of beat 1",
+        await page.getByRole("button", {name: "The words of this animation"}).click();
+        await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "Words of animation 1",
                                    undefined, {timeout: SEEN_LIMIT_MS});
         await showPanel("View");
         await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "drawn", undefined, {timeout: SEEN_LIMIT_MS});
@@ -396,7 +396,7 @@ describe("the round 16 experience fixes", () => {
           assert.equal((await readTitles()).length, 2);
           assert.equal(await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Words"}).getAttribute("aria-selected"), "true",
                        "the Words part stays open for the new scene");
-          await page.getByLabel("Words of beat 1").waitFor({timeout: SEEN_LIMIT_MS});
+          await page.getByLabel("Words of animation 1").waitFor({timeout: SEEN_LIMIT_MS});
         });
 
         test("a scene is dragged to another place, and Alt with an arrow key moves it", async () => {

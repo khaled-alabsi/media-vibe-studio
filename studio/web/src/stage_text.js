@@ -25,7 +25,7 @@ export function listTextsAt(pageDocument, x, y) {
   return textList;
 }
 
-// Give me the box of the form under `root` that a request names: `request.label` is a box's name ("Words of beat 2"); `request.textList`
+// Give me the box of the form under `root` that a request names: `request.label` is a box's name ("Words of animation 2"); `request.textList`
 // are texts drawn on the stage, and the box is the one whose value is the longest of them (a letter of an animated word is a text too,
 // and a whole word says more). Give null when no box fits.
 export function findFormBox(root, request) {

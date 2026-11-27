@@ -155,8 +155,8 @@ for (const [kindName, options, width] of SIZE_LIST) {
         const folder = `ways-${width}`;
         // the opening card speaks one sentence, put there through the API, as the Words tab would
         const project = await (await context.request.get(`${serverUrl}/api/projects/${folder}`)).json();
-        project.scenes[0].beats[0].words = "Welcome. This is the quick look at the whole video.";
-        project.scenes[0].beats[0].mood = "happy";
+        project.scenes[0].animations[0].words = "Welcome. This is the quick look at the whole video.";
+        project.scenes[0].animations[0].mood = "happy";
         assert.equal((await context.request.put(`${serverUrl}/api/projects/${folder}`, {data: project})).status(), 200);
         await page.reload();
         await page.getByRole("button", {name: "All projects"}).waitFor();
@@ -266,7 +266,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       assert.match(await list.getByLabel("Total length").textContent(), /^Total \d+:\d\d$/);
     });
 
-    test("changes the tool, edits the content and writes a beat, and the view shows it", async () => {
+    test("changes the tool, edits the content and writes an animation, and the view shows it", async () => {
       await showSettings(page, isPhone, "Tool");
       await page.getByRole("button", {name: "Change tool"}).click();
       const picker = page.getByRole("dialog", {name: "Change this scene's tool"});
@@ -276,12 +276,12 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.getByLabel("Name of the slice", {exact: true}).first().fill("Search");
       await page.getByRole("group", {name: "Targets"}).nth(1).getByRole("button", {name: "social"}).click();
       await showSettings(page, isPhone, "Words");
-      await page.getByLabel("Words of beat 2").fill("Search brings more than half of all visits.");
-      await page.getByLabel("Mood of beat 2").selectOption("excited");
+      await page.getByLabel("Words of animation 2").fill("Search brings more than half of all visits.");
+      await page.getByLabel("Mood of animation 2").selectOption("excited");
       await showPanel(page, isPhone, "View");
       const frame = await waitForView(page);
       await frame.getByText("Search", {exact: true}).waitFor();
-      assert.equal(await page.getByText("Beat 1 of 2").count() + await page.getByText("Beat 2 of 2").count(), 1);   // the pie's 2 beats; the old tool's empty third beat is dropped
+      assert.equal(await page.getByText("Animation 1 of 2").count() + await page.getByText("Animation 2 of 2").count(), 1);   // the pie's 2 animations; the old tool's empty third animation is dropped
     });
 
     test("sets the avatar to a small circle in a corner, and offers no box defect", async () => {
@@ -450,7 +450,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.getByRole("button", {name: "The avatar"}).click();
       assert.equal((await readChosenPart(page)).trim(), "Avatar");
       await showPanel(page, isPhone, "View");
-      await page.getByRole("button", {name: "The words of this beat"}).click();
+      await page.getByRole("button", {name: "The words of this animation"}).click();
       assert.equal((await readChosenPart(page)).trim(), "Words");
       await showPanel(page, isPhone, "View");
       await page.getByRole("button", {name: /^The drawing/}).click();
@@ -468,10 +468,12 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
         ? route.fulfill({status: 500, contentType: "application/json", body: JSON.stringify({error: "the disk is full"})})
         : route.fallback()));
       await page.getByLabel("Project name").fill(`Heart ${screenName} (not saved)`);
+      await page.getByLabel("Project name").press("Enter");          // the name is saved when Enter is pressed or the box is left
       await page.getByRole("alert").filter({hasText: "Not saved: the disk is full"}).waitFor();
       await page.unroute(/\/api\/projects\/[^/]+$/);
       const saved = waitForSave(page, `"name":"Heart ${screenName}"`);
       await page.getByLabel("Project name").fill(`Heart ${screenName}`);
+      await page.getByLabel("Project name").press("Enter");
       await saved;
       await page.getByRole("alert").filter({hasText: "Not saved"}).waitFor({state: "hidden"});
     });
@@ -501,6 +503,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
         await saraPage.getByText("by admin", {exact: true}).waitFor();
         const saved = waitForSave(saraPage, `, by Sara`);
         await saraPage.getByLabel("Project name").fill(`Heart ${screenName}, by Sara`);
+        await saraPage.getByLabel("Project name").press("Enter");
         await saved;
       } finally {
         await saraContext.close();
@@ -650,6 +653,7 @@ describe("the studio under a base path, as a reverse proxy serves it", () => {
       assert.equal(await frame.locator(".d2v-header").textContent(), "Prefix check");
       const saved = waitForSave(page, "Prefix check, edited");
       await page.getByLabel("Project name").fill("Prefix check, edited");
+      await page.getByLabel("Project name").press("Enter");
       await saved;
       await page.reload();
       await page.getByRole("button", {name: "All projects"}).waitFor();

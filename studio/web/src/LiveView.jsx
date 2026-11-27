@@ -1,10 +1,10 @@
-// The live view, the stage in the middle: the tool's own page shows the scene at the chosen beat, at the video's real size
+// The live view, the stage in the middle: the tool's own page shows the scene at the chosen animation, at the video's real size
 // scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
-// for it. Under the stage: the words of the beat, Play and Play all with the time, and the timeline of the whole project.
+// for it. Under the stage: the words of the animation, Play and Play all with the time, and the timeline of the whole project.
 import {useEffect, useRef, useState} from "react";
 import {ActionIcon, Button, Text, UnstyledButton} from "@mantine/core";
 import {addBasePath, findBasePath} from "./base_path.js";
-import {BEAT_GAP_SECONDS} from "./project_model.js";
+import {ANIMATION_GAP_SECONDS} from "./project_model.js";
 import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
@@ -45,10 +45,10 @@ export function placeAvatar(avatar, resolution) {
   return {left: isRight ? frameWidth - size - margin : margin, top: isBottom ? frameHeight - size - margin : margin, size};
 }
 
-// Give me the second to show a beat at: its end, when everything its actions do has happened.
-export function findBeatSecond(timing, beatIndex) {
-  const beat = timing && timing.beats[beatIndex];
-  return beat ? beat.end : 0;
+// Give me the second to show an animation at: its end, when everything its actions do has happened.
+export function findAnimationSecond(timing, animationIndex) {
+  const animation = timing && timing.animations[animationIndex];
+  return animation ? animation.end : 0;
 }
 
 function waitForPageKit(frameWindow) {
@@ -85,7 +85,7 @@ function PlayTime({timeline, sceneIndex}) {
 // the editor keeps it so the scene's Problems list shows it too, and `onPageProblem(message)` hands it the page's own words.
 // `entry` is the scene's tool: its form's words say what is wrong with the content while the scene cannot be built.
 // `playToken` is "" while nothing plays all scenes in a row; a new token (one for each scene of the row) starts this scene's play when it is drawn.
-export function LiveView({project, scene, entry, preview, isBuilding, beatIndex, onBeatIndex, component, onComponent,
+export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
                           onEditWords, onEditText, isExample, onMoveScene}) {
@@ -154,7 +154,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
       wasDrawnHiddenRef.current = isHidden;
       await kit.loadScene(addBasePath(timeline, findBasePath(document.baseURI)), shown.style);
       kitRef.current = kit;
-      kit.seek(findBeatSecond(timing, beatIndex));
+      kit.seek(findAnimationSecond(timing, animationIndex));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setLastGood(shown);
@@ -179,19 +179,19 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
     }
   }, [pageProblem, isDrawnNewest]);
 
-  // 3. Another beat chosen: the page seeks to it, and the playhead stands at its end.
+  // 3. Another animation chosen: the page seeks to it, and the playhead stands at its end.
   useEffect(() => {
     if (kitRef.current && loadedKey === pageKey && !isPlaying) {
-      kitRef.current.seek(findBeatSecond(timing, beatIndex));
+      kitRef.current.seek(findAnimationSecond(timing, animationIndex));
     }
-  }, [beatIndex, loadedKey]);
+  }, [animationIndex, loadedKey]);
   useEffect(() => {
     if (!isPlaying) {
-      setPlayhead(findBeatSecond(timing, beatIndex));
+      setPlayhead(findAnimationSecond(timing, animationIndex));
     }
-  }, [beatIndex, pageKey, isPlaying]);
+  }, [animationIndex, pageKey, isPlaying]);
 
-  // 4. Play runs the scene with the beats' timing, from the start; at its end a play of all scenes goes on to the next.
+  // 4. Play runs the scene with the animations' timing, from the start; at its end a play of all scenes goes on to the next.
   const play = () => {
     if (!kitRef.current || !timeline) {
       return;
@@ -202,9 +202,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
       const second = (performance.now() - startedAt) / 1000;
       kitRef.current.seek(Math.min(second, timeline.duration));
       setPlayhead(Math.min(second, timeline.duration));
-      const beatNow = timing.beats.findIndex((beat) => second <= beat.end + BEAT_GAP_SECONDS);
-      if (beatNow >= 0 && beatNow !== beatIndex) {
-        onBeatIndex(beatNow);
+      const animationNow = timing.animations.findIndex((animation) => second <= animation.end + ANIMATION_GAP_SECONDS);
+      if (animationNow >= 0 && animationNow !== animationIndex) {
+        onAnimationIndex(animationNow);
       }
       if (second < timeline.duration) {
         playRef.current = requestAnimationFrame(step);
@@ -331,13 +331,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
 
   const avatarBox = placeAvatar(scene.avatar, project.resolution);
   const firstFinding = preview && !preview.timeline && preview.findings[0];
-  const problemText = firstFinding ? ((entry && sayFormProblem(entry, scene.data, firstFinding, scene.beats)) || sayCheckerSentence(entry, firstFinding)) : "";
+  const problemText = firstFinding ? ((entry && sayFormProblem(entry, scene.data, firstFinding, scene.animations)) || sayCheckerSentence(entry, firstFinding)) : "";
   // The tool's page that cannot draw an action's typed target says so in its own words ("object: 'x' in layer_stack ..."): when the form finds
-  // that the action names a value the content does not hold, the live view says it by the action and its beat, as the Problems list does.
+  // that the action names a value the content does not hold, the live view says it by the action and its animation, as the Problems list does.
   const firstMissing = pageProblem && entry ? findMissingTargets(entry, scene)[0] : undefined;
   const pageProblemText = firstMissing ? sayMissingTarget(firstMissing).headline : pageProblem && pageProblem.detail;
-  const beatCount = scene.beats.length;
-  const beatWords = (scene.beats[beatIndex] || {}).words;
+  const animationCount = scene.animations.length;
+  const animationWords = (scene.animations[animationIndex] || {}).words;
   const avatarClass = component === "avatar" ? "avatar chosen" : "avatar";
   const wholeTimeline = buildTimeline(project, timingList);
   const drawnFrame = drawnFrameRef.current;
@@ -411,10 +411,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
                     onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
       </div>
       <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
-                      aria-label="The words of this beat" onClick={() => onEditWords(beatIndex)}>
-        {beatWords || <Text span c="dimmed">No words yet: tap to write what the voice says</Text>}
+                      aria-label="The words of this animation" onClick={() => onEditWords(animationIndex)}>
+        {animationWords || <Text span c="dimmed">No words yet: tap to write what the voice says</Text>}
       </UnstyledButton>
-      <div className="beat-bar">
+      <div className="animation-bar">
         <Button size="compact-md" variant="default" leftSection={<Icon name={isPlaying ? "stop" : "play"} />} onClick={isPlaying ? stop : play}
                 disabled={!timeline}>
           {isPlaying ? "Stop" : "Play"}
@@ -424,10 +424,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
           {isPlayingAll ? "Stop all" : "Play all"}
         </Button>
         <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />
-        <Text className="beat-count" size="sm">Beat {beatIndex + 1} of {beatCount}</Text>
+        <Text className="animation-count" size="sm">Animation {animationIndex + 1} of {animationCount}</Text>
       </div>
-      <Timeline project={project} timeline={wholeTimeline} selectedIndex={sceneIndex} beatIndex={beatIndex} isPlaying={isPlaying}
-                onSeek={(sceneNumber, beatNumber) => { if (isPlaying) { stop(); } onSeek(sceneNumber, beatNumber); }}
+      <Timeline project={project} timeline={wholeTimeline} selectedIndex={sceneIndex} animationIndex={animationIndex} isPlaying={isPlaying}
+                onSeek={(sceneNumber, animationNumber) => { if (isPlaying) { stop(); } onSeek(sceneNumber, animationNumber); }}
                 onMoveScene={onMoveScene} />
     </section>
   );

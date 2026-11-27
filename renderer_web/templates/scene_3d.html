@@ -28,8 +28,8 @@
   // A 3D scene: a place, objects, people with ready-made moves, a camera that frames whom each shot names, and a light.
   // data: {place, light?, people: [{id, model, name?, x, z, facing?, visible?}],
   //        objects?: [{id, model, label?, x, z, facing?, visible?}],
-  //        moves?: [{who, beat, do, start?, to?: [x, z], facing?, toward?}],
-  //        shots?: [{beat, start?, on?: [ids], size?: "wide" | "medium" | "close", side?: "front" | "left" | "right"}]}
+  //        moves?: [{who, animation, do, start?, to?: [x, z], facing?, toward?}],
+  //        shots?: [{animation, start?, on?: [ids], size?: "wide" | "medium" | "close", side?: "front" | "left" | "right"}]}
   // events: show (person and object ids appear: seconds? how long one grows, 0.4; step? the gap between two, 0),
   //         highlight (a ring glows under each: seconds? how long it takes to light, and the one before to go dark, 0.3)
   // The models, moves, places and lights are named in ../../assets/models-3d/catalog.json. Every frame is computed from
@@ -283,17 +283,17 @@
     const catalog = await new THREE.FileLoader().setResponseType("json").loadAsync(MODELS_DIR + "catalog.json");
     const css = getComputedStyle(document.documentElement);
     const accent = new THREE.Color(css.getPropertyValue("--accent").trim() || "#38bdf8");
-    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
-    const beatOf = (beatIndex) => {
-      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
-      if (!beat) {
-        throw new Error(`a move or a shot names beat ${beatIndex}, which the timeline does not have`);
+    const sceneEnd = Math.max(...timeline.animations.map((animation) => animation.end));
+    const animationOf = (animationIndex) => {
+      const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
+      if (!animation) {
+        throw new Error(`a move or a shot names animation ${animationIndex}, which the timeline does not have`);
       }
-      return beat;
+      return animation;
     };
     const findStepStart = (step) => {
-      const beat = beatOf(step.beat);
-      return beat.start + (step.start ?? 0) * (beat.end - beat.start);
+      const animation = animationOf(step.animation);
+      return animation.start + (step.start ?? 0) * (animation.end - animation.start);
     };
 
     // 1. Renderer, light preset and camera, all at the frame's own size.
@@ -368,13 +368,13 @@
       }
     }
     const moveList = (data.moves || []).map((move) => ({...move, start: findStepStart(move),
-                                                         beatEnd: beatOf(move.beat).end}))
+                                                         animationEnd: animationOf(move.animation).end}))
                                        .sort((first, second) => first.start - second.start);
     const moveStepsOf = (id) => {
       const ownList = moveList.filter((move) => move.who === id);
-      // a travelling step ends where its beat ends, or sooner when the next step of the same person starts first
+      // a travelling step ends where its animation ends, or sooner when the next step of the same person starts first
       return ownList.map((move, index) => ({...move,
-                                            travelEnd: Math.min(move.beatEnd, ownList[index + 1]?.start ?? Infinity)}));
+                                            travelEnd: Math.min(move.animationEnd, ownList[index + 1]?.start ?? Infinity)}));
     };
 
     // 4. The people and objects, each in a grower group placed every frame.
@@ -455,8 +455,8 @@
       thing.labelLift = thing.entry.height + NAME_GAP_METRES - thing.head.getWorldPosition(new THREE.Vector3()).y;
     }
 
-    // 6. The shots: whom each frames, how close, from which side, from its beat on.
-    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{beat: timeline.beats[0].index}])
+    // 6. The shots: whom each frames, how close, from which side, from its animation on.
+    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{animation: timeline.animations[0].index}])
       .map((shot) => ({...shot, start: findStepStart(shot)}))
       .sort((first, second) => first.start - second.start);
     shotList[0].start = Math.min(shotList[0].start, 0);       // the first shot holds from the scene's start

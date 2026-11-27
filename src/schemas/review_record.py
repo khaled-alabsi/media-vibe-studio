@@ -1,4 +1,4 @@
-"""What the vision reviewer returns about one scene's keyframes: the visual faults it sees, by beat."""
+"""What the vision reviewer returns about one scene's keyframes: the visual faults it sees, by animation."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class ReviewIssue(BaseModel):
-    beat: int = Field(description="the beat number the message names before the still the fault is seen in")
+    animation: int = Field(description="the animation number the message names before the still the fault is seen in")
     kind: Literal["overlap", "cut_off", "unreadable", "empty", "mismatch", "clutter", "generic", "other"]
     severity: Literal["minor", "major"] = Field(description="major: a viewer cannot follow the picture")
     detail: str = Field(description="what is wrong and where on the frame, one sentence")

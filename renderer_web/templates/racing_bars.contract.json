@@ -44,14 +44,14 @@
     "show": {"targets": "none", "does": "the bars of the first period appear"},
     "play": {"targets": "[from period label, to period label], or none for the current period to the last", "target_kinds": [],
              "target_slots": [{"title": "From period", "ids": "period", "optional": "Current period"}, {"title": "To period", "ids": "period", "optional": "Last period"}],
-             "target_hint": "Two period names, or none for the current period to the last", "does": "the periods run by over the beat; bars grow, shrink and change places"},
+             "target_hint": "Two period names, or none for the current period to the last", "does": "the periods run by over the animation; bars grow, shrink and change places"},
     "highlight": {"targets": "item ids", "target_ids": "item", "does": "lights the named bars; the ones lit before go back"}
   },
   "example": {
     "data": {"items": [{"id": "a", "name": "Apples"}, {"id": "b", "name": "Bananas"}],
              "periods": [{"label": 2000, "values": {"a": 5, "b": 3}}, {"label": 2020, "values": {"a": 4, "b": 9}}],
              "unit": " t"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "play"},
-               {"beat": 3, "action": "highlight", "targets": ["b"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "play"},
+               {"animation": 3, "action": "highlight", "targets": ["b"]}]
   }
 }

@@ -1,34 +1,34 @@
-// The timeline's numbers: every scene of the project laid end to end, each with its beats, all in seconds. A scene the live
-// view has built uses d2v's beat timing; one not built yet uses the page's own estimate of the voice's pace.
-import {BEAT_GAP_SECONDS, EMPTY_BEAT_SECONDS, estimateBeatSeconds} from "./project_model.js";
+// The timeline's numbers: every scene of the project laid end to end, each with its animations, all in seconds. A scene the live
+// view has built uses d2v's animation timing; one not built yet uses the page's own estimate of the voice's pace.
+import {ANIMATION_GAP_SECONDS, EMPTY_ANIMATION_SECONDS, estimateAnimationSeconds} from "./project_model.js";
 
 // What a dragged scene card or timeline title carries. It is no "text/plain" on purpose: a drop of plain text on a box
 // would write the scene's number into the box.
 export const SCENE_DRAG_TYPE = "application/x-mvs-scene";
 
-// Give me one scene's beats as [{index, start, seconds}], each beat's seconds including the pause after it.
-export function listSceneBeats(scene, timing) {
-  if (scene.beats.length === 0) {
-    return [{index: 0, start: 0, seconds: EMPTY_BEAT_SECONDS}];
+// Give me one scene's animations as [{index, start, seconds}], each animation's seconds including the pause after it.
+export function listSceneAnimations(scene, timing) {
+  if (scene.animations.length === 0) {
+    return [{index: 0, start: 0, seconds: EMPTY_ANIMATION_SECONDS}];
   }
-  const beatList = [];
+  const animationList = [];
   let start = 0;
-  scene.beats.forEach((beat, index) => {
-    const timed = timing && timing.beats[index];
-    const length = timed ? timed.end - timed.start : estimateBeatSeconds(beat);
-    beatList.push({index, start, seconds: length + BEAT_GAP_SECONDS});
-    start += length + BEAT_GAP_SECONDS;
+  scene.animations.forEach((animation, index) => {
+    const timed = timing && timing.animations[index];
+    const length = timed ? timed.end - timed.start : estimateAnimationSeconds(animation);
+    animationList.push({index, start, seconds: length + ANIMATION_GAP_SECONDS});
+    start += length + ANIMATION_GAP_SECONDS;
   });
-  return beatList;
+  return animationList;
 }
 
-// Give me the whole timeline: {total, sceneList: [{index, start, seconds, beatList}]}. `timingList` holds each scene's d2v timing or null.
+// Give me the whole timeline: {total, sceneList: [{index, start, seconds, animationList}]}. `timingList` holds each scene's d2v timing or null.
 export function buildTimeline(project, timingList) {
   let start = 0;
   const sceneList = project.scenes.map((scene, index) => {
-    const beatList = listSceneBeats(scene, timingList[index]);
-    const seconds = beatList.reduce((sum, beat) => sum + beat.seconds, 0);
-    const placed = {index, start, seconds, beatList};
+    const animationList = listSceneAnimations(scene, timingList[index]);
+    const seconds = animationList.reduce((sum, animation) => sum + animation.seconds, 0);
+    const placed = {index, start, seconds, animationList};
     start += seconds;
     return placed;
   });
@@ -59,14 +59,14 @@ export function listRulerMarks(total, pixelsPerSecond) {
   return markList;
 }
 
-// Give me the place a second of the whole video falls on, as {sceneIndex, beatIndex}: the beat that is playing at that second. A
-// second before the start is the first beat and one past the end is the last beat.
+// Give me the place a second of the whole video falls on, as {sceneIndex, animationIndex}: the animation that is playing at that second. A
+// second before the start is the first animation and one past the end is the last animation.
 export function findPlaceAtSecond(timeline, second) {
   const lastScene = timeline.sceneList[timeline.sceneList.length - 1];
   const scene = timeline.sceneList.find((one) => second < one.start + one.seconds) || lastScene;
   const secondInScene = second - scene.start;
-  const beat = scene.beatList.find((one) => secondInScene < one.start + one.seconds) || scene.beatList[scene.beatList.length - 1];
-  return {sceneIndex: scene.index, beatIndex: beat.index};
+  const animation = scene.animationList.find((one) => secondInScene < one.start + one.seconds) || scene.animationList[scene.animationList.length - 1];
+  return {sceneIndex: scene.index, animationIndex: animation.index};
 }
 
 // Give me the place a dragged scene lands at, as the index it ends up with: `dropAt` is {index, isAfter}, the scene the pointer is
@@ -83,9 +83,9 @@ export function findDropLineFraction(timeline, dropAt) {
   return (scene.start + (dropAt.isAfter ? scene.seconds : 0)) / timeline.total;
 }
 
-// Give me the beat after (+1) or before (-1) a place in the whole timeline, as {sceneIndex, beatIndex}, or null past either end.
-export function stepBeat(timeline, sceneIndex, beatIndex, direction) {
-  const flatList = timeline.sceneList.flatMap((scene) => scene.beatList.map((beat) => ({sceneIndex: scene.index, beatIndex: beat.index})));
-  const at = flatList.findIndex((place) => place.sceneIndex === sceneIndex && place.beatIndex === beatIndex);
+// Give me the animation after (+1) or before (-1) a place in the whole timeline, as {sceneIndex, animationIndex}, or null past either end.
+export function stepAnimation(timeline, sceneIndex, animationIndex, direction) {
+  const flatList = timeline.sceneList.flatMap((scene) => scene.animationList.map((animation) => ({sceneIndex: scene.index, animationIndex: animation.index})));
+  const at = flatList.findIndex((place) => place.sceneIndex === sceneIndex && place.animationIndex === animationIndex);
   return flatList[at + direction] || null;
 }

@@ -672,7 +672,7 @@ def test_an_object_half_outside_the_frame_is_refused_though_its_centre_is_inside
     # Defect: a 260-wide backpack stood at x 1850, its centre inside the frame and half its picture outside.
     from services import web_template_contract_service
     data = {"objects": [{"id": "tom", "src": "icon:backpack", "width": 260, "height": 300, "x": 1850, "y": 600}],
-            "moves": [{"object": "tom", "beat": 1, "kind": "hop", "from": [-200, 600], "to": [1700, 600]}]}
+            "moves": [{"object": "tom", "animation": 1, "kind": "hop", "from": [-200, 600], "to": [1700, 600]}]}
     report = ValidationReport("motion")
     web_template_contract_service.check_motion_frame(data, report)
     harness.check("its start half outside is refused with the range that fits",
@@ -697,7 +697,7 @@ def test_a_tall_motion_scene_with_no_picture_of_a_place_is_refused_defect():
                   and "scene:<place words>" in tall.findings[0].fix, tall.render_summary())
     placed = ValidationReport("motion")
     web_template_contract_service.check_motion_frame(
-        {**data, "sceneries": [{"src": "scene:kitchen counter", "beat": 1}]}, placed, frame=(1080, 1920))
+        {**data, "sceneries": [{"src": "scene:kitchen counter", "animation": 1}]}, placed, frame=(1080, 1920))
     harness.check("a place makes it pass", placed.ok, placed.render_summary())
     wide = ValidationReport("motion")
     web_template_contract_service.check_motion_frame({**data, "objects": [{**data["objects"][0], "x": 900, "y": 500}]}, wide)
@@ -709,13 +709,13 @@ def test_a_move_that_ends_outside_the_frame_is_refused_before_the_render_defect(
     # bounds where a move ends, so the check names the number and the limit before anything is drawn.
     from services import web_template_contract_service
     data = {"objects": [{"id": "t1", "src": "icon:truck", "width": 100, "height": 100, "x": 100, "y": 500}],
-            "moves": [{"object": "t1", "beat": 1, "from": [-300, 500], "to": [2150, 500]}]}
+            "moves": [{"object": "t1", "animation": 1, "from": [-300, 500], "to": [2150, 500]}]}
     report = ValidationReport("motion")
     web_template_contract_service.check_scene("motion", data, [], report)
     details = [finding.detail for finding in report.findings]
     harness.check("the end point past the right edge is named with its limit",
                   any("moves/0/to/0" in detail and "1880" in detail for detail in details), str(details))
-    inside = {**data, "moves": [{"object": "t1", "beat": 1, "from": [-300, 500], "to": [1700, 500]}]}
+    inside = {**data, "moves": [{"object": "t1", "animation": 1, "from": [-300, 500], "to": [1700, 500]}]}
     report = ValidationReport("motion")
     web_template_contract_service.check_scene("motion", inside, [], report)
     harness.check("a move that starts outside and ends inside passes", report.ok, str(report.findings))
@@ -725,7 +725,7 @@ def test_a_title_can_stand_over_a_photo_and_stays_plain_when_none_comes():
     _use_fake(RESULTS)
     spec = VisualSpec.model_validate({"template": "title", "header": "Intro",
                                       "title_card": {"title": "Espresso", "picture_query": "espresso machine"},
-                                      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
+                                      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
     report = ValidationReport("title")
     data, _ = template_data_service.build_template_data(spec, 1, report, {})
     harness.check("the photo and its credit are in the title's data",
@@ -748,7 +748,7 @@ def test_a_title_whose_photo_search_did_not_answer_is_sent_again_defect():
     # in the console. Fix: refused as PICTURE_SEARCH_FAILED, as every other photo is, so the same answer is sent again.
     spec = VisualSpec.model_validate({"template": "title", "header": "Intro",
                                       "title_card": {"title": "Handshake", "picture_query": "two hands shaking"},
-                                      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
+                                      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
     real_find = image_search_service.find_picture
     image_search_service.find_picture = _fail_search
     try:
@@ -826,7 +826,7 @@ def test_a_photo_search_that_is_down_falls_through_to_the_other_source_defect():
                                          license_code="cc-by-sa-4.0", categories="Handshakes")]
     spec = VisualSpec.model_validate({"template": "title", "header": "Intro",
                                       "title_card": {"title": "Handshake", "picture_query": "two hands shaking"},
-                                      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
+                                      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
     network = _use_fake(results=RESULTS, commons_pages=commons_pages)
 
     def answer_openverse_with_504(url: str) -> bytes:
@@ -880,7 +880,7 @@ def _build_spec(points: int) -> VisualSpec:
         "picture": {"query": "espresso machine",
                     "points": [{"id": f"p{n}", "text": "Hot water is pushed through the coffee"}
                                for n in range(1, points + 1)]},
-        "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["photo"]}]}]})
+        "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["photo"]}]}]})
 
 
 def test_the_scene_data_carries_the_photo_its_credit_and_the_point_ids():
@@ -1174,8 +1174,8 @@ def test_a_screen_prints_its_own_words_in_the_video_s_language_defect():
                 "web_data": {"objects": [{"id": "bill", "width": 300, "height": 370, "x": 900, "y": 500,
                                           "src": 'screen:receipt {"title": "Bescheid", "lines": [{"item": "Steuer", '
                                                  '"amount": "1"}], "total": "1 EUR"}'}]},
-                "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["bill"]}]}]}
-        scene = {"slug": "s01-bill", "duration": 2.0, "beats": [{"index": 1, "start": 0.0, "end": 2.0}]}
+                "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["bill"]}]}]}
+        scene = {"slug": "s01-bill", "duration": 2.0, "animations": [{"index": 1, "start": 0.0, "end": 2.0}]}
         plan = ScenePlanRequest(template="motion", cast_dict={}, on_screen_dict={1: []}, language="de")
         timeline, compiled = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene,
                                                                        (1920, 1080), 30, plan=plan)
@@ -1300,7 +1300,7 @@ def test_a_sign_up_screen_is_drawn_and_never_searched_as_a_photo_defect():
         spec = VisualSpec.model_validate({"template": "title", "header": "Intro",
                                           "title_card": {"title": "Is your name taken?",
                                                          "picture_query": "smartphone sign up screen"},
-                                          "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
+                                          "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
         title_report = ValidationReport("title")
         template_data_service.build_template_data(spec, 1, title_report, {})
         harness.check("a title over a sign-up screen's photo is refused, pointing at `screen:signup`",

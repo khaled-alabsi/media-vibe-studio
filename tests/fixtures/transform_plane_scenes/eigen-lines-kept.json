@@ -1,7 +1,7 @@
 {
  "scene": "eigen-lines-kept",
  "title": "A matrix that is not symmetric: the arrows on the lit lines stay on them",
- "beats": [3, 3.4, 4.4, 3.6, 3.6],
+ "animations": [3, 3.4, 4.4, 3.6, 3.6],
  "data": {
   "dimension": "2d",
   "range": 4,
@@ -10,11 +10,11 @@
   "look": {"grid_colour": "muted", "show_faint_grid": false}
  },
  "events": [
-  {"beat": 1, "action": "show", "targets": ["fan"]},
-  {"beat": 2, "action": "eigen", "targets": ["next"]},
-  {"beat": 2, "action": "eigenvalues"},
-  {"beat": 3, "action": "matrix", "targets": [2, 1, 0, 1], "text": "Apply the matrix A"},
-  {"beat": 4, "action": "equation", "targets": ["numbers"]},
-  {"beat": 5, "action": "undo"}
+  {"animation": 1, "action": "show", "targets": ["fan"]},
+  {"animation": 2, "action": "eigen", "targets": ["next"]},
+  {"animation": 2, "action": "eigenvalues"},
+  {"animation": 3, "action": "matrix", "targets": [2, 1, 0, 1], "text": "Apply the matrix A"},
+  {"animation": 4, "action": "equation", "targets": ["numbers"]},
+  {"animation": 5, "action": "undo"}
  ]
 }

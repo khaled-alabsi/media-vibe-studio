@@ -63,7 +63,7 @@
   //         up         targets: [packet text] the packet comes up the (right) stack from the bottom, losing them
   //                    [packet text, layer id] it stops at that layer; the next up of the same text goes on
   //         send       targets: [packet text] pair only: down the left stack, along the wire, up the right one
-  //                    (down, up and send take the beat's own length: a packet's journey fills it, so they have no seconds)
+  //                    (down, up and send take the animation's own length: a packet's journey fills it, so they have no seconds)
   // A packet stays where it stopped until the next down, up or send; that one moves it on when it carries the same
   // text and goes on the same way (an up after a down that reached the bottom goes on too, along the wire in a pair),
   // and otherwise the old packet fades and a new one starts.

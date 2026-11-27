@@ -63,6 +63,6 @@
                         {"id": "nyc", "label": "New York", "lon": -74.0, "lat": 40.71}],
              "routes": [{"id": "atlantic", "from": "fra", "to": "nyc"}],
              "shades": [{"country": "Germany", "style": "primary"}]},
-    "events": [{"beat": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"beat": 2, "action": "route", "targets": ["atlantic"]}]
+    "events": [{"animation": 1, "action": "mark", "targets": ["fra", "nyc"]}, {"animation": 2, "action": "route", "targets": ["atlantic"]}]
   }
 }

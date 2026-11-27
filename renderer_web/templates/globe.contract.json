@@ -23,20 +23,20 @@
   },
   "ids": {"place": "places[].id", "arc": "arcs[].id"},
   "actions": {
-    "turn": {"targets": "one place id", "target_ids": "place", "max_targets": 1, "does": "the globe turns to face that place over the beat",
-             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 2.5, "hint": "Left empty it fits the beat, at most 2.5 seconds"}}},
+    "turn": {"targets": "one place id", "target_ids": "place", "max_targets": 1, "does": "the globe turns to face that place over the animation",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 2.5, "hint": "Left empty it fits the animation, at most 2.5 seconds"}}},
     "mark": {"targets": "place ids", "target_ids": "place", "does": "pins appear (a pin on the far side shows when it turns into view)",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4},
                               "step": {"title": "Gap between the pins", "type": "number", "minimum": 0, "maximum": 2, "default": 0.25}}},
     "arc": {"targets": "one arc id", "target_ids": "arc", "max_targets": 1, "does": "an arc rises from one place and lands on the other, a dot riding it",
-            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 2.2, "hint": "Left empty it fits the beat, at most 2.2 seconds"}}}
+            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 2.2, "hint": "Left empty it fits the animation, at most 2.2 seconds"}}}
   },
   "example": {
     "data": {"start_lon": 10, "start_lat": 40,
              "places": [{"id": "fra", "label": "Frankfurt", "lon": 8.68, "lat": 50.11},
                         {"id": "tyo", "label": "Tokyo", "lon": 139.69, "lat": 35.69}],
              "arcs": [{"id": "flight", "from": "fra", "to": "tyo"}]},
-    "events": [{"beat": 1, "action": "mark", "targets": ["fra", "tyo"]}, {"beat": 2, "action": "turn", "targets": ["tyo"]},
-               {"beat": 2, "action": "arc", "targets": ["flight"]}]
+    "events": [{"animation": 1, "action": "mark", "targets": ["fra", "tyo"]}, {"animation": 2, "action": "turn", "targets": ["tyo"]},
+               {"animation": 2, "action": "arc", "targets": ["flight"]}]
   }
 }

@@ -146,9 +146,9 @@ clips today).
    please a reviewer. Judge only what a viewer cannot read or see (a ring through a formula, text over a face, an
    empty card), report it as the reviewer's issue, and fix it only through the edits a refused scene's request asks for
    (the scene designer's request for a scene the checks or the reviewer refused names that scene's findings; edit the
-   spec only where they point, and never change a word of the narration or add, remove or move a scene or a beat). An
+   spec only where they point, and never change a word of the narration or add, remove or move a scene or an animation). An
    introduction and a summary he did not build are not added: the outline check that asks for them and the script check
-   that asks an introduction for four beats do not apply to such a run (every other run keeps them). Start it the same
+   that asks an introduction for four animations do not apply to such a run (every other run keeps them). Start it the same
    way: `--profile harness --request <the exported folder> --output output/<name>.mp4`.
 
    **What the run makes.** A run makes one of four kinds:
@@ -156,9 +156,9 @@ clips today).
    | Kind | What comes out | `--output` ends in |
    |---|---|---|
    | `video` (the default) | the narrated video, 4 to 12 scenes | `.mp4` |
-   | `silent` | the same scenes with no voice; each beat's text burned on the picture as a caption, none with `--no-captions`; an `.srt` beside it either way | `.mp4` |
+   | `silent` | the same scenes with no voice; each animation's text burned on the picture as a caption, none with `--no-captions`; an `.srt` beside it either way | `.mp4` |
    | `animation` | one scene's motion, no voice, 12 s unless `--duration` says otherwise | `.mp4` or `.gif` (looping) |
-   | `image` | one scene, saved as one 1920 x 1080 PNG at the moment its last beat settles | `.png` |
+   | `image` | one scene, saved as one 1920 x 1080 PNG at the moment its last animation settles | `.png` |
 
    Pass the kind the user asked for with `--kind video|silent|animation|image`. Without `--kind`, d2v chooses it in
    this order: the ending of `--output` (`.png` is an image, `.gif` an animation), then the topic's words ("animation",
@@ -169,7 +169,7 @@ clips today).
    and why, before any request: `kind    : image (from the ending .png)`, then `output  :` the file and `folder  :`
    the run folder. A wrong kind seen there is stopped before the first request.
 
-   To plan an image without rendering it, add `--to 4`: the outline, the beats and the director's plan are written,
+   To plan an image without rendering it, add `--to 4`: the outline, the animations and the director's plan are written,
    and nothing is drawn.
 2. **Wait for the first request.** The console prints
    `harness   planner: waiting for the answer to .../.harness/request.md`. Read that file whole. After the first
@@ -181,15 +181,15 @@ clips today).
    |---|---|---|
    | "You write the book a short educational video is made from" | author | the whole content a video is made from (only a project made step by step asks it) |
    | "You plan a short narrated educational video" | planner | the outline: scenes with goals and lengths, and the presenter's face (its voice speaks the narration) |
-   | "You write the narration of a short educational video" | scriptwriter | every scene's beats and cues |
+   | "You write the narration of a short educational video" | scriptwriter | every scene's animations and cues |
    | "You check the narration of a short educational video" | fact critic | wrong facts and unclear or missing steps (a major one sends the script back with the minor ones beside it; minor ones alone send nothing back) |
-   | "You plan the pictures of a whole narrated educational video" | director | the cast, a template per scene, a shot per beat |
+   | "You plan the pictures of a whole narrated educational video" | director | the cast, a template per scene, a shot per animation |
    | "You cast the pictures of a short educational video" | casting | per picture `keep` or `recast`, a one-line critique and, for a recast, a new look, by looking at each picture |
    | "You design the picture of ONE scene" | scene designer | one scene's visual spec |
-   | "You repair the picture of ONE scene" | enhancer | small edits to the refused spec, by beat and line number |
+   | "You repair the picture of ONE scene" | enhancer | small edits to the refused spec, by animation and line number |
    | "You write what an image model is told to draw" | picture writer | one picture's full description, from the designer's few words and the scene's narration and shots |
    | "You judge the description an image model will draw" | picture critic | `accept`, `revise` with its points, or `refuse` with the reason, judged against the whole video |
-   | "You check the pictures of one scene" | reviewer | issues per beat, by looking at the stills |
+   | "You check the pictures of one scene" | reviewer | issues per animation, by looking at the stills |
    | "You watch the cuts of a finished narrated educational video" | final critic | issues at the cuts between scenes |
 
    **A video made in a style** (the user names one, or the topic is what a style's "Fits:" line names: `news` for a
@@ -205,7 +205,7 @@ clips today).
    concept first, then the style, then the taste the request names; where a taste differs from its style, the taste
    wins. Before you send each answer, go through every bullet of the concept, of your worker's part in the style and
    of the instruction's rules for that worker, one by one, and find the line of your answer that meets it; fix the
-   answer for each bullet with none. **Why:** a script was sent with its result beats only reading the drawing, while
+   answer for each bullet with none. **Why:** a script was sent with its result animations only reading the drawing, while
    the scriptwriter's rule asked for what each result means; the owner had to give the same feedback twice. A teaching
    video gives each new operation its intuition after its first result: what the thing is in the world (a vector is a
    move), what the operation does (one move, then the other), the result in that picture, why the number rule gives
@@ -213,7 +213,7 @@ clips today).
 
    These first sentences are the same for every kind. For a `silent`, `animation` or `image` run, the instruction
    carries one more block after its first paragraph, headed "WHAT THIS RUN MAKES: NOT A NARRATED VIDEO": how this
-   worker's job differs for the kind (one scene and 1 to 3 beats for an image; beat text that is shown as a caption,
+   worker's job differs for the kind (one scene and 1 to 3 animations for an image; animation text that is shown as a caption,
    or never shown at all). Where that block differs from the rest of the instruction, play the worker as the block
    says.
 
@@ -235,7 +235,7 @@ clips today).
    can draw now, here or on a machine of `image.hosts` (another program's model on the GPU); when that photo is
    not found either, d2v itself tries a photo of the title's own words, then draws a backdrop in the video's colours,
    and then shows the title's words from the first frame, so the opening is never an empty page; a diagram takes
-   `set_value`, a value badge on a box that changes beat by beat, and `say`, a speech bubble above a box for one beat;
+   `set_value`, a value badge on a box that changes animation by animation, and `say`, a speech bubble above a box for one animation;
    every template takes `cross_out` (a crossed-out `sequence` message is a lost one: a red X on its arrow, its label
    readable; a `sequence`'s messages share the lifelines' whole height). The template catalogue says the fields: the
    director's request holds the tool index (`agent-context/base/tool-index.md`: the use cases a video
@@ -247,18 +247,18 @@ clips today).
    actions its index line names. The index is written from `agent-context/tool_groups.json` and the contracts by
    `mvs export-schemas`, and the studio's tool picker reads the same JSON file.
    What each worker decides about the pictures, as its instruction teaches it (play each as written):
-   - an intro beat after the title card is written gets the cue "the presenter speaks to the viewer" (never "the
+   - an intro animation after the title card is written gets the cue "the presenter speaks to the viewer" (never "the
      board waits"), and the director gives every shot, the intro's too, `layout: "small"`: the presenter's face stays in its round window;
-   - the planner keeps the intro to its five short beats (about 20 s however long the video), meets the person the
+   - the planner keeps the intro to its five short animations (about 20 s however long the video), meets the person the
      story follows in the intro and its opening picture, shows a myth with everyday examples as a moving scene of them,
      and plans a summary that brings back one thing from each stop; it chooses how to explain by what the topic is
      ("Choosing how to explain" in its instruction): a process gets one scene of the whole process at a high level
      first, then one scene per step in order, then the branches; it gives the agenda about 5 s a stop, and makes every
-     word a newcomer may not know a key term; the scriptwriter's fifth intro beat says what the
+     word a newcomer may not know a key term; the scriptwriter's fifth intro animation says what the
      viewer takes away and never names the stops the agenda names next, and names a person before any "she" or "he";
-     every agenda beat is `excited` and gives its stop a few words of what waits there (never "first, then, then");
+     every agenda animation is `excited` and gives its stop a few words of what waits there (never "first, then, then");
      a word a newcomer may not know ("worker") is explained where it is first said, by what it does, with one example;
-     a beat's `repeat` (1 to 3) has the voice say it that many times with a 1.5 s pause between, and every native line
+     an animation's `repeat` (1 to 3) has the voice say it that many times with a 1.5 s pause between, and every native line
      of a language lesson takes `repeat: 2`; a line in another language than the video's is spoken 4 dB louder;
    - the director puts a counted room ("space for five things") in a `unit_chart` of squares (never `memory`, a
      program's stack frames), the things the words name in it as its `items` by their pictures, `put` in, with `grow`
@@ -266,7 +266,7 @@ clips today).
      on purpose, which frees its places; people strong in one quality and weak in another on a `scatter` with a `note` per named
      person, everyday things and actions in `motion` with their pictures (never a `mind_map`, `cycle` or `venn` of
      words), names a place in every `motion` scene's first shot, shows a time span with a clock and a person who
-     leaves walking out of the door, brings an earlier picture back when the words point at it, gives a beat over
+     leaves walking out of the door, brings an earlier picture back when the words point at it, gives an animation over
      about 8 s two changes, writes every thing the cue names into the shot (the designer never sees the cue), and
      keeps speech bubbles for words a person would say;
    - casting keeps the video in one family (3D things beside 3D people, photos for places, no icons, an
@@ -276,7 +276,7 @@ clips today).
    - the scene designer keeps real sizes against each other (a door taller than a person), stands people on the floor
      and every thing on something, never adds a second door to a room's picture, draws a counted room as that many
      places, keeps one kind of member per diagram, writes the narrator's words on screen, reuses an earlier scene's
-     place, draws every thing the shot or the words name in that beat, gives a beat over about 4 s a change, and never
+     place, draws every thing the shot or the words name in that animation, gives an animation over about 4 s a change, and never
      changes a cast member's `src`; the enhancer changes it only to the one a `CAST_REFUSED` finding names; on a
      picture of a room the designer stands each person's feet on its floor, about four fifths of its door tall, sets
      things on a table, shelf, counter or hook the picture shows (never a bare wall, never a surface under the
@@ -285,18 +285,18 @@ clips today).
      box draw a wide band over a third of the screen), the program lays a box with no arrow under the rest and spreads
      the rows apart until the diagram fills most of the drawing area's height, and the reviewer calls a tall drawing
      under about half the frame's height `other` and `major` (not the opening title); a tall `custom` (Manim) scene
-     spans at least half the height from its first beat (a number line alone is a thin band: the sum to come or its
+     spans at least half the height from its first animation (a number line alone is a thin band: the sum to come or its
      labels go above and below it), keeps an early text clear of later labels, and writes a long sum as two labels one
      under the other, since a label wider than the frame wraps by itself onto the text below;
    - the reviewer refuses a blank opening, things in the air, a person on furniture or with feet above the floor, a
      thing on a bare wall, sizes out of true (a bowl as wide as a chest), an agenda look that does not draw its picture
      (a road trip as a thin line), a room part drawn twice and a practice gap still empty when the voice gives its
-     answer, and words still half written when the last beat the drawing is seen in ends (later beats under a face
+     answer, and words still half written when the last animation the drawing is seen in ends (later animations under a face
      do not count); the final critic calls the same faults major, and judges every still on its own as well as the cuts, is shown the middle of the
      longest scenes (one still each) and told whether a presenter was asked for; the picture critic refuses a
      piece of work drawn as its subject; the fact critic marks a person spoken of before being met, a
      word first said with no explanation of what it does, a process step or branch told before the whole process, and
-     an agenda beat that is not `excited` or only reads its stop's name (each `major`).
+     an agenda animation that is not `excited` or only reads its stop's name (each `major`).
    The looks and timing of a web template are settings its contract lists (every one optional: a setting left out draws what the page always
    drew), and the scene designer sets them for the lesson, so the pictures of one video do not all look alike. Every action that moves
    takes `seconds` (how long it takes) and, where it brings parts in one by one, `step` (the gap between the parts) on its event; every
@@ -377,7 +377,7 @@ clips today).
    list inside a list; 9 numbers in space), `undo` (the last step backwards, writing the inverse; `["all"]` returns to the
    plain grid), `determinant` (the unit square shaded, its area written), `eigen` (the lines that keep their direction
    lit; `["next"]` before a step lights them while the grid moves), `eigenvalues`, `equation` (A v = λ v, then
-   `["numbers"]` for the numbers), `camera` in space. The eigenvector lesson is six beats of 4 seconds or more: show the
+   `["numbers"]` for the numbers), `camera` in space. The eigenvector lesson is six animations of 4 seconds or more: show the
    fan, matrix, eigen, eigenvalues, equation, equation numbers, with `grid_colour` muted and `show_faint_grid` false.
    Its settings: `dimension` `2d` or `3d`, `range`, `speed`, `start_matrix`, `matrix_name`, `text_size`, and a `look` of
    `line_width`, `decimals`, `show_matrix`, `show_basis`, `show_determinant`, `matrix_position` and the colours
@@ -399,12 +399,12 @@ clips today).
    new topic on a cleaned board: the final critic counts that as right, not as a jump), and the planner, director, scriptwriter, scene
    designer and both reviewers carry this in their own instructions. The scene designer's and the enhancer's requests
    carry the board's design notes under "How to design a scene in this template" (from the template's contract
-   `design_notes`, given only when the scene is a chalkboard): play them as part of the instruction. Every beat of a
-   board scene writes, draws an arrow or marks something, so a later scene's beat 1 writes its first new word or
-   sentence; every worked step of a teaching video is its own beat that names a new step begins, said slowly, with a
-   `hold` of about 1.5 s (quiet after its words while the step stays on screen; a beat field, 0 to 3, added to the
-   beat's length and to the script's length estimate), and the fact critic calls two steps in one beat or a step with
-   no hold `unclear_step`, `minor` (the teaching concept says why: a person needs time to take a step in); a `mark` in a packed row is drawn as a chalk underline. d2v lays every scene out from the lesson's whole board, so a word keeps its place and size at every cut, every word and sentence an earlier scene wrote stays on the board even when a later spec leaves it out, and a word or sentence an earlier scene marked is drawn marked from the first frame (no new `mark`, and one given again draws nothing); a practice sentence with a gap (`___ lernen Deutsch`) gets its answered sentence (`Wir lernen Deutsch.`) as a sentence of its own, written at the beat the voice gives the answer; the board is for the lesson's work, never for the introduction: a `chalkboard` video's opening title card stands on its own calm picture (`image_prompt` and `picture_query` as in any video), never written on the board, and its opening picture is never a board, a classroom or a crowded desk; the planner's video `title` names the topic by the field's own term ("Matrix operations", never "Numbers in brackets"), and the final critic calls a made-up title `other`, `major`. Two formulas in one row of the board stand a wide gap apart (more than a word), a row of formulas only (two worked sums) is written up to a third smaller when it is too wide, so the part's matrices keep their size, and with more worked steps than the 4 stages two share a stage; a `mark` on a formula (a matrix) is drawn as a ring or a chalk line under its lowest row, never through it. The `point` event aims the presenter's laser, which never rests on a point (a dot in the middle of a matrix does not say the whole matrix is meant): it goes all the way round a whole thing (a matrix with its brackets, a formula, a drawing, a row, a column or one entry of a matrix) or sweeps to and fro under one line of text (a word, a sentence), chosen by the board from the target; the designer gives `trace` (`underline` or `circle`) only to choose the other way. Write a multiplication as `\times` in a `math` cell, never the letter x; a maths recap writes each step with one worked result copied from the lesson's earlier boards (never an example's numbers), never the bare step names, and the reviewer marks both as minor faults. Slow arrows show which numbers each worked step takes: an arrow's end may be a place in a cell's matrix (`A:row 1`, `B:column 2`, `C:entry 1 2`, `AB:matrix 2 column 1`), an arrow from a row or column to itself is a soft chalk band behind its numbers with a head past the last one (`A:row 1->A:row 1`), an arrow from or to one entry rings that entry first and goes round the matrix's other numbers, and every arrow is drawn at 0.4 of a line's speed, yellow when it points into a matrix; an earlier scene's arrows stay on the board in every later scene by themselves, drawn from the first frame, except one an `erase` event wiped (the chalk fades it in half a second; the designer erases the band a sum no longer uses before drawing the next, and names a band wanted again another way, `B:matrix 1 column 1`); a number an arrow leaves from has no note under it and stands in the row with what it acts on (a scalar `3` beside `\times` and its matrix, its arrow to the entry worked, then on to the result's entry), and an arrow to a whole formula aims at its matrix's numbers, never at the `×` before them; the reviewer calls bands left lit from earlier sums, or an arrow leaving from under a note, `other`, `major`; the scriptwriter cues them ("draws a slow arrow along the first row of A, then down the second column of B") before the sum is written, the designer draws them for a product's entry (row, column, then sum to entry) and an addition (both entries to the result's entry in the same row; when the result stands under the second matrix, from the first matrix's entry to the second's in the same place, since an arrow to a cell on a lower row ends at its top edge), and the reviewer calls a first worked step of an operation with no such arrow, or one at the wrong row, `mismatch`, `major`. The hand writes about 4 letters a second, a formula slower: a sentence written in the scene's last beat keeps to about 20 characters for a 4 s beat, or it is half written when the scene ends; cells too long for their beat are left out of every `write` (on the board from the first frame) and each is marked when the voice names it. A part with spare room shares it evenly above its first stage, between the stages and under the last. A face that fills the tall screen covers it from edge to edge, the clip grown and its sides cut. Each video gets its own board look from its seed, the same crop of the photo on every part (mirrored on every other one), so all scenes show one board; a scene's first still may catch the camera gliding to the next part, which the final critic does not call cut off
+   `design_notes`, given only when the scene is a chalkboard): play them as part of the instruction. Every animation of a
+   board scene writes, draws an arrow or marks something, so a later scene's animation 1 writes its first new word or
+   sentence; every worked step of a teaching video is its own animation that names a new step begins, said slowly, with a
+   `hold` of about 1.5 s (quiet after its words while the step stays on screen; an animation field, 0 to 3, added to the
+   animation's length and to the script's length estimate), and the fact critic calls two steps in one animation or a step with
+   no hold `unclear_step`, `minor` (the teaching concept says why: a person needs time to take a step in); a `mark` in a packed row is drawn as a chalk underline. d2v lays every scene out from the lesson's whole board, so a word keeps its place and size at every cut, every word and sentence an earlier scene wrote stays on the board even when a later spec leaves it out, and a word or sentence an earlier scene marked is drawn marked from the first frame (no new `mark`, and one given again draws nothing); a practice sentence with a gap (`___ lernen Deutsch`) gets its answered sentence (`Wir lernen Deutsch.`) as a sentence of its own, written at the animation the voice gives the answer; the board is for the lesson's work, never for the introduction: a `chalkboard` video's opening title card stands on its own calm picture (`image_prompt` and `picture_query` as in any video), never written on the board, and its opening picture is never a board, a classroom or a crowded desk; the planner's video `title` names the topic by the field's own term ("Matrix operations", never "Numbers in brackets"), and the final critic calls a made-up title `other`, `major`. Two formulas in one row of the board stand a wide gap apart (more than a word), a row of formulas only (two worked sums) is written up to a third smaller when it is too wide, so the part's matrices keep their size, and with more worked steps than the 4 stages two share a stage; a `mark` on a formula (a matrix) is drawn as a ring or a chalk line under its lowest row, never through it. The `point` event aims the presenter's laser, which never rests on a point (a dot in the middle of a matrix does not say the whole matrix is meant): it goes all the way round a whole thing (a matrix with its brackets, a formula, a drawing, a row, a column or one entry of a matrix) or sweeps to and fro under one line of text (a word, a sentence), chosen by the board from the target; the designer gives `trace` (`underline` or `circle`) only to choose the other way. Write a multiplication as `\times` in a `math` cell, never the letter x; a maths recap writes each step with one worked result copied from the lesson's earlier boards (never an example's numbers), never the bare step names, and the reviewer marks both as minor faults. Slow arrows show which numbers each worked step takes: an arrow's end may be a place in a cell's matrix (`A:row 1`, `B:column 2`, `C:entry 1 2`, `AB:matrix 2 column 1`), an arrow from a row or column to itself is a soft chalk band behind its numbers with a head past the last one (`A:row 1->A:row 1`), an arrow from or to one entry rings that entry first and goes round the matrix's other numbers, and every arrow is drawn at 0.4 of a line's speed, yellow when it points into a matrix; an earlier scene's arrows stay on the board in every later scene by themselves, drawn from the first frame, except one an `erase` event wiped (the chalk fades it in half a second; the designer erases the band a sum no longer uses before drawing the next, and names a band wanted again another way, `B:matrix 1 column 1`); a number an arrow leaves from has no note under it and stands in the row with what it acts on (a scalar `3` beside `\times` and its matrix, its arrow to the entry worked, then on to the result's entry), and an arrow to a whole formula aims at its matrix's numbers, never at the `×` before them; the reviewer calls bands left lit from earlier sums, or an arrow leaving from under a note, `other`, `major`; the scriptwriter cues them ("draws a slow arrow along the first row of A, then down the second column of B") before the sum is written, the designer draws them for a product's entry (row, column, then sum to entry) and an addition (both entries to the result's entry in the same row; when the result stands under the second matrix, from the first matrix's entry to the second's in the same place, since an arrow to a cell on a lower row ends at its top edge), and the reviewer calls a first worked step of an operation with no such arrow, or one at the wrong row, `mismatch`, `major`. The hand writes about 4 letters a second, a formula slower: a sentence written in the scene's last animation keeps to about 20 characters for a 4 s animation, or it is half written when the scene ends; cells too long for their animation are left out of every `write` (on the board from the first frame) and each is marked when the voice names it. A part with spare room shares it evenly above its first stage, between the stages and under the last. A face that fills the tall screen covers it from edge to edge, the clip grown and its sides cut. Each video gets its own board look from its seed, the same crop of the photo on every part (mirrored on every other one), so all scenes show one board; a scene's first still may catch the camera gliding to the next part, which the final critic does not call cut off
    (a crop of the photo, mirrored or not, real smudge patches), and the chalk sound is laid by d2v from the strokes the
    page reports (one scratch per stroke that follows the hand's speed along it, which the page reports as the stroke's
    `profile`; two chalk sounds, the second the first pitched a little higher, the colours taking
@@ -412,11 +412,11 @@ clips today).
    right (one screen each, at most 4; every scene of the lesson lists the same ones), each cell and sentence says its
    `part`, `part_titles` gives the heading of each part but the one the scene starts on (that part carries the scene's
    title; a part left out is headed with its name), `starts_on` names the part the scene opens on, and the event `go` with a part name glides the camera there
-   over about 3 s (a `write` on another part makes the same glide by itself; the hand waits for it, so that beat needs at
+   over about 3 s (a `write` on another part makes the same glide by itself; the hand waits for it, so that animation needs at
    least 4 s of speech); at rest the camera drifts a few pixels and breathes very slightly. The hand writes a word at
    about 4.4 letter sizes a second, lines at 560 px a second, an underline 2.2 times quicker, slower in curves, and
-   quicker as a whole (up to 10 times) when a beat is too short for its writing, so a word is never left half written
-   at the beat's end. Each part has its own scale: a part with few words grows them (up to 1.35 times). A full
+   quicker as a whole (up to 10 times) when an animation is too short for its writing, so a word is never left half written
+   at the animation's end. Each part has its own scale: a part with few words grows them (up to 1.35 times). A full
    board shrinks its sentences and gaps first; a taught word stays at least 90 px tall in the 1080 x 1920 frame and the
    largest text on the board. A cell
    may hold a formula, `math` instead of `text`, in a part of LaTeX (`\frac{a + b}{2}`, `x^{2}`, `a_{1}`,
@@ -429,7 +429,7 @@ clips today).
    it, one step a sentence: `chart` names a ready-made kind and its numbers (bar_chart, histogram, pie_chart,
    line_chart, scatter_clusters, regression, classes, number_line, unit_circle, venn, network, triangle, normal_curve,
    vectors, point_3d), and the events write `<id>` (its first step, the axes), then `<id>:2`, `<id>:3` ... each in
-   the beat whose sentence talks about it (`{"kind": "bar_chart", "names": ["Jan", "Feb"], "values": [3, 5]}`: the
+   the animation whose sentence talks about it (`{"kind": "bar_chart", "names": ["Jan", "Feb"], "values": [3, 5]}`: the
    axes, then one bar a step); `plot` draws a diagram no kind covers from its pieces (axes, points, lines, curves,
    bars, circles, arcs, angles, shaded areas, words, cluster rings), each piece with its own `step`; the contract
    lists every kind's steps, and `docs/chalkboard/index.md` shows a picture of each thing the board draws; a sign it
@@ -437,21 +437,21 @@ clips today).
    entries row by row, its other bracket. A scene that teaches a calculation (an equation, a matrix product, fractions)
    is taught on one worked example with real numbers, at every worker: the planner's `goal` names the example, its
    numbers and its result (small, clean ones when the request gives none, the one case where a goal names a worked
-   result), the scriptwriter says each step's numbers aloud, one step per beat, with every step a newcomer would not
+   result), the scriptwriter says each step's numbers aloud, one step per animation, with every step a newcomer would not
    make in their head said too (a half is two quarters, two squared is four, what the letter i counts), and shows a part the method does not use
    where it fits or leaves it out, never "we do not use it", the fact critic marks a calculation whose numbers are never
    said `unclear_step` and `major` and a wrong result `wrong_fact` and `major`, and the scene designer writes each step
-   as a `math` cell of its own with the numbers the beats say, each line about 15 characters at most (the board writes
+   as a `math` cell of its own with the numbers the animations say, each line about 15 characters at most (the board writes
    every cell at the size its widest line fits, so `= 1 + 2 + 3 + 4 = 10` under a sum leaves the sum small: write
    `= 1 + 2 + 3 + 4`, then `= 10`). A `scene_3d` scene stages people from its own 3D cast in a
-   street, park or beach: each person's `moves` name a move per beat (walk, run, wave, jump, nod; a car `drive`s), its
+   street, park or beach: each person's `moves` name a move per animation (walk, run, wave, jump, nod; a car `drive`s), its
    `shots` say whom the camera frames, how close and from which side; its models and moves are only those its entry
    lists (no laugh, cry, dance or talk), and an unknown name is refused. A `hosts` scene is the video's own two hosts,
    Ada (`ada`, female voice) and Milo (`milo`, male voice), in a dark studio: a request for hosts, presenters or Ada and
-   Milo makes the scriptwriter name exactly those two characters and give them every beat, the director cast them as
+   Milo makes the scriptwriter name exactly those two characters and give them every animation, the director cast them as
    `host:ada` and `host:milo` (casting skips them) in `hosts` scenes, and the scene designer give feelings, looks, head
    nods, shots (`two-shot`, `medium`, `close`) and `hologram` events (one show of the entry's list, `from` a host, a
-   short `text`), `hologram_move` and `hologram_off`; the speaker's mouth follows the beat's real voice, and an unknown
+   short `text`), `hologram_move` and `hologram_off`; the speaker's mouth follows the animation's real voice, and an unknown
    host or show is refused by name. A `motion` scene's objects name their look as
    `photo:<2 to 4 plain words>` (d2v searches the photo, cuts its subject out and credits it on screen),
    `make:<1 to 4 plain words>` for a common thing no library holds (d2v has the best image model of
@@ -479,35 +479,35 @@ clips today).
    picture repeated: 3D technologists and office workers in five skin tones (`object:woman technologist dark
    skin`); never a drawn `person:` figure. The libraries hold a river and the sea (`object:river`, `object:sea`) and a
    mountain. It may stand them on photos of real places
-   (`sceneries`, each `scenery:<words>` with the beat it fades in at; one or several, as the scene designer decides;
+   (`sceneries`, each `scenery:<words>` with the animation it fades in at; one or several, as the scene designer decides;
    its request shows every place an earlier `motion` scene stood on by its words and its picture: reuse the words for
    the same room, and stand people on the floor the picture shows, never on furniture;
    a clear, cloudy, stormy or night sky comes from d2v's own scenery library, and a search drops printed postcards and
    photos of another subject), in a `look` (`paper` with people, `sticker` for things on a photo, `clean`), with `appear`
    (a person usually just appears in place), `move` (a person walking, steady pace, no jump; `hop` only for a thing that
-   really jumps, a frog or a ball), `say` (a 2 to 4 word bubble; two people talking each get their own), `think` (a cloud with small circles down to the head, holding 2 to 4 words, a picture `src` such as `object:light bulb`, or both) and `trail` moves (the dotted line grows behind the mover and fades when its beat
+   really jumps, a frog or a ball), `say` (a 2 to 4 word bubble; two people talking each get their own), `think` (a cloud with small circles down to the head, holding 2 to 4 words, a picture `src` such as `object:light bulb`, or both) and `trail` moves (the dotted line grows behind the mover and fades when its animation
    ends). A name sits just under its picture, travels with it, and fades while its thing is inside a bigger thing that
    shows (a drop in the sea); a name standing on another thing's picture where its thing rests (before a move, where a
-   move ends, at a beat's end) is refused as `TEXT_OVERLAP`. No comic props and no reaction stickers: the owner wants no jokes in any video (the `motion`
+   move ends, at an animation's end) is refused as `TEXT_OVERLAP`. No comic props and no reaction stickers: the owner wants no jokes in any video (the `motion`
    entry still lists `props`, an unknown one refused as `PROP_UNKNOWN`). No icon is drawn (a plain dot, arrow, check mark or bell is
    its 3D picture: `object:blue circle`, `object:right arrow`, `object:check mark`, `object:bell`), and a thing moves only when the narration says it goes: no bobbing in
-   place, no spins. Every beat gets an entry in `beats`; its events are spread across the beat's words in the order
-   written, and an event's `at` (0 to below 1, a share of the beat) starts it where its words come. A move ends
+   place, no spins. Every animation gets an entry in `animations`; its events are spread across the animation's words in the order
+   written, and an event's `at` (0 to below 1, a share of the animation) starts it where its words come. A move ends
    inside the frame (x 40 to 1880, y 40 to 1040; in a tall video's 1080 x 1920 scene, x 40 to 1040, y 300 to 1650).
 
    The planner plans the introduction before the scenes: `introduction` holds a `question` to the viewer about
    something from their life (ending in "?"), the everyday `situation` where they meet it, the `topic` (the field and
    the thing by their real names, with the terms the video uses), and a compact `promise` of what the video will
    show; an outline with an intro scene and no such plan is refused as `OUTLINE_INTRO`. The scriptwriter says those
-   four as the intro's first four beats, in whole spoken sentences; an intro of fewer beats is refused as
+   four as the intro's first four animations, in whole spoken sentences; an intro of fewer animations is refused as
    `SCRIPT_INTRO`. Right after the intro comes the agenda, unless the request or its style asks for no roadmap (a
    language lesson), or asks for the whole video in one kind of picture ("written only on a chalkboard"): then the planner plans no agenda scene and no `agenda`, and nothing refuses it. Otherwise the planner groups the body scenes into 3 to 5 stops,
    one per body scene when there are only one or two (`agenda.stops`, each a `label` of at most 24 characters and the `scenes` it covers, every body scene once, in
    order; the summary may close the last stop) and plans a scene of role `agenda` and `visual_kind` `agenda` second,
-   else `OUTLINE_AGENDA`. The scriptwriter gives that scene one short beat per stop ("First ..., then ..., and at the
+   else `OUTLINE_AGENDA`. The scriptwriter gives that scene one short animation per stop ("First ..., then ..., and at the
    end ..."); the director keeps template `agenda` there and nowhere else (`DIRECTION_TEMPLATE`); the scene designer
    chooses a `look` that fits the subject (`game_map`, `metro`, `road_trip`, `puzzle`, `climb`, `board_game`) and
-   lights each stop by its number in its beat, while d2v writes the stop names itself. At the start of each later
+   lights each stop by its number in its animation, while d2v writes the stop names itself. At the start of each later
    stop, d2v's assembly puts a silent 1.8 s return of the same route: the stop just finished gets a check and the
    marker moves on (a tall video gets none: its route strip stays on top). An agenda of only two stops is no route:
    the page draws two big numbered cards, and a tall video gets no route strip. These returns and the 2 s of silence before a spoken video's first word add to its length. A
@@ -552,14 +552,14 @@ clips today).
    a `custom` scene's x range in units (not the catalogue's -6.5 to 6.5); things stand down the frame, at most two
    across. Whether a video, a scene clip or a picture is really tall is read from its pixels, never judged by eye:
    `mvs check-tall FILE` says TALL only when the 9:16 screen's picture fills at least 60% of its height.
-   The scene that sets up the problem shows it from several sides, one beat each. The planner keeps a video a moving picture: at most three word-only scenes
+   The scene that sets up the problem shows it from several sides, one animation each. The planner keeps a video a moving picture: at most three word-only scenes
    (`title`, `bullets`, `number`, `compare`, `table`, `headline`, `kinetic_text`, `text_card`, `chapter`), or the
    outline is refused as `OUTLINE_SLIDES`; a word-only scene is planned only when its words are the point (a quote, a
    definition, code, an equation), and the summary brings back the video's pictures with a word or two each, never
-   bullets. The tall check also fails a frame whose full-screen picture stops before the top or bottom edge. The scriptwriter gives every beat a `mood` (`warm` for a greeting or a thanks, `happy`, `excited`
+   bullets. The tall check also fails a frame whose full-screen picture stops before the top or bottom edge. The scriptwriter gives every animation a `mood` (`warm` for a greeting or a thanks, `happy`, `excited`
    for a big headline, `curious` for a question, `surprised`, `serious` for hard facts, `calm`, `sad`, `angry`), which
    the voice speaks (the Turkish voice takes the nearest of its five emotions for warm, excited, serious and curious), and writes the mood into the words too: an English video is spoken by Chatterbox copying Kokoro's
-   `bf_emma`, each mood with its own setting (`narration.chatterboxMoods`), so a surprised or angry beat is heard as
+   `bf_emma`, each mood with its own setting (`narration.chatterboxMoods`), so a surprised or angry animation is heard as
    such; `playbook.local.json` with `narration.engines.en` `kokoro` and `narration.voices.en` `af_heart` speaks with
    Kokoro instead, one tone for every mood. For the doodle characters, tiny-voca speaks English in two fixed voices
    that sound like a game character (`F2` a young-sounding woman, `M2` a man), one tone for every mood: the CLI takes
@@ -575,11 +575,11 @@ clips today).
    picture text keep the word): when you hear or expect a voice say a word wrong, add it there, check the sounds with
    `Tokenizer().phonemize(...)` from `kokoro_onnx.tokenizer` (no model is loaded), and run `tests/run_tests.py pronunciations`.
    It may name up to three `characters` (`id`, `name`,
-   `voice` `female` or `male`) and give a beat to one of them as its `speaker` (`narrator` otherwise): d2v speaks each
+   `voice` `female` or `male`) and give an animation to one of them as its `speaker` (`narrator` otherwise): d2v speaks each
    character in a voice of their own; a speaker nobody named is refused as `SCRIPT_SPEAKER`. In a lesson that teaches
-   a foreign language, one character is the native: its `language` is the taught language's code (`de`), its beats
+   a foreign language, one character is the native: its `language` is the taught language's code (`de`), its animations
    are written only in that language and spoken by that language's voice (a German woman in Kerstin's, a German man
-   in the German narrator's), the narrator never says a taught word, and the fact critic, who sees each such beat
+   in the German narrator's), the narrator never says a taught word, and the fact critic, who sees each such animation
    marked with its speaker and language, checks every taught word and sentence; a `language` no voice speaks is
    refused as `SCRIPT_SPEAKER`. A character may also have a `face` (`ScriptCharacter.face`), one of the
    `assets/presenters/` faces: a person who speaks on screen (the native speaker of a lesson, a guest, a student
@@ -589,7 +589,7 @@ clips today).
    `voice` is refused as `SCRIPT_FACE`. Phase 3 speaks an English character in its face's own Kokoro voice and a
    character of another language in that language's voice of the face's sex (a woman's face: Kerstin; a man's: the
    German narrator's). In phase 6 d2v makes, for every character with a face who speaks in a scene, one clip of that
-   face from the scene's audio with only that character's beats audible (silence elsewhere, so the lips move only on
+   face from the scene's audio with only that character's animations audible (silence elsewhere, so the lips move only on
    its words; the clips carry no sound), on the presenter's machines in the same order, and lays it in a round frame
    for the whole scene: in a tall scene big (380 px) and centred under the title row and the presenter's small face
    (rows 410 to 790, several faces side by side and smaller), in a wide scene (`presenter.landscapeCharacterWidthShare`,
@@ -600,10 +600,10 @@ clips today).
    and casting judges none, and the final critic is told which face shows which character and reports a face that
    does not fit it as a minor issue. A clip no machine can make leaves the video `NOT WHOLE: no talking face for a
    character, because ...`. In a scene where a character speaks, the presenter's own clip is made from the sound with
-   only her narrator beats audible too, so her lips are still while the character talks. The presenter's face is
+   only her narrator animations audible too, so her lips are still while the character talks. The presenter's face is
    never shown big. You, playing the director, give every shot `layout: "small"` (the face in its round window at the
    top right) and leave `partner` as `""`; no `full`, `half`, `split` or `swipe-*` is planned, and the program draws any
-   other value as `small`. Only the narrator (a `title` scene too) and a character with a face who says a beat of the
+   other value as `small`. Only the narrator (a `title` scene too) and a character with a face who says an animation of the
    scene have a clip to show. A tall video in which a face is on the screen while another speaks, whatever its style, is
    drawn frame by frame by `live_compositor_service` (about as long as the video), the others are put together as
    before: the silent face plays its listening clip (`assets/presenters/<face>-listening.mp4`, forward and backward in a
@@ -611,8 +611,8 @@ clips today).
    FlashHead keeps still over silence. A reviewer of the finished video looks at the frames: no window is stuck
    half-way and no face covers the drawing. The scriptwriter may mark
    the video's one frightening or complex term (a long mathematical or technical name, a method of several steps;
-   never one a plain word describes, such as "packet loss") in its `term`, once in the whole video, in the beat that
-   names it first (as the beat's `text` writes it, 1 to 3 words; more than one a scene is refused as `SCRIPT_TERM`), and d2v slows the words before it, pauses, and says the term in another voice (male for a female narrator), deeper, louder and with an echo. The director's request
+   never one a plain word describes, such as "packet loss") in its `term`, once in the whole video, in the animation that
+   names it first (as the animation's `text` writes it, 1 to 3 words; more than one a scene is refused as `SCRIPT_TERM`), and d2v slows the words before it, pauses, and says the term in another voice (male for a female narrator), deeper, louder and with an echo. The director's request
    lists the characters and marks each line one of them says; the director casts each character once, its
    `stands_for` naming a whole-person look a photo search finds, and every scene that draws pictures draws them with
    those words; a template that draws only boxes (`sequence`, `diagram`, `state_machine`, `log`) shows the same member
@@ -644,10 +644,10 @@ clips today).
    model's context (131072 tokens, which held 37 pictures read one by one) holds them all and its answer comes within
    the hour the run waits: a video with more than 23 cuts shows its first cut, its last and cuts spread between them
    (each under its own number in the video, and the request says so), and the pictures left after the cuts and the end
-   go to the middles of the longest scenes, longest first. In a tall lively video its request first lists, for each scene, the beats a face fills after this review
-   (`full`, `split`, `swipe-*`: "s01-who-is-who, beat 1, 0.0 to 5.6 s: the presenter's face (young-woman) fills the
+   go to the middles of the longest scenes, longest first. In a tall lively video its request first lists, for each scene, the animations a face fills after this review
+   (`full`, `split`, `swipe-*`: "s01-who-is-who, animation 1, 0.0 to 5.6 s: the presenter's face (young-woman) fills the
    whole screen") and adds a note to each still that lies in one, and the critic reports no empty or plain drawing
-   under those beats. A `major` issue sends the scene it names back once in the run;
+   under those animations. A `major` issue sends the scene it names back once in the run;
    that scene's next request carries the issue as the finding to fix, and the scene keeps its accepted picture when
    the repair is refused.
 4. **Answer and wait for the next request.** Write the JSON object to `.harness/answer.json`, then from the repository root:
@@ -689,12 +689,12 @@ clips today).
    falls through to the other one, Openverse to Wikimedia Commons and back): send the same answer again; Openverse
    allows about 20 searches a minute. Every `major` issue a review raises refuses the scene, on every attempt; a scene that runs out
    of attempts is blocked and named. When a repair's edits are refused (a source-line edit on a web template scene),
-   the scene is not drawn again: repair a web scene with `set_field` `web_data` or `replace_beat` only.
-7. **The end.** Phase 6's last line names the file it wrote: for a video, its path, length and scene count; for an
-   animation, its length and `mp4` or `gif`; for an image, the moment of the last beat it was saved at. The run's
+   the scene is not drawn again: repair a web scene with `set_field` `web_data` or `replace_animation` only.
+7. **The end.** Phase 6's last line names the file it wrote: for a video, its path, length and scene count; for a scene
+   animation, its length and `mp4` or `gif`; for an image, the moment of the last animation it was saved at. The run's
    report is `06_report.json` in the run folder, and the final critic's answer, when there was one, is
    `06_final_review.json` beside it. Look at full-size frames of every scene before you call it done, and for an
-   image open the PNG itself; a scene that passed every check can still be wrong. An image or an animation whose one
+   image open the PNG itself; a scene that passed every check can still be wrong. An image or a scene animation whose one
    scene was blocked ends with phase 6 failed, naming the scene's last findings: there is no text card in its place.
 8. **The lessons.** Report every fault the video showed (each refusal and its cause, each blocked scene, each fault in
    the frames) with the place it began: a worker's instruction, a check, a template, or a tool. The repository's
@@ -713,7 +713,7 @@ as the user wants, and approved before the next one is drafted:
 | Step | What is drafted | What the user reads and edits |
 |---|---|---|
 | 1 content | the book the video is made from: the story, the people, every fact, step and example (the author) | `content.md` |
-| 2 plan | the scenes, their lengths and every beat's words (planner, scriptwriter, fact critic) | `request.md`, sections Planner and Scriptwriter |
+| 2 plan | the scenes, their lengths and every animation's words (planner, scriptwriter, fact critic) | `request.md`, sections Planner and Scriptwriter |
 | 3 direction | the voice, then each scene's template, the cast and the shots (director, casting) | `request.md`, sections Director and Scene designer; the cast's pictures in `resources/` |
 | 4 scenes | one scene at a time, drawn as a clip (scene designer, reviewer; a change goes to the enhancer) | the clip `output/<name>/05_scenes/<scene>/video.mp4` |
 | 5 finish | the whole video with the presenter (her still portrait: the draft) and the music (final critic) | `output/<name>.mp4` |

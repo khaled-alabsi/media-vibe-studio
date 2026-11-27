@@ -11,7 +11,7 @@
       "states": {
         "title": "States",
         "type": "array", "minItems": 2, "maxItems": 8, "shown_text": "label",
-        "hint": "A state shows in the picture once an action under Actions on each beat names it",
+        "hint": "A state shows once an action under Actions on each animation names it",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "label"],
           "properties": {
@@ -34,7 +34,7 @@
       "transitions": {
         "title": "Moves between states",
         "type": "array", "maxItems": 12,
-        "hint": "A move shows in the picture once an action under Actions on each beat names it",
+        "hint": "A move shows once an action under Actions on each animation names it",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["from", "to", "event"],
           "properties": {"from": {"title": "Move starts at", "type": "string", "choose_from": "states[].id"},
@@ -93,8 +93,8 @@
              "states": [{"id": "new", "label": "New", "kind": "start"}, {"id": "paid", "label": "Paid"},
                         {"id": "shipped", "label": "Shipped", "style": "success", "kind": "end"}],
              "transitions": [{"from": "new", "to": "paid", "event": "pay"}, {"from": "paid", "to": "shipped", "event": "ship"}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["new", "new->paid", "paid", "paid->shipped", "shipped"]},
-               {"beat": 1, "action": "enter", "targets": ["new"]},
-               {"beat": 2, "action": "transition", "targets": ["new->paid"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["new", "new->paid", "paid", "paid->shipped", "shipped"]},
+               {"animation": 1, "action": "enter", "targets": ["new"]},
+               {"animation": 2, "action": "transition", "targets": ["new->paid"]}]
   }
 }

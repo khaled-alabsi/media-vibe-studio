@@ -1,7 +1,7 @@
 {
  "scene": "stretch-squeeze",
  "title": "Stretching and squeezing the plane",
- "beats": [
+ "animations": [
   3.2,
   3.6,
   3.6,
@@ -31,7 +31,7 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show",
    "targets": [
     "ring",
@@ -39,7 +39,7 @@
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "stretch",
    "targets": [
     "x",
@@ -47,11 +47,11 @@
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "determinant"
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "squeeze",
    "targets": [
     "y",
@@ -59,14 +59,14 @@
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "undo",
    "targets": [
     "all"
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "squeeze",
    "targets": [
     "both",

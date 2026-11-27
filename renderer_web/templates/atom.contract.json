@@ -30,7 +30,7 @@
   },
   "example": {
     "data": {"symbol": "Na", "name": "Sodium", "protons": 11, "neutrons": 12, "shells": [2, 8, 1]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": [3]},
-               {"beat": 3, "action": "remove", "targets": [3]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": [3]},
+               {"animation": 3, "action": "remove", "targets": [3]}]
   }
 }

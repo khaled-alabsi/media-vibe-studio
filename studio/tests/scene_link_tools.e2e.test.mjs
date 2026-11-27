@@ -139,7 +139,7 @@ async function expectRed(locator, what) {
 
 // The ends of every arrow of a flowchart scene as "from->to", in the scene's order.
 const edgeIds = (scene) => scene.data.edges.map((edge) => `${edge.from}->${edge.to}`);
-const eventTargets = (scene) => scene.beats.map((beat) => beat.events.map((event) => event.targets));
+const eventTargets = (scene) => scene.animations.map((animation) => animation.events.map((event) => event.targets));
 
 describe("the round 6 tool fixes", () => {
   before(async () => {
@@ -167,9 +167,9 @@ describe("the round 6 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const typedBox = (event) => event.getByRole("textbox", {name: "Targets, typed", exact: true});
@@ -258,18 +258,18 @@ describe("the round 6 tool fixes", () => {
         const say = eventOf(2, 1);
         await targetButtons(say).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await targetButtons(say).evaluateAll((list) => list.map((button) => button.title)), ["q", "a"], "only the lines");
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.includes("a"));
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.includes("a"));
         await targetButtons(say).nth(1).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["a"], "one line: the second choice replaces the first");
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["a"], "one line: the second choice replaces the first");
         const enter = eventOf(1, 1);
         assert.deepEqual(await targetButtons(enter).evaluateAll((list) => list.map((button) => button.textContent)), ["Mia", "Sam"], "only the people");
-        await details.getByRole("button", {name: "Add action to beat 3", exact: true}).click();
+        await details.getByRole("button", {name: "Add action to animation 3", exact: true}).click();
         const wave = eventOf(3, 2);
         await wave.getByRole("combobox").selectOption("wave");
         assert.deepEqual(await targetButtons(wave).evaluateAll((list) => list.map((button) => button.title)), ["mia", "sam"]);
-        const waveSaved = waitForSave(page, (scene) => scene.beats[2].events[1].targets.join() === "sam");
+        const waveSaved = waitForSave(page, (scene) => scene.animations[2].events[1].targets.join() === "sam");
         await targetButtons(wave).nth(1).click();
-        assert.deepEqual((await waveSaved).beats[2].events[1].targets, ["sam"], "one person");
+        assert.deepEqual((await waveSaved).animations[2].events[1].targets, ["sam"], "one person");
         await shot("send-and-say");
       });
 
@@ -312,7 +312,7 @@ describe("the round 6 tool fixes", () => {
 
       test("a missing target is said in the form's words in the live view defect", async () => {
         // Defect: with a person removed, the live view said the checker's "dialogue: `enter` names sam".
-        // Fix: it names the action and the beat as the form does: "Action 1 of beat 1 names sam, which the content no longer holds".
+        // Fix: it names the action and the animation as the form does: "Action 1 of animation 1 names sam, which the content no longer holds".
         const folder = await makeToolProject(page, `Gone ${size.name}`, "dialogue");
         await openTool(folder);
         const previewed = waitForPreview(page, (scene) => scene.data.characters.length === 1);
@@ -321,7 +321,7 @@ describe("the round 6 tool fixes", () => {
         await showPanel("View");
         const note = page.getByRole("alert");
         await note.waitFor({timeout: PREVIEW_LIMIT_MS});
-        assert.equal(await note.innerText(), "Cannot show this scene yet: Action 1 of beat 1 names sam, which the content no longer holds");
+        assert.equal(await note.innerText(), "Cannot show this scene yet: Action 1 of animation 1 names sam, which the content no longer holds");
       });
 
       test("the gantt's typed pairs offer no task buttons and say in words what to type defect", async () => {
@@ -333,9 +333,9 @@ describe("the round 6 tool fixes", () => {
         const progress = eventOf(3, 2);
         await progress.getByText(/^Share done/).first().waitFor({timeout: SEEN_LIMIT_MS});
         // round 14: each place of the pair has a box of its own kind (a task choice, a number), so no typed line is left
-        for (const [beat, number] of [[3, 1], [3, 2], [4, 1]]) {
-          assert.equal(await typedBox(eventOf(beat, number)).count(), 0, `beat ${beat} action ${number}: no typed line`);
-          assert.equal(await targetButtons(eventOf(beat, number)).count(), 0, `beat ${beat} action ${number}: no task button`);
+        for (const [animation, number] of [[3, 1], [3, 2], [4, 1]]) {
+          assert.equal(await typedBox(eventOf(animation, number)).count(), 0, `animation ${animation} action ${number}: no typed line`);
+          assert.equal(await targetButtons(eventOf(animation, number)).count(), 0, `animation ${animation} action ${number}: no task button`);
         }
         await eventOf(4, 1).getByText(/^Days longer/).first().waitFor({timeout: SEEN_LIMIT_MS});
         await eventOf(3, 1).getByText(/^Day\b/).first().waitFor({timeout: SEEN_LIMIT_MS});
@@ -370,7 +370,7 @@ describe("the round 6 tool fixes", () => {
         await details.getByLabel("Name to refer to it", {exact: true}).first().fill("maria");
         const person = await personSaved;
         assert.deepEqual(person.data.lines.map((line) => line.by), ["maria", "sam"]);
-        assert.deepEqual(person.beats[0].events[0].targets, ["maria", "sam"]);
+        assert.deepEqual(person.animations[0].events[0].targets, ["maria", "sam"]);
 
         const gantt = await makeToolProject(page, `Task ${size.name}`, "gantt");
         await openTool(gantt);
@@ -378,11 +378,11 @@ describe("the round 6 tool fixes", () => {
         await details.getByLabel("Name to refer to it", {exact: true}).nth(1).fill("make");
         const task = await taskSaved;
         assert.deepEqual(task.data.tasks.map((item) => item.after), [undefined, ["plan"], ["make"]], "ship now waits for make");
-        assert.deepEqual(task.beats[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
+        assert.deepEqual(task.animations[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
       });
 
       test("switching a funnel to a pyramid drops the pour and no longer offers it defect", async () => {
-        // Defect: with "Funnel or pyramid" set to pyramid, beat 2 kept `pour` and the picture said "pour needs a funnel whose
+        // Defect: with "Funnel or pyramid" set to pyramid, animation 2 kept `pour` and the picture said "pour needs a funnel whose
         // every level has a value"; the action select still offered pour.
         // Fix: the funnel's choice is named by the contract (`kind_field`) and `pour` is for a funnel only.
         const folder = await makeToolProject(page, `Shape ${size.name}`, "funnel");
@@ -392,7 +392,7 @@ describe("the round 6 tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.data.shape === "pyramid");
         await details.getByLabel("Funnel or pyramid", {exact: true}).selectOption("pyramid");
         const scene = await saved;
-        assert.deepEqual(scene.beats.flatMap((beat) => beat.events.map((event) => event.action)), ["show", "highlight"], "pour is gone");
+        assert.deepEqual(scene.animations.flatMap((animation) => animation.events.map((event) => event.action)), ["show", "highlight"], "pour is gone");
         await showPanel("View");
         assert.equal(await page.getByRole("alert").count(), 0, "no sentence about pour");
         await showPart("Tool");

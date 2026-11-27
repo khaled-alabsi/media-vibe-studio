@@ -145,7 +145,7 @@
         "title": "Look of the figure",
         "type": "object",
         "additionalProperties": false,
-        "description": "how the figure is drawn; leave it out unless the lesson needs it (`show_point_names` false for an exercise where the viewer finds the names, `show_measures` false to keep the numbers for a later beat)",
+        "description": "how the figure is drawn; leave it out unless the lesson needs it (`show_point_names` false for an exercise where the viewer finds the names, `show_measures` false to keep the numbers for a later animation)",
         "properties": {
           "line_width": {"title": "Thickness of the lines", "type": "number", "minimum": 2, "maximum": 14, "default": 5, "hint": "Of segments, circles and polygons; a tall video draws them thicker by itself"},
           "point_size": {"title": "Size of a point", "type": "number", "minimum": 4, "maximum": 24, "default": 9},
@@ -188,7 +188,7 @@
       "targets": "point ids, or none for every point the scene lists",
       "target_ids": ["point", "foot", "meets", "midpoint"],
       "event_fields": {
-        "step": {"title": "Gap between the points", "type": "number", "minimum": 0, "maximum": 3, "hint": "Seconds from one point to the next; left empty they share the beat"}
+        "step": {"title": "Gap between the points", "type": "number", "minimum": 0, "maximum": 3, "hint": "Seconds from one point to the next; left empty they share the animation"}
       },
       "does": "each point pops in with a ring and its name; a point also appears by itself when a Draw reaches it. Place the points the sentence names, then draw"
     },
@@ -197,7 +197,7 @@
       "targets": "part ids, or none for all, drawn one after another",
       "target_ids": "part",
       "event_fields": {
-        "seconds": {"title": "How long each part takes", "type": "number", "minimum": 0.2, "maximum": 6, "hint": "Left empty the parts share the beat"},
+        "seconds": {"title": "How long each part takes", "type": "number", "minimum": 0.2, "maximum": 6, "hint": "Left empty the parts share the animation"},
         "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 6, "hint": "Seconds from the start of one part to the start of the next; left empty one starts when the one before ends"}
       },
       "does": "each part is drawn by a pen as with a ruler or a compass: a line grows from its first point, a circle is swept by a compass arm, an arc or angle sweeps round, a polygon or square goes edge by edge, a perpendicular drops to its right-angle square, ticks and marks pop on their segments. Draw the sides first, then the angles and helper lines the voice names"
@@ -235,7 +235,7 @@
       "target_hint": "A free point, then where it goes",
       "target_slots": [{"title": "Point", "ids": "point"}, {"title": "To across", "number": {}, "default": 0}, {"title": "To up", "number": {}, "default": 0}],
       "event_fields": {
-        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3 seconds"}
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the animation, at most 3 seconds"}
       },
       "does": "the point glides there; every part tied to it follows, angles, lengths and equations changing as they go. Use it to show that a sum or a ratio does not depend on the figure"
     },
@@ -245,7 +245,7 @@
       "target_hint": "A point on a circle, then the angle it goes to",
       "target_slots": [{"title": "Point", "ids": "point"}, {"title": "To degrees", "number": {}, "default": 0}],
       "event_fields": {
-        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3 seconds"}
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the animation, at most 3 seconds"}
       },
       "does": "the point slides along its circle to that angle; the parts tied to it follow. Use it for the inscribed angle, which stays the same wherever the point goes"
     },
@@ -311,25 +311,25 @@
       ]
     },
     "events": [
-      {"beat": 1, "action": "place", "targets": ["A", "B", "C"]},
-      {"beat": 2, "action": "draw", "targets": ["tri"]},
-      {"beat": 2, "action": "shade", "targets": ["tri"]},
-      {"beat": 3, "action": "draw", "targets": ["angA", "angB", "angC"]},
-      {"beat": 4, "action": "label", "targets": ["angA", "angB", "angC"]},
-      {"beat": 4, "action": "measure", "targets": ["angA", "angB", "angC"]},
-      {"beat": 5, "action": "equation", "targets": ["angA", "+", "angB", "+", "angC", "="]},
-      {"beat": 6, "action": "highlight", "targets": ["angC"]},
-      {"beat": 6, "action": "move", "targets": ["C", 6.6108, 7.8785]},
-      {"beat": 7, "action": "unhighlight", "targets": ["angC"]},
-      {"beat": 7, "action": "caption", "targets": ["The three angles always add up to **180°**"]}
+      {"animation": 1, "action": "place", "targets": ["A", "B", "C"]},
+      {"animation": 2, "action": "draw", "targets": ["tri"]},
+      {"animation": 2, "action": "shade", "targets": ["tri"]},
+      {"animation": 3, "action": "draw", "targets": ["angA", "angB", "angC"]},
+      {"animation": 4, "action": "label", "targets": ["angA", "angB", "angC"]},
+      {"animation": 4, "action": "measure", "targets": ["angA", "angB", "angC"]},
+      {"animation": 5, "action": "equation", "targets": ["angA", "+", "angB", "+", "angC", "="]},
+      {"animation": 6, "action": "highlight", "targets": ["angC"]},
+      {"animation": 6, "action": "move", "targets": ["C", 6.6108, 7.8785]},
+      {"animation": 7, "action": "unhighlight", "targets": ["angC"]},
+      {"animation": 7, "action": "caption", "targets": ["The three angles always add up to **180°**"]}
     ]
   },
   "design_notes": [
     "One figure per scene, one event per sentence of the voice: place the points the sentence names, draw the parts, then label, measure, shade, and last write the equation or the caption. A scene holds at most 16 points and 24 parts; more belongs in the next scene.",
     "Give the points the lesson's real numbers. A 3-4-5 triangle is C at (0, 0), B at (4, 0) and A at (0, 3); a triangle given by two sides and the angle between them puts the corner at (0, 0) and the third point from the angle: (length x cos, length x sin). Units are the drawing's own: with the unit `cm` one unit is one centimetre and the lengths read 5 cm. y goes up.",
-    "A point that must move is a free point (`at`); a point that must slide round a circle is `polar` (centre point, radius, degrees). `move` and `orbit` show what stays the same (the angle sum, the inscribed angle) while the rest changes: say it in the beat's words and highlight the part that stays constant. Angles, lengths and equations are read from the live points, never typed in.",
+    "A point that must move is a free point (`at`); a point that must slide round a circle is `polar` (centre point, radius, degrees). `move` and `orbit` show what stays the same (the angle sum, the inscribed angle) while the rest changes: say it in the animation's words and highlight the part that stays constant. Angles, lengths and equations are read from the live points, never typed in.",
     "An angle is the corner `at` and a point on each side (`from`, `to`), always the smaller angle up to 180 degrees. Its text is a Greek letter (α, β, γ) or ∠ and the points (∠APB); Measure writes the degrees beside it, and a 90 degree angle draws its small square by itself, also while a point moves. Mark equal angles with the same count of `arcs`.",
-    "Choose the settings by the lesson: the angle sum needs no unit and whole degrees; Pythagoras turns `grid` on, takes the three squares in three colours and ends with an `equation` of the squares; a circle lesson sets `unit` cm and `decimals` 1 so the chord and the diameter read 4.6 cm and 6 cm; a video for a phone sets `text_size` large and a larger `line_width` and `point_size`; a quiet figure turns `show_point_names` or `show_measures` off until the beat that needs them.",
+    "Choose the settings by the lesson: the angle sum needs no unit and whole degrees; Pythagoras turns `grid` on, takes the three squares in three colours and ends with an `equation` of the squares; a circle lesson sets `unit` cm and `decimals` 1 so the chord and the diameter read 4.6 cm and 6 cm; a video for a phone sets `text_size` large and a larger `line_width` and `point_size`; a quiet figure turns `show_point_names` or `show_measures` off until the animation that needs them.",
     "Layer order is the order of `parts`: list squares and polygons before the segments that bound them, or their outlines cover the segments. Equal ticks and parallel marks name segment parts (a half of a side can be a segment that is never drawn) and take the colour of the first one.",
     "Leave `camera` on `grow`: the picture starts close on the first points and zooms out as parts and moved points arrive, so nothing is small at the start and nothing leaves the frame. Give `view` only to hold one window for the whole scene. Names, values and the line under the figure are placed by the page where they touch no line and no other word: write only their words (a name of at most 16 characters), never positions.",
     "A tall frame keeps the figure at the width of the content area with larger words and wraps the line under it, so write the caption as one sentence of at most 70 characters."

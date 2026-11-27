@@ -58,10 +58,10 @@ def _build_run_folder() -> Path:
     outline_items = [{"slug": scene["id"], "index": position}
                      for position, scene in enumerate(answers["outline"]["scenes"], start=1)]
     _write_json(output_root / output_contract.LOOP_ITEMS_FILE, {**answers["outline"], "items": outline_items})
-    beats = [{"index": 1, "start": 0.0, "end": 1.4, "text": "An order goes from the cashier to the barista."},
+    animations = [{"index": 1, "start": 0.0, "end": 1.4, "text": "An order goes from the cashier to the barista."},
              {"index": 2, "start": 1.4, "end": SCENE_DURATION_S, "text": "Orders are served as they arrive."}]
     _write_json(output_root / output_contract.TIMING_FILE,
-                {"scenes": [{"slug": SLUG, "duration": SCENE_DURATION_S, "beats": beats}]})
+                {"scenes": [{"slug": SLUG, "duration": SCENE_DURATION_S, "animations": animations}]})
     _write_json(output_root / output_contract.DIRECTION_FILE, answers["direction"])
     _write_json(output_root / output_contract.ITEMS_DIR_NAME / f"{SLUG}.json", answers["visuals"][SLUG])
     paths = RunPaths(repository=output_root, module=output_contract.INPUT_FILE, output_root_override=output_root)
@@ -159,8 +159,8 @@ def test_a_moving_scene_is_rendered_with_no_casting_call_without_review_defect()
     _edit_spec(output_file, {"template": "motion", "header": "Orders",
                              "web_data": {"objects": [{"id": "cup", "src": "icon:coffee", "x": 900, "y": 540,
                                                        "width": 200, "height": 200, "label": "Order"}]},
-                             "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["cup"]}]},
-                                       {"beat": 2, "events": [{"action": "highlight", "targets": ["cup"]}]}]})
+                             "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["cup"]}]},
+                                       {"animation": 2, "events": [{"action": "highlight", "targets": ["cup"]}]}]})
     exit_code, lines, model_calls = _run_command(output_file)
     harness.check("no model is called for a moving scene without --review", model_calls == [], str(model_calls))
     harness.check("the moving scene is rendered", (_find_scene_dir(output_file) / "video.mp4").is_file(),
@@ -192,7 +192,7 @@ def test_an_edited_spec_is_rendered_again_and_the_old_render_is_kept():
 def test_a_spec_the_checks_refuse_prints_each_finding_with_its_fix_and_exits_1():
     output_file = _build_run_folder()
     spec = _read_accepted_spec()
-    spec["beats"][1]["events"][0]["targets"] = ["b9"]
+    spec["animations"][1]["events"][0]["targets"] = ["b9"]
     _edit_spec(output_file, spec)
     exit_code, lines, _calls = _run_command(output_file)
     harness.check("exit 1", exit_code == 1, "\n".join(lines))

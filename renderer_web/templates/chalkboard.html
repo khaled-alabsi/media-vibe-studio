@@ -113,7 +113,7 @@
     const PROFILE_SAMPLES = 24;                           // a stroke's speed, as this many even moments, for the sound
     const MARGIN = 40;                                    // the board's photo past the first and the last part, in pixels
     const GLIDE_S = data.camera_glide_seconds ?? 3;       // the camera's glide to another part, slow away and slow to rest
-    const MIN_GLIDE_S = 0.8;                              // a glide the beat has no room for is shortened to this at least
+    const MIN_GLIDE_S = 0.8;                              // a glide the animation has no room for is shortened to this at least
     const GLIDE_REST_S = 0.3;                             // the hand waits this long after a glide before it writes
     const el = (tag, attrs, parent) => {
       const element = document.createElementNS(NS, tag);
@@ -504,7 +504,7 @@
     // an axis's numbers: at half the drawing's size they stood 25 to 30 px tall in a tall frame, under the 35 px a word
     // must have to be read on a phone
     const TICK_NUMBER = 0.65;
-    const QUICK = {hold: 0.02, speed: 3};                  // a tick or a dot: a flick of the hand, so 40 points fit a spoken beat
+    const QUICK = {hold: 0.02, speed: 3};                  // a tick or a dot: a flick of the hand, so 40 points fit a spoken animation
     const moveOp = (op, dx, dy) => (op.k === "text" ? {...op, x: op.x + dx, baseline: op.baseline + dy}
       : op.k === "line" ? {...op, x1: op.x1 + dx, y1: op.y1 + dy, x2: op.x2 + dx, y2: op.y2 + dy}
       : op.points ? {...op, points: op.points.map(([px, py]) => [px + dx, py + dy])}
@@ -2191,11 +2191,11 @@
     // the one hand's schedule: strokes in the order the events name them, each starting when the hand is free and the
     // event's moment has come. The camera's glides are planned with it: the hand waits for a glide to end, and writes
     // nothing while the camera is on its way. A glide is asked for by a `go` event, or made by the plan when the hand is
-    // about to write on a part the camera is not looking at. Each beat's writing is planned at the slowest hand speed
-    // that still finishes it before its beat ends (the speed-up `rate`, at most MAX_RATE), so the hand never leaves a
+    // about to write on a part the camera is not looking at. Each animation's writing is planned at the slowest hand speed
+    // that still finishes it before its animation ends (the speed-up `rate`, at most MAX_RATE), so the hand never leaves a
     // word half written: the stroke rules (curves, lines, underlines) stay, only the whole pace rises.
     const LAST_STROKE_END_S = timeline.duration - 0.6;
-    const MAX_RATE = 10, RATE_STEP = 1.1, BEAT_END_MARGIN_S = 0.25;
+    const MAX_RATE = 10, RATE_STEP = 1.1, ANIMATION_END_MARGIN_S = 0.25;
     const planHand = () => {
       const timed = [];
       const glides = [];
@@ -2204,9 +2204,9 @@
       const glideTo = (part, notBefore, event) => {
         if (part === cameraPart) return;
         clock = Math.max(clock, notBefore);
-        const beat = timeline.beats.find((candidate) => candidate.index === event.beat);
-        // a glide takes GLIDE_S, or less when its beat (or the scene) ends sooner: the camera is at rest when the beat does
-        const room = Math.min(beat ? beat.end - 0.15 : Infinity, LAST_STROKE_END_S) - clock;
+        const animation = timeline.animations.find((candidate) => candidate.index === event.animation);
+        // a glide takes GLIDE_S, or less when its animation (or the scene) ends sooner: the camera is at rest when the animation does
+        const room = Math.min(animation ? animation.end - 0.15 : Infinity, LAST_STROKE_END_S) - clock;
         const seconds = Math.max(MIN_GLIDE_S, Math.min(GLIDE_S, room));
         glides.push({begin: clock, end: clock + seconds, from: cameraPart, to: part});
         clock += seconds + GLIDE_REST_S;
@@ -2232,31 +2232,31 @@
           }
         }
       };
-      // the jobs of each beat, in the order the hand does them
-      const beats = [];
-      const jobsOf = (beatIndex) => {
-        let group = beats.find((candidate) => candidate.index === beatIndex);
-        if (!group) { group = {index: beatIndex, jobs: []}; beats.push(group); }
+      // the jobs of each animation, in the order the hand does them
+      const animations = [];
+      const jobsOf = (animationIndex) => {
+        let group = animations.find((candidate) => candidate.index === animationIndex);
+        if (!group) { group = {index: animationIndex, jobs: []}; animations.push(group); }
         return group.jobs;
       };
-      if (data.title_written && pieces.title) jobsOf(1).push(() => place(pieces.title, 0.35, {beat: 1}));
+      if (data.title_written && pieces.title) jobsOf(1).push(() => place(pieces.title, 0.35, {animation: 1}));
       const ordered = [...timeline.events].sort((a, b) => kit.findEventStart(timeline, a) - kit.findEventStart(timeline, b));
       for (const event of ordered) {
         const start = kit.findEventStart(timeline, event);
-        if (event.action === "go") jobsOf(event.beat).push(() => targetsOf(event).forEach((name) => glideTo(partIndexOf(name), start, event)));
-        else jobsOf(event.beat).push(() => place(targetsOf(event).flatMap((id) => itemsFor(event.action, id))
+        if (event.action === "go") jobsOf(event.animation).push(() => targetsOf(event).forEach((name) => glideTo(partIndexOf(name), start, event)));
+        else jobsOf(event.animation).push(() => place(targetsOf(event).flatMap((id) => itemsFor(event.action, id))
           .filter((item) => liveItems.has(item)), start, event));
       }
-      beats.sort((a, b) => a.index - b.index);
-      for (const group of beats) {
-        const beat = timeline.beats.find((candidate) => candidate.index === group.index);
-        const deadline = Math.min(beat ? beat.end - BEAT_END_MARGIN_S : Infinity, LAST_STROKE_END_S);
+      animations.sort((a, b) => a.index - b.index);
+      for (const group of animations) {
+        const animation = timeline.animations.find((candidate) => candidate.index === group.index);
+        const deadline = Math.min(animation ? animation.end - ANIMATION_END_MARGIN_S : Infinity, LAST_STROKE_END_S);
         const before = {clock, cameraPart, seen: new Set(seen), timed: timed.length, glides: glides.length};
         for (rate = 1; ; rate *= RATE_STEP) {
           group.jobs.forEach((job) => job());
           const done = timed.length > before.timed ? timed[timed.length - 1].end : 0;
           if (done <= deadline || rate * RATE_STEP > MAX_RATE) break;
-          clock = before.clock; cameraPart = before.cameraPart; seen = new Set(before.seen);   // too slow for its beat: again, quicker
+          clock = before.clock; cameraPart = before.cameraPart; seen = new Set(before.seen);   // too slow for its animation: again, quicker
           timed.length = before.timed; glides.length = before.glides;
         }
       }
@@ -2280,12 +2280,12 @@
       }
     }
 
-    // ---- a `mark` that names an `until` beat is wiped off the same way, over half a second ending with that beat (never
+    // ---- a `mark` that names an `until` animation is wiped off the same way, over half a second ending with that animation (never
     // before it has been on the board a moment); with no `until` the ring stays to the scene's end ----
     for (const event of timeline.events.filter((candidate) => candidate.action === "mark" && Number.isInteger(candidate.until))) {
       const start = kit.findEventStart(timeline, event);
-      const lastBeat = timeline.beats.find((candidate) => candidate.index === event.until);
-      const wipeStart = Math.max(start + 0.6, (lastBeat ? lastBeat.end : timeline.duration) - 0.5);
+      const lastAnimation = timeline.animations.find((candidate) => candidate.index === event.until);
+      const wipeStart = Math.max(start + 0.6, (lastAnimation ? lastAnimation.end : timeline.duration) - 0.5);
       for (const id of targetsOf(event)) {
         const part = pieces.cells.get(id) || pieces.sentences.get(id);
         if (part && part.ring) masterTimeline.fromTo(part.ring.group, {opacity: 1}, {opacity: 0, duration: 0.5, immediateRender: false}, wipeStart);
@@ -2295,12 +2295,12 @@
     // ---- the laser pointer: a `point` event names what the voice is talking about (a cell, a sentence, or a place in
     // a matrix named as an arrow names it: `A:entry 1 2`, `B:column 2`). A small red dot, always the same size, glides
     // there and marks it as a teacher's hand does, trembling a little as a hand does, until the next `point` takes it on
-    // or its beat ends: it never rests on a point, because a dot in the middle of a matrix does not say the whole matrix
+    // or its animation ends: it never rests on a point, because a dot in the middle of a matrix does not say the whole matrix
     // is meant. One line of text (a word, a sentence) is underlined: the dot sweeps to and fro along a line under it.
     // Anything else (a matrix, a formula, a drawing, a row or one entry of a matrix) is circled: the dot goes all the
     // way round the target's whole box, brackets included. The event's `trace` (`underline` or `circle`) chooses the
     // other way. A short glowing trail follows the dot so the line or the ring reads. Several targets in one event share
-    // the beat's time in their order. It writes nothing and makes no sound. The sizes and speeds below were chosen by
+    // the animation's time in their order. It writes nothing and makes no sound. The sizes and speeds below were chosen by
     // eye on rendered scenes. ----
     const LASER_GLIDE_S = 0.6, LASER_FADE_S = 0.3, LASER_JOIN_S = 0.4;
     const LASER_SPEED_PX_S = 700;                          // how fast the dot travels along a line or a ring: a hand's quick sweep
@@ -2308,7 +2308,7 @@
     const LASER_LINE_GAP_PX = 12;                          // an underline lies this far under the target's box
     const LASER_LINE_OVERHANG_PX = 10;                     // and runs this far past the box at each end
     const LASER_RING_GROWTH = 1.45, LASER_RING_GAP_PX = 14; // a ring is this many times the box's half sides (the ellipse through a box's corners is 1.414), plus this much, so it clears the corners and the brackets
-    const LASER_LAP_FASTEST_S = 0.9;                       // a lap or a sweep that must fit a short beat is never quicker than this
+    const LASER_LAP_FASTEST_S = 0.9;                       // a lap or a sweep that must fit a short animation is never quicker than this
     const LASER_TRAIL_COUNT = 7, LASER_TRAIL_STEP_S = 0.03; // the faint dots left behind the dot, and the time between them
     const LASER_TRAIL_OPACITY = 0.45;                      // the first of them, fading to nothing along the trail
     // {box: {left, top, right, bottom}, isText}: what a `point` target covers, and whether it is one line of text
@@ -2325,7 +2325,7 @@
     };
     // where the dot stands `seconds` after its stop began: along the line under its target, or round it. One lap or
     // sweep takes what the dot's speed needs, and no longer than the stop leaves after the glide there, so a short
-    // beat still sees the whole ring.
+    // animation still sees the whole ring.
     const laserPlaceOf = (stop, seconds) => {
       const box = stop.box, middleX = (box.left + box.right) / 2, middleY = (box.top + box.bottom) / 2;
       const room = Math.max(LASER_LAP_FASTEST_S, stop.end - stop.begin - LASER_GLIDE_S);
@@ -2344,10 +2344,10 @@
     const laserStops = [];
     for (const event of timeline.events.filter((candidate) => candidate.action === "point")) {
       const start = kit.findEventStart(timeline, event);
-      const beat = timeline.beats.find((candidate) => candidate.index === event.beat);
-      const beatEnd = Math.min(beat ? beat.end : timeline.duration, LAST_STROKE_END_S);
+      const animation = timeline.animations.find((candidate) => candidate.index === event.animation);
+      const animationEnd = Math.min(animation ? animation.end : timeline.duration, LAST_STROKE_END_S);
       const targets = targetsOf(event).map(laserTargetOf).filter(Boolean);
-      const share = (beatEnd - start) / Math.max(targets.length, 1);
+      const share = (animationEnd - start) / Math.max(targets.length, 1);
       targets.forEach((target, order) => laserStops.push({begin: start + order * share, end: start + (order + 1) * share, box: target.box,
                                                            trace: event.trace || (target.isText ? "underline" : "circle")}));
     }

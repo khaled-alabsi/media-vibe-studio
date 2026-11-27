@@ -1,4 +1,4 @@
-"""Speak one beat's text with the local voice configured for its language, cached by everything that changes the sound;
+"""Speak one animation's text with the local voice configured for its language, cached by everything that changes the sound;
 words a voice misreads are handed to it respelled, from the language's pronunciation list."""
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def _load_kokoro():
 def _set_phonemizer_to_errors_only() -> None:
     """Silence the phonemizer's warnings: Kokoro's text-to-sounds step printed "initializing backend espeak-1.52.0" and
     "words count mismatch on 100.0% of the lines (1/1)" on the run's console (its loggers pass up to the run's console
-    handler), which say nothing to its reader; each phonemizer logger is raised to ERROR. Measured on eight beats of a
+    handler), which say nothing to its reader; each phonemizer logger is raised to ERROR. Measured on eight animations of a
     real script: 6 such lines before, 0 after."""
 
     for name in [PHONEMIZER_LOGGER, *logging.root.manager.loggerDict]:
@@ -148,7 +148,7 @@ def _make_reference_clip(voice: str) -> Path | None:
 
 
 def _find_chatterbox_delivery(mood: str) -> chatterbox_speech_service.DeliverySettings:
-    """Give me how Chatterbox speaks a beat in `mood`: that mood's own exaggeration and cfg_weight from the settings."""
+    """Give me how Chatterbox speaks an animation in `mood`: that mood's own exaggeration and cfg_weight from the settings."""
 
     mood_settings = config.settings.narration.chatterbox_moods.get(mood)
     if mood_settings is None:
@@ -231,8 +231,8 @@ def _speak_tiny_voca(text: str,
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming}
-MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with a beat's mood
-# an engine whose sound changed is cached under a new key, so no beat spoken the old way is reused; version 2 of
+MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with an animation's mood
+# an engine whose sound changed is cached under a new key, so no animation spoken the old way is reused; version 2 of
 # chatterbox shortens its long pauses and drops the stray click after the last word, version 3 slows speech with
 # FFmpeg's atempo instead of a phase vocoder that added an echo, version 4 speaks each mood with its own settings;
 # version 2 of piper says a short line slower
@@ -249,18 +249,18 @@ def _trim_silence(samples: np.ndarray,
     return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
 
 
-def _build_beat_cache_key(engine: str,
+def _build_animation_cache_key(engine: str,
                           voice: str,
                           speed: float,
                           language: str,
                           mood: str,
                           text: str) -> str:
-    """Give me the name a spoken beat is cached under: one per engine, its version, voice, speed, language, text, and
+    """Give me the name a spoken animation is cached under: one per engine, its version, voice, speed, language, text, and
     for an engine that acts the mood, the mood and how it is spoken."""
 
     engine_version = ENGINE_VERSIONS.get(engine, "")
     if engine == "chatterbox":
-        # its delivery changes the sound as much as the voice does, so a beat is cached under it
+        # its delivery changes the sound as much as the voice does, so an animation is cached under it
         delivery = _find_chatterbox_delivery(mood)
         engine_version += f"-{delivery.exaggeration}-{delivery.cfg_weight}"
     if engine == "ming":
@@ -371,7 +371,7 @@ def _find_single_word_recording(text: str,
     return target
 
 
-def _write_trimmed_beat(target: Path,
+def _write_trimmed_animation(target: Path,
                         samples: np.ndarray,
                         sample_rate: int) -> None:
     """Write `samples` to `target` without the silence at its ends; the file appears only once it is whole."""
@@ -388,7 +388,7 @@ def _build_speech_request(engine: str,
                           language: str,
                           mood: str,
                           text: str) -> SpeechRequest:
-    """Give me the beat as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
+    """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
     from the settings of that mood, so a server far from this machine's settings speaks it the same way."""
 
     if engine == "chatterbox":
@@ -401,9 +401,9 @@ def _build_speech_request(engine: str,
                          mood=mood if engine in MOOD_ENGINES else "")
 
 
-def _speak_beat_through_server(endpoint: ModelEndpointSpec,
+def _speak_animation_through_server(endpoint: ModelEndpointSpec,
                                request: SpeechRequest) -> Path:
-    """Give me the WAV of the beat a model server speaks, cached under the server's URL and the whole request body: a new
+    """Give me the WAV of the animation a model server speaks, cached under the server's URL and the whole request body: a new
     URL, or a changed request, is a new sound."""
 
     body = speech_wire_service.build_speech_request_body(request=request, model=request.engine)
@@ -419,7 +419,7 @@ def _speak_beat_through_server(endpoint: ModelEndpointSpec,
                                  detail=f"the answer is not a WAV file: {not_audio}") from not_audio
     if samples.ndim > 1:
         samples = samples.mean(axis=1)
-    _write_trimmed_beat(target=target, samples=samples, sample_rate=int(sample_rate))
+    _write_trimmed_animation(target=target, samples=samples, sample_rate=int(sample_rate))
 
     return target
 
@@ -444,11 +444,11 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                    language=request.language, mood=request.mood or "calm")
 
 
-def speak_beat(text: str,
+def speak_animation(text: str,
                language: str,
                mood: str = "calm",
                voice: str | None = None) -> Path:
-    """Give me the WAV of one beat spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
+    """Give me the WAV of one animation spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
     edge silence; made once per distinct input. With `providers.speech.url` set, a model server speaks it."""
 
     engine, narrator_voice = find_voice(language)
@@ -461,28 +461,28 @@ def speak_beat(text: str,
             return recording
     speed = narration.language_speeds.get(language, narration.speed)
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
-    # the caller keeps `text` as written for the subtitles, and the beat is cached under what the voice was given
+    # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
-    # a URL set for speech: the server speaks the beat; none: the engine on this machine does, as it always did
+    # a URL set for speech: the server speaks the animation; none: the engine on this machine does, as it always did
     speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
     if speech_endpoint_list:
         request = _build_speech_request(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
                                         text=spoken_text)
 
-        return _speak_beat_through_server(endpoint=speech_endpoint_list[0], request=request)
-    key = _build_beat_cache_key(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=spoken_text)
+        return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
+    key = _build_animation_cache_key(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=spoken_text)
     target = CACHE_DIR / f"{key}.wav"
     if target.is_file():
         return target
     samples, sample_rate = ENGINES[engine](text=spoken_text, voice=voice, speed=speed, language=language, mood=mood)
-    _write_trimmed_beat(target=target, samples=samples, sample_rate=sample_rate)
+    _write_trimmed_animation(target=target, samples=samples, sample_rate=sample_rate)
 
     return target
 
 
 def find_term_voice(language: str,
                     voice: str | None) -> str | None:
-    """Give me the voice a new term is said in: the language's term voice, unless the beat's speaker already speaks in
+    """Give me the voice a new term is said in: the language's term voice, unless the animation's speaker already speaks in
     it (then the narrator's), or none is set (then the speaker's own)."""
 
     term_voice = config.settings.narration.term_voices.get(language)
@@ -501,7 +501,7 @@ def speak_lead_in(text: str,
     """Give me the WAV of the words leading to a new term, their last second or so slowed down with the pitch kept;
     made once per distinct input."""
 
-    spoken = speak_beat(text=text, language=language, mood=mood, voice=voice)
+    spoken = speak_animation(text=text, language=language, mood=mood, voice=voice)
     info = soundfile.info(spoken)
     cut = max(0.0, info.duration - min(LEAD_IN_SLOW_S, info.duration * LEAD_IN_SLOW_SHARE))
     graph = (f"[0]atrim=0:{cut:.3f},asetpts=N/SR/TB[a];[0]atrim={cut:.3f},asetpts=N/SR/TB,atempo={LEAD_IN_TEMPO}[b];"
@@ -523,10 +523,10 @@ def speak_term(text: str,
                language: str,
                mood: str = "calm",
                voice: str | None = None) -> Path:
-    """Give me the WAV of a new technical term spoken like a beat, then said deeper, louder and with an echo, at the
+    """Give me the WAV of a new technical term spoken like an animation, then said deeper, louder and with an echo, at the
     voice's own sample rate; made once per distinct input."""
 
-    spoken_term = speak_beat(text=text, language=language, mood=mood, voice=voice)
+    spoken_term = speak_animation(text=text, language=language, mood=mood, voice=voice)
     sample_rate = soundfile.info(spoken_term).samplerate
     effect = TERM_EFFECT.format(rate=sample_rate)
     # the spoken term's file name already stands for everything that made its sound

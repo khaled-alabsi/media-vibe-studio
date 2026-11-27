@@ -14,7 +14,7 @@ from models import output_kind
 from models import request_sections
 from models.run_paths import RunPaths
 from models.validation_report import ValidationReport
-from services import beat_timing_service
+from services import animation_timing_service
 from services import phase_file_service
 from services import picture_source_service
 from services import request_folder_service
@@ -31,8 +31,8 @@ your own picture under the same name, or name another one in the Director sectio
 LIBRARY_PREFIXES = (picture_source_service.OBJECT_PREFIX, picture_source_service.PROP_PREFIX)
 ROLE_NAMES = {"intro": "Introduction", "agenda": "Agenda", "summary": "Closing summary"}  # a body scene has none
 VOICE_NAMES = {"female": "a woman's voice", "male": "a man's voice"}
-CALM_MOOD = "calm"                                            # the mood a beat has unless the script says another
-NARRATOR = "narrator"                                         # the speaker a beat has unless a character says it
+CALM_MOOD = "calm"                                            # the mood an animation has unless the script says another
+NARRATOR = "narrator"                                         # the speaker an animation has unless a character says it
 
 __all__ = ["write_reading_timing", "copy_library_pictures", "keep_earlier_request", "write_draft_request",
            "build_plan_sections", "build_direction_sections", "write_request_sections"]
@@ -106,30 +106,30 @@ def _build_planner_section(outline: dict) -> str:
     return "\n".join(line_list)
 
 
-def _build_beat_line(number: int,
-                     beat: dict,
+def _build_animation_line(number: int,
+                     animation: dict,
                      name_by_id: dict[str, str]) -> str:
-    """Give me one beat as the owner reads it: who says it when not the narrator, its words, its mood when not calm,
+    """Give me one animation as the owner reads it: who says it when not the narrator, its words, its mood when not calm,
     its new term, and what the screen shows."""
 
-    speaker = beat.get("speaker") or NARRATOR
+    speaker = animation.get("speaker") or NARRATOR
     line = f"{number}. "
     if speaker != NARRATOR:
         line += f"{name_by_id.get(speaker, speaker)}: "
-    line += beat["text"]
-    if (beat.get("mood") or CALM_MOOD) != CALM_MOOD:
-        line += f" [said {beat['mood']}]"
-    if beat.get("term"):
-        line += f" [new term: {beat['term']}]"
-    if beat.get("cue"):
-        line += f" (screen: {beat['cue']})"
+    line += animation["text"]
+    if (animation.get("mood") or CALM_MOOD) != CALM_MOOD:
+        line += f" [said {animation['mood']}]"
+    if animation.get("term"):
+        line += f" [new term: {animation['term']}]"
+    if animation.get("cue"):
+        line += f" (screen: {animation['cue']})"
 
     return line
 
 
 def _build_script_section(outline: dict,
                           script: dict) -> str:
-    """Give me the characters besides the narrator, then every scene's words, one numbered line per beat."""
+    """Give me the characters besides the narrator, then every scene's words, one numbered line per animation."""
 
     character_list = script.get("characters") or []
     name_by_id = {character["id"]: character["name"] for character in character_list}
@@ -138,13 +138,13 @@ def _build_script_section(outline: dict,
         voice_list = [f"{character['name']} ({VOICE_NAMES.get(character['voice'], character['voice'])})"
                       for character in character_list]
         line_list += [f"Characters besides the narrator: {', '.join(voice_list)}.", ""]
-    line_list.append("The words of every scene, one numbered line per beat; after `screen:`, what the screen shows "
+    line_list.append("The words of every scene, one numbered line per animation; after `screen:`, what the screen shows "
                      "while it is said.")
-    beats_by_slug = {scene["id"]: scene["beats"] for scene in script["scenes"]}
+    animations_by_slug = {scene["id"]: scene["animations"] for scene in script["scenes"]}
     for number, item in enumerate(outline["items"], start=1):
         line_list += ["", f"### Scene {number}: {item['title']}", ""]
-        for beat_number, beat in enumerate(beats_by_slug.get(item["slug"], []), start=1):
-            line_list.append(_build_beat_line(beat_number, beat, name_by_id))
+        for animation_number, animation in enumerate(animations_by_slug.get(item["slug"], []), start=1):
+            line_list.append(_build_animation_line(animation_number, animation, name_by_id))
 
     return "\n".join(line_list)
 
@@ -192,18 +192,18 @@ def _build_director_section(outline: dict,
 
 def _build_designer_section(outline: dict,
                             direction: dict) -> str:
-    """Give me scene by scene what each beat shows: what changes, and which cast members are on screen."""
+    """Give me scene by scene what each animation shows: what changes, and which cast members are on screen."""
 
     label_by_id = {member["id"]: member["label"] for member in direction.get("cast", [])}
     scene_by_slug = {scene["id"]: scene for scene in direction["scenes"]}
-    line_list = ["What each scene shows, one numbered line per beat."]
+    line_list = ["What each scene shows, one numbered line per animation."]
     for number, item in enumerate(outline["items"], start=1):
         scene = scene_by_slug.get(item["slug"])
         if scene is None:
             continue
         line_list += ["", f"### Scene {number}: {item['title']} ({scene['template']})", ""]
         for shot in scene["shots"]:
-            line = f"{shot['beat']}. {shot['action']}"
+            line = f"{shot['animation']}. {shot['action']}"
             if shot.get("on_screen"):
                 line += f"; on screen: {', '.join(label_by_id.get(cast_id, cast_id) for cast_id in shot['on_screen'])}"
             line_list.append(line)
@@ -221,11 +221,11 @@ def _find_library_look(member: dict) -> str:
 
 
 def write_reading_timing(paths: RunPaths) -> Path:
-    """Write phase 3's file with no voice: every beat timed by its reading time, which is all the director needs."""
+    """Write phase 3's file with no voice: every animation timed by its reading time, which is all the director needs."""
 
     script = phase_file_service.read_phase_file(paths, output_contract.PHASE_NUMBERS["script"])
     run_input = run_input_service.read_run_input(paths.output_root)
-    timing = beat_timing_service.time_script_without_voice(script=script,
+    timing = animation_timing_service.time_script_without_voice(script=script,
                                                            language=run_input["language"],
                                                            kind=output_kind.SILENT,
                                                            duration_s=float(run_input["durationSeconds"]))

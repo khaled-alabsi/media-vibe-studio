@@ -117,7 +117,7 @@
     const decimals = data.decimals ?? 0;
     const formatNumber = (value) => (decimals === 0 ? String(Math.round(value)) : kit.formatNumber(value, decimals));
     const formatValue = (value) => `${formatNumber(value)}${unitSeparator}${unit}`;
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
 
     if (data.kind === "dial") {
       // 1. The dial: coloured zones on a track, a needle, and the value written under the hub.
@@ -211,7 +211,7 @@
         if (event.action === "show") {
           masterTimeline.to([svg, ...scaleLabelList], {opacity: 1, duration: 0.5}, start);
         } else if (event.action === "set") {
-          const seconds = Math.min(1.6, (beatEnd(event.beat) - start) * 0.7);
+          const seconds = Math.min(1.6, (animationEnd(event.animation) - start) * 0.7);
           masterTimeline.to(reading, {value: event.targets[0], duration: seconds, ease: "power2.inOut"}, start);
         } else {
           throw new Error(`the dial has no action ${event.action}; it knows show and set`);
@@ -299,7 +299,7 @@
         });
       } else if (event.action === "set") {
         const [barId, value] = event.targets;
-        const seconds = Math.min(1.6, (beatEnd(event.beat) - start) * 0.7);
+        const seconds = Math.min(1.6, (animationEnd(event.animation) - start) * 0.7);
         masterTimeline.to(findBar(barId).reading, {value, duration: seconds, ease: "power2.inOut"}, start);
       } else if (event.action === "highlight") {
         event.targets.map(findBar).forEach((found) => masterTimeline.to(found.fill, {backgroundColor: highlightColour,

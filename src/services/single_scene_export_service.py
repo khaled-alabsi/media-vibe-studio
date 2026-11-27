@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,6 +12,7 @@ from models import video_format
 from services import media_probe_service
 from services import scene_build_service
 from services import video_assembly_service
+from utils import json_store_utils
 from validators import scene_validator
 
 FFMPEG_TIMEOUT_S = 300                                        # one scene's clip turns into a GIF in seconds
@@ -27,15 +27,15 @@ def _run_ffmpeg(arguments: list[str]) -> None:
 
 
 def _find_web_keyframe(scene_dir: Path,
-                       last_beat: int) -> tuple[Path, float] | None:
-    """The full-size still the web renderer saved at the last beat's settled moment, and its time; None for a Manim
+                       last_animation: int) -> tuple[Path, float] | None:
+    """The full-size still the web renderer saved at the last animation's settled moment, and its time; None for a Manim
     scene, or a web scene taken from the render cache, which keeps no stills."""
 
-    timeline = json.loads((scene_dir / "timeline.json").read_text(encoding="utf-8"))
+    timeline = json_store_utils.read_json(scene_dir / "timeline.json")
     if timeline.get("template") not in config.WEB_TEMPLATE_NAMES:
         return None
-    layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
-    times = [float(snapshot["time"]) for snapshot in layout.get("snapshots", []) if snapshot.get("beat") == last_beat]
+    layout = json_store_utils.read_json(scene_dir / scene_validator.LAYOUT_REPORT_FILE)
+    times = [float(snapshot["time"]) for snapshot in layout.get("snapshots", []) if snapshot.get("animation") == last_animation]
     if not times:
         return None
     keyframe = scene_dir / scene_build_service.KEYFRAME_DIR / f"t{max(times):07.2f}.png"   # the web runner's own name
@@ -46,18 +46,18 @@ def _find_web_keyframe(scene_dir: Path,
 def export_still(scene_dir: Path,
                  scene_timing: dict,
                  output_png: Path) -> dict:
-    """Give me what was exported: the scene's picture as its last beat settles, saved full size as `output_png`."""
+    """Give me what was exported: the scene's picture as its last animation settles, saved full size as `output_png`."""
 
-    last_beat = scene_timing["beats"][-1]
+    last_animation = scene_timing["animations"][-1]
     output_png.parent.mkdir(parents=True, exist_ok=True)
-    keyframe = _find_web_keyframe(scene_dir, last_beat["index"])
+    keyframe = _find_web_keyframe(scene_dir, last_animation["index"])
     if keyframe is not None:
         keyframe_path, seconds = keyframe
         shutil.copyfile(keyframe_path, output_png)
         source = "web keyframe"
     else:
-        # the reviewer's stills are cut this long before a beat ends, which is also before the closing fade begins
-        seconds = max(0.0, last_beat["end"] - scene_build_service.KEYFRAME_LEAD_S)
+        # the reviewer's stills are cut this long before an animation ends, which is also before the closing fade begins
+        seconds = max(0.0, last_animation["end"] - scene_build_service.KEYFRAME_LEAD_S)
         _run_ffmpeg(["-ss", f"{seconds:.3f}", "-i", str(scene_dir / "video.mp4"), "-frames:v", "1", str(output_png)])
         source = "clip"
 

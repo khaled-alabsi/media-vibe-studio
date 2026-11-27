@@ -1,4 +1,4 @@
-// Features: the page's rules of round 15 (the stage): the timeline's numbers (scenes laid end to end, beats inside, the beat before and after
+// Features: the page's rules of round 15 (the stage): the timeline's numbers (scenes laid end to end, animations inside, the animation before and after
 // one), the groups of the tool picker (every tool of the program is in exactly one), the bar's tools (the most used first), and how long ago a
 // project changed in words.
 // Run: node --test studio/tests/round15_model.test.mjs
@@ -10,25 +10,25 @@ import {fileURLToPath} from "node:url";
 import * as model from "../web/src/project_model.js";
 import {listBarTools, QUICK_TOOL_COUNT} from "../web/src/bar_tools.js";
 import {sayChangedAgo} from "../web/src/time_words.js";
-import {buildTimeline, listSceneBeats, sayPlayTime, stepBeat} from "../web/src/timeline_model.js";
+import {buildTimeline, listSceneAnimations, sayPlayTime, stepAnimation} from "../web/src/timeline_model.js";
 import {findToolGroup, groupTools, OTHER_GROUP, TOOL_GROUPS} from "../web/src/tool_groups.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
-const sceneOf = (template, wordsList) => ({id: `s-${template}`, template, title: template, beats: wordsList.map((words) => ({words}))});
+const sceneOf = (template, wordsList) => ({id: `s-${template}`, template, title: template, animations: wordsList.map((words) => ({words}))});
 
-test("a scene's beats follow one another, each as long as its words and the pause after it", () => {
-  const beatList = listSceneBeats(sceneOf("pie", ["one two three", "four five six seven eight nine"]), null);
-  assert.equal(beatList.length, 2);
-  assert.equal(beatList[0].start, 0);
-  assert.ok(Math.abs(beatList[1].start - beatList[0].seconds) < 1e-9, "the second beat starts where the first ends");
-  assert.ok(beatList[1].seconds > beatList[0].seconds, "more words take longer");
+test("a scene's animations follow one another, each as long as its words and the pause after it", () => {
+  const animationList = listSceneAnimations(sceneOf("pie", ["one two three", "four five six seven eight nine"]), null);
+  assert.equal(animationList.length, 2);
+  assert.equal(animationList[0].start, 0);
+  assert.ok(Math.abs(animationList[1].start - animationList[0].seconds) < 1e-9, "the second animation starts where the first ends");
+  assert.ok(animationList[1].seconds > animationList[0].seconds, "more words take longer");
 });
 
 test("a scene's timing from the live view replaces the page's estimate", () => {
   const scene = sceneOf("pie", ["one two three"]);
-  const timed = listSceneBeats(scene, {beats: [{start: 0, end: 4}]});
-  assert.ok(Math.abs(timed[0].seconds - (4 + model.BEAT_GAP_SECONDS)) < 1e-9);
+  const timed = listSceneAnimations(scene, {animations: [{start: 0, end: 4}]});
+  assert.ok(Math.abs(timed[0].seconds - (4 + model.ANIMATION_GAP_SECONDS)) < 1e-9);
 });
 
 test("the timeline lays the scenes end to end and its total is their sum", () => {
@@ -40,19 +40,19 @@ test("the timeline lays the scenes end to end and its total is their sum", () =>
   assert.ok(Math.abs(timeline.total - (timeline.sceneList[0].seconds + timeline.sceneList[1].seconds)) < 1e-9);
 });
 
-test("a scene with no beats still has one block of the empty beat's length", () => {
-  const timeline = buildTimeline({scenes: [{id: "s", template: "pie", title: "x", beats: []}]}, [null]);
-  assert.equal(timeline.sceneList[0].beatList.length, 1);
-  assert.equal(timeline.total, model.EMPTY_BEAT_SECONDS);
+test("a scene with no animations still has one block of the empty animation's length", () => {
+  const timeline = buildTimeline({scenes: [{id: "s", template: "pie", title: "x", animations: []}]}, [null]);
+  assert.equal(timeline.sceneList[0].animationList.length, 1);
+  assert.equal(timeline.total, model.EMPTY_ANIMATION_SECONDS);
 });
 
-test("the beat after and the beat before pass from one scene to the next and stop at the ends", () => {
+test("the animation after and the animation before pass from one scene to the next and stop at the ends", () => {
   const project = {scenes: [sceneOf("pie", ["a", "b"]), sceneOf("tree", ["c"])]};
   const timeline = buildTimeline(project, [null, null]);
-  assert.deepEqual(stepBeat(timeline, 0, 1, 1), {sceneIndex: 1, beatIndex: 0});
-  assert.deepEqual(stepBeat(timeline, 1, 0, -1), {sceneIndex: 0, beatIndex: 1});
-  assert.equal(stepBeat(timeline, 0, 0, -1), null);
-  assert.equal(stepBeat(timeline, 1, 0, 1), null);
+  assert.deepEqual(stepAnimation(timeline, 0, 1, 1), {sceneIndex: 1, animationIndex: 0});
+  assert.deepEqual(stepAnimation(timeline, 1, 0, -1), {sceneIndex: 0, animationIndex: 1});
+  assert.equal(stepAnimation(timeline, 0, 0, -1), null);
+  assert.equal(stepAnimation(timeline, 1, 0, 1), null);
 });
 
 test("the play time says minutes and seconds of the second and of the total", () => {

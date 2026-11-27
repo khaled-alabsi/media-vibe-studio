@@ -163,7 +163,7 @@
       }
       return part;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
 
     // 1. The frontier panel: a title, a hint saying which end comes out next, one card per waiting node.
     const title = document.createElement("div");
@@ -220,7 +220,7 @@
       if (event.action === "show") {
         const partList = targets.length > 0 ? targets.map(findPart)
           : [...graph.nodeParts.values(), ...graph.edgeParts.values()];
-        const stepSeconds = kit.readEventStep(event, Math.min(0.35, (beatEnd(event.beat) - start) / Math.max(partList.length, 1)) / walkSpeed);
+        const stepSeconds = kit.readEventStep(event, Math.min(0.35, (animationEnd(event.animation) - start) / Math.max(partList.length, 1)) / walkSpeed);
         const drawSeconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS / walkSpeed);
         partList.forEach((part, index) => D2VGraph.addShow(masterTimeline, part, start + index * stepSeconds,
                                                            graph.isDrawnOn, drawSeconds));
@@ -237,7 +237,7 @@
         D2VGraph.addHighlight(masterTimeline, part, start, true, currentColour);
       } else if (event.action === "explore") {
         findPart(targets[0]);
-        const travelSeconds = kit.readEventSeconds(event, Math.min(1.2, Math.max(0.5, (beatEnd(event.beat) - start) * 0.4)) / walkSpeed);
+        const travelSeconds = kit.readEventSeconds(event, Math.min(1.2, Math.max(0.5, (animationEnd(event.animation) - start) * 0.4)) / walkSpeed);
         D2VGraph.addToken(masterTimeline, graph, [targets[0]], start, travelSeconds);
       } else if (event.action === "frontier") {
         if (!isPanelShown) {

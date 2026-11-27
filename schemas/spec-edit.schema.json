@@ -5,7 +5,7 @@
       "properties": {
         "op": {
           "enum": [
-            "replace_beat",
+            "replace_animation",
             "replace_source_line",
             "insert_source_line",
             "delete_source_line",
@@ -14,7 +14,7 @@
           "title": "Op",
           "type": "string"
         },
-        "beat": {
+        "animation": {
           "anyOf": [
             {
               "type": "integer"
@@ -24,8 +24,8 @@
             }
           ],
           "default": null,
-          "description": "replace_beat: the beat whose events are replaced",
-          "title": "Beat"
+          "description": "replace_animation: the animation whose events are replaced",
+          "title": "Animation"
         },
         "events": {
           "anyOf": [
@@ -40,7 +40,7 @@
             }
           ],
           "default": null,
-          "description": "replace_beat: that beat's new events, all of them",
+          "description": "replace_animation: that animation's new events, all of them",
           "title": "Events"
         },
         "line": {
@@ -425,7 +425,7 @@
             }
           ],
           "default": null,
-          "description": "how long the animation takes; the beat's time decides",
+          "description": "how long the motion takes; the animation's time decides",
           "title": "Seconds"
         },
         "step": {
@@ -451,7 +451,7 @@
             }
           ],
           "default": null,
-          "description": "optional: when the event starts, as a share of its beat's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the beat's events are spread evenly in their order",
+          "description": "optional: when the event starts, as a share of its animation's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the animation's events are spread evenly in their order",
           "title": "At"
         },
         "until": {
@@ -465,7 +465,7 @@
             }
           ],
           "default": null,
-          "description": "chalkboard `mark`: the number of the beat at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
+          "description": "chalkboard `mark`: the number of the animation at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
           "title": "Until"
         },
         "trace": {

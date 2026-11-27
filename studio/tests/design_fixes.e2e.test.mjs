@@ -142,7 +142,7 @@ for (const size of SIZE_LIST) {
     });
 
     test("every Remove button is one square trash button as tall as the input beside it (defect)", async () => {
-      // Defect: a beat's Remove was grey text, an action's a bare "✕"; then every Remove was a red word, wider than it
+      // Defect: an animation's Remove was grey text, an action's a bare "✕"; then every Remove was a red word, wider than it
       // needed and shorter than the select beside it. Fix: one red trash icon button, square, at the input's height,
       // whose title names what it removes.
       await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
@@ -168,6 +168,18 @@ for (const size of SIZE_LIST) {
         assert.ok(Math.abs(look.height - look.inputHeight) < 1, `${look.label} is ${look.height} tall, its input ${look.inputHeight}`);
       }
       assert.equal(new Set(lookList.map((look) => `${look.color} ${look.border}`)).size, 1, JSON.stringify(lookList));
+      // Defect: the ↑ and ↓ beside a trash button were small text buttons, shorter than the trash, so the row was uneven.
+      const rowList = await page.locator(".panel-details .item-buttons").evaluateAll((rows) => rows.map((row) =>
+        [...row.querySelectorAll("button")].map((button) => {
+          const box = button.getBoundingClientRect();
+          return {label: button.getAttribute("aria-label"), width: box.width, height: box.height};
+        })));
+      for (const row of rowList) {
+        for (const button of row) {
+          assert.ok(Math.abs(button.width - button.height) < 1 && Math.abs(button.height - row[0].height) < 1,
+                    `${button.label} is ${button.width} by ${button.height}, the row's first ${row[0].height} tall`);
+        }
+      }
     });
 
     test("the top bar keeps Make on the logo's row", async () => {
@@ -180,6 +192,28 @@ for (const size of SIZE_LIST) {
       const schemeBox = await page.getByRole("button", {name: "Colour scheme"}).boundingBox();
       assert.equal(Math.round(shareBox.height), Math.round(schemeBox.height), "Share and the colour button share a height");
       await page.screenshot({path: path.join(SHOT_DIR, `top-bar-${size.name}.png`)});
+    });
+
+    test("the project name reads as plain text, a click edits it, Enter saves the new name and Escape puts the old one back", async () => {
+      const nameBox = page.getByRole("textbox", {name: "Project name"});
+      const oldName = `Design ${size.name}`;
+      assert.equal(await nameBox.getAttribute("title"), "Rename the project");
+      const look = await nameBox.evaluate((element) => { const style = getComputedStyle(element); return `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor} ${style.backgroundColor}`; });
+      assert.match(look, /^(0px |\d+(\.\d+)?px none |\d+(\.\d+)?px solid rgba\(0, 0, 0, 0\) )/, `the name shows no visible input border: ${look}`);
+      assert.match(look, /rgba\(0, 0, 0, 0\)$/, `and no input background: ${look}`);
+      await nameBox.click();
+      await nameBox.press("ControlOrMeta+a");
+      await nameBox.pressSequentially("Renamed once");
+      await nameBox.press("Escape");
+      assert.equal(await nameBox.inputValue(), oldName, "Escape restores the old name");
+      assert.equal(await nameBox.evaluate((element) => document.activeElement === element), false, "Escape leaves the box");
+      await nameBox.click();
+      await nameBox.press("ControlOrMeta+a");
+      await nameBox.pressSequentially("Renamed twice");
+      await nameBox.press("Enter");
+      assert.equal(await nameBox.inputValue(), "Renamed twice", "Enter saves the new name");
+      await page.getByRole("button", {name: "Undo the last change"}).click();
+      assert.equal(await nameBox.inputValue(), oldName, "one Undo takes the rename back");
     });
 
     test("the start screen leads with the New project card and shows the projects as cards under it (round 15, D6, replaces the earlier order)", async () => {

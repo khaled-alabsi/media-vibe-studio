@@ -9,7 +9,7 @@ or imported: the agent changes the project you see, you watch each change appear
 - list your projects, open one, make a new one, close it;
 - read the project, a scene, a tool's contract and the choices the studio offers (moods, languages, looks, faces);
 - add, copy, move, delete and rename scenes, change a scene's tool and fill its content;
-- write each beat's words, mood and actions; set a scene's avatar; set the project's name, language, face and look;
+- write each animation's words, mood and actions; set a scene's avatar; set the project's name, language, face and look;
 - check a scene and list what still looks unfinished;
 - start the Fast preview and the Full video, read their progress, stop the Full video, show a finished video on the stage;
 - export the project for the vibe2video skill;

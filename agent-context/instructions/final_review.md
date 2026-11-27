@@ -28,10 +28,10 @@ outline.
   but turns around (it left one scene moving right and enters the next from the right moving left), or a part that
   stood on the left now stands on the right with no move between. Keep the side and the direction a thing had.
 
-**Judge every still on its own too, not only the cut between two.** A scene was checked beat by beat, but its checks
+**Judge every still on its own too, not only the cut between two.** A scene was checked animation by animation, but its checks
 can miss what a viewer sees at once. Report, as `other` at the cut of that still with its scene as `scene_to_redo`:
 a still that stays blank or nearly blank after its scene's first second (an opening with no picture is `major`,
-except under a beat a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
+except under an animation a face fills, below, and except a chalkboard lesson's grid page: a dark blue-violet page with a
 faint grid, 3D axes turning under the title and the presenter in a large round window at the top right is that
 style's opening, and a photo or a drawn picture behind a chalkboard lesson's title is `major`); a picture squeezed into one part of
 the screen with the rest empty; things hanging in the air, a thing on a bare wall with no shelf, hook or table under
@@ -48,17 +48,17 @@ the topic. Report nothing when her line allows the topic.
 **Judge each character's face against the character too.** The message may list characters shown by a talking face,
 each with its voice, its language and when its face fits. No still shows the face; it is laid over every scene its
 character speaks in, and its lips move only on that character's words. Compare each face's line with the character
-and with the beats it says: a woman's face on a man's voice, a cartoon face on a serious speaker, a child's face on an
+and with the animations it says: a woman's face on a man's voice, a cartoon face on a serious speaker, a child's face on an
 expert is an issue. Report it once: `other`, `minor`, at cut 1 with the first scene the character speaks in as
 `scene_to_redo`, its `fix` naming the kind of face that fits. Report nothing when the line fits the character.
 
 **Live moves are laid over a tall scene after this review, and a still shows only the drawing under them.** In a lively
-video the face of the beat's speaker may fill the screen, split it with a partner, or swipe in for a few beats, so
-for those beats the viewer sees the face instead of the drawing. The message lists, for each scene, the beats a face
-fills, with their seconds, whose face it is and how it covers the screen, and a still that lies in one of those beats
-carries a note saying so. Under such a beat a drawing that is empty, plain or pushed into one part of the screen is no
+video the face of the animation's speaker may fill the screen, split it with a partner, or swipe in for a few animations, so
+for those animations the viewer sees the face instead of the drawing. The message lists, for each scene, the animations a face
+fills, with their seconds, whose face it is and how it covers the screen, and a still that lies in one of those animations
+carries a note saying so. Under such an animation a drawing that is empty, plain or pushed into one part of the screen is no
 issue, because the viewer sees the face: report nothing for it, not even an opening with no picture. Judge the drawing
-of every beat the list does not name as before. A message with no such list has no beat a face fills.
+of every animation the list does not name as before. A message with no such list has no animation a face fills.
 
 **A chalkboard carries over from scene to scene.** When two scenes in a row are written on a school board
 (`chalkboard`), the second's still starts with everything the first wrote: the same words, arrows and sentences in the

@@ -1,27 +1,27 @@
-// Features: the timeline's two strips. The play strip (a time ruler with the play line and its grab head) needs to know which beat a second of
+// Features: the timeline's two strips. The play strip (a time ruler with the play line and its grab head) needs to know which animation a second of
 // the video falls on and where its marks stand; the scene strip needs to know where a dragged scene lands and where its landing line stands.
 // Run: node --test studio/tests/timeline_two_strips.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {buildTimeline, findDropLineFraction, findDropTarget, findPlaceAtSecond, listRulerMarks, sayClock} from "../web/src/timeline_model.js";
 
-const sceneOf = (name, wordsList) => ({id: `s-${name}`, template: "pie", title: name, beats: wordsList.map((words) => ({words}))});
+const sceneOf = (name, wordsList) => ({id: `s-${name}`, template: "pie", title: name, animations: wordsList.map((words) => ({words}))});
 
-// Two scenes: the first has two beats, the second one.
+// Two scenes: the first has two animations, the second one.
 const makeTimeline = () => buildTimeline({scenes: [sceneOf("one", ["a b c", "d e f g h i j k l"]), sceneOf("two", ["m n o p q r s"])]}, [null, null]);
 
-test("a second of the video falls on the beat that plays then, and the ends fall on the first and the last beat (defect)", () => {
-  // Defect: the play line could not be dragged; nothing turned a place on the line into a beat to jump to, so the line only moved when a
-  // beat was clicked. Fix: findPlaceAtSecond gives the scene and the beat under the line.
+test("a second of the video falls on the animation that plays then, and the ends fall on the first and the last animation (defect)", () => {
+  // Defect: the play line could not be dragged; nothing turned a place on the line into an animation to jump to, so the line only moved when a
+  // animation was clicked. Fix: findPlaceAtSecond gives the scene and the animation under the line.
   const timeline = makeTimeline();
   const [one, two] = timeline.sceneList;
-  assert.deepEqual(findPlaceAtSecond(timeline, 0), {sceneIndex: 0, beatIndex: 0});
-  assert.deepEqual(findPlaceAtSecond(timeline, one.beatList[0].seconds - 0.01), {sceneIndex: 0, beatIndex: 0});
-  assert.deepEqual(findPlaceAtSecond(timeline, one.beatList[0].seconds + 0.01), {sceneIndex: 0, beatIndex: 1});
-  assert.deepEqual(findPlaceAtSecond(timeline, two.start + 0.01), {sceneIndex: 1, beatIndex: 0});
-  assert.deepEqual(findPlaceAtSecond(timeline, timeline.total), {sceneIndex: 1, beatIndex: 0}, "the very end is the last beat");
-  assert.deepEqual(findPlaceAtSecond(timeline, timeline.total + 50), {sceneIndex: 1, beatIndex: 0});
-  assert.deepEqual(findPlaceAtSecond(timeline, -5), {sceneIndex: 0, beatIndex: 0});
+  assert.deepEqual(findPlaceAtSecond(timeline, 0), {sceneIndex: 0, animationIndex: 0});
+  assert.deepEqual(findPlaceAtSecond(timeline, one.animationList[0].seconds - 0.01), {sceneIndex: 0, animationIndex: 0});
+  assert.deepEqual(findPlaceAtSecond(timeline, one.animationList[0].seconds + 0.01), {sceneIndex: 0, animationIndex: 1});
+  assert.deepEqual(findPlaceAtSecond(timeline, two.start + 0.01), {sceneIndex: 1, animationIndex: 0});
+  assert.deepEqual(findPlaceAtSecond(timeline, timeline.total), {sceneIndex: 1, animationIndex: 0}, "the very end is the last animation");
+  assert.deepEqual(findPlaceAtSecond(timeline, timeline.total + 50), {sceneIndex: 1, animationIndex: 0});
+  assert.deepEqual(findPlaceAtSecond(timeline, -5), {sceneIndex: 0, animationIndex: 0});
 });
 
 test("the ruler's marks are far enough apart to read and start at 0:00 (defect)", () => {
@@ -38,7 +38,7 @@ test("the ruler's marks are far enough apart to read and start at 0:00 (defect)"
 });
 
 test("a dragged scene lands before or after the scene the pointer is over, counted without its old place (defect)", () => {
-  // Defect: the line that showed where a dragged scene would land was a shadow on the scene box, hidden behind the beats, and it showed a
+  // Defect: the line that showed where a dragged scene would land was a shadow on the scene box, hidden behind the animations, and it showed a
   // landing next to the scene's own place that moved nothing. Fix: one function gives the landing place; the line is drawn only when it differs
   // from the old place.
   assert.equal(findDropTarget(0, {index: 2, isAfter: true}), 2, "the first scene after the third goes to the end of three");

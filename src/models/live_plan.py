@@ -1,17 +1,17 @@
 """The carriers of a tall video's live moves: which talking faces a scene has, where a face's window stands at one moment,
-and the pieces of the video (one per beat) the director gave a layout to."""
+and the pieces of the video (one per animation) the director gave a layout to."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-NARRATOR = "narrator"                                         # the speaker id of the presenter: the narrator's beats
+NARRATOR = "narrator"                                         # the speaker id of the presenter: the narrator's animations
 LAYOUT_SMALL = "small"                                        # the drawing, the faces small where they stand today
-LAYOUT_FULL = "full"                                          # the beat's speaker fills the screen
-LAYOUT_SPLIT = "split"                                        # the beat's speaker on the top half, a partner below
+LAYOUT_FULL = "full"                                          # the animation's speaker fills the screen
+LAYOUT_SPLIT = "split"                                        # the animation's speaker on the top half, a partner below
 SWIPE_PREFIX = "swipe-"                                       # `swipe-left`, `swipe-right`, `swipe-up`, `swipe-down`
 SWIPE_DIRECTIONS = {"swipe-left": (-1, 0), "swipe-right": (1, 0), "swipe-up": (0, -1), "swipe-down": (0, 1)}
-LAYOUT_HALF = "half"                                          # the drawing on the top half, the beat's speaker below
+LAYOUT_HALF = "half"                                          # the drawing on the top half, the animation's speaker below
 LAYOUTS = (LAYOUT_SMALL, LAYOUT_FULL, *SWIPE_DIRECTIONS, LAYOUT_SPLIT, LAYOUT_HALF)   # every value the director's `layout` may hold
 
 
@@ -42,7 +42,7 @@ class WindowState:
 
 @dataclass(frozen=True)
 class LiveSegmentSpec:
-    """One beat's stretch of the video: from `start` to `end` seconds, in one scene, shown in one layout."""
+    """One animation's stretch of the video: from `start` to `end` seconds, in one scene, shown in one layout."""
 
     start: float
     end: float
@@ -53,7 +53,7 @@ class LiveSegmentSpec:
     avatar_dict: dict[str, AvatarSpec]                        # the faces that talk in this scene, by speaker
     state_dict: dict[str, WindowState]                        # each face's window while this segment holds
     # for each face that does not speak in this segment, the second its stretch of listening began: the start of the
-    # first beat of the run of beats in this scene where it did not speak
+    # first animation of the run of animations in this scene where it did not speak
     listen_start_dict: dict[str, float] = field(default_factory=dict)
 
 

@@ -2,19 +2,19 @@
 
 Every template takes the common actions: `show` and `hide` (`targets`), `highlight` (`targets`; replaces the previous
 highlight), `cross_out` (`targets`; a red line across each and the part dimmed: something removed, rejected or
-wrong), `focus` (`targets`; zooms in), `reset_view`, `caption` (`text`, at most 60 characters; it stays for its own beat only, so repeat it in a later beat that still
+wrong), `focus` (`targets`; zooms in), `reset_view`, `caption` (`text`, at most 60 characters; it stays for its own animation only, so repeat it in a later animation that still
 needs it).
 
-`show` each object in the beat where the viewer should first see it. An object an event needs that is not on screen
+`show` each object in the animation where the viewer should first see it. An object an event needs that is not on screen
 yet (the ends of a `send` or `connect`, the row and reader of a `read`, the row and writer of an `append`, the targets
 of a `highlight` or `focus`) is shown the moment that event plays, so plan the `show` earlier when it should appear
 before. Showing a group shows its nodes and the arrows between them; showing a log row shows its starting cells. A
 pointer needs only its row on screen: `move_pointer` brings a pointer not yet shown into view.
 
-When events start, in every template, web templates too: a beat's events are spread across its spoken words in the
-order they are written, event k of n starting k/n into the beat (two events: the first with the beat, the second
-halfway). A `caption` comes with its beat and takes no turn. Any event may take `at`, its start as a share of the beat from 0 to below 1
-(`{"action": "cross_out", "targets": [0, 1], "at": 0.7}` for words near the beat's end); the events without one are
+When events start, in every template, web templates too: an animation's events are spread across its spoken words in the
+order they are written, event k of n starting k/n into the animation (two events: the first with the animation, the second
+halfway). A `caption` comes with its animation and takes no turn. Any event may take `at`, its start as a share of the animation from 0 to below 1
+(`{"action": "cross_out", "targets": [0, 1], "at": 0.7}` for words near the animation's end); the events without one are
 spread between their neighbours. An `at` outside 0 to below 1, or smaller than the `at` of an event written before it,
 is refused.
 
@@ -27,8 +27,8 @@ credit in the corner. Leave it out for a plain title.
 
 ```json
 {"template": "title", "header": "Introduction", "title_card": {"title": "How a Coffee Order Flows", "subtitle": "From the counter to your cup"},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}, {"action": "show", "targets": ["rule"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}, {"action": "show", "targets": ["rule"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}]}
 ```
 
 ## `diagram`
@@ -59,15 +59,15 @@ as `A->B`. Extra actions: `connect` (`targets`: edge ids; draws the arrows), `se
 {"template": "diagram", "header": "The order reaches the kitchen",
  "diagram_source": "flowchart LR\n  C[Cashier] --> Q\n  subgraph K[\"Kitchen\"]\n    Q[Ticket rail]\n    B[Barista]\n  end\n  Q --> B",
  "node_styles": {"C": "secondary"},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->Q"]}]},
-           {"beat": 3, "events": [{"action": "send", "from": "C", "to": "Q", "label": "latte"}, {"action": "highlight", "targets": ["Q"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["C"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->Q"]}]},
+           {"animation": 3, "events": [{"action": "send", "from": "C", "to": "Q", "label": "latte"}, {"action": "highlight", "targets": ["Q"]}]}]}
 ```
 
 A diagram also takes `set_value` (`targets`: one or more boxes, `label`: under 12 characters): a value badge on the
 box's top-right corner that appears the first time and changes each time after ("3 orders", then "4 orders"); and
 `say` (`targets`: one box, `text`: under 40 characters): a speech bubble above that box with what it says, gone when
-the next beat starts.
+the next animation starts.
 
 ## `sequence`
 
@@ -76,14 +76,14 @@ Field `diagram_source`: Mermaid `sequenceDiagram` (or PlantUML between `@startum
 At most 5 participants and 9 messages, labels under 40 characters.
 
 Ids: participant ids, and messages numbered in order as `m1`, `m2`, ... Extra action: `send` (`message`: a message id;
-draws its arrow if not drawn yet and sends a token along it). Show the participants in beat 1. `cross_out` on a
+draws its arrow if not drawn yet and sends a token along it). Show the participants in animation 1. `cross_out` on a
 message marks it lost on its way: a red X on its arrow beside its label, the label dimmed and still readable.
 
 ```json
 {"template": "sequence", "header": "Borrowing a book",
  "diagram_source": "sequenceDiagram\n  participant R as Reader\n  participant D as Desk\n  R->>D: borrow book\n  D-->>R: due in 14 days",
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["R", "D"]}]},
-           {"beat": 2, "events": [{"action": "send", "message": "m1"}, {"action": "send", "message": "m2"}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["R", "D"]}]},
+           {"animation": 2, "events": [{"action": "send", "message": "m1"}, {"action": "send", "message": "m2"}]}]}
 ```
 
 ## `log`
@@ -107,9 +107,9 @@ from 0. Extra actions: `append` (`row`, `label`, optional `from`: an actor; a ne
  "log": {"rows": [{"id": "line", "label": "Order line", "cells": ["1", "2", "3"]}],
          "actors": [{"id": "till", "label": "Till", "side": "left"}, {"id": "cook", "label": "Cook", "side": "right"}],
          "pointers": [{"id": "next", "label": "next up", "row": "line", "index": 0}]},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["line", "till"]}]},
-           {"beat": 2, "events": [{"action": "append", "row": "line", "label": "4", "from": "till"}]},
-           {"beat": 3, "events": [{"action": "show", "targets": ["cook", "next"]}, {"action": "read", "row": "line", "index": 0, "to": "cook"},
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["line", "till"]}]},
+           {"animation": 2, "events": [{"action": "append", "row": "line", "label": "4", "from": "till"}]},
+           {"animation": 3, "events": [{"action": "show", "targets": ["cook", "next"]}, {"action": "read", "row": "line", "index": 0, "to": "cook"},
                                   {"action": "move_pointer", "pointer": "next", "index": 1}]}]}
 ```
 
@@ -122,8 +122,8 @@ keeping shared symbols), `box` (`targets`: a step; draws an accent box around it
 ```json
 {"template": "equation", "header": "Area of a circle",
  "equation": [{"id": "a1", "latex": "A = \\pi r^2"}, {"id": "a2", "latex": "A = \\pi \\cdot 3^2 = 9\\pi"}],
- "beats": [{"beat": 1, "events": [{"action": "write", "targets": ["a1"]}]},
-           {"beat": 2, "events": [{"action": "transform", "from": "a1", "to": "a2"}, {"action": "box", "targets": ["a2"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "write", "targets": ["a1"]}]},
+           {"animation": 2, "events": [{"action": "transform", "from": "a1", "to": "a2"}, {"action": "box", "targets": ["a2"]}]}]}
 ```
 
 ## `plot`
@@ -139,8 +139,8 @@ curve), `trace` (`function`, `x_from`, `x_to`; a dot runs along the curve).
  "plot": {"x_range": [-3, 3], "y_range": [-1, 9], "x_label": "x", "y_label": "height",
           "functions": [{"id": "f", "expression": "x**2", "label": "x squared"}],
           "points": [{"id": "low", "function": "f", "x": 0, "label": "lowest point"}], "tangents": []},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["axes"]}, {"action": "plot", "targets": ["f"]}]},
-           {"beat": 2, "events": [{"action": "trace", "function": "f", "x_from": 2.5, "x_to": 0}, {"action": "show", "targets": ["low"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["axes"]}, {"action": "plot", "targets": ["f"]}]},
+           {"animation": 2, "events": [{"action": "trace", "function": "f", "x_from": 2.5, "x_to": 0}, {"action": "show", "targets": ["low"]}]}]}
 ```
 
 ## `picture`
@@ -159,8 +159,8 @@ When the search itself does not answer (`PICTURE_SEARCH_FAILED`), send the same 
 ```json
 {"template": "picture", "header": "The sewing machine",
  "picture": {"query": "sewing machine", "points": [{"id": "p1", "text": "The needle goes up and down 800 times a minute"}]},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["photo"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["p1"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["photo"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["p1"]}]}]}
 ```
 
 ## `number`
@@ -172,8 +172,8 @@ characters: `2,000,000`, `73%`), `label` (what it counts, at most 48 characters)
 ```json
 {"template": "number", "header": "How much is left",
  "big_number": {"number": "73%", "label": "of the month's budget, gone in a week", "note": ""},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["number"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["label"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["number"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["label"]}]}]}
 ```
 
 ## `compare`
@@ -186,21 +186,21 @@ the two side ids and every point id. Show a side, then its points; `cross_out` m
 {"template": "compare", "header": "Before and after",
  "comparison": {"left": {"id": "old", "title": "By hand", "points": [{"id": "o1", "text": "Two hours a day"}]},
                 "right": {"id": "new", "title": "With a script", "points": [{"id": "n1", "text": "Two minutes"}]}},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["old", "new"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["o1", "n1"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["old", "new"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["o1", "n1"]}]}]}
 ```
 
 ## `headline`
 
 A few words said big, one phrase at a time: a key phrase, a turning point, a short list said one by one. Field `headlines`:
 items, each `id` and `text` (under 40 characters), at most 6. Ids: item ids. Each `show` brings its phrase in and
-takes the one before it away; show one per beat.
+takes the one before it away; show one per animation.
 
 ```json
 {"template": "headline", "header": "The week",
  "headlines": [{"id": "h1", "text": "Monday: two million tokens"}, {"id": "h2", "text": "Thursday: zero"}],
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["h1"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["h2"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["h1"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["h2"]}]}]}
 ```
 
 ## `bars`
@@ -215,22 +215,22 @@ screen leave it too small to read. Ids: bar ids. Each `show` grows its bar from 
 {"template": "bars", "header": "Cups sold",
  "bar_chart": {"unit": "cups a day", "bars": [{"id": "mon", "label": "Monday", "amount": 120, "amount_label": ""},
                                               {"id": "sat", "label": "Saturday", "amount": 410, "amount_label": ""}]},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["mon"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["sat"]}, {"action": "highlight", "targets": ["sat"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["mon"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["sat"]}, {"action": "highlight", "targets": ["sat"]}]}]}
 ```
 
 ## `timeline`
 
 Events in order along a line: history, the steps of a week, versions. Field `milestones`: 2-6 cards, in order, each
 `id`, `when` (under 12 characters: `1998`, `Day 3`) and `text` (under 40 characters). Ids: milestone ids. Show one or
-two per beat; `highlight` the one the narration is about.
+two per animation; `highlight` the one the narration is about.
 
 ```json
 {"template": "timeline", "header": "How coffee travelled",
  "milestones": [{"id": "m1", "when": "850", "text": "Goats find the beans in Ethiopia"},
                 {"id": "m2", "when": "1475", "text": "The first coffee house opens"}],
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["m1"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["m2"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["m1"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["m2"]}]}]}
 ```
 
 ## `table`
@@ -246,8 +246,8 @@ people`).
 ```json
 {"template": "table", "header": "Three plans",
  "table": {"columns": ["Plan", "Price"], "rows": [{"id": "free", "cells": ["Free", "0"]}, {"id": "pro", "cells": ["Pro", "20 a month"]}]},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["header", "free"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["pro"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["header", "free"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["pro"]}]}]}
 ```
 
 ## `code`
@@ -261,38 +261,38 @@ like `for (let i = 1; i <= 3; i++)` stays one line while the narration points at
 ```json
 {"template": "code", "header": "A loop",
  "code": {"language": "python", "lines": ["for order in orders:", "    brew(order)"]},
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["code", "line1"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["line2"]}, {"action": "highlight", "targets": ["line2"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["code", "line1"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["line2"]}, {"action": "highlight", "targets": ["line2"]}]}]}
 ```
 
 ## `bullets`
 
 Field `bullets`: items, each `id` and `text` (under 90 characters). At most 6. Ids: item ids only; the scene's
-`header` shows by itself and is never a target. Reveal one or two items per beat with `show`.
+`header` shows by itself and is never a target. Reveal one or two items per animation with `show`.
 
 ```json
 {"template": "bullets", "header": "What to remember",
  "bullets": [{"id": "fresh", "text": "Grind the beans just before brewing"}, {"id": "hot", "text": "Water just off the boil"}],
- "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["fresh"]}]},
-           {"beat": 2, "events": [{"action": "show", "targets": ["hot"]}]}]}
+ "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["fresh"]}]},
+           {"animation": 2, "events": [{"action": "show", "targets": ["hot"]}]}]}
 ```
 
 ## `custom`
 
-Only when no template can show the beats. Field `custom_code`: Python that defines `class Scene(CustomScene):` with a
-method `beat_1`, `beat_2`, ... for EVERY beat, each returning a list of Manim animations (a flat list plays together;
+Only when no template can show the animations. Field `custom_code`: Python that defines `class Scene(CustomScene):` with a
+method `animation_1`, `animation_2`, ... for EVERY animation, each returning a list of Manim animation objects (a flat list plays together;
 a list of lists plays its groups one after another). Optional `setup_scene(self)` builds objects first. Rules:
 
 - Import only from `manim`, `numpy` and `math`. No files, no network, no `open`, `exec`, `eval`, `getattr`, `os`,
   `sys`, no `__dunder__` attributes.
-- Never call `self.play`, `self.wait` or `self.render`: return the animations; the program plays them in the beat's
+- Never call `self.play`, `self.wait` or `self.render`: return the Manim animation objects; the program plays them in the animation's
   time. `self.add(...)` places objects without animation.
 - Make text with `self.label("text")` so it uses the video's font; keep everything within x from -6.5 to 6.5 and y from
-  -3.1 to 2.9. At most 200 lines. Leave `beats` with one empty entry per beat.
-- Create every object once, in `setup_scene`, and only move, recolour, show or hide it in the beats. A value that
+  -3.1 to 2.9. At most 200 lines. Leave `animations` with one empty entry per animation.
+- Create every object once, in `setup_scene`, and only move, recolour, show or hide it in the animations. A value that
   changes (a counter, a pointer's place) is the same object changed (`Transform` into its new text, then never add the
   new text too); never draw a second pointer or counter for a new value: both stay on screen. Never light a cell and
-  cross it out in the same beat: the second change hides the first.
+  cross it out in the same animation: the second change hides the first.
 
 ```python
 from manim import Circle, Create, Square, Transform
@@ -301,9 +301,9 @@ class Scene(CustomScene):
     def setup_scene(self):
         self.shape = Square(side_length=2)
 
-    def beat_1(self):
+    def animation_1(self):
         return [Create(self.shape)]
 
-    def beat_2(self):
+    def animation_2(self):
         return [Transform(self.shape, Circle(radius=1.2))]
 ```

@@ -25,6 +25,7 @@ from services import route_map_service
 from services import sound_effect_service
 from services import subtitle_image_service
 from services import video_format_service
+from utils import json_store_utils
 from utils import srt_utils
 
 WORK_DIR_NAME = output_contract.ASSEMBLY_DIR_NAME              # the joined video, the narration track, the cue list
@@ -209,7 +210,7 @@ def _build_live_plan(settings: AssemblySettings,
 
     return live_layout_service.build_live_plan(
         placed_list=placed, timing_by_slug=timing_by_slug,
-        direction=json.loads(direction_file.read_text(encoding="utf-8")), avatar_dict_by_slug=avatar_dict_by_slug,
+        direction=json_store_utils.read_json(direction_file), avatar_dict_by_slug=avatar_dict_by_slug,
         stage=live_plan.LiveStageSpec(screen=(video.shorts_width, video.shorts_height),
                                       move_seconds=config.settings.presenter.live_move_seconds))
 
@@ -250,7 +251,7 @@ def assemble_video(scene_clips: list[dict],
                    output_file: Path,
                    settings: AssemblySettings) -> dict:
     """Give me what was assembled from `scene_clips` (each scene's slug and clip path, in order): starts, cues, files.
-    A timing with no voice gets no sound track; `settings` says whether each beat's text is written on the picture and
+    A timing with no voice gets no sound track; `settings` says whether each animation's text is written on the picture and
     the canvas's shape."""
 
     is_burning_captions = settings.is_burning_captions
@@ -277,7 +278,7 @@ def assemble_video(scene_clips: list[dict],
         scene_timing = timing_by_slug[clip["slug"]]
         if is_voiced:
             narration.append(_match_audio_length(output_root / scene_timing["audio"], clip_seconds, rate))
-        cues += srt_utils.build_cues(scene_timing["beats"], offset)
+        cues += srt_utils.build_cues(scene_timing["animations"], offset)
         placed.append({"slug": clip["slug"], "start": round(offset, 3), "seconds": round(clip_seconds, 3),
                        "isFallback": clip.get("isFallback", False)})
         offset += clip_seconds
@@ -302,8 +303,8 @@ def assemble_video(scene_clips: list[dict],
         voice_track = np.concatenate(narration)
         if video.sound_effects:
             timeline_list = [{"start": scene["start"],
-                              "timeline": json.loads((Path(clip["path"]).parent / "timeline.json").read_text(
-                                  encoding="utf-8")) if (Path(clip["path"]).parent / "timeline.json").is_file() else {}}
+                              "timeline": json_store_utils.read_json(Path(clip["path"]).parent / "timeline.json")
+                              if (Path(clip["path"]).parent / "timeline.json").is_file() else {}}
                              for clip, scene in zip(scene_clips, placed)]
             planned = sound_effect_service.build_effect_plan(timeline_list)
             voice_track = sound_effect_service.add_effects(narration=voice_track, rate=rate, planned=planned)
@@ -318,7 +319,7 @@ def assemble_video(scene_clips: list[dict],
         soundfile.write(narration_file, voice_track, rate, subtype="PCM_16")
         # the director's choice for this video; a plan made before the director chose music falls back to the setting
         direction_file = output_root / output_contract.DIRECTION_FILE
-        direction = json.loads(direction_file.read_text(encoding="utf-8")) if direction_file.is_file() else {}
+        direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
         music_track = direction["music"] if "music" in direction else video.music_track
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
@@ -337,7 +338,7 @@ def assemble_video(scene_clips: list[dict],
         encode_options += ["-maxrate", video.shorts_max_bitrate, "-bufsize", "20M"]
     input_prefix: dict[Path, list[str]] = {}                  # options an input needs before its `-i`
     overlay = None
-    # a tall video whose director gave a beat a live layout is drawn by `live_compositor_service`: the picture it writes
+    # a tall video whose director gave an animation a live layout is drawn by `live_compositor_service`: the picture it writes
     # already holds the canvas, the route and every face, so the steps below only burn the captions
     live_moves = _build_live_plan(settings=settings, placed=placed, timing_by_slug=timing_by_slug,
                                   output_root=output_root, video=video) if is_tall else None

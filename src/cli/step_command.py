@@ -35,7 +35,7 @@ __all__ = ["cmd_step", "add_step_arguments", "ACTIONS"]
 
 ACTIONS = ("new", "status", "approve", "change", "back")
 STEP_LABELS = {project_service.CONTENT: "content: the book the video is made from",
-               project_service.PLAN: "plan: the scenes and every beat's words",
+               project_service.PLAN: "plan: the scenes and every animation's words",
                project_service.DIRECTION: "direction: each scene's template, the cast and the shots",
                project_service.SCENES: "scenes: one at a time, each shown as a clip",
                project_service.FINISH: "finish: the voice, the presenter, the music, the whole video"}

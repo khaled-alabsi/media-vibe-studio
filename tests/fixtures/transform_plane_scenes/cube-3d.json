@@ -1,7 +1,7 @@
 {
  "scene": "cube-3d",
  "title": "The same in 3D: a cube and its volume",
- "beats": [
+ "animations": [
   3,
   3.6,
   3.6,
@@ -39,7 +39,7 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "show",
    "targets": [
     "cube",
@@ -47,7 +47,7 @@
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "stretch",
    "targets": [
     "x",
@@ -55,11 +55,11 @@
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "determinant"
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "squeeze",
    "targets": [
     "z",
@@ -67,7 +67,7 @@
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "shear",
    "targets": [
     "xy",
@@ -75,7 +75,7 @@
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "rotate",
    "targets": [
     "z",
@@ -83,7 +83,7 @@
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "camera",
    "targets": [
     10,

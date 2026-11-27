@@ -56,6 +56,7 @@ from services import phase_file_service
 from services import record_file_service
 from services import spec_edit_service
 from utils import chain_response_utils
+from utils import json_store_utils
 from utils import message_content_utils
 from utils import spoken_term_utils
 from validators import direction_validator
@@ -109,22 +110,22 @@ def _write_outline(request: AttemptRequest,
 
 
 def clear_unspoken_terms(scenes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Give me the scenes with `term` emptied in every beat whose text never says it, and in every beat that marks a term
-    an earlier beat of the video already marked: the voice says a term deeper, louder and with an echo, and that is for
+    """Give me the scenes with `term` emptied in every animation whose text never says it, and in every animation that marks a term
+    an earlier animation of the video already marked: the voice says a term deeper, louder and with an echo, and that is for
     its first use only (the owner, on round 13's video: the term device only the first time, never every time). An
     unspoken mark refused whole scripts in rounds 12 and 13, though it only picks which word the voice stresses."""
 
     cleaned, seen = [], set()
     for scene in scenes:
-        beats = []
-        for beat in scene.get("beats") or []:
-            term = str(beat.get("term") or "").strip()
-            is_unspoken = bool(term) and spoken_term_utils.split_at_term(text=str(beat.get("text", "")), term=term) is None
+        animations = []
+        for animation in scene.get("animations") or []:
+            term = str(animation.get("term") or "").strip()
+            is_unspoken = bool(term) and spoken_term_utils.split_at_term(text=str(animation.get("text", "")), term=term) is None
             is_repeated = bool(term) and term.lower() in seen
             if term and not is_unspoken:
                 seen.add(term.lower())
-            beats.append({**beat, "term": ""} if is_unspoken or is_repeated else beat)
-        cleaned.append({**scene, "beats": beats})
+            animations.append({**animation, "term": ""} if is_unspoken or is_repeated else animation)
+        cleaned.append({**scene, "animations": animations})
 
     return cleaned
 
@@ -200,9 +201,9 @@ def _apply_spec_edits(request: AttemptRequest,
 
     slug = str(request.inputs.get("slug") or "")
     record_path = record_file_service.build_record_path(request.paths, slug)
-    last_spec = json.loads(record_path.read_text(encoding="utf-8"))
-    beat_count = len((request.inputs.get("timing") or {}).get("beats") or last_spec.get("beats", []))
-    edited, findings = spec_edit_service.apply_spec_edits(spec=last_spec, edits=parsed["edits"], beat_count=beat_count)
+    last_spec = json_store_utils.read_json(record_path)
+    animation_count = len((request.inputs.get("timing") or {}).get("animations") or last_spec.get("animations", []))
+    edited, findings = spec_edit_service.apply_spec_edits(spec=last_spec, edits=parsed["edits"], animation_count=animation_count)
     report_path = _build_edit_report_path(request)
     if edited is None:
         report_path.parent.mkdir(parents=True, exist_ok=True)

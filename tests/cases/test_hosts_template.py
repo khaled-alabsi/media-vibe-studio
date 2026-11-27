@@ -27,33 +27,33 @@ SAMPLE_RATE = 24000                                           # the rate d2v's v
 
 def _build_hosts_spec(data: dict,
                       events: list[dict]) -> dict:
-    """Give me a three-beat `hosts` spec around `data`, its events placed by their `beat`."""
+    """Give me a three-animation `hosts` spec around `data`, its events placed by their `animation`."""
 
-    beat_list = [{"beat": beat, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                           for event in events if event["beat"] == beat]}
-                 for beat in (1, 2, 3)]
+    animation_list = [{"animation": animation, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                           for event in events if event["animation"] == animation]}
+                 for animation in (1, 2, 3)]
 
-    return {"template": "hosts", "header": "Getting to Mars", "web_data": data, "beats": beat_list}
+    return {"template": "hosts", "header": "Getting to Mars", "web_data": data, "animations": animation_list}
 
 
-def _build_beats(speaker_list: list[str],
+def _build_animations(speaker_list: list[str],
                  audio_list: list[str | None]) -> list[dict]:
-    beats = []
+    animations = []
     for index, (speaker, audio) in enumerate(zip(speaker_list, audio_list), start=1):
-        beat = {"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2, "speaker": speaker}
+        animation = {"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2, "speaker": speaker}
         if audio:
-            beat["audio"] = audio
-        beats.append(beat)
+            animation["audio"] = audio
+        animations.append(animation)
 
-    return beats
+    return animations
 
 
 def _compile_hosts(spec: dict,
                    speaker_list: list[str],
                    audio_list: list[str | None] | None = None,
                    run_dir: Path | None = None):
-    beats = _build_beats(speaker_list=speaker_list, audio_list=audio_list or [None] * len(speaker_list))
-    scene = {"slug": "s01-hosts", "duration": 6.0, "beats": beats}
+    animations = _build_animations(speaker_list=speaker_list, audio_list=audio_list or [None] * len(speaker_list))
+    scene = {"slug": "s01-hosts", "duration": 6.0, "animations": animations}
     plan = ScenePlanRequest(template="hosts", cast_dict={}, on_screen_dict={}, run_dir=run_dir)
 
     return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (1920, 1080), 30,
@@ -114,16 +114,16 @@ def test_the_hosts_contract_names_exactly_the_catalogs_hosts_moves_feelings_and_
     harness.check("every downloaded folder keeps its licence file", not licence_list, str(licence_list))
 
 
-def test_the_example_compiles_and_gives_each_speaking_host_its_beats():
+def test_the_example_compiles_and_gives_each_speaking_host_its_animations():
     data, events = _example()
     timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=events),
                                       speaker_list=["milo", "ada", "narrator"])
     harness.check("the example compiles", report.ok, [finding.as_dict() for finding in report.findings])
     voice_list = timeline["data"]["voice"]
-    harness.check("each beat a host speaks gets one voice entry, the narrator's none",
-                  [(voice["beat"], voice["who"]) for voice in voice_list] == [(1, "milo"), (2, "ada")],
+    harness.check("each animation a host speaks gets one voice entry, the narrator's none",
+                  [(voice["animation"], voice["who"]) for voice in voice_list] == [(1, "milo"), (2, "ada")],
                   str(voice_list))
-    harness.check("a beat with no audio yet has no loudness, so the page talks on a steady beat",
+    harness.check("an animation with no audio yet has no loudness, so the page talks at a steady rhythm",
                   all(voice["values"] == [] for voice in voice_list), str(voice_list))
 
 
@@ -139,37 +139,37 @@ def test_a_hosts_scene_names_an_unknown_host_or_show_by_name():
                   harness.codes(report) == {"SPEC_SCHEMA"} and "zoe" in report.findings[0].detail, report.findings)
     case_list = [
         ("a show the catalog lacks",
-         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["warp_drive"], "from": "ada"}],
+         [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram", "targets": ["warp_drive"], "from": "ada"}],
          ["ada", "milo"], ["ada", "ada", "ada"], {"HOLOGRAM_UNKNOWN"}, "warp_drive"),
         ("a hologram from a host who is not in the studio",
-         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "milo"}],
+         [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram", "targets": ["trip"], "from": "milo"}],
          ["ada"], ["ada", "ada", "ada"], {"EVENT_TARGET_UNKNOWN"}, "milo"),
         ("a hologram closed while none is open",
-         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram_off"}],
+         [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram_off"}],
          ["ada", "milo"], ["ada", "ada", "ada"], {"HOLOGRAM_NOT_OPEN"}, "hologram_off"),
-        ("a beat spoken by a host who is not in the studio",
-         [{"beat": 1, "action": "show"}],
+        ("an animation spoken by a host who is not in the studio",
+         [{"animation": 1, "action": "show"}],
          ["ada"], ["ada", "milo", "ada"], {"HOST_SPEAKER_ABSENT"}, "milo"),
         ("a label longer than its line",
-         [{"beat": 1, "action": "show"},
-          {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "ada", "text": "x" * 40}],
+         [{"animation": 1, "action": "show"},
+          {"animation": 2, "action": "hologram", "targets": ["trip"], "from": "ada", "text": "x" * 40}],
          ["ada", "milo"], ["ada", "ada", "ada"], {"LABEL_TOO_LONG"}, "40"),
         # 2. Kept: the lookalikes of the refusals above.
         ("a known show from a host in the studio, moved to the middle and closed",
-         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "ada"},
-          {"beat": 3, "action": "hologram_move", "to": "middle"}, {"beat": 3, "action": "hologram_off", "at": 0.5}],
+         [{"animation": 1, "action": "show"}, {"animation": 2, "action": "hologram", "targets": ["trip"], "from": "ada"},
+          {"animation": 3, "action": "hologram_move", "to": "middle"}, {"animation": 3, "action": "hologram_off", "at": 0.5}],
          ["ada", "milo"], ["ada", "milo", "ada"], set(), ""),
-        ("a beat the narrator speaks while only Ada stands in the studio",
-         [{"beat": 1, "action": "show"}], ["ada"], ["narrator", "ada", "ada"], set(), ""),
+        ("an animation the narrator speaks while only Ada stands in the studio",
+         [{"animation": 1, "action": "show"}], ["ada"], ["narrator", "ada", "ada"], set(), ""),
     ]
     for name, event_list, cast, speaker_list, expected_codes, named in case_list:
-        case_data = {"cast": cast, "shots": [{"beat": 1, "size": "two-shot"}]}
+        case_data = {"cast": cast, "shots": [{"animation": 1, "size": "two-shot"}]}
         _, report = _compile_hosts(spec=_build_hosts_spec(data=case_data, events=event_list), speaker_list=speaker_list)
         detail_text = " ".join(finding.detail for finding in report.findings)
         harness.check(f"{name}: {'refused naming ' + named if expected_codes else 'kept'}",
                       harness.codes(report) == expected_codes and named in detail_text, report.findings)
     no_subject = copy.deepcopy(spec)
-    no_subject["web_data"]["shots"] = [{"beat": 1, "size": "close"}]
+    no_subject["web_data"]["shots"] = [{"animation": 1, "size": "close"}]
     _, report = _compile_hosts(spec=no_subject, speaker_list=["ada", "ada", "ada"])
     harness.check("a close shot that frames no one is refused", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"},
                   report.findings)
@@ -179,21 +179,21 @@ def test_the_speaking_hosts_mouth_follows_the_loudness_of_its_voice():
     run_dir = Path(tempfile.mkdtemp())
     (run_dir / "03_audio").mkdir()
     # half a second of silence, half a second of loud speech, half a second of quiet speech
-    _write_tone(path=run_dir / "03_audio" / "beat-01.wav", part_list=[(0.5, 0.0), (0.5, 1.0), (0.5, 0.08)])
+    _write_tone(path=run_dir / "03_audio" / "animation-01.wav", part_list=[(0.5, 0.0), (0.5, 1.0), (0.5, 0.08)])
     data, events = _example()
     timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=events),
                                       speaker_list=["ada", "milo", "ada"],
-                                      audio_list=["03_audio/beat-01.wav", None, None], run_dir=run_dir)
+                                      audio_list=["03_audio/animation-01.wav", None, None], run_dir=run_dir)
     harness.check("the scene compiles with its audio", report.ok, report.findings)
     voice = timeline["data"]["voice"][0]
     rate = host_voice_service.LOUDNESS_RATE
     silent, loud, quiet = (voice["values"][rate * part // 2 + 2: rate * (part + 1) // 2 - 2] for part in (0, 1, 2))
-    harness.check("the loudness is sampled once a frame over the whole beat", voice["rate"] == 30
+    harness.check("the loudness is sampled once a frame over the whole animation", voice["rate"] == 30
                   and len(voice["values"]) == 45, f"{voice['rate']} a second, {len(voice['values'])} samples")
     harness.check("the mouth stays shut while the voice is silent", max(silent) == 0.0, str(silent))
     harness.check("the mouth opens wide while the voice is loud", min(loud) > 0.85, str(loud))
     harness.check("a quiet voice opens it only a little", max(quiet) < 0.1, str(quiet))
-    harness.check("the voice belongs to the beat's speaker and starts with the beat",
+    harness.check("the voice belongs to the animation's speaker and starts with the animation",
                   (voice["who"], voice["start"]) == ("ada", 0.0), str(voice))
 
 
@@ -203,11 +203,11 @@ def test_a_web_clip_is_written_in_the_colour_format_the_final_video_needs_defect
     # limited range before encoding, and the clip is yuv420p.
     example = web_template_contract_service.load_web_template_contracts()["linked_list"].example
     spec = {"template": "linked_list", "header": "A list", "web_data": example["data"],
-            "beats": [{"beat": 1, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                             for event in example["events"] if event["beat"] == 1]}]}
+            "animations": [{"animation": 1, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                             for event in example["events"] if event["animation"] == 1]}]}
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s01-web", "duration": 1.5,
-                                                                  "beats": [{"index": 1, "start": 0.0, "end": 1.2}]},
+                                                                  "animations": [{"index": 1, "start": 0.0, "end": 1.2}]},
                                                                  (1920, 1080), 15)
     harness.check("the small web scene compiles", report.ok, report.findings)
     scene_dir = Path(tempfile.mkdtemp())
@@ -223,10 +223,10 @@ def test_a_web_clip_is_written_in_the_colour_format_the_final_video_needs_defect
 
 def test_a_hosts_scene_renders_with_its_hologram_label_in_frame():
     data, events = _example()
-    beats = _build_beats(speaker_list=["milo", "ada", "milo"], audio_list=[None, None, None])
+    animations = _build_animations(speaker_list=["milo", "ada", "milo"], audio_list=[None, None, None])
     timeline, report = timeline_compile_service.compile_timeline(
         VisualSpec.model_validate(_build_hosts_spec(data=data, events=events)),
-        {"slug": "s01-hosts", "duration": 6.0, "beats": beats}, (1920, 1080), 15)
+        {"slug": "s01-hosts", "duration": 6.0, "animations": animations}, (1920, 1080), 15)
     harness.check("the example compiles for the render", report.ok, report.findings)
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")

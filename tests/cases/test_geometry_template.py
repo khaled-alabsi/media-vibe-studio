@@ -22,7 +22,7 @@ TALL_FRAME_FIT_FOR_A_PHONE_PX = 44.0                          # a word in the 10
 MAX_TAG_MOVE_PER_FRAME_PX = 60.0                              # a name moves by at most this in one frame of 30 a second
 MIN_TALL_BOTTOM_SHARE = 0.55                                  # the lowest line or word of a finished figure is at least this far down a tall frame (the block hangs under the title, so a wide figure ends higher)
 MIN_ANGLE_SIGN_EM = 0.6                                       # the angle sign's ink is at least this high, in its font size
-MIN_START_ZOOM = 1.4                                          # the first beat's picture is at least this much larger than the last
+MIN_START_ZOOM = 1.4                                          # the first animation's picture is at least this much larger than the last
 
 ANGLE_SUM_DATA = {"unit": "cm",
                   "points": [{"id": "A", "at": [0, 0]}, {"id": "B", "at": [8, 0]}, {"id": "C", "at": [4.7392, 5.6479]}],
@@ -94,11 +94,11 @@ return {strokes: [...strokes], fills: [...fills], widths: [...widths].sort((a, b
 
 
 def _fixture_scene(name: str) -> tuple[dict, list[tuple[int, dict]]]:
-    """Give me an example scene's data and its events, the beats spread over the probe's three."""
+    """Give me an example scene's data and its events, the animations spread over the probe's three."""
 
     scene = json.loads((FIXTURE_DIR / f"{name}.json").read_text(encoding="utf-8"))
-    beat_count = len(scene["beats"])
-    event_list = [(min(3, (event["beat"] - 1) * 3 // beat_count + 1), {key: value for key, value in event.items() if key != "beat"})
+    animation_count = len(scene["animations"])
+    event_list = [(min(3, (event["animation"] - 1) * 3 // animation_count + 1), {key: value for key, value in event.items() if key != "animation"})
                   for event in scene["events"]]
 
     return scene["data"], event_list
@@ -133,10 +133,10 @@ def test_the_six_example_scenes_and_the_contracts_example_pass_the_contract():
 
 def test_an_event_naming_a_part_the_scene_lacks_is_refused():
     report = ValidationReport(subject="geometry")
-    web_template_contract_service.check_scene("geometry", ANGLE_SUM_DATA, [{"beat": 1, "action": "draw", "targets": ["nothing"]}], report)
+    web_template_contract_service.check_scene("geometry", ANGLE_SUM_DATA, [{"animation": 1, "action": "draw", "targets": ["nothing"]}], report)
     harness.check("a draw of a part the data does not hold is a finding", not report.ok, "no finding")
     report = ValidationReport(subject="geometry")
-    web_template_contract_service.check_scene("geometry", ANGLE_SUM_DATA, [{"beat": 1, "action": "spin", "targets": ["tri"]}], report)
+    web_template_contract_service.check_scene("geometry", ANGLE_SUM_DATA, [{"animation": 1, "action": "spin", "targets": ["tri"]}], report)
     harness.check("an action the tool lacks is a finding", not report.ok, "no finding")
 
 
@@ -245,8 +245,8 @@ def test_the_angle_sign_is_as_tall_as_a_letter_defect():
 
 
 def test_a_scene_does_not_start_small_and_end_large_defect():
-    # Defect: the picture was sized for everything the scene would ever show, so the first beat's triangle was a small
-    # figure in a big empty frame. Fix: the view grows with what is drawn, and each beat's picture fills the frame.
+    # Defect: the picture was sized for everything the scene would ever show, so the first animation's triangle was a small
+    # figure in a big empty frame. Fix: the view grows with what is drawn, and each animation's picture fills the frame.
     script = "D2V.seek(2.9); const first = window.GM.info().scale; D2V.seek(8.7); return [first, window.GM.info().scale];"
     first, last = _probe_one(PYTHAGORAS_DATA, PYTHAGORAS_EVENTS, script, time=2.9)
     harness.check(f"the triangle alone is drawn at least {MIN_START_ZOOM} times as large as the triangle with its squares", first >= MIN_START_ZOOM * last,

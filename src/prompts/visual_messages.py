@@ -1,4 +1,4 @@
-"""The scene designer's call for one scene: its goal, the director's template, cast and shots, and its timed beats."""
+"""The scene designer's call for one scene: its goal, the director's template, cast and shots, and its timed animations."""
 
 from __future__ import annotations
 
@@ -53,9 +53,9 @@ Design scene {slug} "{title}" ({role}) of the video "{video_title}".
 Goal: {goal}
 Template: {template} (the director's choice).
 {cast}
-Beats, each with its {beat_length} and the director's shot; a beat's events are spread across it in the order you write
+Animations, each with its {animation_length} and the director's shot; an animation's events are spread across it in the order you write
 them, and `at` places one where its words come:
-{beats}""")
+{animations}""")
 
 TITLE_TEMPLATE = "title"
 CHALKBOARD_STYLE = "chalkboard"                               # the director's look of a chalkboard lesson: its opening is the grid page
@@ -88,7 +88,7 @@ def _render_cast(plan: dict,
     name them. A web scene's shots name nobody, so a character talking there was drawn from memory, in a new look."""
 
     on_screen = {name for shot in plan["shots"] for name in shot.get("on_screen", [])}
-    speakers = {beat.get("speaker") for beat in timing.get("beats", [])} - {None, "narrator"}
+    speakers = {animation.get("speaker") for animation in timing.get("animations", [])} - {None, "narrator"}
     lines = [f"  {member['id']}: \"{member['label']}\" ({member['style']}, {member['shape']}) - {member['stands_for']}"
              + (" (a character who speaks here: draw them with these words, unchanged)"
                 if member["id"] in speakers and "look" not in member else "")
@@ -119,7 +119,7 @@ def _render_library_objects(item: dict,
     square box" (none could be cut out of its screen) while the library held the bell, the alarm clock and the
     package: it was never shown the library, which only casting saw."""
 
-    texts = [item["title"], item["goal"], *(beat["text"] for beat in timing["beats"]),
+    texts = [item["title"], item["goal"], *(animation["text"] for animation in timing["animations"]),
              *(shot["action"] for shot in plan["shots"])]
     menu = picture_source_service.build_object_menu(texts, per_word=2, limit=20)
     if not menu:
@@ -139,24 +139,24 @@ def _render_agenda(plan: dict) -> str:
     stop_lines = [f"  {position}: {label}" for position, label in enumerate(stop_list, start=1)]
 
     return ("\nThe planner's stops, which the program writes into `stops` in this order; light each by its number "
-            "while its beat names it:\n" + "\n".join(stop_lines) + "\n")
+            "while its animation names it:\n" + "\n".join(stop_lines) + "\n")
 
 
-def _render_beats(timing: dict,
+def _render_animations(timing: dict,
                   plan: dict) -> str:
-    shot_dict = {int(shot["beat"]): shot for shot in plan["shots"]}
+    shot_dict = {int(shot["animation"]): shot for shot in plan["shots"]}
     lines = []
-    for beat in timing["beats"]:
-        shot = shot_dict[beat["index"]]
+    for animation in timing["animations"]:
+        shot = shot_dict[animation["index"]]
         on_screen = ", ".join(shot.get("on_screen", [])) or "no cast member"
         # a template that draws no cast has an empty list by rule; "no cast member" there read as "show nothing" and a
-        # scene's first beat was left empty, so the line is left out: the shot says what appears
+        # scene's first animation was left empty, so the line is left out: the shot says what appears
         is_without_cast = plan.get("template") not in direction_validator.CAST_TEMPLATES and not shot.get("on_screen")
         on_screen_line = "" if is_without_cast else f"\n      on screen when it ends: {on_screen}"
         # who speaks: a hosts scene's designer gives the speaker the hologram and the listener the reaction
-        speaker = beat.get("speaker", "narrator")
+        speaker = animation.get("speaker", "narrator")
         said_by = "" if speaker == "narrator" else f", said by {speaker}"
-        lines.append(f"  beat {beat['index']} ({beat['seconds']:.1f} s{said_by}): \"{beat['text']}\"\n"
+        lines.append(f"  animation {animation['index']} ({animation['seconds']:.1f} s{said_by}): \"{animation['text']}\"\n"
                      f"      shot: {shot['action']}{on_screen_line}")
 
     return "\n".join(lines)
@@ -181,13 +181,13 @@ def _find_end_state(spec_part: dict,
 
     place = [spec_part["x"], spec_part["y"]] if "x" in spec_part and "y" in spec_part else None
     is_shown = spec_part.get("visible", True) is not False
-    step_list = [(int(move.get("beat", 0)), float(move.get("start") or 0.0), move.get("kind"), move.get("to"))
+    step_list = [(int(move.get("animation", 0)), float(move.get("start") or 0.0), move.get("kind"), move.get("to"))
                  for move in (previous_spec.get("web_data") or {}).get("moves", [])
                  if move.get("object") == spec_part["id"]]
-    step_list += [(int(beat.get("beat", 0)), float(event.get("at") or 0.0), event.get("action"), None)
-                  for beat in previous_spec.get("beats") or [] for event in beat.get("events") or []
+    step_list += [(int(animation.get("animation", 0)), float(event.get("at") or 0.0), event.get("action"), None)
+                  for animation in previous_spec.get("animations") or [] for event in animation.get("events") or []
                   if spec_part["id"] in (event.get("targets") or [])]
-    for _beat, _start, kind, to in sorted(step_list, key=lambda step: (step[0], step[1])):
+    for _animation, _start, kind, to in sorted(step_list, key=lambda step: (step[0], step[1])):
         if to is not None:
             place = to
         if kind in ("appear", "show"):
@@ -247,8 +247,8 @@ def _render_opening_image(request: AttemptRequest) -> str:
     image = str(request.inputs.get("opening_image") or "").strip()
     if not image or request.inputs["plan"]["template"] != TITLE_TEMPLATE:
         return ""
-    beat_count = len(request.inputs["timing"]["beats"])
-    topic_beat = 3 if beat_count >= 3 else beat_count
+    animation_count = len(request.inputs["timing"]["animations"])
+    topic_animation = 3 if animation_count >= 3 else animation_count
     if request.inputs.get("style") == CHALKBOARD_STYLE:
         # the owner's accepted opening for a chalkboard lesson (demo 7): no picture, the grid page with its moving
         # drawing, the presenter in a large round window at the top right
@@ -256,13 +256,13 @@ def _render_opening_image(request: AttemptRequest) -> str:
                 f"`backdrop: \"grid\"` and leave `image_prompt` and `picture_query` empty. Give `motif: \"axes\"` "
                 f"(three 3D axes turning under the title, points drifting between them) when the lesson is maths, "
                 f"else `motif: \"none\"`. The page and its drawing move from the first frame and the presenter speaks "
-                f"in a large round window at the top right, so `show` the title and the subtitle at beat 1. The "
+                f"in a large round window at the top right, so `show` the title and the subtitle at animation 1. The "
                 f"planner's opening picture ({image}) is not drawn in this style.\n")
 
     return (f"\nThe video opens on a picture, never on a slide. The planner's opening picture: {image}\n"
             f"Give the title card `image_prompt` with those words, unchanged: the picture fills the frame from the "
-            f"first beat. The title and the subtitle come after it, at beat {topic_beat}, the beat that names the "
-            f"topic: `show` them there, and leave the beats before it with no events. Give `picture_query` too: 2 to "
+            f"first animation. The title and the subtitle come after it, at animation {topic_animation}, the animation that names the "
+            f"topic: `show` them there, and leave the animations before it with no events. Give `picture_query` too: 2 to "
             f"4 plain words of a photo of the same moment; it is shown when no image model can draw the picture "
             f"now, so the video still opens on a picture.\n")
 
@@ -301,9 +301,9 @@ def _render_tall_frame(request: AttemptRequest) -> str:
                 f"its top and the captions over its bottom, so keep everything within x from -{half_width} to "
                 f"{half_width} and y from {bottom_y} to {top_y}; the catalogue's -6.5 to 6.5 does not hold here. Stack "
                 f"things down the frame, at most two across; `self.label` already wraps at the frame's width. From the "
-                f"first beat on, what is on screen spans at least half of that height (a number line alone is a thin "
+                f"first animation on, what is on screen spans at least half of that height (a number line alone is a thin "
                 f"band: put the example's sum to come, or its labels, above and below it), since a drawing in a thin "
-                f"band of a tall frame is refused. A text shown early keeps clear of the labels later beats put "
+                f"band of a tall frame is refused. A text shown early keeps clear of the labels later animations put "
                 f"beside their arrows: place it where no later label will stand. A long sum is written as two labels, "
                 f"one under the other (\"(3, 1) + (1, 2)\", then \"= (4, 3)\"), never one long label: a label wider "
                 f"than the frame wraps by itself and runs into the text under it.\n")
@@ -316,7 +316,7 @@ def _render_tall_frame(request: AttemptRequest) -> str:
                 f"label and title stays between y {top} and y {bottom}; the background colour fills the whole frame. "
                 f"Use the long way: things stand and travel down the frame (from one picture above to the next below), "
                 f"at most two across. A library picture (`object:`) shows about 70% of the box you give it, in a square "
-                f"of its own, so give the thing a beat names a square box of at least 600 px (it then shows about 420 "
+                f"of its own, so give the thing an animation names a square box of at least 600 px (it then shows about 420 "
                 f"px), a person a box at least 700 px tall, every other thing at least 300 px. A phone, a server or a "
                 f"cloud then fills a third of the screen's width, not a sliver of it. Every picture stays whole inside the safe space: its centre is at "
                 f"least half its width from the left and right edges and half its height inside y {top} and y "
@@ -328,7 +328,7 @@ def _render_tall_frame(request: AttemptRequest) -> str:
             f"are its centre. The video's route strip lies over the frame's top and its captions over the rows from "
             f"y {bottom + 40} down, so the title stands under the strip, from y 220 to y 280, and every picture and "
             f"label stays between y {clear_y} and y {bottom}; the background colour fills the whole frame. "
-            f"Fill that space: the thing a beat names is at least 400 px wide, a person at least 500 px tall, every "
+            f"Fill that space: the thing an animation names is at least 400 px wide, a person at least 500 px tall, every "
             f"other thing at least 200 px, no thing taller than {bottom - clear_y} px, things stacked down "
             f"the frame rather than side by side (at most two across). Every picture stays whole inside that space: "
             f"its centre is at least half its width from the left and right edges and half its height inside y "
@@ -434,19 +434,19 @@ def _render_language(request: AttemptRequest) -> str:
 
 
 def render_scene_brief(request: AttemptRequest) -> str:
-    """What the scene is: its goal, the director's template, the cast it draws and every beat with its shot. The
+    """What the scene is: its goal, the director's template, the cast it draws and every animation with its shot. The
     designer and the enhancer are told it in the same words."""
 
     item = request.inputs["item"]
     plan = request.inputs["plan"]
-    # a beat is as long as its spoken words only when a voice speaks them
-    beat_length = "spoken length" if request.inputs["output_kind"] in output_kind.VOICED_KINDS else "length"
+    # an animation is as long as its spoken words only when a voice speaks them
+    animation_length = "spoken length" if request.inputs["output_kind"] in output_kind.VOICED_KINDS else "length"
 
     return SCENE_BRIEF.format(slug=request.inputs["slug"], title=item["title"], role=item["role"],
                               video_title=request.inputs["video_title"], goal=item["goal"], template=plan["template"],
                               cast=_render_cast(plan, request.inputs["timing"]) + _render_agenda(plan),
-                              beat_length=beat_length,
-                              beats=_render_beats(request.inputs["timing"], plan)) \
+                              animation_length=animation_length,
+                              animations=_render_animations(request.inputs["timing"], plan)) \
         + _render_library_objects(item, request.inputs["timing"], plan) + _render_opening_image(request)\
         + _render_tall_frame(request) + _render_presenter_box(request) + _render_language(request)
 

@@ -56,7 +56,7 @@ TEMPLATE_SCENES = {                                           # template name ->
     "card": card_template.CardScene,
 }
 VIDEO_FILE = "video.mp4"                                      # the scene clip, silent, exactly the timeline's length
-LAYOUT_FILE = "layout-report.json"                            # every visible text's pixel box at each beat and event end
+LAYOUT_FILE = "layout-report.json"                            # every visible text's pixel box at each animation and event end
 MEDIA_DIR_NAME = "_manim"                                     # Manim's working folder, removed after the render
 WEB_RENDERER_DIR = Path(__file__).resolve().parent.parent / "renderer_web"
 WEB_TEMPLATES = frozenset(page.stem for page in (WEB_RENDERER_DIR / "templates").glob("*.html"))
@@ -141,7 +141,7 @@ def main() -> int:
 
     _register_fonts()
     compiled_timeline = json.loads(args.timeline.read_text(encoding="utf-8"))
-    # each event at the second it starts, by one rule for both renderers; every event once started at its beat's start
+    # each event at the second it starts, by one rule for both renderers; every event once started at its animation's start
     timeline = event_timing.place_event_starts(timeline=compiled_timeline)
     # before any template builds a part: each reads its colours from the theme when it draws
     theme.apply_style(timeline.get("style"))

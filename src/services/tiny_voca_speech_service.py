@@ -1,4 +1,4 @@
-"""Speak a beat with tiny-voca (Apache-2.0, n4ze3m): a 4.5-million-parameter English voice that runs on the CPU in one
+"""Speak an animation with tiny-voca (Apache-2.0, n4ze3m): a 4.5-million-parameter English voice that runs on the CPU in one
 of two fixed voices, F2 (a woman who sounds young) and M2 (a man), and sounds like a game character; kept for the
 doodle characters."""
 
@@ -24,7 +24,7 @@ PHONEMIZER_DATA_VARIABLE = "DIZIONE_DATA"                       # where tiny-voc
 
 
 def _find_model_folder() -> Path:
-    """Give me tiny-voca's folder in the models folder, downloaded (about 24 MB) the first time a beat needs it."""
+    """Give me tiny-voca's folder in the models folder, downloaded (about 24 MB) the first time an animation needs it."""
 
     try:
         folder = snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES,
@@ -52,7 +52,7 @@ def _load_tiny_voca():
 def speak_tiny_voca(text: str,
                     voice: str,
                     speed: float) -> tuple[np.ndarray, int]:
-    """Give me the beat spoken by tiny-voca in `voice` (F2 or M2) at `speed` (0.9 is 10% slower)."""
+    """Give me the animation spoken by tiny-voca in `voice` (F2 or M2) at `speed` (0.9 is 10% slower)."""
 
     infer, model = _load_tiny_voca()
     wave, _phoneme_list = infer.speak_text(model=model, text=text, voice=voice, speed=speed)

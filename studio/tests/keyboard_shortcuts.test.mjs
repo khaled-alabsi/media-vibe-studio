@@ -41,10 +41,10 @@ test("Delete does nothing where the person types, in a dialog, with a modifier k
 });
 
 test("the Remove button found is the one of the nearest item round the focus", () => {
-  const button = {name: "Remove beat 2"};
+  const button = {name: "Remove animation 2"};
   const details = makeNode();
-  const beat = makeNode({parent: details, ownRemove: {under: ".beat-head", button}});
-  const field = makeNode({parent: beat});
+  const animation = makeNode({parent: details, ownRemove: {under: ".animation-head", button}});
+  const field = makeNode({parent: animation});
   field.closest = (selector) => (selector === ".details" ? details : null);
   assert.equal(findItemRemoveButton(field), button);
   const outside = makeNode({parent: null});

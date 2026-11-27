@@ -1,4 +1,4 @@
-"""Measures how loud each spoken beat of a `hosts` scene is, so the page opens the speaking host's mouth with the real
+"""Measures how loud each spoken animation of a `hosts` scene is, so the page opens the speaking host's mouth with the real
 voice. Measured once when the scene is compiled and written into the timeline, so every seek of the page reads the
 same numbers."""
 
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 LOUDNESS_RATE = 30            # loudness samples a second: one per video frame at 30 fps
-LOUDEST_PERCENTILE = 95       # the beat's "loudest" is this percentile of its windows, so one click does not set it
+LOUDEST_PERCENTILE = 95       # the animation's "loudest" is this percentile of its windows, so one click does not set it
 QUIET_SHARE = 0.12            # a window this quiet beside the loudest reads as a closed mouth
 SAMPLE_SCALE = {1: 128.0, 2: 32768.0, 4: 2147483648.0}   # bytes per sample -> the largest value a sample holds
 
@@ -44,7 +44,7 @@ def measure_loudness(audio_path: Path,
     loudest = float(np.percentile(a=rms_array, q=LOUDEST_PERCENTILE))
     if loudest <= 0:
         return [0.0] * window_count
-    share_array = rms_array / loudest                                                  # 1 at the beat's loud speech
+    share_array = rms_array / loudest                                                  # 1 at the animation's loud speech
     above_quiet_array = (share_array - QUIET_SHARE) / (1 - QUIET_SHARE)
     opening_array = np.clip(above_quiet_array, a_min=0.0, a_max=1.0)
 
@@ -54,18 +54,18 @@ def measure_loudness(audio_path: Path,
 def build_voice_list(scene: dict,
                      host_id_list: list[str],
                      run_dir: Path | None) -> list[dict]:
-    """Give me, for every beat a host of the scene speaks, who speaks, when the beat starts, and its loudness samples;
-    the samples are empty when the beat has no audio file yet (a test, or a run with no voice), and the page then moves
-    the mouth on a steady beat of syllables instead."""
+    """Give me, for every animation a host of the scene speaks, who speaks, when the animation starts, and its loudness samples;
+    the samples are empty when the animation has no audio file yet (a test, or a run with no voice), and the page then moves
+    the mouth on a steady animation of syllables instead."""
 
     voice_list = []
-    for beat in scene["beats"]:
-        speaker = beat.get("speaker")
+    for animation in scene["animations"]:
+        speaker = animation.get("speaker")
         if speaker not in host_id_list:
             continue
-        audio_path = run_dir / beat["audio"] if run_dir is not None and beat.get("audio") else None
+        audio_path = run_dir / animation["audio"] if run_dir is not None and animation.get("audio") else None
         value_list = measure_loudness(audio_path=audio_path) if audio_path is not None and audio_path.is_file() else []
-        voice_list.append({"beat": beat["index"], "who": speaker, "start": beat["start"], "end": beat["end"],
+        voice_list.append({"animation": animation["index"], "who": speaker, "start": animation["start"], "end": animation["end"],
                            "rate": LOUDNESS_RATE, "values": value_list})
 
     return voice_list

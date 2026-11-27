@@ -31,10 +31,10 @@
 <script>
   // A turning globe: the earth seen from space, places on it, arcs flying between them.
   // data: {places: [{id, label, lon, lat}], arcs?: [{id, from, to}], start_lon?: 0, start_lat?: 20}
-  // events: turn  targets: [place id]; the globe turns to face that place over the beat
+  // events: turn  targets: [place id]; the globe turns to face that place over the animation
   //         mark  targets: place ids; pins appear (a pin on the far side shows when it turns into view)
   //         arc   targets: [arc id]; an arc rises from one place and lands on the other, a dot riding it
-  //         every action may carry `seconds` (how long it takes; a turn and an arc fit the beat when it is left out, at
+  //         every action may carry `seconds` (how long it takes; a turn and an arc fit the animation when it is left out, at
   //         most 2.5 and 2.2 s); a `mark` takes `seconds` for each pin and `step` as the gap between the pins
   // the globe's centre: x 960, y 570 in the wide frame; a tall frame centres it in its content area (set when the
   // scene starts): on a fixed 1920 x 1080 layer at x 960 the kit shrank it to a small ball
@@ -42,8 +42,8 @@
   const RADIUS = 380;
   const MARK_SECONDS = 0.4;                 // one pin appears
   const MARK_STEP_SECONDS = 0.25;           // from one pin to the next
-  const TURN_MAX_SECONDS = 2.5;             // a turn takes 0.8 of what is left of the beat, at most this
-  const ARC_MAX_SECONDS = 2.2;              // an arc takes 0.75 of what is left of the beat, at most this
+  const TURN_MAX_SECONDS = 2.5;             // a turn takes 0.8 of what is left of the animation, at most this
+  const ARC_MAX_SECONDS = 2.2;              // an arc takes 0.75 of what is left of the animation, at most this
   const TALL_RADIUS = 430;                  // a tall frame's globe is as wide as its content area allows
   const TALL_LABEL_ROOM_PX = 70;            // above a tall globe: room for the name of a pin at its top
   const TALL_LEGEND_GAP_PX = 70;            // between a tall globe's bottom and its column of place names
@@ -148,10 +148,10 @@
       arcs.set(arc.id, {from: from.place, to: to.place, arcPath, dot, progress: {share: 0}});
     }
 
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
-      const span = beatEnd(event.beat) - start;
+      const span = animationEnd(event.animation) - start;
       if (event.action === "turn") {
         const target = places.get(event.targets[0]);
         if (!target) {

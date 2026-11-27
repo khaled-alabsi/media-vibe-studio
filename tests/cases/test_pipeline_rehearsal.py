@@ -143,7 +143,7 @@ def test_the_scene_designer_works_from_the_directors_template_cast_and_shots():
     harness.check("the template is the director's", "Template: log (the director's choice)" in first["human"],
                   first["human"][:400])
     harness.check("the cast is named with its id", 'C: "Cashier"' in first["human"], first["human"][:600])
-    harness.check("each beat carries its shot, never the scriptwriter's cue",
+    harness.check("each animation carries its shot, never the scriptwriter's cue",
                   "shot: the cashier adds a new order at the end" in first["human"] and "cue:" not in first["human"],
                   first["human"][:900])
 
@@ -204,10 +204,10 @@ def test_the_rejected_scene_is_repaired_with_edits_to_its_last_spec_and_the_reas
     harness.check("shows the refused spec's source with numbered lines", "  1 | flowchart LR" in repair["human"],
                   repair["human"][:1500])
     accepted = json.loads((OUTPUT_ROOT / output_contract.ITEMS_DIR_NAME / "s03-order-path.json").read_text(encoding="utf-8"))
-    harness.check("the accepted spec is the refused one with beat 1 edited",
-                  accepted["beats"][0]["events"][0]["targets"] == ["C"]
+    harness.check("the accepted spec is the refused one with animation 1 edited",
+                  accepted["animations"][0]["events"][0]["targets"] == ["C"]
                   and accepted["diagram_source"] == pipeline_fakes.build_pipeline_model().answers["visuals"][
-                      "s03-order-path"]["diagram_source"], str(accepted["beats"][0]))
+                      "s03-order-path"]["diagram_source"], str(accepted["animations"][0]))
 
 
 def test_the_finished_video_passes_its_checks_and_matches_the_narration():
@@ -222,7 +222,7 @@ def test_the_finished_video_passes_its_checks_and_matches_the_narration():
     harness.check("length is the narration's and the agenda returns'",
                   abs(summary["totalSeconds"] - timing["totalSeconds"] - return_seconds) < 0.2,
                   f"{summary['totalSeconds']} vs {timing['totalSeconds']} + {return_seconds}")
-    harness.check("subtitles cover every beat", summary["cueCount"] >= 10, str(summary["cueCount"]))
+    harness.check("subtitles cover every animation", summary["cueCount"] >= 10, str(summary["cueCount"]))
 
 
 def _read_cue_starts(subtitle_file: Path) -> list[float]:
@@ -339,7 +339,7 @@ def test_a_silent_run_ends_with_an_mp4_with_no_sound_and_its_captions():
                   str(final["phases"]))
     harness.check("silent: every scene is written", sorted(final["written"]) == EXPECTED_SLUGS, str(final["written"]))
     timing = json.loads((output_root / output_contract.TIMING_FILE).read_text(encoding="utf-8"))
-    harness.check("silent: the beats are timed by reading, with no audio",
+    harness.check("silent: the animations are timed by reading, with no audio",
                   timing["timedBy"] == "reading time" and not (output_root / "03_audio").exists(), str(timing)[:300])
     final_call = next(call for call in model.calls if call["kind"] == "final-review")
     harness.check("silent: the final critic reads captions at the cuts",

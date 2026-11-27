@@ -1,7 +1,7 @@
 {
  "scene": "perp-bisector",
  "title": "The perpendicular bisector",
- "beats": [3.2, 4.0, 3.2, 3.4, 3.0, 3.4, 4.4, 4.6],
+ "animations": [3.2, 4.0, 3.2, 3.4, 3.0, 3.4, 4.4, 4.6],
  "data": {
   "unit": "cm",
   "points": [{"id": "A", "at": [0, 0]}, {"id": "B", "at": [6, 0]}, {"id": "P", "at": [3, 4]}],
@@ -15,19 +15,19 @@
   ]
  },
  "events": [
-  {"beat": 1, "action": "place", "targets": ["A", "B"]},
-  {"beat": 1, "action": "draw", "targets": ["ab"]},
-  {"beat": 2, "action": "draw", "targets": ["pbis"]},
-  {"beat": 2, "action": "highlight", "targets": ["pbis"], "at": 0.7},
-  {"beat": 3, "action": "unhighlight", "targets": ["pbis"]},
-  {"beat": 3, "action": "place", "targets": ["P"]},
-  {"beat": 3, "action": "draw", "targets": ["pa", "pb"]},
-  {"beat": 4, "action": "draw", "targets": ["same"]},
-  {"beat": 5, "action": "measure", "targets": ["pa", "pb"]},
-  {"beat": 6, "action": "move", "targets": ["P", 3, 2.2]},
-  {"beat": 6, "action": "caption", "targets": ["Every point on it is **equally far** from A and B"], "at": 0.1},
-  {"beat": 7, "action": "clear", "targets": ["pbis"]},
-  {"beat": 7, "action": "draw", "targets": ["bis"]},
-  {"beat": 8, "action": "caption", "targets": ["It also **bisects** the angle at P"]}
+  {"animation": 1, "action": "place", "targets": ["A", "B"]},
+  {"animation": 1, "action": "draw", "targets": ["ab"]},
+  {"animation": 2, "action": "draw", "targets": ["pbis"]},
+  {"animation": 2, "action": "highlight", "targets": ["pbis"], "at": 0.7},
+  {"animation": 3, "action": "unhighlight", "targets": ["pbis"]},
+  {"animation": 3, "action": "place", "targets": ["P"]},
+  {"animation": 3, "action": "draw", "targets": ["pa", "pb"]},
+  {"animation": 4, "action": "draw", "targets": ["same"]},
+  {"animation": 5, "action": "measure", "targets": ["pa", "pb"]},
+  {"animation": 6, "action": "move", "targets": ["P", 3, 2.2]},
+  {"animation": 6, "action": "caption", "targets": ["Every point on it is **equally far** from A and B"], "at": 0.1},
+  {"animation": 7, "action": "clear", "targets": ["pbis"]},
+  {"animation": 7, "action": "draw", "targets": ["bis"]},
+  {"animation": 8, "action": "caption", "targets": ["It also **bisects** the angle at P"]}
  ]
 }

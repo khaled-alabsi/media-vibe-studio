@@ -71,10 +71,10 @@
     "data": {"buckets": 4, "entries": [["cat", 3], ["dog", 3]], "hash_rule": "len(key) % 4", "start_shown": true,
              "missing_label": "not found",
              "resize": {"buckets": 8, "entries": [["cat", 3], ["dog", 3], ["owl", 3], ["eagle", 5]], "hash_rule": "len(key) % 8"}},
-    "events": [{"beat": 1, "action": "put", "targets": ["owl", 3]},
-               {"beat": 2, "action": "get", "targets": ["dog"]},
-               {"beat": 2, "action": "get", "targets": ["eagle", 1]},
-               {"beat": 3, "action": "put", "targets": ["eagle", 1]},
-               {"beat": 4, "action": "resize"}]
+    "events": [{"animation": 1, "action": "put", "targets": ["owl", 3]},
+               {"animation": 2, "action": "get", "targets": ["dog"]},
+               {"animation": 2, "action": "get", "targets": ["eagle", 1]},
+               {"animation": 3, "action": "put", "targets": ["eagle", 1]},
+               {"animation": 4, "action": "resize"}]
   }
 }

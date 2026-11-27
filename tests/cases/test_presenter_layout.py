@@ -20,15 +20,15 @@ from services import scene_render_service
 from services import timeline_compile_service
 from services import video_format_service
 
-BEAT_S = 1.5
+ANIMATION_S = 1.5
 WEB_TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
 CATALOGUE_BARS = {"template": "bars", "header": "Cups sold",
                   "bar_chart": {"unit": "cups a day",
                                 "bars": [{"id": "mon", "label": "Monday", "amount": 120, "amount_label": ""},
                                          {"id": "tue", "label": "Tuesday", "amount": 260, "amount_label": ""},
                                          {"id": "sat", "label": "Saturday", "amount": 410, "amount_label": ""}]},
-                  "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["mon", "tue"]}]},
-                            {"beat": 2, "events": [{"action": "show", "targets": ["sat"]}]}]}
+                  "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["mon", "tue"]}]},
+                            {"animation": 2, "events": [{"action": "show", "targets": ["sat"]}]}]}
 DRAWN_DIFFERENCE = 60                                         # a pixel this far from the background is drawn content
 MAX_DRAWN_SHARE = 0.003                                       # video compression leaves a few stray pixels at most
 TALL_CONTENT_BOTTOM_ROW = 1650                                # renderer/theme.py's tall content bottom
@@ -41,13 +41,13 @@ def _build_web_spec(name: str) -> dict:
     """A web template's example from its contract, as a designer's spec."""
 
     example = json.loads((WEB_TEMPLATES / f"{name}.contract.json").read_text(encoding="utf-8"))["example"]
-    beat_number_list = sorted({event["beat"] for event in example["events"]})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in example["events"] if event["beat"] == number]}
-                      for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in example["events"]})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in example["events"] if event["animation"] == number]}
+                      for number in animation_number_list]
 
     return {"template": name, "header": name.replace("_", " ").capitalize(), "web_data": example["data"],
-            "beats": beat_spec_list}
+            "animations": animation_spec_list}
 
 
 def _render_last_still(spec: dict,
@@ -55,15 +55,15 @@ def _render_last_still(spec: dict,
                        is_presenter_shown: bool,
                        work_dir: Path) -> Image.Image:
     """Render `spec` for `format_name`, with the presenter's box in its timeline when she is shown, and give me the
-    scene's still at its last beat."""
+    scene's still at its last animation."""
 
-    beat_count = len(spec["beats"])
-    beats = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number}
-             for number in range(1, beat_count + 1)]
+    animation_count = len(spec["animations"])
+    animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number}
+             for number in range(1, animation_count + 1)]
     canvas = video_format_service.read_scene_canvas(format_name)
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s02-a", "beats": beats,
-                                                                  "duration": BEAT_S * beat_count + 0.5},
+                                                                 {"slug": "s02-a", "animations": animations,
+                                                                  "duration": ANIMATION_S * animation_count + 0.5},
                                                                  canvas, 15)
     harness.check(f"`{spec['template']}` compiles", report.ok, report.render_summary())
     presenter_box = presenter_place_service.find_scene_presenter_box(presenter="young-woman",
@@ -81,7 +81,7 @@ def _render_last_still(spec: dict,
     rendered = scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)
     harness.check(f"`{spec['template']}` renders", rendered["ok"], (rendered.get("error") or "")[-300:])
     still = work_dir / "last.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{BEAT_S * beat_count - 0.2:.2f}", "-i",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ANIMATION_S * animation_count - 0.2:.2f}", "-i",
                     str(work_dir / "video.mp4"), "-frames:v", "1", str(still)], check=True)
 
     return Image.open(still).convert("RGB")
@@ -252,8 +252,8 @@ def test_a_motion_designer_is_told_where_the_presenter_stands():
     request = type("R", (), {})()
     request.inputs = {"slug": "s02-a", "item": {"title": "Shops", "role": "body", "goal": "g"},
                       "plan": {"template": "motion", "cast": [], "shots": [
-                          {"beat": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
-                      "timing": {"slug": "s02-a", "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+                          {"animation": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
+                      "timing": {"slug": "s02-a", "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                              "text": "Words."}], "duration": 3.5},
                       "output_kind": "video", "video_title": "Shops", "video_format": "landscape",
                       "presenter": "young-woman"}
@@ -276,8 +276,8 @@ def test_a_tall_motion_designer_is_told_her_face_and_to_start_every_picture_unde
     request = type("R", (), {})()
     request.inputs = {"slug": "s02-a", "item": {"title": "Shops", "role": "body", "goal": "g"},
                       "plan": {"template": "motion", "cast": [], "shots": [
-                          {"beat": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
-                      "timing": {"slug": "s02-a", "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+                          {"animation": 1, "on_screen": [], "action": "a"}], "agenda_stops": []},
+                      "timing": {"slug": "s02-a", "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                              "text": "Words."}], "duration": 3.5},
                       "output_kind": "video", "video_title": "Shops", "video_format": "shorts",
                       "presenter": "young-woman"}

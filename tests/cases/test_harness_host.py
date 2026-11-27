@@ -60,7 +60,7 @@ def test_an_image_in_the_request_is_saved_as_a_file_the_agent_can_open():
     model = _answer_when_waiting(request_dir, "{}")
     url = "data:image/png;base64," + __import__("base64").b64encode(PNG_BYTES).decode("ascii")
     model.invoke([SystemMessage(content="You check pictures."),
-                  HumanMessage(content=[{"type": "text", "text": "Beat 1."},
+                  HumanMessage(content=[{"type": "text", "text": "Animation 1."},
                                         {"type": "image_url", "image_url": {"url": url}}])])
     request = (request_dir / harness_chat_client.REQUEST_FILE).read_text(encoding="utf-8")
     images = sorted(request_dir.glob("image-*.png"))
@@ -274,7 +274,7 @@ def test_the_answer_command_refuses_a_file_that_is_not_one_json_object_before_it
 
 def test_the_worker_and_its_scene_are_named_from_the_instruction_and_the_message():
     review = [SystemMessage(content="# Your job\n\nYou check the pictures of one scene of a video."),
-              HumanMessage(content=[{"type": "text", "text": "Scene s03-order-line, beat 1."}])]
+              HumanMessage(content=[{"type": "text", "text": "Scene s03-order-line, animation 1."}])]
     direct = [SystemMessage(content="You plan the pictures of a whole narrated educational video."),
               HumanMessage(content="Scenes: s01-intro, s02-order-path")]
     harness.check("a reviewer is named with its scene", harness_chat_client.name_worker(review) == "reviewer s03-order-line",

@@ -1,6 +1,6 @@
 """Apply the enhancer's edits to a scene's last spec. Pure: a spec and edits in, the edited spec or the findings out.
 
-Every line and beat number an edit names is a number of the spec AS IT WAS SENT, so edits never shift each other's
+Every line and animation number an edit names is a number of the spec AS IT WAS SENT, so edits never shift each other's
 targets. One edit that names something the spec lacks refuses the whole answer: half an answer applied is a spec
 nobody asked for.
 """
@@ -25,21 +25,21 @@ def _refuse(findings: list[dict],
 
 def _check_targets(spec: dict,
                    edits: list[dict],
-                   beat_count: int,
+                   animation_count: int,
                    findings: list[dict]) -> None:
-    """Refuse every edit naming a beat the script does not have, or a source line the spec does not have."""
+    """Refuse every edit naming an animation the script does not have, or a source line the spec does not have."""
 
     source_lines = spec["diagram_source"].split("\n") if spec.get("diagram_source") else []
     for position, edit in enumerate(edits, start=1):
         op = edit.get("op")
-        if op == "replace_beat" and not 1 <= int(edit.get("beat") or 0) <= beat_count:
-            _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} replaces beat {edit.get('beat')}",
-                    f"name a beat from 1 to {beat_count}")
+        if op == "replace_animation" and not 1 <= int(edit.get("animation") or 0) <= animation_count:
+            _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} replaces animation {edit.get('animation')}",
+                    f"name an animation from 1 to {animation_count}")
         elif op in ("replace_source_line", "delete_source_line", "insert_source_line"):
             lowest = 0 if op == "insert_source_line" else 1
             if not source_lines:
                 _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} ({op}) edits a source line, and this "
-                        f"`{spec.get('template')}` scene has no `diagram_source`", "use `set_field` or `replace_beat`")
+                        f"`{spec.get('template')}` scene has no `diagram_source`", "use `set_field` or `replace_animation`")
             elif not lowest <= int(edit.get("line") if edit.get("line") is not None else -1) <= len(source_lines):
                 _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} ({op}) names line {edit.get('line')}",
                         f"name a line from {lowest} to {len(source_lines)} of the source as sent")
@@ -66,25 +66,25 @@ def _rewrite_source(source: str,
 
 def apply_spec_edits(spec: dict,
                      edits: list[dict],
-                     beat_count: int) -> tuple[dict | None, list[dict]]:
+                     animation_count: int) -> tuple[dict | None, list[dict]]:
     """Give me the spec with `edits` applied and no findings, or None and the findings that refused them.
-    `beat_count` is the script's: a `replace_beat` may name a beat the spec left out, and adds it in its place."""
+    `animation_count` is the script's: a `replace_animation` may name an animation the spec left out, and adds it in its place."""
 
     findings: list[dict] = []
     if not edits:
         _refuse(findings, "EDIT_EMPTY", "the answer holds no edit", "give at least one edit that fixes a finding")
         return None, findings
-    _check_targets(spec, edits, beat_count, findings)
+    _check_targets(spec, edits, animation_count, findings)
     if findings:
         return None, findings
     edited = dict(spec)
     if any(edit["op"].endswith("_source_line") for edit in edits):
         edited["diagram_source"] = _rewrite_source(spec["diagram_source"], edits)
     for edit in edits:
-        if edit["op"] == "replace_beat":
-            kept = [entry for entry in edited.get("beats", []) if entry["beat"] != int(edit["beat"])]
-            edited["beats"] = sorted([*kept, {"beat": int(edit["beat"]), "events": edit.get("events") or []}],
-                                     key=lambda entry: entry["beat"])
+        if edit["op"] == "replace_animation":
+            kept = [entry for entry in edited.get("animations", []) if entry["animation"] != int(edit["animation"])]
+            edited["animations"] = sorted([*kept, {"animation": int(edit["animation"]), "events": edit.get("events") or []}],
+                                     key=lambda entry: entry["animation"])
         elif edit["op"] == "set_field":
             edited[edit["field"]] = edit.get("field_content")
     try:

@@ -142,13 +142,13 @@ def test_the_owners_bad_icons_all_reach_the_casting_agent_as_pictures():
 
 def test_a_scenes_casting_request_names_the_scene_and_its_narration_defect():
     # Defect: a scene's casting request named only the scene's slug and the video's title, so a picture was judged with
-    # no idea what its scene says. Fix: the scene's title and every beat's words come first; phase 4 keeps the video's.
+    # no idea what its scene says. Fix: the scene's title and every animation's words come first; phase 4 keeps the video's.
     folder = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=folder, module="m", output_root_override=folder)
     _write(paths.loop_items, {"title": "Market day", "items": [{"slug": SLUG, "title": "Weighing the fish"}]})
     _write(folder / output_contract.TIMING_FILE, {"scenes": [
-        {"slug": "s01-intro", "beats": [{"index": 1, "text": "Morning at the harbour."}]},
-        {"slug": SLUG, "beats": [{"index": 1, "text": "The trader lays a fish on the scale."},
+        {"slug": "s01-intro", "animations": [{"index": 1, "text": "Morning at the harbour."}]},
+        {"slug": SLUG, "animations": [{"index": 1, "text": "The trader lays a fish on the scale."},
                                  {"index": 2, "text": "Two kilos, so she names her price."}]}]})
     cutout = folder / "cut.png"
     Image.new("RGBA", (400, 400), (200, 120, 40, 255)).save(cutout)
@@ -158,7 +158,7 @@ def test_a_scenes_casting_request_names_the_scene_and_its_narration_defect():
                     "output_kind": "video"}
     _, human = casting_messages.build_casting_messages(_build_request(paths, scene_inputs))
     opening = human.content[0]["text"]
-    harness.check("a scene's request names its title and each beat's words, and no other scene's", (
+    harness.check("a scene's request names its title and each animation's words, and no other scene's", (
         "\"Weighing the fish\"" in opening and "1. \"The trader lays a fish on the scale.\"" in opening
         and "2. \"Two kilos, so she names her price.\"" in opening and "harbour" not in opening), opening)
     _, phase_4_human = casting_messages.build_casting_messages(_build_request(paths, {**scene_inputs, "slug": None}))
@@ -188,10 +188,10 @@ def test_a_recast_member_keeps_its_new_look_only_when_the_second_look_keeps_it()
 
 
 def test_a_plan_from_before_casting_validates_and_is_drawn_as_before():
-    plan = {"template": "diagram", "shots": [{"beat": 1, "on_screen": ["oven"], "action": "the oven appears"}],
+    plan = {"template": "diagram", "shots": [{"animation": 1, "on_screen": ["oven"], "action": "the oven appears"}],
             "cast": [{"id": "oven", "label": "Oven", "style": "primary", "shape": "box", "stands_for": "the oven",
                       "icon": "flame"}]}
-    timing = {"beats": [{"index": 1, "text": "The oven heats.", "seconds": 2.0}]}
+    timing = {"animations": [{"index": 1, "text": "The oven heats.", "seconds": 2.0}]}
     old_cast = visual_messages._render_cast(plan, timing)
     harness.check("no look, no picture line", "its picture" not in old_cast, old_cast)
     plan["cast"][0]["look"] = "icon:oven"
@@ -255,12 +255,12 @@ def test_casting_is_told_a_person_is_a_3d_person_a_photo_or_an_avatar_face_never
 def test_a_moving_scene_is_given_the_pictures_casting_kept_for_the_videos_things_defect():
     # Defect: a moving scene's shots name nobody, so the photo casting kept for the Leopoldina and the forklift never
     # reached the scene designer, who looked each thing up again and was refused for it.
-    plan = {"template": "motion", "shots": [{"beat": 1, "on_screen": [], "action": "Tom points at the academy"}],
+    plan = {"template": "motion", "shots": [{"animation": 1, "on_screen": [], "action": "Tom points at the academy"}],
             "cast": [{"id": "leopoldina", "label": "Leopoldina", "style": "primary", "shape": "box",
                       "stands_for": "the national academy building", "icon": "", "look": "photo:Leopoldina Halle"},
                      {"id": "kugel", "label": "Kugel", "style": "primary", "shape": "box",
                       "stands_for": "a chocolate ball", "icon": "", "look": ""}]}
-    timing = {"beats": [{"index": 1, "text": "Here sits the academy.", "seconds": 2.0}]}
+    timing = {"animations": [{"index": 1, "text": "Here sits the academy.", "seconds": 2.0}]}
     brief = visual_messages._render_cast(plan, timing)
     harness.check("the kept picture is listed for the moving scene, and a thing with no picture is not",
                   "leopoldina" in brief and "`photo:Leopoldina Halle`" in brief and "kugel" not in brief, brief)
@@ -279,12 +279,12 @@ def test_a_look_that_names_no_picture_is_refused_in_the_plan():
 
 
 def test_a_scene_without_cast_is_not_told_no_cast_member_is_on_screen_defect():
-    # Defect: a motion scene's beats each said "on screen when it ends: no cast member"; the designer read that as
-    # "show nothing" and left beat 1 empty (BEAT_MISSING). Fix: a template that draws no cast leaves the line out.
-    timing = {"beats": [{"index": 1, "seconds": 5.0, "text": "A worker is stressed."}]}
-    shots = [{"beat": 1, "on_screen": [], "action": "a stressed worker sits at a desk"}]
-    motion = visual_messages._render_beats(timing, {"template": "motion", "shots": shots})
-    diagram = visual_messages._render_beats(timing, {"template": "diagram", "shots": shots})
+    # Defect: a motion scene's animations each said "on screen when it ends: no cast member"; the designer read that as
+    # "show nothing" and left animation 1 empty (ANIMATION_MISSING). Fix: a template that draws no cast leaves the line out.
+    timing = {"animations": [{"index": 1, "seconds": 5.0, "text": "A worker is stressed."}]}
+    shots = [{"animation": 1, "on_screen": [], "action": "a stressed worker sits at a desk"}]
+    motion = visual_messages._render_animations(timing, {"template": "motion", "shots": shots})
+    diagram = visual_messages._render_animations(timing, {"template": "diagram", "shots": shots})
     harness.check("motion leaves it out, a diagram keeps it",
                   "on screen when it ends" not in motion and "on screen when it ends: no cast member" in diagram, motion)
 
@@ -327,25 +327,25 @@ def test_a_moving_scenes_objects_are_shown_with_their_name_and_the_words_said_wh
     web_data = {"objects": [{"id": "lorry", "src": "icon:truck", "label": "Aid lorry"},
                             {"id": "gate", "src": "icon:fence", "label": "Border gate"},
                             {"id": "photo", "src": "/already/a/file.png"}],
-                "sceneries": [{"src": "scenery:mountain road", "beat": 1}]}
+                "sceneries": [{"src": "scenery:mountain road", "animation": 1}]}
     resolved = {"objects": [{"id": "lorry", "src": "/x/truck.svg"}, {"id": "gate", "src": "/x/fence.svg"},
                             {"id": "photo", "src": "/already/a/file.png"}],
-                "sceneries": [{"src": "/x/road.jpg", "beat": 1}]}
-    beat_events = [{"beat": 1, "events": [{"action": "show", "targets": ["lorry"]}]},
-                   {"beat": 2, "events": [{"action": "hop", "targets": ["gate"]}]}]
-    beats = [{"index": 1, "text": "Lorries roll in."}, {"index": 2, "text": "They wait at the gate."}]
-    entries = casting_service.build_scene_entries(web_data, resolved, beat_events, beats)
+                "sceneries": [{"src": "/x/road.jpg", "animation": 1}]}
+    animation_events = [{"animation": 1, "events": [{"action": "show", "targets": ["lorry"]}]},
+                   {"animation": 2, "events": [{"action": "hop", "targets": ["gate"]}]}]
+    animations = [{"index": 1, "text": "Lorries roll in."}, {"index": 2, "text": "They wait at the gate."}]
+    entries = casting_service.build_scene_entries(web_data, resolved, animation_events, animations)
     summary = {entry["id"]: (entry["look"], entry["file"], entry["words"]) for entry in entries}
     # Defect: a salt-works background was a steel sculpture and nothing judged it; backgrounds are now judged too
     harness.check("each named picture and each background, never a file", summary == {
         "lorry": ("icon:truck", "/x/truck.svg", ["Lorries roll in."]),
         "gate": ("icon:fence", "/x/fence.svg", ["They wait at the gate."]),
-        "background-beat-1": ("scenery:mountain road", "/x/road.jpg", ["Lorries roll in."])}, str(summary))
-    background = {"id": "background-beat-1", "look": "scenery:mountain road", "decision": "recast",
+        "background-animation-1": ("scenery:mountain road", "/x/road.jpg", ["Lorries roll in."])}, str(summary))
+    background = {"id": "background-animation-1", "look": "scenery:mountain road", "decision": "recast",
                   "critique": "a sculpture, not a road", "new_look": "scenery:Alpine pass road"}
     harness.check("a refused background tells the repair which scenery to change",
-                  "scenery of beat 1" in scene_validator._build_recast_fix(background)
-                  and "background that fades in at beat 1" in scene_validator._describe_refused_look(background))
+                  "scenery of animation 1" in scene_validator._build_recast_fix(background)
+                  and "background that fades in at animation 1" in scene_validator._describe_refused_look(background))
 
 
 def test_a_suggested_look_that_finds_no_picture_is_not_passed_on_as_the_fix_defect():
@@ -378,7 +378,7 @@ def test_a_moving_scene_whose_object_is_recast_is_not_rendered():
     model = fakes.scripted(fakes.says(json.dumps(answer)))
     ctx = types.SimpleNamespace(model=model, run_dir=root / "_runs" / "r", log=logging.getLogger("casting-test"),
                                 repository=root, module="m", paths=paths, ignore=IgnoreList())
-    timing = {"slug": SLUG, "duration": 3.0, "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+    timing = {"slug": SLUG, "duration": 3.0, "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                          "text": "The harvest weighs two thousand tonnes."}]}
     request = _build_request(paths, {"slug": SLUG, "video_title": "A harvest", "output_kind": "video",
                                      "timing": timing, "plan": None})
@@ -386,7 +386,7 @@ def test_a_moving_scene_whose_object_is_recast_is_not_rendered():
            {"template": "motion", "header": "The harvest",
             "web_data": {"objects": [{"id": "t1", "src": "icon:package", "width": 200, "height": 200, "x": 900,
                                       "y": 500, "label": "2,000 t"}]},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["t1"]}]}]})
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["t1"]}]}]})
     outcome = scene_build_service.render_scene_from_record(ctx, request)
     scene_dir = root / output_contract.SCENES_DIR_NAME / SLUG
     harness.check("not rendered", outcome is None and not (scene_dir / scene_validator.RENDER_REPORT_FILE).exists(),
@@ -416,9 +416,9 @@ def test_a_look_casting_kept_in_phase_4_is_not_judged_again_in_a_scene_defect():
     ctx = types.SimpleNamespace(model=model, run_dir=root / "_runs" / "r", log=logging.getLogger("casting-test"),
                                 repository=root, module="m", paths=paths, ignore=IgnoreList())
     request = _build_request(paths, {"slug": SLUG, "video_title": "A border town", "output_kind": "video",
-                                     "timing": {"beats": [{"index": 1, "text": "Lorries wait at the gate."}]}})
+                                     "timing": {"animations": [{"index": 1, "text": "Lorries wait at the gate."}]}})
     truck = str(icon_library_service.build_icon_path("truck"))
-    spec = VisualSpec(template="motion", header="At the gate", beats=[],
+    spec = VisualSpec(template="motion", header="At the gate", animations=[],
                       web_data={"objects": [{"id": "lorry", "src": "icon:truck", "label": "Lorry"}]})
     written = casting_service.check_scene_objects(ctx=ctx, request=request, spec=spec,
                                                   timeline={"data": {"objects": [{"id": "lorry", "src": truck}]}},
@@ -444,13 +444,13 @@ def test_a_refused_object_refuses_the_scene_once_with_its_new_look_as_the_fix_de
     ctx = types.SimpleNamespace(model=model, run_dir=root / "_runs" / "r", log=logging.getLogger("casting-test"),
                                 repository=root, module="m", paths=paths, ignore=IgnoreList())
     request = _build_request(paths, {"slug": SLUG, "video_title": "A border town", "output_kind": "video",
-                                     "timing": {"beats": [{"index": 1, "text": "Lorries wait at the gate."}]}})
+                                     "timing": {"animations": [{"index": 1, "text": "Lorries wait at the gate."}]}})
     truck = str(icon_library_service.build_icon_path("truck"))
     fence = str(icon_library_service.build_icon_path("fence"))
     web_data = {"objects": [{"id": "gate", "src": "icon:fence", "label": "Gate"},
                             {"id": "lorry", "src": "icon:truck", "label": "Lorry"}]}
     resolved = {"objects": [{"id": "gate", "src": fence}, {"id": "lorry", "src": truck}]}
-    spec = VisualSpec(template="motion", header="At the gate", web_data=web_data, beats=[])
+    spec = VisualSpec(template="motion", header="At the gate", web_data=web_data, animations=[])
     harness.check("the scripted answer is one the schema accepts", casting_record.CastingRecord.model_validate(answer)
                   .looks[0].new_look == "photo:border checkpoint")
     # the suggested photo is tried before it is passed on; the search is stood in for, so no test reaches the network
@@ -468,7 +468,7 @@ def test_a_refused_object_refuses_the_scene_once_with_its_new_look_as_the_fix_de
     _write(call_log_service.build_call_log_path(paths, SLUG), GOOD_CALL)
     _write(record_file_service.build_record_path(paths, SLUG),
            {"template": "bullets", "header": "h", "bullets": [{"id": "b1", "text": "one"}],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["b1"]}]}]})
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["b1"]}]}]})
     _write(scene_dir / scene_validator.COMPILE_REPORT_FILE, {"findings": []})
     check = SceneCheckRequest(slug=SLUG, scene_duration=3.0, fps=30, min_text_px=24.0)
     report = scene_validator.validate_scene(paths, check)
@@ -504,7 +504,7 @@ def test_a_refused_object_refuses_the_scene_once_with_its_new_look_as_the_fix_de
     same_data = {"objects": [{"id": "gate", "src": "make:wooden fence", "label": "Gate"},
                              {"id": "lorry", "src": "icon:truck", "label": "Lorry"}]}
     same = casting_service.check_scene_objects(
-        ctx=ctx, request=request, spec=VisualSpec(template="motion", header="At the gate", web_data=same_data, beats=[]),
+        ctx=ctx, request=request, spec=VisualSpec(template="motion", header="At the gate", web_data=same_data, animations=[]),
         timeline={"data": resolved}, scene_dir=scene_dir)
     same_fix = scene_validator._build_recast_fix(same["looks"][0]) if same else ""
     harness.check("another look that makes the refused file is refused by name, with no call",
@@ -512,7 +512,7 @@ def test_a_refused_object_refuses_the_scene_once_with_its_new_look_as_the_fix_de
                   and "the very picture refused before" in same_fix, same_fix)
     recast_data = {"objects": [{"id": "gate", "src": "icon:truck", "label": "Gate"},
                                {"id": "lorry", "src": "icon:truck", "label": "Lorry"}]}
-    recast_spec = VisualSpec(template="motion", header="At the gate", web_data=recast_data, beats=[])
+    recast_spec = VisualSpec(template="motion", header="At the gate", web_data=recast_data, animations=[])
     recast = casting_service.check_scene_objects(ctx=ctx, request=request, spec=recast_spec,
                                                  timeline={"data": {"objects": [{"id": "gate", "src": truck},
                                                                                 {"id": "lorry", "src": truck}]}},
@@ -536,14 +536,14 @@ def test_a_title_cards_photo_is_judged_and_a_refused_one_refuses_the_title_defec
     model = fakes.scripted(fakes.says(json.dumps(answer)))
     ctx = types.SimpleNamespace(model=model, run_dir=root / "_runs" / "r", log=logging.getLogger("casting-test"),
                                 repository=root, module="m", paths=paths, ignore=IgnoreList())
-    timing = {"slug": SLUG, "duration": 3.0, "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+    timing = {"slug": SLUG, "duration": 3.0, "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                          "text": "Where does the rain come from?"}]}
     request = _build_request(paths, {"slug": SLUG, "video_title": "The water cycle", "output_kind": "video",
                                      "timing": timing, "plan": None})
     _write(record_file_service.build_record_path(paths, SLUG),
            {"template": "title", "header": "Where does the rain come from?",
             "title_card": {"title": "Where does the rain come from?", "subtitle": "", "picture_query": "rain puddle"},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["title"]}]}]})
     picture = image_search_service.PictureResult(path=str(photo_path), title="Leaves", creator="a", license="CC0",
                                                  license_url="", landing_url="")
     original_find = image_search_service.find_picture
@@ -612,8 +612,8 @@ def test_a_picture_kept_in_one_scene_is_not_asked_about_in_a_later_scene_defect(
             ("s05-sea", [{"id": "sea", "src": "icon:ripple", "label": "Sea"}, {"id": "sun", "src": "icon:sun"}],
              [{"id": "sea", "src": waves}, {"id": "sun", "src": sun}])):
         request = _build_request(paths, {"slug": slug, "video_title": "The water cycle", "output_kind": "video",
-                                         "timing": {"beats": [{"index": 1, "text": "The drop goes back to the sea."}]}})
-        spec = VisualSpec(template="motion", header="The sea", beats=[], web_data={"objects": objects})
+                                         "timing": {"animations": [{"index": 1, "text": "The drop goes back to the sea."}]}})
+        spec = VisualSpec(template="motion", header="The sea", animations=[], web_data={"objects": objects})
         casting_service.check_scene_objects(ctx=ctx, request=request, spec=spec, timeline={"data": {"objects": resolved}},
                                             scene_dir=root / output_contract.SCENES_DIR_NAME / slug)
     shown_in_s05 = sorted(path.stem for path in
@@ -644,7 +644,7 @@ def test_a_picture_refused_for_one_object_is_not_refused_for_another_it_was_kept
     ctx = types.SimpleNamespace(model=model, run_dir=root / "_runs" / "r", log=logging.getLogger("casting-test"),
                                 repository=root, module="m", paths=paths, ignore=IgnoreList())
     request = _build_request(paths, {"slug": SLUG, "video_title": "The TCP handshake", "output_kind": "video",
-                                     "timing": {"beats": [{"index": 1, "text": "The laptop sends its request."}]}})
+                                     "timing": {"animations": [{"index": 1, "text": "The laptop sends its request."}]}})
     envelope = str(icon_library_service.build_icon_path("mail"))
     page = str(icon_library_service.build_icon_path("file-text"))
     for request_src, request_file in (("icon:mail", envelope), ("icon:file-text", page)):
@@ -652,14 +652,14 @@ def test_a_picture_refused_for_one_object_is_not_refused_for_another_it_was_kept
                                 {"id": "packet", "src": "icon:mail", "label": "Packet"}]}
         resolved = {"objects": [{"id": "request", "src": request_file}, {"id": "packet", "src": envelope}]}
         answer = casting_service.check_scene_objects(
-            ctx=ctx, request=request, spec=VisualSpec(template="motion", header="h", web_data=web_data, beats=[]),
+            ctx=ctx, request=request, spec=VisualSpec(template="motion", header="h", web_data=web_data, animations=[]),
             timeline={"data": resolved}, scene_dir=scene_dir)
     refused = [look["id"] for look in (answer or {}).get("looks", []) if look["decision"] == "recast"]
     harness.check("the second attempt asks only about the request's new picture, and refuses nothing",
                   model.call_count == 2 and refused == [], f"calls {model.call_count}, answer {answer}")
     envelope_again = casting_service.check_scene_objects(
         ctx=ctx, request=request,
-        spec=VisualSpec(template="motion", header="h", beats=[],
+        spec=VisualSpec(template="motion", header="h", animations=[],
                         web_data={"objects": [{"id": "request", "src": "icon:mail"}]}),
         timeline={"data": {"objects": [{"id": "request", "src": envelope}]}}, scene_dir=scene_dir)
     refused_again = [look["id"] for look in (envelope_again or {}).get("looks", []) if look["decision"] == "recast"]

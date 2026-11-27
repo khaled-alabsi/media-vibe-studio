@@ -34,7 +34,7 @@ function makeRacingScene(edit = (data) => data) {
     items: [{id: "a", name: "Apples"}, {id: "b", name: "Bananas"}, {id: "c", name: "Cherries"}],
     periods: [{label: 2000, values: {a: 5, b: 3, c: 1}}, {label: 2020, values: {a: 4, b: 9, c: 2}}], unit: " t",
   });
-  return {...scene, data, beats: [{words: "", mood: "calm", events: [{action: "show"}, {action: "play", targets: ["2000", "2020"]}, {action: "highlight", targets: ["b"]}]}]};
+  return {...scene, data, animations: [{words: "", mood: "calm", events: [{action: "show"}, {action: "play", targets: ["2000", "2020"]}, {action: "highlight", targets: ["b"]}]}]};
 }
 
 test("a new thing that races gets a 0 in every period, a removed one loses its values, and a renamed one keeps them defect", () => {
@@ -47,10 +47,10 @@ test("a new thing that races gets a 0 in every period, a removed one loses its v
   assert.deepEqual(removed.data.periods.map((period) => period.values), [{a: 5, c: 1}, {a: 4, c: 2}], "a removed thing's values go");
   const renamed = model.changeSceneContent(racing, scene, {...scene.data, items: scene.data.items.map((item) => (item.id === "a" ? {...item, id: "apple"} : item))});
   assert.deepEqual(renamed.data.periods.map((period) => period.values), [{apple: 5, b: 3, c: 1}, {apple: 4, b: 9, c: 2}], "a renamed thing keeps its numbers");
-  assert.deepEqual(renamed.beats[0].events[2].targets, ["b"], "the actions that name another thing stay");
-  const renamedLit = model.changeSceneContent(racing, {...scene, beats: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["a"]}]}]},
+  assert.deepEqual(renamed.animations[0].events[2].targets, ["b"], "the actions that name another thing stay");
+  const renamedLit = model.changeSceneContent(racing, {...scene, animations: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["a"]}]}]},
                                               {...scene.data, items: scene.data.items.map((item) => (item.id === "a" ? {...item, id: "apple"} : item))});
-  assert.deepEqual(renamedLit.beats[0].events[0].targets, ["apple"], "a renamed thing follows into the highlight too");
+  assert.deepEqual(renamedLit.animations[0].events[0].targets, ["apple"], "a renamed thing follows into the highlight too");
 });
 
 test("a new period starts with a 0 for every thing, and a period with no values at all is left as it is defect", () => {
@@ -124,16 +124,16 @@ test("renaming an exchange follows into the cards a highlight names, and only th
   // Fix: a rename also changes the targets that are the id and a suffix the contract's id path gives (`.request`, `.response`).
   const scene = model.buildSceneFromTemplate(requestResponse, "s1", "Call");
   const withExchanges = {...scene, data: {...scene.data, exchanges: [scene.data.exchanges[0], {...scene.data.exchanges[0], id: "ordering"}]},
-                         beats: [{words: "", mood: "calm", events: [{action: "send", targets: ["order"]}, {action: "highlight", targets: ["order.request", "ordering.response", "order.other"]}]}]};
+                         animations: [{words: "", mood: "calm", events: [{action: "send", targets: ["order"]}, {action: "highlight", targets: ["order.request", "ordering.response", "order.other"]}]}]};
   const renamed = model.changeSceneContent(requestResponse, withExchanges, {...withExchanges.data, exchanges: withExchanges.data.exchanges.map((exchange) => (exchange.id === "order" ? {...exchange, id: "buy"} : exchange))});
-  assert.deepEqual(renamed.beats[0].events[0].targets, ["buy"]);
-  assert.deepEqual(renamed.beats[0].events[1].targets, ["buy.request", "ordering.response", "order.other"], "a card of another exchange, or another suffix, stays");
+  assert.deepEqual(renamed.animations[0].events[0].targets, ["buy"]);
+  assert.deepEqual(renamed.animations[0].events[1].targets, ["buy.request", "ordering.response", "order.other"], "a card of another exchange, or another suffix, stays");
   assert.deepEqual(findMissingTargets(requestResponse, renamed).map((missing) => missing.id), ["order.other"], "no card is left naming the old id");
   const flowchart = readEntry("sankey");
   const sankeyScene = model.buildSceneFromTemplate(flowchart, "s1", "Flow");
-  const sankeyRenamed = model.changeSceneContent(flowchart, {...sankeyScene, beats: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["pay"]}]}]},
+  const sankeyRenamed = model.changeSceneContent(flowchart, {...sankeyScene, animations: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["pay"]}]}]},
                                                  {...sankeyScene.data, nodes: sankeyScene.data.nodes.map((node) => (node.id === "pay" ? {...node, id: "salary"} : node))});
-  assert.deepEqual(sankeyRenamed.beats[0].events[0].targets, ["salary"], "a tool with no suffix ids renames as before");
+  assert.deepEqual(sankeyRenamed.animations[0].events[0].targets, ["salary"], "a tool with no suffix ids renames as before");
   assert.deepEqual(sankeyRenamed.data.links.map((link) => link.from), ["salary", "salary", "salary"]);
 });
 
@@ -146,7 +146,7 @@ test("the cards an action offers are the cards, and send and reply take one exch
   assert.deepEqual(model.listActionTargetIds(requestResponse, "highlight", data), ["order.request", "order.response"]);
   assert.deepEqual(["send", "reply", "highlight"].map((name) => model.describeTargetRule(requestResponse, name, data).maxTargets), [1, 1, undefined]);
   assert.deepEqual(model.buildNewAction("send", requestResponse.actions.send.targets, model.listActionTargetIds(requestResponse, "send", data)), {action: "send", targets: ["order"]});
-  const scene = {...model.buildSceneFromTemplate(requestResponse, "s1", "Call"), beats: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["order"]}, {action: "send", targets: ["order.request"]}]}]};
+  const scene = {...model.buildSceneFromTemplate(requestResponse, "s1", "Call"), animations: [{words: "", mood: "calm", events: [{action: "highlight", targets: ["order"]}, {action: "send", targets: ["order.request"]}]}]};
   assert.deepEqual(findMissingTargets(requestResponse, scene).map((missing) => missing.id), ["order", "order.request"], "an exchange for a card and a card for an exchange are told");
 });
 
@@ -183,22 +183,22 @@ test("the play range of racing bars is chosen from the periods, follows a rename
   assert.deepEqual(model.changeSlotTarget(slotList, choiceList, ["2000", "2020"], 0, "", context), [], "no start: no end either");
   assert.deepEqual(model.changeSlotTarget(slotList, choiceList, ["2000", "2020"], 1, "", context), ["2000"], "no end: the last period");
   assert.deepEqual(findMissingTargets(racing, scene).map((missing) => missing.id), [], "periods written as numbers are periods");
-  const lost = {...scene, beats: [{words: "", mood: "calm", events: [{action: "play", targets: ["2000", 2030]}]}]};
+  const lost = {...scene, animations: [{words: "", mood: "calm", events: [{action: "play", targets: ["2000", 2030]}]}]};
   assert.deepEqual(findMissingTargets(racing, lost).map((missing) => [missing.id, missing.slotTitle]), [["2030", "To period"]], "a period the content lacks is named by its place");
-  const renamedScene = model.changeSceneContent(racing, {...scene, beats: [{words: "", mood: "calm", events: [{action: "play", targets: [2000, "2020"]}]}]},
+  const renamedScene = model.changeSceneContent(racing, {...scene, animations: [{words: "", mood: "calm", events: [{action: "play", targets: [2000, "2020"]}]}]},
                                                 {...scene.data, periods: scene.data.periods.map((period) => (period.label === 2020 ? {...period, label: 2021} : period))});
-  assert.deepEqual(renamedScene.beats[0].events[0].targets, [2000, 2021], "a renamed period follows, a number stays a number");
-  const renamedText = model.changeSceneContent(racing, {...scene, beats: [{words: "", mood: "calm", events: [{action: "play", targets: ["2000"]}]}]},
+  assert.deepEqual(renamedScene.animations[0].events[0].targets, [2000, 2021], "a renamed period follows, a number stays a number");
+  const renamedText = model.changeSceneContent(racing, {...scene, animations: [{words: "", mood: "calm", events: [{action: "play", targets: ["2000"]}]}]},
                                                {...scene.data, periods: scene.data.periods.map((period) => (period.label === 2000 ? {...period, label: "Start"} : period))});
-  assert.deepEqual(renamedText.beats[0].events[0].targets, ["Start"], "a number renamed to a word");
+  assert.deepEqual(renamedText.animations[0].events[0].targets, ["Start"], "a number renamed to a word");
   assert.deepEqual(model.listBrokenPathSteps(racing, "play", scene.data, ["2020", "2000"]), [], "no path rule on the play range");
 });
 
 test("a label that another period already holds is no rename", () => {
   const scene = makeRacingScene();
-  const twice = model.changeSceneContent(racing, {...scene, beats: [{words: "", mood: "calm", events: [{action: "play", targets: [2000]}]}]},
+  const twice = model.changeSceneContent(racing, {...scene, animations: [{words: "", mood: "calm", events: [{action: "play", targets: [2000]}]}]},
                                          {...scene.data, periods: scene.data.periods.map((period) => (period.label === 2000 ? {...period, label: 2020} : period))});
-  assert.deepEqual(twice.beats[0].events[0].targets, [2000], "a label that another period holds is no rename");
+  assert.deepEqual(twice.animations[0].events[0].targets, [2000], "a label that another period holds is no rename");
 });
 
 test("the number of bars starts as the page draws it, and the contract says so defect", () => {

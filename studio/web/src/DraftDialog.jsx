@@ -1,6 +1,6 @@
 // "Draft for me": the person gives an idea and, if they have it, a context, by typing or by holding the microphone button; the language
 // model (the same host as "Write with the model") drafts the scenes of the video, or a few scenes, each with a tool, a title and the words of
-// its beats, and with its own content where the tool takes it. The draft is shown to change (a title, a tool, the words, a scene taken
+// its animations, and with its own content where the tool takes it. The draft is shown to change (a title, a tool, the words, a scene taken
 // out) before any scene is made, and the scenes come after the chosen scene.
 import {useEffect, useRef, useState} from "react";
 import {Button, Modal, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
@@ -12,7 +12,7 @@ import {PushToTalk} from "./PushToTalk.jsx";
 const PHONE_QUERY = "(max-width: 820px)";
 const MAX_DRAFT_SCENES = 12;   // the most scenes one draft asks for (the server's limit)
 
-// Give me the words of a drafted scene as the lines of one box, and the lines of the box as the beats' words.
+// Give me the words of a drafted scene as the lines of one box, and the lines of the box as the animations' words.
 const toLines = (wordList) => wordList.join("\n");
 const fromLines = (text) => text.split("\n").map((line) => line.trim()).filter((line) => line !== "");
 // Give me the box's text with the spoken words added at its end.

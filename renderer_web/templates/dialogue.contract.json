@@ -41,7 +41,7 @@
     "data": {"characters": [{"id": "mia", "name": "Mia", "side": "left"}, {"id": "sam", "name": "Sam", "side": "right"}],
              "lines": [{"id": "q", "by": "mia", "text": "Why is the site slow on Mondays?"},
                        {"id": "a", "by": "sam", "text": "Everyone logs in at nine."}]},
-    "events": [{"beat": 1, "action": "enter", "targets": ["mia", "sam"]}, {"beat": 2, "action": "say", "targets": ["q"]},
-               {"beat": 3, "action": "say", "targets": ["a"]}]
+    "events": [{"animation": 1, "action": "enter", "targets": ["mia", "sam"]}, {"animation": 2, "action": "say", "targets": ["q"]},
+               {"animation": 3, "action": "say", "targets": ["a"]}]
   }
 }

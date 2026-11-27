@@ -11,10 +11,10 @@ const PIE = {
   name: "pie_chart", useFor: "shares", ids: {slice: "slices[].id"}, actions: {show: {}, highlight: {}},
   dataSchema: {type: "object", properties: {slices: {type: "array", items: {type: "object", properties: {id: {type: "string"}, label: {type: "string"}, value: {type: "number"}}}}}},
   example: {data: {slices: [{id: "a", label: "A", value: 1}, {id: "b", label: "B", value: 2}]},
-            events: [{beat: 1, action: "show"}, {beat: 2, action: "highlight", targets: ["a"]}, {beat: 3, action: "highlight", targets: ["b"]}]},
+            events: [{animation: 1, action: "show"}, {animation: 2, action: "highlight", targets: ["a"]}, {animation: 3, action: "highlight", targets: ["b"]}]},
 };
 const CARD = {name: "text_card", useFor: "a card", ids: {}, actions: {show: {}}, dataSchema: {type: "object", properties: {title: {type: "string"}}},
-              example: {data: {title: "T"}, events: [{beat: 1, action: "show"}]}};
+              example: {data: {title: "T"}, events: [{animation: 1, action: "show"}]}};
 const RESOLUTION = [1080, 1920];
 
 function buildProject() {
@@ -65,16 +65,16 @@ test("a scene holds the tool's example until a field changes", () => {
   assert.equal(experience.isExampleContent(project.scenes[0], CARD, RESOLUTION), false, "the opening card holds its own title");
 });
 
-test("the check before the video lists a default title, an example and silent beats, each with its scene", () => {
+test("the check before the video lists a default title, an example and silent animations, each with its scene", () => {
   let {project} = model.addScene(buildProject(), PIE, 0);
-  const mine = {...project.scenes[1], data: {slices: [{id: "a", label: "Mine", value: 1}]}, beats: [{words: "One.", mood: "calm", events: []}, {words: "", mood: "calm", events: []}]};
-  project = {...project, scenes: [{...project.scenes[0], beats: [{words: "Hello there.", mood: "calm", events: []}], data: {title: "Mine"}}, experience.renameScene(mine, "Mine")]};
+  const mine = {...project.scenes[1], data: {slices: [{id: "a", label: "Mine", value: 1}]}, animations: [{words: "One.", mood: "calm", events: []}, {words: "", mood: "calm", events: []}]};
+  project = {...project, scenes: [{...project.scenes[0], animations: [{words: "Hello there.", mood: "calm", events: []}], data: {title: "Mine"}}, experience.renameScene(mine, "Mine")]};
   assert.deepEqual(experience.listUnfinishedScenes(project, [PIE, CARD]).map((line) => [line.index, line.kind]), [[1, "words"]]);
   const added = model.addScene(project, CARD, 1).project;
   const lines = experience.listUnfinishedScenes(added, [PIE, CARD]);
   assert.deepEqual(lines.map((line) => [line.index, line.kind]), [[1, "words"], [2, "title"], [2, "example"], [2, "words"]]);
   assert.match(lines[1].text, /^Scene 3 \(Text card\) still has the name the studio gave it/);
-  assert.match(lines[3].text, /has 1 of its 1 beats with no words/);
+  assert.match(lines[3].text, /has 1 of its 1 animations with no words/);
   assert.deepEqual(experience.listUnfinishedScenes({...added, scenes: added.scenes.slice(0, 1)}, [PIE, CARD]), []);
 });
 
@@ -112,10 +112,10 @@ test("a plan builds scenes of the tools it names with its titles and words, and 
   const [pie, card] = built.project.scenes.slice(1);
   assert.equal(pie.title, "Where visits come from");
   assert.equal(pie.titleIsDefault, undefined, "a planned title is the person's own");
-  assert.deepEqual(pie.beats.map((beat) => [beat.words, beat.events.map((event) => event.action)]), [["First.", ["show"]], ["Second.", ["highlight"]], ["", ["highlight"]]],
-                   "the beats the example's actions need stay, the words fill them in order");
+  assert.deepEqual(pie.animations.map((animation) => [animation.words, animation.events.map((event) => event.action)]), [["First.", ["show"]], ["Second.", ["highlight"]], ["", ["highlight"]]],
+                   "the animations the example's actions need stay, the words fill them in order");
   assert.equal(card.title, "Text card");
   assert.equal(card.titleIsDefault, true, "a plan without a title gives the tool's name, not printed");
-  assert.deepEqual(card.beats.map((beat) => beat.words), ["A card sentence.", "Another.", "A third."]);
+  assert.deepEqual(card.animations.map((animation) => animation.words), ["A card sentence.", "Another.", "A third."]);
   assert.deepEqual(pie.data, JSON.parse(JSON.stringify(PIE.example.data)), "the example content, to be replaced");
 });

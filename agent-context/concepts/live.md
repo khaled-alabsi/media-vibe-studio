@@ -5,7 +5,7 @@ explainer or a talk show where people carry the video.
 
 Every video of this concept:
 
-- Keeps the avatar in its small round window at the top right from the first beat to the last, talking; a face never
+- Keeps the avatar in its small round window at the top right from the first animation to the last, talking; a face never
   fills the screen or half of it.
 - Lets a board (a chalkboard) take the screen for the words, sentences and drawings from the opening on.
 - Never stands still for long: a diagram shows and hides, words are written and lit one by one while the avatar talks.

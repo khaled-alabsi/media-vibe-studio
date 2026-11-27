@@ -6,7 +6,7 @@
   let frameWidth = 1920;                  // the scene's own size: the timeline's `resolution`, 1080 x 1920 for a tall scene
   let frameHeight = 1080;
   const HEADER_SIZE_PX = 48;              // Inter at 48 px matches the Manim header's measured 27 px per letter
-  const DEFAULT_EVENT_SECONDS = 0.8;      // one event's animation when the spec gives none (theme.py)
+  const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
 
   const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
@@ -55,7 +55,7 @@
   const textRegistry = new Map();         // text id -> its element, for the layout report
   // moving object id -> {element, ownTextIds, shownShares}, for the crossing check and the pictures in the layout
   const moverRegistry = new Map();
-  // moments inside a beat where a template's things stand still (a packet before it moves off, where a move ends), at
+  // moments inside an animation where a template's things stand still (a packet before it moves off, where a move ends), at
   // which the runner measures the layout too: a name that stood on another picture between two moves was never seen
   const layoutMomentList = [];
   let masterTimeline = null;
@@ -157,30 +157,30 @@
     textRegistry.set(textId, element);
   }
 
-  function findBeat(timeline, beatIndex) {
-    const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
-    if (!beat) {
-      throw new Error(`event names beat ${beatIndex}, which the timeline does not have`);
+  function findAnimation(timeline, animationIndex) {
+    const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
+    if (!animation) {
+      throw new Error(`event names animation ${animationIndex}, which the timeline does not have`);
     }
 
-    return beat;
+    return animation;
   }
 
-  // When an event starts, in seconds: render_entry.py places every event inside its beat before the page loads (the
-  // beat's events spread across its speaking time in their order, or where an event's `at` puts it), the same way
-  // Manim plays them. Each event used to start at its beat's start, so a step's picture came before its words.
+  // When an event starts, in seconds: render_entry.py places every event inside its animation before the page loads (the
+  // animation's events spread across its speaking time in their order, or where an event's `at` puts it), the same way
+  // Manim plays them. Each event used to start at its animation's start, so a step's picture came before its words.
   function findEventStart(timeline, event) {
-    findBeat(timeline, event.beat);
+    findAnimation(timeline, event.animation);
     if (typeof event.start !== "number") {
-      throw new Error(`an event of beat ${event.beat} has no start: render the timeline through render_entry.py`);
+      throw new Error(`an event of animation ${event.animation} has no start: render the timeline through render_entry.py`);
     }
 
     return event.start;
   }
 
-  // The seconds from an event's start to its beat's end: an animation that fills its time ends with the beat.
+  // The seconds from an event's start to its animation's end: an event's motion that fills its time ends with the animation.
   function findEventSpan(timeline, event) {
-    return findBeat(timeline, event.beat).end - findEventStart(timeline, event);
+    return findAnimation(timeline, event.animation).end - findEventStart(timeline, event);
   }
 
   function isVisible(element) {
@@ -288,8 +288,8 @@
     moverRegistry.get(moverId).shownShares = shownShares;
   }
 
-  function addLayoutMoment(beatIndex, timeSeconds) {
-    layoutMomentList.push({beat: beatIndex, time: timeSeconds});
+  function addLayoutMoment(animationIndex, timeSeconds) {
+    layoutMomentList.push({animation: animationIndex, time: timeSeconds});
   }
 
   function listLayoutMoments() {

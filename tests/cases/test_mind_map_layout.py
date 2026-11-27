@@ -1,6 +1,6 @@
 """The `mind_map` web page keeps every first-ring branch label clear of the centre label, with a branch line between
 them that can be seen. Each case renders a mind map with a long centre label in the wide and the tall format and
-measures the label boxes the page reports at its last beat."""
+measures the label boxes the page reports at its last animation."""
 
 import json
 import math
@@ -16,7 +16,7 @@ from services import scene_render_service
 from services import timeline_compile_service
 from services import video_format_service
 
-BEAT_S = 2.5                                                  # long enough for the last label to have faded in
+ANIMATION_S = 2.5                                                  # long enough for the last label to have faded in
 LABEL_GAP = 10                                                # the page keeps two labels at least this far apart
 MIN_BRANCH_PX = 40                                            # a branch line shorter than this reads as a stub
 # The layout report boxes a label's words; its pill adds the page's padding and border (mind_map.html's CSS) around them,
@@ -31,8 +31,8 @@ LONG_CENTRE_SPEC = {
                                                              {"id": "keys", "label": "Keys put where?"}]},
         {"id": "inhib", "label": "Inhibition", "children": [{"id": "phone", "label": "Phone stays down"}]},
         {"id": "flex", "label": "Flexibility", "children": [{"id": "bus", "label": "Take the bus"}]}]}},
-    "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["ef", "wm", "inhib", "flex"]}]},
-              {"beat": 2, "events": [{"action": "show", "targets": ["room", "keys", "phone", "bus"]}]}]}
+    "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["ef", "wm", "inhib", "flex"]}]},
+              {"animation": 2, "events": [{"action": "show", "targets": ["room", "keys", "phone", "bus"]}]}]}
 FIRST_RING_ID_LIST = ["wm", "inhib", "flex"]
 TWO_KINDS_SPEC = {
     "template": "mind_map", "header": "Two kinds of smart",
@@ -43,31 +43,31 @@ TWO_KINDS_SPEC = {
                                                                     {"id": "plan", "label": "planning"},
                                                                     {"id": "selfc", "label": "self-control"},
                                                                     {"id": "switch", "label": "task switching"}]}]}},
-    "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["mind", "intel", "exec"]}]},
-              {"beat": 2, "events": [{"action": "show", "targets": ["reason", "know", "wm", "plan", "selfc",
+    "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["mind", "intel", "exec"]}]},
+              {"animation": 2, "events": [{"action": "show", "targets": ["reason", "know", "wm", "plan", "selfc",
                                                                     "switch"]}]}]}
 
 
 def render_mind_map(spec: dict,
                     format_name: str,
                     work_dir: Path) -> tuple[dict[str, list[float]], Path]:
-    """Render `spec` for `format_name` and give me each label's drawn pill box at the last beat, by idea id, and the
+    """Render `spec` for `format_name` and give me each label's drawn pill box at the last animation, by idea id, and the
     still."""
 
-    beat_count = len(spec["beats"])
-    beats = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number}
-             for number in range(1, beat_count + 1)]
+    animation_count = len(spec["animations"])
+    animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number}
+             for number in range(1, animation_count + 1)]
     canvas = video_format_service.read_scene_canvas(format_name)
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-mind", "beats": beats,
-                                                                  "duration": BEAT_S * beat_count + 0.5},
+                                                                 {"slug": "s01-mind", "animations": animations,
+                                                                  "duration": ANIMATION_S * animation_count + 0.5},
                                                                  canvas, 15)
     harness.check(f"the mind map compiles for {format_name}", report.ok, report.render_summary())
     (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)
     harness.check(f"the mind map renders for {format_name}", rendered["ok"], (rendered.get("error") or "")[-300:])
     still = work_dir / f"mind-map-{format_name}.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{BEAT_S * beat_count - 0.2:.2f}", "-i",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ANIMATION_S * animation_count - 0.2:.2f}", "-i",
                     str(work_dir / "video.mp4"), "-frames:v", "1", str(still)], check=True)
     layout = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
     centre_id = spec["web_data"]["centre"]["id"]

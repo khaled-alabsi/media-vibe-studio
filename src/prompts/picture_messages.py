@@ -21,7 +21,7 @@ def _render_scene(scene: dict) -> list[str]:
     """One scene's title, narration and shots as lines: what is said, and what each shot shows."""
 
     lines = [f"Scene {scene['id']}: {scene['title']}", f"  Narration: {scene['narration']}"]
-    lines += [f"  Shot of beat {shot['beat']}: {shot['action']}" for shot in scene.get("shots", [])]
+    lines += [f"  Shot of animation {shot['animation']}: {shot['action']}" for shot in scene.get("shots", [])]
 
     return lines
 

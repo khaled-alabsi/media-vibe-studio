@@ -74,7 +74,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
   a step-by-step project) and `resources/`; it also builds the zip.
 - `preview_video_service.py` and `preview_clip.mjs` (way B) make the fast preview in a background thread, one at a time:
-  Kokoro speaks every beat (the language's own d2v voice for German and Turkish), each beat's start and end are measured
+  Kokoro speaks every animation (the language's own d2v voice for German and Turkish), each animation's start and end are measured
   from the sound, d2v compiles each scene's timeline at the video's real size with those times
   (`scene_preview_service.compile_scene_timeline`), a Chromium lays the tool's page out at that size and screenshots it
   at half the width and height (device scale factor 0.5) and 15 frames a second, two scenes at a time, and FFmpeg joins
@@ -84,7 +84,7 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
 - `full_video_service.py` (way C) makes the full video with the presenter's face talking: it runs d2v's own build as a child
   process (`mvs build --project <project.json> --output <project>/full/video-N.mp4 --talking --profile studio-full`)
   in a background thread, one at a time, and reads how far it is from the lines the build prints (the scene being drawn,
-  the face being made and on which machine, the joining). The build speaks every beat with Kokoro, draws each scene at the
+  the face being made and on which machine, the joining). The build speaks every animation with Kokoro, draws each scene at the
   video's full size, makes the talking clip of each scene whose avatar is not none on the first machine that answers (FlashHead-Lite, about
   20 s of work per second of video on a 4 GB NVIDIA card or an Apple Silicon Mac; each computer names its machines in
   `playbook.studio-full.local.json`, which git ignores, and a machine that does not answer is skipped for the rest of the build) and
@@ -99,11 +99,11 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   d2v's build, for the studio's own tests.
 - `thumbnail_service.py` and `thumbnail_frames.mjs` draw the small pictures of scenes (the scene list, the tool cards,
   the project cards, the look cards, the Make dialogs): each is the scene's own tool page at the video's size at the end of
-  its first beat, a JPEG up to 320 px on its long side, drawn by one Chromium (Playwright, no model) at a time under a lock
+  its first animation, a JPEG up to 320 px on its long side, drawn by one Chromium (Playwright, no model) at a time under a lock
   and kept in `<projects folder>/.thumbnails/` by a hash of the scene's timeline, the look and colours, the second, the
   templates' fingerprint and the script's version (so a changed template draws the picture again); `POST /api/thumbnails`
   draws or finds a batch and answers a key or a reason for each, `GET /api/thumbnails/<key>.jpg` serves one.
-- `beat_timing_service.py` gives each beat its seconds from its words, before any voice exists.
+- `animation_timing_service.py` gives each animation its seconds from its words, before any voice exists.
 - `repo_paths.py` finds the repository's root by d2v's `main.py` and names every folder the server reads.
 
 The page (`web/`, React with the Mantine component library, built by Vite into `web/dist/` and served at the server's
@@ -136,7 +136,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   language in Words, the face for all scenes in Avatar, the look for all scenes in Scene.
 - `section_memory.js` remembers, per scene and in the browser's storage only, which sections of the details a user opened or folded;
   a section with no choice starts as its own default says, and a page with no storage still works.
-- `project_model.js` holds every change of the scenes and beats as plain functions with no page, which the unit tests
+- `project_model.js` holds every change of the scenes and animations as plain functions with no page, which the unit tests
   call directly. It also reads what a tool's contract says about its form: the actions a kind of content offers
   (an action text that begins `quote:` belongs to the kind `quote`), what an action's `targets` text asks for (none,
   typed values, any number, at least one), the page-only keys of an action (`fixed_targets`, `target_numbers` (with an
@@ -160,7 +160,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   tree's walk: each target must be a child of the one before, and a step that is not says "<node> is not directly below <node>"), `target_group_titles` (`{kind of id: title}`: the
   sections the buttons stand in), and `target_numbers`' `count_of` (the numbers 0 to one less than the number the content holds
   at a path, or the largest of several paths)) and of a field (`title`, `hint`, `less_than` (a whole number stays below the
-  number the content holds at that path), `beat_number` (the number names a beat of the scene), `grid_of` (`{rows, columns}`:
+  number the content holds at that path), `animation_number` (the number names an animation of the scene), `grid_of` (`{rows, columns}`:
   a list of rows of numbers that fills a grid of two lists of the content), `distinct` (`{keys, unset}`: no two items of the
   list share the place the keys give; a key left out stands for the value in `unset`; `{keys, step}` for numbers with decimals: a
   new item takes the free place nearest the last item, a step away), a list's `prefixItems` pair (one box
@@ -182,7 +182,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `followItemPlace` keeps it on its item when an item is removed or moved), a `distinct` over a pair key (`readPlaceOf` flattens a pair into its
   two numbers), a `start_between` with one or two keys, its list as a text or a list of texts and an optional `step` (a place a step from the
   part the key names), a tool's and an action's `hint` (one everyday sentence the page shows in place of the models' `use_for` and `does`, which
-  carry code words; the server's catalogue gives `hint` beside `useFor`), and a chalkboard event's `until` (the beat whose end wipes a mark),
+  carry code words; the server's catalogue gives `hint` beside `useFor`), and a chalkboard event's `until` (the animation whose end wipes a mark),
   `shown_for` (also on a ticked box: `{donut: [true]}`; a box never set counts as its default, else unticked), `default` (a flag's tick,
   a choice's first word or the number the page draws for an empty box, shown as that box's placeholder), `keys_from` (the id path of
   a list of the content that the keys of a map of numbers follow: one box for each id, a new id 0, a removed id's number gone, a renamed
@@ -201,7 +201,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   with `choose_from`): each item offers the choices the others do not hold, and "+ Add" goes once all are held, `listFreeChoices`; this one
   is a real rule the models read too)), none of which the models'
   catalogue text shows (it shows only `targets` and `does` of an action and the schema without those words), the list
-  ids a rename follows into the beats and into every box that is a choice from that list (an arrow's ends, a line's
+  ids a rename follows into the animations and into every box that is a choice from that list (an arrow's ends, a line's
   speaker, a task's waits; an arrow named in an action follows by its ends, a card by its suffix: `order.request`; a period named by a
   number is an id too), and a field's first help sentence. A
   `minimum`, `exclusiveMinimum` and `minLength` are real rules the models read too. `schema_rules.js` reads the `allOf` pairs of a
@@ -229,15 +229,15 @@ The page's one `package.json` is the repository's root one. The sources are in `
   Undo step. `PushToTalk.jsx` is the microphone button of its two boxes (MediaRecorder while the button is held, the
   recording posted to `/api/transcribe/<language>`, the text added to the box); `microphone_words.js` says in plain
   words why a microphone does not work (refused, none found, busy, a page that is not https).
-- `MakerParts.jsx` holds the four makers of the details panel (write the words, make a beat's voice, make a picture,
+- `MakerParts.jsx` holds the four makers of the details panel (write the words, make an animation's voice, make a picture,
   make a face); a picture kept in a scene is in `project.pictures` and the scene's `pictures`, a kept face in
   `project.madeFaces` and named `made:<file>` where an avatar names its face.
-- `target_check.js` finds the targets a beat's actions name that the scene's content no longer holds; the actions editor
+- `target_check.js` finds the targets an animation's actions name that the scene's content no longer holds; the actions editor
   shows them as "<id> (missing)" and the Scene part lists them under Problems (`tests/target_check.test.mjs`).
 - The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
   cells, the arrows, the sentences) and `ChalkboardDiagrams.jsx` (a ready-made diagram's form for each of its 15 kinds, a
   drawn diagram's form with its lists of pieces). `chalkboard_model.js` holds what the form's buttons do to a scene as
-  plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the beats'
+  plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the animations'
   actions that name it), the ids each action of the chalkboard can name and the limits of the board read from its
   contract (`readBoardLimits`: the length of a word, a note and a sentence, the most cells, arrows and sentences);
   `chalk_formula.js` holds the pieces of
@@ -326,14 +326,14 @@ font; the d2v template pages in the frame are not restyled.
 - `POST /api/check` with `{scene, resolution, style}`: `{findings}`; d2v draws the scene once at 2 frames a second (one
   drawing at a time, an unchanged scene answered from a cache) and answers its renderer's refusal or its layout check's
   findings. The page calls it after each preview that has a timeline and adds the findings to the Problems list.
-- `POST /api/make/words` with `{folder, scene, language}`: `{sentences}`, one for each beat, written by the language
+- `POST /api/make/words` with `{folder, scene, language}`: `{sentences}`, one for each animation, written by the language
   model; `POST /api/make/voice` with `{folder, text, face, language}`: `{file, url, voice, seconds}`, the text spoken by
   Kokoro; `POST /api/make/picture` with `{folder, prompt}` and `POST /api/make/face` with `{folder, prompt}`: `{file,
   url, prompt}`, a picture or a 512 x 512 face from the picture model. `GET /api/projects/<folder>/media/<file>` serves
   what was made (`voice-`, `picture-` or `face-` and 16 hex digits). All need a login and a project the user may open.
   A model host that is not set or does not answer gives 503 with the message the page shows beside the button.
   `POST /api/make/plan` with `{folder, topic, language}` and optionally `{context, sceneCount, sceneTitles, afterIndex}`:
-  `{scenes}`, each `{tool, title, words}` (words: one sentence for each beat) and, for a tool that takes plain content
+  `{scenes}`, each `{tool, title, words}` (words: one sentence for each animation) and, for a tool that takes plain content
   and no ids (today the text card), `{content, actions}` the model wrote and the server checked against the tool's
   schema, planned by the language model from the topic over the tools the project's kind allows; `context` is quoted to
   the model as text to read, `sceneCount` 0 asks for the whole video (4 to 8 scenes) and 1 to 12 for exactly that many,
@@ -370,17 +370,19 @@ the page never changes these two), `resolution` (1080 x 1920 or 1920 x 1080),
 `language`, `face` (the default avatar, `young-woman` as d2v's `presenter.defaultFace`), `style`, `createdAt`,
 `updatedAt` and `scenes`. A scene holds `id`, `title` (d2v's scene header, at most 48 characters; `titleIsDefault` is
 true while the title is still the tool's name the studio gave, and then the video prints no headline), `template` (a web
-template's name), `data` (the template's data in its contract's shape), `beats` (each `{words, mood, events}`, where an
+template's name), `data` (the template's data in its contract's shape), `animations` (each `{words, mood, events}`, where an
 event is d2v's `{action, targets, ...}`), `avatar` (`{shape: none | circle, corner, size: small | large, face}`; a saved `box`, the old square frame, opens as `circle`)
 and an optional `style`. A scene converts to d2v's `VisualSpec` with `header` from `title` (empty while `titleIsDefault`), `web_data` from `data` and
-the beats' events numbered from 1.
+the animations' events numbered from 1. Saved projects written with the old name 'beats' still open: they are read
+through the retired-names list in studio/web/src/retired_names.js and src/retired_names_service.py, and only the new name is
+written.
 
 ## The live view
 
 The page shows a scene on the stage (a dark backdrop that takes the middle) by loading its tool's own page
 (`media-vibe-studio/renderer_web/templates/<template>.html`) in a frame at the video's real size, scaled to fit, then calling `D2V.loadScene(timeline, style)` and `D2V.seek(second)` on it, as d2v's
 renderer does in headless Chromium. Each change rebuilds the timeline half a second after the last keystroke, and a
-new timeline loads a fresh page, since a template page builds its scene once. A beat is shown at its end second, when
+new timeline loads a fresh page, since a template page builds its scene once. An animation is shown at its end second, when
 its actions have played. A picture d2v resolved to a file path under the repository is handed to the page as the same
 path from the server's root. While a scene cannot be built, the frame keeps the last page of the same tool that could be,
 dimmed, with the problem over it said in the content form's labels; when the checker's finding and the page's own error are both
@@ -389,11 +391,11 @@ measures its texts in a box with no width, so when the view is first shown after
 size (`data-page-state` is `loading` meanwhile). The avatar is drawn by the studio over the frame (its
 face picture in a circle), not by the template.
 
-## Beat timing
+## Animation timing
 
-Before a voice exists, a beat lasts its word count divided by 3.1 words a second, with 0.63 s between beats and 2 s for
-a beat with no words; the median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
-The server and `js/project_model.js` hold the same three numbers, and `tests/test_beat_timing.py` fails when they
+Before a voice exists, an animation lasts its word count divided by 3.1 words a second, with 0.63 s between animations and 2 s for
+an animation with no words; the median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
+The server and `js/project_model.js` hold the same three numbers, and `tests/test_animation_timing.py` fails when they
 differ.
 
 ## Phone and desktop
@@ -407,9 +409,9 @@ side of the screen.
 ## Tests
 
 - `tests/test_*.py` (pytest, `studio/pytest.ini` puts `server/` on the path; `tests/conftest.py` builds the page once
-  per run): the project store, the catalogue, the beat timing, the live view's timeline and the server's API, files,
+  per run): the project store, the catalogue, the animation timing, the live view's timeline and the server's API, files,
   base path and settings. Run: `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests`.
-- `tests/project_model.test.mjs` (Node's own test runner): the scene and beat changes. Run:
+- `tests/project_model.test.mjs` (Node's own test runner): the scene and animation changes. Run:
   `node --test studio/tests/project_model.test.mjs`.
 - `tests/webmcp_tools.test.mjs` (Node's own test runner): the WebMCP tools against a fake page, a fake model context and a
   fake server. Run: `node --test studio/tests/webmcp_tools.test.mjs`.

@@ -9,15 +9,15 @@ run folder, which is the output path without its ending.
 ## Which words does d2v use?
 
 - **Scene:** one part of the video with one picture and its own narration. A video has 4 to 12.
-- **Beat:** one or two sentences of a scene's narration, at most 40 words, spoken and measured on
+- **Animation:** one or two sentences of a scene's narration, at most 40 words, spoken and measured on
   its own. A scene has 1 to 6.
-- **Cue:** the scriptwriter's short note with each beat, saying what the picture should show while
-  the beat is spoken.
+- **Cue:** the scriptwriter's short note with each animation, saying what the picture should show while
+  the animation is spoken.
 - **Cast:** every part the video draws, like a box, a column of a message chart, or a row of cells.
   Each has one id, name, color, and shape for the whole video, and looks the same in every scene.
-- **Shot:** the director's plan for one beat, naming the cast members on screen when it ends and
+- **Shot:** the director's plan for one animation, naming the cast members on screen when it ends and
   what changes during it.
-- **Event:** one change to the picture at the start of a beat, like `show`, `hide`, `highlight`,
+- **Event:** one change to the picture at the start of an animation, like `show`, `hide`, `highlight`,
   `cross_out`, `connect`, or `send`, and the template-specific ones such as `append` or `trace`.
   [What a video can show](~/what-a-video-can-show/) lists the templates.
 - **Finding:** one problem a check found, with a code like `TEXT_OFF_FRAME`, a detail, and the fix
@@ -28,11 +28,11 @@ run folder, which is the output path without its ending.
 1. **Outline.** The planner chooses 4 to 12 scenes for the topic or document, each with a goal,
    a picture kind, and a length. Each scene of a document names the numbered paragraphs it
    teaches.
-2. **Script.** The scriptwriter writes the narration of every scene in short beats of one or two
-   sentences, with a note on what the picture should show during each beat. A critic reads the
+2. **Script.** The scriptwriter writes the narration of every scene in short animations of one or two
+   sentences, with a note on what the picture should show during each animation. A critic reads the
    script for wrong facts and unclear steps, and a major issue sends it back once.
-3. **Narrate.** Local voices speak every beat. Since a scene lasts exactly as long as its audio,
-   this phase decides the timing of the whole video, and a second run speaks only the beats whose
+3. **Narrate.** Local voices speak every animation. Since a scene lasts exactly as long as its audio,
+   this phase decides the timing of the whole video, and a second run speaks only the animations whose
    text changed.
 4. **Direct.** The director plans the pictures of the whole video before any scene is drawn.
    It chooses the look (`dark` or `whiteboard`), the parts that appear in several scenes, the picture

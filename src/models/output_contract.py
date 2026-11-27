@@ -24,13 +24,13 @@ CALLS_DIR_NAME = "calls"
 INPUT_FILE = "00_input.json"
 # Phase 1, the planner's outline. Its `items` are the scenes, so it is also the enumeration every later phase loops over.
 LOOP_ITEMS_FILE = "01_outline.json"
-# Phase 2, the scriptwriter's narration in beats, one entry per scene.
+# Phase 2, the scriptwriter's narration in animations, one entry per scene.
 SCRIPT_FILE = "02_script.json"
 # Phase 2, the fact critic's issues with the script of the attempt that wrote it; read by the script's check.
 FACT_CHECK_FILE = "02_fact_check.json"
-# Phase 3, every beat's measured start and end, and each scene's audio file.
+# Phase 3, every animation's measured start and end, and each scene's audio file.
 TIMING_FILE = "03_timing.json"
-# Phase 4, the director's plan: the cast every scene draws, each scene's template and one shot per beat.
+# Phase 4, the director's plan: the cast every scene draws, each scene's template and one shot per animation.
 DIRECTION_FILE = "04_direction.json"
 # Phase 4, the casting agent's decision on each cast member's picture; the look it chose is written into the plan's cast.
 CASTING_FILE = "04_casting.json"
@@ -58,9 +58,9 @@ RUN_STATE_FILE = "run.json"
 # module that turns a number into a path.
 PHASE_FILES = {
     1: {"file": LOOP_ITEMS_FILE, "phase": "enumerate"},       # outline: one model call
-    2: {"file": SCRIPT_FILE, "phase": "script"},              # narration in beats: one model call
-    3: {"file": TIMING_FILE, "phase": "narrate"},             # local TTS and measured beat times: program
-    4: {"file": DIRECTION_FILE, "phase": "direct"},           # cast, template per scene, shot per beat: one model call
+    2: {"file": SCRIPT_FILE, "phase": "script"},              # narration in animations: one model call
+    3: {"file": TIMING_FILE, "phase": "narrate"},             # local TTS and measured animation times: program
+    4: {"file": DIRECTION_FILE, "phase": "direct"},           # cast, template per scene, shot per animation: one model call
     5: {"file": RECORDS_FILE, "phase": "work"},               # one visual spec and render per scene: the loop
     6: {"file": SUMMARY_FILE, "phase": "finalize"},           # the finished MP4: program
 }

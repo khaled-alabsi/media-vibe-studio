@@ -6,7 +6,6 @@ on from those files as they do for any run."""
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import get_args
@@ -18,7 +17,7 @@ from models import presenter_stage
 from models import video_format
 from models.run_errors import BadTarget
 from models.run_input_request import RunInputRequest
-from schemas.script_record import BeatMood
+from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import avatar_look_service
 from services import run_input_service
@@ -27,8 +26,8 @@ from utils import json_store_utils
 
 KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
 SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
-WORDS_PER_SECOND = 3.1                                        # the pace the studio's beat timing uses before a voice exists
-MOODS = get_args(BeatMood)
+WORDS_PER_SECOND = 3.1                                        # the pace the studio's animation timing uses before a voice exists
+MOODS = get_args(AnimationMood)
 DEFAULT_MOOD = "calm"
 SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
 OPENING_ROLE, BODY_ROLE, SUMMARY_ROLE = "intro", "body", "summary"
@@ -41,7 +40,7 @@ def read_project(project_file: Path) -> dict:
     if not project_file.is_file():
         raise BadTarget(f"{project_file} is not a file: --project names the project's project.json")
     try:
-        project = json.loads(project_file.read_text(encoding="utf-8"))
+        project = json_store_utils.read_json(project_file)
     except ValueError as invalid:
         raise BadTarget(f"{project_file} is not JSON: {invalid}") from invalid
     if not isinstance(project, dict) or not isinstance(project.get("scenes"), list) or not project["scenes"]:
@@ -62,35 +61,35 @@ def _build_slug(position: int,
 
 
 def _check_scenes(project: dict) -> None:
-    """Refuse by name what no video can be made from: a scene with a tool d2v does not have, or a beat with nothing to
+    """Refuse by name what no video can be made from: a scene with a tool d2v does not have, or an animation with nothing to
     say. The words are the owner's, so none is written for him."""
 
     for position, scene in enumerate(project["scenes"], start=1):
         label = f"scene {position} ({scene.get('title') or scene.get('id')})"
         if scene.get("template") not in config.TEMPLATE_NAMES:
             raise BadTarget(f"{label} uses the tool {scene.get('template')!r}, which d2v does not have")
-        if not scene.get("beats"):
-            raise BadTarget(f"{label} has no beat")
-        for number, beat in enumerate(scene["beats"], start=1):
-            if not str(beat.get("words") or "").strip():
-                raise BadTarget(f"{label}, beat {number} has no words: the voice has nothing to say there")
+        if not scene.get("animations"):
+            raise BadTarget(f"{label} has no animation")
+        for number, animation in enumerate(scene["animations"], start=1):
+            if not str(animation.get("words") or "").strip():
+                raise BadTarget(f"{label}, animation {number} has no words: the voice has nothing to say there")
 
 
-def _list_beat_words(scene: dict) -> list[str]:
-    return [str(beat["words"]).strip() for beat in scene["beats"]]
+def _list_animation_words(scene: dict) -> list[str]:
+    return [str(animation["words"]).strip() for animation in scene["animations"]]
 
 
-def _build_cue(beat: dict) -> str:
-    """What happens on the screen while the beat is spoken, in a few words, from the owner's actions."""
+def _build_cue(animation: dict) -> str:
+    """What happens on the screen while the animation is spoken, in a few words, from the owner's actions."""
 
     part_list = [f"{event['action']} {', '.join(str(name) for name in event.get('targets') or [])}".strip()
-                 for event in beat.get("events") or []]
+                 for event in animation.get("events") or []]
 
     return "; ".join(part_list) or "the scene holds"
 
 
-def _build_shot_action(beat: dict) -> str:
-    return " ".join(_build_cue(beat).split()[:SPOKEN_ACTION_WORDS])
+def _build_shot_action(animation: dict) -> str:
+    return " ".join(_build_cue(animation).split()[:SPOKEN_ACTION_WORDS])
 
 
 def _choose_role(position: int,
@@ -105,7 +104,7 @@ def _choose_role(position: int,
 
 
 def _estimate_seconds(scene: dict) -> float:
-    return round(sum(len(words.split()) for words in _list_beat_words(scene)) / WORDS_PER_SECOND, 1)
+    return round(sum(len(words.split()) for words in _list_animation_words(scene)) / WORDS_PER_SECOND, 1)
 
 
 def _choose_followed_role(template: str) -> str:
@@ -134,11 +133,11 @@ def _build_script(project: dict,
                   slug_list: list[str]) -> dict:
     scene_list = []
     for slug, scene in zip(slug_list, project["scenes"]):
-        beat_list = [{"text": words, "cue": _build_cue(beat),
-                      "mood": beat.get("mood") if beat.get("mood") in MOODS else DEFAULT_MOOD,
+        animation_list = [{"text": words, "cue": _build_cue(animation),
+                      "mood": animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD,
                       "speaker": "narrator", "term": "", "repeat": 1, "hold": 0.0}
-                     for words, beat in zip(_list_beat_words(scene), scene["beats"])]
-        scene_list.append({"id": slug, "beats": beat_list})
+                     for words, animation in zip(_list_animation_words(scene), scene["animations"])]
+        scene_list.append({"id": slug, "animations": animation_list})
 
     return {"schemaVersion": 1, "characters": [], "scenes": scene_list}
 
@@ -147,8 +146,8 @@ def _build_direction(project: dict,
                      slug_list: list[str]) -> dict:
     scene_list = []
     for slug, scene in zip(slug_list, project["scenes"]):
-        shot_list = [{"beat": number, "on_screen": [], "action": _build_shot_action(beat), "layout": "small",
-                      "partner": ""} for number, beat in enumerate(scene["beats"], start=1)]
+        shot_list = [{"animation": number, "on_screen": [], "action": _build_shot_action(animation), "layout": "small",
+                      "partner": ""} for number, animation in enumerate(scene["animations"], start=1)]
         direction = {"id": slug, "template": scene["template"], "shots": shot_list}
         if scene.get("style"):
             direction["style"] = scene["style"]             # this scene's own look, over the project's
@@ -185,11 +184,11 @@ def _build_avatar_look(project: dict,
 
 def _build_scene_spec(scene: dict) -> dict:
     """The scene in d2v's own shape (`VisualSpec`): the title is its header, the tool's data its `web_data`, and each
-    beat's events its actions on that beat."""
+    animation's events its actions on that animation."""
 
-    beat_list = [{"beat": number, "events": beat.get("events") or []} for number, beat in enumerate(scene["beats"], start=1)]
+    animation_list = [{"animation": number, "events": animation.get("events") or []} for number, animation in enumerate(scene["animations"], start=1)]
     spec = VisualSpec(template=scene["template"], header=find_scene_header(scene=scene), web_data=scene.get("data") or {},
-                      beats=beat_list)
+                      animations=animation_list)
 
     return spec.model_dump(mode="json")
 
@@ -212,7 +211,7 @@ def _write_plan_files(project: dict,
 
 
 def check_project(project: dict) -> None:
-    """Refuse by name what no video can follow: a tool d2v lacks, a beat with no words, a Short's tool that does not
+    """Refuse by name what no video can follow: a tool d2v lacks, an animation with no words, a Short's tool that does not
     fit the tall frame, an avatar shape, corner or size that does not exist."""
 
     _check_scenes(project)

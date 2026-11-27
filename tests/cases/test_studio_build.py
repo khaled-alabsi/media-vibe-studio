@@ -37,10 +37,10 @@ def _make_project(kind: str,
 
     projects_dir = Path(tempfile.mkdtemp())
     project = project_store.create_project(projects_dir, "Traffic report", kind, "admin")
-    project["scenes"][0]["beats"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
+    project["scenes"][0]["animations"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
                                       "events": [{"action": "show", "targets": []}]}]
     project["scenes"].append({"id": "scene-2", "title": "Traffic sources", "template": "pie", "data": PIE_DATA,
-                              "beats": [{"words": "Search brings more than half of the visits.", "mood": "happy",
+                              "animations": [{"words": "Search brings more than half of the visits.", "mood": "happy",
                                          "events": [{"action": "highlight", "targets": ["search"]}]}],
                               "avatar": avatar})
     project_store.save_project(projects_dir, project["folder"], project, "admin")
@@ -65,19 +65,19 @@ def test_the_project_is_written_as_the_files_every_run_reads():
     harness.check("the scenes' ids are s01-, s02- and the title's words",
                   slug_list == ["s01-traffic-report", "s02-traffic-sources"], str(slug_list))
     script = _read_json(root / output_contract.SCRIPT_FILE)
-    harness.check("the script holds the owner's words and moods, one beat each",
-                  [(beat["text"], beat["mood"]) for beat in script["scenes"][1]["beats"]]
+    harness.check("the script holds the owner's words and moods, one animation each",
+                  [(animation["text"], animation["mood"]) for animation in script["scenes"][1]["animations"]]
                   == [("Search brings more than half of the visits.", "happy")], str(script["scenes"][1]))
-    harness.check("the cue names the owner's action", script["scenes"][1]["beats"][0]["cue"] == "highlight search")
+    harness.check("the cue names the owner's action", script["scenes"][1]["animations"][0]["cue"] == "highlight search")
     direction = _read_json(root / output_contract.DIRECTION_FILE)
-    harness.check("the direction has the owner's tool and a small shot per beat",
+    harness.check("the direction has the owner's tool and a small shot per animation",
                   [(scene["template"], [shot["layout"] for shot in scene["shots"]]) for scene in direction["scenes"]]
                   == [("chapter", ["small"]), ("pie", ["small"])], str(direction["scenes"]))
     harness.check("the project's look and no music", direction["style"] == "dark" and direction["music"] == "")
     spec = _read_json(root / output_contract.ITEMS_DIR_NAME / "s02-traffic-sources.json")
-    harness.check("the scene's spec has its header, its data and its events on beat 1",
+    harness.check("the scene's spec has its header, its data and its events on animation 1",
                   spec["header"] == "Traffic sources" and spec["web_data"] == PIE_DATA
-                  and spec["beats"][0]["events"][0]["action"] == "highlight", str(spec)[:300])
+                  and spec["animations"][0]["events"][0]["action"] == "highlight", str(spec)[:300])
     run_input = run_input_service.read_run_input(root)
     harness.check("the run is a tall voiced video whose presenter is a still", run_input["videoFormat"] == "shorts"
                   and run_input["outputKind"] == "video" and run_input["presenterStage"] == "draft"
@@ -146,13 +146,13 @@ def test_the_default_look_is_the_presenters_own_place():
 
 def test_what_no_video_can_be_made_from_is_refused_by_name():
     project, _ = _make_project("short", {"shape": "none"})
-    project["scenes"][1]["beats"][0]["words"] = "  "
+    project["scenes"][1]["animations"][0]["words"] = "  "
     for name, change, expected in (
-            ("a beat with no words", lambda: None, "scene 2 (Traffic sources), beat 1 has no words"),
-            ("a tool d2v does not have", lambda: project["scenes"][1].update(template="nope", beats=[
+            ("an animation with no words", lambda: None, "scene 2 (Traffic sources), animation 1 has no words"),
+            ("a tool d2v does not have", lambda: project["scenes"][1].update(template="nope", animations=[
                 {"words": "Hi.", "mood": "calm", "events": []}]), "uses the tool 'nope'"),
-            ("a scene with no beat", lambda: project["scenes"][1].update(template="pie", beats=[]),
-             "scene 2 (Traffic sources) has no beat")):
+            ("a scene with no animation", lambda: project["scenes"][1].update(template="pie", animations=[]),
+             "scene 2 (Traffic sources) has no animation")):
         change()
         try:
             _write_folder(project)
@@ -330,7 +330,7 @@ def test_a_large_opening_face_keeps_clear_of_the_title_and_the_card_defect():
     harness.check("the card's title is inside the card, under its label", title["box"][1] >= label["box"][3],
                   f"{title['box']} under {label['box']}")
     # Defect: the card's words waited for the voice after the 2 s opening silence, so its empty border stood alone on
-    # screen. Fix: a card shown on the first beat comes in from the first frame; at 1.5 s its title is drawn.
+    # screen. Fix: a card shown on the first animation comes in from the first frame; at 1.5 s its title is drawn.
     left, top, right, bottom = (round(value) for value in title["box"])
     drawn = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(output_file), "-frames:v", "1", "-vf",
                             f"crop={right - left}:{bottom - top}:{left}:{top},format=gray", "-f", "rawvideo", "-"],

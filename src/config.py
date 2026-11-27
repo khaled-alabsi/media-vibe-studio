@@ -171,7 +171,7 @@ class VideoSettings(_Overlayable):
     # Background music is optional; pick the track that suits the video's mood and pace
     music_track: str = ""
     # a quiet effect on what the viewer sees happen (a scene arriving, a pin, something travelling), at most one per
-    # beat; the owner asked for sound effects
+    # animation; the owner asked for sound effects
     sound_effects: bool = True
     # the shape a new video or animation takes when its command line gives no `--format` (an image is always wide);
     # playbook.default.json sets the owner's standing choice, the tall shape, so a wide video is the `--format
@@ -260,8 +260,8 @@ class PresenterSettings(_Overlayable):
     shorts_character_top_px: int = 410
     shorts_character_gap_px: int = 40
     shorts_character_content_gap_px: int = 30
-    # the live moves of a tall video (the director's `layout` of a beat): how long a face's window takes to grow, shrink,
-    # split or swipe from the layout of the beat before to the new one
+    # the live moves of a tall video (the director's `layout` of an animation): how long a face's window takes to grow, shrink,
+    # split or swipe from the layout of the animation before to the new one
     live_move_seconds: float = 0.6
     # the face that speaks a new narrated video when its command line gives no `--presenter`; "" for none. A silent
     # video, an animation and an image have no voice and take none. playbook.default.json sets the owner's standing
@@ -296,9 +296,9 @@ class MingSettings(_Overlayable):
 
 
 class NarrationSettings(_Overlayable):
-    """Which local voice speaks each language, and the pauses around beats."""
+    """Which local voice speaks each language, and the pauses around animations."""
 
-    # Kokoro has no German and no Turkish. Turkish: Pocket TTS's bright female voice with an emotion per beat, which the
+    # Kokoro has no German and no Turkish. Turkish: Pocket TTS's bright female voice with an emotion per animation, which the
     # was chosen over Chatterbox and Piper's male voice. English: playbook.default.json sets
     # Chatterbox copying Kokoro's bf_emma as the default; these bare values are the Kokoro voice a machine without that file speaks in
     engines: dict[str, str] = Field(default_factory=lambda: {"en": "kokoro", "de": "piper", "tr": "pocket"})
@@ -330,16 +330,16 @@ class NarrationSettings(_Overlayable):
     # angry both at 0.95, and the owner heard the moods as one; a mood missing here is refused by name
     chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
     ming: MingSettings = Field(default_factory=MingSettings)
-    # the pauses: at 0.25 s between beats, 0.6 s between scenes and none before the first word, the owner could not
+    # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
     # tell which part he was in, a question ran into its answer, and the video "started too quickly"
-    beat_gap_s: float = 0.6                                   # silence between two beats of one scene
-    question_gap_s: float = 1.1                               # silence after a beat that ends on a question
-    # a beat said again (`repeat`): the pause between the two sayings, long enough for a learner to say it along
+    animation_gap_s: float = 0.6                                   # silence between two animations of one scene
+    question_gap_s: float = 1.1                               # silence after an animation that ends on a question
+    # an animation said again (`repeat`): the pause between the two sayings, long enough for a learner to say it along
     repeat_gap_s: float = 1.5
     # a line spoken in another language than the video's (a native in a language lesson) is raised by this much, held
     # under clipping: the owner heard the natives' German lines too quiet beside the teacher
     foreign_line_gain_db: float = 4.0
-    tail_s: float = 1.3                                       # silence after a scene's last beat, between two parts
+    tail_s: float = 1.3                                       # silence after a scene's last animation, between two parts
     # silence before the video's first word: at 1 s the owner still heard the video start "too quickly"
     lead_in_s: float = 2.0
     # Speaking pace in characters per second, steadier than words across short and long words. Measured after edge
@@ -347,25 +347,25 @@ class NarrationSettings(_Overlayable):
     # (go-live twice) on whole 90 s videos, which came out 113 s and 115 s at 18 and 103 s at 16; Piper thorsten 20.4
     # on short German tests but 17.7 on a whole 90 s German video (a city budget, with slowed term lead-ins), which
     # came out 118 s at 20.4; Pocket TTS female_1 16.8 on four short Turkish sentences in calm and happy moods, set
-    # lower as English's short tests ran faster than its whole videos. English's narrator beats on whole 90 s videos,
+    # lower as English's short tests ran faster than its whole videos. English's narrator animations on whole 90 s videos,
     # characters over the seconds the voice spoke them: 17.6 (water cycle), 17.4 (git branching) and 16.6 (sales
     # funnel) before a term's lead-in was slowed, and 15.66 (TCP handshake: 1340 characters in 85.6 s, its three term
-    # beats at 12.7) with the slowed lead-in and the pause before the term, which every video has now. German's two whole
+    # animations at 12.7) with the slowed lead-in and the pause before the term, which every video has now. German's two whole
     # videos: 17.7 (the city budget above) and 15.77 (a 45 s ask that came out 53.3 s at 17.5), whose middle, 16.7, is
     # the pace set.
     chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 16.7, "tr": 15.5})
 
 
 class OutputKindSettings(_Overlayable):
-    """How long a beat lasts when no voice times it, and the GIF an animation can be written as."""
+    """How long an animation lasts when no voice times it, and the GIF an animation can be written as."""
 
-    min_caption_beat_s: float = 1.5                           # a silent video's beat: its reading time, at least this
-    min_animation_beat_s: float = 1.0                         # an animation's beat: its share of the length, at least this
-    image_beat_s: float = 2.5                                 # an image's beat: room for its events to finish
+    min_caption_animation_s: float = 1.5                      # a silent video's animation: its reading time, at least this
+    min_animation_run_animation_s: float = 1.0                # an animation run's animation: its share of the length, at least this
+    image_animation_s: float = 2.5                            # an image's animation: room for its events to finish
     # a run with no voice keeps the short pauses: the narration's longer ones (for a question and its answer, and
-    # between parts) left a 10 s animation of six beats no room
-    beat_gap_s: float = 0.25                                  # silence between two beats with no voice
-    tail_s: float = 0.6                                       # after a scene's last beat with no voice
+    # between parts) left a 10 s animation run of six animations no room
+    animation_gap_s: float = 0.25                             # silence between two animations with no voice
+    tail_s: float = 0.6                                       # after a scene's last animation with no voice
     gif_fps: int = 15                                         # an animation's GIF: frames a second
     gif_width: int = 960                                      # an animation's GIF: its width in pixels, height by ratio
 

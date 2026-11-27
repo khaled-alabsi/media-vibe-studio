@@ -17,7 +17,7 @@ from models.speech_request import SpeechRequest
 @dataclass(frozen=True)
 class HostHandles:
     speech_engine_name_list: list[str] = field(default_factory=list)          # the voices that can speak
-    speak: Callable[[SpeechRequest], tuple[np.ndarray, int]] | None = None    # samples and their rate for one beat
+    speak: Callable[[SpeechRequest], tuple[np.ndarray, int]] | None = None    # samples and their rate for one animation
     transcribe: Callable[[bytes, str], str] | None = None                      # recording and language ("" finds it) to words
     transcription_model_name: str = ""                                         # what `GET /v1/models` calls the transcriber
     picture_model_name_list: list[str] = field(default_factory=list)          # the image models that can draw

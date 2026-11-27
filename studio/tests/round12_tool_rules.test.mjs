@@ -30,8 +30,8 @@ const SCENE_DATA = {
   place: "park",
   people: [{id: "lena", model: "woman-d", name: "Lena", x: 2, z: 1}, {id: "omar", model: "man-a", name: "Omar", x: -8, z: 2}],
   objects: [{id: "bench", model: "bench", label: "Bench", x: 4, z: -1}],
-  moves: [{who: "lena", beat: 1, do: "wave"}, {who: "omar", beat: 1, do: "walk", to: [-1, 1.5]}, {who: "bench", beat: 2, do: "idle", toward: "lena"}],
-  shots: [{beat: 1, on: ["lena", "bench"]}],
+  moves: [{who: "lena", animation: 1, do: "wave"}, {who: "omar", animation: 1, do: "walk", to: [-1, 1.5]}, {who: "bench", animation: 2, do: "idle", toward: "lena"}],
+  shots: [{animation: 1, on: ["lena", "bench"]}],
 };
 
 test("a box that names a person or a thing offers the people first and then the things defect", () => {
@@ -47,27 +47,27 @@ test("a box that names a person or a thing offers the people first and then the 
 
 test("a new move starts on the first person and a new shot keeps its list of framed ones defect", () => {
   // Defect: a new move had an empty person box. Fix: it starts with the first person or thing, a different one for each move's other boxes.
-  const newMove = model.chooseNewItemIds({who: "", beat: 1, do: "idle"}, moveSchema, scene3d.dataSchema, SCENE_DATA, [], undefined);
+  const newMove = model.chooseNewItemIds({who: "", animation: 1, do: "idle"}, moveSchema, scene3d.dataSchema, SCENE_DATA, [], undefined);
   assert.equal(newMove.who, "lena");
   assert.equal(newMove.toward, undefined, "a box the item does not hold is not made");
-  const withToward = model.chooseNewItemIds({who: "", toward: "", beat: 1, do: "idle"}, moveSchema, scene3d.dataSchema, SCENE_DATA, [], undefined);
+  const withToward = model.chooseNewItemIds({who: "", toward: "", animation: 1, do: "idle"}, moveSchema, scene3d.dataSchema, SCENE_DATA, [], undefined);
   assert.deepEqual([withToward.who, withToward.toward], ["lena", "omar"], "two boxes of one list start on two different ones");
 });
 
 test("a renamed person follows into the moves, the faced one and the framed ones defect", () => {
   // Defect: a person renamed in the list left the moves and the shots naming a person nobody held. Fix: the rename follows into every box that chooses from the list.
-  const scene = {...model.buildSceneFromTemplate(scene3d, "s1", "People"), data: SCENE_DATA, beats: [{words: "", mood: "calm", events: [{action: "show", targets: ["lena", "bench"]}]}]};
+  const scene = {...model.buildSceneFromTemplate(scene3d, "s1", "People"), data: SCENE_DATA, animations: [{words: "", mood: "calm", events: [{action: "show", targets: ["lena", "bench"]}]}]};
   const renamedData = {...SCENE_DATA, people: SCENE_DATA.people.map((person) => (person.id === "lena" ? {...person, id: "lina"} : person))};
   const renamed = model.changeSceneContent(scene3d, scene, renamedData);
   assert.equal(renamed.data.moves[0].who, "lina", "the person of a move follows");
   assert.equal(renamed.data.moves[2].toward, "lina", "the person to face follows");
   assert.deepEqual(renamed.data.shots[0].on, ["lina", "bench"], "the shot's framed ones follow");
-  assert.deepEqual(renamed.beats[0].events[0].targets, ["lina", "bench"], "the action's targets follow");
+  assert.deepEqual(renamed.animations[0].events[0].targets, ["lina", "bench"], "the action's targets follow");
 });
 
 test("a box that exists only while its choice shows it starts empty when shown and loses its value when hidden", () => {
   const buildEmpty = (schema) => (schema.prefixItems ? schema.prefixItems.map((place) => place.default ?? 0) : "");
-  const walking = {who: "omar", beat: 1, do: "walk"};
+  const walking = {who: "omar", animation: 1, do: "walk"};
   const shown = rules.followShownBoxes(moveSchema, walking, "do", buildEmpty);
   assert.deepEqual(shown.to, [0, 0], "a walk gets a place to go to");
   const idle = rules.followShownBoxes(moveSchema, {...walking, do: "idle", to: [-1, 1.5]}, "do", buildEmpty);
@@ -116,15 +116,15 @@ test("a new person that leaves its name out starts with the example's name defec
 });
 
 test("the checker's words about a move are said in the form's words defect", () => {
-  // Defect: the live view showed "beat 2: `walk` of lena has no `to`" and "no person or object has that id", words of the checker. Fix: the form says
+  // Defect: the live view showed "animation 2: `walk` of lena has no `to`" and "no person or object has that id", words of the checker. Fix: the form says
   // which box of which move it is.
   const entry = scene3d;
-  const data = {...SCENE_DATA, moves: [{who: "lena", beat: 1, do: "wave"}, {who: "ghost", beat: 2, do: "walk"}]};
-  const noPerson = sayFormProblem(entry, data, {code: "EVENT_TARGET_UNKNOWN", detail: "scene_3d: beat 2: `walk` of ghost: no person or object has that id"});
+  const data = {...SCENE_DATA, moves: [{who: "lena", animation: 1, do: "wave"}, {who: "ghost", animation: 2, do: "walk"}]};
+  const noPerson = sayFormProblem(entry, data, {code: "EVENT_TARGET_UNKNOWN", detail: "scene_3d: animation 2: `walk` of ghost: no person or object has that id"});
   assert.equal(noPerson, "Who does it (What people do 2) names nobody the scene holds");
-  const noPlace = sayFormProblem(entry, data, {code: "MOVE_UNSUITED", detail: "scene_3d: beat 2: `walk` of ghost has no `to`"});
+  const noPlace = sayFormProblem(entry, data, {code: "MOVE_UNSUITED", detail: "scene_3d: animation 2: `walk` of ghost has no `to`"});
   assert.equal(noPlace, "Place they go to (What people do 2) is needed");
-  assert.equal(sayFormProblem(entry, data, {code: "MOVE_UNSUITED", detail: "scene_3d: beat 9: `walk` of ghost has no `to`"}), "", "a move the content lacks says nothing");
+  assert.equal(sayFormProblem(entry, data, {code: "MOVE_UNSUITED", detail: "scene_3d: animation 9: `walk` of ghost has no `to`"}), "", "a move the content lacks says nothing");
 });
 
 test("a scatter note is three typed places and its trend and curve need their data defect", () => {
@@ -135,5 +135,5 @@ test("a scatter note is three typed places and its trend and curve need their da
   const scene = model.buildSceneFromTemplate(scatter, "s1", "Dots");
   assert.equal(scatter.actions.trend.needs_data, "trend");
   assert.equal(scatter.actions.curve.needs_data, "curve");
-  assert.equal(scene.beats.length >= 1, true);
+  assert.equal(scene.animations.length >= 1, true);
 });

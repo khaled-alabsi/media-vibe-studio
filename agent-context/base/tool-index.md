@@ -192,7 +192,7 @@ When a video needs it: The video teaches words, a grammar rule, a definition or 
 - `chalkboard`: Words, sentences and small word diagrams written by hand on a school board, the board carrying over from scene to scene: the first choice for a language lesson of several scenes.
 - `dialogue`: A short spoken exchange between two figures to practise.
 - `kinetic_text`: A key phrase said big, word by word.
-- `headline`: A few words said big, one phrase per beat.
+- `headline`: A few words said big, one phrase per animation.
 
 ## Titles, section cards and plain text
 
@@ -203,7 +203,7 @@ When a video needs it: A scene that is words: an opening title, a card between p
 - `agenda`: The video's stops drawn as a route right after the intro, and only there; the program gives it its stops. Actions: show, light. [entry](../contracts/web-template-catalogue.md#agenda)
 - `headline`: A few words said big, one phrase at a time (up to six). [entry](../contracts/template-catalogue.md#headline)
 - `kinetic_text`: The narration's key phrase on its own, word by word, the important words large. Actions: say. [entry](../contracts/web-template-catalogue.md#kinetic_text)
-- `bullets`: Up to six points shown one or two per beat, for points no picture can draw. [entry](../contracts/template-catalogue.md#bullets)
+- `bullets`: Up to six points shown one or two per animation, for points no picture can draw. [entry](../contracts/template-catalogue.md#bullets)
 - `number`: One number in large type with what it counts.
 - `text_card`: A quote, a definition, a myth or a quiz question.
 
@@ -211,4 +211,4 @@ When a video needs it: A scene that is words: an opening title, a card between p
 
 When a video needs it: No tool above draws what the scene must show. Look at the use cases again first: most pictures already have a tool.
 
-- `custom`: A scene written as code: any shape, line and movement, at most 200 lines, every beat animated; slower, more often refused and costlier than a tool. Only when no tool draws the idea. [entry](../contracts/template-catalogue.md#custom)
+- `custom`: A scene written as code: any shape, line and movement, at most 200 lines, movement in every animation; slower, more often refused and costlier than a tool. Only when no tool draws the idea. [entry](../contracts/template-catalogue.md#custom)

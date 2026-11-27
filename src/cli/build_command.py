@@ -177,7 +177,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     state = graph_state.new_run_state(NARRATE_PHASE, FINALIZE_PHASE)
     run_config = {"configurable": {"ctx": ctx}}
     with machine_awake_service.keep_awake():
-        # STEP 2: the voice: every beat spoken, each scene's length measured from its sound
+        # STEP 2: the voice: every animation spoken, each scene's length measured from its sound
         if narrate_node.narrate_node(state, run_config)["phases"][narrate_node.PHASE] != "complete":
             store.set_status("failed")
 

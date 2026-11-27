@@ -122,8 +122,8 @@ def test_the_reason_a_build_failed_is_the_builds_own_line_in_the_owners_words():
     assert reason == ("The presenter's face was not made, so no video was assembled: this Mac: another program's language "
                       "model holds this Mac's GPU; mac-box: its folder was not made: ssh: connect to host "
                       "mac-box port 22: Operation timed out")
-    assert full_video_service.find_failure_reason(line_list=["x", "scene 2 (A), beat 1 has no words", ""], exit_code=2) \
-        == "Scene 2 (A), beat 1 has no words"
+    assert full_video_service.find_failure_reason(line_list=["x", "scene 2 (A), animation 1 has no words", ""], exit_code=2) \
+        == "Scene 2 (A), animation 1 has no words"
     assert "code 3" in full_video_service.find_failure_reason(line_list=[], exit_code=3)
 
 

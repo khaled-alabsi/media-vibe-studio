@@ -140,7 +140,7 @@ def _load_run_context(model=None,
         phase_file_service.write_phase_file(paths, ENUMERATE, {"schemaVersion": 1, "title": "fixture video",
                                                                "items": [{"slug": slug} for slug in slugs]})
         phase_file_service.write_phase_file(paths, output_contract.PHASE_NUMBERS["narrate"],
-                                            {"scenes": [{"slug": slug, "duration": 1.0, "beats": []} for slug in slugs]})
+                                            {"scenes": [{"slug": slug, "duration": 1.0, "animations": []} for slug in slugs]})
         phase_file_service.write_phase_file(paths, output_contract.PHASE_NUMBERS["direct"],
                                             {"schemaVersion": 1, "cast": [],
                                              "scenes": [{"id": slug, "template": "bullets", "shots": []}

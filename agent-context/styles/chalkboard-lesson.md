@@ -22,7 +22,7 @@ mistakes.
 - The viewer has never done the operation. After the video, the viewer can do one example of each operation alone.
 - Each operation is shown on one worked example with small, clean numbers, every step written on the board as the
   voice says it.
-- A person needs time to take a step in: each step is its own beat, named as a new step, said slowly, then held on the
+- A person needs time to take a step in: each step is its own animation, named as a new step, said slowly, then held on the
   screen for about a second and a half before the next one.
 - No roadmap: the video has no agenda scene and no list of the parts to come. The intro leads straight onto the board,
   where the first step is worked.
@@ -44,15 +44,15 @@ mistakes.
 
 ## Scriptwriter
 
-- Before the board draws a number line, axes or a matrix, one beat says the sum it will work, with its numbers, and
+- Before the board draws a number line, axes or a matrix, one animation says the sum it will work, with its numbers, and
   what the drawing is for: "We want to add five and two. A number line puts the numbers in order, so adding is walking
-  along it." The next beat draws it. Never start drawing in the beat that first names the drawing.
-- Say the rule in one sentence, then one beat per step: "Next, the top-right entry. First row of A, second column of
-  B: one times six, plus two times eight, is twenty-two." Give that beat `hold: 1.5`.
+  along it." The next animation draws it. Never start drawing in the animation that first names the drawing.
+- Say the rule in one sentence, then one animation per step: "Next, the top-right entry. First row of A, second column of
+  B: one times six, plus two times eight, is twenty-two." Give that animation `hold: 1.5`.
 - Cue the slow arrows before the sum is written: along the row and down the column for a product's entry, from the two
   added entries to their sum, from the ringed scalar to the entry it multiplies; when the next entry takes another row
   or column, the cue wipes the band it no longer uses first.
-- After each operation's first result, its intuition in beats of their own, drawn on the board as they are said:
+- After each operation's first result, its intuition in animations of their own, drawn on the board as they are said:
   - adding numbers: two walks along the line, one after the other; the sum is where you stand;
   - a vector: a move (so many steps across, so many up), drawn as an arrow from where you stand;
   - adding vectors: one move, then the other, tip to tail; the sum is the single move to the same place, like two
@@ -66,24 +66,24 @@ mistakes.
 
 ## Fact critic
 
-- Work every step out yourself. Two steps in one beat, or a step with no hold before the next, is an `unclear_step`,
+- Work every step out yourself. Two steps in one animation, or a step with no hold before the next, is an `unclear_step`,
   `minor`.
-- A number line, axes or a matrix drawn before a beat said the sum it works and what it is for is an `unclear_step`,
+- A number line, axes or a matrix drawn before an animation said the sum it works and what it is for is an `unclear_step`,
   `major`.
-- An operation whose first result is followed by no beat saying how to picture it (a vector as a move, adding as one
-  move after the other, the sum as the single move to the same place) is a `missing_step`, `major`; a beat that only
+- An operation whose first result is followed by no animation saying how to picture it (a vector as a move, adding as one
+  move after the other, the sum as the single move to the same place) is a `missing_step`, `major`; an animation that only
   reads the arrow on the board does not count.
 
 ## Director and casting
 
 - The `chalkboard` template for every body scene, one board part per operation and one for the recap; the presenter's
-  face small in a corner while the board is written, full only in the held intro beats.
+  face small in a corner while the board is written, full only in the held intro animations.
 
 ## Scene designer
 
 - The opening title card takes `backdrop: "grid"` and `motif: "axes"` (maths; `"none"` for another subject), no
-  `image_prompt` and no `picture_query`, and shows the title and subtitle at beat 1; never written on the board.
-- Write each step as a `math` cell of its own, in the order the voice says them, and draw its arrows in the beat whose
+  `image_prompt` and no `picture_query`, and shows the title and subtitle at animation 1; never written on the board.
+- Write each step as a `math` cell of its own, in the order the voice says them, and draw its arrows in the animation whose
   words name them; follow the board's design notes for arrows, bands and `erase`.
 - A number an arrow leaves from has no note under it and stands in the row with what it acts on.
 

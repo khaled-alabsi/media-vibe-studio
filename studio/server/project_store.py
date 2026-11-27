@@ -6,9 +6,14 @@ import datetime
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
+import repo_paths
 from studio_errors import StudioAccessError, StudioRequestError
+
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+import retired_names_service  # noqa: E402  (found through the program's `src/` folder added just above)
 
 PROJECT_FILE = "project.json"                             # the whole project, read and written whole
 FOLDER_NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")   # a folder name that is safe on every system
@@ -51,7 +56,7 @@ def build_opening_scene(project_name: str,
             "title": project_name[:OPENING_TITLE_CHARS],
             "template": OPENING_TEMPLATE,
             "data": {"label": OPENING_LABEL, "title": project_name[:OPENING_TITLE_CHARS]},
-            "beats": [{"words": "", "mood": "calm", "events": [{"action": "show", "targets": []}]}],
+            "animations": [{"words": "", "mood": "calm", "events": [{"action": "show", "targets": []}]}],
             "avatar": {**KIND_SETTINGS[kind]["avatar"], "size": "large"}}
 
 
@@ -83,7 +88,7 @@ def _read_project_for(projects_dir: Path,
     project_file = _find_project_file(projects_dir=projects_dir, folder_name=folder_name)
     if not project_file.is_file():
         raise StudioRequestError("This project does not exist any more. Go back to the project list and pick another one.")
-    project = json.loads(project_file.read_text(encoding="utf-8"))
+    project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))   # a project saved with the old key opens
     if not _can_open(project=project, user_name=user_name):
         raise StudioAccessError("This project belongs to someone else and is not shared with you. Ask its owner to share it with you.")
 
@@ -136,7 +141,7 @@ def list_projects(projects_dir: Path,
 
     summary_list = []
     for project_file in projects_dir.glob(f"*/{PROJECT_FILE}"):
-        project = json.loads(project_file.read_text(encoding="utf-8"))
+        project = retired_names_service.upgrade_retired_names(json.loads(project_file.read_text(encoding="utf-8")))
         if not _can_open(project=project, user_name=user_name):
             continue
         summary_list.append({"folder": project["folder"], "name": project["name"], "kind": project["kind"],

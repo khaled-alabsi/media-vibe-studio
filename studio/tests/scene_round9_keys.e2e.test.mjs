@@ -3,7 +3,7 @@
 // pair is ticked, send is offered only for a pair; a matrix's item moves by an item choice and two numbers in their range and a new
 // item or place starts a step from the last; a map's view, bends, countries, rivers and travelling thing are boxes with their own words
 // and checks; a linked list's nodes are chosen by their positions at that moment; an action that names a layer the content lost says so
-// by its beat. Screenshots go to temp/scene-round9-keys/.
+// by its animation. Screenshots go to temp/scene-round9-keys/.
 // Run: node --test --test-timeout=900000 studio/tests/scene_round9_keys.e2e.test.mjs
 // Set MVS_KEEP_BUILT_PAGE=1 to run on the page as it was last built (to see a test fail on older code).
 import {after, afterEach, before, describe, test} from "node:test";
@@ -145,9 +145,9 @@ describe("the round 9 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const optionList = (select) => select.locator("option").evaluateAll((list) => list.map((option) => [option.value, option.textContent]));
@@ -206,23 +206,23 @@ describe("the round 9 tool fixes", () => {
         const folder = await makeToolProject(page, `Packet ${size.name}`, "layer_stack");
         await openDrawn(folder);
         const down = eventOf(2, 1);
-        const textBox = down.getByLabel("Packet text of action 1 of beat 2", {exact: true});
-        const layerBox = down.getByLabel("Stops at layer of action 1 of beat 2", {exact: true});
+        const textBox = down.getByLabel("Packet text of action 1 of animation 2", {exact: true});
+        const layerBox = down.getByLabel("Stops at layer of action 1 of animation 2", {exact: true});
         await textBox.waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await textBox.inputValue(), "GET /home");
         assert.equal(await layerBox.inputValue(), "transport");
         assert.deepEqual(await optionList(layerBox), [["", "the bottom"], ["app", "Application"], ["transport", "Transport"], ["internet", "Internet"], ["link", "Link"]]);
         assert.equal(await targetButtons(down).count(), 0, "no layer buttons that write an id into the text");
 
-        let result = await changeAndDraw((scene) => scene.beats[1].events[0].targets[0] === "GET /a, b", () => textBox.fill("GET /a, b"));
-        assert.deepEqual(result.scene.beats[1].events[0].targets, ["GET /a, b", "transport"], "a comma stays in the text");
+        let result = await changeAndDraw((scene) => scene.animations[1].events[0].targets[0] === "GET /a, b", () => textBox.fill("GET /a, b"));
+        assert.deepEqual(result.scene.animations[1].events[0].targets, ["GET /a, b", "transport"], "a comma stays in the text");
         assert.equal(result.state, "drawn", "the scene draws with a comma in the packet's text");
-        result = await changeAndDraw((scene) => scene.beats[1].events[0].targets.length === 1, () => layerBox.selectOption(""));
-        assert.deepEqual(result.scene.beats[1].events[0].targets, ["GET /a, b"], "no layer: the packet goes to the bottom");
+        result = await changeAndDraw((scene) => scene.animations[1].events[0].targets.length === 1, () => layerBox.selectOption(""));
+        assert.deepEqual(result.scene.animations[1].events[0].targets, ["GET /a, b"], "no layer: the packet goes to the bottom");
         assert.equal(result.state, "drawn");
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets[1] === "internet");
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[1] === "internet");
         await layerBox.selectOption("internet");
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["GET /a, b", "internet"]);
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["GET /a, b", "internet"]);
         await shot("layer-packet");
         await expectNoSidewaysOverflow(page, "the layer stack's packet");
       });
@@ -247,21 +247,21 @@ describe("the round 9 tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the layer stack's pair");
       });
 
-      test("an action that names a layer the content lost says so by its beat in the form and in the live view defect", async () => {
-        // Defect: a layer removed that a packet stops at left the scene stopped with a page error that named no beat and no action, and the
+      test("an action that names a layer the content lost says so by its animation in the form and in the live view defect", async () => {
+        // Defect: a layer removed that a packet stops at left the scene stopped with a page error that named no animation and no action, and the
         // form never marked the typed target.
         // Fix: the form checks each place of an action (`findMissingTargets`): the choice shows "(not in the list)" in red and the live view
-        // says `Action 1 of beat 2: Stops at layer is "transport", which the content does not hold`.
+        // says `Action 1 of animation 2: Stops at layer is "transport", which the content does not hold`.
         const folder = await makeToolProject(page, `Lost ${size.name}`, "layer_stack");
         await openDrawn(folder);
         const saved = waitForSave(page, (scene) => scene.data.layers.length === 3);
         await details.getByRole("button", {name: "Remove Layers of the stack 2", exact: true}).click();
         await saved;
-        const layerBox = eventOf(2, 1).getByLabel("Stops at layer of action 1 of beat 2", {exact: true});
+        const layerBox = eventOf(2, 1).getByLabel("Stops at layer of action 1 of animation 2", {exact: true});
         assert.equal(await layerBox.getAttribute("aria-invalid"), "true", "the choice is marked");
         assert.ok((await optionList(layerBox)).some(([value, label]) => value === "transport" && label === "transport (not in the list)"));
         await showPanel("View");
-        await page.getByRole("alert").filter({hasText: 'Action 1 of beat 2: Stops at layer is "transport", which the content does not hold'}).waitFor({timeout: SEEN_LIMIT_MS});
+        await page.getByRole("alert").filter({hasText: 'Action 1 of animation 2: Stops at layer is "transport", which the content does not hold'}).waitFor({timeout: SEEN_LIMIT_MS});
         await shot("layer-lost");
       });
 
@@ -272,17 +272,17 @@ describe("the round 9 tool fixes", () => {
         // corner)" under "Quadrants", and a new item takes the free place nearest the last one (`distinct` with `step`).
         const folder = await makeToolProject(page, `Matrix ${size.name}`, "matrix");
         await openDrawn(folder);
-        await details.getByRole("button", {name: "Add action to beat 1", exact: true}).click();
-        let saved = waitForSave(page, (scene) => scene.beats[0].events[1].action === "move");
+        await details.getByRole("button", {name: "Add action to animation 1", exact: true}).click();
+        let saved = waitForSave(page, (scene) => scene.animations[0].events[1].action === "move");
         await eventOf(1, 2).getByRole("combobox").first().selectOption("move");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["cache", 0.5, 0.5], "a new move starts with an item and a place in the middle");
-        const xBox = eventOf(1, 2).getByLabel("Place from left to right of action 2 of beat 1", {exact: true});
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["cache", 0.5, 0.5], "a new move starts with an item and a place in the middle");
+        const xBox = eventOf(1, 2).getByLabel("Place from left to right of action 2 of animation 1", {exact: true});
         assert.equal(await xBox.inputValue(), "0.5");
         await xBox.fill("2");
         assert.equal(await xBox.getAttribute("aria-invalid"), "true", "a place past 0.95 is red");
-        saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets[1] === 0.9);
+        saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets[1] === 0.9);
         await xBox.fill("0.9");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["cache", 0.9, 0.5]);
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["cache", 0.9, 0.5]);
 
         const highlight = eventOf(3, 1);
         await targetButtons(highlight).first().waitFor({timeout: SEEN_LIMIT_MS});
@@ -386,28 +386,28 @@ describe("the round 9 tool fixes", () => {
         const folder = await makeToolProject(page, `List ${size.name}`, "linked_list");
         await openDrawn(folder);
         const point = eventOf(1, 2);
-        const arrow = point.getByLabel("Arrow of action 2 of beat 1", {exact: true});
+        const arrow = point.getByLabel("Arrow of action 2 of animation 1", {exact: true});
         await arrow.waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await optionList(arrow), [["head", "head"], ["current", "current"], ["prev", "prev"]]);
-        const node = point.getByLabel("Points at node of action 2 of beat 1", {exact: true});
+        const node = point.getByLabel("Points at node of action 2 of animation 1", {exact: true});
         assert.deepEqual(await optionList(node), [["", "no node"], ["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"]]);
-        const saved = waitForSave(page, (scene) => scene.beats[0].events[1].targets[1] === null);
+        const saved = waitForSave(page, (scene) => scene.animations[0].events[1].targets[1] === null);
         await node.selectOption("");
-        assert.deepEqual((await saved).beats[0].events[1].targets, ["head", null], "no node is saved as null");
+        assert.deepEqual((await saved).animations[0].events[1].targets, ["head", null], "no node is saved as null");
 
         const insert = eventOf(2, 1);
-        assert.deepEqual(await optionList(insert.getByLabel("New place of action 1 of beat 2", {exact: true})),
+        assert.deepEqual(await optionList(insert.getByLabel("New place of action 1 of animation 2", {exact: true})),
                          [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], "a new node may go after the last");
-        assert.equal(await insert.getByLabel("Value of action 1 of beat 2", {exact: true}).inputValue(), "9");
+        assert.equal(await insert.getByLabel("Value of action 1 of animation 2", {exact: true}).inputValue(), "9");
         const remove = eventOf(3, 1);
-        const removeNode = remove.getByLabel("Node of action 1 of beat 3", {exact: true});
+        const removeNode = remove.getByLabel("Node of action 1 of animation 3", {exact: true});
         assert.deepEqual((await optionList(removeNode)).map(([value]) => value), ["0", "1", "2", "3", "4"], "the list has 5 nodes after the insert");
-        const removeSaved = waitForSave(page, (scene) => scene.beats[2].events[0].targets[0] === 4);
+        const removeSaved = waitForSave(page, (scene) => scene.animations[2].events[0].targets[0] === 4);
         await removeNode.selectOption("4");
-        assert.deepEqual((await removeSaved).beats[2].events[0].targets, [4]);
+        assert.deepEqual((await removeSaved).animations[2].events[0].targets, [4]);
 
-        await details.getByRole("button", {name: "Add action to beat 3", exact: true}).click();
-        const addedSaved = waitForSave(page, (scene) => scene.beats[2].events[1]?.action === "highlight");
+        await details.getByRole("button", {name: "Add action to animation 3", exact: true}).click();
+        const addedSaved = waitForSave(page, (scene) => scene.animations[2].events[1]?.action === "highlight");
         await eventOf(3, 2).getByRole("combobox").first().selectOption("highlight");
         await addedSaved;
         assert.deepEqual(await buttonTexts(eventOf(3, 2)), ["0", "1", "2", "3"], "after the insert and the remove the list holds 4 nodes");

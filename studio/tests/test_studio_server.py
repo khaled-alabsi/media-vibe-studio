@@ -169,7 +169,7 @@ def test_a_request_the_server_cannot_carry_out_answers_with_its_reason(server_ur
 
 def test_the_live_view_route_gives_the_timeline_of_a_scene(server_url, admin_cookie):
     scene = {"id": "scene-1", "title": "Part one", "template": "chapter", "data": {"label": "Part 1", "title": "Start"},
-             "beats": [{"words": "Here we start.", "mood": "calm", "events": [{"action": "show", "targets": []}]}]}
+             "animations": [{"words": "Here we start.", "mood": "calm", "events": [{"action": "show", "targets": []}]}]}
 
     status, preview = _call(url=f"{server_url}/api/preview", method="POST",
                             body={"scene": scene, "resolution": [1920, 1080], "style": "dark"}, cookie=admin_cookie)

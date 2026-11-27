@@ -14,16 +14,17 @@ from models.validation_report import ValidationReport
 from services import call_log_service
 from services import narration_service
 from services import presenter_service
+from utils import json_store_utils
 from utils import spoken_term_utils
 from validators import chain_response_validator
 from validators import outline_validator
 
-MAX_BEATS = 6                                                 # beats per scene; each beat needs a picture of its own
-MAX_BEATS_BY_KIND = {output_kind.IMAGE: 3}                    # an image is built up in at most 3 steps
-MAX_BEAT_WORDS = 40                                           # told to the scriptwriter as a guide, never checked
+MAX_ANIMATIONS = 6                                                 # animations per scene; each animation needs a picture of its own
+MAX_ANIMATIONS_BY_KIND = {output_kind.IMAGE: 3}                    # an image is built up in at most 3 steps
+MAX_ANIMATION_WORDS = 40                                           # told to the scriptwriter as a guide, never checked
 MAX_CUE_WORDS = 15                                            # told to the scriptwriter as a guide, never checked
-NARRATOR = "narrator"                                         # the speaker of a beat no character says
-MIN_INTRO_BEATS = 4                                           # a question, the situation, the field named, the promise
+NARRATOR = "narrator"                                         # the speaker of an animation no character says
+MIN_INTRO_ANIMATIONS = 4                                           # a question, the situation, the field named, the promise
 # with a hard limit (`--duration`) only: a scene's estimated length within 60% of its target, since the planner's split
 # of the video's time is a guess; the whole narration's length below is the real limit
 SCENE_TOLERANCE = 0.60
@@ -32,10 +33,10 @@ TOTAL_TOLERANCE = 0.10
 CHARS_PER_WORD = 5.4                                          # measured 5.04 and 5.73 on two English scripts, spaces included
 
 
-def find_max_beats(kind: str) -> int:
-    """Give me how many beats one scene of this output kind may have."""
+def find_max_animations(kind: str) -> int:
+    """Give me how many animations one scene of this output kind may have."""
 
-    return MAX_BEATS_BY_KIND.get(kind, MAX_BEATS)
+    return MAX_ANIMATIONS_BY_KIND.get(kind, MAX_ANIMATIONS)
 
 
 def calculate_word_budget(target_seconds: float,
@@ -74,22 +75,22 @@ def _detect_language(text: str) -> str:
 
 def _check_terms(report: ValidationReport,
                  slug: str,
-                 beats: list[dict]) -> None:
-    for index, beat in enumerate(beats, start=1):
-        term = str(beat.get("term") or "").strip()
-        if term and spoken_term_utils.split_at_term(text=str(beat.get("text", "")), term=term) is None:
-            report.add("SCRIPT_TERM", f"`{slug}` beat {index} marks the term {term!r}, which its text never says",
-                       fix="copy the term into `term` exactly as the beat's `text` writes it, or leave `term` empty")
+                 animations: list[dict]) -> None:
+    for index, animation in enumerate(animations, start=1):
+        term = str(animation.get("term") or "").strip()
+        if term and spoken_term_utils.split_at_term(text=str(animation.get("text", "")), term=term) is None:
+            report.add("SCRIPT_TERM", f"`{slug}` animation {index} marks the term {term!r}, which its text never says",
+                       fix="copy the term into `term` exactly as the animation's `text` writes it, or leave `term` empty")
 
 
-def _estimate_scene_seconds(beats: list[dict],
+def _estimate_scene_seconds(animations: list[dict],
                             pace: NarrationPaceSettings) -> float:
     """Give me how long a scene lasts: its characters at the voice's pace, plus its pauses."""
 
-    characters = sum(len(str(beat.get("text", ""))) for beat in beats)
+    characters = sum(len(str(animation.get("text", ""))) for animation in animations)
     speech = characters / pace.chars_per_second               # seconds spoken = characters / voice pace
-    pauses = max(0, len(beats) - 1) * pace.beat_gap_s + pace.tail_s
-    holds = sum(min(3.0, max(0.0, float(beat.get("hold") or 0.0))) for beat in beats)   # the quiet after worked steps
+    pauses = max(0, len(animations) - 1) * pace.animation_gap_s + pace.tail_s
+    holds = sum(min(3.0, max(0.0, float(animation.get("hold") or 0.0))) for animation in animations)   # the quiet after worked steps
 
     return speech + pauses + holds
 
@@ -102,19 +103,19 @@ def _check_lengths(report: ValidationReport,
     hard limit (`--duration`): an about length (`--about-duration`) is a wish the scriptwriter is told, never checked."""
 
     kind = run_input["outputKind"]
-    # an animation's or an image's beats are timed by its length, not by reading, so their text has no length to keep
+    # an animation's or an image's animations are timed by its length, not by reading, so their text has no length to keep
     if kind in output_kind.UNTIMED_SCRIPT_KINDS:
         return
     pace = narration_service.build_pace(run_input["language"])
     items = outline["items"]
     spoken = 0.0
     for scene, item in zip(script["scenes"], items):
-        beats = scene.get("beats") or []
-        estimated = _estimate_scene_seconds(beats=beats, pace=pace)
+        animations = scene.get("animations") or []
+        estimated = _estimate_scene_seconds(animations=animations, pace=pace)
         spoken += estimated
         target = float(item.get("targetSeconds") or 0)
         if target and abs(estimated - target) > SCENE_TOLERANCE * target:
-            words = sum(len(str(beat.get("text", "")).split()) for beat in beats)
+            words = sum(len(str(animation.get("text", "")).split()) for animation in animations)
             report.add("SCRIPT_SCENE_LENGTH", f"`{item['slug']}` has {words} words, about {estimated:.0f} s spoken; "
                                               f"its target is {target:.0f} s",
                        fix=f"write about {calculate_word_budget(target, pace)} words "
@@ -139,35 +140,35 @@ def _check_scene(report: ValidationReport,
                  kind: str,
                  is_studio_project: bool = False) -> None:
     slug = item["slug"]
-    beats = scene.get("beats") or []
-    # a scene needs a beat, and an image is built up in at most 3 steps; more beats in a video only mean more pictures
-    max_beats = MAX_BEATS_BY_KIND.get(kind, len(beats))
-    if not 1 <= len(beats) <= max_beats:
-        report.add("SCRIPT_BEATS", f"`{slug}` has {len(beats)} beats",
-                   fix=f"give each scene 1 to {find_max_beats(kind)} beats")
+    animations = scene.get("animations") or []
+    # a scene needs an animation, and an image is built up in at most 3 steps; more animations in a video only mean more pictures
+    max_animations = MAX_ANIMATIONS_BY_KIND.get(kind, len(animations))
+    if not 1 <= len(animations) <= max_animations:
+        report.add("SCRIPT_ANIMATIONS", f"`{slug}` has {len(animations)} animations",
+                   fix=f"give each scene 1 to {find_max_animations(kind)} animations")
     # an intro of one sentence ran straight into the explaining, and the owner heard a video with no introduction; the
-    # beats of a studio project are the owner's, so an introduction he wrote short stays short
+    # animations of a studio project are the owner's, so an introduction he wrote short stays short
     if (item.get("role") == "intro" and not is_studio_project and kind not in output_kind.UNTIMED_SCRIPT_KINDS
-            and len(beats) < MIN_INTRO_BEATS):
-        report.add("SCRIPT_INTRO", f"`{slug}`, the introduction, has {len(beats)} beat(s)",
-                   fix=f"give the introduction at least {MIN_INTRO_BEATS} beats: a question to the viewer about "
+            and len(animations) < MIN_INTRO_ANIMATIONS):
+        report.add("SCRIPT_INTRO", f"`{slug}`, the introduction, has {len(animations)} animation(s)",
+                   fix=f"give the introduction at least {MIN_INTRO_ANIMATIONS} animations: a question to the viewer about "
                        "something from their life, the everyday situation where it happens, the field and the thing by "
                        "their real names, and what this video will follow and show", is_soft=True)
-    for index, beat in enumerate(beats, start=1):
-        text, cue = str(beat.get("text", "")), str(beat.get("cue", ""))
+    for index, animation in enumerate(animations, start=1):
+        text, cue = str(animation.get("text", "")), str(animation.get("cue", ""))
         if not text.strip():
-            report.add("SCRIPT_BEAT_LENGTH", f"`{slug}` beat {index} has no words",
-                       fix="give every beat the words it says")
+            report.add("SCRIPT_ANIMATION_LENGTH", f"`{slug}` animation {index} has no words",
+                       fix="give every animation the words it says")
         if MARKUP.search(text) or EMOJI.search(text):
-            report.add("SCRIPT_MARKUP", f"`{slug}` beat {index} holds markup, a link or an emoji: {text[:60]!r}",
+            report.add("SCRIPT_MARKUP", f"`{slug}` animation {index} holds markup, a link or an emoji: {text[:60]!r}",
                        fix="write plain spoken sentences; a voice reads every symbol aloud")
         if DIGIT.search(text):
-            report.add("SCRIPT_DIGITS", f"`{slug}` beat {index} writes a number in digits: {text[:60]!r}",
+            report.add("SCRIPT_DIGITS", f"`{slug}` animation {index} writes a number in digits: {text[:60]!r}",
                        fix="spell every number, year and percentage out in words of the asked language")
         if not cue.strip():
-            report.add("SCRIPT_CUE", f"`{slug}` beat {index} has no cue",
+            report.add("SCRIPT_CUE", f"`{slug}` animation {index} has no cue",
                        fix="name what appears on screen in a few words")
-    _check_terms(report=report, slug=slug, beats=beats)
+    _check_terms(report=report, slug=slug, animations=animations)
 
 
 def _check_character_faces(report: ValidationReport,
@@ -203,11 +204,11 @@ def _check_character_faces(report: ValidationReport,
 
 def validate_script_file(paths,
                          run_input: dict) -> ValidationReport:
-    """Judge the script on disk: one entry per outline scene, in order, and every beat speakable. Its length is judged
+    """Judge the script on disk: one entry per outline scene, in order, and every animation speakable. Its length is judged
     only when the run was given a hard limit (`--duration`): an about length is never checked."""
 
     report = ValidationReport(subject=output_contract.SCRIPT_FILE)
-    for code in ("C_MISSING", "SCRIPT_SCENES", "SCRIPT_BEATS", "SCRIPT_BEAT_LENGTH", "SCRIPT_MARKUP", "SCRIPT_CUE",
+    for code in ("C_MISSING", "SCRIPT_SCENES", "SCRIPT_ANIMATIONS", "SCRIPT_ANIMATION_LENGTH", "SCRIPT_MARKUP", "SCRIPT_CUE",
                  "SCRIPT_LANGUAGE", "SCRIPT_SPEAKER", "SCRIPT_FACE", "SCRIPT_TERM", "SCRIPT_INTRO"):
         report.mark_ran(code)
     is_duration_hard = bool(run_input.get("isDurationHard"))
@@ -216,9 +217,9 @@ def validate_script_file(paths,
         report.mark_ran("SCRIPT_TOTAL_LENGTH")
     script_path = Path(paths.output_root) / output_contract.SCRIPT_FILE
     if not script_path.is_file():
-        report.add("C_MISSING", "the script was not written", fix="answer with every scene's beats")
+        report.add("C_MISSING", "the script was not written", fix="answer with every scene's animations")
         return report
-    script = json.loads(script_path.read_text(encoding="utf-8"))
+    script = json_store_utils.read_json(script_path)
     outline = json.loads(Path(paths.loop_items).read_text(encoding="utf-8"))
     items = outline["items"]
     scene_ids = [scene.get("id") for scene in script.get("scenes", [])]
@@ -248,9 +249,9 @@ def validate_script_file(paths,
                           if (character.get("language") or run_input["language"]) != run_input["language"]}
     speakers = {NARRATOR, *character_ids}
     for scene in script["scenes"]:
-        for index, beat in enumerate(scene.get("beats") or [], start=1):
-            if str(beat.get("speaker") or NARRATOR) not in speakers:
-                report.add("SCRIPT_SPEAKER", f"`{scene.get('id')}` beat {index} is said by {beat.get('speaker')!r}, "
+        for index, animation in enumerate(scene.get("animations") or [], start=1):
+            if str(animation.get("speaker") or NARRATOR) not in speakers:
+                report.add("SCRIPT_SPEAKER", f"`{scene.get('id')}` animation {index} is said by {animation.get('speaker')!r}, "
                                              "who is not in `characters`",
                            fix=f"name `{NARRATOR}` or one of {character_ids or 'the characters you add'} as the speaker")
     kind = run_input["outputKind"]
@@ -259,8 +260,8 @@ def validate_script_file(paths,
                      is_studio_project=bool(run_input.get("isStudioProject")))
     if is_duration_hard:
         _check_lengths(report=report, script=script, outline=outline, run_input=run_input)
-    all_text = " ".join(beat.get("text", "") for scene in script["scenes"] for beat in scene.get("beats", [])
-                        if str(beat.get("speaker") or NARRATOR) not in other_language_ids)
+    all_text = " ".join(animation.get("text", "") for scene in script["scenes"] for animation in scene.get("animations", [])
+                        if str(animation.get("speaker") or NARRATOR) not in other_language_ids)
     if _detect_language(all_text) != run_input["language"]:
         report.add("SCRIPT_LANGUAGE", f"the narration reads as {_detect_language(all_text)!r}",
                    fix=f"write the narration in language {run_input['language']!r}")
@@ -278,14 +279,14 @@ def validate_script_facts(paths) -> ValidationReport:
     fact_path = Path(paths.output_root) / output_contract.FACT_CHECK_FILE
     if not fact_path.is_file():
         return report
-    issue_list = json.loads(fact_path.read_text(encoding="utf-8")).get("issues", [])
+    issue_list = json_store_utils.read_json(fact_path).get("issues", [])
     is_refused = any(issue.get("severity") == "major" for issue in issue_list)
     for issue in issue_list:
         is_major = issue.get("severity") == "major"
         if not is_major and not is_refused:
             continue
         report.add("FACT_ISSUE" if is_major else "FACT_MINOR",
-                   f"`{issue.get('scene')}` beat {issue.get('beat')} ({issue.get('kind')}, "
+                   f"`{issue.get('scene')}` animation {issue.get('animation')} ({issue.get('kind')}, "
                    f"{issue.get('severity')}): {issue.get('detail')}", fix=str(issue.get("fix", "")),
                    is_soft=not is_major)
 

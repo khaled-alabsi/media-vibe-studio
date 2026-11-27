@@ -30,7 +30,7 @@
     "data": {"stages": [{"id": "plan", "name": "Plan"}, {"id": "do", "name": "Do"}, {"id": "check", "name": "Check"},
                         {"id": "act", "name": "Act"}],
              "centre": "Improve a little each lap"},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "start", "targets": ["plan"]},
-               {"beat": 3, "action": "advance", "targets": [3]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "start", "targets": ["plan"]},
+               {"animation": 3, "action": "advance", "targets": [3]}]
   }
 }

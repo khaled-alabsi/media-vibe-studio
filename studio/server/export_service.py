@@ -10,7 +10,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-import beat_timing_service
+import animation_timing_service
 import project_store
 
 EXPORT_DIR_NAME = "request"                               # under the project's folder: the request folder
@@ -43,18 +43,18 @@ def _find_resource_names(value: object) -> list[str]:
 
 
 def _say_event(event: dict) -> str:
-    """One action of a beat in plain words: its name, what it acts on, and any other setting it carries."""
+    """One action of an animation in plain words: its name, what it acts on, and any other setting it carries."""
 
     target_list = [str(target) for target in event.get("targets", [])]
     other_list = [f"{key} {json.dumps(value, ensure_ascii=False)}" for key, value in event.items()
-                  if key not in ("action", "targets", "beat")]
+                  if key not in ("action", "targets", "animation")]
     words = f"{event.get('action', '')} {', '.join(target_list)}".strip()
 
     return f"{words} ({'; '.join(other_list)})" if other_list else words
 
 
-def _say_beat_actions(beat: dict) -> str:
-    return "; ".join(_say_event(event=event) for event in beat.get("events", [])) or "nothing happens on screen"
+def _say_animation_actions(animation: dict) -> str:
+    return "; ".join(_say_event(event=event) for event in animation.get("events", [])) or "nothing happens on screen"
 
 
 def _say_avatar(avatar: dict | None) -> str:
@@ -70,8 +70,8 @@ def _say_avatar(avatar: dict | None) -> str:
 
 
 def _build_scene_seconds(scene: dict) -> float:
-    timing = beat_timing_service.estimate_scene_timing(slug=scene["id"],
-                                                       beat_text_list=[beat.get("words", "") for beat in scene["beats"]])
+    timing = animation_timing_service.estimate_scene_timing(slug=scene["id"],
+                                                       animation_text_list=[animation.get("words", "") for animation in scene["animations"]])
 
     return timing["duration"]
 
@@ -96,15 +96,15 @@ def _build_planner_section(project: dict) -> str:
 
 
 def _build_scriptwriter_section(project: dict) -> str:
-    line_list = ["The owner wrote every scene's words, one numbered line per beat; after `[said ...]`, how it is said; "
+    line_list = ["The owner wrote every scene's words, one numbered line per animation; after `[said ...]`, how it is said; "
                  "after `screen:`, what the screen shows while it is said. Keep each sentence as written. Write only "
-                 "a beat whose words are empty."]
+                 "an animation whose words are empty."]
     for number, scene in enumerate(project["scenes"], start=1):
         line_list += ["", f"### Scene {number}: {scene['title']}", ""]
-        for beat_number, beat in enumerate(scene["beats"], start=1):
-            words = beat.get("words", "").strip() or "(no words yet: write one sentence for this beat)"
-            line_list.append(f"{beat_number}. {words} [said {beat.get('mood') or 'calm'}] "
-                             f"(screen: {_say_beat_actions(beat=beat)})")
+        for animation_number, animation in enumerate(scene["animations"], start=1):
+            words = animation.get("words", "").strip() or "(no words yet: write one sentence for this animation)"
+            line_list.append(f"{animation_number}. {words} [said {animation.get('mood') or 'calm'}] "
+                             f"(screen: {_say_animation_actions(animation=animation)})")
 
     return "\n".join(line_list)
 
@@ -126,15 +126,15 @@ def _build_director_section(project: dict) -> str:
 
 def _build_scene_designer_section(project: dict) -> str:
     line_list = ["Each scene's content is the data its tool takes, exactly as the owner filled it in; use it as it is. "
-                 "Each beat's actions are the events on that beat, in the tool's own action names."]
+                 "Each animation's actions are the events on that animation, in the tool's own action names."]
     for number, scene in enumerate(project["scenes"], start=1):
-        event_list = [{"beat": beat_number, **event} for beat_number, beat in enumerate(scene["beats"], start=1)
-                      for event in beat.get("events", [])]
+        event_list = [{"animation": animation_number, **event} for animation_number, animation in enumerate(scene["animations"], start=1)
+                      for event in animation.get("events", [])]
         line_list += ["", f"### Scene {number}: {scene['title']} ({scene['template']})", "",
                       "Content:", "", "```json", json.dumps(scene.get("data", {}), indent=1, ensure_ascii=False),
-                      "```", "", "Actions, one numbered line per beat:", ""]
-        for beat_number, beat in enumerate(scene["beats"], start=1):
-            line_list.append(f"{beat_number}. {_say_beat_actions(beat=beat)}")
+                      "```", "", "Actions, one numbered line per animation:", ""]
+        for animation_number, animation in enumerate(scene["animations"], start=1):
+            line_list.append(f"{animation_number}. {_say_animation_actions(animation=animation)}")
         line_list += ["", "Actions as events:", "", "```json", json.dumps(event_list, indent=1, ensure_ascii=False),
                       "```"]
 

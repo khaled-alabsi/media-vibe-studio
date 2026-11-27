@@ -1,4 +1,4 @@
-"""Speech through a model server: `tts_service.speak_beat` sends the beat to `providers.speech.url` as `POST
+"""Speech through a model server: `tts_service.speak_animation` sends the animation to `providers.speech.url` as `POST
 /v1/audio/speech` and caches what comes back under the URL and the request; `mvs serve-models` is the host-side server
 that answers it over the program's own engines. Every engine here is a stand-in: no model is loaded."""
 
@@ -98,15 +98,15 @@ def _build_wav_server() -> model_server_fakes.StandInServer:
     return model_server_fakes.StandInServer(status=200, content_type="audio/wav", body=_build_wav_with_silent_edges())
 
 
-def test_a_beat_is_sent_to_the_speech_url_as_an_openai_speech_request_and_comes_back_trimmed():
+def test_an_animation_is_sent_to_the_speech_url_as_an_openai_speech_request_and_comes_back_trimmed():
     # Defect: the program could only speak with an engine loaded on the same machine, so a container with no GPU had no
-    # voice. Fix: with `providers.speech.url` set, `speak_beat` asks that server for the beat.
+    # voice. Fix: with `providers.speech.url` set, `speak_animation` asks that server for the animation.
     server = _build_wav_server()
     engine = _StandInEngine()
     seams = _Seams(engine_dict={"kokoro": engine}, language_engine="kokoro", speech_url=server.build_url())
     try:
         with model_server_fakes.serving(server):
-            beat_path = tts_service.speak_beat(text="A small doodle waves.", language="en", mood="calm")
+            animation_path = tts_service.speak_animation(text="A small doodle waves.", language="en", mood="calm")
     finally:
         seams.restore()
     request = server.request_list[0]
@@ -118,7 +118,7 @@ def test_a_beat_is_sent_to_the_speech_url_as_an_openai_speech_request_and_comes_
                            "speed": config.settings.narration.language_speeds.get("en", config.settings.narration.speed),
                            "response_format": "wav", "language": "en"}, str(body))
     harness.check("the engine on this machine was not used", engine.call_list == [], str(engine.call_list))
-    seconds = _read_seconds(beat_path)
+    seconds = _read_seconds(animation_path)
     harness.check("the 2.5 second answer is trimmed of its silent edges", 0.5 <= seconds < 1.0, str(seconds))
 
 
@@ -128,9 +128,9 @@ def test_the_mood_and_chatterbox_delivery_go_in_the_body_only_for_the_engines_th
                    language_engine="pocket", speech_url=server.build_url())
     try:
         with model_server_fakes.serving(server):
-            tts_service.speak_beat(text="One.", language="en", mood="excited")
+            tts_service.speak_animation(text="One.", language="en", mood="excited")
             config.settings.narration = config.settings.narration.model_copy(update={"engines": {"en": "chatterbox"}})
-            tts_service.speak_beat(text="Two.", language="en", mood="calm")
+            tts_service.speak_animation(text="Two.", language="en", mood="calm")
     finally:
         seams.restore()
     pocket_body, chatterbox_body = (json.loads(request.body) for request in server.request_list)
@@ -142,20 +142,20 @@ def test_the_mood_and_chatterbox_delivery_go_in_the_body_only_for_the_engines_th
                   and chatterbox_body.get("instructions") == "calm", str(chatterbox_body))
 
 
-def test_the_beat_is_cached_under_the_url_and_the_whole_request():
+def test_the_animation_is_cached_under_the_url_and_the_whole_request():
     first_server, second_server = _build_wav_server(), _build_wav_server()
     seams = _Seams(engine_dict={"pocket": _StandInEngine()}, language_engine="pocket", speech_url=first_server.build_url())
     try:
         with model_server_fakes.serving(first_server), model_server_fakes.serving(second_server):
-            first = tts_service.speak_beat(text="Same.", language="en", mood="calm")
-            again = tts_service.speak_beat(text="Same.", language="en", mood="calm")
-            tts_service.speak_beat(text="Same.", language="en", mood="excited")
-            tts_service.speak_beat(text="Other.", language="en", mood="calm")
+            first = tts_service.speak_animation(text="Same.", language="en", mood="calm")
+            again = tts_service.speak_animation(text="Same.", language="en", mood="calm")
+            tts_service.speak_animation(text="Same.", language="en", mood="excited")
+            tts_service.speak_animation(text="Other.", language="en", mood="calm")
             seams.use_url(second_server.build_url())
-            other_url = tts_service.speak_beat(text="Same.", language="en", mood="calm")
+            other_url = tts_service.speak_animation(text="Same.", language="en", mood="calm")
     finally:
         seams.restore()
-    harness.check("the same beat asked twice is one request and one file",
+    harness.check("the same animation asked twice is one request and one file",
                   len(first_server.request_list) == 3 and first == again, str(len(first_server.request_list)))
     harness.check("a new mood and a new text are new requests", len(first_server.request_list) == 3,
                   str(len(first_server.request_list)))
@@ -172,7 +172,7 @@ def test_a_server_that_refuses_or_answers_no_audio_is_named_by_its_url_and_statu
             for server, status, wanted in ((refusing, 500, "out of memory"), (not_audio, 200, "not a WAV")):
                 seams.use_url(server.build_url())
                 try:
-                    tts_service.speak_beat(text="Hello.", language="en")
+                    tts_service.speak_animation(text="Hello.", language="en")
                     harness.check(f"{wanted!r} raises", False, "a file was made")
                 except ModelEndpointError as refused:
                     harness.check(f"the error holds the URL, the status {status} and {wanted!r}",
@@ -186,12 +186,12 @@ def test_with_no_speech_url_the_engine_on_this_machine_speaks_as_before():
     engine = _StandInEngine()
     seams = _Seams(engine_dict={"kokoro": engine}, language_engine="kokoro", speech_url="")
     try:
-        beat_path = tts_service.speak_beat(text="Local.", language="en", mood="calm")
+        animation_path = tts_service.speak_animation(text="Local.", language="en", mood="calm")
     finally:
         seams.restore()
     harness.check("the engine was called once with the text", [call["text"] for call in engine.call_list] == ["Local."],
                   str(engine.call_list))
-    harness.check("a file was written", beat_path.is_file(), str(beat_path))
+    harness.check("a file was written", animation_path.is_file(), str(animation_path))
 
 
 def test_the_speech_body_is_written_and_read_by_one_pair_of_functions_and_a_bad_body_is_refused_by_field():

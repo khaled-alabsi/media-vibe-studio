@@ -88,7 +88,7 @@ The pictures are your only evidence: open every one, and judge what it shows, no
   something else (a crowd on a lawn for "3d coordinate axes") is a `recast` to `scene:<those same words>`, which the
   image model draws whole. A board, a classroom or a teacher at a board is never the new look, also in a video on a
   chalkboard: the board is for the lesson's work, never for the introduction.
-- **A background shows the place it names** (an id that starts `background-beat-`): a photo of that town, street,
+- **A background shows the place it names** (an id that starts `background-animation-`): a photo of that town, street,
   building or landscape, recognisable as it. A sculpture, a single vehicle, a room or another country is a `recast`,
   with `scenery:<the place's real name and one plain word>` (`scenery:Lyon Place Bellecour`, `scenery:Oslo harbour
   pier`) or `""` for a plain background. A photo that shows another room than the one named (a food court for a
@@ -105,7 +105,7 @@ The pictures are your only evidence: open every one, and judge what it shows, no
   character is the 3D person; never a drawn `person:` figure, the video draws none.
 - `object:<1 or 2 everyday words>`: a 3D picture of a common thing (`object:alarm clock`, `object:articulated
   lorry`, `object:cloud with rain`): first choice for a thing. The message lists library objects its words find;
-  a name from that list is sure to show, and a near thing from it (a test tube for a lab flask) beats a drawing.
+  a name from that list is sure to show, and a near thing from it (a test tube for a lab flask) animations a drawing.
 - `photo:<2 to 4 plain words>`: a photo is searched and its subject cut out, only for a real named thing no library
   holds. Plain words a photo search finds: `old fishing boat`, `woman carrying basket`; never a sentence, a name of a
   person or a number.

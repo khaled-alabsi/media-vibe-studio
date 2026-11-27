@@ -13,7 +13,7 @@ from studio_errors import StudioRequestError
 from test_export import _make_two_scene_project
 
 RATE = preview_video_service.OUTPUT_SAMPLE_RATE
-GAPS = (0.5, 1.0, 0.25)                                       # between beats, after a question, at the scene's end
+GAPS = (0.5, 1.0, 0.25)                                       # between animations, after a question, at the scene's end
 
 
 @pytest.fixture(autouse=True)
@@ -29,25 +29,25 @@ def _fake_speak(text: str,
     return np.full(len(text.split()) * RATE, 0.1, dtype=np.float32), RATE
 
 
-def test_each_beats_time_comes_from_its_sound_with_the_pauses_between():
-    scene = {"id": "s", "beats": [{"words": "One two three."}, {"words": "Is it four?"}, {"words": "Five six."},
+def test_each_animations_time_comes_from_its_sound_with_the_pauses_between():
+    scene = {"id": "s", "animations": [{"words": "One two three."}, {"words": "Is it four?"}, {"words": "Five six."},
                                   {"words": ""}]}
 
     track, timing = preview_video_service.speak_scene(scene=scene, speak=_fake_speak, gap_seconds=GAPS)
 
-    beat_list = timing["beats"]
-    assert [(beat["start"], beat["end"]) for beat in beat_list] == [(0.0, 3.0), (3.5, 6.5), (7.5, 9.5), (10.0, 12.0)]
-    assert timing["duration"] == 12.25 and len(track) == 12.25 * RATE        # the empty beat holds 2 s, then the tail
+    animation_list = timing["animations"]
+    assert [(animation["start"], animation["end"]) for animation in animation_list] == [(0.0, 3.0), (3.5, 6.5), (7.5, 9.5), (10.0, 12.0)]
+    assert timing["duration"] == 12.25 and len(track) == 12.25 * RATE        # the empty animation holds 2 s, then the tail
 
 
 def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
     def piper_like(text, mood):
         return np.full(22050, 0.1, dtype=np.float32), 22050                 # one second at 22.05 kHz
 
-    track, timing = preview_video_service.speak_scene(scene={"id": "s", "beats": [{"words": "Hallo"}]},
+    track, timing = preview_video_service.speak_scene(scene={"id": "s", "animations": [{"words": "Hallo"}]},
                                                       speak=piper_like, gap_seconds=GAPS)
 
-    assert timing["beats"][0]["end"] == pytest.approx(1.0, abs=0.001)
+    assert timing["animations"][0]["end"] == pytest.approx(1.0, abs=0.001)
     assert abs(len(track) - 1.25 * RATE) < 3
 
 
@@ -92,7 +92,7 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
     assert sorted(drawn_list) == ["scene-1", "scene-2"]
     drawn_list.clear()
-    project["scenes"][1]["beats"][0]["words"] = "A different first sentence for the pie."
+    project["scenes"][1]["animations"][0]["words"] = "A different first sentence for the pie."
     preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
 
     assert drawn_list == ["scene-2"]               # scene 1 came from the cache; only the changed scene was drawn
@@ -163,7 +163,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
 
 def test_a_real_preview_is_a_small_mp4_with_voice_and_picture_made_faster_than_it_plays(tmp_path):
     project = project_store.create_project(projects_dir=tmp_path, project_name="Quick look", kind="short", owner="admin")
-    project["scenes"][0]["beats"][0]["words"] = "This is the quick look at the video."
+    project["scenes"][0]["animations"][0]["words"] = "This is the quick look at the video."
     steps = []
 
     outcome = preview_video_service.make_preview(project=project, projects_dir=tmp_path,

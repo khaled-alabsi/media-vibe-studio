@@ -18,11 +18,11 @@
   "actions": {
     "say": {"targets": "one phrase id", "target_ids": "phrase", "max_targets": 1, "does": "the phrase before leaves, then this one's words fly in one after another",
             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35, "hint": "For each word; a strong word takes a little longer"},
-                             "step": {"title": "Gap between the words", "type": "number", "minimum": 0, "maximum": 2, "default": 0.22, "hint": "Left empty it fits the beat, at most 0.22 seconds"}}}
+                             "step": {"title": "Gap between the words", "type": "number", "minimum": 0, "maximum": 2, "default": 0.22, "hint": "Left empty it fits the animation, at most 0.22 seconds"}}}
   },
   "example": {
     "data": {"phrases": [{"id": "p1", "text": "Every record is **copied** to *three* brokers"},
                          {"id": "p2", "text": "One broker fails, **nothing is lost**"}]},
-    "events": [{"beat": 1, "action": "say", "targets": ["p1"]}, {"beat": 2, "action": "say", "targets": ["p2"]}]
+    "events": [{"animation": 1, "action": "say", "targets": ["p1"]}, {"animation": 2, "action": "say", "targets": ["p2"]}]
   }
 }

@@ -1,4 +1,4 @@
-"""A tall video's live moves: the director gives a beat a layout (`full`, `swipe-left`, `split`), and the talking faces'
+"""A tall video's live moves: the director gives an animation a layout (`full`, `swipe-left`, `split`), and the talking faces'
 windows grow, shrink, swipe or split on the screen, drawn frame by frame. The faces here are plain coloured clips, so a
 colour at a pixel says which face is there."""
 
@@ -86,11 +86,11 @@ def _make_avatars(root: Path) -> dict[str, AvatarSpec]:
 def _make_plan(avatars: dict[str, AvatarSpec],
                layouts: list[tuple[str, str, str]],
                move_seconds: float = 0.5) -> live_plan.LivePlanSpec | None:
-    """A 3 s scene of three beats, starting at 0, 1 and 2 s: each is (speaker, layout, partner)."""
+    """A 3 s scene of three animations, starting at 0, 1 and 2 s: each is (speaker, layout, partner)."""
 
-    timing = {"s1": {"beats": [{"index": number, "start": float(number - 1), "speaker": speaker}
+    timing = {"s1": {"animations": [{"index": number, "start": float(number - 1), "speaker": speaker}
                                for number, (speaker, _layout, _partner) in enumerate(layouts, start=1)]}}
-    direction = {"scenes": [{"id": "s1", "shots": [{"beat": number, "layout": layout, "partner": partner}
+    direction = {"scenes": [{"id": "s1", "shots": [{"animation": number, "layout": layout, "partner": partner}
                                                    for number, (_speaker, layout, partner) in enumerate(layouts,
                                                                                                        start=1)]}]}
 
@@ -125,7 +125,7 @@ def _is_base(pixel: np.ndarray) -> bool:
     return bool((abs(pixel.astype(int) - BASE_GRAY) < 4).all())
 
 
-def test_a_video_whose_beats_all_stay_small_has_no_live_plan():
+def test_a_video_whose_animations_all_stay_small_has_no_live_plan():
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
     harness.check("no layout asked, no plan: the video is put together as before",
                   _make_plan(avatars, [("narrator", "small", ""), ("jonas", "small", ""), ("narrator", "", "")]) is None,
@@ -136,14 +136,14 @@ def test_a_video_whose_beats_all_stay_small_has_no_live_plan():
 
 
 @_with_big_faces
-def test_the_screen_shows_the_drawing_with_small_round_faces_until_a_beat_asks_for_more():
+def test_the_screen_shows_the_drawing_with_small_round_faces_until_an_animation_asks_for_more():
     plan = _make_plan(_make_avatars(Path(tempfile.mkdtemp())),
                       [("narrator", "small", ""), ("narrator", "full", ""), ("narrator", "small", "")])
     frame = _draw(plan, 0.5)
     left, top, side = NARRATOR_PLACE
     centre = frame[top + side // 2, left + side // 2]
     corner = frame[top + 1, left + 1]
-    harness.check("a small beat shows the narrator's face in its round frame", _is_red(centre), str(centre))
+    harness.check("a small animation shows the narrator's face in its round frame", _is_red(centre), str(centre))
     harness.check("the round frame leaves the corner of its square to the drawing", _is_base(corner), str(corner))
     jonas_left, jonas_top, jonas_side = JONAS_PLACE
     harness.check("Jonas, who is in the scene, shows small too",
@@ -152,19 +152,19 @@ def test_the_screen_shows_the_drawing_with_small_round_faces_until_a_beat_asks_f
 
 
 @_with_big_faces
-def test_a_full_beat_fills_the_screen_with_the_speaker_s_face_and_hides_the_other_face_defect():
+def test_a_full_animation_fills_the_screen_with_the_speaker_s_face_and_hides_the_other_face_defect():
     # Defect: a talking face could only be a small round window at its place, so a video could never show its speaker
-    # big, and no beat could be said straight to the viewer. Fix: the director's `full` layout makes the face of the
-    # beat's speaker fill the screen, and the other faces and the drawing are covered.
+    # big, and no animation could be said straight to the viewer. Fix: the director's `full` layout makes the face of the
+    # animation's speaker fill the screen, and the other faces and the drawing are covered.
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
     plan = _make_plan(avatars, [("narrator", "small", ""), ("jonas", "full", ""), ("narrator", "small", "")])
-    frame = _draw(plan, 1.8)                                  # after the move, in the middle of Jonas's beat
+    frame = _draw(plan, 1.8)                                  # after the move, in the middle of Jonas's animation
     harness.check("the middle of the screen is Jonas's face", _is_green(frame[240, 135]), str(frame[240, 135]))
     harness.check("the face covers the screen to its top edge, the face itself and no darkened, blurred copy of it",
                   _is_green(frame[5, 135]), str(frame[5, 135]))
     harness.check("the narrator's small face is gone", not _is_red(frame[40 + 27, 200 + 27]), "")
     before = _draw(plan, 0.5)
-    harness.check("the beat before it shows the drawing, as before", _is_base(before[300, 20]), "")
+    harness.check("the animation before it shows the drawing, as before", _is_base(before[300, 20]), "")
     fallback = _make_plan(avatars, [("narrator", "small", ""), ("narrator", "full", ""), ("ghost", "full", "")])
     ghost_frame = _draw(fallback, 2.8)
     harness.check("a speaker with no face keeps the screen small", _is_base(ghost_frame[300, 20]), "")
@@ -173,7 +173,7 @@ def test_a_full_beat_fills_the_screen_with_the_speaker_s_face_and_hides_the_othe
 @_with_big_faces
 def test_a_face_grows_and_shrinks_between_its_small_window_and_the_full_screen_defect():
     # Defect: the faces had no motion at all, so "the avatar's window shrinks, then grows big again" could not be made.
-    # Fix: for `move_seconds` at the start of a beat whose layout differs from the beat before, each window is drawn
+    # Fix: for `move_seconds` at the start of an animation whose layout differs from the animation before, each window is drawn
     # halfway between the two layouts' windows.
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
     plan = _make_plan(avatars, [("narrator", "small", ""), ("narrator", "full", ""), ("narrator", "small", "")])
@@ -189,7 +189,7 @@ def test_a_face_grows_and_shrinks_between_its_small_window_and_the_full_screen_d
     harness.check("when the move ends it is as wide as the screen", width["end"] == SCREEN[0], str(width))
     shrink_half = live_layout_service.find_frame_layout(plan, 2.25).screen_list[0].item_list
     shrink_width = next(item.state.width for item in shrink_half if item.speaker == "narrator")
-    harness.check("the beat after a full one shrinks the face back, halfway too",
+    harness.check("the animation after a full one shrinks the face back, halfway too",
                   NARRATOR_PLACE[2] < shrink_width < SCREEN[0], str(shrink_width))
     middle = _draw(plan, 1.25)
     harness.check("while it grows the drawing still shows around the window", _is_base(middle[470, 5]), "")
@@ -224,7 +224,7 @@ def test_a_swipe_moves_the_old_screen_out_and_the_speaker_s_face_in_defect():
 @_with_big_faces
 def test_a_split_shows_the_speaker_on_the_top_half_and_the_partner_below_defect():
     # Defect: two people talking to each other could not be shown together. Fix: the director's `split` layout puts the
-    # beat's speaker on the top half of the screen and the shot's `partner` on the bottom half.
+    # animation's speaker on the top half of the screen and the shot's `partner` on the bottom half.
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
     plan = _make_plan(avatars, [("narrator", "small", ""), ("jonas", "split", "narrator"), ("narrator", "small", "")])
     frame = _draw(plan, 1.8)
@@ -238,7 +238,7 @@ def test_a_split_shows_the_speaker_on_the_top_half_and_the_partner_below_defect(
 def test_a_half_keeps_the_drawing_on_the_top_half_and_the_speaker_below():
     # The owner: "split the start screen between the presenter and the title ... smaller presenter window size, make it
     # harder to detect AI polished avatars". The director's `half` keeps the drawing (the title) on the top half and the
-    # beat's speaker talks on the bottom half.
+    # animation's speaker talks on the bottom half.
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
     plan = _make_plan(avatars, [("narrator", "small", ""), ("narrator", "half", ""), ("narrator", "small", "")])
     frame = _draw(plan, 1.8)
@@ -249,20 +249,20 @@ def test_a_half_keeps_the_drawing_on_the_top_half_and_the_speaker_below():
 
 
 @_with_big_faces
-def test_the_live_plan_follows_the_beats_across_scenes_and_ignores_a_scene_with_no_faces():
+def test_the_live_plan_follows_the_animations_across_scenes_and_ignores_a_scene_with_no_faces():
     avatars = _make_avatars(Path(tempfile.mkdtemp()))
-    timing = {"s1": {"beats": [{"index": 1, "start": 0.5, "speaker": "narrator"}]},
-              "s2": {"beats": [{"index": 1, "start": 0.0, "speaker": "narrator"},
+    timing = {"s1": {"animations": [{"index": 1, "start": 0.5, "speaker": "narrator"}]},
+              "s2": {"animations": [{"index": 1, "start": 0.0, "speaker": "narrator"},
                                {"index": 2, "start": 1.0, "speaker": "jonas"}]}}
-    direction = {"scenes": [{"id": "s2", "shots": [{"beat": 1, "layout": "small"},
-                                                   {"beat": 2, "layout": "full"}]}]}
+    direction = {"scenes": [{"id": "s2", "shots": [{"animation": 1, "layout": "small"},
+                                                   {"animation": 2, "layout": "full"}]}]}
     plan = live_layout_service.build_live_plan(
         placed_list=[{"slug": "s1", "start": 0.0, "seconds": 2.0}, {"slug": "agenda", "agendaReturn": 1, "start": 2.0,
                                                                      "seconds": 1.0},
                      {"slug": "s2", "start": 3.0, "seconds": 2.0}],
         timing_by_slug=timing, direction=direction, avatar_dict_by_slug={"s1": {}, "s2": avatars},
         stage=live_plan.LiveStageSpec(screen=SCREEN, move_seconds=0.5))
-    harness.check("each beat of each scene is one segment, the first of a scene from the scene's start",
+    harness.check("each animation of each scene is one segment, the first of a scene from the scene's start",
                   [(segment.start, segment.end, segment.layout) for segment in plan.segment_list]
                   == [(0.0, 2.0, "small"), (3.0, 4.0, "small"), (4.0, 5.0, "full")],
                   str([(s.start, s.end, s.layout) for s in plan.segment_list]))
@@ -304,11 +304,11 @@ def _face_centre(frame: np.ndarray,
 @_with_big_faces
 def test_a_face_on_the_screen_while_another_speaks_plays_its_listening_loop_not_its_still_clip_defect():
     # Defect: a face on the screen while someone else spoke played its own talking clip, which FlashHead keeps still over
-    # silence, so the listener looked frozen in every style. Fix: a face that does not speak in the beat the video is in
+    # silence, so the listener looked frozen in every style. Fix: a face that does not speak in the animation the video is in
     # plays its listening clip; the face that speaks plays its talking clip.
     plan = _make_plan(_make_listening_avatars(Path(tempfile.mkdtemp())),
                       [("narrator", "small", ""), ("jonas", "small", ""), ("narrator", "small", "")])
-    harness.check("a video whose beats are all small still gets a plan when a face listens", plan is not None, "")
+    harness.check("a video whose animations are all small still gets a plan when a face listens", plan is not None, "")
     narrator_speaks = _draw(plan, 0.5)
     harness.check("while the narrator speaks she shows her talking clip (red)",
                   _is_red(_face_centre(narrator_speaks, NARRATOR_PLACE)), str(_face_centre(narrator_speaks, NARRATOR_PLACE)))
@@ -335,7 +335,7 @@ def test_a_face_on_the_screen_while_another_speaks_plays_its_listening_loop_not_
                   str(old_screen.item_list))
 
 
-def test_a_listening_loop_goes_on_across_beats_and_starts_again_after_the_face_spoke():
+def test_a_listening_loop_goes_on_across_animations_and_starts_again_after_the_face_spoke():
     avatars = _make_listening_avatars(Path(tempfile.mkdtemp()))
     plan = _make_plan(avatars, [("narrator", "small", ""), ("narrator", "small", ""), ("jonas", "small", "")])
 
@@ -346,9 +346,9 @@ def test_a_listening_loop_goes_on_across_beats_and_starts_again_after_the_face_s
 
     harness.check("Jonas listens from the start of the scene: 0.5 s into it his loop is 0.5 s in",
                   listen_seconds(0.5, "jonas") == 0.5, str(listen_seconds(0.5, "jonas")))
-    harness.check("his loop goes on into the next beat the narrator speaks, not starting again at 1 s",
+    harness.check("his loop goes on into the next animation the narrator speaks, not starting again at 1 s",
                   listen_seconds(1.5, "jonas") == 1.5, str(listen_seconds(1.5, "jonas")))
-    harness.check("the narrator starts listening when Jonas's beat starts, at 2 s: 2.5 s into the scene her loop is 0.5 s in",
+    harness.check("the narrator starts listening when Jonas's animation starts, at 2 s: 2.5 s into the scene her loop is 0.5 s in",
                   listen_seconds(2.5, "narrator") == 0.5, str(listen_seconds(2.5, "narrator")))
     items_while_talking = live_layout_service.find_frame_layout(plan, 0.5).screen_list[0].item_list
     harness.check("the narrator, speaking, is drawn from her talking clip, which follows the scene's own clock",
@@ -385,7 +385,7 @@ def test_a_listening_clip_plays_forward_then_backward_again_and_again():
 
 
 def test_the_assembly_draws_a_listening_face_into_a_tall_video_that_asks_for_no_live_layout_defect():
-    # Defect: a tall video whose beats were all `small` was put together by FFmpeg with each face's talking clip laid over
+    # Defect: a tall video whose animations were all `small` was put together by FFmpeg with each face's talking clip laid over
     # the whole scene, so the presenter looked frozen while a character spoke. Fix: when a face with a listening clip is
     # on the screen while another speaks, the video is drawn by the live compositor and that face plays its listening clip.
     root = Path(tempfile.mkdtemp())
@@ -400,11 +400,11 @@ def test_the_assembly_draws_a_listening_face_into_a_tall_video_that_asks_for_no_
     audio_dir.mkdir(parents=True)
     soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * SECONDS), dtype=np.float32), 24000)
     scene = {"slug": "s1", "duration": SECONDS, "sampleRate": 24000, "audio": "03_audio/s1/scene.wav",
-             "beats": [{"index": 1, "start": 0.0, "end": 1.4, "text": "Hello.", "speaker": "narrator"},
+             "animations": [{"index": 1, "start": 0.0, "end": 1.4, "text": "Hello.", "speaker": "narrator"},
                        {"index": 2, "start": 1.5, "end": SECONDS - 0.2, "text": "Hallo.", "speaker": "jonas"}]}
     (root / output_contract.DIRECTION_FILE).write_text(json.dumps(
-        {"scenes": [{"id": "s1", "template": "bullets", "shots": [{"beat": 1, "action": "x", "layout": "small"},
-                                                                  {"beat": 2, "action": "y", "layout": "small"}]}]}),
+        {"scenes": [{"id": "s1", "template": "bullets", "shots": [{"animation": 1, "action": "x", "layout": "small"},
+                                                                  {"animation": 2, "action": "y", "layout": "small"}]}]}),
         encoding="utf-8")
     character_clip = {"speaker": "jonas", "clip": str(root / "jonas.mp4"), "place": jonas_place,
                       "listening": str(root / "jonas-listening.mp4")}
@@ -542,7 +542,7 @@ def test_the_layout_the_schema_offers_is_the_layout_the_program_draws_and_the_di
     big = [layout for layout in live_plan.LAYOUTS if layout != live_plan.LAYOUT_SMALL and f"`{layout}`" in taught]
     harness.check("the director's instruction teaches the small face", "small" in taught, "")
     harness.check("the director's instruction teaches no big-face layout", not big, str(big))
-    shot = direction_record.Shot(beat=1, action="a thing appears")
+    shot = direction_record.Shot(animation=1, action="a thing appears")
     harness.check("a shot that names no layout is `small`, with no partner", shot.layout == "small" and shot.partner == "",
                   str(shot))
 
@@ -554,7 +554,7 @@ def _judge_layout(layout: str,
                   speaking: tuple[str, ...] = ("narrator", "jonas")) -> set[str]:
     report = ValidationReport(subject="direction")
     direction_validator._check_layout(report=report, slug="s1", template=template,
-                                      shot={"beat": 1, "layout": layout, "partner": partner}, beat_speaker=speaker,
+                                      shot={"animation": 1, "layout": layout, "partner": partner}, animation_speaker=speaker,
                                       scene_speaker_set=set(speaking), face_id_set={"jonas"})
 
     return harness.codes(report)
@@ -591,7 +591,7 @@ def test_a_plan_with_a_live_layout_is_judged_by_the_file_check():
 
 
 def _assemble_tall(layout: str) -> tuple[Path, Path]:
-    """A tall 3 s video of one scene whose one beat has `layout`, with the presenter's red clip; give me the root and the
+    """A tall 3 s video of one scene whose one animation has `layout`, with the presenter's red clip; give me the root and the
     video."""
 
     root = Path(tempfile.mkdtemp())
@@ -601,9 +601,9 @@ def _assemble_tall(layout: str) -> tuple[Path, Path]:
     audio_dir.mkdir(parents=True)
     soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * SECONDS), dtype=np.float32), 24000)
     scene = {"slug": "s1", "duration": SECONDS, "sampleRate": 24000, "audio": "03_audio/s1/scene.wav",
-             "beats": [{"index": 1, "start": 0.0, "end": SECONDS - 0.2, "text": "Hello.", "speaker": "narrator"}]}
+             "animations": [{"index": 1, "start": 0.0, "end": SECONDS - 0.2, "text": "Hello.", "speaker": "narrator"}]}
     (root / output_contract.DIRECTION_FILE).write_text(json.dumps(
-        {"scenes": [{"id": "s1", "template": "bullets", "shots": [{"beat": 1, "action": "x", "layout": layout}]}]}),
+        {"scenes": [{"id": "s1", "template": "bullets", "shots": [{"animation": 1, "action": "x", "layout": layout}]}]}),
         encoding="utf-8")
     video_assembly_service.assemble_video([{"slug": "s1", "path": str(root / "s1.mp4"), "isFallback": False}],
                                           {"language": "en", "scenes": [scene]}, root, root / "out.mp4",
@@ -618,7 +618,7 @@ def _assemble_tall(layout: str) -> tuple[Path, Path]:
 def test_the_assembly_draws_the_directors_live_layout_into_the_finished_tall_video_defect():
     # Defect: the director's shots never reached the assembly, which laid the faces as small round windows for the whole
     # scene, so a live video could not be made. Fix: a tall video whose shots name a layout is drawn by the live
-    # compositor, and the finished video shows the face full for that beat.
+    # compositor, and the finished video shows the face full for that animation.
     root, video = _assemble_tall("full")
     off_root, off_video = _assemble_tall("small")
     width, height = config.settings.video.shorts_width, config.settings.video.shorts_height
@@ -627,7 +627,7 @@ def test_the_assembly_draws_the_directors_live_layout_into_the_finished_tall_vid
                                                               width=width)[0]).convert("RGB")
     harness.check("the finished video is tall", frame.size == (width, height), str(frame.size))
     centre = frame.getpixel((width // 2, height // 2))
-    harness.check("a full beat fills the middle of the screen with the face", centre[0] > 200 and centre[1] < 60, str(centre))
+    harness.check("a full animation fills the middle of the screen with the face", centre[0] > 200 and centre[1] < 60, str(centre))
     harness.check("the face's backdrop reaches the top of the screen", frame.getpixel((width // 2, 20))[0] > 60,
                   str(frame.getpixel((width // 2, 20))))
     off_centre = off_frame.getpixel((width // 2, height // 2))
@@ -638,10 +638,10 @@ def test_the_assembly_draws_the_directors_live_layout_into_the_finished_tall_vid
                   str(media_probe_service.probe_media(video)["video"]))
 
 
-def test_the_presenter_s_lips_move_only_on_her_own_beats_when_a_character_speaks_defect():
+def test_the_presenter_s_lips_move_only_on_her_own_animations_when_a_character_speaks_defect():
     # Defect: the presenter's clip was made from the whole scene's sound, so her lips moved on a character's words
     # too, and a split of the narrator and a character showed both of them speaking. Fix: in a scene where a character
-    # speaks, her clip is made from the sound with only the narrator's beats audible.
+    # speaks, her clip is made from the sound with only the narrator's animations audible.
     root = Path(tempfile.mkdtemp())
     ctx = test_character_faces._build_run_context(root)
     timing = test_character_faces._build_scene_timing(ctx.paths.output_root)
@@ -669,29 +669,29 @@ def test_the_presenter_s_lips_move_only_on_her_own_beats_when_a_character_speaks
         image_generation_service.read_machine_state = previous_reader
         config.settings.image.hosts = previous_hosts
         config.settings.presenter.hosts = previous_nvidia
-    harness.check("the presenter hears her own beat and not Jonas's", heard == [(0.5, 0.0)], str(heard))
+    harness.check("the presenter hears her own animation and not Jonas's", heard == [(0.5, 0.0)], str(heard))
 
 
 JONAS = {"id": "jonas", "name": "Jonas", "voice": "male", "language": "de", "face": "young-man-finn"}
 FACE_DIRECTION = {"scenes": [
     {"id": "s01-open", "template": "title",
-     "shots": [{"beat": 1, "layout": "full", "partner": ""}, {"beat": 2, "layout": "full", "partner": ""},
-               {"beat": 3, "layout": "small", "partner": ""}, {"beat": 4, "layout": "full", "partner": ""}]},
+     "shots": [{"animation": 1, "layout": "full", "partner": ""}, {"animation": 2, "layout": "full", "partner": ""},
+               {"animation": 3, "layout": "small", "partner": ""}, {"animation": 4, "layout": "full", "partner": ""}]},
     {"id": "s02-board", "template": "chalkboard",
-     "shots": [{"beat": 1, "layout": "small", "partner": ""}, {"beat": 2, "layout": "swipe-left", "partner": ""},
-               {"beat": 3, "layout": "split", "partner": "narrator"}]}]}
+     "shots": [{"animation": 1, "layout": "small", "partner": ""}, {"animation": 2, "layout": "swipe-left", "partner": ""},
+               {"animation": 3, "layout": "split", "partner": "narrator"}]}]}
 FACE_TIMING = {"scenes": [
-    {"slug": "s01-open", "beats": [{"index": 1, "start": 2.0, "end": 4.5, "speaker": "narrator"},
+    {"slug": "s01-open", "animations": [{"index": 1, "start": 2.0, "end": 4.5, "speaker": "narrator"},
                                    {"index": 2, "start": 5.5, "end": 9.0, "speaker": "narrator"},
                                    {"index": 3, "start": 9.7, "end": 13.7, "speaker": "narrator"},
                                    {"index": 4, "start": 14.0, "end": 16.0, "speaker": "jonas"}]},
-    {"slug": "s02-board", "beats": [{"index": 1, "start": 1.0, "end": 3.0, "speaker": "narrator"},
+    {"slug": "s02-board", "animations": [{"index": 1, "start": 1.0, "end": 3.0, "speaker": "narrator"},
                                     {"index": 2, "start": 3.5, "end": 6.0, "speaker": "jonas"},
                                     {"index": 3, "start": 6.5, "end": 8.0, "speaker": "jonas"}]}]}
 
 
-def _build_face_beats(**changes) -> dict[str, list[dict]]:
-    """The face beats of the two scenes above, as a tall video asking for the presenter `young-woman` gets them."""
+def _build_face_animations(**changes) -> dict[str, list[dict]]:
+    """The face animations of the two scenes above, as a tall video asking for the presenter `young-woman` gets them."""
 
     arguments = {"clips": [{"slug": "s01-open", "isFallback": False}, {"slug": "s02-board", "isFallback": False}],
                  "timing": FACE_TIMING, "direction": FACE_DIRECTION, "presenter": "young-woman",
@@ -699,90 +699,90 @@ def _build_face_beats(**changes) -> dict[str, list[dict]]:
     faces = VideoFaceSpec(presenter=arguments.pop("presenter"), character_list=arguments.pop("character_list"),
                        is_tall=arguments.pop("is_tall"))
 
-    return final_review_service.build_face_beats(faces=faces, **arguments)
+    return final_review_service.build_face_animations(faces=faces, **arguments)
 
 
 @_with_big_faces
-def test_the_final_critic_is_told_which_beats_a_face_fills_defect():
-    # Defect: in a lively video the final critic called the opening scene's first beats "an empty green board, no picture
-    # in the first seconds" and sent the scene back, although the teacher's face fills the screen in those beats; the
-    # critic was told it could not tell which beats a face fills. Fix: its request lists each scene's beats a face
+def test_the_final_critic_is_told_which_animations_a_face_fills_defect():
+    # Defect: in a lively video the final critic called the opening scene's first animations "an empty green board, no picture
+    # in the first seconds" and sent the scene back, although the teacher's face fills the screen in those animations; the
+    # critic was told it could not tell which animations a face fills. Fix: its request lists each scene's animations a face
     # fills, whose face and how it covers the screen, marks each still in one, and its instruction says an empty drawing
     # there is no issue.
-    face_beats = _build_face_beats()
-    harness.check("the opening's two full beats are listed, its small beat is not",
-                  [beat["beat"] for beat in face_beats["s01-open"]] == [1, 2], str(face_beats))
-    harness.check("the first beat shows from the start of the scene to the next beat's start",
-                  (face_beats["s01-open"][0]["start"], face_beats["s01-open"][0]["end"]) == (0.0, 5.5),
-                  str(face_beats["s01-open"][0]))
-    harness.check("Jonas has no face in a title scene, so his full beat there stays small and is not listed",
-                  4 not in [beat["beat"] for beat in face_beats["s01-open"]], str(face_beats["s01-open"]))
+    face_animations = _build_face_animations()
+    harness.check("the opening's two full animations are listed, its small animation is not",
+                  [animation["animation"] for animation in face_animations["s01-open"]] == [1, 2], str(face_animations))
+    harness.check("the first animation shows from the start of the scene to the next animation's start",
+                  (face_animations["s01-open"][0]["start"], face_animations["s01-open"][0]["end"]) == (0.0, 5.5),
+                  str(face_animations["s01-open"][0]))
+    harness.check("Jonas has no face in a title scene, so his full animation there stays small and is not listed",
+                  4 not in [animation["animation"] for animation in face_animations["s01-open"]], str(face_animations["s01-open"]))
     harness.check("the board's swipe and split are listed",
-                  [(beat["beat"], beat["layout"]) for beat in face_beats["s02-board"]]
-                  == [(2, "swipe-left"), (3, "split")], str(face_beats["s02-board"]))
-    harness.check("a wide video has none", _build_face_beats(is_tall=False) == {}, "")
-    harness.check("without a presenter the narrator's beats have no face to show",
-                  "s01-open" not in _build_face_beats(presenter=""), "")
+                  [(animation["animation"], animation["layout"]) for animation in face_animations["s02-board"]]
+                  == [(2, "swipe-left"), (3, "split")], str(face_animations["s02-board"]))
+    harness.check("a wide video has none", _build_face_animations(is_tall=False) == {}, "")
+    harness.check("without a presenter the narrator's animations have no face to show",
+                  "s01-open" not in _build_face_animations(presenter=""), "")
     harness.check("a fallback scene is not listed",
-                  "s02-board" not in _build_face_beats(clips=[{"slug": "s02-board", "isFallback": True}]), "")
+                  "s02-board" not in _build_face_animations(clips=[{"slug": "s02-board", "isFallback": True}]), "")
 
     still = Path(tempfile.mkdtemp()) / "still.png"
     Image.new("RGB", (8, 8)).save(still)
     request = SimpleNamespace(inputs={
         "cuts": [], "ending": None, "presenter": "young-woman", "characters": [JONAS], "output_kind": "video",
-        "face_beats": face_beats,
+        "face_animations": face_animations,
         "scene_stills": [{"slug": "s01-open", "stills": [{"second": 1.0, "path": str(still)},
                                                          {"second": 11.0, "path": str(still)}]}]})
     messages = final_review_messages.build_final_review_messages(request)
     texts = [part["text"] for part in messages[1].content if part["type"] == "text"]
-    harness.check("the request says the presenter's face fills the screen in beat 1 of the opening, with its seconds",
-                  "- s01-open, beat 1, 0.0 to 5.5 s: the presenter's face (young-woman) fills the whole screen"
+    harness.check("the request says the presenter's face fills the screen in animation 1 of the opening, with its seconds",
+                  "- s01-open, animation 1, 0.0 to 5.5 s: the presenter's face (young-woman) fills the whole screen"
                   in texts[0], texts[0])
     harness.check("the request says how the swipe and the split cover the screen",
                   "the screen swipes left to Jonas's face (young-man-finn), which fills the whole screen" in texts[0]
                   and "Jonas's face (young-man-finn) fills the top half of the screen and the presenter's face "
                   "(young-woman) the bottom half" in texts[0], texts[0])
-    harness.check("the still at 1 s lies in a face beat and says so; the still at 11 s does not",
-                  "s01-open at 1.0 s (beat 1: the presenter's face (young-woman) fills the whole screen, laid over "
+    harness.check("the still at 1 s lies in a face animation and says so; the still at 11 s does not",
+                  "s01-open at 1.0 s (animation 1: the presenter's face (young-woman) fills the whole screen, laid over "
                   "this still after this review):" in texts and "s01-open at 11.0 s:" in texts, str(texts))
-    harness.check("the instruction says an empty drawing under such a beat is no issue",
+    harness.check("the instruction says an empty drawing under such an animation is no issue",
                   "because the viewer sees the face: report nothing for it" in messages[0].content, "")
-    plain = SimpleNamespace(inputs={**request.inputs, "face_beats": {}})
+    plain = SimpleNamespace(inputs={**request.inputs, "face_animations": {}})
     plain_text = final_review_messages.build_final_review_messages(plain)[1].content[0]["text"]
-    harness.check("a video with no face beat gets no list", "fills the whole screen" not in plain_text, plain_text)
+    harness.check("a video with no face animation gets no list", "fills the whole screen" not in plain_text, plain_text)
 
 
 @_with_big_faces
-def test_the_scene_reviewer_is_told_which_beats_a_face_fills_defect():
+def test_the_scene_reviewer_is_told_which_animations_a_face_fills_defect():
     # Defect: the scene reviewer judged each still of a lively video's scene as the drawing alone, so it refused a
-    # blank opening picture under the beats where the teacher's face fills the screen. Fix: its request says beside each
-    # beat a face fills that the face is laid over it, whose face, and its instruction says the drawing there is no fault.
+    # blank opening picture under the animations where the teacher's face fills the screen. Fix: its request says beside each
+    # animation a face fills that the face is laid over it, whose face, and its instruction says the drawing there is no fault.
     scene_timing = FACE_TIMING["scenes"][0]
     shots = [{**shot, "action": "the opening picture holds"} for shot in FACE_DIRECTION["scenes"][0]["shots"]]
     request = SimpleNamespace(inputs={"output_kind": "video", "video_format": video_format.SHORTS,
                                       "plan": {"template": "title", "shots": shots}, "character_faces": []})
-    face_beats = scene_build_service._list_face_beats(scene_timing=scene_timing, request=request,
+    face_animations = scene_build_service._list_face_animations(scene_timing=scene_timing, request=request,
                                                       presenter="young-woman")
-    harness.check("the opening's beats 1 and 2 are face beats; Jonas's full beat 4 in a title scene is not",
-                  [beat["beat"] for beat in face_beats] == [1, 2], str(face_beats))
+    harness.check("the opening's animations 1 and 2 are face animations; Jonas's full animation 4 in a title scene is not",
+                  [animation["animation"] for animation in face_animations] == [1, 2], str(face_animations))
     wide = SimpleNamespace(inputs={**request.inputs, "video_format": video_format.LANDSCAPE})
     harness.check("a wide video has none",
-                  scene_build_service._list_face_beats(scene_timing=scene_timing, request=wide,
+                  scene_build_service._list_face_animations(scene_timing=scene_timing, request=wide,
                                                        presenter="young-woman") == [], "")
 
     still = Path(tempfile.mkdtemp()) / "still.png"
     Image.new("RGB", (8, 8)).save(still)
     review = SimpleNamespace(inputs={"slug": "s01-open", "output_kind": "video", "presenter": "young-woman",
-                                     "character_faces": [], "face_beats": face_beats, "shots": shots,
-                                     "beats": [{**beat, "text": "Some words."} for beat in scene_timing["beats"][:3]],
+                                     "character_faces": [], "face_animations": face_animations, "shots": shots,
+                                     "animations": [{**animation, "text": "Some words."} for animation in scene_timing["animations"][:3]],
                                      "frames": [str(still)] * 3})
     messages = review_messages.build_review_messages(review)
     texts = [part["text"] for part in messages[1].content if part["type"] == "text"]
-    note = "A face fills this beat after this review: the presenter's face (young-woman) fills the whole screen."
-    harness.check("beats 1 and 2 carry the note and beat 3, a small beat, does not",
+    note = "A face fills this animation after this review: the presenter's face (young-woman) fills the whole screen."
+    harness.check("animations 1 and 2 carry the note and animation 3, a small animation, does not",
                   note in texts[1] and note in texts[2] and note not in texts[3], str(texts))
-    harness.check("the instruction says the drawing under such a beat is no fault",
-                  "A face fills some beats after this review." in messages[0].content, "")
+    harness.check("the instruction says the drawing under such an animation is no fault",
+                  "A face fills some animations after this review." in messages[0].content, "")
 
 
 def test_a_face_stays_small_on_every_layout_the_director_gives():

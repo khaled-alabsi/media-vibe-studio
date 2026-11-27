@@ -23,7 +23,7 @@ def test_a_scene_with_the_name_the_studio_gave_it_prints_no_headline_defect():
     # Fix: a scene marked `titleIsDefault` has an empty headline; a scene whose title the person changed prints it.
     contract = json.loads((scene_preview_service.repo_paths.TEMPLATES_DIR / "pie.contract.json").read_text(encoding="utf-8"))
     scene = {"id": "scene-2", "title": "Pie", "titleIsDefault": True, "template": "pie", "data": contract["example"]["data"],
-             "beats": [{"words": "A sentence.", "mood": "calm", "events": [{"action": "show", "targets": []}]}]}
+             "animations": [{"words": "A sentence.", "mood": "calm", "events": [{"action": "show", "targets": []}]}]}
 
     untouched = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="dark")
     renamed = scene_preview_service.build_scene_preview(scene={**scene, "title": "Visits by city", "titleIsDefault": False},

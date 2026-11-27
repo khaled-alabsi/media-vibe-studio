@@ -57,14 +57,14 @@ mistakes.
   letter.
 - Say exactly what the software does without, never a wider claim: "you need no language model of your own", not
   "you need no model", when it still uses a voice or picture model.
-- The agenda is the moment that keeps the viewer watching: every beat of it is `excited`, opens or joins with energy
+- The agenda is the moment that keeps the viewer watching: every animation of it is `excited`, opens or joins with energy
   ("So, here is our trip!", "Next, the clever part:"), and gives each stop a few words of what the viewer gets there:
   "Next, the clever part: how your agent's answer is checked before it counts." Never a list read out as "first,
   then, then, at the end".
-- Explain each part's name in the beat that first says it, by what it does, with one example ("a worker is one step
+- Explain each part's name in the animation that first says it, by what it does, with one example ("a worker is one step
   of the program with one job, like the planner, who chooses the scenes").
 - The big picture scene says the whole process in one go, its steps in order, and that the next scenes take them one
-  by one; each later scene's first beat says which step it is.
+  by one; each later scene's first animation says which step it is.
 - Moods: warm for the greeting, curious for the hook, excited for the agenda, calm for each step, happy for the
   closing.
 
@@ -77,7 +77,7 @@ mistakes.
   ("Here are the workers.") is an `unclear_step` and `major`.
 - Check that the whole process is said before any one step's detail or any branch; a body that opens on a branch
   (two ways to run it) before the main path is a `missing_step` and `major`.
-- Check that every agenda beat is `excited` and says a few words of what waits at its stop; a stop's name read out
+- Check that every agenda animation is `excited` and says a few words of what waits at its stop; a stop's name read out
   alone is `other` and `major`.
 
 ## Director and casting
@@ -94,12 +94,12 @@ mistakes.
 
 - Text in a box is at least 40 px tall in the tall frame; a terminal line at least 34 px; nothing runs off the frame
   or under the presenter's face at the top right.
-- A box, a line or a file name appears on the beat that names it, never all at once before it is said.
+- A box, a line or a file name appears on the animation that names it, never all at once before it is said.
 
 ## Voice
 
 - The presenter speaks in the narrator's voice, calm and clear, at normal speed; a command is said a little slower.
-- The agenda is spoken excited, so it draws attention. Only a voice that acts a beat's mood can say it so: Chatterbox
+- The agenda is spoken excited, so it draws attention. Only a voice that acts an animation's mood can say it so: Chatterbox
   (the standing voice; `excited` is its exaggeration 1.1) or Pocket. Kokoro and Piper say every mood the same, so a
   video made with them carries the agenda's excitement only in its words.
 

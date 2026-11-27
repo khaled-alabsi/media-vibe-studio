@@ -1,6 +1,6 @@
 // The timeline's two strips, checked in a real browser at three widths: the play strip (a time ruler with the play line and its grab head) is
 // above the scene strip; the grip of each scene sits on top of the scene's box; the grab head moves the play line and selects no text; a
-// scene dragged by its grip never moves the play line, and the line that shows where it lands stands over the beats.
+// scene dragged by its grip never moves the play line, and the line that shows where it lands stands over the animations.
 // Run: node --test --test-timeout=900000 studio/tests/timeline_two_strips.e2e.test.mjs
 import {after, before, describe, test} from "node:test";
 import assert from "node:assert/strict";
@@ -54,7 +54,7 @@ async function logIn(page) {
 function makeScene(project, toolName, number) {
   const entry = catalogue.templates.find((one) => one.name === toolName);
   const scene = model.buildSceneFromTemplate(entry, `scene-${number}`, `Scene ${number} ${toolName}`, project.resolution);
-  scene.beats = scene.beats.map((beat, index) => ({...beat, words: `Scene ${number} beat ${index + 1} says one short sentence.`}));
+  scene.animations = scene.animations.map((animation, index) => ({...animation, words: `Scene ${number} sentence ${index + 1} says one short thing.`}));
   return scene;
 }
 
@@ -104,8 +104,8 @@ for (const size of SIZE_LIST) {
   describe(`the two strips at ${size.name}`, () => {
     test(`the play strip is above the scene strip, each grip sits on top of its scene box, and the play line has a grab head on the ruler (defect) ${size.name}`, async () => {
       // Defect: the play line stood behind the scene boxes with nothing to grab, the scenes were dragged by their title text, and the line that
-      // showed where a scene lands was a shadow behind the beats. Fix: a ruler strip above the scene strip carries the play line and its grab
-      // head; a grip on top of each scene box is the only thing that drags the scene; the landing line is drawn over the beats.
+      // showed where a scene lands was a shadow behind the animations. Fix: a ruler strip above the scene strip carries the play line and its grab
+      // head; a grip on top of each scene box is the only thing that drags the scene; the landing line is drawn over the animations.
       const {context, page} = await openEditor(size);
       const ruler = await boxOf(page.getByRole("slider", {name: "Play position"}));
       const scenes = await boxOf(page.locator(".timeline-scenes"));
@@ -118,16 +118,16 @@ for (const size of SIZE_LIST) {
         const block = await boxOf(page.locator(".timeline-scene").nth(index));
         const grip = page.locator(".timeline-scene-handle").nth(index);
         const gripBox = await boxOf(grip);
-        const firstBeat = await boxOf(page.locator(".timeline-scene").nth(index).locator(".timeline-beat").first());
+        const firstAnimation = await boxOf(page.locator(".timeline-scene").nth(index).locator(".timeline-animation").first());
         assert.ok(gripBox.left >= block.left - 1 && gripBox.right <= block.right + 1, `grip ${index + 1} lies inside its scene's box`);
-        assert.ok(gripBox.bottom <= firstBeat.top + 0.5, `grip ${index + 1} sits on top of the beats, not behind them`);
+        assert.ok(gripBox.bottom <= firstAnimation.top + 0.5, `grip ${index + 1} sits on top of the animations, not behind them`);
         const isGripHit = await grip.evaluate((element) => {
           const rect = element.getBoundingClientRect();
           return element.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
         });
         assert.ok(isGripHit, `the point at the middle of grip ${index + 1} is the grip itself`);
       }
-      // one card per scene: its title on it, as long as the scene's time, its beats inside it as smaller blocks
+      // one card per scene: its title on it, as long as the scene's time, its animations inside it as smaller blocks
       assert.equal(await page.locator(".timeline-scene-card").count(), sceneCount, "one card for each scene");
       const secondList = await page.locator(".timeline-scene").evaluateAll((list) => list.map((element) => Number(element.dataset.seconds)));
       const widthList = [];
@@ -136,26 +136,26 @@ for (const size of SIZE_LIST) {
         widthList.push(card.width);
         const title = await boxOf(page.locator(".timeline-scene-card").nth(index).locator(".timeline-scene-title"));
         assert.ok(title.left >= card.left && title.right <= card.right + 0.5 && title.top >= card.top && title.bottom <= card.bottom, `card ${index + 1} carries its title`);
-        const beatList = page.locator(".timeline-scene-card").nth(index).locator(".timeline-beat");
-        assert.ok(await beatList.count() >= 1, `card ${index + 1} holds its beats`);
-        for (let at = 0; at < await beatList.count(); at += 1) {
-          const beat = await boxOf(beatList.nth(at));
-          assert.ok(beat.left >= card.left && beat.right <= card.right + 0.5 && beat.top >= title.bottom - 0.5 && beat.bottom <= card.bottom, `beat ${at + 1} lies inside card ${index + 1}, under its title`);
-          assert.ok(beat.height < card.height, "a beat is a smaller block than its card");
+        const animationList = page.locator(".timeline-scene-card").nth(index).locator(".timeline-animation");
+        assert.ok(await animationList.count() >= 1, `card ${index + 1} holds its animations`);
+        for (let at = 0; at < await animationList.count(); at += 1) {
+          const animation = await boxOf(animationList.nth(at));
+          assert.ok(animation.left >= card.left && animation.right <= card.right + 0.5 && animation.top >= title.bottom - 0.5 && animation.bottom <= card.bottom, `animation ${at + 1} lies inside card ${index + 1}, under its title`);
+          assert.ok(animation.height < card.height, "an animation is a smaller block than its card");
         }
       }
       for (let index = 1; index < sceneCount; index += 1) {
         const expected = secondList[index] / secondList[0];
         assert.ok(Math.abs(widthList[index] / widthList[0] - expected) <= expected * 0.1 + 0.1, `card ${index + 1} is as long as its scene's time: ${widthList} for ${secondList}`);
       }
-      // the beats of one scene touch, and only the row's two ends are round
-      const cornerList = await page.locator(".timeline-scene").nth(2).locator(".timeline-beat").evaluateAll((list) => list.map((element) => {
+      // the animations of one scene touch, and only the row's two ends are round
+      const cornerList = await page.locator(".timeline-scene").nth(2).locator(".timeline-animation").evaluateAll((list) => list.map((element) => {
         const style = getComputedStyle(element);
         return {left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right, round: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map((one) => one !== "0px")};
       }));
-      assert.equal(cornerList.length, 3, "the third scene has three beats");
+      assert.equal(cornerList.length, 3, "the third scene has three animations");
       assert.deepEqual(cornerList.map((one) => one.round), [[true, false, false, true], [false, false, false, false], [false, true, true, false]], "round only at the two ends of the row");
-      assert.ok(cornerList[1].left - cornerList[0].right <= 0.5 && cornerList[2].left - cornerList[1].right <= 0.5, "no gap between two beats");
+      assert.ok(cornerList[1].left - cornerList[0].right <= 0.5 && cornerList[2].left - cornerList[1].right <= 0.5, "no gap between two animations");
       const head = page.getByTestId("playhead-handle");
       const headBox = await boxOf(head);
       const lineBox = await boxOf(page.getByTestId("playhead"));
@@ -166,12 +166,21 @@ for (const size of SIZE_LIST) {
         return element === document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 3);
       }), "the head takes the pointer");
       await expectNoSidewaysOverflow(page, "the timeline");
+      // An animation's block shows a small icon and no visible word "animation"; its title and its label still say it in full words.
+      const blockList = page.locator(".timeline-animation");
+      for (let at = 0; at < await blockList.count(); at += 1) {
+        const block = blockList.nth(at);
+        assert.equal(await block.locator("svg").count(), 1, `block ${at + 1} shows an icon`);
+        assert.doesNotMatch(await block.innerText(), /animation/i, `block ${at + 1} shows no visible word "animation"`);
+        assert.match(await block.getAttribute("title"), /^Animation \d+/, `block ${at + 1} keeps the full words in its title`);
+        assert.match(await block.getAttribute("aria-label"), /animation \d+/i, `block ${at + 1} keeps the full words in its label`);
+      }
       await context.close();
     });
 
     test(`dragging the grab head or the ruler moves only the play line and selects no text (defect) ${size.name}`, async () => {
       // Defect: a drag at the timeline selected or dragged the scene's title text and the play line did not move with the pointer. Fix: the grab
-      // head and the ruler move the line and the beat under it; while it is dragged the page selects no text.
+      // head and the ruler move the line and the animation under it; while it is dragged the page selects no text.
       const {context, page} = await openEditor(size);
       const titlesBefore = await readTitles(page);
       const before = (await boxOf(page.getByTestId("playhead"))).left;
@@ -189,7 +198,7 @@ for (const size of SIZE_LIST) {
       assert.equal(await page.evaluate(() => String(window.getSelection())), "", "no text was selected");
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains("is-dragging-timeline")), false, "the mark is gone after the drop");
       await page.locator(".timeline-scene.selected").nth(0).waitFor();
-      assert.equal(await page.locator(".timeline-beat.chosen").getAttribute("data-scene"), "1", "the scene under the line is the chosen scene");
+      assert.equal(await page.locator(".timeline-animation.chosen").getAttribute("data-scene"), "1", "the scene under the line is the chosen scene");
       assert.deepEqual(await readTitles(page), titlesBefore, "no scene moved");
       // a press on the ruler itself, away from the head, and a drag from there back into the first scene
       const ruler = await boxOf(page.getByRole("slider", {name: "Play position"}));
@@ -198,18 +207,18 @@ for (const size of SIZE_LIST) {
       await page.mouse.down();
       await page.mouse.move(firstScene.left + firstScene.width / 2, ruler.bottom - 3, {steps: 6});
       await page.mouse.up();
-      await page.locator(".timeline-scene").nth(0).locator(".timeline-beat.chosen").waitFor();
+      await page.locator(".timeline-scene").nth(0).locator(".timeline-animation.chosen").waitFor();
       assert.equal(await page.evaluate(() => String(window.getSelection())), "", "no text was selected by the ruler either");
       await context.close();
     });
 
-    test(`a scene dragged by its grip never moves the play line, and its landing line stands over the beats (defect) ${size.name}`, async () => {
-      // Defect: dragging a scene showed a landing shadow behind the beats and the dragged text, not the landing place. Fix: the landing line is drawn
-      // over the beats across the scene strip, and the play line stays where it was until the scene is dropped.
+    test(`a scene dragged by its grip never moves the play line, and its landing line stands over the animations (defect) ${size.name}`, async () => {
+      // Defect: dragging a scene showed a landing shadow behind the animations and the dragged text, not the landing place. Fix: the landing line is drawn
+      // over the animations across the scene strip, and the play line stays where it was until the scene is dropped.
       const {context, page} = await openEditor(size);
-      await page.locator(".timeline-scene").nth(1).locator(".timeline-beat").first().click();
+      await page.locator(".timeline-scene").nth(1).locator(".timeline-animation").first().click();
       await page.locator(".timeline-scene.selected").nth(0).waitFor();
-      await page.locator(".timeline-scene").nth(1).locator(".timeline-beat.chosen").waitFor();
+      await page.locator(".timeline-scene").nth(1).locator(".timeline-animation.chosen").waitFor();
       const lineBefore = (await boxOf(page.getByTestId("playhead"))).left;
       const selectedBefore = await page.locator(".timeline-scene.selected").getAttribute("aria-label");
       const grip = await boxOf(page.locator(".timeline-scene-handle").first());
@@ -221,17 +230,17 @@ for (const size of SIZE_LIST) {
       const dropLine = page.getByTestId("drop-line");
       await dropLine.waitFor();
       const lineBox = await boxOf(dropLine);
-      const beatsBox = await boxOf(page.locator(".timeline-beats").nth(1));
-      assert.ok(lineBox.top <= beatsBox.top && lineBox.bottom >= beatsBox.bottom, "the landing line covers the beats' height");
+      const animationsBox = await boxOf(page.locator(".timeline-animations").nth(1));
+      assert.ok(lineBox.top <= animationsBox.top && lineBox.bottom >= animationsBox.bottom, "the landing line covers the animations' height");
       const layers = await page.evaluate(() => ({line: Number(getComputedStyle(document.querySelector("[data-testid=drop-line]")).zIndex),
-                                                 beats: Math.max(...[...document.querySelectorAll(".timeline-beat")].map((one) => Number(getComputedStyle(one).zIndex) || 0))}));
-      assert.ok(layers.line > layers.beats, `the landing line (layer ${layers.line}) is above every beat (layer ${layers.beats})`);
+                                                 animations: Math.max(...[...document.querySelectorAll(".timeline-animation")].map((one) => Number(getComputedStyle(one).zIndex) || 0))}));
+      assert.ok(layers.line > layers.animations, `the landing line (layer ${layers.line}) is above every animation (layer ${layers.animations})`);
       assert.equal((await boxOf(page.getByTestId("playhead"))).left, lineBefore, "the play line did not move while a scene was dragged");
       assert.equal(await page.locator(".timeline-scene.selected").getAttribute("aria-label"), selectedBefore, "and the chosen scene did not change");
       await page.mouse.up();
       assert.deepEqual(await readTitles(page), ["1 Scene 2 pie", "2 Scene 1 chapter", "3 Scene 3 flowchart", "4 Scene 4 matrix"], "the first scene went after the second one");
-      const movedWords = await page.locator(".timeline-scene").nth(1).locator(".timeline-beat span").allInnerTexts();
-      assert.ok(movedWords.length >= 1 && movedWords.every((text) => text.startsWith("Scene 1 beat")), `its beats went with it: ${movedWords}`);
+      const movedWords = await page.locator(".timeline-scene").nth(1).locator(".timeline-animation span").allInnerTexts();
+      assert.ok(movedWords.length >= 1 && movedWords.every((text) => text.startsWith("Scene 1 sentence")), `its animations went with it: ${movedWords}`);
       await context.close();
     });
   });

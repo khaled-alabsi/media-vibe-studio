@@ -49,8 +49,8 @@
       {"id": "html", "label": "HTML", "children": [{"id": "tags", "label": "tags"}]},
       {"id": "css", "label": "CSS", "children": [{"id": "layout", "label": "layout"}]},
       {"id": "js", "label": "JavaScript", "children": [{"id": "clicks", "label": "clicks"}]}]}},
-    "events": [{"beat": 1, "action": "show", "targets": ["web", "html", "css", "js"]},
-               {"beat": 2, "action": "show", "targets": ["tags", "layout", "clicks"]},
-               {"beat": 2, "action": "highlight", "targets": ["js"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["web", "html", "css", "js"]},
+               {"animation": 2, "action": "show", "targets": ["tags", "layout", "clicks"]},
+               {"animation": 2, "action": "highlight", "targets": ["js"]}]
   }
 }

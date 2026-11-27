@@ -1,5 +1,5 @@
 // The character kit: builds one of the hosts from its description (assets/hosts/characters/<name>.json) and poses
-// it at any time from a performance: body moves, feelings on the face, talking (by a beat, or by the loudness of the
+// it at any time from a performance: body moves, feelings on the face, talking (by an animation, or by the loudness of the
 // real voice), blinks, where it looks, head moves (nod, shake) and a hand raised to hold a hologram. The bodies and
 // moves are CC0 files under assets/hosts/; the head is the face kit's. Every pose is computed from the time alone, so
 // a frame can be asked for in any order.
@@ -366,7 +366,7 @@ function calculateFace(performance, time) {
 }
 
 function calculateVoiceTalk(performance, time, seed) {
-  // A mouth that follows the real voice: each `voice` segment holds the loudness of a spoken beat, from 0 (silent) to 1
+  // A mouth that follows the real voice: each `voice` segment holds the loudness of a spoken animation, from 0 (silent) to 1
   // (its loudest), sampled `rate` times a second from `start`. The mouth opens as far as the voice is loud, read
   // between two samples; the vowel shape changes every quarter second, chosen from the seed. Null outside every
   // segment, so a host who is not speaking keeps the feeling's own mouth.
@@ -388,7 +388,7 @@ function calculateVoiceTalk(performance, time, seed) {
 }
 
 function calculateTalk(performance, time, seed) {
-  // A talking mouth: a beat of syllables at the talk's rate; each syllable opens to a vowel shape, holds it, and closes
+  // A talking mouth: an animation of syllables at the talk's rate; each syllable opens to a vowel shape, holds it, and closes
   // to a consonant (fully for m, b, p, part way for the others). Which vowel and how far it closes come from the seed,
   // the same way every time. Returns how open the talk makes the mouth, and its stress (for brows and head).
   const voiceTalk = calculateVoiceTalk(performance, time, seed);

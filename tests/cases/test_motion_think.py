@@ -24,7 +24,7 @@ PERSON = {"width": 300, "height": 450, "y": 700}              # a person stands 
 WHITE = np.array([255, 255, 255], dtype=float)
 HEAD_TOP_ROW = 566                                            # the first row of the person's hair is 568: the picture is
 #                                                               drawn smaller than its 450 px box, so its top shows lower
-THOUGHT_SECONDS = 1.5                                        # inside the beat, after the bubble opened (0.3 s)
+THOUGHT_SECONDS = 1.5                                        # inside the animation, after the bubble opened (0.3 s)
 
 
 def _person(person_id: str,
@@ -36,11 +36,11 @@ def _spec(objects: list[dict],
           moves: list[dict]) -> dict:
     return {"template": "motion", "header": "Thinking",
             "web_data": {"background": {"color": "#202020"}, "objects": objects, "moves": moves},
-            "beats": [{"beat": 1, "events": [{"action": "show"}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show"}]}]}
 
 
 def _render(spec: dict):
-    scene_dir = _render_web_scene(spec=spec, beats=[{"index": 1, "start": 0.0, "end": 4.0}], duration=4.6)
+    scene_dir = _render_web_scene(spec=spec, animations=[{"index": 1, "start": 0.0, "end": 4.0}], duration=4.6)
     layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
 
     return scene_dir, layout
@@ -67,9 +67,9 @@ def test_a_thinking_person_gets_a_cloud_with_a_picture_and_circles_down_to_the_h
     # Defect: a motion scene had only a `say` speech bubble, so a person thinking to themselves ("no, I have an idea")
     # could not be drawn. Fix: the move kind `think` draws a cloud with two or three small circles trailing down to
     # the person's head, holding the move's `text`, its `src` picture, or both; it stays inside the frame, is
-    # registered like a `say` bubble (so it never covers another name), and fades after its beat's share.
+    # registered like a `say` bubble (so it never covers another name), and fades after its animation's share.
     check("think is one of a motion scene's move kinds", "think" in web_template_contract_service.MOVE_KINDS)
-    moves = [{"object": "thinker", "beat": 1, "kind": "think", "text": "An idea!", "src": "object:light bulb",
+    moves = [{"object": "thinker", "animation": 1, "kind": "think", "text": "An idea!", "src": "object:light bulb",
               "start": 0.1}]
     scene_dir, layout = _render(_spec(objects=[_person("thinker", 900)], moves=moves))
     report = scene_validator.validate_layout_file(scene_dir=scene_dir, min_text_px=24.0)
@@ -98,7 +98,7 @@ def test_a_thought_holds_only_words_or_only_a_picture_defect():
     # Defect: the same one as above; a `think` with only a `text` or only a `src` must still be drawn whole.
     # Fix: each part is optional.
     for name, extra in (("words only", {"text": "Hmm, no"}), ("picture only", {"src": "object:light bulb"})):
-        moves = [{"object": "thinker", "beat": 1, "kind": "think", "start": 0.1, **extra}]
+        moves = [{"object": "thinker", "animation": 1, "kind": "think", "start": 0.1, **extra}]
         scene_dir, layout = _render(_spec(objects=[_person("thinker", 900)], moves=moves))
         blobs = _white_blobs(_read_frame(scene_dir=scene_dir, second=THOUGHT_SECONDS), left=600, right=1200,
                              bottom=HEAD_TOP_ROW)
@@ -106,12 +106,12 @@ def test_a_thought_holds_only_words_or_only_a_picture_defect():
 
 
 def test_two_people_talking_each_get_their_own_bubble_and_none_overlaps_defect():
-    # Defect: no test showed that two people speaking in the same beat are given a bubble each; this one keeps the
+    # Defect: no test showed that two people speaking in the same animation are given a bubble each; this one keeps the
     # claim, and a thought beside a speech bubble must not overlap it either.
     # Fix: none needed for the speech bubbles; the test pins it, and the thought bubble is registered the same way.
-    moves = [{"object": "anna", "beat": 1, "kind": "say", "text": "Shall we begin?", "start": 0.05},
-             {"object": "ben", "beat": 1, "kind": "say", "text": "Yes, let us start", "start": 0.3},
-             {"object": "cleo", "beat": 1, "kind": "think", "text": "Not again", "start": 0.4}]
+    moves = [{"object": "anna", "animation": 1, "kind": "say", "text": "Shall we begin?", "start": 0.05},
+             {"object": "ben", "animation": 1, "kind": "say", "text": "Yes, let us start", "start": 0.3},
+             {"object": "cleo", "animation": 1, "kind": "think", "text": "Not again", "start": 0.4}]
     objects = [_person("anna", 450), _person("ben", 950), _person("cleo", 1450)]
     scene_dir, layout = _render(_spec(objects=objects, moves=moves))
     report = scene_validator.validate_layout_file(scene_dir=scene_dir, min_text_px=24.0)
@@ -135,16 +135,16 @@ def test_a_thought_or_a_speech_bubble_of_a_person_near_a_side_edge_stays_inside_
     for width, height in ((1920, 1080), (1080, 1920)):
         for side, x in (("left", 150), ("right", width - 150)):
             for kind in ("think", "say"):
-                move = {"object": "p", "beat": 1, "kind": kind, "text": long_words if kind == "say" else "An idea!",
+                move = {"object": "p", "animation": 1, "kind": kind, "text": long_words if kind == "say" else "An idea!",
                         "start": 0.1}
                 if kind == "think":
                     move["src"] = "object:light bulb"
                 spec = _spec(objects=[_person("p", x)], moves=[move])
                 if height > width:                                      # a tall scene asks for a picture of its place
                     spec["web_data"]["sceneries"] = [{"src": str(config.PLAYBOOK_ROOT / "assets" / "sceneries" /
-                                                                 "clear-sky.jpg"), "beat": 1}]
+                                                                 "clear-sky.jpg"), "animation": 1}]
                 scene_dir = _render_web_scene(spec=spec,
-                                              beats=[{"index": 1, "start": 0.0, "end": 4.0}], duration=4.6,
+                                              animations=[{"index": 1, "start": 0.0, "end": 4.0}], duration=4.6,
                                               resolution=(width, height))
                 layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
                 seen = [text["box"] for snapshot in layout.get("eventSnapshots", []) + layout["snapshots"]
@@ -163,12 +163,12 @@ def test_a_thought_too_wide_for_the_frame_lays_its_picture_above_its_words_and_w
     # A move's `text` is limited to 28 characters, so the long sentence is put into the compiled timeline, as a page
     # written by hand or by an older version of the program could hold it.
     sentence = "Maybe we should check the numbers again before we send the report to the whole team"
-    move = {"object": "p", "beat": 1, "kind": "think", "text": "An idea!", "src": "object:light bulb", "start": 0.1}
+    move = {"object": "p", "animation": 1, "kind": "think", "text": "An idea!", "src": "object:light bulb", "start": 0.1}
     spec = _spec(objects=[_person("p", 800)], moves=[move])
     spec["web_data"]["sceneries"] = [{"src": str(config.PLAYBOOK_ROOT / "assets" / "sceneries" / "clear-sky.jpg"),
-                                      "beat": 1}]
+                                      "animation": 1}]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-web", "duration": 4.6, "beats": [{"index": 1, "start": 0.0,
+        VisualSpec.model_validate(spec), {"slug": "s01-web", "duration": 4.6, "animations": [{"index": 1, "start": 0.0,
                                                                                          "end": 4.0}]}, (1080, 1920), 15)
     check("the short thought compiles", report.ok, str([finding.as_dict() for finding in report.findings]))
     timeline["data"]["moves"][0]["text"] = sentence

@@ -1,7 +1,7 @@
 // The usability critic's round 2 fixes, each checked in a real browser at 1280 px and on a 375 px phone with touch:
 // Fast preview and Full video wait for their own button, the tool picker says whether it adds a scene or changes the
 // tool, the Export dialog's Fast preview link opens it, a page problem is listed under Problems, a tool's text is short
-// and in words, the beat words box grows, the typed target and settings boxes are labelled and not doubled, faces are
+// and in words, the animation words box grows, the typed target and settings boxes are labelled and not doubled, faces are
 // named in words with a picture, the dialogs name no machine or folder, and kept pictures say what to do with them.
 // Screenshots go to temp/usability-fixes/.
 // Run: node --test --test-timeout=900000 studio/tests/usability_fixes.e2e.test.mjs
@@ -195,7 +195,7 @@ describe("the usability fixes", () => {
         assert.ok(shortText.length <= 130, `the tool's line has ${shortText.length} characters`);
         assert.ok(!shortText.includes("`"));
         assert.equal(await tool.getByRole("button", {name: "More"}).count(), 0, "no button for the models' long text");
-        const actions = section("Actions on each beat");
+        const actions = section("Actions on each animation");
         const helpList = await actions.locator(".short-text-body").allInnerTexts();
         assert.ok(helpList.length > 0, "the actions show their help");
         assert.deepEqual(helpList.filter((text) => text.includes("`") || text.length > 130), [], "every action help is short and quote-free");
@@ -208,16 +208,16 @@ describe("the usability fixes", () => {
         // action with no buttons, both boxes have a visible label, and the settings box leaves out the laser's way.
         await selectScene(2);
         await showPart("Tool");
-        const actions = section("Actions on each beat");
+        const actions = section("Actions on each animation");
         const first = actions.locator(".event").first();
         assert.ok(await first.getByRole("button", {name: "ich"}).count() > 0, "the write action offers its target buttons");
         assert.equal(await first.getByRole("textbox", {name: /^Targets/}).count(), 0, "a box typed beside the buttons is gone");
-        await first.getByLabel("Action 1 of beat 1", {exact: true}).selectOption("go");
+        await first.getByLabel("Action 1 of animation 1", {exact: true}).selectOption("go");
         const typed = first.getByRole("textbox", {name: "Targets, typed"});
         await typed.waitFor({timeout: SEEN_LIMIT_MS});
         assert.ok(await first.locator("label", {hasText: "Targets, typed"}).isVisible(), "the label is on the page");
-        await first.getByLabel("Action 1 of beat 1", {exact: true}).selectOption("point");
-        await first.getByLabel("Laser of action 1 of beat 1", {exact: true}).selectOption("circle");
+        await first.getByLabel("Action 1 of animation 1", {exact: true}).selectOption("point");
+        await first.getByLabel("Laser of action 1 of animation 1", {exact: true}).selectOption("circle");
         await first.locator(".disclosure-header", {hasText: "More settings"}).click();   // the settings box is folded until it is opened
         await first.locator("label", {hasText: "Other settings"}).waitFor({state: "visible", timeout: SEEN_LIMIT_MS});   // the section opens with a transition
         assert.ok(await first.locator("label", {hasText: "Other settings"}).isVisible(), "the settings box has a visible label");
@@ -225,12 +225,12 @@ describe("the usability fixes", () => {
         await shot("actions");
       });
 
-      test("the words of a beat show whole, the box growing with them (defect)", async () => {
+      test("the words of an animation show whole, the box growing with them (defect)", async () => {
         // Defect: the words box was two lines high with no way to see the rest of a sentence of 100 characters.
         // Fix: the box grows with its text, up to six lines.
         await selectScene(2);
         await showPart("Words");
-        const box = page.getByLabel("Words of beat 1");
+        const box = page.getByLabel("Words of animation 1");
         await box.fill(PHONE_WORDS);
         const fits = await box.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
         assert.ok(fits, "a sentence of 115 characters is shown whole");

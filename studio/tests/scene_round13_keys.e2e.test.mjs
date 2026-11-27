@@ -145,9 +145,9 @@ describe("the round 13 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const buttonTexts = (event) => targetButtons(event).evaluateAll((list) => list.map((button) => button.textContent));
@@ -247,12 +247,12 @@ describe("the round 13 tool fixes", () => {
         const walk = eventOf(3, 1);
         assert.deepEqual(await buttonTexts(walk), ["1 my-site/", "src/", "app.js", "2 public/", "3 index.html"], "walk: numbered in the order walked");
         assert.equal(await details.getByText(/is not directly below/).count(), 0, "a walk down the branches says nothing");
-        const longer = await changeAndSave((scene) => scene.beats[2].events[0].targets.length === 4, () => walk.getByRole("button", {name: "app.js", exact: true}).click());
-        assert.deepEqual(longer.beats[2].events[0].targets, ["site", "public", "index", "app"]);
+        const longer = await changeAndSave((scene) => scene.animations[2].events[0].targets.length === 4, () => walk.getByRole("button", {name: "app.js", exact: true}).click());
+        assert.deepEqual(longer.animations[2].events[0].targets, ["site", "public", "index", "app"]);
         const note = details.getByText("app.js is not directly below index.html, so the walk cannot go from one to the other.");
         await note.waitFor({timeout: SEEN_LIMIT_MS});
         await shot("tree-walk-broken");
-        await changeAndSave((scene) => scene.beats[2].events[0].targets.length === 3, () => walk.getByRole("button", {name: /app\.js/}).click());
+        await changeAndSave((scene) => scene.animations[2].events[0].targets.length === 3, () => walk.getByRole("button", {name: /app\.js/}).click());
         assert.equal(await details.getByText(/is not directly below/).count(), 0, "and the note goes with the step");
         await expectNoSidewaysOverflow(page, "the tree's actions");
       });
@@ -348,27 +348,27 @@ describe("the round 13 tool fixes", () => {
 
       test("a unit chart's grow names a thing from a list and a number of places, and a wrong name is found defect", async () => {
         // Defect: a grow was a typed line ("worry, 2"), and a typed "wory, 2" was never said to be wrong.
-        // Fix: a grow has a choice of the room's things and a box for the places, and a thing the room does not hold says so by its action and its beat.
+        // Fix: a grow has a choice of the room's things and a box for the places, and a thing the room does not hold says so by its action and its animation.
         const folder = await makeToolProject(page, `Unit grow ${size.name}`, "unit_chart");
         await openDrawn(folder);
         const grow = eventOf(3, 1);
         assert.equal(await grow.getByLabel("Targets, typed").count(), 0, "no typed line");
-        const thing = grow.getByRole("combobox", {name: "Thing of action 1 of beat 3", exact: true});
-        const places = grow.getByLabel("Places it takes of action 1 of beat 3", {exact: true});
+        const thing = grow.getByRole("combobox", {name: "Thing of action 1 of animation 3", exact: true});
+        const places = grow.getByLabel("Places it takes of action 1 of animation 3", {exact: true});
         assert.deepEqual(await optionTexts(thing), ["Umbrella", "Call back", "Gift", "Big worry"]);
         assert.equal(await thing.inputValue(), "worry");
         assert.equal(await places.inputValue(), "2");
-        const another = await changeAndSave((scene) => scene.beats[2].events[0].targets[0] === "umbrella", () => thing.selectOption("umbrella"));
-        assert.deepEqual(another.beats[2].events[0].targets, ["umbrella", 2]);
-        const wider = await changeAndSave((scene) => scene.beats[2].events[0].targets[1] === 3, () => places.fill("3"));
-        assert.deepEqual(wider.beats[2].events[0].targets, ["umbrella", 3]);
-        const typoFolder = await makeToolProject(page, `Unit typo ${size.name}`, "unit_chart", {edit: (scene) => { scene.beats[2].events[0].targets = ["wory", 2]; }});
+        const another = await changeAndSave((scene) => scene.animations[2].events[0].targets[0] === "umbrella", () => thing.selectOption("umbrella"));
+        assert.deepEqual(another.animations[2].events[0].targets, ["umbrella", 2]);
+        const wider = await changeAndSave((scene) => scene.animations[2].events[0].targets[1] === 3, () => places.fill("3"));
+        assert.deepEqual(wider.animations[2].events[0].targets, ["umbrella", 3]);
+        const typoFolder = await makeToolProject(page, `Unit typo ${size.name}`, "unit_chart", {edit: (scene) => { scene.animations[2].events[0].targets = ["wory", 2]; }});
         await openTool(typoFolder);
-        const typo = eventOf(3, 1).getByRole("combobox", {name: "Thing of action 1 of beat 3", exact: true});
+        const typo = eventOf(3, 1).getByRole("combobox", {name: "Thing of action 1 of animation 3", exact: true});
         assert.equal(await typo.inputValue(), "wory", "the wrong name stays shown");
         assert.equal(await typo.getAttribute("aria-invalid"), "true", "and is marked");
         await showPart("Scene");
-        await details.getByRole("list", {name: "Problems"}).getByText(`Action 1 of beat 3: Thing is "wory", which the content does not hold`).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.getByRole("list", {name: "Problems"}).getByText(`Action 1 of animation 3: Thing is "wory", which the content does not hold`).waitFor({timeout: SEEN_LIMIT_MS});
         await shot("unit-chart-grow");
         await expectNoSidewaysOverflow(page, "the unit chart's grow");
       });
@@ -409,16 +409,16 @@ describe("the round 13 tool fixes", () => {
         // Fix: the things exist only for a square (and go with their actions when it is a dot), and `caption` is offered only while the chart has one.
         const folder = await makeToolProject(page, `Unit room ${size.name}`, "unit_chart");
         await openDrawn(folder);
-        const firstAction = details.getByRole("combobox", {name: "Action 1 of beat 1", exact: true});
+        const firstAction = details.getByRole("combobox", {name: "Action 1 of animation 1", exact: true});
         assert.deepEqual(await optionTexts(firstAction), ["show", "fill", "highlight", "caption", "put", "grow", "take out"], "a room of squares has every action");
         const dot = await changeAndDraw((scene) => scene.data.icon === "dot", () => details.getByRole("combobox", {name: "Dots or squares", exact: true}).selectOption("dot"));
         assert.equal("items" in dot.scene.data, false, "a dot has no things in the room");
-        assert.equal(dot.scene.beats.some((beat) => beat.events.some((event) => ["put", "grow", "take_out"].includes(event.action))), false, "and none of their actions");
+        assert.equal(dot.scene.animations.some((animation) => animation.events.some((event) => ["put", "grow", "take_out"].includes(event.action))), false, "and none of their actions");
         assert.equal(dot.state, "drawn", "so the scene draws");
         assert.equal(await details.locator("legend", {hasText: "Things in the room"}).count(), 0, "the form does not offer them");
         assert.deepEqual(await optionTexts(firstAction), ["show", "fill", "highlight", "caption"]);
         const noCaption = await changeAndDraw((scene) => !("caption" in scene.data), () => details.getByRole("textbox", {name: "Caption of the chart", exact: true}).fill(""));
-        assert.equal(noCaption.scene.beats.some((beat) => beat.events.some((event) => event.action === "caption")), false, "a chart with no caption plays no caption");
+        assert.equal(noCaption.scene.animations.some((animation) => animation.events.some((event) => event.action === "caption")), false, "a chart with no caption plays no caption");
         assert.equal(noCaption.state, "drawn");
         assert.deepEqual(await optionTexts(firstAction), ["show", "fill", "highlight"], "and does not offer one");
         const square = await changeAndSave((scene) => scene.data.icon === "square", () => details.getByRole("combobox", {name: "Dots or squares", exact: true}).selectOption("square"));
@@ -440,7 +440,7 @@ describe("the round 13 tool fixes", () => {
         assert.equal(await put.getByRole("button", {name: /missing/}).count(), 0, "and no button");
         await showPart("Scene");
         const problems = details.getByRole("list", {name: "Problems"});
-        await problems.getByText("Beat 2: the action put names worry, which the content no longer holds").waitFor({timeout: SEEN_LIMIT_MS});
+        await problems.getByText("Animation 2: the action put names worry, which the content no longer holds").waitFor({timeout: SEEN_LIMIT_MS});
         const text = await problems.textContent();
         assert.match(text, /Targets, typed/, `the fix names the box: ${text}`);
         assert.doesNotMatch(text, /\(missing\)/, "and no button that is not there");
@@ -449,7 +449,7 @@ describe("the round 13 tool fixes", () => {
         await changeAndSave((scene) => scene.data.items.length === 1, () => details.getByRole("button", {name: "Add Things in the room", exact: true}).click());
         assert.equal(await put.getByRole("button", {name: "worry (missing)"}).count(), 1, "with a thing in the room the missing one is a button");
         await showPart("Scene");
-        await problems.getByText("Remove it in the Tool part, under Actions on each beat: tap worry (missing).").first().waitFor({timeout: SEEN_LIMIT_MS});
+        await problems.getByText("Remove it in the Tool part, under Actions on each animation: tap worry (missing).").first().waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the unit chart's problems");
       });
 
@@ -457,7 +457,7 @@ describe("the round 13 tool fixes", () => {
         // Defect: when the checker's finding and the page's own error were both shown, the two notes were drawn at the same spot over each other and
         // neither could be read.
         // Fix: the notes stack, one under the other.
-        const folder = await makeToolProject(page, `Unit notes ${size.name}`, "unit_chart", {edit: (scene) => { scene.beats[2].events[0].targets = ["worry", 9]; }});
+        const folder = await makeToolProject(page, `Unit notes ${size.name}`, "unit_chart", {edit: (scene) => { scene.animations[2].events[0].targets = ["worry", 9]; }});
         await openProject(page, folder);
         await showPanel("View");
         await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "failed", undefined, {timeout: DRAWN_LIMIT_MS});

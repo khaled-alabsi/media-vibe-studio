@@ -6,7 +6,6 @@ A critic that gives no answer reviews nothing: the video is joined as the scene 
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from PIL import Image
@@ -33,7 +32,7 @@ from utils import json_store_utils
 # answered nothing.
 FINAL_REVIEW_ROLE = "reviewer"
 FINAL_REVIEW_KIND = "final-review"                            # its message builder and answer schema
-STILL_LEAD_S = 0.15                                           # a still is cut this long before its beat ends
+STILL_LEAD_S = 0.15                                           # a still is cut this long before its animation ends
 FIRST_STILL_S = 1.0                                           # a scene's opening, once its first 0.8 s event has played
 CUTS_DIR_NAME = "cuts"                                        # inside the assembly's working folder
 # What one request shows, so a local model can read all of it. Pi with the 35B model in LM Studio (131072-token context)
@@ -56,7 +55,7 @@ MIDDLE_STILL_WIDTH_PX = 480
 MIDDLE_DIR_NAME = "middle"                                    # inside the cuts folder: each scene's middle still
 
 __all__ = ["review_cuts", "build_review_pictures", "choose_cut_numbers", "choose_middle_scenes", "build_cuts",
-           "build_ending", "build_scene_stills", "build_face_beats"]
+           "build_ending", "build_scene_stills", "build_face_animations"]
 
 
 def _build_cut_picture(before_still: Path,
@@ -114,20 +113,20 @@ def build_cuts(clips: list[dict],
     for number in shown_list:
         before, after = pair_list[number - 1]
         before_scene, after_scene = scene_dict[before["slug"]], scene_dict[after["slug"]]
-        last_beat, first_beat = before_scene["beats"][-1], after_scene["beats"][0]
-        before_second = max(0.0, last_beat["end"] - STILL_LEAD_S)
+        last_animation, first_animation = before_scene["animations"][-1], after_scene["animations"][0]
+        before_second = max(0.0, last_animation["end"] - STILL_LEAD_S)
         before_still = media_probe_service.extract_frames(Path(before["path"]), [before_second],
                                                           cut_dir / before["slug"], width=CUT_STILL_WIDTH_PX)[0]
-        # the scene's opening as the viewer sees it right after the cut: cut at its first beat's end, it showed a
+        # the scene's opening as the viewer sees it right after the cut: cut at its first animation's end, it showed a
         # search already finished, and the critic reported the scene opening on it
-        opening_s = min(first_beat["start"] + FIRST_STILL_S, first_beat["end"] - STILL_LEAD_S)
+        opening_s = min(first_animation["start"] + FIRST_STILL_S, first_animation["end"] - STILL_LEAD_S)
         after_second = max(0.0, opening_s)
         after_still = media_probe_service.extract_frames(Path(after["path"]), [after_second],
                                                          cut_dir / after["slug"], width=CUT_STILL_WIDTH_PX)[0]
         picture = _build_cut_picture(before_still=before_still, after_still=after_still,
                                      picture_path=cut_dir / f"cut-{number:03d}.png")
         cuts.append({"number": number, "before": before["slug"], "after": after["slug"],
-                     "before_text": last_beat["text"], "after_text": first_beat["text"],
+                     "before_text": last_animation["text"], "after_text": first_animation["text"],
                      "before_still": str(before_still), "after_still": str(after_still), "picture": str(picture),
                      "before_second": before_second, "after_second": after_second})
 
@@ -144,11 +143,11 @@ def build_ending(clips: list[dict],
     if not accepted:
         return None
     last = accepted[-1]
-    last_beat = next(scene for scene in timing["scenes"] if scene["slug"] == last["slug"])["beats"][-1]
-    second = max(0.0, last_beat["end"] - STILL_LEAD_S)
+    last_animation = next(scene for scene in timing["scenes"] if scene["slug"] == last["slug"])["animations"][-1]
+    second = max(0.0, last_animation["end"] - STILL_LEAD_S)
     still = media_probe_service.extract_frames(Path(last["path"]), [second], cut_dir / f"{last['slug']}-end")[0]
 
-    return {"slug": last["slug"], "text": last_beat["text"], "still": str(still), "second": second}
+    return {"slug": last["slug"], "text": last_animation["text"], "still": str(still), "second": second}
 
 
 def build_scene_stills(clips: list[dict],
@@ -160,7 +159,7 @@ def build_scene_stills(clips: list[dict],
     scene_dict = {scene["slug"]: scene for scene in timing["scenes"]}
     scene_still_list = []
     for clip in [clip for clip in clips if not clip["isFallback"] and clip["slug"] in slug_list]:
-        middle_s = round(scene_dict[clip["slug"]]["beats"][-1]["end"] / 2, 2)
+        middle_s = round(scene_dict[clip["slug"]]["animations"][-1]["end"] / 2, 2)
         path = media_probe_service.extract_frames(Path(clip["path"]), [middle_s],
                                                   cut_dir / MIDDLE_DIR_NAME / clip["slug"],
                                                   width=MIDDLE_STILL_WIDTH_PX)[0]
@@ -182,7 +181,7 @@ def build_review_pictures(clips: list[dict],
         return {"cuts": [], "cut_total": 0, "ending": None, "scene_stills": []}
     number_list = choose_cut_numbers(cut_total=cut_total, slot_count=PICTURE_BUDGET - ENDING_PICTURES)
     accepted_slug_set = {clip["slug"] for clip in accepted}
-    scene_length_dict = {scene["slug"]: scene["beats"][-1]["end"] for scene in timing["scenes"]
+    scene_length_dict = {scene["slug"]: scene["animations"][-1]["end"] for scene in timing["scenes"]
                          if scene["slug"] in accepted_slug_set}
     middle_list = choose_middle_scenes(length_dict=scene_length_dict,
                                        count=PICTURE_BUDGET - ENDING_PICTURES - len(number_list))
@@ -193,20 +192,20 @@ def build_review_pictures(clips: list[dict],
             "scene_stills": build_scene_stills(clips=clips, timing=timing, cut_dir=cut_dir, slug_list=middle_list)}
 
 
-def build_face_beats(clips: list[dict],
+def build_face_animations(clips: list[dict],
                      timing: dict,
                      direction: dict,
                      faces: VideoFaceSpec) -> dict[str, list[dict]]:
-    """Give me, for each accepted scene of a tall video, the beats a face will fill after this review (the director's
+    """Give me, for each accepted scene of a tall video, the animations a face will fill after this review (the director's
     `full`, `split` and `swipe-` layouts, as the assembly will really draw them), by the scene's slug. A scene that
-    shows the presenter has her face to give a beat (when the run asks for her), and a scene that shows characters has
+    shows the presenter has her face to give an animation (when the run asks for her), and a scene that shows characters has
     the face of each one who speaks in it (`faces`). A wide video has none."""
 
     if not faces.is_tall:
         return {}
     direction_scene_dict = {scene["id"]: scene for scene in direction.get("scenes") or []}
     scene_dict = {scene["slug"]: scene for scene in timing["scenes"]}
-    face_beats = {}
+    face_animations = {}
     for clip in [clip for clip in clips if not clip["isFallback"]]:
         slug = clip["slug"]
         direction_scene = direction_scene_dict.get(slug, {})
@@ -215,13 +214,13 @@ def build_face_beats(clips: list[dict],
         face_speaker_list = live_layout_service.find_face_speakers(
             template=direction_scene.get("template") or "", is_tall=faces.is_tall, has_presenter=bool(faces.presenter),
             character_id_list=[character["id"] for character in speaking_list])
-        face_beat_list = live_layout_service.build_face_beat_list(scene_timing=scene_dict[slug],
+        face_animation_list = live_layout_service.build_face_animation_list(scene_timing=scene_dict[slug],
                                                                   shot_list=direction_scene.get("shots") or [],
                                                                   face_speaker_list=face_speaker_list)
-        if face_beat_list:
-            face_beats[slug] = face_beat_list
+        if face_animation_list:
+            face_animations[slug] = face_animation_list
 
-    return face_beats
+    return face_animations
 
 
 def review_cuts(ctx: RunContext,
@@ -241,7 +240,7 @@ def review_cuts(ctx: RunContext,
     character_list = [character for character in script.get("characters") or [] if character.get("face")]
     presenter = presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input)
     direction_file = ctx.paths.output_root / output_contract.DIRECTION_FILE
-    direction = json.loads(direction_file.read_text(encoding="utf-8")) if direction_file.is_file() else {}
+    direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
     # faces are made and laid over the scenes only in a narrated tall video
     is_faced = (run_input["outputKind"] == output_kind.VIDEO
                 and video_format_service.read_format(run_input) == video_format.SHORTS)
@@ -250,7 +249,7 @@ def review_cuts(ctx: RunContext,
                              inputs={"cuts": pictures["cuts"], "cut_total": pictures["cut_total"],
                                      "ending": pictures["ending"], "characters": character_list,
                                      "scene_stills": pictures["scene_stills"],
-                                     "face_beats": build_face_beats(clips=clips, timing=timing, direction=direction,
+                                     "face_animations": build_face_animations(clips=clips, timing=timing, direction=direction,
                                                                     faces=VideoFaceSpec(presenter=presenter,
                                                                                      character_list=character_list,
                                                                                      is_tall=is_faced)),

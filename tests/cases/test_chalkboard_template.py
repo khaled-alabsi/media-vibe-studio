@@ -22,18 +22,18 @@ from services import web_template_contract_service
 
 CONTRACT = json.loads((config.WEB_TEMPLATES_DIR / "chalkboard.contract.json").read_text(encoding="utf-8"))
 FORMATS = {"tall": (1080, 1920), "wide": (1920, 1080), "square": (1080, 1080)}
-BEAT_S = 3.0
+ANIMATION_S = 3.0
 MIN_WORD_PX = 44.0                                            # a word on a phone is at least this high on the screen
 RATE = 24000
 
 
 def _build_spec(data: dict,
                 events: list[dict]) -> dict:
-    beat_list = [{"beat": beat, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                           for event in events if event["beat"] == beat]}
-                 for beat in sorted({event["beat"] for event in events})]
+    animation_list = [{"animation": animation, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                           for event in events if event["animation"] == animation]}
+                 for animation in sorted({event["animation"] for event in events})]
 
-    return {"template": "chalkboard", "header": "Personalpronomen", "web_data": data, "beats": beat_list}
+    return {"template": "chalkboard", "header": "Personalpronomen", "web_data": data, "animations": animation_list}
 
 
 CHARACTER_FACES = {"faces": [{"id": "finn", "face": "young-man-finn", "left": 140, "top": 410, "right": 520, "bottom": 790},
@@ -47,10 +47,10 @@ def _render(spec: dict,
             extra: dict | None = None) -> tuple[dict, Path]:
     """Render `spec` in a format and give me the layout report and the scene's folder."""
 
-    beat_count = len(spec["beats"])
-    beats = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number} for number in range(1, beat_count + 1)]
+    animation_count = len(spec["animations"])
+    animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in range(1, animation_count + 1)]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s01-chalk", "beats": beats, "duration": BEAT_S * beat_count + 0.5},
+        VisualSpec.model_validate(spec), {"slug": "s01-chalk", "animations": animations, "duration": ANIMATION_S * animation_count + 0.5},
         FORMATS[format_name], 30)
     assert report.ok, report.render_summary()
     timeline["videoSeed"] = "test-video"
@@ -69,10 +69,10 @@ def test_the_chalkboard_contract_accepts_its_example_and_refuses_a_cell_that_is_
     example = CONTRACT["example"]
     report = _check(example["data"], example["events"])
     harness.check("the contract's own example passes its checks", report.ok, report.render_summary())
-    broken = _check(example["data"], [{"beat": 1, "action": "write", "targets": ["nobody"]}])
+    broken = _check(example["data"], [{"animation": 1, "action": "write", "targets": ["nobody"]}])
     harness.check("a `write` of a cell the data lacks is refused", "EVENT_TARGET_UNKNOWN" in harness.codes(broken),
                   broken.render_summary())
-    arrow = _check(example["data"], [{"beat": 1, "action": "arrow", "targets": ["ich->wir"]}])
+    arrow = _check(example["data"], [{"animation": 1, "action": "arrow", "targets": ["ich->wir"]}])
     harness.check("an arrow is named from->to", arrow.ok, arrow.render_summary())
 
 
@@ -119,7 +119,7 @@ MIN_TAUGHT_WORD_PX = 90.0                                     # a taught word in
 
 
 def test_a_full_board_shrinks_its_sentences_and_gaps_first_and_a_taught_word_stays_the_largest_text():
-    events = [{"beat": 1, "action": "write", "targets": ["wir"]}, {"beat": 2, "action": "write", "targets": ["s2"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["wir"]}, {"animation": 2, "action": "write", "targets": ["s2"]}]
     layout, _ = _render(_build_spec(FULL_BOARD_DATA, events), "tall")
     texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
     words = {name: text["screenLineHeightPx"] for name, text in texts.items() if name.startswith("cell:")}
@@ -165,7 +165,7 @@ def _crossings(texts: dict) -> list:
 def test_four_stages_with_two_or_three_sentences_fit_the_board_with_nothing_laid_on_another_item():
     three = {**FOUR_STAGE_DATA, "sentences": FOUR_STAGE_DATA["sentences"] + [{"id": "practice", "text": "___ lernen Deutsch", "underline": "white"}]}
     for name, data in (("two sentences", FOUR_STAGE_DATA), ("three sentences", three)):
-        events = [{"beat": 1, "action": "write", "targets": ["er", "sie", "es"]}, {"beat": 2, "action": "mark", "targets": ["ihr"]}]
+        events = [{"animation": 1, "action": "write", "targets": ["er", "sie", "es"]}, {"animation": 2, "action": "mark", "targets": ["ihr"]}]
         layout, _ = _render(_build_spec(data, events), "tall")
         texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
         harness.check(f"{name}: no two words overlap", not _crossings(texts), str(_crossings(texts)))
@@ -185,7 +185,7 @@ def test_under_the_faces_of_two_characters_the_board_puts_stages_side_by_side_an
     for count in (2, 3):
         sentences = FOUR_STAGE_DATA["sentences"] + [{"id": "practice", "text": "___ lernen Deutsch", "underline": "white"}][:count - 2]
         data = {**FOUR_STAGE_DATA, "sentences": sentences}
-        events = [{"beat": 1, "action": "write", "targets": ["er", "sie", "es"]}, {"beat": 2, "action": "mark", "targets": ["es"]}]
+        events = [{"animation": 1, "action": "write", "targets": ["er", "sie", "es"]}, {"animation": 2, "action": "mark", "targets": ["es"]}]
         layout, _ = _render(_build_spec(data, events), "tall", faces=True)
         texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
         under = {key: text for key, text in texts.items() if key != "title"}
@@ -233,7 +233,7 @@ def test_a_mark_never_crosses_another_word_a_meaning_or_another_mark_in_a_packed
            "cells": [{"id": "er", "text": "er", "note": "he", "stage": 1}, {"id": "sie", "text": "sie", "note": "she", "stage": 1},
                      {"id": "es", "text": "es", "note": "it", "stage": 1}]}
     ids = ["er", "sie", "es"]
-    events = [{"beat": 1, "action": "write", "targets": ids}, {"beat": 2, "action": "mark", "targets": ids}]
+    events = [{"animation": 1, "action": "write", "targets": ids}, {"animation": 2, "action": "mark", "targets": ids}]
     layout, _ = _render(_build_spec(row, events), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     harness.check("a row of three words: every mark was written", all("mark:" + name in boxes for name in ids), str(list(boxes)))
@@ -241,7 +241,7 @@ def test_a_mark_never_crosses_another_word_a_meaning_or_another_mark_in_a_packed
                   str(_mark_crossings(boxes, ids)))
     full = {**FOUR_STAGE_DATA, "sentences": FOUR_STAGE_DATA["sentences"] + [{"id": "practice", "text": "___ lernen Deutsch", "underline": "white"}]}
     ids = [cell["id"] for cell in full["cells"]]
-    events = [{"beat": 1, "action": "write", "targets": ids}, {"beat": 2, "action": "mark", "targets": ids}]
+    events = [{"animation": 1, "action": "write", "targets": ids}, {"animation": 2, "action": "mark", "targets": ids}]
     layout, _ = _render(_build_spec(full, events), "tall", faces=True)
     boxes = _owner_boxes(layout["penStrokes"])
     harness.check("all eight words marked under the faces: no mark crosses another word, meaning or mark",
@@ -261,7 +261,7 @@ MATRIX_SUM_DATA = {"title_written": True, "underline": "yellow",
 
 def test_two_sums_in_a_row_keep_a_clear_gap_and_a_formulas_mark_never_crosses_it():
     ids = [cell["id"] for cell in MATRIX_SUM_DATA["cells"]]
-    events = [{"beat": 1, "action": "write", "targets": ids}, {"beat": 2, "action": "mark", "targets": ["a_sum"]}]
+    events = [{"animation": 1, "action": "write", "targets": ids}, {"animation": 2, "action": "mark", "targets": ["a_sum"]}]
     layout, _ = _render(_build_spec(MATRIX_SUM_DATA, events), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     for left, right in (("a_tl", "a_tr"), ("a_bl", "a_br")):
@@ -279,7 +279,7 @@ def test_a_times_sign_is_drawn_as_a_small_cross_never_as_the_letter_x():
     # Defect: the board's handwriting drew "\\times" as an x as tall as the digits; a reviewer read "3 x 2 = 6" as
     # the letter x. Fix: the sign is two short crossing strokes on the formula's middle line, smaller than a digit.
     data = {"title_written": True, "cells": [{"id": "t_mul", "math": "3 \\times 2 = 6", "stage": 1}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["t_mul"]}]), "tall")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["t_mul"]}]), "tall")
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:t_mul"]
     lines = [stroke for stroke in strokes if stroke["kind"] == "line"]
     harness.check("the times sign is two crossing strokes", len(lines) == 2, str([(s["kind"], s["box"]) for s in strokes]))
@@ -301,7 +301,7 @@ def test_every_maths_sign_the_board_takes_is_drawn_in_chalk_defect():
     # sign is drawn as chalk strokes, a sum's and a limit's bounds stand above and below it, a root takes its index.
     data = {"title_written": True,
             "cells": [{"id": cell_id, "math": math, "stage": 1 + index // 2} for index, (cell_id, (math, _)) in enumerate(SIGN_CELLS.items())]}
-    events = [{"beat": 1 + index // 2, "action": "write", "targets": [cell_id]} for index, cell_id in enumerate(SIGN_CELLS)]
+    events = [{"animation": 1 + index // 2, "action": "write", "targets": [cell_id]} for index, cell_id in enumerate(SIGN_CELLS)]
     report = _check(data, events)
     harness.check("a board of every sign passes its checks", report.ok, report.render_summary())
     layout, _ = _render(_build_spec(data, events), "tall")
@@ -324,7 +324,7 @@ def test_a_roots_bar_stands_clear_above_a_tall_digit_defect():
     # above the line, while the pen font's 9 reaches 0.80, a b 0.86 and an i's dot 0.90. Fix: a text is as tall as
     # its tallest glyph, so a root's bar, a bound and a fraction's bar keep their gap over a 9 or a b.
     data = {"title_written": True, "cells": [{"id": "r9", "math": "\\sqrt{9} = 3", "stage": 1}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["r9"]}]), "tall")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["r9"]}]), "tall")
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:r9"]
     sign = min((stroke for stroke in strokes if stroke["kind"] == "line"), key=lambda stroke: stroke["box"][1], default=None)
     nine = min((stroke for stroke in strokes if stroke["kind"] != "line"), key=lambda stroke: stroke["box"][0], default=None)
@@ -342,8 +342,8 @@ def test_a_long_worked_line_never_shrinks_the_sum_sign_above_it_defect():
     data = {"title_written": True, "cells": [{"id": "sum", "math": "\\sum_{i=1}^{4} i", "stage": 1},
                                              {"id": "adds", "math": "= 1 + 2 + 3 + 4", "stage": 2},
                                              {"id": "total", "math": "= 10", "stage": 3}]}
-    events = [{"beat": 1, "action": "write", "targets": ["sum"]}, {"beat": 2, "action": "write", "targets": ["adds"]},
-              {"beat": 3, "action": "write", "targets": ["total"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["sum"]}, {"animation": 2, "action": "write", "targets": ["adds"]},
+              {"animation": 3, "action": "write", "targets": ["total"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     # the sigma is four straight strokes that start at its left edge; the `1` of `i=1` is straight strokes too, further right
     lines = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:sum" and stroke["kind"] == "line"]
@@ -361,8 +361,8 @@ def test_a_ring_round_a_formula_holds_its_bounds_defect():
     # formula's bounds stand in those corners. Fix: a ring round a formula holds its box's corners.
     data = {"title_written": True, "cells": [{"id": "sum", "math": "\\sum_{i=1}^{4} i", "mark": "yellow", "stage": 1},
                                              {"id": "adds", "math": "= 1 + 2 + 3 + 4", "stage": 2}]}
-    events = [{"beat": 1, "action": "write", "targets": ["sum"]}, {"beat": 2, "action": "mark", "targets": ["sum"]},
-              {"beat": 3, "action": "write", "targets": ["adds"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["sum"]}, {"animation": 2, "action": "mark", "targets": ["sum"]},
+              {"animation": 3, "action": "write", "targets": ["adds"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     ring, cell = boxes.get("mark:sum"), boxes.get("cell:sum")
@@ -383,7 +383,7 @@ def test_a_circle_round_a_matrix_holds_its_brackets_defect():
     # holds the formula's box corners (about 1.42 times its width and height).
     sum_matrix = "\\begin{pmatrix} 6 & 8 \\\\ 10 & 12 \\end{pmatrix}"
     data = {"cells": [{"id": "sum", "math": sum_matrix, "note": "A + B", "frame": "circle", "colour": "yellow", "stage": 1}]}
-    events = [{"beat": 1, "action": "write", "targets": ["sum"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["sum"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     frame, cell = boxes.get("frame:sum"), boxes.get("cell:sum")
@@ -402,7 +402,7 @@ def test_a_comma_after_a_fraction_stands_at_its_foot_defect():
     # Defect: in `1/10, 1/100` the comma stood on the row's line, beside the top of the fraction's bottom number, and
     # read as a prime (`10'`). Fix: a comma after a fraction is written at the fraction's foot.
     data = {"title_written": True, "cells": [{"id": "vals", "math": "\\frac{1}{10}, \\frac{1}{100}", "stage": 1}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["vals"]}]), "tall")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["vals"]}]), "tall")
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:vals"]
     # a fraction's bar is a flat line; the pen draws the digit 1 as lines too, so a bar is told apart by its shape
     bars = sorted((stroke for stroke in strokes if stroke["kind"] == "line"
@@ -433,7 +433,7 @@ def test_every_sign_of_calculus_sets_logic_and_greek_is_drawn_in_chalk_never_spe
     # as chalk strokes, so a cell of only signs holds no written letters at all.
     data = {"title_written": True,                                      # a board holds 4 stages: the last two cells share one
             "cells": [{"id": cell_id, "math": math, "stage": min(4, 1 + index)} for index, (cell_id, math) in enumerate(HARD_SIGN_CELLS.items())]}
-    events = [{"beat": 1 + index, "action": "write", "targets": [cell_id]} for index, cell_id in enumerate(HARD_SIGN_CELLS)]
+    events = [{"animation": 1 + index, "action": "write", "targets": [cell_id]} for index, cell_id in enumerate(HARD_SIGN_CELLS)]
     layout, _ = _render(_build_spec(data, events), "tall")
     for cell_id, math in HARD_SIGN_CELLS.items():
         strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == f"cell:{cell_id}"]
@@ -449,8 +449,8 @@ def test_a_bracket_after_left_is_as_tall_as_the_fraction_it_holds_defect():
     data = {"title_written": True, "cells": [{"id": "lim", "math": r"\left(1 + \frac{1}{n}\right)^{n}", "stage": 1},
                                              {"id": "det", "math": r"\begin{vmatrix} a & b \\ c & d \end{vmatrix}", "stage": 2},
                                              {"id": "cases", "math": r"\begin{cases} x & x \ge 0 \\ -x & x < 0 \end{cases}", "stage": 3}]}
-    events = [{"beat": 1, "action": "write", "targets": ["lim"]}, {"beat": 2, "action": "write", "targets": ["det"]},
-              {"beat": 3, "action": "write", "targets": ["cases"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["lim"]}, {"animation": 2, "action": "write", "targets": ["det"]},
+              {"animation": 3, "action": "write", "targets": ["cases"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:lim"]
     flat = [stroke for stroke in strokes if stroke["kind"] == "line" and stroke["box"][2] - stroke["box"][0] > 3 * (stroke["box"][3] - stroke["box"][1])]
@@ -479,7 +479,7 @@ def test_a_plot_draws_its_axes_points_lines_and_cluster_rings_in_their_chalk_def
             "lines": [{"through": ["A", "B"], "colour": "pink"}], "clusters": [{"group": "g", "colour": "yellow"}]}
     space = {"axes": "3d", "points": [{"at": [2, 3, 4], "name": "P"}], "lines": [{"through": [[0, 0, 0], "P"], "arrow": True}]}
     data = {"title_written": True, "cells": [{"id": "plot", "plot": plot, "stage": 1}, {"id": "space", "plot": space, "stage": 2}]}
-    events = [{"beat": 1, "action": "write", "targets": ["plot"]}, {"beat": 2, "action": "write", "targets": ["space"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["plot"]}, {"animation": 2, "action": "write", "targets": ["space"]}]
     report = _check(data, events)
     harness.check("a board with a plot passes its checks", report.ok, report.render_summary())
     layout, _ = _render(_build_spec(data, events), "tall")
@@ -504,7 +504,7 @@ def test_a_plane_alone_in_its_stage_fills_most_of_a_tall_board_s_width_defect():
             "lines": [{"through": [[0, 0], [4, 3]], "arrow": True, "colour": "green"}]}
     data = {"title_written": True, "cells": [{"id": "pl", "plot": plot, "stage": 1},
                                              {"id": "s", "text": "across: 3 + 1 = 4", "stage": 2}]}
-    events = [{"beat": 1, "action": "write", "targets": ["pl", "s"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["pl", "s"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     box = _owner_boxes(layout["penStrokes"])["cell:pl"]
     harness.check("the plane stands at least 700 px wide on a 1080 px wide board", box[2] - box[0] >= 700, str(box))
@@ -517,32 +517,32 @@ def test_a_number_line_writes_its_zero_so_an_arrow_from_zero_starts_on_a_mark_de
     with_zero = {"axes": "1d", "x": [-0.5, 6], "ticks": True, "labels": [""]}
     without = {"axes": "1d", "x": [0.5, 6], "ticks": True, "labels": [""]}
     data = {"title_written": True, "cells": [{"id": "a", "plot": with_zero, "stage": 1}, {"id": "b", "plot": without, "stage": 2}]}
-    events = [{"beat": 1, "action": "write", "targets": ["a"]}, {"beat": 2, "action": "write", "targets": ["b"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["a"]}, {"animation": 2, "action": "write", "targets": ["b"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     counts = {owner: sum(1 for stroke in layout["penStrokes"] if stroke["owner"] == owner) for owner in ("cell:a", "cell:b")}
     # the same marks 1 to 5 on both lines; the line holding 0 adds a mark and the number 0
     harness.check("the number line holding 0 draws a mark and a number at 0", counts["cell:a"] >= counts["cell:b"] + 2, str(counts))
 
 
-def test_a_ready_made_chart_is_drawn_one_step_a_beat_while_the_voice_explains_it_defect():
-    # Defect: a diagram was drawn whole in one beat, and the worker had to place every axis, bar and label itself; the
+def test_a_ready_made_chart_is_drawn_one_step_an_animation_while_the_voice_explains_it_defect():
+    # Defect: a diagram was drawn whole in one animation, and the worker had to place every axis, bar and label itself; the
     # owner: "I don't want it to be all drawn at once ... some pre-configured diagrams that take some argument". Fix: a
     # cell's `chart` names a kind and its numbers; the cell's id writes its first step and `<id>:2`, `<id>:3` the next.
     data = {"title_written": True, "cells": [{"id": "sales", "stage": 1,
                                               "chart": {"kind": "bar_chart", "names": ["Jan", "Feb"], "values": [3, 5]}},
                                              {"id": "word", "stage": 2, "text": "sales"}]}
-    events = [{"beat": 1, "action": "write", "targets": ["sales"]}, {"beat": 2, "action": "write", "targets": ["sales:2"]},
-              {"beat": 3, "action": "write", "targets": ["sales:3"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["sales"]}, {"animation": 2, "action": "write", "targets": ["sales:2"]},
+              {"animation": 3, "action": "write", "targets": ["sales:3"]}]
     report = _check(data, events)
     harness.check("a chart's steps are known targets", report.ok, report.render_summary())
-    wrong = _check(data, [{"beat": 1, "action": "write", "targets": ["word:2"]}])
+    wrong = _check(data, [{"animation": 1, "action": "write", "targets": ["word:2"]}])
     harness.check("a step of a cell with no drawing is refused", "EVENT_TARGET_UNKNOWN" in harness.codes(wrong), wrong.render_summary())
     layout, _ = _render(_build_spec(data, events), "tall")
     starts = {}
     for stroke in layout["penStrokes"]:
         starts.setdefault(stroke["owner"], stroke["begin"])
-    for beat, owner in enumerate(("cell:sales", "cell:sales:2", "cell:sales:3"), start=1):
-        harness.check(f"{owner} is drawn from beat {beat} on", owner in starts and starts[owner] >= BEAT_S * (beat - 1) - 0.01,
+    for animation, owner in enumerate(("cell:sales", "cell:sales:2", "cell:sales:3"), start=1):
+        harness.check(f"{owner} is drawn from animation {animation} on", owner in starts and starts[owner] >= ANIMATION_S * (animation - 1) - 0.01,
                       str(starts))
     bars = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:sales:3"]
     harness.check("the second bar is drawn in its own step, with its name and value", len(bars) >= 3, f"{len(bars)} strokes")
@@ -561,7 +561,7 @@ MATRIX_PRODUCT_DATA = {"title_written": True, "underline": "yellow",
 
 def test_two_long_sums_of_one_stage_are_written_one_under_the_other_so_the_matrices_stay_large():
     ids = [cell["id"] for cell in MATRIX_PRODUCT_DATA["cells"]]
-    layout, _ = _render(_build_spec(MATRIX_PRODUCT_DATA, [{"beat": 1, "action": "write", "targets": ids}]), "tall")
+    layout, _ = _render(_build_spec(MATRIX_PRODUCT_DATA, [{"animation": 1, "action": "write", "targets": ids}]), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     matrix_high = boxes["cell:m_a"][3] - boxes["cell:m_a"][1]
     harness.check("the first matrix is written large enough to read on a phone", matrix_high >= 150, f"{matrix_high:.0f} px high")
@@ -587,8 +587,8 @@ def test_slow_arrows_show_which_row_and_which_column_a_product_entry_takes():
               {"from": "m_tl", "to": "m_prod:entry 1 1"}]
     data = {**MATRIX_PRODUCT_DATA, "title_written": False, "arrows": arrows}
     names = [f"{arrow['from']}->{arrow['to']}" for arrow in arrows]
-    # the formulas are on the board from an earlier scene; this scene draws only the arrows, one a beat
-    events = [{"beat": index + 1, "action": "arrow", "targets": [name]} for index, name in enumerate(names)]
+    # the formulas are on the board from an earlier scene; this scene draws only the arrows, one an animation
+    events = [{"animation": index + 1, "action": "arrow", "targets": [name]} for index, name in enumerate(names)]
     report = _check(data, events)
     harness.check("arrows to a row, a column and an entry pass the contract", report.ok, report.render_summary())
     layout, _ = _render(_build_spec(data, events), "tall")
@@ -613,7 +613,7 @@ def test_slow_arrows_show_which_row_and_which_column_a_product_entry_takes():
     def pixels_a_second(stroke: dict) -> float:
         return stroke["length"] / (stroke["end"] - stroke["begin"])
 
-    # the two sweeps fit their beats at the slow pace; a long arrow may be sped up to finish inside its 3 s beat
+    # the two sweeps fit their animations at the slow pace; a long arrow may be sped up to finish inside its 3 s animation
     fast = [round(pixels_a_second(shafts[name])) for name in names[:2] if pixels_a_second(shafts[name]) > 400]
     harness.check("the row and column arrows are drawn slowly, under 400 px a second (a plain line takes at least 490)", not fast, str(fast))
 
@@ -628,7 +628,7 @@ def test_an_arrow_to_a_lower_entry_goes_round_the_upper_one_and_reaches_it():
         {"id": "c", "math": "\\begin{bmatrix} 4 \\\\ 3 \\end{bmatrix}", "stage": 1}],
         "arrows": [{"from": "a:entry 2 1", "to": "b:entry 2 1"}]}
     name = "a:entry 2 1->b:entry 2 1"
-    events = [{"beat": 1, "action": "arrow", "targets": [name]}]
+    events = [{"animation": 1, "action": "arrow", "targets": [name]}]
     report = _check(data, events)
     harness.check("an arrow between two entries passes the contract", report.ok, report.render_summary())
     layout, _ = _render(_build_spec(data, events), "tall")
@@ -648,7 +648,7 @@ def test_a_note_stands_nearer_its_own_formula_than_the_next_row():
         {"id": "l2", "math": "(3,1)+(1,2)=(4,3)", "note": "plane", "stage": 2},
         {"id": "l3", "math": "(3,2,3)", "note": "space", "stage": 3},
         {"id": "M", "math": "\\begin{bmatrix} 6 & 8 \\\\ 10 & 12 \\end{bmatrix}", "stage": 4}]}
-    events = [{"beat": 1, "action": "write", "targets": [cell["id"] for cell in data["cells"]]}]
+    events = [{"animation": 1, "action": "write", "targets": [cell["id"] for cell in data["cells"]]}]
     layout, _ = _render(_build_spec(data, events), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     far = []
@@ -663,10 +663,10 @@ def test_a_note_stands_nearer_its_own_formula_than_the_next_row():
 def test_an_earlier_scenes_arrows_stay_on_the_board_in_the_next_scenes():
     # Defect: the rings and arrows of the adding scene vanished at the cut to the next scene, whose spec did not give
     # them again. Fix: the lesson's board carries every earlier arrow into each later scene, drawn from the first frame.
-    first = {"slug": "s01", "beats": [], "web_data": {"cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1},
+    first = {"slug": "s01", "animations": [], "web_data": {"cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1},
                                                                   {"id": "sum", "math": "1 + 5 = 6", "stage": 2}],
                                                         "arrows": [{"from": "a:entry 1 1", "to": "sum"}]}}
-    second = {"slug": "s02", "beats": [], "web_data": {"cells": [{"id": "k", "math": "3", "stage": 3}]}}
+    second = {"slug": "s02", "animations": [], "web_data": {"cells": [{"id": "k", "math": "3", "stage": 3}]}}
     boards = chalkboard_lesson_service.build_lesson_boards([first, second])
     harness.check("the second scene carries the first scene's arrow", boards["s02"]["arrows"] == first["web_data"]["arrows"], str(boards["s02"]))
     harness.check("a scene never carries its own arrows twice", boards["s01"]["arrows"] == [], str(boards["s01"]))
@@ -676,20 +676,20 @@ def test_an_erased_band_leaves_the_board_and_is_not_carried_into_the_next_scene(
     # Defect: by the product's fourth sum every row and column was banded, so the bands no longer showed which pair
     # that sum multiplies. Fix: an `erase` event wipes an arrow off the board, and the next scene does not bring it back.
     arrows = [{"from": "a:row 1", "to": "a:row 1"}, {"from": "a:row 2", "to": "a:row 2"}]
-    first = {"slug": "s01", "beats": [{"events": [{"action": "erase", "targets": ["a:row 1->a:row 1"]}]}],
+    first = {"slug": "s01", "animations": [{"events": [{"action": "erase", "targets": ["a:row 1->a:row 1"]}]}],
              "web_data": {"cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1}], "arrows": arrows}}
-    second = {"slug": "s02", "beats": [], "web_data": {"cells": [{"id": "k", "math": "3", "stage": 2}]}}
+    second = {"slug": "s02", "animations": [], "web_data": {"cells": [{"id": "k", "math": "3", "stage": 2}]}}
     boards = chalkboard_lesson_service.build_lesson_boards([first, second])
     harness.check("the erased band is not carried on", boards["s02"]["arrows"] == [arrows[1]], str(boards["s02"]))
     data = dict(MATRIX_PRODUCT_DATA, title_written=False, arrows=[{"from": "m_a:row 1", "to": "m_a:row 1"}])
-    events = [{"beat": 1, "action": "arrow", "targets": ["m_a:row 1->m_a:row 1"]},
-              {"beat": 2, "action": "erase", "targets": ["m_a:row 1->m_a:row 1"]}]
+    events = [{"animation": 1, "action": "arrow", "targets": ["m_a:row 1->m_a:row 1"]},
+              {"animation": 2, "action": "erase", "targets": ["m_a:row 1->m_a:row 1"]}]
     report = _check(data, events)
     harness.check("an erase of an arrow passes the contract", report.ok, report.render_summary())
     layout, work_dir = _render(_build_spec(data, events), "tall")
     band = next(stroke["box"] for stroke in layout["penStrokes"] if stroke["owner"].startswith("arrow:"))
     drawn, wiped = (_yellow_in(frame, band) for frame in sorted((work_dir / "keyframes").glob("*.png")))
-    harness.check("the band is on the board after its beat", drawn > 8, str(drawn))
+    harness.check("the band is on the board after its animation", drawn > 8, str(drawn))
     harness.check("the band is gone after the erase", wiped < drawn / 3, f"{wiped} vs {drawn}")
 
 
@@ -699,17 +699,17 @@ def _count_yellow_chalk(path, box) -> int:
     return sum(1 for red, _, blue in Image.open(path).convert("RGB").crop(tuple(int(value) for value in box)).getdata() if red - blue > 60)
 
 
-def test_a_mark_with_an_end_beat_is_wiped_off_there_and_not_carried_into_the_next_scene_defect():
+def test_a_mark_with_an_end_animation_is_wiped_off_there_and_not_carried_into_the_next_scene_defect():
     # Defect: a chalk ring stayed on its word until the scene ended, so a scene could not point at one word after another.
-    # Fix: a `mark` event may name a beat (`until`) at whose end the chalk wipes the ring off; without it the ring stays,
+    # Fix: a `mark` event may name an animation (`until`) at whose end the chalk wipes the ring off; without it the ring stays,
     # and the scenes after the wiped one do not start with it.
     data = {"title_written": False, "underline": "yellow",
             "cells": [{"id": "er", "text": "er", "note": "he", "stage": 1, "mark": "yellow"},
                       {"id": "sie", "text": "sie", "note": "she", "stage": 2}]}
-    kept = [{"beat": 1, "action": "write", "targets": ["er"]}, {"beat": 2, "action": "mark", "targets": ["er"]},
-            {"beat": 3, "action": "write", "targets": ["sie"]}]
+    kept = [{"animation": 1, "action": "write", "targets": ["er"]}, {"animation": 2, "action": "mark", "targets": ["er"]},
+            {"animation": 3, "action": "write", "targets": ["sie"]}]
     wiped = [kept[0], {**kept[1], "until": 3}, kept[2]]
-    harness.check("a mark with an end beat passes the contract", _check(data, wiped).ok, _check(data, wiped).render_summary())
+    harness.check("a mark with an end animation passes the contract", _check(data, wiped).ok, _check(data, wiped).render_summary())
     layout, kept_dir = _render(_build_spec(data, kept), "tall")
     ring = next(stroke["box"] for stroke in layout["penStrokes"] if stroke["owner"] == "mark:er")
     kept_frames = sorted((kept_dir / "keyframes").glob("*.png"))
@@ -717,13 +717,13 @@ def test_a_mark_with_an_end_beat_is_wiped_off_there_and_not_carried_into_the_nex
     wiped_frames = sorted((wiped_dir / "keyframes").glob("*.png"))
     with_ring = _count_yellow_chalk(kept_frames[-1], ring)
     harness.check("with no end the ring is still on the board at the scene's end", with_ring > 500, str(with_ring))
-    harness.check("the ring is on the board before its end beat", _count_yellow_chalk(wiped_frames[1], ring) > 500,
+    harness.check("the ring is on the board before its end animation", _count_yellow_chalk(wiped_frames[1], ring) > 500,
                   str(_count_yellow_chalk(wiped_frames[1], ring)))
-    harness.check("the ring is gone at the end of its end beat", _count_yellow_chalk(wiped_frames[-1], ring) < with_ring / 10,
+    harness.check("the ring is gone at the end of its end animation", _count_yellow_chalk(wiped_frames[-1], ring) < with_ring / 10,
                   f"{_count_yellow_chalk(wiped_frames[-1], ring)} vs {with_ring}")
-    first = {"slug": "s01", "beats": [{"events": [{"action": "mark", "targets": ["er"], "until": 1}]}], "web_data": data}
-    second = {"slug": "s02", "beats": [], "web_data": {"cells": [{"id": "k", "text": "ihr", "stage": 3}]}}
-    first_kept = {"slug": "s01", "beats": [{"events": [{"action": "mark", "targets": ["er"]}]}], "web_data": data}
+    first = {"slug": "s01", "animations": [{"events": [{"action": "mark", "targets": ["er"], "until": 1}]}], "web_data": data}
+    second = {"slug": "s02", "animations": [], "web_data": {"cells": [{"id": "k", "text": "ihr", "stage": 3}]}}
+    first_kept = {"slug": "s01", "animations": [{"events": [{"action": "mark", "targets": ["er"]}]}], "web_data": data}
     harness.check("a ring wiped in its scene is not marked at the next scene's start",
                   chalkboard_lesson_service.build_lesson_boards([first, second])["s02"]["marked"] == [], "carried on")
     harness.check("a ring with no end is marked at the next scene's start",
@@ -732,15 +732,15 @@ def test_a_mark_with_an_end_beat_is_wiped_off_there_and_not_carried_into_the_nex
 
 def test_the_laser_dot_goes_round_the_entry_a_point_event_names():
     # The owner asked for a laser the presenter shows with, so the viewer looks where the voice is: a `point` event
-    # takes a red dot round the named place of the board while its beat is spoken, and writes nothing.
+    # takes a red dot round the named place of the board while its animation is spoken, and writes nothing.
     data = {"title_written": False, "cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1}]}
-    events = [{"beat": 1, "action": "point", "targets": ["a:entry 2 1"]}]
+    events = [{"animation": 1, "action": "point", "targets": ["a:entry 2 1"]}]
     report = _check(data, events)
     harness.check("a point event passes the contract", report.ok, report.render_summary())
     dot_list, first_count, layout = _find_laser_dots(data, events)
     left, top, right, bottom = _find_cell_box(layout, "a")
     harness.check("the laser writes nothing of its own", all(not stroke["owner"].startswith("laser") for stroke in layout["penStrokes"]), "")
-    harness.check("a red dot is on the board while its beat is spoken", first_count > 15 and len(dot_list) >= 8, f"{first_count} px, {len(dot_list)} frames")
+    harness.check("a red dot is on the board while its animation is spoken", first_count > 15 and len(dot_list) >= 8, f"{first_count} px, {len(dot_list)} frames")
     ring_x, ring_y = float(np.mean([x for x, _ in dot_list])), float(np.mean([y for _, y in dot_list]))
     harness.check("the dot goes round the bottom-left entry", left < ring_x < (left + right) / 2 and (top + bottom) / 2 < ring_y < bottom,
                   f"ring {ring_x:.0f},{ring_y:.0f} in matrix {left},{top},{right},{bottom}")
@@ -748,14 +748,14 @@ def test_the_laser_dot_goes_round_the_entry_a_point_event_names():
                   str([(round(x), round(y)) for x, y in dot_list]))
 
 
-LASER_SAMPLES_PER_SECOND = 5                                  # frames taken of the laser's beat, to follow the dot over time
+LASER_SAMPLES_PER_SECOND = 5                                  # frames taken of the laser's animation, to follow the dot over time
 LASER_SAMPLES_FROM_S = 0.9                                    # after the dot has faded in
 LASER_SAMPLES_SECONDS = 2.6                                   # to the end of the clip: longer than one lap or one sweep to and fro
 
 
 def _find_laser_dots(data: dict,
                      events: list[dict]) -> tuple[list[tuple[float, float]], int, dict]:
-    """Render a tall scene with `events` and give me where the laser's dot stands in each sample frame of its beat, as
+    """Render a tall scene with `events` and give me where the laser's dot stands in each sample frame of its animation, as
     (x, y) of the middle of its bright red, how many bright red pixels the first frame holds, and the layout report."""
     import subprocess
     from PIL import Image
@@ -791,8 +791,8 @@ def test_a_point_event_has_no_size_and_the_laser_dot_stays_a_small_point_defect(
     # `point` event has no size, and a thing is marked by the dot underlining or circling it.
     data = {"title_written": False, "cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1}]}
     harness.check("an event has no size field", "size" not in SpecEvent.model_fields, "")
-    usual = _find_laser_dots(data, [{"beat": 1, "action": "point", "targets": ["a:entry 2 1"]}])[1]
-    sized = _find_laser_dots(data, [{"beat": 1, "action": "point", "targets": ["a:entry 2 1"], "size": 4}])[1]
+    usual = _find_laser_dots(data, [{"animation": 1, "action": "point", "targets": ["a:entry 2 1"]}])[1]
+    sized = _find_laser_dots(data, [{"animation": 1, "action": "point", "targets": ["a:entry 2 1"], "size": 4}])[1]
     harness.check("a point event naming a size draws the same small dot, not one 16 times the area", sized < 3 * max(usual, 15),
                   f"with size 4: {sized} bright red px, without: {usual} px")
     harness.check("the dot is a small point, under 80 bright red pixels", 0 < usual < 80, f"{usual} px")
@@ -800,9 +800,9 @@ def test_a_point_event_has_no_size_and_the_laser_dot_stays_a_small_point_defect(
 
 def test_the_laser_circles_the_entry_a_point_event_with_trace_circle_names():
     # The owner wanted the laser to circle what it marks instead of sitting on it: a `point` event with `trace` "circle"
-    # takes the dot round its target, so over its beat the dot stands on every side of the entry and never rests on it.
+    # takes the dot round its target, so over its animation the dot stands on every side of the entry and never rests on it.
     data = {"title_written": False, "cells": [{"id": "a", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "stage": 1}]}
-    events = [{"beat": 1, "action": "point", "targets": ["a:entry 2 1"], "trace": "circle"}]
+    events = [{"animation": 1, "action": "point", "targets": ["a:entry 2 1"], "trace": "circle"}]
     harness.check("a point event with a trace passes the contract", _check(data, events).ok, "")
     dot_list, _, layout = _find_laser_dots(data, events)
     left, top, right, bottom = _find_cell_box(layout, "a")
@@ -821,7 +821,7 @@ def test_the_laser_underlines_the_cell_a_point_event_with_trace_underline_names(
     # The owner wanted the laser to underline what it marks: a `point` event with `trace` "underline" sweeps the dot to
     # and fro along the line under its target, so its dots stand below the formula and cover most of its width.
     data = {"title_written": False, "cells": [{"id": "a", "math": "x = 12 + 5", "stage": 1}]}
-    events = [{"beat": 1, "action": "point", "targets": ["a"], "trace": "underline"}]
+    events = [{"animation": 1, "action": "point", "targets": ["a"], "trace": "underline"}]
     harness.check("a point event with a trace passes the contract", _check(data, events).ok, "")
     dot_list, _, layout = _find_laser_dots(data, events)
     left, top, right, bottom = _find_cell_box(layout, "a")
@@ -843,7 +843,7 @@ def test_a_point_on_a_matrix_with_no_trace_circles_the_whole_matrix_brackets_inc
     # brackets included, with a margin, and a ring named by `trace` "circle" does the same.
     data = {"title_written": False, "cells": [{"id": "a", "math": MATRIX_CELL, "stage": 1}]}
     for trace in (None, "circle"):
-        events = [{"beat": 1, "action": "point", "targets": ["a"], **({"trace": trace} if trace else {})}]
+        events = [{"animation": 1, "action": "point", "targets": ["a"], **({"trace": trace} if trace else {})}]
         dot_list, _, layout = _find_laser_dots(data, events)
         left, top, right, bottom = _find_cell_box(layout, "a")
         where = f"trace {trace}: matrix {left:.0f},{top:.0f},{right:.0f},{bottom:.0f}, dots {[(round(x), round(y)) for x, y in dot_list]}"
@@ -864,7 +864,7 @@ def test_a_point_on_one_line_of_text_with_no_trace_underlines_it_defect():
     # Defect: a point with no `trace` put the dot on the middle of a word, over its letters. Fix: with no `trace` a point
     # on one line of text sweeps the dot to and fro along a line under it.
     data = {"title_written": False, "cells": [{"id": "w", "text": "Kommst du mit", "stage": 1}]}
-    events = [{"beat": 1, "action": "point", "targets": ["w"]}]
+    events = [{"animation": 1, "action": "point", "targets": ["w"]}]
     dot_list, _, layout = _find_laser_dots(data, events)
     left, top, right, bottom = _find_cell_box(layout, "w")
     harness.check("the dot is seen in at least eight frames", len(dot_list) >= 8, str(len(dot_list)))
@@ -882,7 +882,7 @@ def test_no_point_ends_with_the_dot_resting_in_the_middle_of_its_target_defect()
     data = {"title_written": False, "cells": [{"id": "a", "math": MATRIX_CELL, "stage": 1}, {"id": "f", "math": "x = 12 + 5", "stage": 2},
                                               {"id": "w", "text": "Kommst du mit", "stage": 3}]}
     for target in ("a", "f", "w", "a:row 2"):
-        events = [{"beat": 1, "action": "point", "targets": [target]}]
+        events = [{"animation": 1, "action": "point", "targets": [target]}]
         dot_list, _, layout = _find_laser_dots(data, events)
         left, top, right, bottom = _find_cell_box(layout, target.split(":")[0])
         if ":" in target:                                     # a row of the matrix: its lower half, where its entries stand
@@ -899,7 +899,7 @@ def test_no_point_ends_with_the_dot_resting_in_the_middle_of_its_target_defect()
 def test_a_point_event_with_another_trace_is_refused():
     data = {"title_written": False, "cells": [{"id": "a", "math": "x = 5", "stage": 1}]}
     try:
-        VisualSpec.model_validate(_build_spec(data, [{"beat": 1, "action": "point", "targets": ["a"], "trace": "zigzag"}]))
+        VisualSpec.model_validate(_build_spec(data, [{"animation": 1, "action": "point", "targets": ["a"], "trace": "zigzag"}]))
     except ValidationError:
         harness.check("a trace other than underline or circle is refused", True, "")
         return
@@ -917,8 +917,8 @@ def test_worked_steps_on_a_wide_board_keep_a_clear_gap_and_room_for_their_arrows
                       {"id": "e5", "math": "x = 4", "stage": 4, "frame": "circle", "colour": "yellow", "mark": "pink"}],
             "arrows": [{"from": "e1", "to": "e2", "colour": "blue"}, {"from": "e3", "to": "e4", "colour": "blue"},
                        {"from": "e4", "to": "e5", "colour": "green"}]}
-    events = [{"beat": 1, "action": "write", "targets": ["e1", "e2", "e3", "e4", "e5"]},
-              {"beat": 2, "action": "arrow", "targets": ["e3->e4", "e4->e5"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["e1", "e2", "e3", "e4", "e5"]},
+              {"animation": 2, "action": "arrow", "targets": ["e3->e4", "e4->e5"]}]
     layout, _ = _render(_build_spec(data, events), "wide")
     boxes = _owner_boxes(layout["penStrokes"])
     least_gap_px, least_arrow_px = 80, 60                 # in a 1920 px frame: twice a formula's own spaces; an arrow that reads
@@ -961,8 +961,8 @@ def test_matrices_of_one_stage_stand_side_by_side_at_one_size_on_a_wide_board():
                       {"id": "s22", "math": "3 \\times 0 + 4 \\times 2 = 8", "stage": 2},
                       {"id": "C", "math": _matrix([[4, 4], [10, 8]]), "stage": 3, "note": "A times B", "colour": "yellow"}],
             "arrows": [{"from": "s11", "to": "C:entry 1 1", "colour": "yellow"}, {"from": "s22", "to": "C:entry 2 2", "colour": "yellow"}]}
-    events = [{"beat": 1, "action": "write", "targets": ["A", "B"]}, {"beat": 2, "action": "write", "targets": ["s11", "s22"]},
-              {"beat": 3, "action": "write", "targets": ["C"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["A", "B"]}, {"animation": 2, "action": "write", "targets": ["s11", "s22"]},
+              {"animation": 3, "action": "write", "targets": ["C"]}]
     layout, _ = _render(_build_spec(data, events), "wide")
     _check_one_size_in_a_row(["A", "B"], _owner_boxes(layout["penStrokes"]), "wide, two matrices and their sums", 120)
 
@@ -971,7 +971,7 @@ def test_three_matrices_of_one_stage_stand_in_a_row_at_one_size_on_a_wide_board(
     data = {"title_written": True, "clean_board": True,
             "cells": [{"id": name, "math": _matrix(rows), "stage": 1} for name, rows in
                       (("A", [[1, 2], [3, 4]]), ("B", [[2, 0], [1, 2]]), ("C", [[5, 6], [7, 8]]))]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["A", "B", "C"]}]), "wide")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["A", "B", "C"]}]), "wide")
     _check_one_size_in_a_row(["A", "B", "C"], _owner_boxes(layout["penStrokes"]), "wide, three matrices", 120)
 
 
@@ -979,7 +979,7 @@ def test_a_matrix_and_a_plain_formula_of_one_stage_stand_in_a_row_on_a_wide_boar
     data = {"title_written": True, "clean_board": True,
             "cells": [{"id": "A", "math": _matrix([[1, 2], [3, 4]]), "stage": 1},
                       {"id": "f", "math": "x + 2 = 7", "stage": 1}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["A", "f"]}]), "wide")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["A", "f"]}]), "wide")
     boxes = _owner_boxes(layout["penStrokes"])
     names = ["A", "f"]
     lefts = [boxes[f"cell:{name}"][0] for name in names]
@@ -994,7 +994,7 @@ def test_two_matrices_of_one_stage_on_a_tall_board_keep_one_size_whether_they_st
     data = {"title_written": True, "clean_board": True,
             "cells": [{"id": "A", "math": _matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), "stage": 1, "note": "matrix A"},
                       {"id": "B", "math": _matrix([[9, 8, 7], [6, 5, 4], [3, 2, 1]]), "stage": 1, "note": "matrix B"}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["A", "B"]}]), "tall")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["A", "B"]}]), "tall")
     boxes = _owner_boxes(layout["penStrokes"])
     first, second = boxes["cell:A"], boxes["cell:B"]
     harness.check("the tall board writes the two matrices at one size", abs(_size_of(first)[1] - _size_of(second)[1]) <= 0.06 * _size_of(first)[1] + 2,
@@ -1015,8 +1015,8 @@ def test_an_arrow_to_an_entry_of_a_matrix_goes_round_the_meaning_written_under_t
                       {"id": "s22", "math": "3 \\times 0 + 4 \\times 2 = 8", "stage": 2},
                       {"id": "C", "math": _matrix([[4, 4], [10, 8]]), "stage": 3, "note": "A times B", "colour": "yellow"}],
             "arrows": [{"from": "s22", "to": "C:entry 2 2", "colour": "pink"}]}
-    writing = [{"beat": 1, "action": "write", "targets": ["A", "B", "s11", "s22", "C"]}]
-    layout, work_dir = _render(_build_spec(data, writing + [{"beat": 2, "action": "arrow", "targets": ["s22->C:entry 2 2"]}]), "wide")
+    writing = [{"animation": 1, "action": "write", "targets": ["A", "B", "s11", "s22", "C"]}]
+    layout, work_dir = _render(_build_spec(data, writing + [{"animation": 2, "action": "arrow", "targets": ["s22->C:entry 2 2"]}]), "wide")
     note = [int(value) for value in _owner_boxes(layout["penStrokes"])["note:C"]]
     crop = (note[0] + 4, note[1] + 4, note[2] - 4, note[3] - 4)
     last = Image.open(sorted((work_dir / "keyframes").glob("*.png"))[-1]).convert("RGB").crop(crop)
@@ -1047,8 +1047,8 @@ def test_solved_lines_on_a_wide_board_stand_in_a_column_with_their_equals_signs_
             "cells": [{"id": f"e{number}", "math": math, "stage": 1} for number, math in enumerate(lines, 1)],
             "arrows": [{"from": f"e{number}", "to": f"e{number + 1}", "colour": "blue"} for number in range(1, 5)],
             "sentences": [{"id": "check", "text": "Check: 2 times 4, plus 3, is 11", "underline": "pink"}]}
-    events = [{"beat": 1, "action": "write", "targets": [f"e{number}" for number in range(1, 6)]},
-              {"beat": 2, "action": "arrow", "targets": [f"e{number}->e{number + 1}" for number in range(1, 5)]}]
+    events = [{"animation": 1, "action": "write", "targets": [f"e{number}" for number in range(1, 6)]},
+              {"animation": 2, "action": "arrow", "targets": [f"e{number}->e{number + 1}" for number in range(1, 5)]}]
     layout, _ = _render(_build_spec(data, events), "wide")
     boxes = _owner_boxes(layout["penStrokes"])
     strokes = {name: [stroke for stroke in layout["penStrokes"] if stroke["owner"] == f"cell:{name}"] for name in ("e1", "e2", "e3", "e4", "e5")}
@@ -1084,7 +1084,7 @@ def test_a_points_name_stands_clear_of_the_right_angle_square_at_its_corner():
             "lines": [{"through": [[0, 0], [4, 0], [0, 3], [0, 0]], "colour": "white", "step": 1}],
             "angles": [{"at": [0, 0], "from": [4, 0], "to": [0, 3], "right": True, "colour": "pink", "step": 1}]}
     data = {"title_written": True, "clean_board": True, "cells": [{"id": "t", "plot": plot, "stage": 1}]}
-    layout, _ = _render(_build_spec(data, [{"beat": 1, "action": "write", "targets": ["t"]}]), "wide")
+    layout, _ = _render(_build_spec(data, [{"animation": 1, "action": "write", "targets": ["t"]}]), "wide")
     strokes = [stroke for stroke in layout["penStrokes"] if stroke["owner"] == "cell:t"]
     pink = [stroke["box"] for stroke in strokes if stroke["colour"] == "pink"]                 # the square is two strokes
     square = [[min(box[0] for box in pink), min(box[1] for box in pink), max(box[2] for box in pink), max(box[3] for box in pink)]] if pink else []
@@ -1111,8 +1111,8 @@ def test_a_sentence_keeps_a_clear_gap_above_and_below_and_the_underlined_one_is_
                       {"id": "wir", "text": "wir", "note": "we", "frame": "circle", "colour": "yellow", "stage": 2}],
             "sentences": [{"id": "anna", "text": "Anna is tired. She is tired.", "colour": "soft"},
                           {"id": "sum", "text": "ich + du = wir", "underline": "pink"}]}
-    events = [{"beat": 1, "action": "write", "targets": ["wir"]}, {"beat": 2, "action": "mark", "targets": ["wir"]},
-              {"beat": 3, "action": "write", "targets": ["sum"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["wir"]}, {"animation": 2, "action": "mark", "targets": ["wir"]},
+              {"animation": 3, "action": "write", "targets": ["sum"]}]
     for name, faces in (("on the whole board", False), ("under the faces", True)):
         layout, _ = _render(_build_spec(data, events), "tall", faces=faces)
         texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
@@ -1138,18 +1138,18 @@ def _lesson_scenes() -> list[dict]:
     total = {"id": "sum", "text": "ich + du = wir", "underline": "pink"}
     head = {"title_written": False, "underline": "yellow"}
 
-    def beats(*events: tuple) -> list[dict]:
-        return [{"beat": number, "events": [{"action": action, "targets": targets}]} for number, (action, targets) in enumerate(events, 1)]
+    def animations(*events: tuple) -> list[dict]:
+        return [{"animation": number, "events": [{"action": action, "targets": targets}]} for number, (action, targets) in enumerate(events, 1)]
 
-    return [{"slug": "s02", "web_data": {**head, "cells": [ich, du], "sentences": [anna]}, "beats": beats(("write", ["ich", "du"]))},
+    return [{"slug": "s02", "web_data": {**head, "cells": [ich, du], "sentences": [anna]}, "animations": animations(("write", ["ich", "du"]))},
             {"slug": "s03", "web_data": {**head, "cells": [ich, du, wir], "sentences": [anna, total]},
-             "beats": beats(("write", ["wir"]), ("mark", ["wir"]), ("write", ["sum"]))},
+             "animations": animations(("write", ["wir"]), ("mark", ["wir"]), ("write", ["sum"]))},
             {"slug": "s04", "web_data": {**head, "cells": [ich, du, wir, plural, ihr], "sentences": [anna, total]},
-             "beats": beats(("write", ["plural", "ihr"]), ("mark", ["ihr"]))}]
+             "animations": animations(("write", ["plural", "ihr"]), ("mark", ["ihr"]))}]
 
 
 def _lesson_render(scene: dict, lesson: dict, tmp_extra: dict | None = None) -> dict:
-    spec = {"template": "chalkboard", "header": "Personalpronomen", "web_data": scene["web_data"], "beats": scene["beats"]}
+    spec = {"template": "chalkboard", "header": "Personalpronomen", "web_data": scene["web_data"], "animations": scene["animations"]}
     layout, _ = _render(spec, "tall", faces=True, extra={**lesson[scene["slug"]], **(tmp_extra or {})})
 
     return layout
@@ -1190,7 +1190,7 @@ def test_a_lessons_scenes_share_one_board_so_nothing_moves_or_shrinks_at_a_cut_a
     harness.check("a scene's pen strokes list only what it writes live, never the carried mark",
                   not any(stroke["owner"] == "mark:wir" for stroke in layouts["s04"]["penStrokes"]))
     harness.check("a word another scene brings later is not drawn yet", "cell:plural" not in {piece["id"] for piece in layouts["s02"]["drawnPieces"]})
-    marking_again = {**scenes[2], "beats": scenes[2]["beats"] + [{"beat": 3, "events": [{"action": "mark", "targets": ["wir", "ihr"]}]}]}
+    marking_again = {**scenes[2], "animations": scenes[2]["animations"] + [{"animation": 3, "events": [{"action": "mark", "targets": ["wir", "ihr"]}]}]}
     again = _lesson_render(marking_again, lesson)
     pieces_again = {piece["id"]: piece for piece in again["drawnPieces"]}
     harness.check("a word marked again in a later scene keeps its carried mark from the first frame, never wiped and redrawn",
@@ -1223,10 +1223,10 @@ def _build_pronoun_scene(slug: str,
                 "cells": [{"id": f"{slug}_word", "text": word, "note": meaning, "frame": "box", "stage": 1}],
                 "sentences": sentence_list}
     write_list = [f"{slug}_word"] + [sentence["id"] for sentence in sentence_list]
-    beat_list = [{"beat": number, "events": [{"action": "write", "targets": [name]}]}
+    animation_list = [{"animation": number, "events": [{"action": "write", "targets": [name]}]}
                  for number, name in enumerate(write_list, 1)]
 
-    return {"slug": slug, "web_data": web_data, "beats": beat_list}
+    return {"slug": slug, "web_data": web_data, "animations": animation_list}
 
 
 def test_a_long_lessons_next_word_starts_on_a_wiped_board_with_only_its_own_words():
@@ -1244,7 +1244,7 @@ def test_a_long_lessons_next_word_starts_on_a_wiped_board_with_only_its_own_word
                   str(lesson["s06"]))
     harness.check("the scenes before the first wipe keep their shared board",
                   [cell["id"] for cell in lesson["s02"]["board"]["cells"]] == ["ich", "du", "wir"], str(lesson["s02"]["board"]))
-    event_list = [{"beat": beat["beat"], **event} for beat in scene_list[2]["beats"] for event in beat["events"]]
+    event_list = [{"animation": animation["animation"], **event} for animation in scene_list[2]["animations"] for event in animation["events"]]
     report = _check(scene_list[2]["web_data"], event_list)
     harness.check("the contract takes a wiped board with six sentences", report.ok, report.render_summary())
     layout = _lesson_render(scene_list[2], lesson)
@@ -1265,7 +1265,7 @@ PARTS_DATA = {"parts": ["singular", "plural"], "part_titles": {"plural": "Mehrza
 
 
 def test_every_part_has_a_heading_and_a_part_with_few_words_makes_them_large_and_spreads_its_stages():
-    events = [{"beat": 1, "action": "write", "targets": ["ich"]}, {"beat": 2, "action": "go", "targets": ["plural"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["ich"]}, {"animation": 2, "action": "go", "targets": ["plural"]}]
     layout, _ = _render(_build_spec(PARTS_DATA, events), "tall")
     texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
     harness.check("after the camera went to the second part, its heading is on the screen", "heading:plural" in texts, str(list(texts)))
@@ -1279,12 +1279,12 @@ def test_every_part_has_a_heading_and_a_part_with_few_words_makes_them_large_and
     harness.check("nothing in the part overlaps", not _crossings(texts), str(_crossings(texts)))
     # a matrix lesson's later scene started on its second part and wrote the lesson's title ("Adding two matrices")
     # over that part's heading ("Times a number"): the title stays on the part the lesson's first scene started on
-    first = {"slug": "s01", "web_data": PARTS_DATA, "beats": []}
-    later = {"slug": "s02", "web_data": {**PARTS_DATA, "starts_on": "plural"}, "beats": []}
+    first = {"slug": "s01", "web_data": PARTS_DATA, "animations": []}
+    later = {"slug": "s02", "web_data": {**PARTS_DATA, "starts_on": "plural"}, "animations": []}
     lesson = chalkboard_lesson_service.build_lesson_boards([first, later])
     harness.check("the lesson board names the part its first scene started on", lesson["s02"]["board"].get("title_part") == "singular",
                   str(lesson["s02"]["board"].get("title_part")))
-    layout, _ = _render(_build_spec(later["web_data"], [{"beat": 1, "action": "write", "targets": ["sie"]}]), "tall",
+    layout, _ = _render(_build_spec(later["web_data"], [{"animation": 1, "action": "write", "targets": ["sie"]}]), "tall",
                         extra={"board": lesson["s02"]["board"]})
     texts = {text["id"]: text for text in layout["snapshots"][0]["texts"]}
     harness.check("a later scene starting on the second part shows that part's heading, not the lesson's title",
@@ -1295,32 +1295,32 @@ def test_every_part_has_a_heading_and_a_part_with_few_words_makes_them_large_and
                   any(text["id"] == "heading:plural" and text["text"] == "Plural" for text in layout["snapshots"][-1]["texts"]))
 
 
-def test_the_hand_finishes_each_beat_s_writing_inside_the_beat():
+def test_the_hand_finishes_each_animation_s_writing_inside_the_animation():
     data = {"title_written": False, "cells": [{"id": "du", "text": "du", "note": "you, one friend", "frame": "box", "stage": 1}],
             "sentences": [{"id": "lernt", "text": "Ihr lernt Deutsch.", "underline": "pink"}]}
-    events = [{"beat": 1, "action": "write", "targets": ["du"]}, {"beat": 2, "action": "write", "targets": ["lernt"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["du"]}, {"animation": 2, "action": "write", "targets": ["lernt"]}]
     layout, _ = _render(_build_spec(data, events), "tall")
-    unfinished = [stroke for stroke in layout["penStrokes"] if stroke["end"] > BEAT_S * (int(stroke["begin"] // BEAT_S) + 1) - 0.05]
-    harness.check("every stroke ends before the beat it began in", not unfinished, str(unfinished[:2]))
-    harness.check("the last stroke ends before the scene's closing fade", layout["penStrokes"][-1]["end"] <= BEAT_S * 2 + 0.5 - 0.1)
+    unfinished = [stroke for stroke in layout["penStrokes"] if stroke["end"] > ANIMATION_S * (int(stroke["begin"] // ANIMATION_S) + 1) - 0.05]
+    harness.check("every stroke ends before the animation it began in", not unfinished, str(unfinished[:2]))
+    harness.check("the last stroke ends before the scene's closing fade", layout["penStrokes"][-1]["end"] <= ANIMATION_S * 2 + 0.5 - 0.1)
 
 
 def test_only_what_the_events_name_is_written_and_the_rest_is_on_the_board_silently():
     example = CONTRACT["example"]
     live_layout, _ = _render(_build_spec(example["data"], example["events"]), "tall")
-    everything = [{"beat": 1, "action": "write", "targets": ["ich", "du"]},
-                  {"beat": 2, "action": "arrow", "targets": ["ich->wir", "du->wir"]},
-                  {"beat": 2, "action": "write", "targets": ["wir"]},
-                  {"beat": 3, "action": "write", "targets": ["sum"]}]
+    everything = [{"animation": 1, "action": "write", "targets": ["ich", "du"]},
+                  {"animation": 2, "action": "arrow", "targets": ["ich->wir", "du->wir"]},
+                  {"animation": 2, "action": "write", "targets": ["wir"]},
+                  {"animation": 3, "action": "write", "targets": ["sum"]}]
     full_layout, _ = _render(_build_spec(example["data"], everything), "tall")
     live, full = live_layout["penStrokes"], full_layout["penStrokes"]
     harness.check("the scene that names little writes few strokes", 0 < len(live) < len(full), f"{len(live)} vs {len(full)}")
-    first_event = min(event["beat"] for event in example["events"])
-    harness.check("nothing is written before the first event's beat", min(stroke["begin"] for stroke in live) >= BEAT_S * (first_event - 1) - 0.01,
+    first_event = min(event["animation"] for event in example["events"])
+    harness.check("nothing is written before the first event's animation", min(stroke["begin"] for stroke in live) >= ANIMATION_S * (first_event - 1) - 0.01,
                   str(live[0]))
     ordered = all(live[index]["end"] <= live[index + 1]["begin"] + 1e-6 for index in range(len(live) - 1))
     harness.check("one hand: a stroke begins after the one before it ended", ordered, str(live[:3]))
-    harness.check("a stroke ends before the scene's closing fade", max(stroke["end"] for stroke in full) <= BEAT_S * 3 + 0.5 - 0.5,
+    harness.check("a stroke ends before the scene's closing fade", max(stroke["end"] for stroke in full) <= ANIMATION_S * 3 + 0.5 - 0.5,
                   str(full[-1]))
     harness.check("every stroke has a length and a kind",
                   all(stroke["length"] > 0 and stroke["kind"] in ("word", "line") for stroke in full), str(full[:2]))
@@ -1331,9 +1331,9 @@ def test_the_board_is_chosen_by_the_videos_seed():
     spec = _build_spec(example["data"], example["events"])
     stills = {}
     for seed in ("video-a", "video-a", "video-b"):
-        beats = [{"index": number, "start": 2.0 * (number - 1), "end": 2.0 * number} for number in range(1, 4)]
+        animations = [{"index": number, "start": 2.0 * (number - 1), "end": 2.0 * number} for number in range(1, 4)]
         timeline, _ = timeline_compile_service.compile_timeline(
-            VisualSpec.model_validate(spec), {"slug": "s01-chalk", "beats": beats, "duration": 6.5}, FORMATS["wide"], 30)
+            VisualSpec.model_validate(spec), {"slug": "s01-chalk", "animations": animations, "duration": 6.5}, FORMATS["wide"], 30)
         timeline["videoSeed"] = seed
         work_dir = Path(tempfile.mkdtemp())
         (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
@@ -1433,9 +1433,9 @@ def test_prepared_parts_make_no_sound_and_a_video_s_seed_decides_the_sound():
 
 def test_the_chalkboard_is_a_tall_template_and_the_scene_arrival_whoosh_is_left_out():
     harness.check("a tall run may offer the chalkboard", "chalkboard" in config.settings.render.tall_templates)
-    beats = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.0, "end": 4.0}]
-    planned = sound_effect_service.build_effect_plan([{"start": 5.0, "timeline": {"template": "chalkboard", "beats": beats,
-                                                                                  "events": [{"beat": 1, "action": "write"}]}}])
+    animations = [{"index": 1, "start": 0.0, "end": 2.0}, {"index": 2, "start": 2.0, "end": 4.0}]
+    planned = sound_effect_service.build_effect_plan([{"start": 5.0, "timeline": {"template": "chalkboard", "animations": animations,
+                                                                                  "events": [{"animation": 1, "action": "write"}]}}])
     harness.check("the board's arrival makes no whoosh: the board carries over", planned == [], str(planned))
     sound_list = json.loads((config.PLAYBOOK_ROOT / "assets" / "sound" / "index.json").read_text(encoding="utf-8"))["sounds"]
     ids = {sound["id"] for sound in sound_list}
@@ -1451,15 +1451,15 @@ TWO_PART_DATA = {"parts": ["singular", "plural"], "underline": "yellow",
                            {"id": "ihr", "text": "ihr", "frame": "box", "colour": "blue", "stage": 1, "part": "plural"}],
                  "sentences": [{"id": "sum", "text": "ich + du = wir", "underline": "pink", "part": "singular"},
                                {"id": "lernt", "text": "ihr lernt", "part": "plural"}]}
-TWO_PART_EVENTS = [{"beat": 1, "action": "write", "targets": ["wir"]}, {"beat": 2, "action": "write", "targets": ["sum"]},
-                   {"beat": 3, "action": "go", "targets": ["plural"]}, {"beat": 3, "action": "write", "targets": ["ihr"]},
-                   {"beat": 4, "action": "write", "targets": ["lernt"]}]
+TWO_PART_EVENTS = [{"animation": 1, "action": "write", "targets": ["wir"]}, {"animation": 2, "action": "write", "targets": ["sum"]},
+                   {"animation": 3, "action": "go", "targets": ["plural"]}, {"animation": 3, "action": "write", "targets": ["ihr"]},
+                   {"animation": 4, "action": "write", "targets": ["lernt"]}]
 
 
 def test_a_go_names_a_part_the_board_has():
     report = _check(TWO_PART_DATA, TWO_PART_EVENTS)
     harness.check("a board of two parts with a `go` to its second part passes its checks", report.ok, report.render_summary())
-    broken = _check(TWO_PART_DATA, [{"beat": 1, "action": "go", "targets": ["middle"]}])
+    broken = _check(TWO_PART_DATA, [{"animation": 1, "action": "go", "targets": ["middle"]}])
     harness.check("a `go` to a part the board lacks is refused", "EVENT_TARGET_UNKNOWN" in harness.codes(broken),
                   broken.render_summary())
 
@@ -1475,8 +1475,8 @@ def test_the_camera_rests_with_a_drift_and_glides_to_the_part_the_hand_writes_on
     title_x = [next(text["box"][0] for text in snapshot["texts"] if text["id"] == "title") for snapshot in snapshots[:2]]
     harness.check("at rest the board drifts by a few pixels and no more", 0.5 < abs(title_x[0] - title_x[1]) < 25, str(title_x))
     live = layout["penStrokes"]
-    glide_start = max(stroke["end"] for stroke in live if stroke["begin"] < 2 * BEAT_S)
-    first_on_second = min(stroke["begin"] for stroke in live if stroke["begin"] > 2 * BEAT_S)
+    glide_start = max(stroke["end"] for stroke in live if stroke["begin"] < 2 * ANIMATION_S)
+    first_on_second = min(stroke["begin"] for stroke in live if stroke["begin"] > 2 * ANIMATION_S)
     harness.check("the hand waits for the camera: the first stroke on the second part begins about 3 s after the last on the first",
                   first_on_second - glide_start > 2.5, f"{glide_start} then {first_on_second}")
 
@@ -1503,8 +1503,8 @@ MATHS_DATA = {"cells": [{"id": "frac", "math": "\\frac{a + b}{2}", "note": "der 
                         {"id": "pow", "math": "x^{2} + 1", "frame": "box", "stage": 1},
                         {"id": "root", "math": "\\sqrt{x + 4}", "colour": "blue", "stage": 2},
                         {"id": "mat", "math": "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", "colour": "pink", "stage": 2}]}
-MATHS_EVENTS = [{"beat": 1, "action": "write", "targets": ["frac"]}, {"beat": 2, "action": "write", "targets": ["pow"]},
-                {"beat": 3, "action": "write", "targets": ["root"]}, {"beat": 4, "action": "write", "targets": ["mat"]}]
+MATHS_EVENTS = [{"animation": 1, "action": "write", "targets": ["frac"]}, {"animation": 2, "action": "write", "targets": ["pow"]},
+                {"animation": 3, "action": "write", "targets": ["root"]}, {"animation": 4, "action": "write", "targets": ["mat"]}]
 
 
 def test_a_cell_holds_a_formula_instead_of_a_word_and_needs_one_of_the_two():
@@ -1550,9 +1550,9 @@ def test_a_mark_can_ring_the_one_word_of_a_sentence_the_voice_points_at():
         spec = {"template": "chalkboard", "header": "du", "web_data": {
                     "underline": "yellow", "cells": [{"id": "du", "text": "du", "note": "you", "frame": "box", "stage": 1}],
                     "sentences": [{"id": "q", "text": "Kommst du mit?", "underline": "white", "mark_word": mark_word}]},
-                "beats": [{"beat": 1, "events": [{"action": "write", "targets": ["du"]}]},
-                          {"beat": 2, "events": [{"action": "write", "targets": ["q"]}]},
-                          {"beat": 3, "events": [{"action": "mark", "targets": ["q"]}]}]}
+                "animations": [{"animation": 1, "events": [{"action": "write", "targets": ["du"]}]},
+                          {"animation": 2, "events": [{"action": "write", "targets": ["q"]}]},
+                          {"animation": 3, "events": [{"action": "mark", "targets": ["q"]}]}]}
         layout, _ = _render(spec, "tall")
         boxes = _owner_boxes(layout["penStrokes"])
         return boxes["mark:q"], boxes["sentence:q"]
@@ -1579,7 +1579,7 @@ def test_a_taught_word_with_six_examples_under_two_faces_is_clearly_the_biggest_
     # a sentence is at most 62 percent of the word, the word is written at 85 percent of its size at least, and the
     # meaning stands clear of the box.
     scene = _build_pronoun_scene("sie", "sie", "she")
-    spec = {"template": "chalkboard", "header": "sie: she", "web_data": scene["web_data"], "beats": scene["beats"]}
+    spec = {"template": "chalkboard", "header": "sie: she", "web_data": scene["web_data"], "animations": scene["animations"]}
     layout, _ = _render(spec, "tall", extra={"characterFaces": SPEAKER_FACE, "presenterFace": PRESENTER_FACE, "fps": 4})
     texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}
     em = {name: text["screenLineHeightPx"] / 1.2 for name, text in texts.items()}
@@ -1607,7 +1607,7 @@ def test_capitals_the_font_draws_like_lowercase_letters_are_written_taller_defec
     pairs = [("S", "s"), ("Z", "z"), ("C", "c"), ("V", "v")]          # a board holds 8 words
     cells = [{"id": f"{kind}{index}", "text": letter, "stage": 1 + index // 4} for index, pair in enumerate(pairs)
              for kind, letter in zip(("up", "low"), pair)]
-    events = [{"beat": 1, "action": "write", "targets": [cell["id"] for cell in cells]}]
+    events = [{"animation": 1, "action": "write", "targets": [cell["id"] for cell in cells]}]
     layout, _ = _render(_build_spec({"title_written": False, "cells": cells}, events), "tall", extra={"fps": 4})
     boxes = _owner_boxes(layout["penStrokes"])
     for index, (upper, lower) in enumerate(pairs):
@@ -1621,7 +1621,7 @@ def test_a_mark_on_a_word_with_a_box_goes_over_the_box_and_is_not_a_second_frame
     # Fix: the mark goes over the box itself, thicker and in the mark's colour; a word with no frame is still ringed.
     data = {"title_written": False, "cells": [{"id": "w", "text": "wir", "frame": "box", "stage": 1},
                                               {"id": "plain", "text": "du", "stage": 2}]}
-    events = [{"beat": 1, "action": "write", "targets": ["w", "plain"]}, {"beat": 2, "action": "mark", "targets": ["w", "plain"]}]
+    events = [{"animation": 1, "action": "write", "targets": ["w", "plain"]}, {"animation": 2, "action": "mark", "targets": ["w", "plain"]}]
     layout, _ = _render(_build_spec(data, events), "tall", extra={"fps": 4})
     boxes = _owner_boxes(layout["penStrokes"])
     frame, mark = boxes["frame:w"], boxes["mark:w"]

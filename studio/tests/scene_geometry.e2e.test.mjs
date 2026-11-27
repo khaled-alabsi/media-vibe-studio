@@ -166,7 +166,7 @@ describe("the geometry tool in the studio", () => {
         await shot("picker");
         await card.click();
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the geometry tool's form");
       });
 
@@ -174,7 +174,7 @@ describe("the geometry tool in the studio", () => {
         const folder = await makeGeometryProject(page, `Form ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         for (const title of ["Points", "Parts of the figure", "Unit written after lengths", "Size of the words", "Look of the figure"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
             await shot("form-missing-title");
@@ -195,7 +195,7 @@ describe("the geometry tool in the studio", () => {
         const facts = await page.evaluate(async () => {
           const frameWindow = document.querySelector("iframe[title='Scene page']").contentWindow;
           const pageDocument = frameWindow.document;
-          frameWindow.D2V.seek(600);                       // the end of the scene: every beat has played, the angles are measured
+          frameWindow.D2V.seek(600);                       // the end of the scene: every animation has played, the angles are measured
           const words = [...pageDocument.querySelectorAll(".gm-tag, .gm-note")].map((element) => element.textContent);
           const signFaces = await pageDocument.fonts.load('16px "Geometry signs"', "∠");   // the font is fetched when asked for
           return {paths: pageDocument.querySelectorAll("svg g path").length, words, signFont: signFaces.length > 0};
@@ -211,7 +211,7 @@ describe("the geometry tool in the studio", () => {
         const folder = await makeGeometryProject(page, `Setting ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByRole("button", {name: "Edit as JSON"}).click();
         const box = page.getByRole("textbox", {name: "Content as JSON"});
         const content = JSON.parse(await box.inputValue());

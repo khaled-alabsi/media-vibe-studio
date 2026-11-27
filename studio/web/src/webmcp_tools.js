@@ -7,8 +7,8 @@
 //
 // The module has no page code. `buildTools` takes
 //   - `host.getApp()`: null while nobody is logged in, else {me, catalogue, openProject(project, topic), closeProject()};
-//   - `host.getEditor()`: null while no project is open, else {project, selectedIndex, beatIndex, undoCount, saveProblem,
-//     change(label, nextProject, sceneIndex), select(sceneIndex, beatIndex), undo(), saveNow(), watch(address)};
+//   - `host.getEditor()`: null while no project is open, else {project, selectedIndex, animationIndex, undoCount, saveProblem,
+//     change(label, nextProject, sceneIndex), select(sceneIndex, animationIndex), undo(), saveNow(), watch(address)};
 //   - `api`: api_client.js (or a fake of it);
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
@@ -55,10 +55,10 @@ function readSceneIndex(project, number) {
   return number - 1;
 }
 
-function readBeatIndex(scene, number) {
-  if (!Number.isInteger(number) || number < 1 || number > scene.beats.length) {
-    throw new Error(`Beat ${number} does not exist: the scene has ${scene.beats.length} beat(s), numbered 1 to ${scene.beats.length}. `
-                    + "Use add_beat to make a new one.");
+function readAnimationIndex(scene, number) {
+  if (!Number.isInteger(number) || number < 1 || number > scene.animations.length) {
+    throw new Error(`Animation ${number} does not exist: the scene has ${scene.animations.length} animation(s), numbered 1 to ${scene.animations.length}. `
+                    + "Use add_animation to make a new one.");
   }
   return number - 1;
 }
@@ -71,13 +71,13 @@ function findEntry(catalogue, toolName) {
   return entry;
 }
 
-// Give me what one beat holds, in the words the page shows: its number, its words, its mood and its actions.
-function sayBeat(beat, index) {
-  return {beat: index + 1, words: beat.words, mood: beat.mood, actions: beat.events || []};
+// Give me what one animation holds, in the words the page shows: its number, its words, its mood and its actions.
+function sayAnimation(animation, index) {
+  return {animation: index + 1, words: animation.words, mood: animation.mood, actions: animation.events || []};
 }
 
 function saySceneShort(scene, index) {
-  return {scene: index + 1, id: scene.id, title: scene.title, tool: scene.template, beats: scene.beats.map(sayBeat), avatar: scene.avatar,
+  return {scene: index + 1, id: scene.id, title: scene.title, tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
           ...(scene.style ? {look: scene.style} : {})};
 }
 
@@ -112,7 +112,7 @@ function readApp(host) {
 // each is completed the way the page completes a new action (a setting the action requires starts with a value that exists).
 function buildEvents(entry, scene, actionList) {
   if (!Array.isArray(actionList)) {
-    throw new Error("`actions` is a list of {action, targets} for the beat.");
+    throw new Error("`actions` is a list of {action, targets} for the animation.");
   }
   const offered = model.listOfferedActions(entry, scene.data);
   const built = [];
@@ -128,7 +128,7 @@ function buildEvents(entry, scene, actionList) {
 // Give me the tools. `deps.now` gives the time in milliseconds (a new video has a new address, so a browser does not show an old one).
 export function buildTools({host, api, guideText, deps = {now: () => Date.now()}}) {
   const sceneNumber = {type: "integer", minimum: 1, description: "The scene's number as the scene list shows it (Scene 1, Scene 2, ...)."};
-  const beatNumber = {type: "integer", minimum: 1, description: "The beat's number inside the scene (Beat 1, Beat 2, ...)."};
+  const animationNumber = {type: "integer", minimum: 1, description: "The animation's number inside the scene (Animation 1, Animation 2, ...)."};
   const changeScene = (editor, index, next, label) => editor.change(label, model.replaceScene(editor.project, index, next), index);
   const folderOf = (editor) => editor.project.folder;
   const videoAddress = (editor, way) => `api/projects/${encodeURIComponent(folderOf(editor))}/${way === "preview" ? "preview-video" : "full-video"}/file?v=${deps.now()}`;
@@ -138,7 +138,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       "The guide to read before driving the studio: every screen, button and dialog, what each does, and the order to make a video.",
       {}, [], () => guideText, true),
     defineTool("get_status",
-      `Say where the studio page is: who is logged in, whether a project is open and which scene and beat are chosen. ${GUIDE_WORDS}`,
+      `Say where the studio page is: who is logged in, whether a project is open and which scene and animation are chosen. ${GUIDE_WORDS}`,
       {}, [], () => {
         const app = host.getApp();
         if (!app) {
@@ -149,7 +149,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
           return {screen: "projects", user: app.me.user};
         }
         return {screen: "editor", user: app.me.user, project: editor.project.name, folder: editor.project.folder,
-                chosenScene: editor.selectedIndex + 1, chosenBeat: editor.beatIndex + 1, sceneCount: editor.project.scenes.length,
+                chosenScene: editor.selectedIndex + 1, chosenAnimation: editor.animationIndex + 1, sceneCount: editor.project.scenes.length,
                 changesYouCanUndo: editor.undoCount, ...(editor.saveProblem ? {saveProblem: editor.saveProblem} : {})};
       }, true),
     defineTool("list_projects", "List the projects of the logged-in person (their own and the ones shared with them), the newest first.",
@@ -163,7 +163,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. Use get_tool for one tool's content and actions.",
       {}, [], () => readApp(host).catalogue.templates.map((entry) => ({name: entry.name, useFor: entry.hint || entry.useFor})), true),
     defineTool("get_tool",
-      "Give one tool's contract: what its content looks like (a JSON schema), a working example, and the actions a beat can play on it.",
+      "Give one tool's contract: what its content looks like (a JSON schema), a working example, and the actions an animation can play on it.",
       {tool: {type: "string", description: "The tool's name from list_tools, such as pie_chart."}}, ["tool"], ({tool}) => {
         const entry = findEntry(readApp(host).catalogue, tool);
         return {name: entry.name, useFor: entry.hint || entry.useFor, contentSchema: entry.dataSchema, ids: entry.ids, actions: entry.actions,
@@ -176,16 +176,16 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
-    defineTool("get_project", "Give the open project: its settings and every scene with its tool, beats, words and avatar (not the content; use get_scene).",
+    defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
       {}, [], () => sayProject(readEditor(host).editor.project), true),
-    defineTool("get_scene", "Give one scene in full: its tool, its content (data), its beats with words, mood and actions, and its avatar.",
+    defineTool("get_scene", "Give one scene in full: its tool, its content (data), its animations with words, mood and actions, and its avatar.",
       {scene: sceneNumber}, ["scene"], ({scene}) => {
         const {editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         return {...saySceneShort(editor.project.scenes[index], index), content: editor.project.scenes[index].data};
       }, true),
     defineTool("check_project",
-      "List what will look unfinished in the video: a scene still showing the tool's example, still named by the studio, or with beats that have no words.",
+      "List what will look unfinished in the video: a scene still showing the tool's example, still named by the studio, or with animations that have no words.",
       {}, [], () => {
         const {app, editor} = readEditor(host);
         return experience.listUnfinishedScenes(editor.project, app.catalogue.templates).map((line) => ({scene: line.index + 1, problem: line.text}));
@@ -291,13 +291,13 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         editor.change("Scene moved", moved.project, moved.index);
         return sayProject(moved.project);
       }),
-    defineTool("select_scene", "Choose a scene (and a beat) on the page, as a click on the scene list does, so the person sees it in the live view.",
-      {scene: sceneNumber, beat: beatNumber}, ["scene"], ({scene, beat}) => {
+    defineTool("select_scene", "Choose a scene (and an animation) on the page, as a click on the scene list does, so the person sees it in the live view.",
+      {scene: sceneNumber, animation: animationNumber}, ["scene"], ({scene, animation}) => {
         const {editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
-        const beatIndex = beat === undefined ? 0 : readBeatIndex(editor.project.scenes[index], beat);
-        editor.select(index, beatIndex);
-        return `Scene ${scene}, beat ${beatIndex + 1} is chosen.`;
+        const animationIndex = animation === undefined ? 0 : readAnimationIndex(editor.project.scenes[index], animation);
+        editor.select(index, animationIndex);
+        return `Scene ${scene}, animation ${animationIndex + 1} is chosen.`;
       }),
     defineTool("change_tool",
       "Draw a scene with another tool. Its content and actions become the new tool's example; the words and moods stay.",
@@ -350,50 +350,50 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       }),
   ];
 
-  const beatTools = [
-    defineTool("set_beat",
-      "Set what one beat holds: the sentence the voice says, its mood, and the actions that play while it speaks (the picture changes when the next beat starts). Leave out what stays. `actions` replaces the beat's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
-      {scene: sceneNumber, beat: beatNumber, words: {type: "string"}, mood: {type: "string", description: "A mood from get_options."},
+  const animationTools = [
+    defineTool("set_animation",
+      "Set what one animation holds: the sentence the voice says, its mood, and the actions that play while it speaks (the picture changes when the next animation starts). Leave out what stays. `actions` replaces the animation's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
+      {scene: sceneNumber, animation: animationNumber, words: {type: "string"}, mood: {type: "string", description: "A mood from get_options."},
        actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
-      ["scene", "beat"], ({scene, beat, words, mood, actions}) => {
+      ["scene", "animation"], ({scene, animation, words, mood, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         const chosen = editor.project.scenes[index];
-        const beatIndex = readBeatIndex(chosen, beat);
+        const animationIndex = readAnimationIndex(chosen, animation);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
           throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
         }
-        const old = chosen.beats[beatIndex];
+        const old = chosen.animations[animationIndex];
         const events = actions === undefined ? old.events : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
         const next = {...old, ...(words !== undefined ? {words: String(words)} : {}), ...(mood !== undefined ? {mood} : {}), events};
-        changeScene(editor, index, model.replaceBeat(chosen, beatIndex, next), "Beat changed");
-        return sayBeat(readEditor(host).editor.project.scenes[index].beats[beatIndex], beatIndex);
+        changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
+        return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
-    defineTool("add_beat", "Add a beat at the end of a scene, with its words and mood when given.",
+    defineTool("add_animation", "Add an animation at the end of a scene, with its words and mood when given.",
       {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}}, ["scene"], ({scene, words, mood}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
           throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
         }
-        const grown = model.addBeat(editor.project.scenes[index]);
-        const last = grown.beats.length - 1;
-        const filled = model.replaceBeat(grown, last, {...grown.beats[last], ...(words !== undefined ? {words: String(words)} : {}),
+        const grown = model.addAnimation(editor.project.scenes[index]);
+        const last = grown.animations.length - 1;
+        const filled = model.replaceAnimation(grown, last, {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
                                                        ...(mood !== undefined ? {mood} : {})});
-        changeScene(editor, index, filled, "Beat added");
-        return sayBeat(filled.beats[last], last);
+        changeScene(editor, index, filled, "Animation added");
+        return sayAnimation(filled.animations[last], last);
       }),
-    defineTool("remove_beat", "Remove a beat. The last beat of a scene stays. The person can undo it.",
-      {scene: sceneNumber, beat: beatNumber}, ["scene", "beat"], ({scene, beat}) => {
+    defineTool("remove_animation", "Remove an animation. The last animation of a scene stays. The person can undo it.",
+      {scene: sceneNumber, animation: animationNumber}, ["scene", "animation"], ({scene, animation}) => {
         const {editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         const chosen = editor.project.scenes[index];
-        const beatIndex = readBeatIndex(chosen, beat);
-        if (chosen.beats.length === 1) {
-          throw new Error("A scene needs one beat, so the last beat stays.");
+        const animationIndex = readAnimationIndex(chosen, animation);
+        if (chosen.animations.length === 1) {
+          throw new Error("A scene needs one animation, so the last animation stays.");
         }
-        changeScene(editor, index, model.removeBeat(chosen, beatIndex), "Beat removed");
-        return `Beat ${beat} of scene ${scene} is removed.`;
+        changeScene(editor, index, model.removeAnimation(chosen, animationIndex), "Animation removed");
+        return `Animation ${animation} of scene ${scene} is removed.`;
       }),
     defineTool("undo", "Take back the last delete, tool change, removal, scene move, scene addition or other change made with these tools or the page's buttons, as the Undo button does.",
       {}, [], () => {
@@ -458,7 +458,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       }),
   ];
 
-  return [...readTools, ...projectTools, ...sceneTools, ...beatTools, ...videoTools];
+  return [...readTools, ...projectTools, ...sceneTools, ...animationTools, ...videoTools];
 }
 
 // Give me the modelContext this browser has: the proposal's `document.modelContext`, or `navigator.modelContext` of the earlier drafts.

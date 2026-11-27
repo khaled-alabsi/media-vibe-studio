@@ -80,7 +80,7 @@
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3, "default": 0.8}}},
     "highlight": {"targets": "node or edge ids", "does": "lights the current step; the step lit before goes back"},
-    "send": {"targets": "edge ids in order", "target_ids": "edge", "does": "a dot travels along the named arrows over the beat",
+    "send": {"targets": "edge ids in order", "target_ids": "edge", "does": "a dot travels along the named arrows over the animation",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 10}}}
   },
   "example": {
@@ -91,8 +91,8 @@
                        {"id": "retry", "label": "Show error", "style": "warning"}],
              "edges": [{"from": "start", "to": "check"}, {"from": "check", "to": "session", "label": "yes", "colour": "success"},
                        {"from": "check", "to": "retry", "label": "no", "colour": "danger", "dashed": true}, {"from": "retry", "to": "start"}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["start", "start->check", "check"]},
-               {"beat": 2, "action": "show", "targets": ["check->session", "session", "check->retry", "retry", "retry->start"]},
-               {"beat": 3, "action": "send", "targets": ["start->check", "check->session"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["start", "start->check", "check"]},
+               {"animation": 2, "action": "show", "targets": ["check->session", "session", "check->retry", "retry", "retry->start"]},
+               {"animation": 3, "action": "send", "targets": ["start->check", "check->session"]}]
   }
 }

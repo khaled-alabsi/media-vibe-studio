@@ -74,7 +74,7 @@
   //                         response: {status: 201, text?: "Created", body?: {...}}}]}
   // events: send      targets: [exchange id]; the request card travels from the client to the server
   //         reply     targets: [exchange id]; the response card travels back to the client
-  //                   (send and reply: seconds?: how long the card travels, 0.8 to 1.8 by the beat's length)
+  //                   (send and reply: seconds?: how long the card travels, 0.8 to 1.8 by the animation's length)
   //         highlight targets: ["<exchange id>.request" | "<exchange id>.response"]; that card is ringed;
   //                   seconds?: how long it takes (0.3)
   const LAPTOP_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -238,14 +238,14 @@
       }
       return found;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const css = getComputedStyle(document.documentElement);
     const accent = css.getPropertyValue("--accent").trim();
     const nodeStroke = css.getPropertyValue("--node-stroke").trim();
     let ringedList = [];
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
-      const travelSeconds = kit.readEventSeconds(event, Math.min(1.8, Math.max(0.8, (beatEnd(event.beat) - start) * 0.45)));
+      const travelSeconds = kit.readEventSeconds(event, Math.min(1.8, Math.max(0.8, (animationEnd(event.animation) - start) * 0.45)));
       if (event.action === "send" || event.action === "reply") {
         const found = findCards(event.targets[0]);
         const card = event.action === "send" ? found.request : found.response;

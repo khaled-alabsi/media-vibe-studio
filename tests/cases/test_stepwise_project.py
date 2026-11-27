@@ -3,7 +3,7 @@ the owner's words, `approve` drafts the next step from the existing commands (`r
 --to 4`, `run --item`, `run --item --reason`), `back` returns to an earlier step, and a change marks only the later
 steps to redo. A new session goes on from `project.json` alone.
 
-The model is faked. The project is a silent video, so phase 3 times the beats by reading and speaks nothing.
+The model is faked. The project is a silent video, so phase 3 times the animations by reading and speaks nothing.
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ def _write_answers() -> Path:
     """The rehearsal's answers, with a repair of the first scene that keeps its spec as it is, for a scene's change."""
 
     answers = json.loads(pipeline_fakes.ANSWERS_FILE.read_text(encoding="utf-8"))
-    first_beat = answers["visuals"][FIRST_SCENE]["beats"][0]
-    answers["repair"][FIRST_SCENE] = {"edits": [{"op": "replace_beat", "beat": 1, "events": first_beat["events"]}]}
+    first_animation = answers["visuals"][FIRST_SCENE]["animations"][0]
+    answers["repair"][FIRST_SCENE] = {"edits": [{"op": "replace_animation", "animation": 1, "events": first_animation["events"]}]}
     answers_file = Path(tempfile.mkdtemp()) / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
 
@@ -173,7 +173,7 @@ def test_approving_the_plan_drafts_the_direction_and_lists_the_scenes():
 
 def test_back_asks_nothing_and_a_change_there_marks_the_later_steps_to_redo():
     harness.check("back asks no worker", (BACK_CODE, BACK_KINDS) == (0, []), str(BACK_KINDS))
-    harness.check("status names the plan as now", "plan: the scenes and every beat's words: approved  <- now"
+    harness.check("status names the plan as now", "plan: the scenes and every animation's words: approved  <- now"
                   in BACK_PRINTED, BACK_PRINTED)
     harness.check("a change with no words makes the plan again", REPLAN_CODE == 0 and "outline" in REPLAN_KINDS,
                   str(REPLAN_KINDS))

@@ -1,21 +1,21 @@
 // The timeline under the stage, as two strips one above the other. The play strip on top is a time ruler with the play line: a
-// press or a drag on it moves only the line (and the beat it stands on), never the scenes and never any text. The scene strip
+// press or a drag on it moves only the line (and the animation it stands on), never the scenes and never any text. The scene strip
 // below holds one card per scene, as long as the scene's time, with its title and a grip on top of the card to drag the whole scene to
-// another place, and the scene's beats drawn inside the card as smaller blocks (each as long as its seconds, with its first words, and
-// moving with the card); a click on a beat, or an arrow key on one, jumps there.
+// another place, and the scene's animations drawn inside the card as smaller blocks (each as long as its seconds, with its first words, and
+// moving with the card); a click on an animation, or an arrow key on one, jumps there.
 // The play line has a grab head on the ruler and hangs from it through the scene strip; dragging a scene never moves it.
 // The play line stands over both strips. The two strips scroll sideways together inside their box when the project is longer than the screen.
 import {useEffect, useRef, useState} from "react";
 import {Icon} from "./icons.jsx";
 import {usePlayhead} from "./playhead.js";
 import {isTypingIn} from "./project_model.js";
-import {findDropLineFraction, findDropTarget, findPlaceAtSecond, listRulerMarks, SCENE_DRAG_TYPE, sayPlayTime, stepBeat} from "./timeline_model.js";
+import {findDropLineFraction, findDropTarget, findPlaceAtSecond, listRulerMarks, SCENE_DRAG_TYPE, sayPlayTime, stepAnimation} from "./timeline_model.js";
 
-const PIXELS_PER_SECOND = 18;     // the track is at least this wide for each second, so a short beat is still a target a finger hits
+const PIXELS_PER_SECOND = 18;     // the track is at least this wide for each second, so a short animation is still a target a finger hits
 const DRAGGING_CLASS = "is-dragging-timeline";   // on the page while a scene or the play line is dragged: no text is selected (app.css)
 
 // `timeline` is buildTimeline's answer for the project.
-export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying, onSeek, onMoveScene = () => {}}) {
+export function Timeline({project, timeline, selectedIndex, animationIndex, isPlaying, onSeek, onMoveScene = () => {}}) {
   const second = usePlayhead();
   const scrollRef = useRef(null);
   const trackRef = useRef(null);
@@ -40,8 +40,8 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
     }
   }, [playheadFraction, isPlaying]);
 
-  // The line goes to the pointer. The live view is asked to show the beat under the line when the line passes into another beat of the scene
-  // it shows; a beat of another scene is asked for when the pointer is let go, because the live view of another scene is a new page and
+  // The line goes to the pointer. The live view is asked to show the animation under the line when the line passes into another animation of the scene
+  // it shows; an animation of another scene is asked for when the pointer is let go, because the live view of another scene is a new page and
   // would end the drag.
   const moveLineTo = (event, isLetGo) => {
     if (!timeline.total) {
@@ -53,10 +53,10 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
       setLineFraction(fraction);
     }
     const place = findPlaceAtSecond(timeline, fraction * timeline.total);
-    const placeKey = `${place.sceneIndex}:${place.beatIndex}`;
+    const placeKey = `${place.sceneIndex}:${place.animationIndex}`;
     if (placeKey !== lastPlaceRef.current && (isLetGo || place.sceneIndex === selectedIndex)) {
       lastPlaceRef.current = placeKey;
-      onSeek(place.sceneIndex, place.beatIndex);
+      onSeek(place.sceneIndex, place.animationIndex);
     }
   };
   const pressRuler = (event) => {
@@ -107,7 +107,7 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
       setDropAt({index, isAfter});
     }
   };
-  const startSceneDrag = (event, index) => {      // what the pointer carries along is the whole scene card with its beats, never the words of its title
+  const startSceneDrag = (event, index) => {      // what the pointer carries along is the whole scene card with its animations, never the words of its title
     const card = event.currentTarget.closest(".timeline-scene-card");
     const cardBox = card.getBoundingClientRect();
     event.dataTransfer.effectAllowed = "move";
@@ -128,12 +128,12 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
     if (!direction || isTypingIn(event.target)) {
       return;
     }
-    const next = stepBeat(timeline, selectedIndex, beatIndex, direction);
+    const next = stepAnimation(timeline, selectedIndex, animationIndex, direction);
     if (next) {
       event.preventDefault();
-      onSeek(next.sceneIndex, next.beatIndex);
-      if (event.target.closest("[data-beat]")) {      // the focus follows only when it was on a beat; on the play strip it stays there
-        requestAnimationFrame(() => scrollRef.current?.querySelector(`[data-scene="${next.sceneIndex}"][data-beat="${next.beatIndex}"]`)?.focus());
+      onSeek(next.sceneIndex, next.animationIndex);
+      if (event.target.closest("[data-animation]")) {      // the focus follows only when it was on an animation; on the play strip it stays there
+        requestAnimationFrame(() => scrollRef.current?.querySelector(`[data-scene="${next.sceneIndex}"][data-animation="${next.animationIndex}"]`)?.focus());
       }
     }
   };
@@ -163,18 +163,19 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
                             onDragStart={(event) => startSceneDrag(event, placed.index)} onDragEnd={endDrag}><Icon name="grip" size={14} /></span>
                       <span className="timeline-scene-title">{placed.index + 1} {scene.title}</span>
                     </div>
-                    <div className="timeline-beats">
-                      {placed.beatList.map((beat) => {
-                        const isChosen = placed.index === selectedIndex && beat.index === beatIndex;
-                        const words = (scene.beats[beat.index] || {}).words || "";
+                    <div className="timeline-animations">
+                      {placed.animationList.map((animation) => {
+                        const isChosen = placed.index === selectedIndex && animation.index === animationIndex;
+                        const words = (scene.animations[animation.index] || {}).words || "";
                         return (
-                          <button key={beat.index} type="button" className={isChosen ? "timeline-beat chosen" : "timeline-beat"}
-                                  style={{flex: `${beat.seconds} 1 0px`}} data-scene={placed.index} data-beat={beat.index}
-                                  data-seconds={beat.seconds.toFixed(2)} aria-current={isChosen ? "true" : "false"}
-                                  aria-label={`Scene ${placed.index + 1}, beat ${beat.index + 1}${words ? `: ${words}` : ""}`}
-                                  title={`Beat ${beat.index + 1}, ${beat.seconds.toFixed(1)} s`}
-                                  onClick={() => onSeek(placed.index, beat.index)}>
-                            <span>{words || `Beat ${beat.index + 1}`}</span>
+                          <button key={animation.index} type="button" className={isChosen ? "timeline-animation chosen" : "timeline-animation"}
+                                  style={{flex: `${animation.seconds} 1 0px`}} data-scene={placed.index} data-animation={animation.index}
+                                  data-seconds={animation.seconds.toFixed(2)} aria-current={isChosen ? "true" : "false"}
+                                  aria-label={`Scene ${placed.index + 1}, animation ${animation.index + 1}${words ? `: ${words}` : ""}`}
+                                  title={`Animation ${animation.index + 1}${words ? `: ${words}` : ""}, ${animation.seconds.toFixed(1)} s`}
+                                  onClick={() => onSeek(placed.index, animation.index)}>
+                            <Icon name="animation" size={14} />
+                            {words && <span>{words}</span>}
                           </button>
                         );
                       })}

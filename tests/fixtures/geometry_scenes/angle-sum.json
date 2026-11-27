@@ -1,7 +1,7 @@
 {
  "scene": "angle-sum",
  "title": "Angles of a triangle",
- "beats": [
+ "animations": [
   3.0,
   3.0,
   3.6,
@@ -72,7 +72,7 @@
  },
  "events": [
   {
-   "beat": 1,
+   "animation": 1,
    "action": "place",
    "targets": [
     "A",
@@ -81,14 +81,14 @@
    ]
   },
   {
-   "beat": 2,
+   "animation": 2,
    "action": "draw",
    "targets": [
     "tri"
    ]
   },
   {
-   "beat": 3,
+   "animation": 3,
    "action": "draw",
    "targets": [
     "angA",
@@ -97,7 +97,7 @@
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "label",
    "targets": [
     "angA",
@@ -106,7 +106,7 @@
    ]
   },
   {
-   "beat": 4,
+   "animation": 4,
    "action": "measure",
    "targets": [
     "angA",
@@ -115,7 +115,7 @@
    ]
   },
   {
-   "beat": 5,
+   "animation": 5,
    "action": "equation",
    "targets": [
     "angA",
@@ -127,14 +127,14 @@
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "highlight",
    "targets": [
     "angC"
    ]
   },
   {
-   "beat": 6,
+   "animation": 6,
    "action": "move",
    "targets": [
     "C",
@@ -143,14 +143,14 @@
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "unhighlight",
    "targets": [
     "angC"
    ]
   },
   {
-   "beat": 7,
+   "animation": 7,
    "action": "caption",
    "targets": [
     "The three angles always add up to **180°**"

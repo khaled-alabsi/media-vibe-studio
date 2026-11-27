@@ -1,4 +1,4 @@
-"""Speak a beat with Chatterbox Multilingual (MIT), in its own voice or in a voice it copies from a reference clip."""
+"""Speak an animation with Chatterbox Multilingual (MIT), in its own voice or in a voice it copies from a reference clip."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import soundfile
 
 FRAME_S = 0.05                  # the sound is judged in frames of 50 ms
 LOUD_RMS = 0.02                 # a frame louder than this holds speech
-LONG_PAUSE_S = 0.6              # a pause longer than this inside a beat is Chatterbox's own, not the text's
+LONG_PAUSE_S = 0.6              # a pause longer than this inside an animation is Chatterbox's own, not the text's
 KEPT_PAUSE_S = 0.4              # what such a pause is shortened to
 STRAY_SOUND_S = 0.5             # sound this short after a long pause at the end is a breath or a click, not a word
 TAIL_S = 0.1                    # silence kept after the last word has faded out
@@ -66,7 +66,7 @@ def _find_loud_runs(samples: np.ndarray,
 
 def remove_long_pauses(samples: np.ndarray,
                        sample_rate: int) -> np.ndarray:
-    """Give me the speech with Chatterbox's long pauses shortened and a stray sound after the last word dropped: a beat
+    """Give me the speech with Chatterbox's long pauses shortened and a stray sound after the last word dropped: an animation
     of 7 s of speech came out 20.6 s long, with long silences and one click 9 s after its last word."""
 
     frame = int(FRAME_S * sample_rate)
@@ -236,7 +236,7 @@ def speak_chatterbox(text: str,
                      speed: float,
                      language: str,
                      delivery: DeliverySettings) -> tuple[np.ndarray, int]:
-    """Give me the beat spoken in `language`, in the voice of `reference_clip` (Chatterbox's own voice when None), with
+    """Give me the animation spoken in `language`, in the voice of `reference_clip` (Chatterbox's own voice when None), with
     the `delivery` set."""
 
     model = _load_chatterbox()
@@ -244,8 +244,8 @@ def speak_chatterbox(text: str,
     # Chatterbox sometimes stops while a word still sounds (a news video's "Good night." ended at full volume), and
     # after a short line it sometimes goes on with words of its own ("Thank you." became "Thank you, and sad days often
     # end here."). Words added inside the right length ("Thank you, Kicky." as "Thank you, Kiki. Well, thank you." in
-    # 2.6 s) are heard only by reading the line back. Such a line is spoken again: a try that says its words beats one
-    # that does not, then a try of the right length beats one too long, then the quietest ending wins.
+    # 2.6 s) are heard only by reading the line back. Such a line is spoken again: a try that says its words animations one
+    # that does not, then a try of the right length animations one too long, then the quietest ending wins.
     is_short_line = language not in UNSPACED_LANGUAGES and len(text.split()) <= SHORT_LINE_WORDS
     try_count = SHORT_LINE_TRIES if is_short_line else SPEAK_TRIES
     best_samples, best_rank = None, None

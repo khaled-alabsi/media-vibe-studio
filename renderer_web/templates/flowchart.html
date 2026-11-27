@@ -38,7 +38,7 @@
   //        text_size?, look?: {directed, line_width, lit_colour, glow, dot_colour, dot_size, hand_drawn, spacing, box_size}}
   // events: show      targets: node ids and arrow ids, drawn in the order named
   //         highlight targets: the current step(s), lit in the accent colour; the step lit before goes back
-  //         send      targets: arrow ids in order; a dot travels along them over the beat
+  //         send      targets: arrow ids in order; a dot travels along them over the animation
   gsap.registerPlugin(MotionPathPlugin);
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -63,14 +63,14 @@
       }
       return part;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
 
     let litPartList = [];
     const drawnIds = new Set();                 // the nodes and arrows a `show` has already drawn
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
-        const stepSeconds = kit.readEventStep(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (beatEnd(event.beat) - start) / event.targets.length));
+        const stepSeconds = kit.readEventStep(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length));
         const drawSeconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS);
         event.targets.forEach((target, index) => {
           if (drawnIds.has(target)) {
@@ -104,7 +104,7 @@
             drawnIds.add(target);
           }
         }
-        const travelSeconds = kit.readEventSeconds(event, Math.max(0.6, (beatEnd(event.beat) - start) * 0.8));
+        const travelSeconds = kit.readEventSeconds(event, Math.max(0.6, (animationEnd(event.animation) - start) * 0.8));
         D2VGraph.addToken(masterTimeline, graph, event.targets, start, travelSeconds);
       } else {
         throw new Error(`the flowchart has no action ${event.action}; it knows show, highlight and send`);

@@ -647,7 +647,7 @@
     noteEl.style.color = accentColour;
 
     // ---- 12. Events: each becomes tweens of the numbers above ----
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues, {...toValues, immediateRender: false}, start);
     const eventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
     const stepActions = ["stretch", "squeeze", "shear", "rotate", "flip", "project", "matrix"];
@@ -711,7 +711,7 @@
     const gapToNext = (start) => Math.min(Infinity, ...preparedList.map((other) => other.start - start).filter((gap) => gap > 0.05));
     for (const prepared of preparedList) {
       const {event, action, start} = prepared;
-      const span = beatEnd(event.beat) - start;
+      const span = animationEnd(event.animation) - start;
       const room = Math.min(span, gapToNext(start));
       const targets = event.targets || [];
       const seconds = (fallback) => kit.readEventSeconds(event, fallback / speed);

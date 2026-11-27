@@ -27,7 +27,7 @@ import theme  # noqa: E402  the looks' colours
 
 PAGES = Path(os.environ.get("D2V_PAGES_UNDER_TEST") or config.WEB_TEMPLATES_DIR)
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
-BEAT_S = 3.0
+ANIMATION_S = 3.0
 RESOLUTION = (1920, 1080)
 RED = "#ff0000"
 RED_RGB = "rgb(255, 0, 0)"
@@ -48,14 +48,14 @@ def _build_job(template: str,
     """Give me one job for the page probe: the timeline the program would build for this scene, or the words of the
     refusal when the program does not accept the scene."""
 
-    beat_number_list = sorted({event["beat"] for event in events})
-    beat_spec_list = [{"beat": number, "events": [{key: value for key, value in event.items() if key != "beat"}
-                                                  for event in events if event["beat"] == number]}
-                      for number in beat_number_list]
-    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "beats": beat_spec_list}
-    beat_list = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number} for number in beat_number_list]
+    animation_number_list = sorted({event["animation"] for event in events})
+    animation_spec_list = [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                  for event in events if event["animation"] == number]}
+                      for number in animation_number_list]
+    spec = {"template": template, "header": template.replace("_", " ").capitalize(), "web_data": data, "animations": animation_spec_list}
+    animation_list = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in animation_number_list]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "beats": beat_list, "duration": BEAT_S * len(beat_list) + 0.5},
+        VisualSpec.model_validate(spec), {"slug": f"s01-{template}", "animations": animation_list, "duration": ANIMATION_S * len(animation_list) + 0.5},
         RESOLUTION, 15)
     if timeline is None or not report.ok:
         return f"the program refuses the scene: {report.render_summary()}"
@@ -66,7 +66,7 @@ def _build_job(template: str,
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(PAGES), "timeline": timeline, "style": style,
-            "seek": BEAT_S * len(beat_list) - 0.1 if seek is None else seek, "expression": expression}
+            "seek": ANIMATION_S * len(animation_list) - 0.1 if seek is None else seek, "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list[dict]:
@@ -135,7 +135,7 @@ def _scatter(look: dict | None = None, **extra) -> dict:
     return data
 
 
-SCATTER_EVENTS = [{"beat": 1, "action": "show", "targets": ["boys", "girls"]}, {"beat": 2, "action": "trend"}]
+SCATTER_EVENTS = [{"animation": 1, "action": "show", "targets": ["boys", "girls"]}, {"animation": 2, "action": "trend"}]
 
 
 def _matrix(**extra) -> dict:
@@ -146,7 +146,7 @@ def _matrix(**extra) -> dict:
     return data
 
 
-MATRIX_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "place"}, {"beat": 3, "action": "highlight", "targets": ["cache"]}]
+MATRIX_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "place"}, {"animation": 3, "action": "highlight", "targets": ["cache"]}]
 
 
 def _physics(**extra) -> dict:
@@ -159,7 +159,7 @@ def _physics(**extra) -> dict:
     return data
 
 
-PHYSICS_EVENTS = [{"beat": 1, "action": "release", "targets": ["ball"]}]
+PHYSICS_EVENTS = [{"animation": 1, "action": "release", "targets": ["ball"]}]
 
 
 def _graph(**extra) -> dict:
@@ -171,8 +171,8 @@ def _graph(**extra) -> dict:
     return data
 
 
-GRAPH_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "visit", "targets": ["a"]},
-                {"beat": 2, "action": "frontier", "targets": ["b", "c"]}, {"beat": 3, "action": "visit", "targets": ["b"]}]
+GRAPH_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "visit", "targets": ["a"]},
+                {"animation": 2, "action": "frontier", "targets": ["b", "c"]}, {"animation": 3, "action": "visit", "targets": ["b"]}]
 
 
 def _venn(**extra) -> dict:
@@ -182,7 +182,7 @@ def _venn(**extra) -> dict:
     return data
 
 
-VENN_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "place"}, {"beat": 3, "action": "highlight", "targets": ["cats", "dogs"]}]
+VENN_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "place"}, {"animation": 3, "action": "highlight", "targets": ["cats", "dogs"]}]
 
 
 def _unit_chart(**extra) -> dict:
@@ -193,7 +193,7 @@ def _unit_chart(**extra) -> dict:
     return data
 
 
-UNIT_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "fill", "targets": ["in"]}, {"beat": 3, "action": "fill", "targets": ["out"]}]
+UNIT_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fill", "targets": ["in"]}, {"animation": 3, "action": "fill", "targets": ["out"]}]
 
 
 def _room(**extra) -> dict:
@@ -205,7 +205,7 @@ def _room(**extra) -> dict:
 
 ROOM_EVENTS = copy.deepcopy(_read_example("unit_chart")["events"])
 ROOM_ITEMS = [{"id": "umbrella", "src": "object:umbrella", "label": "Umbrella"}, {"id": "call", "src": "object:telephone", "label": "Call back"}]
-ROOM_PUT_EVENTS = [{"beat": 1, "action": "show"}, {"beat": 2, "action": "put", "targets": ["umbrella"]}, {"beat": 2, "action": "put", "targets": ["call"]}]
+ROOM_PUT_EVENTS = [{"animation": 1, "action": "show"}, {"animation": 2, "action": "put", "targets": ["umbrella"]}, {"animation": 2, "action": "put", "targets": ["call"]}]
 
 
 def _chalk(**extra) -> dict:
@@ -228,7 +228,7 @@ def _case(finding: str, name: str, template: str, builder, events: list[dict], e
             "expression": expression, "check": check, "seek": seek}
 
 
-MOVING = 3.5          # a second just after the start of beat 2, where a slowed or a delayed action is still on its way
+MOVING = 3.5          # a second just after the start of animation 2, where a slowed or a delayed action is still on its way
 
 CASE_LIST = [
     # C1 scatter: the legend of group names
@@ -379,11 +379,11 @@ CASE_LIST = [
     # C12 chalkboard: the board
     _case("C12", "board_colour black filters the board's photo", "chalkboard", _chalk, CHALK_EVENTS, _styles_of(".surface", "filter"),
           lambda value, base: value[0] != "none" and base[0] == "none", extra={"board_colour": "black"}),
-    _case("C12", "text_size large writes larger words", "chalkboard", _chalk, [{"beat": 1, "action": "write", "targets": ["ich"]}],
+    _case("C12", "text_size large writes larger words", "chalkboard", _chalk, [{"animation": 1, "action": "write", "targets": ["ich"]}],
           "() => Math.max(...[...document.querySelectorAll('#stage path')].map((path) => path.getBBox().height))",
           lambda value, base: value > base, extra={"text_size": "large"},
           shared={"cells": [{"id": "ich", "text": "ich", "frame": "box", "stage": 1}]}),
-    _case("C12", "pointer_colour and an own chalk colour are read", "chalkboard", _chalk, [{"beat": 1, "action": "write", "targets": ["ich"]}],
+    _case("C12", "pointer_colour and an own chalk colour are read", "chalkboard", _chalk, [{"animation": 1, "action": "write", "targets": ["ich"]}],
           "() => ({strokes: [...document.querySelectorAll('#stage path')].map((path) => path.getAttribute('stroke')), fills: [...document.querySelectorAll('#stage circle')].map((circle) => circle.getAttribute('fill'))})",
           lambda value, base: RED in value["strokes"] and GREEN in value["fills"] and RED not in base["strokes"] and GREEN not in base["fills"],
           extra={"pointer_colour": GREEN, "cells": [{"id": "ich", "text": "ich", "frame": "box", "stage": 1, "colour": RED}]},

@@ -1,4 +1,4 @@
-"""Play a compiled timeline: each event starts at the second render_entry placed it inside its beat, frame-exact."""
+"""Play a compiled timeline: each event starts at the second render_entry placed it inside its animation, frame-exact."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ GRID_OPACITY = 0.25                                           # a style's graph-
 CROSS_OUT_OPACITY = 0.6                                    # a crossed-out part stays readable, but faint
 CROSS_OUT_MIN_HALF_HEIGHT = 0.3                               # an arrow is crossed by a slanted line, not along it
 CROSS_OUT_STROKE_WIDTH = 6                                   # the red line drawn across it
-CAPTION_CLEAR_SECONDS = 0.4                                  # a stale caption's fade-out in a beat with no events
+CAPTION_CLEAR_SECONDS = 0.4                                  # a stale caption's fade-out in an animation with no events
 MIN_FOCUS_WIDTH = 4.0                                        # never zoom closer than 4 units across
 MAX_TALL_FIT_ZOOM = 2.0                                      # a tall scene's small content is drawn at most twice its size
 MIN_TALL_FIT_ZOOM = 1.05                                     # content that nearly fills its area is left as it is
@@ -38,7 +38,7 @@ def _choose_area(width: float,
 
 
 class TimelineScene(MovingCameraScene):
-    """The base every template builds on: objects by id, beats, header, caption, highlight, focus."""
+    """The base every template builds on: objects by id, animations, header, caption, highlight, focus."""
 
     timeline: dict = {}                                       # set by render_entry before the render starts
     has_header: bool = True                                   # a title card turns its header off
@@ -59,7 +59,7 @@ class TimelineScene(MovingCameraScene):
         self.highlighted: list[str] = []
         self.caption: Mobject | None = None
         self.layout_snapshots: list[dict] = []
-        self.event_snapshots: list[dict] = []                 # the texts inside each beat, as each event ends
+        self.event_snapshots: list[dict] = []                 # the texts inside each animation, as each event ends
         self.camera.background_color = theme.BACKGROUND
         if theme.GRID_SPACING:
             self._add_grid(theme.GRID_SPACING)
@@ -72,9 +72,9 @@ class TimelineScene(MovingCameraScene):
         self.base_view = ([0.0, 0.0, 0.0], theme.FRAME_WIDTH)
         if theme.is_tall_frame() or theme.PRESENTER_BOX is not None:
             self._fit_view_to_content()
-        for beat in self.timeline["beats"]:
-            self._play_beat(beat)
-            self.layout_snapshots.append(layout_probe.capture_beat(self, beat["index"]))
+        for animation in self.timeline["animations"]:
+            self._play_animation(animation)
+            self.layout_snapshots.append(layout_probe.capture_animation(self, animation["index"]))
         self._finish(float(self.timeline["duration"]))
 
     def _count_frames(self, seconds: float) -> int:
@@ -126,19 +126,19 @@ class TimelineScene(MovingCameraScene):
 
         return group_list
 
-    def _play_beat(self, beat: dict) -> None:
-        # each event starts where render_entry placed it (event_timing.py): a beat's events spread across its words in
-        # their order. They once played one after another from the beat's start, 0.8 s each, so a beat naming two steps
-        # showed the second long before its words. A caption comes with the beat, so it never trails the picture.
-        beat_events = [event for event in self.timeline["events"] if event["beat"] == beat["index"]]
-        events = sorted(beat_events, key=lambda event: float(event["start"]))
-        self._wait_until(float(beat["start"]))
-        end_frame = self._count_frames(float(beat["end"]))
-        # a caption belongs to the beat that showed it: a later beat with no caption of its own clears it, or it
+    def _play_animation(self, animation: dict) -> None:
+        # each event starts where render_entry placed it (event_timing.py): an animation's events spread across its words in
+        # their order. They once played one after another from the animation's start, 0.8 s each, so an animation naming two steps
+        # showed the second long before its words. A caption comes with the animation, so it never trails the picture.
+        animation_events = [event for event in self.timeline["events"] if event["animation"] == animation["index"]]
+        events = sorted(animation_events, key=lambda event: float(event["start"]))
+        self._wait_until(float(animation["start"]))
+        end_frame = self._count_frames(float(animation["end"]))
+        # a caption belongs to the animation that showed it: a later animation with no caption of its own clears it, or it
         # stays on screen through narration it no longer matches
-        # a speech bubble belongs to its beat too: the next beat clears every one, and says anew what it says
-        clear_caption = [FadeOut(bubble) for bubble in self.__dict__.get("beat_bubbles", [])]
-        self.beat_bubbles = []
+        # a speech bubble belongs to its animation too: the next animation clears every one, and says anew what it says
+        clear_caption = [FadeOut(bubble) for bubble in self.__dict__.get("animation_bubbles", [])]
+        self.animation_bubbles = []
         has_caption = any(event["action"] == "caption" for event in events)
         if self.caption is not None and not has_caption:
             clear_caption.append(FadeOut(self.caption))
@@ -146,28 +146,29 @@ class TimelineScene(MovingCameraScene):
         group_list = self._group_by_start_frame(events=events)
         first_frame = group_list[0][0] if group_list else end_frame
         if clear_caption and first_frame > self.frames_done:
-            # nothing starts with the beat: the stale caption leaves on its own, before the first event
+            # nothing starts with the animation: the stale caption leaves on its own, before the first event
             room_frames = first_frame - self.frames_done if group_list else (end_frame - self.frames_done) // 2
             self._advance(clear_caption, min(self._count_frames(CAPTION_CLEAR_SECONDS), room_frames))
             clear_caption = []
         for position, (start_frame, group) in enumerate(group_list):
             self._advance([], start_frame - self.frames_done)
-            animations = [animation for event in group for animation in self.animate_event(event)] + clear_caption
+            animations = [manim_animation for event in group
+                          for manim_animation in self.animate_event(event)] + clear_caption
             clear_caption = []
-            # an event's animation lasts its `seconds` (0.8 s when none), and never past the next event's start
+            # an event's motion lasts its `seconds` (0.8 s when none), and never past the next event's start
             next_frame = group_list[position + 1][0] if position + 1 < len(group_list) else end_frame
             requested = max(float(event.get("seconds") or theme.DEFAULT_EVENT_SECONDS) for event in group)
             requested_frames = self._count_frames(max(theme.MIN_EVENT_SECONDS, requested))
             self._advance(animations, max(1, min(requested_frames, next_frame - self.frames_done)))
             # the picture this event left, held until the next one starts: two texts drawn over each other there
-            # passed every check, which read only the beat's end (the last event's picture is that beat-end snapshot)
+            # passed every check, which read only the animation's end (the last event's picture is that animation-end snapshot)
             if position + 1 < len(group_list):
-                self.record_event_snapshot(beat_index=beat["index"])
+                self.record_event_snapshot(animation_index=animation["index"])
 
-    def record_event_snapshot(self, beat_index: int) -> None:
-        """Note where every visible text sits now, inside the beat, for the overlap check."""
+    def record_event_snapshot(self, animation_index: int) -> None:
+        """Note where every visible text sits now, inside the animation, for the overlap check."""
 
-        self.event_snapshots.append(layout_probe.capture_beat(self, beat_index))
+        self.event_snapshots.append(layout_probe.capture_animation(self, animation_index))
 
     def _finish(self, duration: float) -> None:
         """Hold the last picture until the narration's tail, then fade out in the scene's last frames."""

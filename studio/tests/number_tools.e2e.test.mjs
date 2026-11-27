@@ -151,9 +151,9 @@ describe("the round 4 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const fieldLabel = (text) => details.locator(".mantine-InputWrapper-label", {hasText: text});
@@ -181,9 +181,9 @@ describe("the round 4 tool fixes", () => {
         assert.deepEqual(await targetButtons(light).allInnerTexts(), ["1", "2", "3"], "one button for each stop, counted from 1");
         assert.equal(await light.getByRole("button", {name: "2", exact: true}).getAttribute("aria-pressed"), "true");
         await light.getByText("[stop number]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets[0] === 3);
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets[0] === 3);
         await light.getByRole("button", {name: "3", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, [3], "a number, and it replaces the stop chosen before");
+        assert.deepEqual((await saved).animations[1].events[0].targets, [3], "a number, and it replaces the stop chosen before");
         const show = eventOf(1, 1);
         await show.getByRole("combobox").waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await show.getByRole("textbox", {name: "Targets, typed"}).count(), 0, "a show that takes anything has no box");
@@ -204,9 +204,9 @@ describe("the round 4 tool fixes", () => {
         await targetButtons(highlight).first().waitFor({timeout: SEEN_LIMIT_MS});
         assert.deepEqual(await targetButtons(highlight).allInnerTexts(), ["1", "2", "3"], "one button for each shell");
         const add = eventOf(3, 1);
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.length === 2);
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 2);
         await highlight.getByRole("button", {name: "1", exact: true}).click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, [3, 1], "highlight takes any number of shells");
+        assert.deepEqual((await saved).animations[1].events[0].targets, [3, 1], "highlight takes any number of shells");
         await add.getByText("[shell]", {exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         const bits = await makeToolProject(page, `Bits ${size.name}`, "bits");
         await openTool(bits);
@@ -229,9 +229,9 @@ describe("the round 4 tool fixes", () => {
         // and a red line when an action that takes one target holds more.
         const atom = await makeToolProject(page, `Atom red ${size.name}`, "atom", (scene) => {
           scene.data = {...scene.data, shells: [2, 8]};
-          scene.beats[0].events = [{action: "show"}];
-          scene.beats[1].events = [{action: "highlight", targets: []}, {action: "highlight", targets: [3]}];
-          scene.beats[2].events = [];
+          scene.animations[0].events = [{action: "show"}];
+          scene.animations[1].events = [{action: "highlight", targets: []}, {action: "highlight", targets: [3]}];
+          scene.animations[2].events = [];
         });
         await openTool(atom);
         const none = eventOf(2, 1);
@@ -242,14 +242,14 @@ describe("the round 4 tool fixes", () => {
         assert.equal(await gone.getAttribute("aria-pressed"), "true");
         await shot("atom-red");
         const agenda = await makeToolProject(page, `Agenda red ${size.name}`, "agenda", (scene) => {
-          scene.beats[1].events = [{action: "light", targets: [2, 3]}];
+          scene.animations[1].events = [{action: "light", targets: [2, 3]}];
         });
         await openTool(agenda);
         const two = eventOf(2, 1).getByText("This action takes one target only.");
         await two.waitFor({timeout: SEEN_LIMIT_MS});
         await expectRed(two, "the line of an action given two targets");
         const typed = await makeToolProject(page, `Agenda typed ${size.name}`, "agenda", (scene) => {
-          scene.beats[1].events = [{action: "light", targets: []}];
+          scene.animations[1].events = [{action: "light", targets: []}];
         });
         await openTool(typed);
         await eventOf(2, 1).getByText("Choose at least one.").waitFor({timeout: SEEN_LIMIT_MS});
@@ -379,9 +379,9 @@ describe("the round 4 tool fixes", () => {
         assert.deepEqual(await targetButtons(type).allInnerTexts(), ["Email (input)"], "type offers inputs only");
         const click = eventOf(3, 1);
         assert.deepEqual(await targetButtons(click).allInnerTexts(), ["Sign in (button)", "Cancel (button)"], "click offers buttons only");
-        const saved = waitForSave(page, (scene) => scene.beats[2].events[0].targets[0] === "cancel");
+        const saved = waitForSave(page, (scene) => scene.animations[2].events[0].targets[0] === "cancel");
         await click.getByRole("button", {name: "Cancel (button)", exact: true}).click();
-        assert.deepEqual((await saved).beats[2].events[0].targets, ["cancel"], "the choice replaces the one before");
+        assert.deepEqual((await saved).animations[2].events[0].targets, ["cancel"], "the choice replaces the one before");
         await shot("app-targets");
         let added = waitForSave(page, (scene) => scene.data.elements.length === 6);
         await details.getByRole("button", {name: "Add Things on the screen", exact: true}).click();

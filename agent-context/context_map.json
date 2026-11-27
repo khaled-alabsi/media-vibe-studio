@@ -42,9 +42,9 @@
       ]
     },
     "script": {
-      "why": "writes the narration in beats; without cues, the pictures cannot be timed to the words",
+      "why": "writes the narration in animations; without cues, the pictures cannot be timed to the words",
       "instruction": "script.md",
-      "identity": {"number": "2", "label": "script", "doing": "writing the narration of every scene, beat by beat"},
+      "identity": {"number": "2", "label": "script", "doing": "writing the narration of every scene, animation by animation"},
       "base": ["web-template-choices.md"],
       "contracts": [],
       "templates": [],
@@ -69,7 +69,7 @@
       ]
     },
     "direct": {
-      "why": "plans the cast, the template per scene and a shot per beat; without it, each scene names the same part differently",
+      "why": "plans the cast, the template per scene and a shot per animation; without it, each scene names the same part differently",
       "instruction": "direct.md",
       "identity": {"number": "4", "label": "direct", "doing": "planning the pictures of every scene before any is drawn"},
       "base": ["tool-index.md"],

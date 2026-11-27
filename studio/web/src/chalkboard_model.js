@@ -159,7 +159,7 @@ function renameEnd(end, oldId, newId) {
 }
 
 // Give me the scene with the cell or the sentence `oldId` called `newId` everywhere it is named: the arrows' ends and
-// the beats' actions.
+// the animations' actions.
 export function renameItemId(scene, kind, oldId, newId) {
   const listKey = kind === "cell" ? "cells" : "sentences";
   const data = {...scene.data};

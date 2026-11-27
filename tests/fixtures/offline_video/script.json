@@ -1,15 +1,15 @@
 {
   "scenes": [
-    {"id": "s01-intro", "beats": [
+    {"id": "s01-intro", "animations": [
       {"text": "Apache Kafka is a distributed event streaming platform.", "cue": "title appears"},
       {"text": "Let us see how producers, topics, partitions and consumers fit together.", "cue": "subtitle appears"}
     ]},
-    {"id": "s02-producers", "beats": [
+    {"id": "s02-producers", "animations": [
       {"text": "A producer writes events to a topic.", "cue": "producer and topic appear"},
       {"text": "The topic is split into partitions, so many events can be written at once.", "cue": "partitions appear with arrows"},
       {"text": "Each event lands in exactly one partition, chosen by its key.", "cue": "an event travels to partition one"}
     ]},
-    {"id": "s03-offsets", "beats": [
+    {"id": "s03-offsets", "animations": [
       {"text": "Inside a partition, events are kept in order, each with a number called an offset.", "cue": "rows of numbered cells"},
       {"text": "New events are always appended to the end.", "cue": "a new cell is appended"},
       {"text": "A consumer remembers its offset, so it knows where to continue reading.", "cue": "pointer moves forward"}

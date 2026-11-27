@@ -10,7 +10,7 @@
   },
   "script": {
     "scenes": [
-      {"id": "s01-order-path", "beats": [
+      {"id": "s01-order-path", "animations": [
         {"text": "The cashier takes the order.", "cue": "the cashier appears"},
         {"text": "The order goes to the ticket rail in the kitchen, where the barista picks it up.", "cue": "the kitchen with rail and barista appears, linked to the cashier"}]}
     ]
@@ -19,8 +19,8 @@
     "s01-order-path": {"template": "diagram", "header": "The order's path",
       "diagram_source": "flowchart LR\n  C[Cashier] --> R\n  subgraph K[\"Kitchen\"]\n    R[Ticket rail]\n    B[Barista]\n  end\n  R --> B",
       "node_styles": {"C": "secondary"},
-      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C"]}]},
-                {"beat": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]},
+      "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["C"]}]},
+                {"animation": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]},
                                        {"action": "connect", "targets": ["R->B"]}]}]}
   },
   "direction": {
@@ -31,8 +31,8 @@
       {"id": "B", "label": "Barista", "style": "success", "shape": "round", "stands_for": "makes the drink", "icon": "coffee"}],
     "scenes": [
       {"id": "s01-order-path", "template": "diagram", "shots": [
-        {"beat": 1, "on_screen": ["C"], "action": "the cashier appears"},
-        {"beat": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"}]}]},
+        {"animation": 1, "on_screen": ["C"], "action": "the cashier appears"},
+        {"animation": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"}]}]},
   "rejected_visual": {"slug": "no-scene-is-rejected", "unknown_target": "Waiter"},
   "repair": {},
   "review": {"issues": [], "summary": "the picture shows every part clearly"},

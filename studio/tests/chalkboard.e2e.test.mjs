@@ -267,53 +267,53 @@ for (const [kindName, options, width] of SIZE_LIST) {
         scene = await readSaved();
         assert.deepEqual(scene.data.cells.map((cell) => cell.id), ["du", "ich", "we", "M", "chart", "diagram"]);
         assert.deepEqual(scene.data.arrows.slice(0, 2), [{from: "ich", to: "we"}, {from: "du", to: "we"}]);
-        assert.ok(JSON.stringify(scene.beats).includes("\"we\"") && !JSON.stringify(scene.beats).includes("\"wir\""),
+        assert.ok(JSON.stringify(scene.animations).includes("\"we\"") && !JSON.stringify(scene.animations).includes("\"wir\""),
                   "the actions that wrote it name it as renamed");
 
         // 10. actions: each lists only the ids it can name, grouped by kind
-        const beatOne = page.locator(".beat", {has: page.getByRole("button", {name: "Add action to beat 1"})});
-        await press("Add action to beat 1").click();
-        let added = beatOne.locator(".event").last();
+        const animationOne = page.locator(".animation", {has: page.getByRole("button", {name: "Add action to animation 1"})});
+        await press("Add action to animation 1").click();
+        let added = animationOne.locator(".event").last();
         await added.getByRole("combobox").selectOption("go");
-        saved = waitForSave(page, (changed) => changed.beats[0].events.at(-1).targets?.[0] === "plural");
+        saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "plural");
         await added.getByRole("group", {name: "Parts of the board"}).getByRole("button", {name: "plural", exact: true}).click();
         await saved;
         assert.equal(await added.getByRole("group", {name: "Arrows"}).count(), 0, "the camera's move lists no arrows");
-        await press("Add action to beat 1").click();
-        added = beatOne.locator(".event").last();
+        await press("Add action to animation 1").click();
+        added = animationOne.locator(".event").last();
         await added.getByRole("combobox").selectOption("point");
         // a new action starts with the first cell chosen, and a point keeps it: it is let go to name the formula's place only
         await added.getByRole("button", {name: "du", exact: true}).click();
-        saved = waitForSave(page, (changed) => changed.beats[0].events.at(-1).targets?.[0] === "M:entry 1 2");
+        saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:entry 1 2");
         await added.getByRole("group", {name: "Places in a formula's matrix"}).getByRole("button", {name: "M:entry 1 2", exact: true}).click();
         await saved;
         // how the laser marks its target: only a point has it, and "Automatic" leaves the board to choose from the target
         assert.equal(await added.getByRole("spinbutton", {name: /^Laser size/}).count(), 0, "the laser's dot has no size box");
-        const laserBox = added.getByLabel(/^Laser of action \d+ of beat 1$/);
+        const laserBox = added.getByLabel(/^Laser of action \d+ of animation 1$/);
         assert.deepEqual(await laserBox.locator("option").allTextContents(),
                          ["Automatic (underline a line of text, circle the rest)", "Underlines it", "Circles it"],
                          "the laser's choice offers no resting dot");
-        saved = waitForSave(page, (changed) => changed.beats[0].events.at(-1).trace === "underline");
+        saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).trace === "underline");
         await laserBox.selectOption("underline");
         await saved;
-        saved = waitForSave(page, (changed) => !("trace" in changed.beats[0].events.at(-1)));
+        saved = waitForSave(page, (changed) => !("trace" in changed.animations[0].events.at(-1)));
         await laserBox.selectOption("");
         await saved;
-        saved = waitForSave(page, (changed) => changed.beats[0].events.at(-1).trace === "circle");
+        saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).trace === "circle");
         await laserBox.selectOption("circle");
         await saved;
-        await press("Add action to beat 1").click();
-        added = beatOne.locator(".event").last();
+        await press("Add action to animation 1").click();
+        added = animationOne.locator(".event").last();
         await added.getByRole("combobox").selectOption("erase");
         assert.equal(await added.getByLabel(/^Laser of action/).count(), 0, "an erase has no laser choice");
         assert.equal(await added.getByRole("group", {name: "Places in a formula's matrix"}).count(), 0, "an erase lists no places");
-        saved = waitForSave(page, (changed) => changed.beats[0].events.at(-1).targets?.[0] === "M:row 1->M:row 2");
+        saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:row 1->M:row 2");
         await added.getByRole("group", {name: "Arrows"}).getByRole("button", {name: "M:row 1->M:row 2", exact: true}).click();
         await saved;
         scene = await readSaved();
-        assert.deepEqual(scene.beats[0].events.slice(-3).map((event) => [event.action, event.targets]),
+        assert.deepEqual(scene.animations[0].events.slice(-3).map((event) => [event.action, event.targets]),
                          [["go", ["plural"]], ["point", ["M:entry 1 2"]], ["erase", ["M:row 1->M:row 2"]]]);
-        assert.equal(scene.beats[0].events.at(-2).trace, "circle", "the point keeps how its laser marks it");
+        assert.equal(scene.animations[0].events.at(-2).trace, "circle", "the point keeps how its laser marks it");
 
         // 11. nothing runs past the screen, and the live view still draws the scene
         await expectNoSidewaysOverflow(page, "the chalkboard form");

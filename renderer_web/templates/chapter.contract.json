@@ -14,12 +14,12 @@
   },
   "ids": {},
   "actions": {
-    "show": {"targets": "anything", "fixed_targets": ["card", "subtitle"], "does": "on the first beat brings the card in; with target \"subtitle\" brings the subtitle in",
+    "show": {"targets": "anything", "fixed_targets": ["card", "subtitle"], "does": "on the first animation brings the card in; with target \"subtitle\" brings the subtitle in",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.7},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}}
   },
   "example": {
     "data": {"label": "Part 2", "title": "Partitions", "subtitle": "how one topic is split across brokers"},
-    "events": [{"beat": 1, "action": "show", "targets": ["card"]}, {"beat": 2, "action": "show", "targets": ["subtitle"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["card"]}, {"animation": 2, "action": "show", "targets": ["subtitle"]}]
   }
 }

@@ -1,4 +1,4 @@
-"""What the director returns: the cast every scene draws, and for each scene its template and one shot per beat."""
+"""What the director returns: the cast every scene draws, and for each scene its template and one shot per animation."""
 
 from __future__ import annotations
 
@@ -24,13 +24,13 @@ class CastMember(BaseModel):
 
 
 class Shot(BaseModel):
-    """What the viewer sees at the end of one beat, and what happens during it."""
+    """What the viewer sees at the end of one animation, and what happens during it."""
 
-    beat: int = Field(description="the beat number, from 1, as numbered in the request")
+    animation: int = Field(description="the animation number, from 1, as numbered in the request")
     on_screen: list[str] = Field(default_factory=list,
-                                 description="cast ids visible when the beat ends; empty for title, bullets, "
+                                 description="cast ids visible when the animation ends; empty for title, bullets, "
                                              "equation and plot scenes")
-    action: str = Field(description="what changes during the beat, at most 15 words")
+    action: str = Field(description="what changes during the animation, at most 15 words")
     layout: Literal["small", "full", "swipe-left", "swipe-right", "swipe-up", "swipe-down", "split", "half"] = Field(
         default="small",
         description="always `small`: the face stays in its round window (the owner allows no big face); any other "

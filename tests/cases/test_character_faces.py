@@ -52,29 +52,29 @@ RATE = 24000
 SCENE_S = 2.0
 MAN = {"id": "jonas", "name": "Jonas", "voice": "male", "language": "de", "face": "young-man-finn"}
 WOMAN = {"id": "mia", "name": "Mia", "voice": "female", "face": "young-woman-zoe"}
-BEAT_SAMPLES = {1: 0.5, 2: 0.25}                              # a beat's value in its WAV, by the beat's number
+ANIMATION_SAMPLES = {1: 0.5, 2: 0.25}                              # an animation's value in its WAV, by the animation's number
 
 
 def _build_scene_timing(root: Path,
                         slug: str = "s02-a") -> dict:
-    """A 2 s scene of three beats: the narrator, Jonas and Mia, each beat a WAV of its own value, laid in the scene's
+    """A 2 s scene of three animations: the narrator, Jonas and Mia, each animation a WAV of its own value, laid in the scene's
     WAV with silence between."""
 
     audio_dir = root / "03_audio" / slug
     audio_dir.mkdir(parents=True)
     scene = np.zeros(int(RATE * SCENE_S), dtype=np.float32)
-    beats = []
+    animations = []
     for index, (speaker, start, value) in enumerate((("narrator", 0.0, 0.5), ("jonas", 0.7, 0.25), ("mia", 1.4, 0.125)),
                                                     start=1):
         samples = np.full(int(RATE * 0.5), value, dtype=np.float32)
-        soundfile.write(audio_dir / f"beat-{index:02d}.wav", samples, RATE)
+        soundfile.write(audio_dir / f"animation-{index:02d}.wav", samples, RATE)
         scene[int(RATE * start):int(RATE * start) + len(samples)] = samples
-        beats.append({"index": index, "start": start, "end": start + 0.5, "text": f"Beat {index}.", "speaker": speaker,
-                      "audio": f"03_audio/{slug}/beat-{index:02d}.wav"})
+        animations.append({"index": index, "start": start, "end": start + 0.5, "text": f"Animation {index}.", "speaker": speaker,
+                      "audio": f"03_audio/{slug}/animation-{index:02d}.wav"})
     soundfile.write(audio_dir / "scene.wav", scene, RATE)
 
     return {"slug": slug, "duration": SCENE_S, "sampleRate": RATE, "audio": f"03_audio/{slug}/scene.wav",
-            "beats": beats}
+            "animations": animations}
 
 
 def test_a_character_with_a_face_speaks_in_that_face_s_voice_defect():
@@ -113,9 +113,9 @@ def test_a_scene_names_the_characters_who_speak_in_it_and_cuts_each_one_s_sound_
     harness.check("the speaking characters with a face are named in the script's order",
                   [(entry["id"], entry["face"]) for entry in speaking]
                   == [("jonas", "young-man-finn"), ("mia", "young-woman-zoe")], str(speaking))
-    harness.check("a character with a face who says no beat of the scene is not named",
+    harness.check("a character with a face who says no animation of the scene is not named",
                   character_face_service.list_scene_characters(character_list=[WOMAN],
-                                                               scene_timing={**timing, "beats": timing["beats"][:2]})
+                                                               scene_timing={**timing, "animations": timing["animations"][:2]})
                   == [], "")
     target = character_face_service.build_character_audio(scene_timing=timing, character_id="jonas",
                                                           output_root=root, target=root / "audio" / "jonas.wav")
@@ -124,7 +124,7 @@ def test_a_scene_names_the_characters_who_speak_in_it_and_cuts_each_one_s_sound_
     spoken = slice(int(RATE * 0.7), int(RATE * 1.2))
     harness.check("the character's sound is as long as the scene's", len(samples) == len(scene_samples) and rate == RATE,
                   f"{len(samples)} {len(scene_samples)}")
-    harness.check("the character's own beat is there unchanged", np.allclose(samples[spoken], 0.25), str(samples[spoken][:3]))
+    harness.check("the character's own animation is there unchanged", np.allclose(samples[spoken], 0.25), str(samples[spoken][:3]))
     silent = np.concatenate([samples[:spoken.start], samples[spoken.stop:]])
     harness.check("every other moment, the narrator's and Mia's words included, is silent", not silent.any(),
                   f"loudest {abs(silent).max()}")
@@ -158,7 +158,7 @@ def test_a_script_face_that_is_unknown_the_presenter_s_shared_or_of_the_other_se
         json.dumps({**json.loads((Path(paths.output_root) / output_contract.INPUT_FILE).read_text(encoding="utf-8")),
                     "presenter": "young-woman", "isPresenterGiven": False}), encoding="utf-8")
     (Path(paths.output_root) / output_contract.SCRIPT_FILE).write_text(json.dumps(
-        {"characters": [MAN], "scenes": [{"id": "s01-order-path", "beats": [
+        {"characters": [MAN], "scenes": [{"id": "s01-order-path", "animations": [
             {"text": "Say it now.", "cue": "a card", "speaker": "narrator"}]}]}), encoding="utf-8")
     report =script_validator.validate_script_file(paths, run_input_service.read_run_input(paths.output_root))
     harness.check("the face the planner chose for the presenter is refused for a character",
@@ -265,9 +265,9 @@ def _make_request(template: str,
                   characters: list[dict]):
     request = type("R", (), {})()
     request.inputs = {"slug": "s02-a", "item": {"title": "Shops", "role": "body", "goal": "g"},
-                      "plan": {"template": template, "cast": [], "shots": [{"beat": 1, "on_screen": [], "action": "a"}],
+                      "plan": {"template": template, "cast": [], "shots": [{"animation": 1, "on_screen": [], "action": "a"}],
                                "agenda_stops": []},
-                      "timing": {"slug": "s02-a", "beats": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
+                      "timing": {"slug": "s02-a", "animations": [{"index": 1, "start": 0.0, "end": 3.0, "seconds": 3.0,
                                                              "text": "Words."}], "duration": 3.5},
                       "output_kind": "video", "video_title": "Shops", "video_format": video_format_name,
                       "presenter": "young-woman", "character_faces": characters}
@@ -325,10 +325,10 @@ def _make_clips(ctx: RunContext,
     return [{"slug": timing["slug"], "path": str(scene_dir / "video.mp4"), "isFallback": False}]
 
 
-def test_phase_6_makes_one_clip_per_speaking_character_from_that_character_s_beats_only_defect():
+def test_phase_6_makes_one_clip_per_speaking_character_from_that_character_s_animations_only_defect():
     # Defect: a script character had no face, so no clip was made for it and the native speaker of a lesson was never
     # seen talking. Fix: phase 6 makes, for every character with a face who speaks in a scene, one clip of that face
-    # from the scene's audio with only that character's beats audible, and tells the assembly where it stands.
+    # from the scene's audio with only that character's animations audible, and tells the assembly where it stands.
     root = Path(tempfile.mkdtemp())
     ctx = _build_run_context(root)
     timing = _build_scene_timing(ctx.paths.output_root)
@@ -358,7 +358,7 @@ def test_phase_6_makes_one_clip_per_speaking_character_from_that_character_s_bea
         config.settings.presenter.hosts = previous_nvidia
     harness.check("no reason is given and the scene has two clips", reason == "" and len(character_clips["s02-a"]) == 2,
                   f"{reason} {character_clips}")
-    harness.check("Jonas's face is made from audio that is silent outside his beat, Mia's the same",
+    harness.check("Jonas's face is made from audio that is silent outside his animation, Mia's the same",
                   made == [("young-man-finn", 0.25, 0.25), ("young-woman-zoe", 0.125, 0.0)], str(made))
     places = presenter_place_service.find_character_face_places(video=config.settings.video, is_tall=True, face_count=2,
                                                                has_presenter=True)
@@ -391,7 +391,7 @@ def test_a_character_face_is_laid_over_its_scene_only_while_its_scene_plays_defe
         audio_dir.mkdir(parents=True)
         soundfile.write(audio_dir / "scene.wav", np.zeros(int(24000 * seconds), dtype=np.float32), 24000)
         scenes.append({"slug": slug, "duration": seconds, "sampleRate": 24000, "audio": f"03_audio/{slug}/scene.wav",
-                       "beats": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
+                       "animations": [{"index": 1, "start": 0.0, "end": seconds - 0.2, "text": f"Scene {index}."}]})
     test_presenter._make_clip(root / "face.mp4", 1.5, "0xFF0000", "64x64")
     clips = [{"slug": scene["slug"], "path": str(root / f"{scene['slug']}.mp4")} for scene in scenes]
     saved = config.settings.video
@@ -430,10 +430,10 @@ def test_a_tall_drawing_starts_under_the_character_faces_defect():
         character_list=[{"id": "jonas", "face": "young-man-finn"}])
     spec = test_presenter_layout._build_full_spec("funnel")
     work_dir = Path(tempfile.mkdtemp())
-    beats = [{"index": number, "start": 1.5 * (number - 1), "end": 1.5 * number}
-             for number in range(1, len(spec["beats"]) + 1)]
+    animations = [{"index": number, "start": 1.5 * (number - 1), "end": 1.5 * number}
+             for number in range(1, len(spec["animations"]) + 1)]
     timeline, report = timeline_compile_service.compile_timeline(
-        VisualSpec.model_validate(spec), {"slug": "s02-a", "beats": beats, "duration": 1.5 * len(beats) + 0.5},
+        VisualSpec.model_validate(spec), {"slug": "s02-a", "animations": animations, "duration": 1.5 * len(animations) + 0.5},
         video_format_service.read_scene_canvas(video_format.SHORTS), 15)
     harness.check("the funnel compiles", report.ok, report.render_summary())
     timeline["characterFaces"] = faces
@@ -441,7 +441,7 @@ def test_a_tall_drawing_starts_under_the_character_faces_defect():
     rendered = scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)
     harness.check("the funnel renders", rendered["ok"], (rendered.get("error") or "")[-300:])
     still = work_dir / "last.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{1.5 * len(beats) - 0.2:.2f}", "-i",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{1.5 * len(animations) - 0.2:.2f}", "-i",
                     str(work_dir / "video.mp4"), "-frames:v", "1", str(still)], check=True)
     face = faces["faces"][0]
     first_row, last_row = test_presenter_layout._find_drawn_rows(

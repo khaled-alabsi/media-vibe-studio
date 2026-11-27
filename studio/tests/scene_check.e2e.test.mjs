@@ -104,7 +104,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
     };
 
     test("a hash table step naming a key the table does not hold yet is listed with d2v's reason", async () => {
-      const content = {...contractOf("hash_table").example.data, entries: [["cat", 3]]};   // beat 2 looks up "dog", which the table lacks
+      const content = {...contractOf("hash_table").example.data, entries: [["cat", 3]]};   // animation 2 looks up "dog", which the table lacks
       const {problems, context} = await problemsAfter("hash_table", content);
       try {
         // the page's error stands as its first words in a sentence and, under More, whole: two places hold d2v's reason
@@ -116,7 +116,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
     test("a 3D sit given a to is listed with d2v's reason", async () => {
       const example = contractOf("scene_3d").example.data;
-      const content = {...example, moves: [...example.moves, {who: "lena", beat: 1, do: "sit", to: [1, 1]}]};
+      const content = {...example, moves: [...example.moves, {who: "lena", animation: 1, do: "sit", to: [1, 1]}]};
       const {problems, context} = await problemsAfter("scene_3d", content);
       try {
         await problems.getByText(/`sit` of lena has a `to`/).waitFor({timeout: PROBLEM_LIMIT_MS});

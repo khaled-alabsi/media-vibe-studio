@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from schemas.visual_spec import SpecEvent
 
-EditOperation = Literal["replace_beat", "replace_source_line", "insert_source_line", "delete_source_line", "set_field"]
+EditOperation = Literal["replace_animation", "replace_source_line", "insert_source_line", "delete_source_line", "set_field"]
 EditableField = Literal["header", "node_styles", "title_card", "bullets", "log", "equation", "plot", "picture", "big_number",
                         "comparison", "table", "code", "headlines", "bar_chart", "milestones",
                         "custom_code", "web_data"]
@@ -18,8 +18,8 @@ class SpecEdit(BaseModel):
     """One change. Only the fields its operation uses are filled."""
 
     op: EditOperation
-    beat: int | None = Field(default=None, description="replace_beat: the beat whose events are replaced")
-    events: list[SpecEvent] | None = Field(default=None, description="replace_beat: that beat's new events, all of them")
+    animation: int | None = Field(default=None, description="replace_animation: the animation whose events are replaced")
+    events: list[SpecEvent] | None = Field(default=None, description="replace_animation: that animation's new events, all of them")
     line: int | None = Field(default=None, description="a source-line edit: the line's number in the spec as sent, "
                                                        "from 1; insert_source_line inserts after it (0: before line 1)")
     text: str | None = Field(default=None, description="replace_source_line, insert_source_line: the line's new text")

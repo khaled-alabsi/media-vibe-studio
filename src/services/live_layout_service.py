@@ -1,4 +1,4 @@
-"""The live moves of a tall video, worked out as numbers: for each beat the director gave a layout, which faces are on the
+"""The live moves of a tall video, worked out as numbers: for each animation the director gave a layout, which faces are on the
 screen and where their windows stand, and for any moment of the video the windows to draw, halfway through a move too.
 A pure calculation: `live_compositor_service` draws what this one gives."""
 
@@ -29,7 +29,7 @@ def find_real_layout(layout: str,
                      speaker: str,
                      partner: str,
                      face_speaker_list: list[str]) -> str:
-    """Give me the layout a beat really gets: always `small`, the face in its round window. A face that fills the
+    """Give me the layout an animation really gets: always `small`, the face in its round window. A face that fills the
     screen, half of it or a split is never shown: the owner's standing choice, since a big face shows the generated
     face's flaws and looks cheap ("no full screen avatar no more ... make it smaller to hide the detail")."""
 
@@ -50,7 +50,7 @@ def _build_state_dict(layout: str,
                       partner: str,
                       avatar_dict: dict[str, AvatarSpec],
                       screen: tuple[int, int]) -> tuple[str, dict[str, WindowState]]:
-    """Give me the layout a beat really gets and each face's window in it."""
+    """Give me the layout an animation really gets and each face's window in it."""
 
     width, height = screen
     small_dict = {name: _read_small_state(avatar, width) for name, avatar in avatar_dict.items()}
@@ -84,11 +84,11 @@ def _build_state_dict(layout: str,
 
 def _find_shot_dict(direction: dict,
                     slug: str) -> dict[int, dict]:
-    """Give me the director's shots of the scene `slug`, by their beat number."""
+    """Give me the director's shots of the scene `slug`, by their animation number."""
 
     for scene in direction.get("scenes") or []:
         if scene.get("id") == slug:
-            return {shot["beat"]: shot for shot in scene.get("shots") or []}
+            return {shot["animation"]: shot for shot in scene.get("shots") or []}
 
     return {}
 
@@ -106,8 +106,8 @@ def _find_listen_start_dict(avatar_dict: dict[str, AvatarSpec],
                             start: float,
                             scene_start: float,
                             previous: LiveSegmentSpec | None) -> dict[str, float]:
-    """Give me, for each face of the scene that does not speak in the beat starting at `start`, the second its listening
-    began: the beat's own start, or the earlier one when the beat before it, in the same scene, had the face listening
+    """Give me, for each face of the scene that does not speak in the animation starting at `start`, the second its listening
+    began: the animation's own start, or the earlier one when the animation before it, in the same scene, had the face listening
     too."""
 
     listen_start_dict = {}
@@ -122,7 +122,7 @@ def _find_listen_start_dict(avatar_dict: dict[str, AvatarSpec],
 
 
 def _is_face_listening(segment: LiveSegmentSpec) -> bool:
-    """Is a face with a listening clip on the screen while another speaks, in this beat's layout?"""
+    """Is a face with a listening clip on the screen while another speaks, in this animation's layout?"""
 
     for name, avatar in segment.avatar_dict.items():
         if avatar.listening_clip and name != segment.speaker and segment.state_dict[name].alpha > 0:
@@ -136,9 +136,9 @@ def build_live_plan(placed_list: list[dict],
                     direction: dict,
                     avatar_dict_by_slug: dict[str, dict[str, AvatarSpec]],
                     stage: LiveStageSpec) -> LivePlanSpec | None:
-    """Give me the plan of the video's live moves on `stage`: one segment per beat of every scene in `placed_list` (each
-    scene's slug, start and length in the video), with the layout the director's shot gives the beat; None when no
-    beat gets a layout other than `small` and no face with a listening clip is on the screen while another speaks, so a
+    """Give me the plan of the video's live moves on `stage`: one segment per animation of every scene in `placed_list` (each
+    scene's slug, start and length in the video), with the layout the director's shot gives the animation; None when no
+    animation gets a layout other than `small` and no face with a listening clip is on the screen while another speaks, so a
     video with no live move is put together as before."""
 
     segment_list: list[LiveSegmentSpec] = []
@@ -149,12 +149,12 @@ def build_live_plan(placed_list: list[dict],
         shot_dict = _find_shot_dict(direction=direction, slug=scene["slug"])
         avatar_dict = avatar_dict_by_slug.get(scene["slug"], {})
         scene_end = scene["start"] + scene["seconds"]
-        beat_list = scene_timing["beats"]
-        for number, beat in enumerate(beat_list):
-            start = scene["start"] if number == 0 else scene["start"] + beat["start"]
-            end = scene_end if number == len(beat_list) - 1 else scene["start"] + beat_list[number + 1]["start"]
-            shot = shot_dict.get(beat["index"], {})
-            speaker = beat.get("speaker") or live_plan.NARRATOR
+        animation_list = scene_timing["animations"]
+        for number, animation in enumerate(animation_list):
+            start = scene["start"] if number == 0 else scene["start"] + animation["start"]
+            end = scene_end if number == len(animation_list) - 1 else scene["start"] + animation_list[number + 1]["start"]
+            shot = shot_dict.get(animation["index"], {})
+            speaker = animation.get("speaker") or live_plan.NARRATOR
             layout, state_dict = _build_state_dict(layout=_read_layout(shot), speaker=speaker,
                                                    partner=shot.get("partner") or "", avatar_dict=avatar_dict,
                                                    screen=stage.screen)
@@ -188,31 +188,31 @@ def find_face_speakers(template: str,
     return speaker_list
 
 
-def build_face_beat_list(scene_timing: dict,
+def build_face_animation_list(scene_timing: dict,
                          shot_list: list[dict],
                          face_speaker_list: list[str]) -> list[dict]:
-    """Give me the beats of a scene that a face fills (the screen, or a half of it), each as {beat, start, end, layout,
+    """Give me the animations of a scene that a face fills (the screen, or a half of it), each as {animation, start, end, layout,
     speaker, partner} with its seconds on the scene's own clock: the layout the director's shots in `shot_list` give the
-    beat, after the fallback to `small` for a speaker with no face in the scene. A beat shows from the start of the scene
-    when it is the first, and to the start of the next beat."""
+    animation, after the fallback to `small` for a speaker with no face in the scene. An animation shows from the start of the scene
+    when it is the first, and to the start of the next animation."""
 
-    shot_dict = {shot["beat"]: shot for shot in shot_list}
-    beat_list = scene_timing["beats"]
-    face_beat_list = []
-    for number, beat in enumerate(beat_list):
-        shot = shot_dict.get(beat["index"], {})
-        speaker = beat.get("speaker") or live_plan.NARRATOR
+    shot_dict = {shot["animation"]: shot for shot in shot_list}
+    animation_list = scene_timing["animations"]
+    face_animation_list = []
+    for number, animation in enumerate(animation_list):
+        shot = shot_dict.get(animation["index"], {})
+        speaker = animation.get("speaker") or live_plan.NARRATOR
         partner = shot.get("partner") or ""
         layout = find_real_layout(layout=_read_layout(shot), speaker=speaker, partner=partner,
                                   face_speaker_list=face_speaker_list)
         if layout == live_plan.LAYOUT_SMALL:
             continue
-        start = 0.0 if number == 0 else beat["start"]
-        end = beat["end"] if number == len(beat_list) - 1 else beat_list[number + 1]["start"]
-        face_beat_list.append({"beat": beat["index"], "start": start, "end": end, "layout": layout,
+        start = 0.0 if number == 0 else animation["start"]
+        end = animation["end"] if number == len(animation_list) - 1 else animation_list[number + 1]["start"]
+        face_animation_list.append({"animation": animation["index"], "start": start, "end": end, "layout": layout,
                                "speaker": speaker, "partner": partner})
 
-    return face_beat_list
+    return face_animation_list
 
 
 def _find_segment_index(plan: LivePlanSpec,
@@ -243,7 +243,7 @@ def _build_item_list(state_dict: dict[str, WindowState],
                      seconds: float) -> list[DrawItem]:
     """Give me the windows that show, the biggest first so a small face lies over a big one. A face's clip comes from
     the first segment of `source_list` whose scene has it, and is played from that scene's start. A face that does not
-    speak in `current`, the beat the video is in, plays its listening clip from the start of its listening when its scene
+    speak in `current`, the animation the video is in, plays its listening clip from the start of its listening when its scene
     has one, and its talking clip (which stands still while it is silent) when it has none."""
 
     item_list = []
@@ -268,8 +268,8 @@ def _build_item_list(state_dict: dict[str, WindowState],
 
 def find_frame_layout(plan: LivePlanSpec,
                       seconds: float) -> FrameSpec:
-    """Give me what the video shows `seconds` into it: for the first moments of a beat whose layout differs from the
-    beat before, the windows halfway between the two layouts (a swipe: both whole screens, moved), else the beat's
+    """Give me what the video shows `seconds` into it: for the first moments of an animation whose layout differs from the
+    animation before, the windows halfway between the two layouts (a swipe: both whole screens, moved), else the animation's
     windows standing still."""
 
     index = _find_segment_index(plan=plan, seconds=seconds)

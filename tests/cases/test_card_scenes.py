@@ -25,48 +25,48 @@ import theme  # noqa: E402
 
 NUMBER = {"template": "number", "header": "The budget",
           "big_number": {"number": "2,000,000", "label": "tokens a month", "note": "gone by the 4th"},
-          "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["number", "label"]}]},
-                    {"beat": 2, "events": [{"action": "show", "targets": ["note"]}]}]}
+          "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["number", "label"]}]},
+                    {"animation": 2, "events": [{"action": "show", "targets": ["note"]}]}]}
 COMPARE = {"template": "compare", "header": "Two ways",
            "comparison": {"left": {"id": "a", "title": "Brother A", "points": [{"id": "a1", "text": "Forty sub-agents"}]},
                           "right": {"id": "b", "title": "Brother B", "points": [{"id": "b1", "text": "A cat game mod"}]}},
-           "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["a", "b"]}]},
-                     {"beat": 2, "events": [{"action": "show", "targets": ["a1", "b1"]},
+           "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["a", "b"]}]},
+                     {"animation": 2, "events": [{"action": "show", "targets": ["a1", "b1"]},
                                             {"action": "cross_out", "targets": ["b1"]}]}]}
 
 
 TABLE = {"template": "table", "header": "Who spent what",
          "table": {"columns": ["Brother", "Tokens"],
                    "rows": [{"id": "max", "cells": ["Max", "1,200,000"]}, {"id": "leo", "cells": ["Leo", "500,000"]}]},
-         "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["header", "max"]}]},
-                   {"beat": 2, "events": [{"action": "show", "targets": ["leo"]},
+         "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["header", "max"]}]},
+                   {"animation": 2, "events": [{"action": "show", "targets": ["leo"]},
                                           {"action": "cross_out", "targets": ["leo"]}]}]}
 CODE = {"template": "code", "header": "A loop",
         "code": {"language": "python", "lines": ["for task in backlog:", "", "    spawn(task)"]},
-        "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["code", "line1", "line2"]}]},
-                  {"beat": 2, "events": [{"action": "show", "targets": ["line3"]},
+        "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["code", "line1", "line2"]}]},
+                  {"animation": 2, "events": [{"action": "show", "targets": ["line3"]},
                                          {"action": "highlight", "targets": ["line3"]}]}]}
 
 
 HEADLINE = {"template": "headline", "header": "Monday",
             "headlines": [{"id": "h1", "text": "Monday: 2 million tokens"}, {"id": "h2", "text": "Thursday: zero"}],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["h1"]}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["h2"]}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["h1"]}]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["h2"]}]}]}
 
 
 BARS = {"template": "bars", "header": "Tokens",
         "bar_chart": {"unit": "tokens", "bars": [{"id": "max", "label": "Max", "amount": 1200000, "amount_label": "1.2M"},
                                                  {"id": "leo", "label": "Leo", "amount": 500000}]},
-        "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["max"]}]},
-                  {"beat": 2, "events": [{"action": "show", "targets": ["leo"]},
+        "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["max"]}]},
+                  {"animation": 2, "events": [{"action": "show", "targets": ["leo"]},
                                          {"action": "highlight", "targets": ["max"]}]}]}
 
 
 TIMELINE = {"template": "timeline", "header": "A week",
             "milestones": [{"id": "mon", "when": "Monday", "text": "Two million tokens arrive"},
                            {"id": "thu", "when": "Thursday", "text": "Usage limit reached"}],
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["mon"]}]},
-                      {"beat": 2, "events": [{"action": "show", "targets": ["thu"]},
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["mon"]}]},
+                      {"animation": 2, "events": [{"action": "show", "targets": ["thu"]},
                                              {"action": "highlight", "targets": ["thu"]}]}]}
 
 
@@ -94,9 +94,9 @@ def test_a_comparison_with_a_shared_id_or_too_many_points_is_refused():
 
 
 def _render(spec: dict) -> dict:
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
-                                                                 {"slug": "s01-card", "duration": 3.0, "beats": beats},
+                                                                 {"slug": "s01-card", "duration": 3.0, "animations": animations},
                                                                  (480, 270), 15)
     harness.check(f"{spec['template']} compiles", report.ok, str(report.as_dict()))
     scene_dir = Path(tempfile.mkdtemp())
@@ -119,9 +119,9 @@ def test_a_headline_shows_one_phrase_at_a_time():
     long = json.loads(json.dumps(HEADLINE))
     long["headlines"][0]["text"] = "Monday morning the brothers had two million tokens left"
     harness.check("a headline over 40 characters is refused", "LABEL_TOO_LONG" in _codes(long))
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     timeline, _ = timeline_compile_service.compile_timeline(VisualSpec.model_validate(HEADLINE),
-                                                            {"slug": "s01-head", "duration": 3.0, "beats": beats},
+                                                            {"slug": "s01-head", "duration": 3.0, "animations": animations},
                                                             (480, 270), 15)
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
@@ -137,15 +137,15 @@ def test_a_piece_of_a_code_line_can_be_marked_defect():
     # Defect: the narration named the start, condition and step of one loop header, and the only way to point at
     # each was to split the line over three. Fix: `mark` boxes a piece of a line.
     spec = {"template": "code", "header": "Header", "code": {"language": "js", "lines": ["for (let i = 1; i <= 3; i++) {"]},
-            "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["code", "line1"]}]},
-                      {"beat": 2, "events": [{"action": "mark", "targets": ["line1"], "text": "i <= 3"}]}]}
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["code", "line1"]}]},
+                      {"animation": 2, "events": [{"action": "mark", "targets": ["line1"], "text": "i <= 3"}]}]}
     rendered = _render(spec)
     harness.check("a mark renders", rendered["ok"], rendered["error"])
     no_text = json.loads(json.dumps(spec))
-    del no_text["beats"][1]["events"][0]["text"]
-    beats = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
+    del no_text["animations"][1]["events"][0]["text"]
+    animations = [{"index": index, "start": 1.4 * (index - 1), "end": 1.4 * index - 0.2} for index in (1, 2)]
     _, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(no_text),
-                                                          {"slug": "s01-mark", "duration": 3.0, "beats": beats},
+                                                          {"slug": "s01-mark", "duration": 3.0, "animations": animations},
                                                           (480, 270), 15)
     harness.check("a mark with no piece is refused", "SPEC_SCHEMA" in harness.codes(report))
 
@@ -153,7 +153,7 @@ def test_a_piece_of_a_code_line_can_be_marked_defect():
 def test_a_table_row_can_be_flagged_false_and_still_read_defect():
     # Defect: a check that came out false could only be crossed out, which read as "deleted".
     flagged = json.loads(json.dumps(TABLE))
-    flagged["beats"][1]["events"] = [{"action": "show", "targets": ["leo"]}, {"action": "flag", "targets": ["leo"]}]
+    flagged["animations"][1]["events"] = [{"action": "show", "targets": ["leo"]}, {"action": "flag", "targets": ["leo"]}]
     rendered = _render(flagged)
     harness.check("a flagged row renders", rendered["ok"], rendered["error"])
 
@@ -198,11 +198,11 @@ def test_a_title_over_a_bright_photo_keeps_its_subtitle_readable_defect():
     ImageDraw.Draw(photo).rectangle((700, 600, 1300, 1000), fill=(250, 250, 250))       # a lit sheet of paper
     photo.save(photo_path)
     timeline = {"scene": "s01-intro", "template": "title", "title": "", "resolution": [480, 270], "fps": 15,
-                "duration": 3.0, "beats": [{"index": 1, "start": 0.0, "end": 1.2}, {"index": 2, "start": 1.4, "end": 2.6}],
+                "duration": 3.0, "animations": [{"index": 1, "start": 0.0, "end": 1.2}, {"index": 2, "start": 1.4, "end": 2.6}],
                 "data": {"title": "How TCP Opens a Connection", "subtitle": "Three tiny messages before the page loads",
                          "image": str(photo_path), "credit": ""},
-                "events": [{"beat": 1, "action": "show", "targets": ["title", "rule"]},
-                           {"beat": 2, "action": "show", "targets": ["subtitle"]}]}
+                "events": [{"animation": 1, "action": "show", "targets": ["title", "rule"]},
+                           {"animation": 2, "action": "show", "targets": ["subtitle"]}]}
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
     harness.check("the title over a photo renders", rendered["ok"], rendered["error"])

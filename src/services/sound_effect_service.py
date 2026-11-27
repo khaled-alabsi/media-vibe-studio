@@ -1,5 +1,5 @@
 """Put a quiet sound effect on what the viewer sees happen: a scene arriving, a pin landing on a map, something
-travelling, a highlight. At most one effect per beat. The chalkboard's chalk
+travelling, a highlight. At most one effect per animation. The chalkboard's chalk
 is laid here too, one tap and one stretch of friction for every pen stroke the scene writes live."""
 
 from __future__ import annotations
@@ -13,11 +13,12 @@ import numpy as np
 import scipy.signal
 
 from services import music_bed_service
+from utils import json_store_utils
 
 EFFECT_UNDER_VOICE_DB = -18                                   # an effect's peak against the narration's peak
 MAX_HIGHLIGHT_DINGS = 2                                       # a ding on every highlight becomes noise
 SCENE_ARRIVAL_EFFECT = "whoosh-soft"                          # a new scene's picture sliding in
-# an action seen on screen -> its effect; the first such action of a beat sets the beat's one effect
+# an action seen on screen -> its effect; the first such action of an animation sets the animation's one effect
 ACTION_EFFECTS = {"mark": "pin-drop", "pin": "pin-drop", "route": "swoosh-long", "arc": "swoosh-long",
                   "send": "whoosh-short", "travel": "whoosh-short", "fly": "whoosh-short", "move": "whoosh-short",
                   "play": "whoosh-short", "pour": "whoosh-short", "highlight": "glass-ding"}
@@ -77,8 +78,8 @@ def _load_effect(effect_id: str,
 
 
 def build_effect_plan(scene_list: list[dict]) -> list[tuple[float, str]]:
-    """Give me (time in the video, effect id) for every beat that shows a moment worth a sound: each scene's arrival,
-    then per later beat its first action that has an effect. `scene_list` holds each scene's start in the video and
+    """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
+    then per later animation its first action that has an effect. `scene_list` holds each scene's start in the video and
     its timeline."""
 
     planned, dings = [], 0
@@ -86,18 +87,18 @@ def build_effect_plan(scene_list: list[dict]) -> list[tuple[float, str]]:
         timeline = scene["timeline"]
         if timeline.get("template") in NO_EFFECT_TEMPLATES:
             continue
-        start_by_beat = {beat["index"]: beat["start"] for beat in timeline.get("beats", [])}
-        actions_by_beat: dict[int, list[str]] = {}
+        start_by_animation = {animation["index"]: animation["start"] for animation in timeline.get("animations", [])}
+        actions_by_animation: dict[int, list[str]] = {}
         for event in timeline.get("events", []):
-            actions_by_beat.setdefault(int(event.get("beat", 1)), []).append(str(event.get("action")))
+            actions_by_animation.setdefault(int(event.get("animation", 1)), []).append(str(event.get("action")))
         for move in (timeline.get("data") or {}).get("moves", []) if isinstance(timeline.get("data"), dict) else []:
-            actions_by_beat.setdefault(int(move.get("beat", 1)), []).append(str(move.get("kind") or "move"))
-        for beat_index in sorted(start_by_beat):
-            time = scene["start"] + start_by_beat[beat_index]
-            if beat_index == min(start_by_beat):
+            actions_by_animation.setdefault(int(move.get("animation", 1)), []).append(str(move.get("kind") or "move"))
+        for animation_index in sorted(start_by_animation):
+            time = scene["start"] + start_by_animation[animation_index]
+            if animation_index == min(start_by_animation):
                 planned.append((time, SCENE_ARRIVAL_EFFECT))
                 continue
-            effect = next((ACTION_EFFECTS[action] for action in actions_by_beat.get(beat_index, [])
+            effect = next((ACTION_EFFECTS[action] for action in actions_by_animation.get(animation_index, [])
                            if action in ACTION_EFFECTS), None)
             if effect == "glass-ding":
                 if dings >= MAX_HIGHLIGHT_DINGS:
@@ -117,7 +118,7 @@ def read_pen_strokes(scene_dir: Path) -> list[dict]:
     if not report_file.is_file():
         return []
 
-    return json.loads(report_file.read_text(encoding="utf-8")).get("penStrokes") or []
+    return json_store_utils.read_json(report_file).get("penStrokes") or []
 
 
 def build_pen_plan(scene_list: list[dict]) -> list[tuple[float, float, str, str, list[float] | None]]:

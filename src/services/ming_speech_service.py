@@ -1,8 +1,8 @@
-"""Speak a beat with Ming-3.0-tts (MIT, inclusionAI) in a voice it designs from a written description.
+"""Speak an animation with Ming-3.0-tts (MIT, inclusionAI) in a voice it designs from a written description.
 
 Ming runs in its own Python environment through its repository's `infer.py`, so its pinned packages never meet this
-program's. Every beat is designed from the description with Ming's fixed seed: a beat copied from a designed
-reference clip came out flatter and grainier to the owner's ear, and no drift between beats was heard."""
+program's. Every animation is designed from the description with Ming's fixed seed: an animation copied from a designed
+reference clip came out flatter and grainier to the owner's ear, and no drift between animations was heard."""
 
 from __future__ import annotations
 
@@ -19,11 +19,11 @@ ERROR_LINES_SHOWN = 5                                         # the last lines o
 def speak_ming(ming_settings,
                text: str,
                voice_description: str) -> tuple[np.ndarray, int]:
-    """Give me the beat spoken in the voice `voice_description` describes. `ming_settings` is
+    """Give me the animation spoken in the voice `voice_description` describes. `ming_settings` is
     `config.settings.narration.ming`."""
 
     with tempfile.TemporaryDirectory() as spoken_folder:
-        spoken_path = Path(spoken_folder) / "beat.wav"
+        spoken_path = Path(spoken_folder) / "animation.wav"
         command = [ming_settings.python, "infer.py", "--model_path", ming_settings.model, "--language_id", "English",
                    "--no_text_normalization", "--task", "VOICE_DESIGN", "--use_zero_spk_emb",
                    "--style", voice_description, "--text", text, "--output", str(spoken_path)]

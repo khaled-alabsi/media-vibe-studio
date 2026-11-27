@@ -497,10 +497,10 @@
       }
       return found;
     };
-    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
-      const span = beatEnd(event.beat) - start;
+      const span = animationEnd(event.animation) - start;
       if (event.action === "show") {
         masterTimeline.to(figureList, {opacity: 1, duration: kit.readEventSeconds(event, 0.25),
                                        stagger: kit.readEventStep(event, Math.min(0.02, span * 0.6 / data.total))}, start);

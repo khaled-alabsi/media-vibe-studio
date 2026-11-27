@@ -28,7 +28,7 @@
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
     "down": {"hint": "A packet goes down the left stack and gains one coloured header per layer; name a layer to stop there", "targets": "[packet text, at most 12 characters], or [packet text, layer id]",
              "target_slots": [{"title": "Packet text", "text": 12, "default": "Message"}, {"title": "Stops at layer", "ids": "layer", "optional": "the bottom"}],
-             "target_hint": "Leave the layer empty and the packet goes down to the bottom.", "does": "a packet goes down the (left) stack and gains one coloured header per layer; with a layer id it stops at that layer, and the next `down` of the same text goes on from there, so each beat can show one layer's step"},
+             "target_hint": "Leave the layer empty and the packet goes down to the bottom.", "does": "a packet goes down the (left) stack and gains one coloured header per layer; with a layer id it stops at that layer, and the next `down` of the same text goes on from there, so each animation can show one layer's step"},
     "up": {"hint": "A packet comes up the right stack from the bottom and loses its headers; name a layer to stop there", "targets": "[packet text, at most 12 characters], or [packet text, layer id]",
            "target_slots": [{"title": "Packet text", "text": 12, "default": "Message"}, {"title": "Stops at layer", "ids": "layer", "optional": "the top"}],
            "target_hint": "Leave the layer empty and the packet comes up to the top.", "does": "a packet comes up the (right) stack from the bottom and loses its headers; with a layer id it stops at that layer, and the next `up` of the same text goes on from there; an `up` of the same text right after a `down` that reached the bottom goes on from the bottom (along the wire in a pair)"},
@@ -41,8 +41,8 @@
                         {"id": "internet", "name": "Internet", "note": "IP: 10.0.0.7"},
                         {"id": "link", "name": "Link", "note": "Ethernet frame"}],
              "labels": ["Phone"]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "down", "targets": ["GET /home", "transport"]},
-               {"beat": 3, "action": "down", "targets": ["GET /home", "internet"]},
-               {"beat": 4, "action": "down", "targets": ["GET /home"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "down", "targets": ["GET /home", "transport"]},
+               {"animation": 3, "action": "down", "targets": ["GET /home", "internet"]},
+               {"animation": 4, "action": "down", "targets": ["GET /home"]}]
   }
 }

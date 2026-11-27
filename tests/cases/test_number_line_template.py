@@ -105,9 +105,9 @@ def test_two_partly_overlapping_jumps_write_their_sizes_clear_of_each_others_arc
 
 def test_every_word_of_the_tall_examples_is_large_enough_for_a_phone():
     contract = json.loads((config.WEB_TEMPLATES_DIR / "number_line.contract.json").read_text(encoding="utf-8"))
-    last = max(event["beat"] for event in contract["example"]["events"])
-    event_list = [(1, {"action": "show"})] + [(min(event["beat"] - last + 3, 3), {key: value for key, value in event.items() if key != "beat"})
-                                              for event in contract["example"]["events"] if event["beat"] >= last - 2 and event["action"] != "show"]
+    last = max(event["animation"] for event in contract["example"]["events"])
+    event_list = [(1, {"action": "show"})] + [(min(event["animation"] - last + 3, 3), {key: value for key, value in event.items() if key != "animation"})
+                                              for event in contract["example"]["events"] if event["animation"] >= last - 2 and event["action"] != "show"]
     cases = {"the contract's example": (contract["example"]["data"], event_list),
              "a line of fractions": ({"range": [0, 2], "denominator": 4, "splits": [{"id": "q", "from": 0, "to": 1, "parts": 4}]},
                                      [(1, {"action": "show"}), (2, {"action": "split", "targets": ["q"]}), (3, {"action": "take", "targets": ["q", 3]})])}

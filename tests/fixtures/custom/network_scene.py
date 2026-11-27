@@ -8,5 +8,5 @@ class Scene(CustomScene):
         connection.close()
         self.square = Square()
 
-    def beat_1(self):
+    def animation_1(self):
         return [Create(self.square)]

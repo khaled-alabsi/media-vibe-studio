@@ -144,9 +144,9 @@ describe("the round 10 tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
-      const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
+      const eventOf = (animationNumber, eventNumber) => details.locator(".animation", {has: page.getByRole("button", {name: `Add action to animation ${animationNumber}`})})
         .locator(".event").nth(eventNumber - 1);
       const targetButtons = (event) => event.getByRole("group", {name: "Targets"}).getByRole("button");
       const optionList = (select) => select.locator("option").evaluateAll((list) => list.map((option) => [option.value, option.textContent]));
@@ -279,9 +279,9 @@ describe("the round 10 tool fixes", () => {
         const push = eventOf(2, 1);
         const labels = await targetButtons(push).evaluateAll((list) => list.map((button) => button.textContent));
         assert.deepEqual(labels, ["main", "greet"], `one frame id each, named by the frame's words: ${labels}`);
-        const saved = waitForSave(page, (scene) => scene.beats[1].events[0].targets.length === 1 && scene.beats[1].events[0].targets[0] === "main");
+        const saved = waitForSave(page, (scene) => scene.animations[1].events[0].targets.length === 1 && scene.animations[1].events[0].targets[0] === "main");
         await targetButtons(push).first().click();
-        assert.deepEqual((await saved).beats[1].events[0].targets, ["main"], "one id, never two");
+        assert.deepEqual((await saved).animations[1].events[0].targets, ["main"], "one id, never two");
         await shot("memory-push");
       });
 

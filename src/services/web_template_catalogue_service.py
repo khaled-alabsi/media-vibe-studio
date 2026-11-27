@@ -52,14 +52,14 @@ Each of these draws one kind of picture well. Choose one when the scene is exact
 
 
 def _render_spec_example(contract: WebTemplateSpec) -> str:
-    beat_events: dict[int, list[dict]] = {}
+    animation_events: dict[int, list[dict]] = {}
     for event in contract.example["events"]:
-        spec_event = {key: field for key, field in event.items() if key != "beat"}
-        beat_events.setdefault(event["beat"], []).append(spec_event)
-    beat_list = [{"beat": beat, "events": events} for beat, events in sorted(beat_events.items())]
+        spec_event = {key: field for key, field in event.items() if key != "animation"}
+        animation_events.setdefault(event["animation"], []).append(spec_event)
+    animation_list = [{"animation": animation, "events": events} for animation, events in sorted(animation_events.items())]
     header = contract.template.replace("_", " ").capitalize()
     example_spec = {"template": contract.template, "header": header, "web_data": contract.example["data"],
-                    "beats": beat_list}
+                    "animations": animation_list}
 
     return json.dumps(example_spec, ensure_ascii=False, separators=COMPACT_JSON)
 
@@ -132,8 +132,8 @@ def _is_word_of_the_studios_form(
     """Is this key of a field's schema one only the studio's form reads: the label (`title`), the line under the box
     (`hint`), the choices that show the box (`shown_for`), the box's start state (`default`: true or false, a choice's word or a number), the list a box
     chooses its id from (`choose_from`), the field that holds a list item's shown text (`shown_text`), the box a number
-    must fit inside (`fits_in`), the number a box's number stays below (`less_than`), the box whose number names a beat of the
-    scene (`beat_number`), the keys that no two items of a list may share (`distinct`), the rows and columns a list of numbers
+    must fit inside (`fits_in`), the number a box's number stays below (`less_than`), the box whose number names an animation of the
+    scene (`animation_number`), the keys that no two items of a list may share (`distinct`), the rows and columns a list of numbers
     is a grid of (`grid_of`), the field that holds the content's kind (`kind_field`), the titles a field that is one of several
     things is chosen by (`kind_choices`), the list of names a text box suggests or checks (`names_from`), the words a box's value
     starts with that the box does not show (`value_prefix`), the kinds of picture a box's words start with, chosen by title
@@ -158,7 +158,7 @@ def _is_word_of_the_studios_form(
                 and not {"type", "title", "enum", "description", "pattern"} & set(child))     # a property named `colour` holds a schema, a colour box's names do not
     if key == "no_loops":
         return isinstance(child, dict) and set(child) == {"from", "to"} and all(isinstance(name, str) for name in child.values())
-    if key == "beat_number":
+    if key == "animation_number":
         return child is True
     if key == "grid_of":
         return isinstance(child, dict) and set(child) == {"rows", "columns"} and all(isinstance(name, str) for name in child.values())

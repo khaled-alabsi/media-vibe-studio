@@ -26,7 +26,7 @@
                        "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
                        "hint": "Left empty it is green"},
       "walk_speed": {"title": "Speed of the walk", "type": "number", "minimum": 0.5, "maximum": 3, "default": 1, "hint": "Above 1 the dot and the drawing go faster, below 1 slower",
-                     "description": "how fast the dot travels and the graph is drawn: below 1 for a slow lesson, above 1 for a long graph in a short beat"},
+                     "description": "how fast the dot travels and the graph is drawn: below 1 for a slow lesson, above 1 for a long graph in a short animation"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
                     "description": "the size of the words in the nodes, on the lines and in the waiting list; `large` for a phone, `small` for long node names"},
@@ -64,7 +64,7 @@
   "example": {
     "data": {"frontier": "queue", "nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}, {"id": "c", "label": "C"}],
              "edges": [{"from": "a", "to": "b"}, {"from": "a", "to": "c"}]},
-    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "visit", "targets": ["a"]},
-               {"beat": 2, "action": "frontier", "targets": ["b", "c"]}, {"beat": 3, "action": "explore", "targets": ["a->b"]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "visit", "targets": ["a"]},
+               {"animation": 2, "action": "frontier", "targets": ["b", "c"]}, {"animation": 3, "action": "explore", "targets": ["a->b"]}]
   }
 }

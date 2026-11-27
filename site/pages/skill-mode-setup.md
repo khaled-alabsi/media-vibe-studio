@@ -10,7 +10,7 @@ narration, and the scene plans. Each model does one job, and the three together 
 
 | Model | What it does | Download |
 | --- | --- | --- |
-| Chatterbox Multilingual | Speaks the narration in every language, each beat in its mood. | 3.21 GB |
+| Chatterbox Multilingual | Speaks the narration in every language, each animation in its mood. | 3.21 GB |
 | FLUX.2 klein 4B | Draws the pictures that no library holds, whole scenes included. | 5.48 GB |
 | AnyTalker 1.3B | Makes the presenter's face speak the narration. | 24.67 GB |
 

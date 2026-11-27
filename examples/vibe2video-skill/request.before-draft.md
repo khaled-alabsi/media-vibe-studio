@@ -64,7 +64,7 @@ flowchart. No icons, no people besides the presenter, and the presenter's corner
 ## Scene designer
 
 One idea per scene, drawn large: text in a box at least 40 px tall, a terminal line at least 34 px, nothing under the
-presenter. A box or a line appears on the beat that names it, never all at once before it is said. Spell commands and
+presenter. A box or a line appears on the animation that names it, never all at once before it is said. Spell commands and
 file names exactly: `mvs run --profile harness`, `mvs answer`, `mvs setup-skill-mode`,
 `.harness/request.md`.
 

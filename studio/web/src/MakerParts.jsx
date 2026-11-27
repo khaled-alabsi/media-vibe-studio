@@ -1,4 +1,4 @@
-// What the details panel makes with a model: the words of a scene (a language model), the voice of a beat (Kokoro, the
+// What the details panel makes with a model: the words of a scene (a language model), the voice of an animation (Kokoro, the
 // fast local voice), a picture, and a presenter's face (a picture model). A host that does not answer is said in
 // plain words beside the button that asked, never in a dialog.
 import {useRef, useState} from "react";
@@ -54,7 +54,7 @@ function Problem({text}) {
   return text ? <Text size="sm" c="red" role="alert">{text}</Text> : null;
 }
 
-// "Write with the model": drafts one sentence for each beat from the scene's title, tool and content; the owner keeps
+// "Write with the model": drafts one sentence for each animation from the scene's title, tool and content; the owner keeps
 // the draft or throws it away.
 export function WordsMaker({project, scene, onChange}) {
   const {isWorking, problem, run} = useMaker();
@@ -71,7 +71,7 @@ export function WordsMaker({project, scene, onChange}) {
   };
   return (
     <div className="maker">
-      <Text size="sm" c="dimmed">The model reads this scene's title, tool and content and writes one sentence for each beat.</Text>
+      <Text size="sm" c="dimmed">The model reads this scene's title, tool and content and writes one sentence for each animation.</Text>
       <Button variant="default" loading={isWorking} onClick={write}>Write with the model</Button>
       <Problem text={problem} />
       {draft.length > 0 && (
@@ -87,14 +87,14 @@ export function WordsMaker({project, scene, onChange}) {
   );
 }
 
-// "Make the voice" for one beat: Kokoro speaks its words in the face's own voice, and the page plays them.
-export function VoiceMaker({project, scene, beat, beatIndex}) {
+// "Make the voice" for one animation: Kokoro speaks its words in the face's own voice, and the page plays them.
+export function VoiceMaker({project, scene, animation, animationIndex}) {
   const {isWorking, problem, run} = useMaker();
   const [voice, setVoice] = useState(null);
   const audio = useRef(null);
   const face = (scene.avatar && scene.avatar.face) || project.face;
   const speak = async () => {
-    const made = await run(() => api.makeVoice(project.folder, beat.words, face, project.language));
+    const made = await run(() => api.makeVoice(project.folder, animation.words, face, project.language));
     if (made) {
       setVoice(made);
       setTimeout(() => audio.current && audio.current.play().catch(() => {}), 0);   // a browser may refuse to start sound by itself: the player is there
@@ -102,12 +102,12 @@ export function VoiceMaker({project, scene, beat, beatIndex}) {
   };
   return (
     <div className="maker">
-      <Button size="compact-md" variant="default" loading={isWorking} disabled={!beat.words.trim()}
-              aria-label={`Make the voice of beat ${beatIndex + 1}`} onClick={speak}>Make the voice</Button>
+      <Button size="compact-md" variant="default" loading={isWorking} disabled={!animation.words.trim()}
+              aria-label={`Make the voice of animation ${animationIndex + 1}`} onClick={speak}>Make the voice</Button>
       <Problem text={problem} />
       {voice && (
         <div className="voice-player">
-          <audio ref={audio} controls src={voice.url} aria-label={`Voice of beat ${beatIndex + 1}`} />
+          <audio ref={audio} controls src={voice.url} aria-label={`Voice of animation ${animationIndex + 1}`} />
           <Text size="xs" c="dimmed">{voice.voice}, {voice.seconds} s</Text>
         </div>
       )}

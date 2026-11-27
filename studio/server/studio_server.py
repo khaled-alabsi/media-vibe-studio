@@ -59,7 +59,7 @@ mimetypes.add_type("text/javascript", ".js")
 
 
 def load_mood_names() -> list[str]:
-    """Give me the moods the voice can speak a beat in, from d2v's settings."""
+    """Give me the moods the voice can speak an animation in, from d2v's settings."""
 
     playbook = json.loads(PLAYBOOK_FILE.read_text(encoding="utf-8"))
 

@@ -26,9 +26,9 @@
   "actions": {
     "show": {"targets": "tile and link ids", "ordered_targets": true, "target_group_titles": {"tile": "Tiles", "link": "Links"}, "does": "a tile rises, a link draws, in the order named",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6, "hint": "How long a tile rises; a link draws a little faster"},
-                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5, "hint": "Left empty it fits the beat, at most 0.5 seconds"}}},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5, "hint": "Left empty it fits the animation, at most 0.5 seconds"}}},
     "send": {"targets": "link ids in order", "target_ids": "link", "ordered_targets": true, "does": "a glowing packet travels along them",
-             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "hint": "For each link; left empty it fits the beat"}}},
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "hint": "For each link; left empty it fits the animation"}}},
     "highlight": {"targets": "tile ids", "target_ids": "tile", "does": "their tiles glow; the ones lit before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
     "alert": {"targets": "tile ids", "target_ids": "tile", "does": "their tiles turn red (an attack, a failure)",
@@ -40,7 +40,7 @@
     "data": {"tiles": [{"id": "laptop", "label": "Your laptop", "object": "laptop"},
                        {"id": "server", "label": "Web server", "object": "server"}],
              "links": [{"from": "laptop", "to": "server"}]},
-    "events": [{"beat": 1, "action": "show", "targets": ["laptop", "laptop->server", "server"]},
-               {"beat": 2, "action": "send", "targets": ["laptop->server"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["laptop", "laptop->server", "server"]},
+               {"animation": 2, "action": "send", "targets": ["laptop->server"]}]
   }
 }

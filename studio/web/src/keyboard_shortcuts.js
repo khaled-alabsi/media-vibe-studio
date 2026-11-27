@@ -1,11 +1,11 @@
 // The editor's keyboard keys, as the WAI-ARIA Authoring Practices give them for a list and its items: Delete and
-// Backspace remove the item the focus is on (a scene card in the scene list, or an item of the details: a beat, an
+// Backspace remove the item the focus is on (a scene card in the scene list, or an item of the details: an animation, an
 // action, a row of a list), and the arrow keys, Home and End move between the scene cards. A key never acts while the
 // focus is in a box where it types, and never inside a dialog, a menu or a popover, which have keys of their own.
 
 const REMOVE_BUTTON = "[aria-label^=\"Remove \"]";
 // where an item of the details holds its own Remove button, directly under it (a button of an item nested inside it is not its own)
-const OWN_REMOVE_SELECTORS = [`:scope > .item-buttons > ${REMOVE_BUTTON}`, `:scope > .beat-head > ${REMOVE_BUTTON}`,
+const OWN_REMOVE_SELECTORS = [`:scope > .item-buttons > ${REMOVE_BUTTON}`, `:scope > .animation-head > ${REMOVE_BUTTON}`,
                               `:scope > .event-head > ${REMOVE_BUTTON}`];
 const OVERLAY_SELECTOR = "[role=dialog], [role=menu], [role=listbox], .mantine-Popover-dropdown";
 

@@ -34,7 +34,7 @@ from validators import timing_validator
 
 SLUG = "s02-x"
 SPEC = {"template": "bullets", "header": "Points", "bullets": [{"id": "b1", "text": "one"}],
-        "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["b1"]}]}]}
+        "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["b1"]}]}]}
 GOOD_CALL = {"response": {"outcome": "completed", "parsed": {"x": 1}, "finishReason": "stop", "text": "{}"}}
 
 
@@ -54,7 +54,7 @@ def _build_scene_folder(layout_texts: list[dict] | None = None, frames: int = 93
     texts = layout_texts if layout_texts is not None else [{"id": "item:b1", "text": "one", "box": [100, 100, 300, 140],
                                                             "lineHeightPx": 40}]
     _write(scene_dir / scene_validator.LAYOUT_REPORT_FILE,
-           {"snapshots": [{"beat": 1, "frame": {"width": 1920, "height": 1080}, "texts": texts}]})
+           {"snapshots": [{"animation": 1, "frame": {"width": 1920, "height": 1080}, "texts": texts}]})
     if review is not None:
         _write(scene_dir / scene_validator.REVIEW_FILE, review)
 
@@ -88,7 +88,7 @@ def test_each_layout_fault_has_its_code():
 
 
 def test_the_steps_of_one_board_drawing_never_count_as_words_over_each_other_defect():
-    # Defect: a board's 2D plot drawn one arrow a beat (`pl`, `pl:2` ... `pl:6`) was refused 11 times as "'plot'
+    # Defect: a board's 2D plot drawn one arrow an animation (`pl`, `pl:2` ... `pl:6`) was refused 11 times as "'plot'
     # overlaps 'plot'", since each step reports its own box inside the same plot. Fix: steps of one cell are one
     # drawing; two different cells over each other are still refused.
     axes = {"id": "cell:pl", "text": "plot", "box": [200, 400, 900, 1000], "lineHeightPx": 40}
@@ -109,9 +109,9 @@ def test_small_text_in_a_log_points_at_the_label_length_rule():
                   fixes == [scene_validator.SMALL_TEXT_FIX_BY_TEMPLATE["log"]], str(fixes))
 
 
-def test_two_texts_drawn_over_each_other_inside_a_beat_are_refused_though_the_beat_ends_clean_defect():
-    # Defect: a scene drew "Looks: 2" and "Looks: 3" over each other for 4 s inside a beat and passed, since the
-    # overlap check read only each beat's end. Fix: the renderers note the texts as each event inside a beat ends
+def test_two_texts_drawn_over_each_other_inside_an_animation_are_refused_though_the_animation_ends_clean_defect():
+    # Defect: a scene drew "Looks: 2" and "Looks: 3" over each other for 4 s inside an animation and passed, since the
+    # overlap check read only each animation's end. Fix: the renderers note the texts as each event inside an animation ends
     # (`eventSnapshots`), and the overlap check reads those too.
     clean_dir = Path(_build_scene_folder().output_root) / output_contract.SCENES_DIR_NAME / SLUG
     frame = {"width": 1920, "height": 1080}
@@ -119,14 +119,14 @@ def test_two_texts_drawn_over_each_other_inside_a_beat_are_refused_though_the_be
     second_look = {**counter, "id": "custom:8:Looks: 2", "text": "Looks: 2"}
     third_look = {**counter, "id": "custom:8:Looks: 3", "text": "Looks: 3", "box": [1379, 214, 1675, 271]}
     pointer = {"id": "custom:4:high", "text": "high", "box": [863, 295, 948, 338], "lineHeightPx": 40}
-    beat_end = {"beat": 1, "time": 5.9, "frame": frame, "texts": [counter, pointer]}
+    animation_end = {"animation": 1, "time": 5.9, "frame": frame, "texts": [counter, pointer]}
     for inside, expected in (([second_look, pointer], set()), ([second_look, third_look, pointer], {"TEXT_OVERLAP"})):
-        layout = {"snapshots": [beat_end], "eventSnapshots": [{"beat": 1, "time": 2.4, "frame": frame, "texts": inside}]}
+        layout = {"snapshots": [animation_end], "eventSnapshots": [{"animation": 1, "time": 2.4, "frame": frame, "texts": inside}]}
         (clean_dir / scene_validator.LAYOUT_REPORT_FILE).write_text(json.dumps(layout), encoding="utf-8")
         report = scene_validator.validate_layout_file(clean_dir, 24)
-        harness.check(f"{len(inside)} texts inside the beat give {expected or 'nothing'}",
+        harness.check(f"{len(inside)} texts inside the animation give {expected or 'nothing'}",
                       harness.codes(report) == expected, report.render_summary())
-    harness.check("the finding says it is inside the beat, and when", "beat 1 at 2.4 s, inside the beat: 'Looks: 2' "
+    harness.check("the finding says it is inside the animation, and when", "animation 1 at 2.4 s, inside the animation: 'Looks: 2' "
                   "overlaps 'Looks: 3'" in report.findings[0].detail, report.findings[0].detail)
 
 
@@ -189,7 +189,7 @@ def test_an_object_resting_on_words_is_told_to_end_elsewhere_and_a_passing_one_t
 
 
 def test_a_speech_bubble_over_a_name_is_refused_with_a_fix_for_a_bubble_defect():
-    # Defect: a speech bubble shows for a moment inside a beat, so the beat-end check never saw one cover a name.
+    # Defect: a speech bubble shows for a moment inside an animation, so the animation-end check never saw one cover a name.
     # Fix: the page samples bubbles with the moving pictures; the finding names whose bubble it is and how to free it.
     clean_dir = Path(_build_scene_folder().output_root) / output_contract.SCENES_DIR_NAME / SLUG
     crossing = {"time": 10.67, "until": 12.33, "seconds": 1.67, "mover": "say:lena:1", "text": "label:bar1",
@@ -226,7 +226,7 @@ def test_a_clip_five_frames_long_is_caught_before_the_reviewer_is_paid_for_defec
 
 def test_a_zoom_that_moves_shown_labels_out_of_view_passes_and_a_label_first_shown_out_of_view_does_not_defect():
     # Defect: every zoom was rejected, because the labels the zoom moved out of view ("Producer") counted as cut off.
-    # Fix: a label wholly outside the picture is a finding only in the beat it first appears in; a cut label always is.
+    # Fix: a label wholly outside the picture is a finding only in the animation it first appears in; a cut label always is.
     paths = _build_scene_folder()
     producer_before = {"id": "node:P", "text": "Producer", "box": [431, 544, 653, 583], "lineHeightPx": 39}
     producer_zoomed = {"id": "node:P", "text": "Producer", "box": [-1068, 563, -280, 701], "lineHeightPx": 138}
@@ -234,14 +234,14 @@ def test_a_zoom_that_moves_shown_labels_out_of_view_passes_and_a_label_first_sho
     new_outside = {"id": "node:R0", "text": "Off 0", "box": [2143, -244, 2565, -100], "lineHeightPx": 144}
     frame = {"width": 1920, "height": 1080}
     _write(paths.output_root / output_contract.SCENES_DIR_NAME / SLUG / scene_validator.LAYOUT_REPORT_FILE,
-           {"snapshots": [{"beat": 1, "frame": frame, "texts": [producer_before]},
-                          {"beat": 2, "frame": frame, "texts": [producer_zoomed, focused, new_outside]}]})
+           {"snapshots": [{"animation": 1, "frame": frame, "texts": [producer_before]},
+                          {"animation": 2, "frame": frame, "texts": [producer_zoomed, focused, new_outside]}]})
     details = [finding.detail for finding in _check(paths).findings if finding.code == "TEXT_OFF_FRAME"]
     harness.check("only the label first shown out of view", len(details) == 1 and "Off 0" in details[0], str(details))
 
 
 def test_an_empty_form_field_is_not_a_text_shown_outside_the_picture_defect():
-    # Defect: an app screen's email field, empty until a later beat types into it, measured as a 0 x 0 box at the
+    # Defect: an app screen's email field, empty until a later animation types into it, measured as a 0 x 0 box at the
     # frame's corner and was refused as "'' is shown outside the picture", in a wide and a tall frame alike. Fix: an
     # empty text draws nothing, so the layout check leaves it out; a text with words outside the picture still fails.
     paths = _build_scene_folder()
@@ -250,8 +250,8 @@ def test_an_empty_form_field_is_not_a_text_shown_outside_the_picture_defect():
     new_outside = {"id": "element:x", "text": "Off", "box": [2143, -244, 2565, -100], "lineHeightPx": 40}
     frame = {"width": 1080, "height": 1040}
     _write(paths.output_root / output_contract.SCENES_DIR_NAME / SLUG / scene_validator.LAYOUT_REPORT_FILE,
-           {"snapshots": [{"beat": 1, "frame": frame, "texts": [empty_field, heading]},
-                          {"beat": 2, "frame": frame, "texts": [new_outside]}]})
+           {"snapshots": [{"animation": 1, "frame": frame, "texts": [empty_field, heading]},
+                          {"animation": 2, "frame": frame, "texts": [new_outside]}]})
     details = [finding.detail for finding in _check(paths).findings if finding.code == "TEXT_OFF_FRAME"]
     harness.check("only the text with words outside the picture", len(details) == 1 and "Off" in details[0],
                   str(details))
@@ -259,7 +259,7 @@ def test_an_empty_form_field_is_not_a_text_shown_outside_the_picture_defect():
 
 def test_a_zoom_that_crops_an_earlier_label_at_the_edge_passes_and_a_new_cut_label_does_not_defect():
     # Defect: a zoom onto a group pushed an earlier label ("Producer") half past the left edge and the scene was
-    # refused, though a camera move crops like that by nature. Fix: a label the camera moved since the last beat is not
+    # refused, though a camera move crops like that by nature. Fix: a label the camera moved since the last animation is not
     # a layout fault; a label first shown cut by the edge still is.
     paths = _build_scene_folder()
     frame = {"width": 1920, "height": 1080}
@@ -267,8 +267,8 @@ def test_a_zoom_that_crops_an_earlier_label_at_the_edge_passes_and_a_new_cut_lab
     producer_cropped = {"id": "node:Producer", "text": "Producer", "box": [-227, 569, 30, 614], "lineHeightPx": 45}
     new_cut = {"id": "node:Log", "text": "Log", "box": [1890, 432, 1990, 490], "lineHeightPx": 58}
     _write(paths.output_root / output_contract.SCENES_DIR_NAME / SLUG / scene_validator.LAYOUT_REPORT_FILE,
-           {"snapshots": [{"beat": 1, "frame": frame, "texts": [producer_before]},
-                          {"beat": 2, "frame": frame, "texts": [producer_cropped, new_cut]}]})
+           {"snapshots": [{"animation": 1, "frame": frame, "texts": [producer_before]},
+                          {"animation": 2, "frame": frame, "texts": [producer_cropped, new_cut]}]})
     details = [finding.detail for finding in _check(paths).findings if finding.code == "TEXT_OFF_FRAME"]
     harness.check("only the new label cut by the edge", len(details) == 1 and "Log" in details[0], str(details))
 
@@ -276,7 +276,7 @@ def test_a_zoom_that_crops_an_earlier_label_at_the_edge_passes_and_a_new_cut_lab
 def test_a_major_fault_the_reviewer_sees_again_refuses_the_scene_again_defect():
     # Defect: a tall video's scene was refused once for a woman floating in the air, and the repair's major fault after
     # it was only "kept on record", so the scene went into the video with it. Fix: every major fault refuses the attempt.
-    paths = _build_scene_folder(review={"issues": [{"beat": 2, "kind": "other", "severity": "major",
+    paths = _build_scene_folder(review={"issues": [{"animation": 2, "kind": "other", "severity": "major",
                                                     "detail": "the key bowl is as wide as Tom's chest"}], "summary": "s"})
     run_dir = Path(tempfile.mkdtemp())
     _write(run_dir / "work" / SLUG / "attempt-1" / "validation.json", {"findings": [{"code": "VISUAL_ISSUE"}]})
@@ -284,7 +284,7 @@ def test_a_major_fault_the_reviewer_sees_again_refuses_the_scene_again_defect():
     ctx = types.SimpleNamespace(paths=paths, run_dir=run_dir, log=types.SimpleNamespace(warning=warning_list.append))
     request = AttemptRequest(job_kind="enhance", attempt=2, repository=paths.output_root, module="m", paths=paths,
                              ignore=IgnoreList(), inputs={"slug": SLUG, "timing": {"duration": 93 / config.settings.video.fps}},
-                             findings=[{"code": "VISUAL_ISSUE", "detail": "beat 2: Lena floats", "fix": "f"}])
+                             findings=[{"code": "VISUAL_ISSUE", "detail": "animation 2: Lena floats", "fix": "f"}])
     report = validation_service.validate(ctx, request)
     harness.check("the repaired scene is refused for the reviewer's new major fault",
                   [finding.code for finding in report.findings] == ["VISUAL_ISSUE"]
@@ -316,11 +316,11 @@ def test_a_failed_render_is_refused_with_its_error():
 
 
 def test_a_major_review_issue_rejects_and_a_minor_one_does_not():
-    review = {"issues": [{"beat": 1, "kind": "overlap", "severity": "major", "detail": "labels collide"},
-                         {"beat": 1, "kind": "clutter", "severity": "minor", "detail": "busy"}], "summary": "s"}
+    review = {"issues": [{"animation": 1, "kind": "overlap", "severity": "major", "detail": "labels collide"},
+                         {"animation": 1, "kind": "clutter", "severity": "minor", "detail": "busy"}], "summary": "s"}
     harness.check("VISUAL_ISSUE for the major one only",
                   [f.code for f in _check(_build_scene_folder(review=review)).findings] == ["VISUAL_ISSUE"])
-    minor_only = {"issues": [{"beat": 1, "kind": "clutter", "severity": "minor", "detail": "busy"}], "summary": "s"}
+    minor_only = {"issues": [{"animation": 1, "kind": "clutter", "severity": "minor", "detail": "busy"}], "summary": "s"}
     harness.check("a minor issue alone is accepted", _check(_build_scene_folder(review=minor_only)).ok)
 
 
@@ -335,38 +335,38 @@ def _build_timing_folder(seconds: float,
                          hold: float = 0.0) -> RunPaths:
     root = Path(tempfile.mkdtemp())
     paths = RunPaths(repository=root, module="m", output_root_override=root)
-    _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "beats": [{"text": text, "cue": "row",
+    _write(root / output_contract.SCRIPT_FILE, {"scenes": [{"id": "s01-a", "animations": [{"text": text, "cue": "row",
                                                                                       "hold": hold}]}]})
     (root / "a.wav").write_bytes(b"RIFF")
-    _write(root / output_contract.TIMING_FILE, {"scenes": [{"slug": "s01-a", "audio": "a.wav", "beats": [
+    _write(root / output_contract.TIMING_FILE, {"scenes": [{"slug": "s01-a", "audio": "a.wav", "animations": [
         {"index": 1, "start": 0.0, "end": seconds, "seconds": seconds, "words": len(text.split()), "text": text,
          "audio": "a.wav"}]}]})
 
     return paths
 
 
-def test_the_timing_validator_accepts_a_believable_pace_and_refuses_a_cut_beat():
+def test_the_timing_validator_accepts_a_believable_pace_and_refuses_a_cut_animation():
     harness.check("49 characters in 2.6 s passes", timing_validator.validate_timing_file(_build_timing_folder(2.6)).ok)
     harness.check("in 0.9 s is a skipped-words pace",
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.9))) == {"TIMING_PACE"})
-    harness.check("in 0.2 s is a cut beat too",
-                  "TIMING_BEAT" in harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.2))))
+    harness.check("in 0.2 s is a cut animation too",
+                  "TIMING_ANIMATION" in harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.2))))
 
 
 def test_a_worked_steps_hold_is_not_counted_as_slow_speech_defect():
-    # Defect: a lesson's voice phase was refused twice for slow beats: each worked step's 1.5 s pause after its words
-    # counted as speaking time. Fix: the pace is judged on the beat's seconds without its hold.
+    # Defect: a lesson's voice phase was refused twice for slow animations: each worked step's 1.5 s pause after its words
+    # counted as speaking time. Fix: the pace is judged on the animation's seconds without its hold.
     long_text = "Orders wait in a line, in the order they arrived, and the cook takes the first."
     harness.check("78 characters in 6.0 s with a 1.5 s hold passes",
                   timing_validator.validate_timing_file(_build_timing_folder(6.0, long_text, hold=1.5)).ok)
-    harness.check("the same beat with no hold is a stall",
+    harness.check("the same animation with no hold is a stall",
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(9.5, long_text)))
                   == {"TIMING_PACE"})
 
 
-def test_a_short_beat_is_never_refused_for_being_slow_defect():
+def test_a_short_animation_is_never_refused_for_being_slow_defect():
     # Defect: round 13's script was refused for "Phase One is the outline." (25 characters in 3.0 s, 8.4 a second): a short
-    # beat is slow by its lead-in and pause alone. Fix: only a beat of 40 characters or more is judged for being slow.
+    # animation is slow by its lead-in and pause alone. Fix: only an animation of 40 characters or more is judged for being slow.
     short = "Phase One is the outline."
     harness.check("25 characters in 3.0 s passes",
                   timing_validator.validate_timing_file(_build_timing_folder(3.0, short)).ok)
@@ -374,7 +374,7 @@ def test_a_short_beat_is_never_refused_for_being_slow_defect():
     harness.check("78 characters in 9.5 s is still a stall",
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(9.5, long_text)))
                   == {"TIMING_PACE"})
-    harness.check("a short beat that is too fast is still refused",
+    harness.check("a short animation that is too fast is still refused",
                   harness.codes(timing_validator.validate_timing_file(_build_timing_folder(0.5, short)))
                   == {"TIMING_PACE"})
 
@@ -677,33 +677,33 @@ def test_an_outline_of_more_than_three_slides_is_refused_defect():
 
 
 def _judge_script_report(kind: str,
-                         beat_texts: list[str],
+                         animation_texts: list[str],
                          characters: list[dict] | None = None,
                          speakers: list[str] | None = None,
                          terms: list[str] | None = None,
                          is_duration_hard: bool = False):
     paths = _build_outline_folder(kind, [_build_scene(1, "body", 10)], 10.0, is_duration_hard=is_duration_hard)
-    beats = [{"text": text, "cue": "the cashier appears"} for text in beat_texts]
-    for beat, speaker in zip(beats, speakers or []):
-        beat["speaker"] = speaker
-    for beat, term in zip(beats, terms or []):
-        beat["term"] = term
+    animations = [{"text": text, "cue": "the cashier appears"} for text in animation_texts]
+    for animation, speaker in zip(animations, speakers or []):
+        animation["speaker"] = speaker
+    for animation, term in zip(animations, terms or []):
+        animation["term"] = term
     _write(Path(paths.output_root) / output_contract.SCRIPT_FILE, {"characters": characters or [],
                                                                    "scenes": [{"id": "s01-order-path",
-                                                                               "beats": beats}]})
+                                                                               "animations": animations}]})
     run_input = run_input_service.read_run_input(paths.output_root)
 
     return script_validator.validate_script_file(paths, run_input)
 
 
 def _judge_script(kind: str,
-                  beat_texts: list[str],
+                  animation_texts: list[str],
                   characters: list[dict] | None = None,
                   speakers: list[str] | None = None,
                   terms: list[str] | None = None,
                   is_duration_hard: bool = False) -> set[str]:
     return harness.codes(_judge_script_report(kind=kind,
-                                              beat_texts=beat_texts,
+                                              animation_texts=animation_texts,
                                               characters=characters,
                                               speakers=speakers,
                                               terms=terms,
@@ -712,7 +712,7 @@ def _judge_script(kind: str,
 
 def test_an_introduction_of_one_sentence_is_refused_defect():
     # Defect: a video's introduction was one sentence ending on a question, and the next scene started explaining at
-    # once; the owner heard a video with no introduction. Fix: an intro of a spoken video has at least three beats.
+    # once; the owner heard a video with no introduction. Fix: an intro of a spoken video has at least three animations.
     lines = ["Have you ever wondered how a letter finds one house among millions?",
              "You drop it in a box on your street, and two days later it is at your aunt's door.",
              "Behind it is the postal system: every address has a postal code, and sorting centres read it.",
@@ -720,23 +720,23 @@ def test_an_introduction_of_one_sentence_is_refused_defect():
 
     def judge(texts: list[str], kind: str) -> set[str]:
         report = validation_report.ValidationReport(subject="script")
-        scene = {"id": "s01-intro", "beats": [{"text": text, "cue": "a letter in a box"} for text in texts]}
+        scene = {"id": "s01-intro", "animations": [{"text": text, "cue": "a letter in a box"} for text in texts]}
         script_validator._check_scene(report=report, scene=scene, item={"slug": "s01-intro", "role": "intro"},
                                       kind=kind)
         return harness.codes(report)
 
-    harness.check("an intro of one beat is refused", "SCRIPT_INTRO" in judge(lines[:1], "video"))
-    harness.check("an intro of three beats, the field never named, is refused",
+    harness.check("an intro of one animation is refused", "SCRIPT_INTRO" in judge(lines[:1], "video"))
+    harness.check("an intro of three animations, the field never named, is refused",
                   "SCRIPT_INTRO" in judge(lines[:2] + lines[3:], "video"))
-    harness.check("an intro of four beats passes", "SCRIPT_INTRO" not in judge(lines, "video"))
+    harness.check("an intro of four animations passes", "SCRIPT_INTRO" not in judge(lines, "video"))
     harness.check("an image's intro is not held to it", "SCRIPT_INTRO" not in judge(lines[:1], "image"))
 
 
 def test_english_is_planned_at_the_pace_a_whole_english_video_speaks_defect():
     # Defect: a 90 s English video ran 109 s; English was planned at 15.0 characters a second, a number never measured
     # on a whole video with the slowed lead-in before a term.
-    # Fix: the pace is measured on a whole video's narrator beats: round 10's TCP handshake spoke 1340 characters in
-    # 85.586 s (`03_timing.json`, each beat's text over its `seconds`), and the plan's speech time is within 2% of it.
+    # Fix: the pace is measured on a whole video's narrator animations: round 10's TCP handshake spoke 1340 characters in
+    # 85.586 s (`03_timing.json`, each animation's text over its `seconds`), and the plan's speech time is within 2% of it.
     spoken_characters, spoken_seconds = 1340, 85.586
     planned_seconds = spoken_characters / narration_service.build_pace("en").chars_per_second
     harness.check("the planned speech time is within 2% of what the voice took",
@@ -801,15 +801,15 @@ def test_an_about_length_never_refuses_a_plan_or_a_script_and_a_hard_length_does
                   "OUTLINE_DURATION" in _judge_round_12_outline(ROUND_12_TARGETS, True))
     harness.check("hard length: a plan with a 15 s intro and an 8 s agenda passes",
                   "OUTLINE_DURATION" not in _judge_round_12_outline((15.0, 8.0, 6.0, 6.0, 5.0, 4.0), True))
-    short, long_beat = ["The cashier sends the order."], " ".join(["The cashier sends the order to the kitchen."] * 3)
-    harness.check("about length: a video's script of one short beat passes", _judge_script("video", short) == set())
-    harness.check("about length: a video's script of six long beats for a 10 s scene passes",
-                  _judge_script("video", [long_beat] * 6) == set())
-    harness.check("about length: a silent video's script of one short beat passes",
+    short, long_animation = ["The cashier sends the order."], " ".join(["The cashier sends the order to the kitchen."] * 3)
+    harness.check("about length: a video's script of one short animation passes", _judge_script("video", short) == set())
+    harness.check("about length: a video's script of six long animations for a 10 s scene passes",
+                  _judge_script("video", [long_animation] * 6) == set())
+    harness.check("about length: a silent video's script of one short animation passes",
                   _judge_script("silent", short) == set())
-    harness.check("hard length: a video's script of one short beat is refused for its length",
+    harness.check("hard length: a video's script of one short animation is refused for its length",
                   {"SCRIPT_SCENE_LENGTH", "SCRIPT_TOTAL_LENGTH"} <= _judge_script("video", short, is_duration_hard=True))
-    harness.check("hard length: a silent video's script of one short beat is refused for its length",
+    harness.check("hard length: a silent video's script of one short animation is refused for its length",
                   {"SCRIPT_SCENE_LENGTH", "SCRIPT_TOTAL_LENGTH"} <= _judge_script("silent", short,
                                                                                    is_duration_hard=True))
 
@@ -836,25 +836,25 @@ def test_an_image_or_an_animation_script_has_no_length_to_keep():
     short = ["The cashier sends the order."]
     for kind in ("image", "animation"):
         harness.check(f"{kind}: a script far shorter than the length passes", _judge_script(kind, short) == set())
-    harness.check("image: three beats pass", _judge_script("image", short * 3) == set())
-    harness.check("image: four beats are refused", _judge_script("image", short * 4) == {"SCRIPT_BEATS"})
-    harness.check("animation: six beats pass", _judge_script("animation", short * 6) == set())
+    harness.check("image: three animations pass", _judge_script("image", short * 3) == set())
+    harness.check("image: four animations are refused", _judge_script("image", short * 4) == {"SCRIPT_ANIMATIONS"})
+    harness.check("animation kind: six animations pass", _judge_script("animation", short * 6) == set())
 
 
-def test_a_beat_is_never_refused_for_its_words_or_sentences_only_for_being_empty_defect():
-    # Defect: a lively script ("Wait... older than Rome? Really!") and a beat of five short sentences were refused for
-    # counting too many sentences, and a beat of 41 words for counting too many words, though a longer beat breaks
-    # nothing. Fix: a beat is refused only when it has no words.
+def test_an_animation_is_never_refused_for_its_words_or_sentences_only_for_being_empty_defect():
+    # Defect: a lively script ("Wait... older than Rome? Really!") and an animation of five short sentences were refused for
+    # counting too many sentences, and an animation of 41 words for counting too many words, though a longer animation breaks
+    # nothing. Fix: an animation is refused only when it has no words.
     harness.check("four short sentences pass", _judge_script("image", ["Wait... Older than Rome? Really! Yes."]) == set())
     harness.check("five sentences pass", _judge_script("image", ["One. Two. Three. Four. Five."]) == set())
     six_short = "So, unsorted data? Go linear. Sorted? Binary. Many lookups? A hash table."
     harness.check("six short sentences pass", _judge_script("image", [six_short]) == set())
-    long_beat = " ".join(["The cashier sends the order to the kitchen."] * 6)
-    harness.check("a beat of forty-eight words passes", _judge_script("image", [long_beat]) == set())
-    harness.check("a beat with no words is refused", "SCRIPT_BEAT_LENGTH" in _judge_script("image", ["   "]))
+    long_animation = " ".join(["The cashier sends the order to the kitchen."] * 6)
+    harness.check("an animation of forty-eight words passes", _judge_script("image", [long_animation]) == set())
+    harness.check("an animation with no words is refused", "SCRIPT_ANIMATION_LENGTH" in _judge_script("image", ["   "]))
 
 
-def test_a_beat_is_said_by_the_narrator_or_a_named_character():
+def test_an_animation_is_said_by_the_narrator_or_a_named_character():
     lines = ["The cashier sends the order.", "Where is my coffee?"]
     ayse = [{"id": "ayse", "name": "Ayşe", "voice": "female"}]
     harness.check("a character's line passes", _judge_script("image", lines, ayse, ["narrator", "ayse"]) == set())
@@ -884,14 +884,14 @@ def test_a_native_character_says_a_lesson_s_words_in_its_own_language_defect():
                   "SCRIPT_LANGUAGE" in _judge_script("image", german_narration, jonas, ["narrator", "narrator"]))
 
 
-def test_a_beat_s_new_term_is_written_in_its_text_and_any_number_of_words_or_terms_pass():
+def test_an_animation_s_new_term_is_written_in_its_text_and_any_number_of_words_or_terms_pass():
     lines = ["The foam on top keeps the coffee warm.", "And the name is... crema."]
-    harness.check("a term written at the end of its beat passes",
+    harness.check("a term written at the end of its animation passes",
                   _judge_script("image", lines, terms=["", "crema"]) == set())
     harness.check("a term of three words passes",
                   _judge_script("image", ["And the name is... the crema layer."], terms=["the crema layer"]) == set())
-    harness.check("a beat with no term passes as before", _judge_script("image", lines) == set())
-    harness.check("a term the beat never says is refused",
+    harness.check("an animation with no term passes as before", _judge_script("image", lines) == set())
+    harness.check("a term the animation never says is refused",
                   _judge_script("image", lines, terms=["", "portafilter"]) == {"SCRIPT_TERM"})
     harness.check("a term that is only part of a word in the text is refused",
                   _judge_script("image", lines, terms=["", "crem"]) == {"SCRIPT_TERM"})
@@ -916,7 +916,7 @@ def test_a_name_with_a_digit_inside_it_is_no_number_defect():
 
 
 def test_a_number_written_in_digits_is_refused_in_the_script_not_after_the_voice_spoke_it_defect():
-    # Defect: a beat holding "1,383,319" passed the script check, then the spoken beat ran far slower than its
+    # Defect: an animation holding "1,383,319" passed the script check, then the spoken animation ran far slower than its
     # characters promised and phase 3 refused it, where no retry could help. Fix: the script check refuses digits.
     harness.check("digits are refused", "SCRIPT_DIGITS" in _judge_script("image", ["The city has 1,383,319 people."]))
     harness.check("the same number in words passes",

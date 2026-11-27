@@ -40,7 +40,7 @@ def _check_names(tree: ast.Module) -> None:
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in BANNED_SELF_CALLS
                 and isinstance(node.func.value, ast.Name) and node.func.value.id == "self"):
             raise CustomCodeError(f"line {node.lineno}: do not call `self.{node.func.attr}`; return the animations "
-                                  f"from the beat method and the harness plays them in the beat's time")
+                                  f"from the animation method and the harness plays them in the animation's time")
 
 
 def _find_scene_class(tree: ast.Module) -> ast.ClassDef:
@@ -55,8 +55,8 @@ def _find_scene_class(tree: ast.Module) -> ast.ClassDef:
 
 
 def check_custom_code(code: str,
-                      beat_count: int) -> None:
-    """Refuse code that imports, names or calls what the sandbox forbids, or lacks a `beat_N` method for every beat."""
+                      animation_count: int) -> None:
+    """Refuse code that imports, names or calls what the sandbox forbids, or lacks a `animation_N` method for every animation."""
 
     if len(code.splitlines()) > MAX_LINES:
         raise CustomCodeError(f"the code has {len(code.splitlines())} lines; keep one scene under {MAX_LINES}")
@@ -68,7 +68,7 @@ def check_custom_code(code: str,
     _check_names(tree)
     scene = _find_scene_class(tree)
     methods = {node.name for node in scene.body if isinstance(node, ast.FunctionDef)}
-    missing = [f"beat_{index}" for index in range(1, beat_count + 1) if f"beat_{index}" not in methods]
+    missing = [f"animation_{index}" for index in range(1, animation_count + 1) if f"animation_{index}" not in methods]
     if missing:
-        raise CustomCodeError(f"`{SCENE_CLASS}` lacks {missing}; write one method per beat, each returning a list "
+        raise CustomCodeError(f"`{SCENE_CLASS}` lacks {missing}; write one method per animation, each returning a list "
                               f"of animations")

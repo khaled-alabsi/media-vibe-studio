@@ -66,7 +66,7 @@ def _validate_script_file(ctx: RunContext,
 
 
 def validate_script_by_code(ctx: RunContext) -> ValidationReport:
-    """The script file judged by code alone (beats, markup, language), with no critic's word: what refuses a script
+    """The script file judged by code alone (animations, markup, language), with no critic's word: what refuses a script
     before the critic is worth asking."""
 
     return script_validator.validate_script_file(ctx.paths, run_input_service.read_run_input(ctx.paths.output_root))

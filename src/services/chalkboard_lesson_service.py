@@ -17,6 +17,7 @@ from models import output_contract
 from models.run_context import RunContext
 from services import record_file_service
 from services import run_resume_service
+from utils import json_store_utils
 
 __all__ = ["build_lesson_boards", "attach_lesson_board", "list_scenes_to_lay_again"]
 
@@ -33,17 +34,17 @@ def _merge(first: dict[str, Any],
     return merged
 
 
-def _collect_marks(beats: list[dict]) -> list[str]:
+def _collect_marks(animations: list[dict]) -> list[str]:
     """Give me the ids the scene marks for good: a mark with an `until` is wiped off in the scene, so no later scene
     starts with it."""
 
-    return [str(target) for beat in beats for event in beat.get("events") or []
+    return [str(target) for animation in animations for event in animation.get("events") or []
             if event.get("action") == "mark" and event.get("until") is None
             for target in event.get("targets") or []]
 
 
-def _collect_erased(beats: list[dict]) -> list[str]:
-    return [str(target) for beat in beats for event in beat.get("events") or [] if event.get("action") == "erase"
+def _collect_erased(animations: list[dict]) -> list[str]:
+    return [str(target) for animation in animations for event in animation.get("events") or [] if event.get("action") == "erase"
             for target in event.get("targets") or []]
 
 
@@ -98,17 +99,17 @@ def _build_one_board(scene_list: list[dict[str, Any]]) -> dict[str, dict[str, An
         result[scene["slug"]] = {"board": board, "marked": [name for name in dict.fromkeys(earlier_marks) if name in known],
                                  "carried": list(dict.fromkeys(earlier_ids)),
                                  "arrows": [arrow for name, arrow in earlier_arrows.items() if name not in own]}
-        earlier_marks += _collect_marks(scene.get("beats") or [])
+        earlier_marks += _collect_marks(scene.get("animations") or [])
         earlier_ids += [str(piece["id"]) for key in ("cells", "sentences") for piece in scene["web_data"].get(key) or []]
         earlier_arrows.update({f"{arrow['from']}->{arrow['to']}": arrow for arrow in scene["web_data"].get("arrows") or []})
-        for name in _collect_erased(scene.get("beats") or []):     # an arrow the scene wiped off is not carried on
+        for name in _collect_erased(scene.get("animations") or []):     # an arrow the scene wiped off is not carried on
             earlier_arrows.pop(name, None)
 
     return result
 
 
 def build_lesson_boards(scene_list: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """For each chalkboard scene (`scene_list` holds `{"slug", "web_data", "beats"}` in lesson order): its `board` (the
+    """For each chalkboard scene (`scene_list` holds `{"slug", "web_data", "animations"}` in lesson order): its `board` (the
     parts, their titles, and every word and sentence written since the board was last wiped, each as the latest scene
     that gave it described it, in the order they first appeared), `marked` (the words and sentences an earlier scene on
     that board marked), `carried` (the ids earlier scenes on that board wrote) and `arrows` (the arrows earlier scenes on
@@ -128,9 +129,9 @@ def _read_scene_list(ctx: RunContext,
         record_path = record_file_service.build_record_path(ctx.paths, slug)
         if not record_path.is_file():
             continue
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        record = json_store_utils.read_json(record_path)
         if record.get("template") == CHALKBOARD_TEMPLATE and record.get("web_data"):
-            scenes.append({"slug": slug, "web_data": record["web_data"], "beats": record.get("beats") or []})
+            scenes.append({"slug": slug, "web_data": record["web_data"], "animations": record.get("animations") or []})
 
     return scenes
 
@@ -173,7 +174,7 @@ def list_scenes_to_lay_again(ctx: RunContext) -> dict[str, dict[str, Any]]:
         timeline_path = ctx.paths.output_root / output_contract.SCENES_DIR_NAME / slug / "timeline.json"
         if not timeline_path.is_file():
             continue
-        timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+        timeline = json_store_utils.read_json(timeline_path)
         if any(timeline.get(key) != lesson[key] for key in ("board", "marked", "carried")) or timeline.get("earlierArrows", []) != lesson["arrows"]:
             again[slug] = lesson
 

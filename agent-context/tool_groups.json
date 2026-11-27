@@ -245,7 +245,7 @@
         {"tool": "chalkboard", "line": "Words, sentences and small word diagrams written by hand on a school board, the board carrying over from scene to scene: the first choice for a language lesson of several scenes."},
         {"tool": "dialogue", "line": "A short spoken exchange between two figures to practise."},
         {"tool": "kinetic_text", "line": "A key phrase said big, word by word."},
-        {"tool": "headline", "line": "A few words said big, one phrase per beat."}
+        {"tool": "headline", "line": "A few words said big, one phrase per animation."}
       ]
     },
     {
@@ -258,7 +258,7 @@
         {"tool": "agenda", "line": "The video's stops drawn as a route right after the intro, and only there; the program gives it its stops."},
         {"tool": "headline", "line": "A few words said big, one phrase at a time (up to six)."},
         {"tool": "kinetic_text", "line": "The narration's key phrase on its own, word by word, the important words large."},
-        {"tool": "bullets", "line": "Up to six points shown one or two per beat, for points no picture can draw."}
+        {"tool": "bullets", "line": "Up to six points shown one or two per animation, for points no picture can draw."}
       ],
       "also": [
         {"tool": "number", "line": "One number in large type with what it counts."},
@@ -270,7 +270,7 @@
       "title": "Anything else",
       "when": "No tool above draws what the scene must show. Look at the use cases again first: most pictures already have a tool.",
       "tools": [
-        {"tool": "custom", "line": "A scene written as code: any shape, line and movement, at most 200 lines, every beat animated; slower, more often refused and costlier than a tool. Only when no tool draws the idea."}
+        {"tool": "custom", "line": "A scene written as code: any shape, line and movement, at most 200 lines, movement in every animation; slower, more often refused and costlier than a tool. Only when no tool draws the idea."}
       ],
       "also": []
     }

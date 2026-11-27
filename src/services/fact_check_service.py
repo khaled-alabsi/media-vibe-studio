@@ -36,7 +36,7 @@ def check_script_facts(ctx: RunContext,
     script_path = output_root / output_contract.SCRIPT_FILE
     if not script_path.is_file():
         return
-    # the critic is the costly check: asked only for a script the code checks (beats, markup, language) pass, since
+    # the critic is the costly check: asked only for a script the code checks (animations, markup, language) pass, since
     # those refuse it anyway and the critic would judge a text about to change. Its minor issues are recorded, never
     # refused; a major one (the viewer would learn something false) refuses the script within its attempts
     if not validation_service.validate_script_by_code(ctx).is_acceptable:
@@ -46,7 +46,7 @@ def check_script_facts(ctx: RunContext,
     critic_request = AttemptRequest(job_kind=FACT_CHECK_KIND, attempt=request.attempt, repository=request.repository,
                                     module=request.module, paths=request.paths, ignore=request.ignore,
                                     inputs={"outline": json.loads(ctx.paths.loop_items.read_text(encoding="utf-8")),
-                                            "script": json.loads(script_path.read_text(encoding="utf-8")),
+                                            "script": json_store_utils.read_json(script_path),
                                             "paragraphs": _read_paragraphs(run_input),
                                             "output_kind": run_input["outputKind"]})
     messages = chain_dispatch_service.build_messages(critic_request)
@@ -63,5 +63,5 @@ def check_script_facts(ctx: RunContext,
     ctx.log.info(f"      fact check: {len(issue_list)} issue(s), {major} major; the minor ones recorded in "
                  f"{output_contract.FACT_CHECK_FILE}, a major one refuses the script")
     for issue in issue_list:
-        ctx.log.warning(f"        {issue.get('scene')} beat {issue.get('beat')} ({issue.get('severity')}): "
+        ctx.log.warning(f"        {issue.get('scene')} animation {issue.get('animation')} ({issue.get('severity')}): "
                         f"{issue.get('detail')}")

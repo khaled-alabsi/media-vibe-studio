@@ -1,5 +1,5 @@
 // Renders one scene with a web template: opens the template's page in headless Chromium, seeks its timeline to every
-// frame, pipes each screenshot into FFmpeg, and writes video.mp4, layout-report.json and one keyframe per beat, the
+// frame, pipes each screenshot into FFmpeg, and writes video.mp4, layout-report.json and one keyframe per animation, the
 // same three outputs the Manim renderer writes.
 //
 // Usage: node renderer_web/render_web_clip.mjs --timeline <scene>/timeline.json --style-file <style.json>
@@ -14,7 +14,7 @@ import {parseArgs} from "node:util";
 import {chromium} from "playwright";
 
 const TEMPLATES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "templates");
-const SETTLE_BEFORE_BEAT_END_SECONDS = 0.1;   // a beat's snapshot is taken when its animations have settled
+const SETTLE_BEFORE_ANIMATION_END_SECONDS = 0.1;   // an animation's snapshot is taken when its events' motion has settled
 const SETTLE_BEFORE_NEXT_EVENT_SECONDS = 0.1; // an event's snapshot is taken just before the next event starts
 const WHOLE_LAYOUT_MIN_ZOOM = 0.85;           // a picture laid out on the whole area keeps it when the fit leaves it this large
 const CROSSING_STEP = 5;                     // frames between two crossing checks: 6 a second at 30 fps
@@ -60,20 +60,20 @@ function writeFrame(encoder, frameBytes) {
 }
 
 function calculateSnapshotTimes(timeline) {
-  return timeline.beats.map((beat) => ({beat: beat.index,
-                                        time: Math.max(beat.start, beat.end - SETTLE_BEFORE_BEAT_END_SECONDS)}));
+  return timeline.animations.map((animation) => ({animation: animation.index,
+                                        time: Math.max(animation.start, animation.end - SETTLE_BEFORE_ANIMATION_END_SECONDS)}));
 }
 
-// Inside each beat, the moment just before each later event starts: the picture the earlier events left, held the
-// longest. Two texts drawn over each other there passed every check, which read only the beat's end; the beat's last
-// picture is its beat-end snapshot.
+// Inside each animation, the moment just before each later event starts: the picture the earlier events left, held the
+// longest. Two texts drawn over each other there passed every check, which read only the animation's end; the animation's last
+// picture is its animation-end snapshot.
 function calculateEventSnapshotTimes(timeline) {
   const timeList = [];
-  for (const beat of timeline.beats) {
-    const beatStarts = timeline.events.filter((event) => event.beat === beat.index).map((event) => event.start);
-    const startList = [...new Set(beatStarts)].sort((first, second) => first - second);
+  for (const animation of timeline.animations) {
+    const animationStarts = timeline.events.filter((event) => event.animation === animation.index).map((event) => event.start);
+    const startList = [...new Set(animationStarts)].sort((first, second) => first - second);
     startList.slice(1).forEach((nextStart, position) => {
-      timeList.push({beat: beat.index,
+      timeList.push({animation: animation.index,
                      time: Math.max(startList[position], nextStart - SETTLE_BEFORE_NEXT_EVENT_SECONDS)});
     });
   }
@@ -118,13 +118,13 @@ async function main() {
     }
   }
 
-  // 2. Measure the layout at each beat's settled moment, and keep that frame as the beat's keyframe; then inside each
-  //    beat, just before each of its later events starts.
+  // 2. Measure the layout at each animation's settled moment, and keep that frame as the animation's keyframe; then inside each
+  //    animation, just before each of its later events starts.
   const snapshotList = [];
   for (const snapshotTime of calculateSnapshotTimes(timeline)) {
     await page.evaluate((time) => window.D2V.seek(time), snapshotTime.time);
     const layout = await page.evaluate(() => window.D2V.measureLayout());
-    snapshotList.push({beat: snapshotTime.beat, time: Number(snapshotTime.time.toFixed(3)), ...layout});
+    snapshotList.push({animation: snapshotTime.animation, time: Number(snapshotTime.time.toFixed(3)), ...layout});
     const keyframeName = `t${snapshotTime.time.toFixed(2).padStart(7, "0")}.png`;
     await page.screenshot({path: path.join(outputDir, "keyframes", keyframeName)});
   }
@@ -132,9 +132,9 @@ async function main() {
   for (const snapshotTime of calculateEventSnapshotTimes(timeline)) {
     await page.evaluate((time) => window.D2V.seek(time), snapshotTime.time);
     const layout = await page.evaluate(() => window.D2V.measureLayout());
-    eventSnapshotList.push({beat: snapshotTime.beat, time: Number(snapshotTime.time.toFixed(3)), ...layout});
+    eventSnapshotList.push({animation: snapshotTime.animation, time: Number(snapshotTime.time.toFixed(3)), ...layout});
   }
-  //    And at each moment the page names where its things stand still inside a beat (motion: before and after a move).
+  //    And at each moment the page names where its things stand still inside an animation (motion: before and after a move).
   const measuredTimes = new Set(eventSnapshotList.map((snapshot) => snapshot.time));
   const momentList = await page.evaluate(() => window.D2V.listLayoutMoments());
   for (const moment of momentList.sort((first, second) => first.time - second.time)) {
@@ -145,7 +145,7 @@ async function main() {
     measuredTimes.add(time);
     await page.evaluate((seekTime) => window.D2V.seek(seekTime), time);
     const layout = await page.evaluate(() => window.D2V.measureLayout());
-    eventSnapshotList.push({beat: moment.beat, time, ...layout});
+    eventSnapshotList.push({animation: moment.animation, time, ...layout});
   }
   // 3. Seek to every frame, screenshot it and pipe it into FFmpeg. Every CROSSING_STEP frames, note each moving
   //    object that covers a text, once per object and text, at the first moment it does.

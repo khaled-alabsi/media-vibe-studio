@@ -1,4 +1,5 @@
 // The studio server's API, one function per call; an answer that is not OK throws its message for the page to show.
+import {upgradeRetiredNames} from "./retired_names.js";
 
 async function callApi(method, path, body) {
   const response = await fetch(`api/${path}`, {   // relative: under a base path the call goes below it too
@@ -24,7 +25,7 @@ export const shareProject = (folder, sharedWith) => callApi("PUT", `projects/${e
 export const loadCatalogue = () => callApi("GET", "templates");
 export const listProjects = () => callApi("GET", "projects");
 export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});
-export const loadProject = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}`);
+export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens
 export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
 export const buildPreview = (scene, resolution, style, colours) => callApi("POST", "preview", {scene, resolution, style, colours});
 // The small pictures of scenes: each item is {scene, resolution, style, colours}; the answer has one {key} or {error} each
@@ -34,7 +35,7 @@ export const checkScene = (scene, resolution, style) => callApi("POST", "check",
 
 // What the details panel makes: the words by a language model, the voice by Kokoro, a picture and a face by a picture model.
 export const makeWords = (folder, scene, language) => callApi("POST", "make/words", {folder, scene, language});
-// The scenes the language model drafts for a video about `topic` and `context`: {scenes: [{tool, title, words: [one sentence per beat],
+// The scenes the language model drafts for a video about `topic` and `context`: {scenes: [{tool, title, words: [one sentence per animation],
 // content?, actions?}]}. `sceneCount` is how many (0 for the whole video); `sceneTitles` and `afterIndex` tell where the new scenes go.
 export const makePlan = (folder, topic, language, {context = "", sceneCount = 0, sceneTitles = [], afterIndex = 0} = {}) =>
   callApi("POST", "make/plan", {folder, topic, language, context, sceneCount, sceneTitles, afterIndex});
