@@ -1,13 +1,13 @@
 # media-vibe-studio
 
 media-vibe-studio turns a topic or a Markdown document into a narrated educational MP4 with animated diagrams.
-A language model writes only data (an outline, the narration and a description of each scene), and local programs
-make every pixel and every sound: local voices speak, Graphviz lays out the diagrams, Manim and a web renderer
-(Playwright with GSAP) animate them, and FFmpeg joins the scenes.
+
+A language model writes the outline, the narration and each scene's content, and programs on your own computer make
+every picture and every sound.
 
 ## What it makes
 
-Each picture below is a few seconds of a scene the program drew; the videos carry narration and subtitles.
+Each picture below is a few seconds of a scene the program drew, shown here without its narration and subtitles.
 
 | | |
 |---|---|
@@ -60,9 +60,8 @@ then make your own.
   portrait, and a final version animates her.
 - **Pictures from libraries first.** Icons, 3D objects, stickers and props come from libraries that the program
   fetches, then a photo search with the credit shown on screen, then an image model.
-- **Checks on every answer.** Validators judge the model's answers from the files on disk, a layout check finds cut
-  or overlapping text, and a vision reviewer looks at still frames. A scene that fails all its tries becomes a plain
-  text card, and the run goes on.
+- **A run that finishes.** Every scene is checked for cut or overlapping text before it is kept. A scene that fails
+  all its tries becomes a plain text card, and the rest of the video still comes out.
 - **Resume and redo.** A stopped run continues with `--resume`, and one scene can be redone with `--item`.
 - **Request folders and step by step.** Write your own brief with pictures, or approve each step (content, plan,
   direction, each scene, finish) before the next one is made.
@@ -116,10 +115,10 @@ npm ci
 npx playwright install --with-deps chromium
 ```
 
-The Windows steps (winget and PowerShell, with no administrator needed for most tools) are in the
-[installation guide](site/pages/installation.md). To run it in a container with Podman or Docker, read
-[docs/container.md](docs/container.md).
-Then point the program at a model host (LM Studio on the same computer is the default) and check it:
+- **Windows:** the steps, with winget and PowerShell, are in the [installation guide](site/pages/installation.md).
+- **Container:** to run it with Podman or Docker, read [docs/container.md](docs/container.md).
+
+Point the program at a model host, LM Studio on the same computer by default, and check that it answers:
 
 ```bash
 mvs models && mvs probe
@@ -131,19 +130,10 @@ mvs models && mvs probe
 mvs --topic "How a coffee order flows" --about-duration 90 --language en --output output/coffee.mp4
 ```
 
-`--about-duration` is a wished length that the workers are told and nothing is refused for; `--duration` is a hard
-length. The video is `output/coffee.mp4`, with `output/coffee.srt` beside it. Everything the run made (outline, script, audio,
-each scene's description, clips and checks) is in `output/coffee/`.
-
-More ways to start:
-
-```bash
-mvs run --document notes.md --output output/notes.mp4          # teach a document
-mvs new-request input/coffee                                   # write your own brief, then:
-mvs run --request input/coffee --output output/coffee.mp4
-mvs run --output output/coffee.mp4 --resume                    # continue a stopped run
-mvs run --output output/coffee.mp4 --item <scene-name>         # redo one scene, then add --phase 6
-```
+The video is `output/coffee.mp4`, with its subtitles in `output/coffee.srt`. With `--about-duration`, the video can
+come out a little longer or shorter than asked, and `--duration` holds it to the length. Pass `--resume` with the
+same `--output` to continue a stopped run. The [use cases](#use-cases-from-the-command-line) above show the other ways
+to start.
 
 ## Documentation
 
