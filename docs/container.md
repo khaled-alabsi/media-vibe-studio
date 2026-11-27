@@ -47,12 +47,24 @@ podman compose run --rm studio mvs run --profile harness --topic "How a heat pum
 
 ## The language model
 
-The language model runs outside the container, in LM Studio or Ollama on your machine. Inside the container your
-machine is `host.containers.internal`, so the settings name it like this:
+No model runs inside the container. The language model runs on your machine, in LM Studio, Ollama or any server
+that answers OpenAI-style requests. Inside the container your machine is `host.containers.internal` in Podman and
+`host.docker.internal` in Docker, so the settings name it like this:
 
 ```json
 { "lmstudioBaseUrl": "http://host.containers.internal:1234/v1" }
 ```
+
+or, without a settings file, as an environment variable of the container:
+
+```bash
+podman run -e PB_LMSTUDIO_BASE_URL=http://host.containers.internal:1234/v1 ...
+docker run -e PB_LMSTUDIO_BASE_URL=http://host.docker.internal:1234/v1 ...
+```
+
+LM Studio must listen on your network, not only on its own machine: start its server with
+`lms server start --bind 0.0.0.0`. Load the model with the context window you want before a run, since the
+program cannot load it from inside the container.
 
 ## Graphics card
 
