@@ -44,9 +44,7 @@
                       areaText: 60, note: 60, noteStrong: 68, tagPad: "2px 10px", angleMin: 50, angleMax: 100, angleFrac: 0.3,
                       rightMin: 34, rightMax: 58, rightFrac: 0.2, tickHalf: 18, tickGap: 15, chevron: 14, dash: "18 13", grid: 2,
                       padX: 66, padY: 84, noteRow: 150, noteGap: 18, arcGap: 12, labelGap: 16};
-  const TALL_HANG_RAISE = 40;              // px the tall block's top stands above the content area's top, so it hangs under the title
   const TALL_MAX_FIGURE_ASPECT = 1.8;     // a tall figure is at most this much taller than wide
-  const TALL_FIGURE_SIDE_MARGIN = 48;      // px between the frame's edge and the figure's box in a tall frame
   const SAMPLES_PER_CIRCLE = 144;
   const OBSTACLE_STEP = 8;                 // px between two obstacle samples on a line
   const GRID_OPACITY = 0.32;
@@ -693,8 +691,9 @@
     let map = null;
     // the lines under the figure: one in a wide frame, two in a tall one (the line wraps)
     const noteRowPx = isTall ? 2 * SIZE.note * 1.25 + SIZE.noteGap : SIZE.noteRow;
-    // a tall figure may use almost the frame's whole width: its names stand in the margin beside it
-    const sideMargin = isTall ? TALL_FIGURE_SIDE_MARGIN : area.left;
+    // the figure and its names stay inside the content area in a tall frame too: a name or a line past its sides made the
+    // kit scale the whole scene down to fit it (0.88), and the angle words with it, from 46 px to 40 px on the screen
+    const sideMargin = area.left;
     const fitBox = {left: sideMargin, right: frame.width - sideMargin, top: area.top, bottom: area.bottom - noteRowPx};
     // where the figure's names, rays and graph paper may go: the fit box, and in a tall frame the part of it the finished
     // figure and its lines under it stand in, centred in the frame so the lower half is not left empty
@@ -1154,11 +1153,11 @@
     // the notes stand under the figure: the caption row of the wide frame, just under the figure in a tall one
     let noteTop = area.bottom - SIZE.noteRow + SIZE.noteGap;
     if (isTall) {
-      // the finished figure with its names above and below and the lines under it stand as one block that hangs just under
-      // the title (a gap wider than the tall check allows would split title and figure into two blocks)
+      // the finished figure with its names above and below and the lines under it stand as one block at the content area's
+      // top, inside it, so the kit leaves it at its size
       const finalMap = makeMap(fixedWindow);
       const figureHeight = finalMap.figure.bottom - finalMap.figure.top;
-      const blockTop = area.top - TALL_HANG_RAISE;
+      const blockTop = area.top;
       tallPlace.top = blockTop + SIZE.padY;
       tallPlace.height = figureHeight;
       figureBox.top = blockTop;

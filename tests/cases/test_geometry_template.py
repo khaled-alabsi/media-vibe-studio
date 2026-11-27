@@ -13,6 +13,7 @@ from support import page_probe
 
 import config
 from models.validation_report import ValidationReport
+from services import presenter_place_service
 from services import web_template_contract_service
 
 FIXTURE_DIR = config.PLAYBOOK_ROOT / "tests" / "fixtures" / "geometry_scenes"
@@ -186,6 +187,26 @@ def test_a_tall_figure_fills_the_frame_and_not_only_its_upper_third_defect():
         harness.check(f"{name}: the lowest line or word of the figure is below {MIN_TALL_BOTTOM_SHARE:.0%} of the tall frame's height",
                       value["bottom"] / value["height"] >= MIN_TALL_BOTTOM_SHARE, str(value))
         harness.check(f"{name}: the block's centre lies in the middle third of the frame", 0.33 <= (value["top"] + value["bottom"]) / 2 / value["height"] <= 0.67, str(value))
+
+
+def test_the_words_of_a_tall_figure_beside_the_presenter_s_face_stay_a_size_a_phone_reads_defect():
+    # Defect: the tall figure's names stood in the margin beside it, past the content area's sides, so the kit scaled the
+    # whole scene down to fit them (0.88) and the angle words drawn at 46 px stood 41 px high on the screen, where a phone
+    # reads 44. Fix: the figure and its names stay inside the content area, so the kit leaves the scene at its size.
+    script = ("const fit = D2V.readLastFit();"
+              "return {zoom: fit.zoom, small: words().filter((word) => word.screenLineHeightPx / 1.2 < %s - 0.5)"
+              ".map((word) => word.text + ' ' + (word.screenLineHeightPx / 1.2).toFixed(0) + ' px')};" % TALL_FRAME_FIT_FOR_A_PHONE_PX)
+    name_list = ["angle-sum", "circle-parts", "inscribed-angle", "midsegment", "perp-bisector", "pythagoras"]
+    face = presenter_place_service.find_scene_presenter_face(presenter="young-woman", format_name="shorts", kind_name="video",
+                                                             template="agenda")
+    case_list = [page_probe.make_case("geometry", *_fixture_scene(name), PRELUDE + script, page_probe.LATE, page_probe.TALL) for name in name_list]
+    for case in case_list:
+        case["timeline"]["presenterFace"] = face
+    for name, value in zip(name_list, page_probe.probe(case_list)):
+        if value is None:
+            continue
+        harness.check(f"{name}: no word beside her face is under {TALL_FRAME_FIT_FOR_A_PHONE_PX:.0f} px high", value["small"] == [], str(value))
+        harness.check(f"{name}: the kit leaves the scene at its size", value["zoom"] is None or value["zoom"] >= 0.99, str(value))
 
 
 def test_a_length_is_never_written_on_a_line_defect():
