@@ -3,7 +3,7 @@
 Thank you for helping. This page tells you how to set up, test and submit a change.
 
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). A change you submit is licensed under
-the license of this repository, named in its `LICENSE` file.
+the GNU Affero General Public License v3.0, the license of this repository (see `LICENSE`).
 
 ## Report a bug or suggest a feature
 

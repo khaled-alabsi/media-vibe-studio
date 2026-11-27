@@ -104,5 +104,9 @@ Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIB
 
 ## License
 
-The license is being chosen and will be added as a `LICENSE` file soon. The tools, voices and models that
-media-vibe-studio uses have their own licenses; read them before you use a video commercially.
+media-vibe-studio is free software under the [GNU Affero General Public License v3.0](LICENSE). You may use, change
+and share it. If you share a changed version, or run one as a service for others, you must publish its source code
+under the same license. For use under other terms, open an issue to ask for a commercial license.
+
+The tools, voices and models that media-vibe-studio uses have their own licenses; read them before you use a video
+commercially.
