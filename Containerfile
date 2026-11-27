@@ -23,13 +23,15 @@ COPY requirements.txt pyproject.toml ./
 RUN pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir --no-deps chatterbox-tts==0.1.7 mflux==0.24.0
 
+# The build tools (vite) are dev packages: install them all, build the studio page, then drop them
 COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN npm ci || npm install
 RUN npx playwright install --with-deps chromium
 
 COPY . .
 RUN pip install --no-cache-dir --no-deps -e . \
-    && npm run build:studio
+    && npm run build:studio \
+    && npm prune --omit=dev
 
 # Every path the program writes or reads big files from is a mount point
 ENV MVS_MODELS_DIR=/models \

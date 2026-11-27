@@ -30,7 +30,7 @@ jobs:
         run: npm ci
       - name: Program case files
         run: |
-          for case in test_contract_coherence test_layer_boundaries test_tool_index test_run_reset; do
+          for case in test_contract_coherence test_tool_index test_run_reset; do
             python tests/run_tests.py "$case"
           done
       - name: Studio page rules

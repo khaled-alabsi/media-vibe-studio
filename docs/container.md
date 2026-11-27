@@ -54,7 +54,6 @@ machine is `host.containers.internal`, so the settings name it like this:
 { "lmstudioBaseUrl": "http://host.containers.internal:1234/v1" }
 ```
 
-## Limits
+## Graphics card
 
-- Models that run on Apple's GPU (MLX) do not run in a Linux container; on a Mac, those parts run outside it.
-- An NVIDIA card is used only when the container is started with GPU access (`--device nvidia.com/gpu=all` in Podman).
+An NVIDIA card is used only when the container is started with GPU access (`--device nvidia.com/gpu=all` in Podman).

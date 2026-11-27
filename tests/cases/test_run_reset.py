@@ -187,6 +187,22 @@ def test_the_live_runs_are_listed_on_a_machine_with_no_ps_defect():
                   any(line.split()[0] == str(run.pid) and "--output" in line for line in listed), str(listed))
 
 
+def test_a_run_started_by_the_installed_mvs_command_is_live_defect():
+    # Defect: the live-run list matched only a `main.py ... run` process, so a run started as `mvs run` was missed and
+    # a reset could remove its folder under it. Fix: the installed `mvs` command followed by `run` counts as a run.
+    output_root = Path(tempfile.mkdtemp()) / "installed"
+    launcher = output_root.parent / "mvs"
+    run = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(launcher), "run", "--output",
+                            str(output_root)])
+    try:
+        harness.check("a run started as `mvs run` is listed as live on its folder",
+                      any(line.split()[0] == str(run.pid) for line in run_reset_service.list_live_runs(output_root)),
+                      str(run_reset_service.list_run_processes()))
+    finally:
+        run.kill()
+        run.wait()
+
+
 def test_only_a_live_run_on_this_folder_blocks_a_reset():
     """A folder named "run" once matched every `main.py run` process, the reset command itself included."""
 
