@@ -141,7 +141,7 @@ describe("the tool fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator("summary", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
       const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
         .locator(".event").nth(eventNumber - 1);
@@ -345,7 +345,7 @@ describe("the tool fixes", () => {
         await openTool(card);
         assert.equal(await details.getByRole("textbox", {name: "Targets, typed"}).count(), 0, "a text card action takes no target");
         assert.equal(await details.getByRole("textbox", {name: "Other settings"}).count(), 0, "the settings box is folded");
-        const summary = details.locator("summary", {hasText: "More settings"}).first();
+        const summary = details.locator(".disclosure-header", {hasText: "More settings"}).first();
         await summary.click();
         const settings = details.getByRole("textbox", {name: "Other settings"}).first();
         assert.equal(await settings.getAttribute("placeholder"), "{}");

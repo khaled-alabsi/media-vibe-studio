@@ -1,14 +1,17 @@
 // The scene list on the left: one card per scene, with a small picture of the scene (drawn by its tool's page), its title,
-// its tool and its length, and the buttons that add, copy, move and remove scenes. On a phone the cards are a grid of pictures.
+// its tool and its length, and the buttons that copy, move and remove scenes (a new scene is added from the component bar). On a phone the cards are a grid of pictures.
 import {useRef, useState} from "react";
-import {Button, Text, UnstyledButton} from "@mantine/core";
+import {ActionIcon, Button, Text, UnstyledButton} from "@mantine/core";
 import {isExampleContent} from "./experience_model.js";
+import {Icon} from "./icons.jsx";
+import {findCardToFocus} from "./keyboard_shortcuts.js";
 import {Thumb} from "./Thumb.jsx";
+import {SCENE_DRAG_TYPE} from "./timeline_model.js";
 import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds, sayToolName} from "./project_model.js";
 
 const NEW_SCENE_MS = 400;     // a scene is "new" for this long: its card fades in (app.css) once
 
-export function SceneList({project, selectedIndex, entryList = [], onSelect, onAdd, onDuplicate, onDelete, onMove, onMoveTo = () => {}}) {
+export function SceneList({project, selectedIndex, entryList = [], onSelect, onDuplicate, onDelete, onMove, onMoveTo = () => {}}) {
   const lastIndex = project.scenes.length - 1;
   const firstSeenRef = useRef(null);   // when the list first showed each scene (0 for the scenes it opened with): a scene that appears later fades in
   if (firstSeenRef.current === null) {
@@ -50,7 +53,16 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onA
     }
   };
   // Alt with an arrow key moves the card the key is on one place up or down, and the card keeps the keyboard's focus.
+  // Without Alt the arrow keys, Home and End move the focus between the cards, as in a list (the Delete key is the page's).
   const keyOnCard = (event, index) => {
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const next = findCardToFocus(event.key, index, project.scenes.length);
+      if (next >= 0) {
+        event.preventDefault();
+        event.currentTarget.closest("ol").querySelectorAll(".scene-card")[next].focus();
+      }
+      return;
+    }
     if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) {
       return;
     }
@@ -68,9 +80,9 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onA
           <li key={scene.id}>
             <UnstyledButton className={`scene-card${index === selectedIndex ? " selected" : ""}${isNew(scene) ? " is-new" : ""}${index === dragFrom ? " dragging" : ""}${dropClass(index)}`}
                             aria-current={index === selectedIndex ? "true" : "false"} draggable="true"
-                            aria-label={`Scene ${index + 1}: ${scene.title}`} onClick={() => onSelect(index)}
-                            onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); setDragFrom(index); }}
-                            onDragOver={(event) => overCard(event, index)} onDrop={(event) => { event.preventDefault(); dropCard(); }}
+                            data-scene-index={index} aria-label={`Scene ${index + 1}: ${scene.title}`} onClick={() => onSelect(index)}
+                            onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData(SCENE_DRAG_TYPE, String(index)); setDragFrom(index); }}
+                            onDragOver={(event) => overCard(event, index)} onDrop={(event) => { if (dragFrom >= 0) { event.preventDefault(); dropCard(); } }}
                             onDragEnd={endDrag} onKeyDown={(event) => keyOnCard(event, index)}>
               <Text className="scene-number" c="dimmed" size="sm">{index + 1}</Text>
               <Thumb className="scene-thumb" label={`Picture of scene ${index + 1}`}
@@ -85,13 +97,13 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onA
         ))}
       </ol>
       <div className="scene-actions">
-        <Button size="compact-sm" variant="default" onClick={onAdd}>+ Scene</Button>
-        <Button size="compact-sm" variant="default" onClick={onDuplicate}>Copy</Button>
-        <Button size="compact-sm" variant="default" aria-label="Move scene up" disabled={selectedIndex === 0}
-                onClick={() => onMove(-1)}>↑</Button>
-        <Button size="compact-sm" variant="default" aria-label="Move scene down" disabled={selectedIndex === lastIndex}
-                onClick={() => onMove(1)}>↓</Button>
-        <Button size="compact-sm" variant="subtle" color="red" disabled={lastIndex === 0} onClick={onDelete}>Delete</Button>
+        <Button size="compact-sm" variant="default" leftSection={<Icon name="copy" />} onClick={onDuplicate}>Copy</Button>
+        <ActionIcon variant="default" size="md" aria-label="Move scene up" disabled={selectedIndex === 0}
+                    onClick={() => onMove(-1)}><Icon name="up" /></ActionIcon>
+        <ActionIcon variant="default" size="md" aria-label="Move scene down" disabled={selectedIndex === lastIndex}
+                    onClick={() => onMove(1)}><Icon name="down" /></ActionIcon>
+        <Button size="compact-sm" variant="default" color="red" leftSection={<Icon name="trash" />} disabled={lastIndex === 0}
+                onClick={onDelete}>Delete</Button>
       </div>
       <Text size="sm" c="dimmed" aria-label="Total length">Total {formatSeconds(estimateProjectSeconds(project))}</Text>
     </nav>

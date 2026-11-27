@@ -145,7 +145,7 @@ describe("the round 14 fixes", () => {
       const openTool = async (folder) => {
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator("summary", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
       };
       const eventOf = (beatNumber, eventNumber) => details.locator(".beat", {has: page.getByRole("button", {name: `Add action to beat ${beatNumber}`})})
         .locator(".event").nth(eventNumber - 1);
@@ -325,8 +325,9 @@ describe("the round 14 fixes", () => {
         const options = await face.locator("option").evaluateAll((list) => list.map((option) => option.textContent));
         assert.ok(options.some((text) => text.includes("Young woman, long dark hair")), `a face reads as a person: ${options.join(" | ")}`);
         assert.equal(options.filter((text) => /^[a-z]+-[a-z-]+$/.test(text)).length, 0, "no face reads as a file name");
-        await details.locator("summary", {hasText: "See every face"}).click();
+        await details.locator(".disclosure-header", {hasText: "See every face"}).click();
         const cards = details.getByRole("group", {name: "Faces to choose from"}).locator("button");
+        await cards.first().waitFor({timeout: SEEN_LIMIT_MS});   // the gallery opens with the section's transition
         assert.ok(await cards.count() >= 10, "every face has a card");
         assert.equal(await cards.first().locator("img").count(), 1, "with its picture");
         await shot("faces");
@@ -339,21 +340,21 @@ describe("the round 14 fixes", () => {
         const folder = await makeToolProject(page, `Sections ${size.name}`, "chapter");
         await openProject(page, folder);
         await showPart("Words");
-        const language = details.locator("details.section", {has: page.locator("summary", {hasText: /^Language$/})});
-        assert.equal(await language.evaluate((element) => element.open), false, "the language starts folded");
-        await language.locator("summary").click();
-        assert.equal(await language.evaluate((element) => element.open), true);
+        const headerOf = (title) => details.locator(".section .disclosure-header", {hasText: new RegExp(`^${title}$`)});
+        const isOpen = async (title) => (await headerOf(title).getAttribute("aria-expanded")) === "true";
+        assert.equal(await isOpen("Language"), false, "the language starts folded");
+        await headerOf("Language").click();
+        assert.equal(await isOpen("Language"), true);
         await showPart("Tool");
-        const content = details.locator("details.section", {has: page.locator("summary", {hasText: /^Content$/})});
-        assert.equal(await content.evaluate((element) => element.open), true, "the content starts open");
-        await content.locator("summary").click();
-        assert.equal(await content.evaluate((element) => element.open), false);
+        assert.equal(await isOpen("Content"), true, "the content starts open");
+        await headerOf("Content").click();
+        assert.equal(await isOpen("Content"), false);
         await page.reload();
         await page.getByRole("button", {name: "All projects"}).waitFor();
         await showPart("Tool");
-        assert.equal(await details.locator("details.section", {has: page.locator("summary", {hasText: /^Content$/})}).evaluate((element) => element.open), false, "the folded content stays folded after a reload");
+        assert.equal(await isOpen("Content"), false, "the folded content stays folded after a reload");
         await showPart("Words");
-        assert.equal(await details.locator("details.section", {has: page.locator("summary", {hasText: /^Language$/})}).evaluate((element) => element.open), true, "and the opened language stays open");
+        assert.equal(await isOpen("Language"), true, "and the opened language stays open");
         await shot("sections");
       });
 

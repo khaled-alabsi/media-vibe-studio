@@ -137,7 +137,7 @@ for (const size of SIZE_LIST) {
         await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
       }
       await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Words"}).click();
-      const titleList = await page.locator(".panel-details .section > summary").allInnerTexts();
+      const titleList = await page.locator(".panel-details .section .disclosure-header").allInnerTexts();
       assert.deepEqual(titleList, ["Words and voice", "Write with the model", "Language"]);
     });
 

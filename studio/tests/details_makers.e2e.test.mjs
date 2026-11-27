@@ -11,7 +11,7 @@ import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium, devices} from "playwright";
-import {openSection} from "./page_checks.mjs";
+import {openSection, sectionButton} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "details");
@@ -118,7 +118,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await showSettings(page, isPhone, "Words");
       await page.getByRole("button", {name: "+ Beat"}).click();
       await openSection(page, "Write with the model");
-      await page.getByRole("button", {name: "Write with the model"}).click();
+      await sectionButton(page, "Write with the model").click();
       const draft = page.getByRole("group", {name: "Words the model wrote"});
       await draft.waitFor();
       assert.equal(await draft.getByRole("listitem").count(), 2, "one sentence for each of the 2 beats");
@@ -145,10 +145,10 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
 
     test("a picture is made from a prompt, kept in the scene, and listed with its prompt", async () => {
       await showSettings(page, isPhone, "Picture");
-      await page.getByRole("button", {name: "Make a picture"}).waitFor();
-      assert.equal(await page.getByRole("button", {name: "Make a picture"}).isDisabled(), true, "no prompt, no picture");
+      await sectionButton(page, "Make a picture").waitFor();
+      assert.equal(await sectionButton(page, "Make a picture").isDisabled(), true, "no prompt, no picture");
       await page.getByLabel("Picture prompt").fill("a red heart on a wooden table");
-      await page.getByRole("button", {name: "Make a picture"}).click();
+      await sectionButton(page, "Make a picture").click();
       const made = page.getByRole("img", {name: "Made picture: a red heart on a wooden table"});
       await made.waitFor({timeout: MAKE_LIMIT_MS});
       await page.waitForFunction(() => [...document.images].some((image) => image.alt.startsWith("Made picture") && image.naturalWidth > 0));
@@ -163,7 +163,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     test("a face is made from a description and becomes the scene's avatar face", async () => {
       await showSettings(page, isPhone, "Avatar");
       await page.getByLabel("Face prompt").fill("a man of 40 with a grey beard and glasses");
-      await page.getByRole("button", {name: "Make a face"}).click();
+      await sectionButton(page, "Make a face").click();
       await page.getByRole("img", {name: /^Made face/}).waitFor({timeout: MAKE_LIMIT_MS});
       const saved = page.waitForResponse((response) => response.request().method() === "PUT"
         && (response.request().postData() || "").includes("madeFaces"));   // the page saves after a pause; read the save
@@ -199,12 +199,12 @@ describe("with no model host that answers", () => {
       await openNewProject(page, noHostUrl, "No host");
       await showSettings(page, false, "Words");
       await openSection(page, "Write with the model");
-      await page.getByRole("button", {name: "Write with the model"}).click();
+      await sectionButton(page, "Write with the model").click();
       await page.getByRole("alert").filter({hasText: `No language model host answers at ${DEAD_HOST}`}).waitFor();
       await page.screenshot({path: path.join(SHOT_DIR, "no-host-words-desktop.png")});
       await showSettings(page, false, "Picture");
       await page.getByLabel("Picture prompt").fill("a heart");
-      await page.getByRole("button", {name: "Make a picture"}).click();
+      await sectionButton(page, "Make a picture").click();
       await page.getByRole("alert").filter({hasText: "No picture host is set"}).waitFor();
       await showSettings(page, false, "Words");
       await page.getByLabel("Words of beat 1").fill("Still typing works.");
@@ -264,7 +264,7 @@ describe("the actions editor and the content form of the details panel", () => {
       const example = catalogue.templates.find((entry) => entry.name === "chapter").example.data;
       assert.equal(await page.getByLabel("Title of the chapter", {exact: true}).inputValue(), example.title);
       assert.equal(await page.getByLabel("Small line above the title", {exact: true}).inputValue(), example.label);
-      assert.equal(await page.getByLabel("Scene title").inputValue(), "Stale form", "the scene's own title stays");
+      assert.equal(await page.getByRole("textbox", {name: "Scene title"}).inputValue(), "Stale form", "the scene's own title stays");
     } finally {
       await context.close();
     }
@@ -313,19 +313,19 @@ describe("the details panel at the smallest and middle widths", () => {
         await openNewProject(page, serverUrl, `Width ${width}`);
         await showSettings(page, isPhone, "Words");
         await openSection(page, "Write with the model");
-        await page.getByRole("button", {name: "Write with the model"}).click();
+        await sectionButton(page, "Write with the model").click();
         await page.getByRole("group", {name: "Words the model wrote"}).waitFor();
         await expectNoSidewaysScroll(page, `Words at ${width}`);
         await page.screenshot({path: path.join(SHOT_DIR, `width-${width}-words.png`)});
         await showSettings(page, isPhone, "Picture");
         await page.getByLabel("Picture prompt").fill("a blue whale under the ice");
-        await page.getByRole("button", {name: "Make a picture"}).click();
+        await sectionButton(page, "Make a picture").click();
         await page.getByRole("button", {name: "Keep in this scene"}).waitFor({timeout: MAKE_LIMIT_MS});
         await expectNoSidewaysScroll(page, `Picture at ${width}`);
         await page.screenshot({path: path.join(SHOT_DIR, `width-${width}-picture.png`)});
         await showSettings(page, isPhone, "Avatar");
         await page.getByLabel("Face prompt").fill("an older woman with white hair");
-        await page.getByRole("button", {name: "Make a face"}).click();
+        await sectionButton(page, "Make a face").click();
         await page.getByRole("button", {name: "Use in this scene"}).waitFor({timeout: MAKE_LIMIT_MS});
         await expectNoSidewaysScroll(page, `Avatar at ${width}`);
         await page.screenshot({path: path.join(SHOT_DIR, `width-${width}-face.png`)});

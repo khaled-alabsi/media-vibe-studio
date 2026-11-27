@@ -124,8 +124,8 @@ describe("the usability fixes", () => {
         await showPanel("Scenes");
         await page.getByRole("navigation", {name: "Scenes"}).getByRole("button", {name: new RegExp(`^Scene ${number}:`)}).click();
       };
-      const section = (title) => page.locator(".panel-details details.section")
-        .filter({has: page.locator("summary", {hasText: new RegExp(`^${title}$`)})});
+      const section = (title) => page.locator(".panel-details .section")
+        .filter({has: page.locator(".disclosure-header", {hasText: new RegExp(`^${title}$`)})});
       const shot = (name) => page.screenshot({path: path.join(SHOT_DIR, `${name}-${size.name}.png`)});
 
       before(async () => {
@@ -155,12 +155,19 @@ describe("the usability fixes", () => {
         // throws away this scene's content. Fix: each picker's title and one line under it name what a pick does.
         await selectScene(2);
         await showPanel("View");
+        if (size.name === "phone") {
+          await page.getByRole("button", {name: "Add a part or a scene"}).click();   // on a phone the component bar is in a sheet behind the "+" button
+        }
         await page.getByRole("button", {name: "All tools…"}).click();
         const adding = page.getByRole("dialog", {name: "Add a scene with this tool"});
         await adding.waitFor({timeout: SEEN_LIMIT_MS});
         assert.match(await adding.innerText(), /It comes after scene 2; this scene stays as it is\./);
         await page.keyboard.press("Escape");
         await adding.waitFor({state: "hidden"});
+        if (size.name === "phone") {
+          await page.keyboard.press("Escape");   // the sheet the picker was opened from
+          await page.getByRole("button", {name: "All tools…"}).waitFor({state: "hidden"});
+        }
         await showPart("Tool");
         await page.getByRole("button", {name: "Change tool"}).click();
         const changing = page.getByRole("dialog", {name: "Change this scene's tool"});
@@ -211,7 +218,8 @@ describe("the usability fixes", () => {
         assert.ok(await first.locator("label", {hasText: "Targets, typed"}).isVisible(), "the label is on the page");
         await first.getByLabel("Action 1 of beat 1", {exact: true}).selectOption("point");
         await first.getByLabel("Laser of action 1 of beat 1", {exact: true}).selectOption("circle");
-        await first.locator("summary", {hasText: "More settings"}).click();   // the settings box is folded until it is opened
+        await first.locator(".disclosure-header", {hasText: "More settings"}).click();   // the settings box is folded until it is opened
+        await first.locator("label", {hasText: "Other settings"}).waitFor({state: "visible", timeout: SEEN_LIMIT_MS});   // the section opens with a transition
         assert.ok(await first.locator("label", {hasText: "Other settings"}).isVisible(), "the settings box has a visible label");
         assert.equal(await first.getByRole("textbox", {name: "Other settings"}).inputValue(), "", "the laser's way is not repeated");
         await shot("actions");

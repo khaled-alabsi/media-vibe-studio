@@ -208,7 +208,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         // 6. a drawn diagram: axes, a point, a line through the point's name and a pair of coordinates
         await press("Add drawn diagram").click();
         await choice("Cell 6 drawing axes").waitFor();
-        await page.locator("summary").filter({hasText: /^Points/}).click();      // a list of pieces opens when it is tapped
+        await page.locator(".disclosure-header").filter({hasText: /^Points/}).click();      // a list of pieces opens when it is tapped
         await press("Add points").click();
         saved = waitForSave(page, (changed) => changed.data.cells[5].plot.points[0].name === "P");
         await text("Name of the point").first().fill("P");
@@ -216,7 +216,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         saved = waitForSave(page, (changed) => changed.data.cells[5].plot.points[0].at[0] === 2);
         await number("Place of the point x").first().fill("2");
         await saved;
-        await page.locator("summary").filter({hasText: /^Lines and arrows/}).click();
+        await page.locator(".disclosure-header").filter({hasText: /^Lines and arrows/}).click();
         await press("Add lines").click();
         await choice("Points it goes through 1 kind").selectOption({label: "a name"});
         assert.equal(await page.locator("datalist option[value='P']").count() > 0, true, "the box offers the drawn points' names");

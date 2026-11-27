@@ -5,6 +5,7 @@
 // tool changes only through "Change tool". The bar is one row at every width and scrolls sideways when it is longer.
 import {Button} from "@mantine/core";
 import {listBarTools} from "./bar_tools.js";
+import {Icon} from "./icons.jsx";
 import {Thumb} from "./Thumb.jsx";
 import {buildSceneFromTemplate, sayToolName} from "./project_model.js";
 
@@ -30,13 +31,13 @@ function PartIcon({part}) {
   return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">{PART_ICONS[part]}</svg>;
 }
 
-function Chip({component, label, title, onAdd, icon, color, thumb}) {
+function Chip({component, label, title, onAdd, icon, thumb}) {
   const onDragStart = (event) => {
     event.dataTransfer.setData(DRAG_TYPE, JSON.stringify(component));
     event.dataTransfer.effectAllowed = "copy";
   };
   return (
-    <Button className={`component-chip${thumb ? " tool-chip" : " part-chip"}`} variant={color ? "light" : "default"} color={color}
+    <Button className={`component-chip${thumb ? " tool-chip" : " part-chip"}`} variant="default"
             size="compact-md" draggable title={title} aria-label={`Add ${label}`} leftSection={icon || thumb}
             onDragStart={onDragStart} onClick={() => onAdd(component)}>
       {label}
@@ -55,15 +56,16 @@ export function ComponentBar({catalogue, project, onAdd, onPickTool}) {
   return (
     <div className="component-bar" role="toolbar" aria-label="Components">
       <span className="bar-group-label">In this scene</span>
-      <Chip component={{kind: "words"}} label="Words" color="brand" icon={<PartIcon part="words" />}
+      <Chip component={{kind: "words"}} label="Words" icon={<PartIcon part="words" />}
             title="What the voice says in each beat, and its mood" onAdd={onAdd} />
-      <Chip component={{kind: "picture"}} label="Picture" color="gray" icon={<PartIcon part="picture" />}
+      <Chip component={{kind: "picture"}} label="Picture" icon={<PartIcon part="picture" />}
             title="A picture the picture model draws from your words" onAdd={onAdd} />
-      <Chip component={{kind: "avatar"}} label="Avatar" color="accent" icon={<PartIcon part="avatar" />}
+      <Chip component={{kind: "avatar"}} label="Avatar" icon={<PartIcon part="avatar" />}
             title="The presenter's face in a circle" onAdd={onAdd} />
       <span className="bar-gap" aria-hidden="true"></span>
       <span className="bar-group-label">New scene</span>
-      <Button className="component-chip more" variant="default" size="compact-md" onClick={onPickTool}>All tools…</Button>
+      <Button className="component-chip more" variant="default" size="compact-md" leftSection={<Icon name="tools" />}
+              onClick={onPickTool}>All tools…</Button>
       {toolList.map((name) => (
         <Chip key={name} component={{kind: "tool", tool: name}} label={sayToolName(name)} title={findEntry(name).hint || findEntry(name).useFor}
               thumb={thumbOf(name)} onAdd={onAdd} />

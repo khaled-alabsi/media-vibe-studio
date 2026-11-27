@@ -4,6 +4,7 @@ import {useEffect, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
 import * as api from "./api_client.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
+import {InfoButton} from "./InfoButton.jsx";
 import {Logo} from "./Logo.jsx";
 import {Thumb} from "./Thumb.jsx";
 import {sayChangedAgo} from "./time_words.js";
@@ -59,16 +60,20 @@ export function StartScreen({user, onOpen, onLogOut}) {
         <form className="new-project" onSubmit={(event) => { event.preventDefault(); create(false); }}>
           <Title order={2} size="h3">New project</Title>
           <div className="new-project-fields">
-            <TextInput label="Name" aria-label="Project name" value={name} required placeholder="How a heart pumps blood"
-                       onChange={(event) => setName(event.currentTarget.value)} />
-            <TextInput label="What is the video about?" aria-label="What the video is about" value={topic}
-                       description="Optional. Write it and the model plans the scenes for you to change. Or press Draft for me to add notes, or to speak."
+            <TextInput label="Name" id="new-project-name" name="project-name" aria-label="Project name" value={name} required
+                       placeholder="How a heart pumps blood" onChange={(event) => setName(event.currentTarget.value)} />
+            <TextInput id="new-project-topic" name="video-topic" aria-label="What the video is about" value={topic}
+                       label={<span className="label-with-info">What is the video about?
+                         <InfoButton name="What is the video about?">Optional. Write it and the model plans the scenes for you to change. Or press Draft for me to add notes, or to speak.</InfoButton></span>}
                        placeholder="Why the heart has four chambers, and what each one does"
                        onChange={(event) => setTopic(event.currentTarget.value)} />
-            <Radio.Group label="Kind of video" value={kind} onChange={setKind}>
+            <Radio.Group label="Kind of video" name="video-kind" value={kind} onChange={setKind}>
               <div className="kind-choice">
                 {KIND_LIST.map((entry) => (
-                  <Radio key={entry.kind} value={entry.kind} label={entry.title} description={entry.text} />
+                  <span key={entry.kind} className="label-with-info">
+                    <Radio value={entry.kind} label={entry.title} />
+                    <InfoButton name={`${entry.title} video`}>{entry.text}</InfoButton>
+                  </span>
                 ))}
               </div>
             </Radio.Group>
@@ -80,7 +85,7 @@ export function StartScreen({user, onOpen, onLogOut}) {
           </div>
         </form>
         {projectList.length >= SEARCH_FROM_COUNT && (
-          <TextInput type="search" aria-label="Search projects" placeholder="Search your projects" value={search}
+          <TextInput type="search" id="search-projects" name="search-projects" aria-label="Search projects" placeholder="Search your projects" value={search}
                      onChange={(event) => setSearch(event.currentTarget.value)} />
         )}
         <ProjectSection title="Your projects" summaryList={shownList.filter((summary) => summary.owner === user)} onOpen={open} />

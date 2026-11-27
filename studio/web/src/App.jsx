@@ -2,12 +2,14 @@
 // (the stage, with its timeline) in the middle, the chosen scene's details on the right. The two side panels can be
 // dragged wider or narrower, folded away, or both hidden for a stage-only view. On a phone the three are tabs.
 import {useEffect, useRef, useState} from "react";
-import {Button, Drawer, Tabs, Text, TextInput, UnstyledButton} from "@mantine/core";
+import {Button, Divider, Drawer, Tabs, Text, TextInput, UnstyledButton} from "@mantine/core";
 import {useMediaQuery} from "@mantine/hooks";
 import * as api from "./api_client.js";
 import * as model from "./project_model.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {ComponentBar} from "./ComponentBar.jsx";
+import {Icon} from "./icons.jsx";
+import {decideDeleteKey, readKeyPlace} from "./keyboard_shortcuts.js";
 import {sayPageProblem} from "./form_problem.js";
 import {LiveView} from "./LiveView.jsx";
 import {LoginScreen} from "./LoginScreen.jsx";
@@ -31,7 +33,6 @@ import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
 const SAVE_WAIT_MS = 600;       // a pause in typing this long saves the project
 const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of the scene being edited
 const NOTICE_MS = 8000;         // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
-const NEW_SCENE_TOOL = "text_card";   // a new scene starts as a card of words, the simplest tool
 const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
 const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
 const PHONE_WIDTH = 820;        // at this width and below the panels are tabs (app.css)
@@ -91,6 +92,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const playRunRef = useRef(0);
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
   const undoRef = useRef(null);
+  const deleteSceneRef = useRef(null);
   const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
   const scene = project.scenes[selectedIndex];
 
@@ -151,6 +153,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setBeatIndex(step.beatIndex);
   };
   undoRef.current = undo;
+  const deleteSceneAt = (index) => {
+    markUndo("Scene deleted");
+    applyListChange(model.deleteScene(project, index));
+  };
+  deleteSceneRef.current = deleteSceneAt;
   const stageKeyRef = useRef(null);
   stageKeyRef.current = {isStageOnly, toggle: () => setIsStageOnly((old) => !old), leave: () => setIsStageOnly(false)};
   useEffect(() => {      // Ctrl+Z and Cmd+Z, except in a box where they undo the typing; F is the stage-only view, Escape leaves it
@@ -159,6 +166,16 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       if (isUndoKey && !model.isTypingIn(event.target)) {
         event.preventDefault();
         undoRef.current();
+      }
+      const place = readKeyPlace(event.target, model.isTypingIn);
+      const press = {key: event.key, ctrl: event.ctrlKey, meta: event.metaKey, alt: event.altKey, shift: event.shiftKey};
+      const deleteAction = decideDeleteKey(press, {...place, hasRemovableItem: place.removeButton !== null});
+      if (deleteAction === "delete-scene") {      // Delete or Backspace on a scene card removes that scene
+        event.preventDefault();
+        deleteSceneRef.current(place.sceneIndex);
+      } else if (deleteAction === "delete-item") {      // in the details, it removes the beat, action or list row the focus is in
+        event.preventDefault();
+        place.removeButton.click();
       }
       const isPlainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (isPlainKey && event.key.toLowerCase() === "f" && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
@@ -369,7 +386,6 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     panelStyle["--details-w"] = "0px";
   }
 
-  const newSceneTool = catalogue.templates.find((entry) => entry.name === NEW_SCENE_TOOL) || catalogue.templates[0];
   const preview = previewDict[scene.id];
   const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
   const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
@@ -382,24 +398,31 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <UnstyledButton className="logo-button" aria-label="All projects" onClick={onClose}>
           <LogoMark size={32} />
         </UnstyledButton>
-        <TextInput className="project-name" aria-label="Project name" value={project.name}
+        <TextInput className="project-name" id="editor-project-name" name="project-name" aria-label="Project name" value={project.name}
                    onChange={(event) => changeProject({...project, name: event.currentTarget.value})} />
         <Text className="project-kind" size="sm" c="dimmed">{project.kind === "short" ? "Short · tall" : "Long · wide"}</Text>
-        <Button size="compact-md" variant="default" aria-label="Undo the last change" disabled={undoStepList.length === 0}
-                onClick={undo}>Undo</Button>
-        <div className="panel-toggles" role="group" aria-label="Panels">
-          <Button size="compact-md" variant={isScenesHidden ? "default" : "light"} aria-pressed={!isScenesHidden} disabled={isStageOnly}
+        <div className="bar-group" role="group" aria-label="History">
+          <Button size="compact-md" variant="default" leftSection={<Icon name="undo" />} aria-label="Undo the last change"
+                  disabled={undoStepList.length === 0} onClick={undo}>Undo</Button>
+        </div>
+        <Divider className="bar-divider" orientation="vertical" />
+        <div className="panel-toggles bar-group" role="group" aria-label="Panels">
+          <Button size="compact-md" variant="default" leftSection={<Icon name="scenes" />} aria-pressed={!isScenesHidden} disabled={isStageOnly}
                   title="Show or hide the scene list" onClick={() => toggleFold("scenes")}>Scenes</Button>
-          <Button size="compact-md" variant={isDetailsHidden ? "default" : "light"} aria-pressed={!isDetailsHidden} disabled={isStageOnly}
+          <Button size="compact-md" variant="default" leftSection={<Icon name="details" />} aria-pressed={!isDetailsHidden} disabled={isStageOnly}
                   title="Show or hide the details" onClick={() => toggleFold("details")}>Details</Button>
-          <Button size="compact-md" variant={isStageOnly ? "filled" : "default"} aria-pressed={isStageOnly}
+          <Button size="compact-md" variant={isStageOnly ? "filled" : "default"} leftSection={<Icon name="stage" />} aria-pressed={isStageOnly}
                   title="Hide both panels: the stage only (key F, Escape comes back)" onClick={() => setIsStageOnly(!isStageOnly)}>Stage only</Button>
         </div>
-        {project.owner === me.user
-          ? <Button className="top-bar-end" size="compact-md" variant="default" onClick={() => setIsSharing(true)}>Share</Button>
-          : <Text size="sm" c="dimmed">by {project.owner}</Text>}
-        <MakeMenu project={project} onSaveNow={saveNow} onWatchOnStage={watchOnStage} catalogue={catalogue} sceneIndex={selectedIndex}
-                  onOpenScene={(index) => { select(index); setPhoneTab("view"); }} />
+        <Divider className="bar-divider panel-divider" orientation="vertical" />
+        <div className="bar-group top-bar-end" role="group" aria-label="Share and make">
+          {project.owner === me.user
+            ? <Button size="compact-md" variant="default" leftSection={<Icon name="share" />} onClick={() => setIsSharing(true)}>Share</Button>
+            : <Text size="sm" c="dimmed">by {project.owner}</Text>}
+          <MakeMenu project={project} onSaveNow={saveNow} onWatchOnStage={watchOnStage} catalogue={catalogue} sceneIndex={selectedIndex}
+                    onOpenScene={(index) => { select(index); setPhoneTab("view"); }} />
+        </div>
+        <Divider className="bar-divider" orientation="vertical" />
         <ColorSchemeMenu />
         {saveProblem && <Text className="save-problem" c="red" role="alert">{saveProblem}</Text>}
       </header>
@@ -408,12 +431,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <div className="panel panel-scenes" aria-hidden={isScenesHidden ? "true" : undefined}>
           <SceneList project={project} selectedIndex={selectedIndex} entryList={catalogue.templates}
                      onSelect={(index) => { select(index); setPhoneTab("view"); }}
-                     onAdd={() => { markUndo("Scene added"); applyListChange(model.addScene(project, newSceneTool, selectedIndex)); }}
                      onDuplicate={() => { markUndo("Scene copied"); applyListChange(model.duplicateScene(project, selectedIndex)); }}
-                     onDelete={() => { markUndo("Scene deleted"); applyListChange(model.deleteScene(project, selectedIndex)); }}
+                     onDelete={() => deleteSceneAt(selectedIndex)}
                      onMove={(direction) => { markUndo("Scene moved"); applyListChange(model.moveScene(project, selectedIndex, direction)); }}
                      onMoveTo={moveSceneTo} />
-          <Button className="plan-button" variant="default" onClick={() => setIsPlanning(true)}>Draft for me</Button>
+          <Button className="plan-button" variant="default" leftSection={<Icon name="draft" />} onClick={() => setIsPlanning(true)}>Draft for me</Button>
         </div>
         <div className="panel panel-view">
           {!isPhone && !isStageOnly && <ComponentBar {...barProps} onAdd={(added) => addComponent(added, null)} />}

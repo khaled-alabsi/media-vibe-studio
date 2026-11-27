@@ -53,9 +53,10 @@ export function ToolPicker({catalogue, current, title, hint, look, onPick, onClo
   const cardOf = (entry) => <ToolCard key={entry.name} entry={entry} isCurrent={entry.name === current} look={look} onPick={onPick} />;
   return (
     <Modal opened onClose={onClose} title={title} size={900} fullScreen={Boolean(isPhone)}
+           classNames={{content: "tool-picker-content", body: "tool-picker-body"}}
            transitionProps={{duration: MOTION_MS}} closeButtonProps={{"aria-label": "Close"}}>
       <Text size="sm" c="dimmed" mb="xs">{hint}</Text>
-      <TextInput type="search" placeholder="Search: chart, map, board…" aria-label="Search tools" value={search}
+      <TextInput type="search" id="search-tools" name="search-tools" placeholder="Search: chart, map, board…" aria-label="Search tools" value={search}
                  onChange={(event) => setSearch(event.currentTarget.value)} data-autofocus />
       <div className="chips tool-groups" role="group" aria-label="Kinds of tool">
         {[ALL_GROUPS, ...listGroupNames(catalogue.templates)].map((name) => (

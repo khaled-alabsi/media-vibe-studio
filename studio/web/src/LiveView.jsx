@@ -2,12 +2,13 @@
 // scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
 // for it. Under the stage: the words of the beat, Play and Play all with the time, and the timeline of the whole project.
 import {useEffect, useRef, useState} from "react";
-import {Button, Text, UnstyledButton} from "@mantine/core";
+import {ActionIcon, Button, Text, UnstyledButton} from "@mantine/core";
 import {addBasePath, findBasePath} from "./base_path.js";
 import {BEAT_GAP_SECONDS} from "./project_model.js";
 import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
+import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {listTextsAt} from "./stage_text.js";
@@ -401,22 +402,25 @@ export function LiveView({project, scene, entry, preview, isBuilding, beatIndex,
         )}
       </div>
       <div className="scene-nav" role="group" aria-label="Scenes">
-        <Button className="scene-nav-step" variant="default" aria-label="Previous scene" disabled={sceneIndex === 0}
-                onClick={() => onStepScene(-1)}>‹</Button>
+        <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Previous scene" disabled={sceneIndex === 0}
+                    onClick={() => onStepScene(-1)}><Icon name="left" /></ActionIcon>
         <Text className="scene-nav-count" size="sm">Scene {sceneIndex + 1} of {lastSceneIndex + 1}</Text>
-        <Button className="scene-nav-step" variant="default" aria-label="Next scene" disabled={sceneIndex === lastSceneIndex}
-                onClick={() => onStepScene(1)}>›</Button>
-        <Button className="scene-nav-add" variant="light" aria-label="Add a part or a scene" onClick={onOpenAdd}>+</Button>
+        <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Next scene" disabled={sceneIndex === lastSceneIndex}
+                    onClick={() => onStepScene(1)}><Icon name="right" /></ActionIcon>
+        <ActionIcon className="scene-nav-add" variant="default" size="lg" aria-label="Add a part or a scene"
+                    onClick={onOpenAdd}><Icon name="plus" /></ActionIcon>
       </div>
       <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
                       aria-label="The words of this beat" onClick={() => onEditWords(beatIndex)}>
         {beatWords || <Text span c="dimmed">No words yet: tap to write what the voice says</Text>}
       </UnstyledButton>
       <div className="beat-bar">
-        <Button size="compact-md" variant="default" onClick={isPlaying ? stop : play} disabled={!timeline}>
+        <Button size="compact-md" variant="default" leftSection={<Icon name={isPlaying ? "stop" : "play"} />} onClick={isPlaying ? stop : play}
+                disabled={!timeline}>
           {isPlaying ? "Stop" : "Play"}
         </Button>
-        <Button size="compact-md" variant={isPlayingAll ? "filled" : "default"} onClick={isPlayingAll ? stop : onPlayAll} disabled={!timeline}>
+        <Button size="compact-md" variant={isPlayingAll ? "filled" : "default"} leftSection={<Icon name={isPlayingAll ? "stop" : "playAll"} />}
+                onClick={isPlayingAll ? stop : onPlayAll} disabled={!timeline}>
           {isPlayingAll ? "Stop all" : "Play all"}
         </Button>
         <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />

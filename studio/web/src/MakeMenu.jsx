@@ -5,6 +5,7 @@ import {useState} from "react";
 import {Button, Menu} from "@mantine/core";
 import {ExportDialog} from "./ExportDialog.jsx";
 import {FullVideoDialog} from "./FullVideoDialog.jsx";
+import {Icon} from "./icons.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
 import {MOTION_MS} from "./theme.js";
 
@@ -36,7 +37,7 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
     <>
       <Menu position="bottom-end" withinPortal transitionProps={{duration: MOTION_MS}}>
         <Menu.Target>
-          <Button size="compact-md" aria-label="Make the video" rightSection={<span aria-hidden="true">▾</span>}>Make</Button>
+          <Button size="compact-md" leftSection={<Icon name="video" />} aria-label="Make the video" rightSection={<span aria-hidden="true">▾</span>}>Make</Button>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<WayIcon way="export" />} title="A folder an assistant turns into the video"

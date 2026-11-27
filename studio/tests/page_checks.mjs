@@ -83,9 +83,15 @@ export async function findLookFaults(page) {
 
 // Open a section of the scene's details when it is folded, and leave it open when it is open: a section the page
 // remembers as the user left it may already be either.
+// The button inside a section's open panel. A section's header is a button too and can carry the same name as the
+// button in it ("Make a picture"), and the open panel is a region named by its header, so a bare role query finds two.
+export function sectionButton(page, title, name = title) {
+  return page.getByRole("region", {name: title, exact: true}).getByRole("button", {name, exact: true});
+}
+
 export async function openSection(page, title) {
-  const details = page.locator("details.section").filter({has: page.locator("summary", {hasText: new RegExp(`^${title}$`)})});
-  if (!(await details.evaluate((element) => element.open))) {
-    await details.locator("summary").click();
+  const header = page.locator(".section > .mantine-Accordion-item > .disclosure-header", {hasText: new RegExp(`^${title}$`)});
+  if ((await header.getAttribute("aria-expanded")) !== "true") {
+    await header.click();
   }
 }

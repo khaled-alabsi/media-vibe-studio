@@ -3,7 +3,8 @@
 // on one, jumps there. It scrolls sideways inside its own box when the project is longer than the screen.
 import {useEffect, useRef, useState} from "react";
 import {usePlayhead} from "./playhead.js";
-import {stepBeat} from "./timeline_model.js";
+import {isTypingIn} from "./project_model.js";
+import {SCENE_DRAG_TYPE, stepBeat} from "./timeline_model.js";
 
 const PIXELS_PER_SECOND = 18;     // the track is at least this wide for each second, so a short beat is still a target a finger hits
 
@@ -27,7 +28,7 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
 
   const onKeyDown = (event) => {
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!direction) {
+    if (!direction || isTypingIn(event.target)) {
       return;
     }
     const next = stepBeat(timeline, selectedIndex, beatIndex, direction);
@@ -76,9 +77,9 @@ export function Timeline({project, timeline, selectedIndex, beatIndex, isPlaying
               <div key={scene.id} className={`${placed.index === selectedIndex ? "timeline-scene selected" : "timeline-scene"}${placed.index === dragFrom ? " dragging" : ""}${dropClass(placed.index)}`}
                    role="group" aria-label={`Scene ${placed.index + 1}: ${scene.title}`} style={{flex: `${placed.seconds} 1 0px`}}
                    data-seconds={placed.seconds.toFixed(2)}
-                   onDragOver={(event) => overScene(event, placed.index)} onDrop={(event) => { event.preventDefault(); dropScene(); }}>
+                   onDragOver={(event) => overScene(event, placed.index)} onDrop={(event) => { if (dragFrom >= 0) { event.preventDefault(); dropScene(); } }}>
                 <span className="timeline-scene-title" draggable="true" title="Drag to move the scene"
-                      onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(placed.index)); setDragFrom(placed.index); }}
+                      onDragStart={(event) => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData(SCENE_DRAG_TYPE, String(placed.index)); setDragFrom(placed.index); }}
                       onDragEnd={endDrag}>{placed.index + 1} {scene.title}</span>
                 <div className="timeline-beats">
                   {placed.beatList.map((beat) => {

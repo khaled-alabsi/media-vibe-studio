@@ -2,6 +2,10 @@
 // view has built uses d2v's beat timing; one not built yet uses the page's own estimate of the voice's pace.
 import {BEAT_GAP_SECONDS, EMPTY_BEAT_SECONDS, estimateBeatSeconds} from "./project_model.js";
 
+// What a dragged scene card or timeline title carries. It is no "text/plain" on purpose: a drop of plain text on a box
+// would write the scene's number into the box.
+export const SCENE_DRAG_TYPE = "application/x-mvs-scene";
+
 // Give me one scene's beats as [{index, start, seconds}], each beat's seconds including the pause after it.
 export function listSceneBeats(scene, timing) {
   if (scene.beats.length === 0) {

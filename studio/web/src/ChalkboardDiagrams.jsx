@@ -4,6 +4,8 @@
 import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
 import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
 import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, switchChartKind} from "./chalkboard_model.js";
+import {Disclosure} from "./Disclosure.jsx";
+import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 
 const PAIR = {type: "array", items: {type: "number"}, minItems: 2, maxItems: 2};          // a point [x, y], a range [from, to]
@@ -53,10 +55,10 @@ function EdgesField({label, nameList, value, onChange}) {
       {edgeList.map((edge, index) => (
         <div className="list-item" key={index}>
           <div className="field-row">
-            <NativeSelect label="from" aria-label={`${label} ${index + 1} from`} value={String(edge[0] ?? "")}
+            <NativeSelect label="from" aria-label={`${label} ${index + 1} from`} name={nameInput(`${label} ${index + 1} from`)} value={String(edge[0] ?? "")}
                           data={[{value: "", label: "(choose)"}, ...optionList]}
                           onChange={(event) => changeEdge(index, [event.currentTarget.value, edge[1], ...edge.slice(2)])} />
-            <NativeSelect label="to" aria-label={`${label} ${index + 1} to`} value={String(edge[1] ?? "")}
+            <NativeSelect label="to" aria-label={`${label} ${index + 1} to`} name={nameInput(`${label} ${index + 1} to`)} value={String(edge[1] ?? "")}
                           data={[{value: "", label: "(choose)"}, ...optionList]}
                           onChange={(event) => changeEdge(index, [edge[0], event.currentTarget.value, ...edge.slice(2)])} />
             <NumberBox label="weight" ariaLabel={`${label} ${index + 1} weight`} value={edge[2]} step="any"
@@ -82,7 +84,7 @@ function OpenEndsField({label, value, onChange}) {
       <legend>{label}</legend>
       <div className="tuple-row">
         {["left end", "right end"].map((name, index) => (
-          <Checkbox key={name} label={`${name} left out`} aria-label={`${label} ${name}`} checked={Boolean(ends[index])}
+          <Checkbox key={name} label={`${name} left out`} aria-label={`${label} ${name}`} name={nameInput(`${label} ${name}`)} checked={Boolean(ends[index])}
                     onChange={(event) => onChange(index === 0 ? [event.currentTarget.checked, Boolean(ends[1])] : [Boolean(ends[0]), event.currentTarget.checked])} />
         ))}
       </div>
@@ -106,7 +108,7 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
   const stepCount = countDiagramSteps({id: cellId, chart});
   return (
     <div className="diagram-editor">
-      <NativeSelect label="Kind of diagram" aria-label={`${label} kind`} value={chart.kind}
+      <NativeSelect label="Kind of diagram" aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chart.kind}
                     data={kindList.map((kind) => ({value: kind, label: makeLabel(kind)}))}
                     onChange={(event) => onChange(switchChartKind(chart, event.currentTarget.value))} />
       <Text size="xs" c="dimmed">
@@ -174,10 +176,10 @@ export function PlotEditor({label, cellId, plot, plotSchema, onChange}) {
   return (
     <SuggestionContext.Provider value={{through: pointNameList, at: pointNameList, from: pointNameList, to: pointNameList, group: groupNameList}}>
       <div className="diagram-editor">
-        <NativeSelect label="Axes" aria-label={`${label} axes`} value={axes}
+        <NativeSelect label="Axes" aria-label={`${label} axes`} name={nameInput(`${label} axes`)} value={axes}
                       data={AXES_OPTIONS.map(([value, text]) => ({value, label: text}))}
                       onChange={(event) => change("axes", event.currentTarget.value)} />
-        <Checkbox label="One unit as long on x as on y" aria-label={`${label} equal units`} checked={plot.equal ?? axes === "none"}
+        <Checkbox label="One unit as long on x as on y" aria-label={`${label} equal units`} name={nameInput(`${label} equal units`)} checked={plot.equal ?? axes === "none"}
                   onChange={(event) => change("equal", event.currentTarget.checked)} />
         {rangeList.map((axis) => (
           <OptionalField key={axis} label={`${axis} range`} isSet={plot[axis] !== undefined}
@@ -192,18 +194,18 @@ export function PlotEditor({label, cellId, plot, plotSchema, onChange}) {
           <SchemaField label="ticks" schema={properties.ticks} value={plot.ticks} isRequired={false} onChange={(next) => change("ticks", next)} />
         </OptionalField>
         {axes === "3d" && (
-          <Checkbox label="Thin guide lines from each point to the floor" aria-label={`${label} guides`} checked={plot.guides ?? true}
+          <Checkbox label="Thin guide lines from each point to the floor" aria-label={`${label} guides`} name={nameInput(`${label} guides`)} checked={plot.guides ?? true}
                     onChange={(event) => change("guides", event.currentTarget.checked)} />
         )}
         <Text size="xs" c="dimmed">
           {`Every piece can name its step: ${stepCount === 1 ? "all pieces are written with the cell's id" : `the cell's id ${cellId} writes step 1, then ${cellId}:2 up to ${cellId}:${stepCount}`}.`}
         </Text>
         {PLOT_PIECE_LIST.map((piece) => (
-          <details key={piece.key} className="piece-group" open={(plot[piece.key] || []).length > 0}>
-            <summary>{piece.label} <Text span size="xs" c="dimmed">{(plot[piece.key] || []).length}</Text></summary>
+          <Disclosure key={piece.key} className="piece-group" isOpen={(plot[piece.key] || []).length > 0}
+                      title={<>{piece.label} <Text span size="xs" c="dimmed">{(plot[piece.key] || []).length}</Text></>}>
             <SchemaField label={piece.key} schema={preferCoordinates(properties[piece.key])} value={plot[piece.key]} isRequired={false}
                          newItem={() => JSON.parse(JSON.stringify(piece.start))} onChange={(next) => change(piece.key, next)} />
-          </details>
+          </Disclosure>
         ))}
       </div>
     </SuggestionContext.Provider>

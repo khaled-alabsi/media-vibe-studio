@@ -7,6 +7,8 @@
 // is a dark grey and not black, 8 px corners, the system font, a heading scale of 1.8, 1.5, 1.25 and 1.125 rem), and
 // its teal accent hue 180. The docs' purple base hue is not taken: the greys here carry the primary hue.
 
+import {defaultVariantColorsResolver} from "@mantine/core";
+
 export const PRIMARY_HUE = 180;   // degrees on the colour wheel: 180 is teal, the docs website's accent hue
 export const ACCENT_HUE = 14;     // 14 is a red-orange; Mantine's own red (inputs with an error, alerts) uses it too
 
@@ -74,6 +76,18 @@ export function calculateContrast(firstHex, secondHex) {
   return (bright + 0.05) / (dim + 0.05);
 }
 
+// Give me how every button of the page is coloured: all of them have a background and a border. A filled button keeps its
+// fill and gets a border in the fill's hover shade; every other variant (subtle, light, outline, transparent) is drawn
+// as the default variant, a plain background with a border, and a red one keeps only its red text.
+export function resolveVariantColours(input) {
+  if (["subtle", "light", "outline", "transparent"].includes(input.variant)) {
+    const plain = defaultVariantColorsResolver({...input, variant: "default"});
+    return input.color === "red" ? {...plain, color: "var(--mantine-color-red-text)"} : plain;
+  }
+  const own = defaultVariantColorsResolver(input);
+  return input.variant === "filled" && own.hover ? {...own, border: `1px solid ${own.hover}`} : own;
+}
+
 // Give me Mantine's theme for two hues.
 export function buildTheme({primaryHue = PRIMARY_HUE, accentHue = ACCENT_HUE} = {}) {
   const accent = buildColourScale(accentHue, ACCENT_SATURATION, COLOUR_LIGHTNESS);
@@ -82,6 +96,7 @@ export function buildTheme({primaryHue = PRIMARY_HUE, accentHue = ACCENT_HUE} = 
     primaryColor: "brand",
     primaryShade: {light: 6, dark: 6},   // one shade in both schemes, so a filled button's text colour fits its fill
     autoContrast: true,
+    variantColorResolver: resolveVariantColours,
     colors: {
       brand: buildColourScale(primaryHue, PRIMARY_SATURATION, COLOUR_LIGHTNESS),
       accent,

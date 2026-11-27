@@ -14,6 +14,8 @@ import {
 import {makeFreeId} from "./project_model.js";
 import {ColourControl} from "./ColourControl.jsx";
 import {FieldHint, SchemaField} from "./SchemaForm.jsx";
+import {Disclosure} from "./Disclosure.jsx";
+import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 
 const toOptions = (valueList) => valueList.map((value) => ({value, label: value}));
@@ -37,10 +39,10 @@ const LINE_OPTIONS = [{value: "", label: "(none)"}, ...toOptions(CHALK_COLOUR_LI
 
 function Group({title, count, children, isOpen = true}) {
   return (
-    <details className="board-group" open={isOpen}>
-      <summary>{title}{count !== undefined && <Text span size="xs" c="dimmed"> {count}</Text>}</summary>
+    <Disclosure className="board-group" isOpen={isOpen}
+                title={<>{title}{count !== undefined && <Text span size="xs" c="dimmed"> {count}</Text>}</>}>
       {children}
-    </details>
+    </Disclosure>
   );
 }
 
@@ -55,7 +57,7 @@ function IdBox({label, ariaLabel, value, takenList, maxLength, onRename}) {
   }
   const problem = typed === "" ? "needs a name" : takenList.includes(typed) ? "another one already has this name" : undefined;
   return (
-    <TextInput label={label} aria-label={ariaLabel} value={typed} maxLength={maxLength} error={problem}
+    <TextInput label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} maxLength={maxLength} error={problem}
                onChange={(event) => {
                  const text = event.currentTarget.value;
                  setTyped(text);
@@ -70,7 +72,7 @@ function TextBox({label, ariaLabel, value, maxLength, onChange}) {
   const length = (value || "").length;
   const isTooLong = maxLength && length > maxLength;
   return (
-    <TextInput aria-label={ariaLabel} value={value ?? ""} maxLength={maxLength}
+    <TextInput aria-label={ariaLabel} name={nameInput(ariaLabel)} value={value ?? ""} maxLength={maxLength}
                label={<span className="field-label-row">{label}
                  {maxLength && <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{maxLength}</Text>}</span>}
                onChange={(event) => onChange(event.currentTarget.value)} />
@@ -90,19 +92,18 @@ function FormulaBox({ariaLabel, value, onChange}) {
   };
   return (
     <>
-      <Textarea ref={boxRef} rows={2} aria-label={ariaLabel} classNames={{input: "json-input"}} value={value ?? ""}
+      <Textarea ref={boxRef} rows={2} aria-label={ariaLabel} name={nameInput(ariaLabel)} classNames={{input: "json-input"}} value={value ?? ""}
                 label={<span className="field-label-row">Formula
                   <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{MAX_FORMULA_CHARS}</Text></span>}
                 onChange={(event) => onChange(event.currentTarget.value)} />
-      <details className="formula-pieces">
-        <summary>Add a piece to the formula</summary>
+      <Disclosure className="formula-pieces" title="Add a piece to the formula" isOpen={false}>
         <div className="chips">
           {FORMULA_PIECE_LIST.map((piece) => (
             <Button key={piece.label} size="compact-sm" variant="default" aria-label={`Add ${piece.label} to ${ariaLabel}`}
                     onClick={() => insert(piece.text)}>{piece.label}</Button>
           ))}
         </div>
-      </details>
+      </Disclosure>
     </>
   );
 }
@@ -123,11 +124,11 @@ function ItemButtons({name, index, count, onMove, onCopy, onRemove}) {
 function BoardGroup({data, onData}) {
   return (
     <Group title="The board">
-      <Checkbox label="The teacher writes the title in this scene" aria-label="Title written" checked={Boolean(data.title_written)}
+      <Checkbox label="The teacher writes the title in this scene" aria-label="Title written" name="title-written" checked={Boolean(data.title_written)}
                 onChange={(event) => onData({title_written: event.currentTarget.checked || undefined})} />
       <ColourControl label="Line under the title" ariaLabel="Line under the title" value={data.underline || ""} optionList={LINE_OPTIONS}
                      onChange={(value) => onData({underline: value || undefined})} />
-      <Checkbox label="Start on a wiped board" aria-label="Clean board" checked={Boolean(data.clean_board)}
+      <Checkbox label="Start on a wiped board" aria-label="Clean board" name="clean-board" checked={Boolean(data.clean_board)}
                 onChange={(event) => onData({clean_board: event.currentTarget.checked || undefined})} />
     </Group>
   );
@@ -191,7 +192,7 @@ function PartsGroup({scene, onScene, limits}) {
                 onClick={() => setData({parts: [...partList, makeFreeId(partList, "part")]})}>+ Part</Button>
       )}
       {partList.length > 1 && (
-        <NativeSelect label="The camera starts on" aria-label="The camera starts on" value={data.starts_on || ""}
+        <NativeSelect label="The camera starts on" aria-label="The camera starts on" name="camera-starts-on" value={data.starts_on || ""}
                       data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
                       onChange={(event) => setData({starts_on: event.currentTarget.value || undefined})} />
       )}
@@ -227,7 +228,7 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
         <IdBox label="Id" ariaLabel={`Cell ${index + 1} id`} value={cell.id}
                takenList={cellList.filter((_, place) => place !== index).map((other) => other.id)}
                onRename={(id) => onScene(renameItemId(scene, "cell", cell.id, id))} />
-        <NativeSelect label="Holds" aria-label={`Cell ${index + 1} holds`} value={kind}
+        <NativeSelect label="Holds" aria-label={`Cell ${index + 1} holds`} name={`cell-${index + 1}-holds`} value={kind}
                       data={CELL_KIND_LIST.map((item) => ({value: item.key, label: item.label}))}
                       onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, place) => (place === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
       </div>
@@ -243,7 +244,7 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
           <TextBox label="Meaning, written small under it" ariaLabel={`Cell ${index + 1} note`} value={cell.note} maxLength={limits.noteChars}
                    onChange={(note) => setCell({note})} />
           <div className="field-row">
-            <NativeSelect label="Frame" aria-label={`Cell ${index + 1} frame`} value={cell.frame || "none"} data={toOptions(FRAME_LIST)}
+            <NativeSelect label="Frame" aria-label={`Cell ${index + 1} frame`} name={`cell-${index + 1}-frame`} value={cell.frame || "none"} data={toOptions(FRAME_LIST)}
                           onChange={(event) => setCell({frame: event.currentTarget.value === "none" ? undefined : event.currentTarget.value})} />
             <ColourControl label="Chalk" ariaLabel={`Cell ${index + 1} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS}
                            onChange={(value) => setCell({colour: value})} />
@@ -253,11 +254,11 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
         </>
       )}
       <div className="field-row">
-        <NativeSelect label="Stage" aria-label={`Cell ${index + 1} stage`} value={String(cell.stage ?? 1)}
+        <NativeSelect label="Stage" aria-label={`Cell ${index + 1} stage`} name={`cell-${index + 1}-stage`} value={String(cell.stage ?? 1)}
                       data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: String(number + 1)}))}
                       onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         {partList.length > 0 && (
-          <NativeSelect label="Part of the board" aria-label={`Cell ${index + 1} part`} value={cell.part || ""}
+          <NativeSelect label="Part of the board" aria-label={`Cell ${index + 1} part`} name={`cell-${index + 1}-part`} value={cell.part || ""}
                         data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
                         onChange={(event) => setCell({part: event.currentTarget.value})} />
         )}
@@ -300,7 +301,7 @@ function EndSelect({label, ariaLabel, value, ends, onChange}) {
     ...(isKnown || value === "" ? [] : [{group: "Not on the board", items: [value]}]),
   ];
   return (
-    <NativeSelect label={label} aria-label={ariaLabel} value={value} data={[{value: "", label: "(choose)"}, ...groupList]}
+    <NativeSelect label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={value} data={[{value: "", label: "(choose)"}, ...groupList]}
                   onChange={(event) => onChange(event.currentTarget.value)} />
   );
 }
@@ -375,7 +376,7 @@ function SentencesGroup({scene, onScene, limits}) {
           <TextBox label="One word to ring instead of the whole sentence" ariaLabel={`Sentence ${index + 1} word to ring`}
                    value={sentence.mark_word} maxLength={limits.markWordChars} onChange={(word) => setSentence(index, {mark_word: word})} />
           {partList.length > 0 && (
-            <NativeSelect label="Part of the board" aria-label={`Sentence ${index + 1} part`} value={sentence.part || ""}
+            <NativeSelect label="Part of the board" aria-label={`Sentence ${index + 1} part`} name={`sentence-${index + 1}-part`} value={sentence.part || ""}
                           data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
                           onChange={(event) => setSentence(index, {part: event.currentTarget.value})} />
           )}

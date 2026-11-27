@@ -6,6 +6,8 @@ import {Button, NativeSelect, Tabs, Text, Textarea, TextInput} from "@mantine/co
 import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
 import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
+import {Disclosure} from "./Disclosure.jsx";
+import {nameInput} from "./input_name.js";
 import {LASER_TRACES, groupActionTargets, setLaserTrace} from "./chalkboard_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
@@ -60,7 +62,7 @@ function TargetText({value, onChange}) {
     setTyped(formatTargetText(value));
   }
   return (
-    <TextInput label="Targets, typed" placeholder="comma separated, or none" value={typed}
+    <TextInput label="Targets, typed" name="targets-typed" placeholder="comma separated, or none" value={typed}
                onChange={(event) => {
                  setTyped(event.currentTarget.value);
                  onChange(parseTargetText(event.currentTarget.value));
@@ -108,9 +110,9 @@ function CellPicker({cells, labelEnd, onAdd}) {
   const optionsOf = (partList) => partList.map((part) => ({value: part.id, label: part.label}));
   return (
     <div className="target-slots" role="group" aria-label={`Cell of ${labelEnd}`}>
-      <NativeSelect label="Row of a cell" aria-label={`Row of the cell of ${labelEnd}`} value={chosenRow} data={optionsOf(cells.rowList)}
+      <NativeSelect label="Row of a cell" aria-label={`Row of the cell of ${labelEnd}`} name={nameInput(`row of the cell of ${labelEnd}`)} value={chosenRow} data={optionsOf(cells.rowList)}
                     className="target-slot" onChange={(change) => setRowId(change.currentTarget.value)} />
-      <NativeSelect label="Column of a cell" aria-label={`Column of the cell of ${labelEnd}`} value={chosenColumn} data={optionsOf(cells.columnList)}
+      <NativeSelect label="Column of a cell" aria-label={`Column of the cell of ${labelEnd}`} name={nameInput(`column of the cell of ${labelEnd}`)} value={chosenColumn} data={optionsOf(cells.columnList)}
                     className="target-slot" onChange={(change) => setColumnId(change.currentTarget.value)} />
       <Button size="compact-sm" variant="default" className="target-slot-add" aria-label={`Add the cell of ${labelEnd}`}
               onClick={() => onAdd(`${chosenRow}${cells.join}${chosenColumn}`)}>Add cell</Button>
@@ -140,7 +142,7 @@ function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, on
   const shownList = isKnown ? [...noneList, ...optionList]
     : [{value: current, label: current === "" ? "Choose" : `${current} (not in the list)`}, ...noneList, ...optionList];
   return (
-    <NativeSelect label={slot.title} aria-label={`${slot.title} of ${labelEnd}`} value={current} data={shownList} error={!isKnown}
+    <NativeSelect label={slot.title} aria-label={`${slot.title} of ${labelEnd}`} name={nameInput(`${slot.title} of ${labelEnd}`)} value={current} data={shownList} error={!isKnown}
                   className="target-slot" onChange={(change) => onChange(change.currentTarget.value)} />
   );
 }
@@ -337,9 +339,8 @@ function ActionOptions({event, hiddenKeys, onChange}) {
   }
   const [isOpen, setIsOpen] = useState(optionsText !== "");
   return (
-    <details className="more-settings" open={isOpen} onToggle={(change) => setIsOpen(change.currentTarget.open)}>
-      <summary>More settings</summary>
-      <TextInput label="Other settings" placeholder="{}"
+    <Disclosure className="more-settings" title="More settings" isOpen={isOpen} onToggle={setIsOpen}>
+      <TextInput label="Other settings" name="action-other-settings" placeholder="{}"
                  value={typed} error={isBad ? "Not a JSON object" : undefined}
                  onChange={(change) => {
                    const text = change.currentTarget.value;
@@ -360,7 +361,7 @@ function ActionOptions({event, hiddenKeys, onChange}) {
                      setIsBad(true);
                    }
                  }} />
-    </details>
+    </Disclosure>
   );
 }
 
@@ -393,7 +394,7 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
       {events.map((event, eventIndex) => (
         <div className="event" key={eventIndex}>
           <div className="event-head">
-            <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+            <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-action-${eventIndex + 1}`}
                           data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames])} className="event-select"
                           onChange={(change) => {
                             const next = change.currentTarget.value;
@@ -418,7 +419,7 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
           <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} beatCount={beatCount} beatNumber={beatIndex + 1}
                        labelEnd={`action ${eventIndex + 1} of beat ${beatIndex + 1}`} onChange={(next) => changeEvent(eventIndex, next)} />
           {entry.name === "chalkboard" && event.action === "point" && (
-            <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+            <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-action-${eventIndex + 1}-laser`}
                           value={event.trace || ""} data={LASER_TRACES.map(([value, label]) => ({value, label}))}
                           onChange={(change) => changeEvent(eventIndex, setLaserTrace(event, change.currentTarget.value))} />
           )}
@@ -441,14 +442,14 @@ function BeatWords({project, scene, beat, beatIndex, beatCount, moods, isSelecte
       <div className="beat-head">
         <strong>Beat {beatIndex + 1}</strong>
         <Text size="sm" c="dimmed">{estimateBeatSeconds(beat).toFixed(1)} s{beat.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
-        <NativeSelect className="mood-select" value={beat.mood} aria-label={`Mood of beat ${beatIndex + 1}`}
+        <NativeSelect className="mood-select" value={beat.mood} aria-label={`Mood of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-mood`}
                       data={toNames(moods)} onChange={(event) => onChange({...beat, mood: event.currentTarget.value})} />
         {beatCount > 1 && (
           <Button size="compact-md" variant="subtle" color="red" aria-label={`Remove beat ${beatIndex + 1}`} onClick={onRemove}>Remove</Button>
         )}
       </div>
       <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this beat, one sentence" value={beat.words}
-                aria-label={`Words of beat ${beatIndex + 1}`}
+                aria-label={`Words of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-words`}
                 onChange={(event) => onChange({...beat, words: event.currentTarget.value})} />
       <VoiceMaker project={project} scene={scene} beat={beat} beatIndex={beatIndex} />
     </div>
@@ -463,16 +464,13 @@ function Section({title, children, isOpen = true}) {
   const sceneKey = useContext(SceneKeyContext);
   const [isShown, setIsShown] = useState(() => isSectionOpen(sceneKey, title, isOpen));
   return (
-    <details className="section" open={isShown}
-             onToggle={(event) => {
-               const isNowOpen = event.currentTarget.open;
-               if (isNowOpen !== isShown) {
-                 setIsShown(isNowOpen);
-                 writeSectionState(sceneKey, title, isNowOpen);
-               }
-             }}>
-      <summary>{title}</summary>{children}
-    </details>
+    <Disclosure className="section" title={title} isOpen={isShown}
+                onToggle={(isNowOpen) => {
+                  setIsShown(isNowOpen);
+                  writeSectionState(sceneKey, title, isNowOpen);
+                }}>
+      {children}
+    </Disclosure>
   );
 }
 
@@ -481,7 +479,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, beatIndex,
   return (
     <>
       <Section title="Scene title">
-        <TextInput aria-label="Scene title" value={scene.title}
+        <TextInput aria-label="Scene title" name="scene-title" value={scene.title}
                    label={<span className="field-label-row">Name in the scene list
                      <Text span size="xs" c={isTitleTooLong ? "red" : "dimmed"} fw={isTitleTooLong ? 700 : 400}>
                        {scene.title.length}/{MAX_TITLE_CHARS}</Text></span>}
@@ -540,7 +538,7 @@ function WordsSettings({project, scene, moods, beatIndex, onBeatIndex, onChange,
         <WordsMaker project={project} scene={scene} onChange={onChange} />
       </Section>
       <Section title="Language" isOpen={false}>
-        <NativeSelect label="The voice's language, for all scenes" aria-label="Language" value={project.language}
+        <NativeSelect label="The voice's language, for all scenes" aria-label="Language" name="language" value={project.language}
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
       </Section>
     </>
@@ -560,7 +558,7 @@ function FaceSelect({project, titles, label, ariaLabel, value, data, onChange}) 
   const shownFace = value || project.face;
   return (
     <div className="face-row">
-      <NativeSelect label={label} aria-label={ariaLabel} value={value} data={data} onChange={onChange} />
+      <NativeSelect label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={value} data={data} onChange={onChange} />
       <img className="face-thumb" src={findFaceUrl(project, shownFace)} alt={`Face: ${sayFace(project, shownFace, titles)}`} />
     </div>
   );
@@ -569,8 +567,7 @@ function FaceSelect({project, titles, label, ariaLabel, value, data, onChange}) 
 // Every face as a picture card with the words that say who it is, so a face is chosen by looking at it: a tap on a card makes it the project's face.
 function FaceGallery({project, titles, faceList, onChoose}) {
   return (
-    <details className="face-gallery">
-      <summary>See every face</summary>
+    <Disclosure className="face-gallery" title="See every face" isOpen={false}>
       <div className="face-cards" role="group" aria-label="Faces to choose from">
         {faceList.map((face) => (
           <button type="button" key={face} className="face-card" aria-pressed={project.face === face} onClick={() => onChoose(face)}>
@@ -579,7 +576,7 @@ function FaceGallery({project, titles, faceList, onChoose}) {
           </button>
         ))}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -601,10 +598,10 @@ function AvatarSettings({project, scene, catalogue, onChange, onProjectChange}) 
         {avatar.shape !== "none" && (
           <>
             <div className="field-row">
-              <NativeSelect label="Size" aria-label="Avatar size" value={avatar.size || "small"} data={toOptions(AVATAR_SIZES)}
+              <NativeSelect label="Size" aria-label="Avatar size" name="avatar-size" value={avatar.size || "small"} data={toOptions(AVATAR_SIZES)}
                             onChange={(event) => changeAvatar({size: event.currentTarget.value})} />
               {avatar.size !== "large" && (
-                <NativeSelect label="Corner" aria-label="Avatar corner" value={avatar.corner || "top-right"}
+                <NativeSelect label="Corner" aria-label="Avatar corner" name="avatar-corner" value={avatar.corner || "top-right"}
                               data={toOptions(AVATAR_CORNERS)} onChange={(event) => changeAvatar({corner: event.currentTarget.value})} />
               )}
             </div>
@@ -654,7 +651,7 @@ function SceneSettings({project, scene, entry, catalogue, findings, onChange, on
             {findings.map((finding, index) => (
               <li key={index}>
                 <strong>{finding.detail}</strong>{finding.fix && <small>{finding.fix}</small>}
-                {finding.raw && <details className="finding-more"><summary>More</summary><small>{finding.raw}</small></details>}
+                {finding.raw && <Disclosure className="finding-more" title="More" isOpen={false}><small>{finding.raw}</small></Disclosure>}
               </li>
             ))}
           </ul>

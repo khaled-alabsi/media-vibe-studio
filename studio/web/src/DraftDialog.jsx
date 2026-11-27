@@ -77,19 +77,19 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
           speaking. It drafts {howMany}: a tool, a title and the words of each, and the card's own content where the tool takes it. You
           change the draft before any scene is made. The new scenes come after {after ? `scene ${sceneIndex + 1} (${after.title})` : "the opening scene"}.</Text>
         <div className="talk-field">
-          <Textarea label="What is the video about?" aria-label="What the video is about" value={idea} autosize minRows={2} maxRows={6}
+          <Textarea label="What is the video about?" aria-label="What the video is about" name="draft-idea" value={idea} autosize minRows={2} maxRows={6}
                     placeholder="Why the heart has four chambers, and what each one does"
                     onChange={(event) => setIdea(event.currentTarget.value)} data-autofocus />
           <PushToTalk targetName="the idea" language={project.language} onText={(spoken) => setIdea((old) => addWords(old, spoken))} />
         </div>
         <div className="talk-field">
-          <Textarea label="Context (optional)" aria-label="Context for the draft" value={context} autosize minRows={2} maxRows={8}
+          <Textarea label="Context (optional)" aria-label="Context for the draft" name="draft-context" value={context} autosize minRows={2} maxRows={8}
                     description="Notes, a pasted text, or who the video is for. The model takes facts and names from it."
                     placeholder="For first-year nursing students; they know what blood is"
                     onChange={(event) => setContext(event.currentTarget.value)} />
           <PushToTalk targetName="the context" language={project.language} onText={(spoken) => setContext((old) => addWords(old, spoken))} />
         </div>
-        <NativeSelect label="How many scenes?" aria-label="How many scenes to draft" value={count} data={COUNT_OPTIONS}
+        <NativeSelect label="How many scenes?" aria-label="How many scenes to draft" name="draft-scene-count" value={count} data={COUNT_OPTIONS}
                       onChange={(event) => setCount(event.currentTarget.value)} />
         <div className="chips">
           <Button variant={rowList.length > 0 ? "default" : "filled"} loading={isWorking} disabled={!idea.trim()} onClick={() => draft(idea)}>
@@ -103,15 +103,15 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
               {rowList.map((row, place) => (
                 <li key={place} className="plan-row">
                   <div className="plan-row-head">
-                    <TextInput label={`Scene ${place + 1}`} aria-label={`Title of planned scene ${place + 1}`} value={row.title}
+                    <TextInput label={`Scene ${place + 1}`} aria-label={`Title of planned scene ${place + 1}`} name={`planned-scene-${place + 1}-title`} value={row.title}
                                onChange={(event) => change(place, {title: event.currentTarget.value})} />
-                    <NativeSelect label="Tool" aria-label={`Tool of planned scene ${place + 1}`} value={row.tool} data={toolOptions}
+                    <NativeSelect label="Tool" aria-label={`Tool of planned scene ${place + 1}`} name={`planned-scene-${place + 1}-tool`} value={row.tool} data={toolOptions}
                                   onChange={(event) => changeTool(place, event.currentTarget.value)} />
                     <Button size="compact-md" variant="subtle" color="red" aria-label={`Take out planned scene ${place + 1}`}
                             onClick={() => setRowList((old) => old.filter((_, index) => index !== place))}>Take out</Button>
                   </div>
                   <Textarea autosize minRows={2} maxRows={8} label="Words, one sentence on each line"
-                            aria-label={`Words of planned scene ${place + 1}`} value={row.wordsText}
+                            aria-label={`Words of planned scene ${place + 1}`} name={`planned-scene-${place + 1}-words`} value={row.wordsText}
                             onChange={(event) => change(place, {wordsText: event.currentTarget.value})} />
                   {row.content && <Text size="xs" c="dimmed">The model also wrote this card's own content.</Text>}
                 </li>

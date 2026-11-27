@@ -69,6 +69,20 @@ test("a filled button in the dark scheme carries readable text on a fill that st
   assert.ok(theme.calculateContrast(darkFill, colors.dark[7]) >= 3, "the filled button against the dark page");
 });
 
+test("every button variant has a background colour and a border (defect)", async () => {
+  // Defect: the light, subtle and outline buttons had no background or no border, so a toolbar showed three kinds of button.
+  // Fix: the theme's colour resolver gives each of them the default button's background and border; a filled button gets a border.
+  const {DEFAULT_THEME, mergeMantineTheme} = await import("@mantine/core");
+  const mantineTheme = mergeMantineTheme(DEFAULT_THEME, theme.buildTheme());
+  for (const variant of ["filled", "light", "subtle", "outline", "default", "transparent"]) {
+    for (const color of ["brand", "red"]) {
+      const colours = theme.resolveVariantColours({color, theme: mantineTheme, variant});
+      assert.ok(colours.background && !/transparent|rgba\(0, 0, 0, 0\)/.test(colours.background), `${variant} ${color} has a background`);
+      assert.match(colours.border, /^(1px|calc\()[^]*solid/, `${variant} ${color} has a border`);
+    }
+  }
+});
+
 test("no colour code is written outside the theme file", () => {
   const colourCode = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/;
   const fileList = [...readdirSync(SRC_DIR).filter((name) => name !== "theme.js").map((name) => path.join(SRC_DIR, name)),

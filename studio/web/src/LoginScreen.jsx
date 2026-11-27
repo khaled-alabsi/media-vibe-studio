@@ -31,9 +31,9 @@ export function LoginScreen({onLogIn}) {
         <form className="login-form" onSubmit={submit}>
           <Stack gap="sm">
             <Title order={2} size="h3">Log in</Title>
-            <TextInput label="User name" aria-label="User name" value={user} required autoComplete="username"
+            <TextInput label="User name" aria-label="User name" name="username" value={user} required autoComplete="username"
                        autoCapitalize="none" onChange={(event) => setUser(event.currentTarget.value)} />
-            <TextInput label="Password" aria-label="Password" type="password" value={password} required
+            <TextInput label="Password" aria-label="Password" name="password" type="password" value={password} required
                        autoComplete="current-password" onChange={(event) => setPassword(event.currentTarget.value)} />
             <Button type="submit" disabled={!user.trim() || !password}>Log in</Button>
             {problem && <Text c="red" role="alert">{problem}</Text>}

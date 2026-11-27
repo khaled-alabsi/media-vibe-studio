@@ -3,6 +3,7 @@
 // #rrggbb text; the pages read either. Every colour field of every tool and of the chalkboard's own form is this box.
 import {useState} from "react";
 import {ColorInput, NativeSelect} from "@mantine/core";
+import {nameInput} from "./input_name.js";
 import {PRIMARY_HUE, convertHslToHex} from "./theme.js";
 
 export const OWN_COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
@@ -35,7 +36,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
   };
   return (
     <>
-      <NativeSelect label={label} aria-label={ariaLabel} value={isOwn ? OWN_COLOUR_CHOICE : text}
+      <NativeSelect label={label} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={isOwn ? OWN_COLOUR_CHOICE : text}
                     data={[...optionList, {value: OWN_COLOUR_CHOICE, label: OWN_COLOUR_LABEL}]}
                     onChange={(event) => {
                       const picked = event.currentTarget.value;
@@ -43,7 +44,7 @@ export function ColourControl({label, ariaLabel, value, optionList, onChange, hi
                     }} />
       {hint}
       {isOwn && (
-        <ColorInput label="My colour" aria-label={`${ariaLabel} own colour`} format="hex" value={typed}
+        <ColorInput label="My colour" aria-label={`${ariaLabel} own colour`} name={nameInput(`${ariaLabel} own colour`)} format="hex" value={typed}
                     onChange={(next) => {
                       setTyped(next);
                       if (OWN_COLOUR_PATTERN.test(next)) {

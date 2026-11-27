@@ -164,6 +164,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // Way A
         await page.getByRole("button", {name: "Make the video"}).click();
+        await page.getByRole("menuitem", {name: "Full video"}).waitFor();   // the menu opens with a short fade
         assert.deepEqual(await page.getByRole("menuitem").allTextContents(),
                          ["Export for the agent", "Fast preview", "Full video"]);
         await expectNoSidewaysOverflow(page, "the Make menu");
@@ -250,7 +251,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     test("adds, copies, moves and deletes scenes, with the total length", async () => {
       await showPanel(page, isPhone, "Scenes");
       const list = page.getByRole("navigation", {name: "Scenes"});
-      await list.getByRole("button", {name: "+ Scene"}).click();
+      await (await openComponentBar(page, isPhone)).getByRole("button", {name: "Add text card"}).click();   // the scene list has no "add" button: a scene comes from the component bar
       await showPanel(page, isPhone, "Scenes");
       await list.getByRole("button", {name: "Copy"}).click();
       await showPanel(page, isPhone, "Scenes");
@@ -302,14 +303,14 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
 
     test("shows a problem d2v's checks find, beside the scene", async () => {
       await showSettings(page, isPhone, "Tool");
-      await page.getByLabel("Scene title").fill("A title far too long to fit in the corner of the scene");
+      await page.getByRole("textbox", {name: "Scene title"}).fill("A title far too long to fit in the corner of the scene");
       await showPanel(page, isPhone, "View");
       await page.getByRole("alert").filter({hasText: "Cannot show this scene yet"}).waitFor({timeout: VIEW_READY_LIMIT_MS});
       await showSettings(page, isPhone, "Scene");
       await page.getByRole("list", {name: "Problems"}).getByText(/characters/).waitFor();
       await showSettings(page, isPhone, "Tool");
       const saved = waitForSave(page, "Where visits come from");
-      await page.getByLabel("Scene title").fill("Where visits come from");
+      await page.getByRole("textbox", {name: "Scene title"}).fill("Where visits come from");
       await saved;
     });
 
@@ -416,7 +417,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       assert.equal(await page.getByRole("banner").getByRole("combobox").count(), 0, "the top bar holds no settings");
       await showSettings(page, isPhone, "Words");
       await openSection(page, "Language");
-      await page.getByLabel("Language", {exact: true}).selectOption("de");
+      await page.getByRole("combobox", {name: "Language", exact: true}).selectOption("de");
       await showSettings(page, isPhone, "Avatar");
       await page.getByLabel("Face for all scenes").selectOption({index: 0});
       await showSettings(page, isPhone, "Scene");
@@ -428,7 +429,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.getByRole("button", {name: "All projects"}).waitFor();
       await showSettings(page, isPhone, "Words");
       await openSection(page, "Language");
-      assert.equal(await page.getByLabel("Language", {exact: true}).inputValue(), "de");
+      assert.equal(await page.getByRole("combobox", {name: "Language", exact: true}).inputValue(), "de");
       await showSettings(page, isPhone, "Scene");
       assert.equal(await page.getByRole("radio", {name: "Look: Same as the project (Blueprint)"}).getAttribute("aria-checked"), "true");
     });
@@ -516,6 +517,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       assert.equal(await scheme(), "light");
       const lightColour = await pageColour();
       await page.getByRole("button", {name: "Colour scheme"}).click();
+      await page.getByRole("menuitem", {name: "Same as device"}).waitFor();   // the menu opens with a short fade
       assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["Light", "Dark", "Same as device"]);
       await page.getByRole("menuitem", {name: "Dark"}).click();
       assert.equal(await scheme(), "dark");
@@ -560,7 +562,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     if (isPhone) {
       test("scrolls the details panel by touch to its last section", async () => {
         await showPanel(page, true, "Details");
-        const problems = page.locator("details.section").last();
+        const problems = page.locator(".panel-details .section").last();
         await problems.scrollIntoViewIfNeeded();
         await expectInsideScreen(page, problems);
         const tabs = await page.getByRole("navigation", {name: "Panels"}).boundingBox();

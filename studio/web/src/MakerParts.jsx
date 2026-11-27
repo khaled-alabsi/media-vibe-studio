@@ -139,7 +139,7 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
   return (
     <>
       <div className="maker">
-        <Textarea label="What the picture shows" aria-label="Picture prompt" rows={3} value={prompt}
+        <Textarea label="What the picture shows" aria-label="Picture prompt" name="picture-prompt" rows={3} value={prompt}
                   placeholder="A red heart on a wooden table, soft daylight"
                   onChange={(event) => setPrompt(event.currentTarget.value)} />
         <Button variant="default" loading={isWorking} disabled={!prompt.trim()} onClick={draw}>Make a picture</Button>
@@ -203,7 +203,7 @@ export function FaceMaker({project, scene, onChange, onProjectChange}) {
   };
   return (
     <div className="maker">
-      <Textarea label="Describe the person" aria-label="Face prompt" rows={3} value={description}
+      <Textarea label="Describe the person" aria-label="Face prompt" name="face-prompt" rows={3} value={description}
                 placeholder="A woman of about 35 with short dark hair and a green jacket"
                 onChange={(event) => setDescription(event.currentTarget.value)} />
       <Button variant="default" loading={isWorking} disabled={!description.trim()} onClick={draw}>Make a face</Button>

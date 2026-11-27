@@ -166,7 +166,7 @@ describe("the geometry tool in the studio", () => {
         await shot("picker");
         await card.click();
         await showPart("Tool");
-        await details.locator("summary", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the geometry tool's form");
       });
 
@@ -174,7 +174,7 @@ describe("the geometry tool in the studio", () => {
         const folder = await makeGeometryProject(page, `Form ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator("summary", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
         for (const title of ["Points", "Parts of the figure", "Unit written after lengths", "Size of the words", "Look of the figure"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
             await shot("form-missing-title");
@@ -211,7 +211,7 @@ describe("the geometry tool in the studio", () => {
         const folder = await makeGeometryProject(page, `Setting ${size.name}`);
         await openProject(page, folder);
         await showPart("Tool");
-        await details.locator("summary", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
+        await details.locator(".disclosure-header", {hasText: "Actions on each beat"}).waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByRole("button", {name: "Edit as JSON"}).click();
         const box = page.getByRole("textbox", {name: "Content as JSON"});
         const content = JSON.parse(await box.inputValue());

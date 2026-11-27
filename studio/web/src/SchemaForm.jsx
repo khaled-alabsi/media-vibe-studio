@@ -3,6 +3,7 @@
 // can be reordered and a map of names each get their own control; a part the form cannot draw is edited as JSON in place.
 import {createContext, useContext, useId, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
+import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {
@@ -88,7 +89,7 @@ export function JsonField({label, value, isRequired = true, onChange}) {
   };
   return (
     <Textarea classNames={{input: "json-input"}} label={<>{label} <Text span size="xs" c="dimmed">JSON</Text></>}
-              aria-label={`${label} as JSON`} rows={6} value={text} onChange={onInput} error={problem || undefined} />
+              aria-label={`${label} as JSON`} name={nameInput(`${label} json`)} rows={6} value={text} onChange={onInput} error={problem || undefined} />
   );
 }
 
@@ -110,7 +111,7 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
     </span>
   );
   return (
-    <TextInput type="number" inputMode="decimal" label={labelNode} aria-label={ariaLabel} value={typed} step={step} min={min} max={max}
+    <TextInput type="number" inputMode="decimal" label={labelNode} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} step={step} min={min} max={max}
                placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined}
                onChange={(event) => {
                  const text = event.currentTarget.value;
@@ -150,7 +151,7 @@ function ChoiceField({label, name, schema, value, isRequired, onChange}) {
                       ...choiceList.filter((choice) => !(schema.exclude_choices || []).includes(String(choice.id))).map((choice) => ({value: choice.id, label: choice.label}))];
   return (
     <>
-      <NativeSelect label={name} aria-label={label} value={value ?? ""} data={optionList} error={isLost ? true : undefined}
+      <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={value ?? ""} data={optionList} error={isLost ? true : undefined}
                     onChange={(event) => onChange(event.currentTarget.value)} />
       <FieldHint description={schema.hint ?? schema.description} isRed={isLost} />
     </>
@@ -193,16 +194,16 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
                           ...madePictures.pictureList.map((picture) => ({value: picture.file, label: picture.prompt || picture.file}))];
   return (
     <fieldset className="field-union">
-      <NativeSelect label={`${name} comes from`} aria-label={`${label} kind`} value={isOther ? "other" : String(chosenIndex)} data={optionList}
+      <NativeSelect label={`${name} comes from`} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={isOther ? "other" : String(chosenIndex)} data={optionList}
                     onChange={(event) => (event.currentTarget.value === "other" ? undefined : changeKind(event.currentTarget.value))} />
       {isMade ? (
         <div className="made-picture-choice">
-          <NativeSelect label={name} aria-label={label} value={words} data={madeOptionList} error={words !== "" && madeOne === undefined ? true : undefined}
+          <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={words} data={madeOptionList} error={words !== "" && madeOne === undefined ? true : undefined}
                         onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
           {madeOne && <img className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} alt={madeOne.prompt || madeOne.file} />}
         </div>
       ) : (
-        <TextInput label={name} aria-label={label} value={words} list={nameList === undefined ? undefined : listId}
+        <TextInput label={name} aria-label={label} name={nameInput(label)} value={words} list={nameList === undefined ? undefined : listId}
                    onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
       )}
       {nameList !== undefined && <datalist id={listId}>{nameList.names.map((entry) => <option key={entry} value={entry} />)}</datalist>}
@@ -239,7 +240,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
     const hasStart = typeof schema.default === "string" && schema.enum.map(String).includes(schema.default);     // a choice with a start (a move) has no "(none)": it is always one of its kinds
     return (
       <>
-        <NativeSelect label={name} aria-label={label} value={value ?? (hasStart ? schema.default : "")}
+        <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={value ?? (hasStart ? schema.default : "")}
                       onChange={(event) => onChange(event.currentTarget.value)}
                       data={isRequired || hasStart ? optionList : [{value: "", label: "(none)"}, ...optionList]} />
         {hint}
@@ -249,7 +250,7 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
   if (schema.type === "boolean") {
     return (
       <>
-        <Checkbox label={name} aria-label={label} checked={Boolean(value ?? schema.default ?? false)}
+        <Checkbox label={name} aria-label={label} name={nameInput(label)} checked={Boolean(value ?? schema.default ?? false)}
                   onChange={(event) => onChange(event.currentTarget.checked)} />
         {hint}
       </>
@@ -298,7 +299,7 @@ function ItemPlaceField({label, name, schema, value, itemList, onChange}) {
   const noneOption = value === undefined || isOut ? [{value: "", label: isOut ? "(not one of the answers)" : "(choose one)"}] : [];
   return (
     <>
-      <NativeSelect label={name} aria-label={label} value={isOut || value === undefined ? "" : String(value)} error={isOut ? true : undefined}
+      <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={isOut || value === undefined ? "" : String(value)} error={isOut ? true : undefined}
                     data={[...noneOption, ...optionList]} onChange={(event) => onChange(event.currentTarget.value === "" ? undefined : Number(event.currentTarget.value))} />
       {isOut && <Text size="xs" c="red" className="field-hint">Choose which of the answers is right</Text>}
       {!isOut && typeof schema.description === "string" && <FieldHint description={schema.description} />}
@@ -327,7 +328,7 @@ function SuggestedTextBox({label, fieldKey, labelNode, value, maxLength, isBad, 
   const listId = useId();
   return (
     <>
-      <TextInput label={labelNode} aria-label={label} value={value ?? ""} maxLength={maxLength} list={suggestionList.length ? listId : undefined}
+      <TextInput label={labelNode} aria-label={label} name={nameInput(label)} value={value ?? ""} maxLength={maxLength} list={suggestionList.length ? listId : undefined}
                  error={isBad ? true : undefined} onChange={(event) => onChange(event.currentTarget.value)} />
       {suggestionList.length > 0 && <datalist id={listId}>{suggestionList.map((name) => <option key={name} value={name} />)}</datalist>}
     </>
@@ -338,7 +339,7 @@ function SuggestedTextBox({label, fieldKey, labelNode, value, maxLength, isBad, 
 export function OptionalField({label, isSet, onToggle, children}) {
   return (
     <div className="optional-field">
-      <Checkbox label={`Set ${label}`} aria-label={`Set ${label}`} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
+      <Checkbox label={`Set ${label}`} aria-label={`Set ${label}`} name={nameInput(`set ${label}`)} checked={isSet} onChange={(event) => onToggle(event.currentTarget.checked)} />
       {isSet && children}
     </div>
   );
@@ -353,7 +354,7 @@ function NumberOrTextField({label, shownLabel, schema, value, onChange}) {
   const isTypedCurrent = typed !== null && readNumberOrText(typed, isDecimalAllowed) === value;
   const shown = isRecord(value) ? "" : String(value ?? "");        // an object here is a leftover of an earlier fault: an empty box
   return (
-    <TextInput label={shownLabel ?? label} aria-label={label} value={isTypedCurrent ? typed : shown}
+    <TextInput label={shownLabel ?? label} aria-label={label} name={nameInput(label)} value={isTypedCurrent ? typed : shown}
                onChange={(event) => {
                  const text = event.currentTarget.value;
                  setTyped(text);
@@ -606,7 +607,7 @@ function MapField({label, schema, value, onChange}) {
       <legend>{label} <Text span size="xs" c="dimmed">{keyList.length}{schema.maxProperties ? ` of at most ${schema.maxProperties}` : ""}</Text></legend>
       {keyList.map((key, index) => (
         <div className="list-item" key={index}>
-          <TextInput label="name" aria-label={`${label} ${index + 1} name`} value={key}
+          <TextInput label="name" aria-label={`${label} ${index + 1} name`} name={nameInput(`${label} ${index + 1} name`)} value={key}
                      onChange={(event) => renameKey(key, event.currentTarget.value)} />
           <SchemaField label={`${label} ${index + 1} value`} schema={valueSchema} value={record[key]} isRequired={true}
                        onChange={(next) => onChange({...record, [key]: next})} />
@@ -709,7 +710,7 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     ) : field;
   });
   const chooser = oneOfKeyList.length > 0 && (
-    <NativeSelect key="one-of" label="holds" aria-label={`${label} holds`} value={chosenKey}
+    <NativeSelect key="one-of" label="holds" aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}
                   data={oneOfKeyList.map((key) => ({value: key, label: schema.properties[key].title || makeFieldLabel(key)}))}
                   onChange={(event) => chooseKey(event.currentTarget.value)} />
   );
@@ -760,7 +761,7 @@ function UnionField({label, fieldKey, schema, value, isRequired, onChange}) {
   const optionList = kindList.map((kind, index) => ({value: String(index), label: nameList[index]}));
   return (
     <fieldset className="field-union">
-      <NativeSelect label={`${label} is`} aria-label={`${label} kind`} value={String(chosenIndex)} data={optionList}
+      <NativeSelect label={`${label} is`} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={String(chosenIndex)} data={optionList}
                     onChange={(event) => onChange(buildEmptyValue(kindList[Number(event.currentTarget.value)]))} />
       <SchemaField label={label} fieldKey={fieldKey} schema={kindList[chosenIndex]} value={value} isRequired={isRequired} onChange={onChange} />
     </fieldset>
@@ -797,7 +798,7 @@ function KindChoiceField({label, schema, value, isRequired, onChange}) {
   const chosenAlternative = heldIndex >= 0 ? alternativeList[heldIndex] : undefined;
   return (
     <fieldset className="field-union">
-      <NativeSelect label={label} aria-label={`${label} kind`} value={chosen} data={optionList}
+      <NativeSelect label={label} aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chosen} data={optionList}
                     onChange={(event) => chooseKind(event.currentTarget.value)} />
       {chosenAlternative !== undefined && !("const" in chosenAlternative) && (
         <SchemaField label={`${label} region`} schema={chosenAlternative} value={value} isRequired={true} onChange={onChange} />
