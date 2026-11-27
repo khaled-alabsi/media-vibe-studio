@@ -1,10 +1,8 @@
-"""The requests that ask a server for a picture (`POST /v1/images/generations`) and for a photo's cut-out
-(`POST /v1/images/edits`): written by the program that asks, read by the server that answers, so both sides keep the
-same fields.
+"""The request that asks a server for a picture (`POST /v1/images/generations`): written by the program that asks, read by
+the server that answers, so both sides keep the same fields.
 
 The picture's fields are OpenAI's (`model`, `prompt`, `n`, `size`, `response_format`) and three of ours that a provider
-that does not know them ignores: `seed`, `steps` and `guidance`. The cut-out is OpenAI's edit with `background:
-transparent`: the photo is the `image` file, the answer is the same photo with the subject's mask as its alpha channel.
+that does not know them ignores: `seed`, `steps` and `guidance`.
 """
 
 from __future__ import annotations
@@ -13,8 +11,6 @@ from models.picture_request import PictureRequest
 from models.picture_request_errors import PictureRequestRefusedError
 
 RESPONSE_FORMAT = "b64_json"                                  # the one way a made picture is sent back
-CUTOUT_MODEL = "silueta"                                      # the cut-out model's name in a server's model list
-FALSE_TEXT = "false"                                          # what `crop` carries when the whole photo is wanted back
 
 
 def _read_text_field(body: dict,
@@ -82,18 +78,3 @@ def read_picture_request_body(body: dict) -> PictureRequest:
                           seed=_read_integer_field(body=body, field="seed"),
                           steps=_read_integer_field(body=body, field="steps"),
                           guidance=None if guidance is None else float(guidance))
-
-
-def build_cutout_fields(model: str,
-                        is_cropped: bool) -> dict[str, str]:
-    """Give me the form fields that ask for a photo's cut-out; `is_cropped` False asks for the whole photo with the mask
-    as its alpha, never refused for a small subject (the program uses it to find where the subject is)."""
-
-    return {"model": model, "background": "transparent", "response_format": RESPONSE_FORMAT,
-            "crop": "true" if is_cropped else FALSE_TEXT}
-
-
-def read_is_cropped(field_dict: dict[str, str]) -> bool:
-    """Give me whether a cut-out request wants the picture cropped to the subject (it does, unless `crop` says false)."""
-
-    return field_dict.get("crop", "true").lower() != FALSE_TEXT

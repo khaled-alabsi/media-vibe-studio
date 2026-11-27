@@ -118,10 +118,19 @@ npx playwright install --with-deps chromium
 - **Windows:** the steps, with winget and PowerShell, are in the [installation guide](site/pages/installation.md).
 - **Container:** to run it with Podman or Docker, read [docs/container.md](docs/container.md).
 
-The program holds no model: it calls a model server by URL for every kind (`providers.*` in the settings). The language
-model comes from LM Studio, llama.cpp, Ollama's OpenAI-style URL or a hosted API. Voices, pictures, cut-outs, the
-talking presenter and voice-to-text come from `mvs serve-models`, which runs on the computer that holds those models and
-needs their packages: install them there with `.venv/bin/pip install -e ".[host]"`. The container image never has them.
+The models come in three groups:
+
+- **Replaceable, one URL each.** The language model comes from LM Studio, llama.cpp, Ollama's OpenAI-style URL or a
+  hosted API. Voices, pictures and voice-to-text come from `mvs serve-models` on the computer that holds those models
+  (install their packages there with `.venv/bin/pip install -e ".[host]"`), or from any provider that answers the same
+  request. They are large, so the container image never has them.
+- **Inside the program.** The cut-out of a photo is a 4 MB model that runs on the processor, in the program and in the
+  image. Its weights come with `mvs fetch-assets`.
+- **The presenter, optional.** A video model that turns a portrait and the narration into a talking clip. It needs a
+  graphics card: `mvs serve-models` answers it on such a computer, or `providers.presenter.style = "fal"` sends it to
+  fal.ai.
+
+The [settings page](site/pages/settings.md) lists, for each kind, the providers that answer it and a settings example.
 
 Point the program at the model servers, LM Studio on the same computer by default, and check that they answer:
 

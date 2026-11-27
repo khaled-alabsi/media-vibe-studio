@@ -1,5 +1,5 @@
 """Read a `multipart/form-data` request body: the form fields as text and the files as bytes, the way the known
-providers send a recording (`/audio/transcriptions`), a photo (`/images/edits`) or a face and a narration (`/videos`)."""
+providers send a recording (`/audio/transcriptions`) or a face and a narration (`/videos`)."""
 
 from __future__ import annotations
 

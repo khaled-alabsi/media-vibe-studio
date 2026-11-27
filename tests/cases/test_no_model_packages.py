@@ -23,10 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "tests" / "support" / "blocked_import_probe.py"
 
 # Every package a model needs, in the program's host requirements or a dependency of one of them. A package the base
-# requirements need too (PyAV comes with Manim) is not here.
+# requirements need too (PyAV comes with Manim) is not here; neither is `onnxruntime`: the program cuts photos out
+# in-process with it (image_cutout_service.py), so the image installs it and it is allowed.
 BLOCKED = (
     "torch", "torchaudio", "torchvision", "transformers", "diffusers", "accelerate", "safetensors", "sdnq", "gguf",
-    "timm", "kornia", "huggingface_hub", "onnxruntime", "kokoro_onnx", "piper", "faster_whisper", "ctranslate2",
+    "timm", "kornia", "huggingface_hub", "kokoro_onnx", "piper", "faster_whisper", "ctranslate2",
     "pocket_tts_turkish", "tiny_voca", "dizione", "chatterbox", "mflux", "mlx", "rtmlib", "langchain_ollama",
     "langchain_anthropic", "ollama", "anthropic",
 )

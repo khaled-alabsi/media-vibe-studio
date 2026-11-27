@@ -68,6 +68,7 @@ class _FakeNetwork:
         return {"query": {"pages": pages}} if pages else {"batchcomplete": ""}
 
 
+NOT_INSTALLED_CUTOUT = Path(tempfile.gettempdir()) / "mvs-no-such-cutout-model" / "silueta.onnx"   # the weights are never read
 RESULTS = [{"url": SMALL_URL, "title": "tiny", "creator": "a", "license": "by", "license_version": "2.0"},
            {"url": PHOTO_URL, "title": "Espresso machine", "creator": "scanlime", "license": "by-sa",
             "license_version": "2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
@@ -242,13 +243,12 @@ def test_a_cut_out_object_is_searched_on_commons_only_when_named_defect():
 
 def test_a_moving_object_whose_cut_out_fails_is_refused_with_what_to_do_defect():
     # Defect: a cut-out that failed came back as a framed factory photo among the moving objects, and nothing told the
-    # scene designer. Fix: with a cut-out server named, a failed cut-out is refused as CUTOUT_FAILED.
+    # scene designer. Fix: with the cut-out model installed, a failed cut-out is refused as CUTOUT_FAILED.
     _use_fake(results=RESULTS)
     original_build_cutout = image_cutout_service.build_cutout
-    saved_providers = config.settings.providers
+    saved_path = image_cutout_service.MODEL_PATH
     try:
-        config.settings.providers = config.Settings(
-            **{"providers": {"cutout": {"url": "http://127.0.0.1:9/v1"}}}).providers     # named, never called
+        image_cutout_service.MODEL_PATH = Path(__file__)                  # a file is there: "installed", never read
         image_cutout_service.build_cutout = lambda photo_path: None
         report = ValidationReport("motion")
         resolved = picture_source_service.resolve_picture_sources(
@@ -265,7 +265,7 @@ def test_a_moving_object_whose_cut_out_fails_is_refused_with_what_to_do_defect()
         harness.check("a background is never cut out, so it is never refused for it", background.ok,
                       background.render_summary())
     finally:
-        config.settings.providers = saved_providers
+        image_cutout_service.MODEL_PATH = saved_path
         image_cutout_service.build_cutout = original_build_cutout
 
 
@@ -413,8 +413,7 @@ def test_a_cut_out_keeps_the_subject_on_a_clear_background_cropped_to_it():
     photo = Image.new("RGB", (800, 600), "#f4f4f4")
     photo.paste(Image.new("RGB", (300, 300), "#d22b2b"), (250, 150))       # one red object on a plain wall
     photo.save(folder / "object.jpg")
-    with model_server_fakes.serving_picture_models(cut_out=image_cutout_service.synthesize_cutout):
-        cut = image_cutout_service.build_cutout(str(folder / "object.jpg"))
+    cut = image_cutout_service.build_cutout(str(folder / "object.jpg"))
     harness.check("a PNG beside the photo", cut is not None and cut.endswith("-cut.png"), str(cut))
     with Image.open(cut) as made:
         corner_alpha = made.getpixel((0, 0))[3]
@@ -432,9 +431,7 @@ def test_a_subject_that_fills_too_little_of_the_photo_is_not_cut_out_defect():
     photo = Image.new("RGB", (800, 600), "#f4f4f4")
     photo.paste(Image.new("RGB", (60, 60), "#d22b2b"), (370, 270))           # a small thing on a large wall
     photo.save(folder / "small.jpg")
-    with model_server_fakes.serving_picture_models(cut_out=image_cutout_service.synthesize_cutout):
-        harness.check("no cut-out for a small subject",
-                      image_cutout_service.build_cutout(str(folder / "small.jpg")) is None)
+    harness.check("no cut-out for a small subject", image_cutout_service.build_cutout(str(folder / "small.jpg")) is None)
 
 
 def test_a_cut_out_that_cannot_be_made_leaves_the_framed_photo():
@@ -442,7 +439,12 @@ def test_a_cut_out_that_cannot_be_made_leaves_the_framed_photo():
     spec = _build_spec(1).model_copy(deep=True)
     spec.picture.is_cut_out = True
     report = ValidationReport("picture")
-    data, _ = template_data_service.build_template_data(spec, 1, report, {})
+    saved_path = image_cutout_service.MODEL_PATH
+    image_cutout_service.MODEL_PATH = Path(tempfile.gettempdir()) / "mvs-no-such-cutout-model" / "silueta.onnx"
+    try:
+        data, _ = template_data_service.build_template_data(spec, 1, report, {})
+    finally:
+        image_cutout_service.MODEL_PATH = saved_path
     harness.check("the framed photo, not a refusal", report.ok and data["is_cutout"] is False, str(data))
 
 
@@ -453,10 +455,15 @@ def test_a_cut_out_that_falls_back_to_the_framed_photo_says_so_and_why_defect():
     spec = _build_spec(1).model_copy(deep=True)
     spec.picture.is_cut_out = True
     console = io.StringIO()
-    with contextlib.redirect_stderr(console):
-        template_data_service.build_template_data(spec, 1, ValidationReport("picture"), {})
-    harness.check("the console says the photo is framed and that no cut-out server is named",
-                  "shown framed, not cut out" in console.getvalue() and "providers.cutout.url" in console.getvalue(),
+    saved_path = image_cutout_service.MODEL_PATH
+    image_cutout_service.MODEL_PATH = Path(tempfile.gettempdir()) / "mvs-no-such-cutout-model" / "silueta.onnx"
+    try:
+        with contextlib.redirect_stderr(console):
+            template_data_service.build_template_data(spec, 1, ValidationReport("picture"), {})
+    finally:
+        image_cutout_service.MODEL_PATH = saved_path
+    harness.check("the console says the photo is framed and that the cut-out model is not installed",
+                  "shown framed, not cut out" in console.getvalue() and "cut-out model is not installed" in console.getvalue(),
                   console.getvalue())
 
 
@@ -467,7 +474,12 @@ def test_a_moving_object_named_by_words_or_an_icon_becomes_a_file_with_its_credi
     data = {"objects": [{"id": "m", "src": "photo:espresso machine"}, {"id": "t", "src": "icon:truck"},
                         {"id": "f", "src": "/already/a/file.png"}]}
     report = ValidationReport("motion")
-    resolved = picture_source_service.resolve_picture_sources(scene_data=data, report=report)
+    saved_path = image_cutout_service.MODEL_PATH
+    image_cutout_service.MODEL_PATH = NOT_INSTALLED_CUTOUT          # the stand-in photo is not cut out by the real weights
+    try:
+        resolved = picture_source_service.resolve_picture_sources(scene_data=data, report=report)
+    finally:
+        image_cutout_service.MODEL_PATH = saved_path
     harness.check("resolved with no finding", report.ok and resolved is not None, report.render_summary())
     photo, icon, plain = (item["src"] for item in resolved["objects"])
     harness.check("the photo is a file on disk", Path(photo).is_file(), photo)

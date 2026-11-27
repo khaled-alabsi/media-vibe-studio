@@ -4,7 +4,7 @@
 
 # voices: Kokoro and Piper on the CPU, Zonos3-Mini's text normaliser and its voice lexicon store
 kokoro-onnx==0.6.1
-onnxruntime==1.31.1
+# onnxruntime (Kokoro's and the cut-out's runtime) is in requirements.txt: the program runs the cut-out itself
 piper-tts==1.8.0
 zyphra-textnorm==0.2.0
 lmdb==3.0.0

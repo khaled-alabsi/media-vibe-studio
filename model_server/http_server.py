@@ -20,7 +20,6 @@ MODELS_PATH = "/v1/models"
 SPEECH_PATH = "/v1/audio/speech"
 TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
 IMAGES_PATH = "/v1/images/generations"
-EDITS_PATH = "/v1/images/edits"
 VIDEOS_PATH = "/v1/videos"
 VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
 
@@ -116,9 +115,6 @@ def _build_route_dict(handles: HostHandles,
         route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
             request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
             draw_picture=handles.draw_picture, model_lock=model_lock)
-    if handles.cut_out is not None:
-        route_dict[("POST", EDITS_PATH)] = functools.partial(
-            endpoint_replies.build_edits_reply, cut_out=handles.cut_out, model_lock=model_lock)
     if registry is not None:
         route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
         route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)

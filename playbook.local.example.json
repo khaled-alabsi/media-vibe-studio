@@ -9,7 +9,6 @@
     "speech": {"url": "http://localhost:8791/v1"},
     "transcription": {"url": "http://localhost:8791/v1"},
     "image": {"url": "http://localhost:8791/v1"},
-    "cutout": {"url": "http://localhost:8791/v1"},
     "presenter": {"urls": ["http://localhost:8791/v1"]}
   }
 }

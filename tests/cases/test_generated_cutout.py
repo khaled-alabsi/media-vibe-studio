@@ -61,15 +61,14 @@ class _FakePictureMaker:
 def _serving(model_names: list[str],
              maker,
              cache_dir: Path):
-    """Run an image model server that lists `model_names` and cuts out with the real cut-out model, the fake `maker`
+    """Run an image model server that lists `model_names` and cuts out in-process with the real cut-out model, the fake `maker`
     drawing for it, and a cache folder of `cache_dir`; the real seams and paths are put back after."""
 
     previous_maker = image_generation_service.set_picture_maker(maker)
     previous_cache, previous_cutout = image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH
     image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH = cache_dir, CUTOUT_MODEL
     try:
-        with model_server_fakes.serving_picture_models(model_names=model_names,
-                                                       cut_out=image_cutout_service.synthesize_cutout) as server:
+        with model_server_fakes.serving_picture_models(model_names=model_names) as server:
             yield server
     finally:
         image_generation_service.set_picture_maker(previous_maker)

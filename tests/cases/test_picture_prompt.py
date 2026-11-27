@@ -154,8 +154,7 @@ def test_the_image_model_is_told_the_description_in_place_of_the_few_words_defec
     previous_cache, previous_cutout = image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH
     image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()), CUTOUT_MODEL
     try:
-        with model_server_fakes.serving_picture_models(model_names=["sdxs"],
-                                                       cut_out=image_cutout_service.synthesize_cutout):
+        with model_server_fakes.serving_picture_models(model_names=["sdxs"]):
             image_generation_service.build_generated_cutout(words="ship lantern")
     finally:
         image_generation_service.set_picture_maker(previous_maker)

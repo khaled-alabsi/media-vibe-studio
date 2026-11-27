@@ -88,17 +88,119 @@ and `sdxs` is the only one that runs on the CPU.
 Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.
 Download them with `fetch-assets`, as [Installation](~/installation/) shows.
 
-## Where do the voice, picture, cut-out and presenter models run?
+## Where do the voice, picture and presenter models run?
 
-d2v runs no voice, picture, cut-out, transcription or presenter model itself. Each kind is a
-model server that `mvs serve-models` starts on the computer that holds the models, and the
-computer that makes the video names its URL under `providers`:
+The models fall into three groups, and each group has its own place.
 
-- `providers.speech.url`, `providers.transcription.url`, `providers.image.url` and
-  `providers.cutout.url`, each as `http://<address>:8791/v1`.
-- `providers.presenter.urls`, a list of such addresses, tried in order.
+1. **Replaceable models, one URL each: the language model, voices, voice-to-text and pictures.** Each is a model
+   server that speaks the requests of the known hosted providers, so you can swap one provider for another by
+   changing a URL. `mvs serve-models` is one such server, for the computer that holds the models; a hosted provider or
+   another local server is another.
+2. **The cut-out of a photo, inside d2v.** A small model (U^2-Net `silueta`, about 4 MB) that lifts a photo's subject off its
+   background. It runs on the processor inside d2v and inside the container image, with no setting. Its weights come
+   with `mvs fetch-assets` (the base kit). With no weights, a photo stays framed.
+3. **The presenter, a video model, one optional URL list.** "Portrait and speech in, a video of the face speaking out",
+   as a job: create it, ask until it is done, fetch the clip. `mvs serve-models` answers it on a computer with a
+   graphics card, and `providers.presenter.style = "fal"` sends it to fal.ai instead. With no URL, the video has no
+   presenter clips.
+
+The keys of the kinds in groups 1 and 3:
+
+- `providers.speech.url`, `providers.transcription.url` and `providers.image.url`, each as `http://<address>:8791/v1`.
+- `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
+  default, the job above) or `"fal"` (fal.ai's queue, each URL being `https://queue.fal.run/<model-id>`).
+- `model`, the provider's own name for the model, where it differs from d2v's name.
 - `apiKeyEnv`, the name of the environment variable that holds the server's key, for a server that needs one.
 - `timeoutS`, the seconds one request may take.
 
 A kind with no URL is refused by the name of its setting. In a container,
 `PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1` sets one.
+
+## Which providers answer each kind of model?
+
+Each provider below is listed because its own documentation (read when this page was written) shows it answering the
+request of that kind. "Not checked" marks what the documentation did not settle. Prices, model names and shutdown dates
+change: read the provider's page before you rely on one.
+
+**Language model** (`POST /v1/chat/completions`, set under `models`, not `providers`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| LM Studio | `http://localhost:1234/v1` | none by default | `{"spec": "lmstudio:<model>"}` |
+| Ollama | `http://localhost:11434/v1` | any text | `{"spec": "openai-compatible:<model>", "baseUrl": "http://localhost:11434/v1"}` |
+| vLLM | `http://localhost:8000/v1` | `--api-key` or `VLLM_API_KEY`, optional | `{"spec": "openai-compatible:<model>", "baseUrl": "http://localhost:8000/v1"}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY"}` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` | `{"spec": "openrouter:<model>"}` |
+| Groq | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY"}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY"}` |
+
+llama.cpp's `llama-server` is also a host (`llamacpp:`); its documentation calls its chat route OpenAI compatible but the
+page does not print the path, so it is not checked here.
+
+**Voices** (`POST /v1/audio/speech`, `providers.speech`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"speech": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| Kokoro-FastAPI | `http://localhost:8880/v1` | none by default | `{"providers": {"speech": {"url": "http://localhost:8880/v1", "model": "kokoro"}}}` |
+| Speaches | `http://localhost:8000/v1` | none | `{"providers": {"speech": {"url": "http://localhost:8000/v1", "model": "speaches-ai/Kokoro-82M-v1.0-ONNX"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"speech": {"url": "http://localhost:8080/v1"}}}` |
+| Ollama | `http://localhost:11434/v1` | any text | `{"providers": {"speech": {"url": "http://localhost:11434/v1"}}}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"providers": {"speech": {"url": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"speech": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "gpt-4o-mini-tts"}}}` |
+
+OpenAI lists `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` as deprecated, to shut down on 2027-01-06. vLLM's documentation
+lists no speech route: not checked.
+
+**Voice-to-text** (`POST /v1/audio/transcriptions`, `providers.transcription`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"transcription": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| Speaches | `http://localhost:8000/v1` | none | `{"providers": {"transcription": {"url": "http://localhost:8000/v1", "model": "Systran/faster-whisper-small"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"transcription": {"url": "http://localhost:8080/v1"}}}` |
+| Groq | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `{"providers": {"transcription": {"url": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY", "model": "whisper-large-v3-turbo"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"transcription": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "whisper-1"}}}` |
+| Ollama, vLLM, Together | their base URLs above | as above | each lists the route; set `url` the same way |
+
+Groq answers `json`, `verbose_json` and `text` only. llama.cpp's audio route and `faster-whisper-server` itself are not
+checked.
+
+**Pictures** (`POST /v1/images/generations`, `providers.image`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"image": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"image": {"url": "http://localhost:8080/v1"}}}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"providers": {"image": {"url": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY", "model": "<model>"}}}` |
+| DeepInfra | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` | `{"providers": {"image": {"url": "https://api.deepinfra.com/v1/openai", "apiKeyEnv": "DEEPINFRA_API_KEY", "model": "<model>"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"image": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "gpt-image-1-mini"}}}` |
+
+d2v asks for `response_format: "b64_json"` and adds three fields of its own (`seed`, `steps`, `guidance`) that a provider
+which does not know them should ignore. Whether each hosted provider above accepts those fields is not checked, and
+Together answers a picture as a URL unless it is asked for base64. Fireworks documents only chat on its inference
+address, so it is not listed. vLLM's picture route is not checked.
+
+**Presenter, a video from a portrait and a speech file** (`providers.presenter`)
+
+d2v asks it the way OpenAI's video request is shaped: `POST /v1/videos` creates a job with the model, a prompt, the
+portrait as `input_reference` and the speech file as an extra `audio` part; `GET /v1/videos/{id}` is read until its
+`status` is `completed`; `GET /v1/videos/{id}/content` is the clip. OpenAI's own documentation of that request (read
+when this page was written) says its Sora models and Videos API were shut down on 2026-09-24, with no replacement, so
+no hosted OpenAI model answers it any more.
+
+| Provider | Address | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` (talking-face model, on a computer with a graphics card) | `http://<address>:8791/v1` | none | `{"providers": {"presenter": {"urls": ["http://192.0.2.20:8791/v1"]}}}` |
+| fal.ai, HeyGen Avatar 6 Turbo | `https://queue.fal.run/heygen/avatar-6/turbo/image-to-video` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/heygen/avatar-6/turbo/image-to-video"]}}}` |
+| fal.ai, Kling Avatar v2 standard | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard"]}}}` |
+| fal.ai, Kling Avatar v2 pro | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/pro` | `FAL_KEY` | the same with `.../ai-avatar/v2/pro` |
+
+With `style = "fal"`, d2v sends `{"image_url", "audio_url"}` (the two files as `data:` URLs) to the model's queue address
+with `Authorization: Key <FAL_KEY>`, reads the status address the answer names until it says `COMPLETED`, reads the
+result's `video.url`, and downloads that file without the key. fal.ai's documentation says its three model pages accept
+base64 data URLs for files and warns that large files may be slow; its REST page does not discuss data URLs, and the
+audio and image size limits are not stated. HeyGen Avatar 6 Turbo is priced per second of video ($0.050 at 1080p),
+Kling Avatar's price is not stated. FlashTalk (`fal-ai/flashtalk`) takes the same two fields, but its page says it is
+no longer supported, so use it only if it answers again. A fal address needs the key in `FAL_KEY`; a key is never put
+in a settings file.

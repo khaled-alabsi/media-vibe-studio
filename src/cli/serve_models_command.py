@@ -1,7 +1,7 @@
 """`mvs serve-models --port 8791`: run the model server on this machine, so the program in a container calls the host's
 models by URL (`providers.speech.url` and the others of `playbook.default.json`).
 
-It serves the voices, pictures, cut-outs and presenter clips of this machine and the studio's voice-to-text, through the
+It serves the voices, pictures and presenter clips of this machine and the studio's voice-to-text, through the
 known providers' REST requests. Its own settings must name no URL for these kinds: a server whose `providers.*.url` points
 at itself would ask itself.
 """
@@ -14,9 +14,7 @@ import importlib
 import sys
 
 import config
-from services import image_cutout_service
 from services import image_generation_service
-from services import image_wire_service
 from services import presenter_service
 from services import presenter_wire_service
 from services import transcription_wire_service
@@ -45,7 +43,7 @@ def add_serve_models_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def build_host_handles(device: HostDevice) -> HostHandles:
-    """Give me what this machine serves: every voice engine of the program, the image models it holds, the cut-out, the
+    """Give me what this machine serves: every voice engine of the program, the image models it holds, the
     presenter's clip and Whisper, each run on this machine and on `device`."""
 
     # imported by name here: the voice-to-text module loads av and faster-whisper, which no other command needs, and it is
@@ -62,8 +60,6 @@ def build_host_handles(device: HostDevice) -> HostHandles:
                                                 if spec.name in installed_name_set],
                        draw_picture=functools.partial(image_generation_service.synthesize_picture,
                                                       device=device.torch_device),
-                       cut_out=image_cutout_service.synthesize_cutout,
-                       cutout_model_name=image_wire_service.CUTOUT_MODEL,
                        make_clip=presenter_service.make_clip_here,
                        presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
 

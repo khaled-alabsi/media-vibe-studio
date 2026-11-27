@@ -66,31 +66,52 @@ LM Studio must listen on your network, not only on its own machine: start its se
 `lms server start --bind 0.0.0.0`. Load the model with the context window you want before a run, since the
 program cannot load it from inside the container.
 
-## The other models: voices, voice-to-text, pictures, cut-outs and presenter clips
+## The other models: three groups
 
-The container holds no voice, picture or presenter model either. `mvs serve-models` runs on your machine and serves the
-ones installed there, through the same kind of requests a hosted provider takes (`/v1/audio/speech`,
-`/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/edits`, `/v1/videos`; `GET /v1/models` lists what it
-serves). The container's settings then name it, one URL per kind:
+The models other than the language model fall into three groups, each with its own place.
+
+| Group | Models | Where it runs | What you set |
+| --- | --- | --- | --- |
+| Replaceable models | voices, voice-to-text, pictures | A server named by URL: `mvs serve-models` on your machine, or any hosted or local provider that answers the same request. They need a graphics card or a large download, so they stay out of the image. | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
+| Cut-out of a photo | U^2-Net `silueta`, about 4 MB | Inside the container, on the processor, with `onnxruntime` from `requirements.txt`. It is small and needs no card, so a second server would only be one more thing to start. | Nothing. Its weights are in the base kit (`mvs fetch-assets`), in the `/app/assets/downloaded` volume. Without them a photo stays framed. |
+| Presenter | a talking-face video model | A video server on a computer with a graphics card, or fal.ai. The image cannot hold it, and it is optional: with no URL the video has no presenter clips. | `providers.presenter.urls`, and `providers.presenter.style` for fal.ai |
+
+`mvs serve-models` runs on your machine and serves the voices, voice-to-text, pictures and the presenter, through the
+same kind of requests a hosted provider takes (`/v1/audio/speech`, `/v1/audio/transcriptions`,
+`/v1/images/generations`, `/v1/videos`; `GET /v1/models` lists what it serves). The container's settings then name it,
+one URL per kind:
 
 ```bash
 mvs serve-models --host 0.0.0.0 --port 8791
 docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
            -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
-           -e PB_PROVIDERS__CUTOUT__URL=http://host.docker.internal:8791/v1 \
            -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
 ```
+
+A hosted provider takes the same place. fal.ai makes the presenter's clip from the portrait and the narration, with the
+key in an environment variable of the container, never in a file:
+
+```bash
+docker run -e FAL_KEY \
+           -e PB_PROVIDERS__PRESENTER__STYLE=fal \
+           -e PB_PROVIDERS__PRESENTER__API_KEY_ENV=FAL_KEY \
+           -e 'PB_PROVIDERS__PRESENTER__URLS=["https://queue.fal.run/heygen/avatar-6/turbo/image-to-video"]' ...
+```
+
+[Settings](../site/pages/settings.md) lists, for every kind, the providers whose documentation shows them answering
+that request, with a settings example for each.
 
 A Linux container needs `--host 0.0.0.0`: the default, `127.0.0.1`, listens on this machine only, and a container on
 Linux reaches the host through the network, not through its own loopback. The server has no login, so start it that way
 only on a network you trust. A kind with no URL stops the step that needs it and the message names the setting to fill
 (for example `providers.speech.url`). The presenter takes several URLs and tries them in order.
 
-The image installs `requirements.txt` only. The model packages (Torch, Diffusers, Kokoro, Piper, Whisper and the rest)
-are in `requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that runs
+The image installs `requirements.txt` only: the program's packages and `onnxruntime`, which the cut-out needs. The
+model packages of a model server (Torch, Diffusers, Kokoro, Piper, Whisper and the rest) are in
+`requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that runs
 `mvs serve-models`: `pip install -e ".[host]"`. A test (`tests/cases/test_no_model_packages.py`) imports every module of
-the program with those packages blocked, so the image starts without them.
+the program with those packages blocked, `onnxruntime` excepted, so the image starts without them.
 
 ## Graphics card
 

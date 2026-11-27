@@ -11,6 +11,7 @@ class ModelEndpointSpec:
     api_key_env: str                                          # the NAME of the environment variable with the key; "" for none
     timeout_s: int                                            # how long one request may take
     model: str = ""                                           # the provider's own model name; "": the program's name for it
+    style: str = "openai"                                     # the presenter's request: "openai" (/v1/videos) or "fal" (queue API)
 
 
 @dataclass(frozen=True)

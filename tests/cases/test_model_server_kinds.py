@@ -1,14 +1,17 @@
-"""Transcription, pictures, cut-outs and the presenter's clips through a model server: each client sends its request to
+"""Transcription, pictures and the presenter's clips through a model server: each client sends its request to
 `providers.<kind>.url` (the presenter: `providers.presenter.urls`, tried in order), and `mvs serve-models` answers it over
-the program's own functions. Every model here is a stand-in: no model is loaded and the cut-out model is never read."""
+the program's own functions. The cut-out runs inside the program, with a stand-in for its model's session. Every model
+here is a stand-in: no model is loaded and the cut-out weights are never read."""
 
 from __future__ import annotations
 
 import base64
 import io
 import json
+import os
 import sys
 import tempfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import numpy as np
@@ -169,12 +172,11 @@ def test_a_recording_is_sent_to_the_transcription_url_and_the_words_come_back():
 
 def test_the_names_the_server_lists_are_the_names_the_wire_modules_ask_for():
     handles = HostHandles(transcribe=_StandInTranscriber(), transcription_model_name=transcription_wire_service.TRANSCRIPTION_MODEL,
-                          cut_out=_StandInCutter(), cutout_model_name=image_wire_service.CUTOUT_MODEL,
                           make_clip=_StandInClipMaker(), presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
     listed = json.loads(endpoint_replies.build_models_reply(handles=handles, device=CPU).body)["data"]
-    harness.check("the transcriber, cut-out and presenter are listed under the names their clients ask for",
+    harness.check("the transcriber and presenter are listed under the names their clients ask for",
                   {(item["id"], item["kind"]) for item in listed}
-                  == {("whisper-small", "transcription"), ("silueta", "cutout"), ("flashhead", "presenter")}, str(listed))
+                  == {("whisper-small", "transcription"), ("flashhead", "presenter")}, str(listed))
 
 
 def test_the_transcription_request_names_the_model_and_the_recording_by_its_kind():
@@ -339,10 +341,6 @@ def test_the_picture_body_is_written_and_read_by_one_pair_of_functions_and_a_bad
             harness.check(f"{name} is refused", False, "it was read")
         except PictureRequestRefusedError as refused:
             harness.check(f"{name} is refused by the field {field!r}", field in str(refused), str(refused))
-    fields = image_wire_service.build_cutout_fields(model="silueta", is_cropped=False)
-    harness.check("the cut-out fields say whether the subject is cropped, and that reads back",
-                  fields["crop"] == "false" and not image_wire_service.read_is_cropped(field_dict=fields)
-                  and image_wire_service.read_is_cropped(field_dict={}), str(fields))
 
 
 def test_the_image_request_goes_to_the_images_path_as_an_openai_body_with_the_picture_as_base64():
@@ -440,125 +438,116 @@ def test_a_made_cutout_is_drawn_by_the_image_url_and_keyed_here_without_the_cuto
 # ---------------------------------------------------------------- step 7: cut-out
 
 
-class _StandInCutter:
-    """Finds the red thing in a photo: the photo with only that alpha, cropped to it when asked; None when there is none."""
+class _StandInSession:
+    """Stands for the cut-out model's onnxruntime session: its mask is high where the photo is red, so no weights are
+    read and no onnxruntime is loaded."""
+
+    class _Input:
+        name = "input"
 
     def __init__(self) -> None:
-        self.cropped_list: list[bool] = []
+        self.shape_list: list[tuple] = []
 
-    def __call__(self,
-                 image: Image.Image,
-                 is_cropped: bool) -> Image.Image | None:
-        self.cropped_list.append(is_cropped)
-        pixels = np.asarray(image.convert("RGB"))
-        is_red = (pixels[:, :, 0] > 200) & (pixels[:, :, 1] < 60)
-        if not is_red.any():
-            return None
-        cutout = image.convert("RGBA")
-        cutout.putalpha(Image.fromarray((is_red * 255).astype(np.uint8)))
-        if not is_cropped:
-            return cutout
-        rows, columns = np.nonzero(is_red)
+    def get_inputs(self) -> list:
+        return [self._Input()]
 
-        return cutout.crop((int(columns.min()), int(rows.min()), int(columns.max()) + 1, int(rows.max()) + 1))
+    def run(self,
+            output_name_list,
+            input_dict: dict) -> list:
+        pixels = input_dict["input"]                          # 1 x 3 x side x side, normalised with the ImageNet mean and std
+        self.shape_list.append(pixels.shape)
+        red = pixels[0, 0] * image_cutout_service.STD[0] + image_cutout_service.MEAN[0]
+        green = pixels[0, 1] * image_cutout_service.STD[1] + image_cutout_service.MEAN[1]
+        is_red = (red > 0.7) & (green < 0.3)
+
+        return [is_red.astype(np.float32)[None, None]]
 
 
 def _build_photo(has_subject: bool) -> Image.Image:
-    photo = Image.new("RGB", (80, 60), (120, 120, 120))
+    photo = Image.new("RGB", (160, 120), (120, 120, 120))
     if has_subject:
-        photo.paste((255, 0, 0), (20, 10, 50, 40))
+        photo.paste((255, 0, 0), (40, 20, 100, 80))
 
     return photo
 
 
-def test_a_photo_is_cut_out_by_the_cutout_url_cropped_and_kept_beside_it():
-    # Defect: the cut-out ran the model on this machine only, so a container without it kept every photo whole. Fix: with
-    # `providers.cutout.url` set, the photo goes to that server and the cut-out it answers is kept beside the photo.
-    cutter = _StandInCutter()
-    server = _build_server(HostHandles(cut_out=cutter))
+class _CutoutSeams:
+    """The cut-out service's model file and session a test replaces by stand-ins, put back by `restore`."""
+
+    def __init__(self,
+                 is_installed: bool) -> None:
+        self.session = _StandInSession()
+        self.saved_path = image_cutout_service.MODEL_PATH
+        self.saved_loader = image_cutout_service._load_session
+        image_cutout_service.MODEL_PATH = Path(__file__) if is_installed else NOT_INSTALLED   # an existing file: never read
+        image_cutout_service._load_session = lambda: self.session
+
+    def restore(self) -> None:
+        image_cutout_service.MODEL_PATH = self.saved_path
+        image_cutout_service._load_session = self.saved_loader
+
+
+def test_a_photo_is_cut_out_inside_the_program_cropped_and_kept_beside_it():
+    # Defect: the cut-out was a server of its own (`providers.cutout.url`) that a container needed beside it. Fix: the
+    # program runs the model itself, on the CPU, from the weights file; the cut-out is kept beside the photo.
     folder = Path(tempfile.mkdtemp())
     photo_path, empty_path = folder / "subject.png", folder / "nothing.png"
     _build_photo(has_subject=True).save(photo_path)
     _build_photo(has_subject=False).save(empty_path)
-    seams = _PictureSeams()
-    providers = _Providers({"cutout": {"url": _build_url(server)}})
+    seams = _CutoutSeams(is_installed=True)
     try:
-        with model_server_fakes.serving(server):
-            is_available = image_cutout_service.is_available()
-            cut_path = image_cutout_service.build_cutout(str(photo_path))
-            empty_result = image_cutout_service.build_cutout(str(empty_path))
-            mask = image_cutout_service.find_subject_mask(_build_photo(has_subject=True))
-            no_mask = image_cutout_service.find_subject_mask(_build_photo(has_subject=False))
+        is_available = image_cutout_service.is_available()
+        cut_path = image_cutout_service.build_cutout(str(photo_path))
+        again_path = image_cutout_service.build_cutout(str(photo_path))
+        empty_result = image_cutout_service.build_cutout(str(empty_path))
+        mask = image_cutout_service.find_subject_mask(_build_photo(has_subject=True))
     finally:
-        providers.restore()
         seams.restore()
-    harness.check("a cut-out is available with the URL set and the model not installed", is_available, str(is_available))
-    harness.check("the cut-out is the subject's box, with the subject opaque",
-                  cut_path is not None and Image.open(cut_path).size == (30, 30)
-                  and Image.open(cut_path).getpixel((5, 5))[3] == 255, str(cut_path))
+    harness.check("a cut-out is available with the weights file there", is_available, str(is_available))
+    cut = Image.open(cut_path) if cut_path else None
+    margin = image_cutout_service.CROP_MARGIN_PX
+    harness.check("the cut-out is the subject's box (60 px, give or take the mask's edge) and its margin, the subject opaque "
+                  "and the margin clear",
+                  cut is not None and all(abs(side - (60 + 2 * margin)) <= 4 for side in cut.size)
+                  and cut.getpixel((cut.width // 2, cut.height // 2))[3] == 255 and cut.getpixel((0, 0))[3] == 0,
+                  str(cut and cut.size))
+    harness.check("the cut-out is `<photo>-cut.png` beside the photo and a second ask reads the kept file",
+                  cut_path == str(folder / "subject-cut.png") and again_path == cut_path and len(seams.session.shape_list) == 3,
+                  str((cut_path, again_path, seams.session.shape_list)))
+    harness.check("the photo goes to the model as a 1 x 3 x 320 x 320 input", seams.session.shape_list[0] == (1, 3, 320, 320),
+                  str(seams.session.shape_list))
     harness.check("a photo with no subject gives None and writes no file", empty_result is None
                   and not (folder / "nothing-cut.png").exists(), str(empty_result))
     harness.check("the mask is True on the subject only, at the photo's size",
-                  mask is not None and mask.shape == (60, 80) and bool(mask[20, 30]) and not mask[0, 0], str(mask))
-    harness.check("a photo with no subject has no mask", no_mask is None, str(no_mask))
-    harness.check("the cut-out asked for the crop and the mask asked for the whole photo",
-                  cutter.cropped_list == [True, True, False, False], str(cutter.cropped_list))
+                  mask is not None and mask.shape == (120, 160) and bool(mask[50, 70]) and not mask[0, 0], str(mask))
 
 
-def test_a_cutout_request_is_a_multipart_edit_with_the_photo_as_image_and_a_failing_server_is_not_hidden():
-    stand_in = model_server_fakes.build_json_server(status=500, answer={"error": {"message": "out of memory"}})
-    folder = Path(tempfile.mkdtemp())
-    photo_path = folder / "subject.png"
-    _build_photo(has_subject=True).save(photo_path)
-    providers = _Providers({"cutout": {"url": stand_in.build_url(), "model": "my-cutout"}})
-    try:
-        with model_server_fakes.serving(stand_in):
-            refused = _find_refusal(lambda: image_cutout_service.build_cutout(str(photo_path)))
-    finally:
-        providers.restore()
-    request = stand_in.request_list[0]
-    form = read_multipart_form(content_type=request.header_dict["Content-Type"], body=request.body)
-    harness.check("it is POST /v1/images/edits", (request.method, request.path) == ("POST", "/v1/images/edits"),
-                  str((request.method, request.path)))
-    harness.check("the fields are the provider's model name, a transparent background, base64 and the crop",
-                  form.field_dict == {"model": "my-cutout", "background": "transparent", "response_format": "b64_json",
-                                      "crop": "true"}, str(form.field_dict))
-    harness.check("the photo is the `image` part, a PNG of the same size",
-                  Image.open(io.BytesIO(form.file_dict["image"].content)).size == (80, 60), str(form.file_dict.keys()))
-    harness.check("a failing server raises its reason and no cut-out is kept", refused is not None
-                  and "out of memory" in str(refused) and not (folder / "subject-cut.png").exists(), str(refused))
-
-
-def test_with_no_cutout_url_and_no_model_here_a_photo_has_no_cutout_and_is_not_opened():
-    seams = _PictureSeams()
-    providers = _Providers({})
+def test_with_no_weights_file_a_photo_has_no_cutout_and_is_not_opened():
+    seams = _CutoutSeams(is_installed=False)
     try:
         is_available = image_cutout_service.is_available()
         result = image_cutout_service.build_cutout(str(Path(tempfile.gettempdir()) / "mvs-no-such-photo.png"))
+        mask = image_cutout_service.find_subject_mask(_build_photo(has_subject=True))
     finally:
-        providers.restore()
         seams.restore()
     harness.check("nothing is available", not is_available, str(is_available))
-    harness.check("the photo is not even opened", result is None, str(result))
+    harness.check("the photo is not even opened and the model never ran", result is None and mask is None
+                  and seams.session.shape_list == [], str((result, mask)))
 
 
-def test_the_server_refuses_a_cutout_request_with_no_picture_and_says_422_for_a_photo_with_no_subject():
-    server = _build_server(HostHandles(cut_out=_StandInCutter()))
+def test_the_program_has_no_cutout_provider_and_the_server_has_no_edits_route():
+    kind_list = sorted(type(config.settings.providers).model_fields)
+    harness.check("`providers` has no `cutout` kind", "cutout" not in kind_list, str(kind_list))
+    try:
+        config.Settings(**{"providers": {"cutout": {"url": "http://x/v1"}}})
+        harness.check("the removed setting is refused by its name", False, "it was accepted")
+    except ValueError as refused:
+        harness.check("the removed setting is refused by its name", "cutout" in str(refused), str(refused)[:200])
+    server = _build_server(HostHandles())
     with model_server_fakes.serving(server):
-        endpoint = _build_endpoint(server)
-        no_image = _find_refusal(lambda: model_endpoint_client.send_multipart(
-            endpoint=endpoint, path="images/edits", field_dict={"model": "silueta"}, file_dict={}))
-        not_a_picture = _find_refusal(lambda: model_endpoint_client.send_multipart(
-            endpoint=endpoint, path="images/edits", field_dict={"model": "silueta"},
-            file_dict={"image": MultipartFileSpec(file_name="x.png", content=b"not a picture", media_type="image/png")}))
-        no_subject = _find_refusal(lambda: model_endpoint_client.send_multipart(
-            endpoint=endpoint, path="images/edits", field_dict={"model": "silueta", "crop": "true"},
-            file_dict={"image": MultipartFileSpec(file_name="x.png", content=_build_png(_build_photo(has_subject=False)),
-                                                  media_type="image/png")}))
-    harness.check("no `image` part is HTTP 400", no_image is not None and no_image.status == 400, str(no_image))
-    harness.check("bytes that are no picture are HTTP 400", not_a_picture is not None and not_a_picture.status == 400,
-                  str(not_a_picture))
-    harness.check("a photo with no subject is HTTP 422", no_subject is not None and no_subject.status == 422, str(no_subject))
+        no_edits = _find_refusal(lambda: model_endpoint_client.send_multipart(
+            endpoint=_build_endpoint(server), path="images/edits", field_dict={}, file_dict={}))
+    harness.check("the server answers HTTP 404 to /v1/images/edits", no_edits is not None and no_edits.status == 404, str(no_edits))
 
 
 # ---------------------------------------------------------------- step 8: presenter
@@ -720,12 +709,153 @@ def test_the_server_serves_and_lists_only_the_kinds_it_has_a_function_for():
 
 def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
     handles = serve_models_command.build_host_handles(device=CPU)
-    harness.check("the command serves voices, voice-to-text, pictures, cut-outs and clips",
+    harness.check("the command serves voices, voice-to-text, pictures and clips",
                   handles.speak is not None and handles.transcribe is not None and handles.draw_picture is not None
-                  and handles.cut_out is not None and handles.make_clip is not None, str(handles)[:200])
-    harness.check("the cut-out and the clip are the program's functions that run on this machine",
-                  handles.cut_out is image_cutout_service.synthesize_cutout
-                  and handles.make_clip is presenter_service.make_clip_here, str(handles.cut_out))
+                  and handles.make_clip is not None, str(handles)[:200])
+    harness.check("the clip is the program's function that runs on this machine",
+                  handles.make_clip is presenter_service.make_clip_here, str(handles.make_clip))
     harness.check("the picture models it lists are image models of the program",
                   set(handles.picture_model_name_list) <= {spec.name for spec in image_generation_service.MODEL_LIST},
                   str(handles.picture_model_name_list))
+
+
+# ---------------------------------------------------------------- the presenter through fal.ai's queue API
+
+FAL_MODEL_PATH = "/heygen/avatar-6/turbo/image-to-video"
+FAL_CLIP = b"\x00\x00\x00\x18ftypmp42 a fal clip"
+
+
+class _StandInFalQueue(ThreadingHTTPServer):
+    """A stand-in for fal.ai's queue: it takes a submission, says IN_QUEUE, IN_PROGRESS and then COMPLETED, answers the
+    result with a video address on the same server, and serves that clip. It keeps every request it took."""
+
+    daemon_threads = True
+
+    def __init__(self,
+                 final_status: dict | None = None) -> None:
+        super().__init__(("127.0.0.1", 0), _FalHandler)
+        self.request_list: list[tuple[str, str, dict, bytes]] = []
+        self.status_call_count = 0
+        self.final_status = final_status or {"status": "COMPLETED"}
+
+    def build_url(self) -> str:
+        return f"http://127.0.0.1:{self.server_address[1]}{FAL_MODEL_PATH}"
+
+
+class _FalHandler(BaseHTTPRequestHandler):
+
+    def _send_json(self,
+                   status: int,
+                   body: dict) -> None:
+        text = json.dumps(body).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(text)))
+        self.end_headers()
+        self.wfile.write(text)
+
+    def _answer(self) -> None:
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else b""
+        self.server.request_list.append((self.command, self.path, dict(self.headers.items()), body))
+        base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        if self.command == "POST" and self.path == FAL_MODEL_PATH:
+            self._send_json(200, {"request_id": "r1", "status_url": f"{base}/heygen/requests/r1/status",
+                                  "response_url": f"{base}/heygen/requests/r1", "cancel_url": f"{base}/heygen/requests/r1/cancel"})
+        elif self.path == "/heygen/requests/r1/status":
+            self.server.status_call_count += 1
+            if self.server.status_call_count == 1:
+                self._send_json(200, {"status": "IN_QUEUE", "queue_position": 0})
+            elif self.server.status_call_count == 2:
+                self._send_json(200, {"status": "IN_PROGRESS"})
+            else:
+                self._send_json(200, self.server.final_status)
+        elif self.path == "/heygen/requests/r1":
+            self._send_json(200, {"video": {"url": f"{base}/files/clip.mp4"}})
+        elif self.path == "/files/clip.mp4":
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(FAL_CLIP)))
+            self.end_headers()
+            self.wfile.write(FAL_CLIP)
+        else:
+            self._send_json(404, {"detail": "no such path"})
+
+    do_GET = _answer
+    do_POST = _answer
+
+    def log_message(self,
+                    format: str,
+                    *args) -> None:
+        return
+
+
+def test_a_clip_is_made_through_fal_with_a_key_the_two_files_as_data_urls_and_the_clip_downloaded_without_the_key():
+    face_path, audio_path, cache_dir = _build_presenter_files()
+    queue = _StandInFalQueue()
+    saved_wait, saved_key = presenter_wire_service.wait_seconds, os.environ.get("MVS_TEST_FAL_KEY")
+    waits: list[float] = []
+    presenter_wire_service.wait_seconds = waits.append        # no real pause between two status reads
+    os.environ["MVS_TEST_FAL_KEY"] = "secret-fal-key"
+    providers = _Providers({"presenter": {"urls": [queue.build_url()], "style": "fal", "apiKeyEnv": "MVS_TEST_FAL_KEY"}})
+    try:
+        with model_server_fakes.serving(queue):
+            clip_path = presenter_service.build_scene_clip(face_path=face_path, audio_path=audio_path, cache_dir=cache_dir)
+    finally:
+        providers.restore()
+        presenter_wire_service.wait_seconds = saved_wait
+        del os.environ["MVS_TEST_FAL_KEY"]
+        if saved_key is not None:
+            os.environ["MVS_TEST_FAL_KEY"] = saved_key
+    submit = queue.request_list[0]
+    body = json.loads(submit[3])
+    harness.check("it submits with POST to the endpoint's own address", (submit[0], submit[1]) == ("POST", FAL_MODEL_PATH),
+                  str(submit[:2]))
+    harness.check("the key goes as `Authorization: Key <key>`", submit[2].get("Authorization") == "Key secret-fal-key",
+                  str(submit[2]))
+    harness.check("the body is `image_url` and `audio_url`, each a data URL of the file's bytes",
+                  set(body) == {"image_url", "audio_url"} and body["image_url"].startswith("data:image/png;base64,")
+                  and body["audio_url"].startswith("data:audio/") and base64.b64decode(body["image_url"].split(",", 1)[1])
+                  == face_path.read_bytes() and base64.b64decode(body["audio_url"].split(",", 1)[1]) == audio_path.read_bytes(),
+                  str({key: value[:40] for key, value in body.items()}))
+    harness.check("the status was read until COMPLETED, then the result, then the clip",
+                  [request[1] for request in queue.request_list[1:]] == ["/heygen/requests/r1/status"] * 3
+                  + ["/heygen/requests/r1", "/files/clip.mp4"], str([request[1] for request in queue.request_list]))
+    harness.check("the program paused between the status reads, twice", len(waits) == 2, str(waits))
+    harness.check("the clip is the downloaded file and no `.part` is left",
+                  Path(clip_path).read_bytes() == FAL_CLIP and not list(Path(clip_path).parent.glob("*.part")), str(clip_path))
+    harness.check("the key is not sent to the address the video is downloaded from",
+                  "Authorization" not in queue.request_list[-1][2], str(queue.request_list[-1][2]))
+
+
+def test_a_fal_request_that_ends_with_an_error_or_without_a_video_is_a_clip_not_made_naming_the_reason():
+    face_path, audio_path, cache_dir = _build_presenter_files()
+    failing = _StandInFalQueue(final_status={"status": "COMPLETED", "error": "the face was not found"})
+    saved_wait = presenter_wire_service.wait_seconds
+    presenter_wire_service.wait_seconds = lambda seconds: None
+    providers = _Providers({"presenter": {"urls": [failing.build_url()], "style": "fal"}})
+    try:
+        with model_server_fakes.serving(failing):
+            refused = _find_presenter_refusal(lambda: presenter_service.build_scene_clip(
+                face_path=face_path, audio_path=audio_path, cache_dir=cache_dir))
+    finally:
+        providers.restore()
+        presenter_wire_service.wait_seconds = saved_wait
+    harness.check("the reason fal gave is in the message", refused is not None and "the face was not found" in str(refused),
+                  str(refused))
+    harness.check("a key-less fal endpoint sends no Authorization header",
+                  all("Authorization" not in request[2] for request in failing.request_list), str(failing.request_list[0][2]))
+    harness.check("the setting defaults to the OpenAI style", config.Settings().providers.presenter.style == "openai")
+    try:
+        config.Settings(**{"providers": {"presenter": {"style": "replicate"}}})
+        harness.check("a style the program does not know is refused", False, "it was accepted")
+    except ValueError as refused_style:
+        harness.check("a style the program does not know is refused by its name", "style" in str(refused_style), str(refused_style)[:160])
+
+
+def _find_presenter_refusal(action):
+    try:
+        action()
+    except presenter_service.PresenterNotMade as refused:
+        return refused
+
+    return None

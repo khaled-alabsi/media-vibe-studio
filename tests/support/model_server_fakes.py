@@ -174,12 +174,11 @@ def serving_presenter(make_clip):
 
 
 @contextlib.contextmanager
-def serving_picture_models(draw_picture=None, model_names=None, cut_out=None):
+def serving_picture_models(draw_picture=None, model_names=None):
     """Run a model server on a free port of this machine that lists the image models `model_names` names (every model of
     the catalogue when none), and point `providers.image.url` at it for the block. A test that replaces the program's
     picture maker by a stand-in never reaches the server's drawing; with `draw_picture(PictureRequest)` the server draws
-    with that, and with none a request to draw is refused by raising. With `cut_out(image, is_cropped)` the server also
-    cuts photos out and `providers.cutout.url` names it. The provider settings are put back at the end."""
+    with that, and with none a request to draw is refused by raising. The provider settings are put back at the end."""
 
     from model_server import http_server
     from model_server.host_device import HostDevice
@@ -190,17 +189,13 @@ def serving_picture_models(draw_picture=None, model_names=None, cut_out=None):
         raise AssertionError("this test gave the server no picture maker, and a request to draw reached it")
 
     listed = list(model_names) if model_names is not None else [spec.name for spec in image_generation_service.MODEL_LIST]
-    handles = HostHandles(picture_model_name_list=listed, draw_picture=draw_picture or refuse_to_draw, cut_out=cut_out,
-                          cutout_model_name="silueta" if cut_out is not None else "")
+    handles = HostHandles(picture_model_name_list=listed, draw_picture=draw_picture or refuse_to_draw)
     server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
     saved_providers = config.settings.providers
     with serving(server):
         url = f"http://127.0.0.1:{server.server_address[1]}/v1"
-        provider_dict = {"image": {"url": url}}
-        if cut_out is not None:
-            provider_dict["cutout"] = {"url": url}
-        config.settings.providers = _providers_naming(provider_dict)
+        config.settings.providers = _providers_naming({"image": {"url": url}})
         try:
             yield server
         finally:

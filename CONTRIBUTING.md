@@ -37,7 +37,8 @@ checkout, so a change you make is used at once. `pip install -e ".[host]"` adds 
 
 Use one virtual environment, the `.venv/` at the repository root. When a change needs a new package, add it with an
 exact version to `requirements.txt`, or to `requirements-host.txt` when it is a model package that only
-`mvs serve-models` loads (the program itself and the container image never import one; `tests/cases/test_no_model_packages.py`
+`mvs serve-models` loads (the program itself and the container image never import one, except `onnxruntime`, which runs
+the 4 MB cut-out on the processor; `tests/cases/test_no_model_packages.py`
 checks it). Do not create a second environment inside a folder.
 
 Settings you change for your own machine go in `playbook.local.json` (start from `playbook.local.example.json`),

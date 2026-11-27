@@ -394,9 +394,14 @@ class ProviderSettings(_EndpointSettings):
 
 
 class PresenterProviderSettings(_EndpointSettings):
-    """The presenter's clip, served at several URLs tried in order: the first server that makes it."""
+    """The presenter's clip ("portrait + speech to video"), served at several URLs tried in order: the first server that
+    makes it."""
 
     urls: list[str] = Field(default_factory=list)             # empty: the presenter's clip is refused by the setting's name
+    # How a URL is asked: "openai" is the /v1/videos job (`mvs serve-models`, or any server with that shape: POST create with
+    # the portrait and the speech file, GET the job until done, GET its content). "fal" is fal.ai's queue API: each URL is
+    # `https://queue.fal.run/<model-id>`, `api_key_env` names the variable holding the key (`FAL_KEY`).
+    style: Literal["openai", "fal"] = "openai"
 
 
 class ProvidersSettings(_Overlayable):
@@ -408,7 +413,6 @@ class ProvidersSettings(_Overlayable):
     speech: ProviderSettings = Field(default_factory=ProviderSettings)
     transcription: ProviderSettings = Field(default_factory=ProviderSettings)
     image: ProviderSettings = Field(default_factory=ProviderSettings)
-    cutout: ProviderSettings = Field(default_factory=ProviderSettings)
     presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
 
 

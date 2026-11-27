@@ -19,11 +19,17 @@ from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 
-ERROR_DETAIL_CHARS = 500                                      # how much of a server's refusal is kept in the message
+FAL_KEY_SCHEME = "Key"                                        # fal.ai's `Authorization: Key <FAL_KEY>`; the others take Bearer
+ERROR_DETAIL_CHARS = 500                                     # how much of a server's refusal is kept in the message
 
 
 def _build_url(endpoint: ModelEndpointSpec,
                path: str) -> str:
+    if path.startswith(("http://", "https://")):
+        return path                                           # a full address a server gave (a job's status URL)
+    if not path:
+        return endpoint.base_url                              # the endpoint's own address (fal's queue URL)
+
     return endpoint.base_url.rstrip("/") + "/" + path.lstrip("/")
 
 
@@ -66,7 +72,7 @@ def _send(endpoint: ModelEndpointSpec,
         header_dict["Content-Type"] = content_type
     key = _read_api_key(endpoint=endpoint, url=url)
     if key:
-        header_dict["Authorization"] = f"Bearer {key}"
+        header_dict["Authorization"] = f"{FAL_KEY_SCHEME if endpoint.style == 'fal' else 'Bearer'} {key}"
     method = "GET" if body is None else "POST"
     request = urllib.request.Request(url=url, data=body, headers=header_dict, method=method)
     try:
@@ -122,7 +128,7 @@ def describe_missing_url(kind: str) -> str:
 
 
 def find_endpoints(kind: str) -> list[ModelEndpointSpec]:
-    """Give me the servers set for `kind` of model (`chat`, `vision`, `speech`, `transcription`, `image`, `cutout`,
+    """Give me the servers set for `kind` of model (`chat`, `vision`, `speech`, `transcription`, `image`,
     `presenter`), in the order they are tried; none when no URL is set (the caller says so by `describe_missing_url`:
     the program runs no model of its own)."""
 
@@ -132,8 +138,10 @@ def find_endpoints(kind: str) -> list[ModelEndpointSpec]:
     provider = getattr(providers, kind)
     url_list = provider.urls if kind == "presenter" else [provider.url]
 
+    style = provider.style if kind == "presenter" else "openai"
+
     return [ModelEndpointSpec(base_url=url, api_key_env=provider.api_key_env, timeout_s=provider.timeout_s,
-                              model=provider.model)
+                              model=provider.model, style=style)
             for url in url_list if url]
 
 
@@ -213,7 +221,7 @@ def send_multipart(endpoint: ModelEndpointSpec,
                    field_dict: dict[str, str],
                    file_dict: dict[str, MultipartFileSpec]) -> dict:
     """Give me the JSON object the server answers a `multipart/form-data` request to `path` with, carrying the fields and
-    the files (the recording of `/audio/transcriptions`, the picture of `/images/edits`)."""
+    the files (the recording of `/audio/transcriptions`, the face and the narration of `/videos`)."""
 
     boundary = uuid.uuid4().hex
     body = _build_multipart_body(boundary=boundary, field_dict=field_dict, file_dict=file_dict)

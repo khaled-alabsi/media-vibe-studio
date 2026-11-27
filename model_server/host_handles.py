@@ -22,7 +22,5 @@ class HostHandles:
     transcription_model_name: str = ""                                         # what `GET /v1/models` calls the transcriber
     picture_model_name_list: list[str] = field(default_factory=list)          # the image models that can draw
     draw_picture: Callable[[PictureRequest], Image.Image] | None = None       # one picture for a request
-    cut_out: Callable[[Image.Image, bool], Image.Image | None] | None = None  # photo and "cropped" to the subject, None for none
-    cutout_model_name: str = ""                                                # what `GET /v1/models` calls the cut-out model
     make_clip: Callable[[Path, Path, Path], None] | None = None                # face, narration and where the clip is written
     presenter_model_name: str = ""                                             # what `GET /v1/models` calls the presenter

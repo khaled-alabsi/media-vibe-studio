@@ -98,8 +98,20 @@ The program has these roles: planner, scriptwriter, critic (facts, pictures and 
 storyboarder (the scene designer and repairer), illustrator (writes a picture description) and reviewer (looks at
 frames). Each role can use its own model. A model entry in the settings names a provider and a model, such as
 `lmstudio:<model name>`. The providers are LM Studio, llama.cpp, any OpenAI-style URL (Ollama too), Gemini,
-OpenRouter, and `harness`. The voice, picture, cut-out, transcription and presenter models are not in this list:
-each is a model server named by URL in `providers` (`mvs serve-models` starts one).
+OpenRouter, and `harness`. The other models are not in this list. They fall into three groups:
+
+1. **Replaceable models, one URL each (`providers.speech`, `providers.transcription`, `providers.image`).** They need a
+   large download or a graphics card, and many providers answer the same request, so each is a server named by URL.
+   `mvs serve-models` is one such server; a hosted provider or another local server can take its place.
+2. **The cut-out of a photo, inside the program.** U^2-Net `silueta` is about 4 MB and runs on the processor through
+   `onnxruntime`, so it sits in the program and in the container image and has no setting. Its weights are part of
+   the base kit (`mvs fetch-assets`); without them a photo stays framed.
+3. **The presenter, a video model (`providers.presenter`).** It is a video job, "portrait and speech in, a video of
+   the face speaking out", in the shape of OpenAI's `/v1/videos` request. It stays a server because it needs a
+   graphics card, and it is optional. `mvs serve-models` answers it on such a computer, and
+   `providers.presenter.style = "fal"` makes it ask fal.ai's queue instead.
+
+The providers that answer each kind, with a settings example, are in the settings page of the site.
 
 With the `harness` provider, the run writes each request to a file and waits. An agent outside the program reads it
 and sends its answer with `mvs answer`, and the program checks that answer like any model's answer. This is how
@@ -110,10 +122,11 @@ the skill in `skill/media-vibe-studio/` works.
 - **Speech:** Chatterbox (English), Piper (German) and Pocket TTS (Turkish). Kokoro can be chosen for English. Each
   animation is spoken on its own and cached by its text, so a second run speaks only the animations that changed.
 - **Pictures:** a scene names a picture with a prefix (`icon:`, `object:`, `photo:`, `make:`, `resource:` and others).
-  The program looks in its own libraries first, then searches for a photo, then asks an image model.
+  The program looks in its own libraries first, then searches for a photo, then asks an image model. A photo or a
+  drawn picture of an object is cut out of its background inside the program, by a small CPU model.
 - **Sound:** a looped music track lowered under speech, and quiet sound effects on what the viewer sees happen.
-- **Presenter:** a talking face made by a separate model. A new run is a draft with her still portrait, and
-  `--presenter-final` animates her.
+- **Presenter:** a talking face made by a video model that takes her portrait and the narration and answers a clip
+  (see "Model hosts and roles"). A new run is a draft with her still portrait, and `--presenter-final` animates her.
 
 ## The studio
 

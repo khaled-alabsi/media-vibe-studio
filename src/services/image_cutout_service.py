@@ -1,13 +1,13 @@
-"""A photo's subject cut out of its background: a small salient-object model (U^2-Net, the `silueta` weights rembg
-publishes) gives a mask, the mask becomes the alpha of a PNG cropped to the subject. The program asks a model server for it (`providers.cutout.url`); the model
-itself (`synthesize_cutout`, run with onnxruntime) is the host side, what `mvs serve-models` answers `POST /v1/images/edits`
-with, and onnxruntime is imported there when the first photo comes.
+"""A photo's subject cut out of its background, inside the program: a small salient-object model (U^2-Net, the `silueta`
+weights rembg publishes, 44 MB) gives a mask, the mask becomes the alpha of a PNG cropped to the subject. It runs
+in-process with onnxruntime on the CPU (no graphics card, about a second a photo), so the program and the container image
+carry it and no server is asked. The weights are a file of the base kit that `mvs fetch-assets` puts at `MODEL_PATH`
+(`/app/assets/downloaded` in the container image); with the file missing there is no cut-out and a photo stays framed.
 """
 
 from __future__ import annotations
 
 import importlib
-import io
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,17 +15,8 @@ import numpy as np
 from PIL import Image
 
 import config
-from models.model_endpoint import ModelEndpointSpec
-from models.model_endpoint import MultipartFileSpec
-from models.model_endpoint_errors import ModelEndpointError
-from services import image_wire_service
-from services import model_endpoint_client
 
-__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "find_subject_mask", "is_available", "is_model_installed_here",
-           "synthesize_cutout"]
-
-CUTOUT_PATH = "images/edits"                                   # where a model server is asked for a cut-out, under its `/v1`
-NO_SUBJECT_STATUS = 422                                        # what a server answers when the photo holds no subject
+__all__ = ["MODEL_PATH", "build_cutout", "build_cutout_image", "find_subject_mask", "is_available", "is_model_installed_here"]
 
 MODEL_PATH = config.PLAYBOOK_ROOT / "assets" / "downloaded" / "cutout" / "silueta.onnx"   # `fetch-assets` puts it here
 MODEL_SIDE_PX = 320                                            # the model's square input
@@ -43,14 +34,14 @@ def is_model_installed_here() -> bool:
 
 
 def is_available() -> bool:
-    """Give me whether a cut-out can be made: a server is named in `providers.cutout.url`."""
+    """Give me whether a cut-out can be made: the model's weights are in `MODEL_PATH`."""
 
-    return bool(model_endpoint_client.find_endpoints(kind="cutout"))
+    return is_model_installed_here()
 
 
 @lru_cache(maxsize=1)
 def _load_session():
-    onnxruntime = importlib.import_module("onnxruntime")      # host side only: the studio's own start needs no model package
+    onnxruntime = importlib.import_module("onnxruntime")      # imported when the first photo comes: the studio's start needs none
 
     return onnxruntime.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
 
@@ -68,51 +59,11 @@ def _build_mask(image: Image.Image) -> np.ndarray:
     return np.asarray(mask, dtype=np.float32) / 255.0
 
 
-def _request_cutout(endpoint: ModelEndpointSpec,
-                    image: Image.Image,
-                    is_cropped: bool) -> Image.Image | None:
-    """Give me the picture the server of `providers.cutout.url` makes of the photo: the subject on a clear background,
-    cropped to it when `is_cropped`, else the whole photo with the mask as its alpha. None when the server finds no
-    subject; ModelEndpointError when it cannot be asked."""
-
-    buffer = io.BytesIO()
-    image.convert("RGB").save(buffer, format="PNG")
-    try:
-        answer = model_endpoint_client.send_multipart(
-            endpoint=endpoint,
-            path=CUTOUT_PATH,
-            field_dict=image_wire_service.build_cutout_fields(model=endpoint.model or image_wire_service.CUTOUT_MODEL,
-                                                              is_cropped=is_cropped),
-            file_dict={"image": MultipartFileSpec(file_name="photo.png", content=buffer.getvalue(), media_type="image/png")})
-    except ModelEndpointError as failed:
-        if failed.status == NO_SUBJECT_STATUS:
-            return None
-        raise
-    item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=CUTOUT_PATH, answer=answer)
-    cutout = Image.open(io.BytesIO(model_endpoint_client.read_base64_field(endpoint=endpoint, path=CUTOUT_PATH,
-                                                                           answer=item, field="b64_json")))
-    cutout.load()
-
-    return cutout.convert("RGBA")
-
-
-def find_subject_mask(image: Image.Image) -> np.ndarray | None:
-    """Give me where the picture's subject is, True per pixel, at the picture's size; None when no server is named in
-    `providers.cutout.url` or the server finds nothing."""
-
-    endpoint_list = model_endpoint_client.find_endpoints(kind="cutout")
-    if not endpoint_list:
-        return None
-    cutout = _request_cutout(endpoint=endpoint_list[0], image=image, is_cropped=False)
-
-    return None if cutout is None else np.asarray(cutout.getchannel("A")) > 127
-
-
 def build_cutout_image(image: Image.Image,
                        is_cropped: bool) -> Image.Image | None:
     """Give me the photo's subject on a clear background, as a picture with an alpha channel: cropped to the subject, or
-    (`is_cropped` False) the whole photo with the mask as its alpha. The model must be installed on this machine. None
-    when a cropped subject covers too little of the photo."""
+    (`is_cropped` False) the whole photo with the mask as its alpha. The model must be installed. None when a cropped
+    subject covers too little of the photo."""
 
     rgb = image.convert("RGB")
     mask = np.clip((_build_mask(rgb) - ALPHA_FLOOR) / (ALPHA_CEILING - ALPHA_FLOOR), 0.0, 1.0)
@@ -131,28 +82,28 @@ def build_cutout_image(image: Image.Image,
     return cutout.crop(box)
 
 
-def synthesize_cutout(image: Image.Image,
-                      is_cropped: bool) -> Image.Image | None:
-    """Give me `build_cutout_image` run on this machine, never through a server: what a model server that answers
-    `POST /v1/images/edits` runs. FileNotFoundError naming the model's path when it is not installed."""
+def find_subject_mask(image: Image.Image) -> np.ndarray | None:
+    """Give me where the picture's subject is, True per pixel, at the picture's size; None when the model is not
+    installed."""
 
-    if not is_model_installed_here():
-        raise FileNotFoundError(f"the cut-out model is not at {MODEL_PATH}; `mvs fetch-assets` puts it there")
+    if not is_available():
+        return None
+    cutout = build_cutout_image(image=image, is_cropped=False)
 
-    return build_cutout_image(image=image, is_cropped=is_cropped)
+    return None if cutout is None else np.asarray(cutout.getchannel("A")) > 127
 
 
 def build_cutout(photo_path: str) -> str | None:
     """Give me the PNG of the photo's subject on a clear background, cropped to it, made once and kept beside the
-    photo, made by the server of `providers.cutout.url`; None when no server is named or it finds no subject."""
+    photo; None when the model is not installed or the subject covers too little of the photo."""
 
     target = Path(photo_path).with_name(Path(photo_path).stem + CUTOUT_SUFFIX)
     if target.is_file():
         return str(target)
-    endpoint_list = model_endpoint_client.find_endpoints(kind="cutout")
-    if not endpoint_list:
+    if not is_available():
         return None
-    cutout = _request_cutout(endpoint=endpoint_list[0], image=Image.open(photo_path).convert("RGB"), is_cropped=True)
+    with Image.open(photo_path) as photo:
+        cutout = build_cutout_image(image=photo.convert("RGB"), is_cropped=True)
     if cutout is None:
         return None
     cutout.save(target)

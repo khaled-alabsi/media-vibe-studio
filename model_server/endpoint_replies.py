@@ -1,6 +1,6 @@
 """The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
 a WAV file for `POST /v1/audio/speech`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
-`/v1/images/generations` and `/v1/images/edits`, and a job for `/v1/videos`; a refusal is `{"error": {"message",
+`/v1/images/generations`, and a job for `/v1/videos`; a refusal is `{"error": {"message",
 "type"}}` with the HTTP status that fits."""
 
 from __future__ import annotations
@@ -84,14 +84,12 @@ def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
 def build_models_reply(handles: HostHandles,
                        device: HostDevice) -> RouteReply:
     """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
-    image model, and the transcription, cut-out and presenter models when they are served."""
+    image model, and the transcription and presenter models when they are served."""
 
     kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
     if handles.transcribe is not None:
         kind_by_name_list.append((handles.transcription_model_name, "transcription"))
     kind_by_name_list.extend((model, "image") for model in handles.picture_model_name_list)
-    if handles.cut_out is not None:
-        kind_by_name_list.append((handles.cutout_model_name, "cutout"))
     if handles.make_clip is not None:
         kind_by_name_list.append((handles.presenter_model_name, "presenter"))
     model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
@@ -175,27 +173,6 @@ def build_images_reply(request_body: bytes,
         picture = draw_picture(request)
 
     return _build_picture_item_reply(picture=picture)
-
-
-def build_edits_reply(request: RouteRequest,
-                      cut_out: Callable[[Image.Image, bool], Image.Image | None],
-                      model_lock: threading.Lock) -> RouteReply:
-    """Give me the cut-out of the photo a `POST /v1/images/edits` request carries as its `image`, made by `cut_out` while no
-    other request holds a model; a photo whose subject is too small to keep is refused with HTTP 422."""
-
-    try:
-        form = _read_form(request=request, file_name_list=["image"])
-        photo = Image.open(io.BytesIO(form.file_dict["image"].content))
-        photo.load()
-    except (MultipartFormRefusedError, OSError) as refused:
-        return _build_bad_request_reply(message=f"the request's `image` is not a picture the server can read: {refused}")
-    with model_lock:
-        cutout = cut_out(photo, image_wire_service.read_is_cropped(field_dict=form.field_dict))
-    if cutout is None:
-        return build_error_reply(status=422, error_type="no_subject",
-                                 message="the photo holds no subject big enough to cut out")
-
-    return _build_picture_item_reply(picture=cutout)
 
 
 def _build_job_reply(job: VideoJobState) -> RouteReply:

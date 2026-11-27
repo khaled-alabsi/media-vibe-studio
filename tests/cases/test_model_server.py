@@ -323,5 +323,5 @@ def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_
     harness.check("it lists every engine of the program as a speech model", speech_id_list == sorted(tts_service.ENGINES),
                   str(listed))
     kind_set = {model["kind"] for model in listed["data"]}
-    harness.check("it also lists the transcription, cut-out and presenter models it serves",
-                  {"speech", "transcription", "cutout", "presenter"} <= kind_set, str(kind_set))
+    harness.check("it also lists the transcription and presenter models it serves, and no cut-out model",
+                  {"speech", "transcription", "presenter"} <= kind_set and "cutout" not in kind_set, str(kind_set))
