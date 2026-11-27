@@ -74,16 +74,17 @@ then make your own.
 
 ## Requirements
 
-| | macOS (Apple Silicon) | Windows |
-|---|---|---|
-| Python | 3.12 | 3.12 |
-| Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` template) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` template) |
-| Model host | LM Studio, Ollama, llama.cpp or a hosted API | the same |
-| Also | | Smart App Control off and the current Microsoft Visual C++ Redistributable |
+| | macOS (Apple Silicon) | Windows | Linux |
+|---|---|---|---|
+| Python | 3.12 | 3.12 | 3.12 |
+| Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` template) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` template) | FFmpeg, Graphviz, Cairo and Pango with their headers, pkg-config, a C compiler, Node.js, TeX Live (only for the `equation` template) |
+| Model host | LM Studio, Ollama, llama.cpp or a hosted API | the same | the same |
+| Also | | Smart App Control off and the current Microsoft Visual C++ Redistributable | |
 
-The Windows steps were tried on Windows 11 with an NVIDIA GPU. What works only on macOS: custom scene code (it runs
-under `sandbox-exec`), the MLX image models, and the Apple-GPU talking presenter. On Windows the presenter's clips
-come from an NVIDIA card.
+The Windows steps were tried on Windows 11 with an NVIDIA GPU. The Linux steps follow the container image's build
+(Debian 12); they have not been tried on a Linux desktop yet, so a report of how they went is welcome.
+What works only on macOS: custom scene code (it runs under `sandbox-exec`), the MLX image models, and the Apple-GPU
+talking presenter. On Windows and Linux the presenter's clips come from an NVIDIA card.
 
 You also need disk space for the models: the voices, the cut-out model and the font are downloaded once, and image
 and presenter models are large (the standard setup of skill mode is 33.56 GB). Check your free disk first.
@@ -99,6 +100,23 @@ source .venv/bin/activate
 mvs fetch-assets
 npm ci
 npx playwright install chromium
+```
+
+## Install (Linux)
+
+On Debian 12 or Ubuntu 24.04 (both ship Python 3.12; Node.js 20 or newer comes from nodejs.org when your
+distribution's is older):
+
+```bash
+sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
+    build-essential nodejs npm
+sudo apt-get install texlive-latex-base texlive-latex-extra   # for the equation template
+python3.12 -m venv .venv
+.venv/bin/pip install -e .
+source .venv/bin/activate
+mvs fetch-assets
+npm ci
+npx playwright install --with-deps chromium
 ```
 
 The Windows steps (winget and PowerShell, with no administrator needed for most tools) are in the
