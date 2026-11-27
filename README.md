@@ -5,6 +5,21 @@ A language model writes only data (an outline, the narration and a description o
 make every pixel and every sound: local voices speak, Graphviz lays out the diagrams, Manim and a web renderer
 (Playwright with GSAP) animate them, and FFmpeg joins the scenes.
 
+## What it makes
+
+Each picture below is a few seconds of a scene the program drew; the videos carry narration and subtitles.
+
+| | |
+|---|---|
+| ![A presenter speaks full screen, then moves into a circle beside a table](docs/demos/talking-presenter.webp) | ![A neural network drawn layer by layer, its signals lighting up](docs/demos/neural-network.webp) |
+| **A talking presenter**: she opens full screen, then explains from a circle beside the scene. | **Neural networks**: a forward pass from the inputs to the probability of each class. |
+| ![A matrix bends the plane and its eigenvectors keep their line](docs/demos/transform-plane.webp) | ![A convolution filter sliding over an image](docs/demos/cnn.webp) |
+| **Linear algebra**: a matrix bends the plane, step by step. | **Convolution networks**: a filter sliding over a picture. |
+| ![Words written in chalk on a blackboard, joined by arrows](docs/demos/chalkboard.webp) | ![Two characters walking through a 3D forest](docs/demos/scene-3d.webp) |
+| **A chalkboard**: handwriting, arrows and circles drawn live. | **3D scenes**: characters walking through a 3D world. |
+| ![Two cartoon hosts presenting a rocket](docs/demos/hosts.webp) | |
+| **Two hosts**: two 3D characters present the subject between them. | |
+
 ## Features
 
 - **Topic or document in, MP4 out.** Give a topic ("How Apache Kafka works") or a Markdown or text file, and get a
