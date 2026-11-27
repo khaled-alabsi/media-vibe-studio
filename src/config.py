@@ -416,6 +416,45 @@ class ImageSettings(_Overlayable):
     hosts: list[ImageHostSettings] = Field(default_factory=list)
 
 
+class _EndpointSettings(_Overlayable):
+    """What every kind of model server is called with, besides where it is."""
+
+    # The NAME of the environment variable that holds the server's key, so no file ever holds the key. Empty: the server
+    # needs none (a model server on this machine or in this house).
+    api_key_env: str = ""
+    # The model name sent in the request, for a provider that serves several; empty: the program's own name for it (a
+    # voice's engine, for example).
+    model: str = ""
+    timeout_s: int = Field(default=600, gt=0)                 # per request; a picture or a clip takes minutes
+
+
+class ProviderSettings(_EndpointSettings):
+    """One kind of model, served at one URL that speaks the known providers' REST requests."""
+
+    # The server's address up to and including `/v1` (`http://host.docker.internal:8791/v1`). Empty: the program uses
+    # its own in-process way for this kind, as it did before any server was named.
+    url: str = ""
+
+
+class PresenterProviderSettings(_EndpointSettings):
+    """The presenter's clip, served at several URLs tried in order: today the program asks one machine after another."""
+
+    urls: list[str] = Field(default_factory=list)             # empty: the program's own way of making the clip
+
+
+class ProvidersSettings(_Overlayable):
+    """The URL of the server for each kind of model the program uses; set in a container by
+    `PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1`."""
+
+    chat: ProviderSettings = Field(default_factory=ProviderSettings)
+    vision: ProviderSettings = Field(default_factory=ProviderSettings)
+    speech: ProviderSettings = Field(default_factory=ProviderSettings)
+    transcription: ProviderSettings = Field(default_factory=ProviderSettings)
+    image: ProviderSettings = Field(default_factory=ProviderSettings)
+    cutout: ProviderSettings = Field(default_factory=ProviderSettings)
+    presenter: PresenterProviderSettings = Field(default_factory=PresenterProviderSettings)
+
+
 class Settings(BaseSettings):
     # The SAME overlay contract as `_Overlayable`, applied to the top level - both spellings bind, an
     # unknown key is an error. `extra="ignore"` with no alias generator is silent twice over: a
@@ -440,6 +479,7 @@ class Settings(BaseSettings):
     output_kinds: OutputKindSettings = Field(default_factory=OutputKindSettings)
     render: RenderSettings = Field(default_factory=RenderSettings)
     image: ImageSettings = Field(default_factory=ImageSettings)
+    providers: ProvidersSettings = Field(default_factory=ProvidersSettings)
 
     def resolve_model_for(self,
                           role: str) -> ModelSettings:

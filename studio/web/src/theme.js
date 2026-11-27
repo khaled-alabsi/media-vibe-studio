@@ -80,7 +80,7 @@ export function calculateContrast(firstHex, secondHex) {
 // fill and gets a border in the fill's hover shade; every other variant (subtle, light, outline, transparent) is drawn
 // as the default variant, a plain background with a border, and a red one keeps only its red text.
 export function resolveVariantColours(input) {
-  if (["subtle", "light", "outline", "transparent"].includes(input.variant)) {
+  if (["subtle", "light", "outline"].includes(input.variant)) {   // "transparent" stays bare: the (i) help buttons
     const plain = defaultVariantColorsResolver({...input, variant: "default"});
     return input.color === "red" ? {...plain, color: "var(--mantine-color-red-text)"} : plain;
   }

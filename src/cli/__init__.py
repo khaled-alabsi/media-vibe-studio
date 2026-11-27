@@ -32,6 +32,7 @@ from cli import render_scene_command
 from cli import request_command
 from cli import reset_command
 from cli import run_command
+from cli import serve_models_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
@@ -56,6 +57,7 @@ HANDLERS = {
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
+    "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
 
@@ -229,6 +231,11 @@ def build_parser() -> argparse.ArgumentParser:
                                        "every scene, so the voice is spoken, the scenes are rendered from their specs "
                                        "and the clips, the voice and the avatars are joined; no model is called")
     build_command.add_build_arguments(build)
+    serve_models = subparsers.add_parser("serve-models", parents=[COMMON],
+                                         help="serve this machine's models to the program in a container: the known "
+                                              "providers' REST endpoints (`/v1/models`, `/v1/audio/speech`), put as a "
+                                              "URL in the container's settings (`providers.speech.url`)")
+    serve_models_command.add_serve_models_arguments(serve_models)
 
     return parser
 

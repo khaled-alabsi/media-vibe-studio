@@ -74,13 +74,25 @@ test("every button variant has a background colour and a border (defect)", async
   // Fix: the theme's colour resolver gives each of them the default button's background and border; a filled button gets a border.
   const {DEFAULT_THEME, mergeMantineTheme} = await import("@mantine/core");
   const mantineTheme = mergeMantineTheme(DEFAULT_THEME, theme.buildTheme());
-  for (const variant of ["filled", "light", "subtle", "outline", "default", "transparent"]) {
+  for (const variant of ["filled", "light", "subtle", "outline", "default"]) {
     for (const color of ["brand", "red"]) {
       const colours = theme.resolveVariantColours({color, theme: mantineTheme, variant});
       assert.ok(colours.background && !/transparent|rgba\(0, 0, 0, 0\)/.test(colours.background), `${variant} ${color} has a background`);
       assert.match(colours.border, /^(1px|calc\()[^]*solid/, `${variant} ${color} has a border`);
     }
   }
+});
+
+test("the (i) help button has no background and no border (defect)", async () => {
+  // Defect: the one-look rule for buttons gave the small (i) help buttons a background and a border too.
+  // Fix: the transparent kind keeps Mantine's bare look, and the help button uses it.
+  const {DEFAULT_THEME, mergeMantineTheme} = await import("@mantine/core");
+  const mantineTheme = mergeMantineTheme(DEFAULT_THEME, theme.buildTheme());
+  const colours = theme.resolveVariantColours({color: "brand", theme: mantineTheme, variant: "transparent"});
+  assert.match(colours.background, /transparent/);
+  assert.match(colours.border, /transparent|none|^$/);
+  const source = readFileSync(new URL("../web/src/InfoButton.jsx", import.meta.url), "utf8");
+  assert.match(source, /variant="transparent"/);
 });
 
 test("no colour code is written outside the theme file", () => {

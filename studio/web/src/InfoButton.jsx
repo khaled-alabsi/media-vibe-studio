@@ -25,7 +25,7 @@ export function InfoButton({name, children}) {
     <Popover width={280} position="bottom-start" withArrow shadow="md" withinPortal opened={isOpen} onChange={setIsOpen}
              transitionProps={{duration: MOTION_MS}}>
       <Popover.Target>
-        <ActionIcon className="info-button" variant="default" size="sm" radius="xl" aria-label={`About: ${name}`}
+        <ActionIcon className="info-button" variant="transparent" size="sm" radius="xl" aria-label={`About: ${name}`}
                     aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
           <Icon name="info" size={14} />
         </ActionIcon>

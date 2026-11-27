@@ -4,6 +4,8 @@ words a voice misreads are handed to it respelled, from the language's pronuncia
 from __future__ import annotations
 
 import hashlib
+import io
+import json
 import logging
 import subprocess
 from functools import lru_cache
@@ -15,10 +17,15 @@ from kokoro_onnx import Kokoro
 from piper import PiperVoice, SynthesisConfig
 
 import config
+from models.model_endpoint import ModelEndpoint
+from models.model_endpoint_errors import ModelEndpointError
+from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
+from services import model_endpoint_client
 from services import ming_speech_service
 from services import pocket_speech_service
 from services import pronunciation_service
+from services import speech_wire_service
 from services import tiny_voca_speech_service
 from services import word_recording_service
 
@@ -38,6 +45,7 @@ EDGE_PAD_S = 0.04                                             # sound kept befor
 # ich!" 0.58 s in a German lesson. A line of at most N words is stretched this much (1.6 is 60% of the pace)
 PIPER_SHORT_LINE_STRETCH = ((2, 1.6), (5, 1.3))
 PHONEMIZER_LOGGER = "phonemizer"                              # the library Kokoro turns text into sounds with
+SPEECH_PATH = "audio/speech"                                  # where a model server takes a request for speech
 # the sound the owner chose for a new technical term: about three semitones deeper (the pitch lowered by playing at
 # 0.84 of the rate, the tempo then restored), a double echo, and louder; `{rate}` is the term's own sample rate
 TERM_EFFECT = ("asetrate={rate}*0.84,aresample={rate},atempo=1.19,"
@@ -363,12 +371,85 @@ def _find_single_word_recording(text: str,
     return target
 
 
+def _write_trimmed_beat(target: Path,
+                        samples: np.ndarray,
+                        sample_rate: int) -> None:
+    """Write `samples` to `target` without the silence at its ends; the file appears only once it is whole."""
+
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".partial.wav")
+    soundfile.write(partial, _trim_silence(samples, sample_rate), sample_rate, subtype="PCM_16")
+    partial.replace(target)
+
+
+def _build_speech_request(engine: str,
+                          voice: str,
+                          speed: float,
+                          language: str,
+                          mood: str,
+                          text: str) -> SpeechRequest:
+    """Give me the beat as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
+    from the settings of that mood, so a server far from this machine's settings speaks it the same way."""
+
+    if engine == "chatterbox":
+        delivery = _find_chatterbox_delivery(mood)
+
+        return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language, mood=mood,
+                             exaggeration=delivery.exaggeration, cfg_weight=delivery.cfg_weight)
+
+    return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
+                         mood=mood if engine in MOOD_ENGINES else "")
+
+
+def _speak_beat_through_server(endpoint: ModelEndpoint,
+                               request: SpeechRequest) -> Path:
+    """Give me the WAV of the beat a model server speaks, cached under the server's URL and the whole request body: a new
+    URL, or a changed request, is a new sound."""
+
+    body = speech_wire_service.build_speech_request_body(request=request, model=request.engine)
+    key = hashlib.sha256(f"{endpoint.base_url}|{json.dumps(body, sort_keys=True)}".encode("utf-8")).hexdigest()[:24]
+    target = CACHE_DIR / f"{key}.wav"
+    if target.is_file():
+        return target
+    wav = model_endpoint_client.post_json_for_bytes(endpoint=endpoint, path=SPEECH_PATH, body=body)
+    try:
+        samples, sample_rate = soundfile.read(file=io.BytesIO(wav), dtype="float32")
+    except soundfile.LibsndfileError as not_audio:
+        raise ModelEndpointError(url=f"{endpoint.base_url}/{SPEECH_PATH}", status=200,
+                                 detail=f"the answer is not a WAV file: {not_audio}") from not_audio
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    _write_trimmed_beat(target=target, samples=samples, sample_rate=int(sample_rate))
+
+    return target
+
+
+def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
+    """Give me the samples and the sample rate `request.engine` speaks the request with, on this machine; Chatterbox
+    follows the request's own delivery when it has one, else its mood's setting."""
+
+    if request.engine not in ENGINES:
+        raise NarrationUnavailable(f"unknown narration engine {request.engine!r}; known: {sorted(ENGINES)}")
+    if request.engine == "chatterbox" and request.exaggeration is not None and request.cfg_weight is not None:
+        delivery = chatterbox_speech_service.DeliverySettings(exaggeration=request.exaggeration,
+                                                              cfg_weight=request.cfg_weight)
+
+        return chatterbox_speech_service.speak_chatterbox(text=request.text,
+                                                          reference_clip=_make_reference_clip(request.voice),
+                                                          speed=request.speed,
+                                                          language=request.language,
+                                                          delivery=delivery)
+
+    return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
+                                   language=request.language, mood=request.mood or "calm")
+
+
 def speak_beat(text: str,
                language: str,
                mood: str = "calm",
                voice: str | None = None) -> Path:
     """Give me the WAV of one beat spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
-    edge silence; made once per distinct input."""
+    edge silence; made once per distinct input. With `providers.speech.url` set, a model server speaks it."""
 
     engine, narrator_voice = find_voice(language)
     voice = voice or narrator_voice
@@ -382,15 +463,19 @@ def speak_beat(text: str,
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
     # the caller keeps `text` as written for the subtitles, and the beat is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
+    # a URL set for speech: the server speaks the beat; none: the engine on this machine does, as it always did
+    speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
+    if speech_endpoint_list:
+        request = _build_speech_request(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
+                                        text=spoken_text)
+
+        return _speak_beat_through_server(endpoint=speech_endpoint_list[0], request=request)
     key = _build_beat_cache_key(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=spoken_text)
     target = CACHE_DIR / f"{key}.wav"
     if target.is_file():
         return target
     samples, sample_rate = ENGINES[engine](text=spoken_text, voice=voice, speed=speed, language=language, mood=mood)
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(".partial.wav")
-    soundfile.write(partial, _trim_silence(samples, sample_rate), sample_rate, subtype="PCM_16")
-    partial.replace(target)
+    _write_trimmed_beat(target=target, samples=samples, sample_rate=sample_rate)
 
     return target
 
