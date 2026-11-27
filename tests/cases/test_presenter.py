@@ -159,6 +159,26 @@ def test_a_later_line_on_a_run_keeps_the_profile_the_run_was_started_with_defect
         os.environ.pop(config.PROFILE_ENV_VAR, None)
 
 
+def test_only_the_build_command_defaults_to_the_studio_build_profile_defect():
+    # Defect: `mvs build` names the profile `studio-build` as its own default, set through the arguments every command
+    # shares, so every command (a `run` line too) read `studio-build` as its profile when it named none: a later line on
+    # a run was given that profile instead of the run's own, and a plain `run` spoke English with the build's voice.
+    # Fix: the build command has a parent parser of its own.
+    parser = cli.build_parser()
+    saved = os.environ.pop(config.PROFILE_ENV_VAR, None)
+    try:
+        run_profile = parser.parse_args(["run", "--topic", "x", "--output", "a.mp4"]).profile_name
+        models_profile = parser.parse_args(["models"]).profile_name
+        build_profile = parser.parse_args(["build", "--project", "p.json"]).profile_name
+    finally:
+        if saved is not None:
+            os.environ[config.PROFILE_ENV_VAR] = saved
+    harness.check("a run line with no --profile names none", run_profile == "", repr(run_profile))
+    harness.check("another command with no --profile names none", models_profile == "", repr(models_profile))
+    harness.check("the build command names the studio-build profile", build_profile == "studio-build",
+                  repr(build_profile))
+
+
 def test_a_new_video_is_tall_with_the_presenter_unless_its_line_says_otherwise():
     # The owner asked that every video be tall with the presenter `young-woman` by default, from the CLI and the skill
     # alike, so no run has to remember a flag; a wide video or no presenter is the flag a run gives. The defaults are

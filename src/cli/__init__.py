@@ -62,14 +62,16 @@ HANDLERS = {
 RUN_SHORTHAND_FLAGS = ("--topic", "--document", "--request")  # a line opening with one of these is a `run` line
 
 
-def _build_common_parser() -> argparse.ArgumentParser:
-    """A parent parser, so `-v` is accepted after the subcommand as well as before it."""
+def _build_common_parser(default_profile: str = "") -> argparse.ArgumentParser:
+    """A parent parser, so `-v` is accepted after the subcommand as well as before it. Each command that has a profile of
+    its own gets its own parent: a parent's arguments are shared objects, and a default set on one command's parser
+    through them became every command's."""
 
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument("-v", "--verbose", dest="is_verbose", action="store_true")
     # Read here rather than only at the top so `run --profile strict` works; the variable carries the name into a child
     # process, so a job the queue starts runs the profile its own line named.
-    shared.add_argument("--profile", dest="profile_name", default=os.environ.get(config.PROFILE_ENV_VAR, ""),
+    shared.add_argument("--profile", dest="profile_name", default=os.environ.get(config.PROFILE_ENV_VAR) or default_profile,
                         metavar="NAME", help="read playbook.NAME.json on top of the default and local settings files")
 
     return shared
@@ -222,7 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
                                              "presenter model), see each one's download size and the free disk, and "
                                              "fetch what it needs")
     skill_mode_setup_command.add_skill_mode_setup_arguments(skill_setup)
-    build = subparsers.add_parser("build", parents=[COMMON],
+    build = subparsers.add_parser("build", parents=[_build_common_parser(build_command.BUILD_PROFILE)],
                                   help="make the video of a Media Vibe Studio project with no worker: the owner chose "
                                        "every scene, so the voice is spoken, the scenes are rendered from their specs "
                                        "and the clips, the voice and the avatars are joined; no model is called")

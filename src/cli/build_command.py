@@ -13,7 +13,6 @@ a scene with no words, a video of that name already finished).
 from __future__ import annotations
 
 import argparse
-import os
 import time
 from pathlib import Path
 
@@ -56,8 +55,9 @@ def add_build_arguments(parser: argparse.ArgumentParser) -> None:
                              "here or on a machine of the profile's hosts, about 20 s of work per second of video) "
                              "instead of being the face's still photo; a face that cannot be made stops the build and "
                              "no video is assembled. Use it with --profile studio-full")
-    # what `run_command.build_run_context` reads from a `run` line
-    parser.set_defaults(is_dry_run=False, profile_name=os.environ.get(config.PROFILE_ENV_VAR) or BUILD_PROFILE)
+    # what `run_command.build_run_context` reads from a `run` line; the build's profile default is the one its parent
+    # parser carries (`cli._build_common_parser`), never set here, since this parser shares its arguments with the others
+    parser.set_defaults(is_dry_run=False)
 
 
 def _choose_output_file(args: argparse.Namespace,
