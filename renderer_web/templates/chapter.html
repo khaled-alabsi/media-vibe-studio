@@ -70,7 +70,7 @@
   const TALL_INSET_PX = 24;
   const MIN_TALL_FIT = 0.3;                // the words are never shrunk below this share of their size
   const TALL_FIT_STEP = 0.04;
-  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const stage = document.getElementById("stage");
     const card = document.createElement("div");
     card.className = "chapter";
@@ -93,16 +93,22 @@
     title.textContent = timeline.data.title;
     subtitle.textContent = timeline.data.subtitle || "";
     if (stage.classList.contains("is-tall")) {
+      await document.fonts.load("700 128px Inter");   // `fonts.ready` says nothing about a font no text has asked for yet: measured early, the words were too narrow
       // the words, shrunk until they fit inside the card's padding: a card made small by a large face once let its
       // label out over its top border and its title touch both sides
       const lastPart = timeline.data.subtitle ? subtitle : rule;
       const padding = parseFloat(getComputedStyle(card).paddingTop) + parseFloat(getComputedStyle(card).paddingBottom);
       let fit = 1;
       const measureWords = () => lastPart.offsetTop + lastPart.offsetHeight - label.offsetTop;
-      while (measureWords() > card.clientHeight - padding && fit > MIN_TALL_FIT) {
+      // a word wider than the card is shrunk to fit as well: with the title allowed to break inside a word, a long name
+      // ("thunderstorm" at 128 px) was cut in two; while measuring, a word that is too wide sticks out and shows it
+      title.style.overflowWrap = "normal";
+      const wordsTooBig = () => measureWords() > card.clientHeight - padding || title.scrollWidth > title.clientWidth;
+      while (wordsTooBig() && fit > MIN_TALL_FIT) {
         fit -= TALL_FIT_STEP;
         card.style.setProperty("--fit", fit.toFixed(2));
       }
+      title.style.overflowWrap = "";
     }
     kit.registerText("label", label);
     kit.registerText("title", title);

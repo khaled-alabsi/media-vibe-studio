@@ -331,6 +331,58 @@ def test_a_gauge_writes_a_space_between_its_number_and_a_word_unit_defect():
                       f"the dial's value text is {value_text_list}")
 
 
+def test_a_tall_gauge_reading_with_a_long_unit_stays_on_one_line_above_the_caption_defect():
+    # Defect: a tall gauge dial reading "30000 C" is wider than the reading's 800 px box at 200 px, so it broke after
+    # the number and its second line stood on the caption. Fix: the reading never breaks and is centred on the hub.
+    spec = {"template": "gauge", "header": "Heat",
+            "web_data": {"kind": "dial", "min": 0, "max": 30000, "unit": "C", "caption": "Heat of a bolt"},
+            "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "set", "targets": [5500]}]},
+                      {"beat": 2, "events": [{"action": "set", "targets": [30000]}]}]}
+    work_dir = Path(tempfile.mkdtemp())
+    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
+    harness.check("the gauge with a long reading renders for the tall scene", isinstance(screen, Path), str(screen))
+    report = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
+    box_dict = {text["id"]: text["box"] for text in report["snapshots"][-1]["texts"] if text["id"] in ("value", "caption")}
+    harness.check("the reading ends above the caption", box_dict["value"][3] <= box_dict["caption"][1],
+                  f"reading box {box_dict['value']}, caption box {box_dict['caption']}")
+
+
+def test_a_tall_chapter_title_of_one_long_word_stands_on_one_line_defect():
+    # Defect: a tall chapter card titled "Thunderstorm" broke the word in two lines ("Thunderstor", "m"): only the card's
+    # height was fitted, and its width was measured before the bold font loaded. Fix: the title waits for the font and is
+    # shrunk until its longest word fits the card's width.
+    spec = {"template": "chapter", "header": "Storm",
+            "web_data": {"label": "Weather", "title": "Thunderstorm", "subtitle": "from warm air to a flash"},
+            "beats": [{"beat": 1, "events": [{"action": "show"}]}, {"beat": 2, "events": [{"action": "show", "targets": ["subtitle"]}]}]}
+    work_dir = Path(tempfile.mkdtemp())
+    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
+    harness.check("the chapter card renders for the tall scene", isinstance(screen, Path), str(screen))
+    report = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
+    title = [text for text in report["snapshots"][-1]["texts"] if text["id"] == "title"][0]
+    line_count = round((title["box"][3] - title["box"][1]) / title["lineHeightPx"])
+    harness.check("the one-word title stands on one line", line_count == 1, f"title box {title['box']}, line height {title['lineHeightPx']}")
+
+
+def test_a_kinetic_text_comma_stays_on_the_word_before_it_defect():
+    # Defect: a phrase "**Erzeugen**, durch das Netz" drew the comma as a word of its own, alone on a line between two
+    # words of the tall scene, where each word has its own line. Fix: punctuation written against a marked word stays on it.
+    template_text = (WEB_TEMPLATES / "kinetic_text.html").read_text(encoding="utf-8")
+    function_text = template_text[template_text.index("function splitPhrase"):template_text.index("D2V.defineTemplate")]
+    script = (f"{function_text}\nconst phrase = process.argv[1];"
+              "console.log(JSON.stringify(splitPhrase(phrase).map((entry) => entry.word)));")
+    words = {}
+    for phrase in ["**Erzeugen**, durch das Netz **leiten**, **nutzen**", "(**a b**) and *c*.", "5*3 is **x**"]:
+        done = subprocess.run(["node", "-e", script, phrase], capture_output=True, text=True, check=True)
+        words[phrase] = json.loads(done.stdout)
+    harness.check("a comma after a marked word is written on that word",
+                  words["**Erzeugen**, durch das Netz **leiten**, **nutzen**"]
+                  == ["Erzeugen,", "durch", "das", "Netz", "leiten,", "nutzen"],
+                  str(words))
+    harness.check("brackets and a full stop stay on the marked words they touch",
+                  words["(**a b**) and *c*."] == ["(a", "b)", "and", "c."], str(words))
+    harness.check("a star inside a plain word is no mark", words["5*3 is **x**"] == ["5*3", "is", "x"], str(words))
+
+
 def test_a_quiz_option_that_starts_with_the_word_a_does_not_read_as_its_letter_written_twice_defect():
     # Defect: a quiz option "A pie chart" in the first place was drawn "A  A pie chart": the option's letter and the
     # option's own first word looked like one letter written twice. Fix: the letter is written "A)", and a letter

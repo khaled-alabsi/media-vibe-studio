@@ -21,7 +21,7 @@ import sys
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
 import export_service
@@ -98,14 +98,25 @@ def find_static_file(url_path: str) -> Path | None:
     relative_path = unquote(url_path).lstrip("/") or "index.html"
     for prefix, root in STATIC_ROOT_DICT.items():
         if relative_path.startswith(f"{prefix}/"):
-            candidate = (root / relative_path[len(prefix) + 1:]).resolve()
-            if candidate.is_relative_to(root.resolve()) and candidate.is_file():
+            candidate = _file_inside(root=root, relative_path=relative_path[len(prefix) + 1:])
+            if candidate:
                 return candidate
-    page_candidate = (repo_paths.PAGE_DIR / relative_path).resolve()
-    if page_candidate.is_relative_to(repo_paths.PAGE_DIR.resolve()) and page_candidate.is_file():
-        return page_candidate
 
-    return None
+    return _file_inside(root=repo_paths.PAGE_DIR, relative_path=relative_path)
+
+
+def _file_inside(root: Path,
+                 relative_path: str) -> Path | None:
+    """Give me the file `relative_path` names below `root`, or None when it is no file or its path climbs out of `root`
+    with `..`. A folder inside `root` that is a link to a folder elsewhere (the downloaded assets shared between two
+    checkouts) is followed: its owner put the link there."""
+
+    parts = PurePosixPath(relative_path).parts
+    if any(part == ".." or ":" in part or "\\" in part for part in parts):   # a drive or a backslash would leave `root` on Windows
+        return None
+    candidate = root.joinpath(*parts)
+
+    return candidate if candidate.is_file() else None
 
 
 class StudioRequestHandler(BaseHTTPRequestHandler):

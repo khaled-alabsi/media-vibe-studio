@@ -30,7 +30,7 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
   const first = {...model.addScene({name: "Heart", folder: "heart", kind: "short", resolution: [1080, 1920], language: "en", face: "kenji",
                                     style: "clean", owner: "ahmed", scenes: [model.buildSceneFromTemplate(CATALOGUE.templates[0], "scene-1", "Opening", [1080, 1920])]},
                                    CATALOGUE.templates[1], 0).project};
-  const page = {callList, project: first, selectedIndex: 0, beatIndex: 0, undoStepList: [], watched: null, jobs: {preview: {status: "idle"}, full: {status: "idle"}}};
+  const page = {callList, refusedScenes: [], project: first, selectedIndex: 0, beatIndex: 0, undoStepList: [], watched: null, jobs: {preview: {status: "idle"}, full: {status: "idle"}}};
   const editor = {
     get project() { return page.project; },
     get selectedIndex() { return page.selectedIndex; },
@@ -55,6 +55,8 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
     createProject: async (name, kind) => { callList.push(`create:${name}:${kind}`); return {...page.project, name, kind, folder: "new-one"}; },
     loadProject: async (folder) => ({...page.project, folder}),
     checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
+    buildPreview: async (scene) => page.refusedScenes.includes(scene.id) ? {timeline: null, timing: null, findings: [{code: "SCHEMA", detail: "stages.1.name: too long"}]}
+                                                                           : {timeline: {}, timing: {}, findings: []},
     startPreview: async (folder, sceneId) => { callList.push(`startPreview:${folder}:${sceneId}`); return {status: "running", done: 0, total: 3}; },
     readPreviewJob: async () => page.jobs.preview,
     startFullVideo: async () => { callList.push("startFull"); return {status: "running"}; },
@@ -258,4 +260,13 @@ test("the videos are started after the project is saved, their progress is read,
   const exported = await call("export_project");
   assert.equal(exported.sceneCount, 2);
   assert.equal(exported.zipAddress, "api/projects/heart/export/download");
+});
+
+test("check_scene reports a scene that d2v's compile checks refuse, never an empty list defect", async () => {
+  // Defect: a cycle whose stage names were longer than 14 characters got an empty list from check_scene ("accepted") and then
+  // failed the fast preview with "cannot be drawn yet". The fix asks the compile checks first, as the live view does.
+  const {page, call} = buildPage();
+  page.refusedScenes.push("scene-1");
+  const answer = await call("check_scene", {scene: 1});
+  assert.deepEqual(answer.findings, [{code: "SCHEMA", detail: "stages.1.name: too long"}]);
 });

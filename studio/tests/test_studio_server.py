@@ -343,3 +343,21 @@ def test_every_setting_is_read_from_the_environment_and_a_flag_wins():
     assert (with_nothing.host, with_nothing.port, with_nothing.base_path) == (studio_server.DEFAULT_HOST,
                                                                            studio_server.DEFAULT_PORT, "/")
     assert with_nothing.users_file is None
+
+
+def test_a_linked_assets_folder_is_served_and_a_climbing_path_is_not_defect(tmp_path, monkeypatch):
+    # Defect: the live view's Inter font answered 404 when `assets/downloaded` is a link to a folder outside `assets/` (one set of
+    # downloaded assets shared by two checkouts), so the page fell back to another font. The fix follows a link inside a served
+    # folder and still refuses a `..` path, an encoded one included.
+    assets_root = tmp_path / "assets"
+    shared = tmp_path / "shared-downloads" / "fonts"
+    shared.mkdir(parents=True)
+    (shared / "Inter-Bold.ttf").write_bytes(b"font")
+    assets_root.mkdir()
+    (assets_root / "downloaded").symlink_to(tmp_path / "shared-downloads", target_is_directory=True)
+    (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
+    monkeypatch.setattr(studio_server, "STATIC_ROOT_DICT", {"media-vibe-studio/assets": assets_root})
+
+    assert studio_server.find_static_file("/media-vibe-studio/assets/downloaded/fonts/Inter-Bold.ttf") == assets_root / "downloaded/fonts/Inter-Bold.ttf"
+    assert studio_server.find_static_file("/media-vibe-studio/assets/../secret.txt") is None
+    assert studio_server.find_static_file("/media-vibe-studio/assets/%2e%2e/secret.txt") is None

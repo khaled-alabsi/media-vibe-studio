@@ -121,10 +121,23 @@ def _search(query: str) -> list[dict]:
     params = urllib.parse.urlencode({"q": query, "license_type": LICENSE_TYPES, "page_size": PAGE_SIZE})
     result_list = json.loads(_fetch_bytes(f"{SEARCH_URL}?{params}").decode("utf-8")).get("results") or []
     for result in result_list:
-        version = result.get("license_version") or ""
-        result["license_name"] = f"CC {str(result.get('license', '')).upper()} {version}".strip()
+        result["license_name"] = _name_licence(code=str(result.get("license", "")),
+                                               version=str(result.get("license_version") or ""))
 
     return result_list
+
+
+def _name_licence(code: str,
+                  version: str) -> str:
+    """Give me how a credit line writes Openverse's licence `code`: `by-sa` 2.0 is "CC BY-SA 2.0", `cc0` is "CC0 1.0",
+    and the public domain mark is "Public domain"."""
+
+    if code.lower() == "pdm":
+        return "Public domain"
+    upper_code = code.upper()
+    name = upper_code if upper_code.startswith("CC") else f"CC {upper_code}"
+
+    return f"{name} {version}".strip()
 
 
 def _split_words(text: str) -> list[str]:

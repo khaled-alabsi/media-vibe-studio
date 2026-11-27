@@ -7,8 +7,9 @@
 <style>
   .gauge-value {
     position: absolute;
-    left: calc(var(--frame-w, 1920px) / 2 - 400px);   /* centred under the hub, in a tall frame too */
-    width: 800px;
+    left: calc(var(--frame-w, 1920px) / 2);   /* centred under the hub, in a tall frame too */
+    transform: translateX(-50%);
+    white-space: nowrap;                      /* a long reading ("30000 C" at 200 px) stays on one line, never on the caption */
     text-align: center;
     font-size: calc(96px * var(--text-scale, 1));
     font-weight: 700;

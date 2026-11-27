@@ -360,3 +360,14 @@ def test_a_second_skill_mode_run_uses_its_own_request_folder_when_one_is_set():
                              text=True)
     harness.check("the run's request folder is the one the variable names", printed.stdout.strip() == str(own_dir),
                   printed.stdout + printed.stderr)
+
+
+def test_the_skill_names_the_variable_that_sets_a_runs_request_folder_defect():
+    # Defect: the skill told an agent to start a second skill-mode run with `D2V_HARNESS_DIR`, but the program reads
+    # `MVS_HARNESS_DIR`; the run ignored it and wrote its request over the first run's. Fix: the skill names the
+    # variable the program reads, and no other.
+    skill_text = (config.PLAYBOOK_ROOT / "skill" / "media-vibe-studio" / "SKILL.md").read_text(encoding="utf-8")
+    harness.check("the skill names the variable the program reads", config.HARNESS_DIR_ENV_VAR in skill_text,
+                  f"{config.HARNESS_DIR_ENV_VAR} is not in the skill")
+    harness.check("the skill names no variable the program ignores", "D2V_HARNESS_DIR" not in skill_text,
+                  "D2V_HARNESS_DIR is still in the skill")

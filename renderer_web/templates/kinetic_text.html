@@ -55,16 +55,25 @@
   const TALL_MAX_COLUMN_WORD_PX = 180;  // a plain word's size at most when each word has its own line
   const TALL_COLUMN_STEP_PX = 4;
 
+  // A comma or full stop written right against a marked word ("**copied**,") stays on that word: it was split off into
+  // a word of its own, which a tall frame (one word to a line) drew alone on a line.
   function splitPhrase(text) {
     const wordList = [];
-    const pattern = /\*\*(.+?)\*\*|\*(.+?)\*|(\S+)/g;
+    // a marked word may carry opening brackets and quotes before it and closing ones and punctuation after it
+    const pattern = /([(["'„“«]*)\*\*(.+?)\*\*([.,;:!?)\]"'”»…]*)|([(["'„“«]*)\*(.+?)\*([.,;:!?)\]"'”»…]*)|(\S+)/g;
+    const pushMarked = (before, inner, after, weight) => {
+      const wordsInside = inner.split(/\s+/);
+      wordsInside[0] = before + wordsInside[0];
+      wordsInside[wordsInside.length - 1] += after;
+      wordsInside.forEach((word) => wordList.push({word, weight}));
+    };
     for (const match of text.matchAll(pattern)) {
-      if (match[1]) {
-        match[1].split(/\s+/).forEach((word) => wordList.push({word, weight: "strong"}));
-      } else if (match[2]) {
-        match[2].split(/\s+/).forEach((word) => wordList.push({word, weight: "soft"}));
+      if (match[2]) {
+        pushMarked(match[1], match[2], match[3], "strong");
+      } else if (match[5]) {
+        pushMarked(match[4], match[5], match[6], "soft");
       } else {
-        wordList.push({word: match[3], weight: "plain"});
+        wordList.push({word: match[7], weight: "plain"});
       }
     }
 

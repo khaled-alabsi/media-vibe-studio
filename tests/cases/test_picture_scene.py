@@ -211,6 +211,20 @@ def test_a_place_commons_does_not_hold_is_searched_on_openverse():
                   str(picture))
 
 
+def test_a_public_domain_photo_credit_does_not_write_cc_twice_defect():
+    # Defect: a CC0 photo was credited "Photo: unknown, CC CC0 1.0", the licence code with "CC " put in front again.
+    # Fix: CC0 reads "CC0 1.0" and the public domain mark reads "Public domain"; "by-sa" still reads "CC BY-SA 2.0".
+    results = [{"url": PHOTO_URL, "title": "Sourdough loaf", "creator": "", "license": "cc0", "license_version": "1.0"},
+               {"url": SMALL_URL, "title": "Old loaf", "creator": "", "license": "pdm", "license_version": "1.0"}]
+    _use_fake(results=results)
+    found = image_search_service._search("sourdough loaf")
+    harness.check("a cc0 photo is credited CC0 1.0", found[0]["license_name"] == "CC0 1.0", found[0]["license_name"])
+    harness.check("a public domain mark is credited Public domain", found[1]["license_name"] == "Public domain",
+                  found[1]["license_name"])
+    harness.check("a share-alike licence still reads CC BY-SA 2.0",
+                  image_search_service._name_licence(code="by-sa", version="2.0") == "CC BY-SA 2.0")
+
+
 def test_a_cut_out_object_is_searched_on_commons_only_when_named_defect():
     # Defect: "Halloren chocolate factory Halle" was asked of Openverse alone and brought another town's old building;
     # Commons files photos under a named thing's own name, so a query holding a name asks Commons first

@@ -33,8 +33,8 @@ the parent applies; where this file would contradict it, this file is wrong.
   subagents, judge the stills yourself after opening every image file.
 - **Give your run its own request folder, so it never waits for another agent's run.** Before you start a run or a
   `--draft` with the `harness` profile, run `pgrep -fl "profile harness"`. Every skill-mode run reads and writes
-  `.harness/request.md` unless `D2V_HARNESS_DIR` names another folder, so when one runs, start yours with
-  `D2V_HARNESS_DIR=$PWD/.harness-<your task>` and give every `mvs answer` the same variable. Never wait for the
+  `.harness/request.md` unless `MVS_HARNESS_DIR` names another folder, so when one runs, start yours with
+  `MVS_HARNESS_DIR=$PWD/.harness-<your task>` and give every `mvs answer` the same variable. Never wait for the
   other run to end. **Why:** a draft started beside another session's skill-mode run wrote its planner request over
   that run's scene request; the next session waited for that run to end, and the owner: "you have your own worker,
   why are you waiting for someone else?"
