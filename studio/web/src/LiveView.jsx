@@ -1,0 +1,430 @@
+// The live view, the stage in the middle: the tool's own page shows the scene at the chosen beat, at the video's real size
+// scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
+// for it. Under the stage: the words of the beat, Play and Play all with the time, and the timeline of the whole project.
+import {useEffect, useRef, useState} from "react";
+import {Button, Text, UnstyledButton} from "@mantine/core";
+import {addBasePath, findBasePath} from "./base_path.js";
+import {BEAT_GAP_SECONDS} from "./project_model.js";
+import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
+import {findMissingTargets, sayMissingTarget} from "./target_check.js";
+import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
+import {findFaceUrl} from "./MakerParts.jsx";
+import {setPlayhead, usePlayhead} from "./playhead.js";
+import {listTextsAt} from "./stage_text.js";
+import {Timeline} from "./Timeline.jsx";
+import {buildTimeline, sayPlayTime} from "./timeline_model.js";
+
+const AVATAR_SHARE = {small: 0.22, large: 0.5};   // the avatar's width as a share of the frame's shorter side
+const AVATAR_MARGIN_SHARE = 0.03;                  // its distance from the frame's edge, as a share of the same side
+const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+const PAGE_READY_LIMIT_MS = 10000;                 // a template page that has not defined D2V by then is broken
+const PAGE_READY_STEP_MS = 50;                     // how often the page is asked whether D2V is there yet
+const STAGE_PAD_PX = 14;                           // the stage's space round the picture
+const DRAG_START_PX = 6;                           // a press that moves less than this is a click
+const SWIPE_PX = 60;                               // a sideways swipe on the stage this long changes the scene
+const SIZE_HANDLE_PX = 30;                         // the avatar's size handle on screen
+const AVATAR_GROW_RATIO = 1.5;                     // dragging the size handle out to 1.5 times the circle's radius makes it large
+const AVATAR_SHRINK_RATIO = 0.75;                  // and in to three quarters of it makes it small
+
+// Give me the avatar's circle in frame pixels: {left, top, size}, or null for none. A face is always round, so its
+// width and height are one size.
+export function placeAvatar(avatar, resolution) {
+  if (!avatar || avatar.shape === "none") {
+    return null;
+  }
+  const [frameWidth, frameHeight] = resolution;
+  const side = Math.min(frameWidth, frameHeight);
+  const size = Math.round(side * (AVATAR_SHARE[avatar.size] || AVATAR_SHARE.small));
+  const margin = Math.round(side * AVATAR_MARGIN_SHARE);
+  if (avatar.size === "large") {
+    return {left: Math.round((frameWidth - size) / 2), top: frameHeight - size - margin * 3, size};
+  }
+  const isRight = (avatar.corner || "top-right").endsWith("right");
+  const isBottom = (avatar.corner || "top-right").startsWith("bottom");
+  return {left: isRight ? frameWidth - size - margin : margin, top: isBottom ? frameHeight - size - margin : margin, size};
+}
+
+// Give me the second to show a beat at: its end, when everything its actions do has happened.
+export function findBeatSecond(timing, beatIndex) {
+  const beat = timing && timing.beats[beatIndex];
+  return beat ? beat.end : 0;
+}
+
+function waitForPageKit(frameWindow) {
+  return new Promise((resolve, reject) => {
+    const startedAt = Date.now();
+    const ask = () => {
+      if (frameWindow.D2V && frameWindow.D2V.loadScene) {
+        resolve(frameWindow.D2V);
+      } else if (Date.now() - startedAt > PAGE_READY_LIMIT_MS) {
+        reject(new Error("the tool's page did not load"));
+      } else {
+        setTimeout(ask, PAGE_READY_STEP_MS);
+      }
+    };
+    ask();
+  });
+}
+
+// Give me the corner of the frame a point falls in, from its place in the frame's box on the screen.
+export function findDropCorner(frameRect, clientX, clientY) {
+  const isRight = clientX > frameRect.left + frameRect.width / 2;
+  const isBottom = clientY > frameRect.top + frameRect.height / 2;
+  return `${isBottom ? "bottom" : "top"}-${isRight ? "right" : "left"}`;
+}
+
+// The time beside Play: the playhead's place in the whole video, "0:07 / 0:21". It reads the playhead itself, so a frame of play redraws it alone.
+function PlayTime({timeline, sceneIndex}) {
+  const second = usePlayhead();
+  const scene = timeline.sceneList[sceneIndex];
+  return <Text className="play-time" size="sm" aria-label="Time in the video">{sayPlayTime((scene ? scene.start : 0) + Math.min(second, scene ? scene.seconds : 0), timeline.total)}</Text>;
+}
+
+// `pageProblem` is what the tool's page could not draw, as {detail, raw} (see sayPageProblem; empty when it drew the scene);
+// the editor keeps it so the scene's Problems list shows it too, and `onPageProblem(message)` hands it the page's own words.
+// `entry` is the scene's tool: its form's words say what is wrong with the content while the scene cannot be built.
+// `playToken` is "" while nothing plays all scenes in a row; a new token (one for each scene of the row) starts this scene's play when it is drawn.
+export function LiveView({project, scene, entry, preview, isBuilding, beatIndex, onBeatIndex, component, onComponent,
+                          onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
+                          onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
+                          onEditWords, onEditText, isExample, onMoveScene}) {
+  const boxRef = useRef(null);
+  const frameRef = useRef(null);
+  const kitRef = useRef(null);
+  const playRef = useRef(null);
+  const drawnFrameRef = useRef(null);     // the iframe that holds a drawn scene: {reactKey, template}; it stays while the next build loads beside it
+  const playedTokenRef = useRef("");
+  const touchRef = useRef(null);
+  const dragRef = useRef(null);
+  const isDraggedRef = useRef(false);
+  const [scale, setScale] = useState(0.2);
+  const [loadedKey, setLoadedKey] = useState("");
+  const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
+  const [lastBuilt, setLastBuilt] = useState(null);    // the newest build d2v made, drawn or not
+  const [failedKey, setFailedKey] = useState("");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [dragPoint, setDragPoint] = useState(null);      // the avatar being dragged: {left, top} in frame pixels
+  const [redrawCount, setRedrawCount] = useState(0);     // the tool's page is made again when the view is first shown after it was drawn hidden
+  const [isDrawnHidden, setIsDrawnHidden] = useState(false);   // the page was drawn while the view had no width: it is not drawn at size until it is made again
+  const wasDrawnHiddenRef = useRef(false);
+  const [frameWidth, frameHeight] = project.resolution;
+  // The picture shown is the scene's newest build; while the scene cannot be built, or the tool's page cannot draw its build,
+  // it is the last build the page drew, of the same tool, dimmed; with none, the newest build stays, as far as the page drew it.
+  const builtNow = preview && preview.timeline
+    ? {timeline: preview.timeline, timing: preview.timing, style: preview.style, template: scene.template, key: JSON.stringify(preview.timeline)}
+    : null;
+  if (builtNow && (!lastBuilt || lastBuilt.key !== builtNow.key)) {
+    setLastBuilt(builtNow);
+  }
+  const isPageFailed = Boolean(builtNow) && builtNow.key === failedKey;
+  const sameTool = (build) => (build && build.template === scene.template ? build : null);
+  const shown = builtNow && !isPageFailed ? builtNow : (sameTool(lastGood) || sameTool(lastBuilt));
+  const timeline = shown && shown.timeline;
+  const timing = shown && shown.timing;
+  const pageKey = shown ? shown.key : "";
+  const reactKey = `${pageKey}#${redrawCount}`;
+
+  // 1. The frame scales to the space it has, on a phone and on a desktop. On a phone the view is hidden while another panel shows, and a tool's
+  // page drawn then measures its texts in a box with no width; when the view is first shown after such a drawing, the page is made again.
+  useEffect(() => {
+    const box = boxRef.current;
+    const fit = () => {
+      setScale(Math.max(0.01, Math.min((box.clientWidth - 2 * STAGE_PAD_PX) / frameWidth, (box.clientHeight - 2 * STAGE_PAD_PX) / frameHeight)));
+      if (box.clientWidth > 0 && wasDrawnHiddenRef.current) {
+        wasDrawnHiddenRef.current = false;
+        setRedrawCount((count) => count + 1);
+      }
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    fit();
+    return () => observer.disconnect();
+  }, [frameWidth, frameHeight]);
+
+  // 2. A new timeline loads a fresh page of the tool, beside the one that is shown; when it has drawn the scene, it takes its place.
+  const onFrameLoad = async () => {
+    const isNewest = builtNow !== null && shown.key === builtNow.key;        // the picture kept after a failure is not the newest build
+    if (isNewest) {
+      onPageProblem("");
+    }
+    try {
+      const kit = await waitForPageKit(frameRef.current.contentWindow);
+      const isHidden = boxRef.current.clientWidth === 0;
+      wasDrawnHiddenRef.current = isHidden;
+      await kit.loadScene(addBasePath(timeline, findBasePath(document.baseURI)), shown.style);
+      kitRef.current = kit;
+      kit.seek(findBeatSecond(timing, beatIndex));
+      drawnFrameRef.current = {reactKey, template: timeline.template};
+      setIsDrawnHidden(isHidden);
+      setLastGood(shown);
+      setLoadedKey(pageKey);
+      if (isNewest) {
+        setFailedKey("");
+      }
+    } catch (error) {
+      if (isNewest) {
+        setFailedKey(pageKey);
+        onPageProblem(error.message);
+      }
+    }
+  };
+
+  // 2b. The newest build is the one the page already drew (the content was put back after a failure, so the frame does not
+  // reload): the page's error is out of date and goes.
+  const isDrawnNewest = builtNow !== null && !isPageFailed && shown.key === builtNow.key && loadedKey === pageKey;
+  useEffect(() => {
+    if (pageProblem && isDrawnNewest) {
+      onPageProblem("");
+    }
+  }, [pageProblem, isDrawnNewest]);
+
+  // 3. Another beat chosen: the page seeks to it, and the playhead stands at its end.
+  useEffect(() => {
+    if (kitRef.current && loadedKey === pageKey && !isPlaying) {
+      kitRef.current.seek(findBeatSecond(timing, beatIndex));
+    }
+  }, [beatIndex, loadedKey]);
+  useEffect(() => {
+    if (!isPlaying) {
+      setPlayhead(findBeatSecond(timing, beatIndex));
+    }
+  }, [beatIndex, pageKey, isPlaying]);
+
+  // 4. Play runs the scene with the beats' timing, from the start; at its end a play of all scenes goes on to the next.
+  const play = () => {
+    if (!kitRef.current || !timeline) {
+      return;
+    }
+    const startedAt = performance.now();
+    setIsPlaying(true);
+    const step = () => {
+      const second = (performance.now() - startedAt) / 1000;
+      kitRef.current.seek(Math.min(second, timeline.duration));
+      setPlayhead(Math.min(second, timeline.duration));
+      const beatNow = timing.beats.findIndex((beat) => second <= beat.end + BEAT_GAP_SECONDS);
+      if (beatNow >= 0 && beatNow !== beatIndex) {
+        onBeatIndex(beatNow);
+      }
+      if (second < timeline.duration) {
+        playRef.current = requestAnimationFrame(step);
+      } else {
+        setIsPlaying(false);
+        onSceneEnded();
+      }
+    };
+    playRef.current = requestAnimationFrame(step);
+  };
+  const stop = () => {
+    cancelAnimationFrame(playRef.current);
+    setIsPlaying(false);
+    onStopPlay();
+  };
+  useEffect(() => () => cancelAnimationFrame(playRef.current), []);
+  const pageState = isPageFailed ? "failed" : (timeline && loadedKey === pageKey && !isDrawnHidden ? "drawn" : "loading");
+  useEffect(() => {      // a play of all scenes in a row starts each scene once its page has drawn it
+    if (playToken && playedTokenRef.current !== playToken && pageState === "drawn") {
+      playedTokenRef.current = playToken;
+      play();
+    }
+  }, [playToken, pageState]);
+
+  // 5. A component dropped on the scene: its kind, and for the avatar the corner it was dropped in.
+  const onDragOver = (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+  };
+  const onDrop = (event) => {
+    event.preventDefault();
+    const dropped = readComponent(event.dataTransfer.getData(DRAG_TYPE));
+    if (dropped) {
+      const frameRect = event.currentTarget.querySelector(".frame").getBoundingClientRect();
+      onDropComponent(dropped, findDropCorner(frameRect, event.clientX, event.clientY));
+    }
+  };
+
+  // 6. The avatar dragged to one of the four corners; its size handle dragged out or in makes it large or small.
+  const readFramePoint = (event) => {
+    const frameRect = boxRef.current.querySelector(".frame").getBoundingClientRect();
+    return {frameRect, left: (event.clientX - frameRect.left) / scale, top: (event.clientY - frameRect.top) / scale};
+  };
+  const onAvatarDown = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {x: event.clientX, y: event.clientY, isMoving: false};
+  };
+  const onAvatarMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag) {
+      return;
+    }
+    if (!drag.isMoving && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START_PX) {
+      return;
+    }
+    drag.isMoving = true;
+    const point = readFramePoint(event);
+    setDragPoint({left: point.left - avatarBox.size / 2, top: point.top - avatarBox.size / 2, corner: findDropCorner(point.frameRect, event.clientX, event.clientY)});
+  };
+  const onAvatarUp = (event) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (drag && drag.isMoving) {
+      isDraggedRef.current = true;
+      onAvatarChange({corner: findDropCorner(readFramePoint(event).frameRect, event.clientX, event.clientY), size: "small"});
+    }
+    setDragPoint(null);
+  };
+  const onAvatarClick = () => {
+    if (isDraggedRef.current) {
+      isDraggedRef.current = false;
+      return;
+    }
+    onComponent("avatar");
+  };
+  const onHandleDown = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {isResizing: true};
+  };
+  const onHandleUp = (event) => {
+    if (!dragRef.current || !dragRef.current.isResizing) {
+      return;
+    }
+    dragRef.current = null;
+    const point = readFramePoint(event);
+    const reach = Math.hypot(point.left - (avatarBox.left + avatarBox.size / 2), point.top - (avatarBox.top + avatarBox.size / 2)) / (avatarBox.size / 2);
+    if (scene.avatar.size !== "large" && reach >= AVATAR_GROW_RATIO) {
+      onAvatarChange({size: "large"});
+    } else if (scene.avatar.size === "large" && reach <= AVATAR_SHRINK_RATIO) {
+      onAvatarChange({size: "small"});
+    }
+  };
+  const onHandleKey = (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onAvatarChange({size: scene.avatar.size === "large" ? "small" : "large"});
+    }
+  };
+
+  // 6b. A click on the drawing opens its part of the details; the texts of the tool's page under the click go with it, so the box that holds
+  // one of them gets the cursor (the page is drawn at the frame's size and scaled, so the click is turned into the frame's own pixels).
+  const onToolLayerClick = (event) => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const point = pageDocument ? readFramePoint(event) : null;
+    onEditText(point ? listTextsAt(pageDocument, point.left, point.top) : []);
+  };
+
+  // 7. A sideways swipe on the stage changes the scene (on a phone, where the scene list is another tab).
+  const onTouchStart = (event) => {
+    const touch = event.touches[0];
+    touchRef.current = {x: touch.clientX, y: touch.clientY};
+  };
+  const onTouchEnd = (event) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start || dragRef.current) {
+      return;
+    }
+    const touch = event.changedTouches[0];
+    if (Math.abs(touch.clientX - start.x) >= SWIPE_PX && Math.abs(touch.clientY - start.y) < SWIPE_PX) {
+      onStepScene(touch.clientX < start.x ? 1 : -1);
+    }
+  };
+
+  const avatarBox = placeAvatar(scene.avatar, project.resolution);
+  const firstFinding = preview && !preview.timeline && preview.findings[0];
+  const problemText = firstFinding ? ((entry && sayFormProblem(entry, scene.data, firstFinding, scene.beats)) || sayCheckerSentence(entry, firstFinding)) : "";
+  // The tool's page that cannot draw an action's typed target says so in its own words ("object: 'x' in layer_stack ..."): when the form finds
+  // that the action names a value the content does not hold, the live view says it by the action and its beat, as the Problems list does.
+  const firstMissing = pageProblem && entry ? findMissingTargets(entry, scene)[0] : undefined;
+  const pageProblemText = firstMissing ? sayMissingTarget(firstMissing).headline : pageProblem && pageProblem.detail;
+  const beatCount = scene.beats.length;
+  const beatWords = (scene.beats[beatIndex] || {}).words;
+  const avatarClass = component === "avatar" ? "avatar chosen" : "avatar";
+  const wholeTimeline = buildTimeline(project, timingList);
+  const drawnFrame = drawnFrameRef.current;
+  const isOldShown = Boolean(drawnFrame) && drawnFrame.reactKey !== reactKey && loadedKey !== pageKey && Boolean(timeline);
+  // One list with keys, never two places in the markup: the page that holds the drawn scene keeps its place in the document while the next build
+  // loads beside it, and a page moved to another place would load again and show nothing.
+  const pageFrames = [];
+  if (isOldShown) {
+    pageFrames.push(<iframe key={drawnFrame.reactKey} title="Previous scene page" aria-hidden="true" tabIndex={-1} className="frame-old"
+                            src={`media-vibe-studio/renderer_web/templates/${drawnFrame.template}.html`} width={frameWidth} height={frameHeight} />);
+  }
+  if (timeline) {
+    pageFrames.push(<iframe key={reactKey} ref={frameRef} title="Scene page" onLoad={onFrameLoad}
+                            className={loadedKey === pageKey ? "frame-page" : "frame-page loading"}
+                            src={`media-vibe-studio/renderer_web/templates/${timeline.template}.html`} width={frameWidth} height={frameHeight} />);
+  }
+  const isDragging = dragPoint !== null;
+  const shownAvatar = avatarBox && isDragging ? {...avatarBox, left: dragPoint.left, top: dragPoint.top} : avatarBox;
+  const handleSize = shownAvatar ? Math.min(SIZE_HANDLE_PX / scale, shownAvatar.size * 0.35) : 0;   // on a small face the handle stays in its corner and never covers the face's middle
+  const lastSceneIndex = project.scenes.length - 1;
+  return (
+    <section className="live-view" aria-label="Live view">
+      <div className="frame-box stage" ref={boxRef} onDragOver={onDragOver} onDrop={onDrop} data-testid="drop-area"
+           onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className={firstFinding || isPageFailed ? "frame dimmed" : "frame"} data-testid="frame" data-page-state={pageState}
+             style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
+          {pageFrames}
+          <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
+                  aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} />
+          {isDragging && AVATAR_CORNERS.map((corner) => {
+            const spot = placeAvatar({...scene.avatar, corner, size: "small"}, project.resolution);
+            return <span key={corner} className={corner === dragPoint.corner ? "corner-target near" : "corner-target"} data-corner={corner}
+                         aria-hidden="true" style={{left: spot.left, top: spot.top, width: spot.size, height: spot.size}} />;
+          })}
+          {shownAvatar && (
+            <div className={isDragging ? "avatar-wrap dragging" : "avatar-wrap"} data-testid="avatar-box"
+                 style={{left: shownAvatar.left, top: shownAvatar.top, width: shownAvatar.size, height: shownAvatar.size}}>
+              <button type="button" aria-label="The avatar" data-testid="avatar" className={avatarClass}
+                      title="Drag the face to a corner" onPointerDown={onAvatarDown} onPointerMove={onAvatarMove}
+                      onPointerUp={onAvatarUp} onPointerCancel={() => { dragRef.current = null; setDragPoint(null); }}
+                      onClick={onAvatarClick}
+                      style={{backgroundImage: `url(${findFaceUrl(project, scene.avatar.face || project.face)})`}} />
+              <button type="button" className="avatar-size-handle" data-testid="avatar-size-handle" aria-label="Make the face larger or smaller"
+                      title="Drag out for large, in for small" onPointerDown={onHandleDown} onPointerUp={onHandleUp}
+                      onKeyDown={onHandleKey}
+                      style={{width: handleSize, height: handleSize, borderWidth: 2 / scale}} />
+            </div>
+          )}
+        </div>
+        <span className="stage-hint" aria-hidden="true">Edit the drawing</span>
+        {isExample && <p className="example-note">Example: replace with your own</p>}
+        <div className="frame-notes">
+          {(isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
+          {firstFinding && <p className="frame-note" role="alert">Cannot show this scene yet: {problemText}</p>}
+          {pageProblem && <p className="frame-note" role="alert">{pageProblemText}</p>}
+        </div>
+        {watchVideo && (
+          <div className="stage-video" data-testid="stage-video">
+            <video src={watchVideo} controls autoPlay playsInline />
+            <Button className="stage-video-close" size="compact-md" variant="default" onClick={onCloseVideo}>Back to editing</Button>
+          </div>
+        )}
+      </div>
+      <div className="scene-nav" role="group" aria-label="Scenes">
+        <Button className="scene-nav-step" variant="default" aria-label="Previous scene" disabled={sceneIndex === 0}
+                onClick={() => onStepScene(-1)}>‹</Button>
+        <Text className="scene-nav-count" size="sm">Scene {sceneIndex + 1} of {lastSceneIndex + 1}</Text>
+        <Button className="scene-nav-step" variant="default" aria-label="Next scene" disabled={sceneIndex === lastSceneIndex}
+                onClick={() => onStepScene(1)}>›</Button>
+        <Button className="scene-nav-add" variant="light" aria-label="Add a part or a scene" onClick={onOpenAdd}>+</Button>
+      </div>
+      <UnstyledButton className={component === "words" ? "words-strip chosen" : "words-strip"}
+                      aria-label="The words of this beat" onClick={() => onEditWords(beatIndex)}>
+        {beatWords || <Text span c="dimmed">No words yet: tap to write what the voice says</Text>}
+      </UnstyledButton>
+      <div className="beat-bar">
+        <Button size="compact-md" variant="default" onClick={isPlaying ? stop : play} disabled={!timeline}>
+          {isPlaying ? "Stop" : "Play"}
+        </Button>
+        <Button size="compact-md" variant={isPlayingAll ? "filled" : "default"} onClick={isPlayingAll ? stop : onPlayAll} disabled={!timeline}>
+          {isPlayingAll ? "Stop all" : "Play all"}
+        </Button>
+        <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />
+        <Text className="beat-count" size="sm">Beat {beatIndex + 1} of {beatCount}</Text>
+      </div>
+      <Timeline project={project} timeline={wholeTimeline} selectedIndex={sceneIndex} beatIndex={beatIndex} isPlaying={isPlaying}
+                onSeek={(sceneNumber, beatNumber) => { if (isPlaying) { stop(); } onSeek(sceneNumber, beatNumber); }}
+                onMoveScene={onMoveScene} />
+    </section>
+  );
+}

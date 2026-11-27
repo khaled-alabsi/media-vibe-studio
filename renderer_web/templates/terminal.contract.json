@@ -1,0 +1,41 @@
+{
+  "template": "terminal",
+  "hint": "A terminal session: a command typed letter by letter, then what it prints",
+  "use_for": "a terminal session: a command typed letter by letter, then what it prints",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["lines"],
+    "properties": {
+      "title": {"title": "Title of the window", "type": "string", "maxLength": 40},
+      "prompt": {"title": "Sign before a command", "type": "string", "maxLength": 4},
+      "lines": {
+        "title": "Lines on the screen",
+        "type": "array", "minItems": 1, "maxItems": 10, "shown_text": "text",
+        "hint": "A line shows in the picture once an action under Actions on each beat names it",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "kind", "text"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "kind": {"title": "Command, output or error", "enum": ["command", "output", "error"]},
+            "text": {"title": "Text of the line", "type": "string", "minLength": 1, "maxLength": 60}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"line": "lines[].id"},
+  "actions": {
+    "type": {"targets": "line ids", "ordered_targets": true, "does": "the named lines play in the order named: a command is typed over the beat; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)",
+             "event_fields": {"seconds": {"title": "How long a line takes", "type": "number", "minimum": 0.1, "maximum": 5},
+                              "step": {"title": "Pause after a line", "type": "number", "minimum": 0, "maximum": 2}}},
+    "highlight": {"targets": "line ids", "does": "marks the named lines with an accent band; the ones marked before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
+  },
+  "example": {
+    "data": {"title": "bash — my-site", "prompt": "$",
+             "lines": [{"id": "c1", "kind": "command", "text": "git status"},
+                       {"id": "o1", "kind": "output", "text": "modified:   index.html"}]},
+    "events": [{"beat": 1, "action": "type", "targets": ["c1", "o1"]}, {"beat": 2, "action": "highlight", "targets": ["o1"]}]
+  }
+}

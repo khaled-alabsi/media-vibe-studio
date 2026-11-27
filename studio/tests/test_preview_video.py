@@ -1,0 +1,180 @@
+"""Feature: way B, the fast preview: Kokoro's voice, the scenes drawn small, no avatar, joined into one MP4 with the
+real timing of the voice; unchanged scenes and sentences come from the cache."""
+
+import json
+import subprocess
+
+import numpy as np
+import pytest
+
+import preview_video_service
+import project_store
+from studio_errors import StudioRequestError
+from test_export import _make_two_scene_project
+
+RATE = preview_video_service.OUTPUT_SAMPLE_RATE
+GAPS = (0.5, 1.0, 0.25)                                       # between beats, after a question, at the scene's end
+
+
+@pytest.fixture(autouse=True)
+def _no_old_jobs():
+    preview_video_service.JOB_DICT.clear()
+    preview_video_service.THREAD_DICT.clear()
+
+
+def _fake_speak(text: str,
+                mood: str) -> tuple[np.ndarray, int]:
+    """One second of sound per word, at Kokoro's rate."""
+
+    return np.full(len(text.split()) * RATE, 0.1, dtype=np.float32), RATE
+
+
+def test_each_beats_time_comes_from_its_sound_with_the_pauses_between():
+    scene = {"id": "s", "beats": [{"words": "One two three."}, {"words": "Is it four?"}, {"words": "Five six."},
+                                  {"words": ""}]}
+
+    track, timing = preview_video_service.speak_scene(scene=scene, speak=_fake_speak, gap_seconds=GAPS)
+
+    beat_list = timing["beats"]
+    assert [(beat["start"], beat["end"]) for beat in beat_list] == [(0.0, 3.0), (3.5, 6.5), (7.5, 9.5), (10.0, 12.0)]
+    assert timing["duration"] == 12.25 and len(track) == 12.25 * RATE        # the empty beat holds 2 s, then the tail
+
+
+def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
+    def piper_like(text, mood):
+        return np.full(22050, 0.1, dtype=np.float32), 22050                 # one second at 22.05 kHz
+
+    track, timing = preview_video_service.speak_scene(scene={"id": "s", "beats": [{"words": "Hallo"}]},
+                                                      speak=piper_like, gap_seconds=GAPS)
+
+    assert timing["beats"][0]["end"] == pytest.approx(1.0, abs=0.001)
+    assert abs(len(track) - 1.25 * RATE) < 3
+
+
+def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, monkeypatch):
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    project["scenes"][1]["title"] = "x" * 60
+
+    class FakeSpeaker:
+        def __init__(self, cache_dir, language):
+            pass
+
+        speak = staticmethod(_fake_speak)
+        read_gaps = staticmethod(lambda: GAPS)
+
+    monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
+
+    with pytest.raises(StudioRequestError) as error:
+        preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+
+    assert "scene 2" in str(error.value) and "60 characters" in str(error.value)
+
+
+def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    drawn_list = []
+
+    class FakeSpeaker:
+        def __init__(self, cache_dir, language):
+            pass
+
+        speak = staticmethod(_fake_speak)
+        read_gaps = staticmethod(lambda: GAPS)
+
+    def fake_render(timeline, style, clip_path, work_dir):
+        drawn_list.append(timeline["scene"])
+        clip_path.write_bytes(b"clip")
+
+    monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
+    monkeypatch.setattr(preview_video_service, "_render_clip", fake_render)
+    monkeypatch.setattr(preview_video_service, "_join", lambda **kwargs: kwargs["video_path"].write_bytes(b"mp4"))
+
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+    assert sorted(drawn_list) == ["scene-1", "scene-2"]
+    drawn_list.clear()
+    project["scenes"][1]["beats"][0]["words"] = "A different first sentence for the pie."
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+
+    assert drawn_list == ["scene-2"]               # scene 1 came from the cache; only the changed scene was drawn
+
+
+def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_defect(tmp_path, monkeypatch):
+    # Defect: making the fast preview of a project again with nothing changed stopped with "No such file or directory:
+    # .../preview/work/clips.txt", because no scene was drawn and so the folder the clips are listed in was never made.
+    # Fix: joining the clips makes that folder itself.
+    project = _make_two_scene_project(projects_dir=tmp_path)
+
+    class FakeSpeaker:
+        def __init__(self, cache_dir, language):
+            pass
+
+        speak = staticmethod(_fake_speak)
+        read_gaps = staticmethod(lambda: GAPS)
+
+    monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+    video = tmp_path / project["folder"] / "preview" / "preview.mp4"
+    video.unlink()
+
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+
+    assert video.is_file() and video.stat().st_size > 0
+
+
+def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, monkeypatch):
+    # Defect: after a tool's page was fixed, making the preview again showed the old picture, because a scene drawn
+    # before came from the cache whatever had changed in the page.
+    # Fix: a clip is cached under a fingerprint of its tool's page and of the kit, so a changed page draws it again.
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    page_dir = tmp_path / "templates"
+    (tmp_path / "kit").mkdir()
+    page_dir.mkdir()
+    (page_dir / "pie.html").write_text("page one", encoding="utf-8")
+    (tmp_path / "kit" / "page_kit.js").write_text("kit one", encoding="utf-8")
+    drawn_list = []
+
+    class FakeSpeaker:
+        def __init__(self, cache_dir, language):
+            pass
+
+        speak = staticmethod(_fake_speak)
+        read_gaps = staticmethod(lambda: GAPS)
+
+    def fake_render(timeline, style, clip_path, work_dir):
+        drawn_list.append(timeline["scene"])
+        clip_path.write_bytes(b"clip")
+
+    monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
+    monkeypatch.setattr(preview_video_service, "_render_clip", fake_render)
+    monkeypatch.setattr(preview_video_service, "_join", lambda **kwargs: kwargs["video_path"].write_bytes(b"mp4"))
+    monkeypatch.setattr(preview_video_service.repo_paths, "TEMPLATES_DIR", page_dir)
+
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+    drawn_list.clear()
+    (page_dir / "pie.html").write_text("page two", encoding="utf-8")
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+    assert drawn_list == ["scene-2"]               # the pie's page changed, so only the pie scene is drawn again
+    drawn_list.clear()
+    (tmp_path / "kit" / "page_kit.js").write_text("kit two", encoding="utf-8")
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+
+    assert sorted(drawn_list) == ["scene-1", "scene-2"]                    # the kit changed, so every scene is drawn again
+
+
+def test_a_real_preview_is_a_small_mp4_with_voice_and_picture_made_faster_than_it_plays(tmp_path):
+    project = project_store.create_project(projects_dir=tmp_path, project_name="Quick look", kind="short", owner="admin")
+    project["scenes"][0]["beats"][0]["words"] = "This is the quick look at the video."
+    steps = []
+
+    outcome = preview_video_service.make_preview(project=project, projects_dir=tmp_path,
+                                                 report=lambda phase, done, total, message: steps.append(phase))
+
+    video = tmp_path / "quick-look" / "preview" / "preview.mp4"
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
+                                       "-of", "json", str(video)], capture_output=True, text=True).stdout)
+    stream_dict = {stream["codec_type"]: stream for stream in probe["streams"]}
+    assert (stream_dict["video"]["width"], stream_dict["video"]["height"]) == (540, 960)   # a quarter of 1080 x 1920
+    assert "audio" in stream_dict
+    assert steps[0] == "voice" and steps[-1] == "join"
+    assert 1.5 < outcome["videoSeconds"] < 8
+    assert outcome["workPerVideoSecond"] < 5

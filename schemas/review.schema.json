@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "ReviewIssue": {
+      "properties": {
+        "beat": {
+          "description": "the beat number the message names before the still the fault is seen in",
+          "title": "Beat",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "overlap",
+            "cut_off",
+            "unreadable",
+            "empty",
+            "mismatch",
+            "clutter",
+            "generic",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "severity": {
+          "description": "major: a viewer cannot follow the picture",
+          "enum": [
+            "minor",
+            "major"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "detail": {
+          "description": "what is wrong and where on the frame, one sentence",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "beat",
+        "kind",
+        "severity",
+        "detail"
+      ],
+      "title": "ReviewIssue",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "issues": {
+      "description": "empty when every frame is clear",
+      "items": {
+        "$ref": "#/$defs/ReviewIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "summary": {
+      "description": "one sentence on how well the frames show the narration",
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "summary"
+  ],
+  "title": "ReviewRecord",
+  "type": "object"
+}

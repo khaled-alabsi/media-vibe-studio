@@ -1,0 +1,36 @@
+{
+  "template": "cycle",
+  "hint": "Stages that repeat in a ring, such as plan, do, check, act",
+  "use_for": "stages that repeat in a ring (the water cycle, a release cycle, plan-do-check-act, a product's life cycle): each stage joined to the next by an arrow and the last back to the first, a token travelling round and lighting the stage it reaches",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["stages"],
+    "properties": {
+      "stages": {"title": "Stages of the cycle", "type": "array", "minItems": 3, "maxItems": 8,
+                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the stage", "type": "string", "minLength": 1, "maxLength": 14},
+                                          "note": {"title": "Note under the name", "type": "string", "maxLength": 22}}}},
+      "centre": {"title": "Text in the middle", "type": "string", "maxLength": 26}
+    }
+  },
+  "ids": {"stage": "stages[].id"},
+  "actions": {
+    "show": {"targets": "stage ids, or none for every stage clockwise from the top", "does": "each named stage appears with the arrow leading into it",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35},
+                              "step": {"title": "Gap between the stages", "type": "number", "minimum": 0, "maximum": 2, "default": 0.35}}},
+    "highlight": {"targets": "stage ids", "does": "lights the named stages; the ones lit before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "start": {"targets": "[stage id]", "target_slots": [{"title": "Stage", "ids": "stage"}], "does": "the token appears on that stage and lights it", "max_targets": 1,
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "advance": {"targets": "[count] (1 when none)", "target_slots": [{"title": "Stages to move", "number": {"minimum": 1}, "default": 1, "optional": "1 stage"}], "does": "the token moves on that many stages clockwise and lights the one it stops on", "target_kinds": []},
+    "spin": {"targets": "[laps] (1 when none)", "target_slots": [{"title": "Laps", "number": {"minimum": 1}, "default": 1, "optional": "1 lap"}], "does": "the token goes round the whole ring that many times", "target_kinds": []}
+  },
+  "example": {
+    "data": {"stages": [{"id": "plan", "name": "Plan"}, {"id": "do", "name": "Do"}, {"id": "check", "name": "Check"},
+                        {"id": "act", "name": "Act"}],
+             "centre": "Improve a little each lap"},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "start", "targets": ["plan"]},
+               {"beat": 3, "action": "advance", "targets": [3]}]
+  }
+}

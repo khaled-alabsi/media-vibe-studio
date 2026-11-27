@@ -1,0 +1,36 @@
+{
+  "template": "atom",
+  "hint": "An atom with its nucleus and the electrons circling on shells",
+  "use_for": "an atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, and how an atom gains or loses an electron to become an ion",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["symbol", "name", "protons", "neutrons", "shells"],
+    "properties": {
+      "symbol": {"title": "Element symbol", "type": "string", "maxLength": 3},
+      "name": {"title": "Element name", "type": "string", "maxLength": 16},
+      "protons": {"title": "Number of protons", "type": "integer", "minimum": 1, "maximum": 36},
+      "neutrons": {"title": "Number of neutrons", "type": "integer", "minimum": 0, "maximum": 50},
+      "shells": {"title": "Electrons on each shell", "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "integer", "minimum": 0, "maximum": 18}}
+    }
+  },
+  "ids": {"shell": "shell numbers 1 (the innermost) to the number of shells"},
+  "actions": {
+    "show": {"targets": "none", "does": "the nucleus, then each shell with its electrons, then the symbol and numbers",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
+                              "step": {"title": "Gap between the shells", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
+    "highlight": {"targets": "shell numbers", "target_numbers": {"list": "shells", "from": 1}, "does": "lights the named shells; the ones lit before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "add": {"targets": "[shell]", "target_numbers": {"list": "shells", "from": 1}, "max_targets": 1, "does": "an electron flies in and joins the shell; the charge shown changes",
+            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.9}}},
+    "remove": {"targets": "[shell]", "target_numbers": {"list": "shells", "from": 1}, "max_targets": 1, "does": "an electron leaves the shell and flies away; the charge shown changes",
+               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.9}}},
+    "nucleus": {"targets": "none", "does": "the nucleus pulses and glows",
+                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"symbol": "Na", "name": "Sodium", "protons": 11, "neutrons": 12, "shells": [2, 8, 1]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": [3]},
+               {"beat": 3, "action": "remove", "targets": [3]}]
+  }
+}

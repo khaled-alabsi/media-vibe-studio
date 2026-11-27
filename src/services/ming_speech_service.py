@@ -1,0 +1,38 @@
+"""Speak a beat with Ming-3.0-tts (MIT, inclusionAI) in a voice it designs from a written description.
+
+Ming runs in its own Python environment through its repository's `infer.py`, so its pinned packages never meet this
+program's. Every beat is designed from the description with Ming's fixed seed: a beat copied from a designed
+reference clip came out flatter and grainier to the owner's ear, and no drift between beats was heard."""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import soundfile
+
+ERROR_LINES_SHOWN = 5                                         # the last lines of Ming's own output a failure shows
+
+
+def speak_ming(ming_settings,
+               text: str,
+               voice_description: str) -> tuple[np.ndarray, int]:
+    """Give me the beat spoken in the voice `voice_description` describes. `ming_settings` is
+    `config.settings.narration.ming`."""
+
+    with tempfile.TemporaryDirectory() as spoken_folder:
+        spoken_path = Path(spoken_folder) / "beat.wav"
+        command = [ming_settings.python, "infer.py", "--model_path", ming_settings.model, "--language_id", "English",
+                   "--no_text_normalization", "--task", "VOICE_DESIGN", "--use_zero_spk_emb",
+                   "--style", voice_description, "--text", text, "--output", str(spoken_path)]
+        completed_process = subprocess.run(args=command, cwd=ming_settings.repository_dir, capture_output=True,
+                                           text=True)
+        if completed_process.returncode != 0:
+            last_error_lines = "\n".join(completed_process.stderr.strip().splitlines()[-ERROR_LINES_SHOWN:])
+            raise RuntimeError(f"Ming-3.0-tts stopped with exit code {completed_process.returncode}:\n"
+                               f"{last_error_lines}")
+        samples, sample_rate = soundfile.read(spoken_path, dtype="float32")
+
+    return samples, int(sample_rate)

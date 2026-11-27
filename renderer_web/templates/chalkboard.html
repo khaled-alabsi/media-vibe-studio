@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chalkboard</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  html, body { background: #20281f; }
+  /* the real photo of an empty board; the board's look (its crop window, mirror and eraser smudges) is chosen from the
+     video's seed in the script, so every scene of one video shows the same board */
+  /* the world is the whole board: one screen wide for each of its parts, and the camera moves it under the frame; the
+     board's photo reaches a little past the first and the last part (the margin the camera's drift may show) */
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #board { position: absolute; overflow: hidden; }
+  .surface { position: absolute; top: 0; height: 100%; background-repeat: no-repeat; }
+  .smudge { position: absolute; mix-blend-mode: screen; pointer-events: none;
+            -webkit-mask-image: radial-gradient(ellipse closest-side, #000 25%, transparent 100%);
+            mask-image: radial-gradient(ellipse closest-side, #000 25%, transparent 100%); }
+  /* the chalk lies on the board: screen blending lets the board's grain and smudges show through it */
+  #ink { position: absolute; mix-blend-mode: screen; opacity: .93; }
+  #dust { position: absolute; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/roughjs/bundled/rough.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A teacher writing on a real chalkboard, with a pen's own strokes. Data (see chalkboard.contract.json): `cells` (a
+  // word, its small note, an optional chalk box or circle, a colour, the stage it stands in), `arrows` between cells,
+  // `sentences` with an optional line under them, `underline` for the scene's title and `title_written`; `parts`,
+  // `starts_on` and each item's `part` for a board bigger than the screen; `card` (the program's own, for the opening
+  // title of a video in this style) writes the scene's title large with a chalk line and a subtitle below it. How the
+  // chalk writes: `writing_speed`, `chalk_width`, `camera_glide_seconds`, `chalk_dust` (each scene's own); the board's
+  // look, set in the first scene of a board and carried to the later ones through `timeline.board`: `board_colour`
+  // (green as now, black, blue_grey) and `text_size` (small, normal, large); `pointer_colour`. Every chalk colour is a
+  // name of the seven or a colour of the teacher's own (#rrggbb). A setting left out draws what the page always drew.
+  //
+  // The board carries over from scene to scene: what the events `write`, `arrow` and `mark` do not name is already
+  // on the board from the first frame, and silent. What they name is written live, one stroke after another with one
+  // hand: letters are the single-line font's own pen paths, written at about 4.4 x the letter's size per second, lines
+  // and shapes at about 560 px a second, an underline about 2.2 times faster. Inside a stroke the hand is fast on a
+  // straight part and slower in a curve, and speeds up and slows down for 0.12 s at each end; each word has its own
+  // pace and each stroke differs by 8 percent, from the video's seed. A scene whose writing would not be done before
+  // its end is written faster, never cut off.
+  //
+  // The board may have several parts, one screen wide each, side by side. The camera rests on one part with a drift of a
+  // few pixels over many seconds and a very slight breathing, and glides to another part over about 3 s, slow away and
+  // slow to rest, when an event `go` names it or when the hand has to write there. Every frame, the camera's too, is a
+  // function of the time alone.
+  //
+  // The page lays itself out for the frame it is given: each part is one screen. A tall frame stacks the stages from
+  // the top down and puts the words of one stage side by side; a wide frame sets the stages from left to right and
+  // stacks the words of one stage; a square frame lays out like a tall one. Every size scales together until it fits.
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const NS = "http://www.w3.org/2000/svg";
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const frame = kit.frame();
+    const W = frame.width, H = frame.height;
+    const ratio = W / H;
+    const orientation = ratio < 0.8 ? "tall" : ratio > 1.25 ? "wide" : "square";
+    const isTall = orientation === "tall";
+    const isFlowDown = orientation !== "wide";           // stages stack top to bottom; a wide board flows left to right
+    const CHALK = {white: "#f5f3ea", yellow: "#ffe08a", pink: "#ffb3c9", blue: "#a9d6ff", green: "#b6e8b0",
+                   orange: "#ffc08a", soft: "#d5ddd5"};
+    // a chalk colour is one of the seven names or a colour of the teacher's own, written #rrggbb
+    const chalkOf = (colour) => CHALK[colour] || (/^#[0-9a-fA-F]{6}$/.test(String(colour)) ? colour : CHALK.white);
+    // the writing the teacher set for the scene (a setting left out is what the page always did)
+    const writingSpeed = data.writing_speed ?? 1;
+    const chalkWidth = data.chalk_width ?? 1;
+    const hasDust = data.chalk_dust !== false;
+    // the text size and the board's colour belong to the lesson's board (the first scene of a board sets them), so a cut
+    // between scenes never changes a word's size
+    const boardLook = timeline.board || data;
+    const textScale = kit.applyTextScale(boardLook.text_size ?? "normal");
+    const SIZE_AT_NORMAL = {  // the sizes at which everything fits without scaling, in frame pixels (the pen font's em)
+      tall: {word: 150, note: 82, sentence: 96, title: 120},      // a meaning is a little over half a word
+      square: {word: 130, note: 72, sentence: 80, title: 100},
+      wide: {word: 170, note: 94, sentence: 104, title: 130},
+    }[orientation];
+    // the board's colour: green is the photo as it is; black and blue-grey are the same photo, its colours turned by a
+    // filter (no second image), and the page's own background behind it matches
+    const BOARD_COLOURS = {black: {filter: "saturate(0) brightness(0.8)", background: "#1d1d1d"},
+                           blue_grey: {filter: "hue-rotate(115deg) saturate(0.55) brightness(1.05)", background: "#242c34"}};
+    const boardColour = boardLook.board_colour ?? "green";
+    if (BOARD_COLOURS[boardColour]) {
+      document.documentElement.style.background = BOARD_COLOURS[boardColour].background;
+      document.body.style.background = BOARD_COLOURS[boardColour].background;
+    }
+    const SIZE = Object.fromEntries(Object.entries(SIZE_AT_NORMAL).map(([name, size]) => [name, size * textScale]));
+    const MAX_SCALE = 1.35;                               // a part with few pieces grows its words up to this much
+    const NOTE_BLOCK = 1.6, NOTE_BASELINE = 1.32, NOTE_CLEAR = 1.2;          // a meaning's block under its frame and its baseline in it, in meaning sizes: its tall letters (d, f, h) stand clear of the frame's line, which wobbles by hand
+    const SENTENCE_ROW = 1.4;                            // an underlined sentence's row: its letters and the lines under it, in sentence sizes
+    const PLAIN_ROW = 1.2;                                // a sentence with no line under it needs only its letters and their tails
+    const SENTENCE_GAP = 0.45 * SIZE.word;                 // the clear space above a sentence and between sentences, about half a word's height
+    const EMPHASIS_SIZE = 60;                            // a sentence that is underlined or marked carries the scene's point: never written smaller
+    // A lowercase word's letters are about half the font size high (the x-height), so a tall board's word of 130 shows
+    // letters about 65 px high, twice a sentence's: the taught word must be clearly the biggest writing on the board.
+    // It is the last thing to shrink: the sentences (the plain translation lines first) and the gaps give way before it.
+    const MIN_SCALE = 0.6;                                // below this scale neighbouring stages share a row (a taught word is 90 px at least in a tall frame); the sentences and gaps give way long before
+    const MIN_WORD_SIZE = MIN_SCALE * SIZE.word;          // in frame pixels (the pen font's em)
+    const SENTENCE_OF_WORD = 0.62;                        // a sentence is at most this share of a word's size: the word stands out
+    const WORD_SPEED = 4.4 * writingSpeed;                // a letter's stroke, in letter sizes a second
+    const LINE_SPEED = 560 * writingSpeed;                // a line or a shape, in pixels a second
+    const UNDERLINE_SPEED = 2.2;                          // an underline is this much faster than another line
+    const ARROW_SPEED = 0.4;                              // an arrow is drawn slowly, at this share of a line's speed, so the eye follows what it joins
+    const CURVE_SLOWING = 2.5;                            // a curve slows the hand: speed / (1 + this * radians turned per 10 px)
+    const MIN_CURVE_SPEED = 0.45;                         // a curve at most takes the hand down to this share of its speed
+    const RAMP_S = 0.12;                                  // the hand speeds up and slows down for this long at each end of a stroke
+    const MIN_RAMP_SPEED = 0.35;                          // the share of its speed the hand has at the very end of a stroke
+    const PROFILE_SAMPLES = 24;                           // a stroke's speed, as this many even moments, for the sound
+    const MARGIN = 40;                                    // the board's photo past the first and the last part, in pixels
+    const GLIDE_S = data.camera_glide_seconds ?? 3;       // the camera's glide to another part, slow away and slow to rest
+    const MIN_GLIDE_S = 0.8;                              // a glide the beat has no room for is shortened to this at least
+    const GLIDE_REST_S = 0.3;                             // the hand waits this long after a glide before it writes
+    const el = (tag, attrs, parent) => {
+      const element = document.createElementNS(NS, tag);
+      for (const key in attrs) element.setAttribute(key, attrs[key]);
+      if (parent) parent.appendChild(element);
+      return element;
+    };
+
+    // ---- the video's seed: the same board for every scene of a video, another board for another video ----
+    const hashSeed = (text) => {                          // xmur3
+      let h = 1779033703 ^ text.length;
+      for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+      return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; };
+    };
+    const makeRandom = (text) => {                        // mulberry32 over the seed's hash
+      let a = hashSeed(text)();
+      return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    };
+    const boardRandom = makeRandom(`board:${timeline.videoSeed || ""}`);
+    const dustRandom = makeRandom(`dust:${timeline.videoSeed || ""}:${timeline.scene || ""}`);
+    const penRandom = makeRandom(`pen:${timeline.videoSeed || ""}:${timeline.scene || ""}`);   // each word's pace, each stroke's
+
+    // ---- the board's parts, left to right: one screen each; a board with no `parts` is one screen ----
+    // the lesson's whole board (`timeline.board`, the union of every chalkboard scene's words and sentences, written by
+    // the program) decides where everything stands and how large it is, so nothing moves or shrinks at a cut between
+    // scenes; this scene draws only its own words and sentences (`data`) at those places. A scene rendered alone has
+    // no `board` and lays out its own data.
+    const layoutBoard = timeline.board || data;
+    const marked = new Set((timeline.marked || []).map(String));   // words and sentences an earlier scene marked: marked from the first frame
+    const partNames = (layoutBoard.parts && layoutBoard.parts.length ? layoutBoard.parts : data.parts && data.parts.length ? data.parts : ["main"]).map(String);
+    const partCount = partNames.length;
+    const partIndexOf = (name) => Math.max(0, partNames.indexOf(String(name)));   // a part the board lacks is the first
+    const startPart = partIndexOf(data.starts_on);
+    const worldWidth = partCount * W;
+    const boardWidth = worldWidth + 2 * MARGIN, boardHeight = H + 2 * MARGIN;
+
+    // ---- the pen font: every glyph is the path of a pen, each "M" a lift of the pen ----
+    const glyphs = new Map();
+    const fontText = await (await fetch("../../assets/fonts/EMSCasualHand.svg")).text();
+    for (const glyph of new DOMParser().parseFromString(fontText, "image/svg+xml").querySelectorAll("glyph")) {
+      const unicode = glyph.getAttribute("unicode");
+      if (unicode && [...unicode].length === 1) {
+        const d = glyph.getAttribute("d") || "";
+        // the glyph's highest point, of the font size: the font's paths are absolute M, L and C points, x then y
+        const numbers = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        const ys = numbers.filter((_, index) => index % 2 === 1);
+        const xs = numbers.filter((_, index) => index % 2 === 0);
+        glyphs.set(unicode, {d, advance: parseFloat(glyph.getAttribute("horiz-adv-x")) || 378, top: ys.length ? Math.max(...ys) / 1000 : 0,
+                             width: xs.length ? (Math.max(...xs) - Math.min(...xs)) / 1000 : 0, sx: 1, sy: 1, bodyTop: 0});
+      }
+    }
+    // The font draws some capitals no taller than a lowercase letter (its S is a large s, its Z a z, its C, O, V, X and I
+    // low), so "Sie heißt Zoe." read "sie heißt zoe.". A capital the font draws lower than CAPITAL_FLOOR (of the font
+    // size) is lifted to CAPITAL_HEIGHT, the height of the capitals it draws well (E, A, W): its height grows by the
+    // factor `sy`, its width by `sx` (never wider than CAPITAL_MAX_WIDTH, so a wide Z stays a letter, not a banner),
+    // and an umlaut's dots keep their size and only rise with the letter.
+    const CAPITAL_HEIGHT = 0.8, CAPITAL_FLOOR = 0.76, CAPITAL_MAX_WIDTH = 0.64;
+    const rawGlyphs = new Map([...glyphs].map(([char, glyph]) => [char, {top: glyph.top, width: glyph.width}]));
+    for (const [char, glyph] of glyphs) {
+      const base = char.normalize("NFD")[0];
+      const raw = rawGlyphs.get(base);
+      if (!/^[A-Z]$/.test(base) || !raw || raw.top >= CAPITAL_FLOOR) continue;
+      glyph.sy = CAPITAL_HEIGHT / raw.top;
+      glyph.sx = Math.min(glyph.sy, CAPITAL_MAX_WIDTH / Math.max(raw.width, 0.001));
+      glyph.bodyTop = raw.top * 1000;                     // points above the letter's own top are an umlaut's dots
+      glyph.advance *= glyph.sx;
+      glyph.top = glyph.top - raw.top + CAPITAL_HEIGHT;
+    }
+    // how high a text reaches above its baseline, of the font size: a 9 or a b rises above the font's usual height
+    const textTop = (text) => Math.max(0, ...[...text].map((char) => (glyphs.get(char) || {top: 0}).top));
+    const DEFAULT_ADVANCE = 378;
+    const textWidth = (text, size) => [...text].reduce((sum, char) => sum + (glyphs.has(char) ? glyphs.get(char).advance : DEFAULT_ADVANCE), 0) * size / 1000;
+    // one glyph as strokes: path text in frame pixels, the font's y axis flipped, scaled by size / 1000
+    const glyphStrokes = (char, x, baseline, size) => {
+      const glyph = glyphs.get(char);
+      if (!glyph || !glyph.d.trim()) return [];
+      const scale = size / 1000;
+      const tokens = glyph.d.match(/[MLC]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [];
+      const strokes = [];
+      let current = null, pending = null;
+      for (const token of tokens) {
+        if (/^[MLC]$/i.test(token)) {
+          if (token.toUpperCase() === "M") { current = []; strokes.push(current); }
+          current.push(token.toUpperCase());
+          pending = null;
+        } else if (pending === null) {
+          pending = parseFloat(token);
+        } else {
+          const pointY = parseFloat(token);               // a lifted capital: its body is stretched, an umlaut's dots only rise
+          const liftedY = glyph.sy === 1 ? pointY : pointY <= glyph.bodyTop ? pointY * glyph.sy : glyph.bodyTop * glyph.sy + pointY - glyph.bodyTop;
+          current.push(`${(x + pending * glyph.sx * scale).toFixed(1)} ${(baseline - liftedY * scale).toFixed(1)}`);
+          pending = null;
+        }
+      }
+      return strokes.map((parts) => parts.join(" ").replace(/([MLC]) /g, "$1"));
+    };
+
+    // ---- formulas: a cell's `math` is a small part of LaTeX: \frac{a}{b}, x^{2}, x_{1}, \sqrt{x} and a matrix
+    // \begin{pmatrix} a & b \\ c & d \end{pmatrix} (also bmatrix, matrix), with \times \div \cdot \pm for the signs ----
+    // The text becomes a tree, the tree boxes (a width, a height above and below its baseline, and the pen's moves in
+    // the order the hand makes them: a fraction's top, its bar, its bottom). Every box is laid out for a font size, so
+    // a power or the top of a fraction is simply written smaller.
+    const ASCENT = 0.75, DESCENT = 0.25, AXIS = 0.3;       // of the font size: the pen font's height above and below its baseline, and the height of a fraction's bar above it
+    const MATH_SIZE_SHARE = 0.8;                           // a formula's own size, in word sizes: it has more to fit than a word has
+    // Signs and Greek letters the pen font has no glyph for, drawn as chalk strokes: each a width and its strokes, every
+    // point in font sizes from the sign's left edge and the baseline (y up); `curve` strokes are drawn smooth through
+    // their points. Without them a sign the font lacks (÷, ·, ±, π, ≤ ...) was written as nothing at all.
+    const circlePoints = (cx, cy, rx, ry, count = 10) =>
+      Array.from({length: count + 1}, (_, index) => [cx + rx * Math.cos(2 * Math.PI * index / count), cy + ry * Math.sin(2 * Math.PI * index / count)]);
+    const eightPoints = (cx, cy, rx, ry, count = 24) => Array.from({length: count + 1}, (_, index) => {
+      const angle = 2 * Math.PI * index / count, spread = 1 + Math.sin(angle) ** 2;       // a lemniscate: the infinity sign
+      return [cx + rx * Math.cos(angle) / spread, cy + 2 * ry * Math.sin(angle) * Math.cos(angle) / spread];
+    });
+    const dot = (cx, cy) => ({curve: true, pts: circlePoints(cx, cy, 0.03, 0.03, 8)});
+    // a set sign's round side, open towards `to`, a half-height `r` round the middle line (`lift` raises it over a bar)
+    const setCurve = (from, to, r, lift = 0) => {
+      const y = AXIS + lift, dir = Math.sign(to - from), x0 = from;
+      return [[to, y + r], [x0 + dir * r, y + r], [x0 + dir * 0.3 * r, y + 0.7 * r], [x0, y], [x0 + dir * 0.3 * r, y - 0.7 * r],
+              [x0 + dir * r, y - r], [to, y - r]];
+    };
+    const MATH_SIGNS = {
+      one: {w: 0.36, strokes: [{pts: [[0.06, 0.52], [0.24, 0.7], [0.24, 0.0]]}]},   // with its flag: the font's bare stroke read as I or l (i=1 as I=I)
+      minus: {w: 0.55, strokes: [{pts: [[0.08, AXIS], [0.47, AXIS]]}]},
+      div: {w: 0.55, strokes: [{pts: [[0.08, AXIS], [0.47, AXIS]]}, dot(0.275, AXIS + 0.17), dot(0.275, AXIS - 0.17)]},
+      cdot: {w: 0.3, strokes: [dot(0.15, AXIS)]},
+      pm: {w: 0.55, strokes: [{pts: [[0.275, AXIS + 0.34], [0.275, AXIS - 0.02]]}, {pts: [[0.08, AXIS + 0.16], [0.47, AXIS + 0.16]]},
+                              {pts: [[0.08, AXIS - 0.16], [0.47, AXIS - 0.16]]}]},
+      lt: {w: 0.5, strokes: [{pts: [[0.42, AXIS + 0.2], [0.08, AXIS], [0.42, AXIS - 0.2]]}]},
+      gt: {w: 0.5, strokes: [{pts: [[0.08, AXIS + 0.2], [0.42, AXIS], [0.08, AXIS - 0.2]]}]},
+      le: {w: 0.5, strokes: [{pts: [[0.42, AXIS + 0.28], [0.08, AXIS + 0.1], [0.42, AXIS - 0.08]]}, {pts: [[0.08, AXIS - 0.22], [0.42, AXIS - 0.22]]}]},
+      ge: {w: 0.5, strokes: [{pts: [[0.08, AXIS + 0.28], [0.42, AXIS + 0.1], [0.08, AXIS - 0.08]]}, {pts: [[0.08, AXIS - 0.22], [0.42, AXIS - 0.22]]}]},
+      neq: {w: 0.55, strokes: [{pts: [[0.08, AXIS + 0.1], [0.47, AXIS + 0.1]]}, {pts: [[0.08, AXIS - 0.1], [0.47, AXIS - 0.1]]},
+                               {pts: [[0.19, AXIS - 0.27], [0.36, AXIS + 0.27]]}]},
+      approx: {w: 0.55, strokes: [{curve: true, pts: [[0.06, AXIS + 0.07], [0.18, AXIS + 0.15], [0.37, AXIS + 0.01], [0.49, AXIS + 0.09]]},
+                                  {curve: true, pts: [[0.06, AXIS - 0.11], [0.18, AXIS - 0.03], [0.37, AXIS - 0.17], [0.49, AXIS - 0.09]]}]},
+      infty: {w: 0.8, strokes: [{curve: true, pts: eightPoints(0.4, AXIS, 0.34, 0.2)}]},
+      to: {w: 0.7, strokes: [{pts: [[0.06, AXIS], [0.62, AXIS]]}, {pts: [[0.48, AXIS + 0.11], [0.62, AXIS], [0.48, AXIS - 0.11]]}]},
+      circ: {w: 0.26, strokes: [{curve: true, pts: circlePoints(0.13, 0.32, 0.09, 0.09, 10)}]},
+      cdots: {w: 0.8, strokes: [dot(0.15, AXIS), dot(0.4, AXIS), dot(0.65, AXIS)]},
+      ldots: {w: 0.8, strokes: [dot(0.15, 0.03), dot(0.4, 0.03), dot(0.65, 0.03)]},
+      pi: {w: 0.62, strokes: [{curve: true, pts: [[0.04, 0.4], [0.12, 0.48], [0.56, 0.48]]}, {pts: [[0.2, 0.47], [0.16, 0.0]]},
+                              {curve: true, pts: [[0.42, 0.47], [0.42, 0.08], [0.5, 0.0], [0.56, 0.04]]}]},
+      theta: {w: 0.5, strokes: [{curve: true, pts: circlePoints(0.25, 0.375, 0.18, 0.375, 14)}, {pts: [[0.09, 0.38], [0.41, 0.38]]}]},
+      alpha: {w: 0.58, strokes: [{curve: true, pts: [[0.54, 0.5], [0.4, 0.22], [0.24, 0.02], [0.08, 0.1], [0.08, 0.38], [0.24, 0.5],
+                                                     [0.4, 0.26], [0.54, 0.0]]}]},
+      beta: {w: 0.5, strokes: [{curve: true, pts: [[0.1, -0.25], [0.1, 0.58], [0.24, 0.74], [0.4, 0.62], [0.24, 0.42], [0.44, 0.24],
+                                                   [0.3, 0.02], [0.1, 0.08]]}]},
+      gamma: {w: 0.5, strokes: [{curve: true, pts: [[0.05, 0.48], [0.16, 0.46], [0.26, 0.08], [0.22, -0.2], [0.27, -0.26], [0.31, -0.18],
+                                                    [0.26, 0.08], [0.44, 0.48]]}]},
+      Delta: {w: 0.62, strokes: [{pts: [[0.05, 0.0], [0.31, 0.74], [0.57, 0.0], [0.05, 0.0]]}]},
+      lambda: {w: 0.5, strokes: [{pts: [[0.06, 0.74], [0.16, 0.7], [0.46, 0.0]]}, {pts: [[0.28, 0.42], [0.05, 0.0]]}]},
+      mu: {w: 0.56, strokes: [{pts: [[0.1, -0.25], [0.1, 0.5]]}, {curve: true, pts: [[0.1, 0.16], [0.2, 0.0], [0.38, 0.06], [0.42, 0.5]]},
+                              {curve: true, pts: [[0.42, 0.5], [0.43, 0.06], [0.52, 0.0]]}]},
+      sigma: {w: 0.56, strokes: [{curve: true, pts: [[0.52, 0.48], [0.24, 0.48], [0.06, 0.3], [0.1, 0.06], [0.26, 0.0], [0.42, 0.12],
+                                                     [0.42, 0.34], [0.26, 0.48]]}]},
+      phi: {w: 0.56, strokes: [{curve: true, pts: circlePoints(0.28, 0.25, 0.2, 0.24, 12)}, {pts: [[0.28, 0.7], [0.28, -0.25]]}]},
+      omega: {w: 0.62, strokes: [{curve: true, pts: [[0.08, 0.46], [0.06, 0.12], [0.18, 0.0], [0.3, 0.14], [0.31, 0.32], [0.32, 0.14],
+                                                     [0.44, 0.0], [0.56, 0.12], [0.54, 0.46]]}]},
+      Sigma: {w: 0.6, strokes: [{pts: [[0.55, 0.72], [0.06, 0.72], [0.32, 0.36], [0.06, 0.0], [0.55, 0.0]]}]},
+      int: {w: 0.42, strokes: [{curve: true, pts: [[0.38, 0.98], [0.3, 0.95], [0.25, 0.7], [0.18, -0.1], [0.13, -0.36], [0.05, -0.33]]}]},
+      sum: {w: 0.78, strokes: [{pts: [[0.72, 0.95], [0.06, 0.95], [0.42, 0.32], [0.06, -0.3], [0.72, -0.3]]}]},
+      prod: {w: 0.78, strokes: [{pts: [[0.04, 0.95], [0.74, 0.95]]}, {pts: [[0.2, 0.95], [0.2, -0.3]]}, {pts: [[0.58, 0.95], [0.58, -0.3]]}]},
+      // calculus, sets and logic: the set and arrow signs stand on the formula's middle line, as the comparison signs do
+      partial: {w: 0.52, strokes: [{curve: true, pts: [[0.1, 0.64], [0.24, 0.74], [0.4, 0.64], [0.44, 0.34], [0.38, 0.1], [0.24, 0.0],
+                                                       [0.1, 0.06], [0.08, 0.24], [0.22, 0.36], [0.42, 0.32]]}]},
+      nabla: {w: 0.62, strokes: [{pts: [[0.05, 0.72], [0.57, 0.72], [0.31, 0.0], [0.05, 0.72]]}]},
+      forall: {w: 0.58, strokes: [{pts: [[0.05, 0.74], [0.29, 0.0], [0.53, 0.74]]}, {pts: [[0.15, 0.4], [0.43, 0.4]]}]},
+      exists: {w: 0.52, strokes: [{pts: [[0.06, 0.74], [0.44, 0.74], [0.44, 0.0], [0.06, 0.0]]}, {pts: [[0.14, 0.37], [0.44, 0.37]]}]},
+      in: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.08, 0.48, 0.24)}, {pts: [[0.08, AXIS], [0.44, AXIS]]}]},
+      notin: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.08, 0.48, 0.24)}, {pts: [[0.08, AXIS], [0.44, AXIS]]},
+                                 {pts: [[0.16, AXIS - 0.34], [0.4, AXIS + 0.34]]}]},
+      subset: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.08, 0.48, 0.22)}]},
+      supset: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.48, 0.08, 0.22)}]},
+      subseteq: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.08, 0.48, 0.18, 0.08)}, {pts: [[0.08, AXIS - 0.24], [0.48, AXIS - 0.24]]}]},
+      supseteq: {w: 0.56, strokes: [{curve: true, pts: setCurve(0.48, 0.08, 0.18, 0.08)}, {pts: [[0.08, AXIS - 0.24], [0.48, AXIS - 0.24]]}]},
+      cup: {w: 0.56, strokes: [{curve: true, pts: [[0.08, AXIS + 0.26], [0.08, AXIS - 0.04], [0.14, AXIS - 0.2], [0.28, AXIS - 0.26],
+                                                   [0.42, AXIS - 0.2], [0.48, AXIS - 0.04], [0.48, AXIS + 0.26]]}]},
+      cap: {w: 0.56, strokes: [{curve: true, pts: [[0.08, AXIS - 0.26], [0.08, AXIS + 0.04], [0.14, AXIS + 0.2], [0.28, AXIS + 0.26],
+                                                   [0.42, AXIS + 0.2], [0.48, AXIS + 0.04], [0.48, AXIS - 0.26]]}]},
+      setminus: {w: 0.45, strokes: [{pts: [[0.08, AXIS + 0.34], [0.37, AXIS - 0.34]]}]},
+      emptyset: {w: 0.56, strokes: [{curve: true, pts: circlePoints(0.28, AXIS + 0.08, 0.2, 0.3, 12)}, {pts: [[0.08, AXIS - 0.3], [0.48, AXIS + 0.46]]}]},
+      neg: {w: 0.55, strokes: [{pts: [[0.08, AXIS + 0.08], [0.46, AXIS + 0.08], [0.46, AXIS - 0.12]]}]},
+      Rightarrow: {w: 0.8, strokes: [{pts: [[0.06, AXIS + 0.09], [0.6, AXIS + 0.09]]}, {pts: [[0.06, AXIS - 0.09], [0.6, AXIS - 0.09]]},
+                                     {pts: [[0.5, AXIS + 0.22], [0.72, AXIS], [0.5, AXIS - 0.22]]}]},
+      Leftarrow: {w: 0.8, strokes: [{pts: [[0.2, AXIS + 0.09], [0.74, AXIS + 0.09]]}, {pts: [[0.2, AXIS - 0.09], [0.74, AXIS - 0.09]]},
+                                    {pts: [[0.3, AXIS + 0.22], [0.08, AXIS], [0.3, AXIS - 0.22]]}]},
+      Leftrightarrow: {w: 1.0, strokes: [{pts: [[0.2, AXIS + 0.09], [0.8, AXIS + 0.09]]}, {pts: [[0.2, AXIS - 0.09], [0.8, AXIS - 0.09]]},
+                                         {pts: [[0.3, AXIS + 0.22], [0.08, AXIS], [0.3, AXIS - 0.22]]},
+                                         {pts: [[0.7, AXIS + 0.22], [0.92, AXIS], [0.7, AXIS - 0.22]]}]},
+      leftarrow: {w: 0.7, strokes: [{pts: [[0.08, AXIS], [0.64, AXIS]]}, {pts: [[0.22, AXIS + 0.11], [0.08, AXIS], [0.22, AXIS - 0.11]]}]},
+      leftrightarrow: {w: 0.86, strokes: [{pts: [[0.08, AXIS], [0.78, AXIS]]}, {pts: [[0.22, AXIS + 0.11], [0.08, AXIS], [0.22, AXIS - 0.11]]},
+                                          {pts: [[0.64, AXIS + 0.11], [0.78, AXIS], [0.64, AXIS - 0.11]]}]},
+      mapsto: {w: 0.74, strokes: [{pts: [[0.08, AXIS + 0.12], [0.08, AXIS - 0.12]]}, {pts: [[0.08, AXIS], [0.66, AXIS]]},
+                                  {pts: [[0.52, AXIS + 0.11], [0.66, AXIS], [0.52, AXIS - 0.11]]}]},
+      equiv: {w: 0.55, strokes: [{pts: [[0.08, AXIS + 0.15], [0.47, AXIS + 0.15]]}, {pts: [[0.08, AXIS], [0.47, AXIS]]},
+                                 {pts: [[0.08, AXIS - 0.15], [0.47, AXIS - 0.15]]}]},
+      sim: {w: 0.55, strokes: [{curve: true, pts: [[0.06, AXIS - 0.02], [0.18, AXIS + 0.07], [0.37, AXIS - 0.07], [0.49, AXIS + 0.02]]}]},
+      mp: {w: 0.55, strokes: [{pts: [[0.275, AXIS + 0.02], [0.275, AXIS - 0.34]]}, {pts: [[0.08, AXIS + 0.16], [0.47, AXIS + 0.16]]},
+                              {pts: [[0.08, AXIS - 0.16], [0.47, AXIS - 0.16]]}]},
+      perp: {w: 0.56, strokes: [{pts: [[0.28, 0.66], [0.28, 0.0]]}, {pts: [[0.06, 0.0], [0.5, 0.0]]}]},
+      angle: {w: 0.58, strokes: [{pts: [[0.46, 0.56], [0.06, 0.0], [0.52, 0.0]]}]},
+      prime: {w: 0.2, strokes: [{pts: [[0.14, 0.8], [0.06, 0.54]]}]},
+      vert: {w: 0.22, strokes: [{pts: [[0.11, 0.84], [0.11, -0.2]]}]},
+      Vert: {w: 0.32, strokes: [{pts: [[0.1, 0.84], [0.1, -0.2]]}, {pts: [[0.22, 0.84], [0.22, -0.2]]}]},
+      oint: {w: 0.42, strokes: [{curve: true, pts: [[0.38, 0.98], [0.3, 0.95], [0.25, 0.7], [0.18, -0.1], [0.13, -0.36], [0.05, -0.33]]},
+                                {curve: true, pts: circlePoints(0.215, 0.3, 0.13, 0.13, 10)}]},
+      iint: {w: 0.66, strokes: [{curve: true, pts: [[0.38, 0.98], [0.3, 0.95], [0.25, 0.7], [0.18, -0.1], [0.13, -0.36], [0.05, -0.33]]},
+                                {curve: true, pts: [[0.62, 0.98], [0.54, 0.95], [0.49, 0.7], [0.42, -0.1], [0.37, -0.36], [0.29, -0.33]]}]},
+      // more Greek letters, lower case on the x-height (0.5), capitals at a capital's height
+      epsilon: {w: 0.48, strokes: [{curve: true, pts: [[0.42, 0.46], [0.22, 0.5], [0.1, 0.4], [0.2, 0.27], [0.1, 0.14], [0.2, 0.0], [0.42, 0.04]]}]},
+      delta: {w: 0.52, strokes: [{curve: true, pts: [[0.4, 0.72], [0.22, 0.76], [0.16, 0.62], [0.38, 0.46], [0.44, 0.24], [0.3, 0.0],
+                                                     [0.12, 0.06], [0.08, 0.26], [0.2, 0.42], [0.38, 0.46]]}]},
+      rho: {w: 0.5, strokes: [{pts: [[0.1, -0.25], [0.1, 0.25]]}, {curve: true, pts: circlePoints(0.26, 0.25, 0.16, 0.24, 12)}]},
+      tau: {w: 0.54, strokes: [{pts: [[0.04, 0.46], [0.5, 0.48]]}, {curve: true, pts: [[0.27, 0.47], [0.25, 0.06], [0.34, 0.0], [0.42, 0.04]]}]},
+      psi: {w: 0.6, strokes: [{curve: true, pts: [[0.06, 0.5], [0.08, 0.2], [0.3, 0.06], [0.52, 0.2], [0.54, 0.5]]}, {pts: [[0.3, 0.72], [0.3, -0.25]]}]},
+      eta: {w: 0.52, strokes: [{pts: [[0.08, 0.5], [0.08, 0.0]]}, {curve: true, pts: [[0.08, 0.36], [0.2, 0.5], [0.38, 0.46], [0.42, 0.3], [0.42, -0.25]]}]},
+      chi: {w: 0.56, strokes: [{pts: [[0.06, 0.5], [0.5, -0.25]]}, {pts: [[0.5, 0.5], [0.06, -0.25]]}]},
+      nu: {w: 0.52, strokes: [{pts: [[0.06, 0.5], [0.26, 0.0], [0.46, 0.5]]}]},
+      kappa: {w: 0.5, strokes: [{pts: [[0.1, 0.5], [0.1, 0.0]]}, {pts: [[0.44, 0.5], [0.12, 0.24], [0.46, 0.0]]}]},
+      zeta: {w: 0.48, strokes: [{curve: true, pts: [[0.12, 0.74], [0.42, 0.74], [0.14, 0.4], [0.1, 0.12], [0.3, 0.02], [0.36, -0.12], [0.28, -0.24]]}]},
+      Gamma: {w: 0.56, strokes: [{pts: [[0.08, 0.0], [0.08, 0.74], [0.5, 0.74]]}]},
+      Lambda: {w: 0.6, strokes: [{pts: [[0.04, 0.0], [0.3, 0.74], [0.56, 0.0]]}]},
+      Pi: {w: 0.64, strokes: [{pts: [[0.08, 0.0], [0.08, 0.74], [0.56, 0.74], [0.56, 0.0]]}]},
+      Phi: {w: 0.66, strokes: [{curve: true, pts: circlePoints(0.33, 0.37, 0.26, 0.24, 12)}, {pts: [[0.33, 0.8], [0.33, -0.05]]}]},
+      Theta: {w: 0.62, strokes: [{curve: true, pts: circlePoints(0.31, 0.37, 0.25, 0.37, 14)}, {pts: [[0.18, 0.37], [0.44, 0.37]]}]},
+      Omega: {w: 0.66, strokes: [{curve: true, pts: [[0.06, 0.0], [0.22, 0.0], [0.22, 0.1], [0.08, 0.3], [0.12, 0.6], [0.33, 0.74], [0.54, 0.6],
+                                                     [0.58, 0.3], [0.44, 0.1], [0.44, 0.0], [0.6, 0.0]]}]},
+    };
+    const SIGN_NAMES = {ne: "neq", leq: "le", geq: "ge", rightarrow: "to", varphi: "phi", dots: "ldots", varepsilon: "epsilon",
+                        vartheta: "theta", implies: "Rightarrow", iff: "Leftrightarrow", gets: "leftarrow", lnot: "neg",
+                        subsetneq: "subset", varnothing: "emptyset", parallel: "Vert", lvert: "vert", rvert: "vert",
+                        lVert: "Vert", rVert: "Vert", mid: "vert", nexists: "exists"};   // other spellings of a sign
+    const BIG_OPERATORS = new Set(["sum", "prod", "lim"]);   // their limits stand above and below them, not beside
+    // sizing words: the sign after them is written as it is (`\right` alone, with no `\left` before it, too)
+    const SKIPPED_COMMANDS = new Set(["right", "displaystyle", "limits", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "bigg", "Bigg"]);
+    // a tall bracket's shape from what follows `\left` or `\right`; its side decides which way it opens
+    const DELIMITERS = {"(": "(", ")": "(", "[": "[", "]": "[", "|": "|", "{": "{", "}": "{", ".": ""};
+    const DELIMITER_COMMANDS = {Vert: "‖", vert: "|", lbrace: "{", rbrace: "{", lbrack: "[", rbrack: "[", lvert: "|", rvert: "|"};
+    const ACCENTS = new Set(["vec", "hat", "bar", "overline", "dot", "tilde", "overrightarrow", "widehat", "widetilde"]);
+    // a matrix's brackets, left and right, by the name its \begin gives
+    const MATRIX_BRACKETS = {pmatrix: ["(", "("], bmatrix: ["[", "["], vmatrix: ["|", "|"], Vmatrix: ["‖", "‖"], Bmatrix: ["{", "{"],
+                             cases: ["{", ""], matrix: ["", ""]};
+    const mathTokens = (source) => {
+      const tokens = [];
+      for (let at = 0; at < source.length;) {
+        const char = source[at];
+        if (char === "\\") {
+          const name = /^\\([A-Za-z]+)/.exec(source.slice(at));
+          if (name) { tokens.push({k: "cmd", v: name[1]}); at += name[0].length; }
+          else if (source[at + 1] === "\\") { tokens.push({k: "row"}); at += 2; }
+          else if (",:;".includes(source[at + 1] || "")) { tokens.push({k: "space", v: {",": 0.17, ":": 0.22, ";": 0.28}[source[at + 1]]}); at += 2; }   // a thin space, in font sizes: the font's own space is a word's gap
+          else if (source[at + 1] === " ") { tokens.push({k: "text", v: " "}); at += 2; }
+          else if (source[at + 1] === "!") { at += 2; }                                                     // a negative space
+          else if (source[at + 1] === "|") { tokens.push({k: "cmd", v: "Vert"}); at += 2; }                // a norm's double bar
+          else { tokens.push({k: "text", v: source[at + 1] || ""}); at += 2; }
+        } else if (char === "{" || char === "}" || char === "^" || char === "_" || char === "&") {
+          tokens.push({k: char}); at++;
+        } else if ("-<>1'|".includes(char)) {   // the font's hyphen is too short for a minus; it has no < or > or prime; its 1 has no flag; its | is short and slanted and read `|x` as `lx`
+          tokens.push({k: "cmd", v: {"-": "minus", "<": "lt", ">": "gt", "1": "one", "'": "prime", "|": "vert"}[char]}); at++;
+        } else { tokens.push({k: "text", v: char}); at++; }
+      }
+      return tokens;
+    };
+    const mathParse = (source) => {
+      const tokens = mathTokens(source);
+      let at = 0, delimDepth = 0;                          // how many `\left` wait for their `\right`
+      const readDelimiter = () => {                          // the bracket after `\left` or `\right`
+        const token = tokens[at];
+        if (!token) return "";
+        at++;
+        if (token.k === "text") return DELIMITERS[token.v] ?? "";
+        if (token.k === "cmd") return DELIMITER_COMMANDS[token.v] || "";
+        return "";
+      };
+      const text = (s) => ({t: "text", s});
+      const mergeText = (items) => items.reduce((merged, item) => {   // plain characters side by side are one run of writing
+        const last = merged[merged.length - 1];
+        if (last && last.t === "text" && item.t === "text") last.s += item.s; else merged.push(item);
+        return merged;
+      }, []);
+      const readName = () => {                               // the `{name}` after \begin or \end
+        if (!tokens[at] || tokens[at].k !== "{") return "";
+        at++;
+        let name = "";
+        while (at < tokens.length && tokens[at].k !== "}") name += tokens[at++].v || "";
+        at++;
+        return name;
+      };
+      const parseGroup = () => {                             // `{...}`, or a single token without braces
+        if (tokens[at] && tokens[at].k === "{") { at++; const row = parseRow(); if (tokens[at] && tokens[at].k === "}") at++; return row; }
+        return parseAtom() || text("");
+      };
+      const parseAtom = () => {
+        const token = tokens[at];
+        if (!token) return null;
+        at++;
+        if (token.k === "text") return text(token.v);
+        if (token.k === "space") return {t: "space", w: token.v};
+        if (token.k === "{") { at--; return parseGroup(); }
+        if (token.k === "cmd") {
+          if (["frac", "dfrac", "tfrac", "cfrac"].includes(token.v)) { const a = parseGroup(), b = parseGroup(); return {t: "frac", a, b}; }
+          if (token.v === "binom") { const a = parseGroup(), b = parseGroup(); return {t: "delim", open: "(", close: "(", body: {t: "frac", a, b, bar: false}}; }
+          if (token.v === "left") {                          // `\left( ... \right)`: brackets as tall as what they hold
+            const open = readDelimiter();
+            delimDepth++;
+            const body = parseRow();
+            delimDepth--;
+            let close = "";
+            if (tokens[at] && tokens[at].k === "cmd" && tokens[at].v === "right") { at++; close = readDelimiter(); }
+            return {t: "delim", open, close, body};
+          }
+          if (ACCENTS.has(token.v)) return {t: "accent", mark: token.v, x: parseGroup()};   // \vec{v}: an arrow over the letter
+          if (token.v === "mathbb") return {t: "bb", x: parseGroup()};                       // \mathbb{R}: a letter with a double stem
+          if (token.v === "quad" || token.v === "qquad") return {t: "space", w: token.v === "quad" ? 1 : 2};
+          if (token.v === "sqrt") {                          // `\sqrt[3]{x}`: the root's index stands in the sign's hook
+            let index = null;
+            if (tokens[at] && tokens[at].k === "text" && tokens[at].v === "[") {
+              at++;
+              const items = [];
+              while (at < tokens.length && !(tokens[at].k === "text" && tokens[at].v === "]")) { const atom = parseAtom(); if (atom) attach(items, atom); }
+              at++;
+              index = {t: "row", items: mergeText(items)};
+            }
+            return {t: "sqrt", x: parseGroup(), index};
+          }
+          if (token.v === "begin") return parseMatrix();
+          if (token.v === "times") return {t: "cross"};      // drawn as a small cross: the font's × read as the letter x
+          if (token.v === "text" || token.v === "mathrm" || token.v === "operatorname") return parseGroup();
+          if (SKIPPED_COMMANDS.has(token.v)) return text("");
+          const name = SIGN_NAMES[token.v] || token.v;
+          if (BIG_OPERATORS.has(name)) return {t: "bigop", base: name === "lim" ? text("lim") : {t: "sign", name}};
+          if (MATH_SIGNS[name]) return {t: "sign", name};
+          return text(token.v);                              // another name is written as its letters (sin, log)
+        }
+        return text("");                                     // a stray `}`, `&`, `^`, `_` or row break writes nothing
+      };
+      // an atom, then any `^` or `_` after it belong to it: beside it, or above and below a sum, a product or a limit
+      const attach = (items, atom) => {
+        let node = atom.t === "bigop" ? {t: "limits", base: atom.base, sup: null, sub: null} : atom;
+        while (tokens[at] && (tokens[at].k === "^" || tokens[at].k === "_")) {
+          const isPower = tokens[at].k === "^";
+          at++;
+          const part = parseGroup();
+          node = node.t === "script" || node.t === "limits" ? node : {t: "script", base: node, sup: null, sub: null};
+          node[isPower ? "sup" : "sub"] = part;
+        }
+        items.push(node);
+      };
+      const parseMatrix = () => {
+        const kind = readName() || "matrix";
+        const rows = [[]];
+        let cell = [];
+        const endCell = () => { rows[rows.length - 1].push({t: "row", items: mergeText(cell)}); cell = []; };
+        while (at < tokens.length) {
+          const token = tokens[at];
+          if (token.k === "cmd" && token.v === "end") { at++; readName(); break; }
+          if (token.k === "&") { at++; endCell(); continue; }
+          if (token.k === "row") { at++; endCell(); rows.push([]); continue; }
+          const atom = parseAtom();
+          if (atom) attach(cell, atom);
+        }
+        endCell();
+        if (rows[rows.length - 1].length === 1 && rows[rows.length - 1][0].items.length === 0) rows.pop();
+        const [left, right] = MATRIX_BRACKETS[kind] || ["(", "("];
+        return {t: "matrix", rows, left, right, cases: kind === "cases"};
+      };
+      function parseRow() {
+        const items = [];
+        while (at < tokens.length && tokens[at].k !== "}" && tokens[at].k !== "&" && tokens[at].k !== "row"
+               && !(tokens[at].k === "cmd" && tokens[at].v === "end")
+               && !(delimDepth > 0 && tokens[at].k === "cmd" && tokens[at].v === "right")) {
+          const atom = parseAtom();
+          if (atom) attach(items, atom);
+        }
+        return {t: "row", items: mergeText(items)};
+      }
+      return parseRow();
+    };
+    // ---- a cell's `plot`: a chalk diagram, drawn in the order a teacher draws it: the axes with their names and ticks,
+    // the points with their names, the lines joining them and the curves, then a ring round each cluster. 2D axes cross
+    // at 0; 3D axes stand as in a school book, z up, y to the right and x coming towards the viewer, down to the left ----
+    const PLOT_WIDTH = 5.6, PLOT_HEIGHT = 4.2;             // in font sizes: about as wide as a long formula
+    // a whole drawing (its axes, ticks, numbers, arrowheads and labels) is drawn this much larger than the board's words:
+    // at the words' own size a plane alone in its stage stood in a tall board's left half, its numbers a third of the
+    // sums written under it
+    const PLOT_SCALE = 1.45;
+    // an axis's numbers: at half the drawing's size they stood 25 to 30 px tall in a tall frame, under the 35 px a word
+    // must have to be read on a phone
+    const TICK_NUMBER = 0.65;
+    const QUICK = {hold: 0.02, speed: 3};                  // a tick or a dot: a flick of the hand, so 40 points fit a spoken beat
+    const moveOp = (op, dx, dy) => (op.k === "text" ? {...op, x: op.x + dx, baseline: op.baseline + dy}
+      : op.k === "line" ? {...op, x1: op.x1 + dx, y1: op.y1 + dy, x2: op.x2 + dx, y2: op.y2 + dy}
+      : op.points ? {...op, points: op.points.map(([px, py]) => [px + dx, py + dy])}
+      : op.k === "bracket" ? {...op, x: op.x + dx, top: op.top + dy, bottom: op.bottom + dy} : op);
+    const opCorners = (op) => (op.k === "text" ? [[op.x, op.baseline - 0.8 * op.size], [op.x + textWidth(op.s, op.size), op.baseline + 0.25 * op.size]]
+      : op.k === "line" ? [[op.x1, op.y1], [op.x2, op.y2]]
+      : op.points ? op.points : op.k === "bracket" ? [[op.x, op.top], [op.x + op.width, op.bottom]] : []);
+    // ---- ready-made diagrams: a worker names a `kind` and gives its numbers; each kind knows its pieces and the steps a
+    // teacher draws them in: step 1 with the cell's own id, then `<cell>:2`, `<cell>:3` ..., one for each sentence ----
+    const PLOT_COLOURS = ["yellow", "pink", "blue", "green", "orange"];
+    const meanOf = (values) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+    const roundTo = (value, digits = 1) => String(Math.round(value * 10 ** digits) / 10 ** digits);
+    const erf = (x) => {                                    // the normal curve's share between two points (Abramowitz-Stegun)
+      const t = 1 / (1 + 0.3275911 * Math.abs(x));
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return Math.sign(x) * y;
+    };
+    const expandPlot = (given) => {
+      const names = (given.names || []).map(String), values = (given.values || []).map(Number);
+      const colourAt = (index) => PLOT_COLOURS[index % PLOT_COLOURS.length];
+      const top = (list) => Math.max(1, ...list) * 1.2;
+      const pair = (entry, fallback) => (Array.isArray(entry) ? entry.map(Number) : fallback);
+      const extent = (list, axis) => { const all = list.map((at) => at[axis]); return [Math.min(0, ...all), Math.max(1, ...all) * 1.15 + 0.5]; };
+      switch (given.kind) {
+        case "bar_chart":                                   // 1 axes, then one bar a step, each with its name and its value
+          return {labels: given.labels || ["", ""], ticks: [false, true], x: [0, values.length + 0.7], y: [0, top(values)],
+                  bars: values.map((value, index) => ({at: index + 1, height: value, name: names[index] ?? "", value: roundTo(value, 2),
+                                                       colour: given.colour || colourAt(index), step: index + 2}))};
+        case "histogram": {                                 // 1 axes, 2 the bars side by side, 3 the bell curve that fits them
+          const from = Number(given.from ?? 0), width = Number(given.width ?? 1), count = values.reduce((sum, value) => sum + value, 0) || 1;
+          const mids = values.map((_, index) => from + (index + 0.5) * width);
+          const mean = mids.reduce((sum, mid, index) => sum + mid * values[index], 0) / count;
+          const sd = Math.sqrt(mids.reduce((sum, mid, index) => sum + values[index] * (mid - mean) ** 2, 0) / count) || width;
+          const end = from + values.length * width;
+          // the x axis starts a bar before the first one: from 0, bars of heights from 150 cm sat squeezed at its far end
+          return {labels: given.labels || ["", ""], x: [from > 0 ? from - width : from - width / 2, end + width], y: [0, top(values)],
+                  bars: values.map((value, index) => ({at: mids[index], height: value, width, colour: given.colour || "yellow", step: 2})),
+                  curves: given.curve === false ? [] : [{step: 3, colour: "pink", through: Array.from({length: 25}, (_, index) => {
+                    const x = from + (end - from) * index / 24;
+                    return [x, count * width * Math.exp(-((x - mean) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI))];
+                  })}]};
+        }
+        case "pie_chart": {                                 // 1 the circle, then one slice a step: its edge, its name and its share
+          const total = values.reduce((sum, value) => sum + value, 0) || 1;
+          let angle = 90;
+          const lines = [], texts = [];
+          const rim = (degrees, reach = 1) => [reach * Math.cos(degrees * Math.PI / 180), reach * Math.sin(degrees * Math.PI / 180)];
+          values.forEach((value, index) => {
+            const turn = 360 * value / total, middle = angle - turn / 2, step = index + 2;
+            if (index === 0) lines.push({through: [[0, 0], rim(angle)], step});
+            if (index < values.length - 1) lines.push({through: [[0, 0], rim(angle - turn)], step});
+            // the share small inside the slice, the name outside it on the slice's own side: a name centred on the rim
+            // ran into its share ("50%rent")
+            const side = Math.cos(middle * Math.PI / 180);
+            texts.push({at: rim(middle, 0.55), text: `${Math.round(100 * value / total)}%`, colour: colourAt(index), size: 0.45, step},
+                       {at: rim(middle, 1.12), text: names[index] ?? "", colour: colourAt(index), size: 0.55,
+                        anchor: side > 0.3 ? "left" : side < -0.3 ? "right" : "centre", step});
+            angle -= turn;
+          });
+          return {axes: "none", x: [-1.9, 1.9], y: [-1.5, 1.5], circles: [{centre: [0, 0], radius: 1}], lines, texts};
+        }
+        case "line_chart": {                                // 1 axes with the names along x, 2 the points, 3 the line through them
+          const at = values.map((value, index) => [index + 1, value]);
+          return {labels: given.labels || ["", ""], ticks: [false, true], x: [0, values.length + 0.7], y: [0, top(values)],
+                  texts: names.map((name, index) => ({at: [index + 1, -0.07 * top(values)], text: name, size: 0.5})),
+                  points: at.map((point) => ({at: point, colour: given.colour || "yellow", step: 2})),
+                  lines: [{through: at, colour: given.colour || "yellow", step: 3}]};
+        }
+        case "scatter_clusters": {                          // 1 axes, then one group's points a step, then the rings round them
+          const groups = (given.groups || []).map((group) => group.map((point) => point.map(Number)));
+          const every = groups.flat();
+          return {labels: given.labels, x: given.x || extent(every, 0), y: given.y || extent(every, 1),
+                  points: groups.flatMap((group, index) => group.map((point) => ({at: point, group: String(index), step: index + 2}))),
+                  clusters: groups.map((_, index) => ({group: String(index), colour: colourAt(index), name: names[index], step: groups.length + 2}))};
+        }
+        case "regression": {                                // 1 axes and the points, 2 the line that fits them best, 3 the misses
+          const data = (given.points || []).map((point) => point.map(Number));
+          const mx = meanOf(data.map((point) => point[0])), my = meanOf(data.map((point) => point[1]));
+          const slope = data.reduce((sum, [x, y]) => sum + (x - mx) * (y - my), 0) / (data.reduce((sum, [x]) => sum + (x - mx) ** 2, 0) || 1);
+          const cut = my - slope * mx, xr = given.x || extent(data, 0), fit = (x) => slope * x + cut;
+          const sign = cut < 0 ? "-" : "+", yr = given.y || extent(data, 1);
+          // the equation stands in the top corner the line leaves free, never on the line and its points
+          const corner = slope >= 0 ? [xr[0] + 0.05 * (xr[1] - xr[0]), yr[1] * 0.97] : [xr[1] - 0.05 * (xr[1] - xr[0]), yr[1] * 0.97];
+          return {labels: given.labels, x: xr, y: yr,
+                  points: data.map((point) => ({at: point})),
+                  lines: [{through: [[xr[0], fit(xr[0])], [xr[1] * 0.92, fit(xr[1] * 0.92)]], colour: "yellow", step: 2},
+                          ...data.map(([x, y]) => ({through: [[x, y], [x, fit(x)]], colour: "pink", step: 3}))],
+                  texts: [{at: corner, text: `y = ${roundTo(slope, 2)}x ${sign} ${roundTo(Math.abs(cut), 2)}`, colour: "yellow",
+                           anchor: slope >= 0 ? "left" : "right", step: 2}]};
+        }
+        case "classes": {                                   // 1 axes, 2 and 3 each class's points, 4 the line between them, 5 one side shaded
+          const a = (given.a || []).map((point) => point.map(Number)), b = (given.b || []).map((point) => point.map(Number));
+          const xr = given.x || extent([...a, ...b], 0), yr = given.y || extent([...a, ...b], 1);
+          const ma = [meanOf(a.map((p) => p[0])), meanOf(a.map((p) => p[1]))], mb = [meanOf(b.map((p) => p[0])), meanOf(b.map((p) => p[1]))];
+          // the boundary given, or the line halfway between the two classes' middles, across them
+          const mid = [(ma[0] + mb[0]) / 2, (ma[1] + mb[1]) / 2], dir = [-(mb[1] - ma[1]), mb[0] - ma[0]];
+          const reach = Math.hypot(xr[1] - xr[0], yr[1] - yr[0]), unit = Math.hypot(...dir) || 1;
+          const edge = given.boundary || [[mid[0] - dir[0] / unit * reach, mid[1] - dir[1] / unit * reach], [mid[0] + dir[0] / unit * reach, mid[1] + dir[1] / unit * reach]];
+          // the frame cut by the boundary, keeping the side class a stands on
+          const side = (p) => (edge[1][0] - edge[0][0]) * (p[1] - edge[0][1]) - (edge[1][1] - edge[0][1]) * (p[0] - edge[0][0]);
+          const keep = Math.sign(side(ma)) || 1, frame = [[xr[0], yr[0]], [xr[1], yr[0]], [xr[1], yr[1]], [xr[0], yr[1]]], region = [];
+          frame.forEach((p, index) => {
+            const q = frame[(index + 1) % 4], sp = side(p) * keep, sq = side(q) * keep;
+            if (sp >= 0) region.push(p);
+            if ((sp >= 0) !== (sq >= 0)) { const share = sp / (sp - sq); region.push([p[0] + share * (q[0] - p[0]), p[1] + share * (q[1] - p[1])]); }
+          });
+          const clipped = (point) => [Math.min(xr[1], Math.max(xr[0], point[0])), Math.min(yr[1], Math.max(yr[0], point[1]))];
+          return {labels: given.labels, x: xr, y: yr,
+                  points: [...a.map((point) => ({at: point, colour: "yellow", step: 2})), ...b.map((point) => ({at: point, colour: "pink", step: 3}))],
+                  texts: [{at: [ma[0], ma[1] + 0.12 * (yr[1] - yr[0])], text: names[0] ?? "", colour: "yellow", step: 2},
+                          {at: [mb[0], mb[1] + 0.12 * (yr[1] - yr[0])], text: names[1] ?? "", colour: "pink", step: 3}],
+                  lines: [{through: [clipped(edge[0]), clipped(edge[1])], step: 4}],
+                  areas: [{through: region, colour: "yellow", step: 5}]};
+        }
+        case "number_line": {                               // 1 the line and its numbers, 2 the points, 3 the interval between two ends
+          const from = Number(given.from ?? -5), to = Number(given.to ?? 5);
+          const marks = (given.points || []).map((point) => (typeof point === "object" ? point : {at: point}));
+          const span = pair(given.interval, null), open = given.open || [false, false];
+          return {axes: "1d", x: [from, to], labels: [""],
+                  // a marked point's name stands above the interval's bar: beside the dot the bar ran through it
+                  texts: marks.filter((mark) => mark.name).map((mark) => ({at: [Number(mark.at), 1.5], text: mark.name, colour: "pink", size: 0.55, step: 2})),
+                  points: [...marks.map((mark) => ({at: [Number(mark.at), 0], open: mark.open, colour: "pink", step: 2})),
+                           ...(span ? span.map((end, index) => ({at: [end, 0], open: Boolean(open[index]), colour: "yellow", step: 3})) : [])],
+                  // the interval is a bar above the line between its two ends (at 0.25 it lay on the axis itself)
+                  lines: span ? [{through: [[span[0], 0], [span[0], 0.7], [span[1], 0.7], [span[1], 0]], colour: "yellow", step: 3}] : []};
+        }
+        case "unit_circle": {                               // 1 axes and the circle, 2 the radius at the angle, 3 its cos and sin
+          const angle = Number(given.angle ?? 30), c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180);
+          const name = given.name || "\\theta";
+          return {x: [-1.4, 1.4], y: [-1.4, 1.4], equal: true, ticks: false,
+                  circles: [{centre: [0, 0], radius: 1}], texts: [{at: [1.1, -0.14], text: "1", size: 0.5},
+                    {at: [c / 2, -0.18], text: `\\cos ${name}`, colour: "blue", size: 0.5, step: 3},
+                    {at: [c + 0.08, s / 2], text: `\\sin ${name}`, colour: "pink", size: 0.5, anchor: "left", step: 3}],
+                  points: [{at: [c, s], name: "P", colour: "yellow", step: 2}],
+                  lines: [{through: [[0, 0], [c, s]], colour: "yellow", step: 2}, {through: [[0, 0], [c, 0]], colour: "blue", step: 3},
+                          {through: [[c, 0], [c, s]], colour: "pink", step: 3}],
+                  arcs: [{centre: [0, 0], radius: 0.28, from: 0, to: angle, name, colour: "yellow", step: 2}]};
+        }
+        case "venn": {                                      // one circle a step with its name, then the shared part shaded
+          const count = Math.min(3, Math.max(2, names.length || 2));
+          const centres = count === 2 ? [[-0.55, 0], [0.55, 0]] : [[-0.55, 0.35], [0.55, 0.35], [0, -0.55]];
+          const inside = (point, centre) => Math.hypot(point[0] - centre[0], point[1] - centre[1]) <= 1;
+          const ring = (centre) => Array.from({length: 72}, (_, index) => [centre[0] + Math.cos(index * Math.PI / 36), centre[1] + Math.sin(index * Math.PI / 36)]);
+          const lens = [...ring(centres[0]).filter((point) => inside(point, centres[1])), ...ring(centres[1]).filter((point) => inside(point, centres[0]))];
+          const middle = [(centres[0][0] + centres[1][0]) / 2, (centres[0][1] + centres[1][1]) / 2];
+          lens.sort((p, q) => Math.atan2(p[1] - middle[1], p[0] - middle[0]) - Math.atan2(q[1] - middle[1], q[0] - middle[0]));
+          return {axes: "none", x: [-1.9, 1.9], y: count === 2 ? [-1.3, 1.3] : [-1.8, 1.6],
+                  circles: centres.map((centre, index) => ({centre, radius: 1, colour: colourAt(index), step: index + 1})),
+                  texts: [...centres.map((centre, index) => ({at: [centre[0] * 1.7, centre[1] * 1.5 + (count === 2 ? 0.75 : 0)], text: names[index] ?? "ABC"[index],
+                                                                colour: colourAt(index), step: index + 1})),
+                          {at: [middle[0], middle[1] - (count === 2 ? 1.2 : 0)], text: given.shared ?? `${names[0] ?? "A"} \\cap ${names[1] ?? "B"}`, size: 0.5, step: count + 1}],
+                  areas: [{through: lens, colour: "soft", step: count + 1}]};
+        }
+        case "network": {                                   // 1 the nodes, each a ring with its name, then one edge a step
+          const nodes = names.length ? names : ["A", "B", "C", "D"];
+          const at = new Map(nodes.map((name, index) => [name, pair((given.at || {})[name],
+            [1.3 * Math.cos(Math.PI / 2 - 2 * Math.PI * index / nodes.length), 1.3 * Math.sin(Math.PI / 2 - 2 * Math.PI * index / nodes.length)])]));
+          const radius = 0.24;
+          const edges = (given.edges || []).filter(([from, to]) => at.has(String(from)) && at.has(String(to))).map(([from, to, weight], index) => {
+            const p = at.get(String(from)), q = at.get(String(to)), length = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+            const u = [(q[0] - p[0]) / length, (q[1] - p[1]) / length];
+            return {through: [[p[0] + u[0] * radius, p[1] + u[1] * radius], [q[0] - u[0] * radius, q[1] - u[1] * radius]],
+                    arrow: Boolean(given.directed), name: weight === undefined ? undefined : String(weight), colour: given.colour, step: index + 2};
+          });
+          return {axes: "none", x: [-1.9, 1.9], y: [-1.7, 1.7],
+                  circles: nodes.map((name) => ({centre: at.get(name), radius})), texts: nodes.map((name) => ({at: at.get(name), text: name, size: 0.55})),
+                  lines: edges};
+        }
+        case "triangle": {                                  // 1 the triangle and its corners, 2 its angles, 3 its sides' names
+          const corners = (given.at || [[0, 0], [4, 0], [4, 3]]).map((point) => point.map(Number));
+          const tags = names.length === 3 ? names : ["A", "B", "C"];
+          const angles = given.angles || [];
+          const right = corners.findIndex((p, index) => {
+            const q = corners[(index + 1) % 3], r = corners[(index + 2) % 3];
+            return Math.abs((q[0] - p[0]) * (r[0] - p[0]) + (q[1] - p[1]) * (r[1] - p[1])) < 1e-6;
+          });
+          const middle = [meanOf(corners.map((p) => p[0])), meanOf(corners.map((p) => p[1]))];
+          return {axes: "none", x: [Math.min(...corners.map((p) => p[0])) - 1, Math.max(...corners.map((p) => p[0])) + 1],
+                  y: [Math.min(...corners.map((p) => p[1])) - 1, Math.max(...corners.map((p) => p[1])) + 1],
+                  // each corner's name stands outside the triangle, away from its middle: beside the dot it sat on a side
+                  points: corners.map((at, index) => ({at, name: tags[index], label: ""})),
+                  lines: [{through: [...tags, tags[0]]}],
+                  angles: corners.map((_, index) => ({at: tags[index], from: tags[(index + 1) % 3], to: tags[(index + 2) % 3], right: index === right,
+                                                      name: index === right ? undefined : angles[index], colour: "yellow", step: 2})),
+                  texts: [...corners.map((at, index) => {
+                    const out = [at[0] - middle[0], at[1] - middle[1]], length = Math.hypot(...out) || 1;
+                    return {at: [at[0] + out[0] / length * 0.4, at[1] + out[1] / length * 0.4], text: tags[index]};
+                  }), ...(given.sides || []).map((side, index) => {
+                    const p = corners[index], q = corners[(index + 1) % 3], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+                    const out = [m[0] - middle[0], m[1] - middle[1]], length = Math.hypot(...out) || 1;
+                    return {at: [m[0] + out[0] / length * 0.45, m[1] + out[1] / length * 0.45], text: side, colour: "pink", step: 3};
+                  })]};
+        }
+        case "normal_curve": {                              // 1 the axis with mean and spread, 2 the bell, 3 the shaded share, 4 its size
+          const mean = Number(given.mean ?? 0), sd = Number(given.sd ?? 1), peak = 1 / (sd * Math.sqrt(2 * Math.PI));
+          const shade = pair(given.shade, [mean - sd, mean + sd]);
+          const bell = (x) => peak * Math.exp(-((x - mean) ** 2) / (2 * sd * sd));
+          const along = (from, to, count = 24) => Array.from({length: count + 1}, (_, index) => { const x = from + (to - from) * index / count; return [x, bell(x)]; });
+          const share = (erf((shade[1] - mean) / (sd * Math.SQRT2)) - erf((shade[0] - mean) / (sd * Math.SQRT2))) / 2;
+          const marks = [-2, -1, 0, 1, 2];
+          // marks at every sigma; names only at mu and one sigma either side, mu a row above: five names in a row ran together
+          // mu under its mark; mu - sigma ends at its mark and mu + sigma starts at its own, a row lower, so the three never
+          // meet (centred, they touched); the share stands over the bell, never inside the hatching
+          return {axes: "none", equal: false, x: [mean - 3.6 * sd, mean + 3.6 * sd], y: [-0.36 * peak, 1.3 * peak],
+                  lines: [{through: [[mean - 3.5 * sd, 0], [mean + 3.5 * sd, 0]], arrow: true},
+                          ...marks.map((k) => ({through: [[mean + k * sd, 0.03 * peak], [mean + k * sd, -0.03 * peak]]}))],
+                  texts: [{at: [mean, -0.12 * peak], size: 0.45, text: "\\mu"},
+                          {at: [mean - sd + 0.1 * sd, -0.27 * peak], size: 0.45, text: "\\mu - \\sigma", anchor: "right"},
+                          {at: [mean + sd - 0.1 * sd, -0.27 * peak], size: 0.45, text: "\\mu + \\sigma", anchor: "left"},
+                          {at: [mean, 1.17 * peak], text: `${roundTo(100 * share)}%`, colour: "yellow", step: 4}],
+                  curves: [{through: along(mean - 3.4 * sd, mean + 3.4 * sd, 30), colour: "white", step: 2}],
+                  areas: [{through: [[shade[0], 0], ...along(shade[0], shade[1], 16), [shade[1], 0]], colour: "yellow", step: 3}]};
+        }
+        case "vectors": {                                   // 1 axes, 2 a, 3 b from a's tip, 4 their sum, 5 the other way round
+          const a = pair(given.a, [3, 1]), b = pair(given.b, [1, 2]), sum = [a[0] + b[0], a[1] + b[1]];
+          const tags = names.length >= 2 ? names : ["\\vec{a}", "\\vec{b}"];
+          return {x: given.x || [Math.min(0, a[0], sum[0]) - 0.5, Math.max(a[0], b[0], sum[0]) + 1], y: given.y || [Math.min(0, a[1], sum[1]) - 0.5, Math.max(a[1], b[1], sum[1]) + 1],
+                  lines: [{through: [[0, 0], a], arrow: true, colour: "pink", name: tags[0], step: 2},
+                          {through: [a, sum], arrow: true, colour: "blue", name: tags[1], step: 3},
+                          {through: [[0, 0], sum], arrow: true, colour: "yellow", step: 4},
+                          ...(given.parallelogram === false ? [] : [{through: [[0, 0], b], colour: "soft", step: 5}, {through: [b, sum], colour: "soft", step: 5}])],
+                  // the sum's name inside the triangle a, b and their sum make: on the other side the parallelogram's
+                  // second path (b, then a) ran through it
+                  texts: [{at: [(a[0] + sum[0]) / 3, (a[1] + sum[1]) / 3],   // the middle of the triangle 0, a, a + b
+                           text: given.sum ?? `${tags[0]} + ${tags[1]}`, colour: "yellow", size: 0.5, step: 4}]};
+        }
+        case "point_3d": {                                  // 1 the 3D axes, 2 the point with where it stands, 3 the arrow to it
+          const at = pair(given.at, [2, 3, 4]);
+          const reach = Math.max(...at) + 1;
+          return {axes: "3d", x: [0, reach], y: [0, reach], z: [0, reach],
+                  points: [{at, name: given.name || "P", colour: "yellow", step: 2}],
+                  lines: given.vector === false ? [] : [{through: [[0, 0, 0], at], arrow: true, colour: "pink", step: 3}]};
+        }
+        default:
+          return given;                                     // not a kind the board knows: drawn as the pieces it holds
+      }
+    };
+    const plotLayout = (given, size) => {
+      const spec = given.kind ? {...expandPlot(given), ...(given.labels ? {labels: given.labels} : {})} : given;   // a ready-made diagram (`kind`) becomes its pieces and steps
+      const is3d = spec.axes === "3d", is1d = spec.axes === "1d", hasAxes = spec.axes !== "none";
+      const dims = is3d ? 3 : 2;
+      const points = (spec.points || []).map((point) => ({...point, at: Array.from({length: dims}, (_, axis) => Number(point.at[axis] ?? 0))}));
+      const byName = new Map(points.filter((point) => point.name).map((point) => [String(point.name), point]));
+      const coordsOf = (entry) => (typeof entry === "string" ? (byName.get(entry) || {at: null}).at
+        : Array.isArray(entry) ? Array.from({length: dims}, (_, axis) => Number(entry[axis] ?? 0)) : null);
+      const curves = (spec.curves || []).map((curve) => ({...curve, at: (curve.through || []).map(coordsOf).filter(Boolean)}));
+      // each axis's range: the one given, or the data's with a margin, always holding 0 so the axes cross on the board
+      const rangeOf = (axis, given) => {
+        if (Array.isArray(given) && given.length === 2 && Number(given[1]) > Number(given[0])) return [Number(given[0]), Number(given[1])];
+        const values = [0, ...points.map((point) => point.at[axis]), ...curves.flatMap((curve) => curve.at.map((at) => at[axis]))];
+        const low = Math.min(...values), high = Math.max(...values), pad = Math.max(0.5, 0.12 * (high - low));
+        return [low < 0 ? low - pad : 0, high > 0 ? high + pad : pad];
+      };
+      const ranges = [rangeOf(0, spec.x), is1d ? [-1, 1] : rangeOf(1, spec.y), ...(is3d ? [rangeOf(2, spec.z)] : [])];
+      // a tall board gives a drawing a square frame: at 4 wide by 3 tall a plane alone stood over a third of the tall
+      // frame's height, its lower half empty
+      const W = PLOT_WIDTH * size, H = (isTall ? PLOT_WIDTH : PLOT_HEIGHT) * size;
+      // one scale on both axes keeps a circle round and an angle true: the default with no axes (a pie, a triangle)
+      const spans = ranges.map(([low, high]) => high - low), scale = Math.min(W / spans[0], H / spans[1]);
+      const lengths = is3d ? [0.42 * Math.min(W, H), 0.62 * W, 0.62 * H] : is1d ? [W, 0.6 * size]
+        : (spec.equal ?? !hasAxes) ? [spans[0] * scale, spans[1] * scale] : [W, H];
+      const along = (value, axis) => (value - ranges[axis][0]) / (ranges[axis][1] - ranges[axis][0]) * lengths[axis];
+      // a data point to the board, y down, from an origin the layout moves at the end
+      const project = (at) => (is3d ? [along(at[1], 1) - 0.7071 * along(at[0], 0), -along(at[2], 2) + 0.7071 * along(at[0], 0)]
+                                    : [along(at[0], 0), -along(at[1], 1)]);
+      const origin = ranges.map(([low, high]) => Math.min(high, Math.max(low, 0)));
+      const ops = [];
+      const label = (source, at, labelSize, colour, anchor = "left") => {   // a name or a number, read as a formula: `x_1`, `-2`, `\theta`
+        const box = mathLayout(mathParse(String(source)), labelSize);
+        const x = anchor === "left" ? at[0] : anchor === "right" ? at[0] - box.w : at[0] - box.w / 2;
+        ops.push(...box.ops(x, at[1] + (box.asc - box.desc) / 2).map((op) => ({...op, colour})));
+      };
+      const arrowHead = (from, to, colour) => {
+        const angle = Math.atan2(to[1] - from[1], to[0] - from[0]), arm = 0.16 * size;
+        ops.push({k: "path", colour, points: [[to[0] - arm * Math.cos(angle - 0.45), to[1] - arm * Math.sin(angle - 0.45)], to,
+                                              [to[0] - arm * Math.cos(angle + 0.45), to[1] - arm * Math.sin(angle + 0.45)]]});
+      };
+      if (hasAxes) {
+        const names = spec.labels || (is3d ? ["x", "y", "z"] : is1d ? [""] : ["x", "y"]);
+        for (let axis = 0; axis < (is1d ? 1 : dims); axis++) {   // a number line is its x axis alone
+          // `ticks` for every axis, or one per axis (`[false, true]`: a bar chart numbers only its height)
+          const showTicks = Array.isArray(spec.ticks) ? Boolean(spec.ticks[axis]) : spec.ticks ?? !is3d;
+          const low = [...origin], high = [...origin];
+          low[axis] = ranges[axis][0];
+          high[axis] = ranges[axis][1];
+          const from = project(low), to = project(high);
+          ops.push({k: "line", x1: from[0], y1: from[1], x2: to[0], y2: to[1]});
+          arrowHead(from, to);
+          const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+          const out = [to[0] + (to[0] - from[0]) / length * 0.45 * size, to[1] + (to[1] - from[1]) / length * 0.45 * size];
+          // a name past the arrow: beside it on a level axis (a long name read over the arrow when centred), above an upright one
+          const level = Math.abs(to[0] - from[0]) > Math.abs(to[1] - from[1]);
+          if (names[axis]) label(names[axis], level && to[0] > from[0] ? [to[0] + 0.15 * size, to[1]] : out, 0.7 * size, undefined, level && to[0] > from[0] ? "left" : "centre");
+          if (!showTicks) continue;
+          // ticks at whole numbers, or at 2, 5, 10 ... so there are at most 6, each with its number beside it: ten numbers an
+          // axis crowded it and took the hand longer than the whole scatter of points
+          const span = ranges[axis][1] - ranges[axis][0];
+          const most = is1d ? 10 : 6;                       // a number line is read number by number: up to 10 of them
+          const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((candidate) => span / candidate <= most) || span / most;
+          for (let value = Math.ceil(ranges[axis][0] / step) * step; value <= ranges[axis][1] - 0.3 * step; value += step) {
+            if (Math.abs(value) < 1e-9 && !is1d) continue;   // a number line writes its 0: an arrow "from zero" starts on a mark
+            const at = [...origin];
+            at[axis] = value;
+            const [px, py] = project(at), tick = 0.08 * size;
+            // a negative axis that is only a margin keeps its marks but not its numbers: two `-1`s met in the corner
+            const numbered = value > 0 || ranges[axis][0] < -1.5 * step || is1d;   // a number line writes its negative numbers
+            if (axis === 0 && !is3d) {
+              ops.push({k: "line", ...QUICK, x1: px, y1: py - tick, x2: px, y2: py + tick});
+              // a number line's numbers are what the scene reads, so they stand larger than a chart axis's
+              if (numbered) label(String(Math.abs(value) < 1e-9 ? 0 : value), [px, py + (is1d ? 0.55 : 0.5) * size], (is1d ? 0.75 : TICK_NUMBER) * size, "soft", "centre");
+            } else if (axis === 1 && !is3d) {
+              ops.push({k: "line", ...QUICK, x1: px - tick, y1: py, x2: px + tick, y2: py});
+              if (numbered) label(String(value), [px - 0.18 * size, py], TICK_NUMBER * size, "soft", "right");
+            } else {
+              ops.push({k: "line", ...QUICK, x1: px - tick, y1: py, x2: px + tick, y2: py});
+            }
+          }
+        }
+      }
+      // every piece belongs to a step: the cell's own id writes the pieces with no `step` (the axes too), and an event
+      // naming `<cell id>:<step>` writes that step's pieces, so the voice can explain the drawing piece by piece
+      const inStep = (step, draw) => {
+        const start = ops.length;
+        draw();
+        const name = step === undefined || step === null || String(step) === "1" ? "" : String(step);   // step 1 is the cell's own
+        for (let index = start; index < ops.length; index++) ops[index].step = name;
+      };
+      const groups = new Map((spec.clusters || []).map((cluster) => [String(cluster.group), cluster]));
+      const colourOf = (point) => point.colour || (point.group !== undefined && groups.has(String(point.group)) ? groups.get(String(point.group)).colour : undefined);
+      // a radius in data units, as drawn along x and along y (one circle when the axes keep one scale)
+      const radiiOf = (centre, radius) => {
+        const at = project(centre), alongX = [...centre], alongY = [...centre];
+        alongX[0] += radius;
+        alongY[1] += radius;
+        return [at, Math.hypot(...project(alongX).map((value, index) => value - at[index])), Math.hypot(...project(alongY).map((value, index) => value - at[index]))];
+      };
+      const arcPoints = (at, rx, ry, from, to, count = 16) => Array.from({length: count + 1}, (_, index) => {
+        const angle = (from + (to - from) * index / count) * Math.PI / 180;
+        return [at[0] + rx * Math.cos(angle), at[1] - ry * Math.sin(angle)];
+      });
+      for (const area of spec.areas || []) inStep(area.step, () => {
+        // a shaded region: chalk hatching at 45 degrees inside the outline, as a teacher shades an area under a curve
+        const outline = (area.through || []).map(coordsOf).filter(Boolean).map(project);
+        if (outline.length < 3) return;
+        const gap = 0.16 * size, sums = outline.map(([px, py]) => px + py);
+        for (let level = Math.min(...sums) + gap / 2; level < Math.max(...sums); level += gap) {
+          const crossings = [];
+          outline.forEach((from, index) => {
+            const to = outline[(index + 1) % outline.length], a = from[0] + from[1] - level, b = to[0] + to[1] - level;
+            if ((a < 0) !== (b < 0)) { const share = a / (a - b); crossings.push([from[0] + share * (to[0] - from[0]), from[1] + share * (to[1] - from[1])]); }
+          });
+          crossings.sort((first, second) => first[0] - second[0]);
+          for (let index = 0; index + 1 < crossings.length; index += 2) {
+            ops.push({k: "line", colour: area.colour || "soft", ...QUICK, x1: crossings[index][0], y1: crossings[index][1], x2: crossings[index + 1][0], y2: crossings[index + 1][1]});
+          }
+        }
+      });
+      for (const bar of spec.bars || []) inStep(bar.step, () => {
+        // a bar of a bar chart or a histogram: from the x axis up to its height, its name under it, its value on top
+        const half = (bar.width ?? 0.7) / 2, x = Number(bar.at), high = Number(bar.height), floor = origin[1] ?? 0;
+        const corners = [[x - half, floor], [x - half, high], [x + half, high], [x + half, floor]].map((at) => project(dims === 3 ? [...at, 0] : at));
+        ops.push({k: "path", colour: bar.colour, points: corners});
+        if (bar.name !== undefined) label(bar.name, [(corners[0][0] + corners[3][0]) / 2, corners[0][1] + 0.45 * size], 0.55 * size, bar.colour, "centre");
+        if (bar.value !== undefined) label(bar.value, [(corners[1][0] + corners[2][0]) / 2, corners[1][1] - 0.3 * size], 0.55 * size, bar.colour, "centre");
+      });
+      for (const circle of spec.circles || []) inStep(circle.step, () => {
+        const centre = coordsOf(circle.centre ?? [0, 0]);
+        if (!centre) return;
+        const [at, rx, ry] = radiiOf(centre, Number(circle.radius ?? 1));
+        ops.push({k: "curve", colour: circle.colour, points: circlePoints(at[0], at[1], rx, ry, 20)});
+        if (circle.name) label(circle.name, [at[0] + rx * 0.72, at[1] - ry * 0.72 - 0.2 * size], 0.6 * size, circle.colour);
+      });
+      for (const arc of spec.arcs || []) inStep(arc.step, () => {
+        // an arc of a circle from one angle to another (degrees, counter-clockwise from the x axis); a `sector` adds its
+        // two radii: a slice of a pie chart
+        const centre = coordsOf(arc.centre ?? [0, 0]);
+        if (!centre) return;
+        const [at, rx, ry] = radiiOf(centre, Number(arc.radius ?? 1));
+        const from = Number(arc.from ?? 0), to = Number(arc.to ?? 90), middle = (from + to) / 2 * Math.PI / 180;
+        const rim = arcPoints(at, rx, ry, from, to, Math.max(6, Math.round(Math.abs(to - from) / 12)));
+        ops.push({k: "curve", colour: arc.colour, points: rim});
+        if (arc.sector) ops.push({k: "path", colour: arc.colour, points: [rim[rim.length - 1], at, rim[0]]});
+        const reach = 1.35;                                 // outside the arc: inside a slice the name crossed its curved edge
+        if (arc.name) label(arc.name, [at[0] + rx * reach * Math.cos(middle), at[1] - ry * reach * Math.sin(middle)], 0.55 * size, arc.colour, "centre");
+      });
+      // where a point's name goes: up and right of the point, unless a line, a curve or an angle's mark leaves the point
+      // that way (the small square of a right angle sits exactly there); then the name stands in the middle of the widest
+      // free stretch between the lines that meet at the point, outside every angle's arc or square
+      const namePlace = (point, [px, py], text, nameSize) => {
+        const here = (entry) => { const found = coordsOf(entry); return found && found.every((value, axis) => Math.abs(value - point.at[axis]) < 1e-9); };
+        const bearing = (target) => { const found = project(coordsOf(target)); return Math.atan2(found[1] - py, found[0] - px); };
+        const rays = [], spans = [];
+        const meet = (through) => (through || []).forEach((entry, index, all) => {
+          if (!here(entry)) return;
+          [all[index - 1], all[index + 1]].filter((next) => next !== undefined && coordsOf(next) && !here(next)).forEach((next) => rays.push(bearing(next)));
+        });
+        (spec.lines || []).forEach((line) => meet(line.through));
+        (spec.curves || []).forEach((curve) => meet(curve.through));
+        (spec.angles || []).forEach((angle) => {
+          if (!here(angle.at) || !coordsOf(angle.from) || !coordsOf(angle.to)) return;
+          const [first, second] = [bearing(angle.from), bearing(angle.to)];
+          rays.push(first, second);
+          spans.push([first, second]);
+        });
+        const turn = (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+        const inside = ([first, second], direction) => turn(first, direction) + turn(direction, second) < turn(first, second) + 1e-6;
+        const clearance = (direction) => (spans.some((span) => inside(span, direction)) ? -1 : Math.min(Math.PI, ...rays.map((ray) => turn(ray, direction))));
+        const usual = Math.atan2(-0.24, 0.12);
+        let direction = usual;
+        if (rays.length && clearance(usual) < 0.5) {
+          let best = -Infinity;
+          for (let step = 0; step < 24; step++) {
+            const candidate = usual + step * Math.PI / 12, room = clearance(candidate);
+            if (room > best + 1e-6) { best = room; direction = candidate; }
+          }
+        }
+        if (direction === usual) return [px + 0.12 * size, py - 0.24 * size, "left"];
+        const box = mathLayout(mathParse(String(text)), nameSize), half = [box.w / 2, (box.asc + box.desc) / 2];
+        const reach = 0.14 * size + Math.abs(Math.cos(direction)) * half[0] + Math.abs(Math.sin(direction)) * half[1];
+        return [px + Math.cos(direction) * reach, py + Math.sin(direction) * reach, "centre"];
+      };
+      for (const point of points) inStep(point.step, () => {
+        const [px, py] = project(point.at), colour = colourOf(point);
+        if (is3d && (spec.guides ?? true)) {               // where it stands: down to the floor, then back to the two floor axes
+          const floor = project([point.at[0], point.at[1], origin[2]]);
+          const onX = project([point.at[0], origin[1], origin[2]]), onY = project([origin[0], point.at[1], origin[2]]);
+          ops.push({k: "line", colour: "soft", x1: px, y1: py, x2: floor[0], y2: floor[1]},
+                   {k: "line", colour: "soft", x1: floor[0], y1: floor[1], x2: onX[0], y2: onX[1]},
+                   {k: "line", colour: "soft", x1: floor[0], y1: floor[1], x2: onY[0], y2: onY[1]});
+        }
+        // an open point (an end an interval leaves out) is a ring; a closed one a filled dot
+        ops.push({k: "curve", colour, ...QUICK, points: circlePoints(px, py, (point.open ? 0.09 : 0.06) * size, (point.open ? 0.09 : 0.06) * size, 8)});
+        if (!point.open) ops.push({k: "curve", colour, ...QUICK, points: circlePoints(px, py, 0.025 * size, 0.025 * size, 6)});
+        if (point.name && (point.label ?? point.name) !== "") {
+          const text = point.label ?? point.name, nameSize = 0.6 * size;
+          const [nameX, nameY, anchor] = namePlace(point, [px, py], text, nameSize);
+          label(text, [nameX, nameY], nameSize, colour, anchor);
+        }
+      });
+      for (const line of spec.lines || []) inStep(line.step, () => {   // a segment, a polygon or a vector, through named points or coordinates
+        const at = (line.through || []).map(coordsOf).filter(Boolean).map(project);
+        if (at.length < 2) return;
+        ops.push({k: "path", colour: line.colour, points: at});
+        if (line.arrow) arrowHead(at[at.length - 2], at[at.length - 1], line.colour);
+        if (line.name) {
+          // beside the middle of its last stretch, on the side away from the rest of the drawing: a fixed nudge up and
+          // right wrote a steep vector's name on the vector itself
+          const [first, second] = [at[at.length - 2], at[at.length - 1]];
+          const mid = [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2], length = Math.hypot(second[0] - first[0], second[1] - first[1]) || 1;
+          let normal = [(second[1] - first[1]) / length, -(second[0] - first[0]) / length];
+          const all = (spec.lines || []).flatMap((other) => (other.through || []).map(coordsOf).filter(Boolean).map(project));
+          const centre = [meanOf(all.map((point) => point[0])), meanOf(all.map((point) => point[1]))];
+          if (normal[0] * (centre[0] - mid[0]) + normal[1] * (centre[1] - mid[1]) > 0) normal = [-normal[0], -normal[1]];
+          label(line.name, [mid[0] + normal[0] * 0.4 * size, mid[1] + normal[1] * 0.4 * size], 0.55 * size, line.colour,
+                Math.abs(normal[0]) < 0.3 ? "centre" : normal[0] > 0 ? "left" : "right");
+        }
+      });
+      for (const curve of curves) inStep(curve.step, () => {
+        if (curve.at.length < 2) return;
+        ops.push({k: "curve", colour: curve.colour, points: curve.at.map(project)});
+        if (curve.name) { const end = project(curve.at[curve.at.length - 1]); label(curve.name, [end[0] + 0.12 * size, end[1] - 0.2 * size], 0.6 * size, curve.colour); }
+      });
+      for (const angle of spec.angles || []) inStep(angle.step, () => {
+        // the angle at a corner between two points: an arc, or a small square for a right angle, with its name
+        const [vertex, from, to] = [angle.at, angle.from, angle.to].map(coordsOf);
+        if (!vertex || !from || !to) return;
+        const at = project(vertex), first = project(from), second = project(to);
+        const unit = (point) => { const dx = point[0] - at[0], dy = point[1] - at[1], length = Math.hypot(dx, dy) || 1; return [dx / length, dy / length]; };
+        const [u, v] = [unit(first), unit(second)], reach = 0.42 * size;
+        if (angle.right) {
+          const side = 0.28 * size;
+          ops.push({k: "path", colour: angle.colour, points: [[at[0] + u[0] * side, at[1] + u[1] * side], [at[0] + (u[0] + v[0]) * side, at[1] + (u[1] + v[1]) * side],
+                                                              [at[0] + v[0] * side, at[1] + v[1] * side]]});
+        } else {
+          let a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+          if (a2 - a1 > Math.PI) a2 -= 2 * Math.PI; else if (a1 - a2 > Math.PI) a2 += 2 * Math.PI;
+          ops.push({k: "curve", colour: angle.colour, points: Array.from({length: 9}, (_, index) => {
+            const turn = a1 + (a2 - a1) * index / 8;
+            return [at[0] + reach * Math.cos(turn), at[1] + reach * Math.sin(turn)];
+          })});
+        }
+        if (angle.name) {
+          const mx = u[0] + v[0], my = u[1] + v[1], length = Math.hypot(mx, my) || 1;
+          // past the arc along the middle of the angle, far enough that a narrow angle's name clears both arms
+          const half = Math.sqrt(Math.max(0.01, 1 - (length / 2) ** 2));   // the sine of half the angle
+          const away = Math.max(0.8, 0.45 / half);
+          label(angle.name, [at[0] + mx / length * away * size, at[1] + my / length * away * size], 0.55 * size, angle.colour, "centre");
+        }
+      });
+      for (const text of spec.texts || []) inStep(text.step, () => {   // a word or a formula anywhere: a slice's share, an equation
+        const at = coordsOf(text.at);
+        if (at) label(text.text, project(at), (text.size ?? 0.75) * size, text.colour, text.anchor || "centre");
+      });
+      for (const cluster of spec.clusters || []) inStep(cluster.step, () => {   // a ring round each group of points, in the group's chalk
+        const members = points.filter((point) => String(point.group) === String(cluster.group)).map((point) => project(point.at));
+        if (!members.length) return;
+        const xs = members.map((at) => at[0]), ys = members.map((at) => at[1]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const rx = (Math.max(...xs) - Math.min(...xs)) / 2 * 1.3 + 0.3 * size, ry = (Math.max(...ys) - Math.min(...ys)) / 2 * 1.3 + 0.3 * size;
+        ops.push({k: "curve", colour: cluster.colour, points: circlePoints(cx, cy, rx, ry, 18)});
+        if (cluster.name) label(cluster.name, [cx + rx * 0.75, cy - ry * 0.85], 0.6 * size, cluster.colour);
+      });
+      // the box round everything drawn; the layout puts its bottom on the baseline
+      const corners = ops.flatMap(opCorners);
+      if (!corners.length) corners.push([0, 0], [size, size]);
+      const left = Math.min(...corners.map((at) => at[0])), right = Math.max(...corners.map((at) => at[0]));
+      const top = Math.min(...corners.map((at) => at[1])), bottom = Math.max(...corners.map((at) => at[1]));
+      return {w: right - left, asc: bottom - top, desc: 0, minSize: size,
+              ops: (x, baseline) => ops.map((op) => moveOp(op, x - left, baseline - bottom))};
+    };
+    // a box: {w, asc, desc, minSize, ops(x, baseline)}; an op is {k: "text", s, x, baseline, size},
+    // {k: "line", x1, y1, x2, y2}, {k: "path", points} (a root's sign and its bar, one stroke) or {k: "bracket", ...}
+    const mathLayout = (node, size) => {
+      if (node.t === "plot") return {...plotLayout(node.spec, PLOT_SCALE * size), minSize: size};
+      if (node.t === "text") {
+        // as tall as its tallest glyph, so a root's bar, a bound or a fraction's bar never touches a 9, a b or an i's dot
+        return {w: textWidth(node.s, size), asc: Math.max(ASCENT, textTop(node.s) + 0.04) * size, desc: DESCENT * size, minSize: size,
+                ops: (x, baseline) => node.s.trim() ? [{k: "text", s: node.s, x, baseline, size}] : []};
+      }
+      if (node.t === "space") return {w: node.w * size, asc: ASCENT * size, desc: DESCENT * size, minSize: size, ops: () => []};
+      if (node.t === "row") {
+        const gap = 0.03 * size;
+        const boxes = node.items.map((item) => mathLayout(item, size));
+        // a comma after a fraction is written at the fraction's foot, as a teacher writes it: on the row's line it stood
+        // beside the top of the fraction's bottom number and read as a prime (`1/10'`)
+        const drops = node.items.map((item, at) => (at > 0 && node.items[at - 1].t === "frac" && item.t === "text" && item.s.trim().startsWith(",")
+          ? Math.max(0, boxes[at - 1].desc - DESCENT * size) : 0));
+        const w = boxes.reduce((sum, box) => sum + box.w, 0) + gap * Math.max(0, boxes.length - 1);
+        return {w, asc: Math.max(ASCENT * size, ...boxes.map((box) => box.asc)),
+                desc: Math.max(DESCENT * size, ...boxes.map((box, at) => box.desc + drops[at])),
+                minSize: Math.min(size, ...boxes.map((box) => box.minSize)),
+                ops: (x, baseline) => { const ops = []; let at = x; boxes.forEach((box, index) => { ops.push(...box.ops(at, baseline + drops[index])); at += box.w + gap; }); return ops; }};
+      }
+      if (node.t === "cross") {
+        // a times sign as a teacher writes it: two short strokes crossing on the formula's middle line, smaller than a
+        // digit, so it never reads as the letter x
+        const arm = 0.16 * size, pad = 0.08 * size, axis = AXIS * size;
+        return {w: 2 * arm + 2 * pad, asc: ASCENT * size, desc: DESCENT * size, minSize: size,
+                ops: (x, baseline) => {
+                  const cx = x + pad + arm, cy = baseline - axis;
+                  return [{k: "line", x1: cx - arm, y1: cy - arm, x2: cx + arm, y2: cy + arm},
+                          {k: "line", x1: cx - arm, y1: cy + arm, x2: cx + arm, y2: cy - arm}];
+                }};
+      }
+      if (node.t === "frac") {
+        const inner = size * 0.8, gap = 0.12 * size, axis = AXIS * size;
+        const top = mathLayout(node.a, inner), bottom = mathLayout(node.b, inner);
+        // a binomial is a fraction with no bar, closer together, in tall round brackets
+        const hasBar = node.bar !== false, w = Math.max(top.w, bottom.w) + (hasBar ? 0.3 : 0.1) * size;
+        const topOffset = axis + gap + top.desc, bottomOffset = -axis + gap + bottom.asc;   // the two baselines, from ours
+        return {w, asc: topOffset + top.asc, desc: bottomOffset + bottom.desc, minSize: Math.min(top.minSize, bottom.minSize),
+                ops: (x, baseline) => [...top.ops(x + (w - top.w) / 2, baseline - topOffset),
+                                       ...(hasBar ? [{k: "line", x1: x, y1: baseline - axis, x2: x + w, y2: baseline - axis}] : []),
+                                       ...bottom.ops(x + (w - bottom.w) / 2, baseline + bottomOffset)]};
+      }
+      if (node.t === "delim") {
+        // `\left( ... \right)`: each bracket as tall as what it holds, centred on the middle line, never shorter than a letter
+        const body = mathLayout(node.body, size), axis = AXIS * size, edge = 0.08 * size;
+        const half = Math.max(body.asc - axis, body.desc + axis, 0.5 * size) + 0.06 * size;
+        const widthOf = (shape) => (!shape ? 0 : shape === "|" ? 0.2 * size : shape === "‖" ? 0.32 * size : 0.26 * size);
+        const leftW = widthOf(node.open), rightW = widthOf(node.close);
+        const leftRoom = leftW ? leftW + edge : 0, rightRoom = rightW ? rightW + edge : 0;
+        return {w: leftRoom + body.w + rightRoom, asc: axis + half, desc: half - axis, minSize: body.minSize,
+                ops: (x, baseline) => {
+                  const top = baseline - axis - half, bottom = baseline - axis + half;
+                  return [...(node.open ? [{k: "bracket", open: node.open, side: "left", x, top, bottom, width: leftW}] : []),
+                          ...body.ops(x + leftRoom, baseline),
+                          ...(node.close ? [{k: "bracket", open: node.close, side: "right", x: x + leftRoom + body.w + edge, top, bottom, width: rightW}] : [])];
+                }};
+      }
+      if (node.t === "accent") {
+        // a mark over what it covers: a vector's arrow, a hat, a bar, a dot or a wave, a little above its tallest letter
+        const body = mathLayout(node.x, size), lift = 0.08 * size, high = 0.16 * size;
+        return {w: body.w, asc: body.asc + lift + high, desc: body.desc, minSize: body.minSize,
+                ops: (x, baseline) => {
+                  const foot = baseline - body.asc - lift, y = foot - high / 2;
+                  const left = x + 0.04 * size, right = x + body.w - 0.02 * size, mid = (left + right) / 2, head = 0.1 * size;
+                  const marks = {
+                    vec: [{k: "line", x1: left, y1: y, x2: right, y2: y}, {k: "path", points: [[right - head, y - 0.08 * size], [right, y], [right - head, y + 0.08 * size]]}],
+                    bar: [{k: "line", x1: left, y1: y, x2: right, y2: y}],
+                    hat: [{k: "path", points: [[mid - 0.13 * size, foot], [mid, foot - high], [mid + 0.13 * size, foot]]}],
+                    dot: [{k: "curve", points: circlePoints(mid, y, 0.03 * size, 0.03 * size, 8)}],
+                    tilde: [{k: "curve", points: [[mid - 0.16 * size, y + 0.03 * size], [mid - 0.06 * size, y - 0.05 * size],
+                                                  [mid + 0.06 * size, y + 0.05 * size], [mid + 0.16 * size, y - 0.03 * size]]}],
+                  };
+                  const name = {overrightarrow: "vec", overline: "bar", widehat: "hat", widetilde: "tilde"}[node.mark] || node.mark;
+                  return [...body.ops(x, baseline), ...(marks[name] || [])];
+                }};
+      }
+      if (node.t === "bb") {
+        // a blackboard letter (ℝ, ℕ, ℤ): the letter as the pen writes it, and a second stem beside its first, as on a board
+        const body = mathLayout(node.x, size);
+        return {...body, ops: (x, baseline) => [...body.ops(x, baseline),
+                                                {k: "line", x1: x + 0.25 * size, y1: baseline - 0.72 * size, x2: x + 0.25 * size, y2: baseline}]};
+      }
+      if (node.t === "sign") {
+        // a sign the font lacks, drawn as chalk strokes; it reaches as high and as low as its strokes do
+        const sign = MATH_SIGNS[node.name];
+        const heights = sign.strokes.flatMap((stroke) => stroke.pts.map((point) => point[1]));
+        return {w: sign.w * size, asc: Math.max(ASCENT, Math.max(...heights) + 0.05) * size,
+                desc: Math.max(DESCENT, 0.05 - Math.min(...heights)) * size, minSize: size,
+                ops: (x, baseline) => sign.strokes.map((stroke) => ({k: stroke.curve ? "curve" : "path",
+                                                                     points: stroke.pts.map(([px, py]) => [x + px * size, baseline - py * size])}))};
+      }
+      if (node.t === "limits") {
+        // a sum's, a product's or a limit's bounds: the upper one above it, the lower one below, both centred on it
+        const base = mathLayout(node.base, size), small = size * 0.72, gap = 0.08 * size;   // smaller, an i lost its dot and i=1 read I=I
+        const sup = node.sup ? mathLayout(node.sup, small) : null, sub = node.sub ? mathLayout(node.sub, small) : null;
+        const w = Math.max(base.w, sup ? sup.w : 0, sub ? sub.w : 0);
+        // the font's i and j carry their dot at 0.9 of the size, above the ascent a box reserves: the lower bound keeps
+        // room for it, or the dot of `i=1` lands on the sum's bottom bar and reads I=1
+        const supRise = sup ? base.asc + gap + sup.desc : 0, subDrop = sub ? base.desc + gap + Math.max(sub.asc, 0.92 * small) : 0;
+        return {w, asc: sup ? supRise + sup.asc : base.asc, desc: sub ? subDrop + sub.desc : base.desc,
+                minSize: Math.min(base.minSize, sup ? sup.minSize : size, sub ? sub.minSize : size),
+                ops: (x, baseline) => [...base.ops(x + (w - base.w) / 2, baseline),
+                                       ...(sup ? sup.ops(x + (w - sup.w) / 2, baseline - supRise) : []),
+                                       ...(sub ? sub.ops(x + (w - sub.w) / 2, baseline + subDrop) : [])]};
+      }
+      if (node.t === "script") {
+        // beside a tall sign (an integral), the bounds sit at its top and its foot instead of at a letter's
+        const isTallBase = node.base.t === "sign" || node.base.t === "delim";   // `\right)^{n}`: the power at the bracket's top
+        const base = mathLayout(node.base, size), small = size * 0.62;
+        const supUp = isTallBase ? Math.max(0.45 * size, base.asc - 0.35 * size) : 0.45 * size;
+        const subDown = isTallBase ? Math.max(0.22 * size, base.desc - 0.05 * size) : 0.22 * size;
+        const sup = node.sup ? mathLayout(node.sup, small) : null, sub = node.sub ? mathLayout(node.sub, small) : null;
+        const w = base.w + 0.04 * size + Math.max(sup ? sup.w : 0, sub ? sub.w : 0);
+        return {w, asc: Math.max(base.asc, sup ? supUp + sup.asc : 0), desc: Math.max(base.desc, sub ? subDown + sub.desc : 0),
+                minSize: Math.min(base.minSize, sup ? sup.minSize : size, sub ? sub.minSize : size),
+                ops: (x, baseline) => [...base.ops(x, baseline),
+                                       ...(sup ? sup.ops(x + base.w + 0.04 * size, baseline - supUp) : []),
+                                       ...(sub ? sub.ops(x + base.w + 0.04 * size, baseline + subDown) : [])]};
+      }
+      if (node.t === "sqrt") {
+        const inner = mathLayout(node.x, size), sign = 0.5 * size, pad = 0.1 * size, rise = 0.14 * size;
+        const index = node.index ? mathLayout(node.index, size * 0.5) : null;    // a cube root's 3, written small in the hook
+        const shift = index ? Math.max(0, index.w - 0.3 * sign) : 0;
+        return {w: shift + sign + inner.w + 2 * pad, asc: inner.asc + rise + 0.05 * size, desc: inner.desc,
+                minSize: index ? Math.min(inner.minSize, index.minSize) : inner.minSize,
+                ops: (x, baseline) => {
+                  const left = x + shift;
+                  const bar = baseline - inner.asc - rise, bottom = baseline + inner.desc, height = bottom - bar;
+                  const middle = bar + 0.6 * height;
+                  const radical = {k: "path", points: [[left, middle], [left + 0.14 * sign, middle - 0.06 * height], [left + 0.5 * sign, bottom],
+                                                       [left + sign, bar], [left + sign + inner.w + 2 * pad, bar]]};
+                  const indexOps = index ? index.ops(x, middle - 0.1 * size - index.desc) : [];
+                  return [...indexOps, radical, ...inner.ops(left + sign + pad, baseline)];
+                }};
+      }
+      // a matrix: rows of cells in brackets, the whole centred on the height of a fraction's bar
+      // `cases`: one brace on the left, each value and its condition written from the left, the condition further off
+      const cellSize = size * 0.85, colGap = (node.cases ? 1.0 : 0.55) * size, rowGap = 0.3 * size, bracket = 0.3 * size, edge = 0.12 * size;
+      const grid = node.rows.map((row) => row.map((cell) => mathLayout(cell, cellSize)));
+      const columns = Math.max(...grid.map((row) => row.length));
+      const colWidth = Array.from({length: columns}, (_, column) => Math.max(...grid.map((row) => row[column] ? row[column].w : 0)));
+      const rowAsc = grid.map((row) => Math.max(ASCENT * cellSize, ...row.map((cell) => cell.asc)));
+      const rowDesc = grid.map((row) => Math.max(DESCENT * cellSize, ...row.map((cell) => cell.desc)));
+      const height = rowAsc.reduce((sum, value, index) => sum + value + rowDesc[index], 0) + rowGap * (grid.length - 1);
+      const inside = colWidth.reduce((sum, value) => sum + value, 0) + colGap * (columns - 1);
+      const brackets = node.left ? bracket + edge : 0, rightRoom = node.right ? bracket + edge : 0, axis = AXIS * size, extra = 0.12 * size;
+      return {w: inside + brackets + rightRoom, asc: height / 2 + axis + extra, desc: height / 2 - axis + extra,
+              minSize: Math.min(cellSize, ...grid.flat().map((cell) => cell.minSize)),
+              ops: (x, baseline) => {
+                const ops = [];
+                const top = baseline - axis - height / 2 - extra, bottom = baseline - axis + height / 2 + extra;
+                if (node.left) ops.push({k: "bracket", open: node.left, side: "left", x, top, bottom, width: bracket});
+                let y = baseline - axis - height / 2;
+                grid.forEach((row, index) => {
+                  let at = x + brackets;
+                  row.forEach((cell, column) => {
+                    ops.push(...cell.ops(at + (node.cases ? 0 : (colWidth[column] - cell.w) / 2), y + rowAsc[index]));
+                    // where this entry stands, for an arrow that points at a row, a column or one entry; nothing is drawn
+                    ops.push({k: "anchor", key: node, row: index + 1, column: column + 1,
+                              box: {left: at, right: at + colWidth[column], top: y, bottom: y + rowAsc[index] + rowDesc[index]}});
+                    at += colWidth[column] + colGap;
+                  });
+                  y += rowAsc[index] + rowDesc[index] + rowGap;
+                });
+                if (node.right) ops.push({k: "bracket", open: node.right, side: "right", x: x + brackets + inside + edge, top, bottom, width: bracket});
+                return ops;
+              }};
+    };
+
+    // ---- layout: the area the words may use ----
+    const area = orientation === "square" ? {left: 70, top: 70, right: W - 70, bottom: H - 70}
+                                           : kit.findLargestFreeArea(timeline.presenterBox);
+    const areaWidth = area.right - area.left;
+
+    // ---- the board: a crop window of the real surface photo, mirrored or not, and 0 to 3 real eraser smudges a part ----
+    // every part shows the same window, mirrored on every other part so neighbours meet at the same edge of the photo
+    // without a seam: one wide window would give each part another piece of the photo, lighter on one, darker on the
+    // next, and a lesson whose scenes rest on different parts looked like several boards
+    const SURFACE = {w: 2936, h: 1952, keepOut: {x0: 2040, y0: 1160}};   // the picture's size; the photo's own big smudge
+    const world = document.createElement("div");
+    world.id = "world";
+    Object.assign(world.style, {width: `${worldWidth}px`, height: `${H}px`});
+    stage.appendChild(world);
+    const buildBoard = () => {
+      const board = document.createElement("div");
+      board.id = "board";
+      Object.assign(board.style, {left: `${-MARGIN}px`, top: `${-MARGIN}px`, width: `${boardWidth}px`, height: `${boardHeight}px`});
+      world.appendChild(board);
+      const segmentWidth = boardWidth / partCount;
+      const boardRatio = segmentWidth / boardHeight;
+      const maxWidth = Math.min(SURFACE.w, SURFACE.h * boardRatio);
+      let window = null;
+      for (let attempt = 0; attempt < 300 && !window; attempt++) {
+        const width = maxWidth * (0.55 + 0.45 * boardRandom());
+        const height = width / boardRatio;
+        const x0 = boardRandom() * (SURFACE.w - width), y0 = boardRandom() * (SURFACE.h - height);
+        const touchesSmudge = x0 + width > SURFACE.keepOut.x0 && y0 + height > SURFACE.keepOut.y0;
+        if (!touchesSmudge) window = {x0, y0, width, height};
+      }
+      window = window || {x0: 100, y0: 100, width: Math.min(1800, maxWidth * 0.6), height: Math.min(1800, maxWidth * 0.6) / boardRatio};
+      const zoom = segmentWidth / window.width;
+      const mirrorFirst = boardRandom() < 0.5;
+      for (let part = 0; part < partCount; part++) {
+        const surface = document.createElement("div");
+        surface.className = "surface";
+        Object.assign(surface.style, {left: `${part * segmentWidth}px`, width: `${segmentWidth + (part < partCount - 1 ? 1 : 0)}px`,
+                                      backgroundImage: 'url("../../assets/boards/chalkboard-surface.jpg")',
+                                      backgroundSize: `${SURFACE.w * zoom}px ${SURFACE.h * zoom}px`,
+                                      backgroundPosition: `${-window.x0 * zoom}px ${-window.y0 * zoom}px`,
+                                      transform: (mirrorFirst !== (part % 2 === 1)) ? "scaleX(-1)" : "none",
+                                      filter: BOARD_COLOURS[boardColour]?.filter || "none"});
+        board.appendChild(surface);
+      }
+      // smudges lie in the strips round the words of each part, soft-edged, and the words stay readable over them
+      const strips = [{left: 0, top: 0, right: W, bottom: area.top}, {left: 0, top: area.bottom, right: W, bottom: H},
+                      {left: 0, top: 0, right: area.left, bottom: H}, {left: area.right, top: 0, right: W, bottom: H}]
+        .filter((strip) => strip.right - strip.left >= 40 && strip.bottom - strip.top >= 40);
+      const stripWeight = strips.map((strip) => (strip.right - strip.left) * (strip.bottom - strip.top));
+      for (let part = 0; part < partCount; part++) {
+        const smudgeCount = Math.floor(boardRandom() * 4);
+        for (let index = 0; index < smudgeCount && strips.length > 0; index++) {
+          let pick = boardRandom() * stripWeight.reduce((sum, weight) => sum + weight, 0), chosen = 0;
+          while (chosen < strips.length - 1 && pick > stripWeight[chosen]) { pick -= stripWeight[chosen]; chosen++; }
+          const strip = strips[chosen];
+          const width = (0.3 + 0.5 * boardRandom()) * Math.min(W, H) * 1.1;
+          const height = width * 512 / 704;
+          const centreX = part * W + MARGIN + strip.left + boardRandom() * (strip.right - strip.left);
+          const centreY = MARGIN + strip.top + boardRandom() * (strip.bottom - strip.top);
+          const image = document.createElement("img");
+          image.className = "smudge";
+          image.src = `../../assets/boards/patches/smudge-${1 + Math.floor(boardRandom() * 6)}.jpg`;
+          Object.assign(image.style, {left: `${centreX - width / 2}px`, top: `${centreY - height / 2}px`, width: `${width}px`,
+                                      height: `${height}px`, opacity: String(0.14 + 0.16 * boardRandom()),
+                                      transform: `rotate(${Math.floor(boardRandom() * 4) * 90}deg)`});
+          board.appendChild(image);
+        }
+      }
+    };
+    buildBoard();
+
+    // ---- the ink layers ----
+    const defs = el("svg", {width: 0, height: 0, style: "position:absolute"}, stage);
+    defs.innerHTML = `<defs>
+      <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" result="moved"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.55 1.6" numOctaves="3" seed="11" result="grain"/>
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -3.0 2.2" result="mask"/>
+        <feComposite in="moved" in2="mask" operator="in" result="core"/>
+        <feGaussianBlur in="moved" stdDeviation="2.2" result="powder0"/>
+        <feComponentTransfer in="powder0" result="powder"><feFuncA type="linear" slope=".22"/></feComponentTransfer>
+        <feMerge><feMergeNode in="powder"/><feMergeNode in="core"/></feMerge>
+      </filter></defs>`;
+    // the ink and the dust cover the whole board in the board's own coordinates: part 1's top left corner is 0, 0
+    const ink = el("svg", {id: "ink", width: boardWidth, height: boardHeight,
+                           viewBox: `${-MARGIN} ${-MARGIN} ${boardWidth} ${boardHeight}`}, world);
+    Object.assign(ink.style, {left: `${-MARGIN}px`, top: `${-MARGIN}px`});
+    const dust = document.createElement("canvas");
+    dust.id = "dust";
+    dust.width = boardWidth;
+    dust.height = boardHeight;
+    Object.assign(dust.style, {left: `${-MARGIN}px`, top: `${-MARGIN}px`});
+    world.appendChild(dust);
+    const generator = rough.generator();
+    // the wobble of a hand-drawn shape is decided by the piece's own name and the video's seed, never by how many
+    // pieces were drawn before it, so a box, a ring or an underline looks the same in every scene that shows it
+    const roughState = {key: "", count: 0};
+    // every move (`M`) in a shape's path lifts the hand: a box's sides are separate strokes, drawn one after another, never
+    // all at once
+    const roughPaths = (drawable) => generator.toPaths(drawable)
+      .flatMap((path) => path.d.trim().split(/(?=M)/).map((part) => part.trim()).filter(Boolean));
+    const roughOptions = () => ({roughness: 1.2, bowing: 1, disableMultiStroke: true,
+                                 seed: ((hashSeed(`rough:${timeline.videoSeed || ""}:${roughState.key}:${roughState.count++}`)() >>> 1) % 2147483646) + 1});
+
+    // the kit's own title row is not shown: the title is written on the board
+    const header = stage.querySelector(".d2v-header");
+    if (header) header.style.display = "none";
+
+    // ---- the board's pieces at scale 1, then scaled to fit ----
+    // what this scene shows: its own words and sentences, and every one an earlier scene wrote (`timeline.carried`,
+    // written by the program), so a word an earlier scene added after this one was designed is not wiped at the cut
+    const carried = (timeline.carried || []).map(String);
+    const ownCellIds = new Set([...data.cells.map((cell) => String(cell.id)), ...carried]);
+    const ownSentenceIds = new Set([...(data.sentences || []).map((sentence) => String(sentence.id)), ...carried]);
+    const cells = layoutBoard.cells.map((cell) => ({...cell, frame: cell.frame || "none", colour: cell.colour || "white",
+                                             part: partIndexOf(cell.part)}));
+    const sentences = (layoutBoard.sentences || []).map((sentence) => ({...sentence, part: partIndexOf(sentence.part)}));
+    // each part is one screen with its own cells, stages and sentences; the title stands in the part the scene starts on
+    const parts = partNames.map((name, index) => {
+      const members = cells.filter((cell) => cell.part === index);
+      const stageNumbers = [...new Set(members.map((cell) => cell.stage))].sort((a, b) => a - b);
+      return {name, index, offset: index * W, cells: members, sentences: sentences.filter((sentence) => sentence.part === index),
+              stages: stageNumbers.map((number) => members.filter((cell) => cell.stage === number))};
+    });
+    // a cell holds a word (`text`) or a formula (`math`, parsed once); a formula is as high as its parts make it
+    // a `plot` cell is laid out as a formula is: one box, its strokes in the order the hand makes them
+    // a cell writes a formula (`math`), a diagram drawn from its pieces (`plot`) or a ready-made one (`chart`, by its kind)
+    const drawingOf = (cell) => cell.chart || cell.plot;
+    const formulas = new Map(cells.filter((cell) => cell.math || drawingOf(cell)).map((cell) => [cell, drawingOf(cell) ? {t: "plot", spec: drawingOf(cell)} : mathParse(cell.math)]));
+    const shape = (cell, scale) => {
+      const wordSize = SIZE.word * scale, noteSize = SIZE.note * scale;
+      const math = formulas.has(cell) ? mathLayout(formulas.get(cell), wordSize * MATH_SIZE_SHARE) : null;
+      const wordWidth = math ? math.w : textWidth(cell.text, wordSize);
+      const wordHeight = math ? Math.max(wordSize, math.asc + math.desc) : wordSize;
+      let frameWidth = wordWidth, frameHeight = wordHeight;
+      if (cell.frame === "box") { frameWidth = Math.max(wordWidth + 0.9 * wordSize, 2.2 * wordSize); frameHeight = wordHeight + 0.35 * wordSize; }
+      if (cell.frame === "circle") { frameWidth = Math.max(wordWidth * 1.3 + 0.6 * wordSize, 2.6 * wordSize); frameHeight = wordHeight * 1.25; }
+      // a circle round a formula holds the formula's box corners (an ellipse does that at about 1.42 times the box), or it
+      // cuts through the tall brackets of a matrix
+      if (cell.frame === "circle" && math) { frameHeight = wordHeight * 1.45 + 0.1 * wordSize; }
+      const noteWidth = cell.note ? textWidth(cell.note, noteSize) : 0;
+      // the meaning hangs under the frame, clear of its bottom line, with room under it too: a note as near the next
+      // row as its own read as that row's heading ("line" over the plane's sum in a recap)
+      const noteBlock = cell.note ? (NOTE_BLOCK + NOTE_CLEAR) * noteSize : 0;
+      return {wordSize, noteSize, wordWidth, wordHeight, math, frameWidth, frameHeight, noteWidth, noteBlock,
+              width: Math.max(frameWidth, noteWidth), height: frameHeight + noteBlock};
+    };
+    const gapMainBase = 0.9 * SIZE.word;
+    // the gap between two words of a row; between formulas it is wider, since a formula's own spaces (round its + and =)
+    // are as wide as half a word, and two sums half a word apart read as one line ("= 19 1 x 6")
+    // solved lines: formulas of one stage that each arrow leads to the next (`2x + 3 = 11` -> `2x = 8` -> `x = 4`) are read
+    // top to bottom, so on a wide board they stand in one column, each under the one before with its "=" lined up and a
+    // short arrow between; a column that would shrink them too much goes on in a second column, starting at the top
+    const arrowPairs = new Set((data.arrows || []).map((arrow) => `${arrow.from}->${arrow.to}`));
+    const chainCells = new Set();
+    if (!isFlowDown) {
+      parts.forEach((part) => part.stages.forEach((members) => {
+        const solved = members.length > 1 && members.every((cell) => cell.math && !drawingOf(cell))
+          && members.every((cell, at) => at === 0 || arrowPairs.has(`${members[at - 1].id}->${cell.id}`));
+        if (solved) members.forEach((cell) => chainCells.add(cell));
+      }));
+    }
+    const isChain = (members) => members.length > 1 && members.every((cell) => chainCells.has(cell));
+    const CHAIN_GAP = 0.8;                                // of a word: room for a short arrow between two solved lines
+    const gapCrossOf = (members) => (isChain(members) ? CHAIN_GAP : members.some((cell) => formulas.has(cell)) ? 1.3 : 0.5) * SIZE.word;
+
+    // title and sentences first, they take their rows; the stages get what is left
+    const titleLeft = isTall && timeline.presenterFace ? 81 : area.left;
+    const titleRight = isTall && timeline.presenterFace ? timeline.presenterFace.titleRight : area.right;
+    const titleText = timeline.title || "";
+    const titleMaxWidth = titleRight - titleLeft;
+    const headingSize = (text) => {                        // a title or a heading shrinks to the width it may use
+      let size = SIZE.title;
+      if (text) {
+        const wide = textWidth(text, size);
+        if (wide > titleMaxWidth) size = Math.max(0.55 * SIZE.title, size * titleMaxWidth / wide);
+      }
+      return size;
+    };
+    const titleSize = headingSize(titleText);
+    const headerTop = isTall ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-top")) || 220
+                             : orientation === "wide" && !timeline.presenterBox ? Math.max(40, area.top - 90) : area.top;
+    const titlePart = parts[layoutBoard.title_part ? partIndexOf(layoutBoard.title_part) : startPart];
+    // the title stands at the top of the part the lesson's first scene started on (a scene alone: the part it starts
+    // on), in every scene of the lesson, so a later scene starting on another part never writes it over that part's
+    // heading; every other part of a board of several has a
+    // heading of its own at its top (`part_titles`, else the part's name), so a part the camera glides to is never bare
+    const capital = (name) => name.charAt(0).toUpperCase() + name.slice(1);
+    for (const part of parts) {
+      const named = (layoutBoard.part_titles || data.part_titles || {})[part.name];
+      part.headingText = partCount > 1 && part !== titlePart ? String(named || capital(part.name)) : "";
+      part.headingSize = headingSize(part.headingText);
+      part.titleBlock = part === titlePart ? (titleText ? titleSize * 1.4 : 0) : (part.headingText ? part.headingSize * 1.4 : 0);
+    }
+    sentences.forEach((sentence) => {
+      const width = textWidth(sentence.text, SIZE.sentence);
+      sentence.fullSize = Math.min(SIZE.sentence, SIZE.sentence * areaWidth / Math.max(width, 1));
+      sentence.size = sentence.fullSize;
+    });
+    // what each part's stages may use: under the title (in the part that has it) and above its sentences. A word is what
+    // the board teaches, so it is the last thing to shrink: when the pieces do not fit, the sentences and the gaps
+    // shrink first, tier by tier, and only when they are at their smallest do the words go down, never below MIN_SCALE
+    const base = new Map(cells.map((cell) => [cell, shape(cell, 1)]));
+    // when a part is too full the gaps between its stages shrink first, then the sentences (an underlined or marked
+    // sentence never below EMPHASIS_SIZE), and only then the words
+    // A plain sentence (no line under it, not marked: a translation) is what the board can do without first, so it shrinks
+    // one tier ahead of an underlined one.
+    const GAP_TIERS = [1, 0.7, 0.45, 0.25, 0.25], SENTENCE_TIERS = [1, 1, 0.9, 0.8, 0.7], FIT_TIERS = GAP_TIERS.length;
+    const PLAIN_TIERS = [1, 0.9, 0.8, 0.7, 0.6], MANY_PLAIN_TIER = 0.45;
+    const isEmphasised = (sentence) => Boolean(sentence.underline || sentence.mark);
+    const rowOf = (sentence, part) => (isEmphasised(sentence) ? part.sentenceRow ?? SENTENCE_ROW : PLAIN_ROW);
+    // a part of more than four sentences (a word with its six examples) has a tier more: its sentences go down a step
+    // and the gaps between them close to about a third of a word's height, so its word keeps its size; a part of four
+    // sentences or fewer never reaches it, so its sentences keep their clear space
+    const MANY_SENTENCES = 4;
+    const MANY_GAP_TIER = 0.25, MANY_SENTENCE_TIER = 0.5, MANY_GAP_FLOOR = 0.25;
+    // in that tier an underlined sentence may go down to this size, its row holds the line under it and no more
+    const MANY_EMPHASIS_SIZE = 48, MANY_SENTENCE_ROW = 1.3;
+    const GAP_FLOOR = 0.76;                               // a sentence's clear space never closes below this share of the usual one
+    const FORMULA_ROW_SHARE = 0.7;
+    // on a wide board the stages stand side by side: between two stages with a formula the gap never shrinks below this
+    // share of the usual one (about a word, twice a formula's own spaces), or "2x = 8" and "x = 8/2" read as
+    // "2x = 8x = 8/2" and the arrow joining them is a stub; the words shrink to make room instead
+    const WIDE_FORMULA_GAP_SHARE = 0.9;
+    const WIDE_FORMULA_MIN_SCALE = 0.5;
+    const hasWideFormulas = (part) => !isFlowDown && part.stages.some((members) => members.some((cell) => cell.math));
+    // a row of formulas, one long worked line too: written alone at a smaller size, it never shrinks the sign the scene
+    // is about (a sum under `= 1 + 2 + 3 + 4 = 10` stood a tenth of the frame wide)
+    const isFormulaRow = (members) => members.length > 0 && members.every((cell) => formulas.has(cell));
+    const rowCross = (members) => members.reduce((sum, cell) => sum + (isFlowDown ? base.get(cell).width : base.get(cell).height), 0)
+                                  + gapCrossOf(members) * (members.length - 1);
+    const sentenceGap = (part) => SENTENCE_GAP * Math.max(part.gapFloor ?? GAP_FLOOR, part.gapShare);
+    const footerOf = (part) => part.sentences.length
+      ? part.sentences.reduce((sum, sentence) => sum + rowOf(sentence, part) * sentence.size, 0) + sentenceGap(part) * (part.sentences.length - 1) : 0;
+    // the scale a part's rows (its stages, or stages put side by side) fit at: the sentences and the gaps shrink tier by
+    // tier until the rows fit at scale 1 or the tiers are used up; the part keeps the tier it ended on
+    const fitRows = (part, rows) => {
+      let fit = MAX_SCALE;
+      const tierCount = FIT_TIERS + (part.sentences.length > MANY_SENTENCES ? 1 : 0);
+      for (let tier = 0; tier < tierCount; tier++) {
+        const isManyTier = tier === FIT_TIERS;
+        part.gapShare = Math.max(isManyTier ? MANY_GAP_TIER : GAP_TIERS[tier], hasWideFormulas(part) ? WIDE_FORMULA_GAP_SHARE : 0);
+        part.gapFloor = isManyTier ? MANY_GAP_FLOOR : GAP_FLOOR;
+        part.sentenceRow = isManyTier ? MANY_SENTENCE_ROW : SENTENCE_ROW;
+        // a sentence is never larger than SENTENCE_OF_WORD of the word at the scale found, which in turn depends on the
+        // room the sentences leave: worked out in three passes, from the largest scale down
+        let guess = MAX_SCALE;
+        for (let pass = 0; pass < 3; pass++) {
+          part.sentences.forEach((sentence) => {
+            const emphasised = isEmphasised(sentence);
+            const floor = emphasised ? Math.min(sentence.fullSize, isManyTier ? MANY_EMPHASIS_SIZE : EMPHASIS_SIZE) : 0;
+            const share = emphasised ? (isManyTier ? MANY_SENTENCE_TIER : SENTENCE_TIERS[tier])
+                                     : (isManyTier ? MANY_PLAIN_TIER : PLAIN_TIERS[tier]);
+            sentence.size = Math.min(Math.max(floor, sentence.fullSize * share), Math.max(floor, SENTENCE_OF_WORD * SIZE.word * guess));
+          });
+          part.footerHeight = footerOf(part);
+          const stagesBottom = area.bottom - (part.footerHeight > 0 ? part.footerHeight + sentenceGap(part) : 0);
+          const stagesHeight = Math.max(stagesBottom - part.contentTop, 100);
+          part.availMain = isFlowDown ? stagesHeight : areaWidth;
+          part.availCross = isFlowDown ? areaWidth : stagesHeight;
+          fit = MAX_SCALE;                                   // at most MAX_SCALE: a part with few pieces grows them
+          if (rows.length > 0) {
+            const needMain = rows.reduce((sum, members) => sum + Math.max(...members.map((cell) => isFlowDown ? base.get(cell).height : base.get(cell).width)), 0)
+                             + gapMainBase * part.gapShare * (rows.length - 1);
+            // a row of formulas only (worked sums) may be written smaller than the part, down to FORMULA_ROW_SHARE of it,
+            // so one wide row of sums does not shrink every matrix on the part
+            const crossFits = rows.map((members) => part.availCross / rowCross(members) * (isFormulaRow(members) ? 1 / FORMULA_ROW_SHARE : 1));
+            fit = Math.min(MAX_SCALE, part.availMain / needMain, ...crossFits);
+          }
+          if (Math.abs(fit - guess) < 0.005) break;
+          guess = fit;
+        }
+        if (fit >= 1) break;
+      }
+      part.fit = fit;
+      return fit;
+    };
+    for (const part of parts) {
+      part.contentTop = part === titlePart || part.headingText ? Math.max(area.top, headerTop + part.titleBlock + 0.25 * SIZE.word) : area.top;
+      part.rows = part.stages;
+      // when the words would have to go below MIN_SCALE (a short drawing area under faces), neighbouring stages share a
+      // row, side by side, the pair that fits best first, until the words fit at MIN_SCALE or no pairing helps
+      let fit = fitRows(part, part.rows);
+      // a column of solved lines goes on in another column to its right, from the top, when its lines would be written
+      // smaller than MIN_SCALE: the fewest columns that keep them at MIN_SCALE, else the most readable
+      const writtenAt = (rows) => {
+        const rowsFit = fitRows(part, rows);
+        return Math.min(rowsFit, ...rows.map((members) => (isChain(members) ? rowsFit * Math.min(1, part.availCross / (rowCross(members) * rowsFit)) : rowsFit)));
+      };
+      part.rows.filter(isChain).forEach((stage) => {
+        const columns = (count) => {
+          const each = Math.ceil(stage.length / count), chunks = [];
+          for (let at = 0; at < stage.length; at += each) chunks.push(stage.slice(at, at + each));
+          return part.rows.flatMap((members) => (members === stage ? chunks : [members]));
+        };
+        let best = null;
+        for (let count = 1; count <= stage.length; count++) {
+          const rows = columns(count), written = writtenAt(rows);
+          if (!best || written > best.written * 1.001) best = {rows, written};
+          if (written >= MIN_SCALE) { best = {rows, written}; break; }
+        }
+        part.rows = best.rows;
+      });
+      fit = fitRows(part, part.rows);
+      // a stage too wide for its words to stand side by side (two long sums) writes them one under the other when that
+      // lets the part's words be larger: one wide row would otherwise shrink every word and matrix on the part. The
+      // choice weighs the smallest writing on the part, a row of sums written smaller than the part included: judged
+      // by the part's scale alone, two sums of 40 px stayed side by side over a board half empty
+      const smallestOf = (rows, rowsFit) => Math.min(rowsFit, ...rows.map((members) => isFormulaRow(members)
+        ? rowsFit * Math.min(1, part.availCross / (rowCross(members) * rowsFit)) : rowsFit));
+      let smallest = smallestOf(part.rows, fit);
+      for (;;) {
+        const splits = [];
+        const consider = (split) => { const splitFit = fitRows(part, split); splits.push({rows: split, fit: splitFit, smallest: smallestOf(split, splitFit)}); };
+        part.rows.forEach((members, at) => {
+          if (members.length < 2 || isChain(members)) return;
+          consider([...part.rows.slice(0, at), ...members.map((cell) => [cell]), ...part.rows.slice(at + 1)]);
+        });
+        // every row of sums split at once: split one by one, the row left side by side stays the smallest writing, so
+        // no single split ever looks better
+        fitRows(part, part.rows);
+        const shrunk = new Set(part.rows.filter((members) => !isChain(members) && isFormulaRow(members) && part.availCross < rowCross(members) * fit));
+        if (shrunk.size > 1) consider(part.rows.flatMap((members) => (shrunk.has(members) ? members.map((cell) => [cell]) : [members])));
+        const best = splits.reduce((a, b) => (!a || b.smallest > a.smallest ? b : a), null);
+        if (!best || best.smallest <= smallest * 1.1) break;
+        part.rows = best.rows;
+        fit = best.fit;
+        smallest = best.smallest;
+      }
+      fitRows(part, part.rows);
+      const crowd = (row) => row.reduce((sum, cell) => sum + (isFlowDown ? base.get(cell).width : base.get(cell).height), 0);
+      // formulas on a wide board stand in columns left to right and are written down to this scale before two columns share
+      // one (A, B, the sums that work out their product and the answer: four columns, not B stacked on the sums)
+      const mergeBelow = hasWideFormulas(part) ? WIDE_FORMULA_MIN_SCALE : MIN_SCALE;
+      while (fit < mergeBelow && part.rows.length > 1) {
+        // among the pairings that bring the words up to the scale the least crowded row wins; with none that does, the
+        // pairing that fits best, and the next round pairs again
+        const options = [];
+        for (let at = 0; at < part.rows.length - 1; at++) {
+          // on a wide board the formulas of a stage that stands side by side (A and B of "A times B") never go back into
+          // a column, nor into another stage's column: they would be written at two sizes, one above the other
+          if (!isFlowDown && [part.rows[at], part.rows[at + 1]].some((row) => row.some((cell) => formulas.has(cell)
+              && part.rows.filter((other) => other.some((member) => member.stage === cell.stage)).length > 1))) continue;
+          const merged = [...part.rows.slice(0, at), [...part.rows[at], ...part.rows[at + 1]], ...part.rows.slice(at + 2)];
+          options.push({rows: merged, fit: fitRows(part, merged), crowd: crowd(merged[at])});
+        }
+        if (!options.length) break;
+        const enough = options.filter((option) => option.fit >= mergeBelow);
+        const best = enough.length ? enough.reduce((a, b) => (b.crowd < a.crowd ? b : a)) : options.reduce((a, b) => (b.fit > a.fit ? b : a));
+        if (best.fit <= fit) break;
+        part.rows = best.rows;
+        fit = best.fit;
+      }
+      fitRows(part, part.rows);
+    }
+
+    // each part has its own scale, the one its pieces fit at (a part with few pieces fills its screen, a full part
+    // shrinks); a word goes below MIN_SCALE only when nothing else makes everything fit, since nothing may overlap
+    const ABSOLUTE_MIN_SCALE = 0.4;
+    for (const part of parts) part.scale = Math.max(ABSOLUTE_MIN_SCALE, part.fit);
+    // a formula row wider than its part at the part's scale is written smaller, as much as it needs and no more
+    const rowShare = new Map();
+    for (const part of parts) {
+      for (const members of part.rows) {
+        const share = isFormulaRow(members) ? Math.min(1, part.availCross / (rowCross(members) * part.scale)) : 1;
+        members.forEach((cell) => rowShare.set(cell, share));
+      }
+    }
+    const shapes = new Map(cells.map((cell) => [cell, shape(cell, parts[cell.part].scale * rowShare.get(cell))]));
+    // a sentence is never larger than a word: it is the board's support, the words are what it teaches
+    for (const part of parts) {
+      part.sentences.forEach((sentence) => { sentence.size = Math.min(sentence.size, SENTENCE_OF_WORD * SIZE.word * part.scale); });
+      part.footerHeight = footerOf(part);
+    }
+
+    // positions: in each part, stages spread along the main axis, the words of a stage along the cross axis; a part's
+    // pieces stand one screen further right than the part before it
+    for (const part of parts) {
+      // the "=" of each line of a column of solved lines stands on one vertical line: the line's distance from the
+      // formula's middle, and how far the column reaches to the left and to the right of it
+      const equalsOffset = (cell) => {
+        const root = formulas.get(cell), size = shapes.get(cell).wordSize * MATH_SIZE_SHARE, gap = 0.03 * size;
+        if (!root || root.t !== "row") return null;
+        let at = 0;
+        for (const item of root.items) {
+          if (item.t === "text" && item.s.includes("=")) {
+            return at + textWidth(item.s.slice(0, item.s.indexOf("=")), size) + textWidth("=", size) / 2 - shapes.get(cell).wordWidth / 2;
+          }
+          at += mathLayout(item, size).w + gap;
+        }
+        return null;
+      };
+      const alignments = new Map();
+      part.rows.forEach((members) => {
+        if (!isChain(members)) return;
+        const offsets = members.map(equalsOffset);
+        if (offsets.some((offset) => offset === null)) return;
+        const lefts = members.map((cell, at) => offsets[at] + shapes.get(cell).width / 2), rights = members.map((cell, at) => shapes.get(cell).width / 2 - offsets[at]);
+        alignments.set(members, {offsets, left: Math.max(...lefts), span: Math.max(...lefts) + Math.max(...rights)});
+      });
+      const stageMain = part.rows.map((members) => (alignments.has(members) ? alignments.get(members).span
+        : Math.max(...members.map((cell) => isFlowDown ? shapes.get(cell).height : shapes.get(cell).width))));
+      // the spare room is shared evenly above the first stage, between the stages and under the last: given only to the
+      // gaps between, a part of three short words wrote its first word on the heading's underline and the rest far apart
+      const gapMain = Math.min(gapMainBase * part.scale * 3,
+                               part.rows.length > 1 ? Math.max(gapMainBase * part.gapShare * part.scale, (part.availMain - stageMain.reduce((a, b) => a + b, 0)) / (part.rows.length + 1))
+                                                    : 0);
+      const mainTotal = stageMain.reduce((a, b) => a + b, 0) + gapMain * (part.rows.length - 1);
+      const mainStart = (isFlowDown ? part.contentTop : area.left) + Math.max(0, (part.availMain - mainTotal) / 2);
+      const crossStart = isFlowDown ? area.left : part.contentTop;
+      let mainCursor = mainStart;
+      part.rows.forEach((members, stageIndex) => {
+        // the words of a row stand side by side with equal space between them and at its ends, and never closer than
+        // the gap the fit kept for them: two sums in a row that touch read as one wrong line ("= 10 4 + 8" as "104")
+        const extents = members.map((cell) => isFlowDown ? shapes.get(cell).width : shapes.get(cell).height);
+        const spare = Math.max(0, part.availCross - extents.reduce((a, b) => a + b, 0));
+        const between = Math.max(spare / (members.length + 1), Math.min(gapCrossOf(members) * part.scale, members.length > 1 ? spare / (members.length - 1) : 0));
+        // a column of solved lines that goes on in another column starts at the top, like the column beside it
+        const ends = isChain(members) && part.rows.some((other) => other !== members && isChain(other)) ? 0 : Math.max(0, (spare - between * (members.length - 1)) / 2);
+        let crossCursor = crossStart + ends - between;
+        members.forEach((cell, index) => {
+          crossCursor += between;
+          const cross = crossCursor + extents[index] / 2;
+          crossCursor += extents[index];
+          const aligned = alignments.get(members);
+          const main = aligned ? mainCursor + (stageMain[stageIndex] - aligned.span) / 2 + aligned.left - aligned.offsets[index]
+                               : mainCursor + stageMain[stageIndex] / 2;
+          const box = shapes.get(cell);
+          // the frame's centre; a note hangs under the frame, so the cell's block is centred on the frame plus its note
+          const centreX = (isFlowDown ? cross : main) + part.offset, centreY = isFlowDown ? main : cross;
+          cell.cx = centreX;
+          if (aligned) cell.equalsX = centreX + aligned.offsets[index];   // where the "=" of a solved line stands
+          cell.cy = centreY - box.noteBlock / 2;
+          cell.box = {left: centreX - box.width / 2, right: centreX + box.width / 2,
+                      top: centreY - box.height / 2, bottom: centreY + box.height / 2};
+          // the written word or formula alone, without the note under it: an arrow leaves the word, never the note
+          cell.wordBox = {left: cell.cx - box.frameWidth / 2, right: cell.cx + box.frameWidth / 2,
+                          top: cell.cy - box.frameHeight / 2, bottom: cell.cy + box.frameHeight / 2};
+        });
+        mainCursor += stageMain[stageIndex] + gapMain;
+      });
+      let sentenceCursor = area.bottom - part.footerHeight;
+      part.sentences.forEach((sentence) => {
+        sentence.baseline = sentenceCursor + sentence.size * 0.95;
+        sentence.cx = (area.left + area.right) / 2 + part.offset;
+        sentenceCursor += rowOf(sentence, part) * sentence.size + sentenceGap(part);
+      });
+    }
+
+    // ---- the pieces: every one a list of strokes, each stroke a path drawn by its dash offset ----
+    // a stroke: {path, d, length, colour, width, kind: "word" | "line", speed, lift, hold}; `speed` is the hand's
+    // speed in pixels a second on a straight part of it, `lift` the pause after it, `hold` the extra pause when it ends
+    // a word or a shape; its pace along it (paceOf) is worked out when the hand is about to write it. An item stands on
+    // one part of the board: the part the camera must look at while the hand writes it.
+    const textGroups = [];                                  // every word's group with its box on the board, for the camera
+    const registerGroup = (group, id, text, size) => {     // the layout check reads the word's box and size
+      const label = el("desc", {}, group);
+      label.textContent = text;
+      group.style.fontSize = `${size}px`;
+      kit.registerText(id, group);
+      textGroups.push({group, box: null});
+    };
+    const makeItem = (id, label, size, part) => {
+      const group = el("g", {filter: "url(#chalk)"}, ink);
+      if (label !== null) registerGroup(group, id, label, size);
+      roughState.key = id;                                 // the shapes drawn next belong to this piece
+      roughState.count = 0;
+      return {id, group, part, strokes: []};
+    };
+    const addStroke = (item, d, colour, width, kind, speed, lift, hold) => {
+      width *= chalkWidth;
+      const path = el("path", {d, fill: "none", stroke: chalkOf(colour), "stroke-width": width,
+                               "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0}, item.group);
+      const length = path.getTotalLength();
+      path.style.strokeDasharray = String(length + 1);
+      path.style.strokeDashoffset = String(length + 1);
+      item.strokes.push({path, d, length, colourName: colour, width, kind, speed, lift, hold, pace: null, owner: item.id});
+    };
+    // each word has its own pace, and each stroke of it differs a little: the same hand never writes twice alike
+    const writeWord = (item, text, cx, baseline, size, colour, hold = 0.6) => {
+      let x = cx - textWidth(text, size) / 2;
+      const width = Math.max(3, size * 0.07);
+      const wordPace = 0.85 + 0.3 * penRandom();
+      for (const char of text) {
+        const parts = glyphStrokes(char, x, baseline, size);
+        parts.forEach((d, index) => addStroke(item, d, colour, width, "word", size * WORD_SPEED * wordPace * (0.92 + 0.16 * penRandom()),
+                                              index === parts.length - 1 ? 0.12 : 0.07, 0));
+        x += (glyphs.has(char) ? glyphs.get(char).advance : DEFAULT_ADVANCE) * size / 1000;
+      }
+      if (item.strokes.length) item.strokes[item.strokes.length - 1].hold = hold;     // the hand moves to the next place
+    };
+    // a line or a shape at one speed (an underline is quicker), every `M` of it a lift of the hand
+    const drawShape = (item, pathTexts, colour, width, isUnderline = false, hold = isUnderline ? 0.3 : 0.5, speedShare = 1) => {
+      const speed = LINE_SPEED * speedShare * (isUnderline ? UNDERLINE_SPEED : 1) * (0.88 + 0.24 * penRandom());
+      pathTexts.forEach((d) => addStroke(item, d, colour, width, "line", speed, isUnderline ? 0.1 : 0.15, 0));
+      if (item.strokes.length) item.strokes[item.strokes.length - 1].hold = hold;
+    };
+    // a formula's moves, one stroke after another: its letters and digits as the pen font writes them, its bars, signs
+    // and brackets as chalk lines; the hand rests a little between the parts and a longer while at the end
+    const writeMath = (item, math, cx, centreY, colour) => {
+      const baseline = centreY - (math.asc + math.desc) / 2 + math.asc;
+      const lineWidth = 5;
+      for (const op of math.ops(cx - math.w / 2, baseline)) {
+        if (op.k === "anchor") continue;                   // a matrix entry's place: the hand draws nothing for it
+        if (op.k === "text") {
+          writeWord(item, op.s, op.x + textWidth(op.s, op.size) / 2, op.baseline, op.size, op.colour || colour, 0.12);
+        } else if (op.k === "line") {
+          drawShape(item, roughPaths(generator.line(op.x1, op.y1, op.x2, op.y2, roughOptions())), op.colour || colour, lineWidth, false, op.hold ?? 0.15, op.speed ?? 1);
+        } else if (op.k === "path") {
+          drawShape(item, roughPaths(generator.linearPath(op.points, roughOptions())), op.colour || colour, lineWidth, false, op.hold ?? 0.15, op.speed ?? 1);
+        } else if (op.k === "curve") {                     // a drawn sign's round stroke: a loop, a dot, a wave
+          drawShape(item, roughPaths(generator.curve(op.points, roughOptions())), op.colour || colour, lineWidth, false, op.hold ?? 0.15, op.speed ?? 1);
+        } else {   // a bracket: an arc for a round one, three sides for a square one, a bar, a double bar or a curly brace
+          const reach = op.side === "left" ? 1 : -1, near = op.side === "left" ? op.x + op.width : op.x, far = op.side === "left" ? op.x : op.x + op.width;
+          const height = op.bottom - op.top, middle = (near + far) / 2, centreY = op.top + height / 2;
+          const drawables = op.open === "(" ? [generator.curve([[near, op.top], [far + reach * 0.1 * op.width, op.top + 0.25 * height], [far, centreY],
+                                                                [far + reach * 0.1 * op.width, op.top + 0.75 * height], [near, op.bottom]], roughOptions())]
+            : op.open === "[" ? [generator.linearPath([[near, op.top], [far, op.top], [far, op.bottom], [near, op.bottom]], roughOptions())]
+            : op.open === "|" ? [generator.line(middle, op.top, middle, op.bottom, roughOptions())]
+            : op.open === "‖" ? [generator.line(middle - 0.2 * op.width, op.top, middle - 0.2 * op.width, op.bottom, roughOptions()),
+                                 generator.line(middle + 0.2 * op.width, op.top, middle + 0.2 * op.width, op.bottom, roughOptions())]
+            : [generator.curve([[near, op.top], [middle, op.top + 0.07 * height], [middle, centreY - 0.1 * height], [far, centreY],
+                                [middle, centreY + 0.1 * height], [middle, op.bottom - 0.07 * height], [near, op.bottom]], roughOptions())];
+          drawShape(item, drawables.flatMap(roughPaths), colour, lineWidth, false, 0.15);
+        }
+      }
+      if (item.strokes.length) item.strokes[item.strokes.length - 1].hold = 0.6;
+    };
+    const underlineOf = (item, x1, y1, x2, y2, colour, width) =>
+      drawShape(item, roughPaths(generator.line(x1, y1, x2, y2, roughOptions())), colour, width, true);
+
+    // ---- the hand's pace along one stroke: fast on a straight part, slower in a curve, quick off and easy on at the ends ----
+    // from points about 5 px apart: the turn at each (smoothed over its two neighbours) slows the hand, and the first
+    // and the last RAMP_S of the stroke (shorter for a short stroke) are a speed-up and a slow-down. `cumT[i]` is the
+    // seconds the hand needs to reach `cumS[i]`, the pixels from the stroke's start; `profile` is the speed at
+    // PROFILE_SAMPLES even moments of it, 1 at its fastest, which the chalk's sound follows.
+    const paceOf = (stroke) => {
+      if (stroke.pace) return stroke.pace;
+      const length = stroke.length;
+      if (length < 1) {                                    // a dot: the shortest stroke the hand makes
+        stroke.pace = {cumT: [0, 0.15], cumS: [0, length], profile: new Array(PROFILE_SAMPLES).fill(1)};
+        return stroke.pace;
+      }
+      const count = Math.max(6, Math.round(length / 5)), step = length / count;
+      const points = [];
+      for (let index = 0; index <= count; index++) points.push(stroke.path.getPointAtLength(index * step));
+      const turn = [];
+      for (let index = 0; index < count; index++) {
+        const before = index > 0 ? Math.atan2(points[index].y - points[index - 1].y, points[index].x - points[index - 1].x) : null;
+        const after = Math.atan2(points[index + 1].y - points[index].y, points[index + 1].x - points[index].x);
+        let change = before === null ? 0 : Math.abs(after - before);
+        if (change > Math.PI) change = 2 * Math.PI - change;
+        turn.push(change);
+      }
+      const smoothTurn = turn.map((_, index) => (turn[Math.max(0, index - 1)] + turn[index] + turn[Math.min(count - 1, index + 1)]) / 3);
+      const rampLength = Math.min(stroke.speed * RAMP_S, length / 3);
+      const cumT = [0], cumS = [0];
+      for (let index = 0; index < count; index++) {
+        const at = (index + 0.5) * step;
+        const ramp = Math.max(MIN_RAMP_SPEED, Math.min(1, at / rampLength, (length - at) / rampLength));
+        const speed = stroke.speed * ramp * Math.max(MIN_CURVE_SPEED, 1 / (1 + CURVE_SLOWING * smoothTurn[index] * (10 / step)));
+        cumT.push(cumT[index] + step / speed);
+        cumS.push((index + 1) * step);
+      }
+      if (cumT[count] < 0.15) for (let index = 0; index <= count; index++) cumT[index] *= 0.15 / cumT[count];   // no stroke is shorter
+      const seconds = cumT[count];
+      const profile = [];
+      for (let sample = 0; sample < PROFILE_SAMPLES; sample++) {
+        const moment = (sample + 0.5) / PROFILE_SAMPLES * seconds;
+        let index = 1;
+        while (index < count && cumT[index] < moment) index++;
+        profile.push((cumS[index] - cumS[index - 1]) / (cumT[index] - cumT[index - 1]));
+      }
+      const fastest = Math.max(...profile);
+      stroke.pace = {cumT, cumS, profile: profile.map((speed) => Math.round(speed / fastest * 1000) / 1000)};
+      return stroke.pace;
+    };
+    // how much of a stroke the hand has drawn, 0 to 1, when `share` of its time has passed
+    const drawnShare = (stroke, share) => {
+      const {cumT, cumS} = paceOf(stroke);
+      const moment = Math.max(0, Math.min(1, share)) * cumT[cumT.length - 1];
+      let low = 1, high = cumT.length - 1;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (cumT[middle] < moment) low = middle + 1; else high = middle;
+      }
+      const span = cumT[low] - cumT[low - 1];
+      const inside = span > 0 ? Math.max(0, Math.min(1, (moment - cumT[low - 1]) / span)) : 1;
+      return (cumS[low - 1] + (cumS[low] - cumS[low - 1]) * inside) / Math.max(stroke.length, 1e-6);
+    };
+
+    const pieces = {title: null, cells: new Map(), sentences: new Map(), arrows: new Map()};
+    // a title card (`data.card`, made by the program for the opening title of a video in the chalkboard style): the title
+    // in large chalk letters with a chalk line under it and the subtitle smaller below it, the block centred in the free
+    // area and written when the events `write` the targets `title` and `subtitle`; no words, stages or sentences
+    if (data.card) {
+      const wrap = (text, size, maxWidth) => {
+        const lines = [];
+        let line = "";
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+          const trial = line ? `${line} ${word}` : word;
+          if (!line || textWidth(trial, size) <= maxWidth) line = trial; else { lines.push(line); line = word; }
+        }
+        if (line) lines.push(line);
+        return lines;
+      };
+      const subtitleText = String(data.card.subtitle || "");
+      const maxWidth = areaWidth * 0.92, roomHeight = area.bottom - area.top;
+      let bigSize = 1.5 * SIZE.title, smallSize = 0.5 * bigSize, titleLines, subtitleLines, blockHeight, longest;
+      for (let step = 0; step < 40; step++) {
+        titleLines = wrap(titleText, bigSize, maxWidth);
+        subtitleLines = subtitleText ? wrap(subtitleText, smallSize, maxWidth) : [];
+        blockHeight = titleLines.length * 1.2 * bigSize + 0.45 * bigSize + (subtitleLines.length ? subtitleLines.length * 1.3 * smallSize + 0.3 * bigSize : 0);
+        longest = Math.max(...titleLines.map((line) => textWidth(line, bigSize)));
+        if (blockHeight <= roomHeight * 0.9 && longest <= maxWidth) break;
+        bigSize *= 0.92; smallSize *= 0.92;                // the block is too big for the free area: everything shrinks together
+      }
+      const cx = (area.left + area.right) / 2;
+      const top = area.top + (roomHeight - blockHeight) / 2;
+      const titleItem = makeItem("title", titleText, bigSize, startPart);
+      titleLines.forEach((line, at) => writeWord(titleItem, line, cx, top + (at * 1.2 + 0.85) * bigSize, bigSize, "white", at === titleLines.length - 1 ? 0.6 : 0.3));
+      const lineY = top + ((titleLines.length - 1) * 1.2 + 0.85 + 0.3) * bigSize;
+      const lineItem = makeItem("title-line", null, 0, startPart);
+      const half = longest * 0.95 / 2;
+      underlineOf(lineItem, cx - half, lineY, cx + half, lineY - 4, data.underline || "yellow", 6);
+      pieces.title = [titleItem, lineItem];
+      if (subtitleLines.length) {
+        const subtitleItem = makeItem("sentence:subtitle", subtitleText, smallSize, startPart);
+        const subtitleTop = lineY + 0.3 * bigSize;
+        subtitleLines.forEach((line, at) => writeWord(subtitleItem, line, cx, subtitleTop + (at * 1.3 + 0.9) * smallSize, smallSize, "soft",
+                                                      at === subtitleLines.length - 1 ? 0.6 : 0.3));
+        pieces.sentences.set("subtitle", {items: [subtitleItem], ring: makeItem("mark:subtitle", null, 0, startPart)});
+      }
+    } else if (titleText) {
+      const baseline = headerTop + titleSize * 0.95;
+      const centre = (titleLeft + titleRight) / 2 + titlePart.offset;
+      const word = makeItem("title", titleText, titleSize, startPart);
+      writeWord(word, titleText, centre, baseline, titleSize, "white");
+      const line = data.underline ? makeItem("title-line", null, 0, startPart) : null;
+      if (line) {
+        const half = Math.min(textWidth(titleText, titleSize), titleMaxWidth) / 2 * 0.95;
+        underlineOf(line, centre - half, baseline + titleSize * 0.35, centre + half, baseline + titleSize * 0.31, data.underline, 6);
+      }
+      pieces.title = [word, line].filter(Boolean);
+    }
+    // the headings of the other parts, written like the title, in the same chalk and with the same line under them
+    pieces.headings = new Map();
+    for (const part of parts) {
+      // a part this scene has nothing on, and the camera is not sent to, is still bare: no heading yet
+      const isUsed = cells.some((cell) => ownCellIds.has(String(cell.id)) && cell.part === part.index)
+                     || sentences.some((sentence) => ownSentenceIds.has(String(sentence.id)) && sentence.part === part.index);
+      if (!part.headingText || !isUsed) continue;
+      const baseline = headerTop + part.headingSize * 0.95;
+      const centre = (titleLeft + titleRight) / 2 + part.offset;
+      const word = makeItem(`heading:${part.name}`, part.headingText, part.headingSize, part.index);
+      writeWord(word, part.headingText, centre, baseline, part.headingSize, "white");
+      const line = data.underline ? makeItem(`heading-line:${part.name}`, null, 0, part.index) : null;
+      if (line) {
+        const half = Math.min(textWidth(part.headingText, part.headingSize), titleMaxWidth) / 2 * 0.95;
+        underlineOf(line, centre - half, baseline + part.headingSize * 0.35, centre + half, baseline + part.headingSize * 0.31, data.underline, 6);
+      }
+      pieces.headings.set(part.index, [word, line].filter(Boolean));
+    }
+    // a `mark` rings the word with a chalk ellipse that stays inside the room round its own word: the space half way to
+    // the next word, note, sentence or title on each side, and above its own meaning. A mark never crosses another word,
+    // a meaning or another mark. Where that room is too small for a ring (words packed in a row), the word is underlined
+    // with a thick chalk line instead, as wide as the word and no wider than its room.
+    const roomOf = (cell) => {
+      const own = cell.box, offset = parts[cell.part].offset;
+      const others = cells.filter((other) => other !== cell && other.part === cell.part).map((other) => other.box);
+      for (const sentence of sentences.filter((item) => item.part === cell.part)) {
+        const half = textWidth(sentence.text, sentence.size) / 2;
+        others.push({left: sentence.cx - half, right: sentence.cx + half, top: sentence.baseline - 0.8 * sentence.size, bottom: sentence.baseline + 0.5 * sentence.size});
+      }
+      for (const part of [parts[cell.part]]) {                       // the title or the part's heading above the words
+        const size = part === titlePart ? titleSize : part.headingSize, text = part === titlePart ? titleText : part.headingText;
+        if (text) others.push({left: titleLeft + offset, right: titleRight + offset, top: headerTop, bottom: headerTop + size * 1.4});
+      }
+      const side = (open, gapOf) => {                                // half the gap to the nearest thing on that side
+        const gaps = others.map(gapOf).filter((gap) => gap !== null && gap >= 0);
+        return gaps.length ? Math.max(0, Math.min(...gaps) / 2 - 7) : open;      // 7 px of bare board between two marks
+      };
+      const across = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0;
+      const reach = 0.5 * SIZE.word;
+      return {
+        left: own.left - side(reach, (o) => across(o.top, o.bottom, own.top, own.bottom) && o.right <= own.left ? own.left - o.right : null),
+        right: own.right + side(reach, (o) => across(o.top, o.bottom, own.top, own.bottom) && o.left >= own.right ? o.left - own.right : null),
+        top: own.top - side(reach, (o) => across(o.left, o.right, own.left, own.right) && o.bottom <= own.top ? own.top - o.bottom : null),
+        bottom: own.bottom + side(reach, (o) => across(o.left, o.right, own.left, own.right) && o.top >= own.bottom ? o.top - own.bottom : null),
+      };
+    };
+    // a chalk box or circle round a word: the same wobble every time it is drawn, so a mark can go over it exactly
+    const framePaths = (cell, box) => {
+      roughState.key = `frame:${cell.id}`;
+      roughState.count = 0;
+      return cell.frame === "box"
+        ? roughPaths(generator.rectangle(cell.cx - box.frameWidth / 2, cell.cy - box.frameHeight / 2, box.frameWidth, box.frameHeight, roughOptions()))
+        : roughPaths(generator.ellipse(cell.cx, cell.cy, box.frameWidth, box.frameHeight, roughOptions()));
+    };
+    const drawMark = (item, cell, box) => {
+      const room = roomOf(cell), ws = box.wordSize;
+      const colour = cell.mark || "yellow";
+      if (cell.frame === "box" || cell.frame === "circle") {
+        // a word that already has its chalk frame is pointed at by going over that frame again, thicker, in the mark's
+        // colour: a ring round a frame read as a second frame
+        drawShape(item, framePaths(cell, box), colour, 9);
+        return;
+      }
+      const frameTop = cell.cy - box.frameHeight / 2, frameBottom = cell.cy + box.frameHeight / 2;
+      // the ring's own size when there is room; it reaches only a little under a word's frame, where its meaning hangs, and
+      // round a formula as far as its corners need (an ellipse holds its box's corners at about 1.42 times the box)
+      const wanted = box.math
+        ? {half: Math.max(box.frameWidth, box.wordWidth) / 2 * 1.42 + 0.1 * ws,
+           top: cell.cy - box.frameHeight / 2 * 1.42 - 0.05 * ws, bottom: cell.cy + box.frameHeight / 2 * 1.42 + 0.05 * ws}
+        : {half: (Math.max(box.frameWidth, box.wordWidth) + 0.5 * ws) * 0.7, top: frameTop - 0.2 * ws, bottom: frameBottom + 0.1 * ws};
+      const half = Math.min(wanted.half, cell.cx - room.left, room.right - cell.cx);
+      const top = Math.max(wanted.top, room.top), bottom = Math.min(wanted.bottom, room.bottom);
+      const high = (bottom - top) / 2;
+      // the ring must go round the word or its frame: the frame's corners lie inside the ellipse, give or take a little
+      const wordHalf = Math.max(box.frameWidth, box.wordWidth) / 2, wordHigh = box.frameHeight / 2;
+      // a word's corners are bare board, so they may stand a little outside; a formula's bounds and powers reach into its
+      // corners (the `i=1` under a sum), so its corners stay inside or the ring cuts through them
+      const cornerLimit = box.math ? 1 : 1.25;
+      const rings = half >= wordHalf * 1.02 && high >= wordHigh * 0.95 && (wordHalf / half) ** 2 + (wordHigh / high) ** 2 <= cornerLimit;
+      if (rings) {
+        drawShape(item, roughPaths(generator.ellipse(cell.cx, (top + bottom) / 2, half * 2, high * 2, roughOptions())), colour, 6);
+      } else {
+        // under a word's baseline; under a formula's lowest part (a matrix's bottom row), never through it
+        const y = (cell.frame === "none" && !box.math ? cell.cy + 0.36 * ws : frameBottom + 0.07 * ws);
+        const reachLeft = Math.max(room.left, cell.cx - wordHalf * 1.05), reachRight = Math.min(room.right, cell.cx + wordHalf * 1.05);
+        drawShape(item, roughPaths(generator.line(reachLeft, y, reachRight, y + 3, roughOptions())), colour, 9);
+      }
+    };
+    for (const cell of cells) {
+      if (!ownCellIds.has(String(cell.id))) continue;        // another scene's word: it holds its place, this scene draws nothing
+      const box = shapes.get(cell);
+      const frameItem = makeItem(`frame:${cell.id}`, null, 0, cell.part);
+      if (cell.frame === "box") drawShape(frameItem, framePaths(cell, box), cell.colour, 6);
+      else if (cell.frame === "circle") drawShape(frameItem, framePaths(cell, box), cell.colour, 7);
+      // a formula's group is registered with the size of its smallest part, so the layout check judges that
+      const wordItem = makeItem(`cell:${cell.id}`, box.math ? cell.math || "plot" : cell.text, box.math ? box.math.minSize : box.wordSize, cell.part);
+      // a diagram's later steps are items of their own, `cell:<id>:<step>`, each written when an event names `<id>:<step>`
+      const steps = [];
+      if (box.math && drawingOf(cell)) {
+        const all = box.math.ops(0, 0), names = [...new Set(all.map((op) => op.step || ""))].filter(Boolean);
+        const only = (name) => ({...box.math, ops: (x, baseline) => box.math.ops(x, baseline).filter((op) => (op.step || "") === name)});
+        writeMath(wordItem, only(""), cell.cx, cell.cy, cell.colour);
+        for (const name of names) {
+          const stepItem = makeItem(`cell:${cell.id}:${name}`, "plot", box.math.minSize, cell.part);
+          writeMath(stepItem, only(name), cell.cx, cell.cy, cell.colour);
+          steps.push([name, stepItem]);
+        }
+      } else if (box.math) writeMath(wordItem, box.math, cell.cx, cell.cy, cell.colour);
+      else writeWord(wordItem, cell.text, cell.cx, cell.cy + box.wordSize * 0.26, box.wordSize, cell.colour);
+      let noteItem = null;
+      if (cell.note) {
+        noteItem = makeItem(`note:${cell.id}`, cell.note, box.noteSize, cell.part);
+        writeWord(noteItem, cell.note, cell.cx, cell.cy + box.frameHeight / 2 + box.noteSize * NOTE_BASELINE, box.noteSize, "soft");
+      }
+      const ringItem = makeItem(`mark:${cell.id}`, null, 0, cell.part);
+      drawMark(ringItem, cell, box);
+      pieces.cells.set(cell.id, {items: [frameItem, wordItem, noteItem].filter((item) => item && item.strokes.length), ring: ringItem});
+      for (const [name, stepItem] of steps) pieces.cells.set(`${cell.id}:${name}`, {items: [stepItem].filter((item) => item.strokes.length), ring: ringItem});
+    }
+    for (const sentence of sentences) {
+      if (!ownSentenceIds.has(String(sentence.id))) continue;
+      const wordItem = makeItem(`sentence:${sentence.id}`, sentence.text, sentence.size, sentence.part);
+      writeWord(wordItem, sentence.text, sentence.cx, sentence.baseline, sentence.size, sentence.colour || "white");
+      const half = Math.min(textWidth(sentence.text, sentence.size) / 2 * 0.98, areaWidth / 2);
+      const underline = sentence.underline ? makeItem(`line:${sentence.id}`, null, 0, sentence.part) : null;
+      if (underline) {
+        underlineOf(underline, sentence.cx - half, sentence.baseline + sentence.size * 0.3, sentence.cx + half,
+                    sentence.baseline + sentence.size * 0.26, sentence.underline, 5);
+      }
+      // a mark underlines the sentence a second time, or rings only its `mark_word` (the word the voice points at, "du"
+      // in "Kommst du mit?") when the sentence holds it as a whole word: a thin line under one short word was missed
+      const second = makeItem(`mark:${sentence.id}`, null, 0, sentence.part);
+      const markWord = String(sentence.mark_word || "");
+      const found = markWord
+        ? new RegExp(`(^|[^\\p{L}])(${markWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![\\p{L}])`, "u").exec(sentence.text) : null;
+      if (found) {
+        const start = found.index + found[1].length;
+        const textLeft = sentence.cx - textWidth(sentence.text, sentence.size) / 2;
+        const wordLeft = textLeft + textWidth(sentence.text.slice(0, start), sentence.size);
+        const wordWidth = textWidth(markWord, sentence.size);
+        drawShape(second, roughPaths(generator.ellipse(wordLeft + wordWidth / 2, sentence.baseline - 0.3 * sentence.size,
+                                                       wordWidth + 0.45 * sentence.size, 1.25 * sentence.size, roughOptions())),
+                  sentence.mark || "yellow", 6);
+      } else {
+        underlineOf(second, sentence.cx - half, sentence.baseline + sentence.size * 0.42, sentence.cx + half,
+                    sentence.baseline + sentence.size * 0.38, sentence.mark || "yellow", 5);
+      }
+      pieces.sentences.set(sentence.id, {items: [wordItem, underline].filter(Boolean), ring: second});
+    }
+    const cellById = new Map(cells.map((cell) => [cell.id, cell]));
+    // an arrow's end is a cell id, or a cell id and a place in the cell's matrix after a colon: `A:row 1`,
+    // `B:column 2`, `C:entry 1 2`, and `AB:matrix 2 column 1` for the second matrix of a cell that holds two
+    const PLACE = /^(?:matrix\s*(\d+)\s+)?(row|column|entry)\s*(\d+)(?:\s*,?\s*(\d+))?$/i;
+    const anchorsOf = (cell) => {                          // every matrix entry's box in the cell, matrices counted from 1
+      const math = shapes.get(cell).math;
+      if (!math) return [];
+      const baseline = cell.cy - (math.asc + math.desc) / 2 + math.asc;
+      const order = [];
+      return math.ops(cell.cx - math.w / 2, baseline).filter((op) => op.k === "anchor").map((op) => {
+        if (!order.includes(op.key)) order.push(op.key);
+        return {matrix: order.indexOf(op.key) + 1, row: op.row, column: op.column, box: op.box};
+      });
+    };
+    const endOf = (reference) => {                         // {cell, box, kind}: what an arrow's end points at
+      const text = String(reference), colon = text.indexOf(":");
+      const cell = cellById.get(colon < 0 ? text : text.slice(0, colon));
+      if (!cell) return null;
+      if (colon < 0) {
+        // a whole formula is aimed at its matrix's numbers, never at the "×" or "=" written before them (an arrow to
+        // "× (1 2; 3 4)" aimed at the middle of the whole formula landed on the 1 and read as pointing at it)
+        const anchors = anchorsOf(cell);
+        const focus = anchors.length ? {left: Math.min(...anchors.map((a) => a.box.left)), right: Math.max(...anchors.map((a) => a.box.right)),
+                                         top: Math.min(...anchors.map((a) => a.box.top)), bottom: Math.max(...anchors.map((a) => a.box.bottom))}
+                                      : cell.wordBox || cell.box;
+        return {cell, box: focus, kind: "cell"};
+      }
+      const found = PLACE.exec(text.slice(colon + 1).trim());
+      if (!found) return null;
+      const matrix = Number(found[1] || 1), kind = found[2].toLowerCase(), first = Number(found[3]), second = Number(found[4] || 0);
+      const chosen = anchorsOf(cell).filter((anchor) => anchor.matrix === matrix
+        && (kind === "row" ? anchor.row === first : kind === "column" ? anchor.column === first : anchor.row === first && anchor.column === second));
+      if (!chosen.length) return null;
+      const box = {left: Math.min(...chosen.map((a) => a.box.left)), right: Math.max(...chosen.map((a) => a.box.right)),
+                   top: Math.min(...chosen.map((a) => a.box.top)), bottom: Math.max(...chosen.map((a) => a.box.bottom))};
+      // the other entries of the same matrix: an arrow from or to this place keeps clear of them
+      const others = anchorsOf(cell).filter((anchor) => anchor.matrix === matrix && !chosen.includes(anchor)).map((anchor) => anchor.box);
+      return {cell, box, kind, others};
+    };
+    // a place's chalk ring, a little larger than its row, column or entry, and the point on it facing (x, y)
+    const ringOf = (box) => {
+      const pad = 0.22 * Math.min(box.right - box.left, box.bottom - box.top);
+      return {cx: (box.left + box.right) / 2, cy: (box.top + box.bottom) / 2, rx: (box.right - box.left) / 2 + pad, ry: (box.bottom - box.top) / 2 + pad};
+    };
+    const ringPointToward = (ring, x, y) => {
+      const dx = x - ring.cx, dy = y - ring.cy, scale = 1 / Math.max(Math.hypot(dx / ring.rx, dy / ring.ry), 1e-6);
+      return [ring.cx + dx * scale, ring.cy + dy * scale];
+    };
+    const crossesAny = (a, b, boxes) => boxes.some((box) => {      // does the segment a-b pass through a box (shrunk a little)?
+      const inset = 0.15 * Math.min(box.right - box.left, box.bottom - box.top);
+      for (let step = 0; step <= 40; step++) {
+        const x = a[0] + (b[0] - a[0]) * step / 40, y = a[1] + (b[1] - a[1]) * step / 40;
+        if (x > box.left + inset && x < box.right - inset && y > box.top + inset && y < box.bottom - inset) return true;
+      }
+      return false;
+    });
+    // an earlier scene's arrows stay on the board, drawn from the first frame, like its words
+    const ownArrowNames = new Set((data.arrows || []).map((arrow) => `${arrow.from}->${arrow.to}`));
+    const boardArrows = [...(data.arrows || []), ...(timeline.earlierArrows || []).filter((arrow) => !ownArrowNames.has(`${arrow.from}->${arrow.to}`))];
+    for (const arrow of boardArrows) {
+      const from = endOf(arrow.from), to = endOf(arrow.to);
+      if (!from || !to) continue;
+      const centre = (box) => [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+      const [centreFromX, fromY] = centre(from.box), [centreToX, toY] = centre(to.box);
+      // two solved lines with their "=" on one line are joined straight down, from under one "=" to over the next
+      const onOneLine = from.kind === "cell" && to.kind === "cell" && from.cell.equalsX !== undefined && Math.abs(from.cell.equalsX - to.cell.equalsX) < 1;
+      const fromX = onOneLine ? from.cell.equalsX : centreFromX, toX = onOneLine ? to.cell.equalsX : centreToX;
+      const isPlace = from.kind !== "cell" || to.kind !== "cell";
+      let start, end, fromRing = null, toRing = null, route = null, band = 0;
+      if (String(arrow.from) === String(arrow.to) && (from.kind === "row" || from.kind === "column")) {
+        // an arrow from a row (or a column) to itself runs along it, through its entries, the way a teacher shows
+        // which numbers are taken together: left to right along a row, top to bottom down a column
+        // as a soft chalk band behind the numbers (a thin line through them read as crossing them out), its head past
+        // the last entry
+        const across = from.kind === "row" ? from.box.bottom - from.box.top : from.box.right - from.box.left;
+        const reach = 0.15 * across;
+        start = from.kind === "row" ? [from.box.left - reach, fromY] : [fromX, from.box.top - reach];
+        end = from.kind === "row" ? [from.box.right + 2.5 * reach, fromY] : [fromX, from.box.bottom + 2.5 * reach];
+        band = 0.75 * across;
+      } else {
+        const dx = toX - fromX, dy = toY - fromY;
+        const vertical = Math.abs(dy) >= Math.abs(dx) * 0.6;
+        const spread = isPlace ? 0 : Math.max(-0.3, Math.min(0.3, -dx / Math.max(to.box.right - to.box.left, 1) * 0.3));
+        // an arrow leaves and enters a matrix at the formula's own edge, in line with its row, column or entry, so it
+        // never runs through the matrix's other entries ("3" under the "1" an arrow leaves downwards)
+        const fromEdge = from.cell.box, toEdge = to.cell.box;
+        if (vertical) {
+          const down = dy >= 0, margin = 14;
+          start = [fromX, down ? fromEdge.bottom + margin : fromEdge.top - margin];
+          end = [toX + spread * (to.box.right - to.box.left), down ? toEdge.top - margin : toEdge.bottom + margin];
+        } else {
+          const right = dx >= 0, margin = 16;
+          start = [right ? fromEdge.right + margin : fromEdge.left - margin, fromY];
+          end = [right ? toEdge.left - margin : toEdge.right + margin, toY + spread * (to.box.bottom - to.box.top)];
+        }
+        // a place inside a matrix is ringed, and the arrow leaves (or reaches) the ring itself when that straight path
+        // keeps clear of the matrix's other entries: an arrow leaving the edge under the "3" read as taking the 3
+        if (from.kind !== "cell") {
+          // the arrow leaves its ring straight out of the matrix, the way it travels, when no other entry stands in that
+          // way; else sideways out past the nearer bracket first, then round to its target, never through a number
+          fromRing = ringOf(from.box);
+          const margin = 18, edge = from.cell.box, box = from.box;
+          const along = vertical ? [0, dy >= 0 ? 1 : -1] : [dx >= 0 ? 1 : -1, 0];
+          const inWay = (direction) => from.others.some((other) => direction[1] !== 0
+            ? other.right > box.left && other.left < box.right && (direction[1] > 0 ? other.top >= box.bottom - 1 : other.bottom <= box.top + 1)
+            : other.bottom > box.top && other.top < box.bottom && (direction[0] > 0 ? other.left >= box.right - 1 : other.right <= box.left + 1));
+          const out = (direction) => direction[1] !== 0 ? [fromX, direction[1] > 0 ? edge.bottom + margin : edge.top - margin]
+                                                        : [direction[0] > 0 ? edge.right + margin : edge.left - margin, fromY];
+          if (!inWay(along)) {
+            route = [ringPointToward(fromRing, fromX + along[0], fromY + along[1]), out(along)];
+          } else {
+            const side = along[1] !== 0 ? [fromX < (edge.left + edge.right) / 2 ? -1 : 1, 0] : [0, fromY < (edge.top + edge.bottom) / 2 ? -1 : 1];
+            const sideOut = out(side), corner = along[1] !== 0 ? [sideOut[0], out(along)[1]] : [out(along)[0], sideOut[1]];
+            route = [ringPointToward(fromRing, fromX + side[0], fromY + side[1]), sideOut, corner];
+          }
+          start = route[0];
+        }
+        if (to.kind !== "cell") {
+          // the arrow reaches the ring of the entry it names; when the straight way in crosses the matrix's other
+          // entries, it goes round past the nearer bracket and enters the ring from the side (an arrow that stopped at
+          // the matrix's top edge read as pointing at the top entry, not the bottom one it named)
+          toRing = ringOf(to.box);
+          const last = route ? route[route.length - 1] : start;
+          const direct = ringPointToward(toRing, last[0], last[1]);
+          // the meanings hung under the formulas: a straight way in across one would write the arrow through its words
+          const notes = cells.filter((other) => other.note && other.box && shapes.get(other)).map((other) => {
+            const half = shapes.get(other).noteWidth / 2;
+            return {left: other.cx - half, right: other.cx + half, top: other.wordBox.bottom, bottom: other.box.bottom};
+          });
+          const crossesNote = crossesAny(last, direct, notes);
+          if (!crossesAny(last, direct, to.others) && !crossesNote) end = direct;
+          else {
+            const edge = to.cell.box, margin = 18;
+            // round a note the way in crosses: on the side of the matrix the named entry stands on
+            const left = crossesNote ? (to.box.left + to.box.right) / 2 < (edge.left + edge.right) / 2 : last[0] <= (edge.left + edge.right) / 2;
+            const sideX = left ? edge.left - margin : edge.right + margin;
+            const approach = [[sideX, last[1]], [sideX, toY]];
+            route = route ? [...route, ...approach] : [start, ...approach];
+            end = ringPointToward(toRing, sideX, toY);
+          }
+        }
+      }
+      const item = makeItem(`arrow:${arrow.from}->${arrow.to}`, null, 0, from.cell.part);
+      const colour = arrow.colour || (isPlace ? "yellow" : "white");
+      const before = route ? route[route.length - 1] : start;     // the head points along the shaft's last stretch
+      const angle = Math.atan2(end[1] - before[1], end[0] - before[0]), head = Math.max(30, SIZE.word * parts[from.cell.part].scale * 0.3);
+      const ringShape = (ring) => drawShape(item, roughPaths(generator.ellipse(ring.cx, ring.cy, 2 * ring.rx, 2 * ring.ry, roughOptions())),
+                                            colour, 6, false, 0.15, ARROW_SPEED * 2);
+      if (fromRing) ringShape(fromRing);
+      const shaft = route ? [...route, end] : [start, end];
+      if (band) {
+        const bandEnd = [start[0] + (end[0] - start[0]) * 0.82, start[1] + (end[1] - start[1]) * 0.82];
+        drawShape(item, roughPaths(generator.line(start[0], start[1], bandEnd[0], bandEnd[1], roughOptions())), colour, band, false, 0.1, ARROW_SPEED);
+        item.strokes.forEach((stroke) => { stroke.alpha = 0.3; });
+      }
+      else {                                               // the band is a sweep's shaft: only its head is drawn after it
+        drawShape(item, roughPaths(shaft.length > 2 ? generator.curve(shaft, roughOptions()) : generator.line(start[0], start[1], end[0], end[1], roughOptions())),
+                  colour, 6, false, 0.5, ARROW_SPEED);
+      }
+      for (const turn of [-0.45, 0.45]) {
+        item.strokes[item.strokes.length - 1].hold = 0;
+        drawShape(item, roughPaths(generator.line(end[0], end[1], end[0] - head * Math.cos(angle + turn),
+                                                  end[1] - head * Math.sin(angle + turn), roughOptions())), colour, 6, false, 0.5, ARROW_SPEED);
+      }
+      if (toRing) ringShape(toRing);
+      pieces.arrows.set(`${arrow.from}->${arrow.to}`, item);
+    }
+
+    // ---- what the events name is written; everything else is on the board before the scene ----
+    const targetsOf = (event) => (event.targets || []).map(String);
+    const itemsFor = (action, id) => {
+      if (action === "go" || action === "point") return [];   // a `go` names a part of the board, a `point` aims the laser: neither writes
+      if (action === "arrow") return pieces.arrows.has(id) ? [pieces.arrows.get(id)] : [];
+      if (action === "erase") return [];                   // an `erase` wipes an arrow off the board, it writes nothing
+      if (data.card && id === "title") return pieces.title || [];       // a title card's title is written by an event naming it
+      const part = pieces.cells.get(id) || pieces.sentences.get(id);
+      if (!part) return [];
+      return action === "mark" ? [part.ring] : part.items;
+    };
+    const liveItems = new Set();
+    if (data.title_written && pieces.title) pieces.title.forEach((item) => liveItems.add(item));
+    for (const event of timeline.events) {
+      // a word an earlier scene marked keeps its mark from the first frame; marking it again draws nothing new
+      for (const id of targetsOf(event)) {
+        if (event.action === "mark" && marked.has(String(id))) continue;
+        itemsFor(event.action, id).forEach((item) => liveItems.add(item));
+      }
+    }
+    // a part's heading is written (with the sound) when everything on its part is written in this scene, which makes
+    // the part new; otherwise the part, and so its heading, is on the board from the first frame
+    const memberItems = (partIndex) => [...pieces.cells.values(), ...pieces.sentences.values()].flatMap((piece) => piece.items)
+      .filter((item) => item.part === partIndex);
+    const liveHeadings = new Set();
+    for (const [partIndex, items] of pieces.headings) {
+      const members = memberItems(partIndex);
+      if (members.length && members.every((item) => liveItems.has(item))) { liveHeadings.add(partIndex); items.forEach((item) => liveItems.add(item)); }
+    }
+    const everyItem = [...(pieces.title || []), ...[...pieces.headings.values()].flat(), ...[...pieces.cells.values()].flatMap((part) => [...part.items, part.ring]),
+                       ...[...pieces.sentences.values()].flatMap((part) => [...part.items, part.ring]), ...pieces.arrows.values()];
+    for (const item of everyItem) {
+      // a ring is on the board only once a `mark` event writes it; a ring nothing marks is never drawn
+      // (a mark an earlier scene made is on the board from the first frame, as it was left)
+      if (liveItems.has(item) || (item.id.startsWith("mark:") && !marked.has(item.id.slice(5)))) continue;
+      item.strokes.forEach((stroke) => { stroke.path.setAttribute("opacity", String(stroke.alpha ?? 1)); stroke.path.style.strokeDashoffset = "0"; });
+    }
+
+    // the one hand's schedule: strokes in the order the events name them, each starting when the hand is free and the
+    // event's moment has come. The camera's glides are planned with it: the hand waits for a glide to end, and writes
+    // nothing while the camera is on its way. A glide is asked for by a `go` event, or made by the plan when the hand is
+    // about to write on a part the camera is not looking at. Each beat's writing is planned at the slowest hand speed
+    // that still finishes it before its beat ends (the speed-up `rate`, at most MAX_RATE), so the hand never leaves a
+    // word half written: the stroke rules (curves, lines, underlines) stay, only the whole pace rises.
+    const LAST_STROKE_END_S = timeline.duration - 0.6;
+    const MAX_RATE = 10, RATE_STEP = 1.1, BEAT_END_MARGIN_S = 0.25;
+    const planHand = () => {
+      const timed = [];
+      const glides = [];
+      let seen = new Set();
+      let clock = 0, cameraPart = startPart, rate = 1;
+      const glideTo = (part, notBefore, event) => {
+        if (part === cameraPart) return;
+        clock = Math.max(clock, notBefore);
+        const beat = timeline.beats.find((candidate) => candidate.index === event.beat);
+        // a glide takes GLIDE_S, or less when its beat (or the scene) ends sooner: the camera is at rest when the beat does
+        const room = Math.min(beat ? beat.end - 0.15 : Infinity, LAST_STROKE_END_S) - clock;
+        const seconds = Math.max(MIN_GLIDE_S, Math.min(GLIDE_S, room));
+        glides.push({begin: clock, end: clock + seconds, from: cameraPart, to: part});
+        clock += seconds + GLIDE_REST_S;
+        cameraPart = part;
+      };
+      const place = (items, notBefore, event) => {
+        clock = Math.max(clock, notBefore);
+        const queue = [];
+        for (const item of items) {                        // a new part's heading is written before its first piece
+          const heading = pieces.headings.get(item.part);
+          if (heading && liveHeadings.has(item.part) && item.strokes.length) queue.push(...heading);
+          queue.push(item);
+        }
+        for (const item of queue) {
+          if (seen.has(item)) continue;
+          seen.add(item);
+          if (item.strokes.length) glideTo(item.part, clock, event);
+          for (const stroke of item.strokes) {
+            const begin = clock + (stroke.kind === "word" ? 0.09 : 0.2) / rate;
+            const end = begin + paceOf(stroke).cumT.at(-1) / rate;
+            timed.push({stroke, begin, end});
+            clock = end + (stroke.lift + stroke.hold) / rate;
+          }
+        }
+      };
+      // the jobs of each beat, in the order the hand does them
+      const beats = [];
+      const jobsOf = (beatIndex) => {
+        let group = beats.find((candidate) => candidate.index === beatIndex);
+        if (!group) { group = {index: beatIndex, jobs: []}; beats.push(group); }
+        return group.jobs;
+      };
+      if (data.title_written && pieces.title) jobsOf(1).push(() => place(pieces.title, 0.35, {beat: 1}));
+      const ordered = [...timeline.events].sort((a, b) => kit.findEventStart(timeline, a) - kit.findEventStart(timeline, b));
+      for (const event of ordered) {
+        const start = kit.findEventStart(timeline, event);
+        if (event.action === "go") jobsOf(event.beat).push(() => targetsOf(event).forEach((name) => glideTo(partIndexOf(name), start, event)));
+        else jobsOf(event.beat).push(() => place(targetsOf(event).flatMap((id) => itemsFor(event.action, id))
+          .filter((item) => liveItems.has(item)), start, event));
+      }
+      beats.sort((a, b) => a.index - b.index);
+      for (const group of beats) {
+        const beat = timeline.beats.find((candidate) => candidate.index === group.index);
+        const deadline = Math.min(beat ? beat.end - BEAT_END_MARGIN_S : Infinity, LAST_STROKE_END_S);
+        const before = {clock, cameraPart, seen: new Set(seen), timed: timed.length, glides: glides.length};
+        for (rate = 1; ; rate *= RATE_STEP) {
+          group.jobs.forEach((job) => job());
+          const done = timed.length > before.timed ? timed[timed.length - 1].end : 0;
+          if (done <= deadline || rate * RATE_STEP > MAX_RATE) break;
+          clock = before.clock; cameraPart = before.cameraPart; seen = new Set(before.seen);   // too slow for its beat: again, quicker
+          timed.length = before.timed; glides.length = before.glides;
+        }
+      }
+      return {timed, glides};
+    };
+    let plan = planHand();
+    // writing that still would not fit is cut to the scene's end rather than left to run past it
+    for (const timed of plan.timed) {
+      if (timed.end <= LAST_STROKE_END_S) continue;
+      timed.end = LAST_STROKE_END_S;
+      timed.begin = Math.min(timed.begin, timed.end - 0.1);
+    }
+
+    // ---- an `erase` wipes each arrow it names off the board over half a second, the way a teacher rubs out a band
+    // that no longer belongs to the step being worked; an arrow erased before it was drawn is never seen ----
+    for (const event of timeline.events.filter((candidate) => candidate.action === "erase")) {
+      const start = kit.findEventStart(timeline, event);
+      for (const id of targetsOf(event)) {
+        const item = pieces.arrows.get(id);
+        if (item) masterTimeline.fromTo(item.group, {opacity: 1}, {opacity: 0, duration: 0.5, immediateRender: false}, start);
+      }
+    }
+
+    // ---- a `mark` that names an `until` beat is wiped off the same way, over half a second ending with that beat (never
+    // before it has been on the board a moment); with no `until` the ring stays to the scene's end ----
+    for (const event of timeline.events.filter((candidate) => candidate.action === "mark" && Number.isInteger(candidate.until))) {
+      const start = kit.findEventStart(timeline, event);
+      const lastBeat = timeline.beats.find((candidate) => candidate.index === event.until);
+      const wipeStart = Math.max(start + 0.6, (lastBeat ? lastBeat.end : timeline.duration) - 0.5);
+      for (const id of targetsOf(event)) {
+        const part = pieces.cells.get(id) || pieces.sentences.get(id);
+        if (part && part.ring) masterTimeline.fromTo(part.ring.group, {opacity: 1}, {opacity: 0, duration: 0.5, immediateRender: false}, wipeStart);
+      }
+    }
+
+    // ---- the laser pointer: a `point` event names what the voice is talking about (a cell, a sentence, or a place in
+    // a matrix named as an arrow names it: `A:entry 1 2`, `B:column 2`). A small red dot, always the same size, glides
+    // there and marks it as a teacher's hand does, trembling a little as a hand does, until the next `point` takes it on
+    // or its beat ends: it never rests on a point, because a dot in the middle of a matrix does not say the whole matrix
+    // is meant. One line of text (a word, a sentence) is underlined: the dot sweeps to and fro along a line under it.
+    // Anything else (a matrix, a formula, a drawing, a row or one entry of a matrix) is circled: the dot goes all the
+    // way round the target's whole box, brackets included. The event's `trace` (`underline` or `circle`) chooses the
+    // other way. A short glowing trail follows the dot so the line or the ring reads. Several targets in one event share
+    // the beat's time in their order. It writes nothing and makes no sound. The sizes and speeds below were chosen by
+    // eye on rendered scenes. ----
+    const LASER_GLIDE_S = 0.6, LASER_FADE_S = 0.3, LASER_JOIN_S = 0.4;
+    const LASER_SPEED_PX_S = 700;                          // how fast the dot travels along a line or a ring: a hand's quick sweep
+    const LASER_LAP_MIN_S = 1.2, LASER_LAP_MAX_S = 3;      // one sweep to and fro, or one lap round, lasts at least and at most this long
+    const LASER_LINE_GAP_PX = 12;                          // an underline lies this far under the target's box
+    const LASER_LINE_OVERHANG_PX = 10;                     // and runs this far past the box at each end
+    const LASER_RING_GROWTH = 1.45, LASER_RING_GAP_PX = 14; // a ring is this many times the box's half sides (the ellipse through a box's corners is 1.414), plus this much, so it clears the corners and the brackets
+    const LASER_LAP_FASTEST_S = 0.9;                       // a lap or a sweep that must fit a short beat is never quicker than this
+    const LASER_TRAIL_COUNT = 7, LASER_TRAIL_STEP_S = 0.03; // the faint dots left behind the dot, and the time between them
+    const LASER_TRAIL_OPACITY = 0.45;                      // the first of them, fading to nothing along the trail
+    // {box: {left, top, right, bottom}, isText}: what a `point` target covers, and whether it is one line of text
+    const laserTargetOf = (id) => {
+      const cell = cellById.get(String(id));
+      if (cell) return {box: cell.wordBox, isText: !formulas.has(cell)};     // a whole cell: the whole word or formula, brackets included
+      const end = endOf(id);
+      if (end) return {box: end.box, isText: false};                         // a row, a column or an entry of a matrix
+      const sentence = pieces.sentences.get(id);
+      const boxes = sentence ? sentence.items[0].strokes.map((stroke) => stroke.path.getBBox()) : [];
+      if (!boxes.length) return null;
+      return {box: {left: Math.min(...boxes.map((b) => b.x)), right: Math.max(...boxes.map((b) => b.x + b.width)),
+                    top: Math.min(...boxes.map((b) => b.y)), bottom: Math.max(...boxes.map((b) => b.y + b.height))}, isText: true};
+    };
+    // where the dot stands `seconds` after its stop began: along the line under its target, or round it. One lap or
+    // sweep takes what the dot's speed needs, and no longer than the stop leaves after the glide there, so a short
+    // beat still sees the whole ring.
+    const laserPlaceOf = (stop, seconds) => {
+      const box = stop.box, middleX = (box.left + box.right) / 2, middleY = (box.top + box.bottom) / 2;
+      const room = Math.max(LASER_LAP_FASTEST_S, stop.end - stop.begin - LASER_GLIDE_S);
+      if (stop.trace === "underline") {
+        const left = box.left - LASER_LINE_OVERHANG_PX, right = box.right + LASER_LINE_OVERHANG_PX;
+        const lap = Math.min(LASER_LAP_MAX_S, room, Math.max(LASER_LAP_MIN_S, 2 * (right - left) / LASER_SPEED_PX_S));
+        return [left + (right - left) * (0.5 - 0.5 * Math.cos(2 * Math.PI * seconds / lap)), box.bottom + LASER_LINE_GAP_PX];
+      }
+      const radiusX = (box.right - box.left) / 2 * LASER_RING_GROWTH + LASER_RING_GAP_PX;
+      const radiusY = (box.bottom - box.top) / 2 * LASER_RING_GROWTH + LASER_RING_GAP_PX;
+      const ringLength = 2 * Math.PI * Math.hypot(radiusX, radiusY) * Math.SQRT1_2;   // about the ellipse's length
+      const lap = Math.min(LASER_LAP_MAX_S, room, Math.max(LASER_LAP_MIN_S, ringLength / LASER_SPEED_PX_S));
+      const angle = -Math.PI / 2 + 2 * Math.PI * seconds / lap;                         // from the top, clockwise
+      return [middleX + radiusX * Math.cos(angle), middleY + radiusY * Math.sin(angle)];
+    };
+    const laserStops = [];
+    for (const event of timeline.events.filter((candidate) => candidate.action === "point")) {
+      const start = kit.findEventStart(timeline, event);
+      const beat = timeline.beats.find((candidate) => candidate.index === event.beat);
+      const beatEnd = Math.min(beat ? beat.end : timeline.duration, LAST_STROKE_END_S);
+      const targets = targetsOf(event).map(laserTargetOf).filter(Boolean);
+      const share = (beatEnd - start) / Math.max(targets.length, 1);
+      targets.forEach((target, order) => laserStops.push({begin: start + order * share, end: start + (order + 1) * share, box: target.box,
+                                                           trace: event.trace || (target.isText ? "underline" : "circle")}));
+    }
+    laserStops.sort((a, b) => a.begin - b.begin);
+    laserStops.forEach((stop, order) => { const next = laserStops[order + 1]; if (next && next.begin < stop.end) stop.end = next.begin; });
+    // the dot's place and opacity at a time, or null when it is off the board
+    const laserStateAt = (time) => {
+      let index = -1;
+      laserStops.forEach((stop, order) => { if (stop.begin <= time) index = order; });
+      const stop = laserStops[index];
+      if (!stop || time > stop.end + LASER_FADE_S) return null;
+      const before = laserStops[index - 1];
+      const isJoined = before && stop.begin - before.end <= LASER_JOIN_S;
+      const share = Math.min(1, (time - stop.begin) / LASER_GLIDE_S);
+      const target = laserPlaceOf(stop, time - stop.begin);
+      const from = isJoined ? laserPlaceOf(before, before.end - before.begin) : target, eased = share * share * share * (share * (6 * share - 15) + 10);
+      const tremble = [2.5 * Math.sin(2 * Math.PI * time / 0.37) + 1.5 * Math.sin(2 * Math.PI * time / 0.23 + 1),
+                       2.5 * Math.sin(2 * Math.PI * time / 0.41 + 2) + 1.5 * Math.sin(2 * Math.PI * time / 0.29)];
+      const x = from[0] + (target[0] - from[0]) * eased + tremble[0], y = from[1] + (target[1] - from[1]) * eased + tremble[1];
+      const fadeIn = isJoined ? 1 : Math.min(1, (time - stop.begin) / 0.2);
+      const fadeOut = time > stop.end ? 1 - (time - stop.end) / LASER_FADE_S : 1;
+      return {x, y, opacity: Math.max(0, Math.min(fadeIn, fadeOut))};
+    };
+    // the pointer's dot is red unless the teacher chose a chalk colour (a name or #rrggbb) for it
+    const pointerColour = data.pointer_colour ? chalkOf(data.pointer_colour) : null;
+    const laserTrail = Array.from({length: LASER_TRAIL_COUNT}, () => el("circle", {r: 4.5, fill: pointerColour || "#ff4a4a", opacity: 0}, ink));
+    const laser = el("g", {opacity: 0}, ink);
+    el("circle", {r: 30, fill: pointerColour || "#ff2020", opacity: 0.18}, laser);
+    el("circle", {r: 16, fill: pointerColour || "#ff2a2a", opacity: 0.45}, laser);
+    el("circle", {r: 8, fill: pointerColour || "#ff4a4a"}, laser);
+    el("circle", {r: 3.5, fill: "#fff2f2"}, laser);
+    const laserAt = (time) => {
+      const state = laserStateAt(time);
+      if (!state) { laser.setAttribute("opacity", "0"); laserTrail.forEach((ghost) => ghost.setAttribute("opacity", "0")); return; }
+      laser.setAttribute("transform", `translate(${state.x.toFixed(1)} ${state.y.toFixed(1)})`);
+      laser.setAttribute("opacity", state.opacity.toFixed(3));
+      laserTrail.forEach((ghost, order) => {
+        const earlier = laserStateAt(time - (order + 1) * LASER_TRAIL_STEP_S);
+        if (!earlier) { ghost.setAttribute("opacity", "0"); return; }
+        ghost.setAttribute("cx", earlier.x.toFixed(1));
+        ghost.setAttribute("cy", earlier.y.toFixed(1));
+        ghost.setAttribute("opacity", (LASER_TRAIL_OPACITY * (1 - (order + 1) / (LASER_TRAIL_COUNT + 1)) * earlier.opacity).toFixed(3));
+      });
+    };
+
+    // ---- playback: each stroke's dash follows the hand, whose speed rises and falls inside the stroke (paceOf) ----
+    // the sound follows the same speeds: each live stroke is reported with its profile (sound_effect_service.py)
+    const penStrokes = [];
+    const dustTracks = [];
+    for (const {stroke, begin, end} of plan.timed) {
+      const duration = end - begin;
+      const ease = (share) => drawnShare(stroke, share);
+      masterTimeline.fromTo(stroke.path, {opacity: 0}, {opacity: stroke.alpha ?? 1, duration: 0.001}, begin);
+      masterTimeline.fromTo(stroke.path, {strokeDashoffset: stroke.length + 1}, {strokeDashoffset: 0, duration, ease}, begin);
+      penStrokes.push({begin, end, length: Math.round(stroke.length), kind: stroke.kind, colour: stroke.colourName,
+                       width: Math.round(stroke.width * 10) / 10, profile: paceOf(stroke).profile,
+                       owner: stroke.owner, box: (({x, y, width, height}) => [x, y, x + width, y + height].map(Math.round))(stroke.path.getBBox())});
+      dustTracks.push({begin, end, path: stroke.path, length: stroke.length, ease});
+    }
+
+    // ---- falling chalk dust, a function of time like everything else ----
+    const specks = [];
+    for (const track of hasDust ? dustTracks : []) {
+      for (let at = track.begin; at < track.end; at += 1 / 60) {
+        if (dustRandom() < 0.35) {
+          const point = track.path.getPointAtLength(track.length * track.ease((at - track.begin) / Math.max(track.end - track.begin, 0.001)));   // where the hand was
+          specks.push({born: at, x: point.x + (dustRandom() - 0.5) * 6, y: point.y, speed: 0.3 + dustRandom() * 0.8,
+                       radius: 0.6 + dustRandom() * 1.1});
+        }
+      }
+    }
+    const context = dust.getContext("2d");
+    const DUST_LIFE_S = 0.83;
+    context.setTransform(1, 0, 0, 1, MARGIN, MARGIN);       // the dust is drawn in the board's own coordinates
+    const dustAt = (time) => {
+      context.clearRect(-MARGIN, -MARGIN, boardWidth, boardHeight);
+      for (const speck of specks) {
+        const age = time - speck.born;
+        if (age < 0 || age > DUST_LIFE_S) continue;
+        const y = speck.y + 60 * speck.speed * age + 0.5 * 0.02 * 3600 * age * age;
+        context.fillStyle = `rgba(235,235,228,${((1 - age / DUST_LIFE_S) * 0.45).toFixed(2)})`;
+        context.beginPath();
+        context.arc(speck.x, y, speck.radius, 0, 7);
+        context.fill();
+      }
+    };
+
+    // ---- the camera: where the frame looks on the board, a function of the time alone ----
+    // At rest it drifts by a few pixels over many seconds and breathes in and out very slightly, never still and never
+    // noticeable as a move. A glide (planned with the hand's writing) goes from one part to the next, slow away and slow
+    // to rest (smootherstep). `x`, `y` are the board's coordinates at the frame's top left corner.
+    const smootherstep = (share) => share * share * share * (share * (6 * share - 15) + 10);
+    const cameraAt = (time) => {
+      let part = startPart;
+      for (const glide of plan.glides) {
+        if (time >= glide.end) { part = glide.to; continue; }
+        if (time > glide.begin) part = glide.from + (glide.to - glide.from) * smootherstep((time - glide.begin) / (glide.end - glide.begin));
+        break;
+      }
+      const drift = {x: 7 * Math.sin(2 * Math.PI * time / 11) + 4 * Math.sin(2 * Math.PI * time / 7.3 + 1),
+                     y: 5 * Math.sin(2 * Math.PI * time / 9.1 + 2)};
+      return {x: part * W + drift.x, y: drift.y, zoom: 1 + 0.006 * Math.sin(2 * Math.PI * time / 13)};
+    };
+    // a word that the camera's view does not touch is hidden, so the layout check measures what the frame shows
+    // (the camera only moves the board: a word on another part is where it is, not off the frame)
+    for (const watched of textGroups) watched.box = watched.group.getBBox();
+    const lookAt = (time) => {
+      const camera = cameraAt(time);
+      const centreX = camera.x + W / 2, centreY = camera.y + H / 2;
+      world.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${camera.zoom}) translate(${-centreX}px, ${-centreY}px)`;
+      const halfWidth = W / 2 / camera.zoom, halfHeight = H / 2 / camera.zoom;
+      for (const {group, box} of textGroups) {
+        const isSeen = box.x < centreX + halfWidth && box.x + box.width > centreX - halfWidth
+                       && box.y < centreY + halfHeight && box.y + box.height > centreY - halfHeight;
+        group.style.visibility = isSeen ? "" : "hidden";
+      }
+    };
+    kit.onSeek((time) => { dustAt(time); lookAt(time); laserAt(time); });
+    lookAt(0);
+    laserAt(0);
+
+    kit.setPenStrokes(penStrokes);
+    // every piece this scene shows (a mark nobody made is not one), with its box, for the layout report
+    kit.setDrawnPieces(everyItem
+      .filter((item) => item.strokes.length && (liveItems.has(item) || !item.id.startsWith("mark:") || marked.has(item.id.slice(5))))
+      .map((item) => {
+        const boxes = item.strokes.map((stroke) => stroke.path.getBBox());
+        return {id: item.id, live: liveItems.has(item),
+                box: [Math.min(...boxes.map((b) => b.x)), Math.min(...boxes.map((b) => b.y)),
+                      Math.max(...boxes.map((b) => b.x + b.width)), Math.max(...boxes.map((b) => b.y + b.height))].map(Math.round)};
+      }));
+  });
+</script>
+</body>
+</html>

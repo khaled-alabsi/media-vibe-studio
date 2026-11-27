@@ -1,0 +1,267 @@
+"""Features: the details panel's makers (words by a language model, the voice by Kokoro, a picture, a face), against a
+fake model host so no real model is called, and the plain message when no host answers."""
+
+import json
+import threading
+import urllib.error
+import urllib.request
+
+import pytest
+
+import maker_service
+import studio_server
+from fake_model_host import FakeModelHost
+from studio_errors import StudioHostError, StudioRequestError
+
+USERS = {"admin": "admin", "sara": "sara-password"}
+SCENE = {"id": "scene-1", "title": "How a heart beats", "template": "text_card",
+         "data": {"title": "The heart", "lines": ["Four chambers", "One pump"]},
+         "beats": [{"words": "", "mood": "calm", "events": []}, {"words": "", "mood": "calm", "events": []}]}
+DEAD_URL = "http://127.0.0.1:1/v1"                       # nothing listens on port 1
+
+
+@pytest.fixture
+def fake_host():
+    host = FakeModelHost().start()
+    try:
+        yield host
+    finally:
+        host.stop()
+
+
+@pytest.fixture
+def settings(fake_host):
+    return maker_service.MakerSettings(language_url=fake_host.url, language_model="the-model", language_key="secret",
+                                       picture_url=fake_host.url, picture_model="the-picture-model", picture_key="",
+                                       timeout_s=20)
+
+
+def _no_host_settings() -> maker_service.MakerSettings:
+    return maker_service.MakerSettings(language_url="", language_model="", language_key="", picture_url="",
+                                       picture_model="", picture_key="", timeout_s=5)
+
+
+def test_the_sentences_of_a_model_answer_are_read_from_json_with_its_thinking_dropped_or_from_lines():
+    assert maker_service.parse_sentences('<think>hm</think>```json\n{"sentences": ["One.", " Two. "]}\n```') == ["One.", "Two."]
+    assert maker_service.parse_sentences("1. First sentence.\n- Second sentence.\n\n") == ["First sentence.", "Second sentence."]
+    assert maker_service.parse_sentences("   ") == []
+
+
+def test_an_answer_with_the_json_braces_left_off_gives_its_sentences_without_the_json_marks_defect():
+    # Defect: the local model once answered `"sentences": [` and then quoted lines with no braces; the page showed the
+    # fragment `sentences": [` as the first sentence and a `",` after each of the others.
+    # Fix: an answer that is a JSON list with no braces is read as JSON, and a line cut out of one loses its marks.
+    braceless = '"sentences": [\n"The circle is two pi r.",\n"Theta and alpha are angles."\n]'
+    assert maker_service.parse_sentences(braceless) == ["The circle is two pi r.", "Theta and alpha are angles."]
+    assert maker_service.parse_sentences('["Only a list.", "Two items."]') == ["Only a list.", "Two items."]
+    broken = '{\n"sentences": [\n"A path like C:\\pi is not valid.",\n"Second one."\n]\n}'
+    assert maker_service.parse_sentences(broken) == ["A path like C:\\pi is not valid.", "Second one."]
+    assert maker_service.parse_sentences('"sentences": [\n"First, with a comma.",\n"Second."') == ["First, with a comma.",
+                                                                                                    "Second."]
+
+
+def test_the_model_is_told_the_words_are_spoken_and_what_each_beat_shows(fake_host, settings):
+    # Defect: the local model wrote "thirty-three matrix" for a 3x3 matrix, and wrote the words of a beat without
+    # knowing what the board draws at that beat. Fix: the prompt says the words are heard, so signs and digits are
+    # written as they are spoken, and lists each beat's actions with their targets.
+    scene = {**SCENE, "beats": [{"words": "", "mood": "calm", "events": [{"action": "write", "targets": ["e1"]}]},
+                                {"words": "", "mood": "calm",
+                                 "events": [{"action": "arrow", "targets": ["e1->e2", "e2->e3"]},
+                                            {"action": "mark", "targets": []}]}]}
+    maker_service.write_words(settings=settings, scene=scene, tool_use="", language="en")
+    prompt = fake_host.request_list[0]["messages"][-1]["content"]
+    assert "spoken aloud" in prompt and "three by three" in prompt
+    assert "Beat 1 shows: write e1" in prompt
+    assert "Beat 2 shows: arrow e1->e2, e2->e3; mark" in prompt
+
+
+def test_the_model_is_asked_for_one_sentence_per_beat_from_the_scene_title_tool_and_content(fake_host, settings):
+    sentence_list = maker_service.write_words(settings=settings, scene=SCENE, tool_use="a card of lines", language="en")
+
+    assert len(sentence_list) == 2
+    assert sentence_list[0].startswith("Part 1 of How a heart beats")
+    sent = fake_host.request_list[0]
+    assert sent["path"] == "/v1/chat/completions" and sent["model"] == "the-model" and sent["authorization"] == "Bearer secret"
+    prompt = sent["messages"][-1]["content"]
+    assert "Scene title: How a heart beats" in prompt
+    assert "text_card (a card of lines)" in prompt
+    assert "Four chambers" in prompt
+    assert "exactly 2 sentences in English" in prompt
+
+
+def test_words_already_written_go_to_the_model_to_be_improved(fake_host, settings):
+    scene = {**SCENE, "beats": [{"words": "The heart pumps blood.", "mood": "calm", "events": []}]}
+    maker_service.write_words(settings=settings, scene=scene, tool_use="", language="de")
+
+    prompt = fake_host.request_list[0]["messages"][-1]["content"]
+    assert "1. The heart pumps blood." in prompt
+    assert "exactly 1 sentence in German" in prompt
+
+
+def test_no_language_host_set_says_so_in_plain_words():
+    with pytest.raises(StudioHostError, match="No language model host is set"):
+        maker_service.write_words(settings=_no_host_settings(), scene=SCENE, tool_use="", language="en")
+
+
+def test_a_language_host_that_does_not_answer_says_where_it_looked():
+    dead = maker_service.MakerSettings(**{**_no_host_settings().__dict__, "language_url": DEAD_URL})
+    with pytest.raises(StudioHostError, match=r"No language model host answers at http://127.0.0.1:1/v1"):
+        maker_service.write_words(settings=dead, scene=SCENE, tool_use="", language="en")
+
+
+def test_the_settings_come_from_the_environment_and_a_host_with_no_address_stays_empty():
+    read = maker_service.read_maker_settings(environment={"MVS_LM_URL": "http://host:1234/v1/", "MVS_LM_MODEL": "m",
+                                                          "MVS_PICTURE_URL": "http://pic:9/v1", "MVS_HOST_TIMEOUT_S": "7"})
+
+    assert (read.language_url, read.language_model, read.picture_url, read.timeout_s) == ("http://host:1234/v1", "m",
+                                                                                          "http://pic:9/v1", 7.0)
+    assert maker_service.read_maker_settings(environment={}).picture_url == ""
+
+
+def test_a_picture_is_drawn_at_the_videos_shape_and_kept_in_the_project(fake_host, settings, tmp_path):
+    made = maker_service.make_picture(settings=settings, project_dir=tmp_path / "heart", prompt="a red heart on a table",
+                                      resolution=[1080, 1920])
+    again = maker_service.make_picture(settings=settings, project_dir=tmp_path / "heart", prompt="a red heart on a table",
+                                       resolution=[1920, 1080])
+
+    assert fake_host.request_list[0]["size"] == "576x1024" and fake_host.request_list[1]["size"] == "1024x576"
+    assert fake_host.request_list[0]["prompt"] == "a red heart on a table"
+    assert made["file"] != again["file"], "drawing again gives another picture"
+    assert (tmp_path / "heart" / "media" / made["file"]).read_bytes().startswith(b"\x89PNG")
+    assert made["url"] == f"api/projects/heart/media/{made['file']}"
+
+
+def test_a_face_is_drawn_square_from_the_description_with_the_avatars_form(fake_host, settings, tmp_path):
+    made = maker_service.make_face(settings=settings, project_dir=tmp_path / "heart",
+                                   description="a man of 40 with a grey beard")
+
+    sent = fake_host.request_list[0]
+    assert sent["size"] == "512x512"
+    assert "a man of 40 with a grey beard" in sent["prompt"] and "mouth closed" in sent["prompt"]
+    assert made["file"].startswith("face-") and made["prompt"] == "a man of 40 with a grey beard"
+
+
+def test_no_picture_host_set_and_an_empty_prompt_say_what_to_do(settings, tmp_path):
+    with pytest.raises(StudioHostError, match="No picture host is set"):
+        maker_service.make_picture(settings=_no_host_settings(), project_dir=tmp_path, prompt="a heart", resolution=[])
+    with pytest.raises(StudioRequestError, match="Write what the picture should show"):
+        maker_service.make_picture(settings=settings, project_dir=tmp_path, prompt="  ", resolution=[])
+    with pytest.raises(StudioRequestError, match="Describe the person"):
+        maker_service.make_face(settings=settings, project_dir=tmp_path, description="")
+
+
+def test_the_voice_is_really_spoken_by_kokoro_in_the_faces_own_voice_and_made_once(tmp_path):
+    project_dir = tmp_path / "heart"
+    first = maker_service.make_voice(project_dir=project_dir, text="The heart pumps blood around the body.",
+                                     face="young-man-finn", language="en")
+    second = maker_service.make_voice(project_dir=project_dir, text="The heart pumps blood around the body.",
+                                      face="young-man-finn", language="en")
+
+    assert first["voice"] == "bm_lewis", "young-man-finn is kept with Kokoro's bm_lewis"
+    assert 1.5 < first["seconds"] < 8
+    wav_bytes = (project_dir / "media" / first["file"]).read_bytes()
+    assert wav_bytes[:4] == b"RIFF" and len(wav_bytes) > 40000
+    assert second["file"] == first["file"]
+
+
+def test_the_fast_voice_refuses_what_it_cannot_speak_in_plain_words(tmp_path):
+    with pytest.raises(StudioRequestError, match="speaks English only"):
+        maker_service.make_voice(project_dir=tmp_path, text="Das Herz", face="", language="de")
+    with pytest.raises(StudioRequestError, match="no words to speak"):
+        maker_service.make_voice(project_dir=tmp_path, text=" ", face="", language="en")
+
+
+def test_only_a_file_the_studio_made_is_served(tmp_path):
+    media_dir = tmp_path / "media"
+    media_dir.mkdir()
+    (media_dir / "picture-0123456789abcdef.png").write_bytes(b"png")
+    (tmp_path / "project.json").write_text("{}", encoding="utf-8")
+
+    assert maker_service.read_media(project_dir=tmp_path, file_name="picture-0123456789abcdef.png") == (b"png", "image/png")
+    for name in ("../project.json", "project.json", "picture-0123456789abcdef.gif", "picture-missing.png"):
+        with pytest.raises(StudioRequestError):
+            maker_service.read_media(project_dir=tmp_path, file_name=name)
+
+
+# ---- through the server's API --------------------------------------------------------------------------------------
+
+def _serve(tmp_path, settings):
+    projects_dir = tmp_path / "projects"
+    projects_dir.mkdir()
+    users_file = tmp_path / "users.json"
+    users_file.write_text(json.dumps(USERS), encoding="utf-8")
+    server = studio_server.start_server(host="127.0.0.1", port=0, projects_dir=projects_dir, users_file=users_file,
+                                        maker_settings=settings)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    return server
+
+
+def _call(server, path, method="GET", body=None, user="admin"):
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    login = urllib.request.Request(f"{base}/api/login", method="POST", headers={"Content-Type": "application/json"},
+                                   data=json.dumps({"user": user, "password": USERS[user]}).encode("utf-8"))
+    with urllib.request.urlopen(login) as response:
+        cookie = response.headers["Set-Cookie"].split(";")[0]
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(f"{base}/api/{path}", data=data, method=method,
+                                     headers={"Content-Type": "application/json", "Cookie": cookie})
+    try:
+        with urllib.request.urlopen(request) as response:
+            raw = response.read()
+            return response.status, response.headers["Content-Type"], raw
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers["Content-Type"], error.read()
+
+
+@pytest.fixture
+def served(tmp_path, built_page, settings):
+    server = _serve(tmp_path=tmp_path, settings=settings)
+    _call(server, "projects", "POST", {"name": "Heart", "kind": "short"})
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_api_writes_words_makes_a_voice_a_picture_and_a_face_and_serves_the_made_files(served):
+    status, _, raw = _call(served, "make/words", "POST", {"folder": "heart", "scene": SCENE})
+    assert status == 200 and len(json.loads(raw)["sentences"]) == 2
+
+    status, _, raw = _call(served, "make/picture", "POST", {"folder": "heart", "prompt": "a red heart"})
+    picture = json.loads(raw)
+    assert status == 200
+    status, content_type, raw = _call(served, picture["url"].removeprefix("api/"))
+    assert (status, content_type) == (200, "image/png") and raw.startswith(b"\x89PNG")
+
+    status, _, raw = _call(served, "make/face", "POST", {"folder": "heart", "prompt": "a woman with short hair"})
+    assert status == 200 and json.loads(raw)["file"].startswith("face-")
+
+    status, _, raw = _call(served, "make/voice", "POST", {"folder": "heart", "text": "The heart beats.", "language": "en"})
+    voice = json.loads(raw)
+    assert status == 200 and voice["voice"] == "bf_emma"
+    status, content_type, raw = _call(served, voice["url"].removeprefix("api/"))
+    assert (status, content_type) == (200, "audio/wav") and raw[:4] == b"RIFF"
+
+
+def test_the_makers_are_closed_to_a_user_who_may_not_open_the_project(served):
+    status, _, _ = _call(served, "make/picture", "POST", {"folder": "heart", "prompt": "a heart"}, user="sara")
+    assert status == 403
+    status, _, _ = _call(served, "projects/heart/media/picture-0123456789abcdef.png", user="sara")
+    assert status == 403
+
+
+def test_a_missing_host_answers_503_with_the_plain_message_for_the_page(tmp_path, built_page):
+    server = _serve(tmp_path=tmp_path, settings=_no_host_settings())
+    try:
+        _call(server, "projects", "POST", {"name": "Heart", "kind": "short"})
+        status, _, raw = _call(server, "make/words", "POST", {"folder": "heart", "scene": SCENE})
+        assert status == 503 and "No language model host is set" in json.loads(raw)["error"]
+        status, _, raw = _call(server, "make/picture", "POST", {"folder": "heart", "prompt": "a heart"})
+        assert status == 503 and "No picture host is set" in json.loads(raw)["error"]
+        status, _, raw = _call(server, "make/nothing", "POST", {"folder": "heart"})
+        assert status == 400
+    finally:
+        server.shutdown()
+        server.server_close()

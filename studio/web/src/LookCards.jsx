@@ -1,0 +1,55 @@
+// A scene's look, chosen from pictures: the scene drawn in each look, the chosen one marked with the primary colour's edge,
+// a button to use the chosen look for every scene, and the accent colour (the colour of what matters in the drawing), which
+// the project can change for all its looks.
+import {Button, ColorInput, Text, UnstyledButton} from "@mantine/core";
+import {Thumb} from "./Thumb.jsx";
+
+const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard"};   // "dark" is a look of the video, not the page's colour scheme
+const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
+
+// Give me a look's name as the page says it.
+export function sayLookName(look) {
+  return LOOK_NAMES[look] || look || "the studio's default";
+}
+
+export function LookCards({project, scene, catalogue, onChange, onProjectChange}) {
+  const chosen = scene.style || "";
+  const shownLook = chosen || project.style;
+  const colours = project.styleColours || {};
+  // A catalogue from a server that sends no colours of the looks, or a look it holds no colours of, gives no own accent: the page still opens.
+  const ownAccent = ((catalogue.styleColours || {})[shownLook] || {}).accent || "";
+  const cardList = [{value: "", label: `Same as the project (${sayLookName(project.style)})`, look: project.style},
+                    ...(catalogue.styles || []).map((look) => ({value: look, label: sayLookName(look), look}))];
+  const changeAccent = (text) => {
+    if (HEX_COLOUR.test(text)) {
+      onProjectChange({...project, styleColours: {...colours, accent: text.toLowerCase()}});
+    }
+  };
+  return (
+    <>
+      <div className="look-cards" role="radiogroup" aria-label="Look of this scene">
+        {cardList.map((card) => (
+          <UnstyledButton key={card.value || "project"} role="radio" aria-checked={chosen === card.value} aria-label={`Look: ${card.label}`}
+                          className={chosen === card.value ? "look-card chosen" : "look-card"}
+                          onClick={() => onChange({...scene, style: card.value || undefined})}>
+            <Thumb className="look-thumb" label={`This scene in the look ${card.label}`}
+                   item={{scene, resolution: project.resolution, style: card.look, colours}} />
+            <Text size="sm" fw={600}>{card.label}</Text>
+          </UnstyledButton>
+        ))}
+      </div>
+      <Button size="compact-md" variant="default" disabled={chosen === ""}
+              onClick={() => onProjectChange({...project, style: chosen, scenes: project.scenes.map((each) => ({...each, style: undefined}))})}>
+        Use this look for all scenes
+      </Button>
+      <ColorInput label="Accent colour, for all scenes" aria-label="Accent colour" format="hex" withEyeDropper={false}
+                  value={colours.accent || ownAccent} onChange={changeAccent}
+                  description="The colour of what matters in the drawing: the live view, the pictures and the Fast preview show it; the Full video keeps the look's own accent." />
+      {colours.accent && (
+        <Button size="compact-sm" variant="subtle" onClick={() => onProjectChange({...project, styleColours: {...colours, accent: undefined}})}>
+          Back to the look's own accent
+        </Button>
+      )}
+    </>
+  );
+}

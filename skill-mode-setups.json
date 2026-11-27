@@ -1,0 +1,147 @@
+{
+  "_comment": [
+    "The models skill mode needs and the setups `mvs setup-skill-mode` offers, kept in git. Skill mode is d2v run through the vibe2video skill: an agent plays every worker, so no language model is downloaded.",
+    "Every size is in bytes, read on 2026-11-23 from https://huggingface.co/api/models/<repository>?blobs=true (the `size` of each file the patterns match) or, for the base kit, from each download link's content-length header. 1 GB is 1,000,000,000 bytes.",
+    "gpuMemoryGb: the graphics memory a part takes, measured (see each part's gpuMemorySource). The parts run one after another in a video, so a card needs the largest, never the sum.",
+    "A picture part names an image model of image-models.json (`imageModel`); its repository and files are read from there, so there is one list of them."
+  ],
+  "baseKit": {
+    "title": "Base kit",
+    "does": "Kokoro (it makes the reference voice Chatterbox copies and speaks English alone in the least setup), the Inter fonts, the icon library, the cut-out model and the rivers the map draws.",
+    "sizeBytes": 209535483,
+    "sizeSource": "content-length of Kokoro model 92,361,271, Kokoro voices 28,214,398, Inter zip 33,707,794, icon package 1,236,743 (its bytes), silueta.onnx 44,173,029, river files 7,307,743 and 2,534,505"
+  },
+  "parts": {
+    "voice": {
+      "title": "Voice: Chatterbox Multilingual",
+      "does": "Speaks the narration in English, German and Turkish (and Arabic once d2v accepts it), each beat in its mood.",
+      "downloads": [
+        {
+          "repository": "ResembleAI/chatterbox",
+          "filePatterns": ["ve.pt", "t3_mtl23ls_v2.safetensors", "s3gen.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json"],
+          "sizeBytes": 3208951748
+        }
+      ],
+      "gpuMemoryGb": 3.5,
+      "gpuMemorySource": "held while a run speaks, `release_chatterbox` in chatterbox_speech_service.py",
+      "limitNote": "",
+      "speedNote": ""
+    },
+    "picture": {
+      "title": "Pictures: FLUX.2 klein 4B",
+      "does": "Draws the pictures a scene needs that no library holds, whole scenes included, and keeps the same person from reference pictures.",
+      "imageModel": "klein",
+      "downloads": [{"sizeBytes": 5475926262}],
+      "gpuMemoryGb": 8.4,
+      "gpuMemorySource": "gpuMemoryGb of klein in image-models.json, measured on the owner's Mac",
+      "limitNote": "",
+      "speedNote": ""
+    },
+    "picture-small": {
+      "title": "Pictures: SDXS-512 (small)",
+      "does": "Draws one thing on its own at a time (no whole scenes), on a card of 6 GB or on the processor.",
+      "imageModel": "sdxs",
+      "downloads": [{"sizeBytes": 1766667505}],
+      "gpuMemoryGb": 2.2,
+      "gpuMemorySource": "gpuMemoryGb of sdxs in image-models.json",
+      "limitNote": "",
+      "speedNote": ""
+    },
+    "lip-sync": {
+      "title": "Presenter: AnyTalker 1.3B",
+      "does": "Makes a face from one picture speak the narration, with head and upper body moving.",
+      "downloads": [
+        {
+          "repository": "zzz66/AnyTalker-1.3B",
+          "filePatterns": ["1_3B-single-v1.pth", "config_af2v_1_3B.json"],
+          "sizeBytes": 7602583223
+        },
+        {
+          "repository": "facebook/wav2vec2-base-960h",
+          "filePatterns": ["*.json", "model.safetensors"],
+          "sizeBytes": 377610353
+        },
+        {
+          "repository": "alibaba-pai/Wan2.1-Fun-V1.1-1.3B-InP",
+          "filePatterns": ["*.json", "*.txt", "google/*", "xlm-roberta-large/*", "models_t5_umt5-xxl-enc-bf16.pth", "models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth", "Wan2.1_VAE.pth"],
+          "sizeBytes": 16685507488
+        }
+      ],
+      "gpuMemoryGb": 7.96,
+      "gpuMemorySource": "peak for a 3.4 s clip (81 frames) on an 8 GB NVIDIA card",
+      "limitNote": "d2v's own presenter step makes its clips with FlashHead-Lite today (about 8 GB, see Settings under `presenter`); a runner for AnyTalker is not in the program yet, so these weights serve an AnyTalker folder run by hand.",
+      "speedNote": "One minute of video takes about 3 hours on an 8 GB NVIDIA card (measured: 62 s of video took 3 h 3 min) and about 4 days on a 4 GB NVIDIA laptop (estimated from one test: 2 s of video took 3 h 13 min). No 6 GB card was measured, and its peak is expected to be above 6 GB."
+    }
+  },
+  "setups": [
+    {
+      "name": "least",
+      "title": "The least: English, no drawn pictures, no presenter",
+      "description": "Pictures come from the program's libraries and photo search. Only English is spoken, by Kokoro.",
+      "hasBaseKit": true,
+      "parts": [],
+      "narrationSettings": "kokoro-english",
+      "notes": "German and Turkish need their own voices; use a setup with the voice instead."
+    },
+    {
+      "name": "voice",
+      "title": "One voice for every language, no drawn pictures, no presenter",
+      "description": "Chatterbox speaks English, German and Turkish. Pictures come from the libraries and photo search.",
+      "hasBaseKit": true,
+      "parts": ["voice"],
+      "narrationSettings": "chatterbox-all",
+      "notes": ""
+    },
+    {
+      "name": "voice-pictures",
+      "title": "The voice and drawn pictures, no presenter",
+      "description": "Chatterbox speaks every language and FLUX.2 klein draws the pictures no library holds.",
+      "hasBaseKit": true,
+      "parts": ["voice", "picture"],
+      "narrationSettings": "chatterbox-all",
+      "notes": "klein takes 8.4 GB of graphics memory: it needs a card above 8 GB or an Apple Mac."
+    },
+    {
+      "name": "standard",
+      "title": "The standard three models: voice, pictures, presenter",
+      "description": "Chatterbox speaks, FLUX.2 klein draws and AnyTalker makes the presenter speak.",
+      "hasBaseKit": true,
+      "parts": ["voice", "picture", "lip-sync"],
+      "narrationSettings": "chatterbox-all",
+      "notes": "klein and AnyTalker run one after another, so the card needs the larger of the two (8.4 GB for klein)."
+    },
+    {
+      "name": "small-nvidia",
+      "title": "A 6 or 8 GB NVIDIA machine: voice, small pictures, presenter",
+      "description": "Chatterbox speaks, SDXS draws one thing at a time and AnyTalker makes the presenter speak. A scene that needs a whole drawn picture comes from a photo or from a second machine.",
+      "hasBaseKit": true,
+      "parts": ["voice", "picture-small", "lip-sync"],
+      "narrationSettings": "chatterbox-all",
+      "notes": "AnyTalker peaked at 7.96 GB on an 8 GB card for a 3.4 s clip; a 6 GB card was not measured."
+    },
+    {
+      "name": "second-machine",
+      "title": "The second machine: pictures and presenter for another computer",
+      "description": "This machine draws pictures and makes presenter clips for the computer that runs the video. No voice and no base kit.",
+      "hasBaseKit": false,
+      "parts": ["picture", "lip-sync"],
+      "narrationSettings": null,
+      "notes": "On the computer that runs the video, add this machine to `image.hosts` in playbook.local.json (see Settings in the docs)."
+    }
+  ],
+  "narrationSettingsByName": {
+    "kokoro-english": {"narration": {"engines": {"en": "kokoro"}, "voices": {"en": "af_heart"}}},
+    "chatterbox-all": {
+      "narration": {
+        "engines": {"de": "chatterbox", "tr": "chatterbox"},
+        "voices": {"de": "bf_emma", "tr": "bf_emma"},
+        "termVoices": {"en": "am_michael", "de": "am_michael", "tr": "am_michael"},
+        "characterVoices": {
+          "en": {"female": ["af_bella", "bf_emma", "af_heart"], "male": ["am_michael", "bm_george"]},
+          "de": {"female": ["af_bella", "af_heart"], "male": ["am_michael", "bm_george"]},
+          "tr": {"female": ["af_bella", "af_heart"], "male": ["am_michael", "bm_george"]}
+        }
+      }
+    }
+  }
+}

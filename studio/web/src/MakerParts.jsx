@@ -1,0 +1,224 @@
+// What the details panel makes with a model: the words of a scene (a language model), the voice of a beat (Kokoro, the
+// fast local voice), a picture, and a presenter's face (a picture model). A host that does not answer is said in
+// plain words beside the button that asked, never in a dialog.
+import {useRef, useState} from "react";
+import {Button, Text, Textarea} from "@mantine/core";
+import * as api from "./api_client.js";
+import {applyDraftWords, sayFileName} from "./project_model.js";
+
+export const MADE_FACE_PREFIX = "made:";   // an avatar's `face` that names a face made in the studio: made:<file>
+
+// Give me the address of a face's picture: a face made in the studio is a file of the project, any other is one of d2v's.
+export function findFaceUrl(project, face) {
+  return face.startsWith(MADE_FACE_PREFIX)
+    ? `api/projects/${project.folder}/media/${face.slice(MADE_FACE_PREFIX.length)}`
+    : `media-vibe-studio/assets/presenters/${face}.png`;
+}
+
+// Give me a face's name in words: one of d2v's by what the person looks like (`titles`: "Young woman, long dark hair", from the catalogue; its file
+// name when no words are given), one made in the studio by what it was drawn from.
+export function sayFace(project, face, titles = {}) {
+  if (!face.startsWith(MADE_FACE_PREFIX)) {
+    return titles[face] ?? sayFileName(face);
+  }
+  const made = (project.madeFaces || []).find((one) => `${MADE_FACE_PREFIX}${one.file}` === face);
+  return made ? `Made: ${made.prompt.slice(0, 40)}` : "A made face";
+}
+
+// Give me the project's made faces as options of a face list.
+export function listMadeFaceOptions(project) {
+  return (project.madeFaces || []).map((face) => ({value: `${MADE_FACE_PREFIX}${face.file}`, label: sayFace(project, `${MADE_FACE_PREFIX}${face.file}`)}));
+}
+
+// Give me what a run of a maker needs: whether it works, and its problem in words. `run(make)` gives the made result,
+// or null after saying why it failed.
+function useMaker() {
+  const [isWorking, setIsWorking] = useState(false);
+  const [problem, setProblem] = useState("");
+  const run = async (make) => {
+    setIsWorking(true);
+    setProblem("");
+    try {
+      return await make();
+    } catch (error) {
+      setProblem(error.message);
+      return null;
+    } finally {
+      setIsWorking(false);
+    }
+  };
+  return {isWorking, problem, run};
+}
+
+function Problem({text}) {
+  return text ? <Text size="sm" c="red" role="alert">{text}</Text> : null;
+}
+
+// "Write with the model": drafts one sentence for each beat from the scene's title, tool and content; the owner keeps
+// the draft or throws it away.
+export function WordsMaker({project, scene, onChange}) {
+  const {isWorking, problem, run} = useMaker();
+  const [draft, setDraft] = useState([]);
+  const write = async () => {
+    const made = await run(() => api.makeWords(project.folder, scene, project.language));
+    if (made) {
+      setDraft(made.sentences);
+    }
+  };
+  const useDraft = () => {
+    onChange(applyDraftWords(scene, draft));
+    setDraft([]);
+  };
+  return (
+    <div className="maker">
+      <Text size="sm" c="dimmed">The model reads this scene's title, tool and content and writes one sentence for each beat.</Text>
+      <Button variant="default" loading={isWorking} onClick={write}>Write with the model</Button>
+      <Problem text={problem} />
+      {draft.length > 0 && (
+        <div className="maker-draft" role="group" aria-label="Words the model wrote">
+          <ol>{draft.map((words, index) => <li key={index}>{words}</li>)}</ol>
+          <div className="chips">
+            <Button size="compact-md" onClick={useDraft}>Use these words</Button>
+            <Button size="compact-md" variant="default" onClick={() => setDraft([])}>Discard</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// "Make the voice" for one beat: Kokoro speaks its words in the face's own voice, and the page plays them.
+export function VoiceMaker({project, scene, beat, beatIndex}) {
+  const {isWorking, problem, run} = useMaker();
+  const [voice, setVoice] = useState(null);
+  const audio = useRef(null);
+  const face = (scene.avatar && scene.avatar.face) || project.face;
+  const speak = async () => {
+    const made = await run(() => api.makeVoice(project.folder, beat.words, face, project.language));
+    if (made) {
+      setVoice(made);
+      setTimeout(() => audio.current && audio.current.play().catch(() => {}), 0);   // a browser may refuse to start sound by itself: the player is there
+    }
+  };
+  return (
+    <div className="maker">
+      <Button size="compact-md" variant="default" loading={isWorking} disabled={!beat.words.trim()}
+              aria-label={`Make the voice of beat ${beatIndex + 1}`} onClick={speak}>Make the voice</Button>
+      <Problem text={problem} />
+      {voice && (
+        <div className="voice-player">
+          <audio ref={audio} controls src={voice.url} aria-label={`Voice of beat ${beatIndex + 1}`} />
+          <Text size="xs" c="dimmed">{voice.voice}, {voice.seconds} s</Text>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// "Make a picture": what it shows is typed, the picture model draws it; keep it, draw again, or change the words.
+export function PictureMaker({project, scene, onChange, onProjectChange}) {
+  const {isWorking, problem, run} = useMaker();
+  const [prompt, setPrompt] = useState("");
+  const [draft, setDraft] = useState(null);
+  const pictureList = project.pictures || [];
+  const sceneFiles = scene.pictures || [];
+  const draw = async () => {
+    const made = await run(() => api.makePicture(project.folder, prompt));
+    if (made) {
+      setDraft(made);
+    }
+  };
+  const keep = () => {
+    const kept = {file: draft.file, prompt: draft.prompt};
+    onProjectChange({...project, pictures: [...pictureList, kept],
+                     scenes: project.scenes.map((old) => (old.id === scene.id ? {...old, pictures: [...sceneFiles, kept.file]} : old))});
+    setDraft(null);
+  };
+  const toggleInScene = (file) => onChange({...scene, pictures: sceneFiles.includes(file)
+    ? sceneFiles.filter((name) => name !== file) : [...sceneFiles, file]});
+  return (
+    <>
+      <div className="maker">
+        <Textarea label="What the picture shows" aria-label="Picture prompt" rows={3} value={prompt}
+                  placeholder="A red heart on a wooden table, soft daylight"
+                  onChange={(event) => setPrompt(event.currentTarget.value)} />
+        <Button variant="default" loading={isWorking} disabled={!prompt.trim()} onClick={draw}>Make a picture</Button>
+        <Problem text={problem} />
+        {draft && (
+          <div className="maker-draft">
+            <img className="made-picture" src={draft.url} alt={`Made picture: ${draft.prompt}`} />
+            <div className="chips">
+              <Button size="compact-md" onClick={keep}>Keep in this scene</Button>
+              <Button size="compact-md" variant="default" loading={isWorking} onClick={draw}>Draw again</Button>
+              <Button size="compact-md" variant="subtle" onClick={() => setDraft(null)}>Discard</Button>
+            </div>
+          </div>
+        )}
+      </div>
+      {pictureList.length > 0 && (
+        <>
+          <Text size="sm" c="dimmed" mt="sm">To show a picture inside the tool, choose "A picture you made" in a picture box of the tool.</Text>
+          <ul className="made-list" aria-label="Pictures of this project">
+            {pictureList.map((picture) => (
+              <li key={picture.file}>
+                <img className="made-thumb" src={`api/projects/${project.folder}/media/${picture.file}`} alt={picture.prompt} />
+                <div>
+                  <Text size="sm">{picture.prompt}</Text>
+                  <Text size="xs" c="dimmed">{picture.file}</Text>
+                  <Button size="compact-sm" variant={sceneFiles.includes(picture.file) ? "filled" : "default"}
+                          aria-pressed={sceneFiles.includes(picture.file)} onClick={() => toggleInScene(picture.file)}>
+                    In this scene
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+// "Make a face": the picture model draws a head and shoulders for the avatar; it joins the faces to choose from.
+export function FaceMaker({project, scene, onChange, onProjectChange}) {
+  const {isWorking, problem, run} = useMaker();
+  const [description, setDescription] = useState("");
+  const [draft, setDraft] = useState(null);
+  const draw = async () => {
+    const made = await run(() => api.makeFace(project.folder, description));
+    if (made) {
+      setDraft(made);
+    }
+  };
+  const keep = (isForAllScenes) => {
+    const name = `${MADE_FACE_PREFIX}${draft.file}`;
+    const withFace = {...project, madeFaces: [...(project.madeFaces || []), {file: draft.file, prompt: draft.prompt}]};
+    if (isForAllScenes) {
+      onProjectChange({...withFace, face: name});
+    } else {
+      onProjectChange({...withFace, scenes: withFace.scenes.map((old) => (old.id === scene.id
+        ? {...old, avatar: {...(old.avatar || {shape: "circle"}), face: name}} : old))});
+    }
+    setDraft(null);
+  };
+  return (
+    <div className="maker">
+      <Textarea label="Describe the person" aria-label="Face prompt" rows={3} value={description}
+                placeholder="A woman of about 35 with short dark hair and a green jacket"
+                onChange={(event) => setDescription(event.currentTarget.value)} />
+      <Button variant="default" loading={isWorking} disabled={!description.trim()} onClick={draw}>Make a face</Button>
+      <Problem text={problem} />
+      {draft && (
+        <div className="maker-draft">
+          <img className="made-face" src={draft.url} alt={`Made face: ${draft.prompt}`} />
+          <div className="chips">
+            <Button size="compact-md" onClick={() => keep(false)}>Use in this scene</Button>
+            <Button size="compact-md" variant="default" onClick={() => keep(true)}>Use in all scenes</Button>
+            <Button size="compact-md" variant="default" loading={isWorking} onClick={draw}>Draw again</Button>
+            <Button size="compact-md" variant="subtle" onClick={() => setDraft(null)}>Discard</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

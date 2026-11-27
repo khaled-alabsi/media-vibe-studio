@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sankey</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #flows { position: absolute; inset: 0; width: var(--frame-w); height: var(--frame-h); overflow: visible; }
+  /* a label often sits on a band, so it gets a backing in the background colour to stay readable */
+  .node-label { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 4px 10px; border-radius: 8px;
+                background: color-mix(in srgb, var(--background) 82%, transparent); }
+  .node-label.plain { background: none; }
+  .node-name { font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; color: var(--text); }
+  .node-value { font-size: calc(22px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
+  .node-label.tall .node-value { font-size: calc(24px * var(--text-scale, 1)); }
+  .is-tall .node-label.tall .node-name { font-size: calc(46px * var(--text-scale, 1)); }
+  .is-tall .node-label.tall .node-value { font-size: calc(44px * var(--text-scale, 1)); }
+  /* the amount of one flow, written on its band */
+  .link-value { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 2px 8px; border-radius: 6px;
+                font-size: calc(22px * var(--text-scale, 1)); font-weight: 600; color: var(--text);
+                background: color-mix(in srgb, var(--background) 82%, transparent); }
+  .is-tall .link-value { font-size: calc(40px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="flows"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../../node_modules/d3-sankey/dist/d3-sankey.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from.
+  // Each band is as thick as its amount; the columns are worked out from the links.
+  // data: {nodes: [{id, name, style?}], links: [{from, to, value}], unit?: "GWh", text_size?: "small" | "normal" | "large",
+  //        flow_colour?: "from" | "into" | "grey", flow_strength?: 0.5, show_flow_values?: false,
+  //        look?: {box_width?: 30, box_gap?: 34, show_amounts?: true, label_backing?: true,
+  //                align?: "justify" | "left" | "right" | "centre", sort_boxes?: "layout" | "largest_first"}}
+  //       a box's `style` is one of the look's names or #rrggbb; a box with none takes the next of the look's colours by its place
+  // events: show       every node and its label appears, column by column
+  //         flow       targets: node ids whose outgoing bands fill, left to right; none fills every band, column by
+  //                    column
+  //         highlight  targets: node ids; the bands that touch them stay, the others fade; the ones lit before go back
+  //         trace      targets: node ids along one path, in order; only the bands between them stay lit
+  const TALL_RATIO = 1.3;                // a frame whose width over height is below this is tall
+  // A wide frame: the columns run left to right, in this box (the numbers are a 1920 x 1080 frame's, kept as shares of
+  // the frame's width and height).
+  const WIDE_LEFT_SHARE = 220 / 1920;
+  const WIDE_TOP_SHARE = 210 / 1080;
+  const WIDE_BOTTOM_SHARE = 990 / 1080;
+  // A tall frame: the columns become rows, running top to bottom, so every row has the frame's full width; each node's
+  // label stands above or below its bar, in a band this high.
+  const TALL_LABEL_BAND_PX = 120;         // a row's labels at 46 and 44 px, over or under its bars
+  const TALL_FLOW_MAX_PX = 1000;         // the first row's bars to the last row's, at most
+  const TALL_LABEL_GAP_PX = 8;           // between a bar and its label
+  const TALL_LABEL_SPACING_PX = 12;      // between two labels of one row
+  const TALL_LABEL_EDGE_PX = 99;         // a label stays inside the content area's sides
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const NODE_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--accent", "--stroke-primary",
+                        "--cross-out"];
+
+  // Fits one row of tall-frame labels side by side: each centred on its bar, pushed sideways until no two touch and
+  // none passes the bounds. Sets `labelX` on each entry; false when the row is too wide for the bounds.
+  function packRow(row, bounds) {
+    let end = bounds.left - TALL_LABEL_SPACING_PX;
+    for (const entry of row) {
+      const wanted = entry.box.left + entry.box.width / 2 - entry.label.offsetWidth / 2;
+      entry.labelX = Math.max(wanted, end + TALL_LABEL_SPACING_PX);
+      end = entry.labelX + entry.label.offsetWidth;
+    }
+    let limit = bounds.right;
+    for (let index = row.length - 1; index >= 0; index--) {
+      row[index].labelX = Math.min(row[index].labelX, limit - row[index].label.offsetWidth);
+      limit = row[index].labelX - TALL_LABEL_SPACING_PX;
+    }
+
+    return row.length === 0 || row[0].labelX >= bounds.left;
+  }
+
+  // The labels of a tall frame: in the first row of nodes each stands above its bar, in the other rows below it; a row
+  // whose labels do not fit side by side sends every second label to the bar's other side.
+  function placeTallLabels(entryList, frameWidth) {
+    const rows = new Map();                 // a node's `layer` is the column d3-sankey drew it in (a sink: the last)
+    for (const entry of entryList) {
+      rows.set(entry.node.layer, [...(rows.get(entry.node.layer) || []), entry]);
+    }
+    const bounds = {left: TALL_LABEL_EDGE_PX, right: frameWidth - TALL_LABEL_EDGE_PX};
+    for (const [layer, members] of rows) {
+      members.sort((first, second) => first.box.left - second.box.left);
+      const lanes = packRow(members, bounds) ? [members] : [members.filter((_, index) => index % 2 === 0),
+                                                              members.filter((_, index) => index % 2 === 1)];
+      lanes.forEach((lane, laneIndex) => {
+        packRow(lane, bounds);
+        const isAbove = (layer === 0) === (laneIndex === 0);
+        for (const entry of lane) {
+          const y = isAbove ? entry.box.top - TALL_LABEL_GAP_PX - entry.label.offsetHeight
+                            : entry.box.top + entry.box.height + TALL_LABEL_GAP_PX;
+          gsap.set(entry.label, {x: entry.labelX, y, opacity: 0});
+        }
+      });
+    }
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("flows");
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const colourOf = (index) => kit.resolveColour(data.nodes[index].style, css.getPropertyValue(NODE_COLOURS[index % NODE_COLOURS.length]).trim());
+    const nodeIds = new Set(data.nodes.map((node) => node.id));
+    for (const link of data.links) {
+      if (!nodeIds.has(link.from) || !nodeIds.has(link.to)) {
+        throw new Error(`a link runs from ${link.from} to ${link.to}; the nodes are ${[...nodeIds].join(", ")}`);
+      }
+    }
+
+    // 1. The layout: d3-sankey places the columns and sizes every node and band. It only knows columns running left to
+    //    right; a tall frame has it lay the diagram out turned on its side (its x along the flow, its y across it) and
+    //    every point it gives is turned back onto the frame by `screenPoint`.
+    const frame = kit.frame();
+    const isTall = frame.width < frame.height * TALL_RATIO;
+    const probe = document.createElement("div");
+    probe.className = "d2v-content";                 // the kit's content region, measured so no margin is repeated
+    probe.style.visibility = "hidden";
+    stage.appendChild(probe);
+    const contentBox = probe.getBoundingClientRect();
+    probe.remove();
+    // tall: the free part above the presenter, with larger names: laid out down to the captions, the diagram was
+    // shrunk and its names and values fell to 22 and 18 px
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = isTall ? {...free, width: free.right - free.left, height: free.bottom - free.top} : contentBox;
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const flowLength = Math.min(area.height - 2 * TALL_LABEL_BAND_PX, TALL_FLOW_MAX_PX);
+    const flowTop = area.top + (area.height - flowLength) / 2;     // a very tall frame centres the diagram
+    const extent = isTall
+      ? [[0, 0], [flowLength, area.width]]
+      : [[frame.width * WIDE_LEFT_SHARE, frame.height * WIDE_TOP_SHARE],
+         [frame.width * (1 - WIDE_LEFT_SHARE), frame.height * WIDE_BOTTOM_SHARE]];
+    const screenPoint = (flowX, acrossY) => isTall ? {x: area.left + acrossY, y: flowTop + flowX}
+                                                    : {x: flowX, y: acrossY};
+    // the boxes' columns: spread to the right edge (justify, as before), or kept left, right or centred; and, when asked,
+    // the boxes of a column in order of their size
+    const alignments = {justify: d3.sankeyJustify, left: d3.sankeyLeft, right: d3.sankeyRight, centre: d3.sankeyCenter};
+    const layout = d3.sankey().nodeId((node) => node.id).nodeWidth(look.box_width ?? 30).nodePadding(look.box_gap ?? 34)
+      .nodeAlign(alignments[look.align ?? "justify"]).extent(extent);
+    if ((look.sort_boxes ?? "layout") === "largest_first") {
+      layout.nodeSort((first, second) => second.value - first.value);
+    }
+    const graph = layout({
+      nodes: data.nodes.map((node, index) => ({...node, colour: colourOf(index)})),
+      links: data.links.map((link) => ({source: link.from, target: link.to, value: link.value})),
+    });
+    const lastColumn = Math.max(...graph.nodes.map((node) => node.layer));
+    const unit = data.unit ? ` ${data.unit}` : "";
+
+    // 2. The bands, under the nodes; each is drawn hidden and fills from its left end.
+    const horizontalPath = d3.sankeyLinkHorizontal();
+    const bandPath = (link) => {
+      if (!isTall) {
+        return horizontalPath(link);
+      }
+      const from = screenPoint(link.source.x1, link.y0);
+      const to = screenPoint(link.target.x0, link.y1);
+      const middleY = (from.y + to.y) / 2;
+      return `M${from.x},${from.y}C${from.x},${middleY} ${to.x},${middleY} ${to.x},${to.y}`;
+    };
+    // a band takes the colour of the box it leaves (as before), of the box it reaches, or one quiet grey; its strength
+    // is 0.5 unless set, and a lit band is 0.3 stronger, a faded one a quarter of it
+    const linkIds = new Set();
+    const strength = data.flow_strength ?? 0.5;
+    const litStrength = Math.min(1, strength + 0.3);
+    const fadedStrength = strength * 0.24;
+    const flowColour = data.flow_colour ?? "from";
+    const flowColourOf = (link) => (flowColour === "into" ? link.target.colour
+                                    : flowColour === "grey" ? css.getPropertyValue("--text-muted").trim() : link.source.colour);
+    const bands = graph.links.map((link) => {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", bandPath(link));
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", flowColourOf(link));
+      path.setAttribute("stroke-opacity", String(strength));
+      path.setAttribute("stroke-width", String(Math.max(2, link.width)));
+      svg.appendChild(path);
+      const length = path.getTotalLength();
+      gsap.set(path, {strokeDasharray: length, strokeDashoffset: length});
+      // the amount of the flow at the middle of its band, coming in with the band
+      let amountLabel = null;
+      if (data.show_flow_values === true) {
+        amountLabel = document.createElement("div");
+        amountLabel.className = "link-value";
+        amountLabel.textContent = `${kit.formatNumber(link.value)}${unit}`;
+        stage.appendChild(amountLabel);
+        const middle = path.getPointAtLength(length / 2);
+        gsap.set(amountLabel, {x: middle.x - amountLabel.offsetWidth / 2, y: middle.y - amountLabel.offsetHeight / 2, opacity: 0});
+        // two flows between the same two boxes get the second one's place in the list after their names
+        const linkId = `link:${link.source.id}-${link.target.id}`;
+        kit.registerText(linkIds.has(linkId) ? `${linkId}:${link.index}` : linkId, amountLabel);
+        linkIds.add(linkId);
+      }
+      return {link, path, amountLabel};
+    });
+
+    // 3. The nodes and their labels. A wide frame: the label right of the node, or left of it in the last column. A tall
+    //    frame: the label above the first row's bars and below the others', see placeTallLabels.
+    const tallLabelList = [];
+    const nodes = new Map(graph.nodes.map((node) => {
+      const corner = screenPoint(node.x0, node.y0);
+      const opposite = screenPoint(node.x1, node.y1);
+      const box = {left: Math.min(corner.x, opposite.x), top: Math.min(corner.y, opposite.y),
+                   width: Math.abs(opposite.x - corner.x), height: Math.abs(opposite.y - corner.y)};
+      const rect = document.createElementNS(SVG_NS, "rect");
+      rect.setAttribute("x", box.left);
+      rect.setAttribute("y", box.top);
+      rect.setAttribute("width", isTall ? Math.max(4, box.width) : box.width);
+      rect.setAttribute("height", isTall ? box.height : Math.max(4, box.height));
+      rect.setAttribute("rx", "4");
+      rect.setAttribute("fill", node.colour);
+      svg.appendChild(rect);
+      gsap.set(rect, {opacity: 0});
+      const label = document.createElement("div");
+      label.className = (isTall ? "node-label tall" : "node-label") + (look.label_backing === false ? " plain" : "");
+      label.innerHTML = `<div class="node-name"></div>${look.show_amounts === false ? "" : '<div class="node-value"></div>'}`;
+      label.firstChild.textContent = node.name;
+      stage.appendChild(label);
+      kit.registerText(`node:${node.id}`, label.firstChild);
+      if (look.show_amounts !== false) {
+        label.lastChild.textContent = `${kit.formatNumber(node.value)}${unit}`;
+        kit.registerText(`value:${node.id}`, label.lastChild);
+      }
+      if (isTall) {
+        label.style.textAlign = "center";
+        tallLabelList.push({node, label, box});
+        gsap.set(label, {opacity: 0});
+      } else {
+        const isLast = node.layer === lastColumn;
+        label.style.textAlign = isLast ? "right" : "left";
+        const x = isLast ? node.x0 - 14 - label.offsetWidth : node.x1 + 14;
+        const y = (node.y0 + node.y1) / 2 - label.offsetHeight / 2;
+        gsap.set(label, {x, y, opacity: 0});
+      }
+      return [node.id, {node, rect, label}];
+    }));
+    if (isTall) {
+      placeTallLabels(tallLabelList, frame.width);
+    }
+    const nodeAt = (nodeId) => {
+      if (!nodes.has(nodeId)) {
+        throw new Error(`event names node ${nodeId}; the nodes are ${[...nodes.keys()].join(", ")}`);
+      }
+      return nodes.get(nodeId);
+    };
+    // only the bands that never filled are filled by a later flow
+    const filled = new Set();
+    const fill = (band, at) => {
+      if (!filled.has(band)) {
+        masterTimeline.to(band.path, {strokeDashoffset: 0, duration: 0.9, ease: "power1.inOut"}, at);
+        if (band.amountLabel) {
+          masterTimeline.to(band.amountLabel, {opacity: 1, duration: 0.4}, at + 0.5);
+        }
+        filled.add(band);
+      }
+    };
+    const litOnly = (isLit, at) => bands.forEach((band) => masterTimeline.to(band.path, {
+      attr: {"stroke-opacity": isLit(band) ? litStrength : fadedStrength}, duration: 0.3}, at));
+
+    // 4. The events.
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        for (const {node, rect, label} of nodes.values()) {
+          const at = start + node.depth * 0.35;
+          masterTimeline.to(rect, {opacity: 1, duration: 0.35}, at);
+          masterTimeline.to(label, {opacity: 1, duration: 0.35}, at + 0.1);
+        }
+      } else if (event.action === "flow") {
+        if (targets.length > 0) {
+          targets.forEach((nodeId, order) => bands.filter((band) => band.link.source.id === nodeAt(nodeId).node.id)
+            .forEach((band) => fill(band, start + order * 0.6)));
+        } else {
+          bands.forEach((band) => fill(band, start + band.link.source.depth * 0.7));
+        }
+      } else if (event.action === "highlight") {
+        const lit = new Set(targets.map((nodeId) => nodeAt(nodeId).node.id));
+        litOnly((band) => lit.has(band.link.source.id) || lit.has(band.link.target.id), start);
+      } else if (event.action === "trace") {
+        const steps = new Set(targets.slice(1).map((nodeId, index) => `${nodeAt(targets[index]).node.id}>${nodeId}`));
+        litOnly((band) => steps.has(`${band.link.source.id}>${band.link.target.id}`), start);
+      } else {
+        throw new Error(`the Sankey diagram has no action ${event.action}; it knows show, flow, highlight and trace`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

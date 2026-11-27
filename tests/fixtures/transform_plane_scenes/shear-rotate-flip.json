@@ -1,0 +1,97 @@
+{
+ "scene": "shear-rotate-flip",
+ "title": "Shear, rotation and flip",
+ "beats": [
+  3,
+  3.6,
+  3,
+  4,
+  3.6,
+  3,
+  3.8,
+  3.6
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "shapes": [
+   {
+    "id": "F",
+    "kind": "polygon",
+    "preset": "f",
+    "at": [
+     0.7,
+     0.5
+    ],
+    "scale": 1.4,
+    "label": "F"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "F"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "shear",
+   "targets": [
+    "x",
+    1
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "undo"
+  },
+  {
+   "beat": 4,
+   "action": "rotate",
+   "targets": [
+    90
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "rotate",
+   "targets": [
+    45
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "undo",
+   "targets": [
+    "all"
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "flip",
+   "targets": [
+    "y"
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "determinant"
+  },
+  {
+   "beat": 8,
+   "action": "undo",
+   "seconds": 1.3
+  },
+  {
+   "beat": 8,
+   "action": "flip",
+   "targets": [
+    "diagonal"
+   ],
+   "seconds": 1.5
+  }
+ ]
+}

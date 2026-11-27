@@ -1,0 +1,204 @@
+"""The owner's projects: one folder each, holding `project.json`, which the studio writes as the owner edits."""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import re
+from pathlib import Path
+
+from studio_errors import StudioAccessError, StudioRequestError
+
+PROJECT_FILE = "project.json"                             # the whole project, read and written whole
+FOLDER_NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")   # a folder name that is safe on every system
+MAX_FOLDER_NAME_CHARS = 60                                # long enough for a title, short enough for any file system
+KIND_SETTINGS = {                                         # the two kinds the start screen offers (PLAN.md, section 2)
+    "short": {"resolution": [1080, 1920], "avatar": {"shape": "circle", "corner": "top-right", "size": "small"}},
+    "long": {"resolution": [1920, 1080], "avatar": {"shape": "circle", "corner": "bottom-right", "size": "small"}},
+}
+OLD_AVATAR_SHAPE = "box"                                  # the square frame the studio offered once: a face is always a circle now
+AVATAR_SHAPE = "circle"                                   # the shape that replaces it in a project saved with the old one
+DEFAULT_LANGUAGE = "en"                                   # the language d2v speaks when a request names none
+DEFAULT_FACE = "young-woman"                              # d2v's `presenter.defaultFace`, the owner's standing choice
+DEFAULT_STYLE = "dark"                                    # d2v's default look
+OPENING_TEMPLATE = "chapter"                              # the first scene: a big title with a small label above it
+OPENING_LABEL = "Introduction"                            # the small line over the first scene's title
+OPENING_TITLE_CHARS = 32                                  # the chapter template's `title` holds at most this many
+FIRST_OWNER = "admin"                                     # a project made before logins existed belongs to the first user
+
+
+def _read_clock() -> str:
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def make_folder_name(project_name: str) -> str:
+    """Give me the folder name of a project: its name in small letters and digits, words joined by dashes."""
+
+    word_list = re.findall(r"[a-z0-9]+", project_name.lower())
+    folder_name = "-".join(word_list)[:MAX_FOLDER_NAME_CHARS].strip("-")
+    if not folder_name:
+        raise StudioRequestError(f"The project name \"{project_name}\" has no letter or number in it. Type a name with at least one letter or number.")
+
+    return folder_name
+
+
+def build_opening_scene(project_name: str,
+                        kind: str) -> dict:
+    """Give me a project's first scene: its name large on a title card, the avatar in the kind's own place."""
+
+    return {"id": "scene-1",
+            "title": project_name[:OPENING_TITLE_CHARS],
+            "template": OPENING_TEMPLATE,
+            "data": {"label": OPENING_LABEL, "title": project_name[:OPENING_TITLE_CHARS]},
+            "beats": [{"words": "", "mood": "calm", "events": [{"action": "show", "targets": []}]}],
+            "avatar": {**KIND_SETTINGS[kind]["avatar"], "size": "large"}}
+
+
+def _find_project_file(projects_dir: Path,
+                       folder_name: str) -> Path:
+    """A folder name comes from the page: it must be one of ours, never a path that leaves the projects folder."""
+
+    if not FOLDER_NAME_PATTERN.match(folder_name):
+        raise StudioRequestError("The studio does not know a project by that name. Go back to the project list and open the project from there.")
+
+    return projects_dir / folder_name / PROJECT_FILE
+
+
+def _read_owner(project: dict) -> str:
+    return project.get("owner") or FIRST_OWNER
+
+
+def _can_open(project: dict,
+              user_name: str) -> bool:
+
+    return user_name == _read_owner(project=project) or user_name in project.get("sharedWith", [])
+
+
+def _read_project_for(projects_dir: Path,
+                      folder_name: str,
+                      user_name: str) -> tuple[Path, dict]:
+    """The project file and its saved content, refused when the user is neither its owner nor shared on it."""
+
+    project_file = _find_project_file(projects_dir=projects_dir, folder_name=folder_name)
+    if not project_file.is_file():
+        raise StudioRequestError("This project does not exist any more. Go back to the project list and pick another one.")
+    project = json.loads(project_file.read_text(encoding="utf-8"))
+    if not _can_open(project=project, user_name=user_name):
+        raise StudioAccessError("This project belongs to someone else and is not shared with you. Ask its owner to share it with you.")
+
+    return project_file, project
+
+
+def _write_project(project_file: Path,
+                   project: dict) -> None:
+    """Written to a side file and moved over the old one, so a kill mid-write never leaves half a project."""
+
+    project_file.parent.mkdir(parents=True, exist_ok=True)
+    side_file = project_file.with_suffix(".json.writing")
+    side_file.write_text(json.dumps(project, indent=1, ensure_ascii=False), encoding="utf-8")
+    os.replace(side_file, project_file)
+
+
+def create_project(projects_dir: Path,
+                   project_name: str,
+                   kind: str,
+                   owner: str) -> dict:
+    """Make a new project of the kind chosen on the start screen, owned by the user who made it, and give it back."""
+
+    if kind not in KIND_SETTINGS:
+        raise StudioRequestError(f"The studio does not make a project of the kind \"{kind}\". Pick one of: {', '.join(sorted(KIND_SETTINGS))}.")
+    folder_name = make_folder_name(project_name=project_name)
+    project_file = projects_dir / folder_name / PROJECT_FILE
+    if project_file.exists():
+        raise StudioRequestError(f"A project with the name \"{folder_name}\" exists already. Pick another name.")
+    created_at = _read_clock()
+    project = {"folder": folder_name,
+               "name": project_name,
+               "kind": kind,
+               "owner": owner,
+               "sharedWith": [],
+               "resolution": KIND_SETTINGS[kind]["resolution"],
+               "language": DEFAULT_LANGUAGE,
+               "face": DEFAULT_FACE,
+               "style": DEFAULT_STYLE,
+               "createdAt": created_at,
+               "updatedAt": created_at,
+               "scenes": [build_opening_scene(project_name=project_name, kind=kind)]}
+    _write_project(project_file=project_file, project=project)
+
+    return project
+
+
+def list_projects(projects_dir: Path,
+                  user_name: str) -> list[dict]:
+    """Give me the user's projects and those shared with them, the most recently changed first."""
+
+    summary_list = []
+    for project_file in projects_dir.glob(f"*/{PROJECT_FILE}"):
+        project = json.loads(project_file.read_text(encoding="utf-8"))
+        if not _can_open(project=project, user_name=user_name):
+            continue
+        summary_list.append({"folder": project["folder"], "name": project["name"], "kind": project["kind"],
+                             "owner": _read_owner(project=project), "sceneCount": len(project["scenes"]),
+                             "updatedAt": project["updatedAt"], "firstScene": project["scenes"][0] if project["scenes"] else None,
+                             "resolution": project["resolution"], "style": project.get("style") or DEFAULT_STYLE,
+                             "styleColours": project.get("styleColours") or {}})
+    summary_list.sort(key=lambda summary: summary["updatedAt"], reverse=True)
+
+    return summary_list
+
+
+def load_project(projects_dir: Path,
+                 folder_name: str,
+                 user_name: str) -> dict:
+    """Give me one project as it was last saved, when it is the user's or shared with them."""
+
+    _, project = _read_project_for(projects_dir=projects_dir, folder_name=folder_name, user_name=user_name)
+    scene_list = [{**scene, "avatar": {**scene["avatar"], "shape": AVATAR_SHAPE}}
+                  if (scene.get("avatar") or {}).get("shape") == OLD_AVATAR_SHAPE else scene
+                  for scene in project["scenes"]]
+
+    return {**project, "scenes": scene_list, "owner": _read_owner(project=project),
+            "sharedWith": project.get("sharedWith", [])}
+
+
+def save_project(projects_dir: Path,
+                 folder_name: str,
+                 project: dict,
+                 user_name: str) -> dict:
+    """Save the project the page sends, whole, and give it back with its time of change. Its owner and the users it
+    is shared with stay as saved: only `share_project` changes them."""
+
+    project_file, saved = _read_project_for(projects_dir=projects_dir, folder_name=folder_name, user_name=user_name)
+    if project.get("folder") != folder_name:
+        raise StudioRequestError("The page sent another project than the one it saves to, so nothing was saved. Reload the page and try again.")
+    if not isinstance(project.get("scenes"), list):
+        raise StudioRequestError("The project the page sent has no scenes, so nothing was saved. Reload the page and try again.")
+    saved_project = {**project,
+                     "owner": _read_owner(project=saved),
+                     "sharedWith": saved.get("sharedWith", []),
+                     "updatedAt": _read_clock()}
+    _write_project(project_file=project_file, project=saved_project)
+
+    return saved_project
+
+
+def share_project(projects_dir: Path,
+                  folder_name: str,
+                  user_name: str,
+                  shared_with: list[str],
+                  known_user_names: list[str]) -> dict:
+    """Let the owner choose who else may open and edit the project; give back the project as saved."""
+
+    project_file, project = _read_project_for(projects_dir=projects_dir, folder_name=folder_name, user_name=user_name)
+    if user_name != _read_owner(project=project):
+        raise StudioAccessError("Only the project's owner can choose who it is shared with.")
+    unknown_list = [name for name in shared_with if name not in known_user_names]
+    if unknown_list:
+        raise StudioRequestError(f"There is no user named {', '.join(unknown_list)}. Check how the name is spelled.")
+    other_user_list = sorted({name for name in shared_with if name != user_name})
+    shared_project = {**project, "owner": user_name, "sharedWith": other_user_list}
+    _write_project(project_file=project_file, project=shared_project)
+
+    return shared_project

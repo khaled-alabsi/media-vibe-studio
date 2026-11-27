@@ -1,0 +1,300 @@
+"""A studio project file turned into the run folder d2v already reads: the owner chose every scene's tool, content, words,
+mood, actions and avatar in Media Vibe Studio, so no planner, scriptwriter or director writes anything. This module reads
+the project (`project.json`, the shape `studio/server/project_store.py` writes) and writes the run's input, outline,
+script, direction and one scene spec per scene; the phases that need no worker (the voice, the drawing, the assembly) go
+on from those files as they do for any run."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import get_args
+
+import config
+from models import output_contract
+from models import output_kind
+from models import presenter_stage
+from models import video_format
+from models.run_errors import BadTarget
+from models.run_input_request import RunInputRequest
+from schemas.script_record import BeatMood
+from schemas.visual_spec import VisualSpec
+from services import avatar_look_service
+from services import run_input_service
+from services import video_format_service
+from utils import json_store_utils
+
+KINDS_TO_FORMAT = {"short": video_format.SHORTS, "long": video_format.LANDSCAPE}   # the studio's two kinds
+SLUG_WORDS_CHARS = 36                                         # a scene's id keeps this many characters of its title
+WORDS_PER_SECOND = 3.1                                        # the pace the studio's beat timing uses before a voice exists
+MOODS = get_args(BeatMood)
+DEFAULT_MOOD = "calm"
+SPOKEN_ACTION_WORDS = 15                                      # a shot's action line, as the director's is
+OPENING_ROLE, BODY_ROLE, SUMMARY_ROLE = "intro", "body", "summary"
+STUDIO_PROJECT_FILE = "studio-project.json"                   # the whole project, beside request.md in an export
+
+
+def read_project(project_file: Path) -> dict:
+    """Give me the project the studio saved in `project_file`; BadTarget saying what is wrong when it is no project."""
+
+    if not project_file.is_file():
+        raise BadTarget(f"{project_file} is not a file: --project names the project's project.json")
+    try:
+        project = json.loads(project_file.read_text(encoding="utf-8"))
+    except ValueError as invalid:
+        raise BadTarget(f"{project_file} is not JSON: {invalid}") from invalid
+    if not isinstance(project, dict) or not isinstance(project.get("scenes"), list) or not project["scenes"]:
+        raise BadTarget(f"{project_file} holds no scene: a project needs at least one")
+    if project.get("kind") not in KINDS_TO_FORMAT:
+        raise BadTarget(f"{project_file} has the kind {project.get('kind')!r}, not one of {sorted(KINDS_TO_FORMAT)}")
+
+    return project
+
+
+def _build_slug(position: int,
+                title: str) -> str:
+    """The scene's id as d2v writes one: `s03-` and the title's words in small letters joined by dashes."""
+
+    words = "-".join(re.findall(r"[a-z0-9]+", title.lower()))[:SLUG_WORDS_CHARS].strip("-")
+
+    return f"s{position:02d}-{words or 'scene'}"
+
+
+def _check_scenes(project: dict) -> None:
+    """Refuse by name what no video can be made from: a scene with a tool d2v does not have, or a beat with nothing to
+    say. The words are the owner's, so none is written for him."""
+
+    for position, scene in enumerate(project["scenes"], start=1):
+        label = f"scene {position} ({scene.get('title') or scene.get('id')})"
+        if scene.get("template") not in config.TEMPLATE_NAMES:
+            raise BadTarget(f"{label} uses the tool {scene.get('template')!r}, which d2v does not have")
+        if not scene.get("beats"):
+            raise BadTarget(f"{label} has no beat")
+        for number, beat in enumerate(scene["beats"], start=1):
+            if not str(beat.get("words") or "").strip():
+                raise BadTarget(f"{label}, beat {number} has no words: the voice has nothing to say there")
+
+
+def _list_beat_words(scene: dict) -> list[str]:
+    return [str(beat["words"]).strip() for beat in scene["beats"]]
+
+
+def _build_cue(beat: dict) -> str:
+    """What happens on the screen while the beat is spoken, in a few words, from the owner's actions."""
+
+    part_list = [f"{event['action']} {', '.join(str(name) for name in event.get('targets') or [])}".strip()
+                 for event in beat.get("events") or []]
+
+    return "; ".join(part_list) or "the scene holds"
+
+
+def _build_shot_action(beat: dict) -> str:
+    return " ".join(_build_cue(beat).split()[:SPOKEN_ACTION_WORDS])
+
+
+def _choose_role(position: int,
+                 count: int,
+                 template: str) -> str:
+    if template == config.AGENDA_TEMPLATE:
+        return "agenda"
+    if count == 1:
+        return BODY_ROLE
+
+    return OPENING_ROLE if position == 1 else SUMMARY_ROLE if position == count else BODY_ROLE
+
+
+def _estimate_seconds(scene: dict) -> float:
+    return round(sum(len(words.split()) for words in _list_beat_words(scene)) / WORDS_PER_SECOND, 1)
+
+
+def _choose_followed_role(template: str) -> str:
+    """A followed project plans no introduction and no summary the owner did not build: every scene is a body scene,
+    except an agenda the owner placed."""
+
+    return "agenda" if template == config.AGENDA_TEMPLATE else BODY_ROLE
+
+
+def _build_outline(project: dict,
+                   slug_list: list[str],
+                   is_followed: bool = False) -> dict:
+    scene_list = project["scenes"]
+    item_list = [{"slug": slug, "index": position,
+                  "role": (_choose_followed_role(scene["template"]) if is_followed
+                           else _choose_role(position, len(scene_list), scene["template"])),
+                  "title": scene["title"], "goal": scene["title"], "kind": scene["template"],
+                  "targetSeconds": _estimate_seconds(scene), "keyTerms": [], "sourceRefs": []}
+                 for position, (slug, scene) in enumerate(zip(slug_list, scene_list), start=1)]
+
+    return {"schemaVersion": 1, "title": project["name"], "audience": "", "presenter": project.get("face") or "",
+            "learningGoals": [], "introduction": None, "agenda": None, "items": item_list}
+
+
+def _build_script(project: dict,
+                  slug_list: list[str]) -> dict:
+    scene_list = []
+    for slug, scene in zip(slug_list, project["scenes"]):
+        beat_list = [{"text": words, "cue": _build_cue(beat),
+                      "mood": beat.get("mood") if beat.get("mood") in MOODS else DEFAULT_MOOD,
+                      "speaker": "narrator", "term": "", "repeat": 1, "hold": 0.0}
+                     for words, beat in zip(_list_beat_words(scene), scene["beats"])]
+        scene_list.append({"id": slug, "beats": beat_list})
+
+    return {"schemaVersion": 1, "characters": [], "scenes": scene_list}
+
+
+def _build_direction(project: dict,
+                     slug_list: list[str]) -> dict:
+    scene_list = []
+    for slug, scene in zip(slug_list, project["scenes"]):
+        shot_list = [{"beat": number, "on_screen": [], "action": _build_shot_action(beat), "layout": "small",
+                      "partner": ""} for number, beat in enumerate(scene["beats"], start=1)]
+        direction = {"id": slug, "template": scene["template"], "shots": shot_list}
+        if scene.get("style"):
+            direction["style"] = scene["style"]             # this scene's own look, over the project's
+        scene_list.append(direction)
+
+    return {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
+            "cast": [], "scenes": scene_list}
+
+
+def _build_avatar_look(project: dict,
+                       scene: dict) -> dict:
+    """The scene's avatar as the render and the assembly read it: its shape, face and place, and whether the place is
+    d2v's own presenter place (a scene keeping it is drawn as any presenter's scene is)."""
+
+    avatar = scene.get("avatar") or {}
+    shape = avatar.get("shape") or avatar_look_service.NO_AVATAR
+    if shape not in avatar_look_service.SHAPES:
+        raise BadTarget(f"scene {scene.get('title')!r} has the avatar shape {shape!r}, not one of "
+                        f"{', '.join(avatar_look_service.SHAPES)}")
+    if shape == avatar_look_service.NO_AVATAR:
+        return {"shape": shape}
+    is_tall = KINDS_TO_FORMAT[project["kind"]] == video_format.SHORTS
+    corner = avatar.get("corner") or avatar_look_service.find_default_corner(is_tall)
+    size = avatar.get("size") or "small"
+    if corner not in avatar_look_service.CORNERS or size not in avatar_look_service.SIZES:
+        raise BadTarget(f"scene {scene.get('title')!r} has the avatar corner {corner!r} and size {size!r}: the corners "
+                        f"are {', '.join(avatar_look_service.CORNERS)} and the sizes {', '.join(avatar_look_service.SIZES)}")
+    face = avatar.get("face") or project.get("face") or config.settings.presenter.default_face
+    place = avatar_look_service.find_avatar_place(is_tall=is_tall, corner=corner, size=size)
+
+    return {"shape": shape, "face": face, "corner": corner, "size": size, "place": list(place),
+            "isDefault": avatar_look_service.is_default_look(is_tall=is_tall, corner=corner, size=size)}
+
+
+def _build_scene_spec(scene: dict) -> dict:
+    """The scene in d2v's own shape (`VisualSpec`): the title is its header, the tool's data its `web_data`, and each
+    beat's events its actions on that beat."""
+
+    beat_list = [{"beat": number, "events": beat.get("events") or []} for number, beat in enumerate(scene["beats"], start=1)]
+    spec = VisualSpec(template=scene["template"], header=find_scene_header(scene=scene), web_data=scene.get("data") or {},
+                      beats=beat_list)
+
+    return spec.model_dump(mode="json")
+
+
+def _write_plan_files(project: dict,
+                      output_root: Path,
+                      slug_list: list[str],
+                      face_list: list[str],
+                      is_followed: bool) -> None:
+    """Write the project's outline, script, direction and each scene's spec into the run folder `output_root`."""
+
+    outline = _build_outline(project, slug_list, is_followed)
+    outline["presenter"] = face_list[0] if face_list else ""
+    json_store_utils.write_json(output_root / output_contract.LOOP_ITEMS_FILE, outline)
+    json_store_utils.write_json(output_root / output_contract.SCRIPT_FILE, _build_script(project, slug_list))
+    json_store_utils.write_json(output_root / output_contract.DIRECTION_FILE, _build_direction(project, slug_list))
+    for slug, scene in zip(slug_list, project["scenes"]):
+        record_path = output_root / output_contract.ITEMS_DIR_NAME / f"{slug}.json"
+        json_store_utils.write_json(record_path, _build_scene_spec(scene))
+
+
+def check_project(project: dict) -> None:
+    """Refuse by name what no video can follow: a tool d2v lacks, a beat with no words, a Short's tool that does not
+    fit the tall frame, an avatar shape, corner or size that does not exist."""
+
+    _check_scenes(project)
+    refusal_list = list_tall_template_refusals(project)
+    if refusal_list:
+        raise BadTarget("; ".join(refusal_list))
+    for scene in project["scenes"]:
+        _build_avatar_look(project, scene)
+
+
+def find_project_file(request_folder: Path) -> Path | None:
+    """Give me the studio project a request folder carries (`studio-project.json`, which the studio's export writes
+    beside `request.md`), or None when the folder has none."""
+
+    project_file = request_folder / STUDIO_PROJECT_FILE
+
+    return project_file if project_file.is_file() else None
+
+
+def write_followed_files(project: dict,
+                         output_root: Path) -> tuple[list[str], dict[str, dict]]:
+    """Write the plan of `project` into the run folder `output_root` of a run that follows it (the run's input is
+    already there): its outline with no scene the owner did not build, its script of the owner's words, its direction
+    and each scene's spec. Give me the scenes' ids in order and each scene's avatar look by its id."""
+
+    check_project(project)
+    slug_list = [_build_slug(position, scene["title"]) for position, scene in enumerate(project["scenes"], start=1)]
+    avatar_look_dict = {slug: _build_avatar_look(project, scene) for slug, scene in zip(slug_list, project["scenes"])}
+    face_list = [look["face"] for look in avatar_look_dict.values() if look.get("face")]
+    _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
+                      is_followed=True)
+
+    return slug_list, avatar_look_dict
+
+
+def write_run_folder(project: dict,
+                     output_file: Path,
+                     profile_name: str,
+                     is_talking: bool = False) -> list[str]:
+    """Write the run folder of `project` beside `output_file` (its input, outline, script, direction and each scene's
+    spec) and give me the scenes' ids in order. The phases after these read the files as they read any run's. With
+    `is_talking` each scene that shows an avatar gets its face speaking the narration, and a face that cannot be made
+    stops the video; without it the avatar is the face's still photo."""
+
+    _check_scenes(project)
+    output_root = output_file.with_suffix("")
+    slug_list = [_build_slug(position, scene["title"]) for position, scene in enumerate(project["scenes"], start=1)]
+    avatar_look_dict = {slug: _build_avatar_look(project, scene) for slug, scene in zip(slug_list, project["scenes"])}
+    face_list = [look["face"] for look in avatar_look_dict.values() if look.get("face")]
+    language = project.get("language") or "en"
+    asked_seconds = max(1.0, sum(_estimate_seconds(scene) for scene in project["scenes"]))
+    output_root.mkdir(parents=True, exist_ok=True)
+    run_input_service.write_run_input(output_root, RunInputRequest(
+        topic=project["name"], document=None, duration_s=asked_seconds, language=language, output_file=output_file,
+        output_kind=output_kind.VIDEO, video_format=KINDS_TO_FORMAT[project["kind"]],
+        presenter=face_list[0] if face_list else "", is_presenter_given=True,
+        presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT))
+    run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, is_talking)
+    _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
+                      is_followed=False)
+
+    return slug_list
+
+
+def find_scene_header(scene: dict) -> str:
+    """Give me the headline a scene prints: its title, or none while the title is still the name the studio gave it."""
+
+    return "" if scene.get("titleIsDefault") else scene["title"]
+
+
+def list_tools_for_kind(kind: str) -> list[str]:
+    """Give me the tools a project of this kind can use: every tool in a Long, the ones that fit the tall frame in a Short."""
+
+    return video_format_service.find_allowed_templates({"videoFormat": KINDS_TO_FORMAT[kind]})
+
+
+def list_tall_template_refusals(project: dict) -> list[str]:
+    """Give me one line for each scene of a Short whose tool does not draw whole inside the tall frame; none for a Long."""
+
+    if KINDS_TO_FORMAT[project["kind"]] != video_format.SHORTS:
+        return []
+    allowed = video_format_service.find_allowed_templates({"videoFormat": video_format.SHORTS})
+
+    return [f"scene {position} ({scene['title']}) uses {scene['template']}, which does not fit the tall frame"
+            for position, scene in enumerate(project["scenes"], start=1) if scene["template"] not in allowed]

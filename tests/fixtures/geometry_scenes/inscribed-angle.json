@@ -1,0 +1,224 @@
+{
+ "scene": "inscribed-angle",
+ "title": "The inscribed angle",
+ "beats": [
+  3.4,
+  3.0,
+  3.4,
+  3.6,
+  3.4,
+  4.0,
+  4.0,
+  4.4
+ ],
+ "data": {
+  "points": [
+   {
+    "id": "O",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "A",
+    "polar": [
+     "O",
+     3,
+     210
+    ]
+   },
+   {
+    "id": "B",
+    "polar": [
+     "O",
+     3,
+     330
+    ]
+   },
+   {
+    "id": "P",
+    "polar": [
+     "O",
+     3,
+     90
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "id": "k",
+    "kind": "circle",
+    "centre": "O",
+    "radius": 3
+   },
+   {
+    "id": "oa",
+    "kind": "segment",
+    "from": "O",
+    "to": "A",
+    "style": "secondary"
+   },
+   {
+    "id": "ob",
+    "kind": "segment",
+    "from": "O",
+    "to": "B",
+    "style": "secondary"
+   },
+   {
+    "id": "angO",
+    "kind": "angle",
+    "at": "O",
+    "from": "A",
+    "to": "B",
+    "text": "∠AOB",
+    "style": "secondary"
+   },
+   {
+    "id": "pa",
+    "kind": "segment",
+    "from": "P",
+    "to": "A"
+   },
+   {
+    "id": "pb",
+    "kind": "segment",
+    "from": "P",
+    "to": "B"
+   },
+   {
+    "id": "angP",
+    "kind": "angle",
+    "at": "P",
+    "from": "A",
+    "to": "B",
+    "text": "∠APB"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "place",
+   "targets": [
+    "O",
+    "A",
+    "B"
+   ]
+  },
+  {
+   "beat": 1,
+   "action": "draw",
+   "targets": [
+    "k"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "draw",
+   "targets": [
+    "oa",
+    "ob"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "draw",
+   "targets": [
+    "angO"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "label",
+   "targets": [
+    "angO"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "measure",
+   "targets": [
+    "angO"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "place",
+   "targets": [
+    "P"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "draw",
+   "targets": [
+    "pa",
+    "pb"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "draw",
+   "targets": [
+    "angP"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "label",
+   "targets": [
+    "angP"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "measure",
+   "targets": [
+    "angP"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "highlight",
+   "targets": [
+    "angP"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "orbit",
+   "targets": [
+    "P",
+    150
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "orbit",
+   "targets": [
+    "P",
+    65
+   ]
+  },
+  {
+   "beat": 8,
+   "action": "unhighlight",
+   "targets": [
+    "angP"
+   ]
+  },
+  {
+   "beat": 8,
+   "action": "equation",
+   "targets": [
+    "angO",
+    "÷",
+    "2",
+    "=",
+    "angP"
+   ]
+  }
+ ]
+}

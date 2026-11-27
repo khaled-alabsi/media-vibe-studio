@@ -1,0 +1,9 @@
+;; macOS sandbox for rendering LLM-written scene code: no network, writes only where the render needs them.
+;; Used by services/scene_render_service.py through `sandbox-exec -D SCENE_DIR=... -D TMP_DIR=... -f custom_code.sb`.
+(version 1)
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write* (subpath (param "SCENE_DIR")))
+(allow file-write* (subpath (param "TMP_DIR")))
+(allow file-write* (literal "/dev/null"))

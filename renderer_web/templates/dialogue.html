@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dialogue</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .name-tag {
+    position: absolute;
+    width: 300px;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .bubble {
+    position: absolute;
+    max-width: 640px;
+    box-sizing: border-box;
+    padding: 26px 34px;
+    border: 4px solid var(--node-stroke);
+    border-radius: 32px;
+    background: var(--node-fill);
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .bubble.think { border-style: dashed; font-style: italic; }
+  .is-tall .name-tag { font-size: 48px; }
+  .bubble-tail { position: absolute; bottom: -34px; width: 0; height: 0; border-left: 22px solid transparent;
+                 border-right: 22px solid transparent; border-top: 34px solid var(--node-stroke); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // People talking: one or two flat figures standing on the floor, speech or thought bubbles above them.
+  // data: {characters: [{id, name, side: "left" | "right", shirt?: style name, hair?: "short" | "long" | "none"}],
+  //        lines: [{id, by: character id, text, kind?: "say" | "think"}]}
+  // events: enter  targets: character ids; each walks in from its side
+  //         say    targets: [line id]; the speaker's bubble pops up and bobs with the beat; the bubble before goes
+  //         wave   targets: [character id]; the figure waves      point: [character id]; it points to the middle
+  //         nod    targets: [character id]; the figure nods
+  //         every action may carry `seconds` (how long it takes); `enter` also `step` (the gap between the people)
+  // a character's `shirt` is a name of the look (primary, secondary, success, warning, muted) or #rrggbb
+  // Everything is worked out from the frame (D2V.frame()): 1920 x 1080 for a wide video, 1080 x 1040 or 1080 x 1920 for
+  // a tall one. The two figures stand at a quarter and three quarters of the width; in a tall frame they are drawn
+  // larger and the bubbles may run wider, so the frame's height is used.
+  const FLOOR_FROM_BOTTOM_PX = 120;        // the floor line, this far above the frame's bottom edge
+  const FLOOR_MARGIN_PX = 120;             // the floor line stops this far from each side
+  const BUBBLE_MARGIN_PX = 60;             // a bubble stops this far from each side of the frame
+  const FIGURE_HEIGHT_PX = 500;            // a figure's height above the floor, at scale 1
+  const BUBBLE_GAP_PX = 34;                // the bubble's tail, between the bubble and the figure's head
+  const CONTENT_TOP_PX = 142;              // the bubble stays under the title (page_kit.css .d2v-content)
+  const TALL_RATIO = 1.3;                  // a frame is tall when its width is below this many times its height
+  const MAX_TALL_SCALE = 1.8;              // the largest a figure is drawn in a tall frame
+  const MIN_SCALE = 0.7;                   // and the smallest, when the bubbles leave little height
+  const WIDE_BUBBLE_MAX_PX = 640;
+  const BUBBLE_FONT_PX = 38;
+  const TALL_BUBBLE_FONT_PX = 48;          // a tall video is watched on a narrower picture: the words are larger
+  const TALL_NAME_ROOM_PX = 80;            // tall: under the floor, the room for a name at 48 px
+  const ENTER_SECONDS = 0.9;               // a figure walks in this long, and bobs with every step (six hops)
+  const ENTER_STEP_SECONDS = 0.3;          // from one figure's walk-in to the next
+  const SAY_SECONDS = 0.4;                 // a bubble pops up this long
+  const WAVE_SECONDS = 1.65;               // the whole wave: arm up 0.3, four swings of 0.25, arm down 0.3
+  const POINT_SECONDS = 0.4;
+  const NOD_SECONDS = 0.72;                // four nods of 0.18
+  const SKIN_TONES = ["#f2c7a5", "#c68863", "#8d5a3b", "#e0ac83"];
+
+  function buildFigure(character, index, css, kit) {
+    // a figure 520 px tall, drawn facing the middle of the frame: legs, body, two arms on shoulder joints, head
+    const shirt = kit.resolveColour(character.shirt,
+                                    css.getPropertyValue(`--stroke-${["primary", "secondary"][index % 2]}`).trim());
+    const skin = SKIN_TONES[index % SKIN_TONES.length];
+    const ink = "#1f2937";
+    const hair = character.hair || (index % 2 === 0 ? "short" : "long");
+    // long hair hangs behind the head and only its fringe is drawn over the face, so the face stays visible
+    const hairBehind = hair === "long"
+      ? `<path d="M-72 -398 Q0 -492 72 -398 L78 -318 Q64 -306 56 -326 L-56 -326 Q-64 -306 -78 -318 Z" fill="${ink}"/>` : "";
+    const hairShape = hair === "none" ? ""
+      : `<path d="M-60 -400 Q0 -490 60 -400 Q40 -430 0 -432 Q-40 -430 -60 -400 Z" fill="${ink}"/>`;
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.innerHTML = `
+      <rect x="-48" y="-150" width="38" height="150" rx="16" fill="${ink}"/>
+      <rect x="10" y="-150" width="38" height="150" rx="16" fill="${ink}"/>
+      <path d="M-78 -150 L-70 -300 Q0 -330 70 -300 L78 -150 Z" fill="${shirt}"/>
+      <g class="arm back" transform="translate(-62 -290)"><rect x="-14" y="0" width="28" height="140" rx="14" fill="${shirt}"/>
+        <circle cx="0" cy="146" r="18" fill="${skin}"/></g>
+      <g class="arm front" transform="translate(62 -290)"><rect x="-14" y="0" width="28" height="140" rx="14" fill="${shirt}"/>
+        <circle cx="0" cy="146" r="18" fill="${skin}"/></g>
+      <g class="head">${hairBehind}<rect x="-16" y="-336" width="32" height="30" fill="${skin}"/>
+        <circle cx="0" cy="-390" r="62" fill="${skin}"/>${hairShape}
+        <circle cx="22" cy="-392" r="7" fill="${ink}"/><circle cx="-14" cy="-392" r="7" fill="${ink}"/>
+        <path d="M-12 -360 Q6 -346 24 -360" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+    return group;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const stage = document.getElementById("stage");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    // tall: the two people stand in the free part above the presenter, their names under the floor, as a floor near
+    // the frame's bottom made the fit shrink the scene to 0.8 and the names fell to 26 px
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const FLOOR_Y = isTall ? free.bottom - TALL_NAME_ROOM_PX : FRAME_H - FLOOR_FROM_BOTTOM_PX;
+    const contentTop = isTall ? free.top : CONTENT_TOP_PX;
+    svg.setAttribute("width", String(FRAME_W));
+    svg.setAttribute("height", String(FRAME_H));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const floor = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    floor.setAttribute("x1", String(FLOOR_MARGIN_PX));
+    floor.setAttribute("x2", String(FRAME_W - FLOOR_MARGIN_PX));
+    floor.setAttribute("y1", String(FLOOR_Y));
+    floor.setAttribute("y2", String(FLOOR_Y));
+    floor.setAttribute("stroke", css.getPropertyValue("--group-stroke").trim());
+    floor.setAttribute("stroke-width", "4");
+    svg.appendChild(floor);
+
+    // 1. Each figure stands at its side, facing the middle; a left figure is the right one mirrored.
+    const people = new Map();
+    data.characters.forEach((character, index) => {
+      const isLeft = character.side !== "right";
+      const standX = FRAME_W * (isLeft ? 0.25 : 0.75);
+      const holder = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const figure = buildFigure(character, index, css, kit);
+      figure.setAttribute("transform", isLeft ? "scale(1 1)" : "scale(-1 1)");
+      holder.appendChild(figure);
+      svg.appendChild(holder);
+      gsap.set(holder, {x: standX, y: FLOOR_Y, opacity: 0});
+      const nameTag = document.createElement("div");
+      nameTag.className = "name-tag";
+      nameTag.textContent = character.name;
+      nameTag.style.left = `${standX - 150}px`;
+      nameTag.style.top = `${FLOOR_Y + 14}px`;
+      stage.appendChild(nameTag);
+      kit.registerText(`name:${character.id}`, nameTag);
+      gsap.set(nameTag, {opacity: 0});
+      const frontArm = figure.querySelector(".arm.front");
+      const head = figure.querySelector(".head");
+      gsap.set(frontArm, {svgOrigin: "62 -290"});
+      gsap.set(head, {svgOrigin: "0 -330"});
+      people.set(character.id, {character, holder, figure, nameTag, frontArm, head, standX, isLeft});
+    });
+
+    // 2. A bubble per line, above its speaker and leaning toward the middle.
+    const bubbles = new Map();
+    for (const line of data.lines) {
+      const person = people.get(line.by);
+      if (!person) {
+        throw new Error(`line ${line.id} is said by ${line.by}, who is not in the scene`);
+      }
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${line.kind === "think" ? "think" : ""}`;
+      bubble.textContent = line.text;
+      const tail = document.createElement("div");
+      tail.className = "bubble-tail";
+      bubble.appendChild(tail);
+      bubble.style.maxWidth = `${isTall ? FRAME_W - 2 * BUBBLE_MARGIN_PX : WIDE_BUBBLE_MAX_PX}px`;
+      bubble.style.fontSize = `${isTall ? TALL_BUBBLE_FONT_PX : BUBBLE_FONT_PX}px`;
+      stage.appendChild(bubble);
+      kit.registerText(`line:${line.id}`, bubble);
+      gsap.set(bubble, {opacity: 0, transformOrigin: person.isLeft ? "15% 100%" : "85% 100%"});
+      bubbles.set(line.id, bubble);
+    }
+    // A figure's size: 1 in a wide frame. A tall frame draws it as large as the width (the figures keep their
+    // quarter each) and the height left under the title and over the tallest bubble allow.
+    const tallestBubble = Math.max(0, ...[...bubbles.values()].map((bubble) => bubble.offsetHeight));
+    const heightScale = (FLOOR_Y - contentTop - tallestBubble - BUBBLE_GAP_PX) / FIGURE_HEIGHT_PX;
+    const widthScale = (FRAME_W * 0.25 - BUBBLE_MARGIN_PX / 2) / 90;
+    const figureScale = isTall ? Math.max(MIN_SCALE, Math.min(MAX_TALL_SCALE, widthScale, heightScale)) : 1;
+    // 3. Each bubble sits over the head of its speaker, its tail pointing down at the head.
+    for (const line of data.lines) {
+      const person = people.get(line.by);
+      const bubble = bubbles.get(line.id);
+      const tail = bubble.querySelector(".bubble-tail");
+      const left = person.isLeft ? person.standX - 120 : person.standX + 120 - bubble.offsetWidth;
+      const bubbleLeft = Math.max(BUBBLE_MARGIN_PX, Math.min(FRAME_W - BUBBLE_MARGIN_PX - bubble.offsetWidth, left));
+      bubble.style.left = `${bubbleLeft}px`;
+      bubble.style.top = `${FLOOR_Y - FIGURE_HEIGHT_PX * figureScale - bubble.offsetHeight}px`;
+      // the tail stands over the speaker's head (a hair toward the middle, where the face looks)
+      const tailCentre = person.standX + (person.isLeft ? -8 : 8) * figureScale - bubbleLeft;
+      tail.style.left = `${Math.max(30, Math.min(bubble.offsetWidth - 74, tailCentre - 22))}px`;
+    }
+    // the scale goes in the figure's own transform (a left figure is the right one mirrored): the feet stay on the floor
+    people.forEach((person) => person.figure.setAttribute("transform",
+      `scale(${person.isLeft ? figureScale : -figureScale} ${figureScale})`));
+
+    const findPerson = (characterId) => {
+      const person = people.get(characterId);
+      if (!person) {
+        throw new Error(`event names ${characterId}, who is not in the scene`);
+      }
+      return person;
+    };
+    let shownBubble = null;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "enter") {
+        const walkSeconds = kit.readEventSeconds(event, ENTER_SECONDS);
+        const gapSeconds = kit.readEventStep(event, ENTER_STEP_SECONDS);
+        event.targets.forEach((characterId, index) => {
+          const person = findPerson(characterId);
+          const fromX = person.isLeft ? -200 : FRAME_W + 200;
+          masterTimeline.fromTo(person.holder, {x: fromX, opacity: 1}, {x: person.standX, duration: walkSeconds,
+                                                                        ease: "power2.out"}, start + index * gapSeconds);
+          masterTimeline.to(person.holder, {y: FLOOR_Y - 14, duration: walkSeconds / 6, yoyo: true, repeat: 5},
+                            start + index * gapSeconds);
+          masterTimeline.to(person.nameTag, {opacity: 1, duration: 0.3},
+                            start + index * gapSeconds + Math.max(0, walkSeconds - 0.1));
+        });
+      } else if (event.action === "say") {
+        const bubble = bubbles.get(event.targets[0]);
+        if (!bubble) {
+          throw new Error(`event names line ${event.targets[0]}, which the scene does not have`);
+        }
+        if (shownBubble) {
+          masterTimeline.to(shownBubble, {opacity: 0, scale: 0.9, duration: 0.2}, start);
+        }
+        masterTimeline.fromTo(bubble, {opacity: 0, scale: 0.4}, {opacity: 1, scale: 1, duration: kit.readEventSeconds(event, SAY_SECONDS),
+                                                                 ease: "back.out(2)"}, start + 0.15);
+        shownBubble = bubble;
+      } else if (event.action === "wave") {
+        const person = findPerson(event.targets[0]);
+        const scale = kit.readEventSeconds(event, WAVE_SECONDS) / WAVE_SECONDS;      // every part of the wave takes this much longer
+        masterTimeline.to(person.frontArm, {rotation: -150, duration: 0.3 * scale}, start);
+        masterTimeline.to(person.frontArm, {rotation: -120, duration: 0.25 * scale, yoyo: true, repeat: 3}, start + 0.3 * scale);
+        masterTimeline.to(person.frontArm, {rotation: 0, duration: 0.3 * scale}, start + 1.35 * scale);
+      } else if (event.action === "point") {
+        const person = findPerson(event.targets[0]);
+        masterTimeline.to(person.frontArm, {rotation: -100, duration: kit.readEventSeconds(event, POINT_SECONDS),
+                                            ease: "power2.out"}, start);
+      } else if (event.action === "nod") {
+        const person = findPerson(event.targets[0]);
+        masterTimeline.to(person.head, {rotation: 8, duration: kit.readEventSeconds(event, NOD_SECONDS) / 4, yoyo: true, repeat: 3},
+                          start);
+      } else {
+        throw new Error(`the dialogue has no action ${event.action}; it knows enter, say, wave, point and nod`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

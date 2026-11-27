@@ -1,0 +1,1586 @@
+// The project's scenes and beats changed by the editor's buttons. Every function takes a project or a scene and gives
+// back a new one, never changing what it was given, so the page can save and show each version.
+import {collectBeatNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
+
+export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/beat_timing_service.py: the voice's median pace
+export const BEAT_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two beats
+export const EMPTY_BEAT_SECONDS = 2.0;   // copy of the same file: a beat with no words yet
+export const MAX_TITLE_CHARS = 48;       // d2v's MAX_HEADER_CHARS: a scene's title fits the top-left corner
+
+export function countWords(text) {
+  const trimmed = (text || "").trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+// Give me a beat's spoken seconds, at the pace the voice speaks.
+export function estimateBeatSeconds(beat) {
+  const wordCount = countWords(beat.words);
+  return wordCount ? wordCount / WORDS_PER_SECOND : EMPTY_BEAT_SECONDS;
+}
+
+// Give me a scene's length in seconds: its beats and the pause after each.
+export function estimateSceneSeconds(scene) {
+  let seconds = 0;
+  for (const beat of scene.beats) {
+    seconds += estimateBeatSeconds(beat) + BEAT_GAP_SECONDS;
+  }
+  return scene.beats.length ? seconds : EMPTY_BEAT_SECONDS;
+}
+
+// Give me the whole video's length in seconds.
+export function estimateProjectSeconds(project) {
+  return project.scenes.reduce((total, scene) => total + estimateSceneSeconds(scene), 0);
+}
+
+// Give me a tool's name as the page shows it: "scene 3d" for "scene_3d".
+export function sayToolName(name) {
+  return String(name).replace(/_/g, " ");
+}
+
+export const SHORT_TEXT_CHARS = 120;     // a tool's help is shown this long before its More button
+
+// Give me the text without the backticks the tool contracts put round code words.
+export function removeBackticks(text) {
+  return String(text).replace(/`/g, "");
+}
+
+// Give me a help text in two parts, {short, rest}: the words up to its first ";" or its first 120 characters (cut at a
+// word), without backticks, and the rest after them; `rest` is empty when the whole text is short.
+export function splitShortText(text) {
+  const plain = removeBackticks(text).trim();
+  const semicolon = plain.indexOf(";");
+  let end = semicolon >= 0 ? semicolon : plain.length;
+  if (end > SHORT_TEXT_CHARS) {
+    const lastSpace = plain.lastIndexOf(" ", SHORT_TEXT_CHARS);
+    end = lastSpace > 0 ? lastSpace : SHORT_TEXT_CHARS;
+  }
+  if (end >= plain.length) {
+    return {short: plain, rest: ""};
+  }
+  return {short: plain.slice(0, end).replace(/[\s,;:]+$/, ""), rest: plain.slice(end).replace(/^[\s;]+/, "")};
+}
+
+// Give me a file name's words with a capital first letter: "Young man kenji" for "young-man-kenji".
+export function sayFileName(name) {
+  const words = String(name).replace(/[-_]/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+// Give me "1:05" for 65 seconds.
+export function formatSeconds(seconds) {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+export function makeSceneId(project) {
+  const numberList = project.scenes.map((scene) => Number((scene.id.match(/^scene-(\d+)$/) || [])[1] || 0));
+  return `scene-${Math.max(0, ...numberList) + 1}`;
+}
+
+function deepCopy(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+// Give me the beats' events of a template's example, beat by beat: [[events of beat 1], [events of beat 2], ...]. The beats of the
+// example's own data count too (a move or a scenery whose field is a `beat_number`): a scene starts with every beat its data names.
+export function groupExampleEvents(entry) {
+  const eventsByBeat = [];
+  for (const event of entry.example.events || []) {
+    const {beat, ...rest} = event;
+    while (eventsByBeat.length < beat) {
+      eventsByBeat.push([]);
+    }
+    eventsByBeat[beat - 1].push(rest);
+  }
+  const namedBeatCount = Math.max(0, ...collectBeatNumbers(entry.dataSchema, entry.example.data));
+  while (eventsByBeat.length < namedBeatCount) {
+    eventsByBeat.push([]);
+  }
+  return eventsByBeat.length ? eventsByBeat : [[]];
+}
+
+// Give me a tool's example data for the project's frame (`resolution`, [width, height]): the places the tool writes for the wide frame
+// are scaled to it (scaleToFrame), so a new scene in a tall project stands inside its frame.
+export function copyExampleData(entry, resolution) {
+  return scaleToFrame(entry.dataSchema, deepCopy(entry.example.data), resolution);
+}
+
+// Give me a new scene drawn with one tool, filled with the tool's own example, so it shows something at once.
+export function buildSceneFromTemplate(entry, sceneId, title, resolution) {
+  const beats = groupExampleEvents(entry).map((events) => ({words: "", mood: "calm", events}));
+  return {id: sceneId, title, template: entry.name, data: copyExampleData(entry, resolution), beats,
+          avatar: {shape: "none", corner: "top-right", size: "small"}};
+}
+
+// Give me a tool's name as a scene's title: "Pie chart" for "pie_chart".
+function capitaliseToolName(toolName) {
+  const words = sayToolName(toolName);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+// Give me the title a new scene of `entry` starts with: the tool's own name, numbered ("Pie 2") when another scene already holds it.
+// The scene is marked `titleIsDefault` until the person changes the title, and the video prints no headline for it.
+export function makeDefaultSceneTitle(entry, sceneList) {
+  const base = capitaliseToolName(entry.name);
+  const takenList = sceneList.map((scene) => scene.title);
+  let title = base;
+  for (let number = 2; takenList.includes(title); number += 1) {
+    title = `${base} ${number}`;
+  }
+  return title;
+}
+
+// Give me the avatar a scene added after `scene` starts with: the same small circle in the same corner when `scene` has one, else none.
+// A large face is the opening's: it is not carried over.
+export function carryAvatar(scene) {
+  const avatar = scene && scene.avatar;
+  if (avatar && avatar.shape === "circle" && avatar.size !== "large") {
+    return {shape: "circle", corner: avatar.corner || "top-right", size: avatar.size || "small"};
+  }
+  return {shape: "none", corner: "top-right", size: "small"};
+}
+
+// Give me the scene drawn with another tool: the tool's example data and actions, the scene's words and moods kept. A scene still
+// named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given).
+export function changeSceneTemplate(scene, entry, resolution, project = null) {
+  const eventsByBeat = groupExampleEvents(entry);
+  const lastSpokenBeatCount = scene.beats.findLastIndex((beat) => beat.words.trim() !== "") + 1;   // an old empty beat past the new tool's beats is dropped
+  const beatCount = Math.max(lastSpokenBeatCount, eventsByBeat.length);
+  const beats = [];
+  for (let index = 0; index < beatCount; index += 1) {
+    const oldBeat = scene.beats[index] || {words: "", mood: "calm"};
+    beats.push({words: oldBeat.words, mood: oldBeat.mood, events: deepCopy(eventsByBeat[index] || [])});
+  }
+  const title = scene.titleIsDefault
+    ? makeDefaultSceneTitle(entry, project ? project.scenes.filter((other) => other.id !== scene.id) : [])
+    : scene.title;
+  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), beats};
+}
+
+// Add a scene after the one at `afterIndex`; give me the project and the new scene's place. The scene is named by its tool, takes the
+// small avatar circle of the scene before it, and holds the tool's example.
+export function addScene(project, entry, afterIndex) {
+  const title = makeDefaultSceneTitle(entry, project.scenes);
+  const scene = {...buildSceneFromTemplate(entry, makeSceneId(project), title, project.resolution), titleIsDefault: true,
+                 avatar: carryAvatar(project.scenes[afterIndex])};
+  const scenes = [...project.scenes];
+  scenes.splice(afterIndex + 1, 0, scene);
+  return {project: {...project, scenes}, index: afterIndex + 1};
+}
+
+// Add a copy of the scene at `index` right after it; give me the project and the copy's place.
+export function duplicateScene(project, index) {
+  const copy = {...deepCopy(project.scenes[index]), id: makeSceneId(project)};
+  const scenes = [...project.scenes];
+  scenes.splice(index + 1, 0, copy);
+  return {project: {...project, scenes}, index: index + 1};
+}
+
+// Remove the scene at `index`; the last scene stays, a video needs one. Give me the project and the place to select.
+export function deleteScene(project, index) {
+  if (project.scenes.length === 1) {
+    return {project, index: 0};
+  }
+  const scenes = project.scenes.filter((_, place) => place !== index);
+  return {project: {...project, scenes}, index: Math.min(index, scenes.length - 1)};
+}
+
+// Move the scene at `index` one place up (-1) or down (+1); give me the project and the scene's new place.
+export function moveScene(project, index, direction) {
+  const target = index + direction;
+  if (target < 0 || target >= project.scenes.length) {
+    return {project, index};
+  }
+  const scenes = [...project.scenes];
+  [scenes[index], scenes[target]] = [scenes[target], scenes[index]];
+  return {project: {...project, scenes}, index: target};
+}
+
+export const MAX_UNDO_STEPS = 30;        // how many deletes, tool changes and removes the page keeps to take back; the owner asked for at least the last one
+
+// Give me the undo steps with `step` added last; only the newest MAX_UNDO_STEPS stay.
+export function addUndoStep(stepList, step) {
+  return [...stepList, step].slice(-MAX_UNDO_STEPS);
+}
+
+// Is the key pressed in a box where Ctrl+Z takes back the typing: a text box, a text area, a choice list, editable text?
+export function isTypingIn(target) {
+  if (!target) {
+    return false;
+  }
+  const tag = String(target.tagName || "").toUpperCase();
+  const isButtonLike = ["checkbox", "radio", "button", "submit", "range"].includes(String(target.type || "").toLowerCase());
+  return Boolean(target.isContentEditable) || tag === "TEXTAREA" || tag === "SELECT" || (tag === "INPUT" && !isButtonLike);
+}
+
+// Is the project after a change the same as before it? A button that finds nothing to change gives back what it got.
+export function isSameProject(before, after) {
+  return JSON.stringify(before) === JSON.stringify(after);
+}
+
+export function replaceScene(project, index, scene) {
+  const scenes = [...project.scenes];
+  scenes[index] = scene;
+  return {...project, scenes};
+}
+
+export function addBeat(scene) {
+  return {...scene, beats: [...scene.beats, {words: "", mood: "calm", events: []}]};
+}
+
+export function removeBeat(scene, beatIndex) {
+  if (scene.beats.length === 1) {
+    return scene;
+  }
+  return {...scene, beats: scene.beats.filter((_, place) => place !== beatIndex)};
+}
+
+export function replaceBeat(scene, beatIndex, beat) {
+  const beats = [...scene.beats];
+  beats[beatIndex] = beat;
+  return {...scene, beats};
+}
+
+// Give me the scene with the model's draft sentences put into its beats, one each; a sentence whose beat is gone (the
+// owner removed it after the draft was written) is left out, so no beat appears with no mood and no actions.
+export function applyDraftWords(scene, draft) {
+  return {...scene, beats: scene.beats.map((beat, index) => (index < draft.length ? {...beat, words: draft[index]} : beat))};
+}
+
+const PLAIN_ID_PATH =/^[A-Za-z_]\w*(\[\]|\{\})?(\.{1,2}[A-Za-z_]\w*(\[\]|\{\})?)*$/;
+
+// Is the id path one this page can read from the data? The tools' contracts also describe some ids in words ("stop
+// numbers, 1 to the number of stops"), which no data holds.
+export function isReadableIdPath(idPath) {
+  const path = idPath.split(":")[0];
+  const [pairPath, ...pairRest] = path.split("->");
+  if (pairRest.length > 0) {
+    return pairRest.length === 1 && PLAIN_ID_PATH.test(pairPath) && /^[A-Za-z_]\w*$/.test(pairRest[0]);
+  }
+  return PLAIN_ID_PATH.test(path.split("|")[0]) && (path.split("|").length < 2 || /^[A-Za-z_]\w*$/.test(path.split("|")[1]));
+}
+
+// Give me the ids an id path names in a scene's data: "slices[].id" gives every slice's id, "edges[].from->to" every
+// edge as "from->to", "exchanges[].id.request|response" each id with ".request" and ".response", "cells[].id:chart|plot"
+// the cells' ids (a later step is named `<id>:2`), "root..id" every id below the root at any depth and "quadrants{}"
+// the names of an object's entries.
+export function collectIds(data, idPath) {
+  const path = idPath.split(":")[0];
+  if (path.includes("->")) {
+    const [parentPath, ends] = [path.slice(0, path.lastIndexOf(".")), path.slice(path.lastIndexOf(".") + 1)];
+    const [fromKey, toKey] = ends.split("->");
+    return collectValues(data, parentPath).map((edge) => `${edge[fromKey]}->${edge[toKey]}`);
+  }
+  if (path.includes("|")) {
+    const cut = path.lastIndexOf(".");
+    const suffixList = path.slice(cut + 1).split("|");
+    return collectIds(data, path.slice(0, cut)).flatMap((id) => suffixList.map((suffix) => `${id}.${suffix}`));
+  }
+  return collectValues(data, path).filter((value) => typeof value === "string" || typeof value === "number");
+}
+
+// Give me the values at a path of the data: "a[].b" every b of every entry of the list a.
+function collectValues(data, path) {
+  if (path.includes("..")) {
+    const [startPath, key] = path.split("..");
+    const found = [];
+    const walk = (value) => {
+      if (value && typeof value === "object") {
+        if (Array.isArray(value)) {
+          value.forEach(walk);
+        } else {
+          Object.entries(value).forEach(([name, child]) => (name === key ? found.push(child) : walk(child)));
+        }
+      }
+    };
+    walk(collectValues(data, startPath)[0]);
+    return found;
+  }
+  let valueList = [data];
+  for (const part of path.split(".")) {
+    if (part.endsWith("{}")) {
+      valueList = valueList.flatMap((value) => {
+        const child = value && typeof value === "object" ? value[part.slice(0, -2)] : undefined;
+        return child && typeof child === "object" ? Object.keys(child) : [];
+      });
+      continue;
+    }
+    const isList = part.endsWith("[]");
+    const key = isList ? part.slice(0, -2) : part;
+    const nextList = [];
+    for (const value of valueList) {
+      const child = value && typeof value === "object" ? value[key] : undefined;
+      if (child === undefined) {
+        continue;
+      }
+      if (isList && Array.isArray(child)) {
+        nextList.push(...child);
+      } else if (!isList) {
+        nextList.push(child);
+      }
+    }
+    valueList = nextList;
+  }
+  return valueList;
+}
+
+// Give me the targets a typed line holds: a number stays a number, `null` stays null, anything else stays text.
+export function parseTargetText(text) {
+  return text.split(",").map((part) => part.trim()).filter(Boolean).map((part) => {
+    if (part === "null") {
+      return null;
+    }
+    return /^-?\d+(\.\d+)?$/.test(part) ? Number(part) : part;
+  });
+}
+
+// Give me the targets as the typed line shows them, a null as the word null.
+export function formatTargetText(value) {
+  return (value || []).map((part) => (part === null ? "null" : String(part))).join(", ");
+}
+
+// Give me every id the scene's data holds that an action can name, each with the kind of thing it names.
+export function collectSceneTargets(entry, data) {
+  const targetList = [];
+  for (const [kind, idPath] of Object.entries(entry.ids || {})) {
+    if (!isReadableIdPath(idPath)) {
+      continue;
+    }
+    for (const id of collectIds(data, idPath)) {
+      targetList.push({id: String(id), kind});
+    }
+  }
+  return targetList;
+}
+
+// Give me `base` when no id in the list uses it, else `base2`, `base3`, and so on.
+export function makeFreeId(usedIdList, base) {
+  const usedSet = new Set(usedIdList.map(String));
+  if (!usedSet.has(base)) {
+    return base;
+  }
+  let number = 2;
+  while (usedSet.has(`${base}${number}`)) {
+    number += 1;
+  }
+  return `${base}${number}`;
+}
+
+// Give me the scene's events with `change` applied to each target of every event `isAffected` accepts (every event when
+// it is left out); an event left with no target is dropped, one that named none stays.
+export function changeEventTargets(scene, change, isAffected = () => true) {
+  const beatList = scene.beats.map((beat) => {
+    const eventList = [];
+    for (const event of beat.events || []) {
+      if (!Array.isArray(event.targets) || !isAffected(event)) {
+        eventList.push(event);
+        continue;
+      }
+      const targetList = event.targets.map(change).filter((target) => target !== undefined);
+      if (targetList.length > 0 || event.targets.length === 0) {
+        eventList.push({...event, targets: targetList});
+      }
+    }
+    return {...beat, events: eventList};
+  });
+  return {...scene, beats: beatList};
+}
+
+// What a tool's form reads from the tool's contract: the actions of the card's kind, the list ids a rename must follow,
+// what an action's targets text asks for, and a field's help.
+
+const KIND_IN_TEXT = /^(\w+):/;                // a contract writes `quote: the author appears` for an action of the quote kind
+const LIST_ID_PATH = /^(\w+)\[\]\.(\w+)$/;     // `phrases[].id`: the `id` of every item of the list `phrases`
+const PLAIN_LIST_PATH = /^(\w+)\[\]$/;         // `branches[]`: every value of the list `branches`, a list of plain texts
+
+// Give me {listKey, idKey} for an id path that names the ids of a list's items: `phrases[].id` has the key `id`, `branches[]` (a list
+// of plain values, each its own id) has none (`idKey` is null); null for any other path.
+function readListIdPath(idPath) {
+  const keyed = LIST_ID_PATH.exec(String(idPath));
+  if (keyed) {
+    return {listKey: keyed[1], idKey: keyed[2]};
+  }
+  const plain = PLAIN_LIST_PATH.exec(String(idPath));
+  return plain ? {listKey: plain[1], idKey: null} : null;
+}
+
+// Give me the id an item of such a list holds: the item itself for a plain list, the value of its key for a record, nothing for any
+// other item (a missing value, a pair).
+function readItemId(item, idKey) {
+  if (idKey === null) {
+    return item;
+  }
+  return isPlainRecord(item) ? item[idKey] : undefined;
+}
+
+// Does some box of the schema, at any depth, choose from the list at `idPath`?
+function isChosenFrom(schema, idPath) {
+  if (Array.isArray(schema)) {
+    return schema.some((part) => isChosenFrom(part, idPath));
+  }
+  if (!isPlainRecord(schema)) {
+    return false;
+  }
+  return readChoicePaths(schema).includes(idPath) || Object.values(schema).some((part) => isChosenFrom(part, idPath));
+}
+
+// Does the content hold what an action's `needs_data` asks for? A text names a part the content must hold (the hash table's `resize`);
+// a record names parts that must have one value (the layer stack's `send` needs `{"pair": true}`: two stacks). With no content yet, or
+// no such key, it does.
+function isNeededDataHeld(needed, data) {
+  if (data === undefined) {
+    return true;
+  }
+  if (typeof needed === "string") {
+    return (data || {})[needed] !== undefined;
+  }
+  return !isPlainRecord(needed) || Object.entries(needed).every(([key, value]) => (data || {})[key] === value);
+}
+
+// Give me the names of the actions the tool offers for its content: an action whose `needs_data` names a part of the content (the hash
+// table's `resize`) or a value of one (the layer stack's `send`, only for two stacks) only while the content holds it; and, with a
+// `kind` in the content (or the field the content's `kind_field` names: a funnel's `shape`) whose values the contract's action texts
+// name (`quote:`) or whose own `for_kinds` list names (`["stack"]`), the actions of that kind and the ones that name no kind; otherwise
+// every action. With no content yet, every action.
+export function listOfferedActions(entry, data) {
+  const nameList = Object.keys(entry.actions || {}).filter((name) => isNeededDataHeld(entry.actions[name].needs_data, data));
+  const kindKey = (entry.dataSchema || {}).kind_field || "kind";
+  const kindList = (((entry.dataSchema || {}).properties || {})[kindKey] || {}).enum || [];
+  const chosenKind = (data || {})[kindKey];
+  if (!kindList.includes(chosenKind)) {
+    return nameList;
+  }
+  return nameList.filter((name) => {
+    const forKindList = entry.actions[name].for_kinds;
+    if (Array.isArray(forKindList) && !forKindList.includes(chosenKind)) {
+      return false;
+    }
+    const named = KIND_IN_TEXT.exec(String(entry.actions[name].does || ""));
+    return !named || !kindList.includes(named[1]) || named[1] === chosenKind;
+  });
+}
+
+// Give me the scene without the events whose action its content's kind does not offer.
+export function dropUnofferedEvents(entry, scene) {
+  const offeredSet = new Set(listOfferedActions(entry, scene.data));
+  const isUnoffered = (event) => Object.hasOwn(entry.actions || {}, event.action) && !offeredSet.has(event.action);
+  if (!scene.beats.some((beat) => (beat.events || []).some(isUnoffered))) {
+    return scene;
+  }
+  return {...scene, beats: scene.beats.map((beat) => ({...beat, events: (beat.events || []).filter((event) => !isUnoffered(event))}))};
+}
+
+// Does some action's choice of cells (`target_cells`) take its rows or its columns from the list at `idPath`?
+function isChosenByCells(entry, idPath) {
+  return Object.keys(entry.actions || {}).some((name) => {
+    const cells = findTargetCells(entry, name);
+    return cells !== null && (cells.rows === idPath || cells.columns === idPath);
+  });
+}
+
+// Give me the {oldId, newId, idPath} of the one id that differs between the old and the new data when the tool names its ids by a path
+// through lists inside lists (`frames[].slots[].id`) or at any depth below a part (`centre..id`): the ids read from the same path
+// are the same number, exactly one differs and neither the old id nor the new one is held twice; else null. A path that names ids by
+// their ends (`a->b`), their steps (`:`), their suffixes (`|`) or the names of an object's entries (`{}`) names no id typed in a box.
+function findRenamedNestedId(idPath, oldData, newData) {
+  if (!isReadableIdPath(idPath) || /->|\||:|\{\}/.test(idPath)) {
+    return null;
+  }
+  const oldList = collectIds(oldData, idPath);
+  const newList = collectIds(newData, idPath);
+  const changedList = oldList.map((_, place) => place).filter((place) => oldList[place] !== newList[place]);
+  if (oldList.length !== newList.length || changedList.length !== 1) {
+    return null;
+  }
+  const oldId = oldList[changedList[0]];
+  const newId = newList[changedList[0]];
+  const isOnceHeld = typeof oldId === "string" && typeof newId === "string"
+    && oldList.filter((id) => id === oldId).length === 1 && newList.filter((id) => id === newId).length === 1;
+  return isOnceHeld ? {oldId, newId, idPath} : null;
+}
+
+// Is the value one an id can be: a text, or a number (a period named 2020)?
+function isIdValue(value) {
+  return typeof value === "string" || typeof value === "number";
+}
+
+// Does the box that holds the ids of a list's items take a number as well as a text (a period's name: 2000 or "Start")? Only then is a number an id.
+function isNumberIdBox(entry, named) {
+  const field = ((((entry.dataSchema || {}).properties || {})[named.listKey] || {}).items || {}).properties?.[named.idKey];
+  return isPlainRecord(field) && [field.type].flat().includes("number");
+}
+
+// Give me the {oldId, newId} of the one list item whose id differs between the old and the new data, when the tool
+// names its ids as `list[].id` (or `list[]` for a list of plain values, only when some box chooses from that list: a list nothing
+// chooses from, the hosts' cast, names no id of the content), no other item changed, no other item held the old id and none holds
+// the new one; else null.
+function findRenamedId(entry, oldData, newData) {
+  for (const idPath of Object.values(entry.ids || {})) {
+    const named = readListIdPath(idPath);
+    if (!named) {
+      const renamedInside = findRenamedNestedId(idPath, oldData, newData);
+      if (renamedInside) {
+        return renamedInside;
+      }
+      continue;
+    }
+    if (named.idKey === null && !isChosenFrom(entry.dataSchema, idPath) && !isChosenByCells(entry, idPath)) {
+      continue;
+    }
+    const {listKey, idKey} = named;
+    const oldList = (oldData || {})[listKey];
+    const newList = (newData || {})[listKey];
+    if (!Array.isArray(oldList) || !Array.isArray(newList) || oldList.length !== newList.length) {
+      continue;
+    }
+    const idOf = (item) => readItemId(item, idKey);
+    const changedList = oldList.map((_, place) => place).filter((place) => idOf(oldList[place]) !== idOf(newList[place]));
+    if (changedList.length !== 1) {
+      continue;
+    }
+    const oldId = idOf(oldList[changedList[0]]);
+    const newId = idOf(newList[changedList[0]]);
+    const isId = (id) => typeof id === "string" || (typeof id === "number" && isNumberIdBox(entry, named));
+    const isOnceHeld = isId(oldId) && isId(newId)
+      && oldList.filter((item) => idOf(item) === oldId).length === 1 && newList.filter((item) => idOf(item) === newId).length === 1;
+    if (isOnceHeld) {
+      return {oldId, newId, idPath};
+    }
+  }
+  return null;
+}
+
+// Give me the data with the renamed id put in every box that is a choice from the renamed list (a box whose `choose_from` is
+// the list's id path: an arrow's ends, a line's speaker, a task's waits), found at any depth by the schema.
+function followRenamedChoice(schema, value, renamed) {
+  if (!schema) {
+    return value;
+  }
+  if (Array.isArray(value) && isPlainRecord(schema.items)) {            // a list of choices (a move's objects), or a list of boxes
+    return value.map((item) => followRenamedChoice(schema.items, item, renamed));
+  }
+  if (readChoicePaths(schema).includes(renamed.idPath)) {
+    return isIdValue(value) && String(value) === String(renamed.oldId) ? renamed.newId : value;
+  }
+  if (schema.keys_from === renamed.idPath && isPlainRecord(value)) {     // a map whose keys are the list's ids (a period's values): the renamed id's number keeps its place
+    const [oldKey, newKey] = [String(renamed.oldId), String(renamed.newId)];
+    return Object.hasOwn(value, oldKey) && !Object.hasOwn(value, newKey)
+      ? Object.fromEntries(Object.entries(value).map(([key, number]) => [key === oldKey ? newKey : key, number])) : value;
+  }
+  if (schema.type === "object" && isPlainRecord(value)) {
+    const followed = {...value};
+    for (const [key, child] of Object.entries(schema.properties || {})) {
+      if (followed[key] !== undefined) {
+        followed[key] = followRenamedChoice(child, followed[key], renamed);
+      }
+    }
+    return followed;
+  }
+  return value;
+}
+
+function isPlainRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// Give me the name of an arrow's parts with the renamed id put in its ends: "start->check" renamed check to decide is
+// "start->decide". A tool names its arrows so when an id path is `list[].from->to` and both ends are choices from the renamed
+// list; any other target is left as it is.
+function findArrowRenamer(entry, renamed) {
+  const pairPath = Object.values(entry.ids || {}).map((path) => /^(\w+)\[\]\.(\w+)->(\w+)$/.exec(path)).find(Boolean);
+  const endSchemaList = pairPath ? [pairPath[2], pairPath[3]].map((key) => ((((entry.dataSchema || {}).properties || {})[pairPath[1]] || {}).items || {}).properties?.[key]) : [];
+  if (endSchemaList.length === 0 || !endSchemaList.every((end) => end && readChoicePaths(end).includes(renamed.idPath))) {
+    return (target) => target;
+  }
+  return (target) => {
+    const parts = typeof target === "string" ? target.split("->") : [];
+    return parts.length === 2 ? parts.map((part) => (part === String(renamed.oldId) ? renamed.newId : part)).join("->") : target;
+  };
+}
+
+// Give me the function that puts the renamed id in a card's name ("order.request" renamed order to buy is "buy.request"): a tool names its
+// cards so when an id path is the renamed list's id path and a dot and the suffixes (`exchanges[].id.request|response`); any other target,
+// another exchange's card or another suffix included, is left as it is.
+function findSuffixRenamer(entry, renamed) {
+  const suffixList = Object.values(entry.ids || {}).filter((path) => path.includes("|") && path.slice(0, path.lastIndexOf(".")) === renamed.idPath)
+    .flatMap((path) => path.slice(path.lastIndexOf(".") + 1).split("|"));
+  return (target) => {
+    const suffix = suffixList.find((word) => target === `${renamed.oldId}.${word}`);
+    return suffix === undefined ? target : `${renamed.newId}.${suffix}`;
+  };
+}
+
+// Does some box of the schema, at any depth, hold a map whose keys follow a list (`keys_from`)?
+function holdsMapKeys(schema) {
+  if (Array.isArray(schema)) {
+    return schema.some(holdsMapKeys);
+  }
+  return isPlainRecord(schema) && (typeof schema.keys_from === "string" || Object.values(schema).some(holdsMapKeys));
+}
+
+// Give me the map at a box that follows a list (`keys_from: "items[].id"`): one number for each id the list holds now, in the list's order, a
+// number already there kept and a new id given 0; an id the list no longer holds loses its number. A list the content does not hold (not
+// yet) leaves the map as it is.
+function fitMapOf(schema, map, root) {
+  const named = readListIdPath(schema.keys_from);
+  const list = named ? (root || {})[named.listKey] : undefined;
+  if (!Array.isArray(list)) {
+    return map;
+  }
+  const idList = list.map((item) => readItemId(item, named.idKey)).filter(isIdValue).map(String);
+  return Object.fromEntries(idList.map((id) => [id, Object.hasOwn(map, id) ? map[id] : 0]));
+}
+
+function fitMapKeysAt(schema, value, root) {
+  if (!isPlainRecord(schema)) {
+    return value;
+  }
+  if (Array.isArray(value) && isPlainRecord(schema.items)) {
+    return value.map((item) => fitMapKeysAt(schema.items, item, root));
+  }
+  if (!isPlainRecord(value) || schema.type !== "object") {
+    return value;
+  }
+  if (typeof schema.keys_from === "string") {
+    return fitMapOf(schema, value, root);
+  }
+  const fitted = {...value};
+  for (const [key, child] of Object.entries(schema.properties || {})) {
+    if (fitted[key] !== undefined) {
+      fitted[key] = fitMapKeysAt(child, fitted[key], root);
+    }
+  }
+  return fitted;
+}
+
+// Give me the content with every map that follows a list (`keys_from`: a racing period's values, one number for each thing that races) fitted to
+// that list: a new thing has a 0 in each period, a removed one loses its numbers. A schema with no such map gives the content back as it is.
+export function fitMapKeys(schema, data) {
+  return holdsMapKeys(schema) ? fitMapKeysAt(schema, data, data) : data;
+}
+
+// Give me the content after a list that another list copies (`copies_into: "resize.entries"`: the keys of a hash table, copied into the
+// table it grows to) was changed: a key the list gained is added to the other list, in the same bucket or the last one the other table
+// has, a key it lost is removed from it, and one key renamed is renamed there too, so the grown table never lacks a key the table has.
+// A content whose copying list was not changed, or whose other list is not there (a table that does not grow), is given back as it is.
+function followCopiedLists(schema, oldData, newData) {
+  if (!isPlainRecord(schema) || !isPlainRecord(oldData) || !isPlainRecord(newData)) {
+    return newData;
+  }
+  let followed = newData;
+  for (const [key, field] of Object.entries(schema.properties || {})) {
+    const [containerKey, listKey] = typeof field.copies_into === "string" ? field.copies_into.split(".") : [];
+    const container = containerKey === undefined ? undefined : followed[containerKey];
+    if (!Array.isArray(oldData[key]) || !Array.isArray(followed[key]) || !isPlainRecord(container) || !Array.isArray(container[listKey])) {
+      continue;
+    }
+    const keyOf = (pair) => String(Array.isArray(pair) ? pair[0] : pair);
+    const oldKeyList = oldData[key].map(keyOf);
+    const newKeyList = followed[key].map(keyOf);
+    const lostList = oldKeyList.filter((name) => !newKeyList.includes(name));
+    const gainedList = followed[key].filter((pair) => !oldKeyList.includes(keyOf(pair)));
+    if (lostList.length === 0 && gainedList.length === 0) {
+      continue;
+    }
+    const isRename = lostList.length === 1 && gainedList.length === 1;
+    const lastBucket = typeof container.buckets === "number" ? container.buckets - 1 : undefined;
+    let copy = container[listKey];
+    if (isRename) {
+      copy = copy.map((pair) => (keyOf(pair) === lostList[0] ? [gainedList[0][0], ...pair.slice(1)] : pair));
+    } else {
+      copy = copy.filter((pair) => !lostList.includes(keyOf(pair)));
+    }
+    for (const pair of gainedList) {
+      if (!copy.some((held) => keyOf(held) === keyOf(pair))) {
+        const bucket = Array.isArray(pair) && typeof pair[1] === "number" ? Math.min(pair[1], lastBucket ?? pair[1]) : 0;
+        copy = [...copy, [pair[0], bucket]];
+      }
+    }
+    followed = {...followed, [containerKey]: {...container, [listKey]: copy}};
+  }
+  return followed;
+}
+
+// Give me the scene with its content changed to `data`: a list item whose id was renamed is renamed in every box that is a
+// choice from its list and in every action that names it (an arrow by its ends and a card by its suffix too), the maps that follow a list
+// follow its change, and an action the new kind of content lacks is dropped.
+export function changeSceneContent(entry, scene, changedData) {
+  const data = followCopiedLists(entry.dataSchema, scene.data, changedData);
+  const renamed = findRenamedId(entry, scene.data, data);
+  if (!renamed) {
+    return dropUnofferedEvents(entry, {...scene, data: fitMapKeys(entry.dataSchema, data)});
+  }
+  const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};
+  const renameArrow = findArrowRenamer(entry, renamed);
+  const renameCard = findSuffixRenamer(entry, renamed);
+  const renamedTargets = changeEventTargets(changed, (target) => (String(target) === String(renamed.oldId) ? renamed.newId : renameCard(renameArrow(target))));
+  const isCellAction = (event) => {
+    const cells = findTargetCells(entry, event.action);
+    return cells !== null && (cells.rows === renamed.idPath || cells.columns === renamed.idPath);
+  };
+  const followed = changeEventTargets(renamedTargets, (target) => renameCellPart(entry, renamed, target), isCellAction);
+  return dropUnofferedEvents(entry, followed);
+}
+
+// Give me a cell's target ("South|Jul") with the renamed row or column put in it: the target's part that stands where the renamed
+// list's ids stand (the first part for the rows, the second for the columns). Any other target is left as it is.
+function renameCellPart(entry, renamed, target) {
+  const cells = Object.keys(entry.actions || {}).map((name) => findTargetCells(entry, name))
+    .find((rule) => rule !== null && (rule.rows === renamed.idPath || rule.columns === renamed.idPath));
+  const partList = typeof target === "string" && cells ? target.split(cells.join) : [];
+  const place = cells && cells.rows === renamed.idPath ? 0 : 1;
+  if (partList.length !== 2 || partList[place] !== renamed.oldId) {
+    return target;
+  }
+  partList[place] = renamed.newId;
+  return partList.join(cells.join);
+}
+
+const LAST_LIST_ID_PATH = /^(?:\w+\[\]\.)*(\w+)\[\]\.id$/;     // `phrases[].id`, or `frames[].slots[].id`: the `id` of every item of the last list
+const DEEP_ID_PATH = /^(\w+)\.\.id$/;                          // `centre..id`: the `id` of every part below `centre`, at any depth
+
+// Give me the keys of the lists, at any depth of a schema, whose items need an `id` of their own.
+function listKeysOfListsWithIds(schema) {
+  if (!isPlainRecord(schema)) {
+    return [];
+  }
+  const isListWithIds = (child) => isPlainRecord(child) && child.type === "array" && isPlainRecord(child.items)
+    && Array.isArray(child.items.required) && child.items.required.includes("id");
+  const ownKeyList = Object.entries(schema.properties || {}).filter(([, child]) => isListWithIds(child)).map(([key]) => key);
+  return [...ownKeyList, ...[schema.items, ...Object.values(schema.properties || {})].flatMap(listKeysOfListsWithIds)];
+}
+
+// Give me the word the contract uses for what each list of the content holds, by the list's key: {phrases: "phrase"}. A list inside
+// a list (`frames[].slots[].id` names the `slots`) and every list below a part (`centre..id`: the branches) is named too.
+export function listIdWordByList(entry) {
+  const wordDict = {};
+  for (const [kind, idPath] of Object.entries(entry.ids || {})) {
+    const named = LAST_LIST_ID_PATH.exec(idPath);
+    if (named) {
+      wordDict[named[1]] = kind;
+    }
+    const deep = DEEP_ID_PATH.exec(idPath);
+    if (deep) {
+      listKeysOfListsWithIds((((entry.dataSchema || {}).properties) || {})[deep[1]]).forEach((key) => { wordDict[key] = kind; });
+    }
+  }
+  return wordDict;
+}
+
+// Give me the word a list's new item's id starts from when the contract names none for its list: the list's key without its plural
+// ("pendulums" gives "pendulum", "children" "child").
+export function sayIdWordOfKey(key) {
+  const word = String(key ?? "item");
+  if (word === "children") {
+    return "child";
+  }
+  if (/ies$/.test(word)) {
+    return `${word.slice(0, -3)}y`;
+  }
+  return /[^s]s$/.test(word) ? word.slice(0, -1) : word;
+}
+
+// Add to `knownIds` every value of an `id` field found anywhere in the data, however deep (a memory frame's slot).
+export function collectIdFields(value, knownIds) {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectIdFields(item, knownIds));
+  } else if (value && typeof value === "object") {
+    Object.entries(value).forEach(([name, child]) => {
+      if (name === "id" && (typeof child === "string" || typeof child === "number")) {
+        knownIds.add(String(child));
+      } else {
+        collectIdFields(child, knownIds);
+      }
+    });
+  }
+}
+
+// Give me what an action's targets text asks for: "none" (it takes no target), "optional" (a target or none, and none
+// means all), "values" (a typed list of numbers and words), or "required" (at least one id).
+export function describeTargetNeed(targetsText) {
+  const text = String(targetsText || "").trim();
+  if (/^none\b/.test(text)) {
+    return "none";
+  }
+  if (text.startsWith("[")) {
+    return "values";
+  }
+  return /^anything\b/.test(text) || /\bor none\b/.test(text) ? "optional" : "required";
+}
+
+// Give me a new event of an action: an action that needs a target (one that takes ids, or numbers the content counts:
+// `isNumbered`) starts with the first one the tool offers for it.
+export function buildNewAction(actionName, targetsText, offeredIdList, isNumbered = false) {
+  const needsTarget = describeTargetNeed(targetsText) === "required" || isNumbered;
+  return {action: actionName, targets: needsTarget && offeredIdList.length > 0 ? [offeredIdList[0]] : []};
+}
+
+// Give me the event changed to another action: the targets the new action offers stay, the others go; an action that
+// takes none holds none, and typed values, or an action with no ids to pick from, keep what was typed.
+export function changeEventAction(event, actionName, targetsText, offeredIdList) {
+  const need = describeTargetNeed(targetsText);
+  if (!Array.isArray(event.targets)) {
+    return {...event, action: actionName};
+  }
+  if (need === "none") {
+    return {...event, action: actionName, targets: []};
+  }
+  if (need === "values" || offeredIdList.length === 0) {
+    return {...event, action: actionName};
+  }
+  const offeredSet = new Set(offeredIdList.map(String));
+  return {...event, action: actionName, targets: event.targets.filter((target) => offeredSet.has(String(target)))};
+}
+
+// Give me the targets the contract names for an action as the only ones it takes (the chapter's `card` and `subtitle`).
+export function listFixedTargets(entry, actionName) {
+  const action = (entry.actions || {})[actionName];
+  return action && Array.isArray(action.fixed_targets) ? action.fixed_targets : [];
+}
+
+// Give me the contract's `target_numbers` of an action when it holds for the scene's content, else null. The key is
+// `{list: "stops", from: 1}` (one number for each item of a list) or `{chars_of: "bits", from: 0}` (one for each character
+// of a text); its own `shown_for` (`{"kind": ["array"]}`) limits it to the kinds of content whose count stays as written
+// (the cells of a stack change with each push and pop, so a stack has no numbers to count).
+export function findTargetNumberRule(entry, actionName, data) {
+  const rule = ((entry.actions || {})[actionName] || {}).target_numbers;
+  return rule && isShownForRecord(rule, entry.dataSchema || {}, data) ? rule : null;
+}
+
+// Give me the numbers a contract's `target_numbers` names for an action, counted from the scene's content: the stops 1 to 4
+// of an agenda, the bits 0 to 7 of a row, the cells 0 to 5 of an array, the buckets 0 to 3 of a table (`count_of`: the number the
+// content holds at a path, or the largest of several paths: a table's buckets, and the buckets it has after it grows). A rule with
+// `changed_by` (`{"insert": 1, "remove": -1}`: the linked list's nodes) counts what the list holds at that moment: the events played
+// before it (`priorEvents`, in play order) that grow or shrink it are counted. None when the action has no such key.
+export function listTargetNumbers(entry, actionName, data, priorEvents = []) {
+  const rule = findTargetNumberRule(entry, actionName, data);
+  if (!rule) {
+    return [];
+  }
+  if (rule.count_of !== undefined) {
+    const countList = [rule.count_of].flat().map((path) => readDataNumber(data, path)).filter((count) => count !== undefined);
+    return Array.from({length: countList.length > 0 ? Math.max(...countList) : 0}, (_, place) => rule.from + place);
+  }
+  return Array.from({length: countListAtMoment(rule, data, priorEvents)}, (_, place) => rule.from + place);
+}
+
+// Give me how many items a rule's list (`list`) or text (`chars_of`) of the content holds at the moment after `priorEvents`: its length,
+// plus the change each earlier event of an action the rule's `changed_by` names brings (an insert adds one, a remove takes one), never
+// below none.
+function countListAtMoment(rule, data, priorEvents) {
+  const source = (data || {})[rule.list ?? rule.chars_of];
+  let count = Array.isArray(source) || typeof source === "string" ? source.length : 0;
+  for (const event of priorEvents) {
+    const change = isPlainRecord(rule.changed_by) ? rule.changed_by[event.action] : undefined;
+    if (typeof change === "number") {
+      count = Math.max(0, count + change);
+    }
+  }
+  return count;
+}
+
+// Give me what the page needs to know of an action's targets: what they need (`need`), the words shown under the typed box
+// (`hint`: the contract's own `targets` words, or its `target_hint` where those are written for the models), how many it takes
+// (`maxTargets`, from the contract's `max_targets`), whether `anything` is all it says (the page then reads no particular
+// target), whether at least one is needed (an action that takes ids, or numbers) and whether the order of the targets is the order
+// the page plays them in (`ordered_targets`: a packet's links), so the buttons show it.
+export function describeTargetRule(entry, actionName, data) {
+  const action = (entry.actions || {})[actionName] || {};
+  const words = String(action.targets || "").trim();
+  const need = describeTargetNeed(words);
+  const startId = findPathStartId(entry, actionName, data);
+  return {need, hint: typeof action.target_hint === "string" ? action.target_hint : words, maxTargets: action.max_targets,
+          isOrdered: action.ordered_targets === true, ...(action.min_targets === undefined ? {} : {minTargets: action.min_targets}),
+          ...(startId === undefined ? {} : {startId}),
+          isAnything: /^anything\b/.test(words),
+          isOfIds: action.target_ids !== undefined || listTargetSlots(entry, actionName, data).length > 0,
+          isRequired: need === "required" || findTargetNumberRule(entry, actionName, data) !== null};
+}
+
+// Give me the steps of a path an action plays that no flow of the content follows, as [{fromId, toId, fromLabel, toLabel}]: the action's
+// `path_through` (`{list: "links", from: "from", to: "to"}`) names the list whose flows join the boxes, and each two targets next to each other
+// are a step that needs a flow from the first to the second (the way back is no flow). A tree names its top node instead (`{tree: "root",
+// children: "children", id: "id"}`): each step needs the second node to be a child of the first. Labels are the words the form shows the
+// boxes by. An action with no such key has no path to break.
+export function listBrokenPathSteps(entry, actionName, data, targets) {
+  const rule = ((entry.actions || {})[actionName] || {}).path_through;
+  if (!isPlainRecord(rule) || !Array.isArray(targets)) {
+    return [];
+  }
+  const flowSet = new Set();
+  if (typeof rule.tree === "string") {
+    const addBranches = (node) => {
+      for (const child of (isPlainRecord(node) && Array.isArray(node[rule.children]) ? node[rule.children] : []).filter(isPlainRecord)) {
+        flowSet.add(`${node[rule.id]}>${child[rule.id]}`);
+        addBranches(child);
+      }
+    };
+    addBranches((data || {})[rule.tree]);
+  } else {
+    ((data || {})[rule.list] || []).filter(isPlainRecord).forEach((flow) => flowSet.add(`${flow[rule.from]}>${flow[rule.to]}`));
+  }
+  const labelOf = (id) => collectTargetChoices(entry, data).find((choice) => choice.id === id)?.label ?? id;
+  const idList = targets.map(String);
+  return idList.slice(1).map((toId, place) => ({fromId: idList[place], toId})).filter((step) => !flowSet.has(`${step.fromId}>${step.toId}`))
+    .map((step) => ({...step, fromLabel: labelOf(step.fromId), toLabel: labelOf(step.toId), ...(typeof rule.tree === "string" ? {isBranch: true} : {})}));
+}
+
+// Give me the kind of a place of an action's `target_slots`, by the key that names it: `ids` (a choice of the ids of one kind, a branch
+// and then a commit; with `optional` it may be left out: the layer a packet stops at), `names` (a choice of fixed words: an arrow's
+// name), `text` (a text of at most that many characters: a packet's words), `value` (a number or a word: a node's value), `number` (a
+// number inside the range the key gives: a matrix item's place) or `positions` (a choice of the places of a list at that moment: a
+// node of the linked list; with `or_null` it may be "none", saved as null). Nothing for a place with none of these.
+export function readSlotKind(slot) {
+  if (typeof slot.ids === "string" && slot.ids !== "") {
+    return "ids";
+  }
+  if (Array.isArray(slot.names) && slot.names.length > 0) {
+    return "names";
+  }
+  if (Number.isInteger(slot.text) && slot.text > 0) {
+    return "text";
+  }
+  if (slot.value === true) {
+    return "value";
+  }
+  if (isPlainRecord(slot.number)) {
+    return "number";
+  }
+  const rule = slot.positions;      // the places of a list (`list`), of a text's characters (`chars_of`: a row of bits) or up to a number the content holds (`count_of`: the buckets)
+  return isPlainRecord(rule) && (typeof rule.list === "string" || typeof rule.chars_of === "string" || rule.count_of !== undefined) ? "positions" : null;
+}
+
+// Give me the places of an action whose targets are an ordered list of different kinds of value, as [{title, ...the kind's key}]: the
+// contract's `target_slots` (git history `branch`: "Branch" of kind of id `branch`, then "Starts on" of kind `commit`; the layer stack's
+// `down`: a packet's text, then the layer it stops at), each place with its title and the key of its kind (readSlotKind). None for an
+// action with no such key, or one whose key holds a place that names no title or no kind (a half-written key shows nothing, not half of
+// a list). A place with a `shown_for` ({"kind": ["bars"]}: the gauge's bar, which only a gauge of bars has) belongs to the action only while the
+// scene's content (`data`) is of that kind; without `data` every place is given.
+export function listTargetSlots(entry, actionName, data) {
+  const slotList = ((entry.actions || {})[actionName] || {}).target_slots;
+  const isWhole = Array.isArray(slotList) && slotList.length > 0
+    && slotList.every((slot) => isPlainRecord(slot) && typeof slot.title === "string" && slot.title !== "" && readSlotKind(slot) !== null);
+  const shown = isWhole && data !== undefined ? slotList.filter((slot) => isShownForRecord(slot, entry.dataSchema || {}, data)) : slotList;
+  return isWhole ? shown.map((slot) => ({...slot})) : [];
+}
+
+// Give me the places a `positions` place of an action chooses from, as numbers: from its `from` (0) one for each item its list holds at
+// that moment (`priorEvents` are the events played before it, `changed_by` counts the ones that add or take an item), and one more at
+// the end when `past_end` is true (an insert may go after the last node).
+function listSlotPositions(slot, data, priorEvents) {
+  const rule = slot.positions;
+  const from = typeof rule.from === "number" ? rule.from : 0;
+  if (rule.count_of !== undefined) {      // the places up to the number the content holds (a table's buckets, and the buckets it has after it grows: the largest)
+    const countList = [rule.count_of].flat().map((path) => readDataNumber(data, path)).filter((count) => count !== undefined);
+    return Array.from({length: countList.length > 0 ? Math.max(...countList) : 0}, (_, place) => from + place);
+  }
+  return Array.from({length: countListAtMoment(rule, data, priorEvents) + (rule.past_end === true ? 1 : 0)}, (_, place) => from + place);
+}
+
+// Give me, for each place of an action's `target_slots`, the numbers a `positions` place chooses from (an empty list for any other kind).
+export function listSlotPositionLists(entry, actionName, data, priorEvents = []) {
+  return listTargetSlots(entry, actionName, data).map((slot) => (readSlotKind(slot) === "positions" ? listSlotPositions(slot, data, priorEvents) : []));
+}
+
+// Give me the ids of one kind (`idKind`) that the scene's parts hold, in the order the parts come.
+function listIdsOfKind(choiceList, idKind) {
+  return choiceList.filter((choice) => choice.idKind === idKind).map((choice) => choice.id);
+}
+
+// Does a place of an action's `target_slots` hold a value of its kind that the content has: an id of its kind, one of its fixed names,
+// a text or a value that is not empty, a number inside its range, a position the list holds at that moment (`positionList`, null when
+// the place may be `or_null`)?
+export function isSlotValueHeld(slot, value, choiceList, positionList = []) {
+  switch (readSlotKind(slot)) {
+    case "ids":
+      return value === null ? slot.or_null !== undefined : listIdsOfKind(choiceList, slot.ids).includes(String(value));     // `or_null`: the place may be none (a cut arrow)
+    case "names":
+      return slot.names.includes(value);
+    case "text":
+    case "value":
+      return (typeof value === "string" || typeof value === "number") && String(value) !== "";
+    case "number":
+      return typeof value === "number" && !Number.isNaN(value) && value >= (slot.number.minimum ?? -Infinity) && value <= (slot.number.maximum ?? Infinity);
+    case "positions":
+      return value === null ? slot.or_null !== undefined : positionList.includes(value);
+    default:
+      return false;
+  }
+}
+
+// Give me the value a new action starts a place of its `target_slots` with, for any kind but an id: its `default`, else the first of its
+// fixed names, the least of its range, the first position (the last one for a place that may go past the end), or null for a position
+// the list has none of when the place may be none.
+function startSlotValue(slot, positionList) {
+  switch (readSlotKind(slot)) {
+    case "names":
+      return slot.names[0];
+    case "text":
+    case "value":
+      return slot.default ?? "";
+    case "number":
+      return slot.default ?? slot.number.minimum ?? 0;
+    case "positions":
+      if (positionList.length === 0) {
+        return slot.or_null !== undefined ? null : "";
+      }
+      return slot.positions.past_end === true ? positionList[positionList.length - 1] : positionList[0];
+    default:
+      return "";
+  }
+}
+
+// Give me the targets of an action put in the order of its places. A place of ids takes the first target that is an id of its kind and
+// is not yet in a place before it, else the first id of its kind the earlier places do not hold (else the first); a target that is no
+// id of any place (a number, a missing value) is dropped; an action with a place whose kind the content holds no id of arranges
+// nothing: an empty list. A place of ids that may be left out (`optional`) keeps only the id the same place of the earlier action held,
+// else it and the places after it are left out. Any other place keeps the value the same place of the earlier action held when it is of
+// the same kind and fits (`context.previousSlotList`, the earlier action's places), else starts as startSlotValue says
+// (`context.positionLists` are the numbers each place of positions chooses from).
+export function arrangeTargetsInSlots(slotList, choiceList, targets, context = {}) {
+  const heldList = Array.isArray(targets) ? targets : [];
+  const given = heldList.filter((target) => target !== null && target !== undefined).map(String);
+  const used = [];
+  const arranged = [];
+  for (const [place, slot] of slotList.entries()) {
+    const kind = readSlotKind(slot);
+    const positionList = (context.positionLists || [])[place] || [];
+    const isSameKind = Boolean(context.previousSlotList) && readSlotKind(context.previousSlotList[place] || {}) === kind;
+    const carried = isSameKind ? heldList[place] : undefined;
+    if (kind === "ids" && slot.optional === undefined) {
+      const idList = listIdsOfKind(choiceList, slot.ids);
+      if (slot.or_null !== undefined && (carried === null || idList.length === 0)) {     // a place that may be none (a cut arrow) keeps none, and is none when the content holds nothing to choose
+        arranged.push(null);
+      } else if (idList.length === 0) {
+        return [];
+      } else {
+        const found = given.find((target) => idList.includes(target) && !used.includes(target)) ?? idList.find((id) => !used.includes(id)) ?? idList[0];
+        used.push(found);
+        arranged.push(found);
+      }
+    } else if (kind === "ids") {
+      if (carried === undefined || carried === null || !isSlotValueHeld(slot, carried, choiceList)) {
+        break;
+      }
+      arranged.push(String(carried));
+    } else if (slot.optional !== undefined) {      // a place that may be left out (a second cell, a bucket) keeps what the earlier action held there, else it and the ones after it are left out
+      if (carried === undefined || carried === null || !isSlotValueHeld(slot, carried, choiceList, positionList)) {
+        break;
+      }
+      arranged.push(carried);
+    } else {
+      arranged.push(carried !== undefined && isSlotValueHeld(slot, carried, choiceList, positionList) ? carried : startSlotValue(slot, positionList));
+    }
+  }
+  return arranged;
+}
+
+// Give me the targets with the value at one place changed to `value`: the other places keep what they hold, even a wrong one (it stays
+// marked until it is chosen again), and a place the targets lack gets the first id of its kind, or what startSlotValue gives. An empty
+// value at a place of ids that may be left out leaves it out, and the places after it too (a range with no start has no end).
+export function changeSlotTarget(slotList, choiceList, targets, slotIndex, value, context = {}) {
+  const held = Array.isArray(targets) ? targets : [];
+  const isLeftOut = value === "" && slotList[slotIndex].optional !== undefined;
+  const changed = slotList.map((slot, place) => {
+    if (place > slotIndex && isLeftOut && slot.optional !== undefined) {
+      return undefined;
+    }
+    if (place === slotIndex) {
+      if (value === "" && readSlotKind(slot) === "ids" && slot.optional === undefined && slot.or_null !== undefined) {
+        return null;                                    // a choice of ids that may be none: none is saved as null
+      }
+      return value === "" && slot.optional !== undefined ? undefined : value;
+    }
+    if (held[place] !== undefined && (held[place] !== null || slot.or_null !== undefined)) {
+      return held[place];
+    }
+    if (slot.optional !== undefined) {
+      return undefined;                                  // a place that may be left out stays left out until it is chosen
+    }
+    if (readSlotKind(slot) === "ids") {
+      return listIdsOfKind(choiceList, slot.ids)[0] ?? "";
+    }
+    return startSlotValue(slot, (context.positionLists || [])[place] || []);
+  });
+  while (changed.length > 0 && changed[changed.length - 1] === undefined) {
+    changed.pop();
+  }
+  return changed;
+}
+
+// Give me the event with the targets of an action put in the order of its places (the action's `target_slots`); an event of any other
+// action is given back as it is. `priorEvents` are the events played before it (the nodes of a list at that moment), `previousAction` the
+// action the event had before it changed to this one.
+export function arrangeEventTargets(entry, data, event, priorEvents = [], previousAction = event.action) {
+  const slotList = listTargetSlots(entry, event.action, data);
+  if (slotList.length === 0) {
+    return event;
+  }
+  const context = {positionLists: listSlotPositionLists(entry, event.action, data, priorEvents),
+                   previousSlotList: previousAction === event.action ? slotList : listTargetSlots(entry, previousAction, data)};
+  return {...event, targets: arrangeTargetsInSlots(slotList, collectTargetChoices(entry, data), event.targets, context)};
+}
+
+// Give me the contract's `target_cells` of an action when it is whole, else null: `{rows: "rows[]", columns: "columns[]", join: "|"}`
+// says an action may name one cell of a grid by a row's id and a column's id joined by `|` ("South|Jul"), the ids being the values of
+// the two lists of the content.
+export function findTargetCells(entry, actionName) {
+  const rule = ((entry.actions || {})[actionName] || {}).target_cells;
+  const isWhole = isPlainRecord(rule) && [rule.rows, rule.columns, rule.join].every((part) => typeof part === "string" && part !== "");
+  return isWhole ? rule : null;
+}
+
+// Give me the rows and the columns the content holds for an action's cells, as {rowList, columnList, join} (each part {id, label}), or
+// null when the action names no cells.
+export function listTargetCells(entry, actionName, data) {
+  const rule = findTargetCells(entry, actionName);
+  if (!rule) {
+    return null;
+  }
+  return {rowList: listChoicesFrom(entry.dataSchema, data, rule.rows), columnList: listChoicesFrom(entry.dataSchema, data, rule.columns), join: rule.join};
+}
+
+// Give me {rowId, columnId} when the target names a cell the content holds (a row and a column joined by the rule's `join`); null for any
+// other target, a cell whose row or column the content no longer holds included.
+export function readCellTarget(cells, target) {
+  const partList = String(target).split(cells.join);
+  if (partList.length !== 2) {
+    return null;
+  }
+  const isHeld = cells.rowList.some((row) => row.id === partList[0]) && cells.columnList.some((column) => column.id === partList[1]);
+  return isHeld ? {rowId: partList[0], columnId: partList[1]} : null;
+}
+
+// Give me the buttons' sections of an action whose contract titles them (`target_group_titles`: `{tile: "Tiles", link: "Links"}`, the kind
+// of id and the title over its buttons), as [{title, idList}] in the contract's order, a kind the content holds no id of left out; none
+// (undefined) for an action with no such key.
+export function listTargetGroups(entry, actionName, data) {
+  const titleDict = ((entry.actions || {})[actionName] || {}).target_group_titles;
+  if (!isPlainRecord(titleDict)) {
+    return undefined;
+  }
+  const choiceList = collectTargetChoices(entry, data);
+  const offeredSet = new Set(listActionTargetIds(entry, actionName, data));
+  return Object.entries(titleDict)
+    .map(([idKind, title]) => ({title, idList: choiceList.filter((choice) => choice.idKind === idKind && offeredSet.has(choice.id)).map((choice) => choice.id)}))
+    .filter((section) => section.idList.length > 0);
+}
+
+// Give me the settings of an action besides its targets that the contract describes (`event_fields`: the host that raises a hologram,
+// the label under it), as [{key, schema}] with each field's schema like a data field's (`title`, `type`, `enum`, `choose_from`, `default`)
+// and `required: true` where the page needs it.
+export function listEventFields(entry, actionName) {
+  const fieldDict = ((entry.actions || {})[actionName] || {}).event_fields;
+  return isPlainRecord(fieldDict) ? Object.entries(fieldDict).filter(([, schema]) => isPlainRecord(schema)).map(([key, schema]) => ({key, schema})) : [];
+}
+
+// Give me the value a new event starts with for one setting the contract's `event_fields` makes required: its `default`, else the first
+// id of the list it chooses from, else the first of its choices, else an empty text.
+function startEventField(entry, data, schema) {
+  if (schema.default !== undefined) {
+    return schema.default;
+  }
+  if (schema.choose_from) {
+    return listChoicesFrom(entry.dataSchema, data, schema.choose_from)[0]?.id ?? "";
+  }
+  return Array.isArray(schema.enum) ? schema.enum[0] : "";
+}
+
+// Give me the event after a new action or a change of action: its targets in the order of the action's places (arrangeEventTargets),
+// each setting the action requires started with a value that exists (a hologram opens from a host of the cast), and the settings of
+// the action it came from (`previousAction`) that the new one lacks taken away. `priorEvents` are the events played before it (the nodes a
+// list holds at that moment).
+export function completeEvent(entry, data, event, previousAction = event.action, priorEvents = []) {
+  const arranged = arrangeEventTargets(entry, data, event, priorEvents, previousAction);
+  const keptKeySet = new Set(listEventFields(entry, event.action).map((field) => field.key));
+  const completed = {...arranged};
+  if (previousAction !== event.action) {
+    for (const {key} of listEventFields(entry, previousAction)) {
+      if (!keptKeySet.has(key)) {
+        delete completed[key];
+      }
+    }
+  }
+  for (const {key, schema} of listEventFields(entry, event.action)) {
+    if (schema.required === true && completed[key] === undefined) {
+      completed[key] = startEventField(entry, data, schema);
+    }
+  }
+  const startId = findPathStartId(entry, event.action, data);
+  if (startId !== undefined && Array.isArray(completed.targets) && String(completed.targets[0]) !== startId) {
+    completed.targets = [startId, ...completed.targets];      // a walk down a tree starts at the top node, whatever the action was before
+  }
+  return completed;
+}
+
+// Give me the id of the top node of the tree an action walks down (`path_through: {tree: "root", ...}`), or undefined for an action that
+// walks no tree or a content with no top node. A walk starts there: the first step of a path is the one from the top node.
+export function findPathStartId(entry, actionName, data) {
+  const rule = ((entry.actions || {})[actionName] || {}).path_through;
+  const top = isPlainRecord(rule) && typeof rule.tree === "string" && isPlainRecord(data) ? data[rule.tree] : undefined;
+  return isPlainRecord(top) && ["string", "number"].includes(typeof top[rule.id]) ? String(top[rule.id]) : undefined;
+}
+
+export const TARGET_LABEL_CHARS = 24;     // a target button's text is cut at a word before this many characters: the details panel's width holds about three such buttons in a row
+
+// Give me a text of a part as short as a button holds: cut at a word, with "…" at the cut.
+function shortenTargetText(text) {
+  if (text.length <= TARGET_LABEL_CHARS) {
+    return text;
+  }
+  const lastSpace = text.lastIndexOf(" ", TARGET_LABEL_CHARS);
+  return `${text.slice(0, lastSpace > 0 ? lastSpace : TARGET_LABEL_CHARS)}…`;
+}
+
+// Give me one target a list's item offers: its id, its kind when it has one, and the button's text. When the contract names
+// the field that holds the item's shown text (`shown_text` on the list: "name"), the button shows that text, with the item's
+// kind in brackets only when it has one; without it, an item with a kind and a text (or the hint in an empty box) is shown as
+// "Sign in (button)". The id is in the tooltip beside any text; an item with no text is shown by its id.
+function describeItemChoice(item, idKey, shownKey) {
+  const id = String(item[idKey]);
+  const itemKind = typeof item.kind === "string" ? item.kind : undefined;
+  const shownText = shownKey ? item[shownKey] : item.placeholder || item.text;
+  const isTextShown = typeof shownText === "string" && shownText !== "" && (Boolean(shownKey) || Boolean(itemKind));
+  if (isTextShown) {
+    return {id, itemKind, label: itemKind ? `${shortenTargetText(shownText)} (${itemKind})` : shortenTargetText(shownText), title: id};
+  }
+  return {id, itemKind, label: id, title: undefined};
+}
+
+// Give me the parts of the data that hold an id at a path through lists inside lists (`frames[].slots[].id`) or below a part
+// (`centre..id`), as {ownerList, idKey}: the parts themselves, in the order collectIds reads their ids, and the key their id is under.
+function collectIdOwners(data, idPath) {
+  if (idPath.includes("..")) {
+    const [startPath, idKey] = idPath.split("..");
+    const ownerList = [];
+    const walk = (value) => {
+      if (Array.isArray(value)) {
+        value.forEach(walk);
+      } else if (isPlainRecord(value)) {
+        if (["string", "number"].includes(typeof value[idKey])) {
+          ownerList.push(value);
+        }
+        Object.values(value).forEach(walk);
+      }
+    };
+    walk(collectValues(data, startPath)[0]);
+    return {ownerList, idKey};
+  }
+  const cut = idPath.lastIndexOf(".");
+  return {ownerList: collectValues(data, idPath.slice(0, cut)).filter(isPlainRecord), idKey: idPath.slice(cut + 1)};
+}
+
+// Give me the first `shown_text` a schema holds at any depth: the field of a list's items that its buttons show.
+function findDeepShownText(schema) {
+  if (!isPlainRecord(schema)) {
+    return undefined;
+  }
+  if (typeof schema.shown_text === "string") {
+    return schema.shown_text;
+  }
+  return [schema.items, ...Object.values(schema.properties || {})].map(findDeepShownText).find((found) => found !== undefined);
+}
+
+// Give me the field that holds the text a nested id path's items show (`shown_text` of the list that holds them): the last list of
+// `frames[].slots[].id` is `slots`; for `centre..id` the lists below `centre` name it, and `centre` itself is shown by the same field.
+function findShownTextKey(dataSchema, idPath) {
+  const isDeep = idPath.includes("..");
+  const startPath = isDeep ? idPath.split("..")[0] : idPath.slice(0, idPath.lastIndexOf("."));
+  let schema = dataSchema;
+  let listSchema;
+  for (const part of startPath.split(".")) {
+    schema = ((schema || {}).properties || {})[part.replace(/\[\]$/, "")];
+    if (part.endsWith("[]")) {
+      listSchema = schema;
+      schema = (schema || {}).items;
+    }
+  }
+  return isDeep ? findDeepShownText(schema) : (listSchema || {}).shown_text;
+}
+
+// Give me every id the scene's content holds that an action can name, as {id, idKind, itemKind, label, title}: `idKind` is the
+// contract's word for what the id names (`node`, `edge`), `itemKind` the kind the item itself has.
+export function collectTargetChoices(entry, data) {
+  const choiceList = [];
+  for (const [idKind, idPath] of Object.entries(entry.ids || {})) {
+    if (!isReadableIdPath(idPath)) {
+      continue;
+    }
+    const named = LIST_ID_PATH.exec(idPath);
+    const itemList = named ? (data || {})[named[1]] : undefined;
+    if (Array.isArray(itemList)) {
+      const shownKey = ((((entry.dataSchema || {}).properties || {})[named[1]]) || {}).shown_text;
+      itemList.filter((item) => item && ["string", "number"].includes(typeof item[named[2]]))
+        .forEach((item) => choiceList.push({...describeItemChoice(item, named[2], shownKey), idKind}));
+    } else if (/\.\w+$/.test(idPath) && !/->|\||:|\{\}/.test(idPath)) {      // ids of the items of lists inside lists, or of every part below one: each by its own text
+      const {ownerList, idKey} = collectIdOwners(data, idPath);
+      const shownKey = findShownTextKey(entry.dataSchema, idPath);
+      ownerList.forEach((owner) => choiceList.push({...describeItemChoice(owner, idKey, shownKey), idKind}));
+    } else {
+      const labelOf = KEY_ID_PATH.test(idPath) ? makeKeyLabeler(entry.dataSchema, data, idPath) : makeLinkLabeler(entry.dataSchema, data, idPath);
+      collectIds(data, idPath).forEach((id) => choiceList.push({id: String(id), idKind, itemKind: undefined, label: labelOf(String(id)),
+                                                                 title: labelOf(String(id)) === String(id) ? undefined : String(id)}));
+    }
+  }
+  return choiceList;
+}
+
+const KEY_ID_PATH = /^(\w+)\{\}$/;     // `quadrants{}`: every name an object's entries have
+
+// Give me the function that says an entry's name of an object of the content (`quadrants{}`: "top_left") in the words of the form: the
+// text the entry holds with the entry's own title after it ("Quick wins (top left corner)"), or the title alone when it holds no text; an
+// entry the schema gives no title is said as its name.
+function makeKeyLabeler(dataSchema, data, idPath) {
+  const objectKey = KEY_ID_PATH.exec(idPath)[1];
+  const entrySchemaDict = ((((dataSchema || {}).properties || {})[objectKey] || {}).properties) || {};
+  const held = (data || {})[objectKey];
+  return (id) => {
+    const title = (entrySchemaDict[id] || {}).title;
+    if (typeof title !== "string") {
+      return id;
+    }
+    const text = isPlainRecord(held) ? held[id] : undefined;
+    return typeof text === "string" && text !== "" ? `${text} (${title.toLowerCase()})` : title;
+  };
+}
+
+const PAIR_ID_PATH = /^(\w+)\[\]\.(\w+)->(\w+)$/;     // `links[].from->to`: every item of the list `links` as "from->to"
+
+// Give me the function that says a link's id ("laptop->server") in the words of the two parts it joins ("Your laptop → Web server"):
+// for ids written `list[].from->to` whose two ends are choices from a list of the content (`choose_from`), each end by the text its
+// list shows its items by. Any other id, or a link whose end names no part, is said as it is.
+function makeLinkLabeler(dataSchema, data, idPath) {
+  const named = PAIR_ID_PATH.exec(idPath);
+  const endSchemaOf = (key) => ((((dataSchema || {}).properties || {})[named?.[1]] || {}).items || {}).properties?.[key] || {};
+  if (!named || typeof endSchemaOf(named[2]).choose_from !== "string" || typeof endSchemaOf(named[3]).choose_from !== "string") {
+    return (id) => id;
+  }
+  const textOf = (path) => new Map(listChoicesFrom(dataSchema, data, path).map((choice) => [choice.id, choice.label]));
+  const fromTextDict = textOf(endSchemaOf(named[2]).choose_from);
+  const toTextDict = textOf(endSchemaOf(named[3]).choose_from);
+  return (id) => {
+    const endList = id.split("->");
+    if (endList.length !== 2 || !fromTextDict.has(endList[0]) || !toTextDict.has(endList[1])) {
+      return id;
+    }
+    return `${fromTextDict.get(endList[0])} → ${toTextDict.get(endList[1])}`;
+  };
+}
+
+// Give me the ids an action can name in the scene's content: the contract's fixed ones, else the numbers it counts, else the
+// content's ids of the kinds the contract's `target_kinds` allows (every kind when it has none) and of the kind of id its
+// `target_ids` names (flowchart `send`: `edge`; every kind of id when it has none). An action with both lists (the transform plane's
+// `show`: its parts, then the shapes of the scene) offers its fixed names first and then the ids of the kinds `target_ids` names.
+export function listActionTargetIds(entry, actionName, data, priorEvents = []) {
+  const fixedList = listFixedTargets(entry, actionName);
+  if (fixedList.length > 0) {
+    const idKindList = ((entry.actions || {})[actionName] || {}).target_ids;
+    if (idKindList === undefined) {
+      return fixedList;
+    }
+    const kindList = [idKindList].flat();
+    return [...fixedList, ...collectTargetChoices(entry, data).filter((choice) => kindList.includes(choice.idKind)).map((choice) => choice.id)];
+  }
+  const numberList = listTargetNumbers(entry, actionName, data, priorEvents);
+  if (numberList.length > 0) {
+    return numberList;
+  }
+  const action = (entry.actions || {})[actionName] || {};
+  const idKindList = action.target_ids === undefined ? undefined : [action.target_ids].flat();
+  return collectTargetChoices(entry, data)
+    .filter((choice) => !Array.isArray(action.target_kinds) || action.target_kinds.includes(choice.itemKind))
+    .filter((choice) => idKindList === undefined || idKindList.includes(choice.idKind))
+    .map((choice) => choice.id);
+}
+
+// Give me the choices a box that names another item of the content takes, as {id, label}: the ids the list at `idPath`
+// ("nodes[].id") holds, each shown by the text its list's `shown_text` names, or by the id when the item has none; two items
+// with one text are told apart by their ids ("Same (a)", "Same (b)"). None for a path that names no list of the content.
+export function listChoicesFrom(dataSchema, data, idPath) {
+  // `idPath` is one id path, or a list of them for a box that names a person or a thing (the people first, then the things)
+  const choiceList = [idPath].flat().flatMap((path) => {
+    const named = readListIdPath(path);
+    const itemList = named ? (data || {})[named.listKey] : undefined;
+    if (!Array.isArray(itemList)) {
+      return [];
+    }
+    const shownKey = (((dataSchema || {}).properties || {})[named.listKey] || {}).shown_text;
+    return itemList.filter((item) => ["string", "number"].includes(typeof readItemId(item, named.idKey))).map((item) => {
+      const id = String(readItemId(item, named.idKey));
+      const text = shownKey && named.idKey !== null ? item[shownKey] : undefined;
+      return {id, label: typeof text === "string" && text !== "" ? text : id, hasText: typeof text === "string" && text !== ""};
+    });
+  });
+  return choiceList.map(({id, label, hasText}) => ({
+    id, label: hasText && choiceList.filter((other) => other.label === label).length > 1 ? `${label} (${id})` : label,
+  }));
+}
+
+// Give me a new list item whose boxes that must name another item (`choose_from`) start with ids that exist: the first id for
+// an empty box, and a different one for each other such box of the same list (an arrow's two ends), in a set that no other
+// item of `takenList` (the list's items) holds together; for a plain text, the first id `takenList` (the values the list holds)
+// lacks, else the first. An item with no such box, a number or a pair is given back as it is, so is one whose list holds no
+// item yet.
+export function chooseNewItemIds(item, itemSchema, dataSchema, data, takenList, loopRule) {
+  if (typeof item === "string" && itemSchema.choose_from) {
+    const idList = listChoicesFrom(dataSchema, data, itemSchema.choose_from).map((choice) => choice.id);
+    return idList.find((id) => !takenList.includes(id)) ?? idList[0] ?? item;
+  }
+  if (!isPlainRecord(item) || !itemSchema.properties) {
+    return item;
+  }
+  const chosen = {...item};
+  const usedByPath = {};
+  const emptyKeyList = [];
+  for (const [key, field] of Object.entries(itemSchema.properties)) {
+    if (!field.choose_from) {
+      continue;
+    }
+    const usedList = usedByPath[field.choose_from] || (usedByPath[field.choose_from] = []);
+    if (chosen[key] === "") {
+      const idList = listChoicesFrom(dataSchema, data, field.choose_from).map((choice) => choice.id);
+      chosen[key] = idList.find((id) => !usedList.includes(id)) ?? idList[0] ?? "";
+      emptyKeyList.push(key);
+    }
+    if (typeof chosen[key] === "string" && chosen[key] !== "") {
+      usedList.push(chosen[key]);
+    }
+  }
+  return emptyKeyList.length > 0 ? avoidTakenCombination(chosen, emptyKeyList, itemSchema, dataSchema, data, takenList, loopRule) : chosen;
+}
+
+// Give me the item whose boxes in `keyList` hold ids the other items of the list do not hold together: an arrow joining two
+// boxes that another arrow already joins would be a second arrow of the same name, which the scene refuses. The ids are tried
+// in the order of the list, the first box changing last; when every combination is taken the item is given back as it is. A list
+// that may not lead back (`loopRule`: the sankey's flows) also never starts on a pair that closes a loop with the flows it holds.
+function avoidTakenCombination(item, keyList, itemSchema, dataSchema, data, takenList, loopRule) {
+  const pathKeyList = Object.entries(itemSchema.properties).filter(([, field]) => field.choose_from).map(([key]) => key);
+  const isTaken = (candidate) => takenList.some((other) => isPlainRecord(other) && pathKeyList.every((key) => other[key] === candidate[key]))
+    || isLoopWith(takenList, candidate, loopRule);
+  if (pathKeyList.length < 2 || !isTaken(item)) {      // one box alone (a line's speaker) may repeat; only a set of boxes names a part (an arrow)
+    return item;
+  }
+  const idListByKey = Object.fromEntries(keyList.map((key) => [key, listChoicesFrom(dataSchema, data, itemSchema.properties[key].choose_from).map((choice) => choice.id)]));
+  const tryFrom = (place, candidate) => {
+    if (place === keyList.length) {
+      const isSameEnds = new Set(pathKeyList.map((key) => candidate[key])).size < pathKeyList.length;
+      return !isTaken(candidate) && !isSameEnds ? candidate : null;
+    }
+    for (const id of idListByKey[keyList[place]]) {
+      const found = tryFrom(place + 1, {...candidate, [keyList[place]]: id});
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  };
+  return tryFrom(0, item) ?? item;
+}
+
+// Give me the word a new list item's id starts from: its kind when the item has one (`button`, `input2`), else the contract's
+// word for what the list holds.
+export function chooseNewItemIdBase(item, idWord) {
+  return typeof item.kind === "string" && item.kind !== "" ? item.kind : idWord;
+}
+
+// Give me the new item of a list that shows its items by a text (`shown_text` names the field) with a text of its own: the example's text
+// stays when no other item shows it and the example item is of the same kind (the first required field of the item that is a choice of
+// words: a tile's device); otherwise the item's kind in words ("Laptop"), or the example's text when it has no kind, with a number after it
+// ("Laptop 2") until no other item shows it, cut to the field's longest length. A text the item may leave out (not required) but never empty (`minLength` 1:
+// a person's name above the head) starts as the example's text too, so the item has a name to show. An item with no such text is given back as it is.
+export function chooseNewShownText(listItem, listSchema, itemSchema, exampleItem, siblingList) {
+  const textKey = listSchema.shown_text;
+  const isLeftOutNonEmpty = isPlainRecord(listItem) && typeof textKey === "string" && listItem[textKey] === undefined
+    && !(itemSchema.required || []).includes(textKey) && ((itemSchema.properties || {})[textKey] || {}).minLength >= 1 && typeof (exampleItem || {})[textKey] === "string" && exampleItem[textKey] !== "";
+  const item = isLeftOutNonEmpty ? {...listItem, [textKey]: exampleItem[textKey]} : listItem;
+  if (typeof textKey !== "string" || !isPlainRecord(item) || typeof item[textKey] !== "string" || item[textKey] === "") {
+    return item;
+  }
+  const kindKey = Object.entries(itemSchema.properties || {}).find(([key, field]) => Array.isArray(field.enum) && typeof item[key] === "string")?.[0];
+  const isHeld = (text) => siblingList.some((other) => isPlainRecord(other) && other[textKey] === text);
+  const isOtherKind = kindKey !== undefined && isPlainRecord(exampleItem) && exampleItem[kindKey] !== item[kindKey];
+  if (!isHeld(item[textKey]) && !isOtherKind) {
+    return item;
+  }
+  const base = kindKey === undefined ? item[textKey] : item[kindKey].charAt(0).toUpperCase() + item[kindKey].slice(1);
+  const longest = ((itemSchema.properties || {})[textKey] || {}).maxLength ?? Infinity;
+  for (let number = 1; ; number += 1) {
+    const suffix = number === 1 ? "" : ` ${number}`;
+    const text = `${base.slice(0, Math.max(1, longest - suffix.length))}${suffix}`;
+    if (!isHeld(text) || number > siblingList.length + 1) {
+      return {...item, [textKey]: text};
+    }
+  }
+}
+
+// Give me a new pair (a key and its bucket: a list's `prefixItems`) whose empty text starts as a free word made from the place's title
+// ("key", then "key2"), so a new entry has a key no other entry has. A place that is no text, one with no title or one with a value stays.
+export function fillNewPairText(item, itemSchema, siblingList) {
+  if (!Array.isArray(item) || !Array.isArray(itemSchema.prefixItems)) {
+    return item;
+  }
+  return item.map((value, place) => {
+    const placeSchema = itemSchema.prefixItems[place] || {};
+    const isText = [placeSchema.type ?? []].flat().includes("string") && !placeSchema.enum;
+    if (value !== "" || !isText || typeof placeSchema.title !== "string" || placeSchema.title === "") {
+      return value;
+    }
+    const heldList = siblingList.filter((other) => Array.isArray(other) && ["string", "number"].includes(typeof other[place])).map((other) => other[place]);
+    return makeFreeId(heldList, placeSchema.title.toLowerCase());
+  });
+}
+
+// Give me a new plain text of a list (a heat map's row) that the schema needs non-empty (`minLength`) as the item's title ("Row", then
+// "Row 2") that no sibling holds, so the scene never stops on an empty name. A value that is no empty text, an item with no title or
+// one that may be empty stays as it is.
+export function fillNewPlainText(item, itemSchema, siblingList) {
+  const isText = [itemSchema.type ?? []].flat().includes("string") && !itemSchema.enum;
+  if (item !== "" || !isText || !(itemSchema.minLength >= 1) || typeof itemSchema.title !== "string" || itemSchema.title === "") {
+    return item;
+  }
+  for (let number = 1; ; number += 1) {
+    const text = number === 1 ? itemSchema.title : `${itemSchema.title} ${number}`;
+    if (!siblingList.includes(text)) {
+      return text;
+    }
+  }
+}
+
+// Give me the start of a new item that lies half way between two other parts of the content, as a list of numbers, or undefined when a
+// part is missing. `rule` is a list's `start_between: {keys, list, id, at}`: `keys` are the two boxes of the record the list is in that
+// name a part ("from", "to"), `list` the content's list that holds those parts ("places"), `id` the box of a part that the names are
+// compared with, `at` the boxes of a part that hold its numbers (["lon", "lat"]). A route's new bend starts so in the middle of the
+// route's two places, not at 0, 0 (a point in the sea off Africa). The middle is rounded to 2 decimals. `keys` may hold one name (a 3D
+// move's `who`), `list` may be the names of several lists (people and things), and `step` (a number for each of `at`) is added to the
+// middle, so a place starts a step from the one part it belongs to, not on it.
+export function findStartBetween(rule, record, data) {
+  const listNameList = isRecord(rule) ? (Array.isArray(rule.list) ? rule.list : [rule.list]) : [];
+  if (!isRecord(rule) || !Array.isArray(rule.keys) || !Array.isArray(rule.at) || !isRecord(record) || !isRecord(data) || !listNameList.some((name) => Array.isArray(data[name]))) {
+    return undefined;
+  }
+  const holderList = listNameList.flatMap((name) => (Array.isArray(data[name]) ? data[name] : []));
+  const partList = rule.keys.map((key) => holderList.find((part) => isRecord(part) && part[rule.id] === record[key]));
+  if (partList.some((part) => part === undefined) || partList.some((part) => rule.at.some((name) => typeof part[name] !== "number"))) {
+    return undefined;
+  }
+  const stepList = Array.isArray(rule.step) ? rule.step : [];
+  return rule.at.map((name, place) => Math.round((partList.reduce((sum, part) => sum + part[name], 0) / partList.length + (stepList[place] ?? 0)) * 100) / 100);
+}
+
+export const HINT_CHARS = 120;    // a field's help line is cut at a word before this many characters
+
+// Give me a field's help as one line: its first sentence without backticks and with a capital first letter, cut at a
+// word with "…" when it is longer than 120 characters; empty when the field has no help.
+export function makeHintLine(description) {
+  if (typeof description !== "string") {
+    return "";
+  }
+  const plain = removeBackticks(description).trim();
+  const stop = plain.search(/;|\.(\s|$)/);
+  let line = (stop >= 0 ? plain.slice(0, stop) : plain).trim();
+  if (line.length > HINT_CHARS) {
+    const lastSpace = line.lastIndexOf(" ", HINT_CHARS);
+    line = `${line.slice(0, lastSpace > 0 ? lastSpace : HINT_CHARS).replace(/[\s,:]+$/, "")}…`;
+  }
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}

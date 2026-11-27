@@ -1,0 +1,121 @@
+// Features: the page's rules of round 16 (the experience of making a video): a new scene is named by its tool and the video prints no
+// headline for it until the person renames it, a scene that still holds the tool's example is known, the list of what looks unfinished
+// before the video is made, a scene dragged to a place, one face for every scene, and the scenes a plan from a topic builds.
+// Run: node --test studio/tests/round16_rules.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import * as model from "../web/src/project_model.js";
+import * as experience from "../web/src/experience_model.js";
+
+const PIE = {
+  name: "pie_chart", useFor: "shares", ids: {slice: "slices[].id"}, actions: {show: {}, highlight: {}},
+  dataSchema: {type: "object", properties: {slices: {type: "array", items: {type: "object", properties: {id: {type: "string"}, label: {type: "string"}, value: {type: "number"}}}}}},
+  example: {data: {slices: [{id: "a", label: "A", value: 1}, {id: "b", label: "B", value: 2}]},
+            events: [{beat: 1, action: "show"}, {beat: 2, action: "highlight", targets: ["a"]}, {beat: 3, action: "highlight", targets: ["b"]}]},
+};
+const CARD = {name: "text_card", useFor: "a card", ids: {}, actions: {show: {}}, dataSchema: {type: "object", properties: {title: {type: "string"}}},
+              example: {data: {title: "T"}, events: [{beat: 1, action: "show"}]}};
+const RESOLUTION = [1080, 1920];
+
+function buildProject() {
+  const opening = model.buildSceneFromTemplate(CARD, "scene-1", "Intro", RESOLUTION);
+  return {name: "P", resolution: RESOLUTION, scenes: [{...opening, data: {title: "Intro"}, avatar: {shape: "circle", corner: "top-right", size: "large"}}]};
+}
+
+test("a new scene is named by its tool, numbered when the name is taken, and marked as not yet the person's title defect", () => {
+  // Defect: every new scene was called "New scene", five scenes of five tools read the same in the list and in the video.
+  // Fix: the scene starts with its tool's name ("Pie chart", "Pie chart 2") and the mark titleIsDefault.
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  ({project} = model.addScene(project, PIE, 1));
+  ({project} = model.addScene(project, CARD, 2));
+  assert.deepEqual(project.scenes.map((scene) => scene.title), ["Intro", "Pie chart", "Pie chart 2", "Text card"]);
+  assert.deepEqual(project.scenes.map((scene) => scene.titleIsDefault === true), [false, true, true, true]);
+});
+
+test("a scene still named by its tool takes the name of the tool it is changed to, one the person named keeps its name", () => {
+  const {project} = model.addScene(buildProject(), PIE, 0);
+  const changed = model.changeSceneTemplate(project.scenes[1], CARD, RESOLUTION, project);
+  assert.equal(changed.title, "Text card");
+  assert.equal(changed.titleIsDefault, true);
+  const named = experience.renameScene(project.scenes[1], "Visits by city");
+  assert.equal(named.titleIsDefault, undefined);
+  assert.equal(model.changeSceneTemplate(named, CARD, RESOLUTION, project).title, "Visits by city");
+});
+
+test("renaming a scene makes the title the person's", () => {
+  const {project} = model.addScene(buildProject(), PIE, 0);
+  const renamed = experience.renameScene(project.scenes[1], "Visits");
+  assert.equal(renamed.title, "Visits");
+  assert.equal("titleIsDefault" in renamed, false);
+});
+
+test("a scene added after a scene with a small circle takes the circle, and the opening's large face is not carried", () => {
+  const first = model.addScene(buildProject(), PIE, 0);
+  assert.deepEqual(first.project.scenes[1].avatar, {shape: "none", corner: "top-right", size: "small"});
+  const withCircle = {...first.project, scenes: first.project.scenes.map((scene, place) => (place === 1 ? {...scene, avatar: {shape: "circle", corner: "bottom-left", size: "small", face: "man"}} : scene))};
+  const second = model.addScene(withCircle, CARD, 1);
+  assert.deepEqual(second.project.scenes[2].avatar, {shape: "circle", corner: "bottom-left", size: "small"}, "the circle without the face of its own: it takes the project's face");
+});
+
+test("a scene holds the tool's example until a field changes", () => {
+  const {project} = model.addScene(buildProject(), PIE, 0);
+  const scene = project.scenes[1];
+  assert.equal(experience.isExampleContent(scene, PIE, RESOLUTION), true);
+  assert.equal(experience.isExampleContent({...scene, data: {slices: [{id: "a", label: "Mine", value: 1}, {id: "b", label: "B", value: 2}]}}, PIE, RESOLUTION), false);
+  assert.equal(experience.isExampleContent(project.scenes[0], CARD, RESOLUTION), false, "the opening card holds its own title");
+});
+
+test("the check before the video lists a default title, an example and silent beats, each with its scene", () => {
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  const mine = {...project.scenes[1], data: {slices: [{id: "a", label: "Mine", value: 1}]}, beats: [{words: "One.", mood: "calm", events: []}, {words: "", mood: "calm", events: []}]};
+  project = {...project, scenes: [{...project.scenes[0], beats: [{words: "Hello there.", mood: "calm", events: []}], data: {title: "Mine"}}, experience.renameScene(mine, "Mine")]};
+  assert.deepEqual(experience.listUnfinishedScenes(project, [PIE, CARD]).map((line) => [line.index, line.kind]), [[1, "words"]]);
+  const added = model.addScene(project, CARD, 1).project;
+  const lines = experience.listUnfinishedScenes(added, [PIE, CARD]);
+  assert.deepEqual(lines.map((line) => [line.index, line.kind]), [[1, "words"], [2, "title"], [2, "example"], [2, "words"]]);
+  assert.match(lines[1].text, /^Scene 3 \(Text card\) still has the name the studio gave it/);
+  assert.match(lines[3].text, /has 1 of its 1 beats with no words/);
+  assert.deepEqual(experience.listUnfinishedScenes({...added, scenes: added.scenes.slice(0, 1)}, [PIE, CARD]), []);
+});
+
+test("a scene dragged to a place makes room, and a place outside the list changes nothing", () => {
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  ({project} = model.addScene(project, PIE, 1));
+  ({project} = model.addScene(project, CARD, 2));
+  const moved = experience.moveSceneTo(project, 3, 1);
+  assert.deepEqual(moved.project.scenes.map((scene) => scene.id), ["scene-1", "scene-4", "scene-2", "scene-3"]);
+  assert.equal(moved.index, 1);
+  assert.equal(experience.moveSceneTo(project, 0, 9).project, project);
+  assert.equal(experience.moveSceneTo(project, 2, 2).index, 2);
+  const down = experience.moveSceneTo(project, 0, 3);
+  assert.deepEqual(down.project.scenes.map((scene) => scene.id), ["scene-2", "scene-3", "scene-4", "scene-1"]);
+});
+
+test("one face for every scene sets the project's face and takes the face of each scene's own away", () => {
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  project = {...project, face: "young-woman", scenes: project.scenes.map((scene, place) => (place === 1 ? {...scene, avatar: {shape: "circle", size: "small", corner: "top-left", face: "man"}} : scene))};
+  const all = experience.useFaceInEveryScene(project, "man");
+  assert.equal(all.face, "man");
+  assert.deepEqual(all.scenes[1].avatar, {shape: "circle", size: "small", corner: "top-left"});
+  assert.equal(all.scenes[0], project.scenes[0], "a scene with no face of its own is untouched");
+});
+
+test("a plan builds scenes of the tools it names with its titles and words, and drops a tool the catalogue lacks", () => {
+  const project = buildProject();
+  const plan = [{tool: "pie_chart", title: "Where visits come from", words: ["First.", "Second."]},
+                {tool: "no_such_tool", title: "Gone", words: ["x"]},
+                {tool: "text_card", title: "", words: ["A card sentence.", "Another.", "A third."]}];
+  const built = experience.addPlannedScenes(project, [PIE, CARD], plan);
+  assert.equal(built.count, 2);
+  assert.equal(built.index, 1);
+  assert.deepEqual(built.project.scenes.map((scene) => scene.id), ["scene-1", "scene-2", "scene-3"]);
+  const [pie, card] = built.project.scenes.slice(1);
+  assert.equal(pie.title, "Where visits come from");
+  assert.equal(pie.titleIsDefault, undefined, "a planned title is the person's own");
+  assert.deepEqual(pie.beats.map((beat) => [beat.words, beat.events.map((event) => event.action)]), [["First.", ["show"]], ["Second.", ["highlight"]], ["", ["highlight"]]],
+                   "the beats the example's actions need stay, the words fill them in order");
+  assert.equal(card.title, "Text card");
+  assert.equal(card.titleIsDefault, true, "a plan without a title gives the tool's name, not printed");
+  assert.deepEqual(card.beats.map((beat) => beat.words), ["A card sentence.", "Another.", "A third."]);
+  assert.deepEqual(pie.data, JSON.parse(JSON.stringify(PIE.example.data)), "the example content, to be replaced");
+});

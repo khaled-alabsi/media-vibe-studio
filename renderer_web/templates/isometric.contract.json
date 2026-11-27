@@ -1,0 +1,46 @@
+{
+  "template": "isometric",
+  "hint": "A system in 3D: devices on tiles joined by links, with a packet travelling",
+  "use_for": "a system in 3D: laptops, phones, routers, servers, databases and clouds on tiles, joined by links, a packet travelling, a device under attack; a person is never drawn here, their device stands for them (\"Your laptop\")",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["tiles"],
+    "properties": {
+      "tiles": {"title": "Tiles with devices", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "label",
+                "distinct": {"keys": ["column", "row"], "unset": ["index", 0]},
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "label", "object"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Name under the device", "type": "string", "minLength": 1, "maxLength": 16},
+                                         "object": {"title": "Kind of device", "enum": ["laptop", "phone", "router", "server", "database", "cloud"]},
+                                         "column": {"title": "Column on the grid", "type": "integer", "minimum": 0, "maximum": 5,
+                                                    "description": "leave the column and the row empty and the tile stands in a line with the others"},
+                                         "row": {"title": "Row on the grid", "type": "integer", "minimum": 0, "maximum": 3,
+                                                 "description": "leave the column and the row empty and the tile stands in a line with the others"}}}},
+      "links": {"title": "Links between tiles", "type": "array", "maxItems": 10,
+                "items": {"type": "object", "additionalProperties": false, "required": ["from", "to"],
+                          "properties": {"from": {"title": "Link starts at", "type": "string", "choose_from": "tiles[].id"},
+                                         "to": {"title": "Link ends at", "type": "string", "choose_from": "tiles[].id"}}}}
+    }
+  },
+  "ids": {"tile": "tiles[].id", "link": "links[].from->to"},
+  "actions": {
+    "show": {"targets": "tile and link ids", "ordered_targets": true, "target_group_titles": {"tile": "Tiles", "link": "Links"}, "does": "a tile rises, a link draws, in the order named",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6, "hint": "How long a tile rises; a link draws a little faster"},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5, "hint": "Left empty it fits the beat, at most 0.5 seconds"}}},
+    "send": {"targets": "link ids in order", "target_ids": "link", "ordered_targets": true, "does": "a glowing packet travels along them",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "hint": "For each link; left empty it fits the beat"}}},
+    "highlight": {"targets": "tile ids", "target_ids": "tile", "does": "their tiles glow; the ones lit before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "alert": {"targets": "tile ids", "target_ids": "tile", "does": "their tiles turn red (an attack, a failure)",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
+    "recover": {"targets": "tile ids", "target_ids": "tile", "does": "their tiles go back to normal",
+                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}}
+  },
+  "example": {
+    "data": {"tiles": [{"id": "laptop", "label": "Your laptop", "object": "laptop"},
+                       {"id": "server", "label": "Web server", "object": "server"}],
+             "links": [{"from": "laptop", "to": "server"}]},
+    "events": [{"beat": 1, "action": "show", "targets": ["laptop", "laptop->server", "server"]},
+               {"beat": 2, "action": "send", "targets": ["laptop->server"]}]
+  }
+}

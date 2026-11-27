@@ -1,0 +1,46 @@
+{
+  "_comment": "What a model answers for each kind in the rehearsal of an image run: one picture of the invented coffee order, so no input the playbook is judged on leaks into a fixture.",
+  "outline": {
+    "title": "How a Coffee Order Flows",
+    "audience": "curious customers",
+    "learning_goals": ["See the path an order takes from the counter to the cup"],
+    "scenes": [
+      {"id": "s01-order-path", "title": "The order's path", "role": "body", "goal": "The viewer sees the cashier, the rail and the barista, and how an order moves between them.", "visual_kind": "diagram", "target_seconds": 0}
+    ]
+  },
+  "script": {
+    "scenes": [
+      {"id": "s01-order-path", "beats": [
+        {"text": "The cashier takes the order.", "cue": "the cashier appears"},
+        {"text": "The order goes to the ticket rail in the kitchen, where the barista picks it up.", "cue": "the kitchen with rail and barista appears, linked to the cashier"}]}
+    ]
+  },
+  "visuals": {
+    "s01-order-path": {"template": "diagram", "header": "The order's path",
+      "diagram_source": "flowchart LR\n  C[Cashier] --> R\n  subgraph K[\"Kitchen\"]\n    R[Ticket rail]\n    B[Barista]\n  end\n  R --> B",
+      "node_styles": {"C": "secondary"},
+      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C"]}]},
+                {"beat": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]},
+                                       {"action": "connect", "targets": ["R->B"]}]}]}
+  },
+  "direction": {
+    "style": "whiteboard",
+    "cast": [
+      {"id": "C", "label": "Cashier", "style": "secondary", "shape": "box", "stands_for": "takes the order", "icon": "cash-register"},
+      {"id": "R", "label": "Ticket rail", "style": "primary", "shape": "box", "stands_for": "where tickets wait", "icon": "ticket"},
+      {"id": "B", "label": "Barista", "style": "success", "shape": "round", "stands_for": "makes the drink", "icon": "coffee"}],
+    "scenes": [
+      {"id": "s01-order-path", "template": "diagram", "shots": [
+        {"beat": 1, "on_screen": ["C"], "action": "the cashier appears"},
+        {"beat": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"}]}]},
+  "rejected_visual": {"slug": "no-scene-is-rejected", "unknown_target": "Waiter"},
+  "repair": {},
+  "review": {"issues": [], "summary": "the picture shows every part clearly"},
+  "casting": [
+    {"looks": [
+      {"id": "C", "decision": "keep", "critique": "a person reads as the cashier", "new_look": ""},
+      {"id": "R", "decision": "keep", "critique": "a ticket reads as an order", "new_look": ""},
+      {"id": "B", "decision": "keep", "critique": "a cup reads as the one who makes the drink", "new_look": ""}]}],
+  "fact_check": {"issues": [], "summary": "the picture's claims are right"},
+  "final_review": {"issues": [], "summary": "not asked: one scene has no cut"}
+}

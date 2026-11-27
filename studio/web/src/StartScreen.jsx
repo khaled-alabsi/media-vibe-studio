@@ -1,0 +1,124 @@
+// The first screen: a large card to make a new project (Short or Long, and its name) at the top, then the projects made
+// before as cards with a picture of their first scene, the one changed last first.
+import {useEffect, useState} from "react";
+import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
+import * as api from "./api_client.js";
+import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
+import {Logo} from "./Logo.jsx";
+import {Thumb} from "./Thumb.jsx";
+import {sayChangedAgo} from "./time_words.js";
+import {UserMenu} from "./UserMenu.jsx";
+
+const KIND_LIST = [
+  {kind: "short", title: "Short", text: "Tall 1080 × 1920, up to about 90 s, for phones: Shorts, Reels, TikTok. The avatar opens large, then sits in a small circle."},
+  {kind: "long", title: "Long", text: "Wide 1920 × 1080, minutes long, for YouTube and lessons, with chapters. The avatar sits in a circle in a corner."},
+];
+const SEARCH_FROM_COUNT = 9;     // a search box shows once there are more projects than this
+
+export function StartScreen({user, onOpen, onLogOut}) {
+  const [name, setName] = useState("");
+  const [topic, setTopic] = useState("");   // what the video is about: when it is written, the new project opens with a plan of its scenes
+  const [kind, setKind] = useState("short");
+  const [projectList, setProjectList] = useState([]);
+  const [search, setSearch] = useState("");
+  const [problem, setProblem] = useState("");
+
+  useEffect(() => {
+    api.listProjects().then(setProjectList).catch((error) => setProblem(error.message));
+  }, []);
+
+  // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet
+  const create = async (isDraft) => {
+    try {
+      onOpen(await api.createProject(name.trim(), kind), topic.trim(), isDraft);
+    } catch (error) {
+      setProblem(error.message);
+    }
+  };
+
+  const open = async (folder) => {
+    try {
+      onOpen(await api.loadProject(folder));
+    } catch (error) {
+      setProblem(error.message);
+    }
+  };
+
+  const words = search.trim().toLowerCase();
+  const shownList = projectList.filter((summary) => summary.name.toLowerCase().includes(words));
+  return (
+    <main className="start-page">
+      <header className="start-header on-stage">
+        <Logo size={48} />
+        <div className="start-header-end">
+          <UserMenu user={user} onLogOut={onLogOut} />
+          <ColorSchemeMenu />
+        </div>
+      </header>
+      <div className="start-body">
+        <form className="new-project" onSubmit={(event) => { event.preventDefault(); create(false); }}>
+          <Title order={2} size="h3">New project</Title>
+          <div className="new-project-fields">
+            <TextInput label="Name" aria-label="Project name" value={name} required placeholder="How a heart pumps blood"
+                       onChange={(event) => setName(event.currentTarget.value)} />
+            <TextInput label="What is the video about?" aria-label="What the video is about" value={topic}
+                       description="Optional. Write it and the model plans the scenes for you to change. Or press Draft for me to add notes, or to speak."
+                       placeholder="Why the heart has four chambers, and what each one does"
+                       onChange={(event) => setTopic(event.currentTarget.value)} />
+            <Radio.Group label="Kind of video" value={kind} onChange={setKind}>
+              <div className="kind-choice">
+                {KIND_LIST.map((entry) => (
+                  <Radio key={entry.kind} value={entry.kind} label={entry.title} description={entry.text} />
+                ))}
+              </div>
+            </Radio.Group>
+          </div>
+          <div className="chips">
+            <Button type="submit" disabled={!name.trim()}>{topic.trim() ? "Create and plan the scenes" : "Create project"}</Button>
+            <Button variant="default" disabled={!name.trim()} onClick={() => create(true)}
+                    title="Create the project, then tell the model your idea, by typing or by speaking, and it drafts the scenes">Draft for me</Button>
+          </div>
+        </form>
+        {projectList.length >= SEARCH_FROM_COUNT && (
+          <TextInput type="search" aria-label="Search projects" placeholder="Search your projects" value={search}
+                     onChange={(event) => setSearch(event.currentTarget.value)} />
+        )}
+        <ProjectSection title="Your projects" summaryList={shownList.filter((summary) => summary.owner === user)} onOpen={open} />
+        <ProjectSection title="Shared with you" summaryList={shownList.filter((summary) => summary.owner !== user)} onOpen={open} />
+        {words && shownList.length === 0 && <Text c="dimmed">No project is named like “{search.trim()}”.</Text>}
+        {problem && <Stack><Text c="red" role="alert">{problem}</Text></Stack>}
+      </div>
+    </main>
+  );
+}
+
+function ProjectSection({title, summaryList, onOpen}) {
+  if (summaryList.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label={title}>
+      <Title order={2} size="h4" mb="sm">{title}</Title>
+      <ul className="project-grid">
+        {summaryList.map((summary) => (
+          <li key={summary.folder}>
+            <UnstyledButton className="project-tile" aria-label={`Open ${summary.name}`} onClick={() => onOpen(summary.folder)}>
+              <span className="project-thumb-box">
+                {summary.firstScene && (
+                  <Thumb className="project-thumb" label={`First scene of ${summary.name}`}
+                         item={{scene: summary.firstScene, resolution: summary.resolution, style: summary.firstScene.style || summary.style,
+                                colours: summary.styleColours}} />
+                )}
+              </span>
+              <Text fw={600} className="project-tile-name">{summary.name}</Text>
+              <Text size="sm" c="dimmed">
+                {summary.kind === "short" ? "Short" : "Long"} · {summary.sceneCount} scene{summary.sceneCount === 1 ? "" : "s"}
+                {title === "Shared with you" ? ` · by ${summary.owner}` : ""} · changed {sayChangedAgo(summary.updatedAt)}
+              </Text>
+            </UnstyledButton>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

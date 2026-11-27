@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hosts</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #scene3d { position: absolute; left: 0; top: 0; }
+  /* the studio is dark whatever the video's look, so the title stands on a dark card in light type */
+  .d2v-header { background: rgba(8, 16, 30, 0.72); color: #e6f3ff; padding: 4px 22px; border-radius: 14px; }
+  .part-label {
+    position: absolute; left: 0; top: 0; transform: translate(-50%, -130%);
+    padding: 2px 12px; border-radius: 999px; background: rgba(6, 30, 48, 0.7); color: #e8fbff;
+    font-size: 26px; font-weight: 700; white-space: nowrap; text-shadow: 0 0 10px rgba(110, 231, 255, 0.9);
+  }
+  .hologram-label {
+    position: absolute; left: 0; top: 0; transform: translate(-50%, 0);
+    padding: 6px 22px; border-radius: 999px; border: 2px solid rgba(110, 231, 255, 0.85);
+    background: rgba(6, 30, 48, 0.78); color: #dff8ff; font-size: 34px; font-weight: 700; white-space: nowrap;
+    letter-spacing: 0.5px; text-shadow: 0 0 12px rgba(110, 231, 255, 0.8);
+  }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="scene3d"></canvas></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // The video's two hosts, Ada and Milo, in a dark studio with glowing rings and drifting lights.
+  // data: {cast: ["ada", "milo"], steps?: [{beat, who, start?, feeling?, move?, look?, head?}],
+  //        shots?: [{beat, start?, size: "two-shot" | "medium" | "close", on?}],
+  //        voice: [{beat, who, start, end, rate, values}]   (written by the compile step from the beats' audio)}
+  // events: show (the studio lights come up), hologram (targets [show], from, text?), hologram_move (to),
+  //         hologram_off; each carries `seconds` (how long it takes): the lights' rise, the picture opening (and the
+  //         hand rising with it), the picture floating to another place, the picture folding away
+  // The hosts, their moves and the hologram shows are named in ../../assets/hosts/catalog.json; the heads and faces
+  // are built by ../kit/hosts/face_kit.mjs. Every frame is computed from the time alone.
+  import * as THREE from "three";
+
+  import * as characterKit from "../kit/hosts/character_kit.mjs";
+
+  const REFERENCE_ASPECT = 16 / 9;       // the shots are framed for a frame this wide; a narrower frame sees as much sideways
+  const RESOURCES = "../../assets/hosts/";
+  const HOST_SPACING_METRES = 0.38;      // each of two hosts stands this far from the middle
+  const HOST_TURN_DEGREES = 26;          // and turns this far toward the other
+  const LISTEN_MOVE = "listen";
+  const TALK_MOVE = "talk";
+  const SYLLABLE_RATE = 4.6;             // a beat with no measured voice moves the mouth at this many syllables a second
+  const STUDIO_DIM_SHARE = 0.35;         // the studio before its lights come up
+  const STUDIO_RISE_SECONDS = 0.9;
+  const HOLOGRAM_OPEN_SECONDS = 0.45;
+  const HOLOGRAM_CLOSE_SECONDS = 0.35;
+  const HOLOGRAM_GLIDE_SECONDS = 0.6;    // a moved hologram floats to its new place over this long
+  const HAND_RISE_SECONDS = 0.45;
+  const HAND_RADIUS_METRES = 0.17;       // a hologram in a hand is this big (its show fits a sphere of this radius)
+  const MIDDLE_RADIUS_METRES = 0.32;     // and between the hosts this big, in front of their hands
+  const HOLOGRAM_CYAN = new THREE.Color("#5fe3ff");
+  const MARS_TINT = new THREE.Color("#ff8f5e");
+  const SUN_TINT = new THREE.Color("#ffd166");
+  const FLAME_TINT = new THREE.Color("#ffb347");
+  const LABEL_GAP_PX = 18;               // the label sits this far under the hologram's lowest point
+  const FRAME_MARGIN_PX = 16;
+  const SHOT_PUSH_SHARE = 0.04;          // each shot moves this share of the way in over its length
+  const SHOT_FRAMING = {
+    "two-shot": {lens: 30, distance: 2.35, drop: 0.3, rise: 0.0, turn: 0},
+    "medium": {lens: 26, distance: 2.1, drop: 0.2, rise: 0.02, turn: 18},
+    "close": {lens: 21, distance: 1.75, drop: 0.0, rise: 0.0, turn: 18},
+  };
+
+  function smoothStep(share) {
+    const clamped = Math.min(1, Math.max(0, share));
+    return clamped * clamped * (3 - 2 * clamped);
+  }
+
+  function makeRandom(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let mixed = state;
+      mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // 1. The studio: a deep blue backdrop, a round floor with a glowing edge, rings behind the hosts, drifting lights
+
+  function buildStudio(scene) {
+    const backdropCanvas = document.createElement("canvas");
+    backdropCanvas.width = 512;
+    backdropCanvas.height = 288;
+    const context = backdropCanvas.getContext("2d");
+    const gradient = context.createRadialGradient(256, 120, 10, 256, 150, 330);
+    gradient.addColorStop(0, "#1b3150");
+    gradient.addColorStop(0.55, "#0c1830");
+    gradient.addColorStop(1, "#04070f");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 512, 288);
+    const backdrop = new THREE.CanvasTexture(backdropCanvas);
+    backdrop.colorSpace = THREE.SRGBColorSpace;
+    scene.background = backdrop;
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 96),
+                                 new THREE.MeshStandardMaterial({color: "#0d1b2e", roughness: 0.35, metalness: 0.2}));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const glowMaterial = (colour, opacity) => new THREE.MeshBasicMaterial({color: colour, transparent: true, opacity,
+                                                                          blending: THREE.AdditiveBlending,
+                                                                          depthWrite: false});
+    const floorRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.6, 128), glowMaterial("#36c6ff", 0.7));
+    floorRing.rotation.x = -Math.PI / 2;
+    floorRing.position.y = 0.005;
+    scene.add(floorRing);
+
+    const ringList = [];
+    for (const [radius, colour, tiltX, tiltY, speed] of [[2.6, "#38bdf8", 0.15, 0.0, 0.07], [3.3, "#8b5cf6", -0.2, 0.3, -0.05],
+                                                          [2.05, "#22d3ee", 0.45, -0.25, 0.1]]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.012, 8, 220), glowMaterial(colour, 0.55));
+      ring.position.set(0, 1.5, -3.2);
+      ring.userData = {tiltX, tiltY, speed, baseOpacity: 0.55};
+      scene.add(ring);
+      ringList.push(ring);
+    }
+
+    const random = makeRandom(17);
+    const pointCount = 320;
+    const baseList = Array.from({length: pointCount}, () => [-6 + random() * 12, random() * 4.5, -6 + random() * 4.2,
+                                                             0.04 + random() * 0.1, random() * Math.PI * 2]);
+    const pointGeometry = new THREE.BufferGeometry();
+    pointGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pointCount * 3), 3));
+    const points = new THREE.Points(pointGeometry, new THREE.PointsMaterial({color: "#9be7ff", size: 0.035,
+                                                                             transparent: true, opacity: 0.75,
+                                                                             blending: THREE.AdditiveBlending,
+                                                                             depthWrite: false}));
+    scene.add(points);
+
+    function updateStudio(time, lightShare) {
+      for (const ring of ringList) {
+        ring.rotation.set(ring.userData.tiltX + 0.08 * Math.sin(time * 0.3), ring.userData.tiltY,
+                          time * ring.userData.speed);
+        ring.material.opacity = ring.userData.baseOpacity * lightShare;
+      }
+      floorRing.material.opacity = 0.7 * lightShare;
+      const position = pointGeometry.getAttribute("position");
+      baseList.forEach(([x, y, z, speed, phase], index) => {
+        position.setXYZ(index, x + 0.15 * Math.sin(time * 0.4 + phase), (y + speed * time) % 4.5, z);
+      });
+      position.needsUpdate = true;
+      points.material.opacity = 0.75 * lightShare;
+    }
+
+    return updateStudio;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // 2. Hologram shows: each built in a unit sphere (base at y -1), drawn in glowing translucent lines and faces
+
+  function addGlowing(parent, geometry, tint, fillOpacity = 0.22) {
+    const fill = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color: tint, transparent: true,
+                                                                        opacity: fillOpacity,
+                                                                        blending: THREE.AdditiveBlending,
+                                                                        depthWrite: false, side: THREE.DoubleSide}));
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 25),
+                                         new THREE.LineBasicMaterial({color: tint, transparent: true, opacity: 0.95,
+                                                                      blending: THREE.AdditiveBlending,
+                                                                      depthWrite: false}));
+    const holder = new THREE.Group();
+    holder.add(fill, edges);
+    parent.add(holder);
+    return holder;
+  }
+
+  function addPlanet(parent, radius, tint, lineCount = 8) {
+    // a sphere with its latitude and longitude lines
+    const planet = new THREE.Group();
+    addGlowing(planet, new THREE.SphereGeometry(radius, 24, 16), tint, 0.16);
+    const lineMaterial = new THREE.LineBasicMaterial({color: tint, transparent: true, opacity: 0.85,
+                                                      blending: THREE.AdditiveBlending, depthWrite: false});
+    for (let index = 1; index < lineCount; index += 1) {
+      const polar = (index / lineCount) * Math.PI;
+      const ring = new THREE.EllipseCurve(0, 0, radius * Math.sin(polar), radius * Math.sin(polar), 0, Math.PI * 2);
+      const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.getPoints(48)), lineMaterial);
+      line.rotation.x = Math.PI / 2;
+      line.position.y = radius * Math.cos(polar);
+      planet.add(line);
+    }
+    parent.add(planet);
+    return planet;
+  }
+
+  function addOrbit(parent, radius, tint, opacity = 0.6) {
+    const curve = new THREE.EllipseCurve(0, 0, radius, radius, 0, Math.PI * 2);
+    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(curve.getPoints(128)),
+                                    new THREE.LineBasicMaterial({color: tint, transparent: true, opacity,
+                                                                 blending: THREE.AdditiveBlending, depthWrite: false}));
+    line.rotation.x = Math.PI / 2;
+    parent.add(line);
+    return line;
+  }
+
+  function buildRocketStack(parent, withShip = true, withBooster = true) {
+    // the steel ship on its booster, standing on y 0: booster 0.9 tall with grid fins, ship 0.7 tall with flaps
+    const stack = new THREE.Group();
+    if (withBooster) {
+      const booster = addGlowing(stack, new THREE.CylinderGeometry(0.09, 0.09, 0.9, 16), HOLOGRAM_CYAN);
+      booster.position.y = 0.45;
+      for (const side of [1, -1]) {
+        const fin = addGlowing(stack, new THREE.BoxGeometry(0.05, 0.04, 0.01), HOLOGRAM_CYAN);
+        fin.position.set(side * 0.12, 0.85, 0);
+      }
+    }
+    if (withShip) {
+      const base = withBooster ? 0.9 : 0;
+      const ship = addGlowing(stack, new THREE.CylinderGeometry(0.09, 0.09, 0.55, 16), HOLOGRAM_CYAN);
+      ship.position.y = base + 0.275;
+      const nose = addGlowing(stack, new THREE.ConeGeometry(0.09, 0.2, 16), HOLOGRAM_CYAN);
+      nose.position.y = base + 0.65;
+      for (const side of [1, -1]) {
+        const aftFlap = addGlowing(stack, new THREE.BoxGeometry(0.07, 0.12, 0.012), HOLOGRAM_CYAN);
+        aftFlap.position.set(side * 0.13, base + 0.08, 0);
+        const foreFlap = addGlowing(stack, new THREE.BoxGeometry(0.05, 0.08, 0.012), HOLOGRAM_CYAN);
+        foreFlap.position.set(side * 0.12, base + 0.48, 0);
+      }
+    }
+    parent.add(stack);
+    return stack;
+  }
+
+  function addFlame(parent) {
+    const flame = addGlowing(parent, new THREE.ConeGeometry(0.075, 0.35, 12), FLAME_TINT, 0.45);
+    flame.rotation.x = Math.PI;
+    return flame;
+  }
+
+  function placeFlame(flame, below, strength, time) {
+    // a flame under a point, its length flickering with the time; 0 hides it
+    flame.visible = strength > 0.01;
+    const flicker = 0.85 + 0.15 * Math.sin(time * 47) * Math.sin(time * 23);
+    flame.scale.y = Math.max(0.01, strength * flicker);           // the width a show gave it stays
+    flame.position.set(below.x, below.y - 0.175 * strength * flicker, below.z);
+  }
+
+  const SHOW_BUILDERS = {
+    rocket() {
+      const group = new THREE.Group();
+      const stack = buildRocketStack(group);
+      stack.position.y = -0.85;
+      return {group, update(share, time) { stack.rotation.y = time * 0.6; }};
+    },
+
+    rocket_launch() {
+      // the ship rises; the pad, the tower and streaks fall away under it, as a camera following it would see
+      const group = new THREE.Group();
+      const ground = new THREE.Group();
+      group.add(ground);
+      const pad = addGlowing(ground, new THREE.CylinderGeometry(0.32, 0.36, 0.06, 24), HOLOGRAM_CYAN);
+      pad.position.y = -0.97;
+      const tower = addGlowing(ground, new THREE.BoxGeometry(0.08, 1.45, 0.08), HOLOGRAM_CYAN);
+      tower.position.set(-0.22, -0.22, 0);
+      const stack = buildRocketStack(group);
+      const flame = addFlame(group);
+      const streakList = Array.from({length: 14}, (_, index) => {
+        const streak = addGlowing(group, new THREE.BoxGeometry(0.006, 0.18, 0.006), HOLOGRAM_CYAN, 0.6);
+        streak.userData = {x: -0.75 + (index % 7) * 0.25 + (index > 6 ? 0.12 : 0), phase: index * 0.37};
+        return streak;
+      });
+      return {group, update(share, time) {
+        const climb = smoothStep((share - 0.18) / 0.82) ** 1.6;
+        stack.position.y = -0.94 + 0.55 * climb;
+        ground.position.y = -2.2 * climb;
+        ground.visible = climb < 0.95;
+        placeFlame(flame, new THREE.Vector3(0, stack.position.y, 0), Math.min(1.2, 0.3 + 3 * Math.max(0, share - 0.08)),
+                   time);
+        for (const streak of streakList) {
+          const fall = (streak.userData.phase + time * 1.6) % 2;
+          streak.position.set(streak.userData.x, 1 - fall, -0.1);
+          streak.visible = climb > 0.15;
+        }
+      }};
+    },
+
+    booster_return() {
+      // a lattice tower with two catching arms; the booster (wide, grid fins at its top) falls, fires its engines
+      // and settles between the arms. Drawn big: as two thin bars it read as nothing without its label
+      const group = new THREE.Group();
+      const pad = addGlowing(group, new THREE.CylinderGeometry(0.34, 0.38, 0.06, 24), HOLOGRAM_CYAN);
+      pad.position.y = -0.97;
+      const tower = addGlowing(group, new THREE.BoxGeometry(0.16, 1.75, 0.16, 1, 7, 1), HOLOGRAM_CYAN, 0.12);
+      tower.position.set(-0.36, -0.08, 0);
+      for (let rung = 0; rung < 7; rung += 1) {
+        const brace = addGlowing(group, new THREE.BoxGeometry(0.16, 0.012, 0.012), HOLOGRAM_CYAN, 0.6);
+        brace.position.set(-0.36, -0.9 + rung * 0.25, 0.08);
+        brace.rotation.z = rung % 2 === 0 ? 0.6 : -0.6;
+      }
+      for (const depth of [0.11, -0.11]) {
+        const arm = addGlowing(group, new THREE.BoxGeometry(0.42, 0.035, 0.035), HOLOGRAM_CYAN, 0.6);
+        arm.position.set(-0.12, 0.46, depth);
+      }
+      const booster = new THREE.Group();
+      const body = addGlowing(booster, new THREE.CylinderGeometry(0.13, 0.13, 1.25, 20), HOLOGRAM_CYAN, 0.3);
+      body.position.y = 0.625;
+      for (const side of [1, -1]) {
+        const fin = addGlowing(booster, new THREE.BoxGeometry(0.08, 0.08, 0.012), HOLOGRAM_CYAN, 0.5);
+        fin.position.set(side * 0.17, 1.17, 0);
+      }
+      const engine = addGlowing(booster, new THREE.CylinderGeometry(0.1, 0.13, 0.06, 20), HOLOGRAM_CYAN, 0.5);
+      engine.position.y = 0.03;
+      group.add(booster);
+      const flame = addFlame(group);
+      flame.scale.x = 1.6;
+      return {group, update(share, time) {
+        const descent = 1 - (1 - smoothStep(share / 0.85)) ** 2;          // fast at first, slowing to the arms
+        booster.position.set(0.08, -0.62 + 1.4 * (1 - descent), 0);
+        placeFlame(flame, new THREE.Vector3(0.08, booster.position.y, 0), share > 0.3 && share < 0.86 ? 1.3 : 0, time);
+      }};
+    },
+
+    orbit_refuel() {
+      // a ship circles Earth; a tanker comes up behind it, docks, and a stream of fuel crosses from tanker to ship
+      const group = new THREE.Group();
+      const tilt = new THREE.Group();
+      tilt.rotation.x = 0.35;
+      group.add(tilt);
+      const earth = addPlanet(tilt, 0.5, HOLOGRAM_CYAN);
+      addOrbit(tilt, 0.82, HOLOGRAM_CYAN, 0.45);
+      // the ships drawn big enough to see them meet: at a third of this they were specks beside Earth
+      const ship = buildRocketStack(tilt, true, false);
+      ship.scale.setScalar(0.8);
+      const tanker = buildRocketStack(tilt, true, false);
+      tanker.scale.setScalar(0.8);
+      const dropList = Array.from({length: 8}, () => addGlowing(tilt, new THREE.SphereGeometry(0.018, 8, 6), FLAME_TINT,
+                                                                0.9));
+      const placeOnOrbit = (thing, angle) => {
+        thing.position.set(0.82 * Math.cos(angle), 0, 0.82 * Math.sin(angle));
+        thing.rotation.set(0, -angle, Math.PI / 2);                     // lying along the orbit, nose ahead
+      };
+      // no part names here: docked, the ship's and the tanker's names sat on each other
+      return {group, update(share, time) {
+        earth.rotation.y = time * 0.4;
+        const shipAngle = 0.9 + share * 2.2;
+        const gap = 1.3 * (1 - smoothStep(share / 0.5)) + 0.38;          // the tanker closes in, then stays docked
+        placeOnOrbit(ship, shipAngle);
+        placeOnOrbit(tanker, shipAngle - gap);
+        const isDocked = share > 0.5;
+        dropList.forEach((drop, index) => {
+          drop.visible = isDocked;
+          const along = ((time * 1.4 + index / dropList.length) % 1);
+          drop.position.lerpVectors(tanker.position, ship.position, along);
+        });
+      }};
+    },
+
+    transfer_window() {
+      // the Sun, Earth's orbit and Mars's; the planets go round until Mars is 44 degrees ahead of Earth, then the half
+      // ellipse a ship flies from Earth to Mars lights up
+      const group = new THREE.Group();
+      const tilt = new THREE.Group();
+      tilt.rotation.x = 0.9;
+      group.add(tilt);
+      addPlanet(tilt, 0.13, SUN_TINT, 4);
+      addOrbit(tilt, 0.5, HOLOGRAM_CYAN, 0.95);
+      addOrbit(tilt, 0.85, MARS_TINT, 0.95);
+      const earth = addPlanet(tilt, 0.12, HOLOGRAM_CYAN, 5);
+      const mars = addPlanet(tilt, 0.1, MARS_TINT, 5);
+      const lineUpShare = 0.55;
+      const launchAngle = Math.PI * 1.15;
+      const pathPointList = new THREE.EllipseCurve(-(0.85 - 0.5) / 2, 0, (0.5 + 0.85) / 2, Math.sqrt(0.5 * 0.85),
+                                                   0, Math.PI).getPoints(64)
+        .map((point) => new THREE.Vector3(point.x, 0, point.y).applyAxisAngle(new THREE.Vector3(0, 1, 0), -launchAngle - Math.PI));
+      const path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pathPointList),
+                                  new THREE.LineDashedMaterial({color: SUN_TINT, dashSize: 0.04, gapSize: 0.03,
+                                                                transparent: true, blending: THREE.AdditiveBlending}));
+      path.computeLineDistances();
+      tilt.add(path);
+      return {group, labels: [{text: "Earth", anchor: earth}, {text: "Mars", anchor: mars}], update(share) {
+        const earthAngle = launchAngle + (share - lineUpShare) * 5.0;
+        const marsAngle = launchAngle + 0.77 + (share - lineUpShare) * 5.0 * 0.53;
+        earth.position.set(0.5 * Math.cos(earthAngle), 0, -0.5 * Math.sin(earthAngle));
+        mars.position.set(0.85 * Math.cos(marsAngle), 0, -0.85 * Math.sin(marsAngle));
+        const drawn = Math.floor(pathPointList.length * smoothStep((share - lineUpShare) / 0.3));
+        path.geometry.setDrawRange(0, drawn);
+        path.visible = drawn > 1;
+      }};
+    },
+
+    trip() {
+      // a ship flies the half ellipse from Earth's orbit to Mars's, a trail behind it; Mars meets it at the end
+      const group = new THREE.Group();
+      const tilt = new THREE.Group();
+      tilt.rotation.x = 0.9;
+      group.add(tilt);
+      addPlanet(tilt, 0.13, SUN_TINT, 4);
+      addOrbit(tilt, 0.5, HOLOGRAM_CYAN, 0.8);
+      addOrbit(tilt, 0.85, MARS_TINT, 0.8);
+      const earth = addPlanet(tilt, 0.12, HOLOGRAM_CYAN, 5);
+      const mars = addPlanet(tilt, 0.1, MARS_TINT, 5);
+      const curve = new THREE.EllipseCurve(-(0.85 - 0.5) / 2, 0, (0.5 + 0.85) / 2, Math.sqrt(0.5 * 0.85), 0, Math.PI);
+      const pointList = curve.getPoints(80).map((point) => new THREE.Vector3(point.x, 0, -point.y));
+      // the path is a glowing tube, the ship a big bright cone with its name: as a one-pixel line and a small cone,
+      // neither could be seen and the trip did not show
+      const pathCurve = new THREE.CatmullRomCurve3(pointList);
+      const trail = new THREE.Mesh(new THREE.TubeGeometry(pathCurve, 80, 0.018, 6),
+                                   new THREE.MeshBasicMaterial({color: SUN_TINT, transparent: true, opacity: 0.95,
+                                                                blending: THREE.AdditiveBlending, depthWrite: false}));
+      tilt.add(trail);
+      const tubeIndexCount = trail.geometry.getIndex().count;
+      const ship = addGlowing(tilt, new THREE.ConeGeometry(0.07, 0.2, 10), HOLOGRAM_CYAN, 0.85);
+      // the ship's name goes before the ship reaches Mars: there the two names lay on each other
+      return {group, labels: [{text: "Earth", anchor: earth}, {text: "Mars", anchor: mars},
+                              {text: "Ship", anchor: ship, until: 0.7}],
+              update(share) {
+        const flight = smoothStep((share - 0.08) / 0.84);
+        const index = Math.min(pointList.length - 1, Math.floor(flight * (pointList.length - 1)));
+        ship.position.copy(pointList[index]);
+        const ahead = pointList[Math.min(pointList.length - 1, index + 1)].clone().sub(pointList[Math.max(0, index - 1)]);
+        ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ahead.normalize());
+        // the tube's faces run along the path in order, so drawing a share of them draws the path flown so far
+        trail.geometry.setDrawRange(0, Math.floor(tubeIndexCount * index / (pointList.length - 1) / 3) * 3);
+        earth.position.set(0.5 * Math.cos(flight * 1.7), 0, -0.5 * Math.sin(flight * 1.7));
+        const marsAngle = Math.PI - (1 - flight) * 1.6;              // Mars arrives where the path ends
+        mars.position.set(0.85 * Math.cos(marsAngle), 0, -0.85 * Math.sin(marsAngle));
+      }};
+    },
+
+    mars_landing() {
+      const group = new THREE.Group();
+      // the red ground rises well above the hologram's base and carries its name: as a thin cap under the base it
+      // could not be seen, and the ship seemed to land on the bare disc
+      const ground = addGlowing(group, new THREE.SphereGeometry(2.4, 40, 20, 0, Math.PI * 2, 0, 0.5), MARS_TINT, 0.45);
+      ground.position.y = -3.0;
+      const groundName = new THREE.Object3D();
+      groundName.position.set(-0.5, -0.66, 0.35);
+      group.add(groundName);
+      for (const [x, size] of [[-0.45, 0.12], [0.5, 0.08], [0.15, 0.06]]) {
+        const crater = new THREE.Mesh(new THREE.RingGeometry(size * 0.7, size, 24),
+                                      new THREE.MeshBasicMaterial({color: MARS_TINT, transparent: true, opacity: 0.6,
+                                                                   blending: THREE.AdditiveBlending, depthWrite: false,
+                                                                   side: THREE.DoubleSide}));
+        crater.rotation.x = -Math.PI / 2;
+        crater.position.set(x, -0.6, 0.2);
+        group.add(crater);
+      }
+      const ship = buildRocketStack(group, true, false);
+      const flame = addFlame(group);
+      const dust = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.16, 32),
+                                  new THREE.MeshBasicMaterial({color: MARS_TINT, transparent: true, opacity: 0,
+                                                               blending: THREE.AdditiveBlending, depthWrite: false,
+                                                               side: THREE.DoubleSide}));
+      dust.rotation.x = -Math.PI / 2;
+      dust.position.y = -0.59;
+      group.add(dust);
+      return {group, labels: [{text: "Mars", anchor: groundName}], update(share, time) {
+        const descent = 1 - (1 - smoothStep(share / 0.8)) ** 2;
+        ship.position.y = -0.6 + 1.1 * (1 - descent);
+        placeFlame(flame, new THREE.Vector3(0, ship.position.y, 0), share > 0.25 && share < 0.8 ? 0.9 : 0, time);
+        const puff = smoothStep((share - 0.6) / 0.25) * (1 - smoothStep((share - 0.85) / 0.15));
+        dust.material.opacity = 0.7 * puff;
+        dust.scale.setScalar(1 + 3 * smoothStep((share - 0.6) / 0.4));
+      }};
+    },
+
+    earth() {
+      const group = new THREE.Group();
+      const planet = addPlanet(group, 0.8, HOLOGRAM_CYAN, 10);
+      return {group, update(share, time) { planet.rotation.y = time * 0.5; }};
+    },
+
+    mars() {
+      const group = new THREE.Group();
+      const planet = addPlanet(group, 0.8, MARS_TINT, 10);
+      return {group, update(share, time) { planet.rotation.y = time * 0.5; }};
+    },
+  };
+
+  function buildHologramFrame(scene) {
+    // the projection that holds a show: a cone of light from the hand to a glowing base, and the show above it
+    const holder = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.0, 64),
+                                new THREE.MeshBasicMaterial({color: HOLOGRAM_CYAN, transparent: true, opacity: 0.55,
+                                                             blending: THREE.AdditiveBlending, depthWrite: false,
+                                                             side: THREE.DoubleSide}));
+    base.rotation.x = -Math.PI / 2;
+    base.position.y = -1;
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.06, 0.3, 48, 1, true),
+                                new THREE.MeshBasicMaterial({color: HOLOGRAM_CYAN, transparent: true, opacity: 0.05,
+                                                             blending: THREE.AdditiveBlending, depthWrite: false,
+                                                             side: THREE.DoubleSide}));
+    cone.position.y = -1.15;
+    const content = new THREE.Group();
+    holder.add(base, cone, content);
+    scene.add(holder);
+    // a faint light on the hand under it only: a stronger, wider one washed the faces pale, then turned brown skin green
+    const glow = new THREE.PointLight(HOLOGRAM_CYAN, 0, 0.45);
+    scene.add(glow);
+    // the show is cut at the hologram's base and top, so a falling launch tower or a rising rocket leaves it cleanly
+    const planeList = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0)];
+    return {holder, content, glow, planeList, materialList: [base.material, cone.material]};
+  }
+
+  function clipShow(show, planeList) {
+    show.group.traverse((part) => {
+      if (part.material) {
+        part.material.clippingPlanes = planeList;
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // 3. Building the scene from the timeline
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
+    const beatOf = (beatIndex) => {
+      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
+      if (!beat) {
+        throw new Error(`a step, a shot or an event names beat ${beatIndex}, which the timeline does not have`);
+      }
+      return beat;
+    };
+    const findStepStart = (step) => {
+      const beat = beatOf(step.beat);
+      return beat.start + (step.start ?? 0) * (beat.end - beat.start);
+    };
+
+    // 1. Renderer, lights, studio. The picture is the frame's own size.
+    const {width: WIDTH, height: HEIGHT} = kit.frame();
+    const canvas = document.getElementById("scene3d");
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+    renderer.setPixelRatio(1);
+    renderer.setSize(WIDTH, HEIGHT, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    // a light ground colour: a dark blue one lit every face's underside dark, and Ada's jaw read as a beard
+    const hemisphere = new THREE.HemisphereLight("#d6e6ff", "#a9a4a0", 1.05);
+    const key = new THREE.DirectionalLight("#fff0de", 2.3);
+    key.position.set(-2.2, 2.7, 3.4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 4;
+    key.shadow.bias = -0.0002;
+    key.shadow.normalBias = 0.012;
+    Object.assign(key.shadow.camera, {left: -2, right: 2, top: 2.4, bottom: -0.2, near: 0.5, far: 12});
+    const fill = new THREE.DirectionalLight("#bcd4ff", 0.8);
+    fill.position.set(3, 1.6, 2.5);
+    const rim = new THREE.DirectionalLight("#7dd3fc", 2.0);           // a cool light from behind outlines the hosts
+    rim.position.set(1.2, 2.6, -3.5);
+    // a soft warm light from the front and a little below, as a presenter's studio has: it lights the chin and jaw,
+    // which face down and stayed in shade
+    const front = new THREE.DirectionalLight("#ffe6d6", 0.9);
+    front.position.set(0, 0.6, 4);
+    scene.add(hemisphere, key, key.target, fill, rim, front);
+    const updateStudio = buildStudio(scene);
+    const camera = new THREE.PerspectiveCamera(30, WIDTH / HEIGHT, 0.05, 80);
+
+    // 2. The hosts, placed left to right in the cast's order, each turned a little toward the other.
+    const shared = await characterKit.loadSharedResources(RESOURCES);
+    const castList = data.cast;
+    const hostDict = {};
+    for (const [index, hostId] of castList.entries()) {
+      const description = await characterKit.loadDescription(shared, hostId);
+      const character = await characterKit.buildCharacter(description, shared);
+      const side = castList.length === 1 ? 0 : (index === 0 ? -1 : 1);
+      character.place = {x: side * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES};
+      character.handSide = side < 0 ? 1 : -1;             // the hand toward the partner (the right one when alone)
+      character.partnerSide = side < 0 ? 1 : -1;
+      scene.add(character.holder);
+      hostDict[hostId] = character;
+    }
+
+    // 3. Each host's performance: moves, feelings, looks, head moves, and the voice from the beats it speaks.
+    const speakerSpanList = (data.voice || []).map((voice) => ({who: voice.who, start: voice.start, end: voice.end,
+                                                                beat: voice.beat}));
+    const stepList = (data.steps || []).map((step) => ({...step, time: findStepStart(step)}))
+                                       .sort((first, second) => first.time - second.time);
+    for (const [hostId, character] of Object.entries(hostDict)) {
+      const ownStepList = stepList.filter((step) => step.who === hostId);
+      const otherId = castList.find((candidate) => candidate !== hostId);
+
+      // a move holds until the host's next move step; while the host speaks a beat that gives it no move, it talks
+      const moveStepList = ownStepList.filter((step) => step.move);
+      const findMove = (time) => {
+        const speaking = speakerSpanList.find((span) => span.who === hostId && span.start <= time && time < span.end);
+        if (speaking && !moveStepList.some((step) => step.beat === speaking.beat)) {
+          return TALK_MOVE;
+        }
+        return [...moveStepList].reverse().find((step) => step.time <= time)?.move ?? LISTEN_MOVE;
+      };
+      const boundaryList = [...new Set([0, ...moveStepList.map((step) => step.time),
+                                        ...speakerSpanList.flatMap((span) => [span.start, span.end])])]
+        .filter((time) => time < sceneEnd).sort((first, second) => first - second);
+      const moves = [];
+      boundaryList.forEach((time, index) => {
+        const nextTime = boundaryList[index + 1] ?? sceneEnd;
+        const move = findMove((time + nextTime) / 2);
+        if (moves.length === 0 || moves[moves.length - 1].do !== move) {
+          moves.push({from: time, do: move, offset: index * 0.37});
+        }
+      });
+
+      const faces = [{at: 0, face: "neutral"}, ...ownStepList.filter((step) => step.feeling)
+                                                             .map((step) => ({at: step.time, face: step.feeling}))];
+      const look = [{at: 0, target: otherId ?? "camera"},
+                    ...ownStepList.filter((step) => step.look).map((step) => ({at: step.time, target: step.look}))];
+      const head = ownStepList.filter((step) => step.head)
+                              .map((step) => ({from: step.time, to: beatOf(step.beat).end, do: step.head}));
+      const ownVoiceList = (data.voice || []).filter((voice) => voice.who === hostId);
+      const voice = ownVoiceList.filter((entry) => entry.values.length > 0)
+                                .map((entry) => ({start: entry.start, rate: entry.rate, values: entry.values}));
+      const talk = ownVoiceList.filter((entry) => entry.values.length === 0)
+                               .map((entry) => ({from: entry.start, to: entry.end, rate: SYLLABLE_RATE}));
+      characterKit.setPerformance(character, {at: [character.place.x, 0], facing: character.place.facing, moves, faces,
+                                              look, head, voice, talk}, sceneEnd);
+    }
+    const resolveTarget = (target, eyeDict) => (target === "camera" ? camera.position.clone() : eyeDict[target].clone());
+
+    // 4. The studio's lights, and the holograms: when each opens, where it is held, when it closes.
+    let studioOnAt = null;
+    let studioRiseSeconds = STUDIO_RISE_SECONDS;
+    const hologramList = [];
+    for (const event of [...timeline.events].sort((first, second) => first.start - second.start)) {
+      const start = kit.findEventStart(timeline, event);
+      const open = hologramList[hologramList.length - 1];
+      if (event.action === "show") {
+        if (studioOnAt === null) {
+          studioRiseSeconds = kit.readEventSeconds(event, STUDIO_RISE_SECONDS);
+        }
+        studioOnAt = studioOnAt ?? start;
+      } else if (event.action === "hologram") {
+        if (open && open.end === Infinity) {
+          open.end = start;
+        }
+        // the hand rises as long as the picture takes to open
+        const openSeconds = kit.readEventSeconds(event, HOLOGRAM_OPEN_SECONDS);
+        hologramList.push({show: event.targets[0], text: event.text || "", start, end: Infinity,
+                           openSeconds, closeSeconds: HOLOGRAM_CLOSE_SECONDS,
+                           placeList: [{time: start, place: event.from, glideSeconds: HOLOGRAM_GLIDE_SECONDS,
+                                        handSeconds: openSeconds * HAND_RISE_SECONDS / HOLOGRAM_OPEN_SECONDS}]});
+      } else if (event.action === "hologram_move") {
+        // the hand of the host it floats to rises over the same share of the float as it does today
+        const glideSeconds = kit.readEventSeconds(event, HOLOGRAM_GLIDE_SECONDS);
+        open.placeList.push({time: start, place: event.to, glideSeconds,
+                             handSeconds: glideSeconds * HAND_RISE_SECONDS / HOLOGRAM_GLIDE_SECONDS});
+      } else if (event.action === "hologram_off") {
+        open.end = start;
+        open.closeSeconds = kit.readEventSeconds(event, HOLOGRAM_CLOSE_SECONDS);
+      } else {
+        throw new Error(`the hosts template has no action ${event.action}`);
+      }
+    }
+    hologramList.forEach((hologram) => {
+      hologram.end = Math.min(hologram.end, sceneEnd);
+      hologram.show = SHOW_BUILDERS[hologram.show]();
+    });
+    const frame = buildHologramFrame(scene);
+    renderer.localClippingEnabled = true;
+    hologramList.forEach((hologram) => clipShow(hologram.show, frame.planeList));
+    // a show's parts that need a name to be told apart (Earth and Mars, the ship and the tanker) get a small label
+    // that follows them: without names the viewer could not tell which circle was which planet
+    hologramList.forEach((hologram, index) => {
+      hologram.partLabelList = (hologram.show.labels || []).map((part, partIndex) => {
+        const element = document.createElement("div");
+        element.className = "part-label";
+        element.textContent = part.text;
+        element.style.visibility = "hidden";
+        document.getElementById("stage").appendChild(element);
+        kit.registerText(`hologram-part:${index}:${partIndex}`, element);
+        return {element, anchor: part.anchor, until: part.until ?? Infinity};
+      });
+    });
+    const label = document.createElement("div");
+    label.className = "hologram-label";
+    document.getElementById("stage").appendChild(label);
+    kit.registerText("hologram", label);
+
+    const findPlaceAt = (hologram, time) => {
+      const index = Math.max(0, hologram.placeList.findLastIndex((entry) => entry.time <= time));
+      return {current: hologram.placeList[index], previous: hologram.placeList[index - 1]};
+    };
+    const findHandWeight = (hostId, time) => {
+      // how far the host's hand is raised: up while a hologram it holds is open, down after it leaves or closes
+      let weight = 0;
+      for (const hologram of hologramList) {
+        const closeHandSeconds = hologram.closeSeconds * HAND_RISE_SECONDS / HOLOGRAM_CLOSE_SECONDS;
+        if (time < hologram.start || time > hologram.end + Math.max(closeHandSeconds, HAND_RISE_SECONDS)) {
+          continue;
+        }
+        hologram.placeList.forEach((entry, index) => {
+          if (entry.place !== hostId) {
+            return;
+          }
+          const next = hologram.placeList[index + 1];
+          const leave = Math.min(next?.time ?? Infinity, hologram.end);
+          // it comes down as fast as the next host's hand rises, or as the picture folds away
+          const fallSeconds = next ? next.handSeconds : closeHandSeconds;
+          const rise = smoothStep((time - entry.time) / entry.handSeconds);
+          const fall = 1 - smoothStep((time - leave) / fallSeconds);
+          weight = Math.max(weight, Math.min(rise, fall));
+        });
+      }
+      return weight;
+    };
+
+    // 5. Shots: each frames its size from where the hosts stand a moment after it starts.
+    const eyeAtRest = (character, time) => {
+      characterKit.poseBody(character, time);
+      character.pivot.quaternion.copy(character.restPivotQuaternion);
+      character.holder.updateMatrixWorld(true);
+      return characterKit.calculateEyeMidpoint(character);
+    };
+    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{beat: timeline.beats[0].index,
+                                                                            size: "two-shot"}])
+      .map((shot) => ({...shot, start: findStepStart(shot)}))
+      .sort((first, second) => first.start - second.start);
+    shotList[0].start = Math.min(shotList[0].start, 0);
+    shotList.forEach((shot, index) => {
+      shot.end = shotList[index + 1]?.start ?? sceneEnd;
+      const framing = SHOT_FRAMING[shot.size];
+      const measureTime = Math.min(sceneEnd, shot.start + 0.3);
+      if (shot.size === "two-shot" || !hostDict[shot.on]) {
+        const eyeList = Object.values(hostDict).map((character) => eyeAtRest(character, measureTime));
+        const middle = eyeList.reduce((sum, eye) => sum.add(eye), new THREE.Vector3()).multiplyScalar(1 / eyeList.length);
+        shot.lookAt = middle.clone().add(new THREE.Vector3(0, -framing.drop, 0));
+        shot.position = shot.lookAt.clone().add(new THREE.Vector3(0, framing.rise, framing.distance));
+      } else {
+        const character = hostDict[shot.on];
+        const eyes = eyeAtRest(character, measureTime);
+        const angle = THREE.MathUtils.degToRad(character.place.facing + framing.turn * character.partnerSide);
+        // a medium shot aims a little toward the hand side, where a hologram opens, so the frame holds both
+        const handShift = shot.size === "medium" ? 0.14 * character.partnerSide : 0;
+        shot.lookAt = eyes.clone().add(new THREE.Vector3(handShift, -framing.drop, 0));
+        shot.position = shot.lookAt.clone().add(new THREE.Vector3(Math.sin(angle) * framing.distance, framing.rise,
+                                                                  Math.cos(angle) * framing.distance));
+      }
+      shot.lens = framing.lens;
+    });
+
+    function placeCamera(time) {
+      const shot = shotList.findLast((candidate) => candidate.start <= time) ?? shotList[0];
+      const share = smoothStep((time - shot.start) / Math.max(0.5, shot.end - shot.start));
+      const push = shot.lookAt.clone().sub(shot.position).multiplyScalar(SHOT_PUSH_SHARE * share);
+      camera.position.copy(shot.position).add(push);
+      // the lens is the field of view going up and down. A frame narrower than 16 : 9 would see less sideways with
+      // it, and cut the hosts off at its sides, so the field is widened to keep the sideways view the 16 : 9 frame
+      // has; the picture then also shows more above and below
+      const halfFieldTan = Math.tan(THREE.MathUtils.degToRad(shot.lens) / 2) * Math.max(1, REFERENCE_ASPECT / camera.aspect);
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfFieldTan));
+      camera.updateProjectionMatrix();
+      camera.lookAt(shot.lookAt);
+      camera.updateMatrixWorld();
+      // a single's shot leaves the partner out, so no half a face pokes in at the frame's edge
+      for (const [hostId, character] of Object.entries(hostDict)) {
+        character.holder.visible = shot.size === "two-shot" || !hostDict[shot.on] || shot.on === hostId;
+      }
+    }
+
+    function placeHologram(time, handDict) {
+      // the open hologram: where it is (a hand, or the middle), how big, how far open, and its show at this moment
+      const hologram = hologramList.find((candidate) => candidate.start <= time && time < candidate.end + candidate.closeSeconds);
+      hologramList.forEach((candidate) => candidate.partLabelList.forEach((part) => {
+        part.element.style.visibility = "hidden";
+      }));
+      for (const candidate of hologramList) {
+        candidate.show.group.visible = candidate === hologram;
+        if (candidate.show.group.parent !== frame.content) {
+          frame.content.add(candidate.show.group);
+        }
+      }
+      if (!hologram) {
+        frame.holder.visible = false;
+        frame.glow.intensity = 0;
+        label.style.visibility = "hidden";
+        return;
+      }
+      const findSpot = (place) => {
+        if (place === "middle" || !handDict[place]) {
+          const eyeList = Object.values(hostDict).map((character) => character.restEyes);
+          const middle = eyeList.reduce((sum, eye) => sum.add(eye), new THREE.Vector3()).multiplyScalar(1 / eyeList.length);
+          // in front of both hosts at chest height, so it never covers a face
+          return {base: new THREE.Vector3(middle.x, middle.y - 0.64, 0.6), radius: MIDDLE_RADIUS_METRES};
+        }
+        return {base: handDict[place].clone().add(new THREE.Vector3(0, 0.05, 0)), radius: HAND_RADIUS_METRES};
+      };
+      const {current, previous} = findPlaceAt(hologram, time);
+      // a hologram in the hand of a host the shot leaves out is left out with them: drawn alone, it floated cut at the
+      // frame's edge over the other host
+      if (hostDict[current.place] && !hostDict[current.place].holder.visible) {
+        frame.holder.visible = false;
+        frame.glow.intensity = 0;
+        label.style.visibility = "hidden";
+        return;
+      }
+      const spot = findSpot(current.place);
+      if (previous) {
+        const glide = smoothStep((time - current.time) / current.glideSeconds);
+        const from = findSpot(previous.place);
+        spot.base.lerpVectors(from.base, spot.base, glide);
+        spot.radius = from.radius + (spot.radius - from.radius) * glide;
+      }
+      const openShare = smoothStep((time - hologram.start) / hologram.openSeconds)
+                        * (1 - smoothStep((time - hologram.end) / hologram.closeSeconds));
+      const flicker = 0.9 + 0.1 * Math.sin(time * 31) * Math.sin(time * 7.3);
+      frame.holder.visible = openShare > 0.01;
+      frame.holder.position.copy(spot.base).add(new THREE.Vector3(0, spot.radius, 0));
+      frame.holder.scale.setScalar(Math.max(0.001, spot.radius * openShare));
+      frame.holder.rotation.y = Math.atan2(camera.position.x - spot.base.x, camera.position.z - spot.base.z);
+      frame.materialList[0].opacity = 0.55 * flicker;
+      frame.materialList[1].opacity = 0.12 * flicker;
+      const size = frame.holder.scale.x;
+      frame.planeList[0].constant = -(frame.holder.position.y - size);          // keep what is above the base
+      frame.planeList[1].constant = frame.holder.position.y + 1.2 * size;       // and below the top
+      frame.glow.position.copy(frame.holder.position);
+      frame.glow.position.y -= size;                                            // at the base, over the hand
+      frame.glow.intensity = 0.3 * openShare;
+      const span = Math.max(0.5, hologram.end - hologram.start);
+      const showShare = Math.min(1, Math.max(0, (time - hologram.start) / span));
+      hologram.show.update(showShare, time - hologram.start);
+
+      // the label under the hologram's lowest point, while it is open and wholly inside the frame
+      label.textContent = hologram.text;
+      const under = spot.base.clone().add(new THREE.Vector3(0, -0.04, 0)).project(camera);
+      label.style.left = `${(under.x + 1) / 2 * WIDTH}px`;
+      label.style.top = `${(1 - under.y) / 2 * HEIGHT + LABEL_GAP_PX}px`;
+      label.style.visibility = "visible";
+      label.style.opacity = String(openShare);
+      const box = label.getBoundingClientRect();
+      const isInside = box.left >= FRAME_MARGIN_PX && box.right <= WIDTH - FRAME_MARGIN_PX
+                       && box.top >= FRAME_MARGIN_PX && box.bottom <= HEIGHT - FRAME_MARGIN_PX;
+      label.style.visibility = hologram.text && openShare > 0.5 && isInside && under.z < 1 ? "visible" : "hidden";
+
+      // the parts' names, once the hologram is open, each while its box is wholly inside the frame
+      frame.holder.updateMatrixWorld(true);
+      for (const part of hologram.partLabelList) {
+        const point = part.anchor.getWorldPosition(new THREE.Vector3()).project(camera);
+        part.element.style.left = `${(point.x + 1) / 2 * WIDTH}px`;
+        part.element.style.top = `${(1 - point.y) / 2 * HEIGHT}px`;
+        part.element.style.visibility = "visible";
+        const partBox = part.element.getBoundingClientRect();
+        const isPartInside = partBox.left >= FRAME_MARGIN_PX && partBox.right <= WIDTH - FRAME_MARGIN_PX
+                             && partBox.top >= FRAME_MARGIN_PX && partBox.bottom <= HEIGHT - FRAME_MARGIN_PX;
+        const isPartDue = showShare <= part.until;
+        part.element.style.visibility = openShare > 0.8 && isPartDue && isPartInside && point.z < 1 ? "visible"
+                                                                                                    : "hidden";
+      }
+    }
+
+    // 6. Every frame from the time alone: studio, bodies, gaze targets, faces, raised hands, hologram, picture.
+    kit.onSeek((time) => {
+      const lightShare = studioOnAt === null ? 1
+        : STUDIO_DIM_SHARE + (1 - STUDIO_DIM_SHARE) * smoothStep((time - studioOnAt) / studioRiseSeconds);
+      updateStudio(time, lightShare);
+      key.intensity = 2.3 * (0.6 + 0.4 * lightShare);
+      placeCamera(time);
+      for (const character of Object.values(hostDict)) {
+        characterKit.poseBody(character, time);
+        character.pivot.quaternion.copy(character.restPivotQuaternion);
+      }
+      scene.updateMatrixWorld(true);
+      const eyeDict = {};
+      for (const [hostId, character] of Object.entries(hostDict)) {
+        eyeDict[hostId] = characterKit.calculateEyeMidpoint(character);
+        character.restEyes = eyeDict[hostId].clone();
+      }
+      for (const character of Object.values(hostDict)) {
+        characterKit.poseFace(character, time, (target) => resolveTarget(target, eyeDict), null);
+      }
+      scene.updateMatrixWorld(true);
+      const savedList = [];
+      const handDict = {};
+      for (const [hostId, character] of Object.entries(hostDict)) {
+        const weight = findHandWeight(hostId, time);
+        savedList.push(characterKit.raiseHand(character, character.handSide, weight));
+        handDict[hostId] = characterKit.findHandPoint(character, character.handSide);
+      }
+      placeHologram(time, handDict);
+      scene.updateMatrixWorld(true);
+      renderer.render(scene, camera);
+      savedList.forEach(characterKit.lowerHand);
+    });
+    masterTimeline.set({}, {}, sceneEnd);
+    window.D2V_HOSTS = hostDict;                              // read by tests and probes, never by the page
+  });
+</script>
+</body>
+</html>

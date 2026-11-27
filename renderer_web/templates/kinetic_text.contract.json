@@ -1,0 +1,28 @@
+{
+  "template": "kinetic_text",
+  "hint": "The narration's key phrase, word by word, the important words large",
+  "use_for": "the narration's key phrase on its own, word by word, the important words large in the accent colour",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["phrases"],
+    "properties": {
+      "phrases": {"title": "Phrases that move", "type": "array", "minItems": 1, "maxItems": 4, "shown_text": "text",
+                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "text"],
+                            "properties": {"id": {"title": "Name to refer to it", "type": "string"},
+                                           "text": {"title": "Words of the phrase", "type": "string", "minLength": 1, "maxLength": 60,
+                                                    "description": "**word** is strong (large, accent), *word* is soft (small, muted)"}}}}
+    }
+  },
+  "ids": {"phrase": "phrases[].id"},
+  "actions": {
+    "say": {"targets": "one phrase id", "target_ids": "phrase", "max_targets": 1, "does": "the phrase before leaves, then this one's words fly in one after another",
+            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35, "hint": "For each word; a strong word takes a little longer"},
+                             "step": {"title": "Gap between the words", "type": "number", "minimum": 0, "maximum": 2, "default": 0.22, "hint": "Left empty it fits the beat, at most 0.22 seconds"}}}
+  },
+  "example": {
+    "data": {"phrases": [{"id": "p1", "text": "Every record is **copied** to *three* brokers"},
+                         {"id": "p2", "text": "One broker fails, **nothing is lost**"}]},
+    "events": [{"beat": 1, "action": "say", "targets": ["p1"]}, {"beat": 2, "action": "say", "targets": ["p2"]}]
+  }
+}

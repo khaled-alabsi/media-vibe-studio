@@ -1,0 +1,59 @@
+"""Lay one music track from the sound library under a video's narration: looped to the video's length, quiet under the
+voice and quieter still while a word is spoken, faded in and out."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import config
+
+SOUND_DIR = config.PLAYBOOK_ROOT / "assets" / "sound"         # the library: music/, effects/ and index.json
+INDEX_FILE = SOUND_DIR / "index.json"
+MUSIC_UNDER_SPEECH_DB = -22                                    # the music's level against the narration
+DUCK_THRESHOLD = 0.02                                          # narration louder than this pushes the music further down
+DUCK_RATIO = 6                                                 # about 8 dB more while a word is spoken
+FADE_IN_S = 2.0
+FADE_OUT_S = 3.0
+FFMPEG_TIMEOUT_S = 600
+
+
+class MusicTrackUnknown(ValueError):
+    """The music setting names a track the library does not hold; the message lists the ones it does."""
+
+
+def find_music_track(track_id: str) -> Path:
+    """Give me the file of the library's music track `track_id`, or say which ids exist."""
+
+    sound_list = json.loads(INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    music_by_id = {sound["id"]: sound for sound in sound_list if sound["kind"] == "music"}
+    if track_id not in music_by_id:
+        raise MusicTrackUnknown(f"no music track {track_id!r} in the sound library; its tracks: "
+                                f"{', '.join(sorted(music_by_id))}")
+
+    return SOUND_DIR / music_by_id[track_id]["file"]
+
+
+def build_music_mix(narration_file: Path,
+                    track_file: Path,
+                    seconds: float,
+                    output_file: Path) -> Path:
+    """Give me the narration with the track under it, `seconds` long: the track loops, sits MUSIC_UNDER_SPEECH_DB
+    below the voice, is pushed further down while a word is spoken, and fades in and out."""
+
+    fade_out_start = max(0.0, seconds - FADE_OUT_S)
+    graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,asplit=2[voice][key];"
+             f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
+             f"volume={MUSIC_UNDER_SPEECH_DB}dB,afade=t=in:d={FADE_IN_S},"
+             f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
+             f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
+             f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")
+    completed = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(narration_file), "-stream_loop", "-1",
+                                "-i", str(track_file), "-filter_complex", graph, "-map", "[out]", "-t", f"{seconds:.3f}",
+                                str(output_file)], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=FFMPEG_TIMEOUT_S)
+    if completed.returncode != 0:
+        raise RuntimeError(f"ffmpeg could not lay the music under the narration: {completed.stderr.strip()[:600]}")
+
+    return output_file

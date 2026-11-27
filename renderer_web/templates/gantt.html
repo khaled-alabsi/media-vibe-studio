@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gantt</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #links { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .task-name { position: absolute; font-size: 28px; font-weight: 600; color: var(--text); text-align: right;
+               white-space: nowrap; }
+  .bar { position: absolute; left: 0; top: 0; height: 44px; border-radius: 10px; transform-origin: left center; }
+  .bar-done { position: absolute; left: 0; top: 0; height: 100%; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
+  .tick { position: absolute; font-size: 22px; color: var(--text-muted); text-align: center; width: 60px; }
+  .grid-line { position: absolute; width: 2px; background: var(--group-stroke); opacity: 0.35; }
+  .today { position: absolute; width: 4px; background: var(--accent); }
+  .today-label { position: absolute; font-size: 24px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  /* a tall frame spreads the rows down the screen, so its words and bars are drawn larger to match */
+  body.is-tall .task-name { font-size: 46px; }
+  body.is-tall .tick { font-size: 50px; }          /* the fit shrinks the chart to 0.92: 44 px ticks stood at 40 */
+  body.is-tall .today-label { font-size: 46px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="links"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A schedule (Gantt chart): one row per task, a bar from its first day for its length, an arrow from a task to the
+  // one that waits on it, a "today" line moving across, and how much of a task is done.
+  // data: {span: number of days (or weeks) shown, unit?: "day", tasks: [{id, name, start, length, after?: [ids]}]}
+  //       start counts from 0; a task's bar runs from start to start + length
+  // events: show       the rows' names and the day scale appear
+  //         grow       targets: task ids; each bar grows from its first day, in order; none grows every bar
+  //         highlight  targets: task ids lit (a critical path); the others dim; the ones lit before go back
+  //         today      targets: [day] the today line moves to that day (it appears on its first use)
+  //         progress   targets: [task id, share from 0 to 1] that share of the bar turns darker: done
+  //         delay      targets: [task id, days] the task runs that much longer and every task waiting on it moves later
+  //         every action may carry `seconds` (how long it takes); `show` and `grow` also `step` (the gap between the parts)
+  // Sizes come from the frame (D2V.frame()): 1920 x 1080 for a wide video, 1080 x 1040 or 1080 x 1920 for a tall one.
+  // A wide frame keeps the names in a column of fixed width; a tall frame sizes that column to the longest name, so the
+  // chart gets the rest of the narrow width, and its rows are allowed more height.
+  const WIDE_NAME_RIGHT_SHARE = 470 / 1920; // a wide frame's names end here, as a share of the width
+  const WIDE_CHART_LEFT_SHARE = 500 / 1920; // and its chart starts here
+  const CHART_RIGHT_MARGIN_PX = 120;        // a wide frame's chart stops this far from the right edge
+  const TALL_LEFT_INSET_PX = 24;            // a tall frame's names start this far inside the free part's left side
+  const TALL_TODAY_ROOM_PX = 84;            // a tall frame's chart ends this far above the free part's bottom
+  const TALL_RIGHT_INSET_PX = 48;           // and its chart ends this far inside its right side (a tick's half width)
+  const NAME_CHART_GAP_PX = 30;             // from the names column to the chart's first day
+  const WIDE_UNIT_LEFT_PX = 120;            // the unit word ("day") starts this far left of the names' right edge
+  const TOP = 230;
+  const BOTTOM_FROM_BOTTOM_PX = 120;        // the chart ends this far above the frame's bottom edge
+  const MAX_ROW_PX = 110;                   // a task's row is at most this high; a tall frame allows more
+  // a tall frame's rows spread down the screen, from under the title to above the captions: capped at 170 px, three
+  // tasks were a 600 px band in the middle of a 1920 px screen
+  const MAX_TALL_ROW_PX = 400;
+  const TALL_TOP_PX = 330;                  // a tall frame's chart starts under the title
+  const TALL_BOTTOM_FROM_BOTTOM_PX = 440;   // and ends above the captions
+  const BAR_PX = 44;                        // a bar's thickness; a tall frame's bars are thicker
+  const TALL_BAR_PX = 72;
+  const MIN_TICK_SPACE_PX = 70;             // two day labels are at least this far apart
+  const TALL_RATIO = 1.3;                   // a frame is tall when its width is below this many times its height
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SHOW_SECONDS = 0.4;                 // the day scale fades in this long; the names take 3/4 of it, from half of it on
+  const SHOW_STEP_SECONDS = 0.12;           // from one task's name to the next
+  const GROW_SECONDS = 0.6;                 // a bar grows this long; its name fades in a third of it, its arrows half of it
+  const GROW_STEP_SECONDS = 0.4;            // from one bar to the next
+  const HIGHLIGHT_SECONDS = 0.3;
+  const TODAY_SECONDS = 1.0;                // the today line moves this long; its first appearance takes 3/10 of it
+  const PROGRESS_SECONDS = 0.8;
+  const DELAY_SECONDS = 0.8;                // the late bar lengthens this long; the bars after it move from half of it on
+  const BAR_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--stroke-primary"];
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const links = document.getElementById("links");
+    const css = getComputedStyle(document.documentElement);
+    const colourOf = (index) => css.getPropertyValue(BAR_COLOURS[index % BAR_COLOURS.length]).trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const edgeColour = css.getPropertyValue("--edge").trim();
+    const tasks = data.tasks;
+    const span = data.span;
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    document.body.classList.toggle("is-tall", isTall);
+    // tall: the chart ends above the presenter, as a chart down to the captions was shrunk and its words fell to 22 px
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const TOP_PX = isTall ? Math.max(TALL_TOP_PX, free.top + 30) : TOP;
+    // tall: room under the chart for the "today" label, which ran below the free part and made the fit shrink it
+    const BOTTOM = isTall ? Math.min(FRAME_H - TALL_BOTTOM_FROM_BOTTOM_PX, free.bottom - TALL_TODAY_ROOM_PX)
+                          : FRAME_H - BOTTOM_FROM_BOTTOM_PX;
+    const barPx = isTall ? TALL_BAR_PX : BAR_PX;
+    let NAME_RIGHT = FRAME_W * WIDE_NAME_RIGHT_SHARE;
+    let CHART_LEFT = FRAME_W * WIDE_CHART_LEFT_SHARE;
+    // tall: inside the free part's sides, as a chart flush with them, its last tick past the right one, was shrunk to
+    // 0.92 by the fit and its names fell to 42 px
+    const CHART_RIGHT = isTall ? free.right - TALL_RIGHT_INSET_PX : FRAME_W - CHART_RIGHT_MARGIN_PX;
+    if (isTall) {
+      // the names column is as wide as the longest name (or the unit word over it)
+      const probe = [...tasks.map((task) => task.name), data.unit || ""].map((text) => {
+        const element = document.createElement("div");
+        element.className = "task-name";
+        element.textContent = text;
+        stage.appendChild(element);
+        const width = element.offsetWidth;
+        element.remove();
+        return width;
+      });
+      NAME_RIGHT = free.left + TALL_LEFT_INSET_PX + Math.max(...probe);
+      CHART_LEFT = NAME_RIGHT + NAME_CHART_GAP_PX;
+    }
+    const dayWidth = (CHART_RIGHT - CHART_LEFT) / span;
+    const rowHeight = Math.min(isTall ? MAX_TALL_ROW_PX : MAX_ROW_PX, (BOTTOM - TOP_PX - 50) / tasks.length);
+    // the chart is centred in the space under the title; the grid lines end under the last row
+    const chartHeight = 50 + tasks.length * rowHeight + 20;
+    const top = TOP_PX + (BOTTOM - TOP_PX - chartHeight) / 2;
+    const bottom = top + chartHeight;
+    const rowY = (index) => top + 50 + index * rowHeight + (rowHeight - barPx) / 2;
+    const dayX = (day) => CHART_LEFT + day * dayWidth;
+    links.innerHTML = `<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+      orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${edgeColour}"/></marker></defs>`;
+
+    // 1. The day scale: a tick label and a faint line every few days.
+    const scaleParts = [];
+    let tickEvery = span <= 15 ? 1 : span <= 30 ? 5 : 10;
+    while (tickEvery * dayWidth < MIN_TICK_SPACE_PX) {       // a narrow chart labels fewer days: 1, 2, 5, 10, 20 ...
+      tickEvery = tickEvery < 2 ? 2 : tickEvery < 5 ? 5 : tickEvery * 2;
+    }
+    for (let day = 0; day <= span; day += tickEvery) {
+      const tick = document.createElement("div");
+      tick.className = "tick";
+      tick.textContent = String(day);
+      tick.style.cssText += `left:${dayX(day) - 30}px;top:${top}px;`;
+      stage.appendChild(tick);
+      kit.registerText(`tick:${day}`, tick);
+      const line = document.createElement("div");
+      line.className = "grid-line";
+      line.style.cssText += `left:${dayX(day) - 1}px;top:${top + 36}px;height:${bottom - top - 36}px;`;
+      stage.appendChild(line);
+      scaleParts.push(tick, line);
+    }
+    if (data.unit) {
+      const unit = document.createElement("div");
+      unit.className = "tick";
+      unit.style.width = "auto";
+      unit.textContent = data.unit;
+      stage.appendChild(unit);
+      unit.style.cssText += `left:${isTall ? NAME_RIGHT - unit.offsetWidth : NAME_RIGHT - WIDE_UNIT_LEFT_PX}px;top:${top}px;`;
+      kit.registerText("unit", unit);
+      scaleParts.push(unit);
+    }
+
+    // 2. The rows: the task's name on the left, its bar (full length, shrunk to nothing until it grows).
+    const indexOf = new Map(tasks.map((task, index) => [task.id, index]));
+    const rows = tasks.map((task, index) => {
+      if (task.start < 0 || task.start + task.length > span) {
+        throw new Error(`task ${task.id} runs from ${task.start} to ${task.start + task.length}, outside 0 to ${span}`);
+      }
+      const name = document.createElement("div");
+      name.className = "task-name";
+      name.textContent = task.name;
+      stage.appendChild(name);
+      name.style.cssText += `left:${NAME_RIGHT - name.offsetWidth}px;top:${rowY(index) + barPx / 2 - name.offsetHeight / 2}px;`;
+      kit.registerText(`task:${task.id}`, name);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = `${barPx}px`;
+      bar.style.width = `${task.length * dayWidth}px`;
+      bar.style.background = colourOf(index);
+      bar.innerHTML = '<div class="bar-done" style="width:0"></div>';
+      gsap.set(bar, {x: dayX(task.start), y: rowY(index), scaleX: 0});
+      stage.appendChild(bar);
+      gsap.set(name, {opacity: 0});
+      return {task, name, bar};
+    });
+    const taskAt = (taskId) => {
+      if (!indexOf.has(taskId)) {
+        throw new Error(`event names task ${taskId}; the tasks are ${[...indexOf.keys()].join(", ")}`);
+      }
+      return rows[indexOf.get(taskId)];
+    };
+
+    // 3. The arrows from each task to the tasks that wait on it: out of the end of the first, into the start of the
+    //    second; each appears when the waiting task's bar grows. Each task's start and length now, which a delay changes.
+    const placeOf = new Map(tasks.map((task) => [task.id, {start: task.start, length: task.length}]));
+    const LANE_GAP_PX = 16;                   // arrows that drop down the same day's column stand this far apart
+    const buildArrowPath = (beforeId, taskId, lane) => {
+      const before = placeOf.get(beforeId);
+      const fromX = dayX(before.start + before.length);
+      const fromY = rowY(indexOf.get(beforeId)) + barPx / 2;
+      const toX = dayX(placeOf.get(taskId).start);
+      const toY = rowY(indexOf.get(taskId)) + barPx / 2;
+      // a task that starts later than the one it waits on is entered from the left; one that starts the same day
+      // is entered from above, so no arrow ever points backwards; two arrows down one column take lanes side by side
+      const hasRoom = toX - fromX >= 28;
+      return hasRoom ? `M ${fromX} ${fromY} H ${toX - 14 - lane * LANE_GAP_PX} V ${toY} H ${toX - 2}`
+                     : `M ${fromX} ${fromY} H ${toX + 18 + lane * LANE_GAP_PX} V ${toY - 24}`;
+    };
+    const arrowsInto = new Map();
+    const arrowList = [];
+    const laneCountByDay = new Map();
+    for (const task of tasks) {
+      for (const beforeId of task.after || []) {
+        taskAt(beforeId);
+        const lane = laneCountByDay.get(task.start) || 0;
+        laneCountByDay.set(task.start, lane + 1);
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", buildArrowPath(beforeId, task.id, lane));
+        arrowList.push({beforeId, taskId: task.id, lane, path});
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", edgeColour);
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("marker-end", "url(#head)");
+        gsap.set(path, {opacity: 0});
+        links.appendChild(path);
+        arrowsInto.set(task.id, [...(arrowsInto.get(task.id) || []), path]);
+      }
+    }
+    const today = document.createElement("div");
+    today.className = "today";
+    today.style.cssText += `top:${top + 36}px;height:${bottom - top - 36}px;`;
+    const todayLabel = document.createElement("div");
+    todayLabel.className = "today-label";
+    todayLabel.textContent = "today";
+    stage.append(today, todayLabel);
+    kit.registerText("today", todayLabel);
+    gsap.set([today, todayLabel], {opacity: 0});
+    scaleParts.forEach((part) => gsap.set(part, {opacity: 0}));
+
+    // 4. The events.
+    let isTodayShown = false;
+    let isScaleShown = false;
+    let lit = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const showSeconds = kit.readEventSeconds(event, SHOW_SECONDS);
+        const showStep = kit.readEventStep(event, SHOW_STEP_SECONDS);
+        scaleParts.forEach((part) => masterTimeline.to(part, {opacity: 1, duration: showSeconds}, start));
+        rows.forEach((row, index) => masterTimeline.to(row.name, {opacity: 1, duration: showSeconds * 0.75},
+                                                        start + showSeconds / 2 + index * showStep));
+        isScaleShown = true;
+      } else if (event.action === "grow") {
+        // a schedule's bars are read against its days: the first growth brings the scale in when no `show` did
+        if (!isScaleShown) {
+          scaleParts.forEach((part) => masterTimeline.to(part, {opacity: 1, duration: SHOW_SECONDS}, start));
+          isScaleShown = true;
+        }
+        const growSeconds = kit.readEventSeconds(event, GROW_SECONDS);
+        const growStep = kit.readEventStep(event, GROW_STEP_SECONDS);
+        const growing = targets.length > 0 ? targets.map(taskAt) : rows;
+        growing.forEach((row, order) => {
+          const at = start + order * growStep;
+          masterTimeline.to(row.name, {opacity: 1, duration: growSeconds / 3}, at);
+          masterTimeline.to(row.bar, {scaleX: 1, duration: growSeconds, ease: "power2.out"}, at);
+          (arrowsInto.get(row.task.id) || []).forEach((path) => masterTimeline.to(path, {opacity: 1, duration: growSeconds / 2}, at));
+        });
+      } else if (event.action === "highlight") {
+        lit = targets.map(taskAt);
+        const litIds = new Set(lit.map((row) => row.task.id));
+        const lightSeconds = kit.readEventSeconds(event, HIGHLIGHT_SECONDS);
+        rows.forEach((row) => masterTimeline.to(row.bar, litIds.has(row.task.id)
+          ? {opacity: 1, boxShadow: `0 0 0 4px ${accent}`, duration: lightSeconds}
+          : {opacity: 0.3, boxShadow: "none", duration: lightSeconds}, start));
+      } else if (event.action === "today") {
+        const day = Number(targets[0]);
+        const x = dayX(day);
+        const todaySeconds = kit.readEventSeconds(event, TODAY_SECONDS);
+        if (!isTodayShown) {
+          masterTimeline.set(today, {x: x - 2}, start);
+          masterTimeline.set(todayLabel, {x: x - 30, y: bottom + 8}, start);
+          masterTimeline.to([today, todayLabel], {opacity: 1, duration: todaySeconds * 0.3}, start);
+          isTodayShown = true;
+        } else {
+          masterTimeline.to(today, {x: x - 2, duration: todaySeconds, ease: "power1.inOut"}, start);
+          masterTimeline.to(todayLabel, {x: x - 30, duration: todaySeconds, ease: "power1.inOut"}, start);
+        }
+      } else if (event.action === "progress") {
+        const [taskId, share] = targets;
+        const done = taskAt(taskId).bar.firstChild;
+        masterTimeline.to(done, {width: `${Math.max(0, Math.min(1, Number(share))) * 100}%`,
+                                  duration: kit.readEventSeconds(event, PROGRESS_SECONDS)}, start);
+      } else if (event.action === "delay") {
+        // the late task takes longer; every task that waits on it, directly or through others, starts later by as much
+        const [taskId, daysValue] = targets;
+        const days = Number(daysValue);
+        const late = taskAt(taskId);
+        const pushedIds = [];
+        const waiting = [taskId];
+        while (waiting.length > 0) {
+          const id = waiting.shift();
+          for (const task of tasks) {
+            if ((task.after || []).includes(id) && !pushedIds.includes(task.id)) {
+              pushedIds.push(task.id);
+              waiting.push(task.id);
+            }
+          }
+        }
+        placeOf.get(taskId).length += days;
+        pushedIds.forEach((id) => { placeOf.get(id).start += days; });
+        for (const [id, place] of placeOf) {
+          if (place.start + place.length > span) {
+            throw new Error(`delaying ${taskId} by ${days} moves ${id} to end at ${place.start + place.length}, past the span ${span}`);
+          }
+        }
+        const delaySeconds = kit.readEventSeconds(event, DELAY_SECONDS);
+        masterTimeline.to(late.bar, {width: `${placeOf.get(taskId).length * dayWidth}px`, duration: delaySeconds,
+                                     ease: "power1.inOut"}, start);
+        pushedIds.forEach((id) => masterTimeline.to(taskAt(id).bar, {x: dayX(placeOf.get(id).start), duration: delaySeconds,
+                                                                     ease: "power1.inOut"}, start + delaySeconds / 2));
+        // the arrows out of the late task and into a moved one are drawn again where their bars now stand
+        const movedIds = new Set([taskId, ...pushedIds]);
+        arrowList.filter((arrow) => movedIds.has(arrow.beforeId) || movedIds.has(arrow.taskId)).forEach((arrow) => {
+          masterTimeline.set(arrow.path, {attr: {d: buildArrowPath(arrow.beforeId, arrow.taskId, arrow.lane)}},
+                             start + delaySeconds * 1.5);
+        });
+      } else {
+        throw new Error(`the schedule has no action ${event.action}; it knows show, grow, highlight, today, progress and delay`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

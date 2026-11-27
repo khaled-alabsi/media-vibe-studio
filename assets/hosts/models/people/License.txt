@@ -1,0 +1,19 @@
+Ultimate Modular Men Pack (February 2022) and Ultimate Modular Women Pack (April 2022) by Quaternius
+https://quaternius.com/packs/ultimatemodularcharacters.html
+https://quaternius.com/packs/ultimatemodularwomen.html
+
+License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+Credit is not required; Quaternius asks for support on https://www.patreon.com/quaternius
+
+Files here, from each pack's "Individual Characters/glTF" folder, unchanged except for the file name:
+  man-suit.gltf      = Men pack, Suit.gltf
+  man-casual.gltf    = Men pack, Casual_2.gltf
+  woman-casual.gltf  = Women pack, Casual.gltf
+  woman-formal.gltf  = Women pack, Formal.gltf
+
+The packs' Google Drive folders refused downloads ("quota exceeded") on the day they were fetched, so the files came
+from a public copy of the same pack files in a GitHub repository:
+  https://github.com/tien2805/fptu-godot4-simulator/tree/HEAD/assets/models/quaternius
+Each file holds the pack's 24 moves, a 62-bone skeleton, and "Khronos glTF Blender I/O v1.7.33" as its exporter, as
+the 2022 packs do.

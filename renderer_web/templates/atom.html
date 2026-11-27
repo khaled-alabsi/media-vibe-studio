@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>atom</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #atom { position: absolute; inset: 0; width: var(--frame-w); height: var(--frame-h); overflow: visible; }
+  .element-symbol { position: absolute; font-size: 120px; font-weight: 700; color: var(--accent); }
+  .element-name { position: absolute; font-size: 40px; font-weight: 600; color: var(--text); }
+  .element-facts { position: absolute; font-size: 30px; line-height: 1.5; color: var(--text-muted); white-space: pre; }
+  .shell-label { position: absolute; font-size: 24px; font-weight: 600; color: var(--text-muted); }
+  .is-tall .element-name { font-size: 52px; }
+  .is-tall .element-facts { font-size: 46px; line-height: 1.4; }
+  .is-tall .shell-label { font-size: 44px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="atom"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // An atom drawn as the shell model: a nucleus of protons and neutrons, electrons circling it on shells, and the
+  // element's symbol and numbers beside it.
+  // data: {symbol: "Na", name: "Sodium", protons: 11, neutrons: 12, shells: [2, 8, 1]}
+  // events: show      the nucleus, then each shell with its electrons, then the symbol and numbers
+  //         highlight targets: shell numbers (1 = the innermost) lit; the ones lit before go back
+  //         add       targets: [shell] an electron flies in from outside and joins the shell (an ion forms)
+  //         remove    targets: [shell] an electron leaves the shell and flies away
+  //         nucleus   the nucleus is lit, and its proton and neutron counts shown beside it
+  // Every event may carry `seconds` (how long it takes: the nucleus and the symbol coming in 0.5 s, each shell 0.4 s; a shell
+  // lit 0.3 s; an electron flying in or away 0.9 s; the nucleus pulsing 0.4 s); `show` may carry `step` (the gap between
+  // the shells, 0.4 s). A scene without them is drawn as before.
+  // The electrons' places are worked out from the time alone, so every frame is the same in every render.
+  // A wide frame puts the atom on the left and its numbers on the right; a tall frame (width under 1.3 x height) puts
+  // the atom above, as large as the content region allows, and the numbers in a row below it. Sizes below are for a
+  // 1920 x 1080 frame and follow the frame's own size.
+  const TALL_RATIO = 1.3;
+  const WIDE_CENTRE = {x: 760, y: 560};
+  const WIDE_TEXT = {symbol: {x: 1300, y: 300}, name: {x: 1305, y: 450}, facts: {x: 1305, y: 520}};
+  const CONTENT_SIDE = 99;                 // the content region's margins (page_kit.css `.d2v-content`)
+  const CONTENT_TOP = 142;
+  const CONTENT_BOTTOM = 115;
+  const TALL_TEXT_HEIGHT = 270;            // the symbol and name beside the four lines of numbers, at 46 px
+  const TALL_TEXT_GAP = 30;                // between the atom's area and its numbers
+  const TALL_FACTS_SHARE = 0.55;           // the numbers start this far across the content region
+  const TALL_MAX_SCALE = 1.3;              // the atom is never drawn larger than this times its wide size
+  const OUTER_MARGIN = 30;                 // room kept outside the outermost shell for an electron and its ring
+  const FIRST_RADIUS = 130;
+  const SHELL_STEP = 88;
+  const FLY_DISTANCE = 600;                // how far outside its shell an electron starts or ends its flight
+  const SPIN_PER_SECOND = 0.35;            // radians a second on the innermost shell; outer shells turn slower
+  const RESPACE_SECONDS = 0.6;             // electrons slide to their new spacing when one joins or leaves
+  const FLY_SECONDS = 0.9;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const svg = document.getElementById("atom");
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const edgeColour = css.getPropertyValue("--edge").trim();
+    const protonColour = css.getPropertyValue("--stroke-warning").trim() || accent;
+    const neutronColour = css.getPropertyValue("--text-muted").trim();
+    const electronColour = css.getPropertyValue("--stroke-primary").trim() || accent;
+    const shellCount = data.shells.length;
+    if (shellCount < 1 || shellCount > 4) {
+      throw new Error(`the atom shows 1 to 4 shells, not ${shellCount}`);
+    }
+    const make = (tag, attributes) => {
+      const element = document.createElementNS(SVG_NS, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        element.setAttribute(name, String(value));
+      }
+      svg.appendChild(element);
+      return element;
+    };
+
+    // 0. The layout from the frame's size: where the atom stands, how large it is, and where its numbers go.
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    const outerRadius = FIRST_RADIUS + (shellCount - 1) * SHELL_STEP;
+    let centreX = FRAME_W * WIDE_CENTRE.x / 1920;
+    let centreY = FRAME_H * WIDE_CENTRE.y / 1080;
+    let scale = Math.min(FRAME_W / 1920, FRAME_H / 1080);
+    const textPlace = {};
+    for (const [key, place] of Object.entries(WIDE_TEXT)) {
+      textPlace[key] = {x: FRAME_W * place.x / 1920, y: FRAME_H * place.y / 1080};
+    }
+    if (isTall) {
+      // the free part above the presenter, with larger words: laid out down to the captions, the atom was shrunk into
+      // it and its name and numbers fell to 33 and 25 px
+      stage.classList.add("is-tall");
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      const contentWidth = free.right - free.left;
+      const regionHeight = free.bottom - free.top;
+      const atomHeight = Math.min(contentWidth, regionHeight - TALL_TEXT_HEIGHT - TALL_TEXT_GAP);
+      scale = Math.min(TALL_MAX_SCALE, (atomHeight / 2 - OUTER_MARGIN) / outerRadius);
+      // the atom and its numbers are one group, centred in the free part's height
+      const groupTop = free.top + (regionHeight - atomHeight - TALL_TEXT_GAP - TALL_TEXT_HEIGHT) / 2;
+      const textTop = groupTop + atomHeight + TALL_TEXT_GAP;
+      centreX = (free.left + free.right) / 2;
+      centreY = groupTop + atomHeight / 2;
+      textPlace.symbol = {x: free.left, y: textTop};
+      textPlace.name = {x: free.left + 5, y: textTop + 150};
+      textPlace.facts = {x: free.left + contentWidth * TALL_FACTS_SHARE, y: textTop + 10};
+    }
+    const particleScale = Math.min(scale, 1);          // the nucleus shrinks with a small atom, never grows
+    const radiusOf = (shell) => scale * (FIRST_RADIUS + (shell - 1) * SHELL_STEP);
+
+    // 1. The shells' rings and labels.
+    const rings = [];
+    for (let shell = 1; shell <= shellCount; shell += 1) {
+      const ring = make("circle", {cx: centreX, cy: centreY, r: radiusOf(shell), fill: "none", stroke: edgeColour,
+                                   "stroke-width": 3, "stroke-dasharray": "8 10", opacity: 0});
+      rings.push(ring);
+    }
+
+    // 2. The nucleus: protons and neutrons packed in a small cluster, at fixed places (a seeded spiral).
+    const particleCount = Math.min(data.protons + data.neutrons, 40);
+    const shownProtons = Math.round(particleCount * data.protons / (data.protons + data.neutrons));
+    const nucleus = make("g", {opacity: 0});
+    for (let index = 0; index < particleCount; index += 1) {
+      const distance = 9 * Math.sqrt(index) * particleScale;
+      const angle = index * 2.39996;     // the golden angle spreads the particles evenly
+      const particle = document.createElementNS(SVG_NS, "circle");
+      particle.setAttribute("cx", String(centreX + distance * Math.cos(angle)));
+      particle.setAttribute("cy", String(centreY + distance * Math.sin(angle)));
+      particle.setAttribute("r", String(11 * particleScale));
+      particle.setAttribute("fill", index % 2 === 0 && index / 2 < shownProtons ? protonColour : neutronColour);
+      particle.setAttribute("stroke", "rgba(0,0,0,0.35)");
+      particle.setAttribute("stroke-width", "1.5");
+      nucleus.appendChild(particle);
+    }
+
+    // 3. The element's symbol, name and numbers, on the right.
+    const symbol = document.createElement("div");
+    symbol.className = "element-symbol";
+    symbol.textContent = data.symbol;
+    symbol.style.cssText += `left:${textPlace.symbol.x}px;top:${textPlace.symbol.y}px;`;
+    const name = document.createElement("div");
+    name.className = "element-name";
+    name.textContent = data.name;
+    name.style.cssText += `left:${textPlace.name.x}px;top:${textPlace.name.y}px;`;
+    const facts = document.createElement("div");
+    facts.className = "element-facts";
+    facts.style.cssText += `left:${textPlace.facts.x}px;top:${textPlace.facts.y}px;`;
+    stage.append(symbol, name, facts);
+    kit.registerText("symbol", symbol);
+    kit.registerText("name", name);
+    kit.registerText("facts", facts);
+    gsap.set([symbol, name, facts], {opacity: 0});
+
+    // 4. Every electron's life: which shell, when it appears, when it leaves, and how it comes and goes.
+    const electrons = [];
+    data.shells.forEach((count, shellIndex) => {
+      for (let index = 0; index < count; index += 1) {
+        electrons.push({shell: shellIndex + 1, appearAt: 0, leaveAt: Infinity, fliesIn: false,
+                        flySeconds: FLY_SECONDS, leaveSeconds: FLY_SECONDS});
+      }
+    });
+    let showStart = null;
+    let showTiming = {nucleusSeconds: 0.5, ringSeconds: 0.4, ringGap: 0.4};   // how the show event brought everything in
+    const chargeChanges = [];
+    let litShells = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        showStart = start;
+        showTiming = {nucleusSeconds: kit.readEventSeconds(event, 0.5), ringSeconds: kit.readEventSeconds(event, 0.4),
+                      ringGap: kit.readEventStep(event, 0.4)};
+        masterTimeline.to(nucleus, {opacity: 1, duration: showTiming.nucleusSeconds}, start);
+        rings.forEach((ring, index) => masterTimeline.to(ring, {opacity: 1, duration: showTiming.ringSeconds},
+                                                         start + showTiming.nucleusSeconds + index * showTiming.ringGap));
+        masterTimeline.to([symbol, name, facts], {opacity: 1, duration: showTiming.nucleusSeconds},
+                          start + showTiming.nucleusSeconds + 0.1 + shellCount * showTiming.ringGap);
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.3);
+        litShells.forEach((shell) => masterTimeline.to(rings[shell - 1], {stroke: edgeColour, "stroke-width": 3,
+                                                                          duration: lightSeconds}, start));
+        litShells = targets.map((shell) => {
+          if (!rings[shell - 1]) {
+            throw new Error(`event names shell ${shell}; the atom has shells 1 to ${shellCount}`);
+          }
+          return shell;
+        });
+        litShells.forEach((shell) => masterTimeline.to(rings[shell - 1], {stroke: accent, "stroke-width": 6,
+                                                                          duration: lightSeconds}, start));
+      } else if (event.action === "add") {
+        const shell = targets[0];
+        if (!rings[shell - 1]) {
+          throw new Error(`add names shell ${shell}; the atom has shells 1 to ${shellCount}`);
+        }
+        const flySeconds = kit.readEventSeconds(event, FLY_SECONDS);
+        electrons.push({shell, appearAt: start, leaveAt: Infinity, fliesIn: true, flySeconds, leaveSeconds: FLY_SECONDS});
+        chargeChanges.push({at: start + flySeconds, change: -1});
+      } else if (event.action === "remove") {
+        const shell = targets[0];
+        const leaving = electrons.filter((electron) => electron.shell === shell && electron.leaveAt === Infinity
+                                         && electron.appearAt <= start).pop();
+        if (!leaving) {
+          throw new Error(`remove names shell ${shell}, which has no electron at that moment`);
+        }
+        leaving.leaveAt = start;
+        leaving.leaveSeconds = kit.readEventSeconds(event, FLY_SECONDS);
+        chargeChanges.push({at: start + leaving.leaveSeconds, change: 1});
+      } else if (event.action === "nucleus") {
+        const pulseSeconds = kit.readEventSeconds(event, 0.4);
+        masterTimeline.to(nucleus, {scale: 1.25, transformOrigin: "50% 50%", duration: pulseSeconds, yoyo: true, repeat: 1}, start);
+        masterTimeline.to(nucleus, {filter: `drop-shadow(0px 0px 16px ${accent})`, duration: pulseSeconds}, start);
+      } else {
+        throw new Error(`the atom has no action ${event.action}; it knows show, highlight, add, remove, nucleus`);
+      }
+    }
+    if (showStart === null) {
+      throw new Error("the atom needs a show event before anything else happens to it");
+    }
+    const electronDots = electrons.map(() => make("circle", {r: 13, fill: electronColour, opacity: 0}));
+
+    // the electrons on one shell at one moment, in the order they joined; the shell's spacing follows their count
+    const settledOn = (shell, time) => electrons.filter((electron) => electron.shell === shell
+      && electron.appearAt + (electron.fliesIn ? electron.flySeconds : 0) <= time && electron.leaveAt > time);
+    const slotAngle = (electron, time) => {
+      const now = settledOn(electron.shell, time);
+      const before = settledOn(electron.shell, time - RESPACE_SECONDS);
+      const nowIndex = now.indexOf(electron);
+      const beforeIndex = before.indexOf(electron);
+      const nowAngle = (2 * Math.PI * Math.max(nowIndex, 0)) / Math.max(now.length, 1);
+      if (beforeIndex < 0 || before.length === now.length) {
+        return nowAngle;
+      }
+      const beforeAngle = (2 * Math.PI * beforeIndex) / before.length;
+      // the latest count change on this shell, to ease from the old spacing to the new over RESPACE_SECONDS
+      let changeAt = time - RESPACE_SECONDS;
+      for (const other of electrons.filter((candidate) => candidate.shell === electron.shell)) {
+        for (const moment of [other.appearAt + (other.fliesIn ? other.flySeconds : 0), other.leaveAt]) {
+          if (moment <= time && moment > changeAt) {
+            changeAt = moment;
+          }
+        }
+      }
+      const progress = Math.min(1, (time - changeAt) / RESPACE_SECONDS);
+      const eased = progress * progress * (3 - 2 * progress);
+      return beforeAngle + (nowAngle - beforeAngle) * eased;
+    };
+
+    // 5. Every frame: each electron's place from the time alone; the charge from the electrons gained or lost.
+    kit.onSeek((time) => {
+      const isShown = time >= showStart + showTiming.nucleusSeconds;
+      electrons.forEach((electron, index) => {
+        const dot = electronDots[index];
+        const radius = radiusOf(electron.shell);
+        const spin = (SPIN_PER_SECOND * FIRST_RADIUS * scale / radius) * time;
+        const shellShownAt = showStart + showTiming.nucleusSeconds + (electron.shell - 1) * showTiming.ringGap;
+        let angle = spin + slotAngle(electron, Math.max(time, electron.appearAt));
+        let distance = radius;
+        let opacity = time >= shellShownAt ? Math.min(1, (time - shellShownAt) / showTiming.ringSeconds) : 0;
+        if (electron.fliesIn) {
+          const progress = (time - electron.appearAt) / electron.flySeconds;
+          if (progress < 0) {
+            opacity = 0;
+          } else if (progress < 1) {
+            distance = radius + (1 - progress) * FLY_DISTANCE * scale;
+            angle = spin - 0.6;
+            opacity = Math.min(1, progress * 3);
+          }
+        }
+        if (time >= electron.leaveAt) {
+          const progress = (time - electron.leaveAt) / electron.leaveSeconds;
+          angle = spin + slotAngle(electron, electron.leaveAt - 0.001);
+          distance = radius + progress * (FLY_DISTANCE + 100) * scale;
+          opacity = Math.max(0, 1 - progress);
+        }
+        dot.setAttribute("cx", String(centreX + distance * Math.cos(angle)));
+        dot.setAttribute("cy", String(centreY + distance * Math.sin(angle)));
+        dot.setAttribute("opacity", String(isShown ? opacity : 0));
+      });
+      const charge = chargeChanges.filter((change) => change.at <= time).reduce((sum, change) => sum + change.change, 0);
+      const chargeText = charge === 0 ? "neutral" : `${charge > 0 ? "+" : "−"}${Math.abs(charge) === 1 ? "" : Math.abs(charge)} ion`;
+      const electronCount = electrons.filter((electron) => electron.leaveAt > time
+        && electron.appearAt + (electron.fliesIn ? electron.flySeconds : 0) <= time).length;
+      facts.textContent = `${data.protons} protons\n${data.neutrons} neutrons\n${electronCount} electrons\n${chargeText}`;
+    });
+  });
+</script>
+</body>
+</html>

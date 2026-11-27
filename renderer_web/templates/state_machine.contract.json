@@ -1,0 +1,100 @@
+{
+  "template": "state_machine",
+  "hint": "The states something can be in and the events that move it between them",
+  "use_for": "the states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next; mark the state the machine begins in with `kind` start (a traffic light begins in Red) and a state it ends in with `kind` end, give a state another shape, colour or dash a move that is rare, and set the look of the chart under `look`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["states", "transitions"],
+    "properties": {
+      "direction": {"title": "Direction of the chart", "enum": ["right", "down"]},
+      "states": {
+        "title": "States",
+        "type": "array", "minItems": 2, "maxItems": 8, "shown_text": "label",
+        "hint": "A state shows in the picture once an action under Actions on each beat names it",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "label": {"title": "Name of the state", "type": "string", "minLength": 1, "maxLength": 20},
+            "style": {"title": "Colour of the state", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                      "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                      "hint": "Left empty it is the look's main colour"},
+            "shape": {"title": "Shape of the state", "enum": ["start", "step", "decision", "io"], "default": "start",
+                      "enum_titles": {"start": "Rounded", "step": "Box", "decision": "Diamond", "io": "Slanted box"},
+                      "hint": "A diamond suits a state that decides, a box a plain one",
+                      "description": "the shape the state is drawn in; rounded when left out. A diamond for a state that decides (a choice), a box for a state that is plain work, a slanted box for a state that waits for input or hands output"},
+            "kind": {"title": "Start or end state", "enum": ["none", "start", "end"], "default": "none",
+                     "enum_titles": {"none": "Neither", "start": "Where it starts", "end": "Where it ends"},
+                     "hint": "Mark the state the machine begins in",
+                     "description": "start draws a small filled dot with an arrow into the state (a traffic light begins in Red, an order in New); end draws a double border round the state (Shipped, Closed); a machine has one start and may have several ends"}
+          }
+        }
+      },
+      "transitions": {
+        "title": "Moves between states",
+        "type": "array", "maxItems": 12,
+        "hint": "A move shows in the picture once an action under Actions on each beat names it",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["from", "to", "event"],
+          "properties": {"from": {"title": "Move starts at", "type": "string", "choose_from": "states[].id"},
+                         "to": {"title": "Move ends at", "type": "string", "choose_from": "states[].id"}, "event": {"title": "What causes the move", "type": "string", "maxLength": 14},
+                         "colour": {"title": "Colour of the move", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                    "hint": "Red for a failure, green for the way it should go; left empty it is grey",
+                                    "description": "the colour of the move's arrow, so the failing way and the good way can be told apart; the look's grey when left out"},
+                         "dashed": {"title": "Dashed line", "type": "boolean", "hint": "For a move that happens rarely",
+                                    "description": "true draws the move as a dashed line, for a rare or optional move; a solid line when left out"}}
+        }
+      },
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the names are long",
+                    "description": "the size of every word of the chart (the states grow with them); `large` for a lesson watched on a phone, `small` for long state names"},
+      "look": {"title": "Look of the chart", "type": "object", "additionalProperties": false,
+               "description": "how the chart is drawn; leave it out unless the lesson needs it: `lit_colour` danger for an alert state, a larger `dot_size` for a phone, `spacing` roomy for 3 states and tight for 8",
+               "properties": {"line_width": {"title": "Width of the lines", "enum": ["thin", "normal", "thick"], "default": "normal",
+                                             "enum_titles": {"thin": "Thin", "normal": "Normal", "thick": "Thick"}, "hint": "Of the arrows and the outlines of the states",
+                                             "description": "thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},
+                              "lit_colour": {"title": "Colour of the current state", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "The state you talk about; left empty it is the look's highlight colour",
+                                             "description": "the colour the state the thing is in is lit in (danger for an error state); the look's highlight colour when left out"},
+                              "glow": {"title": "Glow round the current state", "type": "boolean", "default": true, "hint": "Turn off for a flat, quiet highlight",
+                                       "description": "false lights the current state by its colour alone, with no glow round it"},
+                              "dot_colour": {"title": "Colour of the dot", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "The dot a transition action carries along the move",
+                                             "description": "the colour of the dot a `transition` action carries along the move; the look's highlight colour when left out"},
+                              "dot_size": {"title": "Size of the dot", "enum": ["small", "normal", "large"], "default": "normal",
+                                           "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
+                                           "description": "the size of the travelling dot: small 9 px, normal 14 px, large 22 px"},
+                              "hand_drawn": {"title": "Hand-drawn lines", "enum": ["follow", "always", "never"], "default": "follow",
+                                             "enum_titles": {"follow": "Follow the look", "always": "Always", "never": "Never"}, "hint": "Wobbly lines like a marker, or clean straight ones",
+                                             "description": "follow: wobbly lines in the whiteboard, chalkboard and blueprint looks only; always: wobbly in every look; never: clean lines in every look"},
+                              "spacing": {"title": "Space between the states", "enum": ["tight", "normal", "roomy"], "default": "normal",
+                                          "enum_titles": {"tight": "Tight", "normal": "Normal", "roomy": "Roomy"}, "hint": "Roomy for few states, tight for many",
+                                          "description": "roomy for a machine of 3 states that looks lost in the frame, tight for 7 or 8 states; the chart is still shrunk to fit the frame"},
+                              "box_size": {"title": "Size of the states", "enum": ["small", "normal", "large"], "default": "normal",
+                                           "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "The room round the name in each state",
+                                           "description": "the least size of a state and the room round its name; large for a machine of few short names"}}}
+    }
+  },
+  "ids": {"state": "states[].id", "transition": "transitions[].from->to"},
+  "actions": {
+    "show": {"targets": "state or transition ids", "ordered_targets": true, "target_group_titles": {"state": "States", "transition": "Moves"}, "does": "draws each named part in the order named",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3, "default": 0.8}}},
+    "enter": {"targets": "one state id", "target_ids": "state", "max_targets": 1, "does": "the thing is now in this state: it lights up, the state before goes back"},
+    "transition": {"targets": "one transition id", "target_ids": "transition", "max_targets": 1, "does": "a dot travels along it, then its target state is entered",
+                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 10}}}
+  },
+  "example": {
+    "data": {"direction": "right",
+             "states": [{"id": "new", "label": "New", "kind": "start"}, {"id": "paid", "label": "Paid"},
+                        {"id": "shipped", "label": "Shipped", "style": "success", "kind": "end"}],
+             "transitions": [{"from": "new", "to": "paid", "event": "pay"}, {"from": "paid", "to": "shipped", "event": "ship"}]},
+    "events": [{"beat": 1, "action": "show", "targets": ["new", "new->paid", "paid", "paid->shipped", "shipped"]},
+               {"beat": 1, "action": "enter", "targets": ["new"]},
+               {"beat": 2, "action": "transition", "targets": ["new->paid"]}]
+  }
+}

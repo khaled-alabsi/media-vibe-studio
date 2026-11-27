@@ -1,0 +1,39 @@
+{
+  "template": "agenda",
+  "hint": "The video's stops drawn as a route, right after the intro",
+  "use_for": "the agenda scene right after the intro, and only there: the video's stops drawn as a route, never a list. Choose the `look` that fits the subject, and vary it from video to video: `game_map` (a trail with checkpoint flags), `metro` (a line with stations), `road_trip` (a road with signposts), `puzzle` (pieces that fit together), `climb` (camps up a mountain, the summit last), `board_game` (squares and a game piece). With only two stops there is no route: the page draws the two parts as two big numbered cards (stacked in a tall video, side by side in a wide one) whatever the look, and a tall video gets no route strip on top. The program writes `stops` from the planner's agenda and sets `step` for the short returns at the start of each later stop; give `look` and the events",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["look", "stops"],
+    "properties": {
+      "look": {"title": "Look of the route", "enum": ["game_map", "metro", "road_trip", "puzzle", "climb", "board_game"]},
+      "stops": {
+        "title": "Stops of the route",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label"],
+          "properties": {"label": {"title": "Name of the stop", "hint": "Every stop needs a name", "type": "string", "minLength": 1, "maxLength": 24}}
+        }
+      },
+      "step": {"title": "Short return before stop", "type": "integer", "minimum": 2, "maximum": 5}
+    }
+  },
+  "ids": {"stop": "stop numbers, 1 to the number of stops, in the order of `stops`"},
+  "actions": {
+    "show": {"targets": "anything", "does": "draws the route and its stops one after another, the marker waiting at the start",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.4},
+                              "step": {"title": "Gap between the stops", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
+    "light": {"targets": "[stop number]", "target_numbers": {"list": "stops", "from": 1}, "max_targets": 1, "does":"lights that stop and its name while its beat names it; the stop lit before goes back to normal",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
+  },
+  "example": {
+    "data": {"look": "metro", "stops": [{"label": "Why it matters"}, {"label": "How it works"}, {"label": "Where it fails"}]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 1, "action": "light", "targets": [1]},
+               {"beat": 2, "action": "light", "targets": [2]}, {"beat": 3, "action": "light", "targets": [3]}]
+  }
+}

@@ -1,0 +1,435 @@
+"""Reads the contract file beside each web template page and checks a scene's data and events against it.
+
+A contract (`renderer_web/templates/<name>.contract.json`) is the one place a web template's rules are written: its
+data as a JSON Schema, where the ids its events may name sit in the data, and its actions. Everything d2v needs to
+know about a web template is read from it, so a new template is a page plus a contract and nothing else.
+
+Where ids sit is written as a short path:
+    "nodes[].id"            every item's `id` in the list `nodes`
+    "edges[].from->to"      every item's `from` and `to` joined as "a->b"
+    "root..id"              every `id` found under `root`, at any depth (a tree)
+    "exchanges[].id.request|response"   every item's id with ".request" or ".response" after it
+    "branches[]"            every name in the list `branches`
+Any other text describes ids the program does not check (positions in an array).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import jsonschema
+
+import config
+from models.validation_report import ValidationReport
+from models.web_template_spec import WebTemplateSpec
+
+_LIST_FIELD_PATH = re.compile(r"^(\w+)\[\]\.(\w+)$")
+_LIST_PAIR_PATH = re.compile(r"^(\w+)\[\]\.(\w+)->(\w+)$")
+_TREE_PATH = re.compile(r"^(\w+)\.\.(\w+)$")
+_NESTED_LIST_FIELD_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\[\]\.(\w+)$")  # a list inside a list: "frames[].slots[].id"
+_LIST_SUFFIX_PATH = re.compile(r"^(\w+)\[\]\.(\w+)\.([\w|]+)$")
+_LIST_STEP_PATH = re.compile(r"^(\w+)\[\]\.(\w+):([\w|]+)$")  # the later steps of a drawing: "cells[].id:plot|chart"
+MAX_DRAWING_STEPS = 12                                         # a ready-made diagram's steps run from 2 to its count
+_OBJECT_KEY_PATH = re.compile(r"^(\w+)\{\}$")                # the keys of an object: "quadrants{}"
+_NAME_LIST_PATH = re.compile(r"^(\w+)\[\]$")                 # a list of plain names: "branches[]"
+_NAMES_IDS = re.compile(r"\bids?\b")                       # an action's targets text that names ids, not values
+MODELS_3D_CATALOG_FILE = config.PLAYBOOK_ROOT / "assets" / "models-3d" / "catalog.json"   # scene_3d's names and moves
+HOSTS_CATALOG_FILE = config.PLAYBOOK_ROOT / "assets" / "hosts" / "catalog.json"   # the hosts, their moves, the holograms
+MOVE_KINDS = frozenset({"move", "hop", "say", "think", "bob", "shake", "pulse", "spin"})   # a motion scene's moves, never events
+MAX_HOLOGRAM_LABEL_CHARS = 32                                 # a hologram's label is one short line under it
+HOLOGRAM_MIDDLE = "middle"                                    # a hologram moved between the two hosts
+
+
+def _read_contract(path: Path) -> WebTemplateSpec:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+
+    return WebTemplateSpec(template=raw["template"],
+                           use_for=raw["use_for"],
+                           data_schema=raw["data_schema"],
+                           id_paths=raw["ids"],
+                           actions=raw["actions"],
+                           example=raw["example"],
+                           design_notes=tuple(raw.get("design_notes", [])))
+
+
+@lru_cache(maxsize=1)
+def load_web_template_contracts() -> dict[str, WebTemplateSpec]:
+    """Give me every web template's contract, by template name."""
+    contract_dict = {}
+    for path in sorted(config.WEB_TEMPLATES_DIR.glob(f"*{config.WEB_CONTRACT_SUFFIX}")):
+        contract = _read_contract(path=path)
+        contract_dict[contract.template] = contract
+
+    return contract_dict
+
+
+def _collect_tree_ids(node: dict | list,
+                      field: str,
+                      found_list: list[str]) -> None:
+
+    if isinstance(node, list):
+        for child in node:
+            _collect_tree_ids(node=child, field=field, found_list=found_list)
+        return
+    if not isinstance(node, dict):
+        return
+    if field in node:
+        found_list.append(str(node[field]))
+    for value in node.values():
+        if isinstance(value, (dict, list)):
+            _collect_tree_ids(node=value, field=field, found_list=found_list)
+
+
+def resolve_ids(id_path: str,
+                scene_data: dict) -> list[str] | None:
+    """Give me the ids a path names in the scene's data, or None when the path describes ids the program does not check."""
+    if match := _LIST_PAIR_PATH.match(id_path):
+        list_name, first_field, second_field = match.groups()
+        return [f"{item[first_field]}->{item[second_field]}" for item in scene_data.get(list_name, [])]
+    if match := _LIST_SUFFIX_PATH.match(id_path):
+        list_name, field, suffix_text = match.groups()
+        return [f"{item[field]}.{suffix}" for item in scene_data.get(list_name, []) for suffix in suffix_text.split("|")]
+    if match := _LIST_FIELD_PATH.match(id_path):
+        list_name, field = match.groups()
+        # an item without the field names no id: a geometry part names a foot or a meeting point only when it has one
+        return [str(item[field]) for item in scene_data.get(list_name, []) if field in item]
+    if match := _NESTED_LIST_FIELD_PATH.match(id_path):
+        outer_name, inner_name, field = match.groups()
+        return [str(inner[field]) for outer in scene_data.get(outer_name, []) for inner in outer.get(inner_name, [])]
+    if match := _LIST_STEP_PATH.match(id_path):
+        # every item holding a drawing names its later steps `<id>:2`, `<id>:3` ..., and any step its pieces name
+        list_name, field, drawing_text = match.groups()
+        found_list = []
+        for item in scene_data.get(list_name, []):
+            drawing = next((item[name] for name in drawing_text.split("|") if isinstance(item.get(name), dict)), None)
+            if drawing is None:
+                continue
+            named = []
+            _collect_tree_ids(node=drawing, field="step", found_list=named)
+            steps = [str(number) for number in range(2, MAX_DRAWING_STEPS + 1)] + [step for step in named if step != "1"]
+            found_list += [f"{item[field]}:{step}" for step in dict.fromkeys(steps)]
+        return found_list
+    if match := _TREE_PATH.match(id_path):
+        root_name, field = match.groups()
+        found_list = []
+        _collect_tree_ids(node=scene_data.get(root_name, {}), field=field, found_list=found_list)
+        return found_list
+    if match := _OBJECT_KEY_PATH.match(id_path):
+        return list(scene_data.get(match.group(1), {}))
+    if match := _NAME_LIST_PATH.match(id_path):
+        return [str(name) for name in scene_data.get(match.group(1), [])]
+
+    return None
+
+
+def check_motion_frame(scene_data: dict,
+                       report: ValidationReport,
+                       frame: tuple[int, int] = (1920, 1080)) -> None:
+    """Add to `report` every `motion` object whose whole picture would not stay inside the frame where it stands: at
+    its start when it is shown from the start, and where each move or hop ends. A centre inside the frame let a
+    260-wide backpack stand half outside it."""
+
+    width, height = frame
+    # a tall video is judged on how much of the screen its picture covers: a few things on a plain colour fill under a
+    # third of it (round 16's scene 4: 18 to 30% of the height), a picture of the place fills it edge to edge
+    if width < height and not scene_data.get("sceneries"):
+        report.add("MOTION_NO_PLACE",
+                   "motion: the scene stands on no picture of a place, so in a tall video a few things sit on a plain "
+                   "colour and the picture fills under a third of the screen",
+                   fix="add `sceneries` with a picture of the place the story happens in, shown from beat 1: "
+                       "`{\"src\": \"scene:<place words>\", \"beat\": 1}` (the image model draws it, for a place with "
+                       "no name of its own), or `scenery:<real place name>` for a photo of a named place")
+    sizes = {item.get("id"): (float(item.get("width") or 0), float(item.get("height") or 0))
+             for item in scene_data.get("objects") or []}
+    places = [(item.get("id"), (item.get("x"), item.get("y")), "starts")
+              for item in scene_data.get("objects") or [] if item.get("visible") is not False]
+    for move in scene_data.get("moves") or []:
+        if (move.get("kind") or "move") in ("move", "hop") and move.get("to"):
+            ids = move["object"] if isinstance(move.get("object"), list) else [move.get("object")]
+            places += [(object_id, tuple(move["to"]), f"ends a move in beat {move.get('beat')}") for object_id in ids]
+    for object_id, (x, y), when in places:
+        if object_id not in sizes or x is None or y is None:
+            continue
+        object_width, object_height = sizes[object_id]
+        left, right = x - object_width / 2, x + object_width / 2
+        top, bottom = y - object_height / 2, y + object_height / 2
+        if left < 0 or right > width or top < 0 or bottom > height:
+            report.add("OBJECT_OUTSIDE_FRAME",
+                       f"motion: `{object_id}` {when} at {round(x)},{round(y)}, {round(object_width)} by "
+                       f"{round(object_height)}: part of its picture is outside the frame",
+                       fix=f"keep its centre between x {round(object_width / 2)} and {round(width - object_width / 2)} "
+                           f"and y {round(object_height / 2)} and {round(height - object_height / 2)}, or make it "
+                           "smaller")
+
+
+def check_layer_stack_steps(scene_data: dict,
+                            events: list[dict],
+                            report: ValidationReport) -> None:
+    """Add to `report` every `layer_stack` down or up whose layer id the data lacks, or whose packet already went past
+    that layer, following the packet the way the page does: a down or up of the same text goes on from where the
+    last one stopped."""
+
+    layer_id_list = [str(layer["id"]) for layer in scene_data["layers"]]
+    last = len(layer_id_list) - 1
+    journey = None                                            # (text, action, index of the layer it stopped at)
+    for event in events:
+        action = event.get("action")
+        if action not in ("down", "up", "send"):
+            continue
+        target_list = event.get("targets") or []
+        if action == "send" and len(target_list) > 1:
+            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: beat {event.get('beat')}: `send` names "
+                                               f"{', '.join(str(target) for target in target_list[1:])}",
+                       fix="give `send` only the packet text; to stop at a layer, use `down` or `up` with a layer id")
+            return
+        text = str(target_list[0]) if target_list else None   # the page names a packet with no text by its count
+        stop_id = str(target_list[1]) if len(target_list) > 1 else None
+        if stop_id is not None and stop_id not in layer_id_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"layer_stack: beat {event.get('beat')}: `{action}` names layer "
+                                               f"{stop_id}",
+                       fix=f"name one of the scene's layers: {', '.join(layer_id_list)}")
+            return
+
+        # 1. Does it move the packet on screen on, as the page decides?
+        is_same_text = journey is not None and text is not None and journey[0] == text
+        is_going_on_down = action == "down" and is_same_text and journey[1] == "down" and journey[2] < last
+        is_going_on_up = action == "up" and is_same_text and ((journey[1] == "up" and journey[2] > 0)
+                                                              or (journey[1] == "down" and journey[2] == last))
+
+        # 2. Where it stops, and whether it would have to go back to get there.
+        if action == "down":
+            first_index = journey[2] + 1 if is_going_on_down else 0
+            stop_index = layer_id_list.index(stop_id) if stop_id is not None else last
+            is_past = stop_index < first_index
+        elif action == "up":
+            first_index = journey[2] - 1 if is_going_on_up and journey[1] == "up" else last
+            stop_index = layer_id_list.index(stop_id) if stop_id is not None else 0
+            is_past = stop_index > first_index
+        else:
+            stop_index = 0
+            is_past = False
+        if is_past:
+            report.add("PACKET_ALREADY_PAST", f"layer_stack: beat {event.get('beat')}: `{action}` of {text} to "
+                                              f"{stop_id}, but that packet already stopped at "
+                                              f"{layer_id_list[journey[2]]}",
+                       fix=f"name a layer further {action} than {layer_id_list[journey[2]]}, or give the packet "
+                           "another text to start a new one")
+            return
+        journey = (text, action, stop_index)
+
+
+def check_agenda_stops(scene_data: dict,
+                       events: list[dict],
+                       report: ValidationReport) -> None:
+    """Add to `report` every `agenda` event that lights a stop the route lacks, and a `step` past the last stop."""
+
+    stop_count = len(scene_data.get("stops") or [])
+    for event in events:
+        if event.get("action") != "light":
+            continue
+        unknown_list = [str(target) for target in event.get("targets") or []
+                        if not isinstance(target, int) or not 1 <= target <= stop_count]
+        if unknown_list or not event.get("targets"):
+            report.add("EVENT_TARGET_UNKNOWN", f"agenda: beat {event.get('beat')}: `light` names stop "
+                                               f"{', '.join(unknown_list) or 'none'}",
+                       fix=f"name one stop by its number, 1 to {stop_count}, as [2]")
+    step = scene_data.get("step")
+    if step is not None and step > stop_count:
+        report.add("SPEC_SCHEMA", f"agenda: step {step} is past the last of {stop_count} stops",
+                   fix="leave `step` out: the program sets it for the short returns")
+
+
+@lru_cache(maxsize=1)
+def load_models_3d_catalog() -> dict:
+    """Give me the 3D models' catalog: the people, moves, objects, places and lights `scene_3d` draws."""
+    return json.loads(MODELS_3D_CATALOG_FILE.read_text(encoding="utf-8"))
+
+
+def check_scene_3d_steps(scene_data: dict,
+                         report: ValidationReport) -> None:
+    """Add to `report` every `scene_3d` move, facing or shot that names someone the data lacks, and every move given to
+    the wrong kind of thing: `drive` to a person or a person's move to a car, or a walk, a run or a drive with no `to`,
+    or a `to` on a move that stays in place."""
+
+    catalog = load_models_3d_catalog()
+    person_id_list = [str(person["id"]) for person in scene_data.get("people") or []]
+    object_model_dict = {str(item["id"]): item["model"] for item in scene_data.get("objects") or []}
+    car_id_list = [object_id for object_id, model in object_model_dict.items() if model in catalog["vehicles"]]
+    travel_list = [*catalog["moves_that_travel"], "drive"]
+    all_id_list = person_id_list + list(object_model_dict)
+    for move in scene_data.get("moves") or []:
+        who, action = str(move["who"]), move["do"]
+        where = f"scene_3d: beat {move['beat']}: `{action}` of {who}"
+
+        # 1. The move names someone the scene has, of the kind the move is for.
+        if who not in all_id_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"{where}: no person or object has that id",
+                       fix=f"name one of: {', '.join(all_id_list)}")
+            continue
+        if action == "drive" and who not in car_id_list:
+            car_text = ", ".join(car_id_list) or "none here"
+            report.add("MOVE_UNSUITED", f"{where}: only a car drives",
+                       fix=f"give a person `walk` or `run` with `to`; a car that can drive is one of: {car_text}")
+        elif action != "drive" and who not in person_id_list:
+            report.add("MOVE_UNSUITED", f"{where}: only a person does `{action}`",
+                       fix="move a car with `drive` and `to`; things that are not cars stay where they stand")
+
+        # 2. A move that travels says where to; one that stays in place does not.
+        if action in travel_list and "to" not in move:
+            report.add("MOVE_UNSUITED", f"{where} has no `to`", fix="give `to` as [x, z], where it arrives by the beat's end")
+        if action not in travel_list and "to" in move:
+            report.add("MOVE_UNSUITED", f"{where} has a `to`, but `{action}` stays in place",
+                       fix=f"move with one of {', '.join(travel_list)}, then `{action}` in the next move")
+
+        # 3. A person turns only toward someone or something the scene has.
+        if "toward" in move and str(move["toward"]) not in all_id_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"{where} turns toward {move['toward']}, which the scene lacks",
+                       fix=f"name one of: {', '.join(all_id_list)}")
+    for shot in scene_data.get("shots") or []:
+        unknown_list = [str(shot_id) for shot_id in shot.get("on") or [] if str(shot_id) not in all_id_list]
+        if unknown_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"scene_3d: the shot of beat {shot['beat']} frames "
+                                               f"{', '.join(unknown_list)}, which the scene lacks",
+                       fix=f"name one of: {', '.join(all_id_list)}")
+
+
+@lru_cache(maxsize=1)
+def load_hosts_catalog() -> dict:
+    """Give me the hosts' catalog: the characters, their moves and feelings, and the hologram shows `hosts` draws."""
+    return json.loads(HOSTS_CATALOG_FILE.read_text(encoding="utf-8"))
+
+
+def check_hosts_steps(scene_data: dict,
+                      events: list[dict],
+                      speaker_dict: dict[int, str],
+                      report: ValidationReport) -> None:
+    """Add to `report` every `hosts` step, shot or hologram that names a host the studio lacks, a hologram show the
+    catalog lacks, a hologram moved or closed while none is open, a label too long for its line, and a beat spoken by
+    a host who is not in the studio. `speaker_dict` is each beat's speaker, from the narration's timing."""
+
+    catalog = load_hosts_catalog()
+    cast_list = [str(host) for host in scene_data["cast"]]
+    cast_text = ", ".join(cast_list)
+
+    # 1. Steps and shots name hosts the studio has.
+    for step in scene_data.get("steps") or []:
+        for field in ("who", "look"):
+            if step.get(field) in catalog["characters"] and step[field] not in cast_list:
+                report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {step['beat']}: a step's `{field}` names "
+                                                   f"{step[field]}, who is not in this scene's cast",
+                           fix=f"name one of the cast: {cast_text}, or add {step[field]} to `cast`")
+    for shot in scene_data.get("shots") or []:
+        if shot["size"] != "two-shot" and shot.get("on") not in cast_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"hosts: the {shot['size']} shot of beat {shot['beat']} frames "
+                                               f"{shot.get('on') or 'no one'}",
+                       fix=f"give a {shot['size']} shot `on`, one of the cast: {cast_text}")
+
+    # 2. Holograms: a known show, from a host's hand, moved and closed only while one is open.
+    is_open = False
+    for event in events:
+        action, beat = event.get("action"), event.get("beat")
+        if action == "hologram":
+            show_list = [str(target) for target in event.get("targets") or []]
+            if len(show_list) != 1 or show_list[0] not in catalog["holograms"]:
+                report.add("HOLOGRAM_UNKNOWN", f"hosts: beat {beat}: `hologram` names {', '.join(show_list) or 'no show'}",
+                           fix=f"name exactly one show: {', '.join(catalog['holograms'])}")
+            if event.get("from") not in cast_list:
+                report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {beat}: `hologram` opens from "
+                                                   f"{event.get('from') or 'no one'}",
+                           fix=f"give `from` the host whose hand holds it: {cast_text}")
+            if len(event.get("text") or "") > MAX_HOLOGRAM_LABEL_CHARS:
+                report.add("LABEL_TOO_LONG", f"hosts: beat {beat}: the hologram's label has {len(event['text'])} "
+                                             "characters", fix=f"at most {MAX_HOLOGRAM_LABEL_CHARS}, a few words")
+            is_open = True
+        elif action in ("hologram_move", "hologram_off") and not is_open:
+            report.add("HOLOGRAM_NOT_OPEN", f"hosts: beat {beat}: `{action}` while no hologram is open",
+                       fix="open one with `hologram` in this beat or an earlier one, or leave this event out")
+        elif action == "hologram_move" and event.get("to") not in [*cast_list, HOLOGRAM_MIDDLE]:
+            report.add("EVENT_TARGET_UNKNOWN", f"hosts: beat {beat}: `hologram_move` goes to {event.get('to')}",
+                       fix=f"give `to` one of: {', '.join([*cast_list, HOLOGRAM_MIDDLE])}")
+        elif action == "hologram_off":
+            is_open = False
+
+    # 3. A host who speaks a beat stands in the studio: a voice with no mouth to move it reads as wrong.
+    for beat, speaker in sorted(speaker_dict.items()):
+        if speaker in catalog["characters"] and speaker not in cast_list:
+            report.add("HOST_SPEAKER_ABSENT", f"hosts: beat {beat} is spoken by {speaker}, who is not in the cast",
+                       fix=f"add {speaker} to `cast`")
+
+
+def _describe_schema_error(error: jsonschema.ValidationError,
+                           template: str,
+                           where: str) -> tuple[str, str]:
+    """Give me what a broken schema rule says, and how to mend it. A list or a text over its limit is named by its size and
+    its limit: the message holds the whole offending list ("[{'id': '00_input', ...}] is too long"), which hid that a
+    tree node may have five children, and the scene was refused for it with no way to see why."""
+
+    if error.validator == "maxItems":
+        limit = error.validator_value
+        return (f"{template}: {where}: {len(error.instance)} items, at most {limit} allowed",
+                f"keep `{where}` to {limit} items at most: group some of them under one more node or leave some out")
+    if error.validator == "maxLength":
+        limit = error.validator_value
+        return (f"{template}: {where}: {len(str(error.instance))} characters ({str(error.instance)[:30]!r}), at most "
+                f"{limit} allowed", f"shorten `{where}` to {limit} characters at most")
+
+    return (f"{template}: {where}: {error.message}",
+            f"give the {template} scene's data the shape its catalogue entry shows")
+
+
+def check_scene(template: str,
+                scene_data: dict,
+                events: list[dict],
+                report: ValidationReport) -> None:
+    """Add to `report` every way the scene's data or events break the template's contract."""
+    contract = load_web_template_contracts()[template]
+
+    # 1. The data has the shape the page draws.
+    validator = jsonschema.Draft202012Validator(contract.data_schema)
+    for error in validator.iter_errors(scene_data):
+        where = "/".join(str(part) for part in error.absolute_path) or "the data"
+        detail, fix = _describe_schema_error(error=error, template=template, where=where)
+        report.add("SPEC_SCHEMA", detail, fix=fix)
+    if not report.ok:
+        return
+
+    # 2. Ids are unique within their kind; checkable kinds are gathered for the events.
+    known_id_set = set()
+    is_any_unchecked = False
+    for kind, id_path in contract.id_paths.items():
+        id_list = resolve_ids(id_path=id_path, scene_data=scene_data)
+        if id_list is None:
+            is_any_unchecked = True
+            continue
+        duplicate_list = sorted({one_id for one_id in id_list if id_list.count(one_id) > 1})
+        if duplicate_list:
+            report.add("DUPLICATE_ID", f"{template}: {kind} id(s) {', '.join(duplicate_list)} used twice",
+                       fix=f"give every {kind} its own id")
+        known_id_set.update(id_list)
+
+    # 3. Every event uses an action the template has, and names only ids the data holds.
+    for event in events:
+        action = event.get("action")
+        if action not in contract.actions:
+            # round 12 refused two scenes for a `say` event: a speech bubble, a hop or a pulse is a move, never an event
+            move_hint = (f"`{action}` is a move: write it as an entry of `moves` with `kind` `{action}`, not as an event; "
+                         if action in MOVE_KINDS and '"moves"' in json.dumps(contract.data_schema) else "")
+            report.add("UNKNOWN_ACTION", f"{template}: beat {event.get('beat')} uses action `{action}`",
+                       fix=f"{move_hint}the events' actions are: {', '.join(contract.actions)}")
+            continue
+        target_text = contract.actions[action]["targets"]
+        # a targets text written as a list ("[body id, vx, vy]") mixes ids with values and is not checked here
+        is_id_list = bool(_NAMES_IDS.search(target_text)) and not target_text.startswith("[")
+        if is_any_unchecked or not is_id_list:
+            continue
+        # an action that takes a place in a cell (`A:entry 1 2`, the chalkboard's laser) is checked by its cell's id
+        takes_place = "place" in target_text
+        unknown_list = [str(target) for target in event.get("targets", [])
+                        if isinstance(target, str) and target not in known_id_set
+                        and not (takes_place and target.split(":", 1)[0] in known_id_set)]
+        if unknown_list:
+            report.add("EVENT_TARGET_UNKNOWN", f"{template}: `{action}` names {', '.join(unknown_list)}",
+                       fix="name only ids the scene's data defines")

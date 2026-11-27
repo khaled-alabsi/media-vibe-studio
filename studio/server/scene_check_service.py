@@ -1,0 +1,80 @@
+"""The checks d2v makes only when a scene is drawn: the template page refusing its own content (a hash table step naming a
+key the table does not hold yet, a 3D `sit` given a `to`) and the layout check on the drawn scene (a picture outside
+the frame). The studio asks d2v to draw the scene once, at a few frames a second, and hands back d2v's own findings, so the
+page lists a problem while the scene is edited instead of the video refusing it later."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import tempfile
+import threading
+from collections import OrderedDict
+from pathlib import Path
+
+import repo_paths
+import scene_preview_service
+from beat_timing_service import estimate_scene_timing
+
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+
+import config  # noqa: E402  d2v's settings
+from services import scene_render_service  # noqa: E402
+from validators import scene_validator  # noqa: E402
+
+CHECK_FPS = 2                                             # the checks read the layout at each beat, so few frames are drawn
+CACHE_SIZE = 64                                           # an unchanged scene is not drawn again
+RENDER_FAILED_CODE = "RENDER_FAILED"                      # d2v's own code for a scene its renderer refuses
+PAGE_ERROR_LINE = re.compile(r"(?:^|\s)[A-Za-z]*Error: (.+)$")   # "Error: ..." and "TypeError: ..." alike
+STACK_LINE = re.compile(r"^at\s")                         # a line of the error's stack, which says nothing to the person editing
+RENDER_LOCK = threading.Lock()                            # one drawing at a time: each one starts a browser
+CACHE: "OrderedDict[str, list[dict]]" = OrderedDict()
+
+
+def _refusal_text(error: str) -> str:
+    """The sentence the template page threw, the first "Error:" line of the renderer's output; with none, the last line that
+    is not a line of the stack."""
+
+    for line in error.splitlines():                           # "page.evaluate: Error: get eagle, which is not in the table"
+        found = PAGE_ERROR_LINE.search(line.strip())
+        if found:
+            return found.group(1).strip()
+    sentence_list = [line.strip() for line in error.splitlines() if line.strip() and not STACK_LINE.match(line.strip())]
+
+    return sentence_list[-1] if sentence_list else (error.strip().splitlines()[-1] if error.strip() else "the renderer refused the scene and printed nothing")
+
+
+def check_scene(scene: dict,
+                resolution: tuple[int, int],
+                style_name: str) -> list[dict]:
+    """Give me what d2v finds when it draws this scene: the page's refusal, or the layout check's findings. A scene d2v's
+    compile checks already refuse has nothing to draw: those findings come with the live view."""
+
+    key = hashlib.sha256(json.dumps([scene, list(resolution), style_name], sort_keys=True).encode("utf-8")).hexdigest()
+    if key in CACHE:
+        CACHE.move_to_end(key)
+        return CACHE[key]
+    beat_text_list = [beat.get("words", "") for beat in scene["beats"]]
+    timing = estimate_scene_timing(slug=scene["id"], beat_text_list=beat_text_list)
+    timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
+                                                               style_name=style_name, fps=CHECK_FPS)
+    finding_list: list[dict] = []
+    if timeline is not None:
+        timeline["videoSeed"] = "studio-check"
+        timeline["language"] = "en"
+        with RENDER_LOCK, tempfile.TemporaryDirectory(prefix="studio-check-") as scene_folder:
+            scene_dir = Path(scene_folder)
+            (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+            outcome = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+            if not outcome["ok"]:
+                finding_list = [{"code": RENDER_FAILED_CODE, "detail": _refusal_text(outcome["error"]), "fix": ""}]
+            else:
+                report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+                finding_list = report.as_dict()["findings"]
+    CACHE[key] = finding_list
+    while len(CACHE) > CACHE_SIZE:
+        CACHE.popitem(last=False)
+
+    return finding_list

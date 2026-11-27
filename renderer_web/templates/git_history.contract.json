@@ -1,0 +1,54 @@
+{
+  "template": "git_history",
+  "hint": "Commits on branches, with branches splitting off and merging back",
+  "use_for": "a git history: commits on one or more branches, a branch made before its first commit, a branch splitting off and being merged back, a fast-forward that only moves a branch's name, a merge stopped by a conflict and the commit that resolves it, where HEAD points, which commit holds a fix or a release",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["branches", "commits"],
+    "properties": {
+      "branches": {"title": "Names of the branches", "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "maxLength": 14}},
+      "commits": {"title": "Commits in order", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "message",
+                  "hint": "The commits in the order they were made, left to right", "description": "in the order they were made, left to right; a merge that only fast-forwards is no commit (use the event `fast_forward`), and a merge stopped by a conflict has no commit until it is resolved",
+                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "branch", "message"],
+                            "properties": {"id": {"title": "Name to refer to it", "type": "string"},
+                                           "branch": {"title": "Branch it is on", "type": "string", "choose_from": "branches[]"},
+                                           "message": {"title": "Commit message", "type": "string", "minLength": 1, "maxLength": 24},
+                                           "parents": {"title": "Commits it follows", "type": "array", "maxItems": 2, "items": {"type": "string", "choose_from": "commits[].id"}}}}}
+    }
+  },
+  "ids": {"commit": "commits[].id", "branch": "branches[]"},
+  "actions": {
+    "show": {"targets": "commit ids, or none for all", "target_ids": "commit", "does": "the commits appear in order, each with its line to its parents; a branch whose name tag is shown moves it to its new commit",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.7},
+                              "step": {"title": "Gap between the commits", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
+    "head": {"targets": "one commit id", "target_ids": "commit", "max_targets": 1, "does": "the HEAD label moves to this commit",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6}}},
+    "highlight": {"targets": "commit ids", "target_ids": "commit", "does": "lights the named commits; the ones lit before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "done": {"targets": "commit ids", "target_ids": "commit", "does": "turns the named commits green for good (a release, the fix)",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "branch": {"targets": "a branch id, then the commit id it starts from", "target_slots": [{"title": "Branch", "ids": "branch"}, {"title": "Starts on", "ids": "commit"}],
+               "does": "the branch exists before its first commit: its name appears as a tag on the commit it starts from, and at the left of its lane",
+               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "fast_forward": {"targets": "a branch id, then a later commit id", "target_slots": [{"title": "Branch", "ids": "branch"}, {"title": "Moves to", "ids": "commit"}],
+                     "does": "the branch's name tag slides forward to that commit and no commit is drawn: a merge with nothing new on the branch merged into",
+                     "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6}}},
+    "conflict": {"targets": "two commit ids: the tip merged into, then the tip merged", "target_slots": [{"title": "Merged into", "ids": "commit"}, {"title": "Merged", "ids": "commit"}],
+                 "does": "the merge stops: both commits are ringed red and a red \"conflict\" mark stands in the column after the later one, where the merge commit would go, joined to both by dashed lines; the next commit shown in that column (the merge that resolves it, with both as parents) replaces the mark",
+                 "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.75}}}
+  },
+  "example": {
+    "data": {"branches": ["main", "search", "tidy-up"],
+             "commits": [{"id": "c1", "branch": "main", "message": "first page"},
+                         {"id": "c2", "branch": "search", "message": "add search box", "parents": ["c1"]},
+                         {"id": "c3", "branch": "tidy-up", "message": "rename menu", "parents": ["c2"]},
+                         {"id": "c4", "branch": "search", "message": "rename menu again"},
+                         {"id": "c5", "branch": "search", "message": "keep both names", "parents": ["c4", "c3"]}]},
+    "events": [{"beat": 1, "action": "show", "targets": ["c1"]}, {"beat": 1, "action": "branch", "targets": ["main", "c1"]},
+               {"beat": 1, "action": "branch", "targets": ["search", "c1"]}, {"beat": 1, "action": "head", "targets": ["c1"]},
+               {"beat": 2, "action": "show", "targets": ["c2"]}, {"beat": 2, "action": "fast_forward", "targets": ["main", "c2"]},
+               {"beat": 3, "action": "show", "targets": ["c3", "c4"]}, {"beat": 3, "action": "conflict", "targets": ["c4", "c3"]},
+               {"beat": 4, "action": "show", "targets": ["c5"]}, {"beat": 4, "action": "head", "targets": ["c5"]}]
+  }
+}

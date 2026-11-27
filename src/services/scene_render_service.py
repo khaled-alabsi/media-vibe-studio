@@ -1,0 +1,77 @@
+"""Render one scene's compiled timeline in its own process, sandboxed when the scene runs LLM-written code."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import config
+
+RENDERER_DIR = config.PLAYBOOK_ROOT / "renderer"             # the Manim side, run only as a subprocess
+RENDER_ENTRY = RENDERER_DIR / "render_entry.py"               # its command line
+SANDBOX_PROFILE = RENDERER_DIR / "custom_code.sb"             # no network, writes only in the scene folder and TMPDIR
+RENDER_LOG_FILE = "render.log"                                # everything the render printed, kept beside the clip
+ERROR_TAIL_LINES = 18                                         # the end of a traceback the model is shown on a failure
+
+
+def _trim_error(text: str) -> str:
+    """The end of a failed render's output, with install paths shortened, as a model can act on it."""
+
+    lines = [line.replace(str(config.PLAYBOOK_ROOT), "") for line in text.strip().splitlines()]
+    kept = [line for line in lines if line.strip()]
+
+    return "\n".join(kept[-ERROR_TAIL_LINES:])
+
+
+def _build_command(timeline_path: Path,
+                   scene_dir: Path,
+                   custom_code_path: Path | None) -> list[str]:
+    command = [sys.executable, str(RENDER_ENTRY), "--timeline", str(timeline_path), "--output", str(scene_dir)]
+    if custom_code_path is None:
+        return command
+    if shutil.which("sandbox-exec") is None:
+        raise RuntimeError("custom scene code needs `sandbox-exec` (macOS) to run isolated; it is not on this machine")
+    tmp_dir = os.path.realpath(tempfile.gettempdir())
+    sandbox = ["sandbox-exec", "-D", f"SCENE_DIR={scene_dir.resolve()}", "-D", f"TMP_DIR={tmp_dir}",
+               "-f", str(SANDBOX_PROFILE)]
+
+    return sandbox + command + ["--custom-code", str(custom_code_path)]
+
+
+def render_scene(timeline_path: Path,
+                 scene_dir: Path,
+                 custom_code_path: Path | None = None) -> dict:
+    """Give me the render's outcome: whether `video.mp4` was made, how long it took, and the error's end if not."""
+
+    timeout_s = config.settings.render.custom_code_timeout_s if custom_code_path else config.settings.render.timeout_s
+    # UTF-8 mode: the renderer reads and prints UTF-8 text on Windows too, where Python's default is the ANSI code page
+    environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+    started = time.monotonic()
+    try:
+        command = _build_command(timeline_path, scene_dir, custom_code_path)
+        completed = subprocess.run(command,
+                                   capture_output=True,
+                                   text=True,
+                                   encoding="utf-8",
+                                   errors="replace",
+                                   timeout=timeout_s,
+                                   env=environment)
+    except subprocess.TimeoutExpired as expired:
+        output = f"{expired.stdout or ''}\n{expired.stderr or ''}"
+        (scene_dir / RENDER_LOG_FILE).write_text(output, encoding="utf-8")
+        return {"ok": False, "exitCode": None, "seconds": round(time.monotonic() - started, 1),
+                "error": f"the render ran past its {timeout_s} s limit"}
+    except RuntimeError as missing:
+        return {"ok": False, "exitCode": None, "seconds": 0.0, "error": str(missing)}
+    output = f"{completed.stdout}\n{completed.stderr}"
+    (scene_dir / RENDER_LOG_FILE).write_text(output, encoding="utf-8")
+    is_made = completed.returncode == 0 and (scene_dir / "video.mp4").is_file()
+    error = "" if is_made else _trim_error(output) or f"the renderer exited {completed.returncode} and printed nothing"
+
+    return {"ok": is_made, "exitCode": completed.returncode, "seconds": round(time.monotonic() - started, 1),
+            "error": error}

@@ -1,0 +1,19 @@
+{
+  "_comment": "English spoken by Ming-3.0-tts (inclusionAI, MIT) in a voice designed from a written description, instead of the default Chatterbox: `mvs run --profile ming ...`. The voice `kawaii` is a bright, excited anime-style explainer. Ming runs in its own environment: this machine's playbook.local.json sets `narration.ming.python`, `narration.ming.repositoryDir` and, for a downloaded model, `narration.ming.model`. English only, no moods; the narrator, a new term and every character speak in the one voice. Kept in git.",
+  "narration": {
+    "engines": {"en": "ming"},
+    "voices": {"en": "kawaii"},
+    "ming": {
+      "voices": {
+        "kawaii": "日系动漫萌系少女声线，元气可爱。音调很高，声音甜美清脆，略带鼻音，语调跳跃夸张，充满好奇和兴奋，句尾上扬，像动画里活泼的女主角在兴奋地讲解知识。录音干净清晰。"
+      }
+    },
+    "_comment": "termVoices and characterVoices name every language: playbook.default.json does not hold them, so a profile that named English alone would drop the German and Turkish ones the code sets.",
+    "termVoices": {"en": "kawaii", "de": "de_DE-kerstin-low", "tr": "male_1"},
+    "characterVoices": {
+      "en": {"female": [], "male": []},
+      "de": {"female": ["de_DE-kerstin-low"], "male": []},
+      "tr": {"female": ["female_2", "female_3"], "male": ["male_1", "male_2", "male_3"]}
+    }
+  }
+}

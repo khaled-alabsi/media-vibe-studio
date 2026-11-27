@@ -1,0 +1,478 @@
+// WebMCP: the tools an AI agent in the person's own browser can call to drive the studio page that is open.
+// The page registers them with the browser's `modelContext` (the W3C WebMCP proposal; `document.modelContext` today,
+// `navigator.modelContext` in earlier drafts). Every tool changes the project through the same functions the page's own
+// buttons call (project_model.js, experience_model.js) and the editor's own change function, so what an agent does shows on
+// the screen and the top bar's Undo takes it back. An agent acts as the logged-in person: it calls the same server routes the
+// page calls, with the page's login cookie, so it can open exactly the projects the person can open and nothing else.
+//
+// The module has no page code. `buildTools` takes
+//   - `host.getApp()`: null while nobody is logged in, else {me, catalogue, openProject(project, topic), closeProject()};
+//   - `host.getEditor()`: null while no project is open, else {project, selectedIndex, beatIndex, undoCount, saveProblem,
+//     change(label, nextProject, sceneIndex), select(sceneIndex, beatIndex), undo(), saveNow(), watch(address)};
+//   - `api`: api_client.js (or a fake of it);
+//   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
+import * as model from "./project_model.js";
+import * as experience from "./experience_model.js";
+
+export const GUIDE_TOOL_NAME = "get_studio_guide";
+const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
+const AVATAR_SHAPE_LIST = ["none", "circle"];
+const AVATAR_CORNER_LIST = ["top-right", "top-left", "bottom-right", "bottom-left"];
+const AVATAR_SIZE_LIST = ["small", "large"];
+const GUIDE_WORDS = `Read ${GUIDE_TOOL_NAME} first if you have not.`;
+
+// Give me a tool's answer as the WebMCP result: the value as indented JSON text.
+function sayResult(value) {
+  return {content: [{type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2)}]};
+}
+
+function sayProblem(message) {
+  return {isError: true, content: [{type: "text", text: message}]};
+}
+
+// Give me a tool whose function's answer is sent as the result and whose thrown message is sent as the problem, in plain words.
+function defineTool(name, description, properties, required, run, isReadOnly = false) {
+  return {
+    name,
+    description,
+    inputSchema: {type: "object", properties, required, additionalProperties: false},
+    annotations: {readOnlyHint: isReadOnly},
+    async execute(args = {}) {
+      try {
+        return sayResult(await run(args || {}));
+      } catch (error) {
+        return sayProblem(error.message);
+      }
+    },
+  };
+}
+
+// Give me the scene number the page shows ("Scene 3") as a place: 1 gives 0. The number must name a scene of the project.
+function readSceneIndex(project, number) {
+  if (!Number.isInteger(number) || number < 1 || number > project.scenes.length) {
+    throw new Error(`Scene ${number} does not exist: the project has ${project.scenes.length} scene(s), numbered 1 to ${project.scenes.length}.`);
+  }
+  return number - 1;
+}
+
+function readBeatIndex(scene, number) {
+  if (!Number.isInteger(number) || number < 1 || number > scene.beats.length) {
+    throw new Error(`Beat ${number} does not exist: the scene has ${scene.beats.length} beat(s), numbered 1 to ${scene.beats.length}. `
+                    + "Use add_beat to make a new one.");
+  }
+  return number - 1;
+}
+
+function findEntry(catalogue, toolName) {
+  const entry = catalogue.templates.find((one) => one.name === toolName);
+  if (!entry) {
+    throw new Error(`The studio has no tool called "${toolName}". Use list_tools for the names.`);
+  }
+  return entry;
+}
+
+// Give me what one beat holds, in the words the page shows: its number, its words, its mood and its actions.
+function sayBeat(beat, index) {
+  return {beat: index + 1, words: beat.words, mood: beat.mood, actions: beat.events || []};
+}
+
+function saySceneShort(scene, index) {
+  return {scene: index + 1, id: scene.id, title: scene.title, tool: scene.template, beats: scene.beats.map(sayBeat), avatar: scene.avatar,
+          ...(scene.style ? {look: scene.style} : {})};
+}
+
+function sayProject(project) {
+  return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
+          language: project.language, face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
+          scenes: project.scenes.map(saySceneShort)};
+}
+
+// Give me the project as the editor holds it, or say why there is none.
+function readEditor(host) {
+  const app = host.getApp();
+  if (!app) {
+    throw new Error("Nobody is logged in on the studio page. Ask the person to log in on the page, then try again.");
+  }
+  const editor = host.getEditor();
+  if (!editor) {
+    throw new Error("No project is open. Use list_projects and open_project, or create_project.");
+  }
+  return {app, editor};
+}
+
+function readApp(host) {
+  const app = host.getApp();
+  if (!app) {
+    throw new Error("Nobody is logged in on the studio page. Ask the person to log in on the page, then try again.");
+  }
+  return app;
+}
+
+// Give me the scene's events for the actions an agent wrote: each action must be one the tool offers for the scene's content, and
+// each is completed the way the page completes a new action (a setting the action requires starts with a value that exists).
+function buildEvents(entry, scene, actionList) {
+  if (!Array.isArray(actionList)) {
+    throw new Error("`actions` is a list of {action, targets} for the beat.");
+  }
+  const offered = model.listOfferedActions(entry, scene.data);
+  const built = [];
+  for (const wanted of actionList) {
+    if (!wanted || typeof wanted.action !== "string" || !offered.includes(wanted.action)) {
+      throw new Error(`The tool ${entry.name} does not offer the action "${wanted && wanted.action}" for this content. It offers: ${offered.join(", ")}.`);
+    }
+    built.push(model.completeEvent(entry, scene.data, {...wanted}, wanted.action, built));
+  }
+  return built;
+}
+
+// Give me the tools. `deps.now` gives the time in milliseconds (a new video has a new address, so a browser does not show an old one).
+export function buildTools({host, api, guideText, deps = {now: () => Date.now()}}) {
+  const sceneNumber = {type: "integer", minimum: 1, description: "The scene's number as the scene list shows it (Scene 1, Scene 2, ...)."};
+  const beatNumber = {type: "integer", minimum: 1, description: "The beat's number inside the scene (Beat 1, Beat 2, ...)."};
+  const changeScene = (editor, index, next, label) => editor.change(label, model.replaceScene(editor.project, index, next), index);
+  const folderOf = (editor) => editor.project.folder;
+  const videoAddress = (editor, way) => `api/projects/${encodeURIComponent(folderOf(editor))}/${way === "preview" ? "preview-video" : "full-video"}/file?v=${deps.now()}`;
+
+  const readTools = [
+    defineTool(GUIDE_TOOL_NAME,
+      "The guide to read before driving the studio: every screen, button and dialog, what each does, and the order to make a video.",
+      {}, [], () => guideText, true),
+    defineTool("get_status",
+      `Say where the studio page is: who is logged in, whether a project is open and which scene and beat are chosen. ${GUIDE_WORDS}`,
+      {}, [], () => {
+        const app = host.getApp();
+        if (!app) {
+          return {screen: "login", message: "Nobody is logged in. Ask the person to log in on the page."};
+        }
+        const editor = host.getEditor();
+        if (!editor) {
+          return {screen: "projects", user: app.me.user};
+        }
+        return {screen: "editor", user: app.me.user, project: editor.project.name, folder: editor.project.folder,
+                chosenScene: editor.selectedIndex + 1, chosenBeat: editor.beatIndex + 1, sceneCount: editor.project.scenes.length,
+                changesYouCanUndo: editor.undoCount, ...(editor.saveProblem ? {saveProblem: editor.saveProblem} : {})};
+      }, true),
+    defineTool("list_projects", "List the projects of the logged-in person (their own and the ones shared with them), the newest first.",
+      {}, [], async () => {
+        readApp(host);
+        const summaryList = await api.listProjects();
+        return summaryList.map((one) => ({folder: one.folder, name: one.name, kind: one.kind, owner: one.owner, scenes: one.sceneCount,
+                                          changed: one.updatedAt}));
+      }, true),
+    defineTool("list_tools",
+      "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. Use get_tool for one tool's content and actions.",
+      {}, [], () => readApp(host).catalogue.templates.map((entry) => ({name: entry.name, useFor: entry.hint || entry.useFor})), true),
+    defineTool("get_tool",
+      "Give one tool's contract: what its content looks like (a JSON schema), a working example, and the actions a beat can play on it.",
+      {tool: {type: "string", description: "The tool's name from list_tools, such as pie_chart."}}, ["tool"], ({tool}) => {
+        const entry = findEntry(readApp(host).catalogue, tool);
+        return {name: entry.name, useFor: entry.hint || entry.useFor, contentSchema: entry.dataSchema, ids: entry.ids, actions: entry.actions,
+                example: entry.example};
+      }, true),
+    defineTool("get_options",
+      "List the choices the studio offers for moods, voice languages, looks and faces.",
+      {}, [], () => {
+        const {catalogue} = readApp(host);
+        return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
+                avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
+      }, true),
+    defineTool("get_project", "Give the open project: its settings and every scene with its tool, beats, words and avatar (not the content; use get_scene).",
+      {}, [], () => sayProject(readEditor(host).editor.project), true),
+    defineTool("get_scene", "Give one scene in full: its tool, its content (data), its beats with words, mood and actions, and its avatar.",
+      {scene: sceneNumber}, ["scene"], ({scene}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        return {...saySceneShort(editor.project.scenes[index], index), content: editor.project.scenes[index].data};
+      }, true),
+    defineTool("check_project",
+      "List what will look unfinished in the video: a scene still showing the tool's example, still named by the studio, or with beats that have no words.",
+      {}, [], () => {
+        const {app, editor} = readEditor(host);
+        return experience.listUnfinishedScenes(editor.project, app.catalogue.templates).map((line) => ({scene: line.index + 1, problem: line.text}));
+      }, true),
+    defineTool("check_scene",
+      "Ask d2v to draw one scene and say what it refuses (a text that does not fit, a picture that is missing). An empty list means the scene is accepted.",
+      {scene: sceneNumber}, ["scene"], async ({scene}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const chosen = editor.project.scenes[index];
+        const answer = await api.checkScene(chosen, editor.project.resolution, chosen.style || editor.project.style);
+        return {scene, findings: answer.findings};
+      }, true),
+  ];
+
+  const projectTools = [
+    defineTool("create_project",
+      "Make a new project and open it on the page. `kind` short is tall (1080 x 1920, for phones), long is wide (1920 x 1080). A new project has one opening scene. " + GUIDE_WORDS,
+      {name: {type: "string", minLength: 1, description: "The project's name."}, kind: {type: "string", enum: ["short", "long"]}},
+      ["name", "kind"], async ({name, kind}) => {
+        const app = readApp(host);
+        const created = await api.createProject(String(name).trim(), kind);
+        app.openProject(created, "");
+        return sayProject(created);
+      }),
+    defineTool("open_project", "Open one of the person's projects on the page. The folder comes from list_projects.",
+      {folder: {type: "string", description: "The project's folder name."}}, ["folder"], async ({folder}) => {
+        const app = readApp(host);
+        const opened = await api.loadProject(folder);
+        app.openProject(opened, "");
+        return sayProject(opened);
+      }),
+    defineTool("close_project", "Close the open project and show the list of projects. Changes are saved already.",
+      {}, [], () => {
+        readEditor(host).app.closeProject();
+        return "The project is closed.";
+      }),
+    defineTool("set_project_settings",
+      "Change the project's name, the voice's language, the face used in every scene, or the look of every scene. Leave out what stays.",
+      {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
+       face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."}},
+      [], ({name, language, face, look}) => {
+        const {app, editor} = readEditor(host);
+        if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
+          throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
+        }
+        if (face !== undefined && !app.catalogue.faces.includes(face)) {
+          throw new Error(`The face is one of: ${app.catalogue.faces.join(", ")}.`);
+        }
+        if (look !== undefined && !app.catalogue.styles.includes(look)) {
+          throw new Error(`The look is one of: ${app.catalogue.styles.join(", ")}.`);
+        }
+        const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
+                      ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {})};
+        editor.change("Project settings changed", next, editor.selectedIndex);
+        return sayProject(readEditor(host).editor.project);
+      }),
+  ];
+
+  const sceneTools = [
+    defineTool("add_scene",
+      "Add a scene drawn with a tool, filled with the tool's own example so it shows something at once. It goes after scene `after` (default: the last scene). Then fill its content with set_scene_content. " + GUIDE_WORDS,
+      {tool: {type: "string", description: "A tool's name from list_tools."}, after: {...sceneNumber, description: "The scene it goes after; default the last one."},
+       title: {type: "string", maxLength: model.MAX_TITLE_CHARS, description: "The scene's title, printed in the video's corner."}},
+      ["tool"], ({tool, after, title}) => {
+        const {app, editor} = readEditor(host);
+        const entry = findEntry(app.catalogue, tool);
+        const afterIndex = after === undefined ? editor.project.scenes.length - 1 : readSceneIndex(editor.project, after);
+        const added = model.addScene(editor.project, entry, afterIndex);
+        const named = title === undefined ? added.project
+          : model.replaceScene(added.project, added.index, experience.renameScene(added.project.scenes[added.index], String(title)));
+        editor.change("Scene added", named, added.index);
+        return saySceneShort(readEditor(host).editor.project.scenes[added.index], added.index);
+      }),
+    defineTool("delete_scene", "Delete a scene. The last scene cannot be deleted. The person can undo it.",
+      {scene: sceneNumber}, ["scene"], ({scene}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        if (editor.project.scenes.length === 1) {
+          throw new Error("A video needs one scene, so the last scene stays.");
+        }
+        const deleted = model.deleteScene(editor.project, index);
+        editor.change("Scene deleted", deleted.project, deleted.index);
+        return `Scene ${scene} is deleted. The project has ${deleted.project.scenes.length} scenes.`;
+      }),
+    defineTool("duplicate_scene", "Add a copy of a scene right after it.",
+      {scene: sceneNumber}, ["scene"], ({scene}) => {
+        const {editor} = readEditor(host);
+        const copied = model.duplicateScene(editor.project, readSceneIndex(editor.project, scene));
+        editor.change("Scene copied", copied.project, copied.index);
+        return saySceneShort(copied.project.scenes[copied.index], copied.index);
+      }),
+    defineTool("move_scene", "Move a scene to another place in the video; the others make room.",
+      {scene: sceneNumber, to: {...sceneNumber, description: "The place the scene goes to."}}, ["scene", "to"], ({scene, to}) => {
+        const {editor} = readEditor(host);
+        const moved = experience.moveSceneTo(editor.project, readSceneIndex(editor.project, scene), readSceneIndex(editor.project, to));
+        editor.change("Scene moved", moved.project, moved.index);
+        return sayProject(moved.project);
+      }),
+    defineTool("select_scene", "Choose a scene (and a beat) on the page, as a click on the scene list does, so the person sees it in the live view.",
+      {scene: sceneNumber, beat: beatNumber}, ["scene"], ({scene, beat}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const beatIndex = beat === undefined ? 0 : readBeatIndex(editor.project.scenes[index], beat);
+        editor.select(index, beatIndex);
+        return `Scene ${scene}, beat ${beatIndex + 1} is chosen.`;
+      }),
+    defineTool("change_tool",
+      "Draw a scene with another tool. Its content and actions become the new tool's example; the words and moods stay.",
+      {scene: sceneNumber, tool: {type: "string"}}, ["scene", "tool"], ({scene, tool}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const entry = findEntry(app.catalogue, tool);
+        const changed = model.changeSceneTemplate(editor.project.scenes[index], entry, editor.project.resolution, editor.project);
+        changeScene(editor, index, changed, "Tool changed");
+        return saySceneShort(readEditor(host).editor.project.scenes[index], index);
+      }),
+    defineTool("set_scene_content",
+      "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list). A renamed item is renamed in the actions that name it.",
+      {scene: sceneNumber, content: {type: "object", description: "The content fields to set."}}, ["scene", "content"], ({scene, content}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const chosen = editor.project.scenes[index];
+        if (!content || typeof content !== "object" || Array.isArray(content)) {
+          throw new Error("`content` is an object of fields, as in get_scene's content.");
+        }
+        const entry = findEntry(app.catalogue, chosen.template);
+        changeScene(editor, index, model.changeSceneContent(entry, chosen, {...chosen.data, ...content}), "Content changed");
+        return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
+      }),
+    defineTool("set_scene_title", "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none.",
+      {scene: sceneNumber, title: {type: "string", maxLength: model.MAX_TITLE_CHARS}}, ["scene", "title"], ({scene, title}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        if (String(title).length > model.MAX_TITLE_CHARS) {
+          throw new Error(`A title is at most ${model.MAX_TITLE_CHARS} characters, so it fits the corner.`);
+        }
+        changeScene(editor, index, experience.renameScene(editor.project.scenes[index], String(title)), "Title changed");
+        return `Scene ${scene} is called "${title}".`;
+      }),
+    defineTool("set_avatar",
+      "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",
+      {scene: sceneNumber, shape: {type: "string", enum: AVATAR_SHAPE_LIST}, corner: {type: "string", enum: AVATAR_CORNER_LIST},
+       size: {type: "string", enum: AVATAR_SIZE_LIST}, face: {type: "string", description: "A face from get_options; leave out for the project's face."}},
+      ["scene"], ({scene, shape, corner, size, face}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        if (face !== undefined && !app.catalogue.faces.includes(face)) {
+          throw new Error(`The face is one of: ${app.catalogue.faces.join(", ")}.`);
+        }
+        const chosen = editor.project.scenes[index];
+        const part = {...(shape !== undefined ? {shape} : {}), ...(corner !== undefined ? {corner} : {}), ...(size !== undefined ? {size} : {}),
+                      ...(face !== undefined ? {face} : {})};
+        changeScene(editor, index, {...chosen, avatar: {...(chosen.avatar || {shape: "none"}), ...part}}, "Avatar changed");
+        return readEditor(host).editor.project.scenes[index].avatar;
+      }),
+  ];
+
+  const beatTools = [
+    defineTool("set_beat",
+      "Set what one beat holds: the sentence the voice says, its mood, and the actions that play while it speaks (the picture changes when the next beat starts). Leave out what stays. `actions` replaces the beat's actions with the list you give; the action names and targets come from get_tool. " + GUIDE_WORDS,
+      {scene: sceneNumber, beat: beatNumber, words: {type: "string"}, mood: {type: "string", description: "A mood from get_options."},
+       actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
+      ["scene", "beat"], ({scene, beat, words, mood, actions}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const chosen = editor.project.scenes[index];
+        const beatIndex = readBeatIndex(chosen, beat);
+        if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
+          throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
+        }
+        const old = chosen.beats[beatIndex];
+        const events = actions === undefined ? old.events : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
+        const next = {...old, ...(words !== undefined ? {words: String(words)} : {}), ...(mood !== undefined ? {mood} : {}), events};
+        changeScene(editor, index, model.replaceBeat(chosen, beatIndex, next), "Beat changed");
+        return sayBeat(readEditor(host).editor.project.scenes[index].beats[beatIndex], beatIndex);
+      }),
+    defineTool("add_beat", "Add a beat at the end of a scene, with its words and mood when given.",
+      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}}, ["scene"], ({scene, words, mood}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
+          throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
+        }
+        const grown = model.addBeat(editor.project.scenes[index]);
+        const last = grown.beats.length - 1;
+        const filled = model.replaceBeat(grown, last, {...grown.beats[last], ...(words !== undefined ? {words: String(words)} : {}),
+                                                       ...(mood !== undefined ? {mood} : {})});
+        changeScene(editor, index, filled, "Beat added");
+        return sayBeat(filled.beats[last], last);
+      }),
+    defineTool("remove_beat", "Remove a beat. The last beat of a scene stays. The person can undo it.",
+      {scene: sceneNumber, beat: beatNumber}, ["scene", "beat"], ({scene, beat}) => {
+        const {editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const chosen = editor.project.scenes[index];
+        const beatIndex = readBeatIndex(chosen, beat);
+        if (chosen.beats.length === 1) {
+          throw new Error("A scene needs one beat, so the last beat stays.");
+        }
+        changeScene(editor, index, model.removeBeat(chosen, beatIndex), "Beat removed");
+        return `Beat ${beat} of scene ${scene} is removed.`;
+      }),
+    defineTool("undo", "Take back the last delete, tool change, removal, scene move, scene addition or other change made with these tools or the page's buttons, as the Undo button does.",
+      {}, [], () => {
+        const {editor} = readEditor(host);
+        if (editor.undoCount === 0) {
+          throw new Error("There is nothing to undo.");
+        }
+        editor.undo();
+        return sayProject(readEditor(host).editor.project);
+      }),
+  ];
+
+  const videoTools = [
+    defineTool("start_fast_preview",
+      "Start the Fast preview: a small video with the quick voice and no faces, made on the server in a few minutes. Read its progress with get_fast_preview_status. Give `scene` to preview that scene alone. " + GUIDE_WORDS,
+      {scene: sceneNumber}, [], async ({scene}) => {
+        const {editor} = readEditor(host);
+        const sceneId = scene === undefined ? "" : editor.project.scenes[readSceneIndex(editor.project, scene)].id;
+        await editor.saveNow();
+        return api.startPreview(folderOf(editor), sceneId);
+      }),
+    defineTool("get_fast_preview_status",
+      "Say how far the Fast preview is: status idle, running (with done of total and a message), done or failed. When done, `address` is the video.",
+      {}, [], async () => {
+        const {editor} = readEditor(host);
+        const job = await api.readPreviewJob(folderOf(editor));
+        return job.status === "done" ? {...job, address: videoAddress(editor, "preview")} : job;
+      }, true),
+    defineTool("start_full_video",
+      "Start the Full video: the whole video at full size with the presenter's face talking, made on the server. It takes minutes to hours. Read its progress with get_full_video_status.",
+      {}, [], async () => {
+        const {editor} = readEditor(host);
+        await editor.saveNow();
+        return api.startFullVideo(folderOf(editor));
+      }),
+    defineTool("get_full_video_status",
+      "Say how far the Full video is: status idle, running (with the phase, done of total and a message), done, stopped or failed with the reason. When done, `address` is the video.",
+      {}, [], async () => {
+        const {editor} = readEditor(host);
+        const job = await api.readFullVideoJob(folderOf(editor));
+        return job.status === "done" ? {...job, address: videoAddress(editor, "full")} : job;
+      }, true),
+    defineTool("stop_full_video", "Stop the Full video that is running. The next start goes on from what was already drawn and made.",
+      {}, [], () => api.stopFullVideo(folderOf(readEditor(host).editor))),
+    defineTool("watch_video", "Show a finished video on the page's stage, so the person sees it. `which` is preview or full; the video must be done.",
+      {which: {type: "string", enum: ["preview", "full"]}}, ["which"], async ({which}) => {
+        const {editor} = readEditor(host);
+        const job = which === "preview" ? await api.readPreviewJob(folderOf(editor)) : await api.readFullVideoJob(folderOf(editor));
+        if (job.status !== "done") {
+          throw new Error(`The ${which} video is not done (status ${job.status}). Start it and wait for status done.`);
+        }
+        editor.watch(videoAddress(editor, which));
+        return `The ${which} video plays on the stage.`;
+      }),
+    defineTool("export_project",
+      "Export for the agent (way A): save the project as the request folder the vibe2video skill makes a video from. Gives the folder on the studio's machine, the command that makes the video there, and the zip's address.",
+      {}, [], async () => {
+        const {editor} = readEditor(host);
+        await editor.saveNow();
+        const made = await api.exportProject(folderOf(editor));
+        return {...made, zipAddress: `api/projects/${encodeURIComponent(folderOf(editor))}/export/download`};
+      }),
+  ];
+
+  return [...readTools, ...projectTools, ...sceneTools, ...beatTools, ...videoTools];
+}
+
+// Give me the modelContext this browser has: the proposal's `document.modelContext`, or `navigator.modelContext` of the earlier drafts.
+export function findModelContext(pageDocument, pageNavigator) {
+  return (pageDocument && pageDocument.modelContext) || (pageNavigator && pageNavigator.modelContext) || null;
+}
+
+// Register the tools with the modelContext; give me a function that takes them away again. A modelContext with `registerTool` gets each
+// tool with an abort signal (the proposal's way to unregister); one with only `provideContext` gets the whole list at once.
+export function registerTools(modelContext, toolList) {
+  if (typeof modelContext.registerTool === "function") {
+    const controller = new AbortController();
+    for (const tool of toolList) {
+      modelContext.registerTool(tool, {signal: controller.signal});
+    }
+    return () => controller.abort();
+  }
+  if (typeof modelContext.provideContext === "function") {
+    modelContext.provideContext({tools: toolList});
+    return () => modelContext.provideContext({tools: []});
+  }
+  throw new Error("This browser's modelContext has neither registerTool nor provideContext.");
+}

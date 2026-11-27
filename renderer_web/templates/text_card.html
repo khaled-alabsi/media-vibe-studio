@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>text_card</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .card {
+    position: absolute;
+    /* a card up to 1400 px wide, centred: 260 px margins in the wide frame, the content area's 99 px sides in a tall
+       1080 px one, where the wide margins left a 560 px card whose claim broke into short lines under its stamp, and
+       narrower margins made the kit shrink the whole card into the content area */
+    left: clamp(99px, calc((var(--frame-w) - 1400px) / 2), 260px);
+    right: clamp(99px, calc((var(--frame-w) - 1400px) / 2), 260px);
+    /* inside the content area: 200 and 160 px from the wide frame's edges, and in a tall frame clear of the route
+       strip and the captions that lie over it, where fixed rows ran over the captions and the fit shrank the card */
+    top: calc(var(--content-top, 142px) + 58px);
+    bottom: calc(var(--content-bottom, 115px) + 45px);
+    box-sizing: border-box;
+    padding: 64px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+    border: 3px solid var(--node-stroke);
+    border-radius: 28px;
+    background: var(--node-fill);
+  }
+  .quote-mark { font-size: 200px; line-height: 0.6; height: 90px; font-weight: 700; color: var(--accent); }
+  .quote-text { font-size: 54px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  .quote-author { font-size: 34px; color: var(--text-muted); }
+  .term { font-size: 88px; font-weight: 700; color: var(--accent); }
+  .term-kind { font-size: 30px; font-style: italic; color: var(--text-muted); }
+  .meaning { font-size: 46px; line-height: 1.35; color: var(--text); }
+  .example { font-size: 36px; line-height: 1.35; color: var(--text-muted); border-left: 6px solid var(--accent);
+             padding-left: 24px; }
+  .claim { font-size: 52px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  .stamp {
+    position: absolute;
+    right: 70px;
+    top: 18px;                    /* tilted, its lower corner must stay above the claim's first line */
+    padding: 10px 34px;
+    border: 8px solid var(--cross-out);
+    border-radius: 14px;
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--cross-out);
+  }
+  .fact-label { font-size: 32px; font-weight: 700; letter-spacing: 4px; color: var(--stroke-success); }
+  .fact { font-size: 46px; line-height: 1.35; color: var(--text); }
+  .question { font-size: 52px; font-weight: 700; line-height: 1.3; color: var(--text); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .choice {
+    padding: 22px 30px;
+    border: 3px solid var(--group-stroke);
+    border-radius: 16px;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .choice-letter { color: var(--accent); font-weight: 800; }
+  .countdown { height: 10px; border-radius: 5px; background: var(--accent); transform-origin: left center; }
+  /* tall, beside the presenter: the card fills the free part above her (set by the script), with every word at 46 px
+     and more, as the card laid out down to the captions was shrunk to 0.8 and its smaller words fell under 44 px */
+  .is-tall .card { padding: 48px 52px; gap: 26px; }
+  .is-tall .quote-author, .is-tall .term-kind, .is-tall .example, .is-tall .fact-label,
+  .is-tall .choice { font-size: 46px; }
+  .is-tall .choices { grid-template-columns: 1fr; gap: 16px; }
+  .is-tall .stamp { right: 40px; top: 10px; font-size: 56px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A card of words, in one of four kinds:
+  //   quote:      {kind: "quote", text, author}                         events: show, then "author"
+  //   definition: {kind: "definition", term, word_kind?, meaning, example?}   events: show, "meaning", "example"
+  //   myth_fact:  {kind: "myth_fact", claim, fact}                       events: show (the claim), "stamp" (MYTH),
+  //                                                                              "fact" (the true statement)
+  //   quiz:       {kind: "quiz", question, choices: [..], answer: index} events: show (question and choices),
+  //                                                                              "think" (a bar runs down), "reveal"
+  // Each event's action is the part it brings in; "show" brings the card and its first part. A part fades in over
+  // `seconds` (0.5), the parts of one action `step` apart (0.15); the stamp lands over `seconds` (0.35), the quiz's
+  // bar runs `seconds` (the beat's 0.9) and its reveal takes `seconds` (0.4).
+  // The myth_fact stamp and the label of the true statement are written in the video's language; the data can name
+  // them (myth_word, fact_word) for a language this table lacks.
+  const MYTH_FACT_WORDS = {en: ["MYTH", "FACT"], de: ["MYTHOS", "FAKT"], tr: ["EFSANE", "GERÇEK"],
+                           fr: ["MYTHE", "FAIT"], es: ["MITO", "HECHO"], ar: ["خرافة", "حقيقة"]};
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const [mythWord, factWord] = MYTH_FACT_WORDS[String(timeline.language || "en").split("-")[0].toLowerCase()]
+                                 || MYTH_FACT_WORDS.en;
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const card = document.createElement("div");
+    card.className = "card";
+    stage.appendChild(card);
+    if (kit.contentArea().isTall) {
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      stage.classList.add("is-tall");
+      const inset = 24;                                     // clear of the area's edge, where the fit shrank it by 1.05
+      Object.assign(card.style, {left: `${free.left + inset}px`, top: `${free.top + inset}px`, bottom: "auto",
+                                 right: "auto", width: `${free.right - free.left - 2 * inset}px`,
+                                 height: `${free.bottom - free.top - 2 * inset}px`});
+    }
+    const add = (className, text, registerId) => {
+      const element = document.createElement("div");
+      element.className = className;
+      element.textContent = text;
+      card.appendChild(element);
+      if (registerId) {
+        kit.registerText(registerId, element);
+      }
+      gsap.set(element, {opacity: 0});
+      return element;
+    };
+    const parts = {};
+    if (data.kind === "quote") {
+      parts.show = [add("quote-mark", "“"), add("quote-text", data.text, "text")];
+      parts.author = [add("quote-author", `— ${data.author}`, "author")];
+    } else if (data.kind === "definition") {
+      parts.show = [add("term", data.term, "term")];
+      if (data.word_kind) {
+        parts.show.push(add("term-kind", data.word_kind, "word-kind"));
+      }
+      parts.meaning = [add("meaning", data.meaning, "meaning")];
+      if (data.example) {
+        parts.example = [add("example", data.example, "example")];
+      }
+    } else if (data.kind === "myth_fact") {
+      parts.show = [add("claim", data.claim, "claim")];
+      const stamp = document.createElement("div");
+      stamp.className = "stamp";
+      stamp.textContent = data.myth_word || mythWord;
+      card.appendChild(stamp);
+      kit.registerText("stamp", stamp);
+      gsap.set(stamp, {opacity: 0});
+      parts.stamp = [stamp];
+      parts.fact = [add("fact-label", data.fact_word || factWord, "fact-label"), add("fact", data.fact, "fact")];
+    } else if (data.kind === "quiz") {
+      parts.show = [add("question", data.question, "question")];
+      const choices = document.createElement("div");
+      choices.className = "choices";
+      card.appendChild(choices);
+      gsap.set(choices, {opacity: 0});
+      parts.choiceElements = data.choices.map((text, index) => {
+        const choice = document.createElement("div");
+        choice.className = "choice";
+        const letter = String.fromCharCode(65 + index);
+        // a letter the writer already put before the option ("B) A bell curve", "(D) A map") is written once
+        const wording = text.replace(new RegExp(`^\\(?${letter}[):]\\s*`, "i"), "");
+        const letterLabel = document.createElement("span");
+        letterLabel.className = "choice-letter";
+        letterLabel.textContent = `${letter})`;
+        choice.append(letterLabel, document.createTextNode(` ${wording}`));
+        choices.appendChild(choice);
+        kit.registerText(`choice:${index}`, choice);
+        return choice;
+      });
+      parts.show.push(choices);
+      const countdown = document.createElement("div");
+      countdown.className = "countdown";
+      card.appendChild(countdown);
+      gsap.set(countdown, {opacity: 0});
+      parts.countdown = countdown;
+    } else {
+      throw new Error(`the text card has no kind ${data.kind}; it knows quote, definition, myth_fact and quiz`);
+    }
+
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    masterTimeline.fromTo(card, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5}, 0);
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      if (event.action === "stamp" && data.kind === "myth_fact") {
+        // the stamp lands, then the card shakes, then the claim fades 0.15 s later: both follow the landing's length
+        const landSeconds = kit.readEventSeconds(event, 0.35);
+        masterTimeline.fromTo(parts.stamp, {opacity: 0, scale: 2.4, rotation: -4},
+                              {opacity: 1, scale: 1, rotation: -12, duration: landSeconds, ease: "power4.in"}, start);
+        masterTimeline.to(card, {x: 10, duration: 0.05, yoyo: true, repeat: 5}, start + landSeconds);
+        masterTimeline.to(parts.show, {opacity: 0.45, duration: 0.4}, start + landSeconds + 0.15);
+      } else if (event.action === "think" && data.kind === "quiz") {
+        masterTimeline.set(parts.countdown, {opacity: 1}, start);
+        masterTimeline.fromTo(parts.countdown, {scaleX: 1}, {scaleX: 0, duration: kit.readEventSeconds(event, span * 0.9),
+                                                             ease: "none"}, start);
+      } else if (event.action === "reveal" && data.kind === "quiz") {
+        const success = css.getPropertyValue("--stroke-success").trim();
+        const revealSeconds = kit.readEventSeconds(event, 0.4);
+        parts.choiceElements.forEach((choice, index) => {
+          const isAnswer = index === data.answer;
+          masterTimeline.to(choice, isAnswer ? {borderColor: success, backgroundColor: `${success}33`, scale: 1.04,
+                                                duration: revealSeconds}
+                                             : {opacity: 0.35, duration: revealSeconds}, start);
+        });
+      } else if (parts[event.action]) {
+        masterTimeline.to(parts[event.action], {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5),
+                                                stagger: kit.readEventStep(event, 0.15),
+                                                startAt: {y: 18}}, start + (event.action === "show" ? 0.3 : 0));
+      } else {
+        throw new Error(`the ${data.kind} card has no action ${event.action}`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

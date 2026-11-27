@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>function_plot</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .fp-tick, .fp-axis-label, .fp-tag { position: absolute; white-space: nowrap; line-height: 1.2; }
+  .fp-tick { font-variant-numeric: tabular-nums; }
+  .fp-xtick { transform: translateX(-50%); }
+  .fp-ytick { transform: translate(-100%, -50%); }
+  .fp-axis-label { font-weight: 600; }
+  /* a tag is a short text on the plot: a card of the page's colour keeps it readable over a curve or the grid */
+  .fp-tag { font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 8px; text-align: center;
+            background: color-mix(in srgb, var(--background) 82%, transparent); }
+  .fp-extra { display: inline-block; overflow: hidden; vertical-align: top; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A function plot: axes with ticks and a grid, curves written as formulas in x, and what a teacher does with them.
+  // data: {x_label?, y_label?, x_range: [from, to], y_range?: [from, to]   (left out: fitted to the curves),
+  //        x_ticks?: "auto" | "pi"   (pi: ticks at multiples of pi/2, written as pi),
+  //        grid?: true | false       (the grid shows from the start; default true),
+  //        text_size?: "small" | "normal" | "large",
+  //        look?: {curve_width, axis_width, grid_width, grid_opacity, tangent_width, mark_size, fill_opacity, decimals,
+  //                show_numbers, show_curve_names, axis_colour, grid_colour, text_colour, trace_colour, tangent_colour,
+  //                mark_colour, area_colour},
+  //        curves: [{id, label?, formula, formula_text?, style?, width?, dashed?, domain?,
+  //                  pieces?: [{formula, from?, to?, from_open?, to_open?}]}]}   (pieces replace `formula`)
+  // events (each may carry `seconds`, how long it takes, and `step`, the gap between the parts it brings in one by one):
+  //         draw        targets: curve ids (none: every curve); each curve is drawn from left to right, then its name shows
+  //         formula     targets: curve ids; the name grows into "name = formula"
+  //         trace       targets: [curve id, x from, x to]; a point moves along the curve with its coordinates
+  //         tangent     targets: [curve id, x]; the tangent line at that point with its slope
+  //         slide       targets: [curve id, x from, x to]; the tangent moves along the curve, its slope changing
+  //         area        targets: [curve id, x from, x to]; the area under the curve is shaded and its value shows
+  //         roots       targets: curve ids; the points where the curve crosses or touches y = 0
+  //         maxima      targets: curve ids; the tops of the hills
+  //         minima      targets: curve ids; the bottoms of the valleys
+  //         zoom        targets: [x from, x to]; the view moves to that range, y fitted to the curves
+  //         reset_view  the view goes back to the data's ranges
+  //         show_grid, hide_grid   the grid fades in or out
+  //         clear       targets: "trace", "tangent", "area" or "marks" (none: all of them); those drawings fade out
+  // The plot's box comes from the frame as scatter's does: a wide frame's content region, a tall frame's free part with
+  // larger words and a taller plot.
+  // (the widths of the curves, the axes, the grid and the tangent are the teacher's settings, read in section 2.0)
+  const WIDE_SIZES = {tick: 26, axisLabel: 32, tag: 30, ring: 17, ringWidth: 4, guide: 2.5, tagPad: "2px 10px", tickLength: 10};
+  const TALL_SIZES = {tick: 44, axisLabel: 46, tag: 46, ring: 24, ringWidth: 6, guide: 3.5, tagPad: "3px 12px", tickLength: 14};
+  const TALL_LINE_FACTOR = 1.5;           // a line width the teacher sets is drawn this much thicker in a tall frame
+  const WIDE_ROOM = {above: 56, below: 112, left: 112, right: 40};     // room round the plot for names and ticks
+  const TALL_ROOM = {above: 90, below: 160, left: 130, right: 30};
+  const TALL_MAX_ASPECT = 1.45;           // a tall plot is at most this much taller than wide (scatter: 1.55)
+  const SAMPLES_PER_PIXEL = 0.65;         // curve points per pixel of plot width
+  const FAR_FACTOR = 4;                   // a sample further than this many view heights from the view is off the curve
+  const JUMP_FACTOR = 1.5;                // two samples further apart than this many view heights are not joined (a pole)
+  const ZERO_AXIS_SHARE = 0.8;            // the x = 0 and y = 0 lines are this much as thick as the frame's edge axes
+  const LABEL_SPOTS = [0.92, 0.85, 0.78, 0.71, 0.64, 0.57, 0.5, 0.43, 0.36, 0.29, 0.22, 0.15, 0.08];
+  const MAX_TALL_NAMED_ROOTS = 2;
+  const MAX_LABELLED_MARKS = 5;          // with more marks of one kind, each is named by its number only
+  const ZOOM_PAD = 0.14;                  // the share of the fitted y range left free above and below the curves
+  const STYLE_ORDER = ["primary", "secondary", "success", "warning"];
+  const TICK_FADE_BAND = 1.0;             // a tick level fades in while its ticks are up to this much more crowded than the target
+  const MIN_TICK_SHARE = 0.12;            // a tick level weaker than this is not drawn at all
+  const GRID_BUCKET_COUNT = 4;           // the grid and tick marks of a fading level are drawn in this many opacity steps
+  const OBSTACLE_SPACING_PX = 6;          // a curve is checked for crossing a tag at points this close
+  const ROOT_EDGE_SHARE = 1e-5;           // a root this close outside the view's edge counts as at the edge
+
+  const FUNCTION_LIST = {sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+                         sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, exp: Math.exp, ln: Math.log,
+                         log: Math.log10, log10: Math.log10, log2: Math.log2, sqrt: Math.sqrt, cbrt: Math.cbrt,
+                         abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign,
+                         min: Math.min, max: Math.max, pow: Math.pow, atan2: Math.atan2,
+                         mod: (value, divisor) => ((value % divisor) + divisor) % divisor};
+  const CONSTANT_LIST = {pi: Math.PI, "π": Math.PI, e: Math.E};
+
+  // ---- 1. Formulas: text in x to a function, by a small parser (no eval) ----
+
+  function compileFormula(source) {
+    const text = String(source).replace(/−/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/\*\*/g, "^")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/√/g, "sqrt");
+    const tokenList = [];
+    const pattern = /\s*(?:(\d+\.?\d*|\.\d+)|([A-Za-zπ]+)|(\S))/y;
+    while (pattern.lastIndex < text.trimEnd().length) {
+      const match = pattern.exec(text);
+      tokenList.push(match[1] !== undefined ? {kind: "number", text: match[1]}
+                     : match[2] !== undefined ? {kind: "name", text: match[2]} : {kind: "mark", text: match[3]});
+    }
+    let position = 0;
+    const fail = (why) => { throw new Error(`formula "${source}": ${why}`); };
+    const peekText = () => (position < tokenList.length ? tokenList[position].text : null);
+    const startsOperand = () => position < tokenList.length
+      && (tokenList[position].kind !== "mark" || tokenList[position].text === "(");
+
+    function parseSum() {
+      let left = parseProduct();
+      while (peekText() === "+" || peekText() === "-") {
+        const isPlus = tokenList[position++].text === "+";
+        const leftPart = left;
+        const rightPart = parseProduct();
+        left = isPlus ? (x) => leftPart(x) + rightPart(x) : (x) => leftPart(x) - rightPart(x);
+      }
+      return left;
+    }
+    function parseProduct() {
+      let left = parseUnary();
+      for (;;) {
+        const leftPart = left;
+        if (peekText() === "*" || peekText() === "/") {
+          const isTimes = tokenList[position++].text === "*";
+          const rightPart = parseUnary();
+          left = isTimes ? (x) => leftPart(x) * rightPart(x) : (x) => leftPart(x) / rightPart(x);
+        } else if (startsOperand()) {                      // 2x, 3(x+1), (x+1)(x-1)
+          const rightPart = parseUnary();
+          left = (x) => leftPart(x) * rightPart(x);
+        } else {
+          return left;
+        }
+      }
+    }
+    function parseUnary() {
+      if (peekText() === "-") {
+        position += 1;
+        const inner = parseUnary();
+        return (x) => -inner(x);
+      }
+      if (peekText() === "+") {
+        position += 1;
+        return parseUnary();
+      }
+      const base = parsePrimary();
+      if (peekText() === "^") {
+        position += 1;
+        const exponent = parseUnary();                     // 2^-x and 2^3^2 = 2^(3^2)
+        return (x) => Math.pow(base(x), exponent(x));
+      }
+      return base;
+    }
+    function parsePrimary() {
+      if (position >= tokenList.length) {
+        fail("it ends where a number, x or a bracket is expected");
+      }
+      const token = tokenList[position++];
+      if (token.kind === "number") {
+        const value = Number(token.text);
+        return () => value;
+      }
+      if (token.text === "(") {
+        const inner = parseSum();
+        if (peekText() !== ")") {
+          fail("a bracket is not closed");
+        }
+        position += 1;
+        return inner;
+      }
+      if (token.kind === "name") {
+        if (token.text === "x") {
+          return (x) => x;
+        }
+        if (token.text in CONSTANT_LIST) {
+          const value = CONSTANT_LIST[token.text];
+          return () => value;
+        }
+        if (token.text in FUNCTION_LIST) {
+          if (peekText() !== "(") {
+            fail(`write ${token.text}(...) with brackets`);
+          }
+          position += 1;
+          const argumentList = [parseSum()];
+          while (peekText() === ",") {
+            position += 1;
+            argumentList.push(parseSum());
+          }
+          if (peekText() !== ")") {
+            fail(`${token.text}( is not closed`);
+          }
+          position += 1;
+          const apply = FUNCTION_LIST[token.text];
+          return (x) => apply(...argumentList.map((argument) => argument(x)));
+        }
+        fail(`${token.text} is not x, pi, e or a function the plot knows`);
+      }
+      fail(`"${token.text}" is not allowed here`);
+    }
+
+    const compiled = parseSum();
+    if (position < tokenList.length) {
+      fail(`"${tokenList[position].text}" is not understood there`);
+    }
+    return compiled;
+  }
+
+  // The formula as a person would write it on the board: "x^2" as "x²", "pi" as "π", "*" as "·".
+  function writeFormulaForBoard(source) {
+    const superscript = {0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹"};
+    return String(source).replace(/\^(\d)(?!\d)/g, (_, digit) => superscript[digit]).replace(/\bpi\b/g, "π")
+      .replace(/sqrt/g, "√").replace(/\*/g, "·").replace(/(\S) - /g, "$1 − ");
+  }
+
+  // ---- 2. The page ----
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const look = data.look || {};
+    const css = getComputedStyle(document.documentElement);
+    const stage = document.getElementById("stage");
+    const isTall = kit.contentArea().isTall;
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const SIZE = {...(isTall ? TALL_SIZES : WIDE_SIZES)};
+    const baseRoom = isTall ? TALL_ROOM : WIDE_ROOM;
+    const ROOM = {above: baseRoom.above * textScale, below: baseRoom.below * textScale, left: baseRoom.left * textScale,
+                  right: baseRoom.right};
+    const frame = kit.frame();
+    const lineFactor = isTall ? TALL_LINE_FACTOR : 1;
+
+    // 2.0 what the teacher set: sizes, widths and colours, each left as the page draws it when the data does not say
+    SIZE.tick *= textScale;
+    SIZE.axisLabel *= textScale;
+    SIZE.tag *= textScale;
+    // the widths below are the wide frame's pixels; a tall frame draws every line `lineFactor` thicker
+    SIZE.curve = (look.curve_width ?? 6) * lineFactor;
+    SIZE.axis = (look.axis_width ?? 3) * lineFactor;
+    SIZE.zero = SIZE.axis * ZERO_AXIS_SHARE;
+    SIZE.grid = (look.grid_width ?? 1.5) * lineFactor;
+    SIZE.tangent = (look.tangent_width ?? 5) * lineFactor;
+    const markSize = look.mark_size ?? 17;                 // the ring round a root, a top or a bottom: its radius in a wide frame
+    SIZE.ringWidth *= markSize / WIDE_SIZES.ring;
+    SIZE.ring = markSize * (SIZE.ring / WIDE_SIZES.ring);
+    SIZE.point = SIZE.ring * 13 / 17;
+    SIZE.head = SIZE.curve * 11 / 6;
+    const gridOpacity = look.grid_opacity ?? 0.35;
+    const fillOpacity = look.fill_opacity ?? 0.3;
+    const areNumbersShown = look.show_numbers !== false;
+    const areNamesShown = look.show_curve_names !== false;
+    const readoutDecimalsSetting = look.decimals;
+    const edgeColour = kit.resolveColour(look.axis_colour, css.getPropertyValue("--edge").trim());
+    const gridColour = kit.resolveColour(look.grid_colour, css.getPropertyValue("--group-stroke").trim());
+    const textColour = kit.resolveColour(look.text_colour, css.getPropertyValue("--text-muted").trim());
+    const accentColour = css.getPropertyValue("--accent").trim();
+    const traceColour = kit.resolveColour(look.trace_colour, accentColour);
+    const tangentColour = kit.resolveColour(look.tangent_colour, accentColour);
+    const markColour = kit.resolveColour(look.mark_colour, accentColour);
+    const backgroundColour = css.getPropertyValue("--background").trim();
+
+    // 2.1 the plot's box: the wide frame's content region, or a tall frame's free part with a taller plot
+    const area = isTall ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const areaHeight = area.bottom - area.top;
+    const PLOT = {left: area.left + ROOM.left, right: area.right - ROOM.right};
+    const plotWidth = PLOT.right - PLOT.left;
+    const plotHeight = Math.min(areaHeight - ROOM.above - ROOM.below,
+                                isTall ? plotWidth * TALL_MAX_ASPECT : Infinity);
+    PLOT.top = area.top + (areaHeight - plotHeight - ROOM.above - ROOM.below) / 2 + ROOM.above;
+    PLOT.bottom = PLOT.top + plotHeight;
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const sampleCount = Math.round(plotWidth * SAMPLES_PER_PIXEL);
+
+    // 2.2 curves: each has pieces (one for a plain formula), a colour and the state the timeline moves
+    const curveList = data.curves.map((spec, index) => {
+      const defaultStyle = STYLE_ORDER[index % STYLE_ORDER.length];
+      const pieceSpecList = spec.pieces || [{formula: spec.formula}];
+      const domain = spec.domain || [-Infinity, Infinity];
+      const pieceList = pieceSpecList.map((piece) => ({
+        function: compileFormula(piece.formula), from: Math.max(piece.from ?? -Infinity, domain[0]),
+        to: Math.min(piece.to ?? Infinity, domain[1]), isFromOpen: Boolean(piece.from_open), isToOpen: Boolean(piece.to_open)}));
+      return {id: spec.id, label: spec.label || "y", pieceList, width: spec.width !== undefined ? spec.width * lineFactor : SIZE.curve,
+              isDashed: Boolean(spec.dashed),
+              colour: kit.resolveColour(spec.style,css.getPropertyValue(`--stroke-${defaultStyle}`).trim()),
+              formulaText: spec.formula_text || (spec.formula ? writeFormulaForBoard(spec.formula) : "piecewise"),
+              state: {reveal: 0, labelOpacity: 0, formulaShare: 0, labelX: 0}};
+    });
+    const curveById = new Map(curveList.map((curve) => [curve.id, curve]));
+    const findCurve = (curveId) => {
+      const found = curveById.get(curveId);
+      if (!found) {
+        throw new Error(`event names curve ${curveId}, which the plot does not have`);
+      }
+      return found;
+    };
+    // the value of a curve at x, NaN where no piece covers x (or the piece's end is open)
+    const evaluateCurve = (curve, x) => {
+      for (const piece of curve.pieceList) {
+        const isInside = (x > piece.from || (x === piece.from && !piece.isFromOpen))
+                         && (x < piece.to || (x === piece.to && !piece.isToOpen));
+        if (isInside) {
+          return piece.function(x);
+        }
+      }
+      return NaN;
+    };
+
+    // 2.3 the view: the part of the plane the plot shows, and its first value
+    const fitYToCurves = (xFrom, xTo, curves) => {
+      const valueList = [];
+      for (const curve of curves) {
+        for (const piece of curve.pieceList) {
+          const from = Math.max(xFrom, piece.from);
+          const to = Math.min(xTo, piece.to);
+          for (let step = 0; step <= 300 && to > from; step += 1) {
+            const value = piece.function(from + (to - from) * step / 300);
+            if (Number.isFinite(value) && Math.abs(value) < 1e6) {
+              valueList.push(value);
+            }
+          }
+        }
+      }
+      if (valueList.length === 0) {
+        return [-1, 1];
+      }
+      valueList.sort((first, second) => first - second);
+      const low = valueList[Math.floor(valueList.length * 0.02)];
+      const high = valueList[Math.ceil(valueList.length * 0.98) - 1];
+      const pad = high > low ? (high - low) * ZOOM_PAD : 1;
+      return [low - pad, high + pad];
+    };
+    const HOME = {x0: data.x_range[0], x1: data.x_range[1], y0: 0, y1: 1};
+    [HOME.y0, HOME.y1] = data.y_range || fitYToCurves(HOME.x0, HOME.x1, curveList);
+    const view = {...HOME};
+    const isPiMode = (data.x_ticks ?? "auto") === "pi";
+    const viewMapper = (someView) => ({
+      toX: (x) => PLOT.left + (x - someView.x0) / (someView.x1 - someView.x0) * plotWidth,
+      toY: (y) => PLOT.bottom - (y - someView.y0) / (someView.y1 - someView.y0) * plotHeight});
+
+    // 2.4 numbers as the video writes them: a real minus sign, pi where x is a multiple of pi/2
+    const writeNumber = (value, decimals) => {
+      const rounded = Math.abs(value) < 0.5 * Math.pow(10, -(decimals ?? 2)) ? 0 : value;
+      return kit.formatNumber(rounded, decimals).replace(/^-/, "−");
+    };
+    const writeAsPi = (x) => {
+      const halves = Math.round(x / (Math.PI / 2));
+      if (Math.abs(x - halves * Math.PI / 2) > 1e-6) {
+        return null;
+      }
+      if (halves === 0) {
+        return "0";
+      }
+      const sign = halves < 0 ? "−" : "";
+      const magnitude = Math.abs(halves);
+      if (magnitude % 2 === 0) {
+        return `${sign}${magnitude === 2 ? "" : magnitude / 2}π`;
+      }
+      return `${sign}${magnitude === 1 ? "" : magnitude}π/2`;
+    };
+    const writeX = (x) => (isPiMode ? writeAsPi(x) : null) ?? writeNumber(x);
+    const readoutDecimals = () => readoutDecimalsSetting ?? ((view.x1 - view.x0) < 2 ? 3 : 2);
+
+    // 2.5 sampling a curve into drawable runs: broken at gaps, at poles and where the curve leaves the view
+    function sampleCurve(curve, someView, xLimit) {
+      const xSpan = someView.x1 - someView.x0;
+      const ySpan = someView.y1 - someView.y0;
+      const yMiddle = (someView.y0 + someView.y1) / 2;
+      const low = someView.x0 - xSpan * 0.01;
+      const high = Math.min(someView.x1 + xSpan * 0.01, xLimit);
+      const runList = [];
+      for (const piece of curve.pieceList) {
+        const from = Math.max(low, piece.from);
+        const to = Math.min(high, piece.to);
+        if (to < from) {
+          continue;
+        }
+        const count = Math.max(8, Math.ceil(sampleCount * (to - from) / (high - low)));
+        let run = [];
+        let previous = null;
+        for (let step = 0; step <= count; step += 1) {
+          const x = from + (to - from) * step / count;
+          const y = piece.function(x);
+          const isOffCurve = !Number.isFinite(y) || Math.abs(y - yMiddle) > FAR_FACTOR * ySpan;
+          const isJump = previous !== null && Math.abs(y - previous) > JUMP_FACTOR * ySpan;
+          if (isOffCurve || isJump) {
+            if (run.length > 1) {
+              runList.push(run);
+            }
+            run = [];
+            previous = null;
+            if (isOffCurve) {
+              continue;
+            }
+          }
+          run.push([x, y]);
+          previous = y;
+        }
+        if (run.length > 1) {
+          runList.push(run);
+        }
+      }
+      return runList;
+    }
+    const toPixelRuns = (runList, mapper) => runList.map((run) => run.map(([x, y]) => [mapper.toX(x), mapper.toY(y)]));
+    const writePath = (pixelRunList) => pixelRunList.map((run) => "M" + run.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`)
+      .join("L")).join("");
+    // a run with a point at least every few pixels, so a tag that a steep curve crosses is found crossing it
+    const fillRun = (run) => {
+      const filled = [run[0]];
+      for (let index = 1; index < run.length; index += 1) {
+        const [x0, y0] = run[index - 1];
+        const [x1, y1] = run[index];
+        const pieces = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / OBSTACLE_SPACING_PX);
+        for (let piece = 1; piece <= pieces; piece += 1) {
+          filled.push([x0 + (x1 - x0) * piece / pieces, y0 + (y1 - y0) * piece / pieces]);
+        }
+      }
+      return filled;
+    };
+
+    // the x range a curve exists on inside the home view: a drawing of it runs over just that
+    for (const curve of curveList) {
+      let first = null;
+      let last = null;
+      for (let step = 0; step <= 600; step += 1) {
+        const x = HOME.x0 + (HOME.x1 - HOME.x0) * step / 600;
+        if (Number.isFinite(evaluateCurve(curve, x))) {
+          first = first ?? x;
+          last = x;
+        }
+      }
+      curve.revealFrom = first ?? HOME.x0;
+      curve.revealTo = last ?? HOME.x1;
+      curve.state.labelX = (curve.revealFrom + curve.revealTo) / 2;
+    }
+
+    // ---- 3. Elements ----
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", frame.width);
+    svg.setAttribute("height", frame.height);
+    Object.assign(svg.style, {position: "absolute", left: "0", top: "0"});
+    stage.appendChild(svg);
+    const makeSvg = (parent, name, attributeDict) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributeDict || {})) {
+        element.setAttribute(key, value);
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    const defs = makeSvg(svg, "defs");
+    const clip = makeSvg(defs, "clipPath", {id: "fp-clip"});
+    makeSvg(clip, "rect", {x: PLOT.left, y: PLOT.top, width: plotWidth, height: plotHeight});
+    const axisGroup = makeSvg(svg, "g", {opacity: 0});
+    const gridPathList = [];
+    const tickMarkPathList = [];
+    for (let bucket = 0; bucket < GRID_BUCKET_COUNT; bucket += 1) {
+      gridPathList.push(makeSvg(axisGroup, "path", {fill: "none", stroke: gridColour, "stroke-width": SIZE.grid}));
+    }
+    const zeroPath = makeSvg(axisGroup, "path", {fill: "none", stroke: edgeColour, "stroke-width": SIZE.zero, opacity: 0.75});
+    makeSvg(axisGroup, "path", {d: `M${PLOT.left} ${PLOT.top}V${PLOT.bottom}H${PLOT.right}`, fill: "none",
+                                stroke: edgeColour, "stroke-width": SIZE.axis, "stroke-linecap": "square"});
+    for (let bucket = 0; bucket < GRID_BUCKET_COUNT; bucket += 1) {
+      tickMarkPathList.push(makeSvg(axisGroup, "path", {fill: "none", stroke: edgeColour, "stroke-width": SIZE.axis * 0.7}));
+    }
+    const drawing = makeSvg(svg, "g", {"clip-path": "url(#fp-clip)"});     // everything that must stay inside the plot
+    const markLayer = makeSvg(svg, "g", {});                                // rings stand whole on the plot's edge
+    const tickPool = new Map();
+    const tickHolder = document.createElement("div");
+    stage.appendChild(tickHolder);
+
+    const makeTextElement = (className, text, fontPx, colour) => {
+      const element = document.createElement("div");
+      element.className = className;
+      element.textContent = text;
+      element.style.fontSize = `${fontPx}px`;
+      element.style.color = colour;
+      return element;
+    };
+    const xLabel = makeTextElement("fp-axis-label", data.x_label || "", SIZE.axisLabel, textColour);
+    xLabel.style.cssText += `left:${PLOT.left}px;width:${plotWidth}px;text-align:center;top:${PLOT.bottom + (isTall ? 90 : 58) * textScale}px;`;
+    const yLabel = makeTextElement("fp-axis-label", data.y_label || "", SIZE.axisLabel, textColour);
+    yLabel.style.cssText += `left:${PLOT.left - 20}px;top:${PLOT.top - (isTall ? 84 : 54) * textScale}px;`;
+    stage.append(xLabel, yLabel);
+    if (data.x_label) {
+      kit.registerText("x-label", xLabel);
+    }
+    if (data.y_label) {
+      kit.registerText("y-label", yLabel);
+    }
+
+    // a tag: a short text on the plot, placed by the spot finder; `extra` is the part that grows in (" = formula")
+    const makeTag = (textId, colour) => {
+      const element = document.createElement("div");
+      element.className = "fp-tag";
+      Object.assign(element.style, {color: colour, fontSize: `${SIZE.tag}px`, padding: SIZE.tagPad, opacity: 0, left: "0px", top: "0px"});
+      const name = document.createElement("span");
+      const extra = document.createElement("span");
+      extra.className = "fp-extra";
+      element.append(name, extra);
+      stage.appendChild(element);
+      kit.registerText(textId, element);
+      const tag = {element, name, extra, extraWidth: 0, text: "",
+        setText(text) {
+          if (text !== tag.text) {
+            tag.text = text;
+            element.style.whiteSpace = text.includes("\n") ? "pre" : "nowrap";
+            name.textContent = text;
+          }
+        },
+        setExtra(text) {
+          extra.textContent = text;
+          extra.style.maxWidth = "none";
+          tag.extraWidth = extra.offsetWidth;      // layout pixels: a fitted (scaled) page must not change a tag's size
+        },
+        showExtra(share) { extra.style.maxWidth = share >= 1 ? "none" : `${tag.extraWidth * share}px`; extra.style.opacity = share; },
+        measure() { return {width: element.offsetWidth, height: element.offsetHeight}; }};
+      return tag;
+    };
+
+    for (const curve of curveList) {
+      const dashAttribute = curve.isDashed ? {"stroke-dasharray": `${curve.width * 2.2} ${curve.width * 1.8}`} : {};
+      curve.path = makeSvg(drawing, "path", {fill: "none", stroke: curve.colour, "stroke-width": curve.width,
+                                             "stroke-linecap": curve.isDashed ? "butt" : "round", "stroke-linejoin": "round",
+                                             ...dashAttribute});
+      curve.head = makeSvg(drawing, "circle", {r: curve.width * 11 / 6, fill: curve.colour, opacity: 0});
+      curve.tag = makeTag(`curve:${curve.id}`, curve.colour);
+      curve.tag.setText(curve.label);
+      curve.tag.setExtra(` = ${curve.formulaText}`);       // a no-break space: a space at the start of the part is dropped
+      // the pieces' ends where the curve jumps or stops: a closed end is a filled dot, an open end a ring
+      curve.endList = [];
+      curve.pieceList.forEach((piece, index) => {
+        for (const [x, isOpen] of [[piece.from, piece.isFromOpen], [piece.to, piece.isToOpen]]) {
+          if (!Number.isFinite(x) || x < HOME.x0 || x > HOME.x1) {
+            continue;
+          }
+          const y = piece.function(x);
+          const isJoined = curve.pieceList.some((other, otherIndex) => otherIndex !== index
+            && [other.from, other.to].some((otherX) => otherX === x && Math.abs(other.function(x) - y) < 1e-9));
+          if (Number.isFinite(y) && !isJoined) {
+            const dot = makeSvg(drawing, "circle", {r: SIZE.point, fill: isOpen ? backgroundColour : curve.colour,
+                                                    stroke: curve.colour, "stroke-width": SIZE.ringWidth - 1, opacity: 0});
+            curve.endList.push({x, y, dot});
+          }
+        }
+      });
+    }
+
+    // ---- 4. Placing tags: the best of many spots round a point, away from curves and other tags ----
+
+    const SPOT_GAP = SIZE.ring + 10;        // a tag stands just clear of the ring round the point it names
+    const SPOT_ANGLE_COUNT = 24;
+    const SPOT_GAP_FACTORS = [1, 1.6, 2.4, 3.4];
+    const PLOT_MARGIN = 6;
+    const OBSTACLE_MARGIN = 5;
+    const POINT_PENALTY = 9;
+    const OVERLAP_PENALTY = 400;
+    const OUTSIDE_PENALTY_PER_PIXEL = 20;
+    function listSpots(width, height, anchor, isCentredFirst) {
+      const [ax, ay] = anchor;
+      const spotList = isCentredFirst ? [[ax - width / 2, ay - height / 2]] : [];
+      for (const factor of SPOT_GAP_FACTORS) {
+        const gap = SPOT_GAP * factor;
+        for (let step = 0; step < SPOT_ANGLE_COUNT; step += 1) {
+          const angle = -Math.PI / 2 + step * 2 * Math.PI / SPOT_ANGLE_COUNT;      // up first, then clockwise
+          const centreX = ax + Math.cos(angle) * (width / 2 + gap);
+          const centreY = ay + Math.sin(angle) * (height / 2 + gap);
+          spotList.push([centreX - width / 2, centreY - height / 2]);
+        }
+      }
+      return spotList;
+    }
+    function scoreSpot(left, top, width, height, takenList, obstacleRunList) {
+      let score = 0;
+      const outside = Math.max(0, PLOT.left + PLOT_MARGIN - left) + Math.max(0, left + width - PLOT.right + PLOT_MARGIN)
+                      + Math.max(0, PLOT.top + PLOT_MARGIN - top) + Math.max(0, top + height - PLOT.bottom + PLOT_MARGIN);
+      score += outside * OUTSIDE_PENALTY_PER_PIXEL;
+      for (const box of takenList) {
+        if (left < box.right && left + width > box.left && top < box.bottom && top + height > box.top) {
+          score += OVERLAP_PENALTY;
+        }
+      }
+      for (const run of obstacleRunList) {
+        for (const [x, y] of run) {
+          if (x > left - OBSTACLE_MARGIN && x < left + width + OBSTACLE_MARGIN
+              && y > top - OBSTACLE_MARGIN && y < top + height + OBSTACLE_MARGIN) {
+            score += POINT_PENALTY;
+          }
+        }
+      }
+      return score;
+    }
+    function findSpot(size, anchor, takenList, obstacleRunList, isCentredFirst) {
+      let best = null;
+      listSpots(size.width, size.height, anchor, isCentredFirst).forEach(([left, top], index) => {
+        const score = scoreSpot(left, top, size.width, size.height, takenList, obstacleRunList) + index * 0.4;
+        if (best === null || score < best.score) {
+          best = {left, top, score};
+        }
+      });
+      return best;
+    }
+    const isInsidePlot = (px, py) => px > PLOT.left - 1 && px < PLOT.right + 1 && py > PLOT.top - 1 && py < PLOT.bottom + 1;
+    function putTag(tag, anchor, opacity, takenList, obstacleRunList, isCentredFirst) {
+      if (opacity < 0.01 || !isInsidePlot(anchor[0], anchor[1])) {
+        tag.element.style.opacity = 0;
+        return;
+      }
+      const size = tag.measure();
+      const spot = findSpot(size, anchor, takenList, obstacleRunList, isCentredFirst);
+      tag.element.style.left = `${spot.left}px`;
+      tag.element.style.top = `${spot.top}px`;
+      tag.element.style.opacity = opacity;
+      takenList.push({left: spot.left, top: spot.top, right: spot.left + size.width, bottom: spot.top + size.height});
+    }
+
+    // the curves' own names: each sits where its tag has most room, found for a view and kept until the view moves
+    function chooseLabelPositions(someView) {
+      const mapper = viewMapper(someView);
+      const obstacleRunList = curveList.flatMap((curve) => toPixelRuns(sampleCurve(curve, someView, Infinity), mapper).map(fillRun));
+      const takenList = [];
+      const positionById = new Map();
+      for (const curve of curveList) {
+        curve.tag.showExtra(1);
+        curve.tag.element.style.opacity = 0;
+        curve.tag.element.style.visibility = "hidden";
+        const size = curve.tag.measure();
+        let best = null;
+        const xSpan = someView.x1 - someView.x0;
+        for (const spotShare of LABEL_SPOTS) {
+          const x = someView.x0 + spotShare * xSpan;
+          const y = evaluateCurve(curve, x);
+          if (!Number.isFinite(y) || y < someView.y0 + 0.05 * (someView.y1 - someView.y0)
+              || y > someView.y1 - 0.05 * (someView.y1 - someView.y0)) {
+            continue;
+          }
+          const spot = findSpot(size, [mapper.toX(x), mapper.toY(y)], takenList, obstacleRunList, false);
+          const score = spot.score + (1 - spotShare) * 3;
+          if (best === null || score < best.score) {
+            best = {x, score, spot};
+          }
+        }
+        if (best !== null) {
+          takenList.push({left: best.spot.left, top: best.spot.top, right: best.spot.left + size.width,
+                          bottom: best.spot.top + size.height});
+        }
+        positionById.set(curve.id, best === null ? (someView.x0 + someView.x1) / 2 : best.x);
+        curve.tag.element.style.visibility = "visible";
+        curve.tag.showExtra(curve.state.formulaShare);
+      }
+      return positionById;
+    }
+    chooseLabelPositions(view).forEach((labelX, curveId) => { findCurve(curveId).state.labelX = labelX; });
+
+    // ---- 5. Drawings the events make: each is an object with a state the timeline moves and a function that draws it ----
+
+    const drawingList = [];                 // in the order the events make them; a tag is placed in this order too
+    const makeLine = (colour, width, extraAttributes, parent = drawing) => makeSvg(parent, "line", {stroke: colour,
+      "stroke-width": width, "stroke-linecap": "round", opacity: 0, ...(extraAttributes || {})});
+
+    function makeTraceDrawing(curve, xFrom) {
+      const item = {kind: "trace", state: {x: xFrom, opacity: 0}};
+      item.down = makeLine(traceColour, SIZE.guide, {"stroke-dasharray": "9 9"});
+      item.across = makeLine(traceColour, SIZE.guide, {"stroke-dasharray": "9 9"});
+      item.dot = makeSvg(drawing, "circle", {r: SIZE.point, fill: traceColour, stroke: backgroundColour, "stroke-width": 3, opacity: 0});
+      item.tag = makeTag(`trace:${drawingList.length}`, traceColour);
+      item.draw = (mapper, context) => {
+        const y = evaluateCurve(curve, item.state.x);
+        const opacity = Number.isFinite(y) ? item.state.opacity : 0;
+        if (!Number.isFinite(y)) {
+          for (const element of [item.down, item.across, item.dot]) { element.setAttribute("opacity", 0); }
+          item.tag.element.style.opacity = 0;
+          return;
+        }
+        const px = mapper.toX(item.state.x);
+        const py = mapper.toY(y);
+        item.down.setAttribute("x1", px); item.down.setAttribute("y1", py); item.down.setAttribute("x2", px); item.down.setAttribute("y2", PLOT.bottom);
+        item.across.setAttribute("x1", px); item.across.setAttribute("y1", py); item.across.setAttribute("x2", PLOT.left); item.across.setAttribute("y2", py);
+        item.dot.setAttribute("cx", px); item.dot.setAttribute("cy", py);
+        for (const element of [item.down, item.across]) { element.setAttribute("opacity", opacity * 0.8); }
+        item.dot.setAttribute("opacity", opacity);
+        const decimals = readoutDecimals();
+        item.tag.setText(`(${writeNumber(item.state.x, decimals)}, ${writeNumber(y, decimals)})`);
+        context.tagRequestList.push({tag: item.tag, anchor: [px, py], opacity});
+      };
+      return item;
+    }
+
+    // the tangent: a line through the point with the curve's slope there, and the slope as a number
+    function makeTangentDrawing(curve, xFrom) {
+      const item = {kind: "tangent", state: {x: xFrom, opacity: 0}};
+      item.line = makeLine(tangentColour, SIZE.tangent);
+      item.dot = makeSvg(drawing, "circle", {r: SIZE.point, fill: tangentColour, stroke: backgroundColour, "stroke-width": 3, opacity: 0});
+      item.tag = makeTag(`tangent:${drawingList.length}`, tangentColour);
+      item.draw = (mapper, context) => {
+        const x = item.state.x;
+        const step = (view.x1 - view.x0) * 1e-5;
+        const y = evaluateCurve(curve, x);
+        const slope = (evaluateCurve(curve, x + step) - evaluateCurve(curve, x - step)) / (2 * step);
+        if (!Number.isFinite(y) || !Number.isFinite(slope)) {
+          for (const element of [item.line, item.dot]) { element.setAttribute("opacity", 0); }
+          item.tag.element.style.opacity = 0;
+          return;
+        }
+        const px = mapper.toX(x);
+        const py = mapper.toY(y);
+        const pixelSlope = -slope * (plotHeight / (view.y1 - view.y0)) / (plotWidth / (view.x1 - view.x0));
+        const length = Math.hypot(1, pixelSlope);
+        const half = 0.34 * plotWidth;
+        const dx = half / length;
+        const dy = half * pixelSlope / length;
+        item.line.setAttribute("x1", px - dx); item.line.setAttribute("y1", py - dy);
+        item.line.setAttribute("x2", px + dx); item.line.setAttribute("y2", py + dy);
+        item.dot.setAttribute("cx", px); item.dot.setAttribute("cy", py);
+        item.line.setAttribute("opacity", item.state.opacity);
+        item.dot.setAttribute("opacity", item.state.opacity);
+        item.tag.setText(`slope = ${writeNumber(slope, readoutDecimalsSetting ?? 2)}`);
+        const linePoints = Array.from({length: 41}, (_, index) => [px - dx + 2 * dx * index / 40, py - dy + 2 * dy * index / 40]);
+        context.obstacleRunList.push(linePoints);
+        context.tagRequestList.push({tag: item.tag, anchor: [px, py], opacity: item.state.opacity});
+      };
+      return item;
+    }
+
+    // the area between a curve and the x axis from a to b, grown from a; its value is worked out once (Simpson's rule)
+    function makeAreaDrawing(curve, from, to) {
+      const item = {kind: "area", state: {reveal: 0, opacity: 0}};
+      const stepCount = 400;
+      const stepWidth = (to - from) / stepCount;
+      let total = evaluateCurve(curve, from) + evaluateCurve(curve, to);
+      for (let step = 1; step < stepCount; step += 1) {
+        total += (step % 2 === 1 ? 4 : 2) * evaluateCurve(curve, from + step * stepWidth);
+      }
+      item.value = total * stepWidth / 3;
+      const areaColour = kit.resolveColour(look.area_colour, curve.colour);
+      item.fill = makeSvg(drawing, "path", {fill: areaColour, "fill-opacity": fillOpacity, stroke: "none", opacity: 0});
+      item.edgeLeft = makeLine(areaColour, SIZE.guide);
+      item.edgeRight = makeLine(areaColour, SIZE.guide);
+      item.tag = makeTag(`area:${drawingList.length}`, areaColour);
+      const oneLine = `Area = ${writeNumber(item.value, readoutDecimalsSetting ?? 2)}`;
+      const twoLines = `Area\n= ${writeNumber(item.value, readoutDecimalsSetting ?? 2)}`;
+      item.tag.setText(oneLine);
+      const oneLineWidth = item.tag.measure().width;
+      item.draw = (mapper, context) => {
+        const reachX = from + item.state.reveal * (to - from);
+        const baseline = mapper.toY(Math.min(Math.max(0, view.y0), view.y1));
+        const edgeList = [];
+        const count = Math.max(2, Math.round(160 * item.state.reveal));
+        for (let step = 0; step <= count; step += 1) {
+          const x = from + (reachX - from) * step / count;
+          const y = evaluateCurve(curve, x);
+          if (Number.isFinite(y)) {
+            edgeList.push([mapper.toX(x), mapper.toY(y)]);
+          }
+        }
+        if (edgeList.length < 2 || item.state.opacity <= 0) {
+          for (const element of [item.fill, item.edgeLeft, item.edgeRight]) { element.setAttribute("opacity", 0); }
+          item.tag.element.style.opacity = 0;
+          return;
+        }
+        const first = edgeList[0];
+        const last = edgeList[edgeList.length - 1];
+        item.fill.setAttribute("d", `M${first[0].toFixed(1)} ${baseline}` + edgeList.map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join("")
+                               + `L${last[0].toFixed(1)} ${baseline}Z`);
+        item.fill.setAttribute("opacity", item.state.opacity);
+        for (const [line, point] of [[item.edgeLeft, first], [item.edgeRight, last]]) {
+          line.setAttribute("x1", point[0]); line.setAttribute("y1", baseline); line.setAttribute("x2", point[0]); line.setAttribute("y2", point[1]);
+          line.setAttribute("opacity", item.state.opacity);
+        }
+        const middleX = (from + to) / 2;
+        const middleY = evaluateCurve(curve, middleX);
+        const anchorShare = Math.min(1, Math.max(0, (item.state.reveal - 0.85) / 0.15));
+        // the value stands in the shaded part next to the x axis; in a part narrower than the one-line tag it is written on two lines
+        const shadedWidth = Math.abs(last[0] - first[0]);
+        item.tag.setText(oneLineWidth > shadedWidth * 0.8 ? twoLines : oneLine);
+        const insideStep = (item.tag.text.includes("\n") ? SIZE.tag * 1.1 : SIZE.tag * 0.75) + 6;
+        const labelY = mapper.toY(middleY) < baseline ? baseline - insideStep : baseline + insideStep;
+        context.tagRequestList.push({tag: item.tag, anchor: [mapper.toX(middleX), labelY],
+                                     opacity: item.state.opacity * anchorShare, isCentred: true});
+      };
+      return item;
+    }
+
+    // marks on a curve: a ring at each point with its coordinates beside it
+    function makeMarkDrawing(curve, markKind, pointList) {
+      const item = {kind: "marks", state: {opacity: 1}, markList: []};
+      // a tall frame's plot is narrow: from three marks on, a root is named by its number only so its tag still finds room
+      const isCrowded = pointList.length > (isTall ? MAX_TALL_NAMED_ROOTS : MAX_LABELLED_MARKS);
+      pointList.forEach(([x, y], index) => {
+        const ring = makeSvg(markLayer, "circle", {r: SIZE.ring, fill: "none", stroke: markColour, "stroke-width": SIZE.ringWidth, opacity: 0});
+        const centre = makeSvg(markLayer, "circle", {r: SIZE.ringWidth + 1, fill: markColour, opacity: 0});
+        const tag = makeTag(`mark:${drawingList.length}:${index}`, markColour);
+        const decimals = readoutDecimalsSetting ?? 2;
+        const coordinates = `(${writeX(x)}, ${writeNumber(y, decimals)})`;
+        tag.setText(markKind === "roots" ? (isCrowded ? writeX(x) : `x = ${writeX(x)}`)
+                    : isCrowded ? coordinates : `${markKind === "maxima" ? "max" : "min"} ${coordinates}`);
+        item.markList.push({x, y, ring, centre, tag, state: {appear: 0}});
+      });
+      item.draw = (mapper, context) => {
+        for (const mark of item.markList) {
+          const px = mapper.toX(mark.x);
+          const py = mapper.toY(mark.y);
+          const opacity = item.state.opacity * Math.min(1, mark.state.appear);
+          const isShown = opacity > 0.01 && isInsidePlot(px, py);
+          mark.ring.setAttribute("cx", px); mark.ring.setAttribute("cy", py);
+          mark.centre.setAttribute("cx", px); mark.centre.setAttribute("cy", py);
+          mark.ring.setAttribute("r", SIZE.ring * (2 - Math.min(1, mark.state.appear)));
+          mark.ring.setAttribute("opacity", isShown ? opacity : 0);
+          mark.centre.setAttribute("opacity", isShown ? opacity : 0);
+          if (isShown) {                    // other marks' tags keep clear of this ring
+            context.obstacleRunList.push(Array.from({length: 12}, (_, step) => [px + SIZE.ring * Math.cos(step * Math.PI / 6),
+                                                                               py + SIZE.ring * Math.sin(step * Math.PI / 6)]));
+          }
+          context.tagRequestList.push({tag: mark.tag, anchor: [px, py], opacity: isShown ? opacity : 0});
+        }
+      };
+      return item;
+    }
+
+    // ---- 6. Finding roots and tops and bottoms: by sampling, then narrowing in on each one ----
+
+    function findRoots(curve, from, to) {
+      const rootList = [];
+      const edge = (to - from) * ROOT_EDGE_SHARE;                // a root a hair outside the view's edge is on the edge
+      const tolerance = 1e-9 * (view.x1 - view.x0);
+      const yScale = 1 + (HOME.y1 - HOME.y0);
+      const addRoot = (root, step) => {
+        if (!rootList.some(([known]) => Math.abs(known - root) < Math.max(tolerance, step * 2))) {
+          rootList.push([root, 0]);
+        }
+      };
+      for (const piece of curve.pieceList) {
+        const low = Math.max(from - edge, piece.from);
+        const high = Math.min(to + edge, piece.to);
+        const count = 4000;
+        const step = (high - low) / count;
+        let previousX = low;
+        let previousY = piece.function(low);
+        const sampleList = [[low, previousY]];
+        for (let index = 1; index <= count; index += 1) {
+          const x = low + step * index;
+          const y = piece.function(x);
+          sampleList.push([x, y]);
+          if (Number.isFinite(previousY) && Number.isFinite(y) && (previousY === 0 || previousY * y < 0)) {
+            let left = previousX;
+            let right = x;
+            for (let round = 0; round < 60; round += 1) {
+              const middle = (left + right) / 2;
+              if (piece.function(left) * piece.function(middle) <= 0) { right = middle; } else { left = middle; }
+            }
+            const root = (left + right) / 2;
+            const isPole = Math.abs(piece.function(root)) > 1e-6 * yScale;
+            if (!isPole) {
+              addRoot(root, step);
+            }
+          }
+          previousX = x;
+          previousY = y;
+        }
+        // a curve that only touches y = 0 (x squared) has no sign change: look for a bottom of |y| that reaches 0
+        for (let index = 1; index < count; index += 1) {
+          const [, before] = sampleList[index - 1];
+          const [x, here] = sampleList[index];
+          const [, after] = sampleList[index + 1];
+          if (Number.isFinite(before) && Number.isFinite(here) && Number.isFinite(after)
+              && Math.abs(here) < Math.abs(before) && Math.abs(here) <= Math.abs(after) && Math.abs(here) < 1e-2 * yScale) {
+            let left = x - step;
+            let right = x + step;
+            for (let round = 0; round < 60; round += 1) {
+              const first = left + (right - left) * 0.382;
+              const second = left + (right - left) * 0.618;
+              if (Math.abs(piece.function(first)) < Math.abs(piece.function(second))) { right = second; } else { left = first; }
+            }
+            const root = (left + right) / 2;
+            if (Math.abs(piece.function(root)) < 1e-9 * yScale) {
+              addRoot(root, step);
+            }
+          }
+        }
+      }
+      return rootList.sort((first, second) => first[0] - second[0]);
+    }
+    function findTurningPoints(curve, from, to, isTop) {
+      const pointList = [];
+      const sign = isTop ? 1 : -1;
+      for (const piece of curve.pieceList) {
+        const low = Math.max(from, piece.from);
+        const high = Math.min(to, piece.to);
+        const count = 4000;
+        const xStep = (high - low) / count;
+        for (let step = 1; step < count; step += 1) {
+          const x = low + step * xStep;
+          const before = sign * piece.function(x - xStep);
+          const here = sign * piece.function(x);
+          const after = sign * piece.function(x + xStep);
+          if (Number.isFinite(before) && Number.isFinite(here) && Number.isFinite(after) && here > before && here >= after) {
+            let left = x - xStep;
+            let right = x + xStep;
+            for (let round = 0; round < 60; round += 1) {            // golden-section narrowing on the hill
+              const first = left + (right - left) * 0.382;
+              const second = left + (right - left) * 0.618;
+              if (sign * piece.function(first) < sign * piece.function(second)) { left = first; } else { right = second; }
+            }
+            const turn = (left + right) / 2;
+            pointList.push([turn, piece.function(turn)]);
+          }
+        }
+      }
+      return pointList;
+    }
+
+    // ---- 7. Axes, grid and ticks, drawn for the view of the moment ----
+
+    const axisState = {opacity: 0, grid: data.grid === false ? 0 : 1};
+    const smoothShare = (value) => Math.min(1, Math.max(0, value)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, value)));
+    // Every tick belongs to the coarsest level that holds it (1, 2 and 5 times a power of ten; in pi mode pi/2, pi, 2 pi
+    // and 4 pi). A level shows fully while its ticks are no more crowded than the target and fades in as a zoom brings
+    // them closer, so ticks and their numbers fade with the view instead of popping.
+    function listTicks(low, high, count, isXAxis) {
+      const span = high - low;
+      const isPi = isXAxis && isPiMode;
+      let levelList = [];
+      if (isPi) {
+        levelList = [4 * Math.PI, 2 * Math.PI, Math.PI, Math.PI / 2];
+      } else {
+        const topExponent = Math.ceil(Math.log10(span));
+        const bottomExponent = Math.floor(Math.log10(span / count / (1 + TICK_FADE_BAND))) - 1;
+        for (let exponent = topExponent; exponent >= bottomExponent; exponent -= 1) {
+          levelList.push(5 * Math.pow(10, exponent), 2 * Math.pow(10, exponent), Math.pow(10, exponent));
+        }
+      }
+      const target = span / count;
+      const calculateShare = (step) => (step >= target ? 1
+        : smoothShare((step - target / (1 + TICK_FADE_BAND)) / (target - target / (1 + TICK_FADE_BAND))));
+      // a level only a hair visible would stand as a ghost number at rest: it shows from a tenth of its strength
+      const shownList = levelList.map((step, index) => ({step, share: calculateShare(step), isCoarsest: index === 0}))
+        .filter((level) => level.share > MIN_TICK_SHARE || level.isCoarsest);
+      const finestStep = Math.min(...shownList.filter((level) => level.share > 0.02).map((level) => level.step), shownList[0].step);
+      const decimals = isPi ? 0 : Math.max(0, -Math.floor(Math.log10(finestStep) + 1e-9));
+      const tickList = [];
+      shownList.forEach((level, levelIndex) => {
+        const first = Math.ceil((low - 1e-6 * level.step) / level.step);
+        for (let index = first; index * level.step <= high + 1e-6 * level.step; index += 1) {
+          const value = Number((index * level.step).toPrecision(12));
+          const isOwnedByCoarser = shownList.slice(0, levelIndex).some((coarser) => {
+            const ratio = value / coarser.step;
+            return Math.abs(ratio - Math.round(ratio)) < 1e-6;
+          });
+          // a 5 level's tick that the 2 level below it does not hold (-1.5 beside -1.6 and -1.4) gives way as that level comes in
+          const isFives = !isPi && Math.abs(Math.log10(level.step / 5) % 1) < 1e-9;
+          const ratioToTwos = value / (level.step * 0.4);
+          const isOnTwos = Math.abs(ratioToTwos - Math.round(ratioToTwos)) < 1e-6;
+          const opacity = isFives && !isOnTwos ? level.share * (1 - calculateShare(level.step * 0.4)) : level.share;
+          if (!isOwnedByCoarser && opacity > 0.01) {
+            tickList.push({value, opacity, text: isPi ? writeAsPi(value) : writeNumber(value, decimals)});
+          }
+        }
+      });
+      return tickList;
+    }
+    function drawAxes(mapper) {
+      axisGroup.setAttribute("opacity", axisState.opacity);
+      const xTickList = listTicks(view.x0, view.x1, Math.max(3, Math.round(plotWidth / (isTall ? 170 : 150))), true);
+      const yTickList = listTicks(view.y0, view.y1, Math.max(3, Math.round(plotHeight / (isTall ? 140 : 95))), false);
+      const gridList = Array.from({length: GRID_BUCKET_COUNT}, () => "");
+      const markList = Array.from({length: GRID_BUCKET_COUNT}, () => "");
+      const used = new Set();
+      const bucketOf = (opacity) => Math.max(0, Math.min(GRID_BUCKET_COUNT - 1, Math.ceil(opacity * GRID_BUCKET_COUNT) - 1));
+      const place = (axisName, tick, px, py, className) => {
+        const key = `${axisName}:${tick.value.toFixed(6)}`;
+        used.add(key);
+        let element = tickPool.get(key);
+        if (!element) {
+          element = makeTextElement(`fp-tick ${className}`, tick.text, SIZE.tick, textColour);
+          tickHolder.appendChild(element);
+          tickPool.set(key, element);
+        }
+        if (element.textContent !== tick.text) {
+          element.textContent = tick.text;
+        }
+        element.style.display = areNumbersShown ? "block" : "none";
+        element.style.left = `${px}px`;
+        element.style.top = `${py}px`;
+        element.style.opacity = axisState.opacity * tick.opacity;
+      };
+      for (const tick of xTickList) {
+        const px = mapper.toX(tick.value);
+        const bucket = bucketOf(tick.opacity);
+        gridList[bucket] += `M${px.toFixed(1)} ${PLOT.top}V${PLOT.bottom}`;
+        markList[bucket] += `M${px.toFixed(1)} ${PLOT.bottom}v${SIZE.tickLength}`;
+        place("x", tick, px, PLOT.bottom + SIZE.tickLength + 6, "fp-xtick");
+      }
+      for (const tick of yTickList) {
+        const py = mapper.toY(tick.value);
+        const bucket = bucketOf(tick.opacity);
+        gridList[bucket] += `M${PLOT.left} ${py.toFixed(1)}H${PLOT.right}`;
+        markList[bucket] += `M${PLOT.left} ${py.toFixed(1)}h${-SIZE.tickLength}`;
+        place("y", tick, PLOT.left - SIZE.tickLength - 10, py, "fp-ytick");
+      }
+      for (const [key, element] of tickPool) {
+        if (!used.has(key)) {
+          element.style.display = "none";
+        }
+      }
+      for (let bucket = 0; bucket < GRID_BUCKET_COUNT; bucket += 1) {
+        const share = (bucket + 1) / GRID_BUCKET_COUNT;
+        gridPathList[bucket].setAttribute("d", gridList[bucket]);
+        gridPathList[bucket].setAttribute("opacity", gridOpacity * axisState.grid * share);
+        tickMarkPathList[bucket].setAttribute("d", markList[bucket]);
+        tickMarkPathList[bucket].setAttribute("opacity", share);
+      }
+      let zero = "";
+      if (view.y0 < 0 && view.y1 > 0) {
+        zero += `M${PLOT.left} ${mapper.toY(0).toFixed(1)}H${PLOT.right}`;
+      }
+      if (view.x0 < 0 && view.x1 > 0) {
+        zero += `M${mapper.toX(0).toFixed(1)} ${PLOT.top}V${PLOT.bottom}`;
+      }
+      zeroPath.setAttribute("d", zero);
+    }
+
+    // ---- 8. One draw for the moment the timeline is at: everything is a function of the numbers it moved ----
+
+    function drawScene() {
+      const mapper = viewMapper(view);
+      drawAxes(mapper);
+      const context = {tagRequestList: [], obstacleRunList: []};
+      for (const curve of curveList) {
+        const state = curve.state;
+        curve.runList = [];
+        if (state.reveal <= 0) {
+          curve.path.setAttribute("d", "");
+          curve.head.setAttribute("opacity", 0);
+          curve.tag.element.style.opacity = 0;
+          curve.endList.forEach((end) => end.dot.setAttribute("opacity", 0));
+          continue;
+        }
+        const reachX = state.reveal >= 1 ? Infinity : curve.revealFrom + state.reveal * (curve.revealTo - curve.revealFrom);
+        const pixelRunList = toPixelRuns(sampleCurve(curve, view, reachX), mapper);
+        curve.runList = pixelRunList;
+        curve.path.setAttribute("d", writePath(pixelRunList));
+        context.obstacleRunList.push(...pixelRunList.map(fillRun));
+        const lastRun = pixelRunList[pixelRunList.length - 1];
+        const isDrawing = state.reveal < 1 && lastRun !== undefined;
+        curve.head.setAttribute("opacity", isDrawing ? 1 : 0);
+        if (isDrawing) {
+          curve.head.setAttribute("cx", lastRun[lastRun.length - 1][0]);
+          curve.head.setAttribute("cy", lastRun[lastRun.length - 1][1]);
+        }
+        for (const end of curve.endList) {
+          const px = mapper.toX(end.x);
+          end.dot.setAttribute("cx", px);
+          end.dot.setAttribute("cy", mapper.toY(end.y));
+          end.dot.setAttribute("opacity", end.x <= (reachX) && isInsidePlot(px, mapper.toY(end.y)) ? 1 : 0);
+        }
+      }
+      for (const item of drawingList) {
+        item.draw(mapper, context);
+      }
+      const takenList = [];
+      for (const curve of curveList) {
+        curve.tag.showExtra(curve.state.formulaShare);
+        const y = evaluateCurve(curve, curve.state.labelX);
+        const opacity = curve.state.labelOpacity * (curve.state.reveal >= 0.85 ? 1 : 0);
+        putTag(curve.tag, [mapper.toX(curve.state.labelX), mapper.toY(Number.isFinite(y) ? y : 0)],
+               Number.isFinite(y) ? opacity : 0, takenList, context.obstacleRunList, false);
+      }
+      for (const request of context.tagRequestList) {
+        putTag(request.tag, request.anchor, request.opacity, takenList, context.obstacleRunList, Boolean(request.isCentred));
+      }
+    }
+    kit.onSeek(drawScene);
+
+    // ---- 9. The events: each one becomes tweens of the numbers above ----
+
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues,
+      {...toValues, immediateRender: false}, start);
+    masterTimeline.to(axisState, {opacity: 1, duration: 0.5}, 0.2);
+    const drawnList = [];                   // the curves an earlier event drew, for fitting a zoom's y range
+    const liveDrawingList = [];             // drawings an earlier event made and no `clear` has removed
+    let viewNow = {...HOME};
+    const moveView = (target, start, duration) => {
+      const labelPositions = chooseLabelPositions(target);
+      for (const key of ["x0", "x1", "y0", "y1"]) {
+        tweenFrom(view, {[key]: viewNow[key]}, {[key]: target[key], duration, ease: "power2.inOut"}, start);
+      }
+      for (const curve of curveList) {
+        tweenFrom(curve.state, {labelX: curve.state.labelXNow ?? curve.state.labelX},
+                  {labelX: labelPositions.get(curve.id), duration, ease: "power2.inOut"}, start);
+        curve.state.labelXNow = labelPositions.get(curve.id);
+      }
+      viewNow = target;
+    };
+    for (const curve of curveList) {
+      curve.state.labelXNow = curve.state.labelX;
+    }
+    const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
+    for (const event of sortedEventList) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      const targets = event.targets || [];
+      const curvesNamed = () => (targets.length > 0 ? targets.map(findCurve) : curveList);
+      const addDrawing = (item) => { drawingList.push(item); liveDrawingList.push(item); };
+      if (event.action === "draw") {
+        const list = curvesNamed();
+        const each = kit.readEventSeconds(event, Math.min(2.4, Math.max(0.5, span * 0.85 / list.length)));
+        const gap = kit.readEventStep(event, each);
+        list.forEach((curve, index) => {
+          const begin = start + index * gap;
+          tweenFrom(curve.state, {reveal: 0}, {reveal: 1, duration: each * 0.92, ease: "power1.inOut"}, begin);
+          if (areNamesShown) {
+            tweenFrom(curve.state, {labelOpacity: 0}, {labelOpacity: 1, duration: 0.3}, begin + each * 0.85);
+          }
+          drawnList.push(curve);
+        });
+      } else if (event.action === "formula") {
+        curvesNamed().forEach((curve, index) => {
+          const begin = start + index * kit.readEventStep(event, 0.25);
+          tweenFrom(curve.state, {formulaShare: 0}, {formulaShare: 1, duration: kit.readEventSeconds(event, 0.7), ease: "power2.out"}, begin);
+          if (!areNamesShown) {
+            tweenFrom(curve.state, {labelOpacity: 0}, {labelOpacity: 1, duration: 0.3}, begin);
+          }
+        });
+      } else if (event.action === "trace" || event.action === "slide" || event.action === "tangent") {
+        const curve = findCurve(targets[0]);
+        const xFrom = Number(targets[1]);
+        const xTo = event.action === "tangent" ? xFrom : Number(targets[2]);
+        const item = event.action === "trace" ? makeTraceDrawing(curve, xFrom) : makeTangentDrawing(curve, xFrom);
+        addDrawing(item);
+        tweenFrom(item.state, {opacity: 0}, {opacity: 1, duration: 0.3}, start);
+        if (xTo !== xFrom) {
+          const duration = kit.readEventSeconds(event, Math.max(0.4, Math.min(3, span * 0.85 - 0.3)));
+          tweenFrom(item.state, {x: xFrom}, {x: xTo, duration, ease: "power1.inOut"}, start + 0.3);
+        }
+      } else if (event.action === "area") {
+        const curve = findCurve(targets[0]);
+        const item = makeAreaDrawing(curve, Number(targets[1]), Number(targets[2]));
+        addDrawing(item);
+        tweenFrom(item.state, {opacity: 0}, {opacity: 1, duration: 0.25}, start);
+        tweenFrom(item.state, {reveal: 0}, {reveal: 1, duration: kit.readEventSeconds(event, Math.max(0.5, Math.min(2, span * 0.8))),
+                                            ease: "power1.inOut"}, start + 0.15);
+      } else if (event.action === "roots" || event.action === "maxima" || event.action === "minima") {
+        curvesNamed().forEach((curve, curveIndex) => {
+          const found = event.action === "roots" ? findRoots(curve, viewNow.x0, viewNow.x1)
+                                                 : findTurningPoints(curve, viewNow.x0, viewNow.x1, event.action === "maxima");
+          const item = makeMarkDrawing(curve, event.action, found);
+          addDrawing(item);
+          item.markList.forEach((mark, index) => {
+            tweenFrom(mark.state, {appear: 0}, {appear: 1, duration: kit.readEventSeconds(event, 0.4), ease: "power2.out"},
+                      start + curveIndex * 0.3 + index * kit.readEventStep(event, 0.18));
+          });
+        });
+      } else if (event.action === "zoom") {
+        const xFrom = Number(targets[0]);
+        const xTo = Number(targets[1]);
+        const [yFrom, yTo] = fitYToCurves(xFrom, xTo, drawnList.length > 0 ? drawnList : curveList);
+        moveView({x0: xFrom, x1: xTo, y0: yFrom, y1: yTo}, start, kit.readEventSeconds(event, Math.max(0.5, Math.min(1.8, span * 0.8))));
+      } else if (event.action === "reset_view") {
+        moveView({...HOME}, start, kit.readEventSeconds(event, Math.max(0.5, Math.min(1.8, span * 0.8))));
+      } else if (event.action === "show_grid" || event.action === "hide_grid") {
+        const isShow = event.action === "show_grid";
+        tweenFrom(axisState, {grid: isShow ? 0 : 1}, {grid: isShow ? 1 : 0, duration: kit.readEventSeconds(event, 0.5)}, start);
+      } else if (event.action === "clear") {
+        const kindList = targets.length > 0 ? targets : ["trace", "tangent", "area", "marks"];
+        for (const item of liveDrawingList.filter((candidate) => kindList.includes(candidate.kind))) {
+          tweenFrom(item.state, {opacity: 1}, {opacity: 0, duration: 0.35}, start);
+          liveDrawingList.splice(liveDrawingList.indexOf(item), 1);
+        }
+      } else {
+        throw new Error(`the plot has no action ${event.action}; it knows draw, formula, trace, tangent, slide, area, roots, `
+                        + "maxima, minima, zoom, reset_view, show_grid, hide_grid and clear");
+      }
+    }
+    drawScene();
+  });
+</script>
+</body>
+</html>

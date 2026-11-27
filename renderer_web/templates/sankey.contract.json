@@ -1,0 +1,63 @@
+{
+  "template": "sankey",
+  "hint": "Amounts that split and join, such as where a budget goes",
+  "use_for": "amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["nodes", "links"],
+    "properties": {
+      "nodes": {"title": "Boxes of the flow", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "name",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the box", "type": "string", "minLength": 1, "maxLength": 18},
+                                         "style": {"title": "Colour of the box", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it takes the next colour of the look by its place",
+                                                   "description": "the box's colour, and the colour of the flows that leave it (or reach it, with `flow_colour` into): success for savings, danger for a loss, muted for waste; by the box's place when left out"}}}},
+      "links": {"title": "Flows between boxes", "type": "array", "minItems": 1, "maxItems": 16, "no_loops": {"from": "from", "to": "to"},
+                "items": {"type": "object", "additionalProperties": false, "required": ["from", "to", "value"],
+                          "properties": {"from": {"title": "Flow starts at", "type": "string", "choose_from": "nodes[].id"},
+                                         "to": {"title": "Flow ends at", "type": "string", "choose_from": "nodes[].id"},
+                                         "value": {"title": "Size of the flow", "type": "number", "exclusiveMinimum": 0}}}},
+      "unit": {"title": "Unit after the number", "type": "string", "maxLength": 8},
+      "flow_colour": {"title": "Colour of the flows", "enum": ["from", "into", "grey"], "default": "from",
+                      "enum_titles": {"from": "The colour of the box it leaves", "into": "The colour of the box it reaches", "grey": "One quiet grey"},
+                      "hint": "Into shows where the money ended up; grey keeps the eye on the boxes",
+                      "description": "which colour a flow takes: of the box it leaves (the default), of the box it reaches (a budget: each expense's flow in the expense's colour), or one quiet grey for every flow"},
+      "flow_strength": {"title": "Strength of the flows' colour", "type": "number", "minimum": 0.2, "maximum": 0.9, "default": 0.5, "hint": "Higher is stronger; a highlighted flow is a little stronger still",
+                        "description": "how strong the flows' colour is (0.5 by default); a highlighted flow is 0.3 stronger and the faded ones about a quarter of it"},
+      "show_flow_values": {"title": "Amount on each flow", "type": "boolean", "hint": "At the middle of each band, with the unit, coming in with the band",
+                           "description": "true writes each flow's amount (with the unit) at the middle of its band, coming in when the band fills; use it when a viewer must read the amount of a flow and not only its thickness"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small for 10 or more boxes",
+                    "description": "the size of every word of the diagram (the boxes' names and amounts, the amounts on the flows); `large` for a lesson watched on a phone, `small` for 10 or more boxes"},
+      "look": {"title": "Look of the diagram", "type": "object", "additionalProperties": false,
+               "description": "how the boxes and their labels are drawn; leave it out unless the lesson needs it: `show_amounts` false when the flows carry the amounts or the voice says them, `label_backing` false for a quiet picture, `align` left so every source stands on the left, `sort_boxes` largest_first so the biggest box of a column stands on top, a larger `box_gap` for 12 boxes that crowd",
+               "properties": {"box_width": {"title": "Width of the boxes", "type": "number", "minimum": 10, "maximum": 80, "default": 30, "hint": "In pixels"},
+                              "box_gap": {"title": "Gap between boxes", "type": "number", "minimum": 10, "maximum": 80, "default": 34, "hint": "In pixels; less for a diagram of many boxes"},
+                              "show_amounts": {"title": "Total under each name", "type": "boolean", "default": true, "hint": "Turn off for names only"},
+                              "label_backing": {"title": "A backing behind each label", "type": "boolean", "default": true, "hint": "Keeps a label readable where it stands on a band"},
+                              "align": {"title": "Column alignment", "enum": ["justify", "left", "right", "centre"], "default": "justify",
+                                        "enum_titles": {"justify": "Last column for boxes with no flow out", "left": "Every box as far left as it can", "right": "Every box as far right as it can", "centre": "Centred between its flows"}},
+                              "sort_boxes": {"title": "Order in a column", "enum": ["layout", "largest_first"], "default": "layout",
+                                             "enum_titles": {"layout": "As the layout puts them", "largest_first": "Largest first"}}}}
+    }
+  },
+  "ids": {"node": "nodes[].id"},
+  "actions": {
+    "show": {"targets": "none", "does": "every node and its label appears, column by column"},
+    "flow": {"targets": "node ids, or none for every band", "target_ids": "node", "ordered_targets": true, "does": "the bands leaving the named nodes fill from left to right"},
+    "highlight": {"targets": "node ids", "target_ids": "node", "does": "the bands touching the named nodes stay; the others fade"},
+    "trace": {"targets": "node ids along one path, in order", "target_ids": "node", "ordered_targets": true, "min_targets": 2,
+              "path_through": {"list": "links", "from": "from", "to": "to"}, "does": "only the bands between them stay lit"}
+  },
+  "example": {
+    "data": {"nodes": [{"id": "pay", "name": "Salary"}, {"id": "rent", "name": "Rent"}, {"id": "food", "name": "Food"},
+                       {"id": "save", "name": "Savings"}],
+             "links": [{"from": "pay", "to": "rent", "value": 1200}, {"from": "pay", "to": "food", "value": 500},
+                       {"from": "pay", "to": "save", "value": 300}],
+             "unit": "EUR"},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "flow"},
+               {"beat": 3, "action": "highlight", "targets": ["save"]}]
+  }
+}

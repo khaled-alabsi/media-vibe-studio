@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline:
+    # The case files that need no downloaded voice or model: contracts, the tool index, run reset.
+    # The whole suite also needs `mvs fetch-assets` (several GB), so it runs on a contributor's machine.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: System tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config
+      - name: Python packages and the mvs command
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+      - name: Node packages
+        run: npm ci
+      - name: Program case files
+        run: |
+          for case in test_contract_coherence test_tool_index test_run_reset; do
+            python tests/run_tests.py "$case"
+          done
+      - name: Studio page rules
+        run: node --test $(ls studio/tests/*.test.mjs | grep -v '\.e2e\.')

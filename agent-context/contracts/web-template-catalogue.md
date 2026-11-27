@@ -1,0 +1,1227 @@
+# Web templates
+
+Each of these draws one kind of picture well. Choose one when the scene is exactly what its "Use for" line names.
+
+- **Its field is `web_data`**: the scene's data in the shape its entry shows (a JSON Schema). Leave every other field
+  out. In a shape, an object with `properties` is an object that takes only the fields it lists, unless it says
+  `"additionalProperties":true`.
+- **Its events use only the actions its entry lists.** The common actions of the templates above (`hide`, `focus`,
+  `caption`, `cross_out`) exist here only where an entry lists one.
+- **`targets` holds what the action's entry says**: ids from the data, positions as numbers (0 is the first), a value,
+  or `null` where the entry says so.
+- **No cast members**: leave `on_screen` empty in the shots, and say in `action` what appears.
+- **The data's own words are what the viewer reads**: keep labels short, as the limits in the shape say.
+
+## `agenda`
+
+Use for: the agenda scene right after the intro, and only there: the video's stops drawn as a route, never a list. Choose the `look` that fits the subject, and vary it from video to video: `game_map` (a trail with checkpoint flags), `metro` (a line with stations), `road_trip` (a road with signposts), `puzzle` (pieces that fit together), `climb` (camps up a mountain, the summit last), `board_game` (squares and a game piece). With only two stops there is no route: the page draws the two parts as two big numbered cards (stacked in a tall video, side by side in a wide one) whatever the look, and a tall video gets no route strip on top. The program writes `stops` from the planner's agenda and sets `step` for the short returns at the start of each later stop; give `look` and the events.
+
+`web_data` shape:
+
+```json
+{"required":["look","stops"],"properties":{"look":{"enum":["game_map","metro","road_trip","puzzle","climb","board_game"]},"stops":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["label"],"properties":{"label":{"type":"string","minLength":1,"maxLength":24}}}},"step":{"type":"integer","minimum":2,"maximum":5}}}
+```
+
+Ids:
+- stop: stop numbers, 1 to the number of stops, in the order of `stops`
+
+Actions:
+- `show` (targets: anything): draws the route and its stops one after another, the marker waiting at the start Event settings, optional: `seconds` (how long it takes, 1.4 s without it), `step` (gap between the stops, 0.3 s without it).
+- `light` (targets: [stop number]): lights that stop and its name while its beat names it; the stop lit before goes back to normal Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"agenda","header":"Agenda","web_data":{"look":"metro","stops":[{"label":"Why it matters"},{"label":"How it works"},{"label":"Where it fails"}]},"beats":[{"beat":1,"events":[{"action":"show"},{"action":"light","targets":[1]}]},{"beat":2,"events":[{"action":"light","targets":[2]}]},{"beat":3,"events":[{"action":"light","targets":[3]}]}]}
+```
+
+## `app_screen`
+
+Use for: an app as its user sees it: a browser window or a phone where a form is filled in, a button clicked, a chat or a notice shown.
+
+`web_data` shape:
+
+```json
+{"required":["device","elements"],"properties":{"device":{"enum":["browser","phone"]},"url":{"type":"string","maxLength":50},"elements":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","kind","text"],"properties":{"id":{"type":"string"},"kind":{"enum":["heading","text","input","button","message","notice"]},"text":{"type":"string","maxLength":80},"placeholder":{"type":"string","maxLength":30},"secret":{"type":"boolean"},"side":{"enum":["left","right"]},"tone":{"enum":["success","error"]}}}}}}
+```
+
+Ids:
+- element: elements[].id
+
+Actions:
+- `show` (targets: element ids): the named elements appear in order Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the elements, 0.5 s without it).
+- `type` (targets: one input id): the pointer moves to the field and its text is typed in (dots when secret) Event settings, optional: `seconds` (how long the pointer takes, 0.7 s without it).
+- `click` (targets: one button id): the pointer moves to the button and presses it Event settings, optional: `seconds` (how long the pointer takes, 0.7 s without it).
+- `highlight` (targets: element ids): rings the named elements; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"app_screen","header":"App screen","web_data":{"device":"browser","url":"shop.example/login","elements":[{"id":"h","kind":"heading","text":"Welcome back"},{"id":"email","kind":"input","placeholder":"Email","text":"sam@example.com"},{"id":"go","kind":"button","text":"Sign in"},{"id":"ok","kind":"notice","tone":"success","text":"Signed in"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["h","email","go"]}]},{"beat":2,"events":[{"action":"type","targets":["email"]}]},{"beat":3,"events":[{"action":"click","targets":["go"]},{"action":"show","targets":["ok"]}]}]}
+```
+
+## `atom`
+
+Use for: an atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, and how an atom gains or loses an electron to become an ion.
+
+`web_data` shape:
+
+```json
+{"required":["symbol","name","protons","neutrons","shells"],"properties":{"symbol":{"type":"string","maxLength":3},"name":{"type":"string","maxLength":16},"protons":{"type":"integer","minimum":1,"maximum":36},"neutrons":{"type":"integer","minimum":0,"maximum":50},"shells":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"integer","minimum":0,"maximum":18}}}}
+```
+
+Ids:
+- shell: shell numbers 1 (the innermost) to the number of shells
+
+Actions:
+- `show` (targets: none): the nucleus, then each shell with its electrons, then the symbol and numbers Event settings, optional: `seconds` (how long it takes, 0.5 s without it), `step` (gap between the shells, 0.4 s without it).
+- `highlight` (targets: shell numbers): lights the named shells; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `add` (targets: [shell]): an electron flies in and joins the shell; the charge shown changes Event settings, optional: `seconds` (how long it takes, 0.9 s without it).
+- `remove` (targets: [shell]): an electron leaves the shell and flies away; the charge shown changes Event settings, optional: `seconds` (how long it takes, 0.9 s without it).
+- `nucleus` (targets: none): the nucleus pulses and glows Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"atom","header":"Atom","web_data":{"symbol":"Na","name":"Sodium","protons":11,"neutrons":12,"shells":[2,8,1]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"highlight","targets":[3]}]},{"beat":3,"events":[{"action":"remove","targets":[3]}]}]}
+```
+
+## `bits`
+
+Use for: binary numbers and bits: a byte as a row of 0 and 1 cells with their place values and the number they make, bits flipped or set, a left or right shift.
+
+`web_data` shape:
+
+```json
+{"required":["bits"],"properties":{"bits":{"type":"string","pattern":"^[01]{1,12}$"},"label":{"type":"string","maxLength":14},"show_places":{"type":"boolean"},"show_value":{"type":"boolean"},"place_values_as":{"enum":["numbers","powers"],"description":"the line under each cell when `show_places` is on: the number it stands for (128, 64 ...), or the power of two it is (2^7, 2^6 ...)"},"number_as":{"enum":["decimal","hexadecimal","octal","signed","decimal_and_hexadecimal"],"description":"the number written under the cells, always what the bits hold at that moment: decimal (the default), hexadecimal (0x2D), octal (0o55), signed decimal (two's complement: the left bit counts as minus 2 to the power of the width, so 11111111 is -1), or decimal and hexadecimal together; use it for a lesson on hexadecimal or two's complement"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the picture (the digits, the place values, the number, the name); `large` for a lesson watched on a phone, `small` for 12 bits"},"look":{"description":"how the cells are drawn; leave it out unless the lesson needs it: `one_colour` so a viewer sees which bits are set without reading the digits (a colour for the ones makes flips and shifts visible), `group_size` 4 so a byte reads as two nibbles, `bits_per_row` for 12 bits in rows of 6, `highlight_colour` danger for an error bit, `number_colour` to tell the number from the bits","properties":{"one_colour":{"type":"string","pattern":"<one_colour>"},"highlight_colour":{"type":"string","pattern":"<one_colour>"},"number_colour":{"type":"string","pattern":"<one_colour>"},"cell_size":{"enum":["small","normal","large"]},"bits_per_row":{"enum":["auto","4","6","8","all"]},"group_size":{"enum":["none","4"]}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<one_colour>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- position: bit positions counted from the right, 0 is the lowest bit
+
+Actions:
+- `show` (targets: none): the cells appear right to left, then the place values and the number
+- `flip` (targets: bit positions): each named bit turns over to the other value
+- `set` (targets: [position, 0 or 1]): the bit becomes that value, turning over only if it changes
+- `shift` (targets: ["left" or "right", count]): every bit slides that many places; zeros come in at the open end
+- `highlight` (targets: bit positions): lights the named bits; the ones lit before go back
+
+```json
+{"template":"bits","header":"Bits","web_data":{"bits":"00101101","label":"a byte"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"flip","targets":[1]}]},{"beat":3,"events":[{"action":"shift","targets":["left",1]}]}]}
+```
+
+## `chalkboard`
+
+Use for: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.
+
+`web_data` shape:
+
+```json
+{"required":["cells"],"properties":{"title_written":{"type":"boolean","description":"true when the teacher writes the scene's title (the header) and its line at the start, as the first scene of a lesson does; false or left out when the title is already on the board"},"underline":{"type":"string","pattern":"<colour2>","description":"the colour of the chalk line under the scene's title (the header); leave it out for no line"},"clean_board":{"type":"boolean","description":"true when this scene starts on a wiped board (a long lesson's next word, after the earlier words filled the board): nothing earlier is on it, and this scene and the ones after it share a board of their own; give `title_written` true with it, since the title is gone too; false or left out to go on writing on the board as the last scene left it"},"writing_speed":{"type":"number","minimum":0.5,"maximum":2,"description":"how fast the chalk writes and draws (0.5 half as fast, 2 twice as fast): slower for a lesson for slow readers, faster for a recap; the program still speeds a scene up when it could not finish otherwise"},"chalk_width":{"type":"number","minimum":0.5,"maximum":2,"description":"multiplies the thickness of every chalk line (0.5 thin, 2 thick); thicker for a small screen, thinner for a long formula"},"camera_glide_seconds":{"type":"number","minimum":1,"maximum":6,"description":"how long the camera glides from one part of a wide board to the next (`parts`); shorter when the beat is short, longer for a calm lesson"},"chalk_dust":{"type":"boolean","description":"false leaves out the specks of chalk dust that fall from the hand, for a cleaner picture"},"board_colour":{"enum":["green","black","blue_grey"],"description":"the board's colour: green (the school board as it is), black, or blue-grey, the same photo in another colour; set it in the first scene of a board, and the later scenes of that board follow"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word, sentence and title on the board (small 0.85, large 1.25 of the usual); the board still shrinks what does not fit; set it in the first scene of a board, and the later scenes of that board follow"},"pointer_colour":{"type":"string","pattern":"<colour2>","description":"the colour of the presenter's pointer dot (a chalk name or #rrggbb); red when left out; change it when red is lost on a pink or orange chalk"},"parts":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","maxLength":20},"description":"a board bigger than the screen: its parts from left to right, each one screen wide, named by you (`[\"rules\", \"plural\"]`); every scene of a video lists the same parts in the same order; a cell or sentence names its part with `part`; left out for a board of one screen"},"part_titles":{"type":"object","maxProperties":4,"additionalProperties":{"type":"string","maxLength":22},"description":"the heading written at the top of each part other than the one the scene starts on (that one carries the scene's title), by part name (`{\"plural\": \"Plural\"}`); a part left out here is headed with its own name"},"starts_on":{"type":"string","maxLength":20,"description":"the part the camera looks at when the scene starts, the one the previous scene ended on; the scene's title is written at the top of it; the first part when left out"},"cells":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","stage"],"anyOf":[{"required":["text"]},{"required":["math"]},{"required":["chart"]},{"required":["plot"]}],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":22,"description":"the word or short phrase, written large; Latin letters (English, German, Turkish, French, Spanish); give `text` or `math`, not both"},"math":{"type":"string","maxLength":90,"description":"a formula instead of a word, written stroke by stroke in a part of LaTeX: `\\frac{a + b}{2}`, `x^{2}`, `a_{1}`, `\\sqrt{x + 4}`, `\\sqrt[3]{8}`, a 2x2 or 3x3 matrix `\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}` (`bmatrix` for square brackets), `\\sum_{i=1}^{n} i`, `\\prod`, `\\int_{0}^{1} x \\, dx`, `\\lim_{x \\to 0}`, the signs`\\times`, `\\div`, `\\cdot`, `\\pm`, `\\le`, `\\ge`, `\\neq`, `\\approx`, `\\infty`, `\\to`, `\\cdots`, `\\ldots`, `90^{\\circ}`, the Greek letters `\\pi`, `\\theta`, `\\alpha`, `\\beta`, `\\gamma`, `\\delta`, `\\epsilon`, `\\zeta`, `\\eta`, `\\kappa`, `\\lambda`, `\\mu`, `\\nu`, `\\rho`, `\\sigma`, `\\tau`, `\\phi`, `\\chi`, `\\psi`, `\\omega`, `\\Gamma`, `\\Delta`, `\\Theta`, `\\Lambda`, `\\Pi`, `\\Sigma`, `\\Phi`, `\\Omega`, `\\partial`, `\\nabla`, `\\oint`, `\\iint`, `f'(x)`, sets and logic `\\in`, `\\notin`, `\\subset`, `\\subseteq`, `\\cup`, `\\cap`, `\\setminus`, `\\emptyset`, `\\forall`, `\\exists`, `\\neg`, `\\Rightarrow`, `\\Leftarrow`, `\\iff`, `\\leftarrow`, `\\mapsto`, `\\equiv`, `\\sim`, `\\mp`, `\\perp`, `\\angle`, tall brackets `\\left( \\frac{1}{n} \\right)^{n}` (also `\\left[`, `\\left|`, `\\left\\{`, `\\left\\|`), `\\binom{n}{k}`, `\\|v\\|`, `\\vec{v}`, `\\hat{x}`, `\\bar{x}`, `\\overline{AB}`, `\\dot{x}`, `\\tilde{x}`, `\\mathbb{R}`, a determinant `\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}`, cases `\\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}`, `\\sin`, `\\log`, `\\det`, and the plain characters 0-9 a-z A-Z + - = < > ( ) [ ] | ! % / . , : (a real minus; `|x|` is an absolute value); the parts nest (`\\frac{x^{2}}{\\sqrt{y}}`); any other command is written as its letters"},"plot":{"description":"a diagram drawn from its pieces, for one no `chart` kind covers: axes with names and ticks, then areas, bars, circles, arcs, points, lines, curves, angles, words and cluster rings; every piece may name its `step` (2, 3 ...), written by an event naming `<cell id>:<step>`, so the voice explains it piece by piece; give `text`, `math`, `chart` or `plot`, one of them","properties":{"axes":{"enum":["2d","3d","1d","none"],"description":"2d: x and y axes crossing at 0; 3d: z up, y to the right, x towards the viewer as in a school book (x is drawn down and to the left, so a step along x undoes part of a step up or right and an arrow can fold onto another: give x the direction with the smallest numbers, and a range about twice its largest value, so its steps stay short); 1d: a number line (points at [x, 0]); none: no axes (a triangle, a graph of nodes, a pie); 2d when left out"},"equal":{"type":"boolean","description":"one unit is as long on x as on y, so a circle stays round; on when there are no axes, off otherwise"},"x":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"description":"the x axis from, to (`[-1, 6]`); from the points with a margin when left out"},"y":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"description":"the y axis from, to"},"z":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"description":"the z axis from, to (3d)"},"labels":{"type":"array","items":{"type":"string","maxLength":12},"maxItems":3,"description":"the axes' names, x then y then z, each read as a formula (`t`, `v(t)`, `\\theta`); x, y, z when left out; an empty name writes none"},"ticks":{"anyOf":[{"type":"boolean"},{"type":"array","items":{"type":"boolean"},"maxItems":3}],"description":"a small mark at each whole number (or every 2, 5, 10 ... so there are at most 6) with its number; `[false, true]` numbers only the y axis; on for 2d, off for 3d when left out"},"areas":{"type":"array","maxItems":4,"description":"a shaded region, hatched in chalk inside its outline: the area under a curve, one side of a line, the shared part of two sets","items":{"required":["through"],"properties":{"through":{"type":"array","minItems":3,"maxItems":80,"items":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"description":"the outline's corners in order"},"colour":"<colour>","step":"<step>"}}},"bars":{"type":"array","maxItems":12,"description":"upright bars standing on the x axis: a bar chart, a histogram","items":{"required":["at","height"],"properties":{"at":{"type":"number","description":"the middle of the bar on x"},"height":{"type":"number"},"width":{"type":"number","description":"0.7 when left out"},"name":{"type":"string","maxLength":12,"description":"written under it"},"value":{"type":"string","maxLength":10,"description":"written on top of it"},"colour":"<colour>","step":"<step>"}}},"circles":{"type":"array","maxItems":10,"description":"circles: a unit circle, a set of a Venn diagram, a node of a network","items":{"required":["centre","radius"],"properties":{"centre":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"radius":{"type":"number"},"name":{"type":"string","maxLength":12},"colour":"<colour>","step":"<step>"}}},"arcs":{"type":"array","maxItems":8,"description":"a piece of a circle from one angle to another, in degrees counted from the x axis anticlockwise; `sector` draws its two radii too (a pie slice)","items":{"required":["centre","radius","from","to"],"properties":{"centre":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"radius":{"type":"number"},"from":{"type":"number"},"to":{"type":"number"},"sector":{"type":"boolean"},"name":{"type":"string","maxLength":12,"description":"written outside its middle, read as a formula (`\\theta`)"},"colour":"<colour>","step":"<step>"}}},"angles":{"type":"array","maxItems":6,"description":"an angle's arc at a corner between two other points; `right` draws the small square of a right angle","items":{"required":["at","from","to"],"properties":{"at":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"from":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"to":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"right":{"type":"boolean"},"name":{"type":"string","maxLength":12,"description":"read as a formula (`\\alpha`, `60^{\\circ}`)"},"colour":"<colour>","step":"<step>"}}},"texts":{"type":"array","maxItems":12,"description":"a word or short formula anywhere on the diagram (a share, an equation, a name), centred on `at`: give it a point in empty space beside the line it names, never on a line, an axis or an arrow's tip, or the line strikes through it","items":{"required":["at","text"],"properties":{"at":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":3},"text":{"type":"string","maxLength":24,"description":"read as a formula"},"size":{"type":"number","description":"against the diagram's writing, 0.6 when left out"},"anchor":{"enum":["centre","left","right"]},"colour":"<colour>","step":"<step>"}}},"guides":{"type":"boolean","description":"3d only: thin lines from each point down to the floor and back to the two floor axes, so its place reads; on when left out"},"points":{"type":"array","maxItems":40,"description":"the points, each a chalk dot","items":{"required":["at"],"properties":{"at":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":3,"description":"where it stands: [x, y], or [x, y, z] in 3d"},"name":{"type":"string","maxLength":12,"description":"its name, written beside it and used by `lines` (`A`, `P_1`)"},"group":{"type":"string","maxLength":12,"description":"the cluster it belongs to; it takes that cluster's chalk"},"open":{"type":"boolean","description":"a ring instead of a dot: an end an interval leaves out"},"colour":"<colour>","step":"<step>"}}},"lines":{"type":"array","maxItems":12,"description":"straight lines through points, in order: a segment, a polygon (repeat the first point to close it) or a vector (`arrow`)","items":{"required":["through"],"properties":{"through":{"type":"array","minItems":2,"maxItems":12,"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":3}]},"description":"point names (`[\"A\", \"B\", \"C\", \"A\"]`) or coordinates (`[[0, 0], [3, 2]]`)"},"arrow":{"type":"boolean","description":"an arrow head at its last point: a vector"},"name":{"type":"string","maxLength":20,"description":"written beside its last stretch, read as a formula (`\\vec{a}`, `y = 2x + 1`)"},"colour":"<colour>","step":"<step>"}}},"curves":{"type":"array","maxItems":4,"description":"smooth curves through points: a function's graph (`y = x^2` as about 9 points along it), a fitted line, a path","items":{"required":["through"],"properties":{"through":{"type":"array","minItems":2,"maxItems":40,"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":3}]}},"name":{"type":"string","maxLength":16,"description":"written at its end, read as a formula (`y = x^{2}`)"},"colour":"<colour>","step":"<step>"}}},"clusters":{"type":"array","maxItems":6,"description":"groups of points ringed in their own chalk: the clusters of a scatter plot, the classes of a data set","items":{"required":["group"],"properties":{"group":{"type":"string","maxLength":12,"description":"the `group` its points carry"},"name":{"type":"string","maxLength":12,"description":"written beside the ring"},"colour":"<colour>","step":"<step>"}}}}},"chart":{"required":["kind"],"description":"a ready-made diagram: name its `kind` and give its numbers; the board draws it in a teacher's steps: the cell's own id writes step 1, an event naming `<cell id>:2`, `<cell id>:3` ... each next step, one per sentence that explains it. Kinds (fields: steps): bar_chart (names, values: 1 axes, then a bar a step), histogram (values, from, width: 1 axes, 2 bars, 3 the bell curve that fits them; `curve: false` leaves it out), pie_chart (names, values: 1 the circle, then a slice a step with its name and share), line_chart (names, values: 1 axes and names, 2 points, 3 line), scatter_clusters (groups, names: 1 axes, then a group's points a step, then rings round them all), regression (points: 1 axes and points, 2 the best line with its equation, 3 each point's miss), classes (a, b, names: 1 axes, 2 class a, 3 class b, 4 the line between them, 5 a's side shaded), number_line (from, to, points, interval, open: 1 line, 2 points, 3 interval), unit_circle (angle, name: 1 axes and circle, 2 the radius at the angle, 3 its cos and sin), venn (names, shared: a circle a step, then the shared part shaded), network (names, edges, directed, at: 1 nodes, then an edge a step), triangle (at, names, angles, sides: 1 the triangle, 2 its angles with the right angle's square, 3 its sides' names), normal_curve (mean, sd, shade: 1 the axis with mu and sigma, 2 the bell, 3 the shaded share, 4 its percentage), vectors (a, b, names, sum: 1 axes, 2 a, 3 b from a's tip, 4 their sum, 5 the other way round), point_3d (at, name: 1 the 3D axes, 2 the point and where it stands, 3 the arrow to it); give `text`, `math`, `chart` or `plot`, one of them","properties":{"kind":{"enum":["bar_chart","histogram","pie_chart","line_chart","scatter_clusters","regression","classes","number_line","unit_circle","venn","network","triangle","normal_curve","vectors","point_3d"]},"names":{"type":"array","items":{"type":"string","maxLength":12},"maxItems":12,"description":"the bars', slices', groups', sets', nodes' or corners' names, in order, each read as a formula"},"values":{"type":"array","items":{"type":"number"},"maxItems":12,"description":"the bars', slices' or points' numbers, in the order of `names`"},"labels":{"type":"array","items":{"type":"string","maxLength":12},"maxItems":3,"description":"the axes' names (`[\"month\", \"sales\"]`)"},"x":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"y":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"from":{"type":"number","description":"histogram: where the first bar starts; number_line: its left end"},"to":{"type":"number","description":"number_line: its right end"},"width":{"type":"number","description":"histogram: each bar's width"},"curve":{"type":"boolean"},"colour":"<colour>","groups":{"type":"array","maxItems":5,"items":{"type":"array","maxItems":12,"items":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}},"description":"scatter_clusters: each group's points"},"points":{"type":"array","maxItems":20,"items":{"anyOf":[{"type":"number"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},{"required":["at"],"properties":{"at":{"type":"number"},"name":{"type":"string","maxLength":8},"open":{"type":"boolean"}}}]},"description":"regression: the data points `[x, y]`; number_line: the numbers to mark (`3`, or `{\"at\": 3, \"name\": \"a\"}`)"},"a":{"type":"array","maxItems":12,"items":{"anyOf":[{"type":"number"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"description":"classes: class a's points; vectors: the first vector `[3, 1]`"},"b":{"type":"array","maxItems":12,"items":{"anyOf":[{"type":"number"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"description":"classes: class b's points; vectors: the second vector"},"boundary":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},"description":"classes: two points of the line between them; halfway between the classes when left out"},"interval":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"description":"number_line: the interval's two ends"},"open":{"type":"array","items":{"type":"boolean"},"minItems":2,"maxItems":2,"description":"number_line: whether each end is left out (a ring), `[true, false]` for (a, b]"},"angle":{"type":"number","description":"unit_circle: the angle in degrees"},"name":{"type":"string","maxLength":12,"description":"unit_circle: the angle's name (`\\theta`); point_3d: the point's"},"shared":{"type":"string","maxLength":20,"description":"venn: the shared part's name (`A \\cap B` when left out)"},"edges":{"type":"array","maxItems":12,"items":{"type":"array","minItems":2,"maxItems":3,"items":{"anyOf":[{"type":"string"},{"type":"number"}]}},"description":"network: `[from, to]` or `[from, to, weight]` by the nodes' names"},"directed":{"type":"boolean","description":"network: each edge an arrow"},"at":{"anyOf":[{"type":"array","items":{"anyOf":[{"type":"number"},{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}]},"maxItems":3},{"type":"object","additionalProperties":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}}],"description":"triangle: its three corners; point_3d: the point `[2, 3, 4]`; network: a node's place by its name (in a ring when left out)"},"angles":{"type":"array","maxItems":3,"items":{"type":"string","maxLength":12},"description":"triangle: each corner's angle name (`\\alpha`, `60^{\\circ}`); the right angle gets its square"},"sides":{"type":"array","maxItems":3,"items":{"type":"string","maxLength":12},"description":"triangle: the sides' names, from corner 1 to 2, 2 to 3, 3 to 1 (`c`, `a`, `b`)"},"mean":{"type":"number"},"sd":{"type":"number"},"shade":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"description":"normal_curve: the shaded stretch, mean minus one sd to mean plus one when left out"},"sum":{"type":"string","maxLength":20,"description":"vectors: the sum's name"},"parallelogram":{"type":"boolean","description":"vectors: draw b then a too (step 5); on when left out"},"vector":{"type":"boolean","description":"point_3d: the arrow to the point; on when left out"}}},"note":{"type":"string","maxLength":28,"description":"its meaning or translation, written small under it"},"frame":{"enum":["none","box","circle"],"description":"a chalk box or circle round the word; none when left out"},"colour":{"type":"string","pattern":"<colour2>","description":"the chalk the word and its frame are written in; white when left out; a colour of your own as `#rrggbb` when the lesson's brand colour is none of the seven names"},"mark":{"type":"string","pattern":"<colour2>","description":"the chalk the `mark` action rings it in; yellow when left out"},"stage":{"type":"integer","minimum":1,"maximum":4,"description":"the step of the board it stands in, counted inside its part: stage 1 first (top of a tall board, left of a wide one); words of one stage stand side by side in a tall board and one under the other in a wide one, but the matrices and formulas of one stage stand side by side in both, at one size"},"part":{"type":"string","maxLength":20,"description":"the part of the board it stands on, a name from `parts`; the first part when left out"}}}},"arrows":{"type":"array","maxItems":8,"items":{"required":["from","to"],"properties":{"from":{"type":"string","maxLength":40,"description":"a cell id, or a place in its matrix after a colon: `A:row 1`, `B:column 2`, `C:entry 1 2` (row, then column), `AB:matrix 2 column 1` (the second matrix of a cell that holds two)"},"to":{"type":"string","maxLength":40,"description":"a cell id or a place in its matrix, as `from`; an arrow whose `to` is the same row or column as its `from` is drawn as a soft chalk band behind that row's or column's numbers, its head past the last one; an arrow from or to one entry first rings that entry and leaves (or reaches) the ring, going round the matrix's other numbers, never through them"},"colour":{"type":"string","pattern":"<colour2>","description":"white when left out; yellow when an end names a place in a matrix"}}}},"sentences":{"type":"array","maxItems":6,"items":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":56},"part":{"type":"string","maxLength":20,"description":"the part of the board it stands on, a name from `parts`; the first part when left out"},"colour":"<colour>","underline":{"type":"string","pattern":"<colour2>","description":"the colour of the chalk line under it, written with it; none when left out"},"mark":{"type":"string","pattern":"<colour2>","description":"the chalk the `mark` action underlines it in a second time; yellow when left out"},"mark_word":{"type":"string","maxLength":22,"description":"one word of the sentence, written as the sentence writes it (`du` in `Kommst du mit?`): the `mark` action then rings only that word, the one the voice points at, instead of underlining the whole sentence; left out, the whole sentence is marked"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<colour>`: `{"type":"string","pattern":"^(white|yellow|pink|blue|green|orange|soft|#[0-9a-fA-F]{6})$"}`
+- `<colour2>`: `"^(white|yellow|pink|blue|green|orange|soft|#[0-9a-fA-F]{6})$"`
+- `<step>`: `{"type":["integer","string"]}`
+
+Ids:
+- cell: cells[].id
+- step: cells[].id:chart|plot
+- sentence: sentences[].id
+- arrow: arrows[].from->to
+- part: parts[]
+
+Actions:
+- `write` (targets: cell or sentence ids, in the order the teacher writes them; a diagram's later steps as `<cell id>:2`, `<cell id>:3` ...): the chalk writes each one at a hand's pace, stroke by stroke: a cell's box or circle, then its word, then its small note; a sentence, then its line. Only what an event names is written in this scene: every cell, sentence and arrow no event names is on the board from the first frame, as an earlier scene left it, and makes no sound
+- `arrow` (targets: arrow ids written from->to exactly as the arrow's two ends are written, as `ich->wir` or `A:row 1->A:row 1`): the chalk draws each arrow slowly from its first end to its second, with its head, so the eye follows what it joins; one along a row or down a column runs through that row's or column's entries
+- `erase` (targets: arrow ids written from->to, as for `arrow`): the chalk wipes each arrow off the board over half a second: a band along a row or down a column that the next worked step no longer uses is erased before the next band is drawn, so the board shows only the pair the voice is working with; an erased arrow is gone in later scenes too. To show the same row or column again, give it a second arrow whose ends name it another way (`B:matrix 1 column 1` for `B:column 1`)
+- `point` (targets: cell or sentence ids, or a place in a cell's matrix as an arrow's end names it (`A:entry 1 2`, `B:column 2`), in the order the voice names them): the presenter's red laser dot, always one small point, glides to each target and, while the voice talks about it, marks it as a teacher's hand does, never resting on a point (a dot in the middle of a matrix does not say the whole matrix is meant): it circles a whole thing, going all the way round its whole box with room to spare (a matrix with its brackets, a formula, a drawing, a row, a column or one entry of a matrix), and underlines one line of text (a word, a sentence) by sweeping to and fro along a line under it, a short glowing trail behind it so the line or the ring reads. The board chooses from the target, so give no `trace` to let a matrix, a formula or a drawing be circled and a word or a sentence underlined; give `trace` (`underline` or `circle`) only to choose the other way (`circle` a word, `underline` a formula). Several targets in one event share the rest of the beat in their order, and the dot goes off when the beat ends. It writes nothing and makes no sound: use it in a beat whose words say "this one", "here" or name a number already on the board, so the viewer looks where the voice is
+- `mark` (targets: cell or sentence ids): the chalk rings a cell (or underlines a sentence a second time, or rings only its `mark_word`) in the item's `mark` colour, to point at it. It stays until the scene ends, and in the scenes after it; give `until` (the number of a beat, this one or a later one) to have the chalk wipe it off at the end of that beat, so a scene can point at one word after another
+- `go` (targets: one part id: a name listed in `parts`): the camera glides to that part of the board over about 3 s, slow away and slow to rest, after the hand has finished writing; the hand writes nothing until the camera has arrived. A `write`, `arrow` or `mark` of something on another part makes the same glide by itself first, so `go` is for moving the camera without writing (to show a part, or to move on before the next beat's words). At rest the camera drifts a few pixels
+
+```json
+{"template":"chalkboard","header":"Chalkboard","web_data":{"underline":"yellow","cells":[{"id":"ich","text":"ich","note":"I","frame":"box","stage":1},{"id":"du","text":"du","note":"you","frame":"box","stage":1},{"id":"wir","text":"wir","note":"we","frame":"circle","colour":"yellow","stage":2}],"arrows":[{"from":"ich","to":"wir"},{"from":"du","to":"wir"}],"sentences":[{"id":"sum","text":"ich + du = wir","underline":"pink"}]},"beats":[{"beat":1,"events":[{"action":"write","targets":["wir"]}]},{"beat":2,"events":[{"action":"write","targets":["sum"]}]},{"beat":3,"events":[{"action":"mark","targets":["wir"]}]}]}
+```
+
+## `chapter`
+
+Use for: a card between the parts of a video: a small label ("Part 2"), the part's name in big type, an optional line under it.
+
+`web_data` shape:
+
+```json
+{"required":["label","title"],"properties":{"label":{"type":"string","maxLength":24},"title":{"type":"string","maxLength":32},"subtitle":{"type":"string","maxLength":60}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: anything): on the first beat brings the card in; with target "subtitle" brings the subtitle in Event settings, optional: `seconds` (how long it takes, 0.7 s without it), `step` (gap between the parts, 0.15 s without it).
+
+```json
+{"template":"chapter","header":"Chapter","web_data":{"label":"Part 2","title":"Partitions","subtitle":"how one topic is split across brokers"},"beats":[{"beat":1,"events":[{"action":"show","targets":["card"]}]},{"beat":2,"events":[{"action":"show","targets":["subtitle"]}]}]}
+```
+
+## `clock`
+
+Use for: time passing: a clock whose hands run from one time to another (a day in seconds), or a countdown or stopwatch ring that empties or fills with the time in the middle (a timeout, a time to live, a deadline); labels pop up at moments.
+
+`web_data` shape:
+
+```json
+{"required":["mode","start"],"properties":{"mode":{"enum":["clock","countdown","stopwatch"]},"start":{"type":["string","number"]},"caption":{"type":"string","maxLength":44}},"allOf":[{"if":{"properties":{"mode":{"const":"clock"}},"additionalProperties":true},"then":{"properties":{"start":{"type":"string","pattern":"^\\d{1,2}:\\d{2}$"}},"additionalProperties":true}},{"if":{"properties":{"mode":{"const":"countdown"}},"additionalProperties":true},"then":{"properties":{"start":{"type":"number"}},"additionalProperties":true}},{"if":{"properties":{"mode":{"const":"stopwatch"}},"additionalProperties":true},"then":{"properties":{"start":{"type":"number"}},"additionalProperties":true}}]}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the clock or the ring appears at its start time Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `run` (targets: [to]: "17:30" for a clock, seconds for a countdown or stopwatch): the time runs to that value over the beat
+- `mark` (targets: [label, at most 24 characters]): a label pops up beside the face and stays Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `highlight` (targets: none): the face's rim lights Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"clock","header":"Clock","web_data":{"mode":"countdown","start":30,"caption":"the session times out"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"run","targets":[0]}]},{"beat":3,"events":[{"action":"mark","targets":["logged out"]}]}]}
+```
+
+## `conveyor`
+
+Use for: items flowing through stations on a belt, piling up in front of the slowest one: a bottleneck, a queue, a pipeline.
+
+`web_data` shape:
+
+```json
+{"required":["stations"],"properties":{"stations":{"type":"array","minItems":1,"maxItems":5,"items":{"required":["id","label","seconds"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":12},"seconds":{"type":"number","minimum":0.1,"maximum":5,"description":"how long an item stays at this station in the animation, never shown: it only sets which station is the slowest"},"time_label":{"type":"string","maxLength":16,"description":"the station's real time as the story tells it, shown under its name (`3 days`, `8 hours`); leave it out to show none"}}}},"item_every":{"type":"number","minimum":0.2,"maximum":5},"item_count":{"type":"integer","minimum":1,"maximum":30},"item_label":{"type":"string","maxLength":12},"done_label":{"type":"string","maxLength":12}}}
+```
+
+Ids:
+- station: stations[].id
+
+Actions:
+- `start` (targets: none): items start arriving at the belt's left end
+- `highlight` (targets: station ids): the named stations glow (the bottleneck); the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"conveyor","header":"Conveyor","web_data":{"stations":[{"id":"build","label":"Build","seconds":0.6},{"id":"test","label":"Test","seconds":1.8}],"item_every":0.7,"item_count":10,"done_label":"shipped"},"beats":[{"beat":1,"events":[{"action":"start"}]},{"beat":2,"events":[{"action":"highlight","targets":["test"]}]}]}
+```
+
+## `cycle`
+
+Use for: stages that repeat in a ring (the water cycle, a release cycle, plan-do-check-act, a product's life cycle): each stage joined to the next by an arrow and the last back to the first, a token travelling round and lighting the stage it reaches.
+
+`web_data` shape:
+
+```json
+{"required":["stages"],"properties":{"stages":{"type":"array","minItems":3,"maxItems":8,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":22}}}},"centre":{"type":"string","maxLength":26}}}
+```
+
+Ids:
+- stage: stages[].id
+
+Actions:
+- `show` (targets: stage ids, or none for every stage clockwise from the top): each named stage appears with the arrow leading into it Event settings, optional: `seconds` (how long it takes, 0.35 s without it), `step` (gap between the stages, 0.35 s without it).
+- `highlight` (targets: stage ids): lights the named stages; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `start` (targets: [stage id]): the token appears on that stage and lights it Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `advance` (targets: [count] (1 when none)): the token moves on that many stages clockwise and lights the one it stops on
+- `spin` (targets: [laps] (1 when none)): the token goes round the whole ring that many times
+
+```json
+{"template":"cycle","header":"Cycle","web_data":{"stages":[{"id":"plan","name":"Plan"},{"id":"do","name":"Do"},{"id":"check","name":"Check"},{"id":"act","name":"Act"}],"centre":"Improve a little each lap"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"start","targets":["plan"]}]},{"beat":3,"events":[{"action":"advance","targets":[3]}]}]}
+```
+
+## `data_structure`
+
+Use for: an array, a stack or a queue and the steps an algorithm takes on it: a sort's swaps, a binary search's pointers and the half it drops, push and pop, and a counter of the looks or steps taken.
+
+`web_data` shape:
+
+```json
+{"required":["kind","values"],"properties":{"kind":{"enum":["array","stack","queue"]},"values":{"type":"array","maxItems":20,"items":{"type":["string","number"]},"description":"an array or a queue holds up to 20 cells, a stack up to 10, pushed cells included; the cells get smaller as there are more, so with 20 cells a value keeps to 4 characters"},"show_indexes":{"type":"boolean"},"index_from":{"type":"integer","minimum":0,"maximum":1,"description":"the number written under the first cell, 0 or 1; only the numbers drawn change, the positions in an action's targets still count from 0"},"show_end_words":{"type":"boolean","description":"false leaves out the words under the first and the last cell of a queue"},"front_word":{"type":"string","maxLength":12,"description":"the word under a queue's first cell, \"front\" when left out; an empty text hides it; change it for a video in another language (\"Anfang\")"},"back_word":{"type":"string","maxLength":12,"description":"the word under a queue's last cell, \"back\" when left out; an empty text hides it; change it for a video in another language (\"Ende\")"},"counters":{"type":"array","maxItems":2,"description":"named numbers at the top right, such as the looks a search has taken","items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16},"value":{"type":["number","string"]}}}},"counter_place":{"enum":["top_right","top_left","under"],"description":"where the counters are drawn: the top right corner (as before), the top left corner, or in the middle under the cells"},"cell_colours":{"type":"array","maxItems":20,"description":"a colour for each cell from the first frame, in the order of `values` (a cell left out or empty keeps the plain look): colour the cells the lesson is about before the first step, such as a quick sort's pivot in danger and the two halves of a merge in two colours","items":{"type":"string","pattern":"^(|primary|secondary|success|warning|muted|danger|accent|#[0-9a-fA-F]{6})$"}},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the picture (values, numbers, pointer names, counters); the values still shrink to fit their cells; `large` for a lesson watched on a phone"},"look":{"description":"how the cells are drawn; leave it out unless the lesson needs it: `cell_gap` roomy for a few cells, `corners` square for a table of numbers, `done_colour` and `lit_colour` that suit the lesson","properties":{"cell_size":{"enum":["small","normal","large"],"description":"small 80 percent of the cell the frame lets, large 120 percent of the largest cell (still shrunk to fit when the cells would not fit)"},"cell_gap":{"enum":["tight","normal","roomy"],"description":"the gap between two cells as a share of a cell: tight 4 percent, normal 12 percent, roomy 25 percent"},"corners":{"enum":["round","square"],"description":"round: softly rounded cells; square: square corners"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of a cell a `highlight` or `compare` action lights, and of the pointer arrows; the look's highlight colour when left out"},"done_colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour a `done` action fills a cell with (a sorted part, a found value); green when left out"},"cross_colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the line a `cross_out` action draws across a cell; red when left out"},"cross_width":{"enum":["thin","normal","thick"],"description":"thin 4 px, normal 6 px, thick 10 px"}}}},"allOf":[{"if":{"properties":{"kind":{"const":"stack"}},"additionalProperties":true},"then":{"properties":{"values":{"maxItems":10}},"additionalProperties":true}}]}
+```
+
+Ids:
+- position: cell positions 0, 1, 2 ... as the structure stands at that moment
+- counter: counters[].id
+
+Actions:
+- `show` (targets: none): the structure appears, cell after cell, with its counters
+- `highlight` (targets: cell positions): lights the named cells; the ones lit before go back; a found (done) cell keeps its number readable on its green fill
+- `done` (targets: cell positions): fills the named cells green for good, their numbers still readable (a sorted part, a found value)
+- `cross_out` (targets: cell positions): draws a red line across each named cell and dims its number, for good: cells ruled out (the half a binary search drops)
+- `compare` (targets: [i, j] (array)): both cells flash
+- `swap` (targets: [i, j] (array)): the two cells trade places in an arc
+- `set` (targets: [i, value] (array)): the cell's value changes
+- `point` (targets: [name, i] or [name, null] (array)): a named arrow (low, mid) moves above cell i, or goes away
+- `count` (targets: [counter id, value]): the counter shows the new value ("Looks: 3"); after a `point`, when the pointer reaches its cell
+- `push` (targets: [value] (stack)): a cell drops onto the top
+- `pop` (targets: none (stack)): the top cell leaves
+- `enqueue` (targets: [value] (queue)): a cell joins at the back
+- `dequeue` (targets: none (queue)): the front cell leaves and the rest move up
+
+```json
+{"template":"data_structure","header":"Data structure","web_data":{"kind":"array","values":[2,5,8,12,16,23],"show_indexes":true,"counters":[{"id":"looks","label":"Looks","value":0}]},"beats":[{"beat":1,"events":[{"action":"show"},{"action":"point","targets":["mid",2]}]},{"beat":2,"events":[{"action":"compare","targets":[2]},{"action":"count","targets":["looks",1]}]},{"beat":3,"events":[{"action":"cross_out","targets":[0,1,2]},{"action":"point","targets":["mid",4]}]},{"beat":4,"events":[{"action":"count","targets":["looks",2]},{"action":"done","targets":[4]}]}]}
+```
+
+## `dialogue`
+
+Use for: people talking: one or two flat figures with speech or thought bubbles, waving, pointing, nodding.
+
+`web_data` shape:
+
+```json
+{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":1,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"side":{"enum":["left","right"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$","description":"the person's shirt: a colour of the look or #rrggbb; left out, the first person wears the main colour and the second the second colour"},"hair":{"enum":["short","long","none"]}}}},"lines":{"type":"array","maxItems":6,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":70},"kind":{"enum":["say","think"]}}}}}}
+```
+
+Ids:
+- character: characters[].id
+- line: lines[].id
+
+Actions:
+- `enter` (targets: character ids): each walks in from its side Event settings, optional: `seconds` (how long it takes, 0.9 s without it), `step` (gap between the people, 0.3 s without it).
+- `say` (targets: one line id): the speaker's bubble pops up; the bubble before goes Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `wave` (targets: one character id): the figure waves Event settings, optional: `seconds` (how long it takes, 1.65 s without it).
+- `point` (targets: one character id): the figure points toward the middle Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `nod` (targets: one character id): the figure nods Event settings, optional: `seconds` (how long it takes, 0.72 s without it).
+
+```json
+{"template":"dialogue","header":"Dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","side":"left"},{"id":"sam","name":"Sam","side":"right"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"beats":[{"beat":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"beat":2,"events":[{"action":"say","targets":["q"]}]},{"beat":3,"events":[{"action":"say","targets":["a"]}]}]}
+```
+
+## `flowchart`
+
+Use for: steps, yes/no decisions and loops of a process, laid out top to bottom or left to right; arrows can be coloured (green for yes, red for no), dashed (a path that may not happen) or plain lines with no head, and the look of the chart (the lit step, the travelling dot, the line width, the space between the boxes) is set under `look`.
+
+`web_data` shape:
+
+```json
+{"required":["nodes","edges"],"properties":{"direction":{"enum":["down","right"]},"nodes":{"type":"array","minItems":2,"maxItems":10,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":28},"shape":{"enum":["start","step","decision","io","end"]},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}}}},"edges":{"type":"array","maxItems":14,"items":{"required":["from","to"],"properties":{"from":{"type":"string"},"to":{"type":"string"},"label":{"type":"string","maxLength":12},"colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the arrow's colour, so two ways out of a decision can be told apart (success for the yes arrow, danger for the no arrow); the look's grey when left out"},"dashed":{"type":"boolean","description":"true draws the arrow as a dashed line, for an optional or rare path; a solid line when left out"}}}},"text_size":{"enum":"<text_size>","description":"the size of every word of the chart (the boxes grow with them); `large` for a lesson watched on a phone, `small` for long box texts"},"look":{"description":"how the chart is drawn; leave it out unless the lesson needs it: `directed` false for a plain line between boxes, `lit_colour` danger for an alert step, a larger `dot_size` for a phone, `spacing` roomy for 3 boxes and tight for 10","properties":{"directed":{"type":"boolean","description":"false draws every arrow as a plain line with no head, for a network or a relation that has no direction"},"line_width":{"enum":["thin","normal","thick"],"description":"thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour a highlighted step is lit in (danger for an alert or a failing step); the look's highlight colour when left out"},"glow":{"type":"boolean","description":"false lights the current step by its colour alone, with no glow round it"},"dot_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the dot a `send` action carries along the arrows; the look's highlight colour when left out"},"dot_size":{"enum":"<text_size>","description":"the size of the travelling dot: small 9 px, normal 14 px, large 22 px"},"hand_drawn":{"enum":["follow","always","never"],"description":"follow: wobbly lines in the whiteboard, chalkboard and blueprint looks only; always: wobbly in every look; never: clean lines in every look"},"spacing":{"enum":["tight","normal","roomy"],"description":"roomy for a chart of 3 boxes that looks lost in the frame, tight for 8 to 10 boxes; the chart is still shrunk to fit the frame"},"box_size":{"enum":"<text_size>","description":"the least size of a box and the room round its words; large for a chart of few short texts"}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<text_size>`: `["small","normal","large"]`
+
+Ids:
+- node: nodes[].id
+- edge: edges[].from->to
+
+Actions:
+- `show` (targets: node or edge ids): draws each named part in the order named Event settings, optional: `seconds` (how long it takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
+- `highlight` (targets: node or edge ids): lights the current step; the step lit before goes back
+- `send` (targets: edge ids in order): a dot travels along the named arrows over the beat
+
+```json
+{"template":"flowchart","header":"Flowchart","web_data":{"direction":"down","nodes":[{"id":"start","label":"User submits form","shape":"start"},{"id":"check","label":"Password correct?","shape":"decision"},{"id":"session","label":"Create session","style":"success"},{"id":"retry","label":"Show error","style":"warning"}],"edges":[{"from":"start","to":"check"},{"from":"check","to":"session","label":"yes","colour":"success"},{"from":"check","to":"retry","label":"no","colour":"danger","dashed":true},{"from":"retry","to":"start"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["start","start->check","check"]}]},{"beat":2,"events":[{"action":"show","targets":["check->session","session","check->retry","retry","retry->start"]}]},{"beat":3,"events":[{"action":"send","targets":["start->check","check->session"]}]}]}
+```
+
+## `function_plot`
+
+Use for: a maths or science graph of one to four curves written as formulas in x (a polynomial, sin, cos, tan, exp, ln, a rule in parts) drawn on axes with a grid, then worked on by the teacher: a point running along a curve with its coordinates, the tangent and its slope (also sliding along the curve, to show the slope pass 0 at a top), the area under a curve with its value, the roots, tops and bottoms, a zoom into a part. Choose it for any lesson where the curve IS a formula: slope and derivative, area and integral, solving f(x) = 0, trigonometry (x ticks in multiples of pi), a loss or cost function, a physics graph such as position against time. Choose `scatter` instead for measured points with a fitted line (data, not a formula), `chalkboard` for the working written beside the graph (the derivative's steps), `plot` only when `function_plot` cannot draw the curve, and `physics` for a body moving in a world. Settings in `look` and `text_size` suit the lesson: a larger text and thicker curves for a phone, a different colour for the tangent so it is not mistaken for a curve, `show_numbers` false and the grid off for a quiet picture of a curve's shape, a dashed second curve for the derivative or a prediction.
+
+`web_data` shape:
+
+```json
+{"required":["x_range","curves"],"properties":{"x_label":{"type":"string","maxLength":28},"y_label":{"type":"string","maxLength":28},"x_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}],"description":"the x values at the left and the right edge of the plot; with x_ticks pi, give 2 pi as 6.2831853 (or more digits): a tick of 2 pi still shows"},"y_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}],"description":"the y values at the bottom and the top edge; left out, they are fitted to the curves over the horizontal range (give them when a curve shoots up, such as tan or 1/x)"},"x_ticks":{"enum":["auto","pi"],"description":"`pi` writes the ticks at multiples of pi/2 (pi/2, pi, 3pi/2, 2pi) for a trigonometry lesson; `auto` picks round numbers"},"grid":{"type":"boolean","description":"false starts the scene without the grid; the actions show_grid and hide_grid fade it in or out later"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word on the plot (axis names, numbers, curve names, readouts); `large` for a lesson watched on a phone, `small` for long formulas"},"look":{"description":"how the plot is drawn; leave it out unless the lesson needs it: thicker `curve_width` for a phone, another `tangent_colour` so the slope line is not mistaken for a curve, `show_numbers` false and `grid` false for a quiet picture of a curve's shape, `decimals` 1 for a young class, a `grid_opacity` near 0 for a clean graph","properties":{"curve_width":{"type":"number","minimum":2,"maximum":14},"axis_width":{"type":"number","minimum":1,"maximum":8},"grid_width":{"type":"number","minimum":0.5,"maximum":5},"grid_opacity":{"type":"number","minimum":0,"maximum":1},"tangent_width":{"type":"number","minimum":2,"maximum":12},"mark_size":{"type":"number","minimum":8,"maximum":40},"fill_opacity":{"type":"number","minimum":0.05,"maximum":0.8},"decimals":{"type":"integer","minimum":0,"maximum":4,"description":"how many decimals the written values have (coordinates, slope, area); left out, 2 decimals, and 3 when the view is zoomed in to less than 2 units wide"},"show_numbers":{"type":"boolean"},"show_curve_names":{"type":"boolean"},"axis_colour":{"type":"string","pattern":"<axis_colour>"},"grid_colour":{"type":"string","pattern":"<axis_colour>"},"text_colour":{"type":"string","pattern":"<axis_colour>"},"trace_colour":{"type":"string","pattern":"<axis_colour>"},"tangent_colour":{"type":"string","pattern":"<axis_colour>"},"mark_colour":{"type":"string","pattern":"<axis_colour>"},"area_colour":{"type":"string","pattern":"<axis_colour>"}}},"curves":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id"],"properties":{"id":{"type":"string"},"label":{"type":"string","maxLength":12},"formula":{"type":"string","maxLength":80,"description":"numbers, x, pi, e, + - * / ^ and brackets; 2x and 3(x+1) mean a product; functions sin cos tan asin acos atan sinh cosh tanh exp ln (natural) log (base 10) log2 sqrt cbrt abs floor ceil round sign min max pow mod atan2, always with brackets, such as sin(x). Give this or `pieces`"},"formula_text":{"type":"string","maxLength":60,"description":"what the Formula action writes after the name; left out, the formula with ^2 as a small 2, pi as the pi sign and * as a dot"},"pieces":{"type":"array","minItems":1,"maxItems":4,"description":"replaces `formula`: each part has its own formula between two x values; an open end is drawn as a ring, a closed end as a dot","items":{"required":["formula"],"properties":{"formula":{"type":"string","maxLength":80},"from":{"type":"number"},"to":{"type":"number"},"from_open":{"type":"boolean"},"to_open":{"type":"boolean"}}}},"domain":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"width":{"type":"number","minimum":2,"maximum":14},"dashed":{"type":"boolean"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<axis_colour>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- curve: curves[].id
+
+Actions:
+- `draw` (targets: curve ids, or none for all): each curve is drawn from left to right by a moving pen, then its short name shows beside it; say the curve's meaning while it is drawn
+- `formula` (targets: curve ids, or none for all): the short name grows into 'name = formula', as the teacher writes the rule
+- `trace` (targets: [curve id, x from, x to]): a point moves along the curve with its two guide lines to the axes and its (x, y) shown; it stays at the end until a clear action
+- `tangent` (targets: [curve id, x]): the tangent line is drawn through that point with its slope written beside it
+- `slide` (targets: [curve id, x from, x to]): the tangent moves along the curve and its slope number changes with it, passing 0 at a top or a bottom; for the lesson that the slope is the derivative
+- `area` (targets: [curve id, x from, x to]): the area between the curve and the x axis grows from the first x to the second, and its value shows as 'Area = 2.25' (a part below the axis counts as negative)
+- `roots` (targets: curve ids, or none for all): a ring appears at each point where the curve crosses y = 0 in the view, with its x written; the view when the beat starts decides what is found
+- `maxima` (targets: curve ids, or none for all): a ring appears at the top of each hill in the view, with its (x, y) written
+- `minima` (targets: curve ids, or none for all): a ring appears at the bottom of each valley in the view, with its (x, y) written
+- `zoom` (targets: [x from, x to]): the view glides to that range, ticks and tags re-placed; drawings made earlier stay and grow with it
+- `reset_view` (targets: none): the view glides back to the data's ranges
+- `show_grid` (targets: none): the grid fades in
+- `hide_grid` (targets: none): the grid fades out
+- `clear` (targets: any of: trace, tangent, area, marks; none for all of them): what an earlier trace, tangent, slide, area, or roots, maxima and minima action put on the plot fades out; the curves stay
+
+```json
+{"template":"function_plot","header":"Function plot","web_data":{"x_label":"x","y_label":"y","x_range":[-2.6,2.6],"y_range":[-4,4],"grid":true,"curves":[{"id":"f","label":"f(x)","formula":"x^3 - 3x"},{"id":"g","label":"g(x)","formula":"2*sin(x)","formula_text":"2 sin x","dashed":true}]},"beats":[{"beat":1,"events":[{"action":"draw","targets":["f"]}]},{"beat":2,"events":[{"action":"formula","targets":["f"]}]},{"beat":3,"events":[{"action":"draw","targets":["g"]}]},{"beat":4,"events":[{"action":"trace","targets":["f",-2.2,0.6]}]},{"beat":5,"events":[{"action":"clear","targets":["trace"]},{"action":"tangent","targets":["f",0.6]}]},{"beat":6,"events":[{"action":"clear","targets":["tangent"]},{"action":"slide","targets":["f",-1.6,1]}]},{"beat":7,"events":[{"action":"clear"},{"action":"roots","targets":["f"]}]},{"beat":8,"events":[{"action":"maxima","targets":["f"]},{"action":"minima","targets":["f"]}]},{"beat":9,"events":[{"action":"clear","targets":["marks"]},{"action":"area","targets":["f",-1.7320508,0]}]},{"beat":10,"events":[{"action":"zoom","targets":[-1.7,0.3]}]},{"beat":11,"events":[{"action":"hide_grid"}]},{"beat":12,"events":[{"action":"reset_view"},{"action":"show_grid"}]}]}
+```
+
+## `funnel`
+
+Use for: a funnel (people dropping out from stage to stage: visitors, sign-ups, buyers; each band as wide as its number against the first (600 of 6,000 is a tenth as wide); dots pouring through, the ones leaving turning red and falling out beside it) or a pyramid (levels stacked with the broadest at the bottom: a test pyramid, a hierarchy of needs, a food pyramid).
+
+`web_data` shape:
+
+```json
+{"required":["shape","levels"],"properties":{"shape":{"enum":["funnel","pyramid"]},"levels":{"type":"array","minItems":2,"maxItems":7,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":20},"value":{"type":"number","minimum":0},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the band's colour, so a stage that means something looks like it (success for the ones who paid, muted for the lost levels); by the level's place when left out"}}}},"value_suffix":{"type":"string","maxLength":10},"show_values":{"type":"boolean","description":"false leaves each level's number out of its text, for a funnel that shows only names and `show_rates`"},"show_rates":{"enum":["none","first","previous"],"description":"a third line under a level's number: its share of the first level (\"30%\") or of the level before (\"30% of the level before\"); needs a number on every level; use `previous` for the conversion from step to step, `first` for the overall share that reaches the end"},"rate_decimals":{"type":"integer","minimum":0,"maximum":1},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the funnel (the names, the numbers, the shares); `large` for a lesson watched on a phone, `small` for long level names"},"look":{"description":"how the shape and the pour are drawn; leave it out unless the lesson needs it: `shape_place` centre and `shape_width` wide for short names, `names_place` inside when the bands are wide, a small `band_gap` for a pyramid that must read as one shape, `show_leaving` false so the pour shows only the drop in width; the dot settings are used by the `pour` action, which needs a number on every level","properties":{"shape_width":{"enum":["narrow","normal","wide"]},"shape_place":{"enum":["left","centre"],"description":"left (the default) stands the shape a little left of a wide frame's middle, which leaves room on the right for the names of narrow levels; centre puts it in the middle; a tall frame always puts it in the middle"},"names_place":{"enum":["auto","inside","beside"]},"band_gap":{"type":"number","minimum":0,"maximum":40},"outline_width":{"type":"number","minimum":0,"maximum":12},"dim_strength":{"type":"number","minimum":0.1,"maximum":0.8},"dot_count":{"type":"integer","minimum":10,"maximum":120},"dot_size":{"type":"number","minimum":6,"maximum":20},"dot_colour":{"type":"string","pattern":"^(text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"leaving_colour":{"type":"string","pattern":"^(text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"show_leaving":{"type":"boolean"}}}}}
+```
+
+Ids:
+- level: levels[].id
+
+Actions:
+- `show` (targets: level ids, or none for every level (a funnel from the top, a pyramid from the bottom)): the named levels appear in order; a level not shown yet stays hidden, so show each level in the beat that names it
+- `highlight` (targets: level ids): outlines the named levels and dims the other shown ones, their names kept readable
+- `pour` (targets: none): funnel whose every level has a value: dots pour in at the top, and at each level the share that does not go on turns red and falls out beside the funnel
+
+```json
+{"template":"funnel","header":"Funnel","web_data":{"shape":"funnel","levels":[{"id":"visit","name":"Visited","value":1000},{"id":"cart","name":"Added to cart","value":300},{"id":"paid","name":"Paid","value":90}],"value_suffix":" people"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"pour"}]},{"beat":3,"events":[{"action":"highlight","targets":["cart"]}]}]}
+```
+
+## `gantt`
+
+Use for: a schedule (Gantt chart): tasks as bars over days or weeks, arrows from a task to the ones that wait on it, the critical path lit, a today line, how much of a task is done.
+
+`web_data` shape:
+
+```json
+{"required":["span","tasks"],"properties":{"span":{"type":"integer","minimum":3,"maximum":60},"unit":{"type":"string","maxLength":8},"tasks":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","name","start","length"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":18},"start":{"type":"number","minimum":0},"length":{"type":"number","exclusiveMinimum":0},"after":{"type":"array","items":{"type":"string"}}}}}}}
+```
+
+Ids:
+- task: tasks[].id
+
+Actions:
+- `show` (targets: none): the task names and the day scale appear Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the names, 0.12 s without it).
+- `grow` (targets: task ids, or none for every task): each bar grows from its first day, in order, with the arrows into it; the day scale comes in with the first growth when no `show` brought it Event settings, optional: `seconds` (how long it takes, 0.6 s without it), `step` (gap between the bars, 0.4 s without it).
+- `highlight` (targets: task ids): lights the named bars and dims the others. A critical path is every task of the longest chain, start to finish: name each of them (`["plan", "build", "ship"]`), never only its longest bar, which would tell the viewer that one task is the path Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `today` (targets: [day]): the today line appears at that day, or moves to it Event settings, optional: `seconds` (how long it takes, 1 s without it).
+- `progress` (targets: [task id, share from 0 to 1]): that share of the bar darkens: done Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+- `delay` (targets: [task id, days]): the task runs that many days longer and every task waiting on it, directly or through others, slides later by as much, with its arrows: one late task on the critical path moving the launch. Leave room for it in `span` Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+
+```json
+{"template":"gantt","header":"Gantt","web_data":{"span":10,"unit":"day","tasks":[{"id":"plan","name":"Plan","start":0,"length":2},{"id":"build","name":"Build","start":2,"length":5,"after":["plan"]},{"id":"ship","name":"Ship","start":7,"length":1,"after":["build"]}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"grow"}]},{"beat":3,"events":[{"action":"today","targets":[4]},{"action":"progress","targets":["build",0.4]}]},{"beat":4,"events":[{"action":"delay","targets":["build",1]}]}]}
+```
+
+## `gauge`
+
+Use for: a level on a meter: a dial whose needle moves through coloured zones (load, speed, a score), or progress bars that fill; a dial can be a speedometer (half circle), write its scale, and read 4.7 of 10 with a decimal; bars can each have a colour and a scale of their own and show their share in percent.
+
+`web_data` shape:
+
+```json
+{"required":["kind"],"properties":{"kind":{"enum":["dial","bars"]},"min":{"type":"number"},"max":{"type":"number"},"unit":{"type":"string","maxLength":4},"caption":{"type":"string","maxLength":24},"decimals":{"type":"integer","minimum":0,"maximum":3,"description":"how many decimals every number of the meter has (the dial's reading and scale, the bars' numbers); 0 (the default) writes whole numbers; use 1 for a score such as 4.7 of 10, so the reading does not round to 5"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the meter (the reading, the caption, the scale, the bar names and numbers); `large` for a lesson watched on a phone, `small` for long bar names"},"zones":{"type":"array","maxItems":4,"items":{"required":["to","style"],"properties":{"to":{"type":"number"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}}}},"look":{"description":"how the dial is drawn; leave it out unless the lesson needs it: `show_scale` true so a viewer reads what the needle's place means before the number counts up, `sweep` half for a speedometer, a thinner `arc_width` for a quiet gauge, `show_value` false when the voice says the number","properties":{"show_scale":{"type":"boolean","description":"true writes the lowest and the highest value (with the unit) at the two ends of the arc, and a number at each mark when `show_ticks` is on"},"show_ticks":{"enum":["none","few","many"],"description":"small lines across the arc at equal steps: few (4 steps) or many (10 steps)"},"sweep":{"enum":["three_quarters","half","full"]},"arc_width":{"type":"number","minimum":20,"maximum":90},"needle_style":{"type":"string","pattern":"^(text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"show_value":{"type":"boolean"},"show_caption":{"type":"boolean"}}},"bars":{"type":"array","maxItems":4,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the bar's fill colour, so bars that mean different things look different (danger for a disk that is nearly full, success for a healthy one); the main colour when left out"},"max":{"type":"number","description":"the value that fills this bar completely; the meter's `max` when left out, so a bar in gigabytes and a bar in percent can share one gauge"}}}},"bar_look":{"description":"how the bars are drawn; leave it out unless the lesson needs it: `show_as` percent when the values are in a unit but the lesson is about how full each bar is","properties":{"bar_thickness":{"enum":["thin","normal","thick"]},"bar_ends":{"enum":["round","square"]},"highlight_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"show_as":{"enum":["value","percent","both"]}}}},"allOf":[{"if":{"properties":{"kind":{"const":"bars"}},"additionalProperties":true},"then":{"required":["bars"],"properties":{"bars":{"minItems":1}},"additionalProperties":true}}]}
+```
+
+Ids:
+- bar: bars[].id
+
+Actions:
+- `show` (targets: bar ids, or none (the dial)): the dial or the bars appear, empty, at the minimum
+- `set` (targets: [value] on a dial, [bar id, value] on bars): the needle or the bar moves to the value, its number counting along
+- `highlight` (targets: bar ids): the named bars fill in the accent colour
+
+```json
+{"template":"gauge","header":"Gauge","web_data":{"kind":"dial","min":0,"max":100,"unit":"%","caption":"CPU load","zones":[{"to":60,"style":"success"},{"to":85,"style":"warning"},{"to":100,"style":"danger"}]},"beats":[{"beat":1,"events":[{"action":"show"},{"action":"set","targets":[35]}]},{"beat":2,"events":[{"action":"set","targets":[92]}]}]}
+```
+
+## `geometry`
+
+Use for: a maths teacher's construction on a plane: named points, segments, rays, lines, circles, arcs, angles that read their own degrees, triangles and polygons, squares on the sides, equal-length ticks, parallel marks, a perpendicular, bisectors, a midpoint, and a value written beside a part ('5 cm', 'α = 50°'); each part is drawn as with a ruler or a compass, then labelled, measured, shaded, moved (a point slides and every part tied to it follows, its angles and lengths changing live) or cleared. Choose it for triangles, the angle sum, Pythagoras, the circle (radius, chord, inscribed angle), midpoints and bisectors: a figure with measures or a point that moves. Choose `chalkboard` instead for handwriting: formulas, matrices, a word table or a worked line of text; choose `function_plot` for the graph of a function on axes and `number_line` for numbers on a line.
+
+`web_data` shape:
+
+```json
+{"required":["points"],"properties":{"points":{"type":"array","minItems":1,"maxItems":16,"description":"the figure's named points. A free point (`at`) can `move`, a point on a circle (`polar`) can `orbit`, a `midpoint` and a `foot` follow other points","items":{"required":["id"],"properties":{"id":{"type":"string","maxLength":4},"label":{"type":"string","maxLength":6},"name":{"type":"boolean"},"label_dir":{"type":"number"},"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}],"description":"x then y, y pointing up; give the real lengths of the lesson"},"polar":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"type":"string"},{"type":"number"},{"type":"number"}],"description":"[centre point id, radius, angle in degrees from the right, anticlockwise]"},"midpoint":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"},"prefixItems":[{"type":"string"},{"type":"string"}]},"foot":{"required":["from","onto"],"properties":{"from":{"type":"string"},"onto":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"},"prefixItems":[{"type":"string"},{"type":"string"}]}}}}}},"parts":{"type":"array","maxItems":24,"description":"the lines, circles, angles and marks of the figure, built on the points and drawn by a `draw` action; list squares and triangles before the lines that bound them","items":{"required":["id","kind"],"properties":{"id":{"type":"string"},"kind":{"enum":["segment","ray","line","circle","arc","angle","polygon","square","perpendicular","bisector","perp_bisector","equal","parallel"],"description":"segment, ray, line: `from` a point `to` another; circle: `centre` and `radius` (or `through`); arc: round `centre` from one point to another; angle: corner `at`, a point on each side; polygon: corner `points`; square: `on` a segment; perpendicular: `from` a point `onto` a line; bisector: halves the angle `at` a corner; perp_bisector: on a segment's middle; equal, parallel: mark segments `of` the figure"},"text":{"type":"string","maxLength":16},"style":{"type":"string","pattern":"<style>","description":"a look colour or `#rrggbb`; leave it out to take the kind's colour, and give one only to tell parts apart (the three squares of Pythagoras)"},"dash":{"type":"boolean"},"width":{"type":"number","minimum":2,"maximum":16},"from":{"type":"string","description":"where it starts; angle, arc, bisector: a point on one side; perpendicular: the point it drops from"},"to":{"type":"string","description":"where it ends or a point it passes through; angle, bisector: a point on the other side"},"centre":{"type":"string"},"radius":{"type":"number","exclusiveMinimum":0},"through":{"type":"string"},"at":{"type":"string"},"right":{"type":"boolean"},"arcs":{"type":"integer","minimum":1,"maximum":3},"points":{"type":"array","minItems":3,"maxItems":8,"items":{"type":"string"}},"on":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"},"prefixItems":[{"type":"string"},{"type":"string"}]},"away_from":{"type":"string"},"side":{"enum":["left","right"]},"onto":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string"},"prefixItems":[{"type":"string"},{"type":"string"}]},"foot":{"type":"string","maxLength":4},"meets":{"type":"string","maxLength":4},"midpoint":{"type":"string","maxLength":4},"length":{"type":"number","exclusiveMinimum":0},"marks":{"type":"boolean"},"of":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string"}},"count":{"type":"integer","minimum":1,"maximum":3}}}},"unit":{"enum":["none","cm","m","mm","km"],"description":"the unit written after every length and (squared) after every area; `cm` for a school drawing, `none` for pure numbers or Pythagoras with plain squares"},"decimals":{"type":"integer","minimum":0,"maximum":3,"description":"how many decimals a length or an area shows; leave it out for one decimal at most"},"angle_decimals":{"type":"integer","minimum":0,"maximum":2,"description":"how many decimals an angle shows; leave it out for whole degrees"},"view":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"},{"type":"number"}],"description":"x from, x to, y from, y to in the drawing's units; the figure is fixed in that window for the whole scene"},"camera":{"enum":["grow","fixed"],"description":"`grow` (the default) fits the picture to what is on screen and makes room as parts and moved points arrive; `fixed` fits the finished figure from the first frame"},"grid":{"type":"boolean","description":"true for Pythagoras and any lesson that counts squares or reads coordinates"},"grid_step":{"type":"number","exclusiveMinimum":0},"text_size":{"enum":["small","normal","large"],"description":"the size of every name, value and line of words in the figure"},"look":{"description":"how the figure is drawn; leave it out unless the lesson needs it (`show_point_names` false for an exercise where the viewer finds the names, `show_measures` false to keep the numbers for a later beat)","properties":{"line_width":{"type":"number","minimum":2,"maximum":14},"point_size":{"type":"number","minimum":4,"maximum":24},"shade_strength":{"type":"number","minimum":5,"maximum":80},"show_point_names":{"type":"boolean"},"show_labels":{"type":"boolean"},"show_measures":{"type":"boolean"},"line_colour":{"type":"string","pattern":"<style>"},"arc_colour":{"type":"string","pattern":"<style>"},"angle_colour":{"type":"string","pattern":"<style>"},"guide_colour":{"type":"string","pattern":"<style>"},"point_colour":{"type":"string","pattern":"^(accent|text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"highlight_colour":{"type":"string","pattern":"<style>"},"grid_colour":{"type":"string","pattern":"^(text|primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"note_colour":{"type":"string","pattern":"^(accent|text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<style>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- point: points[].id
+- foot: parts[].foot
+- meets: parts[].meets
+- midpoint: parts[].midpoint
+- part: parts[].id
+
+Actions:
+- `place` (targets: point ids, or none for every point the scene lists): each point pops in with a ring and its name; a point also appears by itself when a Draw reaches it. Place the points the sentence names, then draw
+- `draw` (targets: part ids, or none for all, drawn one after another): each part is drawn by a pen as with a ruler or a compass: a line grows from its first point, a circle is swept by a compass arm, an arc or angle sweeps round, a polygon or square goes edge by edge, a perpendicular drops to its right-angle square, ticks and marks pop on their segments. Draw the sides first, then the angles and helper lines the voice names
+- `label` (targets: part ids (each needs `text`)): the part's `text` is written beside it, where it touches no line and no other word (a name such as a, b, c, α or ∠APB)
+- `measure` (targets: part ids: segment, angle, arc, polygon, square, perpendicular, bisector): what the part is worth now is written beside it: a length (5 cm), an angle's degrees (60°), an area (25), a bisector's half angle; with the part's `text` too it reads `a = 3 cm`; it follows the figure while a point moves
+- `highlight` (targets: part or point ids): the part turns thick and takes the highlight colour; a point gets a ring Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `unhighlight` (targets: part or point ids, or none for everything highlighted): what was highlighted goes back to normal
+- `move` (targets: [point id, x, y]): the point glides there; every part tied to it follows, angles, lengths and equations changing as they go. Use it to show that a sum or a ratio does not depend on the figure
+- `orbit` (targets: [point id, degrees]): the point slides along its circle to that angle; the parts tied to it follow. Use it for the inscribed angle, which stays the same wherever the point goes
+- `shade` (targets: part ids: polygon, square, circle, angle, arc): the inside fades in as a tinted fill Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
+- `equation` (targets: [word, word, ...] the words and signs of one line in order; a word that names a part is written as what the part measures): one line is written under the figure: ['angA','+','angB','+','angC','='] writes 50° + 60° + 70° = 180° and ['sqa','+','sqb','=','sqc'] writes 9 + 16 = 25; part ids become what they measure (live), other words are written as they are; angles are rounded so the sum always adds up Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+- `caption` (targets: [text]): a sentence appears under the figure; it replaces the earlier caption or equation Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+- `clear` (targets: part or point ids, or none for every part and the line under the figure): those fade out; points stay unless named; a cleared part can be drawn again
+- `show_grid` (targets: none): graph paper fades in
+- `hide_grid` (targets: none): graph paper fades out
+
+```json
+{"template":"geometry","header":"Geometry","web_data":{"points":[{"id":"A","at":[0,0]},{"id":"B","at":[8,0]},{"id":"C","at":[4.7392,5.6479]}],"parts":[{"id":"tri","kind":"polygon","points":["A","B","C"]},{"id":"angA","kind":"angle","at":"A","from":"B","to":"C","text":"α"},{"id":"angB","kind":"angle","at":"B","from":"C","to":"A","text":"β"},{"id":"angC","kind":"angle","at":"C","from":"A","to":"B","text":"γ"}]},"beats":[{"beat":1,"events":[{"action":"place","targets":["A","B","C"]}]},{"beat":2,"events":[{"action":"draw","targets":["tri"]},{"action":"shade","targets":["tri"]}]},{"beat":3,"events":[{"action":"draw","targets":["angA","angB","angC"]}]},{"beat":4,"events":[{"action":"label","targets":["angA","angB","angC"]},{"action":"measure","targets":["angA","angB","angC"]}]},{"beat":5,"events":[{"action":"equation","targets":["angA","+","angB","+","angC","="]}]},{"beat":6,"events":[{"action":"highlight","targets":["angC"]},{"action":"move","targets":["C",6.6108,7.8785]}]},{"beat":7,"events":[{"action":"unhighlight","targets":["angC"]},{"action":"caption","targets":["The three angles always add up to **180°**"]}]}]}
+```
+
+## `git_history`
+
+Use for: a git history: commits on one or more branches, a branch made before its first commit, a branch splitting off and being merged back, a fast-forward that only moves a branch's name, a merge stopped by a conflict and the commit that resolves it, where HEAD points, which commit holds a fix or a release.
+
+`web_data` shape:
+
+```json
+{"required":["branches","commits"],"properties":{"branches":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","maxLength":14}},"commits":{"type":"array","minItems":1,"maxItems":8,"description":"in the order they were made, left to right; a merge that only fast-forwards is no commit (use the event `fast_forward`), and a merge stopped by a conflict has no commit until it is resolved","items":{"required":["id","branch","message"],"properties":{"id":{"type":"string"},"branch":{"type":"string"},"message":{"type":"string","minLength":1,"maxLength":24},"parents":{"type":"array","maxItems":2,"items":{"type":"string"}}}}}}}
+```
+
+Ids:
+- commit: commits[].id
+- branch: branches[]
+
+Actions:
+- `show` (targets: commit ids, or none for all): the commits appear in order, each with its line to its parents; a branch whose name tag is shown moves it to its new commit Event settings, optional: `seconds` (how long it takes, 0.7 s without it), `step` (gap between the commits, 0.4 s without it).
+- `head` (targets: one commit id): the HEAD label moves to this commit Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
+- `highlight` (targets: commit ids): lights the named commits; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `done` (targets: commit ids): turns the named commits green for good (a release, the fix) Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `branch` (targets: a branch id, then the commit id it starts from): the branch exists before its first commit: its name appears as a tag on the commit it starts from, and at the left of its lane Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `fast_forward` (targets: a branch id, then a later commit id): the branch's name tag slides forward to that commit and no commit is drawn: a merge with nothing new on the branch merged into Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
+- `conflict` (targets: two commit ids: the tip merged into, then the tip merged): the merge stops: both commits are ringed red and a red "conflict" mark stands in the column after the later one, where the merge commit would go, joined to both by dashed lines; the next commit shown in that column (the merge that resolves it, with both as parents) replaces the mark Event settings, optional: `seconds` (how long it takes, 0.75 s without it).
+
+```json
+{"template":"git_history","header":"Git history","web_data":{"branches":["main","search","tidy-up"],"commits":[{"id":"c1","branch":"main","message":"first page"},{"id":"c2","branch":"search","message":"add search box","parents":["c1"]},{"id":"c3","branch":"tidy-up","message":"rename menu","parents":["c2"]},{"id":"c4","branch":"search","message":"rename menu again"},{"id":"c5","branch":"search","message":"keep both names","parents":["c4","c3"]}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["c1"]},{"action":"branch","targets":["main","c1"]},{"action":"branch","targets":["search","c1"]},{"action":"head","targets":["c1"]}]},{"beat":2,"events":[{"action":"show","targets":["c2"]},{"action":"fast_forward","targets":["main","c2"]}]},{"beat":3,"events":[{"action":"show","targets":["c3","c4"]},{"action":"conflict","targets":["c4","c3"]}]},{"beat":4,"events":[{"action":"show","targets":["c5"]},{"action":"head","targets":["c5"]}]}]}
+```
+
+## `globe`
+
+Use for: the earth from space: the globe turns to a place, arcs fly between cities.
+
+`web_data` shape:
+
+```json
+{"required":["places"],"properties":{"start_lon":{"type":"number","minimum":-180,"maximum":180},"start_lat":{"type":"number","minimum":-60,"maximum":60},"places":{"type":"array","minItems":1,"maxItems":6,"items":{"required":["id","label","lon","lat"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":18},"lon":{"type":"number","minimum":-180,"maximum":180},"lat":{"type":"number","minimum":-90,"maximum":90}}}},"arcs":{"type":"array","maxItems":4,"items":{"required":["id","from","to"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"}}}}}}
+```
+
+Ids:
+- place: places[].id
+- arc: arcs[].id
+
+Actions:
+- `turn` (targets: one place id): the globe turns to face that place over the beat Event settings, optional: `seconds` (how long it takes, 2.5 s without it).
+- `mark` (targets: place ids): pins appear (a pin on the far side shows when it turns into view) Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the pins, 0.25 s without it).
+- `arc` (targets: one arc id): an arc rises from one place and lands on the other, a dot riding it Event settings, optional: `seconds` (how long it takes, 2.2 s without it).
+
+```json
+{"template":"globe","header":"Globe","web_data":{"start_lon":10,"start_lat":40,"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"tyo","label":"Tokyo","lon":139.69,"lat":35.69}],"arcs":[{"id":"flight","from":"fra","to":"tyo"}]},"beats":[{"beat":1,"events":[{"action":"mark","targets":["fra","tyo"]}]},{"beat":2,"events":[{"action":"turn","targets":["tyo"]},{"action":"arc","targets":["flight"]}]}]}
+```
+
+## `graph_walk`
+
+Use for: walking a graph as breadth-first or depth-first search does: the node visited now, the nodes already visited, and the queue or stack of nodes waiting their turn beside the graph.
+
+`web_data` shape:
+
+```json
+{"required":["nodes","edges"],"properties":{"direction":{"enum":["down","right"]},"frontier":{"enum":["queue","stack"]},"directed":{"type":"boolean","description":"false draws plain lines with no arrow heads, for an undirected graph (friends, roads); true for a directed one (links, dependencies)"},"frontier_title":{"type":"string","maxLength":14,"description":"the name written over the waiting list instead of Queue or Stack: To do, Frontier, Warteschlange; leave it out for the usual word"},"show_frontier_hint":{"type":"boolean","description":"false leaves out the line 'next out: top, new in: bottom'; for a quiet panel or when the voice says it"},"current_colour":{"type":"string","pattern":"<current_colour>"},"visited_colour":{"type":"string","pattern":"<current_colour>","description":"the three colours of the walk: now, visited and found; change them so the walk reads at once (a quiet grey for visited, green for found) or to the colours of the lesson"},"found_colour":{"type":"string","pattern":"<current_colour>"},"walk_speed":{"type":"number","minimum":0.5,"maximum":3,"description":"how fast the dot travels and the graph is drawn: below 1 for a slow lesson, above 1 for a long graph in a short beat"},"text_size":{"enum":["small","normal","large"],"description":"the size of the words in the nodes, on the lines and in the waiting list; `large` for a phone, `small` for long node names"},"nodes":{"type":"array","minItems":2,"maxItems":12,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":12},"shape":{"enum":["pill","box","diamond","slanted"],"description":"the node's shape: pill (the default), box, diamond for a decision, slanted for an input or output; give the start and the goal their own shape so they are found at once"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the node's outline colour; mark the start and the goal, or the groups of a graph, by colour"}}}},"edges":{"type":"array","maxItems":20,"items":{"required":["from","to"],"properties":{"from":{"type":"string"},"to":{"type":"string"},"label":{"type":"string","maxLength":8,"description":"a weight or a name written on the line: the distances of a shortest-path lesson, the cost of a road"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<current_colour>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- node: nodes[].id
+- edge: edges[].from->to
+
+Actions:
+- `show` (targets: node and edge ids, or none for the whole graph): draws the named parts in order Event settings, optional: `seconds` (how long it takes, 0.8 s without it), `step` (gap between the parts, 0.35 s without it).
+- `visit` (targets: one node id): the walk is now at this node (lit); the node before is marked visited
+- `explore` (targets: one edge id): a dot travels along the edge Event settings, optional: `seconds` (how long it takes, 1 s without it).
+- `frontier` (targets: node ids, the next one out first): the queue or stack panel changes to this list Event settings, optional: `seconds` (how long it takes, 0.45 s without it), `step` (gap between the cards, 0.08 s without it).
+- `done` (targets: node ids): turns the named nodes green for good (the goal found)
+
+```json
+{"template":"graph_walk","header":"Graph walk","web_data":{"frontier":"queue","nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}],"edges":[{"from":"a","to":"b"},{"from":"a","to":"c"}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"visit","targets":["a"]},{"action":"frontier","targets":["b","c"]}]},{"beat":3,"events":[{"action":"explore","targets":["a->b"]}]}]}
+```
+
+## `hash_table`
+
+Use for: how a hash table stores and finds keys: a hash function sends a key to a bucket (an arrow shows which), keys in one bucket form a chain (a collision), a lookup reads the chain to its key or to its end (a missing key), and a full table grows (a resize moves the keys); a scene that goes on from the last one starts with its keys already in place (`start_shown`); `hash_name` renames the function's box for a video in another language, and `look` sets the colours of a found and a missing key and the arrows and turns the bucket numbers, the chain links and the rule on or off.
+
+`web_data` shape:
+
+```json
+{"required":["buckets"],"properties":{"buckets":{"type":"integer","minimum":2,"maximum":8},"entries":{"type":"array","maxItems":12,"items":{"type":"array","prefixItems":[{"type":["string","number"]},{"type":"integer","minimum":0}],"minItems":2,"maxItems":2}},"hash_rule":{"type":"string","maxLength":24},"start_shown":{"type":"boolean","description":"true: the hash function, the buckets and `entries` are on screen from the first frame, as the last scene left them; no `show` needed"},"missing_label":{"type":"string","maxLength":16,"description":"the words beside a key a lookup does not find, in the video's language (\"not found\")"},"hash_name":{"type":"string","maxLength":16,"description":"the name written on the hash function's box, \"hash(key)\" when left out; change it for a video in another language or for the function the lesson is about (\"MD5\")"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the table (the boxes grow with them); `large` for a lesson watched on a phone, `small` for long keys"},"look":{"description":"how the table is drawn; leave it out unless the lesson needs it: `show_bucket_numbers` false when the lesson is about chaining and not indexes, `show_rule` false when the lesson talks about hashing in general, a `missing_colour` and a `found_colour` that suit the look","properties":{"found_colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour a key turns when a lookup finds it; green when left out"},"missing_colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the mark a lookup of a missing key leaves, and of a key that is removed; red when left out"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of a lit bucket, of the hash function's box and of the arrow it sends to a bucket; the look's highlight colour when left out"},"arrow_width":{"enum":["thin","normal","thick"],"description":"the width of the arrow from the hash function to a bucket (thin 3 px, normal 5 px, thick 8 px) and of the links in a chain (2, 3 and 5 px); thick for a lesson watched on a phone"},"show_bucket_numbers":{"type":"boolean","description":"false draws the buckets as empty boxes, with no number in them"},"show_chain_links":{"type":"boolean","description":"false leaves out the arrows from a bucket to its first key and from key to key"},"show_rule":{"type":"boolean","description":"false hides the grey line under the hash function's name (the rule that picks the bucket, `hash_rule`)"}}},"resize":{"required":["buckets","entries"],"description":"the table after the `resize` action: more buckets (at most 8) and every key's bucket in it","properties":{"buckets":{"type":"integer","minimum":3,"maximum":8},"entries":{"type":"array","maxItems":12,"items":{"type":"array","prefixItems":[{"type":["string","number"]},{"type":"integer","minimum":0}],"minItems":2,"maxItems":2}},"hash_rule":{"type":"string","maxLength":24}}}}}
+```
+
+Ids:
+- key: a key's text, as given in entries or a put
+- bucket: bucket numbers 0 to buckets - 1
+
+Actions:
+- `show` (targets: none): the hash function and the buckets appear, then the starting entries
+- `put` (targets: [key, bucket]): the key goes through the hash function, an arrow points at the bucket it picks, and the key joins the end of that bucket's chain
+- `get` (targets: [key] for a key in the table; [key, bucket] for a key not in it): the hash function's arrow points at the bucket and the chain is read entry by entry: until the key, which turns green, or to the chain's end, where a red cross with the key and `missing_label` shows until the next step
+- `remove` (targets: [key]): the key leaves its chain and the keys after it move up
+- `highlight` (targets: bucket numbers): lights every named bucket; the ones lit before go back; a later put or get keeps a lit bucket lit
+- `resize` (targets: none): the table grows to `resize.buckets` buckets: the rows spread, the new buckets appear, the rule changes to `resize.hash_rule`, and every key moves to its bucket in `resize.entries`
+
+```json
+{"template":"hash_table","header":"Hash table","web_data":{"buckets":4,"entries":[["cat",3],["dog",3]],"hash_rule":"len(key) % 4","start_shown":true,"missing_label":"not found","resize":{"buckets":8,"entries":[["cat",3],["dog",3],["owl",3],["eagle",5]],"hash_rule":"len(key) % 8"}},"beats":[{"beat":1,"events":[{"action":"put","targets":["owl",3]}]},{"beat":2,"events":[{"action":"get","targets":["dog"]},{"action":"get","targets":["eagle",1]}]},{"beat":3,"events":[{"action":"put","targets":["eagle",1]}]},{"beat":4,"events":[{"action":"resize"}]}]}
+```
+
+## `heat_map`
+
+Use for: a grid coloured by value (a heat map): busy hours by weekday, errors by service and day, temperature by month and city; a row, a column or one cell framed; the colours (blue to red for a temperature), the ends of the scale (0 to 100) and the legend can be set.
+
+`web_data` shape:
+
+```json
+{"required":["rows","columns","values"],"properties":{"rows":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"string","minLength":1,"maxLength":14}},"columns":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"string","minLength":1,"maxLength":8}},"values":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"unit":{"type":"string","maxLength":4},"low":{"type":"string","maxLength":14},"high":{"type":"string","maxLength":14},"show_values":{"type":"boolean","description":"left out or true: each cell shows its number, unless the cell is too small to hold it (under 70 px wide or 40 px high); false: no numbers"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the grid (the names of the rows and columns, the numbers in the cells, the ends of the legend); `large` for a lesson watched on a phone, `small` for long names"},"look":{"description":"how the grid is coloured and drawn; leave it out unless the lesson needs it: `low_colour` blue, `middle_colour` white (or panel colour) and `high_colour` danger for a temperature that is cold, mild and hot; `scale_from` 0 and `scale_to` 100 for percentages, so two heat maps of one video colour 50 the same way; `show_legend` false when the voice explains the colours","properties":{"low_colour":{"type":"string","pattern":"<low_colour>"},"middle_colour":{"type":"string","pattern":"<low_colour>"},"high_colour":{"type":"string","pattern":"<low_colour>"},"middle_value":{"type":"number","description":"the number that is coloured with `middle_colour`; only read when `middle_colour` is set; the middle of the scale when left out"},"scale_from":{"type":"number","description":"the number that gets the lowest colour and is written at the legend's lower end; the grid's smallest number when left out; set it (with `scale_to`) when two heat maps must be coloured by one scale"},"scale_to":{"type":"number","description":"the number that gets the highest colour and is written at the legend's upper end; the grid's largest number when left out"},"show_legend":{"type":"boolean","description":"false leaves out the bar and its two ends, and the grid takes the room"},"cell_gap":{"type":"number","minimum":0,"maximum":20},"cell_corners":{"enum":["round","square"]},"cell_border":{"type":"boolean"},"decimals":{"type":"integer","minimum":0,"maximum":3,"description":"how many decimals every number in the cells has, so 0.5 and 12.25 are written alike; each number keeps its own decimals (at most two) when left out"},"frame_colour":{"type":"string","pattern":"<low_colour>"},"frame_width":{"type":"number","minimum":2,"maximum":12},"show_row_names":{"type":"boolean","description":"false leaves out the row names left of the grid (a highlight can still name a row)"},"show_column_names":{"type":"boolean","description":"false leaves out the column names above the grid (a highlight can still name a column)"}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<low_colour>`: `"^(panel|text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- row: rows[]
+- column: columns[]
+
+Actions:
+- `show` (targets: none): the labels appear and the cells colour in, row by row
+- `sweep` (targets: none): the labels appear and the cells colour in, column by column (in place of show)
+- `highlight` (targets: row labels, column labels, or "row|column" for one cell): a frame goes round each; the frames before go
+
+```json
+{"template":"heat_map","header":"Heat map","web_data":{"rows":["North","South"],"columns":["Jan","Jul"],"values":[[2,18],[9,27]],"unit":"°"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"highlight","targets":["South|Jul"]}]}]}
+```
+
+## `hosts`
+
+Use for: the video's two hosts, Ada (the host: short, a black bun with a yellow pencil through it, a blue top) and Milo (the curious learner: tall, copper curls, big round glasses, a mustard T-shirt), talking to each other and to the viewer in a dark studio with glowing rings; each beat's speaker moves the mouth with the real voice, and a host can raise a hand and open a glowing hologram that shows the point: a rocket launching, a booster landing, refuelling in orbit, the planets lining up, a ship on its way to Mars, a landing on Mars, Earth or Mars turning. Choose it when the request asks for hosts, presenters or a dialogue that explains, and the script gives the beats to the characters `ada` and `milo`; never for a scene of numbers, a diagram or a process the hologram shows do not cover.
+
+`web_data` shape:
+
+```json
+{"required":["cast"],"properties":{"cast":{"type":"array","minItems":1,"maxItems":2,"uniqueItems":true,"items":{"enum":["ada","milo"]},"description":"who stands in the studio, left to right; both face each other a little and the camera"},"steps":{"type":"array","maxItems":60,"description":"what a host does from a moment of a beat on: a feeling on the face, a body move, where the eyes look, a head move; each holds until the host's next step changes it. A host with no step looks at the other host, neutral, standing calmly; the speaker of a beat talks with the move `talk` unless a step gives it another move","items":{"required":["beat","who"],"properties":{"beat":{"type":"integer","minimum":1},"who":{"enum":["ada","milo"]},"start":{"type":"number","minimum":0,"maximum":1,"description":"how far into the beat the step starts, 0 when left out"},"feeling":{"enum":["neutral","happy","sad","surprised","thinking","doubtful","angry"],"description":"the face; follow the beat's mood: calm is neutral, a question or a doubt is thinking or doubtful"},"move":{"enum":["idle","listen","talk","nod-yes","shake-no","fold-arms","wave","point","call-out"],"description":"the body: listen is a relaxed stand, fold-arms a sceptical one, nod-yes a nod with a thumbs-up"},"look":{"enum":["camera","ada","milo"],"description":"where the eyes and head turn: the viewer or the other host"},"head":{"enum":["nod","shake","tilt"],"description":"a head move for the rest of this beat"}}}},"shots":{"type":"array","maxItems":20,"description":"the camera: from each shot's beat on it frames the shot's size; a two-shot of both when left out","items":{"required":["beat","size"],"properties":{"beat":{"type":"integer","minimum":1},"start":{"type":"number","minimum":0,"maximum":1},"size":{"enum":["two-shot","medium","close"],"description":"two-shot: both hosts from the waist up, a hologram between them; medium: one host from the waist up with the hologram in their hand; close: one host's head and shoulders"},"on":{"enum":["ada","milo"],"description":"whom a medium or close shot frames"}}}}}}
+```
+
+Ids:
+- host: cast[]
+
+Actions:
+- `show` (targets: none): the studio's lights come up: the rings and the floating lights glow in behind the hosts; give it in beat 1 Event settings, optional: `seconds` (how long it takes, 0.9 s without it).
+- `hologram` (targets: one show of the list below): the host named in `from` raises a hand and a glowing hologram opens above it, playing the show until the next hologram event; `text` (up to 32 characters, optional) is a label under it. Shows: rocket_launch (a steel rocket on its booster lifts off and climbs), booster_return (the booster comes back and lands by its tower), orbit_refuel (a ship circles Earth, a tanker docks with it and fuel flows across), transfer_window (the Sun and the orbits of Earth and Mars; the planets move until they line up and the path between them lights up), trip (a ship travels the curved path from Earth's orbit to Mars), mars_landing (a ship comes down tail first and lands on Mars), earth, mars, rocket (each turning) Event settings, optional: `seconds` (how long it takes, 0.45 s without it).
+- `hologram_move` (targets: none): the open hologram floats to `to`: the other host's hand (`ada` or `milo`) or `middle`, between the two hosts and larger Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
+- `hologram_off` (targets: none): the hologram folds into the hand and the hand comes down Event settings, optional: `seconds` (how long it takes, 0.35 s without it).
+
+```json
+{"template":"hosts","header":"Hosts","web_data":{"cast":["ada","milo"],"steps":[{"beat":1,"who":"milo","feeling":"thinking","look":"ada"},{"beat":1,"who":"ada","feeling":"happy","look":"milo"},{"beat":2,"who":"ada","look":"camera"},{"beat":2,"who":"milo","feeling":"surprised","start":0.5},{"beat":3,"who":"milo","feeling":"happy","move":"nod-yes","head":"nod"}],"shots":[{"beat":1,"size":"two-shot"},{"beat":2,"size":"medium","on":"ada"},{"beat":3,"size":"two-shot"}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"hologram","targets":["rocket_launch"],"from":"ada","text":"Starship"}]},{"beat":3,"events":[{"action":"hologram_move","to":"middle"},{"action":"hologram_off","at":0.8}]}]}
+```
+
+## `isometric`
+
+Use for: a system in 3D: laptops, phones, routers, servers, databases and clouds on tiles, joined by links, a packet travelling, a device under attack; a person is never drawn here, their device stands for them ("Your laptop").
+
+`web_data` shape:
+
+```json
+{"required":["tiles"],"properties":{"tiles":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","label","object"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16},"object":{"enum":["laptop","phone","router","server","database","cloud"]},"column":{"type":"integer","minimum":0,"maximum":5,"description":"leave the column and the row empty and the tile stands in a line with the others"},"row":{"type":"integer","minimum":0,"maximum":3,"description":"leave the column and the row empty and the tile stands in a line with the others"}}}},"links":{"type":"array","maxItems":10,"items":{"required":["from","to"],"properties":{"from":{"type":"string"},"to":{"type":"string"}}}}}}
+```
+
+Ids:
+- tile: tiles[].id
+- link: links[].from->to
+
+Actions:
+- `show` (targets: tile and link ids): a tile rises, a link draws, in the order named Event settings, optional: `seconds` (how long it takes, 0.6 s without it), `step` (gap between the parts, 0.5 s without it).
+- `send` (targets: link ids in order): a glowing packet travels along them
+- `highlight` (targets: tile ids): their tiles glow; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `alert` (targets: tile ids): their tiles turn red (an attack, a failure) Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `recover` (targets: tile ids): their tiles go back to normal Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+
+```json
+{"template":"isometric","header":"Isometric","web_data":{"tiles":[{"id":"laptop","label":"Your laptop","object":"laptop"},{"id":"server","label":"Web server","object":"server"}],"links":[{"from":"laptop","to":"server"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["laptop","laptop->server","server"]}]},{"beat":2,"events":[{"action":"send","targets":["laptop->server"]}]}]}
+```
+
+## `kinetic_text`
+
+Use for: the narration's key phrase on its own, word by word, the important words large in the accent colour.
+
+`web_data` shape:
+
+```json
+{"required":["phrases"],"properties":{"phrases":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","minLength":1,"maxLength":60,"description":"**word** is strong (large, accent), *word* is soft (small, muted)"}}}}}}
+```
+
+Ids:
+- phrase: phrases[].id
+
+Actions:
+- `say` (targets: one phrase id): the phrase before leaves, then this one's words fly in one after another Event settings, optional: `seconds` (how long it takes, 0.35 s without it), `step` (gap between the words, 0.22 s without it).
+
+```json
+{"template":"kinetic_text","header":"Kinetic text","web_data":{"phrases":[{"id":"p1","text":"Every record is **copied** to *three* brokers"},{"id":"p2","text":"One broker fails, **nothing is lost**"}]},"beats":[{"beat":1,"events":[{"action":"say","targets":["p1"]}]},{"beat":2,"events":[{"action":"say","targets":["p2"]}]}]}
+```
+
+## `layer_stack`
+
+Use for: layers stacked on one another (the OSI or TCP/IP model, a software stack, the layers of the Earth) and a packet passing through them: going down it gains one header per layer, going up it loses them; two stacks joined by a wire show a sender and a receiver.
+
+`web_data` shape:
+
+```json
+{"required":["layers"],"properties":{"layers":{"type":"array","minItems":2,"maxItems":7,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":16},"note":{"type":"string","maxLength":22}}}},"pair":{"type":"boolean"},"labels":{"description":"whose stack it is, a name above each stack: one name for one stack, two for a pair","type":"array","minItems":1,"maxItems":2,"items":{"type":"string","maxLength":14}}},"allOf":[{"if":{"required":["pair"],"properties":{"pair":{"const":true}},"additionalProperties":true},"then":{"properties":{"labels":{"minItems":2}},"additionalProperties":true},"else":{"properties":{"labels":{"maxItems":1}},"additionalProperties":true}}]}
+```
+
+Ids:
+- layer: layers[].id
+
+Actions:
+- `show` (targets: layer ids, or none for every layer top first): the named layers appear in order, in both stacks, with each stack's label above it Event settings, optional: `seconds` (how long each layer takes, 0.35 s without it), `step` (gap between the layers, 0.15 s without it).
+- `highlight` (targets: layer ids): lights the named layers; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+- `down` (targets: [packet text, at most 12 characters], or [packet text, layer id]): a packet goes down the (left) stack and gains one coloured header per layer; with a layer id it stops at that layer, and the next `down` of the same text goes on from there, so each beat can show one layer's step
+- `up` (targets: [packet text, at most 12 characters], or [packet text, layer id]): a packet comes up the (right) stack from the bottom and loses its headers; with a layer id it stops at that layer, and the next `up` of the same text goes on from there; an `up` of the same text right after a `down` that reached the bottom goes on from the bottom (along the wire in a pair)
+- `send` (targets: [packet text, at most 12 characters]): pair only: down the left stack, along the wire, up the right stack
+
+```json
+{"template":"layer_stack","header":"Layer stack","web_data":{"layers":[{"id":"app","name":"Application","note":"HTTP: GET /home"},{"id":"transport","name":"Transport","note":"TCP: port 443"},{"id":"internet","name":"Internet","note":"IP: 10.0.0.7"},{"id":"link","name":"Link","note":"Ethernet frame"}],"labels":["Phone"]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"down","targets":["GET /home","transport"]}]},{"beat":3,"events":[{"action":"down","targets":["GET /home","internet"]}]},{"beat":4,"events":[{"action":"down","targets":["GET /home"]}]}]}
+```
+
+## `linked_list`
+
+Use for: a linked list and how it changes: walking it node by node, inserting or removing a node and re-linking its neighbours, a head or current pointer; `kind` draws a singly linked list (every node points on), a doubly linked list (every node also points back) or a circular list (the last node points to the first), `end_marker_text` changes the word after the last node for a video in another language, and `look` sets the size of the nodes, the width and dashes of the arrows and a colour for each pointer's name (give head and current different colours so two pointers on one node can be told apart).
+
+`web_data` shape:
+
+```json
+{"required":["values"],"properties":{"values":{"type":"array","minItems":1,"maxItems":7,"items":{"type":["string","number"]}},"kind":{"enum":["singly","doubly","circular"],"description":"singly: every node points to the next one (the end marker after the last); doubly: every node also points back to the one before it, with a prev box beside the next box; circular: instead of the end marker an arrow runs from the last node back to the first"},"show_null":{"type":"boolean"},"end_marker_text":{"type":"string","maxLength":8,"description":"the word drawn after the last node when the end marker shows, \"null\" when left out; change it for a video in another language (\"nil\", \"Ende\")"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the list (values, pointer names and the end marker); `large` for a lesson watched on a phone"},"look":{"description":"how the list is drawn; leave it out unless the lesson needs it: `show_next_field` false for a lesson about values and not links, `pointer_colours` so head and current differ, `link_dashed` for a link that is about to change","properties":{"show_next_field":{"type":"boolean","description":"false draws one plain box per value, with the arrow leaving its side; no next or prev box"},"node_size":{"enum":["small","normal","large"],"description":"the size of every node: small 80 percent, normal, large 125 percent; the list still wraps to fit the frame"},"link_width":{"enum":["thin","normal","thick"],"description":"thin 2 px, normal 4 px, thick 6 px; thick for a lesson watched on a phone"},"link_dashed":{"type":"boolean","description":"true draws every arrow between the nodes as a dashed line; solid when left out"},"pointer_colours":{"description":"a colour for the arrows named head, current and prev, so two pointers on one node can be told apart; the look's highlight colour for a pointer left out","properties":{"head":{"type":"string","pattern":"<head>"},"current":{"type":"string","pattern":"<head>"},"prev":{"type":"string","pattern":"<head>"}}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<head>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- position: node positions 0 (the head), 1, 2 ... as the list stands at that moment
+
+Actions:
+- `show` (targets: none): the nodes appear one after another, each linked to the next
+- `highlight` (targets: node positions): lights the named nodes; the ones lit before go back
+- `done` (targets: node positions): turns the named nodes green for good (a found value)
+- `point` (targets: [name, i] or [name, null]): a named arrow (head, current, prev) moves above node i, or goes away
+- `insert` (targets: [i, value]): a new node rises into place i, the nodes after it move right, and the links are re-made
+- `remove` (targets: [i]): node i drops out, its neighbours link to each other, and the rest move left; a pointer on it moves on to the node that takes its place
+
+```json
+{"template":"linked_list","header":"Linked list","web_data":{"values":[3,7,12,20],"show_null":true},"beats":[{"beat":1,"events":[{"action":"show"},{"action":"point","targets":["head",0]}]},{"beat":2,"events":[{"action":"insert","targets":[2,9]}]},{"beat":3,"events":[{"action":"remove","targets":[1]}]}]}
+```
+
+## `map`
+
+Use for: places on a flat world map: pins with names, routes drawn between them, countries shaded.
+
+`web_data` shape:
+
+```json
+{"required":["places"],"properties":{"view":{"oneOf":[{"const":"world"},{"type":"array","minItems":4,"maxItems":4,"prefixItems":[{"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90},{"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90}],"description":"[west, south, east, north] in degrees"}]},"places":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","label","lon","lat"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":18},"lon":{"type":"number","minimum":-180,"maximum":180},"lat":{"type":"number","minimum":-90,"maximum":90}}}},"routes":{"type":"array","maxItems":6,"items":{"required":["id","from","to"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"to":{"type":"string"},"via":{"type":"array","maxItems":6,"description":"[lon, lat] points the route bends through, drawn with no pin: a sea route round a coast, a road over a pass; never give such a point as a place","items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90}]}},"src":{"type":"string","description":"what travels the route instead of a dot: `object:<words>` (`object:ship`, `object:articulated lorry`, `object:airplane`)"}}}},"rivers":{"type":"array","maxItems":4,"description":"rivers the narration names, drawn in water blue with their name from the first frame; a river outside the view is not drawn","items":{"required":["name"],"properties":{"name":{"type":"string","description":"the river's English name as Natural Earth has it (Saale, Rhine, Nile)"},"label":{"type":"string","maxLength":18,"description":"the name shown, when it differs (in the video's language)"}}}},"shades":{"type":"array","maxItems":8,"items":{"required":["country"],"properties":{"country":{"type":"string","description":"a Natural Earth country name"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"}}}}}}
+```
+
+Ids:
+- place: places[].id
+- route: routes[].id
+- country: shades[].country
+
+Actions:
+- `show` (targets: none): nothing more: the land is shown from the first frame
+- `mark` (targets: place ids): pins drop in with their names Event settings, optional: `seconds` (how long a pin takes, 0.45 s without it), `step` (gap between the pins, 0.4 s without it).
+- `route` (targets: one route id): the route is drawn and a dot travels it Event settings, optional: `seconds` (how long it takes, 2.2 s without it).
+- `shade` (targets: country names): the named countries fill with their colour Event settings, optional: `seconds` (how long a country takes, 0.6 s without it), `step` (gap between the countries, 0 s without it).
+- `highlight` (targets: place ids): their pins pulse Event settings, optional: `seconds` (how long one swell takes, 0.3 s without it).
+
+```json
+{"template":"map","header":"Map","web_data":{"places":[{"id":"fra","label":"Frankfurt","lon":8.68,"lat":50.11},{"id":"nyc","label":"New York","lon":-74.0,"lat":40.71}],"routes":[{"id":"atlantic","from":"fra","to":"nyc"}],"shades":[{"country":"Germany","style":"primary"}]},"beats":[{"beat":1,"events":[{"action":"mark","targets":["fra","nyc"]}]},{"beat":2,"events":[{"action":"route","targets":["atlantic"]}]}]}
+```
+
+## `matrix`
+
+Use for: a 2 x 2 matrix: two axes, four named quadrants (urgent and important, effort and value, risk and impact) and items placed by where they score on both axes; an item can move to another quadrant. Not a matrix of numbers: a matrix that bends the plane (linear algebra) is `transform_plane`.
+
+`web_data` shape:
+
+```json
+{"required":["x_axis","y_axis"],"properties":{"x_axis":{"required":["low","high"],"properties":{"name":{"type":"string","maxLength":14},"low":{"type":"string","maxLength":16},"high":{"type":"string","maxLength":16}}},"y_axis":{"required":["low","high"],"properties":{"name":{"type":"string","maxLength":12},"low":{"type":"string","maxLength":16},"high":{"type":"string","maxLength":16}}},"quadrants":{"properties":{"top_left":{"type":"string","maxLength":16},"top_right":{"type":"string","maxLength":16},"bottom_left":{"type":"string","maxLength":16},"bottom_right":{"type":"string","maxLength":16}}},"items":{"type":"array","maxItems":8,"items":{"required":["id","text","x","y"],"properties":{"id":{"type":"string"},"text":{"type":"string","minLength":1,"maxLength":16},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the item's dot colour, so items can be told apart (a risk matrix: danger for the risks that matter, success for the safe ones); the highlight colour of the look when left out"},"x":{"type":"number","minimum":0.05,"maximum":0.95},"y":{"type":"number","minimum":0.08,"maximum":0.92}}}},"quadrant_styles":{"description":"a colour laid over a corner's fill, at 18 percent, so the corners say something by colour (success for the good corner, danger for the bad one); a corner left out has none","properties":{"top_left":{"type":"string","pattern":"<top_left>"},"top_right":{"type":"string","pattern":"<top_left>"},"bottom_left":{"type":"string","pattern":"<top_left>"},"bottom_right":{"type":"string","pattern":"<top_left>"}}},"dot_size":{"type":"number","minimum":10,"maximum":50,"description":"the size of every item's dot in pixels (22 wide, 30 tall); larger for a lesson watched on a phone, smaller for 8 items that crowd one corner"},"show_border":{"type":"boolean","description":"false draws the corners without their border lines, for a matrix told apart by `quadrant_styles` colours"},"show_axis_words":{"type":"boolean","description":"false leaves out both axes' names and end words, for a plain grid whose corners say everything"},"highlight_scale":{"type":"number","minimum":1,"maximum":2,"description":"how much a highlighted item grows (1 = not at all, 2 = double); more when the lit item must be found at once"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the matrix; `large` for a lesson watched on a phone, `small` for long item names"}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<top_left>`: `"^(none|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- item: items[].id
+- quadrant: quadrants{}
+
+Actions:
+- `show` (targets: none): the four quadrants, the axis ends and the quadrant names appear Event settings, optional: `seconds` (how long it takes, 0.35 s without it), `step` (gap between the parts, 0.12 s without it).
+- `place` (targets: item ids, or none for every item): each item drops onto its place Event settings, optional: `seconds` (how long it takes, 0.4 s without it), `step` (gap between the items, 0.35 s without it).
+- `move` (targets: [item id, x, y] with x and y from 0.05 to 0.95): the item slides to its new place Event settings, optional: `seconds` (how long it takes, 1 s without it).
+- `highlight` (targets: quadrant ids (top_left, top_right, bottom_left, bottom_right; only quadrants given a name in the data) or item ids): lights the named quadrants or items; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"matrix","header":"Matrix","web_data":{"x_axis":{"name":"Effort","low":"Small","high":"Large"},"y_axis":{"name":"Value","low":"Low","high":"High"},"quadrants":{"top_left":"Quick wins","top_right":"Big bets"},"items":[{"id":"cache","text":"Add a cache","x":0.2,"y":0.8}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"place"}]},{"beat":3,"events":[{"action":"highlight","targets":["top_left"]}]}]}
+```
+
+## `memory`
+
+Use for: how a program uses memory: stack frames of function calls with their variables, objects on the heap, pointers from variables to objects, a call returning, an object freed; colour the object two pointers share (aliasing) or an object that is leaked, set the names above the two areas for a video in another language, and under `areas` hide the stack for a lesson on objects only, or the heap for a lesson on calls only.
+
+`web_data` shape:
+
+```json
+{"required":["frames","objects"],"properties":{"frames":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","name","slots"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":16},"style":{"type":"string","pattern":"<style>","description":"the colour of the frame's border, so the call a lesson is about stands out; the look's main colour when left out"},"slots":{"type":"array","maxItems":4,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":12},"value":{"type":["string","number"]},"points_to":{"type":"string"},"arrow_colour":{"type":"string","pattern":"<style>","description":"the colour of the arrow from this variable to its object, so two pointers to one object can be told apart (aliasing); the look's grey when left out"}}}}}}},"objects":{"type":"array","maxItems":5,"items":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","minLength":1,"maxLength":22},"style":{"type":"string","pattern":"<style>","description":"the colour of the object's border: the object two pointers share (aliasing), or one that is leaked; the look's main colour when left out"}}}},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the picture (the frames, variables, objects and area titles); `large` for a lesson watched on a phone"},"areas":{"description":"the stack and the heap: leave it out unless the lesson needs it: `show_stack` false for a lesson on objects only, `show_heap` false for a lesson on calls only, `stack_width` wide for a long variable name, `heap_side` left when the arrows read better that way, `stack_grows` bottom to draw the newest frame at the bottom","properties":{"show_stack":{"type":"boolean","description":"false draws no stack: its title, frames and arrows are left out and the heap takes the room"},"show_heap":{"type":"boolean","description":"false draws no heap: its title, objects and arrows are left out and the stack takes the room"},"stack_title":{"type":"string","maxLength":16,"description":"the name written above the stack, \"Stack\" when left out; an empty text hides it; change it for a video in another language (\"Stapel\")"},"heap_title":{"type":"string","maxLength":16,"description":"the name written above the objects, \"Heap\" when left out; an empty text hides it; change it for a video in another language (\"Halde\")"},"stack_width":{"enum":["narrow","normal","wide"],"description":"the width of the stack: narrow 80 percent, wide 130 percent (still shrunk to fit the frame)"},"heap_width":{"enum":["narrow","normal","wide"],"description":"the width of the objects: narrow 80 percent, wide 130 percent (still shrunk to fit the frame)"},"heap_side":{"enum":["right","left"],"description":"which side of the stack the heap stands on in a wide picture; a tall picture that stacks the two areas keeps the heap below"},"stack_grows":{"enum":["top","bottom"],"description":"top: frames pile up from the bottom, the newest on top (as stacks are drawn); bottom: the first frame is at the top and each pushed frame goes below it"}}},"look":{"description":"how the memory is drawn; leave it out unless the lesson needs it: `lit_colour` for the part you talk about, `freed_colour` for an object that is freed, `object_shape` oval for values, `line_width` thick for a lesson watched on a phone","properties":{"object_shape":{"enum":["rounded","oval","square"],"description":"rounded: a box with rounded corners; oval: an ellipse; square: a box with square corners"},"line_width":{"enum":["thin","normal","thick"],"description":"thin 2 px, normal 4 px, thick 6 px; thick for a lesson watched on a phone"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour a highlighted frame, variable or object is lit in; the look's highlight colour when left out"},"freed_colour":{"type":"string","pattern":"<style>","description":"the colour an object turns while a `free` action fades it away; red when left out"}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<style>`: `"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- frame: frames[].id
+- slot: frames[].slots[].id
+- object: objects[].id
+
+Actions:
+- `show` (targets: frame and object ids, or none for all): the named parts appear in order
+- `push` (targets: one frame id): the next frame in the listed order is pushed onto the top of the stack
+- `pop` (targets: none): the top frame leaves, its arrows with it
+- `point` (targets: [slot id, object id or null]): the slot's arrow moves to another object, or is cut (null)
+- `free` (targets: one object id): the object is freed and fades away
+- `highlight` (targets: frame, slot or object ids): lights the named parts; the ones lit before go back
+
+```json
+{"template":"memory","header":"Memory","web_data":{"frames":[{"id":"main","name":"main","slots":[{"id":"count","name":"count","value":3},{"id":"user","name":"user","points_to":"u1"}]},{"id":"greet","name":"greet","slots":[{"id":"who","name":"who","points_to":"u1","arrow_colour":"warning"}]}],"objects":[{"id":"u1","text":"User(\"Ana\")","style":"success"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["main","u1"]}]},{"beat":2,"events":[{"action":"push","targets":["greet"]}]},{"beat":3,"events":[{"action":"pop"}]}]}
+```
+
+## `mind_map`
+
+Use for: one idea in the centre with the parts it is made of around it, and each part's own ideas beyond it.
+
+`web_data` shape:
+
+```json
+{"required":["centre"],"properties":{"centre":{"required":["id","label","children"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"children":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"children":{"type":"array","maxItems":4,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16}}}}}}}}}}}
+```
+
+Ids:
+- node: centre..id
+
+Actions:
+- `show` (targets: idea ids): each branch grows out from its parent, then its label appears Event settings, optional: `seconds` (how long an idea takes, 0.8 s without it), `step` (gap between the ideas, 0.8 s without it).
+- `highlight` (targets: idea ids): rings the named ideas; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"mind_map","header":"Mind map","web_data":{"centre":{"id":"web","label":"A web page","children":[{"id":"html","label":"HTML","children":[{"id":"tags","label":"tags"}]},{"id":"css","label":"CSS","children":[{"id":"layout","label":"layout"}]},{"id":"js","label":"JavaScript","children":[{"id":"clicks","label":"clicks"}]}]}},"beats":[{"beat":1,"events":[{"action":"show","targets":["web","html","css","js"]}]},{"beat":2,"events":[{"action":"show","targets":["tags","layout","clicks"]},{"action":"highlight","targets":["js"]}]}]}
+```
+
+## `motion`
+
+Use for: objects that move about the frame, on a plain background or on photos of real places: pictures, drawn SVG pieces or cut-out people standing in a place (they usually just appear there) or walking along the ground when the story has them go, things travelling from one place to another, flying along a curve, saying or thinking a short word in a bubble, growing or pulsing when they are named; a story told by things moving (a trader carries goods across a border). Choose it over a word-only scene whenever the narration names who or what goes where. A moving picture never passes over a text (another object's label, the title): bend its path around it with `via`, or the scene is refused Movement is never a beat event: hop, move, say, appear, pulse, shake and the rest are `moves` in `web_data`, and a beat's events are only `show` and `highlight`. A picture whose last move ends on a text covers that text until the scene ends: end it at another place. The scene's title stands at the top left (x 81 to about 1000, y 40 to 100) and the photo credits along the bottom (below y 1000): keep every picture and its name inside x 100 to 1820 and y 150 to 960..
+
+`web_data` shape:
+
+```json
+{"required":["objects"],"properties":{"background":{"properties":{"color":{"type":"string"},"top":{"type":"string"},"bottom":{"type":"string"},"ground":{"type":"string"},"ground_y":{"type":"number"}}},"sceneries":{"type":"array","maxItems":8,"description":"pictures behind the objects: the first shows from the start, each next one fades in at its beat over the one before while the same objects stay (a trip through several places), or one picture for the whole scene","items":{"required":["src","beat"],"properties":{"src":{"type":"string","description":"`scenery:<2 to 5 plain words>`: a whole photo of a place, searched and credited on screen (`scenery:busy fish market`); a place is searched on Wikimedia Commons first, so name the real place (`scenery:Lisbon harbour`)"},"beat":{"type":"integer","minimum":1},"zoom":{"enum":["in","out","none"],"description":"a slow push in (the default) or out over its time"}}}},"look":{"enum":["clean","sticker","paper"],"description":"clean: objects as they are; sticker: a white outline and a shadow round every object, so cut-outs sit on a photo; paper: that, the photos faded like print, and every move in stop-motion steps, which makes rough cut-outs look made on purpose (best with people)"},"objects":{"type":"array","minItems":1,"maxItems":12,"items":{"required":["id","src","width","height","x","y"],"properties":{"id":{"type":"string"},"src":{"type":"string","description":"what the object looks like, tried in this order: `object:<1 or 2 everyday words>` (a 3D picture from the library of 1,600 things: food, vehicles, buildings, animals, weather, tools; `object:chocolate bar`), for a person `object:<who> <tone> skin` (who: man technologist, woman technologist, technologist, man office worker, woman office worker, office worker; tone: light, medium-light, medium, medium-dark, dark; `object:woman technologist dark skin`); several people (a team, colleagues, a class) are each a different person, never one picture repeated: change the who and the tone; a person is a 3D person picture, a `photo:` of a person or a talking avatar face, never a drawn `person:` figure; then `photo:<2 to 4 plain words>` (a photo searched and its subject cut out, credited on screen; a photo whose subject cannot be cut out of its background is refused as `CUTOUT_FAILED`: name the thing with other plain words, or use `object:` or `make:` instead) for a real named thing no library holds, then `make:<1 to 4 plain words>` (a picture an image model makes on a green screen and the program cuts out, credited with the model: `make:salt shaker`, `make:container ship`) for a common thing no library holds; an `object:` the library lacks is made the same way; never `icon:`: the videos draw no icons. A thing that is words in real life is drawn by the program as the real thing, with your words, never as an icon: `screen:ad {\"brand\": \"Stride\", \"headline\": \"Run lighter\", \"picture\": \"object:running shoe\", \"offer\": \"-20% this week\", \"button\": \"Shop now\"}` (brand, offer optional), `screen:shop {\"title\": \"Stride shoes\", \"address\": \"stride-shoes.com\", \"device\": \"browser\", \"tiles\": [{\"picture\": \"object:running shoe\", \"label\": \"Trail runner\", \"price\": \"59 EUR\"}], \"button\": \"Add to cart\"}` (a web shop page; 1 to 4 tiles; device browser or phone), `screen:chat {\"title\": \"Mia\", \"messages\": [{\"from\": \"them\", \"text\": \"Did it arrive?\"}, {\"from\": \"me\", \"text\": \"Yes, today!\"}]}` (a text chat on a phone, 1 to 6 messages), `screen:receipt {\"title\": \"Corner Cafe\", \"lines\": [{\"item\": \"Coffee\", \"amount\": \"3.20\"}], \"total\": \"3.20 EUR\", \"note\": \"Thank you\"}` (a receipt or bill, 1 to 8 lines), `screen:signup {\"title\": \"Create account\", \"fields\": [{\"label\": \"Username\", \"value\": \"anna_92\"}, {\"label\": \"Password\", \"value\": \"••••••••\"}], \"button\": \"Sign up\"}` (a sign-up form on a phone; 1 to 4 fields, each a label and an example value), or plain words for a shop page filled from the object library (`screen:online shoe shop`); size the object to the screen: about 600 x 600 for an ad, 900 x 520 for a browser page, 380 x 620 for a phone"},"width":{"type":"number","minimum":40,"maximum":1600},"height":{"type":"number","minimum":40,"maximum":900},"x":{"type":"number"},"y":{"type":"number"},"label":{"type":"string","maxLength":20,"description":"the thing's name, shown just under what its picture shows; it travels with the thing, and fades while the thing is inside a bigger thing that shows (a drop gone into the sea, a cloud or the soil)"},"visible":{"type":"boolean"},"faces":{"enum":["right","left","none"],"description":"the way the picture's front points, right when left out (every library picture faces right): a move or hop the other way mirrors the picture; `left` for a picture drawn facing left, `none` for one that must never be mirrored (a sign, a word, a logo)"},"props":{"type":"array","maxItems":4,"description":"comic props the object wears (a crown, laser eyes, a bodybuilder's body); not used: the videos carry no jokes","items":{"required":["src","on"],"properties":{"src":{"type":"string","description":"`prop:<name>` of a file in `assets/props/` (not used: the videos carry no jokes)"},"on":{"enum":["head","above","eyes","nose","body","behind","beside","under"]},"beat":{"type":"integer","minimum":1,"description":"the beat it pops on in; from the start when left out"},"scale":{"type":"number","minimum":0.3,"maximum":3}}}}}}},"moves":{"type":"array","maxItems":40,"items":{"required":["object","beat"],"properties":{"object":{"type":["string","array"],"items":{"type":"string"}},"beat":{"type":"integer","minimum":1},"kind":{"enum":["move","hop","say","think","appear","vanish","bob","shake","pulse","spin","label"],"description":"label: the object's label changes to `text` at the move's start, the old one fading out (a price that rises from 50 to 80, a count that falls), so a change of amount is shown by its number; appear: shows the object in its place at once, the usual way a person comes in (hidden with `visible: false`, then `appear`); move (default): to `to` at an even pace, for a person only when the story has them go; hop: 70 px jumps, only for a thing that really jumps (a frog, a ball), never a person or a carried thing, so keep the 70 px over its path free of names; say: a speech bubble with `text` above the object for the move's length; think: a cloud with small circles down to the head, holding `text`, `src` (`object:light bulb` for an idea) or both; keep the room above a speaker or thinker free of names and labels"},"text":{"type":"string","maxLength":28,"description":"the words of a `say` bubble or `think` cloud, in the video's language: a short reaction, never a sentence the narration already says"},"src":{"type":"string","description":"the picture in a `think` cloud, named like an object's `src` (`object:`, `photo:` or `make:`)"},"trail":{"type":"boolean","description":"a move or a hop leaves a dotted line behind it, drawn as the object goes, so the path stays readable; it fades out when the move's beat ends"},"to":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"prefixItems":[{"type":"number","minimum":40,"maximum":1880},{"type":"number","minimum":40,"maximum":1880}],"description":"where the move ends, inside the frame the scene's brief names: x and y from 40 to the frame's width and height less 40 (1880 and 1040 in a wide frame; only `from` may lie outside)"},"from":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"type":"number"}]},"via":{"type":"array","maxItems":4,"items":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"type":"number"}]}},"scale":{"type":"number","minimum":0.2,"maximum":3},"rotate":{"type":"number"},"start":{"type":"number","minimum":0,"maximum":1,"description":"when the move begins, as a share of its beat (0 to 1, never seconds): 0.4 begins 40% of the way through the beat; 0 when left out"},"length":{"type":"number","minimum":0.05,"maximum":1,"description":"how long the move takes, as a share of its beat (0.05 to 1, never seconds): 0.5 takes half the beat; nine tenths of what is left of the beat after `start` when left out"},"ease":{"enum":["smooth","linear","bounce","spring"],"description":"the move's pace, from what the thing is: smooth (the default: a gentle start and stop, for a carried or sent thing), linear (a steady speed, for a vehicle, a signal or a person walking), bounce (lands and rebounds, only for a hard elastic landing such as a ball), spring (overshoots and settles, for a thing that snaps into place)"},"stagger":{"type":"number","minimum":0,"maximum":2}}}}}}
+```
+
+Ids:
+- object: objects[].id
+
+Actions:
+- `show` (targets: object ids, or none for every object): the named objects appear in place at the beat (objects with visible false start hidden) Event settings, optional: `seconds` (how long an object takes, 0.4 s without it), `step` (gap between the objects, 0.15 s without it).
+- `highlight` (targets: object ids): the named objects glow in the look's accent colour, often a hard red like a laser: only for a part the narration calls strong, powerful or dangerous, at most once in a scene, never to mark what moved or what a beat names; the ones lit before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"motion","header":"Motion","web_data":{"look":"paper","sceneries":[{"src":"scenery:small coffee shop counter","beat":1},{"src":"scenery:city park bench","beat":3,"zoom":"out"}],"objects":[{"id":"barista","src":"photo:barista","width":300,"height":450,"x":500,"y":700,"visible":false},{"id":"cup","src":"object:hot beverage","width":160,"height":160,"x":700,"y":640,"visible":false},{"id":"guest","src":"photo:man waiting","width":300,"height":450,"x":1450,"y":700}],"moves":[{"object":"barista","beat":1,"kind":"appear"},{"object":"cup","beat":2,"kind":"appear"},{"object":"cup","beat":2,"start":0.4,"to":[1300,640],"via":[[950,420]],"trail":true},{"object":"guest","beat":2,"start":0.8,"kind":"say","text":"Thanks!"},{"object":"guest","beat":3,"kind":"pulse"},{"object":"barista","beat":3,"kind":"think","src":"object:light bulb","text":"An idea!"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["barista"]}]},{"beat":2,"events":[{"action":"show","targets":["cup"]}]},{"beat":3,"events":[{"action":"show","targets":["guest"]}]}]}
+```
+
+## `number_line`
+
+Use for: a number line for a maths lesson: a line with ticks and numbers over a range (whole numbers, negative numbers, decimals, fractions) on which the teacher marks points, jumps from number to number with an arc and its size (adding and taking away, +4 then -3), shades an interval with open or closed ends (x > 2, -1 <= x < 4), splits a unit into equal parts and takes some of them (3 of 4 parts is 3/4), compares two numbers (which is bigger, -3 < 2) and zooms in between two numbers to show the decimals between them (2 and 3, then 2.4 and 2.5). Choose it for arithmetic with signs, ordering numbers, inequalities and their solution sets, fractions and decimals as places on a line, and the idea that there is always another number between two numbers. In a tall frame the line stands upright and fills the frame. Choose `chalkboard` instead for a written sum or equation, `unit_chart` for counts of things, `function_plot` for a graph of a formula, and `bits` for a binary number. Settings suit the lesson: `denominator` for a fractions lesson, `step` 0.1 for decimals, `label_every` 2 or `show_numbers` false when the voice names the numbers, a larger `text_size` and `dot_size` for a phone.
+
+`web_data` shape:
+
+```json
+{"required":["range"],"properties":{"range":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"type":"number"}],"description":"the numbers at the first and the last tick, `[-5, 5]`; the first is smaller than the second"},"step":{"type":"number","exclusiveMinimum":0,"description":"1, 0.5, 0.1 ...; from the range when left out (about 10 ticks); gives 1 to 60 ticks"},"denominator":{"type":"integer","minimum":2,"maximum":12,"description":"ticks every 1/denominator and numbers written as fractions (`4` gives 1/4, 2/4, 3/4, 1 ...); instead of `step`"},"decimals":{"type":"integer","minimum":0,"maximum":4,"description":"how many decimals every number of the line has; from the step when left out"},"label_every":{"type":"integer","minimum":1,"description":"only every n-th tick gets its number, counted from 0; from how much room the line has when left out (a crowded line skips some)"},"caption":{"type":"string","maxLength":48,"description":"a line of words under the drawing, shown by the caption action; **words** in it are written large in the highlight colour"},"direction":{"enum":["auto","horizontal","upright"],"description":"`auto` draws the line across a wide frame and upright in a tall frame (so it fills the tall frame); `horizontal` and `upright` force one"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word on the line (numbers, names of points, sizes of jumps, notes, caption); `large` for a lesson watched on a phone, `small` for a line with many numbers"},"look":{"description":"how the line is drawn; leave it out unless the lesson needs it: a thicker `line_width` and a bigger `dot_size` for a phone, `show_numbers` false when the voice names the numbers, `show_arrows` false for a line that is a segment, a higher `arc_height` when many jumps share a line, a stronger `shade_strength` for an interval to read from far away","properties":{"line_width":{"type":"number","minimum":3,"maximum":16},"dot_size":{"type":"number","minimum":8,"maximum":30},"arc_height":{"type":"number","minimum":0.4,"maximum":2},"shade_strength":{"type":"number","minimum":0,"maximum":0.6},"show_numbers":{"type":"boolean"},"show_arrows":{"type":"boolean"},"line_colour":{"type":"string","pattern":"<line_colour>"},"number_colour":{"type":"string","pattern":"<line_colour>"}}},"points":{"type":"array","maxItems":12,"items":{"required":["id","at"],"properties":{"id":{"type":"string"},"at":{"type":"number"},"label":{"type":"string","maxLength":12,"description":"`a`, `x`; written `a = -3` when its number is not written on the line; the number itself when left out and the line does not write it; the name stands above the point, or beside it where a jump's arc leaves or lands"},"style":{"type":"string","pattern":"<line_colour>"},"open":{"type":"boolean"},"on":{"type":"string"}}}},"jumps":{"type":"array","maxItems":8,"items":{"required":["id"],"anyOf":[{"required":["by"]},{"required":["to"]}],"properties":{"id":{"type":"string"},"from":{"type":"number","description":"where the jump before it ended when left out; the first jump of a line needs it"},"by":{"type":"number","description":"positive jumps to the right, negative to the left; give `by` or `to`"},"to":{"type":"number"},"label":{"type":"string","maxLength":12},"style":"<style>","on":{"type":"string"}}}},"intervals":{"type":"array","maxItems":6,"items":{"required":["id"],"properties":{"id":{"type":"string"},"from":{"type":["number","null"],"description":"null for an interval that runs on to the left (x < 4)"},"to":{"type":["number","null"],"description":"null for an interval that runs on to the right (x > 2)"},"closed":{"type":"array","items":{"type":"boolean"},"minItems":2,"maxItems":2,"description":"`[true, false]` for -1 <= x < 4: a closed end is a dot, an open end a ring; both open when left out"},"variable":{"type":"string","maxLength":3},"label":{"type":"string","maxLength":20,"description":"the inequality written from its ends (`-1 <= x < 4`) when left out"},"style":"<style>","on":{"type":"string"}}}},"splits":{"type":"array","maxItems":3,"items":{"required":["id","from","to","parts"],"properties":{"id":{"type":"string"},"from":{"type":"number"},"to":{"type":"number"},"parts":{"type":"integer","minimum":2,"maximum":12},"style":"<style>","on":{"type":"string"}}}},"zooms":{"type":"array","maxItems":3,"items":{"required":["id","from","to"],"properties":{"id":{"type":"string","description":"also the name of the new line: a point, jump, interval or split with `on` set to it is drawn there"},"from":{"type":"number"},"to":{"type":"number"},"step":{"type":"number"},"denominator":{"type":"integer","minimum":2,"maximum":12},"of":{"type":"string","description":"the zoom before it, or the main line when it is the first"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<style>`: `{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}`
+- `<line_colour>`: `"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- point: points[].id
+- jump: jumps[].id
+- interval: intervals[].id
+- split: splits[].id
+- zoom: zooms[].id
+- line: zooms[].id
+
+Actions:
+- `show` (targets: none, or line ids): the line grows from its middle with an arrow at both ends, its ticks and numbers follow; the main line when no target is given; always the first action of a scene
+- `mark` (targets: point ids): each point drops onto its number, its name beside it, and the number written under the line lights up in the point's colour; do not mark a point at a jump's landing number just to light it, the jump lights it
+- `jump` (targets: jump ids): an arc is drawn from the start number to the landing number with an arrow head and its size (+3, -2) on top; the landing number lights up. Jumps in a row start where the one before ended; an arc inside another stands lower, and two that only partly overlap cross at a clear angle
+- `shade` (targets: interval ids): the interval is shaded from its left end to its right end, a closed end gets a dot, an open end a ring, an end that runs on gets an arrow head; its inequality is written under the line
+- `split` (targets: one split id): the unit between its two numbers is drawn as a bar above the line and divided into equal parts; each division gets a tick on the line and its fraction under it
+- `take` (targets: [split id, parts]): the first parts of the bar are filled one after another, the fraction they make (3 over 4) is written over them and the line's point for it lights up
+- `compare` (targets: two point ids): both points are marked (when they are not yet), a ring is drawn round the bigger one, an arrow runs along the line under the numbers from the smaller to the bigger, and the comparison (-3 < 2) is written on it
+- `zoom` (targets: one zoom id): the part between the zoom's two numbers is lit on the line above, its other numbers dim, two dotted lines open from it to a new line under it that shows only that part, with its own ticks and numbers; zooms can follow one another, up to three
+- `clear` (targets: none, or ids of what was drawn): what the ids drew fades out and lit numbers go back to normal; with no target everything drawn since the line was shown goes, the lines and their numbers stay
+- `caption` (targets: none): the caption appears under the drawing
+
+```json
+{"template":"number_line","header":"Number line","web_data":{"range":[-5,5],"caption":"Every number in the **shaded part**","points":[{"id":"a","at":-3,"label":"a"},{"id":"b","at":2,"label":"b","style":"success"}],"jumps":[{"id":"up5","from":-3,"by":5}],"intervals":[{"id":"between","from":-1,"to":4,"closed":[true,false]}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"mark","targets":["a","b"]}]},{"beat":3,"events":[{"action":"jump","targets":["up5"]}]},{"beat":4,"events":[{"action":"clear"},{"action":"compare","targets":["a","b"]}]},{"beat":5,"events":[{"action":"clear"},{"action":"shade","targets":["between"]},{"action":"caption","at":0.7}]}]}
+```
+
+## `physics`
+
+Use for: real motion: balls and boxes that fall, roll down ramps, collide and swing, worked out by a physics engine. Positions are pixels on a 1920 x 1080 world whose floor is at y 960; in a tall video the world is drawn as one tall panel, sky above and the ground at the bottom, and the bodies and ramps stand on that ground at the size the world's width allows: keep them close together and let them start high above the floor, so they use the sky.
+
+`web_data` shape:
+
+```json
+{"required":["bodies"],"properties":{"gravity":{"type":"number","minimum":0,"maximum":3,"description":"1 is Earth's gravity; 0.17 the Moon's, 0.38 Mars's, 0 floating in space; a lesson on another world sets it"},"air_drag":{"type":"number","minimum":0,"maximum":0.2,"description":"how much the air slows every body: 0 in a vacuum (a feather falls like a hammer), 0.05 or more for a light body in air"},"walls":{"type":"boolean","description":"false takes away the two side walls, so bodies roll or fly out of the picture"},"floor":{"type":"boolean","description":"false takes the floor away (and its line), so a body falls out of the picture: a free fall, a dropped object leaving the scene"},"speed":{"type":"number","minimum":0.1,"maximum":3,"description":"1 is real time; below 1 the whole motion runs in slow motion (0.3 for a collision), above 1 faster"},"label_size":{"type":"number","minimum":14,"maximum":60,"description":"the size of the words on the bodies in pixels; larger for a phone or a long word"},"show_strings":{"type":"boolean","description":"false hides the strings of the pendulums, leaving a bare ball that swings"},"text_size":{"enum":["small","normal","large"],"description":"multiplies the size of the words on the bodies: `large` for a lesson watched on a phone"},"bodies":{"type":"array","minItems":1,"maxItems":12,"items":{"required":["id","shape","x","y","size"],"properties":{"id":{"type":"string"},"shape":{"enum":["ball","box"]},"x":{"type":"number","minimum":100,"maximum":1820},"y":{"type":"number","minimum":140,"maximum":950},"size":{"type":"number","minimum":30,"maximum":220},"label":{"type":"string","maxLength":8},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"mass":{"type":"number","exclusiveMinimum":0},"bounce":{"type":"number","minimum":0,"maximum":1},"friction":{"type":"number","minimum":0,"maximum":1,"description":"friction of this body: 0 slides like ice, 0.05 ordinary, 0.5 or more grips like rubber; set it for a lesson on friction"},"fill":{"enum":["pale","solid","outline"]},"outline":{"type":"number","minimum":1,"maximum":14},"trail":{"type":"boolean","description":"true draws a faint dotted path of where the body has been; for a projectile, a roll down a ramp or a swing"},"held":{"type":"boolean"}}}},"ramps":{"type":"array","maxItems":4,"items":{"required":["x","y","length","angle"],"properties":{"x":{"type":"number","minimum":100,"maximum":1820},"y":{"type":"number","minimum":140,"maximum":950},"length":{"type":"number","minimum":100,"maximum":1600},"angle":{"type":"number","minimum":-60,"maximum":60},"friction":{"type":"number","minimum":0,"maximum":1,"description":"friction of the ramp: 0 slides like ice, 0.5 or more makes a ball grip and a box stop"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"thickness":{"type":"number","minimum":4,"maximum":40}}}},"pendulums":{"type":"array","maxItems":4,"items":{"required":["id","pivot","body"],"properties":{"id":{"type":"string"},"pivot":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number","minimum":0,"maximum":1920},{"type":"number","minimum":0,"maximum":1080}]},"body":{"type":"string"}}}}}}
+```
+
+Ids:
+- body: bodies[].id
+
+Actions:
+- `release` (targets: body ids): held bodies start to fall
+- `push` (targets: [body id, vx, vy]): the body gets that speed, in pixels per frame
+- `highlight` (targets: body ids): their outline turns the accent colour Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"physics","header":"Physics","web_data":{"ramps":[{"x":650,"y":600,"length":600,"angle":40}],"bodies":[{"id":"ball","shape":"ball","x":470,"y":250,"size":110,"label":"1 kg","held":true},{"id":"box","shape":"box","x":980,"y":900,"size":110,"mass":20},{"id":"bob","shape":"ball","x":1230,"y":140,"size":80,"style":"secondary"}],"pendulums":[{"id":"swing","pivot":[1000,140],"body":"bob"}]},"beats":[{"beat":1,"events":[{"action":"highlight","targets":["ball"]}]},{"beat":2,"events":[{"action":"release","targets":["ball"]}]}]}
+```
+
+## `pie`
+
+Use for: how a whole splits into shares, as a pie or a donut with a figure in its centre; the hole, the first slice's angle, the gaps, the order and what each label says (percent, number, name) can be set.
+
+`web_data` shape:
+
+```json
+{"required":["slices"],"properties":{"donut":{"type":"boolean"},"hole_size":{"type":"number","minimum":20,"maximum":85,"description":"a donut's hole as a percent of the pie's radius (55 by default); a larger hole makes a thin ring and leaves room for a long figure in the centre"},"centre":{"required":["value"],"properties":{"value":{"type":"string","maxLength":10},"caption":{"type":"string","maxLength":20}}},"unit":{"type":"string","maxLength":6,"description":"the unit written after a slice's size when a label shows the number (`label_shows` number_and_name, number or all): a word of letters (people, EUR) stands after a space, a symbol (%) hugs the number"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the pie (the labels, the figure in the centre); `large` for a lesson watched on a phone, `small` for long slice names"},"look":{"description":"how the slices are drawn; leave it out unless the lesson needs it: `start_angle` 270 to start the biggest slice at 9 o'clock, `order` biggest_first for unsorted data, a larger `slice_gap` for clear gaps, a larger `pull_distance` for a highlight that must be seen from far","properties":{"start_angle":{"type":"number","minimum":0,"maximum":359},"slice_gap":{"type":"number","minimum":0,"maximum":20},"pull_distance":{"type":"number","minimum":10,"maximum":100},"order":{"enum":["as_written","biggest_first"]}}},"labels":{"description":"what each label says and where it stands; leave it out unless the lesson needs it: `label_shows` number_and_name when the sizes are people, euros or hours and not shares, name when the voice speaks the numbers, `label_place` inside for a big pie with few slices; `label_place` has no effect in a tall picture, whose labels are a list under the pie","properties":{"label_shows":{"enum":["percent_and_name","number_and_name","name","percent","number","all"]},"percent_decimals":{"type":"integer","minimum":0,"maximum":2},"label_place":{"enum":["outside","inside"]},"show_leader_lines":{"type":"boolean"}}},"slices":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label","value"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":16},"value":{"type":"number","exclusiveMinimum":0},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"}}}}}}
+```
+
+Ids:
+- slice: slices[].id
+
+Actions:
+- `show` (targets: slice ids, or none for all): each share sweeps in, its percentage and name after it
+- `highlight` (targets: slice ids): pulls the named shares out from the centre; the ones pulled before go back
+
+```json
+{"template":"pie","header":"Pie","web_data":{"donut":true,"centre":{"value":"48,000","caption":"visits a month"},"slices":[{"id":"search","label":"Search","value":52},{"id":"social","label":"Social","value":21},{"id":"direct","label":"Direct","value":27}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"highlight","targets":["search"]}]}]}
+```
+
+## `racing_bars`
+
+Use for: a ranking that changes over time (racing bars): one bar per item, largest first; the periods (years) run by, bars grow and shrink and overtake one another, the period's name large in the corner; all periods share one bar scale, and a value that falls is seen falling, and values keep the decimals the data gives (at most two).
+
+`web_data` shape:
+
+```json
+{"required":["items","periods"],"properties":{"items":{"type":"array","minItems":2,"maxItems":12,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":16},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the bar's colour, which a viewer follows through the race; set it on every item when the list's order may change, or when a colour means something (success for the winner, danger for the one that falls); by the item's place in the list when left out"}}}},"periods":{"type":"array","minItems":2,"maxItems":30,"items":{"required":["label","values"],"properties":{"label":{"type":["string","number"]},"values":{"type":"object","additionalProperties":{"type":"number"}}}}},"unit":{"type":"string","maxLength":6},"top":{"type":"integer","minimum":2,"maximum":10},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the race (the names, the numbers, the period's name); `large` for a lesson watched on a phone or a race of few bars, `small` for 10 or more bars or long names"},"look":{"description":"how the bars and the extras are drawn; leave it out unless the lesson needs it: `bar_thickness` thin for 8 or more bars, `show_period` false when the periods are not years or the voice names them, `show_values` false when the lesson is about the ranking and not the numbers, `value_decimals` 1 for rates","properties":{"bar_thickness":{"enum":["thin","normal","thick"]},"row_gap":{"type":"number","minimum":0,"maximum":60},"show_values":{"type":"boolean"},"value_decimals":{"type":"integer","minimum":0,"maximum":2},"show_period":{"type":"boolean"},"period_size":{"enum":["small","normal","large"]},"highlight_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"highlight_glow":{"type":"boolean"}}}}}
+```
+
+Ids:
+- item: items[].id
+- period: periods[].label
+
+Actions:
+- `show` (targets: none): the bars of the first period appear
+- `play` (targets: [from period label, to period label], or none for the current period to the last): the periods run by over the beat; bars grow, shrink and change places
+- `highlight` (targets: item ids): lights the named bars; the ones lit before go back
+
+```json
+{"template":"racing_bars","header":"Racing bars","web_data":{"items":[{"id":"a","name":"Apples"},{"id":"b","name":"Bananas"}],"periods":[{"label":2000,"values":{"a":5,"b":3}},{"label":2020,"values":{"a":4,"b":9}}],"unit":" t"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"play"}]},{"beat":3,"events":[{"action":"highlight","targets":["b"]}]}]}
+```
+
+## `request_response`
+
+Use for: one call to an API: the request card travels from the client to the server, the response card comes back.
+
+`web_data` shape:
+
+```json
+{"required":["client","server","exchanges"],"properties":{"client":{"required":["label"],"properties":{"label":{"type":"string","minLength":1,"maxLength":16}},"additionalProperties":true},"server":{"required":["label"],"properties":{"label":{"type":"string","minLength":1,"maxLength":16}},"additionalProperties":true},"exchanges":{"type":"array","minItems":1,"maxItems":2,"items":{"required":["id","request","response"],"properties":{"id":{"type":"string"},"request":{"required":["method","path"],"properties":{"method":{"type":"string","minLength":1,"maxLength":7},"path":{"type":"string","minLength":1,"maxLength":30},"body":{"type":"object"}},"additionalProperties":true},"response":{"required":["status"],"properties":{"status":{"type":"integer"},"text":{"type":"string","maxLength":20},"body":{"type":"object"}},"additionalProperties":true}}}}}}
+```
+
+Ids:
+- exchange: exchanges[].id
+- card: exchanges[].id.request|response
+
+Actions:
+- `send` (targets: one exchange id): the request card travels from the client to the server Event settings, optional: `seconds` (how long it travels, 1.8 s without it).
+- `reply` (targets: one exchange id): the response card travels back to the client Event settings, optional: `seconds` (how long it travels, 1.8 s without it).
+- `highlight` (targets: <exchange id>.request or <exchange id>.response): rings that card Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"request_response","header":"Request response","web_data":{"client":{"label":"Browser"},"server":{"label":"Shop API"},"exchanges":[{"id":"order","request":{"method":"POST","path":"/orders","body":{"item":"mug"}},"response":{"status":201,"text":"Created","body":{"id":481}}}]},"beats":[{"beat":1,"events":[{"action":"send","targets":["order"]}]},{"beat":2,"events":[{"action":"reply","targets":["order"]}]}]}
+```
+
+## `sankey`
+
+Use for: amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through.
+
+`web_data` shape:
+
+```json
+{"required":["nodes","links"],"properties":{"nodes":{"type":"array","minItems":2,"maxItems":12,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":18},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the box's colour, and the colour of the flows that leave it (or reach it, with `flow_colour` into): success for savings, danger for a loss, muted for waste; by the box's place when left out"}}}},"links":{"type":"array","minItems":1,"maxItems":16,"items":{"required":["from","to","value"],"properties":{"from":{"type":"string"},"to":{"type":"string"},"value":{"type":"number","exclusiveMinimum":0}}}},"unit":{"type":"string","maxLength":8},"flow_colour":{"enum":["from","into","grey"],"description":"which colour a flow takes: of the box it leaves (the default), of the box it reaches (a budget: each expense's flow in the expense's colour), or one quiet grey for every flow"},"flow_strength":{"type":"number","minimum":0.2,"maximum":0.9,"description":"how strong the flows' colour is (0.5 by default); a highlighted flow is 0.3 stronger and the faded ones about a quarter of it"},"show_flow_values":{"type":"boolean","description":"true writes each flow's amount (with the unit) at the middle of its band, coming in when the band fills; use it when a viewer must read the amount of a flow and not only its thickness"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the diagram (the boxes' names and amounts, the amounts on the flows); `large` for a lesson watched on a phone, `small` for 10 or more boxes"},"look":{"description":"how the boxes and their labels are drawn; leave it out unless the lesson needs it: `show_amounts` false when the flows carry the amounts or the voice says them, `label_backing` false for a quiet picture, `align` left so every source stands on the left, `sort_boxes` largest_first so the biggest box of a column stands on top, a larger `box_gap` for 12 boxes that crowd","properties":{"box_width":{"type":"number","minimum":10,"maximum":80},"box_gap":{"type":"number","minimum":10,"maximum":80},"show_amounts":{"type":"boolean"},"label_backing":{"type":"boolean"},"align":{"enum":["justify","left","right","centre"]},"sort_boxes":{"enum":["layout","largest_first"]}}}}}
+```
+
+Ids:
+- node: nodes[].id
+
+Actions:
+- `show` (targets: none): every node and its label appears, column by column
+- `flow` (targets: node ids, or none for every band): the bands leaving the named nodes fill from left to right
+- `highlight` (targets: node ids): the bands touching the named nodes stay; the others fade
+- `trace` (targets: node ids along one path, in order): only the bands between them stay lit
+
+```json
+{"template":"sankey","header":"Sankey","web_data":{"nodes":[{"id":"pay","name":"Salary"},{"id":"rent","name":"Rent"},{"id":"food","name":"Food"},{"id":"save","name":"Savings"}],"links":[{"from":"pay","to":"rent","value":1200},{"from":"pay","to":"food","value":500},{"from":"pay","to":"save","value":300}],"unit":"EUR"},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"flow"}]},{"beat":3,"events":[{"action":"highlight","targets":["save"]}]}]}
+```
+
+## `scatter`
+
+Use for: how one quantity goes with another (dots on two axes, a trend line), or how values spread (a bell curve).
+
+`web_data` shape:
+
+```json
+{"required":["x_label","y_label","groups"],"properties":{"x_label":{"type":"string","maxLength":28},"y_label":{"type":"string","maxLength":28},"x_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]},"y_range":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]},"groups":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","points"],"properties":{"id":{"type":"string"},"label":{"type":"string","maxLength":20,"description":"the group's name in the legend; give it whenever there are two or more groups"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"points":{"type":"array","maxItems":80,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]}}}}},"trend":{"required":["from","to"],"properties":{"from":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]},"to":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"prefixItems":[{"type":"number"},{"type":"number"}]}},"additionalProperties":true},"curve":{"required":["mean","deviation","height"],"properties":{"mean":{"type":"number"},"deviation":{"type":"number","exclusiveMinimum":0},"height":{"type":"number"}},"additionalProperties":true},"show_legend":{"type":"boolean","description":"a dot in the group's colour and its `label`, above the plot at the right, coming in with the group's `show`; give every group a `label` whenever the plot has two or three groups, so the viewer can tell the colours apart; false for one group or when the voice names the groups"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word on the plot; `large` for a lesson watched on a phone or a plot with few numbers, `small` for long axis names"},"look":{"description":"how the plot is drawn; leave it out unless the lesson needs it: a smaller `dot_size` for 40 or more points, `show_grid` and `show_numbers` false for a quiet picture about the shape of the data, a `dashed` trend line for a prediction","properties":{"dot_size":{"type":"number","minimum":4,"maximum":30},"show_grid":{"type":"boolean"},"show_numbers":{"type":"boolean"},"line_width":{"type":"number","minimum":2,"maximum":14},"line_style":{"enum":["solid","dashed"]},"trend_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"curve_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"},"fill_curve":{"type":"boolean"}}}}}
+```
+
+Ids:
+- group: groups[].id
+
+Actions:
+- `show` (targets: group ids, or none for all): their dots pop in left to right Event settings, optional: `seconds` (how long it takes, 0.3 s without it), `step` (gap between the dots, 0.05 s without it).
+- `trend` (targets: none): the trend line is drawn over the dots Event settings, optional: `seconds` (how long it takes, 1.5 s without it).
+- `curve` (targets: none): the bell curve is drawn Event settings, optional: `seconds` (how long it takes, 1.5 s without it).
+- `highlight` (targets: one group id): the other groups fade back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `note` (targets: [x, y, text]): a ring and a short note appear at that point Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+
+```json
+{"template":"scatter","header":"Scatter","web_data":{"x_label":"Hours of practice","y_label":"Test score","x_range":[0,100],"y_range":[0,100],"groups":[{"id":"students","points":[[10,35],[30,48],[50,60],[70,74],[90,88]]}],"trend":{"from":[0,30],"to":[100,92]}},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"trend"}]},{"beat":3,"events":[{"action":"note","targets":[90,88,"practice pays off"]}]}]}
+```
+
+## `scene_3d`
+
+Use for: people doing everyday things in a 3D place: a street with cars and a zebra crossing, a park, a beach; up to six people from a ready-made cast, each walking, running, jumping, waving, nodding, shaking their head, sitting or reaching out at its beat, with cars that drive past and a camera that frames whom each shot names. Choose it when the narration tells a small story of people in a place (someone crosses a road, two friends meet, a child runs to a parent); never for a system, a diagram, numbers or a process with no people, and never for a person speaking: no one here laughs, cries, dances or talks; a feeling or a conversation goes to `motion` or `dialogue`.
+
+`web_data` shape:
+
+```json
+{"required":["place","people"],"properties":{"place":{"enum":["street","park","beach"],"description":"street: a road along x with two lanes, at z -4.4 and z -7.8, a zebra crossing at x 0, a pavement in front from z -2 to 4.5 where people stand; park: grass, trees behind, people anywhere from z -3 to 4; beach: a photo of a real beach as sky and sand, people anywhere from z -3 to 4"},"light":{"enum":["day","sunset","overcast"],"description":"day when left out"},"people":{"type":"array","minItems":1,"maxItems":6,"items":{"required":["id","model","x","z"],"properties":{"id":{"type":"string"},"model":{"enum":["man-a","man-c","woman-b","woman-d"],"description":"man-a: a man in a green shirt and glasses; man-c: a police officer in a blue cap; woman-b: a woman in a yellow top with her hair in buns; woman-d: a woman in a purple suit"},"name":{"type":"string","minLength":1,"maxLength":16,"description":"shown above the head while the whole name is inside the frame"},"x":{"type":"number","minimum":-20,"maximum":20,"description":"metres across: negative is left, 0 the middle"},"z":{"type":"number","minimum":-10,"maximum":6,"description":"metres deep: larger is nearer the front"},"facing":{"type":"number","minimum":-180,"maximum":180,"description":"degrees: 0 faces the front, 90 faces right, -90 left; 0 when left out"},"visible":{"type":"boolean","description":"false: hidden until a `show` names it"}}}},"objects":{"type":"array","maxItems":12,"items":{"required":["id","model","x","z"],"properties":{"id":{"type":"string"},"model":{"enum":["car-sedan","car-taxi","car-suv","van","police-car","bench","sofa","tree","tree-oak","tree-round","bush","bush-large","flowers","street-light","traffic-light","street-sign","cone","dumpster"]},"label":{"type":"string","maxLength":16},"x":{"type":"number","minimum":-45,"maximum":45},"z":{"type":"number","minimum":-20,"maximum":6},"facing":{"type":"number","minimum":-180,"maximum":180,"description":"a car drives toward its facing: 90 to the right, -90 to the left"},"visible":{"type":"boolean"}}}},"moves":{"type":"array","maxItems":40,"description":"what each person does from a moment of a beat until their next move; a person with no move stands idle","items":{"required":["who","beat","do"],"properties":{"who":{"type":"string","minLength":1,"description":"a person's id, or a car's id for `drive`"},"beat":{"type":"integer","minimum":1},"do":{"enum":["idle","walk","run","jump","fall","crouch","sit","pick-up","nod-yes","shake-no","reach","wave","drive"],"description":"drive is for a car only; walk, run and drive take `to`"},"start":{"type":"number","minimum":0,"maximum":1,"description":"how far into the beat the move starts, 0 when left out"},"to":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"prefixItems":[{"type":"number"},{"type":"number"}],"description":"[x, z] where a walk, a run or a drive arrives by its beat's end"},"facing":{"type":"number","minimum":-180,"maximum":180},"toward":{"type":"string","description":"the id of a person or thing to turn and face"}}}},"shots":{"type":"array","maxItems":10,"description":"the camera: from each shot's beat on, it glides to frame whom the shot names; one wide shot of everyone when left out","items":{"required":["beat"],"properties":{"beat":{"type":"integer","minimum":1},"start":{"type":"number","minimum":0,"maximum":1},"on":{"type":"array","items":{"type":"string"},"description":"ids to keep in the frame; every person when left out"},"size":{"enum":["wide","medium","close"]},"side":{"enum":["front","left","right"]}}}}}}
+```
+
+Ids:
+- person: people[].id
+- object: objects[].id
+
+Actions:
+- `show` (targets: person and object ids, or none for everything hidden): the named people and things (those with visible false) grow into place at the event Event settings, optional: `seconds` (how long one takes to grow, 0.4 s without it), `step` (gap between the people, 0 s without it).
+- `highlight` (targets: person and object ids): a ring glows on the ground under each; the ones lit before go dark Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"scene_3d","header":"Scene 3d","web_data":{"place":"park","light":"day","people":[{"id":"lena","model":"woman-d","name":"Lena","x":2,"z":1,"facing":-30},{"id":"omar","model":"man-a","name":"Omar","x":-8,"z":2,"facing":90}],"objects":[{"id":"bench","model":"bench","x":4,"z":-1,"facing":0}],"moves":[{"who":"lena","beat":1,"do":"wave","facing":-35},{"who":"omar","beat":1,"start":0.2,"do":"walk","to":[-1,1.5]},{"who":"omar","beat":2,"do":"nod-yes","toward":"lena"},{"who":"lena","beat":2,"do":"jump"}],"shots":[{"beat":1,"size":"wide"},{"beat":2,"on":["lena","omar"],"size":"medium","side":"left"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["lena","omar"]}]},{"beat":2,"events":[{"action":"highlight","targets":["lena"]}]}]}
+```
+
+## `state_machine`
+
+Use for: the states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next; mark the state the machine begins in with `kind` start (a traffic light begins in Red) and a state it ends in with `kind` end, give a state another shape, colour or dash a move that is rare, and set the look of the chart under `look`.
+
+`web_data` shape:
+
+```json
+{"required":["states","transitions"],"properties":{"direction":{"enum":["right","down"]},"states":{"type":"array","minItems":2,"maxItems":8,"items":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":20},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"shape":{"enum":["start","step","decision","io"],"description":"the shape the state is drawn in; rounded when left out. A diamond for a state that decides (a choice), a box for a state that is plain work, a slanted box for a state that waits for input or hands output"},"kind":{"enum":["none","start","end"],"description":"start draws a small filled dot with an arrow into the state (a traffic light begins in Red, an order in New); end draws a double border round the state (Shipped, Closed); a machine has one start and may have several ends"}}}},"transitions":{"type":"array","maxItems":12,"items":{"required":["from","to","event"],"properties":{"from":{"type":"string"},"to":{"type":"string"},"event":{"type":"string","maxLength":14},"colour":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the move's arrow, so the failing way and the good way can be told apart; the look's grey when left out"},"dashed":{"type":"boolean","description":"true draws the move as a dashed line, for a rare or optional move; a solid line when left out"}}}},"text_size":{"enum":"<text_size>","description":"the size of every word of the chart (the states grow with them); `large` for a lesson watched on a phone, `small` for long state names"},"look":{"description":"how the chart is drawn; leave it out unless the lesson needs it: `lit_colour` danger for an alert state, a larger `dot_size` for a phone, `spacing` roomy for 3 states and tight for 8","properties":{"line_width":{"enum":["thin","normal","thick"],"description":"thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour the state the thing is in is lit in (danger for an error state); the look's highlight colour when left out"},"glow":{"type":"boolean","description":"false lights the current state by its colour alone, with no glow round it"},"dot_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the dot a `transition` action carries along the move; the look's highlight colour when left out"},"dot_size":{"enum":"<text_size>","description":"the size of the travelling dot: small 9 px, normal 14 px, large 22 px"},"hand_drawn":{"enum":["follow","always","never"],"description":"follow: wobbly lines in the whiteboard, chalkboard and blueprint looks only; always: wobbly in every look; never: clean lines in every look"},"spacing":{"enum":["tight","normal","roomy"],"description":"roomy for a machine of 3 states that looks lost in the frame, tight for 7 or 8 states; the chart is still shrunk to fit the frame"},"box_size":{"enum":"<text_size>","description":"the least size of a state and the room round its name; large for a machine of few short names"}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<text_size>`: `["small","normal","large"]`
+
+Ids:
+- state: states[].id
+- transition: transitions[].from->to
+
+Actions:
+- `show` (targets: state or transition ids): draws each named part in the order named Event settings, optional: `seconds` (how long it takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
+- `enter` (targets: one state id): the thing is now in this state: it lights up, the state before goes back
+- `transition` (targets: one transition id): a dot travels along it, then its target state is entered
+
+```json
+{"template":"state_machine","header":"State machine","web_data":{"direction":"right","states":[{"id":"new","label":"New","kind":"start"},{"id":"paid","label":"Paid"},{"id":"shipped","label":"Shipped","style":"success","kind":"end"}],"transitions":[{"from":"new","to":"paid","event":"pay"},{"from":"paid","to":"shipped","event":"ship"}]},"beats":[{"beat":1,"events":[{"action":"show","targets":["new","new->paid","paid","paid->shipped","shipped"]},{"action":"enter","targets":["new"]}]},{"beat":2,"events":[{"action":"transition","targets":["new->paid"]}]}]}
+```
+
+## `terminal`
+
+Use for: a terminal session: a command typed letter by letter, then what it prints.
+
+`web_data` shape:
+
+```json
+{"required":["lines"],"properties":{"title":{"type":"string","maxLength":40},"prompt":{"type":"string","maxLength":4},"lines":{"type":"array","minItems":1,"maxItems":10,"items":{"required":["id","kind","text"],"properties":{"id":{"type":"string"},"kind":{"enum":["command","output","error"]},"text":{"type":"string","minLength":1,"maxLength":60}}}}}}
+```
+
+Ids:
+- line: lines[].id
+
+Actions:
+- `type` (targets: line ids): the named lines play in the order named: a command is typed over the beat; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)
+- `highlight` (targets: line ids): marks the named lines with an accent band; the ones marked before go back Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"terminal","header":"Terminal","web_data":{"title":"bash — my-site","prompt":"$","lines":[{"id":"c1","kind":"command","text":"git status"},{"id":"o1","kind":"output","text":"modified:   index.html"}]},"beats":[{"beat":1,"events":[{"action":"type","targets":["c1","o1"]}]},{"beat":2,"events":[{"action":"highlight","targets":["o1"]}]}]}
+```
+
+## `text_card`
+
+Use for: a card of words: a quote, a definition, a myth stamped and corrected, or a quiz question with its answer revealed.
+
+`web_data` shape:
+
+```json
+{"required":["kind"],"properties":{"kind":{"enum":["quote","definition","myth_fact","quiz"]},"text":{"type":"string","maxLength":180},"author":{"type":"string","maxLength":40},"term":{"type":"string","maxLength":24},"word_kind":{"type":"string","maxLength":20},"meaning":{"type":"string","maxLength":160},"example":{"type":"string","maxLength":120},"claim":{"type":"string","maxLength":120},"fact":{"type":"string","maxLength":160},"myth_word":{"type":"string","maxLength":12},"fact_word":{"type":"string","maxLength":12},"question":{"type":"string","maxLength":90},"choices":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"string","maxLength":30}},"answer":{"type":"integer","minimum":0,"maximum":3,"description":"the place of the right answer among the answers to pick from, the first answer being 0"}},"allOf":[{"if":{"properties":{"kind":{"const":"quote"}},"additionalProperties":true},"then":{"required":["text","author"]}},{"if":{"properties":{"kind":{"const":"definition"}},"additionalProperties":true},"then":{"required":["term","meaning"]}},{"if":{"properties":{"kind":{"const":"myth_fact"}},"additionalProperties":true},"then":{"required":["claim","fact"]}},{"if":{"properties":{"kind":{"const":"quiz"}},"additionalProperties":true},"then":{"required":["question","choices","answer"]}}],"additionalProperties":true}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the card and its first part (the quote, the term, the claim, the question with its choices) Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.15 s without it).
+- `author` (targets: none): quote: the author appears Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `meaning` (targets: none): definition: the meaning appears Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `example` (targets: none): definition: the example appears Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `stamp` (targets: none): myth_fact: a stamp (MYTH, written in the video's language) lands on the claim, which fades Event settings, optional: `seconds` (how long the stamp takes, 0.35 s without it).
+- `fact` (targets: none): myth_fact: the true statement appears Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.15 s without it).
+- `think` (targets: none): quiz: a bar runs down over the beat
+- `reveal` (targets: none): quiz: the right choice turns green, the others fade Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"text_card","header":"Text card","web_data":{"kind":"myth_fact","claim":"Incognito mode hides you from your internet provider.","fact":"It only keeps history off your own device."},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"stamp"}]},{"beat":3,"events":[{"action":"fact"}]}]}
+```
+
+## `transform_plane`
+
+Use for: a linear algebra lesson where a matrix moves the whole plane (2 x 2) or space (3 x 3) and the viewer must SEE it: the grid stretches, squeezes, slants, turns, flips or is pressed flat; the two basis arrows î and ĵ land on the columns of the matrix; shapes and arrows drawn on the grid (the letter F, a square, a circle, one arrow, a fan of arrows) move with it; the unit square's area after the move is the determinant; steps pile up (B·A) and an undo runs the last step backwards and shows the inverse; and eigenvectors show as the arrows that stay on their own line while all the others turn, each with its eigenvalue (×3, ×0.5, ×-3). Choose it for: what a matrix does to a picture, stretch, shear, rotation, reflection and projection as matrices, the determinant as an area or a volume (det 0 means flat), the product of two matrices as one step after another, the inverse as the way back, and eigenvectors and eigenvalues (also the idea behind the axes of PCA in machine learning). Choose `chalkboard` instead to WRITE the matrix and its working (the entries, the product row by row, the determinant formula, solving A v = λ v by hand): a lesson usually shows the move here and the working there. Choose `matrix` only for a 2 x 2 table of items placed in four named quadrants (urgent and important), never for a matrix of numbers. Choose `function_plot` for the graph of a formula and `geometry` for a figure with angles and lengths. Settings by lesson: a first look at a matrix needs only `matrix` actions; the eigenvector lesson takes a `fan` shape, a quiet grid (`grid_colour` muted, `show_faint_grid` false) and the actions eigen, eigenvalues and equation; the determinant lesson takes a `polygon` shape and the determinant action; a lesson on a flip takes the F shape; the 3D lesson sets `dimension` to 3d with a `cube`..
+
+`web_data` shape:
+
+```json
+{"properties":{"dimension":{"enum":["2d","3d"],"description":"`2d` draws the plane, a 2 x 2 matrix and the eigenvector actions; `3d` draws space with a slowly turning camera, a 3 x 3 matrix and a cube; every matrix of the scene has that size. Left out: 2d"},"range":{"type":"number","exclusiveMinimum":0,"description":"left out: 4 in the plane, 3 in space"},"centre":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},"description":"left out: [0, 0]"},"grid_step":{"type":"number","exclusiveMinimum":0,"description":"left out: 1"},"speed":{"type":"number","minimum":0.25,"maximum":4,"description":"left out: 1"},"text_size":{"enum":["small","normal","large"],"description":"left out: normal"},"start_matrix":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number"}},"description":"rows of numbers, 2 x 2 or 3 x 3; give the matrix the scene before ended with when a lesson goes on over several scenes"},"matrix_name":{"type":"string","maxLength":2,"description":"left out: A"},"panel_title":{"type":"string","maxLength":40,"description":"each step then writes its own words"},"camera":{"description":"where the camera stands in a 3d scene and how it turns; leave it out for the usual view (turn -40, height 28, speed 6)","properties":{"yaw":{"type":"number"},"elevation":{"type":"number"},"speed":{"type":"number"}}},"look":{"description":"how the picture is drawn; leave it out unless the lesson needs it: a quiet grey grid (`grid_colour` muted) and no faint grid so the eigenvector lines stand out, `show_determinant` for an area lesson, `matrix_position` none for a plane that fills the picture, `show_ghost` off when the unmoved shape would distract","properties":{"grid_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: main colour"},"faint_grid_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: quiet grey"},"axis_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: text colour"},"i_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: green"},"j_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: orange"},"k_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: red"},"shape_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: second colour"},"vector_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: red"},"highlight_colour":{"type":"string","pattern":"<grid_colour>","description":"left out: highlight colour"},"eigen_colours":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","pattern":"<grid_colour>"},"description":"left out: the highlight colour and pink"},"line_width":{"type":"number","minimum":3,"maximum":14,"description":"left out: 6.5"},"decimals":{"type":"integer","minimum":0,"maximum":3,"description":"left out: 2"},"show_matrix":{"type":"boolean","description":"on unless set to false"},"show_faint_grid":{"type":"boolean","description":"on unless set to false"},"show_numbers":{"type":"boolean","description":"on unless set to false"},"show_basis":{"type":"boolean","description":"on unless set to false"},"show_labels":{"type":"boolean","description":"on unless set to false"},"show_ghost":{"type":"boolean","description":"on unless set to false"},"show_determinant":{"type":"boolean"},"colour_columns":{"type":"boolean","description":"on unless set to false"},"matrix_position":{"enum":["right","left","none"],"description":"left out: right"},"number_step":{"type":"number","exclusiveMinimum":0}}},"shapes":{"type":"array","maxItems":8,"items":{"required":["id","kind"],"properties":{"id":{"type":"string"},"kind":{"enum":["polygon","circle","vector","fan","cube","sphere"],"description":"a fan is many arrows of one length round the origin, for eigenvectors; a vector is one arrow in the plane or in space"},"preset":{"enum":["square","triangle","f","house"],"description":"left out: square"},"points":{"type":"array","minItems":3,"maxItems":16,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}},"scale":{"type":"number","exclusiveMinimum":0,"description":"left out: 1"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number"}},"radius":{"type":"number","exclusiveMinimum":0,"description":"left out: 1"},"size":{"type":"number","exclusiveMinimum":0,"description":"left out: 1"},"to":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number"}},"count":{"type":"integer","minimum":4,"maximum":36,"description":"left out: 16"},"label":{"type":"string","maxLength":10},"colour":{"type":"string","pattern":"<grid_colour>","description":"left out: the shape colour of the look"},"shown":{"type":"boolean"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<grid_colour>`: `"^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- shape: shapes[].id
+
+Actions:
+- `show` (targets: part names, or the names of shapes): the named parts fade in: grid, faint_grid, axes, basis (the two arrows), numbers, matrix, determinant (the shaded unit square) or ghost (the faint copy of each shape); a shape of the scene's data is drawn by a pen along its edge (an arrow grows from the origin, a fan opens arrow by arrow) and from then on moves with the grid. Start a lesson with `show` of its shape, then move the grid
+- `hide` (targets: part names, or the names of shapes): the named parts fade out (the same names as show, and eigen for the lit eigenvector lines, equation for the written equation); hide eigen puts the faint arrows of a fan back at full strength; a hidden shape can be shown again
+- `stretch` (targets: [axis, factor]): the whole grid is pulled out along the axis by the factor; the arrow on that axis grows and the matrix reads 2 0 / 0 1; with both (all in space) the picture grows from the middle. A negative factor also flips the grid
+- `squeeze` (targets: [axis, factor]): the grid is pressed together along the axis to the factor (a number under 1; 0.5 is half); a stretch of x by 2 and then a squeeze of x by 0.5 give the unmoved grid again
+- `shear` (targets: [direction, amount]): the grid slants: x slides by the amount for every 1 of y (in space two letters, xy: x slides for every 1 of y); the lines of one direction stay where they are and the unit square becomes a parallelogram of the same area, det 1
+- `rotate` (targets: [degrees] or in space [axis, degrees]): the whole grid turns round the origin by the angle, anticlockwise (in space round the named axis); lengths and areas stay, det 1. A turn of 90 degrees gives the matrix 0 -1 / 1 0 and a plane in which no arrow stays on its line
+- `flip` (targets: [mirror]): the grid is mirrored across the line (x is the x axis, y the y axis, diagonal the line y = x, anti the line y = -x; in space the plane xy, xz or yz): it squashes through the line and opens on the other side, and the determinant becomes -1. The letter F shows it best. For any other line give a matrix
+- `project` (targets: [line]): the whole grid is pressed flat onto a line (a line or a plane in space): the determinant becomes 0, every area becomes 0 and nothing can bring the plane back, so an undo of it is refused. Use it for 'a matrix with no inverse'. For any other line give a matrix
+- `matrix` (targets: [a, b, c, d] for the matrix [[a, b], [c, d]], row by row; 9 numbers in a space scene): any matrix the teacher gives, as one flat list of its numbers row by row (1.75, 1.25, 1.25, 1.75 is the matrix with rows 1.75 1.25 and 1.25 1.75): the basis arrows go to its columns and the grid follows; a matrix that is a turn and a stretch together does both at once, a matrix with a negative determinant is a straight blend through a squash. Use it for the lesson's own matrix, such as the symmetric one above whose eigenvalues are 3 and 0.5
+- `undo` (targets: [] or [all]): the last step runs backwards (the inverse); the matrix shows the inverse, written with a small -1, and the total matrix goes back. Refused by name for a step with determinant 0, which has no inverse. Use it for 'undo it and you get the identity' and for the inverse as the way back
+- `determinant` (targets: none): the unit square (in space the cube) after the matrix is shaded and its area (volume) is written; the panel adds det = ... with a note (areas grow, shrink, stay the same, are flipped, or are squashed flat); a negative determinant shades red. Say in the voice that the area is the determinant
+- `eigen` (targets: [] or [next]): plane only: each real eigenvector is lit as a line through the origin with a glow, its unit arrow is shown dashed and named v1, v2, and a solid arrow lies on the line and only grows, shrinks or flips along it, never leaving it; the other arrows of a fan fade; with no real eigenvector (a rotation) the picture says 'no arrow stays on its line', with every direction (a number times the identity) 'every arrow stays on its line'. With `next`, put it before the step it waits for: the lines are lit while the grid moves and the arrow on each line is seen to stretch. Lit lines belong to the matrix standing at that moment and fade at the next step
+- `eigenvalues` (targets: none): each lit eigenvector gets its factor written at the tip of its arrow, live: ×3 and ×0.5, and ×-3 where the arrow flips over to the other side of the origin. That number is the eigenvalue
+- `equation` (targets: [] or [numbers]): the equation is written under the matrix: A v = λ v, or with numbers one line per lit eigenvector, A v1 = 3 v1. A new step or an undo clears it
+- `camera` (targets: [yaw, elevation]): the camera glides to the new view; the slow turn goes on from there. Use it to show the cube from the side where a squash is seen
+
+```json
+{"template":"transform_plane","header":"Transform plane","web_data":{"dimension":"2d","range":4,"matrix_name":"A","shapes":[{"id":"fan","kind":"fan","count":15,"radius":1}],"look":{"grid_colour":"muted","show_faint_grid":false}},"beats":[{"beat":1,"events":[{"action":"show","targets":["fan"]}]},{"beat":2,"events":[{"action":"matrix","targets":[1.75,1.25,1.25,1.75],"text":"Apply the matrix A"}]},{"beat":3,"events":[{"action":"eigen"}]},{"beat":4,"events":[{"action":"eigenvalues"}]},{"beat":5,"events":[{"action":"equation"}]},{"beat":6,"events":[{"action":"equation","targets":["numbers"]}]}]}
+```
+
+## `tree`
+
+Use for: anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree; a node can carry a second small line (a role under a name, a size under a file), and the look of the nodes, the branches and the space between them is set under `look` (plain words with no box suit a file tree).
+
+`web_data` shape:
+
+```json
+{"required":["root"],"properties":{"direction":{"enum":["down","right"]},"root":{"$ref":"#/$defs/node"},"text_size":{"enum":["small","normal","large"],"description":"the size of every word of the tree (the boxes grow with them); `large` for a lesson watched on a phone, `small` for long node texts"},"look":{"description":"how the tree is drawn; leave it out unless the lesson needs it: `node_shape` plain for a file tree, `branch_style` right_angle for an org chart, `spacing` tight for a tree of 20 nodes, `lit_colour` for the node you talk about","properties":{"node_shape":{"enum":["rounded","pill","square","plain"],"description":"rounded: a box with rounded corners; pill: a box with fully round ends; square: a box with square corners; plain: the words alone, no box (a file tree, a table of contents)"},"branch_style":{"enum":["curved","straight","right_angle"],"description":"curved: an S-shaped line; straight: a direct line from parent to child; right_angle: a line that leaves, turns and goes in square (an org chart, a file tree)"},"line_width":{"enum":["thin","normal","thick"],"description":"thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},"spacing":{"enum":["tight","normal","roomy"],"description":"roomy for a tree of 4 or 5 nodes that looks lost in the frame, tight for 15 nodes or more; the tree is still shrunk to fit the frame"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour a highlighted or walked-to node is lit in; the look's highlight colour when left out"},"dot_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the dot a `walk` action carries along the branches; the look's highlight colour when left out"},"dot_size":{"enum":["small","normal","large"],"description":"the size of the walk's dot: small 9 px, normal 13 px, large 20 px"}}}},"$defs":{"node":{"required":["id","label"],"properties":{"id":{"type":"string"},"label":{"type":"string","maxLength":22},"note":{"type":"string","maxLength":22,"description":"a second, smaller line under the node's text: a person's role in an org chart, a file's size in a file tree; no line when left out. Keep it to a few words: notes make the nodes taller, so a tall video draws the tree smaller"},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"},"children":{"type":"array","maxItems":5,"items":{"$ref":"#/$defs/node"}}}}}}
+```
+
+Ids:
+- node: root..id
+
+Actions:
+- `show` (targets: node ids): each node appears with the branch from its parent, in the order named Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+- `highlight` (targets: node ids): lights the named nodes; the ones lit before go back
+- `walk` (targets: node ids from the root down): a dot runs along the branches, lighting each node it reaches
+
+```json
+{"template":"tree","header":"Tree","web_data":{"direction":"down","root":{"id":"site","label":"my-site/","children":[{"id":"src","label":"src/","children":[{"id":"app","label":"app.js"}]},{"id":"public","label":"public/","children":[{"id":"index","label":"index.html"}]}]}},"beats":[{"beat":1,"events":[{"action":"show","targets":["site","src","public"]}]},{"beat":2,"events":[{"action":"show","targets":["app","index"]}]},{"beat":3,"events":[{"action":"walk","targets":["site","public","index"]}]}]}
+```
+
+## `unit_chart`
+
+Use for: a count made visible as a grid of small dots or squares, some coloured: "1 in 3 people" (a person is never drawn as an icon, so people are dots too); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: "room for about four things, and one big worry takes three".
+
+`web_data` shape:
+
+```json
+{"required":["total","icon","groups"],"properties":{"total":{"type":"integer","minimum":2,"maximum":200},"columns":{"type":"integer","minimum":2,"maximum":25},"icon":{"enum":["dot","square"]},"caption":{"type":"string","maxLength":48,"description":"**words** in it are written large in the accent colour"},"groups":{"type":"array","minItems":0,"maxItems":3,"items":{"required":["id","count"],"properties":{"id":{"type":"string"},"count":{"type":"integer","minimum":1},"style":{"type":"string","pattern":"<style>"},"label":{"type":"string","maxLength":20,"description":"the group's name for the legend (\"Vaccinated\", \"Not\"): name every coloured group so the chart says what each colour is"}}}},"show_legend":{"type":"boolean","description":"false leaves the legend out; it is drawn only for a chart whose groups have names, each entry appearing as its group is filled, and never for a room"},"show_counts":{"type":"boolean","description":"true writes the group's count after its name in the legend: Vaccinated (85)"},"icon_size":{"type":"integer","minimum":10,"maximum":140,"description":"the largest an icon may be, in pixels; the program still shrinks it to fit the grid, so set it smaller for a lighter grid, never larger than the room allows"},"gap":{"type":"number","minimum":0,"maximum":0.8,"description":"the gap between two icons as a share of one icon: 0 touching, 0.28 usual, 0.8 wide apart"},"empty_style":{"type":"string","pattern":"<style>","description":"the colour of the icons (or the empty places of a room) that no group has filled; a quiet grey lets the coloured groups stand out"},"fill_order":{"enum":["rows","columns"],"description":"rows (the default) fills the grid along each row; columns fills it down each column, which draws a share as a tall block"},"text_size":{"enum":["small","normal","large"],"description":"the size of the caption, the legend and the things' names; `large` for a phone"},"place_style":{"type":"string","pattern":"<style>","description":"the outline colour of the places a thing holds in a room; a thing's own colour wins over it"},"place_corners":{"enum":["round","square"],"description":"round (the default) or square corners of the squares and of the places a thing holds"},"show_place_borders":{"type":"boolean","description":"false draws the places a thing holds without their outline"},"things_speed":{"type":"number","minimum":0.3,"maximum":3,"description":"how fast the things in a room come in, grow, leave and are pushed out: 1 usual, 0.5 for a slow beat, 2 for a quick one; one event's own `seconds` wins"},"items":{"type":"array","maxItems":8,"description":"things that take places of a room of `square`s (a `total` of 2 to 12): each is drawn by its picture over the places it holds; `put` brings one in, `grow` gives it more places, `take_out` lifts it out and frees its places","items":{"required":["id","src"],"properties":{"id":{"type":"string"},"src":{"type":"string","description":"the thing's picture, a look as the cast names it (`object:`, `photo:`)"},"label":{"type":"string","maxLength":20,"description":"a word or two under the picture"},"style":{"type":"string","pattern":"<style>","description":"the outline colour of the places this thing holds: a red for the worry, a green for what is kept"},"places":{"type":"integer","minimum":1,"maximum":12,"description":"the places it holds when it comes in, 1 when left out"}}}}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<style>`: `"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$"`
+
+Ids:
+- group: groups[].id
+- item: items[].id
+
+Actions:
+- `show` (targets: none): the grid appears figure by figure; with `items`, the empty places of the room Event settings, optional: `seconds` (how long each icon takes, 0.25 s without it), `step` (gap between the icons, 0.02 s without it).
+- `fill` (targets: one group id): the group's figures take its colour, one after another Event settings, optional: `seconds` (how long each icon takes, 0.3 s without it), `step` (gap between the icons, 0.08 s without it).
+- `highlight` (targets: one group id): the other figures fade back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `caption` (targets: none): the caption appears under the grid Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `put` (targets: one item id): the thing's picture comes down into the next free places of the room, as many as its `places` Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
+- `grow` (targets: [item id, places]): the thing grows into that many places; the things after it move along, and a thing that no longer fits is pushed out of the room and falls away Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `take_out` (targets: one item id): the thing lifts up out of the room and fades; its places become free, and the things after it move back, so the free places are at the end, where `put` and `grow` fill next Event settings, optional: `seconds` (how long it takes, 0.8 s without it).
+
+```json
+{"template":"unit_chart","header":"Unit chart","web_data":{"total":4,"icon":"square","caption":"Room for about **four** things","groups":[],"items":[{"id":"umbrella","src":"object:umbrella","label":"Umbrella"},{"id":"call","src":"object:telephone","label":"Call back"},{"id":"gift","src":"object:gift box","label":"Gift"},{"id":"worry","src":"object:storm cloud","label":"Big worry"}]},"beats":[{"beat":1,"events":[{"action":"show"},{"action":"caption"}]},{"beat":2,"events":[{"action":"put","targets":["worry"]},{"action":"put","targets":["umbrella"]},{"action":"put","targets":["call"]},{"action":"put","targets":["gift"]}]},{"beat":3,"events":[{"action":"grow","targets":["worry",2]}]},{"beat":4,"events":[{"action":"grow","targets":["worry",3]}]}]}
+```
+
+## `venn`
+
+Use for: two or three overlapping sets (a Venn diagram) and the things in each part: in one set only, in two, in all three; an overlap lit to say what two things share.
+
+`web_data` shape:
+
+```json
+{"required":["sets","items"],"properties":{"sets":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":18},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the circle's colour (its line, its fill and its name); give each circle the colour its group has elsewhere in the lesson"}}}},"circle_opacity":{"type":"number","minimum":0.05,"maximum":0.6,"description":"how strongly the circles are filled (0.05 almost clear, 0.6 strong); raise it when the circles' colours carry the lesson, lower it to keep the overlap easy to read"},"lit_colour":{"type":"string","pattern":"^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of the part a highlight lights, so the shared part can stand out from the circles' own colours"},"lit_opacity":{"type":"number","minimum":0.1,"maximum":0.9,"description":"how strongly the lit part is filled (0.1 faint, 0.9 almost solid)"},"show_set_names":{"type":"boolean","description":"false leaves the circles' names out of the picture, for a diagram whose circles the narration or the title names"},"item_look":{"enum":["pill","plain"],"description":"pill (the default) draws each thing in a rounded box; plain writes only the words, which crowds less when many things sit in one part"},"text_size":{"enum":["small","normal","large"],"description":"the size of the circles' names and of the things in them; `large` for a phone, `small` for long names"},"items":{"type":"array","maxItems":10,"items":{"required":["id","text","in"],"properties":{"id":{"type":"string"},"text":{"type":"string","minLength":1,"maxLength":18},"in":{"type":"array","minItems":1,"maxItems":3,"uniqueItems":true,"items":{"type":"string"}},"style":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$","description":"the colour of this thing's outline (of its words, in the plain look); mark the one thing the lesson is about"}}}}}}
+```
+
+Ids:
+- set: sets[].id
+- item: items[].id
+
+Actions:
+- `show` (targets: set ids, or none for every set): the named sets' circles and names appear in order Event settings, optional: `seconds` (how long it takes, 0.45 s without it), `step` (gap between the circles, 0.4 s without it).
+- `place` (targets: item ids, or none for every item): each item flies into the part of the picture its sets make Event settings, optional: `seconds` (how long it takes, 0.5 s without it), `step` (gap between the things, 0.3 s without it).
+- `highlight` (targets: set ids): lights the part inside every named set (one id: its whole circle; two: their overlap) Event settings, optional: `seconds` (how long it takes, 0.3 s without it).
+
+```json
+{"template":"venn","header":"Venn","web_data":{"sets":[{"id":"cats","name":"Cats"},{"id":"dogs","name":"Dogs"}],"items":[{"id":"purr","text":"Purr","in":["cats"]},{"id":"bark","text":"Bark","in":["dogs"]},{"id":"pets","text":"Kept as pets","in":["cats","dogs"]}]},"beats":[{"beat":1,"events":[{"action":"show"}]},{"beat":2,"events":[{"action":"place"}]},{"beat":3,"events":[{"action":"highlight","targets":["cats","dogs"]}]}]}
+```

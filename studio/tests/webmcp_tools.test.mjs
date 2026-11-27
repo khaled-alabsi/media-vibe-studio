@@ -1,0 +1,261 @@
+// Features: the tools an AI agent calls through WebMCP (webmcp_tools.js), against a fake page and a fake server.
+// Run: node --test studio/tests/webmcp_tools.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import * as model from "../web/src/project_model.js";
+import {buildTools, findModelContext, registerTools} from "../web/src/webmcp_tools.js";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TEMPLATES_DIR = path.resolve(HERE, "../../renderer_web/templates");
+const GUIDE_TEXT = readFileSync(path.resolve(HERE, "../docs/agent-guide.md"), "utf8");
+
+// Give me a tool as the studio's catalogue gives it, read from the tool's own contract file.
+function readEntry(name) {
+  const contract = JSON.parse(readFileSync(path.join(TEMPLATES_DIR, `${name}.contract.json`), "utf8"));
+  return {name: contract.template, useFor: contract.use_for, hint: contract.hint || "", dataSchema: contract.data_schema,
+          ids: contract.ids, actions: contract.actions, example: contract.example};
+}
+
+const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
+                   faces: ["kenji", "maria"]};
+const ME = {user: "ahmed", otherUsers: []};
+
+// A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
+// calls the tools made, in order.
+function buildPage({isLoggedIn = true, isOpen = true} = {}) {
+  const callList = [];
+  const first = {...model.addScene({name: "Heart", folder: "heart", kind: "short", resolution: [1080, 1920], language: "en", face: "kenji",
+                                    style: "clean", owner: "ahmed", scenes: [model.buildSceneFromTemplate(CATALOGUE.templates[0], "scene-1", "Opening", [1080, 1920])]},
+                                   CATALOGUE.templates[1], 0).project};
+  const page = {callList, project: first, selectedIndex: 0, beatIndex: 0, undoStepList: [], watched: null, jobs: {preview: {status: "idle"}, full: {status: "idle"}}};
+  const editor = {
+    get project() { return page.project; },
+    get selectedIndex() { return page.selectedIndex; },
+    get beatIndex() { return page.beatIndex; },
+    get undoCount() { return page.undoStepList.length; },
+    saveProblem: "",
+    change(label, next, index) {
+      callList.push(`change:${label}`);
+      page.undoStepList.push(page.project);
+      page.project = next;
+      page.selectedIndex = index;
+    },
+    select(index, beat) { page.selectedIndex = index; page.beatIndex = beat; },
+    undo() { page.project = page.undoStepList.pop(); },
+    saveNow: async () => { callList.push("saveNow"); },
+    watch(address) { page.watched = address; },
+  };
+  const app = {me: ME, catalogue: CATALOGUE, openProject: (project, topic) => callList.push(`open:${project.folder}:${topic}`),
+               closeProject: () => callList.push("close")};
+  const api = {
+    listProjects: async () => [{folder: "heart", name: "Heart", kind: "short", owner: "ahmed", sceneCount: 2, updatedAt: "2026-01-01T00:00:00Z"}],
+    createProject: async (name, kind) => { callList.push(`create:${name}:${kind}`); return {...page.project, name, kind, folder: "new-one"}; },
+    loadProject: async (folder) => ({...page.project, folder}),
+    checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
+    startPreview: async (folder, sceneId) => { callList.push(`startPreview:${folder}:${sceneId}`); return {status: "running", done: 0, total: 3}; },
+    readPreviewJob: async () => page.jobs.preview,
+    startFullVideo: async () => { callList.push("startFull"); return {status: "running"}; },
+    readFullVideoJob: async () => page.jobs.full,
+    stopFullVideo: async () => ({status: "running", message: "Stopping"}),
+    exportProject: async () => ({path: "/p/request", command: "mvs run --request /p/request", sceneCount: 2, missingPictures: []}),
+  };
+  const host = {getApp: () => (isLoggedIn ? app : null), getEditor: () => (isLoggedIn && isOpen ? editor : null)};
+  const toolList = buildTools({host, api, guideText: GUIDE_TEXT, deps: {now: () => 7}});
+  const byName = Object.fromEntries(toolList.map((tool) => [tool.name, tool]));
+  // Call a tool the way an agent does and give back its answer as the value (JSON text parsed) or the problem's text.
+  const call = async (name, args = {}) => {
+    const answer = await byName[name].execute(args);
+    const text = answer.content[0].text;
+    if (answer.isError) {
+      return {problem: text};
+    }
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      return text;
+    }
+  };
+  return {page, call, toolList, byName};
+}
+
+test("every tool has a plain description, an object schema and an execute function, and the names are unique", () => {
+  const {toolList} = buildPage();
+  assert.ok(toolList.length >= 30);
+  assert.equal(new Set(toolList.map((tool) => tool.name)).size, toolList.length);
+  for (const tool of toolList) {
+    assert.match(tool.name, /^[a-z]+(_[a-z]+)*$/);
+    assert.ok(tool.description.length > 20, tool.name);
+    assert.equal(tool.inputSchema.type, "object", tool.name);
+    assert.ok(Array.isArray(tool.inputSchema.required), tool.name);
+    assert.equal(typeof tool.execute, "function", tool.name);
+  }
+});
+
+test("the guide names every tool, and every tool the guide names exists", () => {
+  const {toolList} = buildPage();
+  // `undo` is the one tool with a one-word name; every other name has an underscore, which is how a tool name is told from other code words.
+  const namedInGuide = new Set([...GUIDE_TEXT.matchAll(/`([a-z]+(?:_[a-z]+)*)`/g)].map((match) => match[1]));
+  for (const tool of toolList) {
+    assert.ok(namedInGuide.has(tool.name), `${tool.name} is not in the guide`);
+  }
+  const names = new Set(toolList.map((tool) => tool.name));
+  for (const name of [...namedInGuide].filter((one) => one.includes("_"))) {
+    assert.ok(names.has(name),`the guide names ${name}, which is no tool`);
+  }
+});
+
+test("the tools register with registerTool and an abort signal, or with provideContext, and the page's own modelContext is found", () => {
+  const {toolList} = buildPage();
+  const registered = [];
+  const withRegister = {registerTool: (tool, options) => registered.push([tool.name, options.signal])};
+  const stop = registerTools(withRegister, toolList);
+  assert.equal(registered.length, toolList.length);
+  assert.ok(registered.every(([, signal]) => signal.aborted === false));
+  stop();
+  assert.ok(registered.every(([, signal]) => signal.aborted === true));
+  const provided = [];
+  registerTools({provideContext: (context) => provided.push(context.tools.length)}, toolList)();
+  assert.deepEqual(provided, [toolList.length, 0]);
+  assert.throws(() => registerTools({}, toolList), /neither registerTool nor provideContext/);
+  const modern = {registerTool() {}};
+  const older = {provideContext() {}};
+  assert.equal(findModelContext({modelContext: modern}, {modelContext: older}), modern);
+  assert.equal(findModelContext({}, {modelContext: older}), older);
+  assert.equal(findModelContext({}, {}), null);
+});
+
+test("with nobody logged in or no project open, a tool says what to do instead of failing", async () => {
+  const loggedOut = buildPage({isLoggedIn: false});
+  assert.equal((await loggedOut.call("get_status")).screen, "login");
+  assert.match((await loggedOut.call("get_project")).problem, /Nobody is logged in/);
+  const noProject = buildPage({isOpen: false});
+  assert.equal((await noProject.call("get_status")).screen, "projects");
+  assert.match((await noProject.call("add_scene", {tool: "pie"})).problem, /No project is open/);
+  assert.equal((await noProject.call("list_projects"))[0].folder, "heart");
+});
+
+test("an agent reads the guide, the tools' contracts and the open project", async () => {
+  const {call} = buildPage();
+  assert.equal(await call("get_studio_guide"), GUIDE_TEXT);
+  const status = await call("get_status");
+  assert.deepEqual([status.screen, status.chosenScene, status.sceneCount], ["editor", 1, 2]);
+  assert.deepEqual((await call("list_tools")).map((one) => one.name), ["text_card", "pie"]);
+  const pie = await call("get_tool", {tool: "pie"});
+  assert.deepEqual(Object.keys(pie.actions), ["show", "highlight"]);
+  assert.equal(pie.example.data.slices.length, 3);
+  assert.match((await call("get_tool", {tool: "nope"})).problem, /no tool called "nope"/);
+  const scene = await call("get_scene", {scene: 2});
+  assert.equal(scene.tool, "pie");
+  assert.equal(scene.content.slices[0].id, "search");
+  assert.match((await call("get_scene", {scene: 9})).problem, /Scene 9 does not exist/);
+});
+
+test("a tool's change goes through the editor's labelled change, so the page shows it and Undo takes it back", async () => {
+  const {page, call} = buildPage();
+  const added = await call("add_scene", {tool: "text_card", title: "Why"});
+  assert.deepEqual([added.scene, added.title, added.tool], [3, "Why", "text_card"]);
+  assert.ok(page.callList.includes("change:Scene added"));
+  assert.equal(page.selectedIndex, 2);
+  assert.equal((await call("duplicate_scene", {scene: 2})).scene, 3);
+  assert.equal(page.project.scenes.length, 4);
+  await call("move_scene", {scene: 4, to: 1});
+  assert.equal(page.project.scenes[0].title, "Why");
+  await call("delete_scene", {scene: 1});
+  assert.ok(page.callList.includes("change:Scene deleted"));
+  const stepsBefore = page.undoStepList.length;
+  const undone = await call("undo");
+  assert.equal(undone.scenes.length, 4);
+  assert.equal(page.undoStepList.length, stepsBefore - 1);
+});
+
+test("a scene's content is changed through the page's rename rule, so the actions that name an item follow it", async () => {
+  const {page, call} = buildPage();
+  const scene = (await call("get_scene", {scene: 2}));
+  assert.deepEqual(scene.beats.map((beat) => beat.actions.map((action) => action.action)), [["show"], ["highlight"]]);
+  const slices = scene.content.slices.map((slice) => (slice.id === "search" ? {...slice, id: "web"} : slice));
+  await call("set_scene_content", {scene: 2, content: {slices}});
+  const changed = page.project.scenes[1];
+  assert.equal(changed.data.slices[0].id, "web");
+  assert.deepEqual(changed.beats[1].events[0].targets, ["web"]);
+  assert.equal(changed.data.donut, true);
+  assert.match((await call("set_scene_content", {scene: 2, content: [1]})).problem, /object of fields/);
+});
+
+test("the beats take words, a mood and actions, and refuse a mood or an action the studio does not offer", async () => {
+  const {page, call} = buildPage();
+  const beat = await call("set_beat", {scene: 2, beat: 2, words: "Search is the biggest share.", mood: "serious",
+                                         actions: [{action: "highlight", targets: ["direct"]}]});
+  assert.deepEqual([beat.words, beat.mood, beat.actions[0].targets], ["Search is the biggest share.", "serious", ["direct"]]);
+  assert.equal(page.project.scenes[1].beats[1].events[0].action, "highlight");
+  assert.match((await call("set_beat", {scene: 2, beat: 1, mood: "furious"})).problem, /The mood is one of: calm, happy, serious/);
+  assert.match((await call("set_beat", {scene: 2, beat: 1, actions: [{action: "explode"}]})).problem, /does not offer the action "explode".*show, highlight/);
+  assert.match((await call("set_beat", {scene: 2, beat: 5, words: "x"})).problem, /Beat 5 does not exist.*add_beat/);
+  const added = await call("add_beat", {scene: 2, words: "A third beat.", mood: "happy"});
+  assert.deepEqual([added.beat, added.words], [3, "A third beat."]);
+  await call("remove_beat", {scene: 2, beat: 3});
+  assert.equal(page.project.scenes[1].beats.length, 2);
+  while (page.project.scenes[0].beats.length > 1) {
+    await call("remove_beat", {scene: 1, beat: 1});
+  }
+  assert.match((await call("remove_beat", {scene: 1, beat: 1})).problem, /last beat stays/);
+});
+
+test("the last scene stays, a long title is refused, and settings and the avatar are checked against the studio's choices", async () => {
+  const {page, call} = buildPage();
+  assert.match((await call("set_scene_title", {scene: 1, title: "x".repeat(60)})).problem, /at most 48 characters/);
+  assert.equal(page.project.scenes[0].title, "Opening");
+  await call("set_scene_title", {scene: 1, title: "How it starts"});
+  assert.equal(page.project.scenes[0].title, "How it starts");
+  assert.equal(page.project.scenes[0].titleIsDefault, undefined);
+  assert.match((await call("set_project_settings", {language: "fr"})).problem, /language is one of: en, de, tr/);
+  assert.match((await call("set_project_settings", {look: "neon"})).problem, /look is one of: clean, sketch/);
+  const settings = await call("set_project_settings", {name: "The heart", language: "de", face: "maria", look: "sketch"});
+  assert.deepEqual([settings.name, settings.language, settings.face, settings.look], ["The heart", "de", "maria", "sketch"]);
+  const avatar = await call("set_avatar", {scene: 1, shape: "circle", corner: "bottom-left", size: "small"});
+  assert.deepEqual(avatar, {shape: "circle", corner: "bottom-left", size: "small"});
+  assert.match((await call("set_avatar", {scene: 1, face: "nobody"})).problem, /face is one of: kenji, maria/);
+  await call("delete_scene", {scene: 2});
+  assert.match((await call("delete_scene", {scene: 1})).problem, /last scene stays/);
+});
+
+test("a tool changes the tool of a scene and keeps its words; create and open show the project on the page", async () => {
+  const {page, call} = buildPage();
+  await call("set_beat", {scene: 1, beat: 1, words: "Hello."});
+  await call("change_tool", {scene: 1, tool: "pie"});
+  assert.equal(page.project.scenes[0].template, "pie");
+  assert.equal(page.project.scenes[0].beats[0].words, "Hello.");
+  assert.ok(page.callList.includes("change:Tool changed"));
+  assert.equal((await call("create_project", {name: " The heart ", kind: "long"})).folder, "new-one");
+  assert.equal((await call("open_project", {folder: "heart"})).folder, "heart");
+  await call("close_project");
+  assert.deepEqual(page.callList.filter((line) => /^(create|open|close)/.test(line)), ["create:The heart:long", "open:new-one:", "open:heart:", "close"]);
+});
+
+test("the checks list what d2v refuses and what still looks unfinished", async () => {
+  const {call} = buildPage();
+  assert.equal((await call("check_scene", {scene: 1})).findings[0].code, "TEXT_TOO_LONG");
+  const unfinished = await call("check_project");
+  assert.ok(unfinished.some((line) => line.scene === 2 && /tool's example/.test(line.problem)));
+  assert.ok(unfinished.some((line) => line.scene === 1 && /no words/.test(line.problem)));
+});
+
+test("the videos are started after the project is saved, their progress is read, and a finished one is shown on the stage", async () => {
+  const {page, call} = buildPage();
+  await call("start_fast_preview", {scene: 2});
+  await call("start_full_video");
+  assert.deepEqual(page.callList.filter((line) => /^(saveNow|start)/.test(line)), ["saveNow", "startPreview:heart:scene-2", "saveNow", "startFull"]);
+  assert.match((await call("watch_video", {which: "preview"})).problem, /not done \(status idle\)/);
+  page.jobs.preview = {status: "done", message: "ready"};
+  assert.equal((await call("get_fast_preview_status")).address, "api/projects/heart/preview-video/file?v=7");
+  await call("watch_video", {which: "preview"});
+  assert.equal(page.watched, "api/projects/heart/preview-video/file?v=7");
+  page.jobs.full = {status: "failed", message: "No machine answered"};
+  assert.equal((await call("get_full_video_status")).message, "No machine answered");
+  assert.equal((await call("stop_full_video")).message, "Stopping");
+  const exported = await call("export_project");
+  assert.equal(exported.sceneCount, 2);
+  assert.equal(exported.zipAddress, "api/projects/heart/export/download");
+});

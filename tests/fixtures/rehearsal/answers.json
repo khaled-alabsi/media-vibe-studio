@@ -1,0 +1,125 @@
+{
+  "_comment": "What a model answers for each kind in the rehearsal: an invented topic, so no input the playbook is judged on leaks into a fixture.",
+  "outline": {
+    "title": "How a Coffee Order Flows",
+    "audience": "curious customers",
+    "learning_goals": ["Follow an order from the counter to the cup", "Explain why orders wait in line"],
+    "introduction": {"question": "Have you ever wondered where your coffee goes after you order it?",
+                     "situation": "You pay at the counter, and a few minutes later a cup has your name on it.",
+                     "topic": "Behind it is the café's order system: a cashier, a ticket rail and a barista.",
+                     "promise": "Let us follow one order from the counter to the cup."},
+    "agenda": {"stops": [{"label": "The order's path", "scenes": ["s03-order-path"]},
+                         {"label": "Waiting in line", "scenes": ["s04-order-line"]},
+                         {"label": "The whole trip", "scenes": ["s05-summary"]}]},
+    "scenes": [
+      {"id": "s01-intro", "title": "From counter to cup", "role": "intro", "goal": "The viewer knows the path an order takes exists.", "visual_kind": "title", "target_seconds": 15},
+      {"id": "s02-agenda", "title": "Where we are going", "role": "agenda", "goal": "The viewer knows the three stops of the trip.", "visual_kind": "agenda", "target_seconds": 8},
+      {"id": "s03-order-path", "title": "The order's path", "role": "body", "goal": "The viewer can name the cashier, the rail and the barista.", "visual_kind": "diagram", "target_seconds": 9},
+      {"id": "s04-order-line", "title": "Orders wait in line", "role": "body", "goal": "The viewer sees that orders are served first in, first out.", "visual_kind": "log", "target_seconds": 9},
+      {"id": "s05-summary", "title": "Summary", "role": "summary", "goal": "The viewer recalls the path and the line.", "visual_kind": "bullets", "target_seconds": 7}
+    ]
+  },
+  "script": {
+    "scenes": [
+      {"id": "s01-intro", "beats": [
+        {"text": "Have you ever wondered where your coffee goes?", "cue": "the title appears"},
+        {"text": "You pay, and soon a cup has your name on it.", "cue": "the title stays"},
+        {"text": "Behind it is the order system.", "cue": "the rule stays"},
+        {"text": "Let us follow one order to the cup.", "cue": "the subtitle appears"}]},
+      {"id": "s02-agenda", "beats": [
+        {"text": "First, the path an order takes.", "cue": "the route appears, its first stop lit"},
+        {"text": "Then, why orders wait in line.", "cue": "the second stop lights"},
+        {"text": "And at the end, the whole trip at once.", "cue": "the last stop lights"}]},
+      {"id": "s03-order-path", "beats": [
+        {"text": "The cashier takes your order and sends it to the kitchen.", "cue": "the cashier appears"},
+        {"text": "In the kitchen the ticket waits on a rail until the barista is free.", "cue": "the kitchen with rail and barista appears"},
+        {"text": "Then the barista picks it up.", "cue": "a ticket travels from rail to barista"}]},
+      {"id": "s04-order-line", "beats": [
+        {"text": "Orders wait in a line, in the order they arrived.", "cue": "a row of numbered orders"},
+        {"text": "Each new order joins the end of the line.", "cue": "a new order is appended"},
+        {"text": "The cook always takes the next order from the front.", "cue": "the cook takes the first order"}]},
+      {"id": "s05-summary", "beats": [
+        {"text": "So an order moves from the cashier, to the rail, to the barista.", "cue": "the first point appears"},
+        {"text": "And every step keeps the orders in line.", "cue": "the second point appears"}]}
+    ]
+  },
+  "visuals": {
+    "s01-intro": {"template": "title", "header": "Introduction",
+      "title_card": {"title": "How a Coffee Order Flows", "subtitle": "From the counter to your cup"},
+      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["title"]}]},
+                {"beat": 2, "events": [{"action": "show", "targets": ["rule"]}]},
+                {"beat": 3, "events": [{"action": "show", "targets": ["subtitle"]}]},
+                {"beat": 4, "events": []}]},
+    "s02-agenda": {"template": "agenda", "header": "Where we are going",
+      "web_data": {"look": "road_trip", "stops": [{"label": "The order's path"}, {"label": "Waiting in line"},
+                                                  {"label": "The whole trip"}]},
+      "beats": [{"beat": 1, "events": [{"action": "show"}, {"action": "light", "targets": [1]}]},
+                {"beat": 2, "events": [{"action": "light", "targets": [2]}]},
+                {"beat": 3, "events": [{"action": "light", "targets": [3]}]}]},
+    "s03-order-path": {"template": "diagram", "header": "The order's path",
+      "diagram_source": "flowchart LR\n  C[Cashier] --> R\n  subgraph K[\"Kitchen\"]\n    R[Ticket rail]\n    B[Barista]\n  end\n  R --> B",
+      "node_styles": {"C": "secondary"},
+      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["C"]}]},
+                {"beat": 2, "events": [{"action": "show", "targets": ["K"]}, {"action": "connect", "targets": ["C->R"]}]},
+                {"beat": 3, "events": [{"action": "send", "from": "R", "to": "B", "label": "latte"}, {"action": "highlight", "targets": ["B"]}]}]},
+    "s04-order-line": {"template": "log", "header": "Orders wait in line",
+      "log": {"rows": [{"id": "line", "label": "Order line", "cells": ["1", "2", "3"]}],
+              "actors": [{"id": "C", "label": "Cashier", "side": "left"}, {"id": "B", "label": "Barista", "side": "right"}],
+              "pointers": [{"id": "next", "label": "next up", "row": "line", "index": 0}]},
+      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["line"]}]},
+                {"beat": 2, "events": [{"action": "show", "targets": ["C"]}, {"action": "append", "row": "line", "label": "4", "from": "C"}]},
+                {"beat": 3, "events": [{"action": "show", "targets": ["B", "next"]}, {"action": "read", "row": "line", "index": 0, "to": "B"},
+                                       {"action": "move_pointer", "pointer": "next", "index": 1}]}]},
+    "s05-summary": {"template": "bullets", "header": "Summary",
+      "bullets": [{"id": "b1", "text": "An order goes from the cashier to the rail to the barista"},
+                  {"id": "b2", "text": "Orders are served in the order they arrive"}],
+      "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["b1"]}]},
+                {"beat": 2, "events": [{"action": "show", "targets": ["b2"]}]}]}
+  },
+  "direction": {
+    "style": "whiteboard",
+    "cast": [
+      {"id": "C", "label": "Cashier", "style": "secondary", "shape": "box", "stands_for": "takes the order", "icon": "cash-register"},
+      {"id": "R", "label": "Ticket rail", "style": "primary", "shape": "box", "stands_for": "where tickets wait", "icon": "ticket"},
+      {"id": "B", "label": "Barista", "style": "success", "shape": "round", "stands_for": "makes the drink", "icon": "coffee"},
+      {"id": "line", "label": "Order line", "style": "primary", "shape": "box", "stands_for": "orders in arrival order"}],
+    "scenes": [
+      {"id": "s01-intro", "template": "title", "shots": [
+        {"beat": 1, "on_screen": [], "action": "the title appears"},
+        {"beat": 2, "on_screen": [], "action": "a rule appears under the title"},
+        {"beat": 3, "on_screen": [], "action": "the subtitle appears"},
+        {"beat": 4, "on_screen": [], "action": "the title card holds"}]},
+      {"id": "s02-agenda", "template": "agenda", "shots": [
+        {"beat": 1, "on_screen": [], "action": "the route is drawn, the first stop lights"},
+        {"beat": 2, "on_screen": [], "action": "the second stop lights"},
+        {"beat": 3, "on_screen": [], "action": "the last stop lights"}]},
+      {"id": "s03-order-path", "template": "diagram", "shots": [
+        {"beat": 1, "on_screen": ["C"], "action": "the cashier appears"},
+        {"beat": 2, "on_screen": ["C", "R", "B"], "action": "the kitchen with rail and barista appears, linked to the cashier"},
+        {"beat": 3, "on_screen": ["C", "R", "B"], "action": "a ticket travels from the rail to the barista"}]},
+      {"id": "s04-order-line", "template": "log", "shots": [
+        {"beat": 1, "on_screen": ["line"], "action": "a row of numbered orders appears"},
+        {"beat": 2, "on_screen": ["line", "C"], "action": "the cashier adds a new order at the end"},
+        {"beat": 3, "on_screen": ["line", "C", "B"], "action": "the barista takes the first order"}]},
+      {"id": "s05-summary", "template": "bullets", "shots": [
+        {"beat": 1, "on_screen": [], "action": "the first point appears"},
+        {"beat": 2, "on_screen": [], "action": "the second point appears"}]}]},
+  "rejected_visual": {"slug": "s03-order-path", "unknown_target": "Waiter"},
+  "repair": {
+    "s03-order-path": {"edits": [{"op": "replace_beat", "beat": 1, "events": [{"action": "show", "targets": ["C"]}]}]},
+    "s05-summary": {"edits": [{"op": "replace_beat", "beat": 1, "events": [{"action": "show", "targets": ["b1"]}]}]}},
+  "review": {"issues": [], "summary": "every still shows its narration clearly"},
+  "casting": [
+    {"looks": [
+      {"id": "C", "decision": "keep", "critique": "a person reads as the cashier", "new_look": ""},
+      {"id": "R", "decision": "recast", "critique": "a ticket stub does not read as a rail of waiting orders", "new_look": "icon:receipt"},
+      {"id": "B", "decision": "keep", "critique": "a cup reads as the one who makes the drink", "new_look": ""}]},
+    {"looks": [
+      {"id": "R", "decision": "keep", "critique": "a printed order slip reads as an order waiting", "new_look": ""}]}],
+  "fact_check": {"issues": [], "summary": "the narration is right and easy to follow"},
+  "final_review": {"issues": [
+      {"cut": 4, "kind": "jump", "severity": "major", "scene_to_redo": "s05-summary",
+       "detail": "the summary opens on an empty screen right after the busy order line",
+       "fix": "show the first point the moment the scene starts"}],
+    "summary": "every scene follows from the one before"}
+}

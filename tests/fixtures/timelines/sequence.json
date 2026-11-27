@@ -1,0 +1,28 @@
+{
+  "scene": "s02-handshake",
+  "template": "sequence",
+  "title": "The three-way handshake",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "duration": 8.0,
+  "beats": [
+    {"index": 1, "start": 0.0, "end": 2.0},
+    {"index": 2, "start": 2.25, "end": 4.6},
+    {"index": 3, "start": 4.85, "end": 7.4}
+  ],
+  "data": {
+    "participants": [{"id": "client", "label": "Client"}, {"id": "server", "label": "Server", "style": "success"}],
+    "messages": [
+      {"id": "m1", "from": "client", "to": "server", "label": "SYN seq=100"},
+      {"id": "m2", "from": "server", "to": "client", "label": "SYN-ACK ack=101", "kind": "reply"},
+      {"id": "m3", "from": "client", "to": "server", "label": "ACK ack=301"}
+    ]
+  },
+  "events": [
+    {"beat": 1, "action": "show", "targets": ["client", "server"]},
+    {"beat": 2, "action": "send", "message": "m1"},
+    {"beat": 2, "action": "send", "message": "m2"},
+    {"beat": 3, "action": "send", "message": "m3"},
+    {"beat": 3, "action": "caption", "text": "Both sides now agree on sequence numbers"}
+  ]
+}

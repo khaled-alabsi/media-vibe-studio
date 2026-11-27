@@ -1,0 +1,52 @@
+{
+  "template": "text_card",
+  "hint": "A card of words: a quote, a definition, a myth and its fact, or a quiz question",
+  "use_for": "a card of words: a quote, a definition, a myth stamped and corrected, or a quiz question with its answer revealed",
+  "data_schema": {
+    "type": "object",
+    "required": ["kind"],
+    "properties": {
+      "kind": {"title": "Kind of card", "enum": ["quote", "definition", "myth_fact", "quiz"]},
+      "text": {"title": "Words of the quote", "type": "string", "maxLength": 180}, "author": {"title": "Who said it", "type": "string", "maxLength": 40},
+      "term": {"title": "Word to explain", "type": "string", "maxLength": 24}, "word_kind": {"title": "Kind of word", "type": "string", "maxLength": 20},
+      "meaning": {"title": "Meaning of the word", "type": "string", "maxLength": 160}, "example": {"title": "Example sentence", "type": "string", "maxLength": 120},
+      "claim": {"title": "The myth", "type": "string", "maxLength": 120}, "fact": {"title": "The fact", "type": "string", "maxLength": 160},
+      "myth_word": {"title": "Word on the myth stamp", "type": "string", "maxLength": 12}, "fact_word": {"title": "Word on the fact label", "type": "string", "maxLength": 12},
+      "question": {"title": "The question", "type": "string", "maxLength": 90},
+      "choices": {"title": "Answers to pick from", "type": "array", "minItems": 2, "maxItems": 4, "items": {"type": "string", "maxLength": 30}},
+      "answer": {"title": "Right answer", "type": "integer", "minimum": 0, "maximum": 3, "index_of": "choices", "description": "the place of the right answer among the answers to pick from, the first answer being 0"}
+    },
+    "allOf": [
+      {"if": {"properties": {"kind": {"const": "quote"}}}, "then": {"required": ["text", "author"]}},
+      {"if": {"properties": {"kind": {"const": "definition"}}}, "then": {"required": ["term", "meaning"]}},
+      {"if": {"properties": {"kind": {"const": "myth_fact"}}}, "then": {"required": ["claim", "fact"]}},
+      {"if": {"properties": {"kind": {"const": "quiz"}}}, "then": {"required": ["question", "choices", "answer"]}}
+    ]
+  },
+  "ids": {},
+  "actions": {
+    "show": {"targets": "none", "does": "the card and its first part (the quote, the term, the claim, the question with its choices)",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}},
+    "author": {"targets": "none", "does": "quote: the author appears",
+               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
+    "meaning": {"targets": "none", "does": "definition: the meaning appears",
+                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
+    "example": {"targets": "none", "does": "definition: the example appears",
+                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
+    "stamp": {"hint": "Myth and fact cards: a MYTH stamp lands on the claim, which fades", "targets": "none", "does": "myth_fact: a stamp (MYTH, written in the video's language) lands on the claim, which fades",
+              "event_fields": {"seconds": {"title": "How long the stamp takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35}}},
+    "fact": {"hint": "Myth and fact cards: the true statement appears", "targets": "none", "does": "myth_fact: the true statement appears",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}},
+    "think": {"targets": "none", "does": "quiz: a bar runs down over the beat",
+              "event_fields": {"seconds": {"title": "How long the bar runs", "type": "number", "minimum": 0.1, "maximum": 5}}},
+    "reveal": {"targets": "none", "does": "quiz: the right choice turns green, the others fade",
+               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"kind": "myth_fact", "claim": "Incognito mode hides you from your internet provider.",
+             "fact": "It only keeps history off your own device."},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "stamp"}, {"beat": 3, "action": "fact"}]
+  }
+}

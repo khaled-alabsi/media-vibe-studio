@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>venn</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #sets { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .set-name { position: absolute; left: 0; top: 0; font-size: calc(36px * var(--text-scale, 1)); font-weight: 700; white-space: nowrap; }
+  /* tall: words a phone reads, 44 px and more */
+  .set-name.is-tall { font-size: calc(52px * var(--text-scale, 1)); }
+  .item.is-tall { font-size: calc(44px * var(--text-scale, 1)); padding: 6px 20px; border-radius: 30px; }
+  /* item_look "plain": the words alone, with no pill round them */
+  .item.is-plain { background: none; border-color: transparent; }
+  .item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: var(--node-fill);
+    border: 2px solid var(--node-stroke);
+    color: var(--text);
+    font-size: calc(26px * var(--text-scale, 1));
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="sets"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Two or three overlapping sets and the things that sit in each part: in one set only, in two, in all three.
+  // data: {sets: [{id, name, style}], items: [{id, text, in: [set ids], style}], circle_opacity, lit_colour, lit_opacity,
+  //        show_set_names, item_look, text_size}
+  //       (a `style` is a colour name of the look or #rrggbb; every setting left out draws what the page always drew)
+  // events: show       targets: set ids shown in order; none shows every set
+  //         place      targets: item ids; each flies into its part of the picture; none places every item
+  //         highlight  targets: set ids; the part inside every named set is lit (one id lights its whole set,
+  //                    two ids their overlap); the part lit before goes back
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SET_COLOURS = ["--stroke-secondary", "--stroke-warning", "--stroke-success"];
+  const NAME_SPACE_PX = 52;                // a set's name (36 px type) and its gap to the circle
+  const NAME_OUT_RADII = 0.7;              // a name leaning outwards stands this many radii from its circle's middle
+  const SIDE_MARGIN_PX = 99;               // the picture lies between the content region's side margins,
+  const AREA_TOP_PX = 130;                 // under the title,
+  const AREA_BOTTOM_MARGIN_PX = 60;        // and above the bottom edge
+  const TALL_NAME_SPACE_PX = 72;           // tall: a set's name (52 px type) and its gap to the circle
+  const ITEM_STEP_PX = 52;                 // items of one part stand this far apart, one under the other
+  const TALL_ITEM_STEP_PX = 74;
+  const TALL_MIN_WIDTH_SHARE = 0.7;        // tall: a picture spanning this share of the free part's width counts as wide
+  // The ways each number of sets can be arranged: the circles' middles in radii from the picture's middle, the
+  // largest radius worth drawing, and where each set's name stands: above its circle (the topmost ones) or below it
+  // (the lowest ones), straight over it ("centre") or leaning away from the picture's middle ("out"). The arrangement
+  // that gives the largest circles in the frame is drawn: two sets side by side in a wide frame, one above the other
+  // or corner to corner in a tall one. `isTallOnly` arrangements are tried only in a tall frame, whose free part
+  // beside the presenter is about as high as wide: side by side, two sets left a third of it empty.
+  const SHAPES = {
+    2: [
+      {maxRadius: 320, centres: [[-0.625, 0], [0.625, 0]], names: [["above", "out"], ["above", "out"]]},
+      {maxRadius: 320, centres: [[0, -0.625], [0, 0.625]], names: [["above", "centre"], ["below", "centre"]]},
+      {maxRadius: 400, centres: [[-0.5, -0.5], [0.5, 0.5]], names: [["above", "out"], ["below", "out"]],
+       isTallOnly: true},
+    ],
+    3: [
+      {maxRadius: 262, centres: [[0, -170 / 262], [-150 / 262, 85 / 262], [150 / 262, 85 / 262]],
+       names: [["above", "centre"], ["below", "out"], ["below", "out"]]},
+    ],
+  };
+
+  // How big an arrangement is in radii, and how much room its names take above and below it.
+  function describeShape(shape, nameSpacePx) {
+    const xList = shape.centres.map((centre) => centre[0]);
+    const yList = shape.centres.map((centre) => centre[1]);
+    const hasAbove = shape.names.some((name) => name[0] === "above");
+    const hasBelow = shape.names.some((name) => name[0] === "below");
+
+    return {widthRadii: Math.max(...xList) - Math.min(...xList) + 2,
+            heightRadii: Math.max(...yList) - Math.min(...yList) + 2,
+            aboveRadii: 1 - Math.min(...yList),          // from the picture's middle up to its topmost circle's edge
+            aboveNamePx: hasAbove ? nameSpacePx : 0,
+            belowNamePx: hasBelow ? nameSpacePx : 0};
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("sets");
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const colourOf = (index) => kit.resolveColour(data.sets[index].style, css.getPropertyValue(SET_COLOURS[index]).trim());
+    const accent = kit.resolveColour(data.lit_colour, css.getPropertyValue("--accent").trim());
+    const circleOpacity = data.circle_opacity ?? 0.18;
+    const litOpacity = data.lit_opacity ?? 0.35;
+    const areSetNamesShown = data.show_set_names !== false;
+    const isPlainItem = (data.item_look ?? "pill") === "plain";
+    const frame = kit.frame();
+    const shapeList = SHAPES[data.sets.length];
+    if (!shapeList) {
+      throw new Error(`a Venn diagram takes 2 or 3 sets, not ${data.sets.length}`);
+    }
+
+    // 1. The arrangement that gives the largest circles, and where its circles stand, the picture centred between
+    // the title and the bottom edge.
+    // a tall frame's picture stands in the kit's content area, between the route strip and the captions; the wide
+    // frame's own margins put its lower circles' names under the captions
+    // and, beside a presenter, in the largest part of it she leaves free
+    const content = kit.contentArea();
+    const isTall = content.isTall;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const areaTop = isTall ? free.top : AREA_TOP_PX;
+    const areaWidth = isTall ? free.right - free.left : frame.width - 2 * SIDE_MARGIN_PX;
+    const areaHeight = (isTall ? free.bottom : frame.height - AREA_BOTTOM_MARGIN_PX) - areaTop;
+    const nameSpacePx = isTall ? TALL_NAME_SPACE_PX : NAME_SPACE_PX;
+    let layout = null;
+    for (const shape of shapeList.filter((candidate) => isTall || !candidate.isTallOnly)) {
+      const size = describeShape(shape, nameSpacePx);
+      const shapeRadius = Math.min(shape.maxRadius, areaWidth / size.widthRadii,
+                                   (areaHeight - size.aboveNamePx - size.belowNamePx) / size.heightRadii);
+      // wide: the largest circles; tall: the picture reaching furthest down the free part among those spanning most of
+      // its width (side by side left a third of its height empty, one above the other half its width beside a
+      // presenter), else the widest
+      const pictureWidthShare = size.widthRadii * shapeRadius / areaWidth;
+      const pictureHeight = size.heightRadii * shapeRadius + size.aboveNamePx + size.belowNamePx;
+      const cover = !isTall ? shapeRadius
+        : pictureWidthShare >= TALL_MIN_WIDTH_SHARE ? 1 + pictureHeight / areaHeight : pictureWidthShare;
+      if (!layout || cover > layout.cover + 0.001) {
+        layout = {shape, size, radius: shapeRadius, cover};
+      }
+    }
+    const {shape, size, radius} = layout;
+    const pictureHeight = size.heightRadii * radius + size.aboveNamePx + size.belowNamePx;
+    const middleX = isTall ? (free.left + free.right) / 2 : frame.width / 2;
+    const nameLeftLimit = isTall ? free.left : 40;             // a name stays inside these sides
+    const nameRightLimit = isTall ? free.right : frame.width - 40;
+    const middleY = areaTop + (areaHeight - pictureHeight) / 2 + size.aboveNamePx + size.aboveRadii * radius;
+    const centres = shape.centres.map(([x, y]) => [middleX + x * radius, middleY + y * radius]);
+    const setIndex = new Map(data.sets.map((set, index) => [set.id, index]));
+    const setAt = (setId) => {
+      if (!setIndex.has(setId)) {
+        throw new Error(`event names set ${setId}; the sets are ${[...setIndex.keys()].join(", ")}`);
+      }
+      return setIndex.get(setId);
+    };
+    const isInside = ([x, y], index) => (x - centres[index][0]) ** 2 + (y - centres[index][1]) ** 2 < radius ** 2;
+
+    // 1. The circles, filled lightly so overlaps show darker, and each set's name outside its circle.
+    const defs = document.createElementNS(SVG_NS, "defs");
+    svg.appendChild(defs);
+    const circles = data.sets.map((set, index) => {
+      const [cx, cy] = centres[index];
+      const clip = document.createElementNS(SVG_NS, "clipPath");
+      clip.setAttribute("id", `clip-${index}`);
+      clip.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${radius}"/>`;
+      defs.appendChild(clip);
+      const circle = document.createElementNS(SVG_NS, "circle");
+      circle.setAttribute("cx", cx);
+      circle.setAttribute("cy", cy);
+      circle.setAttribute("r", radius);
+      circle.setAttribute("fill", colourOf(index));
+      circle.setAttribute("fill-opacity", String(circleOpacity));
+      circle.setAttribute("stroke", colourOf(index));
+      circle.setAttribute("stroke-width", "5");
+      svg.appendChild(circle);
+      gsap.set(circle, {opacity: 0, transformOrigin: "50% 50%"});
+
+      const name = document.createElement("div");
+      name.className = isTall ? "set-name is-tall" : "set-name";
+      name.style.color = colourOf(index);
+      name.textContent = areSetNamesShown ? set.name : "";
+      stage.appendChild(name);
+      kit.registerText(`set:${set.id}`, name);
+      // the name sits outside the circle, away from the picture's centre: above a top circle, below a bottom one,
+      // straight over it or leaning to its own side of the picture
+      const [nameSide, nameLean] = shape.names[index];
+      const nameX = nameLean === "centre" ? cx - name.offsetWidth / 2
+        : cx + Math.sign(cx - middleX) * radius * NAME_OUT_RADII - name.offsetWidth / 2;
+      const nameY = nameSide === "above" ? cy - radius - name.offsetHeight - 8 : cy + radius + 8;
+      gsap.set(name, {x: Math.max(nameLeftLimit, Math.min(nameRightLimit - name.offsetWidth, nameX)), y: nameY,
+                      opacity: 0});
+      return {circle, name};
+    });
+
+    // 2. The centre of each part (the points inside exactly its sets), found by sampling a grid.
+    const partCentre = new Map();
+    const partKey = (indices) => [...indices].sort().join("+");
+    const sums = new Map();
+    const leftEdge = Math.min(...centres.map((centre) => centre[0])) - radius;
+    const rightEdge = Math.max(...centres.map((centre) => centre[0])) + radius;
+    const topEdge = Math.min(...centres.map((centre) => centre[1])) - radius;
+    const bottomEdge = Math.max(...centres.map((centre) => centre[1])) + radius;
+    for (let x = leftEdge; x <= rightEdge; x += 8) {
+      for (let y = topEdge; y <= bottomEdge; y += 8) {
+        const inside = data.sets.map((_, index) => index).filter((index) => isInside([x, y], index));
+        if (inside.length > 0) {
+          const key = partKey(inside);
+          const sum = sums.get(key) || [0, 0, 0];
+          sums.set(key, [sum[0] + x, sum[1] + y, sum[2] + 1]);
+        }
+      }
+    }
+    for (const [key, [sumX, sumY, number]] of sums) {
+      partCentre.set(key, [sumX / number, sumY / number]);
+    }
+
+    // 3. The items, stacked around the centre of their part.
+    const itemsByPart = new Map();
+    const items = new Map();
+    for (const item of data.items) {
+      if (new Set(item.in).size < item.in.length) {
+        throw new Error(`a thing is in the same circle twice: ${item.id}`);
+      }
+      const key = partKey(item.in.map(setAt));
+      itemsByPart.set(key, [...(itemsByPart.get(key) || []), item]);
+    }
+    for (const [key, partItems] of itemsByPart) {
+      const [cx, cy] = partCentre.get(key);
+      partItems.forEach((item, order) => {
+        const element = document.createElement("div");
+        element.className = (isTall ? "item is-tall" : "item") + (isPlainItem ? " is-plain" : "");
+        if (item.style) {
+          element.style.borderColor = kit.resolveColour(item.style, "");
+          if (isPlainItem) {
+            element.style.color = kit.resolveColour(item.style, "");
+          }
+        }
+        element.textContent = item.text;
+        stage.appendChild(element);
+        kit.registerText(`item:${item.id}`, element);
+        const step = isTall ? TALL_ITEM_STEP_PX : ITEM_STEP_PX;
+        const y = cy + (order - (partItems.length - 1) / 2) * step - element.offsetHeight / 2;
+        const x = cx - element.offsetWidth / 2;
+        gsap.set(element, {x, y, opacity: 0});
+        items.set(item.id, {element, x, y});
+      });
+    }
+
+    // 4. The lit part: a filled shape clipped by every named circle, drawn above the circles.
+    const glow = document.createElementNS(SVG_NS, "g");
+    svg.appendChild(glow);
+    const makeLitPart = (indices) => {
+      let holder = glow;
+      for (const index of indices) {
+        const group = document.createElementNS(SVG_NS, "g");
+        group.setAttribute("clip-path", `url(#clip-${index})`);
+        holder.appendChild(group);
+        holder = group;
+      }
+      const fill = document.createElementNS(SVG_NS, "rect");
+      fill.setAttribute("width", String(frame.width));
+      fill.setAttribute("height", String(frame.height));
+      fill.setAttribute("fill", accent);
+      fill.setAttribute("fill-opacity", String(litOpacity));
+      holder.appendChild(fill);
+      gsap.set(glow.lastChild, {opacity: 0});
+      return glow.lastChild;
+    };
+
+    // 5. The events.
+    let litPart = null;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const indices = targets.length > 0 ? targets.map(setAt) : data.sets.map((_, index) => index);
+        const showSeconds = kit.readEventSeconds(event, 0.45);
+        const showStep = kit.readEventStep(event, 0.4);
+        indices.forEach((index, order) => {
+          const at = start + order * showStep;
+          masterTimeline.fromTo(circles[index].circle, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: showSeconds,
+                                                                                ease: "back.out(1.4)"}, at);
+          masterTimeline.to(circles[index].name, {opacity: 1, duration: 0.3}, at + 0.25);
+        });
+      } else if (event.action === "place") {
+        const ids = targets.length > 0 ? targets : data.items.map((item) => item.id);
+        const placeSeconds = kit.readEventSeconds(event, 0.5);
+        const placeStep = kit.readEventStep(event, 0.3);
+        ids.forEach((itemId, order) => {
+          const item = items.get(itemId);
+          if (!item) {
+            throw new Error(`event names item ${itemId}, which the data does not have`);
+          }
+          masterTimeline.fromTo(item.element, {opacity: 0, x: middleX - item.element.offsetWidth / 2, y: frame.height - 80},
+                                {opacity: 1, x: item.x, y: item.y, duration: placeSeconds, ease: "power2.out"},
+                                start + order * placeStep);
+        });
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.3);
+        if (litPart) {
+          masterTimeline.to(litPart, {opacity: 0, duration: lightSeconds}, start);
+        }
+        litPart = makeLitPart(targets.map(setAt));
+        masterTimeline.to(litPart, {opacity: 1, duration: lightSeconds}, start);
+      } else {
+        throw new Error(`the Venn diagram has no action ${event.action}; it knows show, place and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

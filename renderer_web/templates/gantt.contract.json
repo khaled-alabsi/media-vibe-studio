@@ -1,0 +1,47 @@
+{
+  "template": "gantt",
+  "hint": "A schedule: tasks as bars over days, with arrows to the tasks that wait on them",
+  "use_for": "a schedule (Gantt chart): tasks as bars over days or weeks, arrows from a task to the ones that wait on it, the critical path lit, a today line, how much of a task is done",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["span", "tasks"],
+    "properties": {
+      "span": {"title": "Length of the timeline", "type": "integer", "minimum": 3, "maximum": 60},
+      "unit": {"title": "Unit of time", "type": "string", "maxLength": 8},
+      "tasks": {"title": "Tasks of the plan", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "name",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "start", "length"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the task", "type": "string", "minLength": 1, "maxLength": 18},
+                                         "start": {"title": "When it starts", "type": "number", "minimum": 0},
+                                         "length": {"title": "How long it takes", "type": "number", "exclusiveMinimum": 0,
+                                                    "hint": "In the timeline's unit, and the task must end by the last day", "fits_in": {"with": "start", "inside": "span"}},
+                                         "after": {"title": "Tasks it waits for", "type": "array", "items": {"type": "string", "choose_from": "tasks[].id"}}}}}
+    }
+  },
+  "ids": {"task": "tasks[].id"},
+  "actions": {
+    "show": {"targets": "none", "does": "the task names and the day scale appear",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4},
+                              "step": {"title": "Gap between the names", "type": "number", "minimum": 0, "maximum": 2, "default": 0.12}}},
+    "grow": {"hint": "Each bar grows from its first day, in order, with the arrows into it", "targets": "task ids, or none for every task", "does": "each bar grows from its first day, in order, with the arrows into it; the day scale comes in with the first growth when no `show` brought it",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6},
+                              "step": {"title": "Gap between the bars", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
+    "highlight": {"hint": "Lights the named bars and dims the others; for a critical path, name every task of the longest chain", "targets": "task ids", "does": "lights the named bars and dims the others. A critical path is every task of the longest chain, start to finish: name each of them (`[\"plan\", \"build\", \"ship\"]`), never only its longest bar, which would tell the viewer that one task is the path",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "today": {"targets": "[day]", "target_kinds": [], "target_hint": "The day to put the line on", "target_slots": [{"title": "Day", "number": {"minimum": 0}, "default": 0}], "does": "the today line appears at that day, or moves to it",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1}}},
+    "progress": {"targets": "[task id, share from 0 to 1]", "target_kinds": [], "target_hint": "A task, then the share done from 0 to 1", "target_slots": [{"title": "Task", "ids": "task"}, {"title": "Share done", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "that share of the bar darkens: done",
+                 "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}},
+    "delay": {"hint": "The task runs that many days longer, and every task waiting on it slides later by as much", "targets": "[task id, days]", "target_kinds": [], "target_hint": "A task, then the days it runs longer", "target_slots": [{"title": "Task", "ids": "task"}, {"title": "Days longer", "number": {"minimum": 0}, "default": 1}], "does": "the task runs that many days longer and every task waiting on it, directly or through others, slides later by as much, with its arrows: one late task on the critical path moving the launch. Leave room for it in `span`",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}}
+  },
+  "example": {
+    "data": {"span": 10, "unit": "day",
+             "tasks": [{"id": "plan", "name": "Plan", "start": 0, "length": 2},
+                       {"id": "build", "name": "Build", "start": 2, "length": 5, "after": ["plan"]},
+                       {"id": "ship", "name": "Ship", "start": 7, "length": 1, "after": ["build"]}]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "grow"},
+               {"beat": 3, "action": "today", "targets": [4]}, {"beat": 3, "action": "progress", "targets": ["build", 0.4]},
+               {"beat": 4, "action": "delay", "targets": ["build", 1]}]
+  }
+}

@@ -1,0 +1,71 @@
+"""Build subtitle cues from timed narration beats and write them as SRT text."""
+
+from __future__ import annotations
+
+import re
+import textwrap
+
+LINE_CHARS = 42                                               # the usual subtitle line limit for readable captions
+CUE_CHARS = 2 * LINE_CHARS                                    # two lines per cue at most
+SPLIT_POINT = re.compile(r"(?<=[.!?;:,])\s+")                 # cues break after punctuation first
+
+
+def _split_text(text: str) -> list[str]:
+    """Cut a beat's text into pieces of at most two subtitle lines, at punctuation where possible."""
+
+    pieces, current = [], ""
+    for part in SPLIT_POINT.split(text.strip()):
+        candidate = f"{current} {part}".strip()
+        if len(candidate) <= CUE_CHARS:
+            current = candidate
+            continue
+        if current:
+            pieces.append(current)
+        while len(part) > CUE_CHARS:
+            cut = part.rfind(" ", 0, CUE_CHARS)
+            cut = cut if cut > 0 else CUE_CHARS
+            pieces.append(part[:cut].strip())
+            part = part[cut:].strip()
+        current = part
+    if current:
+        pieces.append(current)
+
+    return pieces
+
+
+def build_cues(beats: list[dict],
+               offset: float) -> list[dict]:
+    """Give me cues for a scene's beats, shifted by the scene's start; a long beat's time is shared by text length."""
+
+    cues = []
+    for beat in beats:
+        pieces = _split_text(beat["text"])
+        total_chars = sum(len(piece) for piece in pieces)
+        start = offset + beat["start"]
+        span = beat["end"] - beat["start"]
+        for piece in pieces:
+            end = start + span * len(piece) / total_chars
+            cues.append({"start": round(start, 3), "end": round(end, 3), "text": piece})
+            start = end
+
+    return cues
+
+
+def _format_time(seconds: float) -> str:
+    milliseconds = int(round(seconds * 1000))
+    hours, rest = divmod(milliseconds, 3_600_000)
+    minutes, rest = divmod(rest, 60_000)
+    secs, millis = divmod(rest, 1000)
+
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
+
+
+def render_srt(cues: list[dict]) -> str:
+    """Give me the SRT text of the cues, each wrapped to two lines of `LINE_CHARS`."""
+
+    blocks = []
+    for number, cue in enumerate(cues, start=1):
+        wrapped = "\n".join(textwrap.wrap(cue["text"], width=LINE_CHARS))
+        blocks.append(f"{number}\n{_format_time(cue['start'])} --> {_format_time(cue['end'])}\n{wrapped}\n")
+
+    return "\n".join(blocks)

@@ -1,0 +1,17 @@
+{
+  "scene": "s03-shapes",
+  "template": "custom",
+  "title": "Shapes can change",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "duration": 5.0,
+  "beats": [
+    {"index": 1, "start": 0.0, "end": 2.0},
+    {"index": 2, "start": 2.25, "end": 4.4}
+  ],
+  "data": {},
+  "events": [
+    {"beat": 1, "action": "custom_beat", "index": 1, "seconds": 1.8},
+    {"beat": 2, "action": "custom_beat", "index": 2, "seconds": 1.9}
+  ]
+}

@@ -1,0 +1,63 @@
+{
+ "scene": "eigenvectors",
+ "title": "Eigenvectors: arrows that keep their line",
+ "beats": [
+  4,
+  4.6,
+  4.2,
+  3.6,
+  3.6,
+  4
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "matrix_name": "A",
+  "shapes": [
+   {
+    "id": "fan",
+    "kind": "fan",
+    "count": 15,
+    "radius": 1
+   }
+  ],
+  "look": {
+   "grid_colour": "muted",
+   "show_faint_grid": false
+  }
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "fan"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "matrix",
+   "targets": [1.75, 1.25, 1.25, 1.75],
+   "text": "Apply the matrix A"
+  },
+  {
+   "beat": 3,
+   "action": "eigen"
+  },
+  {
+   "beat": 4,
+   "action": "eigenvalues"
+  },
+  {
+   "beat": 5,
+   "action": "equation"
+  },
+  {
+   "beat": 6,
+   "action": "equation",
+   "targets": [
+    "numbers"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+  "about": "The 3D models the scene_3d template draws, by the names a scene uses. Sizes are in metres: a model is scaled to its height, a piece by its scale. facing 0 looks toward the front, where the camera stands by default. The names under people, moves, objects, places and lights are the ones renderer_web/templates/scene_3d.contract.json lists; a test keeps the two the same.",
+  "people": {
+    "man-a": {"file": "people/character-male-a.glb", "height": 1.7, "looks": "a man in a green shirt and glasses"},
+    "man-c": {"file": "people/character-male-c.glb", "height": 1.7, "looks": "a police officer in a blue cap"},
+    "woman-b": {"file": "people/character-female-b.glb", "height": 1.65, "looks": "a woman in a yellow top with her hair in buns"},
+    "woman-d": {"file": "people/character-female-d.glb", "height": 1.65, "looks": "a woman in a purple suit"}
+  },
+  "moves": {
+    "idle": {"clip": "idle", "loop": true},
+    "walk": {"clip": "walk", "loop": true},
+    "run": {"clip": "sprint", "loop": true},
+    "jump": {"clip": "jump", "loop": false, "hop_metres": 0.6, "hop_seconds": 0.7},
+    "fall": {"clip": "fall", "loop": false},
+    "crouch": {"clip": "crouch", "loop": true},
+    "sit": {"clip": "sit", "loop": true},
+    "pick-up": {"clip": "pick-up", "loop": false},
+    "nod-yes": {"clip": "emote-yes", "loop": true},
+    "shake-no": {"clip": "emote-no", "loop": true},
+    "reach": {"clip": "interact-right", "loop": false},
+    "wave": {"made_here": "wave", "loop": true}
+  },
+  "moves_that_travel": ["walk", "run"],
+  "missing_moves": ["laugh", "cry", "dance", "cheer", "clap", "point", "talk"],
+  "made_here": {
+    "about": "moves the models lack, made from keyframes on one bone; axes are in the character's frame: x its side, y up, z forward; arm-right rests straight out to the side, and a turn of minus degrees about z lifts it",
+    "wave": {"bone": "arm-right", "base_clip": "idle", "seconds": 0.8,
+             "raise": {"axis": [0, 0, 1], "degrees": -75},
+             "swing": {"axis": [0, 0, 1], "degrees": 20}}
+  },
+  "objects": {
+    "car-sedan": {"file": "cars/sedan.glb", "height": 1.45},
+    "car-taxi": {"file": "cars/taxi.glb", "height": 1.6},
+    "car-suv": {"file": "cars/suv.glb", "height": 1.75},
+    "van": {"file": "cars/van.glb", "height": 2.1},
+    "police-car": {"file": "cars/police.glb", "height": 1.6},
+    "bench": {"file": "furniture/bench.obj", "height": 0.8},
+    "sofa": {"file": "furniture/loungeSofa.obj", "height": 0.85},
+    "tree": {"file": "nature/tree_default.glb", "height": 6.5, "matte": true},
+    "tree-oak": {"file": "nature/tree_oak.glb", "height": 5.5, "matte": true},
+    "tree-round": {"file": "nature/tree_fat.glb", "height": 5.0, "matte": true},
+    "bush": {"file": "nature/plant_bush.glb", "height": 0.9, "matte": true},
+    "bush-large": {"file": "nature/plant_bushLarge.glb", "height": 1.1, "matte": true},
+    "flowers": {"file": "nature/flower_redA.glb", "height": 0.5, "matte": true},
+    "street-light": {"file": "street/light-curved.glb", "height": 6.0},
+    "traffic-light": {"file": "street/traffic-light.glb", "height": 4.5},
+    "street-sign": {"file": "street/road-sign-street.glb", "height": 2.6},
+    "cone": {"file": "street/construction-cone.glb", "height": 0.7},
+    "dumpster": {"file": "street/dumpster.glb", "height": 1.4}
+  },
+  "vehicles": ["car-sedan", "car-taxi", "car-suv", "van", "police-car"],
+  "pieces": {
+    "road": {"file": "street/road-straight.glb", "scale": 7},
+    "road-crossing": {"file": "street/road-crossing.glb", "scale": 7},
+    "pavement": {"file": "street/tile-low.glb", "scale": 7}
+  },
+  "places": {
+    "street": {
+      "about": "a road along x with two lanes, at z -4.4 and z -7.8, a zebra crossing at x 0 from z -2.5 to -9.5, a pavement in front from z -2 to 4.5 where people stand, street lights, trees behind",
+      "ground": "#7fb069",
+      "pieces": [
+        {"piece": "road", "from_x": -42, "to_x": 42, "step": 7, "z": -6, "facing": 0, "skip_x": [0]},
+        {"piece": "road-crossing", "at": [0, -6], "facing": 0},
+        {"piece": "pavement", "from_x": -42, "to_x": 42, "step": 7, "z": 1},
+        {"piece": "pavement", "from_x": -42, "to_x": 42, "step": 7, "z": -13},
+        {"object": "street-light", "from_x": -35, "to_x": 35, "step": 14, "z": -2.2, "facing": 0},
+        {"object": "tree", "from_x": -38, "to_x": 38, "step": 9.5, "z": -17},
+        {"object": "tree-oak", "from_x": -33, "to_x": 33, "step": 9.5, "z": -19.5},
+        {"object": "bush-large", "from_x": -40, "to_x": 40, "step": 6, "z": -15}
+      ]
+    },
+    "park": {
+      "about": "grass with trees and bushes behind; people stand anywhere from z -3 to 4",
+      "ground": "#7fb069",
+      "pieces": [
+        {"object": "tree-oak", "from_x": -30, "to_x": 30, "step": 8, "z": -12},
+        {"object": "tree", "from_x": -26, "to_x": 26, "step": 8, "z": -16},
+        {"object": "bush", "from_x": -20, "to_x": 20, "step": 4, "z": -7},
+        {"object": "flowers", "from_x": -12, "to_x": 12, "step": 2, "z": -5}
+      ]
+    },
+    "beach": {
+      "about": "a photo of a real beach as sky and sand, the sea ahead; people stand anywhere from z -3 to 4",
+      "photo": "places/umhlanga_sunrise_2k.hdr", "photo_height": 8, "photo_radius": 120, "photo_turn_degrees": 180
+    }
+  },
+  "lights": {
+    "day": {"sun_elevation": 50, "sun_azimuth": 150, "sun": "#fff6e8", "sun_strength": 3.0, "sky_strength": 1.4},
+    "sunset": {"sun_elevation": 6, "sun_azimuth": 250, "sun": "#ffb36b", "sun_strength": 2.4, "sky_strength": 0.9},
+    "overcast": {"sun_elevation": 60, "sun_azimuth": 150, "sun": "#e8eef5", "sun_strength": 0.8, "sky_strength": 2.4}
+  },
+  "sources": [
+    {"folder": "people", "pack": "Kenney Mini Characters 2.0", "url": "https://opengameart.org/content/mini-character-1", "licence": "CC0 1.0"},
+    {"folder": "cars", "pack": "Kenney Car Kit 3.1", "url": "https://opengameart.org/content/car-kit", "licence": "CC0 1.0"},
+    {"folder": "street", "pack": "Kenney City Kit (Roads) 2.2", "url": "https://opengameart.org/content/city-kit-roads", "licence": "CC0 1.0"},
+    {"folder": "nature", "pack": "Kenney Nature Kit 2.1", "url": "https://opengameart.org/content/nature-kit", "licence": "CC0 1.0"},
+    {"folder": "furniture", "pack": "Kenney Furniture Kit", "url": "https://opengameart.org/content/furniture-kit", "licence": "CC0 1.0"},
+    {"folder": "places", "pack": "Poly Haven, Umhlanga Sunrise by Greg Zaal", "url": "https://polyhaven.com/a/umhlanga_sunrise", "licence": "CC0 1.0"}
+  ]
+}

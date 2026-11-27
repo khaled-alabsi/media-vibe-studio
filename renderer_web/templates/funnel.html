@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>funnel</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #shape { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .level-text { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; }
+  .level-name { font-size: calc(32px * var(--text-scale, 1)); font-weight: 700; }
+  .level-value { font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; margin-top: 2px; }
+  .inside { color: var(--background); }
+  .outside { color: var(--text); text-align: left; }
+  .outside .level-value, .outside .level-rate { color: var(--text-muted); }
+  .outside.left-side { text-align: right; }
+  /* the share of a level (a third line under its name and number), a little smaller than the number */
+  .level-rate { font-size: calc(24px * var(--text-scale, 1)); font-weight: 600; margin-top: 2px; }
+  /* tall: words a phone reads, 44 px and more */
+  .is-tall .level-name { font-size: calc(48px * var(--text-scale, 1)); }
+  .is-tall .level-value { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .level-rate { font-size: calc(40px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="shape"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A funnel (stages narrowing as people drop out: visitors, sign-ups, buyers) or a pyramid (levels stacked, the
+  // broadest at the bottom: needs, a food pyramid, a test pyramid). Levels are listed top first.
+  // data: {shape: "funnel" or "pyramid", levels: [{id, name, value?, style?}], value_suffix?: " users",
+  //        show_values?: true, show_rates?: "none" | "first" | "previous", rate_decimals?: 0 | 1, text_size?: "small" | "normal" | "large",
+  //        look?: {band_gap?: 10, outline_width?: 4, dim_strength?: 0.35, shape_width?: "narrow" | "normal" | "wide",
+  //                shape_place?: "left" | "centre", names_place?: "auto" | "inside" | "beside", dot_count?: 48, dot_size?: 11,
+  //                dot_colour?, leaving_colour?, show_leaving?: true}}
+  //       a colour (a level's `style`, `dot_colour`, `leaving_colour`) is one of the look's names or #rrggbb; a level with
+  //       none takes the next of the look's colours by its place
+  //       a funnel with values draws each band as wide as its value, against the first level's (600 of 6,000 is a
+  //       tenth as wide); without values it narrows evenly
+  // events: show       targets: level ids shown in order; none shows every level (a funnel top first, a pyramid
+  //                    bottom first, as it is built); a level not shown yet stays hidden, whatever else happens
+  //         highlight  targets: level ids lit; the other shown levels dim, their names kept readable; the ones lit
+  //                    before go back
+  //         pour       funnel with values only: dots pour in at the top; at each level the share that does not go on
+  //                    turns red and falls out beside the funnel, so the drop-off is seen
+  // Sizes come from the frame (D2V.frame()): 1920 x 1080 for a wide video, 1080 x 1040 or 1080 x 1920 for a tall one.
+  // A wide frame draws the shape 1100 px wide a little left of the middle, so the names of the narrow levels fit on its
+  // right; a tall frame draws it as wide as the frame leaves room for, in the middle, and the names that do not fit
+  // inside a band go to whichever side has room.
+  const WIDE_TOP = 220;
+  const BOTTOM_FROM_BOTTOM_PX = 120;        // the shape ends this far above the frame's bottom edge
+  const WIDE_WIDTH_SHARE = 1100 / 1920;     // the widest band, as a share of a wide frame's width
+  // narrow and wide are 0.45 and 0.7 of a wide frame's width; in a tall frame (as wide as the room allows) the same shares of today's width
+  const SHAPE_WIDTH_FACTORS = {narrow: 0.45 / WIDE_WIDTH_SHARE, normal: 1, wide: 0.7 / WIDE_WIDTH_SHARE};
+  const WIDE_LEFT_SHIFT_PX = 60;            // a wide frame moves the shape this far left of its middle
+  const TALL_RATIO = 1.3;                   // a frame is tall when its width is below this many times its height
+  const EDGE_ROOM_PX = 30;                  // a leaving dot stays this far from the frame's side
+  const MIN_BAND_PX = 14;                   // the narrowest a band is drawn, so a tiny share still shows as a sliver
+  const LABEL_GAP_PX = 36;                  // a name outside a band stands this far from it
+  const LABEL_EDGE_PX = 40;                 // and stays this far from the frame's side
+  const TOP_NAME_PAD_PX = 8;                // a name inside the top of its band keeps this far from the band's edges
+  const MIN_WRAP_ROOM_PX = 120;             // a name wraps to the room beside its band only when that room is this wide
+  const SIDE_GAP = 60;                    // a tall frame keeps this much room beside the widest band for leaving dots
+  const LEAVE_SIDE_PX = 30;                 // a leaving dot slides out to this far beside the band it left (its middle)
+  const LEAVE_DROP_PX = 40;                 // and falls this far below the gap, fading, before the next band's name
+  const LIT_OUTLINE_MIN_WIDTH = 10;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const LEVEL_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--accent", "--stroke-primary",
+                         "--cross-out", "--stroke-muted"];
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("shape");
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const GAP = look.band_gap ?? 10;                 // between two bands
+    const DOT_COUNT = look.dot_count ?? 48;
+    const DOT_RADIUS = look.dot_size ?? 11;
+    const DIM_OPACITY = look.dim_strength ?? 0.35;
+    const outlineWidth = look.outline_width ?? 4;    // a band's outline in its own colour; a lit band's is at least 10
+    const litOutlineWidth = Math.max(LIT_OUTLINE_MIN_WIDTH, outlineWidth + 6);
+    // a level's own colour when the teacher set one, else the look's colour for its place
+    const colourOf = (index) => kit.resolveColour(data.levels[index].style, css.getPropertyValue(LEVEL_COLOURS[index % LEVEL_COLOURS.length]).trim());
+    const textColour = css.getPropertyValue("--text").trim();
+    const backgroundColour = css.getPropertyValue("--background").trim();
+    // "text" is the look's own text colour; every other name goes through the kit
+    const colourFrom = (value, fallback) => (value === "text" ? textColour : kit.resolveColour(value, fallback));
+    const dotColour = colourFrom(look.dot_colour, textColour);
+    const leavingColour = colourFrom(look.leaving_colour, css.getPropertyValue("--cross-out").trim());
+    const isPyramid = data.shape === "pyramid";
+    const levels = data.levels;
+    const count = levels.length;
+    const hasValues = levels.every((level) => typeof level.value === "number");
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    // a tall shape stands in the free part of the content area beside the presenter, at full size: drawn down the
+    // whole frame, the kit shrank it beside her to half the free width with names 15 px high
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const TOP = isTall ? free.top : WIDE_TOP;
+    const BOTTOM = isTall ? free.bottom : FRAME_H - BOTTOM_FROM_BOTTOM_PX;
+    // the shape stands a little left of a wide frame's middle (room for the names of its narrow levels on the right)
+    // unless the teacher centred it
+    const CENTRE_X = isTall ? (free.left + free.right) / 2
+                            : FRAME_W / 2 - ((look.shape_place ?? "left") === "centre" ? 0 : WIDE_LEFT_SHIFT_PX);
+    const LABEL_LEFT_LIMIT = isTall ? free.left : LABEL_EDGE_PX;            // a name outside a band stays inside these
+    const LABEL_RIGHT_LIMIT = isTall ? free.right : FRAME_W - LABEL_EDGE_PX;
+    // a tall frame's shape leaves room on each side for the dots that leave it
+    const shapeWidthFactor = SHAPE_WIDTH_FACTORS[look.shape_width ?? "normal"];
+    const tallRoom = free.right - free.left - 2 * (SIDE_GAP + DOT_RADIUS + EDGE_ROOM_PX);
+    const MAX_WIDTH = isTall ? Math.min(tallRoom, tallRoom * shapeWidthFactor)
+                             : FRAME_W * WIDE_WIDTH_SHARE * shapeWidthFactor;
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const bandHeight = (BOTTOM - TOP - GAP * (count - 1)) / count;
+    const topOf = (index) => TOP + index * (bandHeight + GAP);
+
+    // 1. The width at the top and the bottom of each band.
+    const edgeWidths = levels.map((level, index) => {
+      if (isPyramid) {
+        return [MAX_WIDTH * index / count, MAX_WIDTH * (index + 1) / count];
+      }
+      // a band is as wide as its value against the first level's: a floor of a fifth made Cart (600) and Paid (200)
+      // as wide as the Product page band's bottom at 6,000, and the big drop between them never showed
+      const share = (at) => (hasValues ? levels[at].value / levels[0].value : 1 - at * 0.8 / count);
+      const below = index + 1 < count ? share(index + 1) : share(index) * 0.85;
+      return [Math.max(MIN_BAND_PX, MAX_WIDTH * share(index)), Math.max(MIN_BAND_PX, MAX_WIDTH * below)];
+    });
+
+    // 2. The bands and their text: inside the band when it fits, otherwise to its right.
+    const indexOf = new Map(levels.map((level, index) => [level.id, index]));
+    const bands = levels.map((level, index) => {
+      const [topWidth, bottomWidth] = edgeWidths[index];
+      const y0 = topOf(index);
+      const y1 = y0 + bandHeight;
+      const polygon = document.createElementNS(SVG_NS, "polygon");
+      polygon.setAttribute("points", [[CENTRE_X - topWidth / 2, y0], [CENTRE_X + topWidth / 2, y0],
+                                      [CENTRE_X + bottomWidth / 2, y1], [CENTRE_X - bottomWidth / 2, y1]]
+                                     .map((point) => point.join(",")).join(" "));
+      polygon.setAttribute("fill", colourOf(index));
+      polygon.setAttribute("stroke", colourOf(index));
+      polygon.setAttribute("stroke-width", String(outlineWidth));
+      polygon.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(polygon);
+      gsap.set(polygon, {opacity: 0});
+
+      // a level's text: its name, its number and, when the teacher asked, its share of the first level or of the level before
+      const text = document.createElement("div");
+      text.className = "level-text";
+      const hasValue = typeof level.value === "number";
+      const isValueShown = hasValue && data.show_values !== false;
+      const showRates = data.show_rates ?? "none";
+      const rateBase = showRates === "first" ? levels[0].value : showRates === "previous" && index > 0 ? levels[index - 1].value : null;
+      const isRateShown = hasValue && hasValues && rateBase !== null && rateBase > 0;
+      text.innerHTML = `<div class="level-name"></div>${isValueShown ? '<div class="level-value"></div>' : ""}`
+                       + `${isRateShown ? '<div class="level-rate"></div>' : ""}`;
+      text.firstChild.textContent = level.name;
+      if (isValueShown) {
+        text.querySelector(".level-value").textContent = `${kit.formatNumber(level.value)}${data.value_suffix || ""}`;
+        kit.registerText(`value:${level.id}`, text.querySelector(".level-value"));
+      }
+      if (isRateShown) {
+        const rate = level.value / rateBase * 100;
+        const rateText = (data.rate_decimals ?? 0) === 1 ? kit.formatNumber(rate, 1) : String(Math.round(rate));
+        text.querySelector(".level-rate").textContent = showRates === "previous" ? `${rateText}% of the level before` : `${rateText}%`;
+        kit.registerText(`rate:${level.id}`, text.querySelector(".level-rate"));
+      }
+      kit.registerText(`level:${level.id}`, text.firstChild);
+      stage.appendChild(text);
+      const narrowWidth = Math.min(topWidth, bottomWidth);
+      // a tall frame has no room beside a wide band, so a name also goes inside when the band is wide enough where the
+      // name's lower edge stands (a band narrows toward its bottom)
+      const lowerEdgeShare = (bandHeight / 2 + text.offsetHeight / 2) / bandHeight;
+      const widthAtNameBottom = topWidth + (bottomWidth - topWidth) * lowerEdgeShare;
+      const fitsInside = text.offsetHeight + 8 <= bandHeight
+        && (text.offsetWidth + 60 <= narrowWidth || (isTall && text.offsetWidth + 60 <= widthAtNameBottom));
+      // outside a band, its name stands on the right; when that runs past the frame it stands on the left, right aligned
+      const bandEdge = Math.max(topWidth, bottomWidth) / 2;
+      const rightLeft = CENTRE_X + bandEdge + LABEL_GAP_PX;
+      const rightRoom = LABEL_RIGHT_LIMIT - rightLeft;
+      const leftRoom = CENTRE_X - bandEdge - LABEL_GAP_PX - LABEL_LEFT_LIMIT;
+      // a name with room on neither side stood across its band, pushed against the frame's edge; it stands inside the
+      // top of its band, where the band is widest, when it fits there
+      const widthAtTopName = topWidth + (bottomWidth - topWidth) * ((text.offsetHeight + 2 * TOP_NAME_PAD_PX) / bandHeight);
+      const fitsAtTop = !fitsInside && text.offsetWidth > rightRoom && text.offsetWidth > leftRoom
+        && text.offsetHeight + 2 * TOP_NAME_PAD_PX <= bandHeight && text.offsetWidth + 2 * TOP_NAME_PAD_PX <= widthAtTopName;
+      // the teacher can fix the place of every name: always inside its band, or always beside it
+      const namesPlace = look.names_place ?? "auto";
+      const isInside = namesPlace === "inside" ? true : namesPlace === "beside" ? false : fitsInside || fitsAtTop;
+      text.classList.add(isInside ? "inside" : "outside");
+      const isOnLeft = !isInside && rightLeft + text.offsetWidth > LABEL_RIGHT_LIMIT;
+      // with room on neither side and no place inside, the name wraps to the room the roomier side has
+      const wrapRoom = Math.max(leftRoom, rightRoom);
+      const isWrapped = !isInside && text.offsetWidth > wrapRoom && wrapRoom >= MIN_WRAP_ROOM_PX;
+      if (isWrapped) {
+        text.style.whiteSpace = "normal";
+        text.style.maxWidth = `${wrapRoom}px`;
+      }
+      const isOnLeftSide = isWrapped ? leftRoom > rightRoom : isOnLeft;
+      if (isOnLeftSide) {
+        text.classList.add("left-side");
+      }
+      const textTop = fitsAtTop ? y0 + TOP_NAME_PAD_PX : y0 + bandHeight / 2 - text.offsetHeight / 2;
+      const textLeft = isInside ? CENTRE_X - text.offsetWidth / 2
+        : isOnLeftSide ? Math.max(LABEL_LEFT_LIMIT, CENTRE_X - bandEdge - LABEL_GAP_PX - text.offsetWidth) : rightLeft;
+      gsap.set(text, {x: textLeft, y: textTop, opacity: 0});
+      return {polygon, text, fitsInside: isInside};
+    });
+    const levelAt = (levelId) => {
+      if (!indexOf.has(levelId)) {
+        throw new Error(`event names level ${levelId}; the levels are ${[...indexOf.keys()].join(", ")}`);
+      }
+      return indexOf.get(levelId);
+    };
+
+    // 3. The events, in the order they start (an event's `at` can put a later-listed one first). A level is touched
+    //    only once it is shown: a highlight dimmed every band, and the levels not spoken yet stood as pale nameless
+    //    bands under the lit one.
+    const eventList = [...timeline.events].sort((one, other) => kit.findEventStart(timeline, one)
+                                                                 - kit.findEventStart(timeline, other));
+    const shown = new Set();
+    // a name inside a band is drawn in the background colour on the band's full colour; on a dimmed band that colour
+    // is pale too, so the name takes the text colour while its band is dimmed
+    const setBandLook = (index, isDimmed, at) => {
+      const band = bands[index];
+      masterTimeline.to(band.polygon, {opacity: isDimmed ? DIM_OPACITY : 1, duration: 0.3}, at);
+      if (band.fitsInside) {
+        masterTimeline.to(band.text, {color: isDimmed ? textColour : backgroundColour, duration: 0.3}, at);
+      }
+    };
+    for (const event of eventList) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const order = targets.length > 0 ? targets.map(levelAt)
+          : levels.map((_, index) => (isPyramid ? count - 1 - index : index));
+        order.forEach((index, position) => {
+          const at = start + position * 0.3;
+          const band = bands[index];
+          shown.add(index);
+          masterTimeline.fromTo(band.polygon, {opacity: 0, y: isPyramid ? -40 : 20},
+                                {opacity: 1, y: 0, duration: 0.35, ease: "power2.out"}, at);
+          masterTimeline.to(band.text, {opacity: 1, duration: 0.3}, at + 0.2);
+        });
+      } else if (event.action === "highlight") {
+        const lit = new Set(targets.map(levelAt));
+        // the lit levels get a thick outline; the other shown ones dim, so the lit ones stand out in every look
+        for (const index of shown) {
+          const isLit = lit.has(index);
+          masterTimeline.to(bands[index].polygon, {attr: {"stroke-width": isLit ? litOutlineWidth : outlineWidth,
+                                                          stroke: isLit ? textColour : colourOf(index)},
+                                                   duration: 0.3}, start);
+          setBandLook(index, !isLit, start);
+        }
+      } else if (event.action === "pour") {
+        if (isPyramid || !hasValues) {
+          throw new Error("pour needs a funnel whose every level has a value");
+        }
+        const spread = kit.findEventSpan(timeline, event) * 0.85;
+        for (let dot = 0; dot < DOT_COUNT; dot += 1) {
+          // a dot goes on past level j while it is among the first value_j / value_0 of the dots
+          // with the leaving dots turned off, every dot goes on through every level
+          let exitLevel = count;
+          for (let index = 1; index < count && look.show_leaving !== false; index += 1) {
+            if (dot >= Math.round(DOT_COUNT * levels[index].value / levels[0].value)) {
+              exitLevel = index;
+              break;
+            }
+          }
+          const circle = document.createElementNS(SVG_NS, "circle");
+          const lane = ((dot * 37) % 100) / 100 - 0.5;           // spread across the narrowest width it passes
+          const passWidth = Math.min(...edgeWidths.slice(0, exitLevel).map(([top, bottom]) => Math.min(top, bottom)));
+          const x = CENTRE_X + lane * passWidth * 0.6;
+          circle.setAttribute("r", String(DOT_RADIUS));
+          circle.setAttribute("fill", dotColour);
+          circle.setAttribute("cx", x.toFixed(1));
+          circle.setAttribute("cy", String(TOP - 40));
+          circle.setAttribute("opacity", "0");
+          svg.appendChild(circle);
+          // the dots enter over the first half of the pour, so the ones leaving have the rest of it to fall
+          const at = start + (dot / DOT_COUNT) * spread * 0.45;
+          const fall = spread * 0.25;
+          const stopY = exitLevel < count ? topOf(exitLevel) - GAP / 2 : BOTTOM + 60;
+          masterTimeline.to(circle, {attr: {opacity: 1}, duration: 0.1}, at);
+          masterTimeline.to(circle, {attr: {cy: stopY}, duration: fall, ease: "power1.in"}, at);
+          if (exitLevel < count) {
+            // a dot that does not go on turns red, slides out of the gap between two bands to just beside the band it
+            // left and falls a short way while it fades, so the people leave at their own band; it fell to the frame's
+            // side, far from the narrow bands it left, and fading on the spot meant nobody saw the people leave
+            const side = lane < 0 ? -1 : 1;
+            const outsideX = CENTRE_X + side * (edgeWidths[exitLevel - 1][1] / 2 + LEAVE_SIDE_PX);
+            const slide = spread * 0.12;
+            const drop = spread * 0.15;
+            masterTimeline.to(circle, {attr: {fill: leavingColour}, duration: 0.15}, at + fall);
+            masterTimeline.to(circle, {attr: {cx: outsideX}, duration: slide, ease: "power1.out"}, at + fall);
+            masterTimeline.to(circle, {attr: {cy: stopY + LEAVE_DROP_PX}, duration: drop, ease: "power2.in"},
+                              at + fall + slide);
+            masterTimeline.to(circle, {attr: {opacity: 0}, duration: drop}, at + fall + slide);
+          } else {
+            masterTimeline.to(circle, {attr: {opacity: 0}, duration: 0.3}, at + fall);
+          }
+        }
+      } else {
+        throw new Error(`the funnel has no action ${event.action}; it knows show, highlight and pour`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

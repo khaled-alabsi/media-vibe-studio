@@ -1,0 +1,45 @@
+{
+  "template": "request_response",
+  "hint": "One call to an API: the request goes to the server and the response comes back",
+  "use_for": "one call to an API: the request card travels from the client to the server, the response card comes back",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["client", "server", "exchanges"],
+    "properties": {
+      "client": {"title": "The client", "type": "object", "required": ["label"], "properties": {"label": {"title": "Name of the client", "type": "string", "minLength": 1, "maxLength": 16}}},
+      "server": {"title": "The server", "type": "object", "required": ["label"], "properties": {"label": {"title": "Name of the server", "type": "string", "minLength": 1, "maxLength": 16}}},
+      "exchanges": {
+        "title": "Requests and answers",
+        "type": "array", "minItems": 1, "maxItems": 2,
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "request", "response"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "request": {"title": "What the client asks", "type": "object", "required": ["method", "path"],
+                        "properties": {"method": {"title": "Method of the request", "type": "string", "minLength": 1, "maxLength": 7}, "path": {"title": "Path of the request", "type": "string", "minLength": 1, "maxLength": 30},
+                                       "body": {"title": "Data sent with it", "type": "object"}}},
+            "response": {"title": "What the server answers", "type": "object", "required": ["status"],
+                         "properties": {"status": {"title": "Status number", "type": "integer"}, "text": {"title": "Words of the status", "type": "string", "maxLength": 20},
+                                        "body": {"title": "Data sent back", "type": "object"}}}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"exchange": "exchanges[].id", "card": "exchanges[].id.request|response"},
+  "actions": {
+    "send": {"targets": "one exchange id", "target_ids": "exchange", "max_targets": 1, "does": "the request card travels from the client to the server",
+             "event_fields": {"seconds": {"title": "How long it travels", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.8}}},
+    "reply": {"targets": "one exchange id", "target_ids": "exchange", "max_targets": 1, "does": "the response card travels back to the client",
+              "event_fields": {"seconds": {"title": "How long it travels", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.8}}},
+    "highlight": {"targets": "<exchange id>.request or <exchange id>.response", "target_ids": "card", "does": "rings that card",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
+  },
+  "example": {
+    "data": {"client": {"label": "Browser"}, "server": {"label": "Shop API"},
+             "exchanges": [{"id": "order", "request": {"method": "POST", "path": "/orders", "body": {"item": "mug"}},
+                            "response": {"status": 201, "text": "Created", "body": {"id": 481}}}]},
+    "events": [{"beat": 1, "action": "send", "targets": ["order"]}, {"beat": 2, "action": "reply", "targets": ["order"]}]
+  }
+}

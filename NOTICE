@@ -1,0 +1,29 @@
+Media Vibe Studio
+Copyright the Media Vibe Studio contributors.
+
+The program's code is licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+
+The pictures, fonts, sounds and 3D objects under assets/ are not covered by that licence. Each keeps its own licence,
+and each file listed below names, per item, its author, its source and its licence. Keep those credits when you copy
+or publish an asset, or a video that shows one.
+
+Folder                Licences                                   Credits per item
+assets/boards/        CC0 1.0                                    assets/boards/index.json
+assets/fonts/         SIL Open Font License 1.1; Bitstream Vera  assets/fonts/credits.json
+                      licence (DejaVu changes public domain)
+assets/hosts/         CC0 1.0                                    assets/hosts/catalog.json
+assets/models-3d/     CC0 1.0                                    assets/models-3d/catalog.json
+assets/objects-3d/    MIT (Fluent Emoji by Microsoft)            assets/objects-3d/LICENSE.txt, index.json
+assets/objects-made/  CC0, public domain, CC BY 4.0, Apache 2.0  assets/objects-made/index.json
+assets/presenters/    Apache 2.0 (the model that drew them)      assets/presenters/credits.json
+assets/props/         CC0 1.0 (openclipart), CC BY 4.0 (Twemoji  assets/props/credits.json
+                      by Twitter, Inc and other contributors)
+assets/sceneries/     CC0, CC BY 3.0, CC BY-SA 4.0               assets/sceneries/index.json
+assets/sound/         CC0 1.0                                    assets/sound/index.json
+assets/stickers/      CC BY 4.0 (Animated Noto Emoji by Google)  assets/stickers/LICENSE.txt, index.json
+
+A scenery photo under CC BY-SA 4.0 is shared under the same licence when you change it.
+
+Files that `mvs fetch-assets` downloads into assets/downloaded/ (fonts, voices, models) are not part of this
+repository. Each comes under the licence of its own source; the source addresses are listed in
+src/services/asset_fetch_service.py.

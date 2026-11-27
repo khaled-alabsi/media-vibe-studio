@@ -1,0 +1,47 @@
+{
+  "template": "dialogue",
+  "hint": "One or two people talking, with speech or thought bubbles",
+  "use_for": "people talking: one or two flat figures with speech or thought bubbles, waving, pointing, nodding",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["characters", "lines"],
+    "properties": {
+      "characters": {"title": "People in the talk", "type": "array", "minItems": 1, "maxItems": 2, "shown_text": "name",
+                     "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                               "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the person", "type": "string", "maxLength": 14},
+                                              "side": {"title": "Side of the screen", "enum": ["left", "right"]},
+                                              "shirt": {"title": "Shirt colour", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
+                                                        "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey"},
+                                                        "hint": "Left empty the first person wears the main colour, the second the other",
+                                                        "description": "the person's shirt: a colour of the look or #rrggbb; left out, the first person wears the main colour and the second the second colour"},
+                                              "hair": {"title": "Hair", "enum": ["short", "long", "none"]}}}},
+      "lines": {"title": "Lines they say", "type": "array", "maxItems": 6, "shown_text": "text",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "by", "text"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"},
+                                         "by": {"title": "Who says it", "type": "string", "choose_from": "characters[].id"},
+                                         "text": {"title": "What is said", "type": "string", "maxLength": 70}, "kind": {"title": "Say or think", "enum": ["say", "think"]}}}}
+    }
+  },
+  "ids": {"character": "characters[].id", "line": "lines[].id"},
+  "actions": {
+    "enter": {"targets": "character ids", "target_ids": "character", "does": "each walks in from its side",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.9},
+                               "step": {"title": "Gap between the people", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
+    "say": {"targets": "one line id", "target_ids": "line", "max_targets": 1, "does": "the speaker's bubble pops up; the bubble before goes",
+            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "wave": {"targets": "one character id", "target_ids": "character", "max_targets": 1, "does": "the figure waves",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.65}}},
+    "point": {"targets": "one character id", "target_ids": "character", "max_targets": 1, "does": "the figure points toward the middle",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "nod": {"targets": "one character id", "target_ids": "character", "max_targets": 1, "does": "the figure nods",
+            "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.72}}}
+  },
+  "example": {
+    "data": {"characters": [{"id": "mia", "name": "Mia", "side": "left"}, {"id": "sam", "name": "Sam", "side": "right"}],
+             "lines": [{"id": "q", "by": "mia", "text": "Why is the site slow on Mondays?"},
+                       {"id": "a", "by": "sam", "text": "Everyone logs in at nine."}]},
+    "events": [{"beat": 1, "action": "enter", "targets": ["mia", "sam"]}, {"beat": 2, "action": "say", "targets": ["q"]},
+               {"beat": 3, "action": "say", "targets": ["a"]}]
+  }
+}

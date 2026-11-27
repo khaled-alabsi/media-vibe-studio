@@ -1,0 +1,337 @@
+{
+  "template": "geometry",
+  "hint": "A figure drawn with a ruler and a compass: triangles, circles and angles that show their degrees",
+  "use_for": "a maths teacher's construction on a plane: named points, segments, rays, lines, circles, arcs, angles that read their own degrees, triangles and polygons, squares on the sides, equal-length ticks, parallel marks, a perpendicular, bisectors, a midpoint, and a value written beside a part ('5 cm', 'α = 50°'); each part is drawn as with a ruler or a compass, then labelled, measured, shaded, moved (a point slides and every part tied to it follows, its angles and lengths changing live) or cleared. Choose it for triangles, the angle sum, Pythagoras, the circle (radius, chord, inscribed angle), midpoints and bisectors: a figure with measures or a point that moves. Choose `chalkboard` instead for handwriting: formulas, matrices, a word table or a worked line of text; choose `function_plot` for the graph of a function on axes and `number_line` for numbers on a line",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["points"],
+    "properties": {
+      "points": {
+        "title": "Points",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 16,
+        "shown_text": "id",
+        "hint": "A point shows with its name at a Place action or the first Draw that uses it",
+        "description": "the figure's named points. A free point (`at`) can `move`, a point on a circle (`polar`) can `orbit`, a `midpoint` and a `foot` follow other points",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": {"title": "Name of the point", "type": "string", "maxLength": 4, "hint": "A capital letter is written beside the point: A, B, C"},
+            "label": {"title": "Name written instead", "type": "string", "maxLength": 6, "hint": "Left empty the name above is written"},
+            "name": {"title": "Write the name", "type": "boolean", "default": true, "hint": "Turn off for a point that stays unnamed"},
+            "label_dir": {"title": "Name's side, in degrees", "type": "number", "hint": "0 is to the right, 90 above; left empty the name stands away from the figure"},
+            "at": {"title": "Free point at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+                   "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}],
+                   "hint": "The drawing's own units: 1 is 1 cm when the unit is cm; up is up",
+                   "description": "x then y, y pointing up; give the real lengths of the lesson"},
+            "polar": {"title": "Place on a circle", "type": "array", "minItems": 3, "maxItems": 3,
+                      "prefixItems": [{"title": "Centre point", "type": "string", "choose_from": "points[].id"}, {"title": "Radius", "type": "number"}, {"title": "Degrees", "type": "number"}],
+                      "hint": "Degrees count from the right, anticlockwise. Only such a point can orbit",
+                      "description": "[centre point id, radius, angle in degrees from the right, anticlockwise]"},
+            "midpoint": {"title": "Middle of two points", "type": "array", "minItems": 2, "maxItems": 2,
+                         "items": {"type": "string", "choose_from": "points[].id"},
+                         "prefixItems": [{"title": "First point", "type": "string", "choose_from": "points[].id"}, {"title": "Second point", "type": "string", "choose_from": "points[].id"}]},
+            "foot": {"title": "Foot of a perpendicular", "type": "object", "additionalProperties": false, "required": ["from", "onto"],
+                     "hint": "Where the perpendicular from one point meets the line through two others",
+                     "properties": {"from": {"title": "Dropped from", "type": "string", "choose_from": "points[].id"},
+                                    "onto": {"title": "Line through the two points", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "choose_from": "points[].id"},
+                                             "prefixItems": [{"title": "First point of the line", "type": "string", "choose_from": "points[].id"}, {"title": "Second point of the line", "type": "string", "choose_from": "points[].id"}]}}}
+          }
+        }
+      },
+      "parts": {
+        "title": "Parts of the figure",
+        "type": "array",
+        "maxItems": 24,
+        "shown_text": "id",
+        "hint": "A part shows once a Draw names it; list squares before the lines that bound them",
+        "description": "the lines, circles, angles and marks of the figure, built on the points and drawn by a `draw` action; list squares and triangles before the lines that bound them",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "kind": {"title": "What it is", "enum": ["segment", "ray", "line", "circle", "arc", "angle", "polygon", "square", "perpendicular", "bisector", "perp_bisector", "equal", "parallel"],
+                     "enum_titles": {"segment": "Segment between two points", "ray": "Ray from a point through another", "line": "Line through two points", "circle": "Circle (centre and radius)",
+                                     "arc": "Arc of a circle", "angle": "Angle with its degrees", "polygon": "Triangle or polygon", "square": "Square on a segment",
+                                     "perpendicular": "Perpendicular dropped from a point", "bisector": "Angle bisector", "perp_bisector": "Perpendicular bisector of a segment",
+                                     "equal": "Equal-length ticks", "parallel": "Parallel marks"},
+                     "description": "segment, ray, line: `from` a point `to` another; circle: `centre` and `radius` (or `through`); arc: round `centre` from one point to another; angle: corner `at`, a point on each side; polygon: corner `points`; square: `on` a segment; perpendicular: `from` a point `onto` a line; bisector: halves the angle `at` a corner; perp_bisector: on a segment's middle; equal, parallel: mark segments `of` the figure"},
+            "text": {"title": "Text written beside it", "type": "string", "maxLength": 16, "hint": "Shown by Label; with Measure too it reads 'text = value', like a = 3 cm",
+                     "shown_for": {"kind": ["segment", "ray", "line", "circle", "arc", "angle", "polygon", "square", "perpendicular", "bisector", "perp_bisector"]}},
+            "style": {"title": "Colour", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                      "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                      "hint": "Left empty it follows the kind; your own colour is #rrggbb",
+                      "description": "a look colour or `#rrggbb`; leave it out to take the kind's colour, and give one only to tell parts apart (the three squares of Pythagoras)"},
+            "dash": {"title": "Dashed line", "type": "boolean", "hint": "For an auxiliary line the viewer should read as helper"},
+            "width": {"title": "Thickness of the line", "type": "number", "minimum": 2, "maximum": 16, "hint": "Left empty the thickness of the whole figure (Look of the figure) is used"},
+            "from": {"title": "First point", "type": "string", "choose_from": "points[].id",
+                     "hint": "Where it starts, or a point on one side of the corner",
+                     "description": "where it starts; angle, arc, bisector: a point on one side; perpendicular: the point it drops from",
+                     "shown_for": {"kind": ["segment", "ray", "line", "arc", "angle", "perpendicular", "bisector", "perp_bisector"]}},
+            "to": {"title": "Second point", "type": "string", "choose_from": "points[].id",
+                   "hint": "Where it ends, or a point on the other side of the corner",
+                   "description": "where it ends or a point it passes through; angle, bisector: a point on the other side",
+                   "shown_for": {"kind": ["segment", "ray", "line", "arc", "angle", "bisector", "perp_bisector"]}},
+            "centre": {"title": "Centre point", "type": "string", "choose_from": "points[].id", "shown_for": {"kind": ["circle", "arc"]}},
+            "radius": {"title": "Radius", "type": "number", "exclusiveMinimum": 0, "hint": "In the drawing's units. Or choose a point on the circle below",
+                       "shown_for": {"kind": ["circle"]}},
+            "through": {"title": "A point on the circle", "type": "string", "choose_from": "points[].id", "hint": "Used when the radius is left empty",
+                        "shown_for": {"kind": ["circle"]}},
+            "at": {"title": "Corner point", "type": "string", "choose_from": "points[].id", "shown_for": {"kind": ["angle", "bisector"]}},
+            "right": {"title": "Right-angle square", "type": "boolean", "hint": "Left empty the square shows whenever the angle is 90 degrees",
+                      "shown_for": {"kind": ["angle"]}},
+            "arcs": {"title": "Arcs in the angle mark", "type": "integer", "minimum": 1, "maximum": 3, "hint": "Two or three arcs mark angles that are equal",
+                     "shown_for": {"kind": ["angle"]}},
+            "points": {"title": "Corner points in order", "type": "array", "minItems": 3, "maxItems": 8, "items": {"type": "string", "choose_from": "points[].id"},
+                       "shown_for": {"kind": ["polygon"]}},
+            "on": {"title": "Side it stands on", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "choose_from": "points[].id"},
+                   "prefixItems": [{"title": "First end of the side", "type": "string", "choose_from": "points[].id"}, {"title": "Second end of the side", "type": "string", "choose_from": "points[].id"}],
+                   "shown_for": {"kind": ["square"]}},
+            "away_from": {"title": "Point it grows away from", "type": "string", "choose_from": "points[].id", "hint": "The square stands on the side of the segment away from this point",
+                          "shown_for": {"kind": ["square"]}},
+            "side": {"title": "Side of the square", "enum": ["left", "right"], "enum_titles": {"left": "Left of the first-to-second way", "right": "Right of the first-to-second way"},
+                     "hint": "Used when no point is chosen above", "shown_for": {"kind": ["square"]}},
+            "onto": {"title": "Line it lands on", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "choose_from": "points[].id"},
+                     "prefixItems": [{"title": "First point of the line", "type": "string", "choose_from": "points[].id"}, {"title": "Second point of the line", "type": "string", "choose_from": "points[].id"}],
+                     "shown_for": {"kind": ["perpendicular"]}},
+            "foot": {"title": "Name of the foot", "type": "string", "maxLength": 4, "hint": "Made as a point by itself; it appears when the perpendicular reaches it",
+                     "shown_for": {"kind": ["perpendicular"]}},
+            "meets": {"title": "Name of the meeting point", "type": "string", "maxLength": 4, "hint": "Made as a point by itself, between the two points chosen as the sides",
+                      "shown_for": {"kind": ["bisector"]}},
+            "midpoint": {"title": "Name of the midpoint", "type": "string", "maxLength": 4, "hint": "Made as a point by itself where the two halves meet",
+                         "shown_for": {"kind": ["perp_bisector"]}},
+            "length": {"title": "Length each way", "type": "number", "exclusiveMinimum": 0, "hint": "In the drawing's units; left empty 0.8 of the segment",
+                       "shown_for": {"kind": ["perp_bisector"]}},
+            "marks": {"title": "Right-angle square and ticks", "type": "boolean", "default": true, "hint": "The two halves get one tick each",
+                      "shown_for": {"kind": ["perp_bisector"]}},
+            "of": {"title": "Segments it marks", "type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "choose_from": "parts[].id"},
+                   "hint": "Segment parts of this figure; one you never draw can still carry a mark",
+                   "shown_for": {"kind": ["equal", "parallel"]}},
+            "count": {"title": "Ticks or arrows each", "type": "integer", "minimum": 1, "maximum": 3, "hint": "Equal segments share a count of ticks; a second pair takes 2",
+                      "shown_for": {"kind": ["equal", "parallel"]}}
+          }
+        }
+      },
+      "unit": {"title": "Unit written after lengths", "enum": ["none", "cm", "m", "mm", "km"], "default": "none",
+               "enum_titles": {"none": "No unit (bare numbers)", "cm": "Centimetres", "m": "Metres", "mm": "Millimetres", "km": "Kilometres"},
+               "hint": "Centimetres write 5 cm, and areas as cm²",
+               "description": "the unit written after every length and (squared) after every area; `cm` for a school drawing, `none` for pure numbers or Pythagoras with plain squares"},
+      "decimals": {"title": "Decimals of lengths and areas", "type": "integer", "minimum": 0, "maximum": 3, "hint": "Left empty: one decimal, none for a whole number (5 cm, 4.6 cm)",
+                   "description": "how many decimals a length or an area shows; leave it out for one decimal at most"},
+      "angle_decimals": {"title": "Decimals of angles", "type": "integer", "minimum": 0, "maximum": 2, "hint": "Left empty: whole degrees, and the angles of a sum always add up",
+                         "description": "how many decimals an angle shows; leave it out for whole degrees"},
+      "view": {"title": "Visible part of the plane", "type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"},
+               "prefixItems": [{"title": "From x", "type": "number"}, {"title": "To x", "type": "number"}, {"title": "From y", "type": "number"}, {"title": "To y", "type": "number"}],
+               "hint": "Left empty the picture is fitted to the figure and follows it as it grows",
+               "description": "x from, x to, y from, y to in the drawing's units; the figure is fixed in that window for the whole scene"},
+      "camera": {"title": "Zoom while the figure grows", "enum": ["grow", "fixed"], "default": "grow",
+                 "enum_titles": {"grow": "Start close, then zoom out", "fixed": "Fit the finished figure"},
+                 "hint": "Grow starts large on the first points and zooms out as parts arrive",
+                 "description": "`grow` (the default) fits the picture to what is on screen and makes room as parts and moved points arrive; `fixed` fits the finished figure from the first frame"},
+      "grid": {"title": "Graph paper behind the figure", "type": "boolean", "hint": "Show Grid and Hide Grid under Actions fade it in or out later",
+               "description": "true for Pythagoras and any lesson that counts squares or reads coordinates"},
+      "grid_step": {"title": "Units between two grid lines", "type": "number", "exclusiveMinimum": 0, "default": 1},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"},
+                    "hint": "Large for a lesson watched on a phone, small for a crowded figure",
+                    "description": "the size of every name, value and line of words in the figure"},
+      "look": {
+        "title": "Look of the figure",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "how the figure is drawn; leave it out unless the lesson needs it (`show_point_names` false for an exercise where the viewer finds the names, `show_measures` false to keep the numbers for a later beat)",
+        "properties": {
+          "line_width": {"title": "Thickness of the lines", "type": "number", "minimum": 2, "maximum": 14, "default": 5, "hint": "Of segments, circles and polygons; a tall video draws them thicker by itself"},
+          "point_size": {"title": "Size of a point", "type": "number", "minimum": 4, "maximum": 24, "default": 9},
+          "shade_strength": {"title": "Shading strength, percent", "type": "number", "minimum": 5, "maximum": 80, "default": 24, "hint": "How strongly Shade tints a triangle, a square or a circle"},
+          "show_point_names": {"title": "Write point names", "type": "boolean", "default": true, "hint": "Turn off for an exercise where the viewer finds the names"},
+          "show_labels": {"title": "Write part names", "type": "boolean", "default": true, "hint": "Turn off to make every Label action write nothing"},
+          "show_measures": {"title": "Write the measures", "type": "boolean", "default": true, "hint": "Turn off to make every Measure action write nothing"},
+          "line_colour": {"title": "Colour of the lines", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                          "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                          "hint": "Left empty it is the look's main colour"},
+          "arc_colour": {"title": "Colour of arcs", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                         "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                         "hint": "Left empty it is the look's second colour"},
+          "angle_colour": {"title": "Colour of angles", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                           "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                           "hint": "Left empty it is orange"},
+          "guide_colour": {"title": "Colour of perpendiculars and bisectors", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                           "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                           "hint": "Left empty it is green"},
+          "point_colour": {"title": "Colour of the points", "type": "string", "pattern": "^(accent|text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                           "colour": {"accent": "Highlight colour of the look", "text": "Text colour", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                           "hint": "Left empty it is the look's text colour"},
+          "highlight_colour": {"title": "Colour of a highlighted part", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                               "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                               "hint": "Left empty it is the look's highlight colour"},
+          "grid_colour": {"title": "Colour of the graph paper", "type": "string", "pattern": "^(text|primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
+                          "colour": {"text": "Text colour", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey"},
+                          "hint": "Left empty it is a quiet grey"},
+          "note_colour": {"title": "Colour of the caption line", "type": "string", "pattern": "^(accent|text|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                          "colour": {"accent": "Highlight colour of the look", "text": "Text colour", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                          "hint": "Left empty it is the look's text colour; **words** keep the highlight"}
+        }
+      }
+    }
+  },
+  "ids": {"point": "points[].id", "foot": "parts[].foot", "meets": "parts[].meets", "midpoint": "parts[].midpoint", "part": "parts[].id"},
+  "actions": {
+    "place": {
+      "hint": "Points pop in one after another with a ring and their names",
+      "targets": "point ids, or none for every point the scene lists",
+      "target_ids": ["point", "foot", "meets", "midpoint"],
+      "event_fields": {
+        "step": {"title": "Gap between the points", "type": "number", "minimum": 0, "maximum": 3, "hint": "Seconds from one point to the next; left empty they share the beat"}
+      },
+      "does": "each point pops in with a ring and its name; a point also appears by itself when a Draw reaches it. Place the points the sentence names, then draw"
+    },
+    "draw": {
+      "hint": "The parts are drawn one after another by a pen, as with a ruler or a compass",
+      "targets": "part ids, or none for all, drawn one after another",
+      "target_ids": "part",
+      "event_fields": {
+        "seconds": {"title": "How long each part takes", "type": "number", "minimum": 0.2, "maximum": 6, "hint": "Left empty the parts share the beat"},
+        "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 6, "hint": "Seconds from the start of one part to the start of the next; left empty one starts when the one before ends"}
+      },
+      "does": "each part is drawn by a pen as with a ruler or a compass: a line grows from its first point, a circle is swept by a compass arm, an arc or angle sweeps round, a polygon or square goes edge by edge, a perpendicular drops to its right-angle square, ticks and marks pop on their segments. Draw the sides first, then the angles and helper lines the voice names"
+    },
+    "label": {
+      "hint": "The part's text is written beside it, where it touches no line and no other word",
+      "targets": "part ids (each needs `text`)",
+      "target_ids": "part",
+      "does": "the part's `text` is written beside it, where it touches no line and no other word (a name such as a, b, c, α or ∠APB)"
+    },
+    "measure": {
+      "hint": "What the part is worth now is written beside it and follows the figure while a point moves",
+      "targets": "part ids: segment, angle, arc, polygon, square, perpendicular, bisector",
+      "target_ids": "part",
+      "does": "what the part is worth now is written beside it: a length (5 cm), an angle's degrees (60°), an area (25), a bisector's half angle; with the part's `text` too it reads `a = 3 cm`; it follows the figure while a point moves"
+    },
+    "highlight": {
+      "hint": "The part turns thick and takes the highlight colour; a point gets a ring",
+      "targets": "part or point ids",
+      "target_ids": ["part", "point", "foot", "meets", "midpoint"],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.4}
+      },
+      "does": "the part turns thick and takes the highlight colour; a point gets a ring"
+    },
+    "unhighlight": {
+      "hint": "Back to normal",
+      "targets": "part or point ids, or none for everything highlighted",
+      "target_ids": ["part", "point", "foot", "meets", "midpoint"],
+      "does": "what was highlighted goes back to normal"
+    },
+    "move": {
+      "hint": "A free point glides to a new place and everything tied to it follows",
+      "targets": "[point id, x, y]",
+      "target_hint": "A free point, then where it goes",
+      "target_slots": [{"title": "Point", "ids": "point"}, {"title": "To across", "number": {}, "default": 0}, {"title": "To up", "number": {}, "default": 0}],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3 seconds"}
+      },
+      "does": "the point glides there; every part tied to it follows, angles, lengths and equations changing as they go. Use it to show that a sum or a ratio does not depend on the figure"
+    },
+    "orbit": {
+      "hint": "A point on a circle slides along it and the parts tied to it follow",
+      "targets": "[point id, degrees]",
+      "target_hint": "A point on a circle, then the angle it goes to",
+      "target_slots": [{"title": "Point", "ids": "point"}, {"title": "To degrees", "number": {}, "default": 0}],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3 seconds"}
+      },
+      "does": "the point slides along its circle to that angle; the parts tied to it follow. Use it for the inscribed angle, which stays the same wherever the point goes"
+    },
+    "shade": {
+      "hint": "The inside of a triangle, square, circle or angle fills with a tint",
+      "targets": "part ids: polygon, square, circle, angle, arc",
+      "target_ids": "part",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 0.6}
+      },
+      "does": "the inside fades in as a tinted fill"
+    },
+    "equation": {
+      "hint": "One line under the figure adds up what the parts measure, live",
+      "targets": "[word, word, ...] the words and signs of one line in order; a word that names a part is written as what the part measures",
+      "target_kinds": [],
+      "target_hint": "A part's name gives what it measures; a last '=' adds the total",
+      "does": "one line is written under the figure: ['angA','+','angB','+','angC','='] writes 50° + 60° + 70° = 180° and ['sqa','+','sqb','=','sqc'] writes 9 + 16 = 25; part ids become what they measure (live), other words are written as they are; angles are rounded so the sum always adds up",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 0.8}
+      }
+    },
+    "caption": {
+      "hint": "A sentence appears under the figure",
+      "targets": "[text]",
+      "target_kinds": [],
+      "target_hint": "One sentence; words between ** ** are written large in the highlight colour",
+      "target_slots": [{"title": "Words of the sentence", "text": 120, "default": "The three angles always add up to **180°**"}],
+      "does": "a sentence appears under the figure; it replaces the earlier caption or equation",
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 4, "default": 0.8}
+      }
+    },
+    "clear": {
+      "hint": "Parts fade out so the next idea has a clean figure",
+      "targets": "part or point ids, or none for every part and the line under the figure",
+      "target_ids": ["part", "point", "foot", "meets", "midpoint"],
+      "does": "those fade out; points stay unless named; a cleared part can be drawn again"
+    },
+    "show_grid": {
+      "hint": "Graph paper fades in",
+      "targets": "none",
+      "does": "graph paper fades in"
+    },
+    "hide_grid": {
+      "hint": "Graph paper fades out",
+      "targets": "none",
+      "does": "graph paper fades out"
+    }
+  },
+  "example": {
+    "data": {
+      "points": [
+        {"id": "A", "at": [0, 0]},
+        {"id": "B", "at": [8, 0]},
+        {"id": "C", "at": [4.7392, 5.6479]}
+      ],
+      "parts": [
+        {"id": "tri", "kind": "polygon", "points": ["A", "B", "C"]},
+        {"id": "angA", "kind": "angle", "at": "A", "from": "B", "to": "C", "text": "α"},
+        {"id": "angB", "kind": "angle", "at": "B", "from": "C", "to": "A", "text": "β"},
+        {"id": "angC", "kind": "angle", "at": "C", "from": "A", "to": "B", "text": "γ"}
+      ]
+    },
+    "events": [
+      {"beat": 1, "action": "place", "targets": ["A", "B", "C"]},
+      {"beat": 2, "action": "draw", "targets": ["tri"]},
+      {"beat": 2, "action": "shade", "targets": ["tri"]},
+      {"beat": 3, "action": "draw", "targets": ["angA", "angB", "angC"]},
+      {"beat": 4, "action": "label", "targets": ["angA", "angB", "angC"]},
+      {"beat": 4, "action": "measure", "targets": ["angA", "angB", "angC"]},
+      {"beat": 5, "action": "equation", "targets": ["angA", "+", "angB", "+", "angC", "="]},
+      {"beat": 6, "action": "highlight", "targets": ["angC"]},
+      {"beat": 6, "action": "move", "targets": ["C", 6.6108, 7.8785]},
+      {"beat": 7, "action": "unhighlight", "targets": ["angC"]},
+      {"beat": 7, "action": "caption", "targets": ["The three angles always add up to **180°**"]}
+    ]
+  },
+  "design_notes": [
+    "One figure per scene, one event per sentence of the voice: place the points the sentence names, draw the parts, then label, measure, shade, and last write the equation or the caption. A scene holds at most 16 points and 24 parts; more belongs in the next scene.",
+    "Give the points the lesson's real numbers. A 3-4-5 triangle is C at (0, 0), B at (4, 0) and A at (0, 3); a triangle given by two sides and the angle between them puts the corner at (0, 0) and the third point from the angle: (length x cos, length x sin). Units are the drawing's own: with the unit `cm` one unit is one centimetre and the lengths read 5 cm. y goes up.",
+    "A point that must move is a free point (`at`); a point that must slide round a circle is `polar` (centre point, radius, degrees). `move` and `orbit` show what stays the same (the angle sum, the inscribed angle) while the rest changes: say it in the beat's words and highlight the part that stays constant. Angles, lengths and equations are read from the live points, never typed in.",
+    "An angle is the corner `at` and a point on each side (`from`, `to`), always the smaller angle up to 180 degrees. Its text is a Greek letter (α, β, γ) or ∠ and the points (∠APB); Measure writes the degrees beside it, and a 90 degree angle draws its small square by itself, also while a point moves. Mark equal angles with the same count of `arcs`.",
+    "Choose the settings by the lesson: the angle sum needs no unit and whole degrees; Pythagoras turns `grid` on, takes the three squares in three colours and ends with an `equation` of the squares; a circle lesson sets `unit` cm and `decimals` 1 so the chord and the diameter read 4.6 cm and 6 cm; a video for a phone sets `text_size` large and a larger `line_width` and `point_size`; a quiet figure turns `show_point_names` or `show_measures` off until the beat that needs them.",
+    "Layer order is the order of `parts`: list squares and polygons before the segments that bound them, or their outlines cover the segments. Equal ticks and parallel marks name segment parts (a half of a side can be a segment that is never drawn) and take the colour of the first one.",
+    "Leave `camera` on `grow`: the picture starts close on the first points and zooms out as parts and moved points arrive, so nothing is small at the start and nothing leaves the frame. Give `view` only to hold one window for the whole scene. Names, values and the line under the figure are placed by the page where they touch no line and no other word: write only their words (a name of at most 16 characters), never positions.",
+    "A tall frame keeps the figure at the width of the content area with larger words and wraps the line under it, so write the caption as one sentence of at most 70 characters."
+  ]
+}

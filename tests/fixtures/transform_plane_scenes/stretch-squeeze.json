@@ -1,0 +1,77 @@
+{
+ "scene": "stretch-squeeze",
+ "title": "Stretching and squeezing the plane",
+ "beats": [
+  3.2,
+  3.6,
+  3.6,
+  3.6,
+  3.2,
+  3.6
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "shapes": [
+   {
+    "id": "ring",
+    "kind": "circle",
+    "radius": 1
+   },
+   {
+    "id": "w",
+    "kind": "vector",
+    "to": [
+     1,
+     1
+    ],
+    "label": "w"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "ring",
+    "w"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "stretch",
+   "targets": [
+    "x",
+    2
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "determinant"
+  },
+  {
+   "beat": 4,
+   "action": "squeeze",
+   "targets": [
+    "y",
+    0.5
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "undo",
+   "targets": [
+    "all"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "squeeze",
+   "targets": [
+    "both",
+    0.5
+   ]
+  }
+ ]
+}

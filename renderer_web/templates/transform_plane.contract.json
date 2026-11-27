@@ -1,0 +1,554 @@
+{
+  "template": "transform_plane",
+  "hint": "A matrix moves the plane or space: the grid bends, eigenvectors keep their line",
+  "use_for": "a linear algebra lesson where a matrix moves the whole plane (2 x 2) or space (3 x 3) and the viewer must SEE it: the grid stretches, squeezes, slants, turns, flips or is pressed flat; the two basis arrows î and ĵ land on the columns of the matrix; shapes and arrows drawn on the grid (the letter F, a square, a circle, one arrow, a fan of arrows) move with it; the unit square's area after the move is the determinant; steps pile up (B·A) and an undo runs the last step backwards and shows the inverse; and eigenvectors show as the arrows that stay on their own line while all the others turn, each with its eigenvalue (×3, ×0.5, ×-3). Choose it for: what a matrix does to a picture, stretch, shear, rotation, reflection and projection as matrices, the determinant as an area or a volume (det 0 means flat), the product of two matrices as one step after another, the inverse as the way back, and eigenvectors and eigenvalues (also the idea behind the axes of PCA in machine learning). Choose `chalkboard` instead to WRITE the matrix and its working (the entries, the product row by row, the determinant formula, solving A v = λ v by hand): a lesson usually shows the move here and the working there. Choose `matrix` only for a 2 x 2 table of items placed in four named quadrants (urgent and important), never for a matrix of numbers. Choose `function_plot` for the graph of a formula and `geometry` for a figure with angles and lengths. Settings by lesson: a first look at a matrix needs only `matrix` actions; the eigenvector lesson takes a `fan` shape, a quiet grid (`grid_colour` muted, `show_faint_grid` false) and the actions eigen, eigenvalues and equation; the determinant lesson takes a `polygon` shape and the determinant action; a lesson on a flip takes the F shape; the 3D lesson sets `dimension` to 3d with a `cube`.",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "dimension": {
+        "title": "Plane or space",
+        "enum": ["2d", "3d"],
+        "enum_titles": {"2d": "Plane (2 x 2 matrix)", "3d": "Space (3 x 3 matrix)"},
+        "hint": "Plane: stretch, turn, determinant, eigenvectors. Space: a cube and its volume",
+        "description": "`2d` draws the plane, a 2 x 2 matrix and the eigenvector actions; `3d` draws space with a slowly turning camera, a 3 x 3 matrix and a cube; every matrix of the scene has that size. Left out: 2d"
+      },
+      "range": {
+        "title": "How many units the picture shows from the middle to its edge",
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "hint": "Plane: 4 shows 4 units each way. Space: the half-size. Big matrices need more",
+        "description": "left out: 4 in the plane, 3 in space"
+      },
+      "centre": {
+        "title": "Point of the plane in the middle of the picture",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"type": "number"},
+        "hint": "Plane only. Move it when a shape stands far from the origin",
+        "description": "left out: [0, 0]"
+      },
+      "grid_step": {
+        "title": "Units between two grid lines",
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "hint": "Smaller gives a denser grid: 0.5 doubles the lines, 2 halves them",
+        "description": "left out: 1"
+      },
+      "speed": {
+        "title": "Speed of the movements",
+        "type": "number",
+        "minimum": 0.25,
+        "maximum": 4,
+        "hint": "2 plays every movement twice as fast; own seconds are kept",
+        "description": "left out: 1"
+      },
+      "text_size": {
+        "title": "Size of the words",
+        "enum": ["small", "normal", "large"],
+        "default": "normal",
+        "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"},
+        "hint": "Large for a lesson watched on a phone",
+        "description": "left out: normal"
+      },
+      "start_matrix": {
+        "title": "Matrix the scene starts with",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "number"}},
+        "hint": "Rows of numbers. Left out: unmoved. Continues a lesson from an earlier scene",
+        "description": "rows of numbers, 2 x 2 or 3 x 3; give the matrix the scene before ended with when a lesson goes on over several scenes"
+      },
+      "matrix_name": {
+        "title": "Letter of the matrix in the equation",
+        "type": "string",
+        "maxLength": 2,
+        "hint": "A v = λ v is written with this letter",
+        "description": "left out: A"
+      },
+      "panel_title": {
+        "title": "Words over the matrix before the first step",
+        "type": "string",
+        "maxLength": 40,
+        "hint": "A short title, e.g. 'The identity: nothing has moved yet'",
+        "description": "each step then writes its own words"
+      },
+      "camera": {
+        "title": "Camera of a space scene",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "where the camera stands in a 3d scene and how it turns; leave it out for the usual view (turn -40, height 28, speed 6)",
+        "properties": {
+          "yaw": {"title": "Turn round the vertical axis at the start, degrees", "type": "number"},
+          "elevation": {"title": "Height above the floor, degrees", "type": "number", "hint": "0 looks along the floor, 90 looks straight down"},
+          "speed": {"title": "Slow turn, degrees per second", "type": "number", "hint": "0 keeps the camera still"}
+        }
+      },
+      "look": {
+        "title": "Look of the picture",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "how the picture is drawn; leave it out unless the lesson needs it: a quiet grey grid (`grid_colour` muted) and no faint grid so the eigenvector lines stand out, `show_determinant` for an area lesson, `matrix_position` none for a plane that fills the picture, `show_ghost` off when the unmoved shape would distract",
+        "properties": {
+          "grid_colour": {
+            "title": "Colour of the moving grid",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "hint": "Quiet grey keeps the eyes on arrows and eigenvector lines",
+            "description": "left out: main colour"
+          },
+          "faint_grid_colour": {
+            "title": "Colour of the faint grid that stays where it was",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "description": "left out: quiet grey"
+          },
+          "axis_colour": {
+            "title": "Colour of the two axes that move with the grid",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "description": "left out: text colour"
+          },
+          "i_colour": {
+            "title": "Colour of the first arrow and the first column of the matrix",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "hint": "The arrow that starts along x, written î",
+            "description": "left out: green"
+          },
+          "j_colour": {
+            "title": "Colour of the second arrow and the second column of the matrix",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "hint": "The arrow that starts along y, written ĵ",
+            "description": "left out: orange"
+          },
+          "k_colour": {
+            "title": "Colour of the third arrow and the third column (space)",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "hint": "The arrow that starts along z, written k̂",
+            "description": "left out: red"
+          },
+          "shape_colour": {
+            "title": "Colour of shapes",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "hint": "A shape can have its own colour",
+            "description": "left out: second colour"
+          },
+          "vector_colour": {
+            "title": "Colour of single arrows",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "description": "left out: red"
+          },
+          "highlight_colour": {
+            "title": "Colour of the determinant, the equations and the first eigenvector",
+            "type": "string",
+            "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+            "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+            "description": "left out: highlight colour"
+          },
+          "eigen_colours": {
+            "title": "Colours of the two eigenvectors",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {"type": "string", "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$"},
+            "hint": "First colour for the longer eigenvector, second for the other",
+            "description": "left out: the highlight colour and pink"
+          },
+          "line_width": {
+            "title": "Thickness of the two basis arrows",
+            "type": "number",
+            "minimum": 3,
+            "maximum": 14,
+            "hint": "Thicker for a phone",
+            "description": "left out: 6.5"
+          },
+          "decimals": {
+            "title": "Decimals written in the matrix",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "hint": "0 for a whole-number matrix; 2 when a turn gives numbers like 0.71",
+            "description": "left out: 2"
+          },
+          "show_matrix": {
+            "title": "Matrix written beside the plane",
+            "type": "boolean",
+            "default": true,
+            "hint": "A Hide action with the part name matrix takes it away later",
+            "description": "on unless set to false"
+          },
+          "show_faint_grid": {
+            "title": "Faint grid left where the plane started",
+            "type": "boolean",
+            "default": true,
+            "hint": "Shows how far every line moved. Off when eigenvector lines are the point",
+            "description": "on unless set to false"
+          },
+          "show_numbers": {
+            "title": "Numbers along the axes",
+            "type": "boolean",
+            "default": true,
+            "hint": "In space this switches the letters x, y, z at the ends of the axes",
+            "description": "on unless set to false"
+          },
+          "show_basis": {
+            "title": "The two basis arrows",
+            "type": "boolean",
+            "default": true,
+            "hint": "Turn off for a lesson about shapes only",
+            "description": "on unless set to false"
+          },
+          "show_labels": {
+            "title": "Names î and ĵ written at the arrows",
+            "type": "boolean",
+            "default": true,
+            "description": "on unless set to false"
+          },
+          "show_ghost": {
+            "title": "Faint copy of each shape where it started",
+            "type": "boolean",
+            "default": true,
+            "hint": "Lets the viewer compare before and after",
+            "description": "on unless set to false"
+          },
+          "show_determinant": {
+            "title": "Determinant shown from the start",
+            "type": "boolean",
+            "hint": "Left off: it shows when a Determinant action says so"
+          },
+          "colour_columns": {
+            "title": "Matrix columns in the colour of their arrow",
+            "type": "boolean",
+            "default": true,
+            "hint": "The viewer sees which column sends which arrow where",
+            "description": "on unless set to false"
+          },
+          "matrix_position": {
+            "title": "Where the matrix stands",
+            "enum": ["right", "left", "none"],
+            "enum_titles": {"right": "Right of the plane", "left": "Left of the plane", "none": "No matrix: the plane fills the picture"},
+            "hint": "Right of the plane; below it in a tall frame",
+            "description": "left out: right"
+          },
+          "number_step": {
+            "title": "Distance between the numbers on the axes",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "hint": "Left empty: 1, or 2 when the plane shows more than 13 units"
+          }
+        }
+      },
+      "shapes": {
+        "title": "Shapes and arrows drawn on the grid",
+        "type": "array",
+        "maxItems": 8,
+        "shown_text": "id",
+        "hint": "A shape shows when a Show action names it, and then moves with the grid",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string", "hint": "Short, such as fan, f or cube"},
+            "kind": {
+              "title": "What it is",
+              "enum": ["polygon", "circle", "vector", "fan", "cube", "sphere"],
+              "enum_titles": {
+                "polygon": "Shape of straight sides (plane)",
+                "circle": "Circle, becomes an ellipse (plane)",
+                "vector": "One arrow from the origin",
+                "fan": "Many arrows round the origin (plane)",
+                "cube": "Unit cube (space)",
+                "sphere": "Wire ball, becomes an ellipsoid (space)"
+              },
+              "description": "a fan is many arrows of one length round the origin, for eigenvectors; a vector is one arrow in the plane or in space"
+            },
+            "preset": {
+              "title": "Ready-made polygon",
+              "enum": ["square", "triangle", "f", "house"],
+              "enum_titles": {"square": "Unit square", "triangle": "Triangle", "f": "The letter F (shows a flip)", "house": "House"},
+              "hint": "Polygon only. The F has no mirror symmetry, so a flip shows on it",
+              "description": "left out: square"
+            },
+            "points": {
+              "title": "Corners of a polygon",
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 16,
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+              "hint": "Instead of a preset: [[x, y], ...] in plane units, joined in order, closed"
+            },
+            "scale": {"title": "Size factor of a polygon", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
+            "at": {
+              "title": "Where it stands",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {"type": "number"},
+              "hint": "[x, y] or [x, y, z]: corner of a polygon or cube, centre of a circle or ball"
+            },
+            "radius": {"title": "Radius of a circle, ball or fan", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
+            "size": {"title": "Edge of a cube", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
+            "to": {
+              "title": "Tip of an arrow",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {"type": "number"},
+              "hint": "Arrow only: [x, y] or [x, y, z]; the arrow starts at the origin"
+            },
+            "count": {
+              "title": "Arrows in a fan",
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 36,
+              "hint": "15 is a good number: an odd count keeps a quarter turn off the fan",
+              "description": "left out: 16"
+            },
+            "label": {"title": "Short name written beside it", "type": "string", "maxLength": 10},
+            "colour": {
+              "title": "Colour",
+              "type": "string",
+              "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
+              "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
+              "description": "left out: the shape colour of the look"
+            },
+            "shown": {
+              "title": "Already there at the start",
+              "type": "boolean",
+              "hint": "Left off: it shows when a Show action names it"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"shape": "shapes[].id"},
+  "actions": {
+    "show": {
+      "hint": "Parts of the picture fade in; a shape is drawn by a pen and then moves with the grid",
+      "targets": "part names, or the names of shapes",
+      "fixed_targets": ["grid", "faint_grid", "axes", "basis", "numbers", "matrix", "determinant", "ghost"],
+      "target_ids": ["shape"],
+      "event_fields": {"seconds": {"title": "How long a shape takes to be drawn", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 2 seconds"}},
+      "does": "the named parts fade in: grid, faint_grid, axes, basis (the two arrows), numbers, matrix, determinant (the shaded unit square) or ghost (the faint copy of each shape); a shape of the scene's data is drawn by a pen along its edge (an arrow grows from the origin, a fan opens arrow by arrow) and from then on moves with the grid. Start a lesson with `show` of its shape, then move the grid"
+    },
+    "hide": {
+      "hint": "Parts of the picture or shapes fade out",
+      "targets": "part names, or the names of shapes",
+      "fixed_targets": ["grid", "faint_grid", "axes", "basis", "numbers", "matrix", "determinant", "ghost", "eigen", "equation"],
+      "target_ids": ["shape"],
+      "does": "the named parts fade out (the same names as show, and eigen for the lit eigenvector lines, equation for the written equation); hide eigen puts the faint arrows of a fan back at full strength; a hidden shape can be shown again"
+    },
+    "stretch": {
+      "hint": "The whole grid is pulled out along an axis",
+      "targets": "[axis, factor]",
+      "target_hint": "The axis, then the factor: 2 doubles the length along it",
+      "target_slots": [
+        {"title": "Along", "names": ["x", "y", "both"], "shown_for": {"dimension": ["2d"]}},
+        {"title": "Along, in space", "names": ["x", "y", "z", "all"], "shown_for": {"dimension": ["3d"]}},
+        {"title": "Factor", "number": {}, "default": 2}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40, "hint": "The automatic words read 'Stretch along x: ×2'"},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C. Steps in a row read B·A, the later step first"}
+      },
+      "does": "the whole grid is pulled out along the axis by the factor; the arrow on that axis grows and the matrix reads 2 0 / 0 1; with both (all in space) the picture grows from the middle. A negative factor also flips the grid"
+    },
+    "squeeze": {
+      "hint": "The grid is pressed together along an axis: the opposite of a stretch",
+      "targets": "[axis, factor]",
+      "target_hint": "The axis, then the factor to shrink to: 0.5 is half the length",
+      "target_slots": [
+        {"title": "Along", "names": ["x", "y", "both"], "shown_for": {"dimension": ["2d"]}},
+        {"title": "Along, in space", "names": ["x", "y", "z", "all"], "shown_for": {"dimension": ["3d"]}},
+        {"title": "Factor", "number": {}, "default": 0.5}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "the grid is pressed together along the axis to the factor (a number under 1; 0.5 is half); a stretch of x by 2 and then a squeeze of x by 0.5 give the unmoved grid again"
+    },
+    "shear": {
+      "hint": "The grid slants: one coordinate slides in proportion to the other",
+      "targets": "[direction, amount]",
+      "target_hint": "Which coordinate slides, then by how much for every 1 of the other",
+      "target_slots": [
+        {"title": "Slides", "names": ["x", "y"], "shown_for": {"dimension": ["2d"]}},
+        {"title": "Slides, in space", "names": ["xy", "xz", "yx", "yz", "zx", "zy"], "shown_for": {"dimension": ["3d"]}},
+        {"title": "Amount", "number": {}, "default": 1}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "the grid slants: x slides by the amount for every 1 of y (in space two letters, xy: x slides for every 1 of y); the lines of one direction stay where they are and the unit square becomes a parallelogram of the same area, det 1"
+    },
+    "rotate": {
+      "hint": "The whole grid turns round the origin",
+      "targets": "[degrees] or in space [axis, degrees]",
+      "target_hint": "The angle, anticlockwise; in space the axis comes first",
+      "target_slots": [
+        {"title": "Round the axis", "names": ["x", "y", "z"], "shown_for": {"dimension": ["3d"]}},
+        {"title": "Degrees", "number": {}, "default": 90}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "the whole grid turns round the origin by the angle, anticlockwise (in space round the named axis); lengths and areas stay, det 1. A turn of 90 degrees gives the matrix 0 -1 / 1 0 and a plane in which no arrow stays on its line"
+    },
+    "flip": {
+      "hint": "The grid is mirrored across a line, as if turned over",
+      "targets": "[mirror]",
+      "target_hint": "The mirror: x, y, diagonal (y = x) or anti (y = -x); in space a plane",
+      "target_slots": [
+        {"title": "Mirror line", "names": ["x", "y", "diagonal", "anti"], "shown_for": {"dimension": ["2d"]}},
+        {"title": "Mirror plane", "names": ["xy", "xz", "yz"], "shown_for": {"dimension": ["3d"]}}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "the grid is mirrored across the line (x is the x axis, y the y axis, diagonal the line y = x, anti the line y = -x; in space the plane xy, xz or yz): it squashes through the line and opens on the other side, and the determinant becomes -1. The letter F shows it best. For any other line give a matrix"
+    },
+    "project": {
+      "hint": "The grid is pressed flat onto a line, and cannot be undone",
+      "targets": "[line]",
+      "target_hint": "The line to press onto; in space an axis or a plane",
+      "target_slots": [
+        {"title": "Onto the line", "names": ["x", "y", "diagonal", "anti"], "shown_for": {"dimension": ["2d"]}},
+        {"title": "Onto, in space", "names": ["x", "y", "z", "xy", "xz", "yz"], "shown_for": {"dimension": ["3d"]}}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "the whole grid is pressed flat onto a line (a line or a plane in space): the determinant becomes 0, every area becomes 0 and nothing can bring the plane back, so an undo of it is refused. Use it for 'a matrix with no inverse'. For any other line give a matrix"
+    },
+    "matrix": {
+      "hint": "Any matrix you type moves the grid: a turn and a stretch together move at once",
+      "targets": "[a, b, c, d] for the matrix [[a, b], [c, d]], row by row; 9 numbers in a space scene",
+      "target_hint": "The numbers row by row: first row left to right, then the second",
+      "target_slots": [
+        {"title": "Row 1, column 1", "number": {}, "default": 1, "shown_for": {"dimension": ["2d"]}},
+        {"title": "Row 1, column 2", "number": {}, "default": 1, "shown_for": {"dimension": ["2d"]}},
+        {"title": "Row 2, column 1", "number": {}, "default": 0, "shown_for": {"dimension": ["2d"]}},
+        {"title": "Row 2, column 2", "number": {}, "default": 1, "shown_for": {"dimension": ["2d"]}},
+        {"title": "Row 1, column 1 (space)", "number": {}, "default": 1, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 1, column 2 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 1, column 3 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 2, column 1 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 2, column 2 (space)", "number": {}, "default": 1, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 2, column 3 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 3, column 1 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 3, column 2 (space)", "number": {}, "default": 0, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Row 3, column 3 (space)", "number": {}, "default": 1, "shown_for": {"dimension": ["3d"]}}
+      ],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40},
+        "name": {"title": "Letter of this step", "type": "string", "maxLength": 2, "hint": "Left empty: A, then B, then C"}
+      },
+      "does": "any matrix the teacher gives, as one flat list of its numbers row by row (1.75, 1.25, 1.25, 1.75 is the matrix with rows 1.75 1.25 and 1.25 1.75): the basis arrows go to its columns and the grid follows; a matrix that is a turn and a stretch together does both at once, a matrix with a negative determinant is a straight blend through a squash. Use it for the lesson's own matrix, such as the symmetric one above whose eigenvalues are 3 and 0.5"
+    },
+    "undo": {
+      "hint": "The last step runs backwards and the matrix shows its inverse",
+      "targets": "[] or [all]",
+      "target_hint": "Nothing: the last step. all: every step, the last first",
+      "target_kinds": [],
+      "event_fields": {
+        "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 3.2 seconds, and the scene's speed applies"},
+        "text": {"title": "Words over the matrix instead of the automatic ones", "type": "string", "maxLength": 40}
+      },
+      "does": "the last step runs backwards (the inverse); the matrix shows the inverse, written with a small -1, and the total matrix goes back. Refused by name for a step with determinant 0, which has no inverse. Use it for 'undo it and you get the identity' and for the inverse as the way back"
+    },
+    "determinant": {
+      "hint": "The unit square (cube) is shaded and its area (volume) is written: that number is the determinant",
+      "targets": "none",
+      "does": "the unit square (in space the cube) after the matrix is shaded and its area (volume) is written; the panel adds det = ... with a note (areas grow, shrink, stay the same, are flipped, or are squashed flat); a negative determinant shades red. Say in the voice that the area is the determinant"
+    },
+    "eigen": {
+      "hint": "The directions that keep their line are lit; the other arrows fade",
+      "targets": "[] or [next]",
+      "target_hint": "Nothing: the matrix now. next: the matrix after the next step",
+      "target_kinds": [],
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it takes about a second"}},
+      "does": "plane only: each real eigenvector is lit as a line through the origin with a glow, its unit arrow is shown dashed and named v1, v2, and a solid arrow lies on the line and only grows, shrinks or flips along it, never leaving it; the other arrows of a fan fade; with no real eigenvector (a rotation) the picture says 'no arrow stays on its line', with every direction (a number times the identity) 'every arrow stays on its line'. With `next`, put it before the step it waits for: the lines are lit while the grid moves and the arrow on each line is seen to stretch. Lit lines belong to the matrix standing at that moment and fade at the next step"
+    },
+    "eigenvalues": {
+      "hint": "Each eigenvector's factor is written at the tip of its arrow",
+      "targets": "none",
+      "does": "each lit eigenvector gets its factor written at the tip of its arrow, live: ×3 and ×0.5, and ×-3 where the arrow flips over to the other side of the origin. That number is the eigenvalue"
+    },
+    "equation": {
+      "hint": "A v = λ v is written under the matrix",
+      "targets": "[] or [numbers]",
+      "target_hint": "Nothing: A v = λ v. numbers: one line per eigenvector, A v1 = 3 v1",
+      "target_kinds": [],
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it takes half a second"}},
+      "does": "the equation is written under the matrix: A v = λ v, or with numbers one line per lit eigenvector, A v1 = 3 v1. A new step or an undo clears it"
+    },
+    "camera": {
+      "hint": "Space only: the camera glides to a new view",
+      "targets": "[yaw, elevation]",
+      "target_hint": "Space only: the new turn and height in degrees",
+      "target_slots": [
+        {"title": "Turn, degrees", "number": {}, "default": 10, "shown_for": {"dimension": ["3d"]}},
+        {"title": "Height, degrees", "number": {}, "default": 50, "shown_for": {"dimension": ["3d"]}}
+      ],
+      "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.3, "maximum": 8, "hint": "Left empty it fits the beat, at most 4 seconds"}},
+      "does": "the camera glides to the new view; the slow turn goes on from there. Use it to show the cube from the side where a squash is seen"
+    }
+  },
+  "example": {
+    "data": {
+      "dimension": "2d",
+      "range": 4,
+      "matrix_name": "A",
+      "shapes": [{"id": "fan", "kind": "fan", "count": 15, "radius": 1}],
+      "look": {"grid_colour": "muted", "show_faint_grid": false}
+    },
+    "events": [
+      {"beat": 1, "action": "show", "targets": ["fan"]},
+      {"beat": 2, "action": "matrix", "targets": [1.75, 1.25, 1.25, 1.75], "text": "Apply the matrix A"},
+      {"beat": 3, "action": "eigen"},
+      {"beat": 4, "action": "eigenvalues"},
+      {"beat": 5, "action": "equation"},
+      {"beat": 6, "action": "equation", "targets": ["numbers"]}
+    ]
+  },
+  "design_notes": [
+    "One idea per beat, one event per sentence of the voice, in the order the voice says it. The eigenvector lesson is six beats: show the fan (many arrows of one length), apply the matrix (nearly every arrow turns off its line), eigen (two lines light up and the arrows on them have not turned), eigenvalues (×3 and ×0.5 stand at their tips), equation (A v = λ v), equation numbers (A v1 = 3 v1 and A v2 = 0.5 v2). A step takes at most 3.2 seconds, so give a beat 4 seconds or more.",
+    "Choose the matrix by the lesson, and give its numbers to a `matrix` action as one flat list, row by row: the matrix with rows 1.75, 1.25 and 1.25, 1.75 is the targets [1.75, 1.25, 1.25, 1.75], never a list inside a list. That symmetric matrix has two real eigenvectors at right angles with the eigenvalues 3 and 0.5, the cleanest first example. The matrix with rows 1, 2 and 2, -2 (targets [1, 2, 2, -2]) has a negative eigenvalue (×-3), so one arrow flips to the other side of the origin. A rotation has no real eigenvector and the picture says so. A projection has det 0 and a flat picture. A shear with rows 1, 1 and 0, 1 (targets [1, 1, 0, 1]) has only one eigenvector line.",
+    "Move first, light after, or light before: `eigen` after the step shows the lines for the matrix standing; `eigen` with [next] before a step lights the lines while the grid moves, and the arrow on each line is then seen to stretch, squeeze or flip along its line. A new step or an undo fades the lines.",
+    "The determinant lesson: show a unit square (a polygon shape, preset square), apply a stretch or a matrix, then `determinant`: the shaded square's area is the determinant. A squeeze of y by 0.5 after a stretch of x by 2 gives det 1; a flip gives -1 and shades red; a projection gives 0 and the square is flat. Say in the voice that the area is the determinant.",
+    "Composition and inverse: every step takes a letter (A, then B), and from the second step the panel writes B·A, the later step first. `undo` runs the last step backwards and writes its inverse with a small -1; `undo` with [all] returns to the unmoved grid. A step with determinant 0 (a projection) has no inverse, so an undo of it is refused by name: do not plan one.",
+    "Shapes: the letter F (preset f) shows a flip or a turn because it has no mirror symmetry; a square shows a shear and the determinant; a circle becomes an ellipse under any matrix; a single arrow (kind vector) shows where one vector goes; a fan of 15 arrows is the 'many arrows' of the eigenvector lesson (an odd count keeps a 90 degree turn from mapping the fan onto itself). At most 8 shapes; a shape shows only after a `show` action names it, or when `shown` is true.",
+    "Settings by lesson: the eigenvector lesson uses a quiet grey grid (`grid_colour` muted) and `show_faint_grid` false so the lit lines stand out; a first look at a matrix keeps the faint grid so the viewer sees how far each line moved; a lesson for a phone sets `text_size` large and a thicker `line_width`; `matrix_position` none lets the plane fill the picture when the voice never mentions the numbers; `decimals` 0 for whole-number matrices; `start_matrix` continues a lesson from the matrix an earlier scene ended with.",
+    "Space (`dimension` 3d): a 3 x 3 matrix, a `cube` and a `sphere`, a camera that turns slowly by itself and glides with `camera`; the cube's volume after the matrix is the determinant. Plane actions that need an axis take x, y or z. Eigenvectors are not drawn in space: the eigen actions are refused there by name. The floor is a small patch of grid, the three edges behind the cube are faint.",
+    "The picture is one square plane in units, so the unit square stays square and a shear or a stretch reads true; the picture clips the infinite grid. In the tall frame the plane stands on top and the matrix panel below it. Names, numbers and the panel text are placed by the page and keep their place while the grid moves: write only the words, never a position."
+  ]
+}

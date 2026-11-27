@@ -1,0 +1,204 @@
+"""`mvs build --project <project.json>`: the video of a Media Vibe Studio project, made with no worker.
+
+The owner chose every scene's tool, content, words, mood, actions and avatar in the studio, so nothing is planned,
+written or directed here: the project is written as the run folder d2v already reads, the narration is spoken with
+the profile's voice, each scene is rendered from its spec and judged by the code checks, and the clips, the voice and
+the avatars are joined. No model is called. A scene the checks refuse is listed with the reasons and no video is
+assembled; the owner changes the project and builds again.
+
+Exit codes: 0 the video is made, 1 a scene was refused or a phase failed, 2 the line cannot be carried out (no project,
+a scene with no words, a video of that name already finished).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import time
+from pathlib import Path
+
+import config
+from graph import graph_state
+from graph.nodes import finalize_run_node
+from graph.nodes import narrate_node
+from graph.nodes import work_one_node
+from models import output_contract
+from models.attempt_request import AttemptRequest
+from models.phase_request import PhaseRequest
+from models.run_context import RunContext
+from models.run_errors import BadTarget
+from models.run_identity import RunIdentity
+from models.run_paths import RunPaths
+from cli import run_command
+from services import machine_awake_service
+from services import run_paths_service
+from services import run_store_service
+from services import scene_build_service
+from services import studio_project_service
+from services import validation_service
+from utils import display_path_utils
+
+__all__ = ["add_build_arguments", "cmd_build", "BUILD_PROFILE"]
+
+BUILD_PROFILE = "studio-build"                                # Kokoro speaks English: the fast local voice, no GPU
+NARRATE_PHASE = output_contract.PHASE_NUMBERS["narrate"]
+FINALIZE_PHASE = output_contract.PHASE_NUMBERS["finalize"]
+
+
+def add_build_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--project", dest="project_file", type=Path, required=True,
+                        help="the studio project's project.json")
+    parser.add_argument("--output", dest="output_file", type=Path, default=None,
+                        help="the MP4 to write, its run folder beside it; left out, output/<project>-vN.mp4 with the "
+                             "first N that is free: a finished video is never written over")
+    parser.add_argument("--talking", dest="is_talking", action="store_true",
+                        help="the face of each scene that shows an avatar speaks the narration (FlashHead-Lite, made "
+                             "here or on a machine of the profile's hosts, about 20 s of work per second of video) "
+                             "instead of being the face's still photo; a face that cannot be made stops the build and "
+                             "no video is assembled. Use it with --profile studio-full")
+    # what `run_command.build_run_context` reads from a `run` line
+    parser.set_defaults(is_dry_run=False, profile_name=os.environ.get(config.PROFILE_ENV_VAR) or BUILD_PROFILE)
+
+
+def _choose_output_file(args: argparse.Namespace,
+                        project: dict) -> Path:
+    """The video this build writes: the one `--output` names, which must not hold a finished video, else the first free
+    `output/<project>-vN.mp4`."""
+
+    if args.output_file is not None:
+        output_file = args.output_file.expanduser().resolve()
+        if output_file.suffix.lower() != ".mp4":
+            raise BadTarget(f"--output names the MP4 to write, such as output/topic.mp4, not {output_file.name}")
+        if output_file.with_suffix("").joinpath(output_contract.SUMMARY_FILE).is_file() or output_file.is_file():
+            raise BadTarget(f"{display_path_utils.render_path(output_file)} is a finished video: name another "
+                            f"--output, a finished video is never written over")
+
+        return output_file
+    output_dir = config.OUTPUT_DIR
+    number = 1
+    while (output_dir / f"{project['folder']}-v{number}.mp4").exists() \
+            or (output_dir / f"{project['folder']}-v{number}").exists():
+        number += 1
+
+    return output_dir / f"{project['folder']}-v{number}.mp4"
+
+
+def _open_store(paths: RunPaths,
+                slug_list: list[str],
+                project: dict) -> run_store_service.RunStore:
+    """The run the build goes on in: the newest of an unfinished folder, else a new one. Its scenes are the project's,
+    each waiting to be drawn, and the phases a build runs are made again (the voice and the drawings are kept by what
+    they were made from, so a scene the project did not change costs no new work)."""
+
+    store = run_store_service.RunStore.load_latest(paths.runs_root)
+    if store is None:
+        run_id = run_store_service.new_run_id()
+        store = run_store_service.RunStore.create(paths.run_state(run_id), RunIdentity.for_run(run_id, paths),
+                                                  budgets={}, models=[])
+    store.seed_items([{"slug": slug, "index": position, "kind": scene["template"]}
+                      for position, (slug, scene) in enumerate(zip(slug_list, project["scenes"]), start=1)])
+    for phase in ("enumerate", "script"):
+        store.set_phase(phase, "complete")                    # the owner's project is the plan and the script
+    for phase in ("narrate", "work", "direct", "finalize"):
+        store.set_phase(phase, "pending")
+
+    return store
+
+
+def _render_scene(ctx: RunContext,
+                  slug: str) -> bool:
+    """Render the scene from its spec, with no model, and judge it with the scene step's own checks; say what was found
+    under its name. Give me whether the checks accept it."""
+
+    started = time.monotonic()
+    inputs = work_one_node.build_scene_job(ctx, slug).inputs
+    request = AttemptRequest(job_kind=work_one_node.WORK_KIND, attempt=0, repository=ctx.repository, module=ctx.module,
+                             paths=ctx.paths, ignore=ctx.ignore, inputs=inputs)
+    scene_build_service.render_scene_from_record(ctx, request, is_object_check_on=False)
+    report = validation_service.validate_rerendered_scene(ctx, request)
+    findings = [{"code": finding.code, "detail": finding.detail, "fix": finding.fix} for finding in report.findings]
+    if report.is_acceptable:
+        ctx.store.set_item_status(slug, "written", attempts=1)
+        ctx.log.info(f"      accepted ({time.monotonic() - started:.1f} s)")
+        for finding in findings:                              # a soft finding is told, and never stops the video
+            ctx.log.info(f"      note     {finding['code']}: {finding['detail']}")
+
+        return True
+    ctx.store.set_item_status(slug, "blocked", attempts=1, blockedReason=report.render_summary(),
+                              blockedFindings=findings)
+    for finding in findings:
+        ctx.log.info(f"      refused  {finding['code']}: {finding['detail']}")
+        if finding["fix"]:
+            ctx.log.info(f"               fix: {finding['fix']}")
+
+    return False
+
+
+def _render_every_scene(ctx: RunContext,
+                        slug_list: list[str]) -> list[str]:
+    """Render and judge every scene in the project's order; give me the ids of those the checks refused."""
+
+    refused_list = []
+    for position, slug in enumerate(slug_list, start=1):
+        ctx.log.info(f"  scene {position} of {len(slug_list)}: {slug}")
+        if not _render_scene(ctx, slug):
+            refused_list.append(slug)
+    work_one_node.rebuild_phase_file(ctx)
+
+    return refused_list
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    """Make the video of the project: its voice, its scenes, its assembly. Every phase reads the files the project was
+    written as, so each is the code every other run uses."""
+
+    # STEP 1: read the project, refuse by name what no video can be made from, and write it as a run folder
+    try:
+        project = studio_project_service.read_project(args.project_file.expanduser().resolve())
+        refusal_list = studio_project_service.list_tall_template_refusals(project)
+        if refusal_list:
+            raise BadTarget("; ".join(refusal_list))
+        output_file = _choose_output_file(args, project)
+        slug_list = studio_project_service.write_run_folder(project, output_file, args.profile_name, args.is_talking)
+    except BadTarget as refused:
+        args.logger.error(str(refused))
+
+        return 2
+    paths = RunPaths(repository=output_file.parent, module=output_contract.INPUT_FILE,
+                     output_root_override=output_file.with_suffix(""))
+    run_paths_service.ensure_run_paths(paths)
+    store = _open_store(paths, slug_list, project)
+    ctx = run_command.build_run_context(paths, store, PhaseRequest(first=NARRATE_PHASE, last=FINALIZE_PHASE,
+                                                                   selected_slugs=()), args)
+    args.logger.info(f"build {project['name']!r}: {len(slug_list)} scene(s), {project['kind']}, profile "
+                     f"{args.profile_name}, no worker, the presenter is "
+                     f"{'a talking face' if args.is_talking else 'a still photo'}")
+    args.logger.info(f"  folder : {display_path_utils.render_path(paths.output_root)}")
+    state = graph_state.new_run_state(NARRATE_PHASE, FINALIZE_PHASE)
+    run_config = {"configurable": {"ctx": ctx}}
+    with machine_awake_service.keep_awake():
+        # STEP 2: the voice: every beat spoken, each scene's length measured from its sound
+        if narrate_node.narrate_node(state, run_config)["phases"][narrate_node.PHASE] != "complete":
+            store.set_status("failed")
+
+            return 1
+        # STEP 3: each scene rendered from its spec and judged; a refused scene stops the build before the assembly
+        args.logger.info("")
+        args.logger.info("phase 5: drawing the scenes")
+        refused_list = _render_every_scene(ctx, slug_list)
+        if refused_list:
+            store.set_status("incomplete")
+            args.logger.warning(f"refused by the checks: {', '.join(refused_list)}; no video was assembled. Change "
+                                f"those scenes in the project and build again")
+
+            return 1
+        # STEP 4: the clips, the voice and the avatars joined into the video
+        final = finalize_run_node.finalize_node(state, run_config)
+    if final["phases"][finalize_run_node.PHASE] != "complete":
+        store.set_status("failed")
+
+        return 1
+    store.set_status("complete")
+    args.logger.info(f"video: {display_path_utils.render_path(output_file)}")
+
+    return 0

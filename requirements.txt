@@ -1,0 +1,103 @@
+# The one dependency file of this repository; the program runs from .venv at the root. LangChain pins verified on Python 3.14.6.
+langgraph==1.2.11
+langchain==1.3.15
+langchain-core==1.5.4
+langchain-ollama==1.1.0
+langchain-openai==1.4.3
+langchain-anthropic==1.5.5
+pydantic==2.13.4
+pydantic-settings==2.15.0
+
+# media: the Manim renderer and the Kokoro TTS backend (pycairo needs pkg-config, see README.md)
+kokoro-onnx==0.6.1
+manim==0.22.1
+manim-dsa==0.4.0                                              # arrays, stacks, trees and graphs for the `structure` template
+numpy==2.5.4
+onnxruntime==1.31.1
+piper-tts==1.8.0
+soundfile==0.14.0
+
+# image generation: P-H3-Image in 4 bits on Apple's GPU, no ComfyUI; diffusers from source, since its MiniMax-H3
+# pipeline is not in a release yet (the commit's archive, so a machine with no git installs it too)
+torch==2.15.0
+torchvision==0.29.2
+accelerate==1.15.0
+safetensors==0.8.0
+huggingface_hub==2.4.0
+sdnq==0.2.9
+diffusers @ https://github.com/huggingface/diffusers/archive/396d7a4696bff6b0bc2baa7d9e41965b8383f017.tar.gz
+# Krea 2 Turbo's 8-bit weights come as one GGUF file
+gguf==0.19.0
+
+# drawings: OmniSVG's drawing tokens turned into SVG (its own SVG library needs shapely and einops), rendered to PNG
+# with Cairo from Homebrew
+CairoSVG==2.7.1
+shapely==2.2.0
+einops==0.8.2
+# a female Turkish voice: Chatterbox Multilingual (MIT). It pins torch 2.6 and transformers 5.2, which would break the
+# other models here, so it is installed with `pip install --no-deps chatterbox-tts==0.1.7` and these packages beside
+# it (it loads and runs on the newer torch and transformers above)
+s3tokenizer==0.3.0
+conformer==0.3.2
+resemble-perth==1.0.1
+# resemble-perth's watermarker imports pkg_resources, which setuptools 81 and later no longer ship
+setuptools==80.10.2
+librosa==1.0.0
+pyloudnorm==0.2.0
+omegaconf==2.4.0
+torchaudio==2.11.1
+# Chatterbox sometimes says words its line does not have ("Thank you, Kicky." came out "Thank you, Kiki. Well, thank
+# you."); each line it speaks is read back with Whisper small and spoken again when the words differ
+faster-whisper==1.2.1
+# a Turkish voice with emotion tags ([mutlu], [üzgün], [şaşkın], [sakin], [kızgın]) that runs on the CPU: Pocket TTS
+# Turkish (CC-BY-4.0, credit wite-tech)
+pocket-tts-turkish==0.1.0
+# an extra English voice for the doodle characters (`--profile tiny-voca`): tiny-voca (Apache-2.0) and its phonemizer
+# dizione, not on PyPI, so each is a GitHub archive of one commit; the model's revision in tiny_voca_speech_service.py
+# must match this code. tiny-voca's own dependencies (torch, numpy, soundfile) are pinned above
+dizione @ https://github.com/n4ze3m/dizione/archive/8cd889e4de7be6bd1dd2e6891344a0729fa14dd4.tar.gz
+tiny-voca @ https://github.com/n4ze3m/tiny-voca/archive/48981575582968fdb3cafc3465a97f712b1835d0.tar.gz
+# each drawn piece's shapes are read to drop the backdrop disc before the piece is placed in a scene
+svgelements==1.9.6
+
+# cut-outs: the largest piece of each outline is kept (Grounding DINO and SAM 2.1 come with transformers)
+scipy==1.18.1
+# BiRefNet (MIT) cuts pictures out; its model code needs timm and kornia
+timm==1.0.31
+kornia==0.9.0
+# Ming-Image (MIT) draws transparent pictures itself, with mflux (MIT) on Apple's MLX. mflux pins huggingface_hub
+# below 2.0, which the diffusers models above need at 2.x, so it is installed with `pip install --no-deps mflux==0.24.0`
+# and these packages beside it (its Ming command runs on huggingface_hub 2.4)
+# MLX runs on Apple's GPU only: mlx-metal has no Windows or Linux wheel, so both are installed on macOS alone
+mlx==0.32.4; sys_platform == "darwin"
+mlx-metal==0.32.4; sys_platform == "darwin"
+opencv-python==5.0.0.93
+piexif==1.1.3
+toml==0.10.2
+matplotlib==3.11.2
+hf-transfer==0.1.9
+
+# web templates: each template's contract file states its data as a JSON Schema, checked before a render
+jsonschema==4.26.0
+# a model answer whose JSON breaks on one bracket is repaired before it is read (structured_chain_runner.py); the
+# answer's schema still judges the repaired object
+json-repair==0.64.9
+
+# `reset-to` lists the live runs: `ps` on macOS, psutil on Windows, which has no `ps`
+psutil==7.2.2
+
+# downloads: `fetch-assets` checks HTTPS against certifi's bundle, since a python.org Python on macOS has none
+certifi==2026.10.23
+
+# the Zonos3-Mini voice: its text normaliser and its voice lexicon store
+zyphra-textnorm==0.2.0
+lmdb==3.0.0
+# the talking presenter: FlashHead's Mac port, JoyVASA with LivePortrait, MuseTalk on MLX
+loguru==0.8.0
+tyro==1.0.17
+imageio==2.38.2
+imageio-ffmpeg==0.8.1
+scikit-image==0.26.0
+pykalman==0.11.2
+rtmlib==0.0.16
+pytest==8.3.4

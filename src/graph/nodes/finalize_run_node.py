@@ -1,0 +1,499 @@
+"""The assembly phase: join every scene's clip, lay the narration under it frame-exact, add subtitles, judge the MP4.
+A run of one scene (an image or an animation) exports that scene's picture or clip instead, with no join.
+
+A scene blocked in the scene phase is shown as a plain text card of its narration, so the video still plays; the report and
+one console line name it. Before the join, the final critic looks at every cut; one major issue sends its scene back
+for one repair in the run's life, and a refused repair keeps the picture the scene phase accepted.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from langchain_core.runnables import RunnableConfig
+
+import config as app_config
+from graph.graph_state import RunState
+from graph.nodes import work_one_node
+from graph.nodes.chain_attempt_loop import chain_attempt_loop_runner
+from graph.nodes.retry_loop import attempt_request_builder
+from models import output_contract
+from models import output_kind
+from models import presenter_stage
+from models import video_format
+from models.assembly_settings import AssemblySettings
+from models.pipeline_errors import MissingPhaseInput
+from models.run_context import RunContext
+from models.timing_handles import TimingHandles
+from services import agenda_return_service
+from services import avatar_look_service
+from services import chalkboard_lesson_service
+from services import character_face_service
+from services import final_review_service
+from services import listening_clip_service
+from services import media_probe_service
+from services import opening_face_service
+from services import performance_log_service
+from services import phase_file_service
+from services import presenter_place_service
+from services import presenter_service
+from services import record_file_service
+from services import run_input_service
+from services import run_resume_service
+from services import scene_build_service
+from services import single_scene_export_service
+from services import validation_service
+from services import video_assembly_service
+from services import video_format_service
+from utils import display_path_utils
+
+PHASE = "finalize"
+PHASE_NUMBER = output_contract.PHASE_NUMBERS[PHASE]
+# Which validator judges the file this phase writes. NOT the phase: see `services/validation_service.py`.
+FINALIZE_KIND = "finalize"
+CUT_ISSUE_CODE = "CUT_ISSUE"                                  # the finding a scene sent back by the final review carries
+CUT_ASIDE_DIR_NAME = "sent-back"                              # inside the assembly's working folder: the accepted scene
+CUT_SCENE_DIR_NAME = "scene"                                  # its folder, copied aside before the repair
+PRESENTER_DIR_NAME = "presenter"                              # inside the assembly's working folder: the presenter's clips
+INCOMPLETE_STATUS = "incomplete"                              # the video was made without a part the request named
+PHASE_ACTIONS = {output_kind.VIDEO: "assembling the video",   # what the phase's first line says it does, by kind
+                 output_kind.SILENT: "assembling the video without a voice",
+                 output_kind.ANIMATION: "exporting the animation",
+                 output_kind.IMAGE: "exporting the picture"}
+
+
+def _end_phase(ctx: RunContext,
+               state: RunState,
+               status: str,
+               handles: TimingHandles) -> dict:
+    """Record the phase's outcome in the store and its time in `performance.jsonl`, and return the state update."""
+
+    ctx.store.set_phase(PHASE, status)
+    performance_log_service.record_phase(ctx, PHASE, status, handles)
+
+    return {"phases": {**state.get("phases", {}), PHASE: status}}
+
+
+def _collect_clips(ctx: RunContext,
+                   timing: dict) -> list[dict]:
+    """Each scene's clip in narration order: the render the scene phase accepted; for a blocked scene, the drawing its
+    last attempt rendered, refused for a detail; a text card only when the scene was never drawn. The owner allows no
+    scene of words only, and a round's video once showed four text cards where three scenes had been drawn."""
+
+    # the scene phase's file says which scenes were accepted, never the run store: a run of the assembly alone starts empty
+    accepted_slugs = set(run_resume_service.list_written_slugs(ctx.paths))
+    outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
+    title_dict = {item["slug"]: item["title"] for item in outline["items"]}
+    clips = []
+    for scene in timing["scenes"]:
+        slug = scene["slug"]
+        clip = scene_build_service.build_scene_dir(ctx, slug) / "video.mp4"
+        if slug in accepted_slugs and clip.is_file():
+            clips.append({"slug": slug, "path": str(clip), "isFallback": False})
+            continue
+        if clip.is_file():
+            ctx.log.warning(f"  {slug}: blocked; its last drawing is shown, refused for a detail")
+            clips.append({"slug": slug, "path": str(clip), "isFallback": False, "isRefusedDrawing": True})
+            continue
+        header = title_dict[slug]
+        ctx.log.warning(f"  {slug}: no accepted picture, shown as a text card of its narration")
+        clips.append({"slug": slug, "path": str(scene_build_service.render_fallback_card(ctx.paths.output_root, scene,
+                                                                                         header)),
+                      "isFallback": True})
+
+    return clips
+
+
+def _find_major_issue(review: dict | None,
+                      clips: list[dict]) -> dict | None:
+    """The first major issue whose scene was accepted, or None. A scene the critic names that is not at the cut, or
+    that is a text card, has no picture to repair."""
+
+    # a blocked scene's drawing is redone with `run --item`, never repaired here
+    accepted_slugs = {clip["slug"] for clip in clips if not clip["isFallback"] and not clip.get("isRefusedDrawing")}
+    issues = (review or {}).get("issues", [])
+
+    return next((issue for issue in issues if issue["severity"] == "major" and issue["scene_to_redo"] in accepted_slugs),
+                None)
+
+
+def _send_scene_back(ctx: RunContext,
+                     issue: dict,
+                     aside_dir: Path) -> bool:
+    """Repair the scene the critic named, once, with its finding as the reason. The accepted scene is copied aside
+    first and put back when the repair is refused, so the video never loses a picture it had."""
+
+    slug = issue["scene_to_redo"]
+    scene_dir = scene_build_service.build_scene_dir(ctx, slug)
+    record_path = record_file_service.build_record_path(ctx.paths, slug)
+    shutil.rmtree(aside_dir, ignore_errors=True)
+    shutil.copytree(scene_dir, aside_dir / CUT_SCENE_DIR_NAME)
+    shutil.copyfile(record_path, aside_dir / record_path.name)
+    finding = {"code": CUT_ISSUE_CODE, "detail": f"at the cut to the next or previous scene: {issue['detail']}",
+               "fix": issue["fix"]}
+    ctx.log.info(f"  {slug}: sent back once by the final review: {issue['detail']}")
+    used = ctx.store.count_attempts_this_life(work_one_node.PHASE, slug)
+    job = work_one_node.build_scene_job(ctx, slug)
+    job.first_findings = [finding]
+    outcome = chain_attempt_loop_runner.run_chain_attempt_loop(ctx, job, slug=slug, label=slug, max_attempts=used + 1)
+    item = ctx.store.get_item(slug)
+    ctx.store.set_item_status(slug, "written", attempts=outcome.attempts if outcome.is_accepted else item.get("attempts"),
+                              sentBackByFinalReview=True)
+    if outcome.is_accepted:
+        work_one_node.rebuild_phase_file(ctx)
+        return True
+    shutil.rmtree(scene_dir)
+    shutil.copytree(aside_dir / CUT_SCENE_DIR_NAME, scene_dir)
+    shutil.copyfile(aside_dir / record_path.name, record_path)
+    ctx.log.warning(f"  {slug}: the repair was refused; the accepted picture is kept")
+
+    return False
+
+
+def _review_and_repair(ctx: RunContext,
+                       clips: list[dict],
+                       timing: dict) -> None:
+    """Show the final critic every cut; one major issue sends its scene back once in the run's life."""
+
+    work_dir = ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME
+    review = final_review_service.review_cuts(ctx=ctx, clips=clips, timing=timing, work_dir=work_dir)
+    issue = _find_major_issue(review, clips)
+    if issue is None:
+        return
+    if any(item.get("sentBackByFinalReview") for item in ctx.store.list_items().values()):
+        ctx.log.info("  final review: a scene was already sent back once in this run; the issue is only recorded")
+        return
+    _send_scene_back(ctx, issue, work_dir / CUT_ASIDE_DIR_NAME)
+
+
+def _read_template(clip: dict) -> str:
+    """Give me the template a scene clip was drawn with, from the timeline beside it; "" when it has none."""
+
+    timeline_file = Path(clip["path"]).parent / "timeline.json"
+
+    return json.loads(timeline_file.read_text(encoding="utf-8")).get("template") or "" if timeline_file.is_file() else ""
+
+
+def _read_presenter_stage(run_input: dict) -> str:
+    """Give me the version this run makes of its talking faces: `draft` (each is its still portrait) or `final`
+    (animated). A run input that names none is a final one."""
+
+    return run_input.get("presenterStage", presenter_stage.FINAL)
+
+
+def _was_draft_assembled(ctx: RunContext) -> bool:
+    """Was the video this run folder holds assembled as a draft? The report phase 6 wrote last says so."""
+
+    try:
+        report = phase_file_service.read_phase_file(ctx.paths, PHASE_NUMBER)
+    except MissingPhaseInput:
+        return False
+
+    return report.get("presenterStage") == presenter_stage.DRAFT
+
+
+def _build_presenter_clips(ctx: RunContext,
+                           clips: list[dict],
+                           timing: dict,
+                           run_input: dict) -> tuple[dict[str, str], str]:
+    """Each spoken scene's slug and the clip of `--presenter` speaking its narration, made here or on a machine of
+    `image.hosts`, and an empty reason; or no clip and the reason, when no machine can make them now (no model, no free GPU): the
+    video is then made without her, and the run says it is not whole. In the draft version (`presenterStage`) each clip is
+    her still portrait held as long as the narration, made with no machine. A wide video's title (its picture fills the
+    screen), the hosts (they speak themselves), a text card and an agenda return get none; a tall video's title is
+    where she opens the video."""
+
+    presenter = presenter_service.read_video_face(output_root=ctx.paths.output_root,
+                                                  run_input=run_input)
+    studio_look_dict = run_input.get("studioAvatars") or {}           # a studio project: each scene's own avatar, or none
+    if not presenter and not studio_look_dict:
+        return {}, ""
+    is_still = _read_presenter_stage(run_input) == presenter_stage.DRAFT
+    timing_by_slug = {scene["slug"]: scene for scene in timing["scenes"]}
+    cache_dir = ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME / PRESENTER_DIR_NAME
+    presenter_clips = {}
+    for clip in clips:
+        template = _read_template(clip)
+        scene_timing = timing_by_slug.get(clip["slug"])
+        is_tall = video_format_service.read_format(run_input) == video_format.SHORTS
+        studio_look = studio_look_dict.get(clip["slug"])
+        is_shown = (studio_look is not None and studio_look["shape"] != avatar_look_service.NO_AVATAR
+                    if studio_look_dict else presenter_place_service.is_presenter_shown(template, is_tall))
+        if clip["isFallback"] or "agendaReturn" in clip or not scene_timing or not is_shown:
+            continue
+        face_name = studio_look["face"] if studio_look_dict else presenter
+        face_path = (presenter_service.find_draft_face(face_name) if is_still
+                     else presenter_service.find_face(face_name))
+        audio_path = ctx.paths.output_root / scene_timing["audio"]
+        # her lips move on her own beats only: a character who speaks in the scene does so with a closed-mouth narrator
+        if any(beat.get("speaker", "narrator") != "narrator" for beat in scene_timing.get("beats", [])):
+            audio_path = character_face_service.build_character_audio(
+                scene_timing=scene_timing, character_id="narrator", output_root=ctx.paths.output_root,
+                target=cache_dir / "audio" / f"{clip['slug']}-narrator" / "character.wav")
+        try:
+            presenter_clips[clip["slug"]] = str(presenter_service.build_scene_clip(
+                face_path=face_path, audio_path=audio_path, cache_dir=cache_dir, is_still=is_still))
+        except presenter_service.PresenterNotMade as failed:
+            ctx.log.warning(f"the presenter is left out of the video: {failed}")
+            return {}, str(failed)
+
+    return presenter_clips, ""
+
+
+def _build_character_clips(ctx: RunContext,
+                           clips: list[dict],
+                           timing: dict,
+                           run_input: dict) -> tuple[dict[str, list[dict]], str]:
+    """Each scene's slug and, for every script character with a face who speaks in it, the clip of that face speaking
+    only that character's beats (the scene's audio is silent elsewhere, so the lips move only on its words) and the
+    place it stands at and its listening clip (the face's own, played while another speaks), made here or on a machine of
+    `presenter.hosts`; or no clips and the reason, when no machine can
+    make them now: the video is then made without the faces, and the run says it is not whole. A title, the hosts, a
+    text card and an agenda return get none."""
+
+    script = phase_file_service.read_phase_file(ctx.paths, output_contract.PHASE_NUMBERS["script"])
+    character_list = [character for character in script.get("characters") or [] if character.get("face")]
+    if not character_list:
+        return {}, ""
+    has_presenter = bool(presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input))
+    is_still = _read_presenter_stage(run_input) == presenter_stage.DRAFT
+    is_tall = video_format_service.read_format(run_input) == video_format.SHORTS
+    timing_by_slug = {scene["slug"]: scene for scene in timing["scenes"]}
+    cache_dir = ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME / PRESENTER_DIR_NAME
+    character_clips = {}
+    listening_clip_by_face: dict[str, str] = {}               # each face's listening clip, made when it is first needed
+    for clip in clips:
+        scene_timing = timing_by_slug.get(clip["slug"])
+        if (clip["isFallback"] or "agendaReturn" in clip or not scene_timing
+                or not presenter_place_service.is_character_face_shown(_read_template(clip))):
+            continue
+        speaking_list = character_face_service.list_scene_characters(character_list=character_list,
+                                                                     scene_timing=scene_timing)
+        place_list = presenter_place_service.find_character_face_places(
+            video=app_config.settings.video, is_tall=is_tall, face_count=len(speaking_list),
+            has_presenter=has_presenter)
+        entry_list = []
+        for character, place in zip(speaking_list, place_list):
+            audio_path = character_face_service.build_character_audio(
+                scene_timing=scene_timing, character_id=character["id"], output_root=ctx.paths.output_root,
+                target=cache_dir / "audio" / f"{clip['slug']}-{character['id']}" / "character.wav")
+            try:
+                clip_path = presenter_service.build_scene_clip(face_path=presenter_service.find_face(character["face"]),
+                                                               audio_path=audio_path, cache_dir=cache_dir,
+                                                               is_still=is_still)
+            except presenter_service.PresenterNotMade as failed:
+                ctx.log.warning(f"the face of {character['name']} is left out of the video: {failed}")
+                return {}, str(failed)
+            if character["face"] not in listening_clip_by_face:
+                listening_clip_by_face[character["face"]] = str(listening_clip_service.find_listening_clip(
+                    face_path=presenter_service.find_face(character["face"]), cache_dir=cache_dir))
+            entry_list.append({"speaker": character["id"], "clip": str(clip_path), "place": place,
+                               "listening": listening_clip_by_face[character["face"]]})
+        if entry_list:
+            character_clips[clip["slug"]] = entry_list
+
+    return character_clips, ""
+
+
+def _draw_chalkboard_scenes_again(ctx: RunContext) -> None:
+    """Every scene is known now: a lesson's chalkboard scenes drawn before the later ones existed are drawn again with the
+    lesson's whole board, so nothing moves or shrinks at a cut, and with the marks of the scenes before them."""
+
+    for slug, lesson in chalkboard_lesson_service.list_scenes_to_lay_again(ctx).items():
+        ctx.log.info(f"  {slug}: drawn again on the lesson's whole board")
+        scene_build_service.draw_chalkboard_scene_again(ctx, slug, lesson)
+
+
+def _assemble_video(ctx: RunContext,
+                    timing: dict,
+                    run_input: dict) -> dict:
+    """A video of every scene: the final critic looks at the cuts, the clips are joined (under the narration when there
+    is a voice), and the finished file is measured and decoded."""
+
+    kind = run_input["outputKind"]
+    output_file = Path(run_input["outputFile"])
+    stage = _read_presenter_stage(run_input)
+    # the final version of a video whose draft was assembled and judged keeps that judgement: only her clips change
+    # (her face stays where it was), so the scenes are not drawn again and the final critic is not asked again
+    is_final_after_draft = stage == presenter_stage.FINAL and _was_draft_assembled(ctx)
+    if not is_final_after_draft:
+        _draw_chalkboard_scenes_again(ctx)
+    clips = _collect_clips(ctx, timing)
+    if is_final_after_draft:
+        ctx.log.info("  final: the scenes and the final critic's review of the draft are kept; only the presenter's "
+                     "clips are made again")
+    elif not run_input.get("isWorkerFree"):                     # a studio project's cuts are the owner's, no critic judges them
+        _review_and_repair(ctx, clips, timing)
+    # the critic judges the cuts between scenes; the agenda's short returns go in after, between those scenes. A tall
+    # video has none: its route strip stays at the top and its marker moves to each stop, so a return scene only
+    # repeated it (the owner: "no need to make one scene for that each time")
+    outline = json.loads(ctx.paths.loop_items.read_text(encoding="utf-8"))
+    if video_format_service.read_format(run_input) != video_format.SHORTS:
+        clips = agenda_return_service.insert_returns(clips=clips, outline=outline,
+                                                     work_dir=ctx.paths.output_root
+                                                     / video_assembly_service.WORK_DIR_NAME,
+                                                     log=ctx.log)
+    # a narrated video burns its subtitles as the settings say; a silent one shows its captions unless asked not to
+    is_burning_captions = run_input["hasCaptions"]
+    if kind == output_kind.VIDEO:
+        is_burning_captions = app_config.settings.video.burn_subtitles
+    video_format_name = video_format_service.read_format(run_input)
+    # a tall video's words are on the picture as the settings say (the owner's standing choice is none), and never
+    # with `--no-captions`
+    if video_format_name == video_format.SHORTS:
+        is_burning_captions = run_input["hasCaptions"] and app_config.settings.video.shorts_burn_captions
+    presenter_clips, presenter_reason = {}, ""
+    if kind == output_kind.VIDEO:
+        presenter_clips, presenter_reason = _build_presenter_clips(ctx, clips, timing, run_input)
+    if presenter_reason and run_input.get("isPresenterRequired"):   # a studio's full video: no face, no video
+        raise presenter_service.PresenterNotMade(presenter_reason)
+    if presenter_clips:
+        ctx.log.info(f"  {presenter_stage.DRAFT_LINE if stage == presenter_stage.DRAFT else presenter_stage.FINAL_LINE}")
+    character_clips, character_reason = {}, ""
+    if kind == output_kind.VIDEO:
+        character_clips, character_reason = _build_character_clips(ctx=ctx, clips=clips, timing=timing,
+                                                                   run_input=run_input)
+    # the presenter listens while a character speaks and her face is on the screen
+    presenter_listening_clip = ""
+    if presenter_clips and not run_input.get("isWorkerFree"):   # a studio project has no live moves to listen in
+        presenter_face = presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input)
+        presenter_listening_clip = str(listening_clip_service.find_listening_clip(
+            face_path=presenter_service.find_face(presenter_face),
+            cache_dir=ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME / PRESENTER_DIR_NAME))
+    # what the request named and the video lacks: the run's last line says it, so nobody sends it as finished
+    missing_part_list = []
+    if presenter_reason:
+        missing_part_list.append(f"no presenter, because {presenter_reason}; a scene drawn around her keeps her corner "
+                                 f"empty")
+    if character_reason:
+        missing_part_list.append(f"no talking face for a character, because {character_reason}; a scene drawn around "
+                                 f"it keeps its place empty")
+    # the scenes where she stands big: a tall video's opening title
+    opening_slugs = [clip["slug"] for clip in clips if clip["slug"] in presenter_clips
+                     and _read_template(clip) == presenter_place_service.OPENING_TEMPLATE]
+    # in a tall opening her large round window shows no pale wall round her and has a white ring (demo 7)
+    if video_format_name == video_format.SHORTS:
+        _, _, opening_side = presenter_place_service.find_presenter_place(video=app_config.settings.video, is_tall=True,
+                                                                          is_opening=True)
+        face_cache_dir = ctx.paths.output_root / video_assembly_service.WORK_DIR_NAME / PRESENTER_DIR_NAME
+        for slug in opening_slugs:
+            opening_clip = opening_face_service.build_opening_face_clip(clip_path=Path(presenter_clips[slug]),
+                                                                        side=opening_side,
+                                                                        cache_dir=face_cache_dir)
+            presenter_clips[slug] = str(opening_clip)
+    settings = AssemblySettings(is_burning_captions=is_burning_captions, video_format_name=video_format_name,
+                                presenter_clips=presenter_clips, presenter_opening_slugs=opening_slugs,
+                                presenter_listening_clip=presenter_listening_clip, character_clips=character_clips,
+                                avatar_looks={slug: look for slug, look in (run_input.get("studioAvatars") or {}).items()
+                                              if slug in presenter_clips})
+    assembled = video_assembly_service.assemble_video(clips, timing, ctx.paths.output_root, output_file, settings)
+
+    # which version of her this video holds: the next `--presenter-final` and the run's last line read it
+    shown_stage = stage if presenter_clips or character_clips else ""
+
+    return {"kind": kind, **assembled, "notWhole": missing_part_list, "presenterStage": shown_stage,
+            "media": media_probe_service.probe_media(output_file),
+            "decodeErrors": media_probe_service.decode_whole(output_file),
+            "fallbackScenes": [clip["slug"] for clip in clips if clip["isFallback"]],
+            "refusedDrawings": [clip["slug"] for clip in clips if clip.get("isRefusedDrawing")],
+            "agendaReturns": [clip["slug"] for clip in clips if "agendaReturn" in clip]}
+
+
+def _export_single_scene(ctx: RunContext,
+                         timing: dict,
+                         kind: str,
+                         output_file: Path) -> dict | None:
+    """An image or an animation: the one scene's accepted picture exported, or None, with the reason printed, when the
+    scene has none: a text card is neither a picture nor an animation."""
+
+    scene_timing = timing["scenes"][0]
+    slug = scene_timing["slug"]
+    scene_dir = scene_build_service.build_scene_dir(ctx, slug)
+    clip = scene_dir / "video.mp4"
+    if slug not in run_resume_service.list_written_slugs(ctx.paths) or not clip.is_file():
+        reason = ctx.store.get_item(slug).get("blockedReason") or f"run phase {work_one_node.PHASE_NUMBER} for it"
+        ctx.log.error(f"phase {PHASE_NUMBER} failed: {slug} has no accepted picture, so there is no {kind} to "
+                      f"export: {reason}")
+        return None
+    if kind == output_kind.IMAGE:
+        return {**single_scene_export_service.export_still(scene_dir, scene_timing, output_file), "fallbackScenes": []}
+    exported = single_scene_export_service.export_animation(clip, output_file, video_format_service.read_format(
+        run_input_service.read_run_input(ctx.paths.output_root)))
+    placed = [{"slug": slug, "start": 0.0, "seconds": exported["totalSeconds"], "isFallback": False}]
+
+    return {**exported, "scenes": placed, "media": media_probe_service.probe_media(output_file),
+            "decodeErrors": media_probe_service.decode_whole(output_file), "fallbackScenes": []}
+
+
+def _describe_output(report: dict) -> str:
+    """The finished file in a few words for the phase's last line: its length and parts, or the still's moment."""
+
+    if report["kind"] == output_kind.IMAGE:
+        return f"the last beat at {report['seconds']:.2f} s, from the {report['source']}"
+    if report["kind"] == output_kind.ANIMATION:
+        return f"{report['totalSeconds']:.1f} s, {report['format']}"
+
+    return_count = len(report.get("agendaReturns", []))
+    scene_count = len(report["scenes"]) - return_count
+    returns = f", {return_count} agenda returns" if return_count else ""
+
+    return f"{report['totalSeconds']:.1f} s, {scene_count} scenes{returns}, {report['cueCount']} subtitles"
+
+
+def finalize_node(state: RunState,
+                  config: RunnableConfig) -> dict:
+    ctx: RunContext = config["configurable"]["ctx"]
+
+    # STEP 1: a resume skips a phase that already completed. The store on disk decides, not state.
+    if not state.get("is_dry_run") and ctx.store.get_phase(PHASE) == "complete":
+        ctx.log.info(f"phase {PHASE_NUMBER}: already complete; not rewriting it")
+        return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
+
+    # STEP 2: on a dry run there is no model to rehearse and nothing to write
+    if state.get("is_dry_run"):
+        ctx.log.info(f"phase {PHASE_NUMBER}: [dry-run] the assembly is plain code and writes nothing here")
+        return {"phases": {**state.get("phases", {}), PHASE: "complete"}}
+
+    # STEP 3: read the beat timing, and refuse by name when it is not there; then what this run makes
+    ctx.log.info("")
+    handles = performance_log_service.start_unit(ctx, PHASE, None)
+    try:
+        timing = phase_file_service.read_phase_file(ctx.paths, output_contract.PHASE_NUMBERS["narrate"])
+    except MissingPhaseInput as exc:
+        ctx.log.error(f"phase {PHASE_NUMBER} failed: {exc}")
+        return _end_phase(ctx, state, "failed", handles)
+    run_input = run_input_service.read_run_input(ctx.paths.output_root)
+    kind = run_input["outputKind"]
+    output_file = Path(run_input["outputFile"])
+    ctx.log.info(f"phase {PHASE_NUMBER}: {PHASE_ACTIONS[kind]}")
+
+    # STEP 4: export the one scene as a picture or an animation, or join every clip into the video; then write what
+    # came out and how it measured
+    if kind in output_kind.SINGLE_SCENE_KINDS:
+        report = _export_single_scene(ctx, timing, kind, output_file)
+        if report is None:
+            return _end_phase(ctx, state, "failed", handles)
+    else:
+        try:
+            report = _assemble_video(ctx, timing, run_input)
+        except presenter_service.PresenterNotMade as failed:    # only a run whose face is required lets it rise
+            ctx.log.error(f"phase {PHASE_NUMBER} failed: the presenter's face was not made, so no video was assembled: "
+                          f"{failed}")
+            return _end_phase(ctx, state, "failed", handles)
+    phase_file_service.write_phase_file(ctx.paths, PHASE_NUMBER, report)
+
+    # STEP 5: judge the finished file from disk
+    checked = validation_service.validate_or_report_crash(
+        ctx, attempt_request_builder.build_standalone_request(ctx, FINALIZE_KIND))
+    if not checked.ok:
+        ctx.log.error(f"phase {PHASE_NUMBER} failed: {checked.render_summary()}")
+        return _end_phase(ctx, state, "failed", handles)
+    ctx.log.info(f"phase {PHASE_NUMBER}: {display_path_utils.render_path(output_file)} ({_describe_output(report)})")
+    # a video lacking a part the request named is made and kept, but never recorded as complete: a resume makes this
+    # phase again and adds the part once a machine can make it
+    if report.get("notWhole"):
+        return _end_phase(ctx, state, INCOMPLETE_STATUS, handles)
+
+    return _end_phase(ctx, state, "complete", handles)

@@ -1,0 +1,58 @@
+{
+  "template": "bits",
+  "hint": "A binary number as a row of 0 and 1 cells with their place values",
+  "use_for": "binary numbers and bits: a byte as a row of 0 and 1 cells with their place values and the number they make, bits flipped or set, a left or right shift",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["bits"],
+    "properties": {
+      "bits": {"title": "The bits", "hint": "Only 0 and 1, up to 12 of them", "type": "string", "pattern": "^[01]{1,12}$"},
+      "label": {"title": "Name above the bits", "type": "string", "maxLength": 14},
+      "show_places": {"title": "Show place values", "type": "boolean", "default": true},
+      "show_value": {"title": "Show the number", "type": "boolean", "default": true},
+      "place_values_as": {"title": "How place values read", "enum": ["numbers", "powers"], "default": "numbers",
+                          "enum_titles": {"numbers": "Numbers (128, 64, 32 ...)", "powers": "Powers of two (2^7, 2^6, 2^5 ...)"},
+                          "hint": "Powers of two for a lesson about why each place counts double",
+                          "description": "the line under each cell when `show_places` is on: the number it stands for (128, 64 ...), or the power of two it is (2^7, 2^6 ...)"},
+      "number_as": {"title": "How the number is written", "enum": ["decimal", "hexadecimal", "octal", "signed", "decimal_and_hexadecimal"], "default": "decimal",
+                    "enum_titles": {"decimal": "Decimal (45)", "hexadecimal": "Hexadecimal (0x2D)", "octal": "Octal (0o55)", "signed": "Signed decimal (two's complement)", "decimal_and_hexadecimal": "Decimal and hexadecimal (45 = 0x2D)"},
+                    "hint": "Choose the base the lesson is about; signed makes the left bit count negative",
+                    "description": "the number written under the cells, always what the bits hold at that moment: decimal (the default), hexadecimal (0x2D), octal (0o55), signed decimal (two's complement: the left bit counts as minus 2 to the power of the width, so 11111111 is -1), or decimal and hexadecimal together; use it for a lesson on hexadecimal or two's complement"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small for 12 bits",
+                    "description": "the size of every word of the picture (the digits, the place values, the number, the name); `large` for a lesson watched on a phone, `small` for 12 bits"},
+      "look": {"title": "Look of the bits", "type": "object", "additionalProperties": false,
+               "description": "how the cells are drawn; leave it out unless the lesson needs it: `one_colour` so a viewer sees which bits are set without reading the digits (a colour for the ones makes flips and shifts visible), `group_size` 4 so a byte reads as two nibbles, `bits_per_row` for 12 bits in rows of 6, `highlight_colour` danger for an error bit, `number_colour` to tell the number from the bits",
+               "properties": {"one_colour": {"title": "Colour of a 1 cell", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "Left empty a 1 looks like a 0; the colour follows a flip or a shift"},
+                              "highlight_colour": {"title": "Colour of a highlighted bit", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it is the look's highlight colour"},
+                              "number_colour": {"title": "Colour of the number", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                "hint": "Left empty it is the look's highlight colour"},
+                              "cell_size": {"title": "Size of the cells", "enum": ["small", "normal", "large"], "default": "normal",
+                                            "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Cells never grow past what the room holds"},
+                              "bits_per_row": {"title": "Bits in a row", "enum": ["auto", "4", "6", "8", "all"], "default": "auto",
+                                               "enum_titles": {"auto": "Automatic (1 row; 4 or 8 when tall)", "4": "4", "6": "6", "8": "8", "all": "All in one row"},
+                                               "hint": "12 bits in rows of 6, or 8 bits in one large row"},
+                              "group_size": {"title": "Gap after every 4 bits", "enum": ["none", "4"], "default": "none",
+                                             "enum_titles": {"none": "No gap", "4": "A wider gap after every 4 bits"}, "hint": "How a byte is read: two groups of four"}}}
+    }
+  },
+  "ids": {"position": "bit positions counted from the right, 0 is the lowest bit"},
+  "actions": {
+    "show": {"targets": "none", "does": "the cells appear right to left, then the place values and the number"},
+    "flip": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0}, "does": "each named bit turns over to the other value"},
+    "set": {"targets": "[position, 0 or 1]", "target_slots": [{"title": "Bit", "positions": {"chars_of": "bits", "from": 0}}, {"title": "Becomes", "number": {"minimum": 0, "maximum": 1}, "default": 0}], "does": "the bit becomes that value, turning over only if it changes"},
+    "shift": {"targets": "[\"left\" or \"right\", count]", "target_slots": [{"title": "Direction", "names": ["left", "right"]}, {"title": "Places to slide", "number": {"minimum": 1}, "default": 1}], "does": "every bit slides that many places; zeros come in at the open end"},
+    "highlight": {"targets": "bit positions", "target_numbers": {"chars_of": "bits", "from": 0}, "does": "lights the named bits; the ones lit before go back"}
+  },
+  "example": {
+    "data": {"bits": "00101101", "label": "a byte"},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "flip", "targets": [1]},
+               {"beat": 3, "action": "shift", "targets": ["left", 1]}]
+  }
+}

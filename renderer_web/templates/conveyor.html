@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>conveyor</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .station-label {
+    position: absolute;
+    width: 260px;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .station-time { display: block; font-size: 24px; font-weight: 600; color: var(--text-muted); }
+  .counter { position: absolute; right: 120px; top: 170px; font-size: 34px; font-weight: 700; color: var(--text); }
+  /* tall: words a phone reads, 44 px and more */
+  .station-label.is-tall { font-size: 48px; line-height: 1.1; }
+  .station-label.is-tall .station-time { font-size: 44px; }
+  .counter.is-tall { font-size: 48px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A conveyor: items ride a belt through stations; each station takes its time per item, so items pile up in front
+  // of the slowest one (a bottleneck, a queue, a pipeline stage).
+  // data: {stations: [{id, label, seconds}], item_every: 0.8, item_count: 12, item_label?: "order", done_label?: "done"}
+  // events: start     items start arriving at the belt's start
+  //         highlight targets: station ids; the station glows (the bottleneck); may carry `seconds` (how long the glow takes to
+  //                   come, 0.4 s; a scene without it is drawn as before). `start` takes none: the items' times follow the
+  //                   stations' seconds and `item_every`.
+  // Every item's whole path is worked out when the page loads (arrive, wait, be worked on, move on), so any frame
+  // shows the same items in the same places.
+  // A wide frame lays the belt across the frame with the stations above it. A tall frame (width under 1.3 x height)
+  // lays the belt down the middle of the free part of the content area (beside the presenter when there is one), from
+  // its counter to its bottom, with the stations on its two sides in turn, all at a size a phone shows: drawn at the
+  // wide sizes, the belt and a station filled 170 px of the screen's width. Wide sizes are for a 1920 x 1080 frame
+  // and follow the frame's own size.
+  const TALL_RATIO = 1.3;
+  const WIDE_BELT_Y = 640;                // the belt's top edge in a 1920 x 1080 frame
+  const WIDE_BELT_LEFT = 140;
+  const WIDE_BELT_RIGHT = 1780;
+  const TALL_BELT_INSET = 90;             // a tall belt starts this far under the free part's top, under the counter
+  const WIDE_SIZES = {belt: 26, item: 54, boxWidth: 180, boxHeight: 150, boxGap: 80, hopperLong: 80, hopperShort: 60,
+                      labelWidth: 260, labelTop: 34};
+  // tall: a box as wide as a 12-letter name at 48 px, two of them and their gaps across the free part's 882 px
+  const TALL_SIZES = {belt: 40, item: 80, boxWidth: 320, boxHeight: 230, boxGap: 100, hopperLong: 110,
+                      hopperShort: 76, labelWidth: 320, labelTop: 28};
+  const BELT_SPEED = 420;                 // pixels per second between stations
+  // `boxGap`: from the belt's edge (a tall belt's centre line) to a station's box; the hopper joins a station to the
+  // belt, `hopperLong` along the belt and `hopperShort` across it, ending short of the belt; a station's name starts
+  // `labelTop` under its box's top
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const read = (name) => css.getPropertyValue(name).trim();
+    const stage = document.getElementById("stage");
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(FRAME_W));
+    svg.setAttribute("height", String(FRAME_H));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const svgElement = (name, attributes) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      svg.appendChild(element);
+      return element;
+    };
+
+    // 0. Where the belt runs. A place on the belt is a distance `along` it. A wide belt runs left to right and `across`
+    //    is its top edge's height; a tall belt runs top to bottom and `across` is the x of its centre line.
+    // a tall belt runs down the free part of the kit's content area, between the route strip, the captions and the
+    // presenter: laid out for the whole frame, the kit shrank the whole picture, its boxes and names, to fit beside her
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const {belt: BELT_WIDTH, item: ITEM, boxWidth: BOX_WIDTH, boxHeight: BOX_HEIGHT, boxGap: BOX_GAP,
+           hopperLong: HOPPER_LONG, hopperShort: HOPPER_SHORT, labelWidth: LABEL_WIDTH,
+           labelTop: LABEL_TOP_IN_BOX} = isTall ? TALL_SIZES : WIDE_SIZES;
+    const beltStart = isTall ? free.top + TALL_BELT_INSET : FRAME_W * WIDE_BELT_LEFT / 1920;
+    const beltEnd = isTall ? free.bottom : FRAME_W * WIDE_BELT_RIGHT / 1920;
+    const across = isTall ? (free.left + free.right) / 2 : FRAME_H * WIDE_BELT_Y / 1080;
+    // where the middle of an item riding at `along` stands on the screen
+    const itemCentre = (along) => (isTall ? [across, along] : [along, across - ITEM / 2]);
+    // a tall item is drawn only while it is on the belt: a long queue climbed past the belt's start into the title,
+    // and a finished item hung below the belt's end
+    const isOnBelt = (along) => !isTall || (along >= beltStart + ITEM / 2 && along <= beltEnd - ITEM / 2);
+
+    // 1. Belt and stations, evenly spaced along it.
+    if (isTall) {
+      svgElement("rect", {x: across - BELT_WIDTH / 2, y: beltStart, width: BELT_WIDTH, height: beltEnd - beltStart,
+                          rx: BELT_WIDTH / 2, fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 3});
+    } else {
+      svgElement("rect", {x: beltStart, y: across, width: beltEnd - beltStart, height: BELT_WIDTH, rx: BELT_WIDTH / 2,
+                          fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 3});
+    }
+    const gap = (beltEnd - beltStart) / (data.stations.length + 1);
+    const stations = data.stations.map((station, index) => {
+      const along = beltStart + gap * (index + 1);
+      // a tall belt's stations stand on its left and right in turn, so neighbours never touch
+      const side = index % 2 === 0 ? -1 : 1;
+      const boxX = isTall ? (side < 0 ? across - BOX_GAP - BOX_WIDTH : across + BOX_GAP) : along - BOX_WIDTH / 2;
+      const boxY = isTall ? along - BOX_HEIGHT / 2 : across - BOX_GAP - BOX_HEIGHT;
+      const box = svgElement("rect", {x: boxX, y: boxY, width: BOX_WIDTH, height: BOX_HEIGHT, rx: 18,
+                                      fill: read("--node-fill"), stroke: read("--node-stroke"), "stroke-width": 4});
+      const hopperX = isTall ? (side < 0 ? across - BOX_GAP : across + BOX_GAP - HOPPER_SHORT) : along - HOPPER_LONG / 2;
+      const hopperY = isTall ? along - HOPPER_LONG / 2 : across - BOX_GAP;
+      svgElement("rect", {x: hopperX, y: hopperY, width: isTall ? HOPPER_SHORT : HOPPER_LONG,
+                          height: isTall ? HOPPER_LONG : HOPPER_SHORT, fill: read("--group-stroke"), opacity: 0.6});
+      const label = document.createElement("div");
+      label.className = isTall ? "station-label is-tall" : "station-label";
+      label.style.width = `${LABEL_WIDTH}px`;
+      label.innerHTML = `<span class="name"></span><span class="station-time"></span>`;
+      label.querySelector(".name").textContent = station.label;
+      // the station's real time as the story tells it, or nothing: the animation's seconds ("0.6 s each") were shown
+      // where the narration meant days of fermenting
+      label.querySelector(".station-time").textContent = station.time_label || "";
+      label.style.left = `${boxX + BOX_WIDTH / 2 - LABEL_WIDTH / 2}px`;
+      label.style.top = `${boxY + LABEL_TOP_IN_BOX}px`;
+      stage.appendChild(label);
+      kit.registerText(`station:${station.id}`, label);
+      return {station, along, box, glow: {amount: 0}};
+    });
+
+    // 2. Work out every item's timetable: when it leaves the belt's start, and at each station when it arrives,
+    //    when the station takes it (first come, first served) and when it is done there.
+    const startEvent = timeline.events.find((event) => event.action === "start");
+    const startTime = startEvent ? kit.findEventStart(timeline, startEvent) : 0;
+    const itemCount = data.item_count ?? 12;
+    const freeAt = stations.map(() => 0);               // when each station can take its next item
+    const items = [];
+    for (let index = 0; index < itemCount; index += 1) {
+      const departTime = startTime + index * (data.item_every ?? 0.8);
+      let time = departTime;
+      let along = beltStart - ITEM;
+      const visits = stations.map((place, stationIndex) => {
+        const arrive = time + (place.along - along) / BELT_SPEED;
+        const begin = Math.max(arrive, freeAt[stationIndex]);
+        const end = begin + place.station.seconds;
+        freeAt[stationIndex] = end;
+        const visit = {fromAlong: along, fromTime: time, arrive, begin, end};
+        time = end;
+        along = place.along;
+        return visit;
+      });
+      const doneAt = time + (beltEnd + ITEM - along) / BELT_SPEED;
+      const shape = svgElement("rect", {width: ITEM, height: ITEM, rx: 8, x: -ITEM / 2, y: -ITEM / 2,
+                                        fill: read("--accent"), stroke: read("--background"), "stroke-width": 3});
+      items.push({departTime, visits, lastAlong: along, lastTime: time, doneAt, shape});
+    }
+
+    // where an item stands along the belt at time t: riding toward a station it stops at the back of that station's
+    // queue, and while it waits it moves up one place each time the item ahead is taken
+    const slot = ITEM + 6;
+    const findPosition = (item, timeSeconds) => {
+      if (timeSeconds < item.departTime || timeSeconds > item.doneAt) {
+        return null;
+      }
+      for (const [stationIndex, visit] of item.visits.entries()) {
+        const stationAlong = stations[stationIndex].along;
+        if (timeSeconds > visit.end) {
+          continue;
+        }
+        if (timeSeconds >= visit.begin) {
+          return stationAlong;
+        }
+        const waitingAhead = items.filter((other) => other !== item
+          && other.visits[stationIndex].arrive <= timeSeconds && other.visits[stationIndex].begin > timeSeconds
+          && other.visits[stationIndex].begin < visit.begin).length;
+        const queueAlong = stationAlong - (waitingAhead + 1) * slot;
+        const ridingAlong = visit.fromAlong + (timeSeconds - visit.fromTime) * BELT_SPEED;
+        return Math.min(ridingAlong, queueAlong);
+      }
+      return item.lastAlong + (timeSeconds - item.lastTime) * BELT_SPEED;
+    };
+    const counter = document.createElement("div");
+    counter.className = isTall ? "counter is-tall" : "counter";
+    if (isTall) {
+      // the free part's top right corner, above the belt's start
+      counter.style.right = `${FRAME_W - free.right}px`;
+      counter.style.top = `${free.top}px`;
+    }
+    stage.appendChild(counter);
+    kit.registerText("counter", counter);
+
+    const accent = read("--accent");
+    for (const event of timeline.events) {
+      if (event.action === "highlight") {
+        const at = kit.findEventStart(timeline, event);
+        // the stations lit before go back, so only the one the narration names glows
+        stations.forEach((place) => masterTimeline.to(place.glow, {amount: event.targets.includes(place.station.id) ? 1 : 0,
+                                                                    duration: kit.readEventSeconds(event, 0.4)}, at));
+      } else if (event.action !== "start") {
+        throw new Error(`the conveyor has no action ${event.action}; it knows start and highlight`);
+      }
+    }
+    kit.onSeek((timeSeconds) => {
+      for (const place of stations) {
+        place.box.setAttribute("stroke", place.glow.amount > 0.5 ? accent : read("--node-stroke"));
+        place.box.setAttribute("stroke-width", place.glow.amount > 0.5 ? "8" : "4");
+      }
+      let doneCount = 0;
+      for (const item of items) {
+        if (timeSeconds >= item.doneAt) {
+          doneCount += 1;
+        }
+        const along = findPosition(item, timeSeconds);
+        item.shape.setAttribute("opacity", along === null || !isOnBelt(along) ? "0" : "1");
+        if (along !== null) {
+          const [x, y] = itemCentre(along);
+          item.shape.setAttribute("transform", `translate(${x} ${y})`);
+        }
+      }
+      counter.textContent = `${data.done_label || "done"}: ${doneCount} / ${items.length}`;
+    });
+  });
+</script>
+</body>
+</html>

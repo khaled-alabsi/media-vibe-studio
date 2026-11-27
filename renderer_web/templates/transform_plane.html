@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>transform_plane</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .tp-tag, .tp-num, .tp-note { position: absolute; line-height: 1.2; white-space: nowrap; }
+  .tp-tag { font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 8px; padding: 1px 8px;
+            background: color-mix(in srgb, var(--background) 78%, transparent); }
+  .tp-num { font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .tp-note { font-weight: 700; border-radius: 10px; padding: 4px 16px; text-align: center;
+             background: color-mix(in srgb, var(--background) 85%, transparent); }
+  .tp-panel { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .tp-title { font-weight: 600; color: var(--text); line-height: 1.2; }
+  .tp-mats { display: flex; align-items: center; justify-content: center; }
+  .tp-block { display: flex; flex-direction: column; align-items: center; }
+  .tp-name { font-weight: 600; color: var(--text-muted); line-height: 1.2; }
+  .tp-mat { position: relative; display: grid; align-items: center; }
+  .tp-mat::before, .tp-mat::after { content: ""; position: absolute; top: 0; bottom: 0; width: 14px; border: 5px solid var(--text); }
+  .tp-mat::before { left: 0; border-right: none; border-radius: 3px 0 0 3px; }
+  .tp-mat::after { right: 0; border-left: none; border-radius: 0 3px 3px 0; }
+  .tp-cell { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tp-det { font-weight: 700; line-height: 1.2; }
+  .tp-detsub { font-weight: 400; color: var(--text-muted); line-height: 1.2; }
+  .tp-eq { font-weight: 700; line-height: 1.3; color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Transformation plane: a teacher shows what a matrix does to the plane (2D) or to space (3D). The whole grid moves as
+  // the matrix acts on it; the two (three) basis arrows land on the matrix's columns; shapes and arrows drawn on the grid
+  // move with it; eigenvectors are the arrows that stay on their own line.
+  // data: {dimension: "2d" | "3d", range?, centre?, grid_step?, speed?, text_size?, start_matrix?, matrix_name?,
+  //        camera?: {yaw, elevation, speed},
+  //        look?: {colours of every part, show_* switches, line_width, decimals, matrix_position, number_step, ...},
+  //        shapes?: [{id, kind: polygon | circle | vector | fan | cube | sphere, ...}]}
+  // events: show, hide, stretch, squeeze, shear, rotate, flip, project, matrix, undo, determinant, eigen, eigenvalues,
+  //         equation, camera (what each does: contract.json)
+  const WIDE_SIZES = {grid: 2.2, faint: 1.6, axis: 3.6, arrow: 6.5, head: 22, headWide: 9, vec: 5, vecHead: 17, shape: 4.6, hot: 3.6,
+                      ghost: 2.6, eigen: 5.5, eigenGlow: 16, fan: 3.2, fanHead: 12, name: 46, value: 34, num: 22, title: 40, entry: 58,
+                      entry3: 44, detText: 42, sub: 28, matName: 32, eq: 40, note: 40, panelW: 540, panelGap: 36, panelH: 0, radius: 16,
+                      gap: 14, mats: 28, frame: 2};
+  const TALL_SIZES = {grid: 3, faint: 2.2, axis: 4.6, arrow: 8.5, head: 28, headWide: 11.5, vec: 6.5, vecHead: 22, shape: 6, hot: 4.6,
+                      ghost: 3.2, eigen: 7, eigenGlow: 20, fan: 4.2, fanHead: 16, name: 58, value: 44, num: 44, title: 46, entry: 54,
+                      entry3: 44, detText: 44, sub: 44, matName: 44, eq: 44, note: 44, panelW: 0, panelGap: 28, panelH: 440, radius: 20,
+                      gap: 18, mats: 40, frame: 2.6};
+  const GRID_LINES_MAX = 80;
+  const PLAY_STEP_MAX_SECONDS = 0.25;      // a frame this close after the one before it is "playing on": a tag keeps its place
+  const TAG_OFFSET_JUMP_PX = 8;            // a tag's place relative to its anchor that changes by more than this in a frame is a jump
+  const TAG_SLIDE_SECONDS = 0.15;         // a tag that changes place slides the rest of the way; the slide fades with this time constant
+  const FLOOR_HALF_UNITS = 2;              // the 3D floor is a patch this many units from the origin each way
+  const BACK_EDGE_OPACITY = 0.28;          // the three edges of a cube that lie behind it
+  const FILL_OPACITY = 0.2;
+  const SPIN_DEGREES_PER_SECOND = 6;
+  const SAMPLE_STEP = 12;                  // px between two obstacle samples on a line
+  const HAT = {i: "î", j: "ĵ", k: "k̂"};
+  const SUB = ["₀", "₁", "₂", "₃", "₄"];
+  const MINUS = "−";
+  const TAU = Math.PI * 2;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const radiansOf = (degrees) => degrees * Math.PI / 180;
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  // ---- 1. Matrices: small arrays of rows, 2 x 2 or 3 x 3 ----
+  const eye = (k) => Array.from({length: k}, (_, r) => Array.from({length: k}, (_, c) => (r === c ? 1 : 0)));
+  const mm = (A, B) => A.map((row) => B[0].map((_, c) => row.reduce((sum, value, k) => sum + value * B[k][c], 0)));
+  const mv = (A, v) => A.map((row) => row.reduce((sum, value, k) => sum + value * v[k], 0));
+  const dot = (a, b) => a.reduce((sum, value, k) => sum + value * b[k], 0);
+  const transpose = (A) => A[0].map((_, c) => A.map((row) => row[c]));
+  const mlerp = (A, B, t) => A.map((row, r) => row.map((value, c) => value + (B[r][c] - value) * t));
+  const det = (A) => (A.length === 2 ? A[0][0] * A[1][1] - A[0][1] * A[1][0]
+    : A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0])
+      + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]));
+  function inverse(A) {
+    const d = det(A);
+    if (Math.abs(d) < 1e-12) { return null; }
+    if (A.length === 2) { return [[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]]; }
+    const [[a, b, c], [dd, e, f], [g, h, i]] = A;
+    const adj = [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - dd * i, a * i - c * g, c * dd - a * f],
+                 [dd * h - e * g, b * g - a * h, a * e - b * dd]];
+    return adj.map((row) => row.map((value) => value / d));
+  }
+  const rot2 = (rad) => [[Math.cos(rad), -Math.sin(rad)], [Math.sin(rad), Math.cos(rad)]];
+  function rodrigues(axis, rad) {
+    const length = Math.hypot(...axis) || 1;
+    const [x, y, z] = axis.map((value) => value / length);
+    const c = Math.cos(rad); const s = Math.sin(rad); const k = 1 - c;
+    return [[c + x * x * k, x * y * k - z * s, x * z * k + y * s], [y * x * k + z * s, c + y * y * k, y * z * k - x * s],
+            [z * x * k - y * s, z * y * k + x * s, c + z * z * k]];
+  }
+  // The way a matrix S is reached from the identity: a rotation turns instead of shrinking through the middle, a general
+  // matrix with a positive determinant is a turn and a stretch done together; a flip or a projection is a straight blend.
+  function pathFor(S, hint) {
+    const k = S.length;
+    const I = eye(k);
+    const blend = (t) => mlerp(I, S, t);
+    if (hint && hint.rotate) {
+      return k === 2 ? (t) => rot2(hint.rotate.rad * t) : (t) => rodrigues(hint.rotate.axis, hint.rotate.rad * t);
+    }
+    if ((hint && hint.blend) || det(S) <= 1e-9) { return blend; }
+    if (k === 2) {
+      const angle = Math.atan2(S[1][0] - S[0][1], S[0][0] + S[1][1]);
+      if (Math.abs(angle) < 1e-9) { return blend; }
+      const stretch = mm(rot2(-angle), S);
+      return (t) => mm(rot2(angle * t), mlerp(I, stretch, t));
+    }
+    let Q = S;
+    for (let step = 0; step < 40; step += 1) {
+      const back = transpose(inverse(Q));
+      Q = Q.map((row, r) => row.map((value, c) => (value + back[r][c]) / 2));
+    }
+    const cosine = clamp((Q[0][0] + Q[1][1] + Q[2][2] - 1) / 2, -1, 1);
+    const angle = Math.acos(cosine);
+    if (angle < 1e-6 || angle > Math.PI - 1e-3) { return blend; }
+    const axis = [Q[2][1] - Q[1][2], Q[0][2] - Q[2][0], Q[1][0] - Q[0][1]];
+    const stretch = mm(transpose(Q), S);
+    return (t) => mm(rodrigues(axis, angle * t), mlerp(I, stretch, t));
+  }
+  // real eigenpairs of a 2 x 2 matrix: [{lambda, v: unit vector}], or {all: true} for a number times the identity
+  function eigenOf(A) {
+    const [[a, b], [c, d]] = A;
+    if (Math.abs(b) < 1e-9 && Math.abs(c) < 1e-9 && Math.abs(a - d) < 1e-9) { return {all: true, lambda: a, pairs: []}; }
+    const half = (a + d) / 2;
+    const disc = half * half - (a * d - b * c);
+    if (disc < -1e-9) { return {all: false, pairs: []}; }
+    const root = Math.sqrt(Math.max(disc, 0));
+    const values = root < 1e-9 ? [half] : [half + root, half - root];
+    const pairs = [];
+    for (const lambda of values) {
+      let v;
+      if (Math.abs(b) > 1e-9) { v = [b, lambda - a]; } else if (Math.abs(c) > 1e-9) { v = [lambda - d, c]; }
+      else { v = Math.abs(lambda - a) < 1e-9 ? [1, 0] : [0, 1]; }
+      const length = Math.hypot(v[0], v[1]) || 1;
+      v = [v[0] / length, v[1] / length];
+      if (v[0] < -1e-9 || (Math.abs(v[0]) <= 1e-9 && v[1] < 0)) { v = [-v[0], -v[1]]; }
+      pairs.push({lambda, v});
+    }
+    pairs.sort((first, second) => Math.abs(second.lambda) - Math.abs(first.lambda));
+    return {all: false, pairs};
+  }
+
+  function mixColour(from, to, share) {
+    const parse = (text) => {
+      const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+      if (!match) { return null; }
+      const hex = match[1].length === 3 ? match[1].split("").map((digit) => digit + digit).join("") : match[1];
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+    };
+    const first = parse(from); const second = parse(to);
+    if (!first || !second || share <= 0) { return from; }
+    return "#" + first.map((value, index) => Math.round(value + (second[index] - value) * share).toString(16).padStart(2, "0")).join("");
+  }
+  const supportOf = (direction, width, height) => Math.abs(direction[0]) * width / 2 + Math.abs(direction[1]) * height / 2;
+  const SHAPE_PRESETS = {
+    square: [[0, 0], [1, 0], [1, 1], [0, 1]],
+    triangle: [[0, 0], [1, 0], [0, 1]],
+    f: [[0, 0], [0.3, 0], [0.3, 0.7], [0.8, 0.7], [0.8, 0.95], [0.3, 0.95], [0.3, 1.2], [1, 1.2], [1, 1.5], [0, 1.5]],
+    house: [[0, 0], [1, 0], [1, 0.8], [0.5, 1.3], [0, 0.8]],
+  };
+  const CUBE_CORNERS = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+  const CUBE_EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const CUBE_FACES = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const fail = (why) => { throw new Error(`transform_plane: ${why}`); };
+    const is3 = data.dimension === "3d";
+    const dims = is3 ? 3 : 2;
+    const css = getComputedStyle(document.documentElement);
+    const stage = document.getElementById("stage");
+    const area = kit.contentArea();
+    const isTall = area.isTall;
+    const look = data.look || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const BASE = isTall ? TALL_SIZES : WIDE_SIZES;
+    const lineScale = look.line_width === undefined ? 1 : look.line_width / WIDE_SIZES.arrow;
+    const SIZE = {...BASE, arrow: BASE.arrow * lineScale, head: BASE.head * Math.max(lineScale, 0.7), axis: BASE.axis * Math.max(lineScale, 0.7),
+                  name: BASE.name * textScale, value: BASE.value * textScale, num: BASE.num * textScale, title: BASE.title * textScale,
+                  entry: BASE.entry * textScale, entry3: BASE.entry3 * textScale, detText: BASE.detText * textScale, sub: BASE.sub * textScale,
+                  matName: BASE.matName * textScale, eq: BASE.eq * textScale, note: BASE.note * textScale};
+    const speed = data.speed === undefined ? 1 : data.speed;
+    const frame = kit.frame();
+    const textColour = css.getPropertyValue("--text").trim();
+    const mutedColour = css.getPropertyValue("--text-muted").trim();
+    const backgroundColour = css.getPropertyValue("--background").trim();
+    const strokeName = (name) => css.getPropertyValue(`--stroke-${name}`).trim();
+    const pickColour = (value, fallback) => (value === "text" ? textColour : kit.resolveColour(value, fallback));
+    const accentColour = pickColour(look.highlight_colour, css.getPropertyValue("--accent").trim());
+    const dangerColour = css.getPropertyValue("--cross-out").trim();
+    const COLOUR = {
+      grid: pickColour(look.grid_colour, strokeName("primary")),
+      faint: pickColour(look.faint_grid_colour, css.getPropertyValue("--group-stroke").trim()),
+      axis: pickColour(look.axis_colour, textColour),
+      basis: [pickColour(look.i_colour, strokeName("success")), pickColour(look.j_colour, strokeName("warning")),
+              pickColour(look.k_colour, dangerColour)],
+      shape: pickColour(look.shape_colour, strokeName("secondary")),
+      vector: pickColour(look.vector_colour, is3 ? accentColour : dangerColour),
+    };
+    const eigenColours = (look.eigen_colours || [null, "#f472b6"]).map((value, index) => pickColour(value, index === 0 ? accentColour : "#f472b6"));
+    const flag = (name, fallback) => (look[name] === undefined ? fallback : look[name] !== false);
+    const decimals = look.decimals === undefined ? 2 : look.decimals;
+    const isNameShown = look.show_labels !== false;
+    const isGhostShown = look.show_ghost !== false;
+    const unitStep = data.grid_step === undefined ? 1 : data.grid_step;
+    const matrixName = data.matrix_name || "A";
+    const startMatrix = data.start_matrix || eye(dims);
+    if (startMatrix.length !== dims || startMatrix.some((row) => row.length !== dims)) { fail(`start_matrix must be ${dims} x ${dims}`); }
+
+    // the numbers a person reads: no -0, the minus sign of print, at most `decimals` decimals
+    const fmt = (value, places = decimals) => {
+      let rounded = Math.round(value * 10 ** places) / 10 ** places;
+      if (rounded === 0) { rounded = 0; }
+      return rounded.toLocaleString(document.documentElement.lang || "en", {maximumFractionDigits: places}).replace("-", MINUS);
+    };
+
+    // ---- 2. The layout: the plane's window and the matrix panel ----
+    const hasPanel = look.matrix_position !== "none";
+    let planeBox; let panelBox = null;
+    if (!hasPanel) {
+      planeBox = {...area};
+    } else if (isTall) {
+      const planeHeight = Math.min(area.width, area.height - SIZE.panelH - (is3 ? 30 : 0));   // three rows of numbers need more room
+      const planeLeft = area.left + (area.width - planeHeight) / 2;                            // the plane is a square in the middle
+      planeBox = {left: planeLeft, right: planeLeft + planeHeight, top: area.top, bottom: area.top + planeHeight};
+      panelBox = {left: area.left, right: area.right, top: planeBox.bottom + SIZE.panelGap, bottom: area.bottom};
+    } else if (look.matrix_position === "left") {
+      planeBox = {left: area.left + SIZE.panelW + SIZE.panelGap, right: area.right, top: area.top, bottom: area.bottom};
+      panelBox = {left: area.left, right: area.left + SIZE.panelW, top: area.top, bottom: area.bottom};
+    } else {
+      planeBox = {left: area.left, right: area.right - SIZE.panelW - SIZE.panelGap, top: area.top, bottom: area.bottom};
+      panelBox = {left: area.right - SIZE.panelW, right: area.right, top: area.top, bottom: area.bottom};
+    }
+    const planeWidth = planeBox.right - planeBox.left;
+    const planeHeight = planeBox.bottom - planeBox.top;
+    const range = data.range === undefined ? (is3 ? 3 : 4) : data.range;
+    const unitPx = is3 ? Math.min(planeWidth, planeHeight) / 2 / range : Math.min(planeWidth, planeHeight) / (2 * range);
+    const centreWorld = data.centre || [0, 0];
+    const centreX = (planeBox.left + planeBox.right) / 2 - (is3 ? 0 : centreWorld[0] * unitPx);
+    const centreY = (planeBox.top + planeBox.bottom) / 2 + (is3 ? 0 : centreWorld[1] * unitPx);
+    const insideLimit = {left: planeBox.left + 6, right: planeBox.right - 6, top: planeBox.top + 6, bottom: planeBox.bottom - 6};
+
+    // ---- 3. The camera of a 3D scene (a 2D scene looks straight at the plane) ----
+    const cameraData = data.camera || {};
+    const camera = {yaw: cameraData.yaw === undefined ? -40 : cameraData.yaw, elevation: cameraData.elevation === undefined ? 28 : cameraData.elevation};
+    const spin = cameraData.speed === undefined ? SPIN_DEGREES_PER_SECOND : cameraData.speed;
+    let now = 0;
+    function project(point) {                        // world (x, y, z) -> [screen x, screen y, depth]
+      if (!is3) { return [centreX + unitPx * point[0], centreY - unitPx * point[1], 0]; }
+      const yaw = radiansOf(camera.yaw + spin * now);
+      const lift = radiansOf(camera.elevation);
+      const across = point[0] * Math.cos(yaw) - point[1] * Math.sin(yaw);
+      const deep = point[0] * Math.sin(yaw) + point[1] * Math.cos(yaw);
+      return [centreX + unitPx * across, centreY - unitPx * (deep * Math.sin(lift) + point[2] * Math.cos(lift)),
+              deep * Math.cos(lift) - point[2] * Math.sin(lift)];
+    }
+
+    // ---- 4. The SVG layers ----
+    const svgNs = "http://www.w3.org/2000/svg";
+    // the grid and the axes are on their own layer that the kit's hand-drawn wobble does not touch: a ruler's lines stay straight
+    const gridSvg = document.createElementNS(svgNs, "svg");
+    gridSvg.setAttribute("width", frame.width);
+    gridSvg.setAttribute("height", frame.height);
+    Object.assign(gridSvg.style, {position: "absolute", left: "0", top: "0", filter: "none"});
+    stage.appendChild(gridSvg);
+    const svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("width", frame.width);
+    svg.setAttribute("height", frame.height);
+    Object.assign(svg.style, {position: "absolute", left: "0", top: "0"});
+    stage.appendChild(svg);
+    const makeSvg = (parent, name, attributeDict) => {
+      const element = document.createElementNS(svgNs, name);
+      for (const [key, value] of Object.entries(attributeDict || {})) { element.setAttribute(key, value); }
+      parent.appendChild(element);
+      return element;
+    };
+    for (const [target, clipId] of [[gridSvg, "tp-clip-grid"], [svg, "tp-clip"]]) {
+      const clip = makeSvg(makeSvg(target, "defs"), "clipPath", {id: clipId});
+      makeSvg(clip, "rect", {x: planeBox.left, y: planeBox.top, width: planeWidth, height: planeHeight, rx: SIZE.radius});
+    }
+    makeSvg(gridSvg, "rect", {x: planeBox.left, y: planeBox.top, width: planeWidth, height: planeHeight, rx: SIZE.radius, fill: "none",
+                              stroke: COLOUR.faint, "stroke-width": SIZE.frame, opacity: 0.6});
+    const gridClipLayer = makeSvg(gridSvg, "g", {"clip-path": "url(#tp-clip-grid)"});
+    const clipLayer = makeSvg(svg, "g", {"clip-path": "url(#tp-clip)"});
+    const linePath = (parent, colour, width, extra) => makeSvg(parent, "path", {fill: "none", stroke: colour, "stroke-width": width,
+                                                                              "stroke-linecap": "round", "stroke-linejoin": "round", ...extra});
+    const faintPath = linePath(gridClipLayer, COLOUR.faint, SIZE.faint);
+    const faintAxesPath = linePath(gridClipLayer, COLOUR.faint, SIZE.faint * 2, {"stroke-dasharray": is3 ? "10 8" : "none"});
+    const ghostLayer = makeSvg(clipLayer, "g");
+    const detLayer = makeSvg(clipLayer, "g");
+    const gridPath = linePath(gridClipLayer, COLOUR.grid, SIZE.grid);
+    const shapeLayer = makeSvg(clipLayer, "g");
+    const eigenLayer = makeSvg(clipLayer, "g");
+    const axesPath = linePath(gridClipLayer, COLOUR.axis, SIZE.axis);
+    const arrowLayer = makeSvg(clipLayer, "g");
+
+    // ---- 5. Tags: short texts on the plane, each put where it touches the fewest lines and no other tag ----
+    const makeText = (className, textId, fontSize, parent) => {
+      const element = document.createElement("div");
+      element.className = className;
+      Object.assign(element.style, {fontSize: `${fontSize}px`, opacity: 0, left: "0px", top: "0px"});
+      (parent || stage).appendChild(element);
+      kit.registerText(textId, element);
+      return element;
+    };
+    const makeTag = (textId, fontSize) => {
+      const element = makeText("tp-tag", textId, fontSize);
+      const tag = {element, text: null, width: 0, height: 0, id: textId};
+      tag.setText = (text) => {
+        if (text !== tag.text) { tag.text = text; element.textContent = text; tag.width = element.offsetWidth; tag.height = element.offsetHeight; }
+      };
+      return tag;
+    };
+    const OFFSETS = [0, 28, -28, 58, -58, 90, -90, 125, -125, 180];
+    const report = {hitList: []};
+    let isPlayingOn = false;                  // this frame follows the one before it by a short step forward: a tag may keep its place
+    let frameStep = 0;                        // the seconds since the frame before, while the picture plays on
+    // A tag's place is one of the candidate places round its anchor, in a fixed order. While the picture plays on, a tag keeps
+    // the candidate it had a frame ago as long as that one is free (inside the window, on no other tag, on no line), so a
+    // name does not hop while the grid moves; when its place is taken it moves to the free candidate nearest to where it
+    // stood, and the rest of the way is a slide that dies away within a quarter of a second, never a jump. Its first frame, and
+    // a seek far from the last frame or backwards, choose the best candidate afresh and put it there at once.
+    function putTag(tag, request, takenList, obstacleList) {
+      const {anchor, prefDeg = 0, gap = SIZE.gap, centreFirst = false, opacity = 1, colour = textColour} = request;
+      tag.element.style.opacity = opacity;
+      if (opacity < 0.02) { tag.keptIndex = -1; tag.lastSpot = null; tag.slide = [0, 0]; return; }
+      tag.element.style.color = colour;
+      const width = tag.width; const height = tag.height;
+      const spotList = [];
+      if (centreFirst) { spotList.push(anchor); }
+      for (const factor of [1, 1.9, 3.2]) {
+        for (const offset of OFFSETS) {
+          const angle = radiansOf(prefDeg + offset);
+          const direction = [Math.cos(angle), -Math.sin(angle)];
+          const reach = gap * factor + supportOf(direction, width, height);
+          spotList.push([anchor[0] + direction[0] * reach, anchor[1] + direction[1] * reach]);
+        }
+      }
+      const scoredList = spotList.map((spot, index) => {
+        const box = {left: spot[0] - width / 2, right: spot[0] + width / 2, top: spot[1] - height / 2, bottom: spot[1] + height / 2};
+        let score = index * 0.02;
+        let isClash = false;
+        if (box.left < insideLimit.left || box.right > insideLimit.right || box.top < insideLimit.top || box.bottom > insideLimit.bottom) { score += 1000; isClash = true; }
+        for (const other of takenList) {
+          if (Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1) { score += 500; isClash = true; }
+        }
+        let hits = 0;
+        for (const [ox, oy] of obstacleList) { if (ox > box.left - 3 && ox < box.right + 3 && oy > box.top - 3 && oy < box.bottom + 3) { hits += 1; } }
+        score += hits * 10;
+        return {score, spot, box, hits, index, isClash: isClash || hits > 0};
+      });
+      let best = scoredList.reduce((lowest, candidate) => (candidate.score < lowest.score ? candidate : lowest));
+      const canKeep = isPlayingOn && tag.lastSpot && tag.keptCount === spotList.length;
+      if (canKeep && tag.keptIndex >= 0 && !scoredList[tag.keptIndex].isClash) {
+        best = scoredList[tag.keptIndex];
+      } else if (canKeep) {
+        const freeList = scoredList.filter((candidate) => !candidate.isClash);
+        if (freeList.length > 0) {
+          best = freeList.reduce((nearest, candidate) => (
+            Math.hypot(candidate.spot[0] - tag.lastSpot[0], candidate.spot[1] - tag.lastSpot[1])
+            < Math.hypot(nearest.spot[0] - tag.lastSpot[0], nearest.spot[1] - tag.lastSpot[1]) ? candidate : nearest));
+        }
+      }
+      // a tag whose place changes starts its slide where it stood; a steady anchor adds no slide, so a tag never trails behind its arrow
+      // (the kept candidate can also jump to the other side of its anchor when the preferred direction turns half way round, as
+      // an arrow does that passes through the origin; that counts as a change of place too)
+      const offset = [best.spot[0] - anchor[0], best.spot[1] - anchor[1]];
+      let slide = [0, 0];
+      if (canKeep) {
+        const decay = Math.exp(-frameStep / TAG_SLIDE_SECONDS);
+        const isMoved = best.index !== tag.keptIndex || tag.keptCount !== spotList.length
+          || Math.hypot(offset[0] - tag.lastOffset[0], offset[1] - tag.lastOffset[1]) > TAG_OFFSET_JUMP_PX;
+        slide = isMoved ? [tag.lastSpot[0] + tag.slide[0] - best.spot[0], tag.lastSpot[1] + tag.slide[1] - best.spot[1]] : tag.slide;
+        slide = [slide[0] * decay, slide[1] * decay];
+      }
+      tag.keptIndex = best.index; tag.keptCount = spotList.length; tag.lastSpot = best.spot; tag.slide = slide; tag.lastOffset = offset;
+      tag.element.style.left = `${best.spot[0] + slide[0] - width / 2}px`;
+      tag.element.style.top = `${best.spot[1] + slide[1] - height / 2}px`;
+      takenList.push(best.box);
+      if (best.hits > 0 && !centreFirst) { report.hitList.push({id: tag.id, text: tag.text, hits: best.hits}); }
+    }
+    const sampleSegment = (list, from, to) => {
+      const count = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / SAMPLE_STEP));
+      for (let k = 0; k <= count; k += 1) { list.push(lerp(from, to, k / count)); }
+    };
+
+    // ---- 6. Colours for the matrix columns, the steps and the panel ----
+    const columnColour = (column) => (look.colour_columns !== false ? COLOUR.basis[column] : textColour);
+
+    // ---- 7. The steps: each is a matrix with its own way from the identity ----
+    const axisIndex = (name) => ({x: 0, y: 1, z: 2}[String(name).toLowerCase()]);
+    const axisWords = (name) => (name === "both" || name === "all" ? "everything" : `along ${name}`);
+    const mirrorDegrees = (name) => ({x: 0, y: 90, diagonal: 45, anti: 135}[name] ?? (Number.isFinite(Number(name)) ? Number(name) : null));
+    function buildStep(action, targets) {
+      const identity = eye(dims);
+      const diagonal = (values) => identity.map((row, r) => row.map((value, c) => (r === c ? values[r] : 0)));
+      if (action === "stretch" || action === "squeeze") {
+        const [axis, factorText] = [String(targets[0]), targets[1]];
+        const factor = Number(factorText);
+        if (!Number.isFinite(factor)) { fail(`${action} needs a number as its factor, got ${JSON.stringify(factorText)}`); }
+        const values = Array(dims).fill(1);
+        if (axis === "both" || axis === "all") { values.fill(factor); }
+        else {
+          const index = axisIndex(axis);
+          if (index === undefined || index >= dims) { fail(`${action} along "${axis}": a ${dims}D scene knows ${dims === 2 ? "x, y and both" : "x, y, z and all"}`); }
+          values[index] = factor;
+        }
+        return {S: diagonal(values), blend: true, title: `${action === "stretch" ? "Stretch" : "Squeeze"} ${axisWords(axis)}: ×${fmt(factor)}`};
+      }
+      if (action === "shear") {
+        const [direction, amountText] = [String(targets[0]).toLowerCase(), targets[1]];
+        const amount = Number(amountText);
+        if (!Number.isFinite(amount)) { fail(`shear needs a number as its amount, got ${JSON.stringify(amountText)}`); }
+        let pair = direction.length === 2 ? direction : (direction === "x" ? "xy" : direction === "y" ? "yx" : null);
+        if (!pair || axisIndex(pair[0]) === undefined || axisIndex(pair[1]) === undefined || axisIndex(pair[0]) === axisIndex(pair[1])
+            || axisIndex(pair[0]) >= dims || axisIndex(pair[1]) >= dims) {
+          fail(`shear "${direction}": give ${dims === 2 ? "x or y (or xy, yx)" : "two different letters such as xy, xz, yx, yz, zx, zy"}`);
+        }
+        const S = eye(dims);
+        S[axisIndex(pair[0])][axisIndex(pair[1])] = amount;
+        return {S, blend: true, title: `Shear: ${pair[0]} moves ${fmt(amount)} for every 1 of ${pair[1]}`};
+      }
+      if (action === "rotate") {
+        const degrees = Number(targets[dims === 2 ? 0 : 1]);
+        if (!Number.isFinite(degrees)) { fail(`rotate needs the degrees as a number${dims === 3 ? " after the axis" : ""}`); }
+        if (dims === 2) {
+          return {S: rot2(radiansOf(degrees)), rotate: {rad: radiansOf(degrees)},
+                  title: `Rotate ${fmt(Math.abs(degrees))}° ${degrees >= 0 ? "anticlockwise" : "clockwise"}`};
+        }
+        const axis = axisIndex(targets[0]);
+        if (axis === undefined) { fail(`rotate in 3D starts with the axis x, y or z, got ${JSON.stringify(targets[0])}`); }
+        const direction = [0, 0, 0]; direction[axis] = 1;
+        return {S: rodrigues(direction, radiansOf(degrees)), rotate: {rad: radiansOf(degrees), axis: direction},
+                title: `Rotate ${fmt(degrees)}° about the ${String(targets[0]).toLowerCase()} axis`};
+      }
+      if (action === "flip") {
+        if (dims === 2) {
+          const name = String(targets[0]);
+          const degrees = mirrorDegrees(name);
+          if (degrees === null) { fail(`flip over "${name}": give x, y, diagonal, anti or the degrees of the mirror line`); }
+          const two = radiansOf(2 * degrees);
+          const words = name === "x" ? "the x axis" : name === "y" ? "the y axis" : name === "diagonal" ? "the line y = x"
+                        : name === "anti" ? "the line y = −x" : `the line at ${fmt(degrees)}°`;
+          return {S: [[Math.cos(two), Math.sin(two)], [Math.sin(two), -Math.cos(two)]], blend: true, title: `Flip over ${words}`};
+        }
+        const plane = String(targets[0]).toLowerCase();
+        const missing = ["xy", "xz", "yz"].includes(plane) ? "xyz".split("").findIndex((letter) => !plane.includes(letter)) : -1;
+        if (missing < 0) { fail(`flip in 3D mirrors in a plane: xy, xz or yz, got ${JSON.stringify(targets[0])}`); }
+        const values = [1, 1, 1]; values[missing] = -1;
+        return {S: diagonal(values), blend: true, title: `Flip over the ${plane} plane`};
+      }
+      if (action === "project") {
+        if (dims === 2) {
+          const name = String(targets[0]);
+          const degrees = mirrorDegrees(name);
+          if (degrees === null) { fail(`project onto "${name}": give x, y, diagonal, anti or the degrees of the line`); }
+          const c = Math.cos(radiansOf(degrees)); const s = Math.sin(radiansOf(degrees));
+          const words = name === "x" ? "the x axis" : name === "y" ? "the y axis" : name === "diagonal" ? "the line y = x"
+                        : name === "anti" ? "the line y = −x" : `the line at ${fmt(degrees)}°`;
+          return {S: [[c * c, c * s], [c * s, s * s]], blend: true, title: `Project onto ${words}`};
+        }
+        const name = String(targets[0]).toLowerCase();
+        if (["x", "y", "z"].includes(name)) {
+          const values = [0, 0, 0]; values[axisIndex(name)] = 1;
+          return {S: diagonal(values), blend: true, title: `Project onto the ${name} axis`};
+        }
+        if (["xy", "xz", "yz"].includes(name)) {
+          return {S: diagonal("xyz".split("").map((letter) => (name.includes(letter) ? 1 : 0))), blend: true, title: `Project onto the ${name} plane`};
+        }
+        fail(`project in 3D: an axis (x, y, z) or a plane (xy, xz, yz), got ${JSON.stringify(targets[0])}`);
+      }
+      if (action === "matrix") {
+        // the numbers come as one flat list, row by row: [a, b, c, d] for [[a, b], [c, d]]
+        if (targets.length !== dims * dims || targets.some((value) => value === null || !Number.isFinite(Number(value)))) {
+          fail(`matrix needs ${dims * dims} numbers, row by row (${dims} rows of ${dims}): [a, b, c, d] for [[a, b], [c, d]]`);
+        }
+        return {S: Array.from({length: dims}, (_, row) => targets.slice(row * dims, row * dims + dims).map(Number)), title: "Matrix"};
+      }
+      return fail(`no step called ${action}`);
+    }
+
+    // ---- 8. Parts that can be shown and hidden, and the state numbers the timeline moves ----
+    const vis = {grid: 1, faint: look.show_faint_grid !== false ? 1 : 0, axes: 1, basis: look.show_basis !== false ? 1 : 0,
+                 numbers: look.show_numbers !== false ? 1 : 0, matrix: look.show_matrix !== false ? 1 : 0,
+                 det: flag("show_determinant", false) ? 1 : 0, ghost: isGhostShown ? 1 : 0};
+    const PART_KEYS = {grid: "grid", faint_grid: "faint", axes: "axes", basis: "basis", numbers: "numbers", matrix: "matrix",
+                       determinant: "det", ghost: "ghost"};
+    const eigenState = {op: 0, fac: 0, dim: 1, note: 0};
+    const camState = {yaw: 0, elevation: 0};
+    const segmentList = [];                           // {S, path, state: {p}}
+    const totalMatrix = () => segmentList.reduce((total, segment) => mm(segment.path(segment.state.p), total), startMatrix);
+
+    // ---- 9. The shapes drawn on the grid ----
+    const shapeSpecList = data.shapes || [];
+    const shapeList = shapeSpecList.map((spec, index) => {
+      const kinds = is3 ? ["cube", "sphere", "vector"] : ["polygon", "circle", "vector", "fan"];
+      if (!kinds.includes(spec.kind)) { fail(`shape ${spec.id} is a ${spec.kind}: a ${dims}D scene has ${kinds.join(", ")}`); }
+      const shape = {id: spec.id, spec, kind: spec.kind, state: {appear: spec.shown ? 1 : 0, reveal: spec.shown ? 1 : 0, hot: 0}, tag: null,
+                     colour: pickColour(spec.colour, spec.kind === "vector" ? COLOUR.vector : COLOUR.shape)};
+      if (spec.kind === "polygon") {
+        const base = spec.points || SHAPE_PRESETS[spec.preset || "square"];
+        if (!base) { fail(`polygon ${spec.id}: preset ${spec.preset} is not square, triangle, f or house`); }
+        const scale = spec.scale === undefined ? 1 : spec.scale; const at = spec.at || [0, 0];
+        shape.points = base.map((point) => [point[0] * scale + at[0], point[1] * scale + at[1]]);
+      } else if (spec.kind === "circle") {
+        const radius = spec.radius === undefined ? 1 : spec.radius; const at = spec.at || [0, 0];
+        shape.points = Array.from({length: 96}, (_, k) => [at[0] + radius * Math.cos(TAU * k / 96), at[1] + radius * Math.sin(TAU * k / 96)]);
+      } else if (spec.kind === "vector") {
+        shape.to = spec.to;
+        if (!Array.isArray(spec.to) || spec.to.length !== dims) { fail(`vector ${spec.id} needs "to" with ${dims} numbers`); }
+      } else if (spec.kind === "fan") {
+        const count = spec.count === undefined ? 16 : spec.count; const radius = spec.radius === undefined ? 1 : spec.radius;
+        shape.fanVectors = Array.from({length: count}, (_, k) => [radius * Math.cos(TAU * k / count), radius * Math.sin(TAU * k / count)]);
+        shape.shafts = linePath(shapeLayer, shape.colour, SIZE.fan);
+        shape.heads = makeSvg(shapeLayer, "path", {fill: shape.colour, stroke: "none"});
+      } else if (spec.kind === "cube") {
+        const size = spec.size === undefined ? 1 : spec.size; const at = spec.at || [0, 0, 0];
+        shape.corners = CUBE_CORNERS.map((corner) => corner.map((value, axis) => at[axis] + value * size));
+      } else if (spec.kind === "sphere") {
+        const radius = spec.radius === undefined ? 1 : spec.radius; const at = spec.at || [0, 0, 0];
+        const runs = [];
+        const ring = (point) => Array.from({length: 49}, (_, k) => point(TAU * k / 48));
+        for (let k = 1; k < 5; k += 1) {                              // latitudes
+          const height = Math.sin(Math.PI * (k / 5 - 0.5)); const across = Math.cos(Math.PI * (k / 5 - 0.5));
+          runs.push(ring((angle) => [at[0] + radius * across * Math.cos(angle), at[1] + radius * across * Math.sin(angle), at[2] + radius * height]));
+        }
+        for (let k = 0; k < 6; k += 1) {                              // longitudes
+          const turn = Math.PI * k / 6;
+          runs.push(ring((angle) => [at[0] + radius * Math.cos(angle) * Math.cos(turn), at[1] + radius * Math.cos(angle) * Math.sin(turn), at[2] + radius * Math.sin(angle)]));
+        }
+        shape.runs = runs;
+      }
+      if (shape.kind !== "fan") {
+        shape.fill = makeSvg(shapeLayer, "g");
+        shape.outline = linePath(shapeLayer, shape.colour, SIZE.shape);
+        shape.arrowHead = makeSvg(shapeLayer, "path", {fill: shape.colour, stroke: "none"});
+        shape.ghost = linePath(ghostLayer, shape.colour, SIZE.ghost, {"stroke-dasharray": "10 9"});
+        if (shape.kind === "cube") { shape.outlineBack = linePath(shapeLayer, shape.colour, SIZE.shape, {opacity: 0}); }   // the edges behind the cube, faint
+      }
+      if (spec.label) { shape.tag = makeTag(`shape:${spec.id}`, SIZE.value); shape.tag.setText(spec.label); }
+      return shape;
+    });
+    const shapeById = new Map(shapeList.map((shape) => [shape.id, shape]));
+    if (shapeById.size !== shapeList.length) { fail("two shapes have the same id"); }
+    const fanList = shapeList.filter((shape) => shape.kind === "fan");
+
+    // ---- 10. Basis arrows, axes letters and numbers ----
+    const basisList = Array.from({length: dims}, (_, axis) => {
+      const letter = ["i", "j", "k"][axis];
+      const tag = makeTag(`basis:${letter}`, SIZE.name);
+      tag.setText(HAT[letter]);
+      return {axis, shaft: linePath(arrowLayer, COLOUR.basis[axis], SIZE.arrow), head: makeSvg(arrowLayer, "path", {fill: COLOUR.basis[axis], stroke: "none"}),
+              tag, colour: COLOUR.basis[axis]};
+    });
+    const numberList = [];
+    const axisLetterList = [];
+    if (!is3) {
+      const widthUnits = planeWidth / unitPx; const heightUnits = planeHeight / unitPx;
+      const step = look.number_step === undefined ? (Math.max(widthUnits, heightUnits) > 13 ? 2 : 1) : look.number_step;
+      const make = (value, axis) => {
+        const element = makeText("tp-num", `number:${axis}${value}`, SIZE.num);
+        element.textContent = fmt(value, 1);
+        const here = project(axis === "x" ? [value, 0, 0] : [0, value, 0]);
+        const width = element.offsetWidth; const height = element.offsetHeight;
+        const left = clamp(axis === "x" ? here[0] - width / 2 : here[0] - width - 10, insideLimit.left, insideLimit.right - width);
+        const top = clamp(axis === "x" ? here[1] + 8 : here[1] - height / 2, insideLimit.top, insideLimit.bottom - height);
+        element.style.left = `${left}px`; element.style.top = `${top}px`;
+        numberList.push({element, box: {left, right: left + width, top, bottom: top + height}});
+      };
+      for (let value = step; value * unitPx < planeWidth / 2 - 30 + centreWorld[0] * unitPx; value += step) { make(value, "x"); }
+      for (let value = -step; -value * unitPx < planeWidth / 2 - 30 - centreWorld[0] * unitPx; value -= step) { make(value, "x"); }
+      for (let value = step; value * unitPx < planeHeight / 2 - 30 + centreWorld[1] * unitPx; value += step) { make(value, "y"); }
+      for (let value = -step; -value * unitPx < planeHeight / 2 - 30 - centreWorld[1] * unitPx; value -= step) { make(value, "y"); }
+    } else {
+      ["x", "y", "z"].forEach((letter, axis) => {
+        const tag = makeTag(`axis:${letter}`, SIZE.value); tag.setText(letter);
+        axisLetterList.push({axis, tag});
+      });
+    }
+
+    // ---- 11. The matrix panel ----
+    const panel = document.createElement("div");
+    panel.className = "tp-panel";
+    stage.appendChild(panel);
+    const entryFont = dims === 3 ? SIZE.entry3 : SIZE.entry;
+    const makeBlock = (parent, idPrefix) => {
+      const block = document.createElement("div");
+      block.className = "tp-block";
+      const name = makeText("tp-name", `${idPrefix}:name`, SIZE.matName, block);
+      name.style.position = "static"; name.style.opacity = 1;
+      const matrixBox = document.createElement("div");
+      matrixBox.className = "tp-mat";
+      const isTight = isTall && dims === 3;              // two 3 x 3 matrices side by side must fit the width of a phone
+      Object.assign(matrixBox.style, {gridTemplateColumns: `repeat(${dims}, auto)`, padding: `8px ${entryFont * (isTight ? 0.4 : 0.55)}px`,
+                                      columnGap: `${entryFont * (isTight ? 0.2 : 0.4)}px`, rowGap: `${entryFont * 0.1}px`});
+      const cells = [];
+      for (let r = 0; r < dims; r += 1) {
+        cells.push([]);
+        for (let c = 0; c < dims; c += 1) {
+          const cell = makeText("tp-cell", `${idPrefix}:${r}${c}`, entryFont, matrixBox);
+          cell.style.position = "static"; cell.style.minWidth = isTight ? "4ch" : "4.4ch"; cell.style.opacity = 1; cell.style.color = columnColour(c);
+          cell.textContent = "0";
+          cells[r].push(cell);
+        }
+      }
+      block.append(matrixBox);
+      block.insertBefore(name, matrixBox);
+      parent.appendChild(block);
+      return {block, name, cells};
+    };
+    Object.assign(panel.style, panelBox ? {left: `${panelBox.left}px`, top: `${panelBox.top}px`, width: `${panelBox.right - panelBox.left}px`,
+                                           height: `${panelBox.bottom - panelBox.top}px`, gap: `${SIZE.mats * (isTall ? 0.3 : 0.55)}px`}
+                                        : {display: "none"});
+    const titleEl = makeText("tp-title", "panel:title", SIZE.title, panel);
+    titleEl.style.position = "static"; titleEl.style.minHeight = "1.2em";
+    const matsEl = document.createElement("div");
+    matsEl.className = "tp-mats";
+    matsEl.style.flexDirection = isTall ? "row" : "column";
+    matsEl.style.gap = `${isTall && dims === 3 ? SIZE.mats * 0.4 : SIZE.mats}px`;
+    panel.appendChild(matsEl);
+    const stepBlock = makeBlock(matsEl, "step");
+    const totalBlock = makeBlock(matsEl, "total");
+    const detBox = document.createElement("div");
+    panel.appendChild(detBox);
+    // a part the scene never shows takes no room in the panel, so the rest is laid out larger and does not move
+    const usesDet = flag("show_determinant", false) || timeline.events.some((event) => event.action === "determinant" || (event.action === "show" && (event.targets || []).includes("determinant")));
+    const usesEq = timeline.events.some((event) => event.action === "equation");
+    if (!usesDet) { detBox.style.display = "none"; }
+    const detEl = makeText("tp-det", "panel:det", SIZE.detText, detBox);
+    const detSub = makeText("tp-detsub", "panel:detsub", SIZE.sub, detBox);
+    detEl.style.position = "static"; detSub.style.position = "static"; detSub.style.marginTop = isTall ? "2px" : "8px"; detEl.style.color = accentColour;
+    const eqBox = document.createElement("div");
+    panel.appendChild(eqBox);
+    if (!usesEq) { eqBox.style.display = "none"; }
+    // the rows an equation may take are kept free from the first frame, so the matrix above does not move when one is written
+    const eqRows = timeline.events.some((event) => event.action === "equation" && (event.targets || [])[0] === "numbers") ? 2 : 1;
+    const eqLineList = [0, 1].map((k) => {
+      const line = makeText("tp-eq", `panel:eq${k}`, SIZE.eq, eqBox);
+      line.style.position = "static"; line.style.minHeight = "1.3em"; line.style.color = accentColour;
+      if (k >= eqRows) { line.style.display = "none"; }
+      return line;
+    });
+    const noteEl = makeText("tp-note", "plane:note", SIZE.note);
+    noteEl.style.color = accentColour;
+
+    // ---- 12. Events: each becomes tweens of the numbers above ----
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues, {...toValues, immediateRender: false}, start);
+    const eventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
+    const stepActions = ["stretch", "squeeze", "shear", "rotate", "flip", "project", "matrix"];
+    // first pass: every step's matrix, so "eigen next" can look ahead
+    const preparedList = [];
+    const stack = [];
+    for (const event of eventList) {
+      const prepared = {event, action: event.action, start: kit.findEventStart(timeline, event)};
+      if (stepActions.includes(event.action)) {
+        const step = buildStep(event.action, event.targets || []);
+        const name = event.name || String.fromCharCode(65 + (stack.length % 26));
+        prepared.segment = {S: step.S, path: pathFor(step.S, step), state: {p: 0}, name, title: event.text || step.title, undone: false,
+                            noun: {stretch: "stretch", squeeze: "squeeze", shear: "shear", rotate: "rotation", flip: "flip", project: "projection", matrix: "matrix"}[event.action]};
+        segmentList.push(prepared.segment);
+        stack.push(prepared.segment);
+      } else if (event.action === "undo") {
+        prepared.undo = ((event.targets || [])[0] === "all") ? "all" : "last";
+        const doomed = prepared.undo === "all" ? [...stack].reverse() : stack.slice(-1);
+        if (doomed.length === 0) { fail("undo has nothing to undo: no step is applied"); }
+        for (const segment of doomed) {
+          if (Math.abs(det(segment.S)) < 1e-9) {
+            fail(`undo of "${segment.title}": its determinant is 0, so it has no inverse and nothing can bring the plane back`);
+          }
+        }
+        prepared.doomed = doomed;
+        stack.splice(stack.length - doomed.length, doomed.length);
+      }
+      prepared.stackAfter = [...stack];
+      prepared.after = stack.reduce((total, segment) => mm(segment.S, total), startMatrix);
+      preparedList.push(prepared);
+    }
+    segmentList.length = 0;
+    for (const prepared of preparedList) { if (prepared.segment) { segmentList.push(prepared.segment); } }
+
+    const panelEventList = [{time: -1, title: data.panel_title || "", showStep: false, stepName: "", stepMatrix: null, totalName: "", totalNameGroup: ""}];
+    const eqEventList = [{time: -1, lines: []}];
+    const eigenSetList = [{time: -1, items: [], note: ""}];
+    let eigenLive = false;
+    let eigenKeptFor = null;                          // the step an "eigen next" waits for: the lit lines stay while it runs
+    let eqLive = false;
+    const nameOf = (list) => (list.length === 0 ? "" : list.length === 1 ? list[0].name : [...list].reverse().map((segment) => segment.name).join("·"));
+    const partKeys = (targets) => targets.map((word) => {
+      if (PART_KEYS[word]) { return {key: PART_KEYS[word]}; }
+      if (word === "eigen") { return {eigen: true}; }
+      if (word === "equation") { return {equation: true}; }
+      if (shapeById.has(word)) { return {shape: shapeById.get(word)}; }
+      return fail(`show and hide know ${[...Object.keys(PART_KEYS), "eigen", "equation", ...shapeById.keys()].join(", ")}; got "${word}"`);
+    });
+    const clearEquation = (time) => {
+      if (eqLive) { eqLive = false; eqEventList.push({time, lines: []}); }
+    };
+    const fadeEigen = (time) => {
+      if (!eigenLive) { return; }
+      eigenLive = false; eigenKeptFor = null;
+      tweenFrom(eigenState, {op: 1}, {op: 0, duration: 0.3}, time);
+      tweenFrom(eigenState, {fac: 1}, {fac: 0, duration: 0.2}, time);
+      tweenFrom(eigenState, {dim: 0.28}, {dim: 1, duration: 0.4}, time);
+    };
+
+    // a step with no seconds of its own ends before the next event starts, so two steps never move the grid at once
+    const gapToNext = (start) => Math.min(Infinity, ...preparedList.map((other) => other.start - start).filter((gap) => gap > 0.05));
+    for (const prepared of preparedList) {
+      const {event, action, start} = prepared;
+      const span = beatEnd(event.beat) - start;
+      const room = Math.min(span, gapToNext(start));
+      const targets = event.targets || [];
+      const seconds = (fallback) => kit.readEventSeconds(event, fallback / speed);
+      if (prepared.segment) {
+        const segment = prepared.segment;
+        if (eigenKeptFor !== prepared) { fadeEigen(start); }
+        eigenKeptFor = null;
+        clearEquation(start);
+        const duration = seconds(clamp(room * 0.85, 0.3, 3.2));
+        tweenFrom(segment.state, {p: 0}, {p: 1, duration, ease: "power1.inOut"}, start);
+        const depth = prepared.stackAfter.length;
+        panelEventList.push({time: start, title: segment.title, showStep: depth >= 2, stepName: segment.name, stepMatrix: segment.S,
+                             totalName: nameOf(prepared.stackAfter), stepIsInverse: false});
+      } else if (action === "undo") {
+        if (eigenKeptFor !== prepared) { fadeEigen(start); }
+        eigenKeptFor = null;
+        clearEquation(start);
+        const total = seconds(clamp(room * 0.85, 0.3, 3.2));
+        const each = total / prepared.doomed.length;
+        prepared.doomed.forEach((segment, index) => {
+          tweenFrom(segment.state, {p: 1}, {p: 0, duration: each, ease: "power1.inOut"}, start + index * each);
+        });
+        const first = prepared.doomed[0];
+        const isAll = prepared.undo === "all";
+        panelEventList.push({time: start, title: event.text || (isAll ? "Undo every step" : `Undo the ${first.noun}`), showStep: !isAll,
+                             stepName: `${first.name}⁻¹`, stepMatrix: isAll ? null : inverse(first.S),
+                             totalName: nameOf(prepared.stackAfter) || "I"});
+      } else if (action === "show" || action === "hide") {
+        const isShow = action === "show";
+        const list = targets.length > 0 ? partKeys(targets) : (isShow ? [] : []);
+        list.forEach((part, index) => {
+          const begin = start + index * 0.2;
+          if (part.key) {
+            tweenFrom(vis, {[part.key]: isShow ? 0 : 1}, {[part.key]: isShow ? 1 : 0, duration: 0.6, ease: "power1.inOut"}, begin);
+          } else if (part.shape) {
+            const shape = part.shape;
+            if (isShow) {
+              const duration = seconds(clamp(span * 0.8, 0.8, 2));
+              tweenFrom(shape.state, {reveal: 0, appear: 1}, {reveal: 1, appear: 1, duration, ease: "power1.inOut"}, begin);
+            } else {
+              tweenFrom(shape.state, {appear: 1}, {appear: 0, duration: 0.5}, begin);
+              masterTimeline.set(shape.state, {reveal: 0}, begin + 0.51);
+            }
+          } else if (part.eigen) {
+            if (isShow) { fail("eigen is started by its own action: eigen, then eigenvalues"); }
+            fadeEigen(begin);
+            eigenSetList.push({time: begin + 0.3, items: [], note: ""});
+          } else if (part.equation) {
+            eqEventList.push({time: begin, lines: []});
+          }
+        });
+      } else if (action === "determinant") {
+        tweenFrom(vis, {det: 0}, {det: 1, duration: 0.7, ease: "power1.inOut"}, start);
+      } else if (action === "eigen") {
+        if (is3) { fail("eigen works in a 2D scene only"); }
+        const wanted = targets[0] === "next" ? preparedList.slice(preparedList.indexOf(prepared) + 1).find((later) => later.segment || later.undo) : null;
+        if (targets[0] === "next" && !wanted) { fail("eigen next: no step comes after it"); }
+        const matrix = wanted ? wanted.after : prepared.after;
+        const result = eigenOf(matrix);
+        // The arrow on an eigen line lies on that line the whole time: its length goes from what the matrix standing now makes of
+        // the unit arrow, along the line, to the factor of the lit matrix, as the step the lines wait for moves (`follow`). A turn and
+        // a stretch together would carry the image of the arrow off its line on the way, and a lit line must never be left.
+        const items = result.pairs.map((pair, index) => ({v: pair.v, lambda: pair.lambda, colour: eigenColours[index % eigenColours.length], name: `v${SUB[index + 1]}`,
+                                                          start: wanted ? dot(mv(prepared.after, pair.v), pair.v) : pair.lambda, follow: wanted}));
+        const note = result.all ? "every arrow stays on its line" : (items.length === 0 ? "no arrow stays on its line" : "");
+        eigenSetList.push({time: start, items, note, all: result.all, lambda: result.lambda});
+        eigenLive = true; eigenKeptFor = wanted;
+        const duration = seconds(1.1);
+        tweenFrom(eigenState, {op: 0, fac: 0, note: 0}, {op: 1, duration, ease: "power1.inOut"}, start);
+        tweenFrom(eigenState, {note: 0}, {note: 1, duration: 0.5}, start + 0.3);
+        tweenFrom(eigenState, {dim: 1}, {dim: items.length > 0 ? 0.28 : 0.7, duration, ease: "power1.inOut"}, start);
+        prepared.items = items;
+      } else if (action === "eigenvalues") {
+        tweenFrom(eigenState, {fac: 0}, {fac: 1, duration: 0.6, ease: "power1.out"}, start);
+      } else if (action === "equation") {
+        const lastSet = [...eigenSetList].reverse().find((set) => set.time <= start && set.items);
+        const items = lastSet ? lastSet.items : [];
+        const lines = targets[0] === "numbers" && items.length > 0
+          ? items.map((item) => `${matrixName} ${item.name} = ${fmt(item.lambda)} ${item.name}`) : [`${matrixName} v = λ v`];
+        eqEventList.push({time: start, lines}); eqLive = lines.length > 0;
+      } else if (action === "camera") {
+        if (!is3) { fail("camera works in a 3D scene only"); }
+        const [yaw, elevation] = [Number(targets[0]), Number(targets[1] === undefined ? camera.elevation : targets[1])];
+        tweenFrom(camState, {yaw: camState.yaw, elevation: camState.elevation}, {yaw: yaw - camera.yaw, elevation: elevation - camera.elevation,
+                  duration: seconds(clamp(span * 0.85, 0.8, 4)), ease: "power1.inOut"}, start);
+        camState.yaw = yaw - camera.yaw; camState.elevation = elevation - camera.elevation;     // later events start from here
+      } else {
+        fail(`the tool has no action ${action}; it knows show, hide, stretch, squeeze, shear, rotate, flip, project, matrix, undo, determinant, eigen, eigenvalues, equation and camera`);
+      }
+    }
+    camState.yaw = 0; camState.elevation = 0;
+    masterTimeline.set(camState, {yaw: 0, elevation: 0}, 0);
+    const usesStepBlock = panelEventList.some((entry) => entry.showStep);     // a scene that shows a step matrix keeps its room all along
+    const lastBefore = (list, time) => { let found = list[0]; for (const item of list) { if (item.time <= time) { found = item; } } return found; };
+
+    // ---- 13. Drawing one frame ----
+    const arrowGeometry = (from, to, headLength, headWidth) => {
+      const dx = to[0] - from[0]; const dy = to[1] - from[1];
+      const length = Math.hypot(dx, dy);
+      if (length < 1.5) { return {shaft: "", head: "", length}; }
+      const head = Math.min(headLength, length * 0.55);
+      const ux = dx / length; const uy = dy / length;
+      const base = [to[0] - ux * head, to[1] - uy * head];
+      const wide = headWidth * head / headLength;
+      const shaftEnd = [to[0] - ux * head * 0.7, to[1] - uy * head * 0.7];
+      return {shaft: `M${from[0].toFixed(1)} ${from[1].toFixed(1)}L${shaftEnd[0].toFixed(1)} ${shaftEnd[1].toFixed(1)}`,
+              head: `M${to[0].toFixed(1)} ${to[1].toFixed(1)}L${(base[0] - uy * wide).toFixed(1)} ${(base[1] + ux * wide).toFixed(1)}`
+                    + `L${(base[0] + uy * wide).toFixed(1)} ${(base[1] - ux * wide).toFixed(1)}Z`, length};
+    };
+    const pathOf = (points, close) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}${close ? "Z" : ""}`;
+    const pointsAlong = (points, share, close) => {            // the part of a closed outline a pen has drawn
+      const loop = close ? [...points, points[0]] : points;
+      if (share >= 1) { return loop; }
+      let total = 0;
+      for (let k = 1; k < loop.length; k += 1) { total += Math.hypot(loop[k][0] - loop[k - 1][0], loop[k][1] - loop[k - 1][1]); }
+      let walked = 0; const out = [loop[0]];
+      const target = total * share;
+      for (let k = 1; k < loop.length; k += 1) {
+        const step = Math.hypot(loop[k][0] - loop[k - 1][0], loop[k][1] - loop[k - 1][1]);
+        if (walked + step <= target) { out.push(loop[k]); walked += step; }
+        else { out.push(lerp(loop[k - 1], loop[k], step === 0 ? 0 : (target - walked) / step)); break; }
+      }
+      return out;
+    };
+    const imageOf = (M, point) => mv(M, point.length === dims ? point : [...point, 0]);
+    const corners2 = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    function gridData(M, forFaint) {
+      const step = unitStep;
+      if (is3) {
+        const patch = Math.min(range, FLOOR_HALF_UNITS);
+        const reach = Math.ceil(patch / step) * step;
+        const parts = [];
+        for (let k = -Math.ceil(patch / step); k <= Math.ceil(patch / step); k += 1) {
+          const value = k * step;
+          const a = project(mv(M, [value, -reach, 0])); const b = project(mv(M, [value, reach, 0]));
+          const c = project(mv(M, [-reach, value, 0])); const d = project(mv(M, [reach, value, 0]));
+          parts.push(`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}M${c[0].toFixed(1)} ${c[1].toFixed(1)}L${d[0].toFixed(1)} ${d[1].toFixed(1)}`);
+        }
+        return parts.join("");
+      }
+      const inv = inverse(M);
+      const cornerWorld = corners2.map(([sx, sy]) => [(planeBox.left + planeBox.right) / 2 + sx * planeWidth / 2, (planeBox.top + planeBox.bottom) / 2 - sy * planeHeight / 2])
+        .map(([px, py]) => [(px - centreX) / unitPx, (centreY - py) / unitPx]);
+      const cap = GRID_LINES_MAX * step;
+      let bound = cap;
+      if (inv && Math.abs(det(M)) > 1e-4) {
+        bound = Math.min(cap, Math.max(...cornerWorld.map((point) => Math.max(...mv(inv, point).map(Math.abs)))));
+      }
+      const lines = Math.ceil(bound / step) + 1;
+      const reach = lines * step;
+      const parts = [];
+      for (let k = -lines; k <= lines; k += 1) {
+        const value = k * step;
+        const a = project([...mv(M, [value, -reach]), 0]); const b = project([...mv(M, [value, reach]), 0]);
+        const c = project([...mv(M, [-reach, value]), 0]); const d = project([...mv(M, [reach, value]), 0]);
+        parts.push(`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}M${c[0].toFixed(1)} ${c[1].toFixed(1)}L${d[0].toFixed(1)} ${d[1].toFixed(1)}`);
+      }
+      return parts.join("");
+    }
+    const lineThrough = (direction, reach) => {                // a line through the origin in the picture, from a world direction
+      const a = project(direction.map((value) => -value * reach)); const b = project(direction.map((value) => value * reach));
+      return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+    };
+    const pad3 = (point) => (point.length === 2 ? [point[0], point[1], 0] : point);
+    const clearChildren = (element) => { while (element.firstChild) { element.removeChild(element.firstChild); } };
+    const IDENTITY = eye(dims);
+    const detTag = makeTag("plane:detvalue", SIZE.value);
+    const eigenTagList = [0, 1].map((k) => ({name: makeTag(`eigen:v${k}`, SIZE.value), factor: makeTag(`eigen:f${k}`, SIZE.name)}));
+    const eigenLines = [0, 1].map((k) => ({glow: linePath(eigenLayer, eigenColours[k], SIZE.eigenGlow, {opacity: 0}), line: linePath(eigenLayer, eigenColours[k], SIZE.eigen * 0.55),
+                                           ghost: linePath(eigenLayer, eigenColours[k], SIZE.ghost + 0.6, {"stroke-dasharray": "9 8"}),
+                                           shaft: linePath(eigenLayer, eigenColours[k], SIZE.arrow * 0.9), head: makeSvg(eigenLayer, "path", {fill: eigenColours[k], stroke: "none"}),
+                                           ghostHead: makeSvg(eigenLayer, "path", {fill: eigenColours[k], stroke: "none", opacity: 0.55})}));
+    const lastView = {M: IDENTITY, tips: [], eigen: []};
+    // how far the step a set of lit lines waits for has moved, 0 to 1 (an undo of several steps: the share of them undone)
+    const followShare = (step) => (step.segment ? clamp(step.segment.state.p, 0, 1)
+      : clamp(step.doomed.reduce((sum, segment) => sum + (1 - segment.state.p), 0) / step.doomed.length, 0, 1));
+
+    let lastFrameTime = null;
+    function drawScene(time) {
+      if (typeof time === "number") {
+        isPlayingOn = lastFrameTime !== null && time >= lastFrameTime && time - lastFrameTime <= PLAY_STEP_MAX_SECONDS;
+        frameStep = isPlayingOn ? time - lastFrameTime : 0;
+        lastFrameTime = time;
+        now = time;
+      }
+      const M = totalMatrix();
+      const D = det(M);
+      const origin = project([0, 0, 0]);
+      const obstacleList = [];
+      const takenList = [];
+      report.hitList.length = 0;
+      const viewYaw = camera.yaw; const viewElevation = camera.elevation;
+      camera.yaw = viewYaw + camState.yaw; camera.elevation = viewElevation + camState.elevation;      // restored at the end of the frame
+
+      // faint original grid and axes, the moved grid and axes
+      faintPath.setAttribute("d", gridData(IDENTITY, true)); faintPath.setAttribute("opacity", vis.faint * 0.55);
+      const reachAxis = is3 ? range : Math.max(planeWidth, planeHeight) / unitPx;
+      faintAxesPath.setAttribute("d", dims === 2 ? lineThrough([1, 0], reachAxis) + lineThrough([0, 1], reachAxis)
+                                                 : lineThrough([1, 0, 0], reachAxis) + lineThrough([0, 1, 0], reachAxis) + lineThrough([0, 0, 1], reachAxis));
+      faintAxesPath.setAttribute("opacity", vis.faint * 0.7);
+      gridPath.setAttribute("d", vis.grid > 0.01 ? gridData(M, false) : ""); gridPath.setAttribute("opacity", vis.grid * (is3 ? 0.4 : 0.7));
+      const columns = Array.from({length: dims}, (_, axis) => M.map((row) => row[axis]));
+      const axisParts = [];
+      columns.forEach((column) => {
+        const length = Math.hypot(...column);
+        if (length > 1e-6) { axisParts.push(lineThrough(column.map((value) => value / length), reachAxis * 1.1)); }
+      });
+      axesPath.setAttribute("d", axisParts.join("")); axesPath.setAttribute("opacity", vis.axes * 0.85);
+
+      // numbers
+      for (const number of numberList) { number.element.style.opacity = vis.numbers * 0.9; if (vis.numbers > 0.3) { takenList.push(number.box); } }
+      // basis arrows
+      const tipList = [];
+      basisList.forEach((arrow) => {
+        const tipWorld = columns[arrow.axis];
+        const tip = project(tipWorld);
+        tipList.push(tipWorld);
+        const geometry = arrowGeometry(origin, tip, SIZE.head, SIZE.headWide);
+        arrow.shaft.setAttribute("d", geometry.shaft); arrow.head.setAttribute("d", geometry.head);
+        arrow.shaft.setAttribute("opacity", vis.basis); arrow.head.setAttribute("opacity", vis.basis);
+        if (vis.basis > 0.3) { sampleSegment(obstacleList, origin, tip); }
+        arrow.tipScreen = tip;
+      });
+      lastView.M = M; lastView.tips = tipList;
+
+      // shapes
+      const ghostBits = [];
+      for (const shape of shapeList) {
+        const appear = shape.state.appear; const reveal = shape.state.reveal;
+        if (shape.fill) { clearChildren(shape.fill); }
+        const shapeOpacity = appear;
+        let centroid = null;
+        if (shape.kind === "polygon" || shape.kind === "circle") {
+          const closed = true;
+          const drawn = pointsAlong(shape.points, reveal, closed);
+          const screen = drawn.map((point) => project(pad3(mv(M, point))));
+          shape.outline.setAttribute("d", appear > 0.01 && drawn.length > 1 ? pathOf(screen, false) : "");
+          shape.outline.setAttribute("opacity", shapeOpacity);
+          shape.arrowHead.setAttribute("d", "");
+          const fillShare = clamp((reveal - 0.85) / 0.15, 0, 1) * appear;
+          if (fillShare > 0.01) {
+            makeSvg(shape.fill, "path", {d: pathOf(shape.points.map((point) => project(pad3(mv(M, point)))), true), fill: shape.colour, "fill-opacity": FILL_OPACITY * fillShare, stroke: "none"});
+          }
+          shape.ghost.setAttribute("d", appear > 0.01 ? pathOf(shape.points.map((point) => project(pad3(point))), true) : "");
+          shape.ghost.setAttribute("opacity", vis.ghost * appear * 0.5);
+          if (appear > 0.3) { screen.forEach((point, k) => { if (k > 0) { sampleSegment(obstacleList, screen[k - 1], point); } }); }
+          const all = shape.points.map((point) => project(pad3(mv(M, point))));
+          centroid = [all.reduce((s, p) => s + p[0], 0) / all.length, all.reduce((s, p) => s + p[1], 0) / all.length];
+        } else if (shape.kind === "vector") {
+          const tipWorld = mv(M, shape.to).map((value) => value * reveal);
+          const tip = project(pad3(tipWorld));
+          const geometry = arrowGeometry(origin, tip, SIZE.vecHead, SIZE.vecHead * 0.45);
+          shape.outline.setAttribute("stroke-width", SIZE.vec);
+          shape.outline.setAttribute("d", geometry.shaft); shape.arrowHead.setAttribute("d", geometry.head);
+          shape.outline.setAttribute("opacity", shapeOpacity); shape.arrowHead.setAttribute("opacity", shapeOpacity);
+          const ghostTip = project(pad3(shape.to));
+          const ghostGeometry = arrowGeometry(origin, ghostTip, SIZE.vecHead, SIZE.vecHead * 0.45);
+          shape.ghost.setAttribute("d", appear > 0.01 && reveal >= 1 ? ghostGeometry.shaft + ghostGeometry.head : "");
+          shape.ghost.setAttribute("opacity", vis.ghost * appear * 0.5);
+          if (appear > 0.3) { sampleSegment(obstacleList, origin, tip); }
+          centroid = tip;
+        } else if (shape.kind === "fan") {
+          const shafts = []; const heads = [];
+          shape.fanVectors.forEach((vector, k) => {
+            const share = clamp(reveal * 1.5 - (k / shape.fanVectors.length) * 0.5, 0, 1);
+            if (share <= 0) { return; }
+            const tip = project(pad3(mv(M, vector.map((value) => value * share))));
+            const geometry = arrowGeometry(origin, tip, SIZE.fanHead, SIZE.fanHead * 0.45);
+            shafts.push(geometry.shaft); heads.push(geometry.head);
+          });
+          const opacity = appear * (0.35 + 0.65 * eigenState.dim) ;
+          shape.shafts.setAttribute("d", shafts.join("")); shape.heads.setAttribute("d", heads.join(""));
+          shape.shafts.setAttribute("opacity", opacity); shape.heads.setAttribute("opacity", opacity);
+        } else if (shape.kind === "cube" || shape.kind === "sphere") {
+          drawSolid(shape, M, appear, reveal, ghostBits);
+          const all = (shape.corners || shape.runs.flat()).map((point) => project(mv(M, point)));
+          centroid = [all.reduce((s, p) => s + p[0], 0) / all.length, all.reduce((s, p) => s + p[1], 0) / all.length];
+        }
+        if (shape.tag) { shape.centroid = centroid; }
+      }
+
+      // determinant: the unit square (cube) after the matrix, and its area (volume)
+      clearChildren(detLayer);
+      let detCentre = null;
+      if (vis.det > 0.01) {
+        detCentre = drawDeterminant(M, D, obstacleList);
+      }
+      detEl.parentElement.style.opacity = vis.det;
+
+      // eigenvectors: lit lines, the arrows that stay on them, their factors
+      const set = lastBefore(eigenSetList, now);
+      const eigenTags = [];
+      lastView.eigen = [];
+      eigenLines.forEach((parts, k) => {
+        const item = set.items[k];
+        const show = item ? eigenState.op : 0;
+        for (const element of [parts.glow, parts.line, parts.ghost, parts.shaft, parts.head, parts.ghostHead]) { element.setAttribute("opacity", 0); }
+        if (!item || show < 0.01) { return; }
+        const reach = reachAxis * 1.2 * clamp(eigenState.op * 1.2, 0, 1);
+        const lineD = lineThrough([item.v[0], item.v[1]], reach);
+        parts.glow.setAttribute("d", lineD); parts.glow.setAttribute("opacity", 0.22 * show);
+        parts.line.setAttribute("d", lineD); parts.line.setAttribute("opacity", 0.9 * show);
+        const share = item.follow ? followShare(item.follow) : 1;
+        const factor = item.start + (item.lambda - item.start) * share;
+        const tipWorld = item.v.map((value) => value * factor);
+        const tip = project(pad3(tipWorld));
+        const unitTip = project(pad3(item.v));
+        const geometry = arrowGeometry(origin, tip, SIZE.head * 0.95, SIZE.headWide * 0.95);
+        parts.shaft.setAttribute("d", geometry.shaft); parts.head.setAttribute("d", geometry.head);
+        parts.shaft.setAttribute("opacity", show); parts.head.setAttribute("opacity", show);
+        const ghostGeometry = arrowGeometry(origin, unitTip, SIZE.head * 0.8, SIZE.headWide * 0.8);
+        parts.ghost.setAttribute("d", ghostGeometry.shaft); parts.ghostHead.setAttribute("d", ghostGeometry.head);
+        parts.ghost.setAttribute("opacity", 0.55 * show); parts.ghostHead.setAttribute("opacity", 0.55 * show);
+        sampleSegment(obstacleList, origin, tip);
+        const live = factor;                                                      // the factor along the line, written at the arrow's tip
+        const slot = eigenTagList[k];
+        slot.name.setText(item.name); slot.factor.setText(`×${fmt(live)}`);
+        const direction = Math.atan2(-(tip[1] - origin[1]), tip[0] - origin[0]) * 180 / Math.PI;
+        eigenTags.push({slot, item, tip, unitTip, show, live, direction: Math.hypot(tip[0] - origin[0], tip[1] - origin[1]) < 2 ? Math.atan2(-(unitTip[1] - origin[1]), unitTip[0] - origin[0]) * 180 / Math.PI : direction});
+        lastView.eigen.push({name: item.name, lambda: item.lambda, factor, share, tip, origin, direction: item.v});
+      });
+      if (!is3) {
+        noteEl.textContent = set.note || noteEl.textContent;
+        noteEl.style.opacity = set.note ? eigenState.note : 0;
+        if (set.note) {
+          noteEl.style.left = `${(planeBox.left + planeBox.right) / 2 - noteEl.offsetWidth / 2}px`;
+          noteEl.style.top = `${planeBox.top + 18}px`;
+          takenList.push({left: planeBox.left, right: planeBox.right, top: planeBox.top, bottom: planeBox.top + noteEl.offsetHeight + 24});
+        }
+      }
+
+      // tags, most important first
+      const placeAll = () => {
+        for (const slot of eigenTagList) { slot.name.element.style.opacity = 0; slot.factor.element.style.opacity = 0; }
+        basisList.forEach((arrow) => {
+          const tip = arrow.tipScreen;
+          const direction = Math.atan2(-(tip[1] - origin[1]), tip[0] - origin[0]) * 180 / Math.PI;
+          const length = Math.hypot(tip[0] - origin[0], tip[1] - origin[1]);
+          const outward = length < 2 ? (arrow.axis === 0 ? -135 : arrow.axis === 1 ? 135 : 90) : direction;
+          putTag(arrow.tag, {anchor: tip, prefDeg: outward, gap: SIZE.head * 0.9, opacity: vis.basis * (isNameShown ? 1 : 0), colour: arrow.colour}, takenList, obstacleList);
+        });
+        for (const entry of eigenTags) {
+          putTag(entry.slot.factor, {anchor: entry.tip, prefDeg: entry.direction + (entry.item === set.items[0] ? 28 : -28), gap: SIZE.head * 0.9,
+                                     opacity: entry.show * eigenState.fac, colour: entry.item.colour}, takenList, obstacleList);
+        }
+        for (const entry of eigenTags) {
+          putTag(entry.slot.name, {anchor: entry.unitTip, prefDeg: entry.direction + 180 + (entry.item === set.items[0] ? 28 : -28), gap: SIZE.head * 0.7,
+                                   opacity: entry.show * 0.9, colour: entry.item.colour}, takenList, obstacleList);
+        }
+        for (const shape of shapeList) {
+          if (shape.tag && shape.centroid) {
+            putTag(shape.tag, {anchor: shape.centroid, centreFirst: shape.kind !== "vector", prefDeg: 60, opacity: shape.state.appear * clamp((shape.state.reveal - 0.9) * 10, 0, 1), colour: shape.colour}, takenList, obstacleList);
+          }
+        }
+        if (detCentre) {
+          detTag.setText(detCentre.text);
+          putTag(detTag, {anchor: detCentre.anchor, centreFirst: true, prefDeg: 90, opacity: vis.det, colour: accentColour}, takenList, obstacleList);
+        } else { detTag.element.style.opacity = 0; }
+        for (const letter of axisLetterList) {
+          const unit = [0, 0, 0]; unit[letter.axis] = range * 1.04;
+          putTag(letter.tag, {anchor: project(unit), prefDeg: 90, gap: 6, opacity: vis.faint * vis.numbers * 0.85, colour: mutedColour}, takenList, obstacleList);
+        }
+      };
+      placeAll();
+
+      // the matrix panel
+      const panelEvent = lastBefore(panelEventList, now);
+      const fade = clamp((now - panelEvent.time) / 0.35, 0, 1);
+      titleEl.textContent = panelEvent.title;
+      titleEl.style.opacity = vis.matrix * (panelEvent.title ? fade : 0);
+      stepBlock.block.style.display = panelEvent.showStep || usesStepBlock ? "flex" : "none";
+      stepBlock.block.style.visibility = panelEvent.showStep ? "visible" : "hidden";
+      stepBlock.block.style.opacity = vis.matrix * fade;
+      totalBlock.block.style.opacity = vis.matrix;
+      if (panelEvent.showStep) {
+        stepBlock.name.textContent = panelEvent.stepMatrix ? `${panelEvent.stepName} =` : "";
+        const stepM = panelEvent.stepMatrix;
+        stepBlock.cells.forEach((row, r) => row.forEach((cell, c) => { cell.textContent = stepM ? fmt(stepM[r][c]) : ""; }));
+      }
+      const totalLabel = panelEvent.totalName;
+      totalBlock.name.textContent = totalLabel ? `${totalLabel} =` : "";
+      totalBlock.name.style.display = totalLabel ? "block" : "none";
+      totalBlock.cells.forEach((row, r) => row.forEach((cell, c) => { cell.textContent = fmt(M[r][c]); }));
+      detEl.textContent = `det = ${fmt(D)}`;
+      const kindWord = is3 ? "volumes" : "areas";
+      detSub.textContent = Math.abs(D) < 1e-3 ? `squashed flat: ${kindWord} become 0`
+        : `${Math.abs(Math.abs(D) - 1) < 0.005 ? `${kindWord} stay the same` : Math.abs(D) > 1 ? `${kindWord} grow` : `${kindWord} shrink`}${D < 0 ? ", flipped" : ""}`;
+      detEl.style.opacity = 1; detSub.style.opacity = 1;
+      const eqEvent = lastBefore(eqEventList, now);
+      const eqFade = clamp((now - eqEvent.time) / 0.5, 0, 1);
+      eqLineList.forEach((line, k) => {
+        line.textContent = eqEvent.lines[k] || "";
+        line.style.opacity = eqEvent.lines[k] ? eqFade : 0;
+      });
+      camera.yaw = viewYaw; camera.elevation = viewElevation;
+    }
+
+    // the corner of a box farthest from the camera: the three edges that meet there lie behind the box
+    const farthestCorner = (image) => image.reduce((far, point, index) => (point[2] > image[far][2] ? index : far), 0);
+
+    function drawSolid(shape, M, appear, reveal, ghostBits) {
+      const opacity = appear;
+      if (shape.kind === "sphere") {
+        const parts = shape.runs.map((run) => pathOf(pointsAlong(run.map((point) => project(mv(M, point))), 1, false), false));
+        shape.outline.setAttribute("d", appear > 0.01 ? parts.join("") : "");
+        shape.outline.setAttribute("opacity", opacity * clamp(reveal * 2, 0, 1)); shape.outline.setAttribute("stroke-width", SIZE.shape * 0.4);
+        shape.ghost.setAttribute("d", appear > 0.01 ? shape.runs.map((run) => pathOf(run.map((point) => project(point)), false)).join("") : "");
+        shape.ghost.setAttribute("opacity", vis.ghost * appear * 0.2);
+        shape.ghost.setAttribute("stroke-width", SIZE.ghost * 0.6);
+        return;
+      }
+      const image = shape.corners.map((corner) => project(mv(M, corner)));
+      const original = shape.corners.map((corner) => project(corner));
+      const edgeShare = reveal * CUBE_EDGES.length;
+      const farCorner = farthestCorner(image);
+      const front = []; const back = [];
+      CUBE_EDGES.forEach(([a, b], k) => {
+        const part = clamp(edgeShare - k, 0, 1);
+        if (part <= 0) { return; }
+        (a === farCorner || b === farCorner ? back : front).push(`M${image[a][0].toFixed(1)} ${image[a][1].toFixed(1)}L${lerp(image[a], image[b], part)[0].toFixed(1)} ${lerp(image[a], image[b], part)[1].toFixed(1)}`);
+      });
+      shape.outline.setAttribute("d", appear > 0.01 ? front.join("") : ""); shape.outline.setAttribute("opacity", opacity);
+      shape.outlineBack.setAttribute("d", appear > 0.01 ? back.join("") : ""); shape.outlineBack.setAttribute("opacity", opacity * BACK_EDGE_OPACITY);
+      shape.ghost.setAttribute("d", appear > 0.01 ? CUBE_EDGES.map(([a, b]) => `M${original[a][0].toFixed(1)} ${original[a][1].toFixed(1)}L${original[b][0].toFixed(1)} ${original[b][1].toFixed(1)}`).join("") : "");
+      shape.ghost.setAttribute("opacity", vis.ghost * appear * 0.5);
+      const fillShare = clamp((reveal - 0.8) / 0.2, 0, 1) * appear;
+      if (fillShare > 0.01) {
+        const faces = CUBE_FACES.map((face) => ({face, depth: face.reduce((sum, index) => sum + image[index][2], 0) / 4})).sort((a, b) => b.depth - a.depth);
+        for (const {face} of faces) {
+          makeSvg(shape.fill, "path", {d: pathOf(face.map((index) => image[index]), true), fill: shape.colour, "fill-opacity": FILL_OPACITY * fillShare, stroke: "none"});
+        }
+      }
+    }
+
+    function drawDeterminant(M, D, obstacleList) {
+      const colour = D < -1e-6 ? dangerColour : accentColour;
+      const label = is3 ? `volume ${fmt(Math.abs(D))}` : `area ${fmt(Math.abs(D))}`;
+      if (!is3) {
+        const o = [0, 0]; const a = [M[0][0], M[1][0]]; const b = [M[0][1], M[1][1]]; const ab = [a[0] + b[0], a[1] + b[1]];
+        const screen = [o, a, ab, b].map((point) => project([point[0], point[1], 0]));
+        makeSvg(detLayer, "path", {d: pathOf(screen, true), fill: colour, "fill-opacity": 0.3 * vis.det, stroke: colour, "stroke-width": SIZE.hot, "stroke-opacity": 0.9 * vis.det, "stroke-linejoin": "round"});
+        makeSvg(detLayer, "path", {d: pathOf([[0, 0], [1, 0], [1, 1], [0, 1]].map((point) => project([point[0], point[1], 0])), true), fill: "none", stroke: colour,
+                                   "stroke-width": SIZE.ghost, "stroke-dasharray": "9 8", opacity: 0.55 * vis.det});
+        screen.forEach((point, k) => sampleSegment(obstacleList, point, screen[(k + 1) % 4]));
+        return {text: label, anchor: [screen.reduce((s, p) => s + p[0], 0) / 4, screen.reduce((s, p) => s + p[1], 0) / 4]};
+      }
+      const image = CUBE_CORNERS.map((corner) => project(mv(M, corner)));
+      const original = CUBE_CORNERS.map((corner) => project(corner));
+      const faces = CUBE_FACES.map((face) => ({face, depth: face.reduce((sum, index) => sum + image[index][2], 0) / 4})).sort((a, b) => b.depth - a.depth);
+      for (const {face} of faces) {
+        makeSvg(detLayer, "path", {d: pathOf(face.map((index) => image[index]), true), fill: colour, "fill-opacity": 0.2 * vis.det, stroke: "none"});
+      }
+      const farCorner = farthestCorner(image);
+      const edgePath = (list) => list.map(([a, b]) => `M${image[a][0].toFixed(1)} ${image[a][1].toFixed(1)}L${image[b][0].toFixed(1)} ${image[b][1].toFixed(1)}`).join("");
+      makeSvg(detLayer, "path", {d: edgePath(CUBE_EDGES.filter(([a, b]) => a !== farCorner && b !== farCorner)), fill: "none",
+                                 stroke: colour, "stroke-width": SIZE.hot, opacity: 0.9 * vis.det, "stroke-linecap": "round"});
+      makeSvg(detLayer, "path", {d: edgePath(CUBE_EDGES.filter(([a, b]) => a === farCorner || b === farCorner)), fill: "none",
+                                 stroke: colour, "stroke-width": SIZE.hot, opacity: 0.9 * vis.det * BACK_EDGE_OPACITY, "stroke-linecap": "round"});
+      makeSvg(detLayer, "path", {d: CUBE_EDGES.map(([a, b]) => `M${original[a][0].toFixed(1)} ${original[a][1].toFixed(1)}L${original[b][0].toFixed(1)} ${original[b][1].toFixed(1)}`).join(""), fill: "none",
+                                 stroke: colour, "stroke-width": SIZE.ghost * 0.8, "stroke-dasharray": "9 8", opacity: 0.3 * vis.det});
+      CUBE_EDGES.forEach(([a, b]) => sampleSegment(obstacleList, image[a], image[b]));
+      return {text: label, anchor: [image.reduce((s, p) => s + p[0], 0) / 8, image.reduce((s, p) => s + p[1], 0) / 8]};
+    }
+
+    kit.onSeek(drawScene);
+
+    // the faint box over the whole content area keeps the kit's tall fit from rescaling the picture as parts come and go
+    const extentBox = document.createElement("div");
+    Object.assign(extentBox.style, {position: "absolute", left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px`,
+                                    opacity: 0.02, pointerEvents: "none"});
+    stage.appendChild(extentBox);
+    window.TP = {
+      report: () => report,
+      state() {
+        const M = totalMatrix();
+        return {matrix: M, det: det(M), tips: lastView.tips, eigen: lastView.eigen, scale: unitPx, origin: project([0, 0, 0]),
+                probe: () => Array.from({length: 7}, (_, k) => ({x: project(pad3(mv(M, [k - 3, 0].concat(is3 ? [0] : [])))), y: project(pad3(mv(M, [0, k - 3].concat(is3 ? [0] : []))))}))};
+      },
+    };
+    drawScene(0);
+  });
+</script>
+</body>
+</html>

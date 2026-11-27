@@ -5,10 +5,6 @@ A language model writes only data (an outline, the narration and a description o
 make every pixel and every sound: local voices speak, Graphviz lays out the diagrams, Manim and a web renderer
 (Playwright with GSAP) animate them, and FFmpeg joins the scenes.
 
-> **Work in progress.** The code is moving into this repository step by step. Until it is here, this repository holds
-> the documentation and the contribution guide. The commands below use `mvs`, the command the packaged program will
-> have.
-
 ## Features
 
 - **Topic or document in, MP4 out.** Give a topic ("How Apache Kafka works") or a Markdown or text file, and get a
@@ -32,7 +28,7 @@ make every pixel and every sound: local voices speak, Graphviz lays out the diag
   direction, each scene, finish) before the next one is made.
 - **Many model hosts.** LM Studio, Ollama, llama.cpp, any OpenAI-style URL, OpenAI, Gemini, OpenRouter and Anthropic.
 - **No model of its own, if you prefer.** An agent such as Claude Code can answer every worker request through the
-  `vibe2video` skill (`.claude/skills/vibe2video/SKILL.md`) while the program still speaks, draws and joins.
+  agent skill in [`skill/media-vibe-studio/SKILL.md`](skill/media-vibe-studio/SKILL.md) while the program still speaks, draws and joins.
 - **A web studio.** A page for building a video scene by scene, with the scenes on the left, a live view in the
   middle and the scene's details on the right (`studio/`).
 
@@ -58,13 +54,16 @@ and presenter models are large (the standard setup of skill mode is 33.56 GB). C
 brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
 brew install --cask basictex                  # for the equation template
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -e .                    # installs the program and its `mvs` command into .venv
+source .venv/bin/activate
 mvs fetch-assets
 npm ci
 npx playwright install chromium
 ```
 
-Windows steps (winget and PowerShell, with no administrator needed for most tools) come with the installation guide.
+The Windows steps (winget and PowerShell, with no administrator needed for most tools) are in the
+[installation guide](site/pages/installation.md). To run it in a container with Podman or Docker, read
+[docs/container.md](docs/container.md).
 Then point the program at a model host (LM Studio on the same computer is the default) and check it:
 
 ```bash
@@ -94,8 +93,15 @@ mvs run --output output/coffee.mp4 --item <scene-name>         # redo one scene,
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md): the phases of a run and the main folders.
-- More guides follow as the code moves in: installation (macOS and Windows), making and fixing a video, step by
-  step, settings, request folders, making a video through an agent, technology choices, and limitations.
+- [Installation](site/pages/installation.md), on macOS and Windows.
+- [Making a video](site/pages/making-a-video.md) and [fixing a video](site/pages/fixing-a-video.md).
+- [Step by step](site/pages/step-by-step.md), [request folders](site/pages/request-folders.md) and
+  [settings](site/pages/settings.md).
+- [Making a video through an agent](site/pages/agent-skill.md).
+- [Templates](site/pages/templates.md), [technology](site/pages/technology.md) and
+  [limitations](site/pages/limitations.md).
+- [Running in a container](docs/container.md).
+- [Asset licences](NOTICE).
 
 ## Contributing
 

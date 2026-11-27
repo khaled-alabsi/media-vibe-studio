@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scatter</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* every size is multiplied by the scene's text size (`text_size`: Small, Normal, Large), which page_kit.js puts on #stage */
+  .axis-label { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
+  .tick { position: absolute; font-size: calc(22px * var(--text-scale, 1)); color: var(--text-muted); }
+  .note { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--accent); white-space: nowrap; }
+  .is-tall .axis-label, .is-tall .note { font-size: calc(46px * var(--text-scale, 1)); }
+  .is-tall .tick { font-size: calc(44px * var(--text-scale, 1)); }
+  /* the legend: one small dot in a group's colour and the group's name, right-aligned above the plot */
+  .legend { position: absolute; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 30px; }
+  .legend-entry { display: flex; align-items: center; gap: 10px; opacity: 0; }
+  .legend-dot { width: calc(16px * var(--text-scale, 1)); height: calc(16px * var(--text-scale, 1)); border-radius: 50%; flex: none; }
+  .legend-name { font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text); white-space: nowrap; }
+  .is-tall .legend-name { font-size: calc(38px * var(--text-scale, 1)); }
+  .is-tall .legend-dot { width: calc(22px * var(--text-scale, 1)); height: calc(22px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Points on two axes: how one quantity goes with another, a trend line through them, or how values spread.
+  // data: {x_label, y_label, x_range?: [min, max], y_range?: [min, max],
+  //        groups: [{id, label?, style?, points: [[x, y], ...]}],
+  //        trend?: {from: [x, y], to: [x, y]},                     a straight line drawn over the points
+  //        curve?: {mean, deviation, height},                      a bell curve over the x axis
+  //        show_legend?: true,                                     a dot and the name of each group that has a label, above the plot
+  //        text_size?: "small" | "normal" | "large",
+  //        look?: {dot_size?: 11, show_grid?: true, show_numbers?: true, line_width?: 6, line_style?: "solid" | "dashed",
+  //                trend_colour?, curve_colour?, fill_curve?: false}}   a group's `style` and the two colours are a look's name or #rrggbb
+  // events: show      targets: group ids (none: every group); their dots pop in left to right
+  //         trend     the trend line is drawn          curve: the bell curve is drawn
+  //         highlight targets: [group id]; the other groups fade back
+  //         note      targets: [x, y, text]; a note with a ring appears at that point
+  //         every event may carry `seconds` (how long it takes) and, for show, `step` (the gap between its dots)
+  // The plot's box comes from the frame (the numbers are a 1920 x 1080 frame's, kept as shares of its width): room left
+  // for the y ticks and the axis name, a margin right, the y axis name 48 px under the content region's top, the x ticks
+  // and the x axis name 105 px above its bottom. A tall frame's plot is no taller than 1.25 times its width and the
+  // whole block (plot, names, ticks) stands in the middle of the content region.
+  const LEFT_SHARE = 300 / 1920;
+  const RIGHT_SHARE = 220 / 1920;
+  const ABOVE_PLOT_PX = 48;
+  const BELOW_PLOT_PX = 105;
+  const MAX_PLOT_ASPECT = 1.55;           // the plot's height over its width, at most; at 1.25 a tall chart filled 56% of the screen's height
+  const EDGE_PX = 40;                     // a note stays this far inside the frame's side edges
+  const TALL_AXIS_WIDTH_PX = 5;
+  const TALL_ABOVE_PLOT_PX = 80;         // tall: room for the 46 px y axis name over the plot
+  const TALL_BELOW_PLOT_PX = 140;         // and for the 44 px x ticks and the x axis name under it
+  const TALL_TICK_ROOM_PX = 110;          // tall: room left of the plot for the y ticks
+  const TALL_RIGHT_ROOM_PX = 30;
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const frame = kit.frame();
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const dotSize = look.dot_size ?? 11;
+    const lineWidth = look.line_width ?? 6;
+    const probe = document.createElement("div");
+    probe.className = "d2v-content";                 // the kit's content region, measured so no margin is repeated
+    probe.style.visibility = "hidden";
+    document.getElementById("stage").appendChild(probe);
+    const contentBox = probe.getBoundingClientRect();
+    probe.remove();
+    // tall: the plot stands in the free part above the presenter, with larger words: laid out down to the captions it
+    // was shrunk and its names and ticks fell to 24 and 22 px
+    const isTall = kit.contentArea().isTall;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = isTall ? {...free, width: free.right - free.left, height: free.bottom - free.top} : contentBox;
+    if (isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+    const abovePlot = isTall ? TALL_ABOVE_PLOT_PX : ABOVE_PLOT_PX;
+    const belowPlot = isTall ? TALL_BELOW_PLOT_PX : BELOW_PLOT_PX;
+    const plotLeft = isTall ? area.left + TALL_TICK_ROOM_PX : Math.round(frame.width * LEFT_SHARE);
+    const plotRight = isTall ? area.right - TALL_RIGHT_ROOM_PX : frame.width - Math.round(frame.width * RIGHT_SHARE);
+    const plotHeight = Math.min(area.height - abovePlot - belowPlot, (plotRight - plotLeft) * MAX_PLOT_ASPECT);
+    const plotTop = area.top + (area.height - plotHeight - abovePlot - belowPlot) / 2 + abovePlot;
+    const PLOT = {left: plotLeft, right: plotRight, top: plotTop, bottom: plotTop + plotHeight};
+    const allPoints = data.groups.flatMap((group) => group.points);
+    const xRange = data.x_range || d3.extent(allPoints, (point) => point[0]);
+    const yRange = data.y_range || [0, d3.max(allPoints, (point) => point[1])];
+    const x = d3.scaleLinear().domain(xRange).nice().range([PLOT.left, PLOT.right]);
+    const y = d3.scaleLinear().domain(yRange).nice().range([PLOT.bottom, PLOT.top]);
+    const stage = document.getElementById("stage");
+    const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
+      .style("position", "absolute").style("left", 0).style("top", 0);
+    const edge = css.getPropertyValue("--edge").trim();
+    const muted = css.getPropertyValue("--group-stroke").trim();
+    const accent = css.getPropertyValue("--accent").trim();
+
+    // 1. Axes with a few ticks, faint grid lines, and the axis names.
+    const axes = svg.append("g").attr("opacity", 0);
+    axes.append("line").attr("x1", PLOT.left).attr("x2", PLOT.right).attr("y1", PLOT.bottom).attr("y2", PLOT.bottom)
+      .attr("stroke", edge).attr("stroke-width", isTall ? TALL_AXIS_WIDTH_PX : 3);
+    // tall: 5 px, as a 3 px axis is too thin to count as part of the picture and a tall plot with empty rows in its
+    // middle split into two pictures
+    axes.append("line").attr("x1", PLOT.left).attr("x2", PLOT.left).attr("y1", PLOT.top).attr("y2", PLOT.bottom)
+      .attr("stroke", edge).attr("stroke-width", isTall ? TALL_AXIS_WIDTH_PX : 3);
+    const tickElements = [];
+    const isGridShown = look.show_grid !== false;
+    const areNumbersShown = look.show_numbers !== false;
+    for (const value of y.ticks(5)) {
+      if (isGridShown) {
+        axes.append("line").attr("x1", PLOT.left).attr("x2", PLOT.right).attr("y1", y(value)).attr("y2", y(value))
+          .attr("stroke", muted).attr("stroke-width", 1).attr("opacity", 0.35);
+      }
+      if (!areNumbersShown) {
+        continue;
+      }
+      const tick = document.createElement("div");
+      tick.className = "tick";
+      tick.textContent = String(value);
+      tick.style.cssText += `right:${frame.width - PLOT.left + 16}px;top:${y(value) - (isTall ? 27 : 14) * textScale}px;`;
+      tickElements.push(tick);
+    }
+    for (const value of x.ticks(6)) {
+      if (!areNumbersShown) {
+        break;
+      }
+      const tick = document.createElement("div");
+      tick.className = "tick";
+      tick.textContent = String(value);
+      const tickWidth = (isTall ? 80 : 40) * textScale;
+      tick.style.cssText += `left:${x(value) - tickWidth / 2}px;top:${PLOT.bottom + 12}px;width:${tickWidth}px;` +
+        "text-align:center;";
+      tickElements.push(tick);
+    }
+    const xLabel = document.createElement("div");
+    xLabel.className = "axis-label";
+    xLabel.textContent = data.x_label;
+    xLabel.style.cssText += `left:${PLOT.left}px;width:${PLOT.right - PLOT.left}px;text-align:center;` +
+      `top:${PLOT.bottom + (isTall ? 76 : 52)}px;`;
+    const yLabel = document.createElement("div");
+    yLabel.className = "axis-label";
+    yLabel.textContent = data.y_label;
+    yLabel.style.cssText += `left:${PLOT.left - 40}px;top:${PLOT.top - (isTall ? 76 : 56)}px;`;
+    stage.append(...tickElements, xLabel, yLabel);
+    kit.registerText("x-label", xLabel);
+    kit.registerText("y-label", yLabel);
+    masterTimeline.to(axes.node(), {opacity: 1, duration: 0.5}, 0.2);
+    masterTimeline.fromTo([...tickElements, xLabel, yLabel], {opacity: 0}, {opacity: 1, duration: 0.5}, 0.3);
+
+    // 2. One circle per point, hidden until its group is shown.
+    const groups = new Map();
+    data.groups.forEach((group, index) => {
+      const styleName = group.style || ["primary", "secondary", "success", "warning"][index % 4];
+      const colour = kit.resolveColour(styleName, css.getPropertyValue("--stroke-primary").trim());
+      const sortedPoints = [...group.points].sort((first, second) => first[0] - second[0]);
+      const dots = sortedPoints.map((point) => svg.append("circle").attr("cx", x(point[0])).attr("cy", y(point[1]))
+        .attr("r", dotSize).attr("fill", colour).attr("opacity", 0).node());
+      groups.set(group.id, {dots, colour, legendEntry: null});
+    });
+
+    // 2b. The legend: a dot in each named group's colour and the group's name, above the plot at the right, each entry
+    // coming in with its group's `show`. Nothing is drawn when no group has a name or `show_legend` is false.
+    const namedGroups = data.show_legend === false ? [] : data.groups.filter((group) => group.label);
+    if (namedGroups.length > 0) {
+      const legend = document.createElement("div");
+      legend.className = "legend";
+      const legendLeftPx = isTall ? area.left + 360 : frame.width * LEFT_SHARE + 480;     // clear of the vertical axis name
+      legend.style.cssText += `right:${frame.width - PLOT.right}px;bottom:${frame.height - (PLOT.top - (isTall ? 14 : 10))}px;` +
+        `max-width:${PLOT.right - legendLeftPx}px;`;
+      for (const group of namedGroups) {
+        const entry = document.createElement("div");
+        entry.className = "legend-entry";
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.background = groups.get(group.id).colour;
+        const name = document.createElement("span");
+        name.className = "legend-name";
+        name.textContent = group.label;
+        entry.append(dot, name);
+        legend.appendChild(entry);
+        kit.registerText(`legend:${group.id}`, name);
+        groups.get(group.id).legendEntry = entry;
+      }
+      stage.appendChild(legend);
+    }
+    const trendColour = kit.resolveColour(look.trend_colour, accent);
+    const curveColour = kit.resolveColour(look.curve_colour, accent);
+    let trendLine = null;
+    if (data.trend) {
+      trendLine = svg.append("line").attr("x1", x(data.trend.from[0])).attr("y1", y(data.trend.from[1]))
+        .attr("x2", x(data.trend.to[0])).attr("y2", y(data.trend.to[1])).attr("stroke", trendColour)
+        .attr("stroke-width", lineWidth).attr("stroke-linecap", "round").node();
+      const length = Math.hypot(x(data.trend.to[0]) - x(data.trend.from[0]), y(data.trend.to[1]) - y(data.trend.from[1]));
+      gsap.set(trendLine, {strokeDasharray: length, strokeDashoffset: length});
+    }
+    let curvePath = null;
+    let curveFill = null;
+    if (data.curve) {
+      const curvePoints = d3.range(x.domain()[0], x.domain()[1], (x.domain()[1] - x.domain()[0]) / 200).map((value) => {
+        const z = (value - data.curve.mean) / data.curve.deviation;
+        return [x(value), y(data.curve.height * Math.exp(-0.5 * z * z))];
+      });
+      if (look.fill_curve === true) {            // a faint fill between the bell and the horizontal axis, coming in as the bell is drawn
+        const first = curvePoints[0];
+        const last = curvePoints[curvePoints.length - 1];
+        curveFill = svg.append("path").attr("d", `${d3.line()(curvePoints)} L ${last[0]} ${PLOT.bottom} L ${first[0]} ${PLOT.bottom} Z`)
+          .attr("fill", curveColour).attr("fill-opacity", 0.18).attr("stroke", "none").attr("opacity", 0).node();
+      }
+      curvePath = svg.append("path").attr("d", d3.line()(curvePoints)).attr("fill", "none").attr("stroke", curveColour)
+        .attr("stroke-width", lineWidth).node();
+      const length = curvePath.getTotalLength();
+      gsap.set(curvePath, {strokeDasharray: length, strokeDashoffset: length});
+    }
+    const dashedPattern = `${lineWidth * 3} ${lineWidth * 2}`;           // a dashed line is drawn whole, then shows its gaps
+
+    const findGroup = (groupId) => {
+      const found = groups.get(groupId);
+      if (!found) {
+        throw new Error(`event names group ${groupId}, which the plot does not have`);
+      }
+      return found;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      if (event.action === "show") {
+        const targets = event.targets && event.targets.length > 0 ? event.targets : [...groups.keys()];
+        const dotList = targets.flatMap((groupId) => findGroup(groupId).dots);
+        masterTimeline.fromTo(dotList, {opacity: 0, attr: {r: 0}}, {opacity: 0.9, attr: {r: dotSize},
+          duration: kit.readEventSeconds(event, 0.3),
+          stagger: kit.readEventStep(event, Math.min(0.05, span * 0.6 / Math.max(dotList.length, 1))), ease: "back.out(2)"}, start);
+        for (const groupId of targets) {
+          const legendEntry = findGroup(groupId).legendEntry;
+          if (legendEntry) {
+            masterTimeline.to(legendEntry, {opacity: 1, duration: 0.3}, start);
+          }
+        }
+      } else if (event.action === "trend" || event.action === "curve") {
+        const line = event.action === "trend" ? trendLine : curvePath;
+        if (!line) {
+          throw new Error(`a ${event.action} event needs data.${event.action}`);
+        }
+        const drawSeconds = kit.readEventSeconds(event, Math.min(1.5, span * 0.7));
+        masterTimeline.to(line, {strokeDashoffset: 0, duration: drawSeconds, ease: "power1.inOut"}, start);
+        if ((look.line_style ?? "solid") === "dashed") {
+          masterTimeline.set(line, {strokeDasharray: dashedPattern}, start + drawSeconds);
+        }
+        if (event.action === "curve" && curveFill) {
+          masterTimeline.to(curveFill, {opacity: 1, duration: 0.4}, start + drawSeconds);
+        }
+      } else if (event.action === "highlight") {
+        const chosen = findGroup(event.targets[0]);
+        for (const found of groups.values()) {
+          masterTimeline.to(found.dots, {opacity: found === chosen ? 1 : 0.15, duration: kit.readEventSeconds(event, 0.4)}, start);
+        }
+      } else if (event.action === "note") {
+        const [noteX, noteY, text] = event.targets;
+        const ring = svg.append("circle").attr("cx", x(noteX)).attr("cy", y(noteY)).attr("r", 30).attr("fill", "none")
+          .attr("stroke", accent).attr("stroke-width", 4).attr("opacity", 0).node();
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = text;
+        stage.appendChild(note);
+        // the note stands left of a point in the right half of the frame, right of it otherwise, and never leaves the frame
+        const isRightHalf = x(noteX) > frame.width / 2;
+        const wantedLeft = isRightHalf ? x(noteX) - 10 - note.offsetWidth : x(noteX) + 10;
+        note.style.left = `${Math.max(EDGE_PX, Math.min(wantedLeft, frame.width - EDGE_PX - note.offsetWidth))}px`;
+        note.style.top = `${Math.max(area.top, y(noteY) - 74)}px`;
+        kit.registerText(`note:${text}`, note);
+        gsap.set(note, {opacity: 0});
+        const noteSeconds = kit.readEventSeconds(event, 0.5);
+        masterTimeline.fromTo(ring, {opacity: 0, attr: {r: 70}}, {opacity: 1, attr: {r: 30}, duration: noteSeconds}, start);
+        masterTimeline.to(note, {opacity: 1, duration: noteSeconds * 0.8}, start + noteSeconds * 0.6);
+      } else {
+        throw new Error(`the plot has no action ${event.action}; it knows show, trend, curve, highlight and note`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

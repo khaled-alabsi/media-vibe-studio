@@ -1,0 +1,27 @@
+{
+  "source": "two CC0 photographs of school chalkboards from Wikimedia Commons, looked at whole. `chalkboard-surface.jpg` is the inside of the empty board of the first photo (the frame, the wall and the lower right eraser smudge area noted below), graded (contrast 1.12, colour 1.25, brightness 0.9). `patches/smudge-N.jpg` are six real pieces of the erased-chalk haze of the second photo, each the photo's brightness over the board's own dark green kept as a grey picture (white where chalk dust lies), laid over the surface with the screen blend at low opacity. Everything on a board is a real photo: nothing is drawn. The `chalkboard` web template builds one board per video from a seed (the run's name): a crop window of the surface, mirrored or not, and 0 to 3 patches at random places and sizes, so every scene of one video shows the same board and another video another one.",
+  "surface": {
+    "file": "chalkboard-surface.jpg",
+    "size": "2936 x 1952",
+    "crop_of_photo": "x 600-4270, y 300-2740 of 4928 x 3264, scaled to 0.8",
+    "keep_out": "x 2040-2936, y 1160-1952 of this picture: the photo's own large eraser smudge, which a crop window never covers",
+    "title": "BlankChalkboard.JPG",
+    "author": "Wikimedia Commons contributor (public-domain dedication)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:BlankChalkboard.JPG",
+    "changes": "cropped, scaled, graded",
+    "credit": null
+  },
+  "patches": {
+    "files": ["patches/smudge-1.jpg", "patches/smudge-2.jpg", "patches/smudge-3.jpg", "patches/smudge-4.jpg", "patches/smudge-5.jpg", "patches/smudge-6.jpg"],
+    "size": "704 x 512 each, windows of 1100 x 800 of the second photo's board",
+    "title": "BlankChalkboard4.jpg",
+    "author": "Wikimedia Commons contributor (public-domain dedication)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:BlankChalkboard4.jpg",
+    "changes": "cropped to six windows of the board's inside, turned to a grey picture of where the chalk dust lies (the board's own colour taken out), scaled",
+    "credit": null
+  }
+}

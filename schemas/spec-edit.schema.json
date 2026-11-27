@@ -1,0 +1,511 @@
+{
+  "$defs": {
+    "SpecEdit": {
+      "description": "One change. Only the fields its operation uses are filled.",
+      "properties": {
+        "op": {
+          "enum": [
+            "replace_beat",
+            "replace_source_line",
+            "insert_source_line",
+            "delete_source_line",
+            "set_field"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "beat": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "replace_beat: the beat whose events are replaced",
+          "title": "Beat"
+        },
+        "events": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SpecEvent"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "replace_beat: that beat's new events, all of them",
+          "title": "Events"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "a source-line edit: the line's number in the spec as sent, from 1; insert_source_line inserts after it (0: before line 1)",
+          "title": "Line"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "replace_source_line, insert_source_line: the line's new text",
+          "title": "Text"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "enum": [
+                "header",
+                "node_styles",
+                "title_card",
+                "bullets",
+                "log",
+                "equation",
+                "plot",
+                "picture",
+                "big_number",
+                "comparison",
+                "table",
+                "code",
+                "headlines",
+                "bar_chart",
+                "milestones",
+                "custom_code",
+                "web_data"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "set_field: the spec field to set",
+          "title": "Field"
+        },
+        "field_content": {
+          "default": null,
+          "description": "set_field: the field's whole new content, as the catalogue shows it",
+          "title": "Field Content"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "SpecEdit",
+      "type": "object"
+    },
+    "SpecEvent": {
+      "description": "One thing that happens on screen. Only the fields its action uses are filled.",
+      "properties": {
+        "action": {
+          "enum": [
+            "show",
+            "hide",
+            "highlight",
+            "cross_out",
+            "focus",
+            "reset_view",
+            "caption",
+            "connect",
+            "send",
+            "append",
+            "move_pointer",
+            "read",
+            "write",
+            "transform",
+            "box",
+            "plot",
+            "trace",
+            "set_value",
+            "say",
+            "mark",
+            "flag",
+            "add",
+            "advance",
+            "alert",
+            "arc",
+            "area",
+            "arrow",
+            "author",
+            "branch",
+            "camera",
+            "clear",
+            "click",
+            "compare",
+            "conflict",
+            "count",
+            "curve",
+            "delay",
+            "dequeue",
+            "determinant",
+            "done",
+            "down",
+            "draw",
+            "eigen",
+            "eigenvalues",
+            "enqueue",
+            "enter",
+            "equation",
+            "erase",
+            "example",
+            "explore",
+            "fact",
+            "fast_forward",
+            "fill",
+            "flip",
+            "flow",
+            "formula",
+            "free",
+            "frontier",
+            "get",
+            "go",
+            "grow",
+            "head",
+            "hide_grid",
+            "hologram",
+            "hologram_move",
+            "hologram_off",
+            "insert",
+            "jump",
+            "label",
+            "light",
+            "matrix",
+            "maxima",
+            "meaning",
+            "measure",
+            "minima",
+            "move",
+            "nod",
+            "note",
+            "nucleus",
+            "orbit",
+            "place",
+            "play",
+            "point",
+            "pop",
+            "pour",
+            "progress",
+            "project",
+            "push",
+            "put",
+            "recover",
+            "release",
+            "remove",
+            "reply",
+            "resize",
+            "reveal",
+            "roots",
+            "rotate",
+            "route",
+            "run",
+            "set",
+            "shade",
+            "shear",
+            "shift",
+            "show_grid",
+            "slide",
+            "spin",
+            "split",
+            "squeeze",
+            "stamp",
+            "start",
+            "stretch",
+            "swap",
+            "sweep",
+            "take",
+            "take_out",
+            "tangent",
+            "think",
+            "today",
+            "transition",
+            "trend",
+            "turn",
+            "type",
+            "undo",
+            "unhighlight",
+            "up",
+            "visit",
+            "walk",
+            "wave",
+            "zoom"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "targets": {
+          "description": "ids the action applies to; a web template's action may take numbers or null, as its catalogue entry says",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/append: where a token starts",
+          "title": "From"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/read: where a token ends",
+          "title": "To"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/append/move_pointer: text on the token or cell; set_value: the value shown on the box's corner",
+          "title": "Label"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "caption: the words, at most 60 characters; say: the words in the speech bubble, at most 40 characters",
+          "title": "Text"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "append/read: the row id",
+          "title": "Row"
+        },
+        "index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "move_pointer/read: the cell index, from 0",
+          "title": "Index"
+        },
+        "pointer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "move_pointer: the pointer id",
+          "title": "Pointer"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send in a sequence diagram: the message id m1, m2...",
+          "title": "Message"
+        },
+        "function": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: the function id",
+          "title": "Function"
+        },
+        "x_from": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: start x",
+          "title": "X From"
+        },
+        "x_to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: end x",
+          "title": "X To"
+        },
+        "seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "how long the animation takes; the beat's time decides",
+          "title": "Seconds"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "a web tool's action that brings parts in one by one (dots, items, circles): the gap in seconds between one part and the next; left out, the tool's own gap",
+          "title": "Step"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "optional: when the event starts, as a share of its beat's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the beat's events are spread evenly in their order",
+          "title": "At"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalkboard `mark`: the number of the beat at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
+          "title": "Until"
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "enum": [
+                "underline",
+                "circle"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalkboard `point`: how the laser's dot marks its target: `underline` sweeps it to and fro along a line under the target, `circle` takes it all the way round the target; left out, the board underlines a line of text and circles anything else, and the dot never rests on the target",
+          "title": "Trace"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "SpecEvent",
+      "type": "object"
+    }
+  },
+  "description": "The enhancer's whole answer: the edits that fix every finding, applied in order to the spec as it was sent.",
+  "properties": {
+    "edits": {
+      "items": {
+        "$ref": "#/$defs/SpecEdit"
+      },
+      "title": "Edits",
+      "type": "array"
+    }
+  },
+  "required": [
+    "edits"
+  ],
+  "title": "SpecEditRecord",
+  "type": "object"
+}

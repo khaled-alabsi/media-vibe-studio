@@ -1,0 +1,94 @@
+{
+ "scene": "cube-3d",
+ "title": "The same in 3D: a cube and its volume",
+ "beats": [
+  3,
+  3.6,
+  3.6,
+  3.6,
+  3.6,
+  3.8,
+  3.6
+ ],
+ "data": {
+  "dimension": "3d",
+  "range": 2.6,
+  "camera": {
+   "yaw": -40,
+   "elevation": 28,
+   "speed": 7
+  },
+  "shapes": [
+   {
+    "id": "cube",
+    "kind": "cube",
+    "colour": "secondary"
+   },
+   {
+    "id": "ball",
+    "kind": "sphere",
+    "radius": 0.5,
+    "at": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "colour": "warning"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "cube",
+    "ball"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "stretch",
+   "targets": [
+    "x",
+    2
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "determinant"
+  },
+  {
+   "beat": 4,
+   "action": "squeeze",
+   "targets": [
+    "z",
+    0.5
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "shear",
+   "targets": [
+    "xy",
+    1
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "rotate",
+   "targets": [
+    "z",
+    40
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "camera",
+   "targets": [
+    10,
+    55
+   ]
+  }
+ ]
+}

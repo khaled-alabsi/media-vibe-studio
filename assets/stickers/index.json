@@ -1,0 +1,3576 @@
+{
+ "source": "https://googlefonts.github.io/noto-emoji-animation/",
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+ "credit": "Animated Noto Emoji by Google, CC BY 4.0",
+ "formats": {
+  "lottie": "Lottie JSON, seekable with lottie-web goToAndStop(frame, true)",
+  "webp": "animated WebP, 512 x 512 px, for previews"
+ },
+ "count": 167,
+ "stickers": [
+  {
+   "name": "100",
+   "lottie": "100.json",
+   "webp": "100.webp",
+   "emoji_name": "100",
+   "glyph": "💯",
+   "unicode": "1f4af",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "100",
+    "hundred",
+    "one",
+    "one hundred",
+    "points"
+   ],
+   "frames": 135,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "alarm-clock",
+   "lottie": "alarm-clock.json",
+   "webp": "alarm-clock.webp",
+   "emoji_name": "alarm clock",
+   "glyph": "⏰",
+   "unicode": "23f0",
+   "category": "Objects",
+   "keywords": [
+    "alarm",
+    "alarm clock",
+    "clock"
+   ],
+   "frames": 34,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "alien-monster",
+   "lottie": "alien-monster.json",
+   "webp": "alien-monster.webp",
+   "emoji_name": "alien monster",
+   "glyph": "👾",
+   "unicode": "1f47e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "alien",
+    "alien monster",
+    "monster"
+   ],
+   "frames": 64,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "anger-bubble",
+   "lottie": "anger-bubble.json",
+   "webp": "anger-bubble.webp",
+   "emoji_name": "anger bubble",
+   "glyph": "🗯️",
+   "unicode": "1f5ef_fe0f",
+   "category": "Symbols",
+   "keywords": [
+    "anger",
+    "anger bubble",
+    "bubble"
+   ],
+   "frames": 130,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "angry",
+   "lottie": "angry.json",
+   "webp": "angry.webp",
+   "emoji_name": "angry",
+   "glyph": "😠",
+   "unicode": "1f620",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "angry"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "anguished",
+   "lottie": "anguished.json",
+   "webp": "anguished.webp",
+   "emoji_name": "anguished",
+   "glyph": "😧",
+   "unicode": "1f627",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "anguished"
+   ],
+   "frames": 142,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "anxious-with-sweat",
+   "lottie": "anxious-with-sweat.json",
+   "webp": "anxious-with-sweat.webp",
+   "emoji_name": "anxious with sweat",
+   "glyph": "😰",
+   "unicode": "1f630",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "anxious",
+    "anxious with sweat",
+    "sweat",
+    "with"
+   ],
+   "frames": 168,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "astonished",
+   "lottie": "astonished.json",
+   "webp": "astonished.webp",
+   "emoji_name": "astonished",
+   "glyph": "😲",
+   "unicode": "1f632",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "astonished"
+   ],
+   "frames": 154,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "birthday-cake",
+   "lottie": "birthday-cake.json",
+   "webp": "birthday-cake.webp",
+   "emoji_name": "birthday cake",
+   "glyph": "🎂",
+   "unicode": "1f382",
+   "category": "Activities and events",
+   "keywords": [
+    "birthday",
+    "birthday cake",
+    "cake"
+   ],
+   "frames": 158,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "blush",
+   "lottie": "blush.json",
+   "webp": "blush.webp",
+   "emoji_name": "blush",
+   "glyph": "😊",
+   "unicode": "1f60a",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "blush"
+   ],
+   "frames": 159,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "bomb",
+   "lottie": "bomb.json",
+   "webp": "bomb.webp",
+   "emoji_name": "bomb",
+   "glyph": "💣",
+   "unicode": "1f4a3",
+   "category": "Objects",
+   "keywords": [
+    "bomb"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "bottle-with-popping-cork",
+   "lottie": "bottle-with-popping-cork.json",
+   "webp": "bottle-with-popping-cork.webp",
+   "emoji_name": "bottle with popping cork",
+   "glyph": "🍾",
+   "unicode": "1f37e",
+   "category": "Food and drink",
+   "keywords": [
+    "bottle",
+    "bottle with popping cork",
+    "cork",
+    "popping",
+    "with"
+   ],
+   "frames": 150,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "brain",
+   "lottie": "brain.json",
+   "webp": "brain.webp",
+   "emoji_name": "brain",
+   "glyph": "🧠",
+   "unicode": "1f9e0",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "brain"
+   ],
+   "frames": 102,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "broken-heart",
+   "lottie": "broken-heart.json",
+   "webp": "broken-heart.webp",
+   "emoji_name": "broken heart",
+   "glyph": "💔",
+   "unicode": "1f494",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "broken",
+    "broken heart",
+    "heart"
+   ],
+   "frames": 198,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "chart-decreasing",
+   "lottie": "chart-decreasing.json",
+   "webp": "chart-decreasing.webp",
+   "emoji_name": "chart decreasing",
+   "glyph": "📉",
+   "unicode": "1f4c9",
+   "category": "Objects",
+   "keywords": [
+    "chart",
+    "chart decreasing",
+    "decreasing"
+   ],
+   "frames": 102,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "chart-increasing",
+   "lottie": "chart-increasing.json",
+   "webp": "chart-increasing.webp",
+   "emoji_name": "chart increasing",
+   "glyph": "📈",
+   "unicode": "1f4c8",
+   "category": "Objects",
+   "keywords": [
+    "chart",
+    "chart increasing",
+    "increasing"
+   ],
+   "frames": 102,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "check-mark",
+   "lottie": "check-mark.json",
+   "webp": "check-mark.webp",
+   "emoji_name": "check mark",
+   "glyph": "✅",
+   "unicode": "2705",
+   "category": "Symbols",
+   "keywords": [
+    "check",
+    "check mark",
+    "check mark green",
+    "green",
+    "mark"
+   ],
+   "frames": 100,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "chequered-flag",
+   "lottie": "chequered-flag.json",
+   "webp": "chequered-flag.webp",
+   "emoji_name": "chequered flag",
+   "glyph": "🏁",
+   "unicode": "1f3c1",
+   "category": "Flags",
+   "keywords": [
+    "chequered",
+    "chequered flag",
+    "flag"
+   ],
+   "frames": 240,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "clap",
+   "lottie": "clap.json",
+   "webp": "clap.webp",
+   "emoji_name": "clap",
+   "glyph": "👏",
+   "unicode": "1f44f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "clap"
+   ],
+   "frames": 44,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "clinking-glasses",
+   "lottie": "clinking-glasses.json",
+   "webp": "clinking-glasses.webp",
+   "emoji_name": "clinking glasses",
+   "glyph": "🥂",
+   "unicode": "1f942",
+   "category": "Food and drink",
+   "keywords": [
+    "clinking",
+    "clinking glasses",
+    "glasses"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cloud-with-lightning",
+   "lottie": "cloud-with-lightning.json",
+   "webp": "cloud-with-lightning.webp",
+   "emoji_name": "cloud with lightning",
+   "glyph": "🌩️",
+   "unicode": "1f329_fe0f",
+   "category": "Animals and nature",
+   "keywords": [
+    "cloud",
+    "cloud with lightning",
+    "lightning",
+    "with"
+   ],
+   "frames": 84,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "clown",
+   "lottie": "clown.json",
+   "webp": "clown.webp",
+   "emoji_name": "clown",
+   "glyph": "🤡",
+   "unicode": "1f921",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "clown"
+   ],
+   "frames": 138,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "coin",
+   "lottie": "coin.json",
+   "webp": "coin.webp",
+   "emoji_name": "coin",
+   "glyph": "🪙",
+   "unicode": "1fa99",
+   "category": "Objects",
+   "keywords": [
+    "coin"
+   ],
+   "frames": 189,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cold-face",
+   "lottie": "cold-face.json",
+   "webp": "cold-face.webp",
+   "emoji_name": "cold face",
+   "glyph": "🥶",
+   "unicode": "1f976",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cold",
+    "cold face",
+    "face"
+   ],
+   "frames": 122,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "collision",
+   "lottie": "collision.json",
+   "webp": "collision.webp",
+   "emoji_name": "collision",
+   "glyph": "💥",
+   "unicode": "1f4a5",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "collision"
+   ],
+   "frames": 76,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "confetti-ball",
+   "lottie": "confetti-ball.json",
+   "webp": "confetti-ball.webp",
+   "emoji_name": "confetti ball",
+   "glyph": "🎊",
+   "unicode": "1f38a",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "ball",
+    "confetti",
+    "confetti ball"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "construction",
+   "lottie": "construction.json",
+   "webp": "construction.webp",
+   "emoji_name": "construction",
+   "glyph": "🚧",
+   "unicode": "1f6a7",
+   "category": "Travel and places",
+   "keywords": [
+    "construction"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cowboy",
+   "lottie": "cowboy.json",
+   "webp": "cowboy.webp",
+   "emoji_name": "cowboy",
+   "glyph": "🤠",
+   "unicode": "1f920",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cowboy"
+   ],
+   "frames": 97,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cross-mark",
+   "lottie": "cross-mark.json",
+   "webp": "cross-mark.webp",
+   "emoji_name": "cross mark",
+   "glyph": "❌",
+   "unicode": "274c",
+   "category": "Symbols",
+   "keywords": [
+    "cross",
+    "cross mark",
+    "mark",
+    "x"
+   ],
+   "frames": 118,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "crossed-fingers",
+   "lottie": "crossed-fingers.json",
+   "webp": "crossed-fingers.webp",
+   "emoji_name": "crossed fingers",
+   "glyph": "🤞",
+   "unicode": "1f91e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "crossed",
+    "crossed fingers",
+    "fingers"
+   ],
+   "frames": 112,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cry",
+   "lottie": "cry.json",
+   "webp": "cry.webp",
+   "emoji_name": "cry",
+   "glyph": "😢",
+   "unicode": "1f622",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cry"
+   ],
+   "frames": 110,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "crystal-ball",
+   "lottie": "crystal-ball.json",
+   "webp": "crystal-ball.webp",
+   "emoji_name": "crystal ball",
+   "glyph": "🔮",
+   "unicode": "1f52e",
+   "category": "Objects",
+   "keywords": [
+    "ball",
+    "crystal",
+    "crystal ball"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "cursing",
+   "lottie": "cursing.json",
+   "webp": "cursing.webp",
+   "emoji_name": "cursing",
+   "glyph": "🤬",
+   "unicode": "1f92c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cursing"
+   ],
+   "frames": 180,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "dancer-woman",
+   "lottie": "dancer-woman.json",
+   "webp": "dancer-woman.webp",
+   "emoji_name": "dancer woman",
+   "glyph": "💃",
+   "unicode": "1f483",
+   "category": "People",
+   "keywords": [
+    "dancer",
+    "dancer woman",
+    "woman"
+   ],
+   "frames": 96,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "direct-hit",
+   "lottie": "direct-hit.json",
+   "webp": "direct-hit.webp",
+   "emoji_name": "direct hit",
+   "glyph": "🎯",
+   "unicode": "1f3af",
+   "category": "Activities and events",
+   "keywords": [
+    "direct",
+    "direct hit",
+    "hit",
+    "target"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "disguise",
+   "lottie": "disguise.json",
+   "webp": "disguise.webp",
+   "emoji_name": "disguise",
+   "glyph": "🥸",
+   "unicode": "1f978",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "disguise"
+   ],
+   "frames": 222,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "distraught",
+   "lottie": "distraught.json",
+   "webp": "distraught.webp",
+   "emoji_name": "distraught",
+   "glyph": "😫",
+   "unicode": "1f62b",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "distraught"
+   ],
+   "frames": 102,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "dizzy-face",
+   "lottie": "dizzy-face.json",
+   "webp": "dizzy-face.webp",
+   "emoji_name": "dizzy face",
+   "glyph": "😵‍💫",
+   "unicode": "1f635_200d_1f4ab",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "dizzy",
+    "dizzy face",
+    "face"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "dog",
+   "lottie": "dog.json",
+   "webp": "dog.webp",
+   "emoji_name": "dog",
+   "glyph": "🐕",
+   "unicode": "1f415",
+   "category": "Animals and nature",
+   "keywords": [
+    "dog"
+   ],
+   "frames": 146,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "drool",
+   "lottie": "drool.json",
+   "webp": "drool.webp",
+   "emoji_name": "drool",
+   "glyph": "🤤",
+   "unicode": "1f924",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "drool"
+   ],
+   "frames": 130,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "electricity",
+   "lottie": "electricity.json",
+   "webp": "electricity.webp",
+   "emoji_name": "electricity",
+   "glyph": "⚡",
+   "unicode": "26a1",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "electricity",
+    "lightning",
+    "zap"
+   ],
+   "frames": 83,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "exclamation",
+   "lottie": "exclamation.json",
+   "webp": "exclamation.webp",
+   "emoji_name": "exclamation",
+   "glyph": "❗",
+   "unicode": "2757",
+   "category": "Symbols",
+   "keywords": [
+    "exclamation",
+    "exclamation mark",
+    "mark"
+   ],
+   "frames": 200,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "exclamation-question-mark",
+   "lottie": "exclamation-question-mark.json",
+   "webp": "exclamation-question-mark.webp",
+   "emoji_name": "exclamation question mark",
+   "glyph": "⁉️",
+   "unicode": "2049_fe0f",
+   "category": "Symbols",
+   "keywords": [
+    "!?",
+    "exclamation",
+    "exclamation question mark",
+    "mark",
+    "question"
+   ],
+   "frames": 200,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "exhale",
+   "lottie": "exhale.json",
+   "webp": "exhale.webp",
+   "emoji_name": "exhale",
+   "glyph": "😮‍💨",
+   "unicode": "1f62e_200d_1f4a8",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "exhale"
+   ],
+   "frames": 94,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "expressionless",
+   "lottie": "expressionless.json",
+   "webp": "expressionless.webp",
+   "emoji_name": "expressionless",
+   "glyph": "😑",
+   "unicode": "1f611",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "expressionless"
+   ],
+   "frames": 150,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "eyes",
+   "lottie": "eyes.json",
+   "webp": "eyes.webp",
+   "emoji_name": "eyes",
+   "glyph": "👀",
+   "unicode": "1f440",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "eyes"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "fire",
+   "lottie": "fire.json",
+   "webp": "fire.webp",
+   "emoji_name": "fire",
+   "glyph": "🔥",
+   "unicode": "1f525",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "burn",
+    "fire",
+    "lit"
+   ],
+   "frames": 65,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "fire-heart",
+   "lottie": "fire-heart.json",
+   "webp": "fire-heart.webp",
+   "emoji_name": "fire heart",
+   "glyph": "❤️‍🔥",
+   "unicode": "2764_fe0f_200d_1f525",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "fire",
+    "fire heart",
+    "heart"
+   ],
+   "frames": 60,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "fireworks",
+   "lottie": "fireworks.json",
+   "webp": "fireworks.webp",
+   "emoji_name": "fireworks",
+   "glyph": "🎆",
+   "unicode": "1f386",
+   "category": "Activities and events",
+   "keywords": [
+    "fireworks"
+   ],
+   "frames": 124,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "flushed",
+   "lottie": "flushed.json",
+   "webp": "flushed.webp",
+   "emoji_name": "flushed",
+   "glyph": "😳",
+   "unicode": "1f633",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "flushed"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "folded-hands",
+   "lottie": "folded-hands.json",
+   "webp": "folded-hands.webp",
+   "emoji_name": "folded hands",
+   "glyph": "🙏",
+   "unicode": "1f64f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "five",
+    "folded",
+    "folded hands",
+    "hands",
+    "high",
+    "high five",
+    "hope",
+    "please",
+    "pray",
+    "thank",
+    "thank you",
+    "wish",
+    "you"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "frog",
+   "lottie": "frog.json",
+   "webp": "frog.webp",
+   "emoji_name": "frog",
+   "glyph": "🐸",
+   "unicode": "1f438",
+   "category": "Animals and nature",
+   "keywords": [
+    "frog"
+   ],
+   "frames": 244,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "gasp",
+   "lottie": "gasp.json",
+   "webp": "gasp.webp",
+   "emoji_name": "gasp",
+   "glyph": "😦",
+   "unicode": "1f626",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "gasp"
+   ],
+   "frames": 190,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "gem-stone",
+   "lottie": "gem-stone.json",
+   "webp": "gem-stone.webp",
+   "emoji_name": "gem stone",
+   "glyph": "💎",
+   "unicode": "1f48e",
+   "category": "Objects",
+   "keywords": [
+    "gem",
+    "gem stone",
+    "stone"
+   ],
+   "frames": 80,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "ghost",
+   "lottie": "ghost.json",
+   "webp": "ghost.webp",
+   "emoji_name": "ghost",
+   "glyph": "👻",
+   "unicode": "1f47b",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "ghost"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "glowing-star",
+   "lottie": "glowing-star.json",
+   "webp": "glowing-star.webp",
+   "emoji_name": "glowing star",
+   "glyph": "🌟",
+   "unicode": "1f31f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "glowing",
+    "glowing star",
+    "star"
+   ],
+   "frames": 107,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "gold-medal",
+   "lottie": "gold-medal.json",
+   "webp": "gold-medal.webp",
+   "emoji_name": "gold medal",
+   "glyph": "🥇",
+   "unicode": "1f947",
+   "category": "Activities and events",
+   "keywords": [
+    "1st",
+    "1st place medal",
+    "gold",
+    "gold medal",
+    "medal",
+    "place"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "grimacing",
+   "lottie": "grimacing.json",
+   "webp": "grimacing.webp",
+   "emoji_name": "grimacing",
+   "glyph": "😬",
+   "unicode": "1f62c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "grimacing"
+   ],
+   "frames": 177,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "grin",
+   "lottie": "grin.json",
+   "webp": "grin.webp",
+   "emoji_name": "grin",
+   "glyph": "😄",
+   "unicode": "1f604",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "grin"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "grin-sweat",
+   "lottie": "grin-sweat.json",
+   "webp": "grin-sweat.webp",
+   "emoji_name": "grin sweat",
+   "glyph": "😅",
+   "unicode": "1f605",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "grin",
+    "grin sweat",
+    "sweat"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "grinning",
+   "lottie": "grinning.json",
+   "webp": "grinning.webp",
+   "emoji_name": "grinning",
+   "glyph": "😁",
+   "unicode": "1f601",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "grinning"
+   ],
+   "frames": 163,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "halo",
+   "lottie": "halo.json",
+   "webp": "halo.webp",
+   "emoji_name": "halo",
+   "glyph": "😇",
+   "unicode": "1f607",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "halo",
+    "innocent"
+   ],
+   "frames": 205,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hand-over-mouth",
+   "lottie": "hand-over-mouth.json",
+   "webp": "hand-over-mouth.webp",
+   "emoji_name": "hand over mouth",
+   "glyph": "🫢",
+   "unicode": "1fae2",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "hand",
+    "hand over mouth",
+    "mouth",
+    "over"
+   ],
+   "frames": 65,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "handshake",
+   "lottie": "handshake.json",
+   "webp": "handshake.webp",
+   "emoji_name": "handshake",
+   "glyph": "🤝",
+   "unicode": "1f91d",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "handshake"
+   ],
+   "frames": 72,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "happy-cry",
+   "lottie": "happy-cry.json",
+   "webp": "happy-cry.webp",
+   "emoji_name": "happy cry",
+   "glyph": "🥲",
+   "unicode": "1f972",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cry",
+    "happy",
+    "happy cry"
+   ],
+   "frames": 180,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hatching-chick",
+   "lottie": "hatching-chick.json",
+   "webp": "hatching-chick.webp",
+   "emoji_name": "hatching chick",
+   "glyph": "🐣",
+   "unicode": "1f423",
+   "category": "Animals and nature",
+   "keywords": [
+    "chick",
+    "hatching",
+    "hatching chick"
+   ],
+   "frames": 208,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "head-nod",
+   "lottie": "head-nod.json",
+   "webp": "head-nod.webp",
+   "emoji_name": "head nod",
+   "glyph": "🙂‍↕️",
+   "unicode": "1f642_200d_2195_fe0f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "head",
+    "head nod",
+    "nod"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "head-shake",
+   "lottie": "head-shake.json",
+   "webp": "head-shake.webp",
+   "emoji_name": "head shake",
+   "glyph": "🙂‍↔️",
+   "unicode": "1f642_200d_2194_fe0f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "head",
+    "head shake",
+    "shake"
+   ],
+   "frames": 70,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hear-no-evil-monkey",
+   "lottie": "hear-no-evil-monkey.json",
+   "webp": "hear-no-evil-monkey.webp",
+   "emoji_name": "hear no evil monkey",
+   "glyph": "🙉",
+   "unicode": "1f649",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "evil",
+    "hear",
+    "hear no evil monkey",
+    "monkey",
+    "no"
+   ],
+   "frames": 138,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "heart-eyes",
+   "lottie": "heart-eyes.json",
+   "webp": "heart-eyes.webp",
+   "emoji_name": "heart eyes",
+   "glyph": "😍",
+   "unicode": "1f60d",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "eyes",
+    "heart",
+    "heart eyes"
+   ],
+   "frames": 103,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "heart-hands",
+   "lottie": "heart-hands.json",
+   "webp": "heart-hands.webp",
+   "emoji_name": "heart hands",
+   "glyph": "🫶",
+   "unicode": "1faf6",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "hands",
+    "heart",
+    "heart hands"
+   ],
+   "frames": 110,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "holding-back-tears",
+   "lottie": "holding-back-tears.json",
+   "webp": "holding-back-tears.webp",
+   "emoji_name": "holding back tears",
+   "glyph": "🥹",
+   "unicode": "1f979",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "back",
+    "holding",
+    "holding back tears",
+    "tears"
+   ],
+   "frames": 232,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hot-beverage",
+   "lottie": "hot-beverage.json",
+   "webp": "hot-beverage.webp",
+   "emoji_name": "hot beverage",
+   "glyph": "☕",
+   "unicode": "2615",
+   "category": "Food and drink",
+   "keywords": [
+    "beverage",
+    "hot",
+    "hot beverage"
+   ],
+   "frames": 121,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hot-face",
+   "lottie": "hot-face.json",
+   "webp": "hot-face.webp",
+   "emoji_name": "hot face",
+   "glyph": "🥵",
+   "unicode": "1f975",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "hot",
+    "hot face",
+    "sweat",
+    "sweat face"
+   ],
+   "frames": 84,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hourglass-not-done",
+   "lottie": "hourglass-not-done.json",
+   "webp": "hourglass-not-done.webp",
+   "emoji_name": "hourglass not done",
+   "glyph": "⏳",
+   "unicode": "23f3",
+   "category": "Objects",
+   "keywords": [
+    "done",
+    "hourglass",
+    "hourglass not done",
+    "not"
+   ],
+   "frames": 132,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "hug-face",
+   "lottie": "hug-face.json",
+   "webp": "hug-face.webp",
+   "emoji_name": "hug face",
+   "glyph": "🤗",
+   "unicode": "1f917",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "hug",
+    "hug face"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "imp-smile",
+   "lottie": "imp-smile.json",
+   "webp": "imp-smile.webp",
+   "emoji_name": "imp smile",
+   "glyph": "😈",
+   "unicode": "1f608",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "imp",
+    "imp smile",
+    "smile"
+   ],
+   "frames": 210,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "joy",
+   "lottie": "joy.json",
+   "webp": "joy.webp",
+   "emoji_name": "joy",
+   "glyph": "😂",
+   "unicode": "1f602",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "joy"
+   ],
+   "frames": 118,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "joy-cat",
+   "lottie": "joy-cat.json",
+   "webp": "joy-cat.webp",
+   "emoji_name": "joy cat",
+   "glyph": "😹",
+   "unicode": "1f639",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cat",
+    "joy",
+    "joy cat"
+   ],
+   "frames": 176,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "kissing-heart",
+   "lottie": "kissing-heart.json",
+   "webp": "kissing-heart.webp",
+   "emoji_name": "kissing heart",
+   "glyph": "😘",
+   "unicode": "1f618",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "heart",
+    "kissing",
+    "kissing heart"
+   ],
+   "frames": 105,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "laughing",
+   "lottie": "laughing.json",
+   "webp": "laughing.webp",
+   "emoji_name": "laughing",
+   "glyph": "😆",
+   "unicode": "1f606",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "laughing"
+   ],
+   "frames": 185,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "liar",
+   "lottie": "liar.json",
+   "webp": "liar.webp",
+   "emoji_name": "liar",
+   "glyph": "🤥",
+   "unicode": "1f925",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "liar"
+   ],
+   "frames": 138,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "light-bulb",
+   "lottie": "light-bulb.json",
+   "webp": "light-bulb.webp",
+   "emoji_name": "light bulb",
+   "glyph": "💡",
+   "unicode": "1f4a1",
+   "category": "Objects",
+   "keywords": [
+    "bulb",
+    "light",
+    "light bulb"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "loudly-crying",
+   "lottie": "loudly-crying.json",
+   "webp": "loudly-crying.webp",
+   "emoji_name": "loudly crying",
+   "glyph": "😭",
+   "unicode": "1f62d",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "crying",
+    "loudly",
+    "loudly crying"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "megaphone",
+   "lottie": "megaphone.json",
+   "webp": "megaphone.webp",
+   "emoji_name": "megaphone",
+   "glyph": "📣",
+   "unicode": "1f4e3",
+   "category": "Objects",
+   "keywords": [
+    "megaphone"
+   ],
+   "frames": 116,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "melting",
+   "lottie": "melting.json",
+   "webp": "melting.webp",
+   "emoji_name": "melting",
+   "glyph": "🫠",
+   "unicode": "1fae0",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "melting"
+   ],
+   "frames": 229,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "mind-blown",
+   "lottie": "mind-blown.json",
+   "webp": "mind-blown.webp",
+   "emoji_name": "mind blown",
+   "glyph": "🤯",
+   "unicode": "1f92f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "blown",
+    "exploding",
+    "exploding head",
+    "head",
+    "mind",
+    "mind blown"
+   ],
+   "frames": 174,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "money-face",
+   "lottie": "money-face.json",
+   "webp": "money-face.webp",
+   "emoji_name": "money face",
+   "glyph": "🤑",
+   "unicode": "1f911",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "money",
+    "money face"
+   ],
+   "frames": 143,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "money-with-wings",
+   "lottie": "money-with-wings.json",
+   "webp": "money-with-wings.webp",
+   "emoji_name": "money with wings",
+   "glyph": "💸",
+   "unicode": "1f4b8",
+   "category": "Objects",
+   "keywords": [
+    "money",
+    "money with wings",
+    "wings",
+    "with"
+   ],
+   "frames": 48,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "monkey",
+   "lottie": "monkey.json",
+   "webp": "monkey.webp",
+   "emoji_name": "monkey",
+   "glyph": "🐒",
+   "unicode": "1f412",
+   "category": "Animals and nature",
+   "keywords": [
+    "monkey"
+   ],
+   "frames": 106,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "monocle",
+   "lottie": "monocle.json",
+   "webp": "monocle.webp",
+   "emoji_name": "monocle",
+   "glyph": "🧐",
+   "unicode": "1f9d0",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "monocle"
+   ],
+   "frames": 204,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "muscle",
+   "lottie": "muscle.json",
+   "webp": "muscle.webp",
+   "emoji_name": "muscle",
+   "glyph": "💪",
+   "unicode": "1f4aa",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "bicep",
+    "flex",
+    "muscle",
+    "strong"
+   ],
+   "frames": 94,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "nerd-face",
+   "lottie": "nerd-face.json",
+   "webp": "nerd-face.webp",
+   "emoji_name": "nerd face",
+   "glyph": "🤓",
+   "unicode": "1f913",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "nerd",
+    "nerd face"
+   ],
+   "frames": 180,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "neutral-face",
+   "lottie": "neutral-face.json",
+   "webp": "neutral-face.webp",
+   "emoji_name": "neutral face",
+   "glyph": "😐",
+   "unicode": "1f610",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "neutral",
+    "neutral face"
+   ],
+   "frames": 200,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "ok",
+   "lottie": "ok.json",
+   "webp": "ok.webp",
+   "emoji_name": "ok",
+   "glyph": "👌",
+   "unicode": "1f44c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "ok"
+   ],
+   "frames": 35,
+   "frame_rate": 30,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "owl",
+   "lottie": "owl.json",
+   "webp": "owl.webp",
+   "emoji_name": "owl",
+   "glyph": "🦉",
+   "unicode": "1f989",
+   "category": "Animals and nature",
+   "keywords": [
+    "owl"
+   ],
+   "frames": 170,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "party-popper",
+   "lottie": "party-popper.json",
+   "webp": "party-popper.webp",
+   "emoji_name": "party popper",
+   "glyph": "🎉",
+   "unicode": "1f389",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "party",
+    "party popper",
+    "popper"
+   ],
+   "frames": 92,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "partying-face",
+   "lottie": "partying-face.json",
+   "webp": "partying-face.webp",
+   "emoji_name": "partying face",
+   "glyph": "🥳",
+   "unicode": "1f973",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "partying",
+    "partying face"
+   ],
+   "frames": 108,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "peeking",
+   "lottie": "peeking.json",
+   "webp": "peeking.webp",
+   "emoji_name": "peeking",
+   "glyph": "🫣",
+   "unicode": "1fae3",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "peeking"
+   ],
+   "frames": 231,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "penguin",
+   "lottie": "penguin.json",
+   "webp": "penguin.webp",
+   "emoji_name": "penguin",
+   "glyph": "🐧",
+   "unicode": "1f427",
+   "category": "Animals and nature",
+   "keywords": [
+    "penguin"
+   ],
+   "frames": 300,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "pig",
+   "lottie": "pig.json",
+   "webp": "pig.webp",
+   "emoji_name": "pig",
+   "glyph": "🐖",
+   "unicode": "1f416",
+   "category": "Animals and nature",
+   "keywords": [
+    "pig"
+   ],
+   "frames": 214,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "pleading",
+   "lottie": "pleading.json",
+   "webp": "pleading.webp",
+   "emoji_name": "pleading",
+   "glyph": "🥺",
+   "unicode": "1f97a",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "pleading"
+   ],
+   "frames": 206,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "point-up",
+   "lottie": "point-up.json",
+   "webp": "point-up.webp",
+   "emoji_name": "point up",
+   "glyph": "👆",
+   "unicode": "1f446",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "point",
+    "point up",
+    "up"
+   ],
+   "frames": 106,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "police-car-light",
+   "lottie": "police-car-light.json",
+   "webp": "police-car-light.webp",
+   "emoji_name": "police car light",
+   "glyph": "🚨",
+   "unicode": "1f6a8",
+   "category": "Travel and places",
+   "keywords": [
+    "car",
+    "light",
+    "police",
+    "police car light"
+   ],
+   "frames": 100,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "poop",
+   "lottie": "poop.json",
+   "webp": "poop.webp",
+   "emoji_name": "poop",
+   "glyph": "💩",
+   "unicode": "1f4a9",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "poop"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "popcorn",
+   "lottie": "popcorn.json",
+   "webp": "popcorn.webp",
+   "emoji_name": "popcorn",
+   "glyph": "🍿",
+   "unicode": "1f37f",
+   "category": "Food and drink",
+   "keywords": [
+    "popcorn"
+   ],
+   "frames": 172,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "question",
+   "lottie": "question.json",
+   "webp": "question.webp",
+   "emoji_name": "question",
+   "glyph": "❓",
+   "unicode": "2753",
+   "category": "Symbols",
+   "keywords": [
+    "?",
+    "mark",
+    "question",
+    "question mark"
+   ],
+   "frames": 200,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rage",
+   "lottie": "rage.json",
+   "webp": "rage.webp",
+   "emoji_name": "rage",
+   "glyph": "😡",
+   "unicode": "1f621",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "rage"
+   ],
+   "frames": 180,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rainbow",
+   "lottie": "rainbow.json",
+   "webp": "rainbow.webp",
+   "emoji_name": "rainbow",
+   "glyph": "🌈",
+   "unicode": "1f308",
+   "category": "Animals and nature",
+   "keywords": [
+    "rainbow"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "raised-eyebrow",
+   "lottie": "raised-eyebrow.json",
+   "webp": "raised-eyebrow.webp",
+   "emoji_name": "raised eyebrow",
+   "glyph": "🤨",
+   "unicode": "1f928",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "eyebrow",
+    "raised",
+    "raised eyebrow"
+   ],
+   "frames": 86,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "raising-hands",
+   "lottie": "raising-hands.json",
+   "webp": "raising-hands.webp",
+   "emoji_name": "raising hands",
+   "glyph": "🙌",
+   "unicode": "1f64c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "hands",
+    "hooray",
+    "raising",
+    "raising hands"
+   ],
+   "frames": 110,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "red-heart",
+   "lottie": "red-heart.json",
+   "webp": "red-heart.webp",
+   "emoji_name": "red heart",
+   "glyph": "❤️",
+   "unicode": "2764_fe0f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "heart",
+    "red",
+    "red heart"
+   ],
+   "frames": 110,
+   "frame_rate": 60,
+   "size": [
+    800,
+    800
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "relieved",
+   "lottie": "relieved.json",
+   "webp": "relieved.webp",
+   "emoji_name": "relieved",
+   "glyph": "😌",
+   "unicode": "1f60c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "relieved"
+   ],
+   "frames": 174,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "robot",
+   "lottie": "robot.json",
+   "webp": "robot.webp",
+   "emoji_name": "robot",
+   "glyph": "🤖",
+   "unicode": "1f916",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "robot"
+   ],
+   "frames": 164,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rocket",
+   "lottie": "rocket.json",
+   "webp": "rocket.webp",
+   "emoji_name": "rocket",
+   "glyph": "🚀",
+   "unicode": "1f680",
+   "category": "Travel and places",
+   "keywords": [
+    "rocket"
+   ],
+   "frames": 40,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rofl",
+   "lottie": "rofl.json",
+   "webp": "rofl.webp",
+   "emoji_name": "rofl",
+   "glyph": "🤣",
+   "unicode": "1f923",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "rofl"
+   ],
+   "frames": 60,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rolling-eyes",
+   "lottie": "rolling-eyes.json",
+   "webp": "rolling-eyes.webp",
+   "emoji_name": "rolling eyes",
+   "glyph": "🙄",
+   "unicode": "1f644",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "eyes",
+    "rolling",
+    "rolling eyes"
+   ],
+   "frames": 196,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "rooster",
+   "lottie": "rooster.json",
+   "webp": "rooster.webp",
+   "emoji_name": "rooster",
+   "glyph": "🐓",
+   "unicode": "1f413",
+   "category": "Animals and nature",
+   "keywords": [
+    "rooster"
+   ],
+   "frames": 171,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sad",
+   "lottie": "sad.json",
+   "webp": "sad.webp",
+   "emoji_name": "sad",
+   "glyph": "😞",
+   "unicode": "1f61e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "sad"
+   ],
+   "frames": 180,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "salute",
+   "lottie": "salute.json",
+   "webp": "salute.webp",
+   "emoji_name": "salute",
+   "glyph": "🫡",
+   "unicode": "1fae1",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "salute"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "scared",
+   "lottie": "scared.json",
+   "webp": "scared.webp",
+   "emoji_name": "scared",
+   "glyph": "😨",
+   "unicode": "1f628",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "scared"
+   ],
+   "frames": 152,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "scream-cat",
+   "lottie": "scream-cat.json",
+   "webp": "scream-cat.webp",
+   "emoji_name": "scream cat",
+   "glyph": "🙀",
+   "unicode": "1f640",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "cat",
+    "scream",
+    "scream cat"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "screaming",
+   "lottie": "screaming.json",
+   "webp": "screaming.webp",
+   "emoji_name": "screaming",
+   "glyph": "😱",
+   "unicode": "1f631",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "screaming"
+   ],
+   "frames": 102,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "see-no-evil-monkey",
+   "lottie": "see-no-evil-monkey.json",
+   "webp": "see-no-evil-monkey.webp",
+   "emoji_name": "see no evil monkey",
+   "glyph": "🙈",
+   "unicode": "1f648",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "evil",
+    "monkey",
+    "no",
+    "see",
+    "see no evil monkey"
+   ],
+   "frames": 143,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "shaking-face",
+   "lottie": "shaking-face.json",
+   "webp": "shaking-face.webp",
+   "emoji_name": "shaking face",
+   "glyph": "🫨",
+   "unicode": "1fae8",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "shaking",
+    "shaking face"
+   ],
+   "frames": 130,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "shushing-face",
+   "lottie": "shushing-face.json",
+   "webp": "shushing-face.webp",
+   "emoji_name": "shushing face",
+   "glyph": "🤫",
+   "unicode": "1f92b",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "shushing",
+    "shushing face"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "skull",
+   "lottie": "skull.json",
+   "webp": "skull.webp",
+   "emoji_name": "skull",
+   "glyph": "💀",
+   "unicode": "1f480",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "skull"
+   ],
+   "frames": 300,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sleep",
+   "lottie": "sleep.json",
+   "webp": "sleep.webp",
+   "emoji_name": "sleep",
+   "glyph": "😴",
+   "unicode": "1f634",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "sleep"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "slot-machine",
+   "lottie": "slot-machine.json",
+   "webp": "slot-machine.webp",
+   "emoji_name": "slot machine",
+   "glyph": "🎰",
+   "unicode": "1f3b0",
+   "category": "Activities and events",
+   "keywords": [
+    "machine",
+    "slot",
+    "slot machine"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sloth",
+   "lottie": "sloth.json",
+   "webp": "sloth.webp",
+   "emoji_name": "sloth",
+   "glyph": "🦥",
+   "unicode": "1f9a5",
+   "category": "Animals and nature",
+   "keywords": [
+    "sloth"
+   ],
+   "frames": 272,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "smile",
+   "lottie": "smile.json",
+   "webp": "smile.webp",
+   "emoji_name": "smile",
+   "glyph": "😀",
+   "unicode": "1f600",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "smile"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "smirk",
+   "lottie": "smirk.json",
+   "webp": "smirk.webp",
+   "emoji_name": "smirk",
+   "glyph": "😏",
+   "unicode": "1f60f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "smirk"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "snake",
+   "lottie": "snake.json",
+   "webp": "snake.webp",
+   "emoji_name": "snake",
+   "glyph": "🐍",
+   "unicode": "1f40d",
+   "category": "Animals and nature",
+   "keywords": [
+    "snake"
+   ],
+   "frames": 196,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sparkles",
+   "lottie": "sparkles.json",
+   "webp": "sparkles.webp",
+   "emoji_name": "sparkles",
+   "glyph": "✨",
+   "unicode": "2728",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "sparkles"
+   ],
+   "frames": 122,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sparkling-heart",
+   "lottie": "sparkling-heart.json",
+   "webp": "sparkling-heart.webp",
+   "emoji_name": "sparkling heart",
+   "glyph": "💖",
+   "unicode": "1f496",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "heart",
+    "sparkling",
+    "sparkling heart"
+   ],
+   "frames": 60,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "speak-no-evil-monkey",
+   "lottie": "speak-no-evil-monkey.json",
+   "webp": "speak-no-evil-monkey.webp",
+   "emoji_name": "speak no evil monkey",
+   "glyph": "🙊",
+   "unicode": "1f64a",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "evil",
+    "monkey",
+    "no",
+    "speak",
+    "speak no evil monkey"
+   ],
+   "frames": 150,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "star-struck",
+   "lottie": "star-struck.json",
+   "webp": "star-struck.webp",
+   "emoji_name": "star struck",
+   "glyph": "🤩",
+   "unicode": "1f929",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "star",
+    "star struck",
+    "struck"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sunglasses-face",
+   "lottie": "sunglasses-face.json",
+   "webp": "sunglasses-face.webp",
+   "emoji_name": "sunglasses face",
+   "glyph": "😎",
+   "unicode": "1f60e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "sunglasses",
+    "sunglasses face"
+   ],
+   "frames": 145,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "surprised",
+   "lottie": "surprised.json",
+   "webp": "surprised.webp",
+   "emoji_name": "surprised",
+   "glyph": "😯",
+   "unicode": "1f62f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "hushed",
+    "surprised"
+   ],
+   "frames": 88,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "sweat",
+   "lottie": "sweat.json",
+   "webp": "sweat.webp",
+   "emoji_name": "sweat",
+   "glyph": "😓",
+   "unicode": "1f613",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "downcast",
+    "sweat"
+   ],
+   "frames": 135,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "t-rex",
+   "lottie": "t-rex.json",
+   "webp": "t-rex.webp",
+   "emoji_name": "t rex",
+   "glyph": "🦖",
+   "unicode": "1f996",
+   "category": "Animals and nature",
+   "keywords": [
+    "rex",
+    "t",
+    "t rex"
+   ],
+   "frames": 93,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "thinking-face",
+   "lottie": "thinking-face.json",
+   "webp": "thinking-face.webp",
+   "emoji_name": "thinking face",
+   "glyph": "🤔",
+   "unicode": "1f914",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "thinking",
+    "thinking face"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "thumbs-down",
+   "lottie": "thumbs-down.json",
+   "webp": "thumbs-down.webp",
+   "emoji_name": "thumbs down",
+   "glyph": "👎",
+   "unicode": "1f44e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "down",
+    "thumbs",
+    "thumbs down"
+   ],
+   "frames": 72,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "thumbs-up",
+   "lottie": "thumbs-up.json",
+   "webp": "thumbs-up.webp",
+   "emoji_name": "thumbs up",
+   "glyph": "👍",
+   "unicode": "1f44d",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "+1",
+    "thumbs",
+    "thumbs up",
+    "up"
+   ],
+   "frames": 72,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "tired",
+   "lottie": "tired.json",
+   "webp": "tired.webp",
+   "emoji_name": "tired",
+   "glyph": "🫩",
+   "unicode": "1fae9",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "bags",
+    "bags under eyes",
+    "eyes",
+    "tired",
+    "under"
+   ],
+   "frames": 140,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "tornado",
+   "lottie": "tornado.json",
+   "webp": "tornado.webp",
+   "emoji_name": "tornado",
+   "glyph": "🌪️",
+   "unicode": "1f32a_fe0f",
+   "category": "Animals and nature",
+   "keywords": [
+    "tornado"
+   ],
+   "frames": 120,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "triumph",
+   "lottie": "triumph.json",
+   "webp": "triumph.webp",
+   "emoji_name": "triumph",
+   "glyph": "😤",
+   "unicode": "1f624",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "triumph"
+   ],
+   "frames": 90,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "trophy",
+   "lottie": "trophy.json",
+   "webp": "trophy.webp",
+   "emoji_name": "trophy",
+   "glyph": "🏆",
+   "unicode": "1f3c6",
+   "category": "Activities and events",
+   "keywords": [
+    "trophy"
+   ],
+   "frames": 136,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "turtle",
+   "lottie": "turtle.json",
+   "webp": "turtle.webp",
+   "emoji_name": "turtle",
+   "glyph": "🐢",
+   "unicode": "1f422",
+   "category": "Animals and nature",
+   "keywords": [
+    "turtle"
+   ],
+   "frames": 204,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "unamused",
+   "lottie": "unamused.json",
+   "webp": "unamused.webp",
+   "emoji_name": "unamused",
+   "glyph": "😒",
+   "unicode": "1f612",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "unamused"
+   ],
+   "frames": 192,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "unicorn",
+   "lottie": "unicorn.json",
+   "webp": "unicorn.webp",
+   "emoji_name": "unicorn",
+   "glyph": "🦄",
+   "unicode": "1f984",
+   "category": "Animals and nature",
+   "keywords": [
+    "unicorn"
+   ],
+   "frames": 228,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "upside-down-face",
+   "lottie": "upside-down-face.json",
+   "webp": "upside-down-face.webp",
+   "emoji_name": "upside down face",
+   "glyph": "🙃",
+   "unicode": "1f643",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "down",
+    "face",
+    "upside",
+    "upside down face"
+   ],
+   "frames": 105,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "vomit",
+   "lottie": "vomit.json",
+   "webp": "vomit.webp",
+   "emoji_name": "vomit",
+   "glyph": "🤮",
+   "unicode": "1f92e",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "vomit"
+   ],
+   "frames": 240,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "warning",
+   "lottie": "warning.json",
+   "webp": "warning.webp",
+   "emoji_name": "warning",
+   "glyph": "⚠️",
+   "unicode": "26a0_fe0f",
+   "category": "Symbols",
+   "keywords": [
+    "warning"
+   ],
+   "frames": 96,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "wave",
+   "lottie": "wave.json",
+   "webp": "wave.webp",
+   "emoji_name": "wave",
+   "glyph": "👋",
+   "unicode": "1f44b",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "wave"
+   ],
+   "frames": 92,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "weary",
+   "lottie": "weary.json",
+   "webp": "weary.webp",
+   "emoji_name": "weary",
+   "glyph": "😩",
+   "unicode": "1f629",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "weary"
+   ],
+   "frames": 103,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "white-flag",
+   "lottie": "white-flag.json",
+   "webp": "white-flag.webp",
+   "emoji_name": "white flag",
+   "glyph": "🏳️",
+   "unicode": "1f3f3_fe0f",
+   "category": "Flags",
+   "keywords": [
+    "flag",
+    "white",
+    "white flag"
+   ],
+   "frames": 240,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "wink",
+   "lottie": "wink.json",
+   "webp": "wink.webp",
+   "emoji_name": "wink",
+   "glyph": "😉",
+   "unicode": "1f609",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "wink"
+   ],
+   "frames": 150,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "winky-tongue",
+   "lottie": "winky-tongue.json",
+   "webp": "winky-tongue.webp",
+   "emoji_name": "winky tongue",
+   "glyph": "😜",
+   "unicode": "1f61c",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "tongue",
+    "winky",
+    "winky tongue"
+   ],
+   "frames": 95,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "woozy",
+   "lottie": "woozy.json",
+   "webp": "woozy.webp",
+   "emoji_name": "woozy",
+   "glyph": "🥴",
+   "unicode": "1f974",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "woozy"
+   ],
+   "frames": 108,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "worried",
+   "lottie": "worried.json",
+   "webp": "worried.webp",
+   "emoji_name": "worried",
+   "glyph": "😟",
+   "unicode": "1f61f",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "worried"
+   ],
+   "frames": 154,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "wrapped-gift",
+   "lottie": "wrapped-gift.json",
+   "webp": "wrapped-gift.webp",
+   "emoji_name": "wrapped gift",
+   "glyph": "🎁",
+   "unicode": "1f381",
+   "category": "Activities and events",
+   "keywords": [
+    "gift",
+    "wrapped",
+    "wrapped gift"
+   ],
+   "frames": 144,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "x-eyes",
+   "lottie": "x-eyes.json",
+   "webp": "x-eyes.webp",
+   "emoji_name": "x eyes",
+   "glyph": "😵",
+   "unicode": "1f635",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "eyes",
+    "x",
+    "x eyes"
+   ],
+   "frames": 170,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "yawn",
+   "lottie": "yawn.json",
+   "webp": "yawn.webp",
+   "emoji_name": "yawn",
+   "glyph": "🥱",
+   "unicode": "1f971",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "yawn"
+   ],
+   "frames": 141,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "yum",
+   "lottie": "yum.json",
+   "webp": "yum.webp",
+   "emoji_name": "yum",
+   "glyph": "😋",
+   "unicode": "1f60b",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "yum"
+   ],
+   "frames": 85,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "zany-face",
+   "lottie": "zany-face.json",
+   "webp": "zany-face.webp",
+   "emoji_name": "zany face",
+   "glyph": "🤪",
+   "unicode": "1f92a",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "zany",
+    "zany face"
+   ],
+   "frames": 110,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  },
+  {
+   "name": "zipper-face",
+   "lottie": "zipper-face.json",
+   "webp": "zipper-face.webp",
+   "emoji_name": "zipper face",
+   "glyph": "🤐",
+   "unicode": "1f910",
+   "category": "Smileys and emotions",
+   "keywords": [
+    "face",
+    "zipper",
+    "zipper face"
+   ],
+   "frames": 222,
+   "frame_rate": 60,
+   "size": [
+    1024,
+    1024
+   ],
+   "licence": "CC BY 4.0",
+   "credit": "Animated Noto Emoji by Google, CC BY 4.0"
+  }
+ ]
+}

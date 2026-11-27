@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>memory</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #arrows { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .area-title { position: absolute; font-size: 34px; font-weight: 700; color: var(--text-muted); }
+  .frame, .object {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border: 3px solid var(--node-stroke);
+    border-radius: 12px;
+    background: var(--node-fill);
+  }
+  .frame-name { font-size: 26px; font-weight: 700; color: var(--accent); padding: 8px 16px 2px; }
+  .slot { display: flex; justify-content: space-between; font-family: "Menlo", monospace; font-size: 26px;
+          color: var(--text); padding: 6px 16px; }
+  .slot-value { color: var(--text-muted); }
+  .object { display: flex; align-items: center; justify-content: center; font-family: "Menlo", monospace;
+            font-size: 28px; color: var(--text); padding: 0 12px; text-align: center; overflow-wrap: anywhere; }
+  /* tall: each area (the stack, the heap) stands on a soft panel, so the room kept for frames that are pushed later is
+     part of one picture, not an empty hole between the stack's title and its first frame */
+  .area-panel { position: absolute; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--node-stroke) 45%, transparent);
+                border-radius: 24px; background: color-mix(in srgb, var(--node-stroke) 16%, transparent); }
+  .is-tall .area-title { font-size: 38px; }
+  .is-tall .frame-name, .is-tall .slot, .is-tall .object { font-size: 34px; }
+  /* the teacher's `text_size` (`--text-scale`: small 0.85, large 1.25); a picture with the usual size keeps the plain sizes above */
+  .is-scaled .area-title { font-size: calc(34px * var(--text-scale, 1)); }
+  .is-scaled .frame-name, .is-scaled .slot { font-size: calc(26px * var(--text-scale, 1)); }
+  .is-scaled .object { font-size: calc(28px * var(--text-scale, 1)); }
+  .is-scaled.is-tall .area-title { font-size: calc(38px * var(--text-scale, 1)); }
+  .is-scaled.is-tall .frame-name, .is-scaled.is-tall .slot, .is-scaled.is-tall .object { font-size: calc(34px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="arrows"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Memory as a program sees it: the stack on the left (one frame per function call, newest on top, each with its
+  // variables) and the heap on the right (objects), with an arrow from each variable that points to an object.
+  // data: {frames: [{id, name, style?, slots: [{id, name, value?, points_to?, arrow_colour?}]}], objects: [{id, text, style?}],
+  //        text_size?, areas?: {show_stack, show_heap, stack_title, heap_title, stack_width, heap_width, heap_side, stack_grows},
+  //        look?: {object_shape, line_width, lit_colour, freed_colour}}
+  //       frames are listed oldest first; a slot either holds a `value` or `points_to` an object id
+  // events: show       targets: frame and object ids shown in order; none shows everything
+  //         push       targets: [frame id] a frame not yet shown is pushed onto the top of the stack
+  //         pop        the top frame leaves; its arrows go with it
+  //         point      targets: [slot id, object id or null] the slot's arrow moves to another object, or is cut
+  //         free       targets: [object id] the object is freed and fades away
+  //         highlight  targets: frame, slot or object ids lit; the ones lit before go back
+  // A wide frame draws the stack on the left and the heap on the right. A tall frame draws the stack above and the
+  // heap below it, both in the middle, and each arrow leaves its variable on the right and goes round into the right
+  // side of its object; when the two do not fit one above the other, a tall frame draws them side by side too.
+  const TALL_RATIO = 1.3;                  // a frame narrower than 1.3 : 1 is tall
+  const CONTENT_TOP = 142;                 // the content region of page_kit.css: 142 px down, 99 px in, 115 px up
+  const CONTENT_SIDE = 99;
+  const CONTENT_BOTTOM = 115;
+  const STACK_WIDTH = 520;
+  const HEAP_WIDTH = 420;
+  const WIDE_GAP = 400;                    // wide: the room between the stack and the heap for the arrows
+  const WIDE_GAP_MIN = 110;                // wide, in a narrow frame: the least room that is left for them
+  const WIDE_SIDE_MIN = 70;                // wide: the stack and the heap keep this far from the frame's edges
+  const WIDE_LEFT_BIAS = 30;               // wide: the whole picture sits this far left of the middle
+  const WIDE_BOTTOM_MARGIN = 150;          // wide: the stack's bottom is this far above the frame's bottom edge
+  const AREA_TITLE_TOP = 28;               // an area's title is this far under the content region's top
+  const AREA_TITLE_HEIGHT = 44;
+  const AREA_TITLE_GAP = 38;               // between an area's title and what stands under it
+  const AREA_GAP = 70;                     // tall: between the stack and the heap's title
+  const TALL_STACK_WIDTH = 400;            // tall: narrower than the wide 520, so the fit's growth is limited by the height, not the width
+  const TALL_PANEL_PAD_PX = 20;           // tall: a panel stands this far outside its area's words and frames
+  const OBJECT_HEIGHT = 84;
+  const OBJECT_GAP = 34;
+  const SLOT_HEIGHT = 46;
+  const TALL_SLOT_HEIGHT = 56;             // a slot's row at the tall 34 px words
+  const TALL_FRAME_NAME_HEIGHT = 62;
+  const TALL_ARROW_LOOP_PX = 80;           // tall: how far an arrow goes out to the right of the stack before it turns back
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  // what a teacher's settings mean in numbers (the defaults are what the picture always drew)
+  const AREA_WIDTH_FACTORS = {narrow: 0.8, normal: 1, wide: 1.3};
+  const OBJECT_RADII = {rounded: "12px", oval: "50%", square: "0px"};
+  const LINE_WIDTHS_PX = {thin: 2, normal: 4, thick: 6};
+  const ARROW_HEAD_PX = 28;                // an arrow's head keeps this size whatever the line's width
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const arrowLayer = document.getElementById("arrows");
+    const css = getComputedStyle(document.documentElement);
+    // the teacher's settings: the size of the words, `areas` (which areas, how wide, which side, which way the stack
+    // grows) and `look` (the objects' shape, the arrows' width and the lit and freed colours)
+    const look = data.look || {};
+    const areas = data.areas || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    stage.classList.toggle("is-scaled", textScale !== 1);
+    const showStack = areas.show_stack !== false;
+    const showHeap = areas.show_heap !== false;
+    const accent = kit.resolveColour(look.lit_colour, css.getPropertyValue("--accent").trim());
+    const freedColour = kit.resolveColour(look.freed_colour, css.getPropertyValue("--cross-out").trim());
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const edgeColour = css.getPropertyValue("--edge").trim();
+    const arrowWidth = LINE_WIDTHS_PX[look.line_width || "normal"];
+    const headSize = ARROW_HEAD_PX / arrowWidth;      // a marker grows with its line's width: sized to stay 28 px
+    const frame = kit.frame();
+    const isTallFrame = frame.width / frame.height < TALL_RATIO;
+    // one arrowhead per colour: the look's grey, and a colour of a variable's own
+    const markerIds = new Map([[edgeColour, "head"]]);
+    const makeMarker = (colour, markerId) => `<marker id="${markerId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${headSize}"
+      markerHeight="${headSize}" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${colour}"/></marker>`;
+    arrowLayer.innerHTML = `<defs>${makeMarker(edgeColour, "head")}</defs>`;
+    const markerFor = (colour) => {
+      if (!markerIds.has(colour)) {
+        const markerId = `head-${markerIds.size}`;
+        arrowLayer.querySelector("defs").insertAdjacentHTML("beforeend", makeMarker(colour, markerId));
+        markerIds.set(colour, markerId);
+      }
+
+      return markerIds.get(colour);
+    };
+
+    // 0. Where the two areas lie. The stack's frames are stacked from the stack's bottom, newest on top; the heap's
+    // objects stand in a column.
+    // tall: the words are 34 px before the fit, as at 26 px the fit's growth left them at 38 px, under a phone's 44
+    if (isTallFrame) {
+      stage.classList.add("is-tall");
+    }
+    // larger words need taller rows; smaller words keep the boxes they had
+    const rowScale = Math.max(1, textScale);
+    const slotHeight = (isTallFrame ? TALL_SLOT_HEIGHT : SLOT_HEIGHT) * rowScale;
+    const frameHeight = (frameData) => ((isTallFrame ? TALL_FRAME_NAME_HEIGHT : 52) * rowScale)
+                                       + frameData.slots.length * slotHeight + 12;
+    const objectHeight = OBJECT_HEIGHT * rowScale;
+    const stackWidthFactor = AREA_WIDTH_FACTORS[areas.stack_width || "normal"];
+    const heapWidthFactor = AREA_WIDTH_FACTORS[areas.heap_width || "normal"];
+    // an area that is not drawn takes no room: the other one has the picture to itself
+    const stackExtent = showStack ? data.frames.reduce((sum, frameData) => sum + frameHeight(frameData) + 10, 0) : 0;
+    const heapExtent = showHeap ? data.objects.length * (objectHeight + OBJECT_GAP) - OBJECT_GAP : 0;
+    let stackX;
+    let heapX;
+    let stackWidth = STACK_WIDTH;
+    let heapWidth = HEAP_WIDTH;
+    let stackBottom;                         // where the stack's lowest frame ends
+    let heapTop;                             // where the first object begins, when the heap is not centred on the stack
+    let titleTops;                           // each area's title: [stack, heap]
+    const contentHeight = frame.height - CONTENT_TOP - CONTENT_BOTTOM;
+    const titleStep = AREA_TITLE_HEIGHT + AREA_TITLE_GAP;
+    const blockHeight = (showStack ? titleStep + stackExtent : 0) + (showStack && showHeap ? AREA_GAP : 0)
+                        + (showHeap ? titleStep + heapExtent : 0);
+    // a tall frame puts the heap under the stack when both fit that way, and side by side as a wide frame does when not
+    const isStacked = isTallFrame && blockHeight <= contentHeight;
+    const heapSide = areas.heap_side || "right";
+    const isHeapLeft = heapSide === "left" && !isStacked;      // a tall picture that stacks the two keeps the heap below
+    if (isStacked) {
+      const blockTop = CONTENT_TOP + Math.max(0, (contentHeight - blockHeight) / 2);
+      stackWidth = Math.min(TALL_STACK_WIDTH * stackWidthFactor, frame.width - 2 * CONTENT_SIDE - TALL_ARROW_LOOP_PX);
+      heapWidth = Math.min(HEAP_WIDTH * heapWidthFactor, stackWidth);
+      stackX = (frame.width - stackWidth - TALL_ARROW_LOOP_PX) / 2;
+      heapX = stackX;
+      stackBottom = blockTop + (showStack ? titleStep + stackExtent : 0);
+      titleTops = [blockTop, showStack ? stackBottom + AREA_GAP : blockTop];
+      heapTop = titleTops[1] + titleStep;
+      // an area alone in the picture stands in its middle
+      if (!showStack) {
+        heapX = (frame.width - heapWidth) / 2;
+      } else if (!showHeap) {
+        stackX = (frame.width - stackWidth) / 2;
+      }
+    } else {
+      // the three parts side by side: the stack, the room for the arrows, the heap; the room shrinks first in a
+      // narrow frame, then the two areas
+      const roomWidth = frame.width - 2 * WIDE_SIDE_MIN;
+      const stackBase = STACK_WIDTH * stackWidthFactor;
+      const heapBase = HEAP_WIDTH * heapWidthFactor;
+      const gap = Math.max(WIDE_GAP_MIN, Math.min(WIDE_GAP, roomWidth - stackBase - heapBase));
+      stackWidth = Math.min(stackBase, (roomWidth - gap) * stackBase / (stackBase + heapBase));
+      heapWidth = Math.min(heapBase, (roomWidth - gap) * heapBase / (stackBase + heapBase));
+      if (showStack && showHeap) {
+        const totalWidth = stackWidth + gap + heapWidth;
+        const groupX = Math.max(WIDE_SIDE_MIN, Math.min((frame.width - totalWidth) / 2 - WIDE_LEFT_BIAS, frame.width - WIDE_SIDE_MIN - totalWidth));
+        // the heap on the left: it comes first, the stack after the room for the arrows
+        stackX = isHeapLeft ? groupX + heapWidth + gap : groupX;
+        heapX = isHeapLeft ? groupX : groupX + stackWidth + gap;
+      } else {
+        // an area alone in the picture has all the room and stands in its middle
+        stackWidth = Math.min(stackBase, roomWidth);
+        heapWidth = Math.min(heapBase, roomWidth);
+        stackX = (frame.width - stackWidth) / 2;
+        heapX = (frame.width - heapWidth) / 2;
+      }
+      stackBottom = frame.height - WIDE_BOTTOM_MARGIN;
+      const titleTop = CONTENT_TOP + AREA_TITLE_TOP;
+      titleTops = [titleTop, titleTop];
+      heapTop = null;
+    }
+    if (isStacked) {
+      [[showStack, stackX, stackWidth, titleTops[0], stackBottom], [showHeap, heapX, heapWidth, titleTops[1], heapTop + heapExtent]]
+        .filter(([isShown]) => isShown).forEach(([, x, width, top, bottom]) => {
+          const panel = document.createElement("div");
+          panel.className = "area-panel";
+          panel.style.cssText += `left:${x - TALL_PANEL_PAD_PX}px;top:${top - TALL_PANEL_PAD_PX}px;`
+                                 + `width:${width + 2 * TALL_PANEL_PAD_PX}px;`
+                                 + `height:${bottom - top + 2 * TALL_PANEL_PAD_PX}px;`;
+          stage.insertBefore(panel, arrowLayer);       // under the arrows
+        });
+    }
+    // an area's title: the teacher's words, "Stack" and "Heap" when left out; an empty text leaves the area without one
+    [["Stack", areas.stack_title ?? "Stack", showStack, stackX, titleTops[0]],
+     ["Heap", areas.heap_title ?? "Heap", showHeap, heapX, titleTops[1]]].forEach(([name, text, isShown, x, top]) => {
+      if (!isShown || !text) {
+        return;
+      }
+      const title = document.createElement("div");
+      title.className = "area-title";
+      title.textContent = text;
+      title.style.cssText += `left:${x}px;top:${top}px;`;
+      stage.appendChild(title);
+      kit.registerText(`area:${name}`, title);
+    });
+
+    // 1. Frames, stacked from the bottom in the order listed (or, with `stack_grows` bottom, from the top of the stack
+    // downwards); objects in a column. An area the teacher turned off is built and kept hidden, so every event that
+    // names its parts still finds them.
+    const parts = new Map();
+    let stackTop = stackBottom;
+    const stackAreaTop = isStacked ? stackBottom - stackExtent : titleTops[0] + titleStep;
+    const stackGrows = areas.stack_grows || "top";
+    const isGrowingDown = stackGrows === "bottom";
+    let nextFrameTop = stackAreaTop;
+    const stackOrder = [];
+    for (const frameData of data.frames) {
+      const element = document.createElement("div");
+      element.className = "frame";
+      element.style.width = `${stackWidth}px`;
+      element.style.height = `${frameHeight(frameData)}px`;
+      element.innerHTML = `<div class="frame-name"></div>`;
+      element.firstChild.textContent = `${frameData.name}()`;
+      if (frameData.style) {
+        element.style.borderColor = kit.resolveColour(frameData.style, nodeStroke);
+      }
+      if (!showStack) {
+        element.style.visibility = "hidden";
+      } else {
+        kit.registerText(`frame:${frameData.id}`, element.firstChild);
+      }
+      for (const slot of frameData.slots) {
+        const row = document.createElement("div");
+        row.className = "slot";
+        row.innerHTML = `<span></span><span class="slot-value"></span>`;
+        row.firstChild.textContent = slot.name;
+        row.lastChild.textContent = slot.points_to ? "•" : String(slot.value ?? "");
+        element.appendChild(row);
+        if (showStack) {
+          kit.registerText(`slot:${slot.id}`, row.firstChild);
+        }
+        parts.set(slot.id, {kind: "slot", element: row, frame: frameData.id, pointsTo: slot.points_to || null,
+                            arrowColour: kit.resolveColour(slot.arrow_colour, edgeColour)});
+      }
+      stackTop -= frameHeight(frameData) + 10;
+      gsap.set(element, {x: stackX, y: isGrowingDown ? nextFrameTop : stackTop, opacity: 0});
+      nextFrameTop += frameHeight(frameData) + 10;
+      stage.appendChild(element);
+      parts.set(frameData.id, {kind: "frame", element, frame: frameData, restBorder: frameData.style ? kit.resolveColour(frameData.style, nodeStroke) : nodeStroke});
+      stackOrder.push(frameData.id);
+    }
+    // wide: the heap column is centred on the stack's height, so arrows run across rather than up the frame; tall: it
+    // stands under the stack's area; with no stack it is centred on the content region
+    const stackMiddle = isGrowingDown ? stackAreaTop + (stackBottom - stackTop) / 2 : (stackTop + stackBottom) / 2;
+    const objectsTop = heapTop ?? Math.max(CONTENT_TOP + 108, (showStack ? stackMiddle : (CONTENT_TOP + frame.height - CONTENT_BOTTOM) / 2) - heapExtent / 2);
+    data.objects.forEach((object, index) => {
+      const element = document.createElement("div");
+      element.className = "object";
+      element.style.width = `${heapWidth}px`;
+      element.style.height = `${objectHeight}px`;
+      element.style.borderRadius = OBJECT_RADII[look.object_shape || "rounded"];
+      if (object.style) {
+        element.style.borderColor = kit.resolveColour(object.style, nodeStroke);
+      }
+      element.textContent = object.text;
+      gsap.set(element, {x: heapX, y: objectsTop + index * (objectHeight + OBJECT_GAP), opacity: 0});
+      stage.appendChild(element);
+      if (!showHeap) {
+        element.style.visibility = "hidden";
+      } else {
+        kit.registerText(`object:${object.id}`, element);
+      }
+      parts.set(object.id, {kind: "object", element, restBorder: object.style ? kit.resolveColour(object.style, nodeStroke) : nodeStroke});
+    });
+    const partOf = (partId) => {
+      const part = parts.get(partId);
+      if (!part) {
+        throw new Error(`event names ${partId}, which is not a frame, slot or object`);
+      }
+      return part;
+    };
+
+    // 2. Arrows: one per slot that points to an object; its target can change over time (point) or end (pop, free).
+    const arrowHistory = [];                                 // {at, slotId, objectId|null}
+    for (const [slotId, part] of parts) {
+      if (part.kind === "slot" && part.pointsTo) {
+        arrowHistory.push({at: -1, slotId, objectId: part.pointsTo});
+      }
+    }
+    const shownAt = new Map();                               // part id -> when it appears
+    const goneAt = new Map();                                // part id -> when it leaves
+    const showPart = (partId, at) => {
+      const part = partOf(partId);
+      if (part.kind === "slot") {
+        return;
+      }
+      masterTimeline.fromTo(part.element, {opacity: 0, y: `+=${part.kind === "frame" ? -40 : 0}`},
+                            {opacity: 1, y: `-=${part.kind === "frame" ? -40 : 0}`, duration: 0.4}, at);
+      shownAt.set(partId, at + 0.4);
+      if (part.kind === "frame") {
+        part.frame.slots.forEach((slot) => shownAt.set(slot.id, at + 0.4));
+      }
+    };
+    let litParts = [];
+    let topIndex = -1;                                       // the top shown frame in stackOrder
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const ids = targets.length > 0 ? targets : [...stackOrder, ...data.objects.map((object) => object.id)];
+        ids.forEach((partId, index) => {
+          showPart(partId, start + index * 0.25);
+          const frameIndex = stackOrder.indexOf(partId);
+          topIndex = Math.max(topIndex, frameIndex);
+        });
+      } else if (event.action === "push") {
+        const frameIndex = stackOrder.indexOf(targets[0]);
+        if (frameIndex !== topIndex + 1) {
+          throw new Error(`push ${targets[0]}: frames are pushed in the order listed, the next is ${stackOrder[topIndex + 1]}`);
+        }
+        showPart(targets[0], start);
+        topIndex = frameIndex;
+      } else if (event.action === "pop") {
+        if (topIndex < 0) {
+          throw new Error("pop on an empty stack");
+        }
+        const frameId = stackOrder[topIndex];
+        const part = partOf(frameId);
+        masterTimeline.to(part.element, {opacity: 0, y: "-=60", duration: 0.5, ease: "power2.in"}, start);
+        goneAt.set(frameId, start);
+        part.frame.slots.forEach((slot) => goneAt.set(slot.id, start));
+        topIndex -= 1;
+      } else if (event.action === "point") {
+        const [slotId, objectId] = targets;
+        if (partOf(slotId).kind !== "slot" || (objectId !== null && partOf(objectId).kind !== "object")) {
+          throw new Error(`point takes [slot id, object id or null], not ${JSON.stringify(targets)}`);
+        }
+        arrowHistory.push({at: start, slotId, objectId});
+        const slotValue = partOf(slotId).element.lastChild;
+        masterTimeline.set(slotValue, {textContent: objectId ? "•" : "null"}, start);
+      } else if (event.action === "free") {
+        const part = partOf(targets[0]);
+        masterTimeline.to(part.element, {opacity: 0, scale: 0.6, borderColor: freedColour,
+                                         duration: 0.5}, start);
+        goneAt.set(targets[0], start);
+      } else if (event.action === "highlight") {
+        // a lit part goes back to its own colour (a frame's or an object's `style`), else the look's
+        litParts.forEach((part) => masterTimeline.to(part.element, {borderColor: part.restBorder ?? nodeStroke, color: "", duration: 0.3},
+                                                     start));
+        litParts = targets.map(partOf);
+        litParts.forEach((part) => masterTimeline.to(part.element, part.kind === "slot" ? {color: accent, duration: 0.3}
+                                                       : {borderColor: accent, duration: 0.3}, start));
+      } else {
+        throw new Error(`the memory scene has no action ${event.action}`);
+      }
+    }
+
+    // 3. Every frame: each slot's arrow to its object of that moment, while both are on screen.
+    const isOnScreen = (partId, time) => (shownAt.get(partId) ?? Infinity) <= time && (goneAt.get(partId) ?? Infinity) > time;
+    kit.onSeek((time) => {
+      arrowLayer.querySelectorAll("path.pointer").forEach((path) => path.remove());   // never the arrowhead's path
+      const targetOf = new Map();
+      for (const entry of arrowHistory) {
+        if (entry.at <= time) {
+          targetOf.set(entry.slotId, entry.objectId);
+        }
+      }
+      for (const [slotId, objectId] of targetOf) {
+        if (!showStack || !showHeap || !objectId || !isOnScreen(slotId, time) || !isOnScreen(objectId, time)) {
+          continue;
+        }
+        // the boxes are screen boxes, the arrow layer lies inside the kit's fit wrapper: they go into its own units
+        const layerBox = arrowLayer.getBoundingClientRect();
+        const layerScale = layerBox.width / parseFloat(getComputedStyle(arrowLayer).width);
+        const toLayer = (box) => ({left: (box.left - layerBox.left) / layerScale, right: (box.right - layerBox.left) / layerScale,
+                                   top: (box.top - layerBox.top) / layerScale, height: box.height / layerScale});
+        const slotBox = toLayer(partOf(slotId).element.getBoundingClientRect());
+        const objectBox = toLayer(partOf(objectId).element.getBoundingClientRect());
+        // a heap on the left: the arrow leaves the variable's left side and goes into the object's right side
+        const fromX = isHeapLeft ? slotBox.left + 8 : slotBox.right - 8;
+        const fromY = slotBox.top + slotBox.height / 2;
+        const path = document.createElementNS(SVG_NS, "path");
+        if (isStacked) {
+          // the object stands below the stack: the arrow goes out to the right of the stack and into the object's right side
+          const toX = objectBox.right + 6;
+          const toY = objectBox.top + objectBox.height / 2;
+          const turnX = Math.max(fromX, toX) + TALL_ARROW_LOOP_PX;
+          path.setAttribute("d", `M ${fromX} ${fromY} C ${turnX} ${fromY}, ${turnX} ${toY}, ${toX} ${toY}`);
+        } else {
+          const toX = isHeapLeft ? objectBox.right + 6 : objectBox.left - 6;
+          const toY = objectBox.top + objectBox.height / 2;
+          const bend = (toX - fromX) * 0.5;
+          path.setAttribute("d", `M ${fromX} ${fromY} C ${fromX + bend} ${fromY}, ${toX - bend} ${toY}, ${toX} ${toY}`);
+        }
+        const arrowColour = partOf(slotId).arrowColour;      // the variable's own colour, else the look's grey
+        path.setAttribute("class", "pointer");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", arrowColour);
+        path.setAttribute("stroke-width", String(arrowWidth));
+        path.setAttribute("marker-end", `url(#${markerFor(arrowColour)})`);
+        arrowLayer.appendChild(path);
+      }
+    });
+  });
+</script>
+</body>
+</html>

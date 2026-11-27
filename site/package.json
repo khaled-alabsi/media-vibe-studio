@@ -1,0 +1,37 @@
+{
+  "name": "d2v-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "staticbolt dev",
+    "serve": "staticbolt serve",
+    "build": "staticbolt build",
+    "lint": "eslint"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "not op_mini all"
+  ],
+  "dependencies": {
+    "@pagefind/component-ui": "^1.6.0",
+    "@staticbolt/core": "beta",
+    "@staticbolt/docs": "beta",
+    "@staticbolt/lsp": "beta",
+    "@staticview/ui": "beta",
+    "postcss-preset-env": "^11.6.2",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-callouts": "^2.2.0"
+  },
+  "overrides": {
+    "expressive-code": "^0.44.3",
+    "@expressive-code/core": "^0.44.3"
+  },
+  "devDependencies": {
+    "@eslint/markdown": "^9.0.0",
+    "@staticview/eslint-plugin": "^1.0.0-beta.8",
+    "eslint": "^10.15.0"
+  }
+}

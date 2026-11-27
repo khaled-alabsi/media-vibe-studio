@@ -1,0 +1,1289 @@
+{
+  "$defs": {
+    "BarChartSpec": {
+      "properties": {
+        "bars": {
+          "description": "2-6 bars, left to right",
+          "items": {
+            "$ref": "#/$defs/BarSpec"
+          },
+          "title": "Bars",
+          "type": "array"
+        },
+        "unit": {
+          "default": "",
+          "description": "what the values count, shown under the chart, e.g. `tokens`",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bars"
+      ],
+      "title": "BarChartSpec",
+      "type": "object"
+    },
+    "BarSpec": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "what the bar stands for, at most 16 characters",
+          "title": "Label",
+          "type": "string"
+        },
+        "amount": {
+          "description": "its size; 0 or more",
+          "title": "Amount",
+          "type": "number"
+        },
+        "amount_label": {
+          "default": "",
+          "description": "the amount as said, e.g. `1.2M`; empty shows the number",
+          "title": "Amount Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "amount"
+      ],
+      "title": "BarSpec",
+      "type": "object"
+    },
+    "BeatEvents": {
+      "properties": {
+        "beat": {
+          "description": "the beat number, from 1, as numbered in the request",
+          "title": "Beat",
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/SpecEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "beat"
+      ],
+      "title": "BeatEvents",
+      "type": "object"
+    },
+    "BigNumberSpec": {
+      "properties": {
+        "number": {
+          "description": "the number as said, at most 12 characters, e.g. `1,000,000` or `73%`",
+          "title": "Number",
+          "type": "string"
+        },
+        "label": {
+          "description": "what it counts, at most 48 characters",
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "description": "one optional line under it, at most 90 characters",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "number",
+        "label"
+      ],
+      "title": "BigNumberSpec",
+      "type": "object"
+    },
+    "BulletItem": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "BulletItem",
+      "type": "object"
+    },
+    "CodeSpec": {
+      "properties": {
+        "language": {
+          "default": "",
+          "description": "the language's name, shown above the code, e.g. `python`",
+          "title": "Language",
+          "type": "string"
+        },
+        "lines": {
+          "description": "at most 12 lines of code, each at most 60 characters; indent with spaces",
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "title": "CodeSpec",
+      "type": "object"
+    },
+    "ComparisonSideSpec": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "the side's name, at most 28 characters",
+          "title": "Title",
+          "type": "string"
+        },
+        "points": {
+          "description": "at most 3 short points",
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "ComparisonSideSpec",
+      "type": "object"
+    },
+    "ComparisonSpec": {
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/ComparisonSideSpec"
+        },
+        "right": {
+          "$ref": "#/$defs/ComparisonSideSpec"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "ComparisonSpec",
+      "type": "object"
+    },
+    "EquationStep": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "latex": {
+          "description": "LaTeX math, without $ signs",
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "latex"
+      ],
+      "title": "EquationStep",
+      "type": "object"
+    },
+    "LogActor": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "side": {
+          "default": "left",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "title": "Side",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "LogActor",
+      "type": "object"
+    },
+    "LogPointer": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "row": {
+          "title": "Row",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "row",
+        "index"
+      ],
+      "title": "LogPointer",
+      "type": "object"
+    },
+    "LogRow": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "cells": {
+          "description": "the cells shown when the row first appears",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "LogRow",
+      "type": "object"
+    },
+    "LogSpec": {
+      "properties": {
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/LogRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "actors": {
+          "items": {
+            "$ref": "#/$defs/LogActor"
+          },
+          "title": "Actors",
+          "type": "array"
+        },
+        "pointers": {
+          "items": {
+            "$ref": "#/$defs/LogPointer"
+          },
+          "title": "Pointers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "title": "LogSpec",
+      "type": "object"
+    },
+    "MilestoneSpec": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "when": {
+          "description": "the date or step, at most 12 characters, e.g. `1998` or `Day 3`",
+          "title": "When",
+          "type": "string"
+        },
+        "text": {
+          "description": "what happened, at most 40 characters",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "text"
+      ],
+      "title": "MilestoneSpec",
+      "type": "object"
+    },
+    "PictureSpec": {
+      "properties": {
+        "query": {
+          "description": "2-4 plain English words naming what the photo shows, e.g. `espresso machine`",
+          "title": "Query",
+          "type": "string"
+        },
+        "points": {
+          "description": "at most 3 short points shown beside it",
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "is_cut_out": {
+          "default": false,
+          "description": "true to show only the photo's subject, cut out of its background, with no frame: one object, not a scene",
+          "title": "Is Cut Out",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "PictureSpec",
+      "type": "object"
+    },
+    "PlotFunction": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "expression": {
+          "description": "in x, e.g. `x**2 - 2*x`; allowed: + - * / ** sin cos tan exp log sqrt abs",
+          "title": "Expression",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "expression"
+      ],
+      "title": "PlotFunction",
+      "type": "object"
+    },
+    "PlotPoint": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "function": {
+          "title": "Function",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "function",
+        "x"
+      ],
+      "title": "PlotPoint",
+      "type": "object"
+    },
+    "PlotSpec": {
+      "properties": {
+        "x_range": {
+          "description": "[min, max]",
+          "items": {
+            "type": "number"
+          },
+          "title": "X Range",
+          "type": "array"
+        },
+        "y_range": {
+          "description": "[min, max]",
+          "items": {
+            "type": "number"
+          },
+          "title": "Y Range",
+          "type": "array"
+        },
+        "x_label": {
+          "default": "",
+          "title": "X Label",
+          "type": "string"
+        },
+        "y_label": {
+          "default": "",
+          "title": "Y Label",
+          "type": "string"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/PlotFunction"
+          },
+          "title": "Functions",
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/PlotPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "tangents": {
+          "items": {
+            "$ref": "#/$defs/PlotTangent"
+          },
+          "title": "Tangents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "x_range",
+        "y_range",
+        "functions"
+      ],
+      "title": "PlotSpec",
+      "type": "object"
+    },
+    "PlotTangent": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "function": {
+          "title": "Function",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "function",
+        "x"
+      ],
+      "title": "PlotTangent",
+      "type": "object"
+    },
+    "SpecEvent": {
+      "description": "One thing that happens on screen. Only the fields its action uses are filled.",
+      "properties": {
+        "action": {
+          "enum": [
+            "show",
+            "hide",
+            "highlight",
+            "cross_out",
+            "focus",
+            "reset_view",
+            "caption",
+            "connect",
+            "send",
+            "append",
+            "move_pointer",
+            "read",
+            "write",
+            "transform",
+            "box",
+            "plot",
+            "trace",
+            "set_value",
+            "say",
+            "mark",
+            "flag",
+            "add",
+            "advance",
+            "alert",
+            "arc",
+            "area",
+            "arrow",
+            "author",
+            "branch",
+            "camera",
+            "clear",
+            "click",
+            "compare",
+            "conflict",
+            "count",
+            "curve",
+            "delay",
+            "dequeue",
+            "determinant",
+            "done",
+            "down",
+            "draw",
+            "eigen",
+            "eigenvalues",
+            "enqueue",
+            "enter",
+            "equation",
+            "erase",
+            "example",
+            "explore",
+            "fact",
+            "fast_forward",
+            "fill",
+            "flip",
+            "flow",
+            "formula",
+            "free",
+            "frontier",
+            "get",
+            "go",
+            "grow",
+            "head",
+            "hide_grid",
+            "hologram",
+            "hologram_move",
+            "hologram_off",
+            "insert",
+            "jump",
+            "label",
+            "light",
+            "matrix",
+            "maxima",
+            "meaning",
+            "measure",
+            "minima",
+            "move",
+            "nod",
+            "note",
+            "nucleus",
+            "orbit",
+            "place",
+            "play",
+            "point",
+            "pop",
+            "pour",
+            "progress",
+            "project",
+            "push",
+            "put",
+            "recover",
+            "release",
+            "remove",
+            "reply",
+            "resize",
+            "reveal",
+            "roots",
+            "rotate",
+            "route",
+            "run",
+            "set",
+            "shade",
+            "shear",
+            "shift",
+            "show_grid",
+            "slide",
+            "spin",
+            "split",
+            "squeeze",
+            "stamp",
+            "start",
+            "stretch",
+            "swap",
+            "sweep",
+            "take",
+            "take_out",
+            "tangent",
+            "think",
+            "today",
+            "transition",
+            "trend",
+            "turn",
+            "type",
+            "undo",
+            "unhighlight",
+            "up",
+            "visit",
+            "walk",
+            "wave",
+            "zoom"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "targets": {
+          "description": "ids the action applies to; a web template's action may take numbers or null, as its catalogue entry says",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/append: where a token starts",
+          "title": "From"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/read: where a token ends",
+          "title": "To"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send/append/move_pointer: text on the token or cell; set_value: the value shown on the box's corner",
+          "title": "Label"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "caption: the words, at most 60 characters; say: the words in the speech bubble, at most 40 characters",
+          "title": "Text"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "append/read: the row id",
+          "title": "Row"
+        },
+        "index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "move_pointer/read: the cell index, from 0",
+          "title": "Index"
+        },
+        "pointer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "move_pointer: the pointer id",
+          "title": "Pointer"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "send in a sequence diagram: the message id m1, m2...",
+          "title": "Message"
+        },
+        "function": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: the function id",
+          "title": "Function"
+        },
+        "x_from": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: start x",
+          "title": "X From"
+        },
+        "x_to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace: end x",
+          "title": "X To"
+        },
+        "seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "how long the animation takes; the beat's time decides",
+          "title": "Seconds"
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "a web tool's action that brings parts in one by one (dots, items, circles): the gap in seconds between one part and the next; left out, the tool's own gap",
+          "title": "Step"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "optional: when the event starts, as a share of its beat's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the beat's events are spread evenly in their order",
+          "title": "At"
+        },
+        "until": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalkboard `mark`: the number of the beat at whose end the chalk wipes the ring or the second line off; left out, it stays until the scene ends (and on, in the scenes after it)",
+          "title": "Until"
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "enum": [
+                "underline",
+                "circle"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chalkboard `point`: how the laser's dot marks its target: `underline` sweeps it to and fro along a line under the target, `circle` takes it all the way round the target; left out, the board underlines a line of text and circles anything else, and the dot never rests on the target",
+          "title": "Trace"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "SpecEvent",
+      "type": "object"
+    },
+    "TableRowSpec": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "cells": {
+          "description": "one short text per column, in the columns' order",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "cells"
+      ],
+      "title": "TableRowSpec",
+      "type": "object"
+    },
+    "TableSpec": {
+      "properties": {
+        "columns": {
+          "description": "2-4 column headings",
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "description": "at most 5 rows",
+          "items": {
+            "$ref": "#/$defs/TableRowSpec"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "title": "TableSpec",
+      "type": "object"
+    },
+    "TitleCard": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "picture_query": {
+          "default": "",
+          "description": "optional: 2-4 plain words naming a photo that fills the frame behind the title, e.g. `espresso cup`",
+          "title": "Picture Query",
+          "type": "string"
+        },
+        "image_prompt": {
+          "default": "",
+          "description": "optional: one sentence for a generated picture that fills the frame from the first beat, with the title coming after it (the video's opening)",
+          "title": "Image Prompt",
+          "type": "string"
+        },
+        "backdrop": {
+          "default": "picture",
+          "description": "what stands behind the title: `picture` (the `image_prompt` or `picture_query` photo), or `grid`, a dark blue-violet page with a faint grid, drawn by the program, where `image_prompt` and `picture_query` are left empty",
+          "enum": [
+            "picture",
+            "grid"
+          ],
+          "title": "Backdrop",
+          "type": "string"
+        },
+        "motif": {
+          "default": "none",
+          "description": "with `grid`: a slow moving drawing under the title that names the topic's field, `axes` (three 3D axes turning, coloured points drifting between them) for maths, or `none`",
+          "enum": [
+            "none",
+            "axes"
+          ],
+          "title": "Motif",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "TitleCard",
+      "type": "object"
+    }
+  },
+  "description": "The storyboarder's whole answer for one scene.",
+  "properties": {
+    "template": {
+      "enum": [
+        "title",
+        "bullets",
+        "diagram",
+        "sequence",
+        "log",
+        "equation",
+        "plot",
+        "picture",
+        "number",
+        "compare",
+        "table",
+        "code",
+        "headline",
+        "bars",
+        "timeline",
+        "custom",
+        "agenda",
+        "app_screen",
+        "atom",
+        "bits",
+        "chalkboard",
+        "chapter",
+        "clock",
+        "conveyor",
+        "cycle",
+        "data_structure",
+        "dialogue",
+        "flowchart",
+        "function_plot",
+        "funnel",
+        "gantt",
+        "gauge",
+        "geometry",
+        "git_history",
+        "globe",
+        "graph_walk",
+        "hash_table",
+        "heat_map",
+        "hosts",
+        "isometric",
+        "kinetic_text",
+        "layer_stack",
+        "linked_list",
+        "map",
+        "matrix",
+        "memory",
+        "mind_map",
+        "motion",
+        "number_line",
+        "physics",
+        "pie",
+        "racing_bars",
+        "request_response",
+        "sankey",
+        "scatter",
+        "scene_3d",
+        "state_machine",
+        "terminal",
+        "text_card",
+        "transform_plane",
+        "tree",
+        "unit_chart",
+        "venn"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "header": {
+      "description": "the scene heading shown top left, at most 48 characters",
+      "title": "Header",
+      "type": "string"
+    },
+    "diagram_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "diagram: Mermaid flowchart or stateDiagram-v2; sequence: Mermaid sequenceDiagram or PlantUML",
+      "title": "Diagram Source"
+    },
+    "node_styles": {
+      "additionalProperties": {
+        "enum": [
+          "primary",
+          "secondary",
+          "success",
+          "warning",
+          "muted"
+        ],
+        "type": "string"
+      },
+      "description": "diagram: node id -> colour role",
+      "title": "Node Styles",
+      "type": "object"
+    },
+    "title_card": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TitleCard"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bullets": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bullets"
+    },
+    "log": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LogSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "equation": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/EquationStep"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Equation"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlotSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "picture": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PictureSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "big_number": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BigNumberSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComparisonSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "headlines": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "headline: up to 6 short phrases, one on screen at a time, in large type",
+      "title": "Headlines"
+    },
+    "table": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TableSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "code": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CodeSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bar_chart": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BarChartSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "milestones": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/MilestoneSpec"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "timeline: 2-6 dated cards, in order",
+      "title": "Milestones"
+    },
+    "custom_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "custom: Python defining `class Scene(CustomScene)`",
+      "title": "Custom Code"
+    },
+    "web_data": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "a web template (linked_list, globe, ...): the scene's data, in the shape its catalogue entry gives",
+      "title": "Web Data"
+    },
+    "beats": {
+      "items": {
+        "$ref": "#/$defs/BeatEvents"
+      },
+      "title": "Beats",
+      "type": "array"
+    }
+  },
+  "required": [
+    "template",
+    "header",
+    "beats"
+  ],
+  "title": "VisualSpec",
+  "type": "object"
+}

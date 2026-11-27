@@ -1,0 +1,211 @@
+// The two kinds of diagram a chalkboard cell can hold, each with a form of its own: the ready-made diagram (a bar chart, a
+// pie, a network ... each with the numbers it needs) and the drawn one (axes, then points, lines, curves, areas, bars,
+// circles, arcs, angles, words and rings, each in its own step).
+import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
+import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
+import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, switchChartKind} from "./chalkboard_model.js";
+import {useUndoMark} from "./undo_mark.js";
+
+const PAIR = {type: "array", items: {type: "number"}, minItems: 2, maxItems: 2};          // a point [x, y], a range [from, to]
+const TRIPLE = {type: "array", items: {type: "number"}, minItems: 3, maxItems: 3};
+const PAIR_LIST = {type: "array", items: PAIR};
+const NUMBER_OR_MARK = {anyOf: [{type: "number"}, {type: "object", required: ["at"], properties: {
+  at: {type: "number"}, name: {type: "string", maxLength: 12}, open: {type: "boolean"}}}]};
+
+// The settings whose shape the contract leaves open, as the board reads them for each kind of ready-made diagram.
+const CHART_SHAPE_DICT = {
+  regression: {points: PAIR_LIST},
+  classes: {a: PAIR_LIST, b: PAIR_LIST, boundary: {type: "array", minItems: 2, maxItems: 2, items: PAIR}},
+  vectors: {a: PAIR, b: PAIR},
+  scatter_clusters: {groups: {type: "array", items: PAIR_LIST}},
+  triangle: {at: {type: "array", minItems: 3, maxItems: 3, items: PAIR}},
+  point_3d: {at: TRIPLE},
+  network: {at: {type: "object", additionalProperties: PAIR}},
+  number_line: {points: {type: "array", items: NUMBER_OR_MARK}, interval: PAIR},
+  normal_curve: {shade: PAIR},
+};
+const CHART_RANGE_SET = new Set(["x", "y"]);
+// The settings a ready-made diagram works out for itself when they are left out.
+const CHART_OPTIONAL_SET = new Set(["labels", "x", "y", "boundary", "shade", "interval", "open", "angles", "sides"]);
+const AXES_OPTIONS = [["2d", "2d: an x axis and a y axis"], ["3d", "3d: x, y and z"], ["1d", "1d: a number line"],
+                      ["none", "none: no axes"]];
+
+function makeLabel(key) {
+  return String(key).replace(/_/g, " ");
+}
+
+function findChartFieldSchema(chartSchema, kind, field) {
+  if (CHART_RANGE_SET.has(field)) {
+    return PAIR;
+  }
+  return (CHART_SHAPE_DICT[kind] || {})[field] || (chartSchema.properties || {})[field];
+}
+
+// The edges of a network: each joins two nodes by their names, with a weight when it has one.
+function EdgesField({label, nameList, value, onChange}) {
+  const markUndo = useUndoMark();
+  const edgeList = Array.isArray(value) ? value : [];
+  const changeEdge = (index, edge) => onChange(edgeList.map((old, place) => (place === index ? edge : old)));
+  const optionList = nameList.map((name) => ({value: name, label: name}));
+  return (
+    <fieldset className="field-list">
+      <legend>{label} <Text span size="xs" c="dimmed">{edgeList.length}</Text></legend>
+      {edgeList.map((edge, index) => (
+        <div className="list-item" key={index}>
+          <div className="field-row">
+            <NativeSelect label="from" aria-label={`${label} ${index + 1} from`} value={String(edge[0] ?? "")}
+                          data={[{value: "", label: "(choose)"}, ...optionList]}
+                          onChange={(event) => changeEdge(index, [event.currentTarget.value, edge[1], ...edge.slice(2)])} />
+            <NativeSelect label="to" aria-label={`${label} ${index + 1} to`} value={String(edge[1] ?? "")}
+                          data={[{value: "", label: "(choose)"}, ...optionList]}
+                          onChange={(event) => changeEdge(index, [edge[0], event.currentTarget.value, ...edge.slice(2)])} />
+            <NumberBox label="weight" ariaLabel={`${label} ${index + 1} weight`} value={edge[2]} step="any"
+                       onChange={(weight) => changeEdge(index, weight === undefined ? edge.slice(0, 2) : [edge[0], edge[1], weight])} />
+          </div>
+          <div className="item-buttons">
+            <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${label} ${index + 1}`}
+                    onClick={() => { markUndo("Item removed"); onChange(edgeList.filter((_, place) => place !== index)); }}>Remove</Button>
+          </div>
+        </div>
+      ))}
+      <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
+              onClick={() => onChange([...edgeList, [nameList[0] ?? "", nameList[1] ?? nameList[0] ?? ""]])}>+ Add</Button>
+    </fieldset>
+  );
+}
+
+// Whether each end of a number line's interval is left out (a ring), as two boxes.
+function OpenEndsField({label, value, onChange}) {
+  const ends = Array.isArray(value) ? value : [false, false];
+  return (
+    <fieldset className="field-tuple">
+      <legend>{label}</legend>
+      <div className="tuple-row">
+        {["left end", "right end"].map((name, index) => (
+          <Checkbox key={name} label={`${name} left out`} aria-label={`${label} ${name}`} checked={Boolean(ends[index])}
+                    onChange={(event) => onChange(index === 0 ? [event.currentTarget.checked, Boolean(ends[1])] : [Boolean(ends[0]), event.currentTarget.checked])} />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+// The form of a ready-made diagram: its kind, then only the settings that kind reads.
+export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
+  const kindList = chartSchema.properties.kind.enum;
+  const fieldList = CHART_FIELD_DICT[chart.kind] || [];
+  const changeField = (field, value) => {
+    const next = {...chart};
+    if (value === undefined || value === "") {
+      delete next[field];
+    } else {
+      next[field] = value;
+    }
+    onChange(next);
+  };
+  const stepCount = countDiagramSteps({id: cellId, chart});
+  return (
+    <div className="diagram-editor">
+      <NativeSelect label="Kind of diagram" aria-label={`${label} kind`} value={chart.kind}
+                    data={kindList.map((kind) => ({value: kind, label: makeLabel(kind)}))}
+                    onChange={(event) => onChange(switchChartKind(chart, event.currentTarget.value))} />
+      <Text size="xs" c="dimmed">
+        {`Drawn in ${stepCount} ${stepCount === 1 ? "step" : "steps"}: an action writes the first with the id ${cellId}${stepCount > 1 ? `, the next with ${cellId}:2` : ""}${stepCount > 2 ? `, ${cellId}:3 and so on` : ""}.`}
+      </Text>
+      {fieldList.map((field) => {
+        const schema = findChartFieldSchema(chartSchema, chart.kind, field);
+        const fieldLabel = makeLabel(field);
+        let control;
+        if (chart.kind === "network" && field === "edges") {
+          control = <EdgesField label="edges" nameList={(chart.names || []).map(String)} value={chart.edges} onChange={(next) => changeField("edges", next)} />;
+        } else if (field === "open") {
+          control = <OpenEndsField label="open" value={chart.open} onChange={(next) => changeField("open", next)} />;
+        } else {
+          control = <SchemaField label={fieldLabel} schema={schema} value={chart[field]} isRequired={false}
+                                 onChange={(next) => changeField(field, next)} />;
+        }
+        if (CHART_OPTIONAL_SET.has(field) || (chart.kind === "network" && field === "at")) {
+          return (
+            <OptionalField key={field} label={fieldLabel} isSet={chart[field] !== undefined}
+                           onToggle={(isOn) => changeField(field, isOn ? (field === "open" ? [false, false] : buildEmptyValue(schema)) : undefined)}>
+              {control}
+            </OptionalField>
+          );
+        }
+        return <div key={field}>{control}</div>;
+      })}
+    </div>
+  );
+}
+
+// Give me the schema with a point's name offered before its coordinates wherever a field may hold either: a new entry
+// then starts as coordinates, which is what most of them are.
+function preferCoordinates(schema) {
+  if (Array.isArray(schema)) {
+    return schema.map(preferCoordinates);
+  }
+  if (!schema || typeof schema !== "object") {
+    return schema;
+  }
+  const changed = Object.fromEntries(Object.entries(schema).map(([key, value]) => [key, preferCoordinates(value)]));
+  if (changed.anyOf && changed.anyOf.length === 2 && changed.anyOf[0].type === "string" && changed.anyOf[1].type === "array") {
+    changed.anyOf = [changed.anyOf[1], changed.anyOf[0]];
+  }
+  return changed;
+}
+
+// The form of a drawn diagram: its axes and ranges, then each kind of piece in its own list.
+export function PlotEditor({label, cellId, plot, plotSchema, onChange}) {
+  const axes = plot.axes ?? "2d";
+  const properties = plotSchema.properties;
+  const change = (key, value) => {
+    const next = {...plot};
+    if (value === undefined || (Array.isArray(value) && value.length === 0 && key !== "x" && key !== "y" && key !== "z")) {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    onChange(next);
+  };
+  const pointNameList = (plot.points || []).map((point) => point.name).filter(Boolean);
+  const groupNameList = [...new Set((plot.points || []).map((point) => point.group).filter(Boolean))];
+  const stepCount = countDiagramSteps({id: cellId, plot});
+  const rangeList = axes === "none" || axes === "1d" ? ["x"] : axes === "3d" ? ["x", "y", "z"] : ["x", "y"];
+  return (
+    <SuggestionContext.Provider value={{through: pointNameList, at: pointNameList, from: pointNameList, to: pointNameList, group: groupNameList}}>
+      <div className="diagram-editor">
+        <NativeSelect label="Axes" aria-label={`${label} axes`} value={axes}
+                      data={AXES_OPTIONS.map(([value, text]) => ({value, label: text}))}
+                      onChange={(event) => change("axes", event.currentTarget.value)} />
+        <Checkbox label="One unit as long on x as on y" aria-label={`${label} equal units`} checked={plot.equal ?? axes === "none"}
+                  onChange={(event) => change("equal", event.currentTarget.checked)} />
+        {rangeList.map((axis) => (
+          <OptionalField key={axis} label={`${axis} range`} isSet={plot[axis] !== undefined}
+                         onToggle={(isOn) => change(axis, isOn ? [-1, 5] : undefined)}>
+            <SchemaField label={axis} schema={PAIR} value={plot[axis]} isRequired={false} onChange={(next) => change(axis, next)} />
+          </OptionalField>
+        ))}
+        <SchemaField label="labels" schema={properties.labels} value={plot.labels} isRequired={false}
+                     onChange={(next) => change("labels", next)} />
+        <OptionalField label="ticks" isSet={plot.ticks !== undefined}
+                       onToggle={(isOn) => change("ticks", isOn ? true : undefined)}>
+          <SchemaField label="ticks" schema={properties.ticks} value={plot.ticks} isRequired={false} onChange={(next) => change("ticks", next)} />
+        </OptionalField>
+        {axes === "3d" && (
+          <Checkbox label="Thin guide lines from each point to the floor" aria-label={`${label} guides`} checked={plot.guides ?? true}
+                    onChange={(event) => change("guides", event.currentTarget.checked)} />
+        )}
+        <Text size="xs" c="dimmed">
+          {`Every piece can name its step: ${stepCount === 1 ? "all pieces are written with the cell's id" : `the cell's id ${cellId} writes step 1, then ${cellId}:2 up to ${cellId}:${stepCount}`}.`}
+        </Text>
+        {PLOT_PIECE_LIST.map((piece) => (
+          <details key={piece.key} className="piece-group" open={(plot[piece.key] || []).length > 0}>
+            <summary>{piece.label} <Text span size="xs" c="dimmed">{(plot[piece.key] || []).length}</Text></summary>
+            <SchemaField label={piece.key} schema={preferCoordinates(properties[piece.key])} value={plot[piece.key]} isRequired={false}
+                         newItem={() => JSON.parse(JSON.stringify(piece.start))} onChange={(next) => change(piece.key, next)} />
+          </details>
+        ))}
+      </div>
+    </SuggestionContext.Provider>
+  );
+}

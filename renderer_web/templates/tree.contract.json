@@ -1,0 +1,77 @@
+{
+  "template": "tree",
+  "hint": "Anything with a root and branches: an org chart, a file tree, a decision tree",
+  "use_for": "anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree; a node can carry a second small line (a role under a name, a size under a file), and the look of the nodes, the branches and the space between them is set under `look` (plain words with no box suit a file tree)",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["root"],
+    "properties": {
+      "direction": {"title": "Direction of the tree", "enum": ["down", "right"]},
+      "root": {"title": "Top of the tree", "$ref": "#/$defs/node"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the names are long",
+                    "description": "the size of every word of the tree (the boxes grow with them); `large` for a lesson watched on a phone, `small` for long node texts"},
+      "look": {"title": "Look of the tree", "type": "object", "additionalProperties": false,
+               "description": "how the tree is drawn; leave it out unless the lesson needs it: `node_shape` plain for a file tree, `branch_style` right_angle for an org chart, `spacing` tight for a tree of 20 nodes, `lit_colour` for the node you talk about",
+               "properties": {"node_shape": {"title": "Shape of the nodes", "enum": ["rounded", "pill", "square", "plain"], "default": "rounded",
+                                             "enum_titles": {"rounded": "Rounded box", "pill": "Pill", "square": "Square corners", "plain": "Plain words, no box"},
+                                             "hint": "Plain words with no box suit a file tree",
+                                             "description": "rounded: a box with rounded corners; pill: a box with fully round ends; square: a box with square corners; plain: the words alone, no box (a file tree, a table of contents)"},
+                              "branch_style": {"title": "Shape of the branches", "enum": ["curved", "straight", "right_angle"], "default": "curved",
+                                               "enum_titles": {"curved": "Curved", "straight": "Straight", "right_angle": "Right angles"},
+                                               "hint": "Right angles suit an org chart",
+                                               "description": "curved: an S-shaped line; straight: a direct line from parent to child; right_angle: a line that leaves, turns and goes in square (an org chart, a file tree)"},
+                              "line_width": {"title": "Width of the lines", "enum": ["thin", "normal", "thick"], "default": "normal",
+                                             "enum_titles": {"thin": "Thin", "normal": "Normal", "thick": "Thick"}, "hint": "Of the branches and the outlines of the nodes",
+                                             "description": "thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},
+                              "spacing": {"title": "Space between the nodes", "enum": ["tight", "normal", "roomy"], "default": "normal",
+                                          "enum_titles": {"tight": "Tight", "normal": "Normal", "roomy": "Roomy"}, "hint": "Roomy for a small tree, tight for a large one",
+                                          "description": "roomy for a tree of 4 or 5 nodes that looks lost in the frame, tight for 15 nodes or more; the tree is still shrunk to fit the frame"},
+                              "lit_colour": {"title": "Colour of the lit node", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "Make the node you talk about stand out; left empty it is the highlight",
+                                             "description": "the colour a highlighted or walked-to node is lit in; the look's highlight colour when left out"},
+                              "dot_colour": {"title": "Colour of the dot", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "The dot a walk action carries along the branches",
+                                             "description": "the colour of the dot a `walk` action carries along the branches; the look's highlight colour when left out"},
+                              "dot_size": {"title": "Size of the dot", "enum": ["small", "normal", "large"], "default": "normal",
+                                           "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
+                                           "description": "the size of the walk's dot: small 9 px, normal 13 px, large 20 px"}}}
+    },
+    "$defs": {
+      "node": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label"],
+        "properties": {
+          "id": {"title": "Name to refer to it", "type": "string"},
+          "label": {"title": "Text of the node", "type": "string", "maxLength": 22},
+          "note": {"title": "Small line under the text", "type": "string", "maxLength": 22, "hint": "A role under a name, a size under a file",
+                   "description": "a second, smaller line under the node's text: a person's role in an org chart, a file's size in a file tree; no line when left out. Keep it to a few words: notes make the nodes taller, so a tall video draws the tree smaller"},
+          "style": {"title": "Colour of the node", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                    "hint": "Left empty it is the look's main colour"},
+          "children": {"title": "Nodes below it", "type": "array", "maxItems": 5, "shown_text": "label", "items": {"$ref": "#/$defs/node"}}
+        }
+      }
+    }
+  },
+  "ids": {"node": "root..id"},
+  "actions": {
+    "show": {"targets": "node ids", "ordered_targets": true, "does": "each node appears with the branch from its parent, in the order named",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}},
+    "highlight": {"targets": "node ids", "does": "lights the named nodes; the ones lit before go back"},
+    "walk": {"targets": "node ids from the root down", "ordered_targets": true, "path_through": {"tree": "root", "children": "children", "id": "id"},
+             "does": "a dot runs along the branches, lighting each node it reaches",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 10}}}
+  },
+  "example": {
+    "data": {"direction": "down",
+             "root": {"id": "site", "label": "my-site/", "children": [
+               {"id": "src", "label": "src/", "children": [{"id": "app", "label": "app.js"}]},
+               {"id": "public", "label": "public/", "children": [{"id": "index", "label": "index.html"}]}]}},
+    "events": [{"beat": 1, "action": "show", "targets": ["site", "src", "public"]},
+               {"beat": 2, "action": "show", "targets": ["app", "index"]},
+               {"beat": 3, "action": "walk", "targets": ["site", "public", "index"]}]
+  }
+}

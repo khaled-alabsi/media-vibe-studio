@@ -1,0 +1,208 @@
+{
+ "scene": "pythagoras",
+ "title": "Pythagoras: squares on the sides",
+ "beats": [
+  2.6,
+  3.6,
+  3.0,
+  3.6,
+  4.8,
+  3.0,
+  3.4,
+  4.4,
+  4.2
+ ],
+ "data": {
+  "grid": false,
+  "points": [
+   {
+    "id": "A",
+    "at": [
+     0,
+     3
+    ]
+   },
+   {
+    "id": "B",
+    "at": [
+     4,
+     0
+    ]
+   },
+   {
+    "id": "C",
+    "at": [
+     0,
+     0
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "id": "sqa",
+    "kind": "square",
+    "on": [
+     "C",
+     "A"
+    ],
+    "away_from": "B"
+   },
+   {
+    "id": "sqb",
+    "kind": "square",
+    "on": [
+     "C",
+     "B"
+    ],
+    "away_from": "A",
+    "style": "success"
+   },
+   {
+    "id": "sqc",
+    "kind": "square",
+    "on": [
+     "A",
+     "B"
+    ],
+    "away_from": "C",
+    "style": "warning"
+   },
+   {
+    "id": "sa",
+    "kind": "segment",
+    "from": "C",
+    "to": "A",
+    "text": "a"
+   },
+   {
+    "id": "sb",
+    "kind": "segment",
+    "from": "C",
+    "to": "B",
+    "text": "b"
+   },
+   {
+    "id": "sc",
+    "kind": "segment",
+    "from": "A",
+    "to": "B",
+    "text": "c"
+   },
+   {
+    "id": "angC",
+    "kind": "angle",
+    "at": "C",
+    "from": "B",
+    "to": "A"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show_grid"
+  },
+  {
+   "beat": 1,
+   "action": "place",
+   "targets": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "draw",
+   "targets": [
+    "sa",
+    "sb",
+    "sc"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "draw",
+   "targets": [
+    "angC"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "label",
+   "targets": [
+    "sa",
+    "sb",
+    "sc"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "caption",
+   "targets": [
+    "The sides are **3**, **4** and **5** long"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "draw",
+   "targets": [
+    "sqa",
+    "sqb",
+    "sqc"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "shade",
+   "targets": [
+    "sqa",
+    "sqb",
+    "sqc"
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "measure",
+   "targets": [
+    "sqa",
+    "sqb",
+    "sqc"
+   ]
+  },
+  {
+   "beat": 8,
+   "action": "equation",
+   "targets": [
+    "sqa",
+    "+",
+    "sqb",
+    "=",
+    "sqc"
+   ]
+  },
+  {
+   "beat": 9,
+   "action": "highlight",
+   "targets": [
+    "sc"
+   ]
+  },
+  {
+   "beat": 9,
+   "action": "equation",
+   "targets": [
+    "a²",
+    "+",
+    "b²",
+    "=",
+    "c²"
+   ]
+  },
+  {
+   "beat": 9,
+   "action": "hide_grid",
+   "at": 0.6
+  }
+ ]
+}

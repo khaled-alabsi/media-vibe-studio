@@ -1,0 +1,57 @@
+{
+  "template": "racing_bars",
+  "hint": "A ranking that changes over time, one bar per item",
+  "use_for": "a ranking that changes over time (racing bars): one bar per item, largest first; the periods (years) run by, bars grow and shrink and overtake one another, the period's name large in the corner; all periods share one bar scale, and a value that falls is seen falling, and values keep the decimals the data gives (at most two)",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["items", "periods"],
+    "properties": {
+      "items": {"title": "Things that race", "type": "array", "minItems": 2, "maxItems": 12, "shown_text": "name",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the bar", "type": "string", "minLength": 1, "maxLength": 16},
+                                         "style": {"title": "Colour of the bar", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it takes the next colour of the look by its place in the list",
+                                                   "description": "the bar's colour, which a viewer follows through the race; set it on every item when the list's order may change, or when a colour means something (success for the winner, danger for the one that falls); by the item's place in the list when left out"}}}},
+      "periods": {"title": "Periods of time", "type": "array", "minItems": 2, "maxItems": 30,
+                  "items": {"type": "object", "additionalProperties": false, "required": ["label", "values"],
+                            "properties": {"label": {"title": "Name of the period", "type": ["string", "number"], "series": "next"},
+                                           "values": {"title": "Value of each thing", "type": "object", "keys_from": "items[].id", "additionalProperties": {"type": "number"}}}}},
+      "unit": {"title": "Unit after the number", "type": "string", "maxLength": 6},
+      "top": {"title": "Number of bars shown", "type": "integer", "minimum": 2, "maximum": 10, "default": 8, "hint": "Empty shows 8 bars"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the names are long",
+                    "description": "the size of every word of the race (the names, the numbers, the period's name); `large` for a lesson watched on a phone or a race of few bars, `small` for 10 or more bars or long names"},
+      "look": {"title": "Look of the race", "type": "object", "additionalProperties": false,
+               "description": "how the bars and the extras are drawn; leave it out unless the lesson needs it: `bar_thickness` thin for 8 or more bars, `show_period` false when the periods are not years or the voice names them, `show_values` false when the lesson is about the ranking and not the numbers, `value_decimals` 1 for rates",
+               "properties": {"bar_thickness": {"title": "Thickness of the bars", "enum": ["thin", "normal", "thick"], "default": "normal",
+                                                "enum_titles": {"thin": "Thin", "normal": "Normal", "thick": "Thick"}, "hint": "In a tall picture the bars already fill their row: Thin makes them half as thick"},
+                              "row_gap": {"title": "Gap between two bars", "type": "number", "minimum": 0, "maximum": 60, "default": 24, "hint": "In pixels; in a tall picture the gap under a bar is 14 unless you set it"},
+                              "show_values": {"title": "Number at each bar's end", "type": "boolean", "default": true, "hint": "Turn off when the ranking matters more than the numbers"},
+                              "value_decimals": {"title": "Decimals of the numbers", "type": "integer", "minimum": 0, "maximum": 2, "hint": "Left empty the numbers keep the decimals the data gives"},
+                              "show_period": {"title": "Show the period's name", "type": "boolean", "default": true, "hint": "Turn off when the periods are not years or the voice names them"},
+                              "period_size": {"title": "Size of the period's name", "enum": ["small", "normal", "large"], "default": "normal",
+                                              "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}},
+                              "highlight_colour": {"title": "Colour of a highlighted bar", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it is the look's highlight colour"},
+                              "highlight_glow": {"title": "Glow on a highlighted bar", "type": "boolean", "default": true, "hint": "Turn off for a plain frame"}}}
+    }
+  },
+  "ids": {"item": "items[].id", "period": "periods[].label"},
+  "actions": {
+    "show": {"targets": "none", "does": "the bars of the first period appear"},
+    "play": {"targets": "[from period label, to period label], or none for the current period to the last", "target_kinds": [],
+             "target_slots": [{"title": "From period", "ids": "period", "optional": "Current period"}, {"title": "To period", "ids": "period", "optional": "Last period"}],
+             "target_hint": "Two period names, or none for the current period to the last", "does": "the periods run by over the beat; bars grow, shrink and change places"},
+    "highlight": {"targets": "item ids", "target_ids": "item", "does": "lights the named bars; the ones lit before go back"}
+  },
+  "example": {
+    "data": {"items": [{"id": "a", "name": "Apples"}, {"id": "b", "name": "Bananas"}],
+             "periods": [{"label": 2000, "values": {"a": 5, "b": 3}}, {"label": 2020, "values": {"a": 4, "b": 9}}],
+             "unit": " t"},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "play"},
+               {"beat": 3, "action": "highlight", "targets": ["b"]}]
+  }
+}

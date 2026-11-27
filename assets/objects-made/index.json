@@ -1,0 +1,528 @@
+{
+ "source": "drawn by FLUX.2 klein 4B (Apache 2.0) for d2v and cut out by the program; an entry with its own credit is an openly licensed photo or drawing, cut out",
+ "licence": "Apache 2.0",
+ "credit": "",
+ "count": 59,
+ "objects": [
+  {
+   "file": "money-sack.png",
+   "name": "money-sack",
+   "keywords": [
+    "money",
+    "bag",
+    "sack",
+    "cash",
+    "savings"
+   ],
+   "credit": "Drawing: Webalys, CC BY 4.0",
+   "author": "Webalys",
+   "licence": "CC BY 4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:717-money-bag.svg",
+   "changes": "its dollar sign and its shadow taken out, so the bag names no currency; drawn at 512 px and cropped to the bag"
+  },
+  {
+   "file": "euro-money-sack.png",
+   "name": "euro-money-sack",
+   "keywords": [
+    "euro",
+    "money",
+    "bag",
+    "sack",
+    "cash"
+   ],
+   "credit": "Drawing: Webalys, CC BY 4.0",
+   "author": "Webalys",
+   "licence": "CC BY 4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:717-money-bag.svg",
+   "changes": "its dollar sign replaced by a euro sign and its shadow taken out; drawn at 512 px and cropped to the bag"
+  },
+  {
+   "file": "bakery.png",
+   "name": "bakery",
+   "keywords": [
+    "bakery",
+    "baker",
+    "bread shop",
+    "shop front",
+    "storefront",
+    "pastry shop"
+   ],
+   "credit": "Photo: Mutney, CC0",
+   "author": "Mutney",
+   "licence": "CC0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Native_Grain_bakery_shopfront,_Kenwyn_Street,_Truro,_Cornwall_-_February_2024.jpg",
+   "changes": "cropped to the shop front, without the street and the houses beside it"
+  },
+  {
+   "file": "kindergarten.png",
+   "name": "kindergarten",
+   "keywords": [
+    "kindergarten",
+    "nursery school",
+    "preschool",
+    "daycare",
+    "kita",
+    "school building"
+   ],
+   "credit": "Photo: Leonhard Lenz, CC0",
+   "author": "Leonhard Lenz",
+   "licence": "CC0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Kindergarten_zur_Linde_Innsbruck-H%C3%B6tting_2026-05-08_01.jpg",
+   "changes": "the building cut out along a hand-traced outline, with no model; the sky, the trees and the street taken away"
+  },
+  {
+   "file": "river.png",
+   "name": "river",
+   "keywords": [
+    "river",
+    "stream",
+    "creek",
+    "water",
+    "flowing"
+   ],
+   "credit": "Drawing: Brian MacIntosh, CC0",
+   "author": "Brian MacIntosh",
+   "licence": "CC0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Round_Landmark_Icon_River.svg",
+   "changes": "the round picture inside the badge cut out; its grey ring and square made see-through"
+  },
+  {
+   "file": "sea.png",
+   "name": "sea",
+   "keywords": [
+    "sea",
+    "ocean",
+    "waves",
+    "water",
+    "coast"
+   ],
+   "credit": "Drawing: BMacZero, public domain",
+   "author": "BMacZero",
+   "licence": "Public domain",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Round_Landmark_Icon_Ocean.svg",
+   "changes": "the round picture inside the badge cut out; its grey ring and square made see-through"
+  },
+  {
+   "file": "server-rack.png",
+   "name": "server-rack",
+   "keywords": [
+    "server",
+    "rack"
+   ]
+  },
+  {
+   "file": "network-router.png",
+   "name": "network-router",
+   "keywords": [
+    "network",
+    "router"
+   ]
+  },
+  {
+   "file": "network-switch.png",
+   "name": "network-switch",
+   "keywords": [
+    "network",
+    "switch"
+   ]
+  },
+  {
+   "file": "data-center.png",
+   "name": "data-center",
+   "keywords": [
+    "data",
+    "center"
+   ]
+  },
+  {
+   "file": "doner-kebab.png",
+   "name": "doner-kebab",
+   "keywords": [
+    "doner",
+    "kebab"
+   ]
+  },
+  {
+   "file": "sugar-beet.png",
+   "name": "sugar-beet",
+   "keywords": [
+    "sugar",
+    "beet"
+   ]
+  },
+  {
+   "file": "almonds.png",
+   "name": "almonds",
+   "keywords": [
+    "almonds"
+   ]
+  },
+  {
+   "file": "baklava.png",
+   "name": "baklava",
+   "keywords": [
+    "baklava"
+   ]
+  },
+  {
+   "file": "banana-bunch.png",
+   "name": "banana-bunch",
+   "keywords": [
+    "banana",
+    "bunch"
+   ]
+  },
+  {
+   "file": "cargo-plane.png",
+   "name": "cargo-plane",
+   "keywords": [
+    "cargo",
+    "plane"
+   ],
+   "credit": "Photo: Frank Kovalchek from Anchorage, Alaska, USA, CC BY 2.0"
+  },
+  {
+   "file": "cheese-wheel.png",
+   "name": "cheese-wheel",
+   "keywords": [
+    "cheese",
+    "wheel"
+   ]
+  },
+  {
+   "file": "chocolate-ball.png",
+   "name": "chocolate-ball",
+   "keywords": [
+    "chocolate",
+    "ball"
+   ]
+  },
+  {
+   "file": "cinnamon-sticks.png",
+   "name": "cinnamon-sticks",
+   "keywords": [
+    "cinnamon",
+    "sticks"
+   ]
+  },
+  {
+   "file": "coal-lumps.png",
+   "name": "coal-lumps",
+   "keywords": [
+    "coal",
+    "lumps"
+   ]
+  },
+  {
+   "file": "cocoa-beans.png",
+   "name": "cocoa-beans",
+   "keywords": [
+    "cocoa",
+    "beans"
+   ],
+   "credit": "Photo: David Monniaux, CC BY-SA 3.0"
+  },
+  {
+   "file": "cocoa-pod.png",
+   "name": "cocoa-pod",
+   "keywords": [
+    "cocoa",
+    "pod"
+   ]
+  },
+  {
+   "file": "coffee-beans.png",
+   "name": "coffee-beans",
+   "keywords": [
+    "coffee",
+    "beans"
+   ]
+  },
+  {
+   "file": "coffee-cherries.png",
+   "name": "coffee-cherries",
+   "keywords": [
+    "coffee",
+    "cherries"
+   ]
+  },
+  {
+   "file": "combine-harvester.png",
+   "name": "combine-harvester",
+   "keywords": [
+    "combine",
+    "harvester"
+   ]
+  },
+  {
+   "file": "container-ship.png",
+   "name": "container-ship",
+   "keywords": [
+    "container",
+    "ship"
+   ]
+  },
+  {
+   "file": "copper-wire.png",
+   "name": "copper-wire",
+   "keywords": [
+    "copper",
+    "wire"
+   ]
+  },
+  {
+   "file": "cotton-boll.png",
+   "name": "cotton-boll",
+   "keywords": [
+    "cotton",
+    "boll"
+   ]
+  },
+  {
+   "file": "dates-fruit.png",
+   "name": "dates-fruit",
+   "keywords": [
+    "dates",
+    "fruit"
+   ],
+   "credit": "Photo: Mary Hutchison, CC BY 2.0"
+  },
+  {
+   "file": "factory.png",
+   "name": "factory",
+   "keywords": [
+    "factory"
+   ]
+  },
+  {
+   "file": "fig-fruit.png",
+   "name": "fig-fruit",
+   "keywords": [
+    "fig",
+    "fruit"
+   ],
+   "credit": "Photo: Living in Monrovia, CC BY-SA 2.0"
+  },
+  {
+   "file": "fishing-net.png",
+   "name": "fishing-net",
+   "keywords": [
+    "fishing",
+    "net"
+   ]
+  },
+  {
+   "file": "forklift.png",
+   "name": "forklift",
+   "keywords": [
+    "forklift"
+   ]
+  },
+  {
+   "file": "gold-bar.png",
+   "name": "gold-bar",
+   "keywords": [
+    "gold",
+    "bar"
+   ]
+  },
+  {
+   "file": "hazelnuts.png",
+   "name": "hazelnuts",
+   "keywords": [
+    "hazelnuts"
+   ]
+  },
+  {
+   "file": "iron-ore.png",
+   "name": "iron-ore",
+   "keywords": [
+    "iron",
+    "ore"
+   ]
+  },
+  {
+   "file": "kunefe.png",
+   "name": "kunefe",
+   "keywords": [
+    "kunefe"
+   ],
+   "credit": "Photo: mattkrause1969, CC BY 2.0"
+  },
+  {
+   "file": "milk-churn.png",
+   "name": "milk-churn",
+   "keywords": [
+    "milk",
+    "churn"
+   ]
+  },
+  {
+   "file": "oil-barrel.png",
+   "name": "oil-barrel",
+   "keywords": [
+    "oil",
+    "barrel"
+   ]
+  },
+  {
+   "file": "oil-tanker-ship.png",
+   "name": "oil-tanker-ship",
+   "keywords": [
+    "oil",
+    "tanker",
+    "ship"
+   ]
+  },
+  {
+   "file": "olive-branch.png",
+   "name": "olive-branch",
+   "keywords": [
+    "olive",
+    "branch"
+   ]
+  },
+  {
+   "file": "olive-oil-bottle.png",
+   "name": "olive-oil-bottle",
+   "keywords": [
+    "olive",
+    "oil",
+    "bottle"
+   ]
+  },
+  {
+   "file": "pistachios.png",
+   "name": "pistachios",
+   "keywords": [
+    "pistachios"
+   ]
+  },
+  {
+   "file": "pomegranate.png",
+   "name": "pomegranate",
+   "keywords": [
+    "pomegranate"
+   ]
+  },
+  {
+   "file": "rice-plant.png",
+   "name": "rice-plant",
+   "keywords": [
+    "rice",
+    "plant"
+   ]
+  },
+  {
+   "file": "rubber-tree.png",
+   "name": "rubber-tree",
+   "keywords": [
+    "rubber",
+    "tree"
+   ]
+  },
+  {
+   "file": "sack-of-grain.png",
+   "name": "sack-of-grain",
+   "keywords": [
+    "sack",
+    "of",
+    "grain"
+   ]
+  },
+  {
+   "file": "saffron.png",
+   "name": "saffron",
+   "keywords": [
+    "saffron"
+   ]
+  },
+  {
+   "file": "salt-crystals.png",
+   "name": "salt-crystals",
+   "keywords": [
+    "salt",
+    "crystals"
+   ]
+  },
+  {
+   "file": "sausage.png",
+   "name": "sausage",
+   "keywords": [
+    "sausage"
+   ]
+  },
+  {
+   "file": "sheep-wool.png",
+   "name": "sheep-wool",
+   "keywords": [
+    "sheep",
+    "wool"
+   ]
+  },
+  {
+   "file": "shipping-container.png",
+   "name": "shipping-container",
+   "keywords": [
+    "shipping",
+    "container"
+   ]
+  },
+  {
+   "file": "sugar-cane.png",
+   "name": "sugar-cane",
+   "keywords": [
+    "sugar",
+    "cane"
+   ]
+  },
+  {
+   "file": "tea-leaves.png",
+   "name": "tea-leaves",
+   "keywords": [
+    "tea",
+    "leaves"
+   ]
+  },
+  {
+   "file": "vanilla-pod.png",
+   "name": "vanilla-pod",
+   "keywords": [
+    "vanilla",
+    "pod"
+   ]
+  },
+  {
+   "file": "wheat-sheaf.png",
+   "name": "wheat-sheaf",
+   "keywords": [
+    "wheat",
+    "sheaf"
+   ]
+  },
+  {
+   "file": "wine-bottle.png",
+   "name": "wine-bottle",
+   "keywords": [
+    "wine",
+    "bottle"
+   ]
+  },
+  {
+   "file": "wooden-crate.png",
+   "name": "wooden-crate",
+   "keywords": [
+    "wooden",
+    "crate"
+   ]
+  },
+  {
+   "file": "wooden-pallet.png",
+   "name": "wooden-pallet",
+   "keywords": [
+    "wooden",
+    "pallet"
+   ]
+  }
+ ]
+}

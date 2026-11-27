@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bits</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .bit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Menlo", monospace;
+    font-size: 64px;                 /* the script sets it from the cell's size when cells are smaller than 130 px */
+    font-weight: 700;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 12px;
+  }
+  .place { position: absolute; font-family: "Menlo", monospace; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted);
+           text-align: center; white-space: nowrap; }
+  .value { position: absolute; font-size: calc(56px * var(--text-scale, 1)); font-weight: 700; color: var(--accent); text-align: center;
+           width: var(--frame-w); left: 0; }
+  .row-label { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); text-align: right;
+               width: 200px; }
+  /* tall: words a phone reads, 44 px and more */
+  .is-tall .place { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .row-label { font-size: calc(48px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Bits in a row (a byte by default): each cell 0 or 1, its place value under it, and the number they make below.
+  // data: {bits: "00101101", label?: "a byte", show_places?: true, show_value?: true, text_size?: "small" | "normal" | "large",
+  //        number_as?: "decimal" | "hexadecimal" | "octal" | "signed" | "decimal_and_hexadecimal",
+  //        place_values_as?: "numbers" | "powers",
+  //        look?: {one_colour?, highlight_colour?, number_colour?, cell_size?: "small" | "normal" | "large",
+  //                bits_per_row?: "auto" | "4" | "6" | "8" | "all", group_size?: "none" | "4"}}
+  //       a colour is one of the look's names ("success", "danger", "accent" ...) or #rrggbb
+  // events: show       the cells appear right to left, then the place values and the number
+  //         flip       targets: bit positions counted from the right (0 = the lowest bit); each turns over
+  //         set        targets: [position, 0 or 1]; the bit becomes that value, turning over only if it changes
+  //         shift      targets: ["left" or "right", count]; every bit slides, zeros come in at the open end
+  //         highlight  targets: bit positions lit; the ones lit before go back
+  // The number below always shows what the bits hold at that moment.
+  // A wide frame draws every bit in one row. A tall frame (width under 1.3 x height) cuts the row into rows of four
+  // bits, the lowest bits in the bottom row, as far as the frame's height allows (rows of eight when four does not
+  // fit), and puts the label above the cells. A row too wide for any frame has its cells made smaller.
+  const CELL = 130;
+  const TALL_CELL = 200;                   // a tall frame has room for larger cells, in rows of four
+  const CELL_SHARES = {small: 0.75, normal: 1, large: 1.25};   // the teacher's cell size, as a share of the sizes above
+  const GAP = 16;
+  const GROUP_GAP = 40;                    // the wider gap after every 4 bits of a row, when the teacher groups them
+  const TALL_RATIO = 1.3;
+  const NIBBLE = 4;
+  const SIDE_MARGIN = 80;                  // the cells stay this far from the frame's left and right edges
+  const WIDE_ROW_Y = 420;                  // the row's top in a 1920 x 1080 frame; it follows the frame's height
+  const PLACE_DROP = 14;                   // from a cell's bottom to its place value
+  const PLACE_HEIGHT = 30;                 // a place value's line
+  const TALL_PLACE_HEIGHT = 54;            // tall: a 44 px place value's line
+  const TALL_LABEL_HEIGHT = 58;            // tall: a 48 px label's line
+  // the room between the parts: between one row's place values and the next row, from the last row's cells' bottom to
+  // the number, the number's line and its size. A tall frame spreads the rows and sets the number large when the
+  // content area's height allows it, so the cells stand down the whole screen, and keeps the compact spacing otherwise.
+  const COMPACT_SPACING = {rowGap: 30, valueDrop: 90, valueHeight: 68, valueFont: 56};
+  // tall: gaps of about 100 px, as a gap of 120 px or more makes the rows, and the number, stand as separate pictures
+  // (17% of the screen's height at the largest); the cells are tall instead, so the picture still fills the screen
+  const TALL_ROOMY_SPACING = {rowGap: 100, valueDrop: 128, valueHeight: 150, valueFont: 130};
+  const TALL_CELL_HEIGHT_RATIO = 1.75;
+  const LABEL_HEIGHT = 36;                 // the label's line, and the space under it before the cells
+  const LABEL_GAP = 24;
+  const LABEL_BESIDE_WIDTH = 240;          // the label beside the row takes this much left of the first cell
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const width = data.bits.length;
+    if (!/^[01]{1,12}$/.test(data.bits)) {
+      throw new Error(`bits must be 1 to 12 characters of 0 and 1, not ${data.bits}`);
+    }
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    // a cell holding a 1 can take a colour of its own, the lit bit and the number can take theirs (both the highlight colour by default)
+    const oneColour = kit.resolveColour(look.one_colour, "");
+    const highlightColour = kit.resolveColour(look.highlight_colour, accent);
+    const numberColour = kit.resolveColour(look.number_colour, accent);
+    const cellShare = CELL_SHARES[look.cell_size ?? "normal"];
+    const isGrouped = (look.group_size ?? "none") === "4";
+    // how many bits stand in a row: the teacher's number, else a wide frame's one row and a tall frame's rows of 4 or 8
+    const bitsPerRow = look.bits_per_row ?? "auto";
+    const requestedPerRow = bitsPerRow === "all" ? width : Number(bitsPerRow);
+
+    // 0. The layout from the frame's size: how many bits stand in a row, how large a cell is, and where the block goes.
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    const showPlaces = data.show_places !== false;
+    // the kit's content area: in a tall frame between the route strip and the captions, and beside a presenter the
+    // largest part she leaves free: laid out under her, the kit shrank the bits above her and their place values stood
+    // 19 px high
+    const content = isTall ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const contentLeft = isTall ? content.left : SIDE_MARGIN;
+    const availableWidth = isTall ? content.right - content.left : FRAME_W - 2 * SIDE_MARGIN;
+    const regionHeight = content.bottom - content.top;
+    const placeHeight = isTall ? TALL_PLACE_HEIGHT : PLACE_HEIGHT;
+    const labelLineHeight = isTall ? TALL_LABEL_HEIGHT : LABEL_HEIGHT;
+    if (isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+    // the wider gaps after every 4 bits of a row, counted from the right: the most any row holds
+    const countGroupGaps = (perRow) => {
+      const rowCount = Math.ceil(width / perRow);
+      const topRowCount = width - (rowCount - 1) * perRow;
+      const gapCounts = Array.from({length: rowCount}, (_, row) => {
+        const lowest = width - topRowCount - row * perRow;
+        return Math.floor((lowest + perRow - 1) / 4) - Math.floor(lowest / 4);
+      });
+
+      return Math.max(...gapCounts);
+    };
+    const planRows = (perRow, spacing) => {
+      const rowCount = Math.ceil(width / perRow);
+      const groupGapWidth = isGrouped ? countGroupGaps(perRow) * GROUP_GAP : 0;
+      const cellSize = Math.min(Math.round((isTall ? TALL_CELL : CELL) * cellShare),
+                                Math.floor((availableWidth - (perRow - 1) * GAP - groupGapWidth) / perRow));
+      const rowWidth = perRow * cellSize + (perRow - 1) * GAP + groupGapWidth;
+      // tall: a cell stands taller than wide, as the width is used up by four cells and the height is what is left
+      const cellHeight = isTall ? Math.round(cellSize * TALL_CELL_HEIGHT_RATIO) : cellSize;
+      const rowPitch = cellHeight + (showPlaces ? PLACE_DROP + placeHeight : 0) + spacing.rowGap;
+      const isLabelAbove = isTall || (FRAME_W - rowWidth) / 2 - LABEL_BESIDE_WIDTH < SIDE_MARGIN / 2;
+      const labelHeight = data.label && isLabelAbove ? labelLineHeight + LABEL_GAP : 0;
+      const blockHeight = labelHeight + (rowCount - 1) * rowPitch + cellHeight + spacing.valueDrop + spacing.valueHeight;
+      return {perRow, rowCount, cellSize, cellHeight, rowWidth, rowPitch, isLabelAbove, labelHeight, blockHeight, spacing};
+    };
+    // a tall frame tries rows of four bits, then eight, then one row, each with the roomy spacing and then the compact
+    // one; a wide frame draws one row
+    const candidateList = Number.isInteger(requestedPerRow) && requestedPerRow > 0 ? [Math.min(requestedPerRow, width)]
+      : (isTall ? [NIBBLE, 2 * NIBBLE, width] : [width]).filter((perRow) => perRow <= width);
+    const spacingList = isTall ? [TALL_ROOMY_SPACING, COMPACT_SPACING] : [COMPACT_SPACING];
+    const plans = candidateList.flatMap((perRow) => spacingList.map((spacing) => planRows(perRow, spacing)));
+    const plan = plans.find((candidate) => candidate.blockHeight <= regionHeight) || plans[plans.length - 1];
+    const {perRow, rowCount, cellSize, cellHeight, rowWidth, rowPitch, isLabelAbove, labelHeight, blockHeight, spacing} = plan;
+    const step = cellSize + GAP;
+    // a wide frame keeps the row where it always stood; any other layout centres its block in the content region
+    const blockTop = !isTall && !isLabelAbove ? FRAME_H * WIDE_ROW_Y / 1080 - labelHeight
+      : content.top + (regionHeight - blockHeight) / 2;
+    const firstRowY = blockTop + labelHeight;
+    const rowLeft = contentLeft + (availableWidth - rowWidth) / 2;
+    // the bits are cut into rows from the left: the top row holds what is left over, and every row is as far right as
+    // the full rows are, so the lowest bits stand in the same columns
+    const topRowCount = width - (rowCount - 1) * perRow;
+    // position 0 is the rightmost cell, as in binary place values
+    const placeOf = (position) => {
+      const fromLeft = width - 1 - position;
+      const row = fromLeft < topRowCount ? 0 : 1 + Math.floor((fromLeft - topRowCount) / perRow);
+      const column = row === 0 ? fromLeft + perRow - topRowCount : (fromLeft - topRowCount) % perRow;
+      // a wider gap after every 4 bits: the gaps between this cell and the row's left end, counted from the right
+      const rowLowest = width - topRowCount - row * perRow;
+      const groupGaps = isGrouped ? Math.floor((rowLowest + perRow - 1) / 4) - Math.floor(position / 4) : 0;
+      return {x: rowLeft + column * step + groupGaps * GROUP_GAP, y: firstRowY + row * rowPitch};
+    };
+    const lastRowBottom = firstRowY + (rowCount - 1) * rowPitch + cellHeight;
+
+    // 1. Cells, place values, the number, an optional label.
+    const cells = [];
+    for (let position = 0; position < width; position += 1) {
+      const cell = document.createElement("div");
+      const home = placeOf(position);
+      cell.className = "bit";
+      cell.style.width = `${cellSize}px`;
+      cell.style.height = `${cellHeight}px`;
+      cell.style.fontSize = `${Math.round(64 * cellSize / CELL * textScale)}px`;
+      cell.textContent = data.bits[width - 1 - position];
+      cell.homeY = home.y;
+      gsap.set(cell, {x: home.x, y: home.y, opacity: 0});
+      stage.appendChild(cell);
+      kit.registerText(`bit:${position}`, cell);
+      cells.push(cell);
+      if (showPlaces) {
+        const place = document.createElement("div");
+        place.className = "place";
+        place.style.cssText += `width:${cellSize}px;left:${home.x}px;top:${home.y + cellHeight + PLACE_DROP}px;`;
+        place.textContent = (data.place_values_as ?? "numbers") === "powers" ? `2^${position}` : String(2 ** position);
+        gsap.set(place, {opacity: 0});
+        stage.appendChild(place);
+        kit.registerText(`place:${position}`, place);
+        cell.place = place;
+      }
+    }
+    const value = document.createElement("div");
+    value.className = "value";
+    value.style.top = `${lastRowBottom + spacing.valueDrop}px`;
+    value.style.fontSize = `${spacing.valueFont * textScale}px`;
+    value.style.color = numberColour;
+    if (isTall) {
+      // as wide as the free part: a line as wide as the frame stood past it, and the kit shrank the whole block to fit
+      value.style.left = `${contentLeft}px`;
+      value.style.width = `${availableWidth}px`;
+    }
+    gsap.set(value, {opacity: 0});
+    stage.appendChild(value);
+    kit.registerText("value", value);
+    if (data.label) {
+      const label = document.createElement("div");
+      label.className = "row-label";
+      label.textContent = data.label;
+      if (isLabelAbove) {
+        label.style.cssText += `left:${contentLeft}px;width:${availableWidth}px;text-align:center;top:${blockTop}px;`;
+      } else {
+        label.style.cssText += `left:${rowLeft - LABEL_BESIDE_WIDTH}px;top:${firstRowY + cellSize / 2 - 20}px;`;
+      }
+      gsap.set(label, {opacity: 0});
+      stage.appendChild(label);
+      kit.registerText("label", label);
+      cells.label = label;
+    }
+
+    // 2. The bits' history: the value of every cell from each moment on, so the digits and the number follow it.
+    let bitsNow = data.bits.split("").reverse().map(Number);          // index = position
+    const history = [{at: 0, bits: [...bitsNow]}];
+    const cellAt = (position) => {
+      if (!Number.isInteger(position) || position < 0 || position >= width) {
+        throw new Error(`event names bit ${position}; the row has bits 0 to ${width - 1}, counted from the right`);
+      }
+      return cells[position];
+    };
+    const turnOver = (cell, at) => {
+      masterTimeline.to(cell, {rotationX: 90, duration: 0.18, ease: "power1.in"}, at);
+      masterTimeline.to(cell, {rotationX: 0, duration: 0.18, ease: "power1.out"}, at + 0.18);
+    };
+    let litCells = [];
+    let shownAt = null;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        shownAt = start;
+        for (let position = 0; position < width; position += 1) {
+          masterTimeline.fromTo(cells[position], {opacity: 0, y: cells[position].homeY + 40},
+                                {opacity: 1, y: cells[position].homeY, duration: 0.3},
+                                start + position * 0.12);
+          if (cells[position].place) {
+            masterTimeline.to(cells[position].place, {opacity: 1, duration: 0.3}, start + 0.3 + position * 0.12);
+          }
+        }
+        if (cells.label) {
+          masterTimeline.to(cells.label, {opacity: 1, duration: 0.3}, start);
+        }
+        if (data.show_value !== false) {
+          masterTimeline.to(value, {opacity: 1, duration: 0.4}, start + 0.4 + width * 0.12);
+        }
+      } else if (event.action === "flip" || event.action === "set") {
+        const changes = event.action === "flip" ? targets.map((position) => [position, 1 - bitsNow[position]])
+          : [[targets[0], Number(targets[1])]];
+        changes.forEach(([position, bit], index) => {
+          const cell = cellAt(position);
+          if (bitsNow[position] !== bit) {
+            turnOver(cell, start + index * 0.15);
+            bitsNow[position] = bit;
+          }
+        });
+        history.push({at: start + 0.18, bits: [...bitsNow]});
+      } else if (event.action === "shift") {
+        const [direction, count] = targets;
+        if (!["left", "right"].includes(direction) || !Number.isInteger(count) || count < 1) {
+          throw new Error(`shift takes ["left" or "right", a count of 1 or more], not ${JSON.stringify(targets)}`);
+        }
+        const shifted = bitsNow.map((_, position) => {
+          const from = direction === "left" ? position - count : position + count;
+          return from >= 0 && from < width ? bitsNow[from] : 0;
+        });
+        // every cell slides one place-width per count and back, while its digit changes mid-slide
+        const slide = step * (direction === "left" ? -1 : 1) * Math.min(count, 1);
+        cells.forEach((cell) => {
+          masterTimeline.to(cell, {x: `+=${slide}`, opacity: 0.2, duration: 0.3, ease: "power1.in"}, start);
+          masterTimeline.to(cell, {x: `-=${slide}`, opacity: 1, duration: 0.01}, start + 0.3);
+        });
+        bitsNow = shifted;
+        history.push({at: start + 0.3, bits: [...bitsNow]});
+      } else if (event.action === "highlight") {
+        litCells.forEach((cell) => masterTimeline.to(cell, {borderColor: nodeStroke, color: textColour, duration: 0.3},
+                                                     start));
+        litCells = targets.map(cellAt);
+        litCells.forEach((cell) => masterTimeline.to(cell, {borderColor: highlightColour, color: highlightColour, duration: 0.3}, start));
+      } else {
+        throw new Error(`the bits scene has no action ${event.action}; it knows show, flip, set, shift and highlight`);
+      }
+    }
+    if (shownAt === null) {
+      throw new Error("the bits scene needs a show event first");
+    }
+
+    // The number the bits make, written in the base the lesson is about: decimal (as before), hexadecimal (0x2D),
+    // octal (0o55), signed decimal (two's complement: the top bit counts negative) or decimal and hexadecimal.
+    const writeNumber = (number, topBit) => {
+      const hexadecimal = `0x${number.toString(16).toUpperCase().padStart(Math.ceil(width / 4), "0")}`;
+      const numberAs = data.number_as ?? "decimal";
+      if (numberAs === "hexadecimal") {
+        return `= ${hexadecimal}`;
+      }
+      if (numberAs === "octal") {
+        return `= 0o${number.toString(8).padStart(Math.ceil(width / 3), "0")}`;
+      }
+      if (numberAs === "signed") {
+        return `= ${topBit === 1 ? number - 2 ** width : number}`;
+      }
+
+      return numberAs === "decimal_and_hexadecimal" ? `= ${number} = ${hexadecimal}` : `= ${number}`;
+    };
+
+    // 3. Every frame: each digit and the number from the bits of that moment.
+    kit.onSeek((time) => {
+      let current = history[0].bits;
+      for (const entry of history) {
+        if (entry.at <= time) {
+          current = entry.bits;
+        }
+      }
+      current.forEach((bit, position) => {
+        cells[position].textContent = String(bit);
+        // a 1 can stand out by a fill of its own, switched with its digit
+        cells[position].style.background = bit === 1 && oneColour !== "" ? oneColour : "";
+      });
+      const number = current.reduce((sum, bit, position) => sum + bit * 2 ** position, 0);
+      value.textContent = writeNumber(number, current[width - 1]);
+    });
+  });
+</script>
+</body>
+</html>

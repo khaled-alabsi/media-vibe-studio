@@ -1,0 +1,73 @@
+{
+  "_comment": [
+    "The default settings of this playbook, kept in git. The program reads this file first and playbook.local.json on top of it, key by key.",
+    "A value every machine should use goes here; a value for one machine only goes in playbook.local.json. A change to a value both files hold is made in both.",
+    "Keys use the names playbook.local.json uses. Never put a secret here: a key goes in the environment variable `apiKeyEnv` names.",
+    "models.default: Qwen3.6-35B-A3B in LM Studio, the card's thinking set for precise tasks (temperature 0.6, top_p 0.95, top_k 20, min_p 0).",
+    "maxTokens 16000: a measured outline call spent ~3,000 tokens, most of them thinking; the script and a scene spec need more.",
+    "numCtx 65536: the director's request reaches about 42,500 tokens and a scene designer's about 60,000, so the model is loaded with a 65,536 window; at 32,768 the console reported every scene call at about 150% of its window.",
+    "maxAttempts 6: with 4, a moving scene spent its tries on quick layout refusals (a name overlapped, a path over a label) and had none left after the reviewer's one refusal; three scenes of two videos ended blocked that way.",
+    "video.defaultFormat shorts and presenter.defaultFace young-woman: the owner's standing choices, so every new video is tall with the talking presenter unless its run line says --format landscape or --presenter none. An image stays wide; a silent video, an animation and an image take no presenter.",
+    "presenter.defaultStage draft: the owner's standing choice, so a new video with a presenter is first made with her still portrait (no presenter model, no GPU), and `run --output ... --resume --presenter-final` animates her once the owner has no more changes.",
+    "video.shortsBurnCaptions false: the owner's standing choice for tall videos, the presenter big at the start and small in the corner after, each scene filling the screen, and no captions written on the picture."
+  ],
+  "video": {"defaultFormat": "shorts", "shortsBurnCaptions": false},
+  "presenter": {"defaultFace": "young-woman", "defaultStage": "draft"},
+  "narration": {
+    "_comment": [
+      "English: Chatterbox copying Kokoro's bf_emma (a British woman). For Kokoro's af_heart instead, playbook.local.json sets narration.engines.en kokoro and narration.voices.en af_heart. For tiny-voca (two fixed voices that sound like a game character, kept for the doodle characters), a run says --profile tiny-voca (playbook.tiny-voca.json).",
+      "engines and voices name every language: a file read on top replaces only the keys it gives, so a local file that names English alone keeps German and Turkish.",
+      "chatterboxMoods: each mood's exaggeration (higher is livelier) and cfgWeight (lower follows the voice's own pace), the try the demo kept per feeling: the one that said every word and sounded furthest towards its feeling."
+    ],
+    "engines": {"en": "chatterbox", "de": "piper", "tr": "pocket"},
+    "voices": {"en": "bf_emma", "de": "de_DE-thorsten-medium", "tr": "female_1"},
+    "chatterboxMoods": {
+      "calm": {"exaggeration": 0.3, "cfgWeight": 0.5},
+      "happy": {"exaggeration": 0.9, "cfgWeight": 0.3},
+      "surprised": {"exaggeration": 1.3, "cfgWeight": 0.25},
+      "sad": {"exaggeration": 0.5, "cfgWeight": 0.5},
+      "angry": {"exaggeration": 1.8, "cfgWeight": 0.15},
+      "warm": {"exaggeration": 0.7, "cfgWeight": 0.4},
+      "excited": {"exaggeration": 1.1, "cfgWeight": 0.3},
+      "serious": {"exaggeration": 0.8, "cfgWeight": 0.35},
+      "curious": {"exaggeration": 1.0, "cfgWeight": 0.3}
+    }
+  },
+  "models": {
+    "default": {
+      "spec": "lmstudio:qwen3.6-35b-a3b-mtp",
+      "numCtx": 65536,
+      "maxTokens": 16000,
+      "temperature": 0.6,
+      "topP": 0.95,
+      "sampling": {"top_k": 20, "min_p": 0},
+      "requestTimeoutS": 1200,
+      "structuredMethod": "prompted"
+    },
+    "reviewer": {
+      "_comment": "Thinking off: with it on, one review of two stills thought for 4.5 minutes and judged cue wording. The card's no-thinking set (temperature 0.7, top_p 0.8, top_k 20).",
+      "spec": "lmstudio:qwen3.6-35b-a3b-mtp",
+      "numCtx": 65536,
+      "maxTokens": 4000,
+      "temperature": 0.7,
+      "topP": 0.8,
+      "sampling": {"top_k": 20, "min_p": 0},
+      "reasoningEffort": "none",
+      "requestTimeoutS": 600,
+      "structuredMethod": "prompted"
+    },
+    "casting": {
+      "_comment": "The casting agent judges pictures as the reviewer does, so it runs with the reviewer's settings: thinking off, the card's no-thinking set.",
+      "spec": "lmstudio:qwen3.6-35b-a3b-mtp",
+      "numCtx": 65536,
+      "maxTokens": 4000,
+      "temperature": 0.7,
+      "topP": 0.8,
+      "sampling": {"top_k": 20, "min_p": 0},
+      "reasoningEffort": "none",
+      "requestTimeoutS": 600,
+      "structuredMethod": "prompted"
+    }
+  },
+  "budgets": {"maxAttempts": 6}
+}

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>git_history</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #graph { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .branch-name { position: absolute; font-size: 34px; font-weight: 700; text-align: right; line-height: 1.2;
+                 white-space: nowrap; }
+  /* a message wraps only between words: "login-button" was split after its hyphen, "login-" over "button" */
+  .commit-message { position: absolute; color: var(--text-muted); text-align: center; line-height: 1.2; }
+  .commit-message .word { white-space: nowrap; }
+  .tag { position: absolute; left: 0; top: 0; padding: 3px 12px; border-radius: 8px; font-size: 26px;
+         font-weight: 700; line-height: 1.2; white-space: nowrap; box-sizing: border-box; }
+  .head-label { color: var(--background); background: var(--accent); border: 3px solid var(--accent); }
+  .branch-tag { background: var(--background); border: 3px solid currentColor; }
+  .conflict-mark { color: var(--background); background: var(--cross-out); border: 3px solid var(--cross-out); }
+  /* a tall frame's words are read on a phone: 26 px tags were too small to read */
+  #stage.is-tall .tag { font-size: 44px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="graph"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A git history: one lane per branch, commits as dots left to right in the order given, a line from each commit to
+  // its parents (two parents make a merge), a HEAD label on the commit checked out, and branch names as tags on the
+  // commit each branch points at.
+  // data: {branches: ["main", "feature"], commits: [{id, branch, message, parents?: [ids]}]}
+  //       a commit with no `parents` follows the previous commit of its own branch; the first commit has none
+  // events: show          targets: commit ids appearing in order, each with its line to its parents; none shows all.
+  //                       A branch whose tag is shown moves its tag to its new commit.
+  //         head          targets: [commit id] the HEAD label moves to this commit
+  //         highlight     targets: commit ids lit; the ones lit before go back
+  //         done          targets: commit ids turned green for good (a release, the fix)
+  //         branch        targets: [branch name, commit id] the branch exists before its first commit: its tag
+  //                       appears on the commit it starts from, and its lane's name at the left
+  //         fast_forward  targets: [branch name, commit id] the branch's tag slides forward to this commit; no
+  //                       commit is drawn (a merge that only moves the name)
+  //         conflict      targets: [commit id, commit id] a merge of the second into the first stops: both are ringed
+  //                       red and a red "conflict" mark stands where the merge commit would go, joined to both by
+  //                       dashed lines; the commit later shown in that column (the merge that resolves it) replaces it
+  //         every action may carry `seconds` (how long it takes): a `show` takes it for each commit, with `step` the gap
+  //         between the commits; a tag's move, a conflict, a highlight and a done take it as a whole
+  // The graph is laid out to fill the content area (between the title and the caption strip): round 7's two lanes sat
+  // in the top half with the lower third empty and 22 px commit messages.
+  // Every size is worked out from the frame (D2V.frame()): 1920 x 1080 for a wide video, 1080 x 1040 or 1080 x 1920 for
+  // a tall one. A wide frame runs time left to right, a lane per row. A tall frame turns the graph: time runs down, a
+  // lane is a column on the left with its branch name over it, and each commit's message (with the HEAD and branch tags
+  // above it) stands in a column on the right, level with its dot, as `git log --graph --decorate` prints it.
+  const CONTENT_LEFT = 99;              // the content region's side margins, top and bottom (page_kit.css .d2v-content)
+  const CONTENT_TOP = 142;
+  const CONTENT_BOTTOM_MARGIN = 115;
+  const TALL_RATIO = 1.3;               // a frame is tall when its width is below this many times its height
+  const LABEL_GAP = 40;                 // between the branch names and the first column
+  const MAX_COMMIT_STEP = 300;
+  const MAX_LANE_STEP = 400;
+  const MESSAGE_SIZE_PX = 30;
+  const MIN_MESSAGE_SIZE_PX = 24;       // the smallest text the layout check allows (config min_text_px)
+  const MESSAGE_LINES = 2;
+  const MESSAGE_GAP = 12;               // between a dot and its message, and a dot and its first tag
+  const TAG_HEIGHT = 44;                // a 26 px tag with its padding and border
+  const TAG_GAP = 6;
+  const CURVE_ROOM = 44;                // a line between lanes drops in the gap between columns, 28 px wide, plus air
+  const SHOW_SECONDS = 0.7;             // one commit appears: its line draws 0.35, its dot pops in from 0.3 to 0.6, its message from 0.4 to 0.7
+  const SHOW_STEP_SECONDS = 0.4;        // from one commit to the next
+  const TAG_MOVE_SECONDS = 0.6;         // a tag slides to another commit (head, fast_forward); its other parts scale with it
+  const TAG_APPEAR_SECONDS = 0.3;       // a branch's tag fades in on its commit
+  const CONFLICT_SECONDS = 0.75;        // the red rings 0.3, the dashed lines from 0.2 to 0.6, the mark from 0.4 to 0.75
+  const HIGHLIGHT_SECONDS = 0.3;
+  const DONE_SECONDS = 0.4;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const TALL_LABEL_SIZE_PX = 46;        // a tall frame's branch names, over their lanes
+  const TALL_MESSAGE_SIZE_PX = 46;      // a tall frame's messages, at most, and at least
+  const TALL_MIN_MESSAGE_SIZE_PX = 44;
+  const TALL_TAG_HEIGHT = 62;           // a 44 px tag with its padding and border
+  const TALL_LANE_STEP_MIN_PX = 80;     // from one lane's column to the next
+  const TALL_LANE_STEP_MAX_PX = 150;
+  const TALL_GRAPH_SHARE = 0.5;         // the lanes take at most this share of the content's width
+  const TALL_MAX_ROW_PX = 220;          // from one commit's row to the next
+  const TALL_MESSAGE_GAP_PX = 30;       // between the last lane and the messages
+  const TALL_HEADER_GAP_PX = 12;        // between the branch names and the first row
+  // the first row stands this much nearer the branch names: with 133 px of empty screen between the names and the
+  // first commit, the names and the graph read as two pictures and the graph filled 50% of the screen's height
+  const TALL_FIRST_ROW_LIFT_PX = 24;
+  const TALL_TAG_GAP_PX = 2;            // between a commit's tags and its message: close, so the tags read as its own
+
+  // A tall frame's layout: the rows (one per commit, plus one for a conflict mark after the last), the lane columns, the
+  // header of branch names, and how many lines a message may take in the row.
+  // It stands in `free`, the part above the presenter: laid out down to the captions, it was shrunk to half the width
+  // and its words fell to 21 px.
+  function planTallLayout(columnCount, laneCount, labelWidth, labelHeight, hasTags, free) {
+    const left = free.left;
+    const right = free.right;
+    const bottom = free.bottom;
+    const top = free.top;
+    const laneStep = Math.max(TALL_LANE_STEP_MIN_PX, Math.min(TALL_LANE_STEP_MAX_PX,
+      (right - left) * TALL_GRAPH_SHARE / laneCount, labelWidth + 24));
+    // names wider than their lane's column stand on two levels, every second one lower
+    const isStaggered = laneCount > 1 && labelWidth + 8 > laneStep;
+    const headerHeight = (isStaggered ? 2 : 1) * (labelHeight + 4) + TALL_HEADER_GAP_PX;
+    const tagLine = hasTags ? TALL_TAG_HEIGHT + TALL_TAG_GAP_PX : 0;    // the room over a message for the tags
+    const rowStep = Math.min(TALL_MAX_ROW_PX, (bottom - top - headerHeight) / columnCount);
+    const messageLines = rowStep >= tagLine + 2 * TALL_MESSAGE_SIZE_PX * 1.2 + 12 ? 2 : 1;
+    const blockTop = top + (bottom - top - headerHeight - rowStep * columnCount) / 2;
+    const firstRowTop = blockTop + headerHeight - TALL_FIRST_ROW_LIFT_PX;
+    const messageLeft = left + laneStep * laneCount + TALL_MESSAGE_GAP_PX;
+
+    return {laneStep, isStaggered, headerTop: blockTop, labelHeight, rowStep, messageLines, messageLeft,
+            messageWidth: right - messageLeft,
+            dotRadius: Math.max(22, Math.min(32, laneStep * 0.3)),
+            laneX: (lane) => left + laneStep * (lane + 0.5),
+            rowY: (column) => firstRowTop + column * rowStep + tagLine + (rowStep - tagLine) / 2};
+  }
+
+  // Where every part goes, worked out from the data so the graph fills the content area.
+  function planLayout(columnCount, laneCount, labelWidth, tagRows, frame) {
+    const CONTENT_RIGHT = frame.width - CONTENT_LEFT;
+    const CONTENT_BOTTOM = frame.height - CONTENT_BOTTOM_MARGIN;
+    const columnsWidth = CONTENT_RIGHT - CONTENT_LEFT - labelWidth - LABEL_GAP;
+    const commitStep = Math.min(MAX_COMMIT_STEP, columnsWidth / columnCount);
+    const dotRadius = Math.max(22, Math.min(32, commitStep * 0.14));
+    const tagSpace = dotRadius + MESSAGE_GAP + tagRows * (TAG_HEIGHT + TAG_GAP);
+    const messageSpace = dotRadius + MESSAGE_GAP + MESSAGE_LINES * MESSAGE_SIZE_PX * 1.2;
+    const laneRoom = CONTENT_BOTTOM - CONTENT_TOP - tagSpace - messageSpace;
+    const laneStep = laneCount > 1 ? Math.min(MAX_LANE_STEP, laneRoom / (laneCount - 1)) : 0;
+    const blockHeight = tagSpace + laneStep * (laneCount - 1) + messageSpace;
+    const blockWidth = labelWidth + LABEL_GAP + commitStep * columnCount;
+    const left = CONTENT_LEFT + (CONTENT_RIGHT - CONTENT_LEFT - blockWidth) / 2;
+
+    return {commitStep, dotRadius, laneStep, labelRight: left + labelWidth,
+            firstX: left + labelWidth + LABEL_GAP + commitStep / 2,
+            firstLaneY: CONTENT_TOP + (CONTENT_BOTTOM - CONTENT_TOP - blockHeight) / 2 + tagSpace};
+  }
+
+  // The columns the graph needs: one per commit, and one more when a conflict mark stands after the last commit.
+  function countColumns(data, events) {
+    const orderOf = new Map(data.commits.map((commit, order) => [commit.id, order]));
+    let columnCount = data.commits.length;
+    for (const event of events) {
+      if (event.action === "conflict") {
+        const orders = (event.targets || []).map((commitId) => orderOf.get(commitId) ?? 0);
+        columnCount = Math.max(columnCount, Math.max(...orders) + 2);
+      }
+    }
+
+    return columnCount;
+  }
+
+  // The rows of tags one commit may hold at most: HEAD and every branch whose name the events show, so three tags on
+  // one commit (two branches made there, and HEAD) stay under the scene title.
+  function countTagRows(events) {
+    const names = new Set();
+    for (const event of events) {
+      if (event.action === "head") {
+        names.add("HEAD");
+      } else if ((event.action === "branch" || event.action === "fast_forward") && event.targets) {
+        names.add(event.targets[0]);
+      }
+    }
+
+    return Math.max(1, names.size);
+  }
+
+  // A commit message in whole words, at the largest size up to 30 px whose longest word fits the column.
+  function buildMessage(stage, text, width, lineCount = MESSAGE_LINES, isLeftAligned = false,
+                        maxSize = MESSAGE_SIZE_PX, minSize = MIN_MESSAGE_SIZE_PX) {
+    const message = document.createElement("div");
+    message.className = "commit-message";
+    message.style.width = `${width}px`;
+    if (isLeftAligned) {
+      message.style.textAlign = "left";
+    }
+    text.split(/\s+/).filter(Boolean).forEach((word, index) => {
+      if (index > 0) {
+        message.appendChild(document.createTextNode(" "));
+      }
+      const span = document.createElement("span");
+      span.className = "word";
+      span.textContent = word;
+      message.appendChild(span);
+    });
+    stage.appendChild(message);
+    let size = maxSize;
+    message.style.fontSize = `${size}px`;
+    const widestWord = () => Math.max(...[...message.querySelectorAll(".word")].map((span) => span.offsetWidth));
+    while (size > minSize && (widestWord() > width || message.offsetHeight > size * 1.2 * lineCount
+                                          + 1)) {
+      size -= 1;
+      message.style.fontSize = `${size}px`;
+    }
+
+    return message;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    await Promise.all([document.fonts.load(`700 34px Inter`), document.fonts.load(`400 ${MESSAGE_SIZE_PX}px Inter`),
+                       document.fonts.load(`700 26px Inter`)]);
+    const data = timeline.data;
+    const svg = document.getElementById("graph");
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const background = css.getPropertyValue("--background").trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const success = css.getPropertyValue("--stroke-success").trim();
+    const crossOut = css.getPropertyValue("--cross-out").trim() || "#f87171";
+    const laneColours = ["primary", "secondary", "warning", "success"].map((name) =>
+      css.getPropertyValue(`--stroke-${name}`).trim() || accent);
+    const laneOf = new Map(data.branches.map((name, index) => [name, index]));
+    const make = (tag, attributes) => {
+      const element = document.createElementNS(SVG_NS, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        element.setAttribute(name, String(value));
+      }
+      svg.appendChild(element);
+      return element;
+    };
+    const findLane = (branch) => {
+      const lane = laneOf.get(branch);
+      if (lane === undefined) {
+        throw new Error(`the git history has no branch ${branch}; its branches are ${data.branches.join(", ")}`);
+      }
+      return lane;
+    };
+
+    // 1. Branch names, measured first: the widest one sets where the first column starts.
+    const labels = data.branches.map((name) => {
+      const label = document.createElement("div");
+      label.className = "branch-name";
+      label.textContent = name;
+      stage.appendChild(label);
+      kit.registerText(`branch:${name}`, label);
+      gsap.set(label, {opacity: 0});
+      return label;
+    });
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    document.getElementById("stage").classList.toggle("is-tall", isTall);
+    const hasTags = timeline.events.some((event) => ["head", "branch", "fast_forward"].includes(event.action));
+    if (isTall) {                                  // a tall frame's names stand over their lanes, centred
+      labels.forEach((label) => Object.assign(label.style, {fontSize: `${TALL_LABEL_SIZE_PX}px`, textAlign: "center"}));
+    }
+    const labelWidth = Math.max(...labels.map((label) => label.offsetWidth));
+    const frame = {width: FRAME_W, height: FRAME_H};
+    const layout = isTall
+      ? planTallLayout(countColumns(data, timeline.events), data.branches.length, labelWidth, labels[0].offsetHeight,
+                       hasTags, kit.findLargestFreeArea(timeline.presenterBox))
+      : planLayout(countColumns(data, timeline.events), data.branches.length, labelWidth,
+                   countTagRows(timeline.events), frame);
+    const columnX = (column) => layout.firstX + column * layout.commitStep;
+    const radius = layout.dotRadius;
+    const laneParts = labels.map((label, lane) => {
+      const colour = laneColours[lane % laneColours.length];
+      if (isTall) {
+        const lower = layout.isStaggered && lane % 2 === 1 ? layout.labelHeight + 4 : 0;
+        label.style.cssText += `left:${layout.laneX(lane) - label.offsetWidth / 2}px;top:${layout.headerTop + lower}px;`
+          + `color:${colour};`;
+        return {label, y: 0, colour, isShown: false};
+      }
+      const y = layout.firstLaneY + lane * layout.laneStep;
+      label.style.cssText += `left:${layout.labelRight - label.offsetWidth}px;top:${y - label.offsetHeight / 2}px;`
+        + `color:${colour};`;
+      return {label, y, colour, isShown: false};
+    });
+    // where a commit (or the conflict mark's column) stands: a wide frame's lane is a row and its column runs left to
+    // right; a tall frame's lane is a column and its row runs down
+    const placeOf = (column, lane) => (isTall ? {x: layout.laneX(lane), y: layout.rowY(column)}
+                                              : {x: columnX(column), y: laneParts[lane].y});
+
+    // A line from a parent to a child: along the parent's lane, then across in the gap halfway between two columns (a
+    // tall frame: two rows), where no message sits.
+    const buildPath = (from, to) => {
+      if (isTall) {
+        const gapY = to.y - layout.rowStep / 2;
+        return from.x === to.x ? `M ${from.x} ${from.y} L ${to.x} ${to.y}`
+          : `M ${from.x} ${from.y} L ${from.x} ${gapY - 14} C ${from.x} ${gapY + 4}, ${to.x} ${gapY - 4}, `
+            + `${to.x} ${gapY + 14} L ${to.x} ${to.y}`;
+      }
+      const gapX = to.x - layout.commitStep / 2;
+      return from.y === to.y ? `M ${from.x} ${from.y} L ${to.x} ${to.y}`
+        : `M ${from.x} ${from.y} L ${gapX - 14} ${from.y} C ${gapX + 4} ${from.y}, ${gapX - 4} ${to.y}, `
+          + `${gapX + 14} ${to.y} L ${to.x} ${to.y}`;
+    };
+
+    // 2. Commits: place, parents, links (hidden until their commit shows: a round line end drew a dot where a commit
+    //    not shown yet would join), dot, message.
+    const commitParts = new Map();
+    const lastOnBranch = new Map();
+    data.commits.forEach((commit, order) => {
+      const lane = findLane(commit.branch);
+      const parents = commit.parents || (lastOnBranch.has(commit.branch) ? [lastOnBranch.get(commit.branch)] : []);
+      const place = placeOf(order, lane);
+      const links = parents.map((parentId) => {
+        const parent = commitParts.get(parentId);
+        if (!parent) {
+          throw new Error(`commit ${commit.id} names parent ${parentId}, which does not come before it`);
+        }
+        const path = make("path", {d: buildPath(parent, place), fill: "none",
+                                   stroke: laneColours[parent.lane % laneColours.length], "stroke-width": 7,
+                                   "stroke-linecap": "round"});
+        const length = path.getTotalLength();
+        gsap.set(path, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+        return path;
+      });
+      lastOnBranch.set(commit.branch, commit.id);
+      commitParts.set(commit.id, {...place, links, lane, parents, column: order, branch: commit.branch});
+    });
+    for (const commit of data.commits) {
+      const part = commitParts.get(commit.id);
+      part.colour = laneParts[part.lane].colour;
+      part.dot = make("circle", {cx: part.x, cy: part.y, r: radius, fill: background, stroke: part.colour,
+                                 "stroke-width": 8});
+      gsap.set(part.dot, {opacity: 0, transformOrigin: `${part.x}px ${part.y}px`});
+      if (isTall) {                    // the message stands in the right column, centred on its dot's level
+        part.message = buildMessage(stage, commit.message, layout.messageWidth, layout.messageLines, true,
+                                    TALL_MESSAGE_SIZE_PX, TALL_MIN_MESSAGE_SIZE_PX);
+        part.message.style.left = `${layout.messageLeft}px`;
+        part.messageTop = part.y - part.message.offsetHeight / 2;
+        part.message.style.top = `${part.messageTop}px`;
+      } else {
+        const width = layout.commitStep - CURVE_ROOM;
+        part.message = buildMessage(stage, commit.message, width);
+        part.message.style.left = `${part.x - width / 2}px`;
+        part.message.style.top = `${part.y + radius + MESSAGE_GAP}px`;
+      }
+      kit.registerText(`commit:${commit.id}`, part.message);
+      gsap.set(part.message, {opacity: 0});
+    }
+    const commitAt = (commitId) => {
+      const part = commitParts.get(commitId);
+      if (!part) {
+        throw new Error(`event names commit ${commitId}, which is not in the history`);
+      }
+      return part;
+    };
+
+    // 3. Tags (HEAD and branch names) stand in a stack above the commit they point at.
+    const tags = new Map();                       // tag name -> {element, width, commitId}
+    const stackOn = new Map();                    // commit id -> tag names, nearest the dot first
+    const buildTag = (name, className, text, colour) => {
+      const element = document.createElement("div");
+      element.className = `tag ${className}`;
+      element.textContent = text;
+      if (colour) {
+        element.style.color = colour;
+      }
+      stage.appendChild(element);
+      kit.registerText(name === "HEAD" ? "head" : `tag:${name}`, element);
+      gsap.set(element, {opacity: 0});
+      const tag = {element, width: element.offsetWidth, commitId: null};
+      tags.set(name, tag);
+      return tag;
+    };
+    // a wide frame stacks a commit's tags over its dot, nearest first; a tall frame sets them side by side on a line over
+    // the message, the farthest first (HEAD, then the branch names, as git prints "HEAD -> main")
+    const findSlot = (part, tag, row, stack) => {
+      if (isTall) {
+        const before = stack.slice(row + 1).reverse().reduce((sum, name) => sum + tags.get(name).width + TAG_GAP, 0);
+        return {x: layout.messageLeft + before, y: part.messageTop - TALL_TAG_GAP_PX - TALL_TAG_HEIGHT};
+      }
+      return {x: part.x - tag.width / 2,
+              y: part.y - radius - MESSAGE_GAP - (row + 1) * TAG_HEIGHT - row * TAG_GAP};
+    };
+    const restack = (commitId, at, movingName, scale) => {
+      const part = commitParts.get(commitId);
+      const stack = stackOn.get(commitId) || [];
+      stack.forEach((name, row) => {
+        if (name !== movingName) {
+          masterTimeline.to(tags.get(name).element, {...findSlot(part, tags.get(name), row, stack), duration: 0.4 * scale}, at);
+        }
+      });
+    };
+    // `scale` is how many times longer than today a tag's move takes (1: today's timing)
+    const moveTag = (name, commitId, at, scale = 1) => {
+      const tag = tags.get(name);
+      const part = commitAt(commitId);
+      if (tag.commitId === commitId) {
+        return;
+      }
+      if (tag.commitId !== null) {
+        stackOn.set(tag.commitId, stackOn.get(tag.commitId).filter((other) => other !== name));
+        restack(tag.commitId, at, name, scale);
+      }
+      // HEAD stands above a branch name on the same commit, as git prints "HEAD -> main"
+      const stack = (stackOn.get(commitId) || []).filter((other) => other !== "HEAD");
+      stack.push(name);
+      if ((stackOn.get(commitId) || []).includes("HEAD")) {
+        stack.push("HEAD");
+      }
+      stackOn.set(commitId, stack);
+      const slot = findSlot(part, tag, stack.indexOf(name), stack);
+      if (tag.commitId === null) {
+        masterTimeline.set(tag.element, slot, at);
+        masterTimeline.to(tag.element, {opacity: 1, duration: 0.3 * scale}, at);
+      } else if (isTall) {
+        // a tall frame's tags stand on the message lines: gliding down to a later commit crossed the messages between
+        // ("search" over "add search box"), so the tag leaves its old place and comes in at its new one
+        masterTimeline.to(tag.element, {opacity: 0, duration: 0.25 * scale}, at);
+        masterTimeline.set(tag.element, slot, at + 0.25 * scale);
+        masterTimeline.to(tag.element, {opacity: 1, duration: 0.3 * scale}, at + 0.3 * scale);
+      } else {
+        masterTimeline.to(tag.element, {...slot, duration: 0.6 * scale, ease: "power2.inOut"}, at);
+      }
+      tag.commitId = commitId;
+      restack(commitId, at, name, scale);
+    };
+    const showLane = (lane, at) => {
+      if (!laneParts[lane].isShown) {
+        masterTimeline.to(laneParts[lane].label, {opacity: 1, duration: 0.3}, at);
+        laneParts[lane].isShown = true;
+      }
+    };
+    buildTag("HEAD", "head-label", "HEAD", null);
+
+    // 4. Conflict marks: one per conflict event, in the column after the later of its two commits, on the lane of
+    //    the first (the branch merged into).
+    const conflicts = [];
+    const buildConflict = (event, start, scale) => {
+      const targets = event.targets || [];
+      if (targets.length !== 2) {
+        throw new Error(`a conflict names two commits, the one merged into and the one merged; it named ${targets}`);
+      }
+      const [into, from] = targets.map(commitAt);
+      const place = placeOf(Math.max(into.column, from.column) + 1, into.lane);
+      const mark = document.createElement("div");
+      mark.className = "tag conflict-mark";
+      mark.textContent = "conflict";
+      stage.appendChild(mark);
+      kit.registerText(`conflict:${targets.join("+")}`, mark);
+      const markSlot = {x: place.x - mark.offsetWidth / 2, y: place.y - mark.offsetHeight / 2};
+      gsap.set(mark, {...markSlot, opacity: 0});
+      const lines = [into, from].map((part) => {
+        const line = make("path", {d: buildPath(part, place), fill: "none", stroke: crossOut, "stroke-width": 5,
+                                   "stroke-dasharray": "14 10"});
+        gsap.set(line, {opacity: 0});
+        svg.insertBefore(line, svg.firstChild);
+        return line;
+      });
+      [into, from].forEach((part) => masterTimeline.to(part.dot, {stroke: crossOut, duration: 0.3 * scale}, start));
+      lines.forEach((line) => masterTimeline.to(line, {opacity: 1, duration: 0.4 * scale}, start + 0.2 * scale));
+      masterTimeline.fromTo(mark, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: 0.35 * scale,
+                                                              ease: "back.out(2)"}, start + 0.4 * scale);
+      conflicts.push({column: Math.max(into.column, from.column) + 1, parts: [into, from], lines, mark,
+                      isOpen: true});
+    };
+    // the commit shown in a conflict's column resolves it: the mark and its dashed lines go, the clashing commits
+    // take their lane's colour again
+    const resolveConflicts = (part, at, scale) => {
+      for (const conflict of conflicts) {
+        if (conflict.isOpen && conflict.column === part.column) {
+          masterTimeline.to([conflict.mark, ...conflict.lines], {opacity: 0, duration: 0.3 * scale}, at);
+          conflict.parts.forEach((clashing) => masterTimeline.to(clashing.dot, {stroke: clashing.colour,
+                                                                                duration: 0.3 * scale}, at));
+          conflict.isOpen = false;
+        }
+      }
+    };
+
+    // 5. The events.
+    let litParts = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const ids = targets.length > 0 ? targets : data.commits.map((commit) => commit.id);
+        const showScale = kit.readEventSeconds(event, SHOW_SECONDS) / SHOW_SECONDS;     // 1 without the setting
+        const showStep = kit.readEventStep(event, SHOW_STEP_SECONDS);
+        ids.forEach((commitId, index) => {
+          const part = commitAt(commitId);
+          const at = start + index * showStep;
+          showLane(part.lane, at);
+          resolveConflicts(part, at, showScale);
+          part.links.forEach((link) => {
+            masterTimeline.set(link, {opacity: 1}, at);
+            masterTimeline.to(link, {strokeDashoffset: 0, duration: 0.35 * showScale, ease: "none"}, at);
+          });
+          masterTimeline.fromTo(part.dot, {opacity: 0, scale: 0.3}, {opacity: 1, scale: 1, duration: 0.3 * showScale,
+                                                                     ease: "back.out(2)"}, at + 0.3 * showScale);
+          masterTimeline.to(part.message, {opacity: 1, duration: 0.3 * showScale}, at + 0.4 * showScale);
+          // a branch's name moves with each new commit on it, as git moves it
+          if (tags.has(part.branch) && tags.get(part.branch).commitId !== null) {
+            moveTag(part.branch, commitId, at + 0.3 * showScale, showScale);
+          }
+        });
+      } else if (event.action === "head") {
+        moveTag("HEAD", targets[0], start, kit.readEventSeconds(event, TAG_MOVE_SECONDS) / TAG_MOVE_SECONDS);
+      } else if (event.action === "branch" || event.action === "fast_forward") {
+        if (targets.length !== 2) {
+          throw new Error(`${event.action} names a branch and a commit; it named ${targets}`);
+        }
+        const [name, commitId] = targets;
+        const lane = findLane(name);
+        if (!tags.has(name)) {
+          buildTag(name, "branch-tag", name, laneParts[lane].colour);
+        }
+        showLane(lane, start);
+        const tagSeconds = event.action === "branch" ? TAG_APPEAR_SECONDS : TAG_MOVE_SECONDS;     // what each action's tag does today
+        moveTag(name, commitId, start, kit.readEventSeconds(event, tagSeconds) / tagSeconds);
+      } else if (event.action === "conflict") {
+        buildConflict(event, start, kit.readEventSeconds(event, CONFLICT_SECONDS) / CONFLICT_SECONDS);
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, HIGHLIGHT_SECONDS);
+        litParts.forEach((part) => masterTimeline.to(part.dot, {fill: background, duration: lightSeconds}, start));
+        litParts = targets.map(commitAt);
+        litParts.forEach((part) => masterTimeline.to(part.dot, {fill: accent, duration: lightSeconds}, start));
+      } else if (event.action === "done") {
+        const doneSeconds = kit.readEventSeconds(event, DONE_SECONDS);
+        targets.map(commitAt).forEach((part) => {
+          masterTimeline.to(part.dot, {stroke: success, fill: success, duration: doneSeconds}, start);
+          masterTimeline.to(part.message, {color: success, duration: doneSeconds}, start);
+        });
+      } else {
+        throw new Error(`the git history has no action ${event.action}; it knows show, head, highlight, done, `
+                        + "branch, fast_forward and conflict");
+      }
+    }
+  });
+</script>
+</body>
+</html>

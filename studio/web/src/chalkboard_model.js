@@ -1,0 +1,367 @@
+// The chalkboard tool's scene data changed by the editor's buttons, and the ids its actions can name. Every function
+// takes a scene (or its data) and gives back a new one, never changing what it was given, so the page can save and
+// show each version. The chalkboard's contract is renderer_web/templates/chalkboard.contract.json.
+import {listMatrixPlaces} from "./chalk_formula.js";
+import {changeEventTargets, makeFreeId} from "./project_model.js";
+
+export const CHALK_COLOUR_LIST = ["white", "yellow", "pink", "blue", "green", "orange", "soft"];
+export const FRAME_LIST = ["none", "box", "circle"];
+export const MAX_PARTS = 4;                // the contract's most parts on one board
+export const MAX_STAGE = 4;                // the contract's highest stage
+export const CELL_KIND_LIST = [
+  {key: "text", label: "Word"},
+  {key: "math", label: "Formula"},
+  {key: "chart", label: "Ready-made diagram"},
+  {key: "plot", label: "Drawn diagram"},
+];
+
+// The ready-made diagrams, each with the settings the board reads for it, in the order the form shows them.
+export const CHART_FIELD_DICT = {
+  bar_chart: ["names", "values", "labels", "colour"],
+  histogram: ["values", "from", "width", "curve", "labels", "colour"],
+  pie_chart: ["names", "values", "colour"],
+  line_chart: ["names", "values", "labels", "colour"],
+  scatter_clusters: ["groups", "names", "labels", "x", "y", "colour"],
+  regression: ["points", "labels", "x", "y", "colour"],
+  classes: ["a", "b", "names", "boundary", "labels", "x", "y", "colour"],
+  number_line: ["from", "to", "points", "interval", "open", "colour"],
+  unit_circle: ["angle", "name", "colour"],
+  venn: ["names", "shared", "colour"],
+  network: ["names", "edges", "directed", "at", "colour"],
+  triangle: ["at", "names", "angles", "sides", "colour"],
+  normal_curve: ["mean", "sd", "shade", "colour"],
+  vectors: ["a", "b", "names", "sum", "parallelogram", "x", "y", "labels", "colour"],
+  point_3d: ["at", "name", "vector", "labels", "colour"],
+};
+
+// What a new ready-made diagram of each kind holds: the numbers the board needs to draw it.
+const CHART_START_DICT = {
+  bar_chart: {names: ["A", "B", "C"], values: [3, 5, 2]},
+  histogram: {values: [2, 5, 8, 4, 1], from: 0, width: 1},
+  pie_chart: {names: ["A", "B", "C"], values: [50, 30, 20]},
+  line_chart: {names: ["Mon", "Tue", "Wed"], values: [2, 4, 3]},
+  scatter_clusters: {groups: [[[1, 1], [2, 1.5]], [[4, 4], [5, 4.5]]], names: ["one", "two"]},
+  regression: {points: [[1, 1], [2, 3], [3, 4], [4, 6]]},
+  classes: {a: [[1, 1], [2, 2]], b: [[4, 4], [5, 3]], names: ["a", "b"]},
+  number_line: {from: -2, to: 6, points: [1, 4]},
+  unit_circle: {angle: 45, name: "\\theta"},
+  venn: {names: ["A", "B"]},
+  network: {names: ["A", "B", "C"], edges: [["A", "B"], ["B", "C"]]},
+  triangle: {at: [[0, 0], [4, 0], [0, 3]], names: ["A", "B", "C"]},
+  normal_curve: {mean: 0, sd: 1},
+  vectors: {a: [3, 1], b: [1, 2], names: ["a", "b"], sum: "a + b"},
+  point_3d: {at: [2, 3, 4], name: "P"},
+};
+
+// The pieces a drawn diagram is built of, each with the label the form shows for it and the least a new one holds.
+export const PLOT_PIECE_LIST = [
+  {key: "points", label: "Points", start: {at: [1, 1], name: "A"}},
+  {key: "lines", label: "Lines and arrows", start: {through: [[0, 0], [3, 2]]}},
+  {key: "curves", label: "Curves", start: {through: [[0, 0], [1, 1], [2, 4]]}},
+  {key: "areas", label: "Shaded areas", start: {through: [[0, 0], [2, 0], [2, 2]]}},
+  {key: "bars", label: "Bars", start: {at: 1, height: 2}},
+  {key: "circles", label: "Circles", start: {centre: [0, 0], radius: 1}},
+  {key: "arcs", label: "Arcs", start: {centre: [0, 0], radius: 1, from: 0, to: 90}},
+  {key: "angles", label: "Angles", start: {at: [0, 0], from: [2, 0], to: [0, 2]}},
+  {key: "texts", label: "Words on the diagram", start: {at: [1, 1], text: "here"}},
+  {key: "clusters", label: "Rings round groups of points", start: {group: "g"}},
+];
+
+export function findCellKind(cell) {
+  return CELL_KIND_LIST.find((kind) => cell[kind.key] !== undefined)?.key || "text";
+}
+
+// Give me the limits the form counts and stops at, as the chalkboard's contract (its data schema) gives them: the
+// longest word, meaning, sentence, word to ring, part name and part heading, and the most cells, arrows and sentences.
+export function readBoardLimits(dataSchema) {
+  const {cells, arrows, sentences, parts, part_titles: partTitles} = dataSchema.properties;
+  const cellProperties = cells.items.properties;
+  const sentenceProperties = sentences.items.properties;
+  return {
+    wordChars: cellProperties.text.maxLength,
+    noteChars: cellProperties.note.maxLength,
+    sentenceChars: sentenceProperties.text.maxLength,
+    markWordChars: sentenceProperties.mark_word.maxLength,
+    partChars: parts.items.maxLength,
+    headingChars: partTitles.additionalProperties.maxLength,
+    cellCount: cells.maxItems,
+    arrowCount: arrows.maxItems,
+    sentenceCount: sentences.maxItems,
+  };
+}
+
+// Give me the least a cell holds for one kind of content.
+function buildEmptyContent(kind) {
+  switch (kind) {
+    case "math":
+      return "";
+    case "chart":
+      return {kind: "bar_chart", ...CHART_START_DICT.bar_chart};
+    case "plot":
+      return {axes: "2d", x: [-1, 5], y: [-1, 5]};
+    default:
+      return "";
+  }
+}
+
+// Give me a new cell of one kind, with an id no cell of the board uses.
+export function buildEmptyCell(kind, cellList) {
+  const base = {text: "word", math: "formula", chart: "chart", plot: "diagram"}[kind];
+  return {id: makeFreeId(cellList.map((cell) => cell.id), base), [kind]: buildEmptyContent(kind), stage: 1};
+}
+
+// Give me the cell holding another kind of content: the id, frame, colours, stage and part stay, the old content goes.
+export function switchCellKind(cell, kind) {
+  const kept = {...cell};
+  for (const old of CELL_KIND_LIST) {
+    delete kept[old.key];
+  }
+  return {...kept, [kind]: buildEmptyContent(kind)};
+}
+
+// Give me the chart's settings for another kind: the kind's own numbers, the colour and the axes' names kept.
+export function switchChartKind(chart, kind) {
+  const kept = {};
+  for (const key of ["colour", "labels"]) {
+    if (chart[key] !== undefined && CHART_FIELD_DICT[kind].includes(key)) {
+      kept[key] = chart[key];
+    }
+  }
+  return {kind, ...CHART_START_DICT[kind], ...kept};
+}
+
+export function moveItem(itemList, index, direction) {
+  const target = index + direction;
+  if (target < 0 || target >= itemList.length) {
+    return itemList;
+  }
+  const moved = [...itemList];
+  [moved[index], moved[target]] = [moved[target], moved[index]];
+  return moved;
+}
+
+// Give me the cell list with a copy of the cell at `index` right after it, under an id of its own.
+export function duplicateCell(cellList, index) {
+  const copy = {...JSON.parse(JSON.stringify(cellList[index])), id: makeFreeId(cellList.map((cell) => cell.id), cellList[index].id)};
+  return [...cellList.slice(0, index + 1), copy, ...cellList.slice(index + 1)];
+}
+
+// Is this target the id, or a step or a place of it (`id:2`, `id:row 1`)?
+function isTargetOf(target, id) {
+  const text = String(target);
+  return text === id || text.startsWith(`${id}:`);
+}
+
+// Give me the arrow end renamed: `old` or `old:row 1` becomes `new` or `new:row 1`.
+function renameEnd(end, oldId, newId) {
+  const text = String(end);
+  return isTargetOf(text, oldId) ? `${newId}${text.slice(oldId.length)}` : end;
+}
+
+// Give me the scene with the cell or the sentence `oldId` called `newId` everywhere it is named: the arrows' ends and
+// the beats' actions.
+export function renameItemId(scene, kind, oldId, newId) {
+  const listKey = kind === "cell" ? "cells" : "sentences";
+  const data = {...scene.data};
+  data[listKey] = (data[listKey] || []).map((item) => (item.id === oldId ? {...item, id: newId} : item));
+  if (kind === "cell") {
+    data.arrows = (data.arrows || []).map((arrow) => ({...arrow, from: renameEnd(arrow.from, oldId, newId), to: renameEnd(arrow.to, oldId, newId)}));
+  }
+  return changeEventTargets({...scene, data}, (target) => {
+    const text = String(target);
+    if (text.includes("->")) {                 // an arrow, named by its two ends
+      const [from, to] = text.split("->");
+      return `${renameEnd(from, oldId, newId)}->${renameEnd(to, oldId, newId)}`;
+    }
+    return renameEnd(text, oldId, newId);
+  });
+}
+
+// Give me the scene without the cell or sentence `id`: its arrows go with it, and so does every action's target on it.
+export function removeItem(scene, kind, id) {
+  const listKey = kind === "cell" ? "cells" : "sentences";
+  const data = {...scene.data, [listKey]: (scene.data[listKey] || []).filter((item) => item.id !== id)};
+  if (kind === "cell") {
+    data.arrows = (scene.data.arrows || []).filter((arrow) => !isTargetOf(arrow.from, id) && !isTargetOf(arrow.to, id));
+  }
+  const arrowIdSet = new Set((scene.data.arrows || []).filter((arrow) => isTargetOf(arrow.from, id) || isTargetOf(arrow.to, id))
+    .map((arrow) => `${arrow.from}->${arrow.to}`));
+  return changeEventTargets({...scene, data}, (target) => (typeof target === "string"
+    && (isTargetOf(target, id) || arrowIdSet.has(target)) ? undefined : target));
+}
+
+// Give me the scene's arrow ids as the actions name them: `from->to`.
+export function findArrowId(arrow) {
+  return `${arrow.from}->${arrow.to}`;
+}
+
+// Give me the scene without the arrow at `index`: an action naming it loses that target.
+export function removeArrow(scene, index) {
+  const arrow = scene.data.arrows[index];
+  const data = {...scene.data, arrows: scene.data.arrows.filter((_, place) => place !== index)};
+  return changeEventTargets({...scene, data}, (target) => (target === findArrowId(arrow) ? undefined : target));
+}
+
+// Give me the scene with the arrow at `index` replaced: an action naming the old arrow now names the new one.
+export function replaceArrow(scene, index, arrow) {
+  const old = scene.data.arrows[index];
+  const arrows = scene.data.arrows.map((entry, place) => (place === index ? arrow : entry));
+  return changeEventTargets({...scene, data: {...scene.data, arrows}},
+                            (target) => (target === findArrowId(old) ? findArrowId(arrow) : target));
+}
+
+// Give me the scene with the part `oldName` called `newName`: the parts, each cell's and sentence's part, the heading,
+// the part the camera starts on, and the `go` actions.
+export function renamePart(scene, oldName, newName) {
+  const data = {...scene.data};
+  data.parts = (data.parts || []).map((name) => (name === oldName ? newName : name));
+  const rename = (item) => (item.part === oldName ? {...item, part: newName} : item);
+  data.cells = (data.cells || []).map(rename);
+  data.sentences = (data.sentences || []).map(rename);
+  if (data.part_titles && oldName in data.part_titles) {
+    const {[oldName]: title, ...rest} = data.part_titles;
+    data.part_titles = {...rest, [newName]: title};
+  }
+  if (data.starts_on === oldName) {
+    data.starts_on = newName;
+  }
+  return changeEventTargets({...scene, data}, (target) => (target === oldName ? newName : target),
+                            (event) => event.action === "go");
+}
+
+// Give me the scene without the part `name`: what stood on it goes back to the first part.
+export function removePart(scene, name) {
+  const data = {...scene.data};
+  data.parts = (data.parts || []).filter((part) => part !== name);
+  const unset = (item) => {
+    if (item.part !== name) {
+      return item;
+    }
+    const {part, ...rest} = item;
+    return rest;
+  };
+  data.cells = (data.cells || []).map(unset);
+  data.sentences = (data.sentences || []).map(unset);
+  if (data.part_titles) {
+    const {[name]: gone, ...rest} = data.part_titles;
+    if (Object.keys(rest).length) {
+      data.part_titles = rest;
+    } else {
+      delete data.part_titles;
+    }
+  }
+  if (data.starts_on === name) {
+    delete data.starts_on;
+  }
+  if (data.parts.length === 0) {
+    delete data.parts;
+    delete data.starts_on;
+  }
+  return changeEventTargets({...scene, data}, (target) => (target === name ? undefined : target),
+                            (event) => event.action === "go");
+}
+
+// Give me how many steps a ready-made or drawn diagram is drawn in: the cell's own id writes step 1, `<id>:2` the next.
+export function countDiagramSteps(cell) {
+  if (cell.chart) {
+    const chart = cell.chart;
+    const valueCount = (chart.values || []).length;
+    switch (chart.kind) {
+      case "bar_chart":
+      case "pie_chart":
+        return 1 + valueCount;
+      case "histogram":
+        return chart.curve === false ? 2 : 3;
+      case "line_chart":
+      case "regression":
+      case "number_line":
+      case "unit_circle":
+      case "triangle":
+        return 3;
+      case "scatter_clusters":
+        return 2 + (chart.groups || []).length;
+      case "classes":
+        return 5;
+      case "venn":
+        return 1 + (chart.names || []).length;
+      case "network":
+        return 1 + (chart.edges || []).length;
+      case "normal_curve":
+        return 4;
+      case "vectors":
+        return chart.parallelogram === false ? 4 : 5;
+      case "point_3d":
+        return chart.vector === false ? 2 : 3;
+      default:
+        return 1;
+    }
+  }
+  if (cell.plot) {
+    let last = 1;
+    for (const piece of PLOT_PIECE_LIST) {
+      for (const entry of cell.plot[piece.key] || []) {
+        const step = Number(entry.step);
+        if (Number.isFinite(step) && step > last) {
+          last = Math.floor(step);
+        }
+      }
+    }
+    return last;
+  }
+  return 1;
+}
+
+// Give me the ids an action writes a diagram's later steps by: `chart:2`, `chart:3` ...
+export function listStepIds(cell) {
+  const idList = [];
+  for (let step = 2; step <= countDiagramSteps(cell); step += 1) {
+    idList.push(`${cell.id}:${step}`);
+  }
+  return idList;
+}
+
+// Give me every place in a formula's matrices as an arrow's end or the laser dot names it: `A:row 1`.
+export function listCellPlaceIds(cell) {
+  return cell.math ? listMatrixPlaces(cell.math).map((place) => `${cell.id}:${place}`) : [];
+}
+
+// Give me the ends an arrow can start or stop at: every cell, and every place in a formula's matrices.
+export function listArrowEnds(data) {
+  const cellList = data.cells || [];
+  return {
+    cellIdList: cellList.map((cell) => cell.id),
+    placeIdList: cellList.flatMap(listCellPlaceIds),
+  };
+}
+
+// Give me the ids an action of the chalkboard can name, in groups: [{title, idList}]. A group with nothing in it is left out.
+export function groupActionTargets(actionName, data) {
+  const cellList = data.cells || [];
+  const cells = {title: "Words, formulas and diagrams", idList: cellList.map((cell) => cell.id)};
+  const steps = {title: "Later steps of a diagram", idList: cellList.flatMap(listStepIds)};
+  const sentences = {title: "Sentences", idList: (data.sentences || []).map((sentence) => sentence.id)};
+  const arrows = {title: "Arrows", idList: (data.arrows || []).map(findArrowId)};
+  const places = {title: "Places in a formula's matrix", idList: cellList.flatMap(listCellPlaceIds)};
+  const parts = {title: "Parts of the board", idList: data.parts || []};
+  const byAction = {
+    write: [cells, steps, sentences],
+    arrow: [arrows],
+    erase: [arrows],
+    point: [cells, places, sentences],
+    mark: [cells, sentences],
+    go: [parts],
+  };
+  return (byAction[actionName] || [cells, steps, sentences, arrows, places, parts]).filter((group) => group.idList.length > 0);
+}
+
+// The ways the laser's dot marks what a `point` event names: going along a line under it or round it. With no `trace`
+// the board chooses from the target: a line of text is underlined, anything else (a matrix, a formula, a drawing) is
+// circled. The dot never rests on a target.
+export const LASER_TRACES = [["", "Automatic (underline a line of text, circle the rest)"], ["underline", "Underlines it"], ["circle", "Circles it"]];
+
+// Give me the `point` event with the way its laser marks its targets set (`underline` or `circle`); with an empty
+// way, the event holds no `trace` and the board chooses from its target.
+export function setLaserTrace(event, trace) {
+  const {trace: oldTrace, ...rest} = event;
+  return LASER_TRACES.some(([value]) => value !== "" && value === trace) ? {...rest, trace} : rest;
+}

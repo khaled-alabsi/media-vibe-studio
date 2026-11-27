@@ -1,0 +1,242 @@
+"""The `hosts` template: Ada and Milo in their studio, the speaker's mouth following the voice, and holograms."""
+
+import copy
+import json
+import re
+import subprocess
+import tempfile
+import wave
+from pathlib import Path
+
+import numpy as np
+
+from support import harness
+
+import config
+from models.scene_plan_request import ScenePlanRequest
+from schemas.visual_spec import VisualSpec
+from services import host_voice_service
+from services import scene_render_service
+from services import timeline_compile_service
+from services import web_template_contract_service
+from validators import scene_validator
+
+HOSTS_PAGE = config.WEB_TEMPLATES_DIR / "hosts.html"
+SAMPLE_RATE = 24000                                           # the rate d2v's voices write
+
+
+def _build_hosts_spec(data: dict,
+                      events: list[dict]) -> dict:
+    """Give me a three-beat `hosts` spec around `data`, its events placed by their `beat`."""
+
+    beat_list = [{"beat": beat, "events": [{key: value for key, value in event.items() if key != "beat"}
+                                           for event in events if event["beat"] == beat]}
+                 for beat in (1, 2, 3)]
+
+    return {"template": "hosts", "header": "Getting to Mars", "web_data": data, "beats": beat_list}
+
+
+def _build_beats(speaker_list: list[str],
+                 audio_list: list[str | None]) -> list[dict]:
+    beats = []
+    for index, (speaker, audio) in enumerate(zip(speaker_list, audio_list), start=1):
+        beat = {"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2, "speaker": speaker}
+        if audio:
+            beat["audio"] = audio
+        beats.append(beat)
+
+    return beats
+
+
+def _compile_hosts(spec: dict,
+                   speaker_list: list[str],
+                   audio_list: list[str | None] | None = None,
+                   run_dir: Path | None = None):
+    beats = _build_beats(speaker_list=speaker_list, audio_list=audio_list or [None] * len(speaker_list))
+    scene = {"slug": "s01-hosts", "duration": 6.0, "beats": beats}
+    plan = ScenePlanRequest(template="hosts", cast_dict={}, on_screen_dict={}, run_dir=run_dir)
+
+    return timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec), scene, (1920, 1080), 30,
+                                                     plan=plan)
+
+
+def _example() -> tuple[dict, list[dict]]:
+    example = web_template_contract_service.load_web_template_contracts()["hosts"].example
+
+    return copy.deepcopy(example["data"]), copy.deepcopy(example["events"])
+
+
+def _write_tone(path: Path,
+                part_list: list[tuple[float, float]]) -> None:
+    """Write a mono 16-bit WAV of parts (seconds, loudness from 0 to 1) of a 220 Hz tone."""
+
+    sample_list = []
+    for seconds, loudness in part_list:
+        time_array = np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
+        sample_list.append(loudness * 0.6 * np.sin(2 * np.pi * 220 * time_array))
+    samples = (np.concatenate(sample_list) * 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(SAMPLE_RATE)
+        audio.writeframes(samples.tobytes())
+
+
+def test_the_hosts_contract_names_exactly_the_catalogs_hosts_moves_feelings_and_shows():
+    contract = web_template_contract_service.load_web_template_contracts()["hosts"]
+    catalog = web_template_contract_service.load_hosts_catalog()
+    properties = contract.data_schema["properties"]
+    step_properties = properties["steps"]["items"]["properties"]
+    named_by_contract = {"hosts": set(properties["cast"]["items"]["enum"]),
+                         "moves": set(step_properties["move"]["enum"]),
+                         "feelings": set(step_properties["feeling"]["enum"])}
+    named_by_catalog = {"hosts": set(catalog["characters"]), "moves": set(catalog["animations"]),
+                        "feelings": set(catalog["feelings"])}
+    for part, name_set in named_by_contract.items():
+        harness.check(f"the contract's {part} are the catalog's", name_set == named_by_catalog[part],
+                      f"contract {sorted(name_set)}; catalog {sorted(named_by_catalog[part])}")
+    missing_from_action = [name for name in catalog["holograms"] if name not in contract.actions["hologram"]["does"]]
+    harness.check("the hologram action names every show of the catalog", not missing_from_action,
+                  str(missing_from_action))
+    page_text = HOSTS_PAGE.read_text(encoding="utf-8")
+    builder_text = page_text.split("const SHOW_BUILDERS = {", 1)[1].split("\n  };", 1)[0]
+    page_show_set = set(re.findall(r"^    (\w+)\(\) \{", builder_text, flags=re.MULTILINE))
+    harness.check("the page builds exactly the catalog's shows", page_show_set == set(catalog["holograms"]),
+                  f"page {sorted(page_show_set)}; catalog {sorted(catalog['holograms'])}")
+    host_dir = web_template_contract_service.HOSTS_CATALOG_FILE.parent
+    file_list = [*catalog["characters"].values(), *catalog["moves_files"]]
+    for character_file in catalog["characters"].values():
+        file_list.append(json.loads((host_dir / character_file).read_text(encoding="utf-8"))["body"]["file"])
+    missing_list = [file for file in file_list if not (host_dir / file).is_file()]
+    harness.check("every file the hosts need is in the program", not missing_list, str(missing_list))
+    licence_list = [source["folder"] for source in catalog["sources"]
+                    if not (host_dir / source["folder"] / "License.txt").is_file()]
+    harness.check("every downloaded folder keeps its licence file", not licence_list, str(licence_list))
+
+
+def test_the_example_compiles_and_gives_each_speaking_host_its_beats():
+    data, events = _example()
+    timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=events),
+                                      speaker_list=["milo", "ada", "narrator"])
+    harness.check("the example compiles", report.ok, [finding.as_dict() for finding in report.findings])
+    voice_list = timeline["data"]["voice"]
+    harness.check("each beat a host speaks gets one voice entry, the narrator's none",
+                  [(voice["beat"], voice["who"]) for voice in voice_list] == [(1, "milo"), (2, "ada")],
+                  str(voice_list))
+    harness.check("a beat with no audio yet has no loudness, so the page talks on a steady beat",
+                  all(voice["values"] == [] for voice in voice_list), str(voice_list))
+
+
+def test_a_hosts_scene_names_an_unknown_host_or_show_by_name():
+    data, events = _example()
+    spec = _build_hosts_spec(data=data, events=events)
+
+    # 1. Refused, each naming what is wrong.
+    unknown_host = copy.deepcopy(spec)
+    unknown_host["web_data"]["cast"] = ["ada", "zoe"]
+    _, report = _compile_hosts(spec=unknown_host, speaker_list=["ada", "ada", "ada"])
+    harness.check("a host the catalog lacks is refused, naming it",
+                  harness.codes(report) == {"SPEC_SCHEMA"} and "zoe" in report.findings[0].detail, report.findings)
+    case_list = [
+        ("a show the catalog lacks",
+         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["warp_drive"], "from": "ada"}],
+         ["ada", "milo"], ["ada", "ada", "ada"], {"HOLOGRAM_UNKNOWN"}, "warp_drive"),
+        ("a hologram from a host who is not in the studio",
+         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "milo"}],
+         ["ada"], ["ada", "ada", "ada"], {"EVENT_TARGET_UNKNOWN"}, "milo"),
+        ("a hologram closed while none is open",
+         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram_off"}],
+         ["ada", "milo"], ["ada", "ada", "ada"], {"HOLOGRAM_NOT_OPEN"}, "hologram_off"),
+        ("a beat spoken by a host who is not in the studio",
+         [{"beat": 1, "action": "show"}],
+         ["ada"], ["ada", "milo", "ada"], {"HOST_SPEAKER_ABSENT"}, "milo"),
+        ("a label longer than its line",
+         [{"beat": 1, "action": "show"},
+          {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "ada", "text": "x" * 40}],
+         ["ada", "milo"], ["ada", "ada", "ada"], {"LABEL_TOO_LONG"}, "40"),
+        # 2. Kept: the lookalikes of the refusals above.
+        ("a known show from a host in the studio, moved to the middle and closed",
+         [{"beat": 1, "action": "show"}, {"beat": 2, "action": "hologram", "targets": ["trip"], "from": "ada"},
+          {"beat": 3, "action": "hologram_move", "to": "middle"}, {"beat": 3, "action": "hologram_off", "at": 0.5}],
+         ["ada", "milo"], ["ada", "milo", "ada"], set(), ""),
+        ("a beat the narrator speaks while only Ada stands in the studio",
+         [{"beat": 1, "action": "show"}], ["ada"], ["narrator", "ada", "ada"], set(), ""),
+    ]
+    for name, event_list, cast, speaker_list, expected_codes, named in case_list:
+        case_data = {"cast": cast, "shots": [{"beat": 1, "size": "two-shot"}]}
+        _, report = _compile_hosts(spec=_build_hosts_spec(data=case_data, events=event_list), speaker_list=speaker_list)
+        detail_text = " ".join(finding.detail for finding in report.findings)
+        harness.check(f"{name}: {'refused naming ' + named if expected_codes else 'kept'}",
+                      harness.codes(report) == expected_codes and named in detail_text, report.findings)
+    no_subject = copy.deepcopy(spec)
+    no_subject["web_data"]["shots"] = [{"beat": 1, "size": "close"}]
+    _, report = _compile_hosts(spec=no_subject, speaker_list=["ada", "ada", "ada"])
+    harness.check("a close shot that frames no one is refused", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"},
+                  report.findings)
+
+
+def test_the_speaking_hosts_mouth_follows_the_loudness_of_its_voice():
+    run_dir = Path(tempfile.mkdtemp())
+    (run_dir / "03_audio").mkdir()
+    # half a second of silence, half a second of loud speech, half a second of quiet speech
+    _write_tone(path=run_dir / "03_audio" / "beat-01.wav", part_list=[(0.5, 0.0), (0.5, 1.0), (0.5, 0.08)])
+    data, events = _example()
+    timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=events),
+                                      speaker_list=["ada", "milo", "ada"],
+                                      audio_list=["03_audio/beat-01.wav", None, None], run_dir=run_dir)
+    harness.check("the scene compiles with its audio", report.ok, report.findings)
+    voice = timeline["data"]["voice"][0]
+    rate = host_voice_service.LOUDNESS_RATE
+    silent, loud, quiet = (voice["values"][rate * part // 2 + 2: rate * (part + 1) // 2 - 2] for part in (0, 1, 2))
+    harness.check("the loudness is sampled once a frame over the whole beat", voice["rate"] == 30
+                  and len(voice["values"]) == 45, f"{voice['rate']} a second, {len(voice['values'])} samples")
+    harness.check("the mouth stays shut while the voice is silent", max(silent) == 0.0, str(silent))
+    harness.check("the mouth opens wide while the voice is loud", min(loud) > 0.85, str(loud))
+    harness.check("a quiet voice opens it only a little", max(quiet) < 0.1, str(quiet))
+    harness.check("the voice belongs to the beat's speaker and starts with the beat",
+                  (voice["who"], voice["start"]) == ("ada", 0.0), str(voice))
+
+
+def test_a_web_clip_is_written_in_the_colour_format_the_final_video_needs_defect():
+    # Defect: every web template's clip came out as full-range yuvj420p (JPEG frames under FFmpeg 9), so a video made
+    # only of web scenes, the hosts demo, failed phase 6's VIDEO_FORMAT check. The renderer now converts the frames to
+    # limited range before encoding, and the clip is yuv420p.
+    example = web_template_contract_service.load_web_template_contracts()["linked_list"].example
+    spec = {"template": "linked_list", "header": "A list", "web_data": example["data"],
+            "beats": [{"beat": 1, "events": [{key: value for key, value in event.items() if key != "beat"}
+                                             for event in example["events"] if event["beat"] == 1]}]}
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-web", "duration": 1.5,
+                                                                  "beats": [{"index": 1, "start": 0.0, "end": 1.2}]},
+                                                                 (1920, 1080), 15)
+    harness.check("the small web scene compiles", report.ok, report.findings)
+    scene_dir = Path(tempfile.mkdtemp())
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the small web scene renders", rendered["ok"], rendered["error"])
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
+                            "stream=pix_fmt,color_range", "-of", "csv=p=0", str(scene_dir / "video.mp4")],
+                           capture_output=True, text=True, check=True)
+    harness.check("the clip is yuv420p in limited range", probe.stdout.strip().startswith("yuv420p,tv"),
+                  probe.stdout.strip())
+
+
+def test_a_hosts_scene_renders_with_its_hologram_label_in_frame():
+    data, events = _example()
+    beats = _build_beats(speaker_list=["milo", "ada", "milo"], audio_list=[None, None, None])
+    timeline, report = timeline_compile_service.compile_timeline(
+        VisualSpec.model_validate(_build_hosts_spec(data=data, events=events)),
+        {"slug": "s01-hosts", "duration": 6.0, "beats": beats}, (1920, 1080), 15)
+    harness.check("the example compiles for the render", report.ok, report.findings)
+    scene_dir = Path(tempfile.mkdtemp())
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the hosts scene renders", rendered["ok"], rendered["error"])
+    layout = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
+    label_list = [[text["text"] for text in snapshot["texts"] if text["id"] == "hologram"]
+                  for snapshot in layout["snapshots"]]
+    harness.check("the hologram's label is measured while it is open, and gone once it closes",
+                  label_list == [[], ["Starship"], []], str(label_list))
+    layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+    harness.check("no text is cut by the frame, too small or on another text", layout_report.ok,
+                  layout_report.render_summary())

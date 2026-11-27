@@ -1,0 +1,293 @@
+"""Put a quiet sound effect on what the viewer sees happen: a scene arriving, a pin landing on a map, something
+travelling, a highlight. At most one effect per beat. The chalkboard's chalk
+is laid here too, one tap and one stretch of friction for every pen stroke the scene writes live."""
+
+from __future__ import annotations
+
+import json
+import random
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import scipy.signal
+
+from services import music_bed_service
+
+EFFECT_UNDER_VOICE_DB = -18                                   # an effect's peak against the narration's peak
+MAX_HIGHLIGHT_DINGS = 2                                       # a ding on every highlight becomes noise
+SCENE_ARRIVAL_EFFECT = "whoosh-soft"                          # a new scene's picture sliding in
+# an action seen on screen -> its effect; the first such action of a beat sets the beat's one effect
+ACTION_EFFECTS = {"mark": "pin-drop", "pin": "pin-drop", "route": "swoosh-long", "arc": "swoosh-long",
+                  "send": "whoosh-short", "travel": "whoosh-short", "fly": "whoosh-short", "move": "whoosh-short",
+                  "play": "whoosh-short", "pour": "whoosh-short", "highlight": "glass-ding"}
+# a fallback text card stays quiet; a chalkboard carries over from scene to scene and makes only its own pen sound
+NO_EFFECT_TEMPLATES = {"card", "chalkboard"}
+
+# --- the chalkboard's pen sound ---
+# The sound belongs to the chalk stick: each colour is one stick that picks once its recording, pitch and tone; a
+# stroke of that colour changes only a little. The recordings hold only short strokes that fade, so the scratch is built
+# from grains of their loudest moments, laid densely, into one unbroken scratch. The pen moves at a steady speed with a
+# short speed-up and slow-down at each end, and the sound's loudness and pitch follow that same shape.
+PEN_RECORDINGS = ("chalkboard-writing", "chalk-on-chalkboard")   # the real recordings (CC0) a stick picks one from
+PEN_FRAME_S = 0.01                                            # the loudness envelope's frame
+PEN_GRAIN_S = 0.025                                           # a grain of the scratch, with a Hann window
+PEN_GRAIN_HOP_S = 0.008                                       # a new grain this often
+PEN_LOUDEST_SHARE = 0.10                                      # grains come from the loudest tenth of the frames
+# The scratch's level. "Half as loud" to a listener is about 10 dB lower, not 6 dB (half the amplitude): the owner
+# asked twice for half, and a 6 dB step was heard as no change.
+PEN_FRICTION_RMS = 0.0013
+PEN_CEILING = 0.06                                            # the loudest the chalk may get, about -24 dB
+PEN_TAP_PEAK = 0.02                                           # the touch: the owner asked only the drag to be quieter                                         # the tap's peak: no louder than the scratch after it
+PEN_TAP_S = 0.03                                              # the touch of the chalk on the board
+PEN_RAMP_S = 0.12                                             # the hand's speed-up and slow-down at each end of a stroke
+PEN_LINE_GAIN = 0.8                                           # a line, box, circle or arrow is a little softer than a letter
+# The two chalk sounds the owner chose: the one heard on a pink line, and the same one pitched a little higher. A colour
+# takes the next of them in the order the colours first appear; tone 1 is bright, lower darker (a one-pole low-pass).
+PEN_STICKS = ({"recording": "chalkboard-writing", "pitch": 0.863, "tone": 0.742},
+              {"recording": "chalkboard-writing", "pitch": 0.95, "tone": 0.742})
+PEN_STROKE_PITCH = 0.03                                       # inside one stick a stroke changes pitch by +-3 %
+PEN_STROKE_GAIN = 0.1                                         # and loudness by +-10 %
+PEN_WOBBLE = 0.04                                             # a slow +-4 % in rate and loudness: a hand is never even
+PEN_SPEED_EXPONENT = 0.6                                      # loudness follows the stroke's speed to this power
+# The board is heard from across a room, never with the ear on it: the sharp highs go, as distance takes them, and a
+# short room echo follows each stroke; the chalk keeps its loudness.
+PEN_DISTANCE_LOW_PASS_HZ = 3200                               # above this the scratch is taken away
+PEN_DISTANCE_HIGH_PASS_HZ = 120                               # below this there is nothing of the chalk, only rumble
+PEN_ROOM_DECAY_S = 0.12                                       # the room's echo falls to a third this fast
+PEN_ROOM_TAIL_S = 0.5                                         # and is gone after this
+PEN_ROOM_WET = 0.35                                           # how much of the echo is heard beside the chalk itself
+
+
+def _find_effect_file(effect_id: str) -> Path:
+    sound_list = json.loads(music_bed_service.INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    entry = next(sound for sound in sound_list if sound["id"] == effect_id and sound["kind"] == "effect")
+
+    return music_bed_service.SOUND_DIR / entry["file"]
+
+
+def _load_effect(effect_id: str,
+                 rate: int) -> np.ndarray:
+    """The effect decoded to mono at the narration's rate."""
+
+    completed = subprocess.run(["ffmpeg", "-v", "error", "-i", str(_find_effect_file(effect_id)), "-ac", "1", "-ar",
+                                str(rate), "-f", "f32le", "-"], capture_output=True, check=True)
+
+    return np.frombuffer(completed.stdout, dtype=np.float32)
+
+
+def build_effect_plan(scene_list: list[dict]) -> list[tuple[float, str]]:
+    """Give me (time in the video, effect id) for every beat that shows a moment worth a sound: each scene's arrival,
+    then per later beat its first action that has an effect. `scene_list` holds each scene's start in the video and
+    its timeline."""
+
+    planned, dings = [], 0
+    for scene in scene_list:
+        timeline = scene["timeline"]
+        if timeline.get("template") in NO_EFFECT_TEMPLATES:
+            continue
+        start_by_beat = {beat["index"]: beat["start"] for beat in timeline.get("beats", [])}
+        actions_by_beat: dict[int, list[str]] = {}
+        for event in timeline.get("events", []):
+            actions_by_beat.setdefault(int(event.get("beat", 1)), []).append(str(event.get("action")))
+        for move in (timeline.get("data") or {}).get("moves", []) if isinstance(timeline.get("data"), dict) else []:
+            actions_by_beat.setdefault(int(move.get("beat", 1)), []).append(str(move.get("kind") or "move"))
+        for beat_index in sorted(start_by_beat):
+            time = scene["start"] + start_by_beat[beat_index]
+            if beat_index == min(start_by_beat):
+                planned.append((time, SCENE_ARRIVAL_EFFECT))
+                continue
+            effect = next((ACTION_EFFECTS[action] for action in actions_by_beat.get(beat_index, [])
+                           if action in ACTION_EFFECTS), None)
+            if effect == "glass-ding":
+                if dings >= MAX_HIGHLIGHT_DINGS:
+                    continue
+                dings += 1
+            if effect:
+                planned.append((time, effect))
+
+    return planned
+
+
+def read_pen_strokes(scene_dir: Path) -> list[dict]:
+    """Give me the pen strokes a scene wrote live, from its layout report: [{begin, end, kind, colour, ...}] in the
+    scene's seconds, empty for every scene whose page writes none."""
+
+    report_file = scene_dir / "layout-report.json"
+    if not report_file.is_file():
+        return []
+
+    return json.loads(report_file.read_text(encoding="utf-8")).get("penStrokes") or []
+
+
+def build_pen_plan(scene_list: list[dict]) -> list[tuple[float, float, str, str, list[float] | None]]:
+    """Give me (pen-down time, pen-up time, kind, chalk colour, speed profile) in the video for every stroke a scene
+    wrote live. The profile is the page's measure of the hand along the stroke (24 moments, 1 at its fastest: slow in
+    curves), None when the page gave none. `scene_list` holds each scene's start in the video and its `penStrokes`. A
+    scene's prepared parts are not in the list: they make no sound."""
+
+    return [(scene["start"] + stroke["begin"], scene["start"] + stroke["end"], stroke["kind"],
+             str(stroke.get("colour") or "white"), stroke.get("profile"))
+            for scene in scene_list for stroke in scene.get("penStrokes") or []]
+
+
+def _read_recording(recording_id: str,
+                    rate: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """A recording's samples, its loudness per frame and the frames where the chalk touches the board."""
+
+    samples = _load_effect(effect_id=recording_id, rate=rate)
+    frame = int(PEN_FRAME_S * rate)
+    frames = samples[: len(samples) // frame * frame].reshape(-1, frame)
+    rms = np.sqrt((frames ** 2).mean(axis=1))
+    loud_level = np.percentile(rms, 95)
+    touches = np.array([index for index in range(2, len(rms) - 3)
+                        if rms[index] > 4 * rms[index - 2] and rms[index] > 0.5 * loud_level], dtype=int)
+
+    return samples, rms, touches
+
+
+def _build_steady_scratch(recording: tuple[np.ndarray, np.ndarray, np.ndarray],
+                          rate: int,
+                          length: int,
+                          rng: random.Random) -> np.ndarray:
+    """`length` samples of one unbroken scratch: grains cut from the moments the recorded chalk is loudest, each at the
+    same level, laid densely over each other, the whole at PEN_FRICTION_RMS."""
+
+    samples, rms, _ = recording
+    frame, grain, hop = int(PEN_FRAME_S * rate), int(PEN_GRAIN_S * rate), int(PEN_GRAIN_HOP_S * rate)
+    loudest = np.flatnonzero(rms > np.percentile(rms, 100 * (1 - PEN_LOUDEST_SHARE)))
+    window = np.hanning(grain).astype(np.float32)
+    scratch = np.zeros(length + grain, dtype=np.float32)
+    for at in range(0, length, hop):
+        start = int(loudest[rng.randrange(len(loudest))]) * frame + rng.randint(0, frame)
+        piece = samples[start: start + grain]
+        if len(piece) < grain:
+            continue
+        scratch[at: at + grain] += piece / max(1e-6, float(np.sqrt((piece ** 2).mean()))) * window
+    body = scratch[grain: length - grain] if length > 3 * grain else scratch
+    scratch = scratch[:length] * (PEN_FRICTION_RMS / max(1e-6, float(np.sqrt((body ** 2).mean()))))
+
+    return scratch
+
+
+def _build_stroke_sound(stick: dict,
+                        rate: int,
+                        seconds: float,
+                        kind: str,
+                        rng: random.Random,
+                        profile: list[float] | None = None) -> np.ndarray:
+    """The sound of one pen stroke: a short tap taken from a real touch of the chalk, then the steady scratch, its
+    loudness and pitch following the pen's speed (zero at the pen-down, steady, zero at the pen-up). The stroke changes
+    its stick's pitch and loudness only a little."""
+
+    gain = (1.0 if kind == "word" else PEN_LINE_GAIN) * rng.uniform(1 - PEN_STROKE_GAIN, 1 + PEN_STROKE_GAIN)
+    pitch = stick["pitch"] * rng.uniform(1 - PEN_STROKE_PITCH, 1 + PEN_STROKE_PITCH)
+    wobble_cycles, wobble_phase = rng.uniform(1.5, 4.0), rng.uniform(0, 2 * np.pi)
+    samples, _, touches = stick["recording"]
+    frame = int(PEN_FRAME_S * rate)
+
+    # 1. the tap
+    tap_start = int(touches[rng.randrange(len(touches))]) * frame if len(touches) else 0
+    tap = samples[tap_start: tap_start + int(PEN_TAP_S * rate)].copy()
+    tap *= np.exp(-np.linspace(0, 6, len(tap), dtype=np.float32))
+    tap *= PEN_TAP_PEAK / max(1e-6, float(np.abs(tap).max()))
+
+    # 2. the scratch, read faster where the hand is faster, louder there too
+    length = max(int(seconds * rate), 1)
+    progress = np.linspace(0, 1, length, dtype=np.float32)
+    ramp = min(1 / 3, PEN_RAMP_S * rate / length)
+    speed = np.clip(np.minimum(progress / ramp, (1 - progress) / ramp), 0, 1)
+    if profile:                                               # the page's own measure of the hand: slow in curves
+        speed = speed * np.interp(progress, np.linspace(0, 1, len(profile)), profile).astype(np.float32)
+    wobble = 1 + PEN_WOBBLE * np.sin(2 * np.pi * progress * wobble_cycles + wobble_phase)
+    read_at = np.cumsum(pitch * (0.8 + 0.4 * speed) * wobble)
+    source = _build_steady_scratch(recording=stick["recording"], rate=rate, length=int(read_at[-1]) + 2, rng=rng)
+    scratch = np.interp(read_at, np.arange(len(source)), source).astype(np.float32)
+    scratch = scratch * np.power(speed, PEN_SPEED_EXPONENT) * wobble
+    tone = stick["tone"]
+    if tone < 0.99:
+        scratch = scipy.signal.lfilter([tone], [1.0, -(1.0 - tone)], scratch).astype(np.float32)
+        scratch = scratch / max(0.3, tone ** 0.5)             # the darker scratch keeps about the same loudness
+    sound = scratch.copy()
+    sound[: len(tap)] += tap[: len(sound)]
+
+    return (sound * gain).astype(np.float32)
+
+
+def _apply_room_distance(chalk: np.ndarray,
+                         rate: int) -> np.ndarray:
+    """The chalk as heard from across a room: its sharp highs and its rumble taken away, a short room echo added, at
+    the loudness it had."""
+
+    if not np.any(chalk):
+        return chalk
+    before = float(np.sqrt(np.mean(chalk ** 2)))
+    band = scipy.signal.butter(2, [PEN_DISTANCE_HIGH_PASS_HZ, PEN_DISTANCE_LOW_PASS_HZ], btype="bandpass", fs=rate,
+                               output="sos")
+    dry = scipy.signal.sosfilt(band, chalk).astype(np.float32)
+    tail = np.arange(int(PEN_ROOM_TAIL_S * rate), dtype=np.float32) / rate
+    room = np.random.default_rng(0).standard_normal(len(tail)).astype(np.float32) * np.exp(-tail / PEN_ROOM_DECAY_S)
+    room = scipy.signal.sosfilt(band, room).astype(np.float32)
+    room /= float(np.sqrt(np.sum(room ** 2))) or 1.0
+    wet = scipy.signal.fftconvolve(dry, room)[: len(dry)].astype(np.float32)
+    heard = dry + PEN_ROOM_WET * wet
+    heard[: int(np.argmax(chalk != 0))] = 0.0                  # the echo's arithmetic leaves no trace before the first sound
+    after = float(np.sqrt(np.mean(heard ** 2))) or 1.0
+    return (heard * (before / after)).astype(np.float32)
+
+
+def add_pen_sounds(narration: np.ndarray,
+                   rate: int,
+                   strokes: list[tuple],
+                   seed: str) -> np.ndarray:
+    """Give me the narration with the chalk of every planned pen stroke added at its pen-down. Between strokes and
+    before the first there is silence. A colour keeps one of the two PEN_STICKS sounds for the whole video, the first
+    colour the first sound, the next colour the second, and so on in turn. `seed` is the video's: the grains and taps
+    come from it, so one video sounds the same on every render."""
+
+    if not strokes:
+        return narration
+    rng = random.Random(f"pen-sound:{seed}")
+    recordings = {recording_id: _read_recording(recording_id=recording_id, rate=rate) for recording_id in PEN_RECORDINGS}
+    sticks: dict[str, dict] = {}
+    chalk = np.zeros(len(narration), dtype=np.float32)
+    for stroke in strokes:
+        begin, end, kind, colour = stroke[:4]
+        profile = stroke[4] if len(stroke) > 4 else None   # the hand's speed along the stroke, when the page measured it
+        if colour not in sticks:
+            chosen = PEN_STICKS[len(sticks) % len(PEN_STICKS)]
+            sticks[colour] = {"recording": recordings[chosen["recording"]], "pitch": chosen["pitch"],
+                              "tone": chosen["tone"]}
+        sound = _build_stroke_sound(stick=sticks[colour], rate=rate, seconds=end - begin, kind=kind, rng=rng,
+                                    profile=profile)
+        first = int(round(begin * rate))
+        last = min(len(chalk), first + len(sound))
+        if first < last:
+            chalk[first:last] += sound[:last - first]
+    chalk = _apply_room_distance(chalk=chalk, rate=rate)
+    chalk = (PEN_CEILING * np.tanh(chalk / PEN_CEILING)).astype(np.float32)     # a soft limit: no click stands out
+
+    return narration.astype(np.float32) + chalk
+
+
+def add_effects(narration: np.ndarray,
+                rate: int,
+                planned: list[tuple[float, str]]) -> np.ndarray:
+    """Give me the narration with each planned effect added at its time, its peak EFFECT_UNDER_VOICE_DB under the
+    narration's peak."""
+
+    mixed = narration.astype(np.float32).copy()
+    voice_peak = float(np.max(np.abs(narration))) or 1.0
+    effect_cache: dict[str, np.ndarray] = {}
+    for time, effect_id in planned:
+        if effect_id not in effect_cache:
+            effect = _load_effect(effect_id=effect_id, rate=rate)
+            effect_peak = float(np.max(np.abs(effect))) or 1.0
+            effect_cache[effect_id] = effect * (voice_peak * 10 ** (EFFECT_UNDER_VOICE_DB / 20) / effect_peak)
+        effect = effect_cache[effect_id]
+        first = int(round(time * rate))
+        last = min(len(mixed), first + len(effect))
+        if first < last:
+            mixed[first:last] += effect[:last - first]
+
+    return mixed

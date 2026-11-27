@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>heat_map</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .cell { position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 6px; display: flex;
+          border: 2px solid var(--group-stroke);
+          align-items: center; justify-content: center; font-size: calc(24px * var(--text-scale, 1)); font-weight: 700; }
+  .row-label, .column-label { position: absolute; font-size: calc(24px * var(--text-scale, 1)); font-weight: 600; color: var(--text);
+                              white-space: nowrap; }
+  .legend-end { position: absolute; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted); white-space: nowrap; }
+  .legend-bar { position: absolute; height: 22px; border-radius: 6px; }
+  /* tall: words a phone reads, 44 px and more */
+  .is-tall .cell, .is-tall .row-label, .is-tall .column-label, .is-tall .legend-end { font-size: calc(44px * var(--text-scale, 1)); }
+  .frame { position: absolute; box-sizing: border-box; border: 5px solid var(--text); border-radius: 8px;
+           pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A grid coloured by value (a heat map): busy hours by weekday, errors by service and day, temperature by month.
+  // data: {rows: [labels], columns: [labels], values: [[number per column] per row], unit?: "%",
+  //        low?: "quiet", high?: "busy", show_values?: true, text_size?: "small" | "normal" | "large",
+  //        look?: {low_colour?, middle_colour?, middle_value?, high_colour?, scale_from?, scale_to?, show_legend?: true,
+  //                cell_gap?: 6, cell_corners?: "round" | "square", cell_border?: true, decimals?: 0 to 3,
+  //                frame_colour?, frame_width?: 5, show_row_names?: true, show_column_names?: true}}
+  //       a colour is one of the look's names ("primary", "danger", "panel", "text" ...) or #rrggbb
+  // events: show       the labels appear, then the cells colour in, row by row
+  //         sweep      the cells colour in column by column instead (use it in place of show's colouring)
+  //         highlight  targets: row labels, column labels, or "row|column" for one cell; a frame goes round each;
+  //                    the frames before go
+  // The grid fills the frame's content region, every distance measured from the frame's own edges. The row labels
+  // stand left of the grid: in a wide frame the grid starts a fixed share of the width in, as in a 1920 px frame
+  // (420 px); in a tall frame it starts right after the widest row label, to leave the grid every pixel of the
+  // little width a tall frame has.
+  const TALL_RATIO = 1.3;                                   // a frame narrower than 1.3 : 1 is tall
+  const WIDE_GRID_LEFT_SHARE = 420 / 1920;                  // of the frame's width, from the left edge
+  const WIDE_RIGHT_MARGIN = 160;                            // from the right edge
+  const TALL_SIDE_MARGIN = 99;                              // the kit's content region
+  const WIDE_TOP = 250;                                     // from the top edge: room for the title and the column labels
+  const BOTTOM_MARGIN = 180;                                // from the bottom edge: room for the legend under the grid
+  const COLUMN_LABEL_ROOM = 108;                            // a tall grid's room above it, as the wide one's under the title
+  const TALL_LEGEND_ROOM = 100;                             // and below it, for a legend of 44 px words
+  // a tall grid's cells may be this much taller than wide: square cells of a few rows were a band across the screen
+  const TALL_CELL_HEIGHT_SHARE = 1.6;
+  const TALL_RING_ROOM = 12;                                // a tall grid's room right of it for the highlight's ring
+  const LABEL_GAP = 20;                                     // between a row label and the grid
+  const COLUMN_LABEL_GAP = 8;                               // between a tall column label and the grid under it
+  const LEGEND_BAR_WIDTH = 400;
+  const LEGEND_END_GAP = 16;                                // between the bar and its two end labels
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const GAP = look.cell_gap ?? 6;                           // between two cells
+    const areRowNamesShown = look.show_row_names !== false;
+    const areColumnNamesShown = look.show_column_names !== false;
+    const frame = kit.frame();
+    const isTall = frame.width / frame.height < TALL_RATIO;
+    // a tall grid stands in the kit's content area, keeping the wide frame's room above for the column labels and
+    // below for the legend; with the wide frame's margins it ran into the captions' rows
+    // and beside a presenter in the largest part of it she leaves free: laid out in the whole area, the kit shrank the
+    // grid above her and its labels stood 19 px high
+    const content = kit.findLargestFreeArea(timeline.presenterBox);
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    // the column names' room above the grid is given back to the grid when the names are left out
+    const TOP = isTall ? content.top + (areColumnNamesShown ? COLUMN_LABEL_ROOM : 0) : (areColumnNamesShown ? WIDE_TOP : WIDE_TOP - COLUMN_LABEL_ROOM);
+    const BOTTOM = isTall ? content.bottom - (look.show_legend === false ? 0 : TALL_LEGEND_ROOM)
+                          : frame.height - (look.show_legend === false ? TALL_SIDE_MARGIN : BOTTOM_MARGIN);
+    const css = getComputedStyle(document.documentElement);
+    // "panel" and "text" are the look's own two colours; every other name goes through the kit
+    const colourFrom = (value, fallback) => (value === "panel" ? css.getPropertyValue("--node-fill").trim()
+                                              : value === "text" ? css.getPropertyValue("--text").trim()
+                                              : kit.resolveColour(value, fallback));
+    const low = colourFrom(look.low_colour, css.getPropertyValue("--node-fill").trim());
+    const high = colourFrom(look.high_colour, css.getPropertyValue("--stroke-warning").trim());
+    const middle = look.middle_colour ? colourFrom(look.middle_colour, "") : "";
+    const background = css.getPropertyValue("--background").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const rowCount = data.rows.length;
+    const columnCount = data.columns.length;
+    if (data.values.length !== rowCount || data.values.some((row) => row.length !== columnCount)) {
+      throw new Error(`values must be ${rowCount} rows of ${columnCount} numbers, one per row and column label`);
+    }
+    const all = data.values.flat();
+    // the scale runs between the grid's own smallest and largest number unless the teacher fixed its two ends; a middle
+    // colour sits on `middle_value` (the middle of the range by default), as the white of a cold-to-hot temperature
+    const scaleFrom = look.scale_from ?? Math.min(...all);
+    const scaleTo = look.scale_to ?? Math.max(...all);
+    const middleValue = look.middle_value ?? (scaleFrom + scaleTo) / 2;
+    const colour = middle ? d3.scaleLinear().domain([scaleFrom, middleValue, scaleTo]).range([low, middle, high])
+                                            .interpolate(d3.interpolateRgb).clamp(true)
+                          : d3.scaleSequential(d3.interpolateRgb(low, high)).domain([scaleFrom, scaleTo]).clamp(true);
+    // the row labels first: how wide the widest one is decides where the grid can start
+    const rowLabelElements = areRowNamesShown ? data.rows.map((label) => {
+      const element = document.createElement("div");
+      element.className = "row-label";
+      element.textContent = label;
+      stage.appendChild(element);
+      return element;
+    }) : [];
+    const widestRowLabel = areRowNamesShown ? Math.max(...rowLabelElements.map((element) => element.offsetWidth)) : 0;
+    const LEFT = !areRowNamesShown ? (isTall ? content.left : TALL_SIDE_MARGIN)
+               : isTall ? content.left + widestRowLabel + LABEL_GAP
+               : Math.max(WIDE_GRID_LEFT_SHARE * frame.width, TALL_SIDE_MARGIN + widestRowLabel + LABEL_GAP);
+    // tall: the highlight's ring stays inside the free area; on its edge the ring stuck out and the kit shrank the grid
+    const RIGHT = isTall ? content.right - TALL_RING_ROOM : frame.width - WIDE_RIGHT_MARGIN;
+    const cellWidth = (RIGHT - LEFT - GAP * (columnCount - 1)) / columnCount;
+    const cellHeight = Math.min(cellWidth * (isTall ? TALL_CELL_HEIGHT_SHARE : 1),
+                                (BOTTOM - TOP - GAP * (rowCount - 1)) / rowCount);
+    const gridHeight = rowCount * cellHeight + GAP * (rowCount - 1);
+    const top = TOP + (BOTTOM - TOP - gridHeight) / 2;
+    const cellX = (column) => LEFT + column * (cellWidth + GAP);
+    const cellY = (row) => top + row * (cellHeight + GAP);
+    const showsValues = data.show_values !== false && cellWidth >= 70 && cellHeight >= 40;
+
+    // 1. The labels: rows on the left, columns above.
+    const labels = [];
+    (areRowNamesShown ? data.rows : []).forEach((label, row) => {
+      const element = rowLabelElements[row];
+      element.style.cssText += `left:${LEFT - LABEL_GAP - element.offsetWidth}px;top:${cellY(row) + cellHeight / 2
+                                - element.offsetHeight / 2}px;`;
+      kit.registerText(`row:${label}`, element);
+      labels.push(element);
+    });
+    (areColumnNamesShown ? data.columns : []).forEach((label, column) => {
+      const element = document.createElement("div");
+      element.className = "column-label";
+      element.textContent = label;
+      stage.appendChild(element);
+      // tall: above the grid by the label's own height; 44 px above it, a 44 px label touched the cells
+      const labelTop = isTall ? top - element.offsetHeight - COLUMN_LABEL_GAP : top - 44;
+      element.style.cssText += `left:${cellX(column) + cellWidth / 2 - element.offsetWidth / 2}px;top:${labelTop}px;`;
+      kit.registerText(`column:${label}`, element);
+      labels.push(element);
+    });
+
+    // 2. The cells: drawn in the low colour, coloured in by show or sweep; the value written in the readable colour.
+    const cells = data.values.map((values, row) => values.map((value, column) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.style.width = `${cellWidth}px`;
+      cell.style.height = `${cellHeight}px`;
+      cell.style.background = low;
+      cell.style.borderRadius = (look.cell_corners ?? "round") === "square" ? "0" : "";
+      if (look.cell_border === false) {
+        cell.style.border = "none";
+      }
+      if (showsValues) {
+        cell.textContent = `${kit.formatNumber(value, look.decimals)}${data.unit || ""}`;
+        // of the look's text and background colours, the one further in lightness from the cell's colour
+        const cellLightness = d3.hsl(colour(value)).l;
+        const isTextFurther = Math.abs(d3.hsl(textColour).l - cellLightness)
+                              >= Math.abs(d3.hsl(background).l - cellLightness);
+        cell.style.color = isTextFurther ? textColour : background;
+        kit.registerText(`cell:${data.rows[row]}|${data.columns[column]}`, cell);
+      }
+      gsap.set(cell, {x: cellX(column), y: cellY(row), opacity: 0});
+      stage.appendChild(cell);
+      return {cell, value};
+    }));
+
+    // 3. The legend under the grid: low end, a colour bar, high end; left out when the teacher turned it off.
+    const legendTop = top + gridHeight + 40;
+    const lowEnd = document.createElement("div");
+    lowEnd.className = "legend-end";
+    lowEnd.textContent = data.low || `${scaleFrom}${data.unit || ""}`;
+    const highEnd = document.createElement("div");
+    highEnd.className = "legend-end";
+    highEnd.textContent = data.high || `${scaleTo}${data.unit || ""}`;
+    if (look.show_legend !== false) {
+      stage.append(lowEnd, highEnd);
+    }
+    // the bar is 400 px wide where there is room; the two end labels stand beside it, all centred under the grid
+    const legendRoom = RIGHT - LEFT - 2 * LEGEND_END_GAP - lowEnd.offsetWidth - highEnd.offsetWidth;
+    const barWidth = Math.min(LEGEND_BAR_WIDTH, legendRoom);
+    const gridMiddle = LEFT + (RIGHT - LEFT) / 2;
+    const legendWidth = lowEnd.offsetWidth + LEGEND_END_GAP + barWidth + LEGEND_END_GAP + highEnd.offsetWidth;
+    // in a wide frame the bar stays at the grid's middle, as before; the end labels hang off it
+    const barLeft = isTall ? gridMiddle - legendWidth / 2 + lowEnd.offsetWidth + LEGEND_END_GAP : gridMiddle - barWidth / 2;
+    if (look.show_legend !== false) {
+      const bar = document.createElement("div");
+      bar.className = "legend-bar";
+      // the bar shows the same colours as the cells: the middle colour too, at the place of the middle value
+      const barStops = middle ? `${low}, ${middle} ${(middleValue - scaleFrom) / (scaleTo - scaleFrom) * 100}%, ${high}` : `${low}, ${high}`;
+      bar.style.cssText += `left:${barLeft}px;top:${legendTop}px;width:${barWidth}px;`
+                           + `background:linear-gradient(90deg, ${barStops});`;
+      stage.appendChild(bar);
+      lowEnd.style.cssText += `left:${barLeft - LEGEND_END_GAP - lowEnd.offsetWidth}px;top:${legendTop - 4}px;`;
+      highEnd.style.cssText += `left:${barLeft + barWidth + LEGEND_END_GAP}px;top:${legendTop - 4}px;`;
+      kit.registerText("legend:low", lowEnd);
+      kit.registerText("legend:high", highEnd);
+      labels.push(bar, lowEnd, highEnd);
+    }
+    labels.forEach((element) => gsap.set(element, {opacity: 0}));
+
+    // 4. The frames for highlight: one per target, made when used.
+    const frameFor = (target) => {
+      const [rowLabel, columnLabel] = String(target).split("|");
+      const row = data.rows.indexOf(rowLabel);
+      const column = data.columns.indexOf(columnLabel ?? rowLabel);
+      let box;
+      if (columnLabel !== undefined && row >= 0 && column >= 0) {
+        box = [cellX(column), cellY(row), cellWidth, cellHeight];
+      } else if (row >= 0) {
+        box = [LEFT, cellY(row), RIGHT - LEFT, cellHeight];
+      } else if (column >= 0) {
+        box = [cellX(column), top, cellWidth, gridHeight];
+      } else {
+        throw new Error(`highlight names ${target}; it takes a row label, a column label or "row|column"`);
+      }
+      const frame = document.createElement("div");
+      frame.className = "frame";
+      frame.style.cssText += `left:${box[0] - 6}px;top:${box[1] - 6}px;width:${box[2] + 12}px;height:${box[3] + 12}px;`
+                             + `border-width:${look.frame_width ?? 5}px;border-color:${colourFrom(look.frame_colour, textColour)};`;
+      stage.appendChild(frame);
+      gsap.set(frame, {opacity: 0});
+      return frame;
+    };
+
+    // 5. The events.
+    let frames = [];
+    const colourIn = (order, at) => order.forEach(({cell, value}, index) => {
+      masterTimeline.to(cell, {opacity: 1, duration: 0.15}, at + index * 0.03);
+      masterTimeline.to(cell, {backgroundColor: colour(value), duration: 0.3}, at + index * 0.03);
+    });
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        labels.forEach((element) => masterTimeline.to(element, {opacity: 1, duration: 0.4}, start));
+        colourIn(cells.flat(), start + 0.3);
+      } else if (event.action === "sweep") {
+        labels.forEach((element) => masterTimeline.to(element, {opacity: 1, duration: 0.4}, start));
+        const byColumn = data.columns.flatMap((_, column) => cells.map((row) => row[column]));
+        colourIn(byColumn, start + 0.3);
+      } else if (event.action === "highlight") {
+        frames.forEach((frame) => masterTimeline.to(frame, {opacity: 0, duration: 0.3}, start));
+        frames = targets.map(frameFor);
+        frames.forEach((frame) => masterTimeline.to(frame, {opacity: 1, duration: 0.3}, start));
+      } else {
+        throw new Error(`the heat map has no action ${event.action}; it knows show, sweep and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gauge</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .gauge-value {
+    position: absolute;
+    left: calc(var(--frame-w, 1920px) / 2 - 400px);   /* centred under the hub, in a tall frame too */
+    width: 800px;
+    text-align: center;
+    font-size: calc(96px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--text);
+  }
+  .gauge-caption {
+    position: absolute;
+    left: calc(var(--frame-w, 1920px) / 2 - 400px);
+    width: 800px;
+    text-align: center;
+    font-size: calc(34px * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  /* a number on the dial's scale: centred on the point it is written at */
+  .gauge-end { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted);
+               white-space: nowrap; transform: translate(-50%, -50%); }
+  .bar-label { position: absolute; left: 260px; font-size: calc(34px * var(--text-scale, 1)); font-weight: 600; color: var(--text); }
+  .bar-value { position: absolute; right: 260px; font-size: calc(34px * var(--text-scale, 1)); font-weight: 700; color: var(--text); }
+  /* tall: every word at 46 px and more, as the 34 px caption and the 28 px ends stood under a phone's 44 px */
+  .is-tall .gauge-caption, .is-tall .bar-label, .is-tall .bar-value { font-size: calc(48px * var(--text-scale, 1)); }
+  .is-tall .gauge-end { font-size: calc(46px * var(--text-scale, 1)); }
+  /* tall: the reading stands big under the dial, so the picture fills the screen's height and not only its width */
+  .is-tall .gauge-value { font-size: calc(200px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A meter: a dial with a needle (CPU load, speed, a score), or progress bars filling up.
+  // data: {kind: "dial" | "bars", min: 0, max: 100, unit: "%", caption?: "CPU load",
+  //        zones?: [{to: 60, style: "success"}, {to: 85, style: "warning"}, {to: 100, style: "danger"}]   (a dial)
+  //        bars?: [{id, label, max?, style?}]}                                                         (bars)
+  //        decimals?: 0 to 3, text_size?: "small" | "normal" | "large"
+  //        look?: {show_scale?, show_ticks?: "none" | "few" | "many", sweep?: "three_quarters" | "half" | "full",
+  //                arc_width?: 56, needle_style?: "text" or a colour, show_value?: true, show_caption?: true}   (a dial)
+  //        bar_look?: {bar_thickness?: "thin" | "normal" | "thick", bar_ends?: "round" | "square", highlight_colour?,
+  //                    show_as?: "value" | "percent" | "both"}                                               (bars)
+  //        a colour is one of the look's names ("primary", "success", "danger" ...) or #rrggbb
+  // events: set       targets: [value] on a dial, [bar id, value] on bars; the needle or bar moves there
+  //         show      targets: bar ids (bars) or none (the dial); they appear empty, at the minimum
+  //         highlight targets: bar ids; their fill turns the accent colour
+  // the dial's hub: in the wide frame at x 960, y 600, its lower ends above the caption strip at 965 px; a tall frame
+  // centres it across and sets it under the title (set when the scene starts, read by `describeArc`)
+  let DIAL_CENTRE = {x: 960, y: 600};
+  let DIAL_RADIUS = 380;                  // a tall frame sets TALL_DIAL_RADIUS: the dial as wide as the content area allows
+  const TALL_DIAL_RADIUS = 410;
+  const TALL_DIAL_TOP_GAP = 28;           // a tall frame's dial top (its arc is 56 px thick) stands at the content area's top
+  const TALL_VALUE_DROP = 350;            // a tall frame's reading starts this far under the hub, clear of the arc's ends
+  const TALL_CAPTION_DROP = 650;          // and its caption this far, under the 200 px reading
+  const TALL_BAR_PITCH_PX = 300;          // a tall frame's bars stand this far apart,
+  const TALL_BAR_HEIGHT_PX = 64;          // are this thick,
+  const TALL_BAR_ITEM_PX = 128;           // and one bar with its name stands this high
+  const WIDE_BAR_SIDE_PX = 260;           // the bars' sides in the wide frame; a tall one uses the content area's
+  // the dial's sweep, from its lower left to its lower right: three quarters of a circle (270 degrees), half a circle (a
+  // speedometer) or a full one with a seam of 1.8 degrees at the bottom; set when the scene starts
+  const SWEEPS = {three_quarters: Math.PI * 0.75, half: Math.PI * 0.5, full: Math.PI * 0.995};
+  let START_ANGLE = -SWEEPS.three_quarters;
+  let END_ANGLE = SWEEPS.three_quarters;
+  const SCALE_LABEL_GAP_PX = 36;          // a number on the scale stands this far outside the arc's edge
+  const TICK_STEPS = {few: 4, many: 10};  // the marks run from the lowest to the highest value in this many steps
+  // a bar's height in each frame: thin, normal (today's), thick
+  const BAR_HEIGHTS = {wide: {thin: 24, normal: 40, thick: 64}, tall: {thin: 40, normal: 64, thick: 96}};
+
+  function describeArc(radius, fromAngle, toAngle) {
+    const point = (angle) => [DIAL_CENTRE.x + radius * Math.sin(angle), DIAL_CENTRE.y - radius * Math.cos(angle)];
+    const [x1, y1] = point(fromAngle);
+    const [x2, y2] = point(toAngle);
+    const isLarge = toAngle - fromAngle > Math.PI ? 1 : 0;
+
+    return `M ${x1} ${y1} A ${radius} ${radius} 0 ${isLarge} 1 ${x2} ${y2}`;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const colourOf = (style) => kit.resolveColour(style, css.getPropertyValue("--stroke-primary").trim());
+    const accent = css.getPropertyValue("--accent").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const stage = document.getElementById("stage");
+    // the drawing layer is the frame's own size: a fixed 1920 x 1080 layer in a tall frame was measured whole, and the
+    // kit shrank the dial to a sixth of the screen
+    const frame = kit.frame();
+    const content = kit.contentArea();
+    if (content.isTall) {
+      stage.classList.add("is-tall");
+    }
+    DIAL_RADIUS = content.isTall ? TALL_DIAL_RADIUS : 380;
+    DIAL_CENTRE = content.isTall ? {x: frame.width / 2, y: content.top + TALL_DIAL_TOP_GAP + DIAL_RADIUS}
+                                 : {x: frame.width / 2, y: 600};
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const minimum = data.min ?? 0;
+    const maximum = data.max ?? 100;
+    const unit = data.unit || "";
+    // a unit of letters ("EUR", "km") stands after a space, a symbol ("%") hugs its number
+    const unitSeparator = /^\p{L}/u.test(unit) ? " " : "";
+    // the reading with the number of decimals the teacher chose (none: a whole number, as before)
+    const decimals = data.decimals ?? 0;
+    const formatNumber = (value) => (decimals === 0 ? String(Math.round(value)) : kit.formatNumber(value, decimals));
+    const formatValue = (value) => `${formatNumber(value)}${unitSeparator}${unit}`;
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+
+    if (data.kind === "dial") {
+      // 1. The dial: coloured zones on a track, a needle, and the value written under the hub.
+      const look = data.look || {};
+      const sweep = SWEEPS[look.sweep ?? "three_quarters"];
+      START_ANGLE = -sweep;
+      END_ANGLE = sweep;
+      const arcWidth = look.arc_width ?? 56;
+      const angleOf = (value) => START_ANGLE + (END_ANGLE - START_ANGLE) * (value - minimum) / (maximum - minimum);
+      const track = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      track.setAttribute("d", describeArc(DIAL_RADIUS, START_ANGLE, END_ANGLE));
+      track.setAttribute("stroke", css.getPropertyValue("--node-fill").trim());
+      track.setAttribute("stroke-width", String(arcWidth));
+      track.setAttribute("fill", "none");
+      svg.appendChild(track);
+      let zoneStart = minimum;
+      for (const zone of data.zones || [{to: maximum, style: "primary"}]) {
+        const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        arc.setAttribute("d", describeArc(DIAL_RADIUS, angleOf(zoneStart), angleOf(zone.to)));
+        arc.setAttribute("stroke", colourOf(zone.style));
+        arc.setAttribute("stroke-width", String(arcWidth));
+        arc.setAttribute("fill", "none");
+        arc.setAttribute("opacity", "0.85");
+        svg.appendChild(arc);
+        zoneStart = zone.to;
+      }
+      // small marks across the arc at equal steps; with the scale on, each mark carries its number
+      const scaleLabelList = [];
+      const tickSteps = TICK_STEPS[look.show_ticks ?? "none"] ?? 0;
+      const markValues = tickSteps > 0 ? Array.from({length: tickSteps + 1}, (_, step) => minimum + (maximum - minimum) * step / tickSteps)
+                                       : [minimum, maximum];
+      if (tickSteps > 0) {
+        for (const markValue of markValues) {
+          const angle = angleOf(markValue);
+          const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          const inner = DIAL_RADIUS - arcWidth / 2 - 6;
+          const outer = DIAL_RADIUS + arcWidth / 2 + 6;
+          tick.setAttribute("x1", String(DIAL_CENTRE.x + inner * Math.sin(angle)));
+          tick.setAttribute("y1", String(DIAL_CENTRE.y - inner * Math.cos(angle)));
+          tick.setAttribute("x2", String(DIAL_CENTRE.x + outer * Math.sin(angle)));
+          tick.setAttribute("y2", String(DIAL_CENTRE.y - outer * Math.cos(angle)));
+          tick.setAttribute("stroke", css.getPropertyValue("--text-muted").trim());
+          tick.setAttribute("stroke-width", "4");
+          svg.appendChild(tick);
+        }
+      }
+      if (look.show_scale === true) {
+        markValues.forEach((markValue, index) => {
+          const angle = angleOf(markValue);
+          const labelRadius = DIAL_RADIUS + arcWidth / 2 + SCALE_LABEL_GAP_PX + (tickSteps > 0 ? 8 : 0);
+          const scaleLabel = document.createElement("div");
+          scaleLabel.className = "gauge-end";
+          scaleLabel.textContent = formatValue(markValue);
+          // on a full circle the two ends meet at the bottom, so the lowest stands left of it and the highest right of it
+          const nudge = sweep === SWEEPS.full && index === 0 ? -70 : sweep === SWEEPS.full && index === markValues.length - 1 ? 70 : 0;
+          scaleLabel.style.left = `${DIAL_CENTRE.x + labelRadius * Math.sin(angle) + nudge}px`;
+          scaleLabel.style.top = `${DIAL_CENTRE.y - labelRadius * Math.cos(angle)}px`;
+          stage.appendChild(scaleLabel);
+          kit.registerText(index === 0 ? "scale:low" : index === markValues.length - 1 ? "scale:high" : `scale:${index}`, scaleLabel);
+          scaleLabelList.push(scaleLabel);
+        });
+      }
+      const needleColour = look.needle_style === undefined || look.needle_style === "text" ? textColour
+                                                                                          : kit.resolveColour(look.needle_style, textColour);
+      const needle = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      needle.innerHTML = `<path d="M ${DIAL_CENTRE.x - 14} ${DIAL_CENTRE.y} L ${DIAL_CENTRE.x} ${DIAL_CENTRE.y - DIAL_RADIUS + 40}
+        L ${DIAL_CENTRE.x + 14} ${DIAL_CENTRE.y} Z" fill="${needleColour}"/>
+        <circle cx="${DIAL_CENTRE.x}" cy="${DIAL_CENTRE.y}" r="30" fill="${needleColour}"/>`;
+      svg.appendChild(needle);
+      const valueText = document.createElement("div");
+      valueText.className = "gauge-value";
+      // low enough that a needle near the top end clears it; a tall frame puts it under the arc's ends
+      valueText.style.top = `${DIAL_CENTRE.y + (content.isTall ? TALL_VALUE_DROP : 120)}px`;
+      if (look.show_value !== false) {
+        stage.appendChild(valueText);
+        kit.registerText("value", valueText);
+      }
+      if (data.caption && look.show_caption !== false) {
+        const caption = document.createElement("div");
+        caption.className = "gauge-caption";
+        caption.style.top = `${DIAL_CENTRE.y + (content.isTall ? TALL_CAPTION_DROP : 250)}px`;
+        caption.textContent = data.caption;
+        stage.appendChild(caption);
+        kit.registerText("caption", caption);
+      }
+      const reading = {value: minimum};
+      gsap.set(svg, {opacity: 0});
+      gsap.set(scaleLabelList, {opacity: 0});
+      for (const event of timeline.events) {
+        const start = kit.findEventStart(timeline, event);
+        if (event.action === "show") {
+          masterTimeline.to([svg, ...scaleLabelList], {opacity: 1, duration: 0.5}, start);
+        } else if (event.action === "set") {
+          const seconds = Math.min(1.6, (beatEnd(event.beat) - start) * 0.7);
+          masterTimeline.to(reading, {value: event.targets[0], duration: seconds, ease: "power2.inOut"}, start);
+        } else {
+          throw new Error(`the dial has no action ${event.action}; it knows show and set`);
+        }
+      }
+      // the needle and the written value follow the reading on every frame
+      kit.onSeek(() => {
+        const angleDegrees = angleOf(reading.value) * 180 / Math.PI;
+        needle.setAttribute("transform", `rotate(${angleDegrees} ${DIAL_CENTRE.x} ${DIAL_CENTRE.y})`);
+        valueText.textContent = formatValue(reading.value);
+      });
+      return;
+    }
+
+    if (data.kind !== "bars") {
+      throw new Error(`the gauge has no kind ${data.kind}; it knows dial and bars`);
+    }
+    // 2. Progress bars: one track per bar, filled to its value, the value written at its right end.
+    const bars = new Map();
+    // a tall frame's bars stand in the middle of its content area, between its sides, further apart and thicker
+    const barLook = data.bar_look || {};
+    const barPitch = content.isTall ? TALL_BAR_PITCH_PX : 150;
+    const barHeight = BAR_HEIGHTS[content.isTall ? "tall" : "wide"][barLook.bar_thickness ?? "normal"];
+    const barDrop = content.isTall ? TALL_BAR_ITEM_PX - TALL_BAR_HEIGHT_PX : 56;   // the track's top under its name's
+    const barItemHeight = barDrop + barHeight;
+    const barTop = content.isTall
+      ? content.top + (content.height - ((data.bars.length - 1) * barPitch + barItemHeight)) / 2
+      : 560 - data.bars.length * 75;
+    const side = content.isTall ? content.left : WIDE_BAR_SIDE_PX;
+    const barRadius = (barLook.bar_ends ?? "round") === "square" ? 0 : barHeight / 2;
+    const highlightColour = kit.resolveColour(barLook.highlight_colour, accent);
+    const gaugeMaximum = maximum;
+    // the number at a bar's end: its value and unit (as before), its share of the bar's own largest value, or both
+    const formatBarValue = (bar, value) => {
+      const barMaximum = bar.max ?? gaugeMaximum;
+      const percent = formatNumber((value - minimum) / (barMaximum - minimum) * 100);
+      const showAs = barLook.show_as ?? "value";
+      if (showAs === "percent") {
+        return `${percent}%`;
+      }
+
+      return showAs === "both" ? `${formatValue(value)} (${percent}%)` : formatValue(value);
+    };
+    data.bars.forEach((bar, index) => {
+      const top = barTop + index * barPitch;
+      const label = document.createElement("div");
+      label.className = "bar-label";
+      label.style.top = `${top}px`;
+      label.style.left = `${side}px`;
+      label.textContent = bar.label;
+      const valueText = document.createElement("div");
+      valueText.className = "bar-value";
+      valueText.style.top = `${top}px`;
+      valueText.style.right = `${side}px`;
+      const trackElement = document.createElement("div");
+      trackElement.style.cssText = `position:absolute;left:${side}px;right:${side}px;top:${top + barDrop}px;height:${barHeight}px;` +
+        `border-radius:${barRadius}px;background:var(--node-fill);border:2px solid var(--group-stroke);overflow:hidden;`;
+      const fill = document.createElement("div");
+      fill.style.cssText = `height:100%;width:0%;border-radius:${barRadius}px;` +
+        `background:${kit.resolveColour(bar.style, css.getPropertyValue("--stroke-primary").trim())};`;
+      trackElement.appendChild(fill);
+      stage.append(label, valueText, trackElement);
+      kit.registerText(`bar:${bar.id}`, label);
+      kit.registerText(`bar-value:${bar.id}`, valueText);
+      for (const element of [label, valueText, trackElement]) {
+        gsap.set(element, {opacity: 0});
+      }
+      bars.set(bar.id, {bar, label, valueText, trackElement, fill, reading: {value: minimum}});
+    });
+    const findBar = (barId) => {
+      const found = bars.get(barId);
+      if (!found) {
+        throw new Error(`event names bar ${barId}, which the gauge does not have`);
+      }
+      return found;
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const targets = event.targets && event.targets.length > 0 ? event.targets : [...bars.keys()];
+        targets.forEach((barId, index) => {
+          const found = findBar(barId);
+          masterTimeline.to([found.label, found.valueText, found.trackElement], {opacity: 1, duration: 0.4},
+                            start + index * 0.2);
+        });
+      } else if (event.action === "set") {
+        const [barId, value] = event.targets;
+        const seconds = Math.min(1.6, (beatEnd(event.beat) - start) * 0.7);
+        masterTimeline.to(findBar(barId).reading, {value, duration: seconds, ease: "power2.inOut"}, start);
+      } else if (event.action === "highlight") {
+        event.targets.map(findBar).forEach((found) => masterTimeline.to(found.fill, {backgroundColor: highlightColour,
+                                                                                    duration: 0.4}, start));
+      } else {
+        throw new Error(`the bars have no action ${event.action}; they know show, set and highlight`);
+      }
+    }
+    kit.onSeek(() => {
+      for (const found of bars.values()) {
+        // a bar that has its own highest value fills against that one
+        const share = (found.reading.value - minimum) / ((found.bar.max ?? maximum) - minimum);
+        found.fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
+        found.valueText.textContent = formatBarValue(found.bar, found.reading.value);
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "template": "mind_map",
+  "hint": "One idea in the centre with its parts around it",
+  "use_for": "one idea in the centre with the parts it is made of around it, and each part's own ideas beyond it",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["centre"],
+    "properties": {
+      "centre": {
+        "title": "Main idea in the middle",
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "children"],
+        "properties": {
+          "id": {"title": "Name to refer to it", "type": "string"},
+          "label": {"title": "Text of the main idea", "type": "string", "minLength": 1, "maxLength": 20},
+          "children": {
+            "title": "Branches of the main idea",
+            "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label",
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "label"],
+              "properties": {
+                "id": {"title": "Name to refer to it", "type": "string"},
+                "label": {"title": "Text of the branch", "type": "string", "minLength": 1, "maxLength": 20},
+                "children": {
+                  "title": "Smaller branches",
+                  "type": "array", "maxItems": 4, "shown_text": "label",
+                  "items": {
+                    "type": "object", "additionalProperties": false, "required": ["id", "label"],
+                    "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "label": {"title": "Text of the smaller branch", "type": "string", "minLength": 1, "maxLength": 16}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "ids": {"node": "centre..id"},
+  "actions": {
+    "show": {"targets": "idea ids", "does": "each branch grows out from its parent, then its label appears",
+             "event_fields": {"seconds": {"title": "How long an idea takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the ideas", "type": "number", "minimum": 0, "maximum": 2, "default": 0.8}}},
+    "highlight": {"targets": "idea ids", "does": "rings the named ideas; the ones ringed before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"centre": {"id": "web", "label": "A web page", "children": [
+      {"id": "html", "label": "HTML", "children": [{"id": "tags", "label": "tags"}]},
+      {"id": "css", "label": "CSS", "children": [{"id": "layout", "label": "layout"}]},
+      {"id": "js", "label": "JavaScript", "children": [{"id": "clicks", "label": "clicks"}]}]}},
+    "events": [{"beat": 1, "action": "show", "targets": ["web", "html", "css", "js"]},
+               {"beat": 2, "action": "show", "targets": ["tags", "layout", "clicks"]},
+               {"beat": 2, "action": "highlight", "targets": ["js"]}]
+  }
+}

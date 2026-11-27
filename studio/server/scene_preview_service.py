@@ -1,0 +1,144 @@
+"""What the live view needs to show one scene: d2v builds the template page's timeline and colours from the scene, with
+the same checks a video's scene passes, so a problem shows while the scene is made."""
+
+from __future__ import annotations
+
+import re
+import sys
+import threading
+
+import pydantic
+
+import beat_timing_service
+import repo_paths
+from studio_errors import StudioRequestError
+
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+sys.path.insert(0, str(repo_paths.D2V_DIR / "renderer"))
+
+import event_timing  # noqa: E402  d2v's renderer: each event's start second
+import theme  # noqa: E402  d2v's renderer: the looks' colours
+from schemas.visual_spec import VisualSpec  # noqa: E402
+from services import studio_project_service  # noqa: E402  the headline a scene prints
+from services import timeline_compile_service  # noqa: E402
+
+PREVIEW_FPS = 30                                          # the live view seeks by time; the rate only fills the timeline
+STYLE_LOCK = threading.Lock()                             # `theme.apply_style` changes the module's colours for everyone
+SCHEMA_FINDING_CODE = "SPEC_SCHEMA"                       # d2v's own code for a scene of the wrong shape
+COLOUR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")         # a colour the page's colour box gives
+
+
+def _build_visual_spec(scene: dict) -> VisualSpec:
+    beat_event_list = [{"beat": index, "events": beat.get("events", [])}
+                       for index, beat in enumerate(scene["beats"], start=1)]
+
+    header = studio_project_service.find_scene_header(scene=scene)
+
+    return VisualSpec(template=scene["template"], header=header, web_data=scene["data"], beats=beat_event_list)
+
+
+def _make_paths_servable(value: object) -> object:
+    """A picture d2v found is a file path on this machine; the page asks the studio's server for it by the same path
+    under the repository."""
+
+    root_prefix = f"{repo_paths.REPO_ROOT}/"
+    if isinstance(value, str) and value.startswith(root_prefix):
+        return "/" + value[len(root_prefix):]
+    if isinstance(value, dict):
+        return {key: _make_paths_servable(value=item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_make_paths_servable(value=item) for item in value]
+
+    return value
+
+
+def _build_style(style_name: str,
+                 colours: dict) -> dict:
+    with STYLE_LOCK:
+        theme.apply_style(style_name)
+        known_name = style_name if style_name in theme.STYLES else "dark"
+        style = dict(theme.STYLES[known_name])
+        style["NAME"] = known_name
+        style["HEADER"] = theme.find_header_colour()
+    accent = colours.get("accent")
+    if accent:
+        if not COLOUR_PATTERN.match(str(accent)):
+            raise StudioRequestError(f"the accent colour {accent!r} is not a colour written as #rrggbb")
+        style["ACCENT"] = str(accent)
+
+    return style
+
+
+def list_style_names() -> list[str]:
+    """Give me the looks a scene can have: dark, whiteboard, chalkboard, blueprint."""
+
+    return sorted(theme.STYLES)
+
+
+def list_style_colours() -> dict[str, dict]:
+    """Give me each look's own background, text and accent colour, so the page can show the look and offer its accent."""
+
+    return {name: {"background": look["BACKGROUND"], "text": look["TEXT"], "accent": look["ACCENT"]}
+            for name, look in theme.STYLES.items()}
+
+
+def estimate_timing(scene: dict) -> dict:
+    """Give me a scene's beats with their start and end seconds, from their words at the voice's pace."""
+
+    beat_text_list = [beat.get("words", "") for beat in scene["beats"]]
+
+    return beat_timing_service.estimate_scene_timing(slug=scene["id"], beat_text_list=beat_text_list)
+
+
+def build_scene_preview(scene: dict,
+                        resolution: tuple[int, int],
+                        style_name: str,
+                        colours: dict | None = None) -> dict:
+    """Give me what the live view needs to show one scene: the page's timeline and colours, the beats' timing, and
+    every problem d2v's checks found. `colours` changes the look's own colours ({"accent": "#rrggbb"})."""
+
+    # 1. Each beat's start and end, from its words at the voice's pace.
+    timing = estimate_timing(scene=scene)
+
+    # 2. d2v's checks and the page's timeline, with each event's start second.
+    timeline, finding_list = compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
+                                                    style_name=style_name, fps=PREVIEW_FPS)
+    if timeline is None:
+        return {"timeline": None, "style": None, "timing": timing, "findings": finding_list}
+    servable_timeline = _make_paths_servable(value=timeline)
+
+    return {"timeline": servable_timeline, "style": _build_style(style_name=style_name, colours=colours or {}),
+            "timing": timing, "findings": finding_list}
+
+
+def compile_scene_timeline(scene: dict,
+                           timing: dict,
+                           resolution: tuple[int, int],
+                           style_name: str,
+                           fps: int) -> tuple[dict | None, list[dict]]:
+    """Give me d2v's timeline of one scene at the given beat timing, its every event placed at its start second, and
+    every problem d2v's checks found; the timeline is None when a check refuses the scene. A scene of the wrong shape is
+    a finding, never a crash."""
+
+    try:
+        spec = _build_visual_spec(scene=scene)
+    except pydantic.ValidationError as error:     # the owner is still typing: show what is wrong beside the scene
+        finding_list = [{"code": SCHEMA_FINDING_CODE, "detail": f"{'.'.join(str(part) for part in item['loc'])}: "
+                                                                 f"{item['msg']}"} for item in error.errors()]
+        return None, finding_list
+    timeline, report = timeline_compile_service.compile_timeline(spec=spec, scene=timing, resolution=resolution,
+                                                                 fps=fps)
+    finding_list = report.as_dict()["findings"]
+    if timeline is None:
+        return None, finding_list
+    placed_timeline = event_timing.place_event_starts(timeline=timeline)
+    placed_timeline["style"] = style_name
+
+    return placed_timeline, finding_list
+
+
+def find_style(style_name: str,
+               colours: dict | None = None) -> dict:
+    """Give me the look's colours as the renderer's web runner reads them, with the colours the project changed."""
+
+    return _build_style(style_name=style_name, colours=colours or {})

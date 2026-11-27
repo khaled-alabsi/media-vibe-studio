@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>data_structure</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .cell {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Menlo", monospace;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 12px;
+  }
+  .index {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: "Menlo", monospace;
+    font-size: calc(24px * var(--text-scale, 1));
+    color: var(--text-muted);
+    text-align: center;
+  }
+  /* `--text-scale` is the teacher's `text_size` (small 0.85, normal 1, large 1.25); `--lit-colour` the colour they gave
+     the lit parts, the pointer arrows included */
+  .pointer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: calc(28px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--lit-colour, var(--accent));
+  }
+  .pointer-arrow { width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+                   border-top: 22px solid var(--lit-colour, var(--accent)); margin-top: 4px; }
+  .end-label { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
+  .counter {
+    position: absolute;
+    right: 80px;
+    font-size: calc(40px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--text);
+    transform-origin: right center;
+  }
+  .is-tall .index { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .pointer, .is-tall .end-label { font-size: calc(46px * var(--text-scale, 1)); }
+  .is-tall .counter { font-size: calc(52px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A data structure and the steps an algorithm takes on it.
+  // data: {kind: "array" | "stack" | "queue", values: [..], show_indexes?: true, index_from?: 0 | 1,
+  //        show_end_words?, front_word?, back_word?: the words under a queue's ends,
+  //        counters?: [{id, label, value?}]: named numbers at the top right ("Looks: 3"), counter_place?,
+  //        cell_colours?: [a colour per cell from the start], text_size?,
+  //        look?: {cell_size, cell_gap, corners, lit_colour, done_colour, cross_colour, cross_width}}
+  // events, every kind:  show      the structure appears, cell after cell, with its counters
+  //                      highlight targets: cell positions (0 = first) lit; the ones lit before go back
+  //                      done      targets: cell positions filled green for good, the number in the background's
+  //                                         colour (a sorted part, a found value)
+  //                      cross_out targets: cell positions ruled out: a red line drawn across each, its number dimmed
+  //                                         (the half a binary search drops)
+  //                      count     targets: [counter id, value]; the counter shows the new value
+  //        array:        compare   targets: [i, j]; both cells flash
+  //                      swap      targets: [i, j]; the two cells trade places in an arc
+  //                      set       targets: [i, value]; the cell's value changes
+  //                      point     targets: [name, i]; a named arrow ("low", "mid") moves above cell i;
+  //                                         [name, null] takes it away
+  //        stack:        push      targets: [value]; a cell drops onto the top      pop: the top cell leaves
+  //        queue:        enqueue   targets: [value]; a cell joins at the back       dequeue: the front cell leaves
+  // Positions in events count the cells as they are at that moment, after every earlier swap, push and pop.
+  // Cells are sized to the frame: 20 cells fit across it, and 7 fill more than half of it (120 px cells held 12 at
+  // most, and 7 filled less than half the width, a thin band across the middle).
+  // Every size below is worked out from the frame (D2V.frame()): 1920 x 1080 for a wide video, 1080 x 1040 or
+  // 1080 x 1920 for a tall one. A tall frame (width below 1.3 x height) wraps a long array or queue into rows and
+  // stacks a stack up the whole height; a wide frame keeps one row.
+  const MAX_CELL = 180;                    // the largest cell: a short array stays square and readable
+  const TALL_MAX_CELL_PX = 260;            // a tall frame's largest cell: it has the width and the height for larger ones
+  const TALL_WRAP_MIN_CELLS = 5;           // a tall frame wraps an array or a queue of this many cells or more into rows
+  const SIDE_MARGIN_PX = 80;               // an array's or a queue's widest row stops this far from each side of the frame
+  const STACK_FLOOR_FROM_BOTTOM_PX = 180;  // a stack's floor, this far above the frame's bottom edge
+  const STACK_TOP_PX = 220;                // a stack's pile stops this far below the frame's top, under the title
+  const GAP_SHARE = 0.12;                  // the gap between two cells, as a share of a cell
+  const TALL_RATIO = 1.3;                  // a frame is tall when its width is below this many times its height
+  const MIN_ROW_CELL_PX = 110;             // a tall frame keeps one row while its cells stay at least this big
+  const CONTENT_TOP_PX = 142;              // where the content region starts under the title (page_kit.css .d2v-content)
+  const CONTENT_BOTTOM_PX = 115;           // and how far above the bottom edge it stops
+  const INDEX_ROOM_PX = 44;                // room under a row for its index numbers or its front / back words
+  const POINTER_FIRST_PX = 80;             // a pointer's arrow sits this far above its cell, the next pointer name 64 above that
+  const POINTER_STEP_PX = 64;
+  // tall: the same rooms and steps for 46 px words; at 62 and 96 the rows of a wrapped array stood 137 px apart, and the
+  // array broke into two pictures on the screen
+  const TALL_INDEX_ROOM_PX = 56;
+  const TALL_POINTER_FIRST_PX = 76;
+  const TALL_POINTER_STEP_PX = 70;
+  const TALL_COUNTER_PITCH_PX = 72;
+  const TALL_STACK_FLOOR_GAP_PX = 20;      // tall: a stack's floor, this far above the free part's bottom
+  const CELL_PADDING_PX = 18;              // room kept between a cell's number and its sides
+  const CHAR_WIDTH_SHARE = 0.62;           // one Menlo character's width, as a share of its font size
+  const MAX_FONT_PX = 64;                  // a number's size in the largest cells
+  const COUNTER_TOP_PX = 140;              // the first counter's top, under the scene title at the top right
+  const COUNTER_PITCH_PX = 64;             // from one counter's top to the next one's
+  const CENTRE_DOWN_PX = 20;               // a row's middle sits this far below the frame's middle
+  const STRIKE_HALF_PXS = {thin: 2, normal: 3, thick: 5};   // the cross-out line is 6 px thick, as thick as Manim's
+  const POINTER_MOVE_S = 0.5;              // a pointer's move from one cell to another
+  // what a teacher's `look` means in numbers (the defaults are what the page always drew)
+  const GAP_SHARES = {tight: 0.04, normal: GAP_SHARE, roomy: 0.25};
+  const CELL_SIZE_FACTORS = {small: 0.8, normal: 1, large: 1.2};
+  const COUNTER_UNDER_GAP_PX = 28;         // counters placed under the cells start this far below them
+  // a background picture of the cell, not an element in it: an element would widen the cell's text box in the layout
+  // report. Its band runs across the gradient, so a gradient toward the lower right draws the line from the lower left
+  // corner to the upper right one, as Manim's cross_out does; it grows from the lower left as the line is drawn
+  const strikeImage = (halfPx) => `linear-gradient(to bottom right, transparent calc(50% - ${halfPx}px), `
+    + `var(--strike-colour, var(--cross-out)) calc(50% - ${halfPx}px), var(--strike-colour, var(--cross-out)) calc(50% + ${halfPx}px), `
+    + `transparent calc(50% + ${halfPx}px))`;
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const kind = data.kind;
+    if (!["array", "stack", "queue"].includes(kind)) {
+      throw new Error(`the data structure has no kind ${kind}; it knows array, stack and queue`);
+    }
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    // the teacher's settings: the size of the words and `look` (the cells, and the colours of the lit, done and crossed cells)
+    const look = data.look || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const accent = kit.resolveColour(look.lit_colour, css.getPropertyValue("--accent").trim());
+    const success = kit.resolveColour(look.done_colour, css.getPropertyValue("--stroke-success").trim());
+    const gapShare = GAP_SHARES[look.cell_gap || "normal"];
+    const cellSizeFactor = CELL_SIZE_FACTORS[look.cell_size || "normal"];
+    const strokeImage = strikeImage(STRIKE_HALF_PXS[look.cross_width || "normal"]);
+    if (look.lit_colour) {
+      stage.style.setProperty("--lit-colour", accent);          // the pointer arrows are lit parts too
+    }
+    if (look.cross_colour) {
+      stage.style.setProperty("--strike-colour", kit.resolveColour(look.cross_colour, css.getPropertyValue("--cross-out").trim()));
+    }
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const mutedColour = css.getPropertyValue("--text-muted").trim();
+    const backgroundColour = css.getPropertyValue("--background").trim();
+    const isVertical = kind === "stack";
+    const maxCells = Math.max(data.values.length + timeline.events.filter((event) =>
+      event.action === "push" || event.action === "enqueue").length, 1);
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    // tall: everything stands in the free part above the presenter, with larger words: laid out down to the captions
+    // and with the counters in the route strip, the scene was shrunk and its pointer names fell to 26 px
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const region = isTall ? free : {left: SIDE_MARGIN_PX, right: FRAME_W - SIDE_MARGIN_PX, top: CONTENT_TOP_PX,
+                                    bottom: FRAME_H - CONTENT_BOTTOM_PX};
+    const indexRoom = isTall ? TALL_INDEX_ROOM_PX : INDEX_ROOM_PX;
+    const pointerFirst = isTall ? TALL_POINTER_FIRST_PX : POINTER_FIRST_PX;
+    const pointerStep = isTall ? TALL_POINTER_STEP_PX : POINTER_STEP_PX;
+    const counterTop = isTall ? free.top : COUNTER_TOP_PX;
+    const counterPitch = isTall ? TALL_COUNTER_PITCH_PX : COUNTER_PITCH_PX;
+    const MIDDLE_X = (region.left + region.right) / 2;
+    const rowRoom = region.right - region.left;
+    // where the counters stand: the top right (as always), the top left, or in the middle under the cells, which then
+    // leaves that much room under them
+    const counterPlace = data.counter_place || "top_right";
+    const counterList = data.counters || [];
+    const isUnder = counterPlace === "under" && counterList.length > 0;
+    const underRoom = isUnder ? COUNTER_UNDER_GAP_PX + counterList.length * (isTall ? TALL_COUNTER_PITCH_PX : COUNTER_PITCH_PX) : 0;
+    const floorY = (isTall ? free.bottom - TALL_STACK_FLOOR_GAP_PX : FRAME_H - STACK_FLOOR_FROM_BOTTOM_PX) - underRoom;
+
+    // Under or over a row there is room for what hangs on it: index numbers or front / back words below, and above
+    // it the arrows of the named pointers (each name its own height).
+    const pointerNames = new Set(timeline.events.filter((event) => event.action === "point")
+                                                .map((event) => event.targets[0]));
+    const pointerRoom = pointerNames.size ? pointerFirst + (pointerNames.size - 1) * pointerStep : 0;
+    const showsEndWords = kind === "queue" && data.show_end_words !== false;
+    const hasLabels = (kind === "array" && data.show_indexes) || showsEndWords;
+    const extraPerRow = (hasLabels ? indexRoom : 0) + pointerRoom;
+    // the first row's top clears the counters at the top, so a wrapped block starts under them (counters under the
+    // cells take their room from the bottom instead)
+    const counterRoom = counterList.length && !isUnder ? counterTop + counterList.length * counterPitch - region.top : 0;
+    const rowAreaTop = region.top + counterRoom;
+    const rowAreaHeight = region.bottom - rowAreaTop - underRoom;
+    const stackRoom = floorY - (isTall ? rowAreaTop : STACK_TOP_PX);
+    // the cell size for a number of columns: the width and the height both have to hold the rows it makes
+    // a teacher's large cells may pass the usual largest cell by a fifth, never the room the frame has
+    const largestCell = (isTall ? TALL_MAX_CELL_PX : MAX_CELL) * Math.max(cellSizeFactor, 1);
+    const cellFor = (columns) => {
+      const rows = Math.ceil(maxCells / columns);
+      const byWidth = rowRoom / (columns + (columns - 1) * gapShare);
+      const byHeight = (rowAreaHeight - rows * extraPerRow) / (rows + (rows - 1) * gapShare);
+      return Math.floor(Math.min(largestCell, byWidth, byHeight));
+    };
+    // n cells and n - 1 gaps fill the room the kind runs along, up to the largest cell. A wide frame keeps its one
+    // row. A tall frame keeps one row for a few cells; for TALL_WRAP_MIN_CELLS or more, or when the cells in one row
+    // would be unreadable, it wraps the cells into the fewest rows whose cells are nearly the best size the frame
+    // allows, so the cells stand down the screen and not in a band across it.
+    let COLUMNS = maxCells;
+    let CELL = Math.min(largestCell, Math.floor(rowRoom / (maxCells + (maxCells - 1) * gapShare)));
+    if (isVertical) {
+      CELL = Math.min(largestCell, Math.floor(stackRoom / (maxCells + (maxCells - 1) * gapShare)));
+    } else if (isTall && (cellFor(maxCells) < MIN_ROW_CELL_PX || maxCells >= TALL_WRAP_MIN_CELLS)) {
+      const best = Math.max(...Array.from({length: maxCells}, (_, index) => cellFor(index + 1)));
+      COLUMNS = Array.from({length: maxCells}, (_, index) => index + 1).find((columns) => cellFor(columns) >= best * 0.9);
+      CELL = cellFor(COLUMNS);
+    }
+    if (cellSizeFactor < 1) {
+      CELL = Math.floor(CELL * cellSizeFactor);                   // small cells: a share of what the frame lets
+    }
+    const GAP = Math.round(CELL * gapShare);
+    const ROWS = Math.ceil(maxCells / COLUMNS);
+    const ROW_PITCH = CELL + GAP + extraPerRow;
+    // a block of rows sits in the middle of the frame, or under the counters when it is too tall to sit there
+    const blockHeight = ROWS * CELL + (ROWS - 1) * (GAP + extraPerRow) + (hasLabels ? indexRoom : 0);
+    const middleY = isTall ? (rowAreaTop + pointerRoom + region.bottom) / 2 : FRAME_H / 2 + CENTRE_DOWN_PX;
+    const blockTop = ROWS === 1 ? middleY - CELL / 2
+      : Math.max(rowAreaTop + pointerRoom, rowAreaTop + pointerRoom
+                 + (rowAreaHeight - pointerRoom - blockHeight) / 2);
+
+    // a cell's place: an array and a queue run left to right in rows, centred; a stack grows up from a fixed floor
+    const placeOf = (position) => {
+      if (isVertical) {
+        return {x: MIDDLE_X - CELL / 2, y: floorY - CELL - position * (CELL + GAP)};
+      }
+      const row = Math.floor(position / COLUMNS);
+      const rowWidth = COLUMNS * CELL + (COLUMNS - 1) * GAP;      // every row keeps the same columns, so cells line up
+      return {x: MIDDLE_X - rowWidth / 2 + (position % COLUMNS) * (CELL + GAP), y: blockTop + row * ROW_PITCH};
+    };
+    // a number as large as its cell lets it be: wide numbers in narrow cells get smaller
+    const findFontSize = (value) => {
+      const charCount = Math.max(String(value).length, 2);
+      // the teacher's `text_size` enlarges the number as far as its cell holds it
+      return Math.floor(Math.min(MAX_FONT_PX * textScale, CELL * 0.4 * textScale, (CELL - CELL_PADDING_PX) / (CHAR_WIDTH_SHARE * charCount)));
+    };
+    let cellCount = 0;
+    const makeCell = (value) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.style.width = `${CELL}px`;
+      cell.style.height = `${CELL}px`;
+      cell.style.borderRadius = (look.corners || "round") === "square" ? "0px" : `${Math.round(CELL / 10)}px`;
+      cell.style.fontSize = `${findFontSize(value)}px`;
+      cell.textContent = String(value);
+      stage.appendChild(cell);
+      cellCount += 1;
+      kit.registerText(`cell:${cellCount}`, cell);
+      return cell;
+    };
+
+    // 1. The cells in order; `order` is the structure as it stands at each moment while the events are read.
+    let order = data.values.map((value) => makeCell(value));
+    order.forEach((cell, position) => gsap.set(cell, {...placeOf(position), opacity: 0}));
+    // a colour a cell has from the first frame (`cell_colours`), which it goes back to when no event lights it
+    const ownColours = new Map();
+    order.forEach((cell, position) => {
+      const own = kit.resolveColour((data.cell_colours || [])[position], "");
+      if (own) {
+        ownColours.set(cell, own);
+        cell.style.borderColor = own;
+        cell.style.color = own;
+      }
+    });
+    const indexFrom = data.index_from ?? 0;
+    if (data.show_indexes && kind === "array") {
+      data.values.forEach((_, position) => {
+        const label = document.createElement("div");
+        label.className = "index";
+        label.style.width = `${CELL}px`;
+        label.textContent = String(position + indexFrom);
+        const place = placeOf(position);
+        gsap.set(label, {x: place.x, y: place.y + CELL + 10, opacity: 0});
+        stage.appendChild(label);
+        masterTimeline.to(label, {opacity: 1, duration: 0.3}, 0.3);
+      });
+    }
+    if (kind === "stack") {               // an open box the cells pile into, as a stack is drawn on a board
+      const container = document.createElement("div");
+      const height = maxCells * (CELL + GAP) + GAP;
+      container.style.cssText = `position:absolute;left:${MIDDLE_X - CELL / 2 - GAP - 4}px;top:${floorY + GAP - height}px;` +
+        `width:${CELL + 2 * GAP}px;height:${height}px;border:4px solid var(--edge);border-top:none;` +
+        `border-radius:0 0 14px 14px;`;
+      stage.appendChild(container);
+      masterTimeline.fromTo(container, {opacity: 0}, {opacity: 1, duration: 0.3}, 0.2);
+    }
+    if (showsEndWords) {
+      for (const [text, position] of [[data.front_word ?? "front", 0], [data.back_word ?? "back", maxCells - 1]]) {
+        const label = document.createElement("div");
+        label.className = "end-label";
+        label.textContent = text;
+        const place = placeOf(position);
+        label.style.left = `${place.x}px`;
+        label.style.width = `${CELL}px`;
+        label.style.textAlign = "center";
+        label.style.top = `${place.y + CELL + 16}px`;
+        stage.appendChild(label);
+        if (text) {
+          kit.registerText(`label:${text}`, label);
+        }
+        masterTimeline.fromTo(label, {opacity: 0}, {opacity: 1, duration: 0.3}, 0.3);
+      }
+    }
+
+    const pointers = new Map();
+    let pointerArrival = null;               // the last pointer move: when it set off and when it reached its cell
+    const cellAt = (position) => {
+      const cell = order[position];
+      if (!cell) {
+        throw new Error(`event names cell ${position}, but the ${kind} holds ${order.length} cells at that moment`);
+      }
+      return cell;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const doneCells = new Set();
+    const crossedCells = new Set();
+    let litCells = [];
+    // a cell goes back to green when done, to the muted colour when crossed out, else to the plain look
+    const restingStroke = (cell) => (doneCells.has(cell) ? success : crossedCells.has(cell) ? mutedColour : ownColours.get(cell) ?? nodeStroke);
+    const restingText = (cell) => (doneCells.has(cell) ? backgroundColour
+                                                       : crossedCells.has(cell) ? mutedColour : ownColours.get(cell) ?? textColour);
+
+    // The counters at the top right: each shows the value of its last `count` up to the moment drawn.
+    const counters = new Map();
+    // under the cells: the rows' bottom edge (a stack: its floor) and a gap, then one counter under the other
+    const rowsBottom = isVertical ? floorY + GAP : blockTop + (ROWS - 1) * ROW_PITCH + CELL + (hasLabels ? indexRoom : 0);
+    counterList.forEach((counter, index) => {
+      const element = document.createElement("div");
+      element.className = "counter";
+      element.style.top = `${(isUnder ? rowsBottom + COUNTER_UNDER_GAP_PX : counterTop) + index * counterPitch}px`;
+      if (isTall) {
+        element.style.right = `${FRAME_W - free.right}px`;
+      }
+      if (counterPlace === "top_left") {
+        // the top left corner: the counter grows from its left edge
+        Object.assign(element.style, {left: `${region.left}px`, right: "auto", transformOrigin: "left center"});
+      } else if (isUnder) {
+        // as wide as the cells' room, its words in the middle
+        Object.assign(element.style, {left: `${region.left}px`, right: "auto", width: `${rowRoom}px`, textAlign: "center",
+                                      transformOrigin: "center center"});
+      }
+      stage.appendChild(element);
+      kit.registerText(`counter:${counter.id}`, element);
+      gsap.set(element, {opacity: 0});
+      counters.set(counter.id, {element, label: counter.label, value: counter.value ?? 0, counts: []});
+    });
+    const formatCount = (value) => (typeof value === "number" ? kit.formatNumber(value) : String(value));
+    const drawCounters = (time) => {
+      for (const counter of counters.values()) {
+        const shown = counter.counts.filter((count) => count.start <= time);
+        const value = shown.length ? shown[shown.length - 1].value : counter.value;
+        counter.element.textContent = `${counter.label || "–"}: ${formatCount(value)}`;     // a counter with no name is drawn with a dash for it
+      }
+    };
+    const counterOf = (counterId) => {
+      const counter = counters.get(counterId);
+      if (!counter) {
+        throw new Error(`event names counter ${counterId}, but the data has counters: ${[...counters.keys()].join(", ")}`);
+      }
+      return counter;
+    };
+
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const step = Math.min(0.25, span / Math.max(order.length, 1));
+        order.forEach((cell, position) => {
+          masterTimeline.fromTo(cell, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: 0.35,
+                                                                 ease: "back.out(1.7)"}, start + position * step);
+        });
+        counters.forEach((counter) => masterTimeline.to(counter.element, {opacity: 1, duration: 0.3}, start));
+      } else if (event.action === "highlight") {
+        litCells.forEach((cell) => masterTimeline.to(cell, {borderColor: restingStroke(cell), color: restingText(cell),
+                                                            duration: 0.3}, start));
+        litCells = targets.map(cellAt);
+        // a found cell keeps its number in the background's colour: lit in the accent, a yellow name on its green
+        // fill could not be read
+        litCells.forEach((cell) => masterTimeline.to(cell, {borderColor: accent,
+                                                            color: doneCells.has(cell) ? backgroundColour : accent,
+                                                            duration: 0.3}, start));
+      } else if (event.action === "done") {
+        // filled green with its number in the background's colour: a thin green border with the number faint on a
+        // pale green fill read as barely marked
+        targets.map(cellAt).forEach((cell) => {
+          doneCells.add(cell);
+          masterTimeline.to(cell, {borderColor: success, backgroundColor: success, color: backgroundColour,
+                                   duration: 0.4}, start);
+        });
+      } else if (event.action === "cross_out") {
+        targets.map(cellAt).forEach((cell) => {
+          crossedCells.add(cell);
+          Object.assign(cell.style, {backgroundImage: strokeImage, backgroundRepeat: "no-repeat",
+                                     backgroundPosition: "left bottom"});
+          masterTimeline.fromTo(cell, {backgroundSize: "0% 0%"}, {backgroundSize: "100% 100%", duration: 0.45,
+                                                                  ease: "power2.out"}, start);
+          masterTimeline.to(cell, {color: mutedColour, borderColor: mutedColour, duration: 0.45}, start);
+        });
+      } else if (event.action === "compare") {
+        targets.map(cellAt).forEach((cell) => {
+          masterTimeline.to(cell, {borderColor: accent, scale: 1.12, duration: 0.25}, start);
+          masterTimeline.to(cell, {borderColor: restingStroke(cell), scale: 1, duration: 0.25},
+                            start + Math.min(0.9, span * 0.6));
+        });
+      } else if (event.action === "swap") {
+        const [first, second] = targets;
+        const firstCell = cellAt(first);
+        const secondCell = cellAt(second);
+        const seconds = Math.min(0.9, span * 0.7);
+        if (placeOf(first).y === placeOf(second).y) {     // one row: the two cells trade places in an arc
+          masterTimeline.to(firstCell, {x: placeOf(second).x, duration: seconds, ease: "power2.inOut"}, start);
+          masterTimeline.to(firstCell, {y: `-=${CELL * 0.9}`, duration: seconds / 2, yoyo: true, repeat: 1,
+                                        ease: "sine.out"}, start);
+          masterTimeline.to(secondCell, {x: placeOf(first).x, duration: seconds, ease: "power2.inOut"}, start);
+          masterTimeline.to(secondCell, {y: `+=${CELL * 0.9}`, duration: seconds / 2, yoyo: true, repeat: 1,
+                                         ease: "sine.out"}, start);
+        } else {                                           // two rows: each cell goes straight to the other's place
+          masterTimeline.to(firstCell, {...placeOf(second), duration: seconds, ease: "power2.inOut"}, start);
+          masterTimeline.to(secondCell, {...placeOf(first), duration: seconds, ease: "power2.inOut"}, start);
+        }
+        order[first] = secondCell;
+        order[second] = firstCell;
+      } else if (event.action === "set") {
+        const [position, value] = targets;
+        const oldCell = cellAt(position);
+        const newCell = makeCell(value);
+        gsap.set(newCell, {...placeOf(position), opacity: 0});
+        masterTimeline.to(oldCell, {opacity: 0, y: `-=${CELL / 2}`, duration: 0.3}, start);
+        masterTimeline.fromTo(newCell, {opacity: 0, y: placeOf(position).y + CELL / 2},
+                              {opacity: 1, y: placeOf(position).y, duration: 0.3}, start + 0.2);
+        order[position] = newCell;
+      } else if (event.action === "point") {
+        const [name, position] = targets;
+        let pointer = pointers.get(name);
+        if (!pointer) {
+          pointer = document.createElement("div");
+          pointer.className = "pointer";
+          pointer.style.width = `${CELL}px`;
+          pointer.innerHTML = `<div></div><div class="pointer-arrow"></div>`;
+          pointer.firstChild.textContent = name;
+          stage.appendChild(pointer);
+          kit.registerText(`pointer:${name}`, pointer.firstChild);
+          // each pointer name gets its own height, so two pointers on one cell stay readable
+          pointer.dataset.level = String(pointers.size);
+          gsap.set(pointer, {opacity: 0});
+          pointers.set(name, pointer);
+        }
+        if (position === null) {
+          masterTimeline.to(pointer, {opacity: 0, duration: 0.3}, start);
+          continue;
+        }
+        const place = placeOf(position);
+        const y = place.y - pointerFirst - Number(pointer.dataset.level) * pointerStep;
+        const isHidden = gsap.getProperty(pointer, "opacity") === 0 && !pointer.dataset.shown;
+        if (isHidden) {
+          masterTimeline.set(pointer, {x: place.x, y}, start);
+          masterTimeline.to(pointer, {opacity: 1, duration: 0.3}, start);
+          pointer.dataset.shown = "true";
+          pointerArrival = {start, end: start + 0.3};
+        } else {
+          masterTimeline.to(pointer, {x: place.x, y, opacity: 1, duration: POINTER_MOVE_S, ease: "power2.inOut"}, start);
+          pointerArrival = {start, end: start + POINTER_MOVE_S};
+        }
+      } else if (event.action === "push" || event.action === "enqueue") {
+        const cell = makeCell(targets[0]);
+        const place = placeOf(order.length);
+        gsap.set(cell, {...place, opacity: 0});
+        const from = isVertical ? {y: place.y - 260} : {x: place.x + 260};
+        masterTimeline.fromTo(cell, {...from, opacity: 0}, {...place, opacity: 1, duration: 0.6, ease: "power3.out"},
+                              start);
+        order.push(cell);
+      } else if (event.action === "pop" || event.action === "dequeue") {
+        const isPop = event.action === "pop";
+        const cell = isPop ? order.pop() : order.shift();
+        if (!cell) {
+          throw new Error(`${event.action} on an empty ${kind}`);
+        }
+        const away = isVertical ? {y: `-=${300}`} : {x: `-=${300}`};
+        masterTimeline.to(cell, {...away, opacity: 0, duration: 0.6, ease: "power2.in"}, start);
+        if (!isPop) {
+          order.forEach((rest, position) => masterTimeline.to(rest, {...placeOf(position), duration: 0.5,
+                                                                     ease: "power2.inOut"}, start + 0.35));
+        }
+      } else if (event.action === "count") {
+        const [counterId, value] = targets;
+        const counter = counterOf(counterId);
+        // a count goes up when the pointer moving at that moment reaches its cell: counted as the pointer set off, the
+        // number ran ahead of the look it counts
+        const isPointerMoving = pointerArrival !== null && pointerArrival.start <= start + 1e-6;
+        const countTime = isPointerMoving ? Math.max(start, pointerArrival.end) : start;
+        counter.counts.push({start: countTime, value});
+        masterTimeline.to(counter.element, {opacity: 1, duration: 0.3}, start);
+        masterTimeline.fromTo(counter.element, {scale: 1.3}, {scale: 1, duration: 0.4, ease: "power2.out"}, countTime);
+      } else {
+        throw new Error(`the data structure has no action ${event.action}`);
+      }
+    }
+    drawCounters(0);
+    kit.onSeek(drawCounters);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kinetic_text</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .phrase {
+    position: absolute;
+    left: 160px;
+    right: 160px;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 26px;
+    row-gap: 6px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .word { display: inline-block; font-size: 84px; }
+  .word.strong { font-size: 128px; color: var(--accent); }
+  .word.soft { font-size: 64px; color: var(--text-muted); font-weight: 600; }
+  /* a tall frame's phrase fills the part above the presenter: at the wide sizes it filled two fifths of its height.
+     Its words are sized from the phrase's own font size, which comes down only until the phrase fits there */
+  #stage.is-tall .phrase { row-gap: 28px; column-gap: 30px; }
+  #stage.is-tall .word { font-size: 1em; }
+  #stage.is-tall .word.strong { font-size: 1.36em; }
+  #stage.is-tall .word.soft { font-size: 0.76em; }
+  /* a tall frame's short phrase stands one word to a line, as large as the free area's width and height allow, so it
+     fills the screen's height; a phrase too long for that is set in running lines as above */
+  #stage.is-tall .phrase.is-column { flex-direction: column; flex-wrap: nowrap; align-items: center; row-gap: 20px; }
+  #stage.is-tall .phrase.is-column .word { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Kinetic typography: the narration's key phrase, word by word, the important words large in the accent colour.
+  // data: {phrases: [{id, text: "Data is **copied** to *three* brokers"}]}
+  //       **word** is strong (large, accent), *word* is soft (smaller, muted), other words are plain
+  // events: say  targets: [phrase id]; the phrase before leaves, then this one's words fly in one after another
+  //              over the beat, a strong word landing with a bounce; `seconds` is how long a plain word takes (a strong
+  //              word takes 0.5/0.35 of it), `step` the gap between two words (left empty it fits the beat)
+  const WORD_SECONDS = 0.35;             // a plain word flies in; a strong word takes STRONG_SECONDS
+  const STRONG_SECONDS = 0.5;
+  const WORD_STEP_MAX_SECONDS = 0.22;    // the gap between two words, at most (less when the beat is short)
+  const TALL_INSET_PX = 24;
+  const TALL_MAX_WORD_PX = 116;         // a tall frame's plain word at most; a strong one is 1.36 times, a soft one 0.76
+  const TALL_MIN_WORD_PX = 62;          // so a soft word stays at 47 px
+  const TALL_MAX_COLUMN_WORD_PX = 180;  // a plain word's size at most when each word has its own line
+  const TALL_COLUMN_STEP_PX = 4;
+
+  function splitPhrase(text) {
+    const wordList = [];
+    const pattern = /\*\*(.+?)\*\*|\*(.+?)\*|(\S+)/g;
+    for (const match of text.matchAll(pattern)) {
+      if (match[1]) {
+        match[1].split(/\s+/).forEach((word) => wordList.push({word, weight: "strong"}));
+      } else if (match[2]) {
+        match[2].split(/\s+/).forEach((word) => wordList.push({word, weight: "soft"}));
+      } else {
+        wordList.push({word: match[3], weight: "plain"});
+      }
+    }
+
+    return wordList;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const stage = document.getElementById("stage");
+    const isTall = kit.contentArea().isTall;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    stage.classList.toggle("is-tall", isTall);
+    const phrases = new Map();
+    for (const phrase of timeline.data.phrases) {
+      const box = document.createElement("div");
+      box.className = "phrase";
+      const wordElements = splitPhrase(phrase.text).map(({word, weight}) => {
+        const element = document.createElement("span");
+        element.className = `word ${weight}`;
+        element.textContent = word;
+        box.appendChild(element);
+        return {element, weight};
+      });
+      stage.appendChild(box);
+      if (isTall) {
+        // inset from the free area's edge: content touching it is shrunk by the fit's padding
+        Object.assign(box.style, {left: `${free.left + TALL_INSET_PX}px`, right: "auto",
+                                  width: `${free.right - free.left - 2 * TALL_INSET_PX}px`});
+        const room = free.bottom - free.top - 2 * TALL_INSET_PX;
+        const width = free.right - free.left - 2 * TALL_INSET_PX;
+        // 1. One word to a line, from the largest size down until the widest word and the whole column fit
+        box.classList.add("is-column");
+        let size = TALL_MAX_COLUMN_WORD_PX;
+        box.style.fontSize = `${size}px`;
+        const isTooBig = () => box.offsetHeight > room
+          || wordElements.some(({element}) => element.offsetWidth > width);
+        while (size > TALL_MIN_WORD_PX && isTooBig()) {
+          size -= TALL_COLUMN_STEP_PX;
+          box.style.fontSize = `${size}px`;
+        }
+        // 2. A phrase too long for a column of its own lines is set in running lines, as before
+        if (isTooBig()) {
+          box.classList.remove("is-column");
+          size = TALL_MAX_WORD_PX;
+          box.style.fontSize = `${size}px`;
+          while (size > TALL_MIN_WORD_PX && box.offsetHeight > room) {
+            size -= TALL_COLUMN_STEP_PX;
+            box.style.fontSize = `${size}px`;
+          }
+        }
+        box.style.top = `${(free.top + free.bottom) / 2 - box.offsetHeight / 2}px`;
+      } else {
+        box.style.top = `${560 - box.offsetHeight / 2}px`;   // centred in the frame below the title
+      }
+      kit.registerText(`phrase:${phrase.id}`, box);
+      gsap.set(box, {opacity: 0});
+      phrases.set(phrase.id, {box, wordElements});
+    }
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    let shown = null;
+    for (const event of timeline.events) {
+      if (event.action !== "say") {
+        throw new Error(`kinetic text has no action ${event.action}; it knows say`);
+      }
+      const start = kit.findEventStart(timeline, event);
+      const phrase = phrases.get(event.targets[0]);
+      if (!phrase) {
+        throw new Error(`event names phrase ${event.targets[0]}, which the scene does not have`);
+      }
+      let at = start;
+      if (shown) {
+        masterTimeline.to(shown.box, {opacity: 0, y: -40, duration: 0.3, ease: "power2.in"}, at);
+        at += 0.3;
+      }
+      masterTimeline.set(phrase.box, {opacity: 1, y: 0}, at);
+      const step = kit.readEventStep(event, Math.min(WORD_STEP_MAX_SECONDS, (beatEnd(event.beat) - at) * 0.6 / phrase.wordElements.length));
+      const wordSeconds = kit.readEventSeconds(event, WORD_SECONDS);
+      const strongSeconds = wordSeconds * STRONG_SECONDS / WORD_SECONDS;
+      phrase.wordElements.forEach(({element, weight}, index) => {
+        const isStrong = weight === "strong";
+        masterTimeline.fromTo(element, {opacity: 0, y: isStrong ? -70 : 40, scale: isStrong ? 1.6 : 1},
+                              {opacity: 1, y: 0, scale: 1, duration: isStrong ? strongSeconds : wordSeconds,
+                               ease: isStrong ? "back.out(2.2)" : "power3.out"}, at + index * step);
+      });
+      shown = phrase;
+    }
+  });
+</script>
+</body>
+</html>

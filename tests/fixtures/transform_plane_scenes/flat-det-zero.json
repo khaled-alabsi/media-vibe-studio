@@ -1,0 +1,73 @@
+{
+ "scene": "flat-det-zero",
+ "title": "A determinant of zero",
+ "beats": [
+  3.2,
+  3.4,
+  4.4,
+  3.2,
+  3.2
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "shapes": [
+   {
+    "id": "sq",
+    "kind": "polygon",
+    "preset": "square",
+    "at": [
+     0.5,
+     0.5
+    ],
+    "scale": 1.0,
+    "label": "square"
+   },
+   {
+    "id": "u",
+    "kind": "vector",
+    "to": [
+     -1,
+     1
+    ],
+    "label": "u"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "sq",
+    "u"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "determinant"
+  },
+  {
+   "beat": 3,
+   "action": "project",
+   "targets": [
+    "diagonal"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "hide",
+   "targets": [
+    "faint_grid",
+    "numbers"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "show",
+   "targets": [
+    "faint_grid"
+   ]
+  }
+ ]
+}

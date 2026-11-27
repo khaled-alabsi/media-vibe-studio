@@ -1,0 +1,33 @@
+{
+  "scene": "s05-offsets",
+  "template": "log",
+  "title": "Offsets mark each consumer's place",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "duration": 8.0,
+  "beats": [
+    {"index": 1, "start": 0.0, "end": 2.4},
+    {"index": 2, "start": 2.65, "end": 5.0},
+    {"index": 3, "start": 5.25, "end": 7.4}
+  ],
+  "data": {
+    "rows": [
+      {"id": "P0", "label": "Partition 0", "cells": ["0", "1", "2", "3"]},
+      {"id": "P1", "label": "Partition 1", "cells": ["0", "1", "2"]}
+    ],
+    "actors": [
+      {"id": "prod", "label": "Producer", "side": "left"},
+      {"id": "cons", "label": "Consumer", "side": "right", "style": "success"}
+    ],
+    "pointers": [{"id": "off", "label": "offset 1", "row": "P0", "index": 1}]
+  },
+  "events": [
+    {"beat": 1, "action": "show", "targets": ["P0", "P1"]},
+    {"beat": 1, "action": "show", "targets": ["prod", "cons"]},
+    {"beat": 2, "action": "append", "row": "P0", "label": "4", "from": "prod"},
+    {"beat": 2, "action": "append", "row": "P1", "label": "3", "from": "prod"},
+    {"beat": 3, "action": "show", "targets": ["off"]},
+    {"beat": 3, "action": "read", "row": "P0", "index": 1, "to": "cons"},
+    {"beat": 3, "action": "move_pointer", "pointer": "off", "index": 2, "label": "offset 2"}
+  ]
+}

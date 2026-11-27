@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>number_line</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .nl-text {                             /* every word on the line: a tick's number, a point's name, a jump's size */
+    position: absolute;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .nl-num { display: inline-flex; align-items: center; gap: 0.06em; }
+  .nl-frac {                             /* a fraction written as a school book does: top, bar, bottom */
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.86em;
+    line-height: 1.05;
+  }
+  .nl-frac > span:first-child { padding: 0 0.12em 0.06em; }
+  .nl-frac > span:last-child { padding: 0.06em 0.12em 0; border-top: 0.09em solid currentColor; }
+  .nl-sentence { display: inline-flex; align-items: center; gap: 0.32em; }   /* "-1 < x <= 4", "-1 < 3" */
+  .nl-caption {
+    position: absolute;
+    left: 0;
+    width: var(--frame-w, 1920px);
+    box-sizing: border-box;
+    padding: 0 99px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .nl-caption strong { color: var(--accent); }
+  .nl-layer { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A number line: a line with ticks and numbers over a range, on which a teacher marks points, jumps from number to
+  // number, shades an interval, splits a unit into equal parts, compares two numbers and zooms in between two numbers.
+  // data: {range: [-5, 5], step?: 1, denominator?: 4, decimals?: 1, label_every?: 2, caption?: "**3 + 2 - 4** = 1",
+  //        direction?: "auto" | "horizontal" | "upright"   (auto: a wide frame draws the line across, a tall frame upright),
+  //        text_size?: "small" | "normal" | "large",
+  //        look?: {line_width, dot_size, arc_height, shade_strength, show_numbers, show_arrows, line_colour, number_colour},
+  //        points?:    [{id, at, label?, style?, open?, on?}]
+  //        jumps?:     [{id, by | to, from?, label?, style?, on?}]    a jump without `from` starts where the one before ended
+  //        intervals?: [{id, from: number | null, to: number | null, closed: [true, false], variable?: "x", label?, style?, on?}]
+  //        splits?:    [{id, from, to, parts, style?, on?}]
+  //        zooms?:     [{id, from, to, step?, denominator?, of?}]}   each a line of its own beside the one it zooms into
+  // events (each may carry `seconds`, how long it takes, and `step`, the gap between the parts it brings in one by one):
+  //         show     targets: line ids (the main line when none): the line grows from its middle, ticks and numbers follow
+  //         mark     targets: [point ids]; each point drops onto its number, its name beside it, its number lit
+  //         jump     targets: [jump ids]; an arc draws from its start to its end, with its size ("+3") on top
+  //         shade    targets: [interval ids]; the interval is shaded, an open end a ring, a closed end a dot
+  //         split    targets: [split id]; the unit between its two numbers divides into equal parts, each part's end named
+  //         take     targets: [split id, parts]; the first parts are filled and the fraction they make is written
+  //         compare  targets: [point id, point id]; both points are marked, an arrow runs to the bigger one, "a < b" is written
+  //         zoom     targets: [zoom id]; the part between its two numbers is lit and opened into a line of its own
+  //         clear    targets: ids, or none for everything drawn since `show`; they fade out and the numbers go back to normal
+  //         caption  the caption appears; **words** in it are written large in the accent colour
+  // The page lays everything out once for the whole scene, so a mark, an arc and a note never move when a later event
+  // comes. The picture is laid out in "along" (the line's own direction, u) and "across" (v, the arcs' side is v < 0): a
+  // wide frame draws the line across, a tall frame draws it upright, and the group of shapes is turned a quarter round
+  // for it, while every word stays upright and is placed by its own size.
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const MINUS = "−";                 // a real minus sign, as the board writes it
+  const NS = "http://www.w3.org/2000/svg";
+  const FLOAT_EPSILON = 1e-9;
+  const TARGET_TICK_COUNT = 10;           // a line without a step gets about this many ticks
+  const NICE_STEP_FACTORS = [1, 2, 5, 10];
+  const LABEL_GAP_SHARE = 0.7;          // the clear space between two numbers, as a share of the font's size
+  const UPRIGHT_LABEL_GAP_SHARE = 0.3;  // numbers stand one above the other on an upright line: the gap between their heights
+  const FONT_STEP_PX = 4;                 // a crowded line tries smaller numbers this much at a time before it skips any
+  const MAX_ZOOM_LEVELS = 3;
+  const MAX_SPLIT_PARTS = 12;
+  const ARC_SHARE_OF_SPAN = 0.30;         // an arc's height as a share of how far it jumps
+  const ARC_HEIGHT_SHRINK = 0.88;         // when the picture is too tall, arcs and strips shrink by this much at a time
+  const ARC_MIN_SHRINK = 0.45;
+  const TALL_THICKNESS = 9 / 7;           // a tall frame draws the line and the dots this much larger than a wide one
+  const TAKEN_OPACITY = 0.55;
+  const DIM_OPACITY = 0.3;                // the numbers of a line outside what a zoom opens
+  const HEAD_FADE_SECONDS = 0.25;
+  const ZERO_TICK_FACTOR = 1.4;           // the 0's tick is this much taller than the others
+  const FRACTION_NOTE_FACTOR = 1.7;       // a row of notes under a line of fractions is this much taller: a fraction is two lines
+  const MAX_DECIMALS = 6;
+  const LABEL_SPOT_COUNT = 9;             // a jump's size is tried at this many places along its arc before it is put on the middle
+  const UPRIGHT_NOTE_GAP_PX = 36;         // beside an upright line, a note's column is as wide as its words plus this
+  const RING_GROWTH = 1.6;                // the ring round the bigger point of a comparison, as a multiple of the dot's radius
+  const LIT_NUMBER_SCALE = 1.28;          // a lit number grows this much, so the room beside it counts that
+  const POINT_SIDE_GAP_PX = 10;          // between a point's dot and its name when the name stands beside a jump's end
+
+  // Sizes in the frame's pixels. A tall frame is read on a phone, so every word is larger and every row taller.
+  const WIDE_SIZE = {tickMinor: 22, tickMajor: 40, tickFont: 42, tickFontMin: 32, noteFont: 46,
+                     arcFont: 48, pointFont: 44, captionFont: 44, captionStrongFont: 56, arcMin: 46,
+                     arcMax: 190, arcHeightFactor: 1, laneStep: 78, strip: 76, stripGap: 30, noteRow: 96,
+                     zoomGap: 100, arrowPad: 84, headLength: 26, headHalf: 13, bar: 18, band: 96, minAbove: 190,
+                     captionRow: 120, tickGap: 8, labelDrop: 10, pointLabelRoom: 84, sideInset: 8};
+  const TALL_SIZE = {tickMinor: 28, tickMajor: 52, tickFont: 52, tickFontMin: 44, noteFont: 56,
+                     arcFont: 60, pointFont: 54, captionFont: 52, captionStrongFont: 66, arcMin: 60,
+                     arcMax: 440, arcHeightFactor: 2.2, laneStep: 124, strip: 104, stripGap: 38, noteRow: 120,
+                     zoomGap: 130, arrowPad: 64, headLength: 32, headHalf: 16, bar: 24, band: 124, minAbove: 330,
+                     captionRow: 170, tickGap: 10, labelDrop: 12, pointLabelRoom: 104, sideInset: 4};
+  const FONT_KEYS = ["tickFont", "tickFontMin", "noteFont", "arcFont", "pointFont", "captionFont", "captionStrongFont"];
+  const TALL_HANG_MAX_PX = 80;            // the kit hangs a tall picture at most this far under the content area's top
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const look = data.look || {};
+    const css = getComputedStyle(document.documentElement);
+    const frame = kit.frame();
+    const isTallFrame = frame.width / frame.height < TALL_RATIO;
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const size = {...(isTallFrame ? TALL_SIZE : WIDE_SIZE)};
+    for (const key of FONT_KEYS) {
+      size[key] *= textScale;
+    }
+    // the line width and the dot's radius are the wide frame's pixels; a tall frame draws them `TALL_THICKNESS` larger
+    const thickness = isTallFrame ? TALL_THICKNESS : 1;
+    size.lineWidth = (look.line_width ?? 7) * thickness;
+    size.dot = (look.dot_size ?? 14) * thickness;
+    size.arcHeightFactor *= look.arc_height ?? 1;
+    size.arcMax *= look.arc_height ?? 1;                            // a teacher's higher arcs are not cut at the usual top
+    const bandOpacity = look.shade_strength ?? 0.18;                // the soft band behind a shaded interval
+    const areNumbersShown = look.show_numbers !== false;
+    const areArrowsShown = look.show_arrows !== false;
+    if (!areArrowsShown) {
+      size.arrowPad = size.dot + 16;
+      size.headLength = 0;
+    }
+    const area = kit.findLargestFreeArea(timeline.presenterBox);
+    const areaWidth = area.right - area.left;
+    const areaHeight = area.bottom - area.top;
+    const stage = document.getElementById("stage");
+    const pointList = data.points || [];
+    const jumpList = data.jumps || [];
+    const intervalList = data.intervals || [];
+    const splitList = data.splits || [];
+    const zoomList = data.zooms || [];
+
+    const accentFallback = css.getPropertyValue("--accent").trim();
+    const pickColour = (value, defaultName) => kit.resolveColour(value || defaultName, accentFallback);
+    const textColour = kit.resolveColour(look.number_colour, css.getPropertyValue("--text").trim());
+    const edgeColour = kit.resolveColour(look.line_colour, css.getPropertyValue("--edge").trim());
+    const backgroundColour = css.getPropertyValue("--background").trim();
+    const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+    const isWhole = (value) => Math.abs(value - Math.round(value)) < FLOAT_EPSILON;
+    const keyOf = (axisId, value) => `${axisId}:${Math.round(value * 1e6)}`;
+    const beatSpan = (event) => kit.findEventSpan(timeline, event);
+    const fit = (wanted, event, share = 0.9) => Math.max(0.25, Math.min(kit.readEventSeconds(event, wanted), beatSpan(event) * share));
+
+    // 1. The lines: the main one from `range`, and one more for every zoom, each beside the one it opens.
+    if (!Array.isArray(data.range) || data.range.length !== 2 || !(data.range[0] < data.range[1])) {
+      throw new Error("a number line needs `range`: [from, to] with from smaller than to");
+    }
+    if (zoomList.length > MAX_ZOOM_LEVELS) {
+      throw new Error(`a number line shows at most ${MAX_ZOOM_LEVELS} zooms`);
+    }
+    const findNiceStep = (from, to) => {
+      const rawStep = (to - from) / TARGET_TICK_COUNT;
+      const power = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      return NICE_STEP_FACTORS.map((factor) => factor * power).find((step) => step >= rawStep - FLOAT_EPSILON);
+    };
+    const countDecimals = (step) => {
+      let decimals = 0;
+      while (!isWhole(step * Math.pow(10, decimals)) && decimals < MAX_DECIMALS) {
+        decimals += 1;
+      }
+      return decimals;
+    };
+    const makeAxis = (id, from, to, step, denominator, parentId) => {
+      const stepValue = denominator ? 1 / denominator : (step || findNiceStep(from, to));
+      return {id, from, to, den: denominator || 0, step: stepValue, decimals: countDecimals(stepValue), parentId,
+              tickList: [], labelEvery: 1, labelFont: size.tickFont, noteLaneCount: 0, above: 0, below: 0, y: 0};
+    };
+    const axisList = [makeAxis("main", data.range[0], data.range[1], data.step, data.denominator, null)];
+    axisList[0].decimals = data.decimals !== undefined ? data.decimals : axisList[0].decimals;
+    for (const zoom of zoomList) {
+      const parent = axisList.find((axis) => axis.id === (zoom.of || axisList[axisList.length - 1].id));
+      if (!parent) {
+        throw new Error(`zoom ${zoom.id} opens line ${zoom.of}, which the number line does not have`);
+      }
+      if (zoom.from < parent.from - FLOAT_EPSILON || zoom.to > parent.to + FLOAT_EPSILON || !(zoom.from < zoom.to)) {
+        throw new Error(`zoom ${zoom.id} runs from ${zoom.from} to ${zoom.to}, outside the line ${parent.id} it opens`);
+      }
+      axisList.push(makeAxis(zoom.id, zoom.from, zoom.to, zoom.step, zoom.denominator, parent.id));
+    }
+    const axisMap = new Map(axisList.map((axis) => [axis.id, axis]));
+    const findAxis = (axisId, ownerId) => {
+      const found = axisMap.get(axisId || "main");
+      if (!found) {
+        throw new Error(`${ownerId} is on line ${axisId}, which the number line does not have`);
+      }
+      return found;
+    };
+
+    // A number as a span: whole numbers and decimals as text, a fraction as top, bar and bottom.
+    const buildFraction = (numerator, denominator) => {
+      const fraction = document.createElement("span");
+      fraction.className = "nl-frac";
+      for (const part of [numerator, denominator]) {
+        const piece = document.createElement("span");
+        piece.textContent = String(part);
+        fraction.appendChild(piece);
+      }
+      return fraction;
+    };
+    const buildNumber = (value, axis, isSigned) => {
+      const node = document.createElement("span");
+      node.className = "nl-num";
+      const sign = value < -FLOAT_EPSILON ? MINUS : (isSigned ? "+" : "");
+      if (sign) {
+        const signNode = document.createElement("span");
+        signNode.textContent = sign;
+        node.appendChild(signNode);
+      }
+      const absolute = Math.abs(value);
+      if (axis.den && !isWhole(absolute)) {
+        node.appendChild(buildFraction(Math.round(absolute * axis.den), axis.den));
+      } else {
+        // a line of fractions writes its whole numbers plainly; a line of decimals writes every number with the same decimals
+        // a number between two ticks (3.5 on a line of whole numbers) keeps its own decimals
+        const digits = document.createElement("span");
+        digits.textContent = kit.formatNumber(absolute, axis.den ? 0 : Math.max(axis.decimals, countDecimals(absolute)));
+        node.appendChild(digits);
+      }
+      return node;
+    };
+    // `id` null leaves the words out of the layout report: a line's numbers are made first at the largest size and
+    // only those that are kept are reported
+    const makeText = (id, node, fontPx, colour) => {
+      const holder = document.createElement("div");
+      holder.className = "nl-text";
+      holder.style.fontSize = `${fontPx}px`;
+      holder.style.color = colour || textColour;
+      holder.appendChild(node);
+      stage.appendChild(holder);
+      if (id !== null) {
+        kit.registerText(id, holder);
+      }
+      gsap.set(holder, {opacity: 0});
+      return holder;
+    };
+    const makeWords = (words) => {
+      const node = document.createElement("span");
+      node.textContent = words;
+      return node;
+    };
+    const buildSentence = (partList) => {
+      const sentence = document.createElement("span");
+      sentence.className = "nl-sentence";
+      for (const part of partList) {
+        sentence.appendChild(typeof part === "string" ? makeWords(part) : part);
+      }
+      return sentence;
+    };
+
+    // 2. The numbers of each line are made first, at the largest size; arrange() below tries smaller ones and shows every
+    // second, fifth or tenth when they still touch, counted from the 0 so the 0 is always written.
+    for (const axis of axisList) {
+      const tickCount = Math.round((axis.to - axis.from) / axis.step);
+      if (tickCount < 1 || tickCount > 60) {
+        throw new Error(`line ${axis.id} gets ${tickCount} ticks; give a step that makes 1 to 60`);
+      }
+      axis.tickCount = tickCount;
+      for (let index = 0; index <= tickCount; index += 1) {
+        const value = Math.round((axis.from + index * axis.step) * 1e9) / 1e9;
+        const labelEl = makeText(null, buildNumber(value, axis, false), size.tickFont, textColour);
+        axis.tickList.push({index, value, labelEl});
+      }
+    }
+
+    // 3. The jumps: where each starts and ends (laid out in arrange(): how high its arc stands and where its size is written).
+    const jumpRecordList = [];
+    const lastEndByAxis = new Map();
+    for (const jump of jumpList) {
+      const axis = findAxis(jump.on, `jump ${jump.id}`);
+      const from = jump.from !== undefined ? jump.from : lastEndByAxis.get(axis.id);
+      if (from === undefined) {
+        throw new Error(`jump ${jump.id} has no \`from\`, and no jump before it ended on line ${axis.id}`);
+      }
+      const to = jump.to !== undefined ? jump.to : from + jump.by;
+      if (jump.to !== undefined && jump.by !== undefined && Math.abs(from + jump.by - jump.to) > FLOAT_EPSILON) {
+        throw new Error(`jump ${jump.id} says by ${jump.by} and to ${jump.to}, which do not agree from ${from}`);
+      }
+      if (Math.abs(to - from) < FLOAT_EPSILON) {
+        throw new Error(`jump ${jump.id} does not move`);
+      }
+      for (const value of [from, to]) {
+        if (value < axis.from - FLOAT_EPSILON || value > axis.to + FLOAT_EPSILON) {
+          throw new Error(`jump ${jump.id} reaches ${value}, outside the range ${axis.from} to ${axis.to}`);
+        }
+      }
+      lastEndByAxis.set(axis.id, to);
+      const record = {jump, axis, from, to, by: to - from, low: Math.min(from, to), high: Math.max(from, to), height: 0,
+                      colour: pickColour(jump.style,to - from > 0 ? "primary" : "warning")};
+      record.labelEl = makeText(`jump:${jump.id}`, jump.label ? makeWords(jump.label) : buildNumber(record.by, axis, true),
+                                size.arcFont, record.colour);
+      jumpRecordList.push(record);
+    }
+
+    // 4. The points: a name stands above the dot, or beside it where a jump's arc leaves or lands on the same number.
+    const pointById = new Map(pointList.map((point) => [point.id, point]));
+    const pointRecordList = pointList.map((point) => {
+      const axis = findAxis(point.on, `point ${point.id}`);
+      if (point.at < axis.from - FLOAT_EPSILON || point.at > axis.to + FLOAT_EPSILON) {
+        throw new Error(`point ${point.id} stands at ${point.at}, outside the range ${axis.from} to ${axis.to}`);
+      }
+      const colour = pickColour(point.style,"accent");
+      // the side an arc runs to from this number: a name stands on the other side of the dot
+      const arcSideSet = new Set();
+      for (const record of jumpRecordList.filter((candidate) => candidate.axis === axis)) {
+        for (const [end, other] of [[record.from, record.to], [record.to, record.from]]) {
+          if (Math.abs(end - point.at) < FLOAT_EPSILON) {
+            arcSideSet.add(other > end ? 1 : -1);
+          }
+        }
+      }
+      const record = {point, axis, colour, arcSideSet};
+      // the two ways its name can read: with its number ("a = -3", when the line does not write that number) or alone
+      record.nameEl = point.label ? makeText(null, makeWords(point.label), size.pointFont, colour) : null;
+      record.nameNumberEl = makeText(null, point.label ? buildSentence([point.label, "=", buildNumber(point.at, axis, false)])
+                                                           : buildNumber(point.at, axis, false), size.pointFont, colour);
+      return record;
+    });
+    const pointRecordById = new Map(pointRecordList.map((record) => [record.point.id, record]));
+
+    // 5. The notes under a line (an interval's inequality, a comparison): made now to know their size, so two that
+    // would touch go into rows of their own.
+    const noteList = [];
+    const intervalRecordList = intervalList.map((interval) => {
+      const axis = findAxis(interval.on, `interval ${interval.id}`);
+      const hasFrom = interval.from !== null && interval.from !== undefined;
+      const hasTo = interval.to !== null && interval.to !== undefined;
+      if (!hasFrom && !hasTo) {
+        throw new Error(`interval ${interval.id} has neither a from nor a to`);
+      }
+      const closed = interval.closed || [false, false];
+      const letter = interval.variable || "x";
+      const partList = [];
+      if (interval.label) {
+        partList.push(interval.label);
+      } else if (hasFrom && hasTo) {
+        partList.push(buildNumber(interval.from, axis, false), closed[0] ? "≤" : "<", letter,
+                      closed[1] ? "≤" : "<", buildNumber(interval.to, axis, false));
+      } else if (hasFrom) {
+        partList.push(letter, closed[0] ? "≥" : ">", buildNumber(interval.from, axis, false));
+      } else {
+        partList.push(letter, closed[1] ? "≤" : "<", buildNumber(interval.to, axis, false));
+      }
+      const colour = pickColour(interval.style,"success");
+      const el = makeText(`note:${interval.id}`, buildSentence(partList), size.noteFont, colour);
+      const record = {interval, axis, hasFrom, hasTo, closed, colour, noteEl: el};
+      const shadeEvent = timeline.events.find((event) => event.action === "shade" && (event.targets || []).includes(interval.id));
+      noteList.push({axis, el, record, ownerIdList: [interval.id], shownAt: shadeEvent ? shadeEvent.start : 0});
+      return record;
+    });
+    const compareRecordList = [];
+    const comparedPointSet = new Set(timeline.events.filter((event) => event.action === "compare").flatMap((event) => event.targets || []));
+    for (const event of timeline.events.filter((candidate) => candidate.action === "compare")) {
+      const [firstPoint, secondPoint] = (event.targets || []).map((id) => pointById.get(id));
+      if (!firstPoint || !secondPoint) {
+        throw new Error(`compare names points ${event.targets}, and the number line does not have both`);
+      }
+      const axis = findAxis(firstPoint.on, `point ${firstPoint.id}`);
+      if (findAxis(secondPoint.on, `point ${secondPoint.id}`) !== axis) {
+        throw new Error("compare needs two points on the same line");
+      }
+      const sign = Math.abs(firstPoint.at - secondPoint.at) < FLOAT_EPSILON ? "=" : (firstPoint.at < secondPoint.at ? "<" : ">");
+      const sentence = buildSentence([buildNumber(firstPoint.at, axis, false), sign, buildNumber(secondPoint.at, axis, false)]);
+      const el = makeText(`note:compare:${firstPoint.id}:${secondPoint.id}`, sentence, size.noteFont, pickColour(null, "accent"));
+      const record = {event, axis, first: firstPoint, second: secondPoint, noteEl: el};
+      noteList.push({axis, el, record, ownerIdList: [firstPoint.id, secondPoint.id], shownAt: event.start});
+      compareRecordList.push(record);
+    }
+    // A note stays until a `clear` names it (or names nothing); two notes need rows of their own only when they are on
+    // the board at the same time and their words would touch.
+    for (const note of noteList) {
+      const clearEvent = timeline.events.find((event) => event.action === "clear" && event.start > note.shownAt
+        && (!(event.targets || []).length || event.targets.some((id) => note.ownerIdList.includes(id))));
+      note.hiddenAt = clearEvent ? clearEvent.start : Infinity;
+    }
+
+    // 6. The caption.
+    const hasCaption = Boolean(data.caption);
+    const captionRow = hasCaption ? size.captionRow : 0;
+
+    // 7. Arrange: along (u) and across (v) positions of everything, for a line drawn across (a wide frame) or upright (a
+    // tall frame). An upright line that cannot fit its rooms side by side in the frame's width is drawn across instead.
+    let isUpright = false;
+    let alongLength = areaWidth;            // u runs 0 .. alongLength, v runs 0 .. acrossLength (both in the picture's own turn)
+    let acrossLength = areaHeight - captionRow;
+    let heightShrink = 1;                   // lowered below when the whole picture is wider or taller than its area
+    const alongOf = (element) => (isUpright ? element.offsetHeight : element.offsetWidth);
+    const acrossOf = (element) => (isUpright ? element.offsetWidth : element.offsetHeight);
+    const findLabelledTick = (axis, value) => {
+      const tick = axis.tickByKey.get(keyOf(axis.id, value));
+      return tick && tick.isLabelled ? tick : null;
+    };
+
+    const arrangeAcrossLines = () => {
+      for (const axis of axisList) {
+        axis.lineStart = size.sideInset;
+        axis.lineEnd = alongLength - size.sideInset;
+        axis.tickStart = axis.lineStart + size.arrowPad;
+        axis.tickEnd = axis.lineEnd - size.arrowPad;
+        axis.x = (value) => axis.tickStart + (value - axis.from) / (axis.to - axis.from) * (axis.tickEnd - axis.tickStart);
+        // which numbers fit: the whole line's numbers at the largest size, then smaller, then every n-th
+        const pixelsPerTick = (axis.tickEnd - axis.tickStart) / axis.tickCount;
+        for (const tick of axis.tickList) {
+          tick.x = axis.x(tick.value);
+        }
+        const gapShare = isUpright ? UPRIGHT_LABEL_GAP_SHARE : LABEL_GAP_SHARE;
+        const measureWidest = () => Math.max(...axis.tickList.map((tick) => alongOf(tick.labelEl)));
+        const setFont = (font) => axis.tickList.forEach((tick) => { tick.labelEl.style.fontSize = `${font}px`; });
+        let chosenFont = size.tickFont;
+        let every = 1;
+        let isFitFound = false;
+        for (let font = size.tickFont; font >= size.tickFontMin; font -= FONT_STEP_PX) {
+          setFont(font);
+          if (measureWidest() + font * gapShare <= pixelsPerTick) {
+            chosenFont = font;
+            isFitFound = true;
+            break;
+          }
+        }
+        if (!isFitFound) {
+          chosenFont = size.tickFont;
+          setFont(chosenFont);
+          every = Math.ceil((measureWidest() + chosenFont * gapShare) / pixelsPerTick);
+        }
+        axis.labelFont = chosenFont;
+        axis.labelEvery = data.label_every && axisList[0] === axis ? data.label_every : every;
+        const zeroIndex = isWhole(-axis.from / axis.step) ? Math.round(-axis.from / axis.step) : 0;
+        for (const tick of axis.tickList) {
+          tick.isLabelled = areNumbersShown && ((tick.index - zeroIndex) % axis.labelEvery + axis.labelEvery) % axis.labelEvery === 0;
+          tick.isMajor = ((tick.index - zeroIndex) % axis.labelEvery + axis.labelEvery) % axis.labelEvery === 0;
+        }
+        axis.tickByKey = new Map(axis.tickList.map((tick) => [keyOf(axis.id, tick.value), tick]));
+        axis.labelWidth = Math.max(...axis.tickList.filter((tick) => tick.isLabelled).map((tick) => acrossOf(tick.labelEl)), 0);
+      }
+    };
+
+    const calculateArcs = () => {
+      for (const axis of axisList) {
+        const ownList = jumpRecordList.filter((record) => record.axis === axis)
+          .sort((first, second) => (first.high - first.low) - (second.high - second.low) || first.low - second.low);
+        const doneList = [];
+        for (const record of ownList) {
+          const spanPx = axis.x(record.high) - axis.x(record.low);
+          const spanHeight = clamp(spanPx * ARC_SHARE_OF_SPAN * size.arcHeightFactor, size.arcMin, size.arcMax);
+          // an arc inside another stands lower than it; two that only partly overlap must cross, and cross at a clear
+          // angle: the one that starts later stands one lane higher, so their tops and names stay apart
+          let floor = 0;
+          for (const other of doneList) {
+            const isNested = other.low >= record.low - FLOAT_EPSILON && other.high <= record.high + FLOAT_EPSILON;
+            const isInterleaved = (other.low < record.low - FLOAT_EPSILON && other.high > record.low + FLOAT_EPSILON && other.high < record.high - FLOAT_EPSILON)
+              || (record.low < other.low - FLOAT_EPSILON && record.high > other.low + FLOAT_EPSILON && record.high < other.high - FLOAT_EPSILON);
+            if (isNested || isInterleaved) {
+              floor = Math.max(floor, other.height + size.laneStep * heightShrink);
+            }
+          }
+          record.height = Math.max(spanHeight * heightShrink, floor);
+          doneList.push(record);
+        }
+        // each size is written on its arc's top, moved along the arc to the place no other arc or size touches
+        const placedBoxList = [];
+        for (const record of ownList) {
+          const centre = (axis.x(record.from) + axis.x(record.to)) / 2;
+          const radius = Math.abs(axis.x(record.to) - axis.x(record.from)) / 2;
+          const baseV = -size.dot;
+          const alongExtent = alongOf(record.labelEl);
+          const acrossExtent = acrossOf(record.labelEl);
+          const arcV = (u) => baseV - record.height * Math.sqrt(Math.max(0, 1 - Math.pow((u - centre) / radius, 2)));
+          const candidateList = [0];
+          for (let index = 1; index <= LABEL_SPOT_COUNT; index += 1) {
+            candidateList.push(index * radius * 0.11, -index * radius * 0.11);
+          }
+          let best = null;
+          for (const offset of candidateList) {
+            const u = centre + offset;
+            // the label stands above the highest point of the arc under its whole width, so a sloping arc never touches it
+            const innerLow = clamp(u - alongExtent / 2, centre - radius, centre + radius);
+            const innerHigh = clamp(u + alongExtent / 2, centre - radius, centre + radius);
+            const arcTop = Math.min(arcV(innerLow), arcV(u), arcV(innerHigh));
+            const box = {u0: u - alongExtent / 2, u1: u + alongExtent / 2, v1: arcTop - 10, v0: arcTop - 10 - acrossExtent};
+            let score = Math.abs(offset) * 0.02;
+            for (const other of ownList.filter((candidate) => candidate !== record)) {
+              const otherCentre = (axis.x(other.from) + axis.x(other.to)) / 2;
+              const otherRadius = Math.abs(axis.x(other.to) - axis.x(other.from)) / 2;
+              for (let step = 0; step <= 40; step += 1) {
+                const otherU = otherCentre - otherRadius + 2 * otherRadius * step / 40;
+                const otherV = baseV - other.height * Math.sqrt(Math.max(0, 1 - Math.pow((otherU - otherCentre) / otherRadius, 2)));
+                if (otherU > box.u0 - 6 && otherU < box.u1 + 6 && otherV > box.v0 - 6 && otherV < box.v1 + 6) {
+                  score += 30;
+                }
+              }
+            }
+            for (const taken of placedBoxList) {
+              if (box.u0 < taken.u1 + 8 && box.u1 > taken.u0 - 8 && box.v0 < taken.v1 + 8 && box.v1 > taken.v0 - 8) {
+                score += 400;
+              }
+            }
+            if (best === null || score < best.score) {
+              best = {score, u, box};
+            }
+          }
+          record.labelU = best.u;
+          record.labelV = best.box.v1;
+          placedBoxList.push(best.box);
+        }
+      }
+    };
+
+    // the along and across room each line needs, and the stack of the lines
+    const stackAxes = () => {
+      for (const axis of axisList) {
+        const ownJumpList = jumpRecordList.filter((record) => record.axis === axis);
+        const ownPointList = pointRecordList.filter((record) => record.axis === axis);
+        const hasSplits = splitList.some((split) => findAxis(split.on, `split ${split.id}`) === axis);
+        const baseAbove = axisList.length === 1 && !isUpright ? size.minAbove : size.dot + 40;
+        const jumpLabelRoom = isUpright ? Math.max(...ownJumpList.map((record) => acrossOf(record.labelEl)), 0) + 14 : size.arcFont * 1.4;
+        const jumpRoom = ownJumpList.length ? size.dot + Math.max(...ownJumpList.map((record) => record.height)) + jumpLabelRoom : 0;
+        const takeLabelRoom = isUpright ? size.noteFont * 2.6 : size.noteFont * 2;
+        const splitRoom = hasSplits ? (size.stripGap + size.strip) * heightShrink + takeLabelRoom : 0;
+        const pointNameRoom = isUpright ? Math.max(...ownPointList.map((record) => acrossOf(record.nameNumberEl)), 0) + size.dot + 14
+                                        : size.pointLabelRoom;
+        axis.above = Math.max(baseAbove, ownPointList.length ? pointNameRoom : 0, jumpRoom, splitRoom);
+        axis.labelRoom = isUpright ? size.tickMajor / 2 + size.labelDrop + axis.labelWidth * LIT_NUMBER_SCALE + 12
+                                   : size.tickMajor + size.labelDrop + axis.labelFont * (axis.den ? 2.2 : 1.3);
+        const ownNoteList = noteList.filter((note) => note.axis === axis);
+        axis.noteRow = isUpright ? Math.max(...ownNoteList.map((note) => acrossOf(note.el)), 0) + UPRIGHT_NOTE_GAP_PX
+                                 : size.noteRow * (axis.den ? FRACTION_NOTE_FACTOR : 1);
+        axis.below = axis.labelRoom + axis.noteLaneCount * axis.noteRow + size.dot;
+      }
+      const gap = isUpright ? size.zoomGap * 0.7 : size.zoomGap;
+      return axisList.reduce((sum, axis) => sum + axis.above + axis.below, 0) + (axisList.length - 1) * gap;
+    };
+
+    const arrangeNotes = () => {
+      for (const axis of axisList) {
+        const ownList = noteList.filter((note) => note.axis === axis);
+        const placedList = [];
+        for (const note of ownList) {
+          const extent = alongOf(note.el);
+          const centre = note.record.event !== undefined
+            ? (axis.x(note.record.first.at) + axis.x(note.record.second.at)) / 2
+            : (note.record.hasFrom ? axis.x(Math.max(note.record.interval.from, axis.from)) : axis.lineStart + size.headLength * 0.8)
+              / 2 + (note.record.hasTo ? axis.x(Math.min(note.record.interval.to, axis.to)) : axis.lineEnd - size.headLength * 0.8) / 2;
+          note.low = clamp(centre - extent / 2, 0, Math.max(alongLength - extent, 0));
+          let lane = 0;
+          const gap = size.noteFont * 0.8;
+          const isTaken = (candidate) => placedList.some((other) => other.lane === candidate
+            && note.shownAt < other.hiddenAt && other.shownAt < note.hiddenAt
+            && note.low < other.low + other.extent + gap && other.low < note.low + extent + gap);
+          while (isTaken(lane)) {
+            lane += 1;
+          }
+          note.lane = lane;
+          note.extent = extent;
+          placedList.push(note);
+          note.record.lane = lane;
+        }
+        axis.noteLaneCount = placedList.length ? Math.max(...placedList.map((note) => note.lane)) + 1 : 0;
+      }
+    };
+
+    const arrange = (wantsUpright) => {
+      isUpright = wantsUpright;
+      alongLength = isUpright ? areaHeight - captionRow : areaWidth;
+      acrossLength = isUpright ? areaWidth : areaHeight - captionRow;
+      heightShrink = 1;
+      arrangeAcrossLines();
+      arrangeNotes();
+      calculateArcs();
+      let stackSize = stackAxes();
+      while (stackSize > acrossLength && heightShrink > ARC_MIN_SHRINK) {
+        heightShrink *= ARC_HEIGHT_SHRINK;
+        calculateArcs();
+        stackSize = stackAxes();
+      }
+      return stackSize;
+    };
+    const wantedDirection = data.direction || "auto";
+    const wantsUpright = wantedDirection === "upright" || (wantedDirection === "auto" && isTallFrame);
+    let stackHeight = arrange(wantsUpright);
+    if (wantsUpright && wantedDirection === "auto" && stackHeight > acrossLength) {
+      stackHeight = arrange(false);            // the lines and their words are too wide to stand side by side: lay them across
+    }
+    // a tall frame's line drawn across hangs under its title (the kit's own rule); every other picture is centred
+    const slack = Math.max(acrossLength - stackHeight, 0);
+    let cursor = isTallFrame && !isUpright ? Math.min(slack / 2, TALL_HANG_MAX_PX) : slack / 2;
+    const zoomGap = isUpright ? size.zoomGap * 0.7 : size.zoomGap;
+    for (const axis of axisList) {
+      axis.y = cursor + axis.above;           // the line's own across position (v)
+      axis.bottomY = axis.y + axis.below;
+      cursor = axis.bottomY + zoomGap;
+    }
+    const captionTop = isTallFrame && !isUpright ? Math.min(area.top + axisList[axisList.length - 1].bottomY + size.noteFont, area.bottom - captionRow)
+                                                 : area.bottom - captionRow + 10;
+
+    // 8. The drawing layer: one group of shapes in the picture's own along/across numbers, turned a quarter round when the
+    // line stands upright (u runs up the screen, v to the right), in four groups so a band is under the line and a dot over it.
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.setAttribute("class", "nl-layer");
+    stage.insertBefore(svg, stage.firstChild);
+    const world = document.createElementNS(NS, "g");
+    world.setAttribute("transform", isUpright ? `matrix(0 -1 1 0 ${area.left} ${area.top + alongLength})`
+                                              : `translate(${area.left} ${area.top})`);
+    svg.appendChild(world);
+    const makeGroup = () => {
+      const group = document.createElementNS(NS, "g");
+      world.appendChild(group);
+      return group;
+    };
+    const bandGroup = makeGroup();
+    const lineGroup = makeGroup();
+    const markGroup = makeGroup();
+    const topGroup = makeGroup();
+    const makeShape = (group, tag, attributes) => {
+      const shape = document.createElementNS(NS, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        shape.setAttribute(name, String(value));
+      }
+      group.appendChild(shape);
+      gsap.set(shape, {opacity: 0});
+      return shape;
+    };
+    const makeLine = (group, x1, y1, x2, y2, colour, width, extra = {}) => makeShape(
+      group, "line", {x1, y1, x2, y2, stroke: colour, "stroke-width": width, "stroke-linecap": "round", ...extra});
+    const makeHead = (group, tipX, tipY, directionX, directionY, colour) => {
+      // a triangle whose tip stands at (tipX, tipY) and which points the way (directionX, directionY)
+      const baseX = tipX - directionX * size.headLength;
+      const baseY = tipY - directionY * size.headLength;
+      const sideX = -directionY * size.headHalf;
+      const sideY = directionX * size.headHalf;
+      return makeShape(group, "polygon", {points: `${tipX},${tipY} ${baseX + sideX},${baseY + sideY} ${baseX - sideX},${baseY - sideY}`,
+                                          fill: colour});
+    };
+    const itemElementMap = new Map();      // an item's id -> everything it drew, for `clear`
+    const noteElement = (itemId, element) => {
+      if (!itemElementMap.has(itemId)) {
+        itemElementMap.set(itemId, []);
+      }
+      itemElementMap.get(itemId).push(element);
+      return element;
+    };
+    // A word is placed by an anchor in the picture's numbers (u along, v across) and where the anchor sits in the word's own
+    // box: xPercent -50 centres it along the line, yPercent -100 puts it on the arcs' side of the anchor. An upright line
+    // turns the picture, never the words, so the box's percentages turn with it.
+    const placeText = (holder, u, v, xPercent, yPercent) => {
+      const left = isUpright ? area.left + v : area.left + u;
+      const top = isUpright ? area.top + alongLength - u : area.top + v;
+      holder.style.left = `${left}px`;
+      holder.style.top = `${top}px`;
+      gsap.set(holder, isUpright ? {xPercent: yPercent, yPercent: -100 - xPercent} : {xPercent, yPercent});
+    };
+
+    // 9. Each line: its line with an arrow at both ends, its ticks and its numbers.
+    for (const axis of axisList) {
+      axis.lineEl = makeLine(lineGroup, axis.lineStart + size.headLength / 2, axis.y, axis.lineEnd - size.headLength / 2, axis.y,
+                             edgeColour, size.lineWidth, {"stroke-linecap": areArrowsShown ? "butt" : "round"});
+      axis.headElList = areArrowsShown ? [makeHead(lineGroup, axis.lineStart, axis.y, -1, 0, edgeColour),
+                                          makeHead(lineGroup, axis.lineEnd, axis.y, 1, 0, edgeColour)] : [];
+      axis.tickElList = [];
+      for (const tick of axis.tickList) {
+        // the 0 stands a little taller than the other numbers' ticks, so the eye finds the middle of the line
+        const isZero = Math.abs(tick.value) < FLOAT_EPSILON;
+        const tickHeight = isZero && tick.isMajor ? size.tickMajor * ZERO_TICK_FACTOR : (tick.isMajor ? size.tickMajor : size.tickMinor);
+        tick.tickEl = makeLine(lineGroup, tick.x, axis.y - tickHeight / 2, tick.x, axis.y + tickHeight / 2, edgeColour,
+                               size.lineWidth * 0.7, {"stroke-linecap": "butt"});
+        axis.tickElList.push(tick.tickEl);
+        if (tick.isLabelled) {
+          placeText(tick.labelEl, tick.x, axis.y + size.tickMajor / 2 + size.labelDrop, -50, 0);
+          tick.labelEl.style.fontSize = `${axis.labelFont}px`;
+          kit.registerText(`tick:${axis.id}:${tick.index}`, tick.labelEl);
+        } else {
+          tick.labelEl.remove();
+          tick.labelEl = null;
+        }
+      }
+    }
+
+    // 10. The notes of intervals and comparisons, set in their rows (beside the numbers, on an upright line) under the numbers.
+    const noteTop = (axis, lane) => axis.y + axis.labelRoom + lane * axis.noteRow;
+    // a comparison's arrow runs here: under the line's numbers, or on an upright line in the note's own column
+    const arrowRowY = (axis, lane) => (isUpright ? noteTop(axis, lane) + 14 : noteTop(axis, lane) + axis.noteRow - size.dot);
+    for (const note of noteList) {
+      const isComparison = note.record.event !== undefined;
+      if (isComparison) {
+        // its words stand on its arrow; beside an upright line they stand right of it
+        if (isUpright) {
+          placeText(note.el, note.low, arrowRowY(note.axis, note.lane) + 18, 0, 0);
+        } else {
+          placeText(note.el, note.low, arrowRowY(note.axis, note.lane) - 12, 0, -100);
+        }
+      } else {
+        placeText(note.el, note.low, noteTop(note.axis, note.lane) + 4, 0, 0);
+      }
+    }
+    // an interval's ends: an end that runs on goes to the line's arrow head, which the shading's own head then covers
+    for (const record of intervalRecordList) {
+      const {axis, interval, hasFrom, hasTo} = record;
+      record.leftEnd = hasFrom ? axis.x(Math.max(interval.from, axis.from)) : axis.lineStart + size.headLength * 0.8;
+      record.rightEnd = hasTo ? axis.x(Math.min(interval.to, axis.to)) : axis.lineEnd - size.headLength * 0.8;
+    }
+
+    // 11. The caption: under the lines, **words** in the accent colour.
+    let caption = null;
+    if (hasCaption) {
+      caption = document.createElement("div");
+      caption.className = "nl-caption";
+      caption.style.fontSize = `${size.captionFont}px`;
+      for (const [index, piece] of data.caption.split("**").entries()) {
+        const span = document.createElement(index % 2 === 1 ? "strong" : "span");
+        span.textContent = piece;
+        if (index % 2 === 1) {
+          span.style.fontSize = `${size.captionStrongFont}px`;
+        }
+        caption.appendChild(span);
+      }
+      // as wide as the content area, so a tall frame's fit does not read it as wider than the picture
+      caption.style.left = `${area.left}px`;
+      caption.style.width = `${area.right - area.left}px`;
+      caption.style.padding = "0";
+      caption.style.top = `${captionTop}px`;
+      stage.appendChild(caption);
+      kit.registerText("caption", caption);
+      gsap.set(caption, {opacity: 0});
+    }
+
+    // 12. What the events share: a dot per number, lit numbers, and the tweens that bring things in.
+    const dotMap = new Map();              // axis id and number -> {el, isShown}
+    const emphasisList = [];               // lit numbers: {tick, colour}, put back by `clear`
+    const makeDot = (axis, value, colour, isOpen, group = markGroup) => {
+      const key = `${keyOf(axis.id, value)}:${isOpen ? "open" : "closed"}`;
+      if (!dotMap.has(key)) {
+        const dot = makeShape(group, "circle", {cx: axis.x(value), cy: axis.y, r: 0,
+                                                    fill: isOpen ? backgroundColour : colour, stroke: isOpen ? colour : backgroundColour,
+                                                    "stroke-width": isOpen ? size.lineWidth * 0.8 : size.lineWidth * 0.45});
+        dotMap.set(key, {el: dot, isShown: false, axis, value});
+      }
+      return dotMap.get(key);
+    };
+    const popDot = (entry, start, ownerId) => {
+      noteElement(ownerId, entry.el);
+      if (entry.isShown) {
+        return;
+      }
+      entry.isShown = true;
+      const radius = size.dot;
+      masterTimeline.fromTo(entry.el, {attr: {r: 0, cy: entry.axis.y - radius * 2.2}, opacity: 0},
+                            {attr: {r: radius, cy: entry.axis.y}, opacity: 1, duration: 0.5, ease: "back.out(2)"},
+                            start);
+    };
+    const reveal = (elementList, start, duration, from = {}, stagger = 0) => {
+      masterTimeline.fromTo(elementList, {opacity: 0, ...from}, {opacity: 1, x: 0, y: 0, duration, stagger, ease: "power2.out",
+                                                                  immediateRender: false}, start);
+    };
+    const lightTick = (axis, value, colour, start, ownerId) => {
+      const tick = findLabelledTick(axis, value);
+      if (!tick) {
+        return;
+      }
+      emphasisList.push({tick, colour});          // a lit number is put back by `clear`, never faded out with what lit it
+      masterTimeline.fromTo(tick.labelEl, {color: textColour, scale: 1}, {color: colour, scale: LIT_NUMBER_SCALE, duration: 0.35,
+                                                                          ease: "power2.out", immediateRender: false}, start);
+    };
+    const drawPath = (pathEl, start, duration) => {
+      pathEl.setAttribute("pathLength", "1");
+      gsap.set(pathEl, {strokeDasharray: 1, strokeDashoffset: 1});
+      masterTimeline.to(pathEl, {opacity: 1, duration: 0.05}, start);
+      masterTimeline.fromTo(pathEl, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration, ease: "power1.inOut",
+                                                            immediateRender: false}, start);
+    };
+    const markedPointMap = new Map();      // point id -> true once its mark ran
+    const dimmedList = [];                 // the numbers a zoom dimmed, brought back by `clear`
+
+    const markPoint = (pointId, start, event) => {
+      const record = pointRecordById.get(pointId);
+      if (!record) {
+        throw new Error(`event names point ${pointId}, which the number line does not have`);
+      }
+      const {point, axis, colour, arcSideSet} = record;
+      if (markedPointMap.has(pointId)) {
+        return;
+      }
+      markedPointMap.set(pointId, true);
+      popDot(makeDot(axis, point.at, colour, Boolean(point.open)), start, pointId);
+      const isLabelled = Boolean(findLabelledTick(axis, point.at));
+      // its number is not written on the line (a crowded or tall line skips some), so the name carries it: "a = -3"
+      const nameEl = point.label && isLabelled ? record.nameEl : (point.label || !isLabelled ? record.nameNumberEl : null);
+      for (const element of [record.nameEl, record.nameNumberEl]) {
+        if (element && element !== nameEl) {
+          element.remove();
+        }
+      }
+      if (nameEl) {
+        kit.registerText(`point:${pointId}`, nameEl);
+        const dotU = axis.x(point.at);
+        const ringRoom = comparedPointSet.has(pointId) ? size.dot * (RING_GROWTH - 1) + 8 : 0;   // a compared point's ring is wider than its dot
+        if (arcSideSet.size === 0) {
+          placeText(nameEl, dotU, axis.y - size.dot - 14 - ringRoom, -50, -100);          // centred above the dot
+        } else if (arcSideSet.size === 1) {
+          // an arc leaves or lands here: the name stands beside the dot, on the side the arc does not go to
+          const side = arcSideSet.has(1) ? -1 : 1;
+          placeText(nameEl, dotU + side * (size.dot + POINT_SIDE_GAP_PX), axis.y - size.dot - 8, side === 1 ? 0 : -100, -100);
+        } else {
+          placeText(nameEl, dotU, axis.y - size.dot - size.headLength - 24, -50, -100);   // arcs on both sides: above the heads
+        }
+        noteElement(pointId, nameEl);
+        reveal([nameEl], start + 0.3, 0.4, {y: 14});
+      }
+      lightTick(axis, point.at, colour, start + 0.3, pointId);
+    };
+
+    const arcPath = (axis, record) => {
+      const startX = axis.x(record.from);
+      const endX = axis.x(record.to);
+      const baseY = axis.y - size.dot;
+      const radiusX = Math.abs(endX - startX) / 2;
+      const sweep = endX > startX ? 1 : 0;
+      return `M ${startX} ${baseY} A ${radiusX} ${record.height} 0 0 ${sweep} ${endX} ${baseY}`;
+    };
+
+    const shadeInterval = (record, start, event) => {
+      const {interval, axis, hasFrom, hasTo, closed, colour} = record;
+      const id = interval.id;
+      const barY = axis.y;
+      const width = Math.max(record.rightEnd - record.leftEnd, 0);
+      const duration = fit(0.9, event);
+      // the soft band covers the line and its ticks, not the numbers under them
+      const bandTop = barY - size.band * 0.6;
+      const band = makeShape(bandGroup, "rect", {x: record.leftEnd, y: bandTop, width: 0, height: barY + size.tickMajor / 2 + 6 - bandTop,
+                                                  rx: 10, fill: colour});
+      const bar = makeShape(topGroup, "rect", {x: record.leftEnd, y: barY - size.bar / 2, width: 0, height: size.bar,
+                                                rx: size.bar / 2, fill: colour});
+      noteElement(id, band);
+      noteElement(id, bar);
+      masterTimeline.fromTo(band, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: bandOpacity, duration,
+                                                                  ease: "power2.inOut", immediateRender: false}, start);
+      masterTimeline.fromTo(bar, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: 1, duration, ease: "power2.inOut",
+                                                                 immediateRender: false}, start);
+      const endList = [];
+      if (hasFrom) {
+        endList.push({value: interval.from, isOpen: !closed[0], at: 0});
+      }
+      if (hasTo) {
+        endList.push({value: interval.to, isOpen: !closed[1], at: duration});
+      }
+      for (const end of endList) {
+        const ring = makeDot(axis, end.value, colour, end.isOpen, topGroup);   // over the shading's bar, not under it
+        popDot(ring, start + Math.max(end.at - 0.2, 0), id);
+        lightTick(axis, end.value, colour, start + end.at, id);
+      }
+      if (!hasFrom || !hasTo) {
+        // an end that runs on: an arrow head at the line's end, over the line's own
+        const head = hasFrom ? makeHead(topGroup, axis.lineEnd, axis.y, 1, 0, colour)
+                             : makeHead(topGroup, axis.lineStart, axis.y, -1, 0, colour);
+        noteElement(id, head);
+        masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, start + duration);
+      }
+      reveal([record.noteEl], start + duration, 0.45, {y: 14});
+      noteElement(id, record.noteEl);
+    };
+
+    const splitState = new Map();          // split id -> {partCount, cellList, taken}
+    const buildSplit = (split, start, event) => {
+      const axis = findAxis(split.on, `split ${split.id}`);
+      const parts = split.parts;
+      if (!Number.isInteger(parts) || parts < 2 || parts > MAX_SPLIT_PARTS) {
+        throw new Error(`split ${split.id} has ${parts} parts; give a whole number from 2 to ${MAX_SPLIT_PARTS}`);
+      }
+      if (split.from < axis.from - FLOAT_EPSILON || split.to > axis.to + FLOAT_EPSILON || !(split.from < split.to)) {
+        throw new Error(`split ${split.id} runs from ${split.from} to ${split.to}, outside the range ${axis.from} to ${axis.to}`);
+      }
+      const colour = pickColour(split.style,"secondary");
+      const left = axis.x(split.from);
+      const right = axis.x(split.to);
+      const partWidth = (right - left) / parts;
+      const stripHeight = size.strip * heightShrink;
+      const stripBottom = axis.y - size.stripGap * heightShrink;
+      const stripTop = stripBottom - stripHeight;
+      const outline = makeShape(markGroup, "rect", {x: left, y: stripTop, width: right - left, height: stripHeight, rx: 10,
+                                                     fill: colour, "fill-opacity": 0.12, stroke: colour,
+                                                     "stroke-width": size.lineWidth * 0.8});
+      noteElement(split.id, outline);
+      const duration = fit(0.7, event);
+      masterTimeline.to(outline, {opacity: 1, duration: 0.4}, start);
+      const dividerList = [];
+      const cellList = [];
+      for (let part = 1; part < parts; part += 1) {
+        const x = left + part * partWidth;
+        const divider = makeLine(markGroup, x, stripTop, x, stripBottom, colour, size.lineWidth * 0.8);
+        const tickLine = makeLine(markGroup, x, axis.y - size.tickMajor / 2, x, axis.y + size.tickMajor / 2, colour,
+                                  size.lineWidth * 0.9, {"stroke-linecap": "butt"});
+        noteElement(split.id, divider);
+        noteElement(split.id, tickLine);
+        dividerList.push(divider, tickLine);
+        const value = split.from + part * (split.to - split.from) / parts;
+        const ownTick = findLabelledTick(axis, value);
+        if (!ownTick) {
+          const labelEl = makeText(`part:${split.id}:${part}`, buildFraction(part, parts), size.tickFont * 0.95, colour);
+          placeText(labelEl, x, axis.y + size.tickMajor / 2 + size.labelDrop, -50, 0);
+          noteElement(split.id, labelEl);
+          reveal([labelEl], start + 0.4 + part * 0.04, 0.4, {y: 10});
+        }
+      }
+      for (let part = 0; part < parts; part += 1) {
+        const cell = makeShape(markGroup, "rect", {x: left + part * partWidth, y: stripTop, width: partWidth, height: stripHeight,
+                                                    rx: 10, fill: colour});
+        noteElement(split.id, cell);
+        cellList.push(cell);
+      }
+      masterTimeline.fromTo(dividerList, {opacity: 0}, {opacity: 1, duration: 0.35, stagger: Math.min(0.06, duration / dividerList.length),
+                                                        immediateRender: false}, start + 0.25);
+      splitState.set(split.id, {parts, cellList, colour, left, partWidth, stripTop, stripBottom, axis, split, taken: 0});
+    };
+    const takeParts = (splitId, count, start, event) => {
+      const state = splitState.get(splitId);
+      if (!state) {
+        throw new Error(`take names split ${splitId}, which no earlier split event drew`);
+      }
+      if (!Number.isInteger(count) || count < 0 || count > state.parts) {
+        throw new Error(`take asks for ${count} of the ${state.parts} parts of ${splitId}`);
+      }
+      const duration = fit(0.8, event);
+      const cellList = state.cellList;
+      masterTimeline.to(cellList.slice(0, count), {opacity: TAKEN_OPACITY, duration: 0.3,
+                                                    stagger: kit.readEventStep(event, Math.min(0.15, duration / Math.max(count, 1)))}, start);
+      const takenWidth = count * state.partWidth;
+      const landing = state.split.from + count * (state.split.to - state.split.from) / state.parts;
+      const reachX = state.axis.x(landing);
+      const fractionEl = makeText(`take:${splitId}`, count === state.parts ? makeWords("1") : buildFraction(count, state.parts),
+                                  size.noteFont * 1.15, state.colour);
+      placeText(fractionEl, state.left + takenWidth / 2, state.stripTop - 14, -50, -100);
+      noteElement(splitId, fractionEl);
+      reveal([fractionEl], start + duration * 0.7, 0.45, {y: 14});
+      if (count > 0) {
+        popDot(makeDot(state.axis, landing, state.colour, false), start + duration * 0.8, splitId);
+        lightTick(state.axis, landing, state.colour, start + duration * 0.8, splitId);
+      }
+      state.taken = count;
+      return reachX;
+    };
+
+    const compareTwo = (record, start, event) => {
+      const {axis, first, second} = record;
+      const duration = fit(0.8, event);
+      markPoint(first.id, start, event);
+      markPoint(second.id, start + 0.15, event);
+      const bigger = first.at >= second.at ? first : second;
+      const smaller = bigger === first ? second : first;
+      const accent = pickColour(null, "accent");
+      const ring = makeShape(topGroup, "circle", {cx: axis.x(bigger.at), cy: axis.y, r: size.dot, fill: "none", stroke: accent,
+                                                  "stroke-width": size.lineWidth * 0.9});
+      noteElement(bigger.id, ring);
+      masterTimeline.fromTo(ring, {attr: {r: size.dot}, opacity: 0}, {attr: {r: size.dot * RING_GROWTH}, opacity: 1, duration: 0.5,
+                                                                    ease: "power2.out", immediateRender: false}, start + 0.5);
+      if (Math.abs(first.at - second.at) > FLOAT_EPSILON) {
+        const arrowY = arrowRowY(axis, record.lane);
+        const fromX = axis.x(smaller.at);
+        const toX = axis.x(bigger.at);
+        const direction = toX > fromX ? 1 : -1;
+        const arrow = makeLine(topGroup, fromX, arrowY, toX - direction * size.headLength * 0.7, arrowY, accent, size.lineWidth * 0.9);
+        const head = makeHead(topGroup, toX, arrowY, direction, 0, accent);
+        noteElement(first.id, arrow);
+        noteElement(first.id, head);
+        masterTimeline.fromTo(arrow, {attr: {x2: fromX}, opacity: 0}, {attr: {x2: toX - direction * size.headLength * 0.7},
+                                                                      opacity: 1, duration: duration * 0.7, ease: "power1.inOut",
+                                                                      immediateRender: false}, start + 0.3);
+        masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, start + 0.3 + duration * 0.7);
+      }
+      reveal([record.noteEl], start + 0.3 + duration * 0.35, 0.45, {y: 14});
+      noteElement(first.id, record.noteEl);
+    };
+
+    const zoomInto = (zoom, start, event) => {
+      const axis = axisMap.get(zoom.id);
+      const parent = axisMap.get(axis.parentId);
+      const duration = fit(1.1, event);
+      const accent = pickColour(null, "accent");
+      // the part of the line above that the new line shows, lit and the rest of its numbers dimmed
+      const fromX = parent.x(zoom.from);
+      const toX = parent.x(zoom.to);
+      const litBar = makeShape(topGroup, "rect", {x: fromX, y: parent.y - size.bar / 2, width: 0, height: size.bar, rx: size.bar / 2,
+                                                   fill: accent});
+      noteElement(zoom.id, litBar);
+      masterTimeline.fromTo(litBar, {attr: {width: 0}, opacity: 0}, {attr: {width: toX - fromX}, opacity: 1, duration: 0.5,
+                                                                    ease: "power2.out", immediateRender: false}, start);
+      const outside = parent.tickList.filter((tick) => tick.value < zoom.from - FLOAT_EPSILON || tick.value > zoom.to + FLOAT_EPSILON);
+      const dimList = outside.flatMap((tick) => [tick.tickEl, tick.labelEl].filter(Boolean));
+      masterTimeline.to(dimList, {opacity: DIM_OPACITY, duration: 0.5}, start + 0.3);
+      // two dotted lines open from the lit part to the ends of the new line
+      const funnelTop = parent.bottomY - size.dot;
+      const funnelBottom = axis.y - size.tickMajor / 2 - 8;
+      const funnelList = [[fromX, axis.tickStart], [toX, axis.tickEnd]].map(([topX, bottomX]) => {
+        const line = makeLine(lineGroup, topX, funnelTop, bottomX, funnelBottom, accent, size.lineWidth * 0.7,
+                              {"stroke-dasharray": "2 14", "stroke-linecap": "round"});
+        noteElement(zoom.id, line);
+        return line;
+      });
+      for (const [index, line] of funnelList.entries()) {
+        masterTimeline.fromTo(line, {attr: {x2: index === 0 ? fromX : toX, y2: funnelTop}, opacity: 0},
+                              {attr: {x2: index === 0 ? axis.tickStart : axis.tickEnd, y2: funnelBottom}, opacity: 1,
+                               duration: duration * 0.6, ease: "power1.inOut", immediateRender: false}, start + 0.4);
+      }
+      dimmedList.push(...dimList);
+      showAxis(axis, start + 0.4 + duration * 0.45, duration * 0.8);
+    };
+
+    const showAxis = (axis, start, duration) => {
+      const centreX = (axis.lineStart + axis.lineEnd) / 2;
+      masterTimeline.fromTo(axis.lineEl, {attr: {x1: centreX, x2: centreX}, opacity: 0},
+                            {attr: {x1: axis.lineStart + size.headLength / 2, x2: axis.lineEnd - size.headLength / 2},
+                             opacity: 1, duration: duration * 0.55, ease: "power2.inOut", immediateRender: false}, start);
+      if (axis.headElList.length) {
+        masterTimeline.to(axis.headElList, {opacity: 1, duration: HEAD_FADE_SECONDS}, start + duration * 0.45);
+      }
+      const orderList = [...axis.tickList].sort((first, second) => Math.abs(first.x - centreX) - Math.abs(second.x - centreX));
+      const stagger = kit.readEventStep(timeline.events.find((event) => event.action === "show") || {}, Math.min(0.05, duration * 0.5 / orderList.length));
+      masterTimeline.to(orderList.map((tick) => tick.tickEl), {opacity: 1, duration: 0.3, stagger}, start + duration * 0.2);
+      const labelList = orderList.filter((tick) => tick.labelEl);
+      if (labelList.length) {
+        masterTimeline.fromTo(labelList.map((tick) => tick.labelEl), {opacity: 0, y: 12},
+                              {opacity: 1, y: 0, duration: 0.35, stagger, immediateRender: false}, start + duration * 0.3);
+      }
+    };
+
+    // 13. The events, in the order they are written.
+    const clearItems = (idList, start) => {
+      const targetList = idList.length ? idList : [...itemElementMap.keys()];
+      for (const id of targetList) {
+        const elementList = itemElementMap.get(id);
+        if (!elementList) {
+          throw new Error(`clear names ${id}, which nothing drew`);
+        }
+        masterTimeline.to(elementList, {opacity: 0, duration: 0.4}, start);
+      }
+      for (const entry of emphasisList.splice(0)) {
+        if (entry.tick.labelEl) {
+          masterTimeline.to(entry.tick.labelEl, {color: textColour, scale: 1, opacity: 1, duration: 0.4}, start);
+        }
+      }
+      if (dimmedList.length) {
+        masterTimeline.to(dimmedList.splice(0), {opacity: 1, duration: 0.4}, start);
+      }
+    };
+    const jumpById = new Map(jumpRecordList.map((record) => [record.jump.id, record]));
+    const intervalById = new Map(intervalRecordList.map((record) => [record.interval.id, record]));
+    const splitById = new Map(splitList.map((split) => [split.id, split]));
+    const zoomById = new Map(zoomList.map((zoom) => [zoom.id, zoom]));
+    const findOrThrow = (map, id, kind) => {
+      const found = map.get(id);
+      if (!found) {
+        throw new Error(`event names ${kind} ${id}, which the number line does not have`);
+      }
+      return found;
+    };
+    const shownAxisSet = new Set();
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targetList = event.targets || [];
+      if (event.action === "show") {
+        for (const axisId of targetList.length ? targetList : ["main"]) {
+          const axis = findAxis(axisId, "show");
+          shownAxisSet.add(axis.id);
+          showAxis(axis, start, fit(1.5, event));
+        }
+      } else if (event.action === "mark") {
+        targetList.forEach((pointId, index) => markPoint(pointId, start + index * kit.readEventStep(event, 0.25), event));
+      } else if (event.action === "jump") {
+        const stepSeconds = kit.readEventStep(event, beatSpan(event) / Math.max(targetList.length, 1));
+        targetList.forEach((jumpId, index) => {
+          const record = findOrThrow(jumpById, jumpId, "jump");
+          const {axis, colour} = record;
+          const begin = start + index * stepSeconds;
+          const duration = fit(0.9, event, 0.8 / Math.max(targetList.length, 1));
+          popDot(makeDot(axis, record.from, colour, false), begin, jumpId);
+          const path = makeShape(markGroup, "path", {d: arcPath(axis, record), fill: "none", stroke: colour,
+                                                      "stroke-width": size.lineWidth * 0.9, "stroke-linecap": "round"});
+          noteElement(jumpId, path);
+          drawPath(path, begin + 0.2, duration);
+          const endX = axis.x(record.to);
+          const head = makeShape(topGroup, "polygon", {points: `${endX},${axis.y - size.dot - 1} ${endX - size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85} ${endX + size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85}`,
+                                                       fill: colour});
+          noteElement(jumpId, head);
+          masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, begin + 0.2 + duration * 0.85);
+          placeText(record.labelEl, record.labelU, axis.y + record.labelV, -50, -100);
+          noteElement(jumpId, record.labelEl);
+          reveal([record.labelEl], begin + 0.2 + duration * 0.45, 0.4, {y: 12});
+          popDot(makeDot(axis, record.to, colour, false), begin + 0.2 + duration * 0.8, jumpId);
+          lightTick(axis, record.to, colour, begin + 0.2 + duration * 0.85, jumpId);
+        });
+      } else if (event.action === "shade") {
+        targetList.forEach((intervalId, index) => shadeInterval(findOrThrow(intervalById, intervalId, "interval"),
+                                                                start + index * kit.readEventStep(event, 0.3), event));
+      } else if (event.action === "split") {
+        buildSplit(findOrThrow(splitById, targetList[0], "split"), start, event);
+      } else if (event.action === "take") {
+        takeParts(targetList[0], targetList[1], start, event);
+      } else if (event.action === "compare") {
+        compareTwo(compareRecordList.find((record) => record.event === event), start, event);
+      } else if (event.action === "zoom") {
+        zoomInto(findOrThrow(zoomById, targetList[0], "zoom"), start, event);
+      } else if (event.action === "clear") {
+        clearItems(targetList, start);
+      } else if (event.action === "caption") {
+        if (!caption) {
+          throw new Error("a caption event needs data.caption");
+        }
+        masterTimeline.fromTo(caption, {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5), immediateRender: false}, start);
+      } else {
+        throw new Error(`the number line has no action ${event.action}; it knows show, mark, jump, shade, split, take, `
+                        + "compare, zoom, clear and caption");
+      }
+    }
+  });
+</script>
+</body>
+</html>

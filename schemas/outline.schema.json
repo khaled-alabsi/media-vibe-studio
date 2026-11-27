@@ -1,0 +1,283 @@
+{
+  "$defs": {
+    "AgendaPlan": {
+      "description": "Where the video goes, shown as a route after the intro and again, briefly, at the start of each later stop.",
+      "properties": {
+        "stops": {
+          "description": "3 to 5 stops (one per body scene when there are only one or two) that cover every body scene once, in order",
+          "items": {
+            "$ref": "#/$defs/AgendaStop"
+          },
+          "title": "Stops",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stops"
+      ],
+      "title": "AgendaPlan",
+      "type": "object"
+    },
+    "AgendaStop": {
+      "description": "One stop of the video's route: a few words, and the scenes that make it.",
+      "properties": {
+        "label": {
+          "description": "the stop's name in a few words, at most 24 characters",
+          "title": "Label",
+          "type": "string"
+        },
+        "scenes": {
+          "description": "the ids of the scenes this stop covers, in order",
+          "items": {
+            "type": "string"
+          },
+          "title": "Scenes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "scenes"
+      ],
+      "title": "AgendaStop",
+      "type": "object"
+    },
+    "IntroductionPlan": {
+      "description": "How the video opens, planned before any scene: what makes the viewer want to watch, and what they will get.",
+      "properties": {
+        "question": {
+          "description": "a question to the viewer about something from their life, ending in ?",
+          "title": "Question",
+          "type": "string"
+        },
+        "situation": {
+          "description": "the everyday situation where the viewer meets it, one sentence",
+          "title": "Situation",
+          "type": "string"
+        },
+        "topic": {
+          "description": "the field and the thing by their real names, with the terms the video will use",
+          "title": "Topic",
+          "type": "string"
+        },
+        "promise": {
+          "description": "what this video will follow and show, one compact sentence",
+          "title": "Promise",
+          "type": "string"
+        },
+        "opening_image": {
+          "default": "",
+          "description": "the picture the video opens on, one sentence an image model can draw: what the topic looks like in life, with no text or letters in it",
+          "title": "Opening Image",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "situation",
+        "topic",
+        "promise"
+      ],
+      "title": "IntroductionPlan",
+      "type": "object"
+    },
+    "OutlineScene": {
+      "description": "One scene of the outline.",
+      "properties": {
+        "id": {
+          "description": "s01-intro style: `s`, two digits in order, a dash, a few kebab-case words",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "the scene's heading as the viewer reads it, at most 48 characters",
+          "title": "Title",
+          "type": "string"
+        },
+        "role": {
+          "description": "intro first, agenda (if any) right after it, summary last, body between",
+          "enum": [
+            "intro",
+            "agenda",
+            "body",
+            "summary"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "goal": {
+          "description": "what the viewer understands after this scene, one sentence",
+          "title": "Goal",
+          "type": "string"
+        },
+        "visual_kind": {
+          "description": "the template that shows it best",
+          "enum": [
+            "title",
+            "bullets",
+            "diagram",
+            "sequence",
+            "log",
+            "equation",
+            "plot",
+            "picture",
+            "number",
+            "compare",
+            "table",
+            "code",
+            "headline",
+            "bars",
+            "timeline",
+            "custom",
+            "agenda",
+            "app_screen",
+            "atom",
+            "bits",
+            "chalkboard",
+            "chapter",
+            "clock",
+            "conveyor",
+            "cycle",
+            "data_structure",
+            "dialogue",
+            "flowchart",
+            "function_plot",
+            "funnel",
+            "gantt",
+            "gauge",
+            "geometry",
+            "git_history",
+            "globe",
+            "graph_walk",
+            "hash_table",
+            "heat_map",
+            "hosts",
+            "isometric",
+            "kinetic_text",
+            "layer_stack",
+            "linked_list",
+            "map",
+            "matrix",
+            "memory",
+            "mind_map",
+            "motion",
+            "number_line",
+            "physics",
+            "pie",
+            "racing_bars",
+            "request_response",
+            "sankey",
+            "scatter",
+            "scene_3d",
+            "state_machine",
+            "terminal",
+            "text_card",
+            "transform_plane",
+            "tree",
+            "unit_chart",
+            "venn"
+          ],
+          "title": "Visual Kind",
+          "type": "string"
+        },
+        "target_seconds": {
+          "description": "how long the scene should speak, in seconds",
+          "title": "Target Seconds",
+          "type": "number"
+        },
+        "key_terms": {
+          "description": "terms this scene introduces",
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Terms",
+          "type": "array"
+        },
+        "source_refs": {
+          "description": "for a document input: the paragraph ids (p001...) this scene uses",
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "role",
+        "goal",
+        "visual_kind",
+        "target_seconds"
+      ],
+      "title": "OutlineScene",
+      "type": "object"
+    }
+  },
+  "description": "The planner's whole answer.",
+  "properties": {
+    "title": {
+      "description": "the video's title",
+      "title": "Title",
+      "type": "string"
+    },
+    "audience": {
+      "description": "who the video is for, in a few words",
+      "title": "Audience",
+      "type": "string"
+    },
+    "presenter": {
+      "default": "",
+      "description": "the name of the presenter's face from the request's presenter list (the face also decides the voice the narration is spoken in), the face the request names, or \"\" when the video has none",
+      "title": "Presenter",
+      "type": "string"
+    },
+    "learning_goals": {
+      "description": "two to four things the viewer can do or explain afterwards",
+      "items": {
+        "type": "string"
+      },
+      "title": "Learning Goals",
+      "type": "array"
+    },
+    "introduction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntroductionPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "how the intro scene opens the video; required when the outline has an intro scene"
+    },
+    "agenda": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgendaPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "the video's stops, shown by the agenda scene; required when the outline has an agenda scene"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/OutlineScene"
+      },
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "title",
+    "audience",
+    "learning_goals",
+    "scenes"
+  ],
+  "title": "OutlineRecord",
+  "type": "object"
+}

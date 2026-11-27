@@ -1,0 +1,248 @@
+{
+  "$defs": {
+    "CastMember": {
+      "description": "One thing the video draws, with the one name, colour and shape it keeps in every scene.",
+      "properties": {
+        "id": {
+          "description": "letters, digits and `_`, starting with a letter; every scene uses it as the part's id",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "the name shown on screen, the narration's word for it, at most 28 characters",
+          "title": "Label",
+          "type": "string"
+        },
+        "style": {
+          "description": "its colour, the same in every scene",
+          "enum": [
+            "primary",
+            "secondary",
+            "success",
+            "warning",
+            "muted"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "shape": {
+          "description": "its shape in a diagram: box, round, cylinder (storage), circle, diamond",
+          "enum": [
+            "box",
+            "round",
+            "cylinder",
+            "circle",
+            "diamond"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "stands_for": {
+          "description": "what it is, in a few words",
+          "title": "Stands For",
+          "type": "string"
+        },
+        "icon": {
+          "default": "",
+          "description": "always \"\": the video draws no icons",
+          "title": "Icon",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "style",
+        "shape",
+        "stands_for"
+      ],
+      "title": "CastMember",
+      "type": "object"
+    },
+    "SceneDirection": {
+      "properties": {
+        "id": {
+          "description": "the scene id from the outline, unchanged",
+          "title": "Id",
+          "type": "string"
+        },
+        "template": {
+          "description": "the template that draws this scene",
+          "enum": [
+            "title",
+            "bullets",
+            "diagram",
+            "sequence",
+            "log",
+            "equation",
+            "plot",
+            "picture",
+            "number",
+            "compare",
+            "table",
+            "code",
+            "headline",
+            "bars",
+            "timeline",
+            "custom",
+            "agenda",
+            "app_screen",
+            "atom",
+            "bits",
+            "chalkboard",
+            "chapter",
+            "clock",
+            "conveyor",
+            "cycle",
+            "data_structure",
+            "dialogue",
+            "flowchart",
+            "function_plot",
+            "funnel",
+            "gantt",
+            "gauge",
+            "geometry",
+            "git_history",
+            "globe",
+            "graph_walk",
+            "hash_table",
+            "heat_map",
+            "hosts",
+            "isometric",
+            "kinetic_text",
+            "layer_stack",
+            "linked_list",
+            "map",
+            "matrix",
+            "memory",
+            "mind_map",
+            "motion",
+            "number_line",
+            "physics",
+            "pie",
+            "racing_bars",
+            "request_response",
+            "sankey",
+            "scatter",
+            "scene_3d",
+            "state_machine",
+            "terminal",
+            "text_card",
+            "transform_plane",
+            "tree",
+            "unit_chart",
+            "venn"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "title": "Shots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "template",
+        "shots"
+      ],
+      "title": "SceneDirection",
+      "type": "object"
+    },
+    "Shot": {
+      "description": "What the viewer sees at the end of one beat, and what happens during it.",
+      "properties": {
+        "beat": {
+          "description": "the beat number, from 1, as numbered in the request",
+          "title": "Beat",
+          "type": "integer"
+        },
+        "on_screen": {
+          "description": "cast ids visible when the beat ends; empty for title, bullets, equation and plot scenes",
+          "items": {
+            "type": "string"
+          },
+          "title": "On Screen",
+          "type": "array"
+        },
+        "action": {
+          "description": "what changes during the beat, at most 15 words",
+          "title": "Action",
+          "type": "string"
+        },
+        "layout": {
+          "default": "small",
+          "description": "always `small`: the face stays in its round window (the owner allows no big face); any other value is drawn as `small`",
+          "enum": [
+            "small",
+            "full",
+            "swipe-left",
+            "swipe-right",
+            "swipe-up",
+            "swipe-down",
+            "split",
+            "half"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "partner": {
+          "default": "",
+          "description": "for `split` only: the other face on the screen, `narrator` or a character's id; \"\" for every other layout",
+          "title": "Partner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "beat",
+        "action"
+      ],
+      "title": "Shot",
+      "type": "object"
+    }
+  },
+  "description": "The director's whole answer: the video's look, the cast, then one entry per outline scene, in outline order.",
+  "properties": {
+    "style": {
+      "default": "dark",
+      "description": "the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream paper, marker lines), `chalkboard` (green slate, chalk lines) or `blueprint` (deep blue grid paper, white lines)",
+      "enum": [
+        "dark",
+        "whiteboard",
+        "chalkboard",
+        "blueprint"
+      ],
+      "title": "Style",
+      "type": "string"
+    },
+    "music": {
+      "default": "",
+      "description": "the id of the one music track laid under the narration, from the music list in the instruction, or \"\" for none",
+      "title": "Music",
+      "type": "string"
+    },
+    "cast": {
+      "items": {
+        "$ref": "#/$defs/CastMember"
+      },
+      "title": "Cast",
+      "type": "array"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/SceneDirection"
+      },
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cast",
+    "scenes"
+  ],
+  "title": "DirectionRecord",
+  "type": "object"
+}

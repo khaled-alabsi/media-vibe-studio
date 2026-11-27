@@ -1,0 +1,65 @@
+# <!-- sync: seed/cases.test_settings_files v2 -->
+"""The settings files: `playbook.default.json`, shared through git, read first; `playbook.local.json`, this machine's,
+read on top of it, key by key. A machine without its local file runs on the default settings, not on the code's bare
+ones."""
+
+import json
+import tempfile
+from pathlib import Path
+
+from support import harness
+
+import config
+
+
+def test_the_local_file_is_read_on_top_of_the_default_file():
+    folder = Path(tempfile.mkdtemp())
+    default, local = folder / "playbook.default.json", folder / "playbook.local.json"
+    default.write_text(json.dumps({"_comment": ["notes"], "budgets": {"maxAttempts": 4, "recursionLimit": 60},
+                                   "ollamaBaseUrl": "http://localhost:11434"}), encoding="utf-8")
+    harness.check("with no local file the default file's values apply, its notes dropped",
+                  config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 4, "recursionLimit": 60},
+                                                                 "ollamaBaseUrl": "http://localhost:11434"})
+    local.write_text(json.dumps({"budgets": {"maxAttempts": 2}}), encoding="utf-8")
+    harness.check("a local value replaces the default's, and the default's other values stay",
+                  config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 2, "recursionLimit": 60},
+                                                                 "ollamaBaseUrl": "http://localhost:11434"})
+    harness.check("with neither file the code's own defaults apply",
+                  config.read_settings_files(folder / "none.json", folder / "none-local.json") == {})
+    default.write_text("{ not json", encoding="utf-8")
+    harness.check("a malformed default file adds nothing and the local file still applies",
+                  config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 2}})
+
+
+def test_the_shipped_default_file_is_a_settings_object_the_settings_accept():
+    shipped = json.loads(config.DEFAULT_CONFIG_FILE.read_text(encoding="utf-8"))
+    harness.check("the default file is there and is a settings object", isinstance(shipped, dict), str(shipped)[:200])
+    accepted = config.Settings(**config.read_settings_files(config.DEFAULT_CONFIG_FILE,
+                                                            config.DEFAULT_CONFIG_FILE.parent / "no-such-local.json"))
+    harness.check("every key it holds is a setting", accepted is not None)
+
+
+def test_a_named_profile_is_read_on_top_of_both_files_and_a_missing_one_is_refused_by_name():
+    folder = Path(tempfile.mkdtemp())
+    default, local, profile = (folder / "playbook.default.json", folder / "playbook.local.json",
+                               folder / "playbook.strict.json")
+    default.write_text(json.dumps({"budgets": {"maxAttempts": 4, "recursionLimit": 60}}), encoding="utf-8")
+    local.write_text(json.dumps({"budgets": {"maxAttempts": 3}}), encoding="utf-8")
+    profile.write_text(json.dumps({"_comment": "zero repair", "budgets": {"_why": "watched runs", "maxAttempts": 1}}),
+                       encoding="utf-8")
+    harness.check("the profile wins over this machine's file, the default's other values stay, its notes dropped at "
+                  "every depth",
+                  config.read_settings_files(default, local, profile) == {"budgets": {"maxAttempts": 1,
+                                                                                      "recursionLimit": 60}},
+                  str(config.read_settings_files(default, local, profile)))
+    harness.check("with no profile named the two default settings files alone apply",
+                  config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 3, "recursionLimit": 60}})
+    try:
+        config.load_profile("no-such-profile")
+        refusal = ""
+    except FileNotFoundError as exc:
+        refusal = str(exc)
+    harness.check("a profile with no file is refused, naming the file it looked for",
+                  "playbook.no-such-profile.json" in refusal and config.PROFILE_NAME == "", refusal)
+    harness.check("the default settings and the generator's spec are never listed as profiles",
+                  not {"default", "local", "spec"} & set(config.list_profile_names()), str(config.list_profile_names()))

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>unit_chart</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .unit { position: absolute; left: 0; top: 0; }
+  .unit-caption {
+    position: absolute;
+    left: 0;
+    width: var(--frame-w, 1920px);
+    box-sizing: border-box;
+    padding: 0 99px;                    /* a caption too long for one line wraps inside the content region */
+    text-align: center;
+    font-size: calc(var(--caption-px, 40px) * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+  }
+  .unit-caption strong { color: var(--accent); font-size: calc(var(--caption-strong-px, 52px) * var(--text-scale, 1)); }
+  .unit-legend {                        /* a dot and a name per named group, in a row under the grid */
+    position: absolute;
+    left: 0;
+    width: var(--frame-w, 1920px);
+    box-sizing: border-box;
+    padding: 0 99px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 40px;
+    font-size: calc(var(--legend-px, 32px) * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+  }
+  .unit-legend-entry { display: flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+  .unit-legend-dot { width: 0.7em; height: 0.7em; border-radius: 50%; flex: none; }
+  .unit-block { position: absolute; left: 0; top: 0; width: 0; height: 0; }   /* a thing's tiles, picture and name */
+  .unit-tile {                          /* the places a thing holds, drawn as one box over them */
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--node-fill);
+    border: 5px solid var(--node-stroke);
+  }
+  .unit-item {                          /* a thing in the room: its picture over the places it holds, its name under it */
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .unit-item img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
+  .unit-item-label {                    /* keeps its size when the thing grows */
+    flex: none;
+    max-width: calc(100% + var(--label-spill-px, 0px));   /* a tall room's long name may reach into the gap */
+    margin-top: 6px;
+    text-align: center;
+    font-size: calc(var(--item-label-px, 28px) * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A unit chart: a count made visible as a grid of small dots or squares, some of them coloured ("1 in 10 people");
+  // a person is never drawn as an icon, so a count of people is dots too.
+  // data: {total: 100, columns?: 20, icon: "dot" | "square", caption?: "**1 in 10** people",
+  //        groups: [{id, count, style, label}]}   groups fill the grid from the first figure on, in order
+  //        look: show_legend (a dot and the label per named group under the grid, appearing as the group is filled),
+  //        show_counts (the count in the legend), icon_size (the largest figure in pixels), gap (between figures, as a
+  //        share of one), empty_style (the colour of the figures no group has), fill_order ("rows" | "columns"),
+  //        text_size, and for a room place_style, place_corners ("round" | "square"), show_place_borders, items[].style,
+  //        things_speed. A group's `style` is a colour name of the look or #rrggbb. Every setting left out draws what
+  //        the page always drew.
+  // events: show      the grid appears figure by figure
+  //         fill      targets: [group id]; the group's figures take its colour, one after another
+  //         highlight targets: [group id]; the other figures fade back
+  //         caption   the caption appears; **words** in it are written large in the accent colour
+  // A room of a few places: `icon: "square"`, a small `total`, and `items: [{id, src, label?, places?}]`, things shown
+  // by their pictures over the places they hold ("room for about four things, and one big worry takes three").
+  //         put       targets: [item id]; its picture comes down into the next free places, `places` of them (1)
+  //         grow      targets: [item id, places]; its box spreads over that many places as one block, the things after
+  //                   it move along, and a thing that no longer fits is shoved out past the room's edge and falls away
+  //         take_out  targets: [item id]; it lifts up out of the room and fades, its places become free, and the things
+  //                   after it move back, so the free places are at the end, where `put` and `grow` fill next
+  // A tall room fills the part of the content area the presenter leaves free that gives the largest places, its caption
+  // above it, names 48 px high, its places taller than wide (1.35 : 1) when the area has the height. Laid out like the
+  // wide room and scaled by the kit, its caption as wide as the frame made the room a band in the top half of the
+  // screen with places of 210 px; with square places a room of four filled 52% of the screen's height.
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const PLACE_MAX_PX = 240;               // a room's place, large enough for the picture it holds,
+  const TALL_PLACE_MAX_PX = 420;          // and in a tall frame, as large as the free area allows up to this,
+  const TALL_PLACE_ASPECT = 1.35;         // each place that much taller than it is wide when the room has the height,
+  const TALL_PUSH_PLACE_ASPECT = 1.12;    // and this much when a thing is shoved out of the room, down under it
+  const TALL_ROOM_HANG_MAX_PX = 40;       // a tall room's caption stands at most this far under the free area's top
+  const GAP_SHARE = 0.28;                 // the gap between two places or figures, as a share of one
+  const TALL_ROOM_CAPTION_GAP_PX = 50;    // a tall room's caption stands this far above its places
+  const TALL_ROOM_LABEL_PX = 48;          // a tall room's names, read on a phone,
+  const TALL_ROOM_CAPTION_PX = 52;        // its caption,
+  const TALL_ROOM_CAPTION_STRONG_PX = 66; // and the caption's large words
+  const TILE_RADIUS_SHARE = 0.18;         // a held place's corners, rounded like the places
+  const TILE_BORDER_SHARE = 0.022;        // a held place's outline, as a share of a place
+  const ITEM_INSET_SHARE = 0.06;          // a thing's picture stands this share of a place inside the places it holds
+  const PUT_DROP_SHARE = 0.6;             // a thing put in comes down from this share of a place above its places
+  const GROW_PULSE_SCALE = 1.18;          // a growing thing's picture swells to this and back as its box spreads
+  const PUSHED_SHOVE_SECONDS = 0.45;      // a thing pushed out is shoved past the room's edge, whole and readable,
+  const PUSHED_FALL_SECONDS = 0.6;        // then falls away, fading out
+  const PUSHED_FALL_SHARE = 0.9;          // this share of a place
+  const PUSHED_TILT_DEGREES = 25;
+  const FRAME_EDGE_PX = 20;               // a shoved thing stays this far inside the frame's side
+  const TAKEN_LIFT_SHARE = 1.2;           // a thing taken out lifts this share of a place, fading out on the way
+  const MAX_FIGURE_PX = 70;
+  const GRID_WIDTH_SHARE = 1500 / 1920;   // the grid takes this share of the frame's width,
+  const GRID_HEIGHT_SHARE = 640 / 1080;   // and this share of its height
+  const SIDE_MARGIN_PX = 99;              // the content region's side margin: a tall frame's grid never goes past it
+  const REGION_TOP_PX = 160;              // the grid's region starts here, 40 px lower when a caption is shown
+  const REGION_BOTTOM_PX = 160;           // and ends this far above the bottom edge,
+  const CAPTION_STRIP_PX = 280;           // or this far when the caption stands under the grid
+  const TALL_MAX_FIGURE_PX = 140;         // a tall frame's figures may be this large
+  const TALL_CAPTION_ROOM_PX = 170;       // a tall frame keeps this much of its content area for the caption
+  const LEGEND_ROOM_PX = 70;              // the legend row under the grid
+  const TALL_LEGEND_ROOM_PX = 100;        // and in a tall frame, whose names are larger
+  const LEGEND_GAP_PX = 24;               // between the caption and the legend under it
+  const TALL_LEGEND_PX = 44;              // a tall legend's words
+  const PUT_SECONDS = 0.6;                // the room's own times, divided by `things_speed`
+  const ARRANGE_SECONDS = 0.7;
+  const TAKE_OUT_SECONDS = 0.8;
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const frame = kit.frame();
+    kit.applyTextScale(data.text_size ?? "normal");
+    const gapShare = data.gap ?? 0.28;                // the gap between two icons, as a share of one
+    const iconSizeLimit = data.icon_size || null;     // a largest figure the teacher named, in pixels
+    const thingsSpeed = data.things_speed ?? 1;
+    const fillByColumns = (data.fill_order ?? "rows") === "columns";
+    const hasSquareCorners = (data.place_corners ?? "round") === "square";
+    const hasPlaceBorders = data.show_place_borders !== false;
+    const hasNamedGroup = data.groups.some((group) => group.label);
+    const hasLegend = data.show_legend !== false && hasNamedGroup;
+    const isTall = frame.width / frame.height < TALL_RATIO;
+    // a tall grid fills the kit's content area, its caption under it, with figures up to twice the wide size: at 70 px
+    // a hundred figures were a band in the middle of the tall screen
+    const content = kit.contentArea();
+    const itemList = data.items || [];
+    if (itemList.length && data.icon !== "square") {
+      throw new Error("things are put into the places of a room of squares: set icon to square");
+    }
+    const isTallRoom = itemList.length > 0 && isTall;
+    const isLegendDrawn = hasLegend && itemList.length === 0;     // the legend names a chart's groups, not a room's things
+    const tallCaptionRoom = (data.caption ? TALL_CAPTION_ROOM_PX : 0) + (isLegendDrawn ? TALL_LEGEND_ROOM_PX : 0);
+    const availableWidth = Math.min(GRID_WIDTH_SHARE * frame.width, frame.width - 2 * SIDE_MARGIN_PX);
+    const availableHeight = isTall ? content.height - tallCaptionRoom : GRID_HEIGHT_SHARE * frame.height;
+    const stage = document.getElementById("stage");
+    // does a `grow` shove a thing out of the room? the events are followed the way the page plays them: the things in
+    // the order they hold places, each with its places, a thing that no longer fits pushed out
+    const isAnyThingPushed = () => {
+      const orderList = [];
+      for (const event of timeline.events) {
+        const itemId = event.targets && event.targets[0];
+        const item = itemList.find((candidate) => candidate.id === itemId);
+        if (event.action === "put" && item) {
+          orderList.push({id: itemId, places: item.places || 1});
+        } else if (event.action === "grow" && item) {
+          const held = orderList.find((candidate) => candidate.id === itemId);
+          if (held) {
+            held.places = event.targets[1];
+          }
+        } else if (event.action === "take_out" && orderList.some((candidate) => candidate.id === itemId)) {
+          orderList.splice(orderList.findIndex((candidate) => candidate.id === itemId), 1);
+        }
+        let nextPlace = 0;
+        for (const held of [...orderList]) {
+          if (nextPlace + held.places > data.total) {
+            return true;
+          }
+          nextPlace += held.places;
+        }
+      }
+      return false;
+    };
+
+    // 1. The caption, made first: a tall room shares its area with it, so it measures the caption's height.
+    let caption = null;
+    if (data.caption) {
+      caption = document.createElement("div");
+      caption.className = "unit-caption";
+      for (const [index, piece] of data.caption.split("**").entries()) {
+        const span = document.createElement(index % 2 === 1 ? "strong" : "span");
+        span.textContent = piece;
+        caption.appendChild(span);
+      }
+      stage.appendChild(caption);
+      kit.registerText("caption", caption);
+      gsap.set(caption, {opacity: 0});
+    }
+
+    // 2. Where the figures stand: their columns, their size and the grid's top left corner.
+    let columns = data.columns || Math.min(20, data.total);
+    let size = 0;
+    let placeHeight = 0;                  // a figure's height: its size, but in a tall room a place stands taller than wide
+    let left = 0;
+    let top = 0;
+    let belowGridTop = 0;                 // where the legend stands: under the grid and its caption
+    if (isTallRoom) {
+      stage.style.setProperty("--item-label-px", `${TALL_ROOM_LABEL_PX}px`);
+      stage.style.setProperty("--caption-px", `${TALL_ROOM_CAPTION_PX}px`);
+      stage.style.setProperty("--caption-strong-px", `${TALL_ROOM_CAPTION_STRONG_PX}px`);
+      const placeCaption = (side) => {
+        caption.style.left = `${side.left}px`;
+        caption.style.width = `${side.right - side.left}px`;
+        caption.style.padding = "0";
+        return caption.offsetHeight + TALL_ROOM_CAPTION_GAP_PX;
+      };
+      // every free side and every number of columns is tried; the one with the largest places wins
+      let best = null;
+      for (const side of kit.listFreeAreas(content, timeline.presenterBox)) {
+        const sideWidth = side.right - side.left;
+        const captionRoom = caption ? placeCaption(side) : 0;
+        const roomHeight = side.bottom - side.top - captionRoom;
+        for (let candidate = 1; candidate <= data.total; candidate += 1) {
+          const rowCount = Math.ceil(data.total / candidate);
+          const candidateSize = Math.min(iconSizeLimit || TALL_PLACE_MAX_PX, sideWidth / (candidate + gapShare * (candidate - 1)),
+                                         roomHeight / (rowCount + gapShare * (rowCount - 1)));
+          if (best === null || candidateSize > best.size + 0.001) {
+            best = {side, captionRoom, columns: candidate, size: candidateSize};
+          }
+        }
+      }
+      columns = best.columns;
+      size = best.size;
+      const rowCount = Math.ceil(data.total / columns);
+      // the places are as wide as the free area allows; a room with height left over makes them taller, up to
+      // TALL_PLACE_ASPECT times their width, so the room stands as a tall picture on a phone's screen. A room that
+      // shoves a thing out is less tall (TALL_PUSH_PLACE_ASPECT): the thing is shoved down under the room and needs
+      // the screen's height there
+      const heightForPlaces = best.side.bottom - best.side.top - best.captionRoom - (rowCount - 1) * size * gapShare;
+      const aspect = isAnyThingPushed() ? TALL_PUSH_PLACE_ASPECT : TALL_PLACE_ASPECT;
+      placeHeight = Math.min(size * aspect, heightForPlaces / rowCount);
+      const roomWidth = columns * size + (columns - 1) * size * gapShare;
+      const roomHeight = rowCount * placeHeight + (rowCount - 1) * size * gapShare;
+      const slackAbove = (best.side.bottom - best.side.top - best.captionRoom - roomHeight) / 2;
+      const blockTop = best.side.top + Math.min(slackAbove, TALL_ROOM_HANG_MAX_PX);
+      left = best.side.left + (best.side.right - best.side.left - roomWidth) / 2;
+      top = blockTop + best.captionRoom;
+      if (caption) {
+        placeCaption(best.side);
+        caption.style.top = `${blockTop}px`;
+      }
+      // a long name may reach into the gap beside its place
+      stage.style.setProperty("--label-spill-px", `${size * gapShare * 0.8}px`);
+    } else {
+      const maxFigure = iconSizeLimit || (itemList.length ? PLACE_MAX_PX : (isTall ? TALL_MAX_FIGURE_PX : MAX_FIGURE_PX));
+      const calculateFigureSize = (columnCount) => Math.min(
+        maxFigure, availableWidth / columnCount - 10, availableHeight / Math.ceil(data.total / columnCount) - 10);
+      // a wide frame draws the columns the data names (20 when it names none); a tall frame has room for more rows, so
+      // it takes the number of columns, nearest the named one, that makes the figures largest
+      if (isTall) {
+        const namedColumns = columns;
+        let bestSize = 0;
+        for (let candidate = 2; candidate <= Math.min(25, data.total); candidate += 1) {
+          const candidateSize = calculateFigureSize(candidate);
+          const isBetter = candidateSize > bestSize + 0.001
+            || (candidateSize > bestSize - 0.001
+                && Math.abs(candidate - namedColumns) < Math.abs(columns - namedColumns));
+          if (isBetter) {
+            bestSize = Math.max(bestSize, candidateSize);
+            columns = candidate;
+          }
+        }
+      }
+      size = calculateFigureSize(columns);
+      placeHeight = size;
+      const rowCount = Math.ceil(data.total / columns);
+      const gridWidth = columns * size + (columns - 1) * size * gapShare;
+      const gridHeight = rowCount * size + (rowCount - 1) * size * gapShare;
+      left = frame.width / 2 - gridWidth / 2;
+      const regionTop = isTall ? content.top : (data.caption ? REGION_TOP_PX + 40 : REGION_TOP_PX);
+      const regionHeight = isTall ? content.height - tallCaptionRoom
+                                  : frame.height - regionTop - (data.caption ? CAPTION_STRIP_PX : REGION_BOTTOM_PX);
+      top = regionTop + (regionHeight - gridHeight) / 2;
+      if (caption) {
+        caption.style.top = `${top + gridHeight + 50}px`;
+      }
+      belowGridTop = top + gridHeight + (caption ? 50 + caption.offsetHeight + LEGEND_GAP_PX : 40);
+    }
+    const gap = size * gapShare;
+    const rows = Math.ceil(data.total / columns);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const restingColour = kit.resolveColour(data.empty_style, css.getPropertyValue("--group-stroke").trim());
+    const cornerRadius = hasSquareCorners ? 0 : size * TILE_RADIUS_SHARE;
+
+    // 3. The figures, all in the resting colour; each group owns a run of them from the start of the grid.
+    const figureList = [];
+    const figureCornerList = [];          // each figure's top-left corner, where a thing put in its place stands
+    for (let index = 0; index < data.total; index += 1) {
+      const x = left + (index % columns) * (size + gap);
+      const y = top + Math.floor(index / columns) * (placeHeight + gap);
+      figureCornerList.push({x, y});
+      let figure;
+      if (data.icon === "square") {
+        figure = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        figure.setAttribute("x", x);
+        figure.setAttribute("y", y);
+        figure.setAttribute("width", size);
+        figure.setAttribute("height", placeHeight);
+        figure.setAttribute("rx", hasSquareCorners ? 0 : size * 0.18);
+      } else {
+        figure = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        figure.setAttribute("cx", x + size / 2);
+        figure.setAttribute("cy", y + size / 2);
+        figure.setAttribute("r", size / 2);
+      }
+      figure.setAttribute("fill", restingColour);
+      svg.appendChild(figure);
+      gsap.set(figure, {opacity: 0});
+      figureList.push(figure);
+    }
+    // the groups take the figures in the order the teacher chose: along the rows, or down the columns
+    const fillList = fillByColumns
+      ? [...figureList.keys()].sort((first, second) => (first % columns) - (second % columns) || first - second)
+                              .map((index) => figureList[index])
+      : figureList;
+    const groups = new Map();
+    let nextFigure = 0;
+    for (const group of data.groups) {
+      const colour = kit.resolveColour(group.style || "primary", "");
+      groups.set(group.id, {figures: fillList.slice(nextFigure, nextFigure + group.count), colour, group});
+      nextFigure += group.count;
+    }
+    if (nextFigure > data.total) {
+      throw new Error(`the groups count ${nextFigure} figures, more than the total of ${data.total}`);
+    }
+
+    // The legend: a dot and the name of each named group, with its count when asked, under the grid and the caption;
+    // each entry appears when its group is filled.
+    if (isLegendDrawn) {
+      const legend = document.createElement("div");
+      legend.className = "unit-legend";
+      legend.style.top = `${belowGridTop}px`;
+      if (isTall) {
+        legend.style.setProperty("--legend-px", `${TALL_LEGEND_PX}px`);
+      }
+      for (const found of groups.values()) {
+        if (!found.group.label) {
+          continue;
+        }
+        const entry = document.createElement("div");
+        entry.className = "unit-legend-entry";
+        const dot = document.createElement("span");
+        dot.className = "unit-legend-dot";
+        dot.style.background = found.colour;
+        const name = document.createElement("span");
+        name.textContent = data.show_counts ? `${found.group.label} (${found.group.count})` : found.group.label;
+        entry.append(dot, name);
+        legend.appendChild(entry);
+        kit.registerText(`legend:${found.group.id}`, name);
+        gsap.set(entry, {opacity: 0});
+        found.legendEntry = entry;
+      }
+      stage.appendChild(legend);
+    }
+
+    // 4. The things a room's places hold, hidden until put in. Each is a block that moves as one: a box over each row
+    // of the places it holds (one box spread over two places shows it takes both), and its picture and name over the
+    // longest of them.
+    const itemMap = new Map();
+    const tileBorder = hasPlaceBorders ? Math.max(3, size * TILE_BORDER_SHARE) : 0;
+    for (const item of itemList) {
+      const block = document.createElement("div");
+      block.className = "unit-block";
+      const tileList = [];
+      const tileColour = kit.resolveColour(item.style || data.place_style, "");
+      for (let row = 0; row < rows; row += 1) {
+        const tile = document.createElement("div");
+        tile.className = "unit-tile";
+        tile.style.borderRadius = `${cornerRadius}px`;
+        tile.style.borderWidth = `${tileBorder}px`;
+        if (tileColour) {
+          tile.style.borderColor = tileColour;
+        }
+        block.appendChild(tile);
+        tileList.push(tile);
+      }
+      const holder = document.createElement("div");
+      holder.className = "unit-item";
+      const picture = document.createElement("img");
+      picture.src = item.src;
+      holder.appendChild(picture);
+      const ownTextIdList = [];
+      if (item.label) {
+        const label = document.createElement("div");
+        label.className = "unit-item-label";
+        label.textContent = item.label;
+        holder.appendChild(label);
+        kit.registerText(`item:${item.id}`, label);
+        ownTextIdList.push(`item:${item.id}`);
+      }
+      block.appendChild(holder);
+      stage.appendChild(block);
+      kit.registerMover(item.id, holder, ownTextIdList);
+      gsap.set(block, {opacity: 0});
+      itemMap.set(item.id, {block, tileList, holder, picture, places: item.places || 1, firstPlace: 0});
+    }
+    const roomOrderList = [];             // the ids of the things in the room, in the order they hold its places
+    const roomRight = left + columns * size + (columns - 1) * gap;
+    const roomBottom = top + rows * placeHeight + (rows - 1) * gap;
+    // the boxes over the places a thing holds, one per row they run along, each spread over its gaps
+    const findSegmentList = (firstPlace, placeCount) => {
+      const segmentList = [];
+      for (let place = firstPlace; place < firstPlace + placeCount; place += 1) {
+        const corner = figureCornerList[place];
+        const last = segmentList[segmentList.length - 1];
+        if (last && Math.abs(last.top - corner.y) < 0.5) {
+          last.width = corner.x + size - last.left;
+        } else {
+          segmentList.push({left: corner.x, top: corner.y, width: size, height: placeHeight});
+        }
+      }
+      return segmentList;
+    };
+    // where a thing's picture and name stand: inside the longest of its boxes
+    const findItemBox = (segmentList) => {
+      const longest = segmentList.reduce((best, segment) => (segment.width > best.width ? segment : best));
+      const inset = size * ITEM_INSET_SHARE;
+      return {left: longest.left + inset, top: longest.top + inset, width: longest.width - 2 * inset,
+              height: longest.height - 2 * inset};
+    };
+    // a thing's boxes, its unused ones lying under its first, so a box it gains spreads out from there
+    const findTileBoxList = (segmentList) => segmentList.concat(
+      Array(rows - segmentList.length).fill(segmentList[0]));
+    const countUsedPlaces = () => roomOrderList.reduce((sum, itemId) => sum + itemMap.get(itemId).places, 0);
+    // every thing in the room moves to the places it holds now, in order, its boxes spreading or closing to them; a
+    // thing that no longer fits leaves the room: gives me those ids
+    const arrangeRoom = (start, arrangeSeconds = ARRANGE_SECONDS / thingsSpeed) => {
+      let nextPlace = 0;
+      const pushedList = [];
+      for (const itemId of [...roomOrderList]) {
+        const held = itemMap.get(itemId);
+        if (nextPlace + held.places > data.total) {
+          pushedList.push(itemId);
+          roomOrderList.splice(roomOrderList.indexOf(itemId), 1);
+          continue;
+        }
+        const segmentList = findSegmentList(nextPlace, held.places);
+        masterTimeline.to(held.holder, {...findItemBox(segmentList), duration: arrangeSeconds}, start);
+        for (const [index, tileBox] of findTileBoxList(segmentList).entries()) {
+          masterTimeline.to(held.tileList[index], {...tileBox, duration: arrangeSeconds}, start);
+        }
+        held.firstPlace = nextPlace;
+        nextPlace += held.places;
+      }
+      return pushedList;
+    };
+    // a thing pushed out is shoved past the room's edge, whole and readable: along its row past the room's right side
+    // when the frame has room there, else down past its bottom; then it falls away, tilting and fading
+    const pushOut = (held, start) => {
+      // a thing that grew past the room's end is shoved out in the places it held before: its new places do not exist
+      // (a worry of one place growing to three, at place 3 of 4, read figures 4 and 5 and the scene could not be drawn)
+      const segmentList = findSegmentList(held.firstPlace, Math.min(held.places, data.total - held.firstPlace));
+      const boxLeft = Math.min(...segmentList.map((segment) => segment.left));
+      const boxTop = Math.min(...segmentList.map((segment) => segment.top));
+      const boxRight = Math.max(...segmentList.map((segment) => segment.left + segment.width));
+      const boxBottom = Math.max(...segmentList.map((segment) => segment.top + segment.height));
+      const sideShift = roomRight + gap - boxLeft;
+      const isShovedAside = boxRight + sideShift <= frame.width - FRAME_EDGE_PX;
+      masterTimeline.set(held.block, {transformOrigin: `${(boxLeft + boxRight) / 2}px ${(boxTop + boxBottom) / 2}px`},
+                         start);
+      masterTimeline.to(held.block, {x: isShovedAside ? sideShift : 0,
+                                     y: isShovedAside ? 0 : roomBottom + gap - boxTop,
+                                     rotation: PUSHED_TILT_DEGREES / 3, duration: PUSHED_SHOVE_SECONDS / thingsSpeed,
+                                     ease: "power2.out"}, start);
+      masterTimeline.to(held.block, {y: `+=${size * PUSHED_FALL_SHARE}`, rotation: PUSHED_TILT_DEGREES, opacity: 0,
+                                     duration: PUSHED_FALL_SECONDS / thingsSpeed, ease: "power1.in"},
+                        start + PUSHED_SHOVE_SECONDS / thingsSpeed);
+    };
+    const findItem = (itemId) => {
+      const found = itemMap.get(itemId);
+      if (!found) {
+        throw new Error(`event names item ${itemId}, which the room does not have`);
+      }
+      return found;
+    };
+
+    const findGroup = (groupId) => {
+      const found = groups.get(groupId);
+      if (!found) {
+        throw new Error(`event names group ${groupId}, which the chart does not have`);
+      }
+      return found;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      if (event.action === "show") {
+        masterTimeline.to(figureList, {opacity: 1, duration: kit.readEventSeconds(event, 0.25),
+                                       stagger: kit.readEventStep(event, Math.min(0.02, span * 0.6 / data.total))}, start);
+      } else if (event.action === "fill") {
+        const found = findGroup(event.targets[0]);
+        masterTimeline.to(found.figures, {fill: found.colour, duration: kit.readEventSeconds(event, 0.3),
+                                          stagger: kit.readEventStep(
+                                            event, Math.min(0.08, span * 0.6 / Math.max(found.figures.length, 1)))},
+                          start);
+        if (found.legendEntry) {
+          masterTimeline.to(found.legendEntry, {opacity: 1, duration: 0.3}, start);
+        }
+      } else if (event.action === "highlight") {
+        const found = findGroup(event.targets[0]);
+        const others = figureList.filter((figure) => !found.figures.includes(figure));
+        const lightSeconds = kit.readEventSeconds(event, 0.4);
+        masterTimeline.to(others, {opacity: 0.25, duration: lightSeconds}, start);
+        masterTimeline.to(found.figures, {opacity: 1, duration: lightSeconds}, start);
+      } else if (event.action === "caption") {
+        if (!caption) {
+          throw new Error("a caption event needs data.caption");
+        }
+        masterTimeline.fromTo(caption, {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.5)},
+                              start);
+      } else if (event.action === "put") {
+        const itemId = event.targets[0];
+        const held = findItem(itemId);
+        if (roomOrderList.includes(itemId)) {
+          throw new Error(`${itemId} is already in the room`);
+        }
+        const usedPlaces = countUsedPlaces();
+        if (usedPlaces + held.places > data.total) {
+          throw new Error(`${itemId} needs ${held.places} places, and the room has ${data.total - usedPlaces} free`);
+        }
+        const segmentList = findSegmentList(usedPlaces, held.places);
+        roomOrderList.push(itemId);
+        held.firstPlace = usedPlaces;
+        masterTimeline.set(held.holder, findItemBox(segmentList), start);
+        for (const [index, tileBox] of findTileBoxList(segmentList).entries()) {
+          masterTimeline.set(held.tileList[index], tileBox, start);
+        }
+        masterTimeline.fromTo(held.block, {x: 0, y: -size * PUT_DROP_SHARE, rotation: 0, opacity: 0},
+                              {x: 0, y: 0, rotation: 0, opacity: 1,
+                               duration: kit.readEventSeconds(event, PUT_SECONDS / thingsSpeed), ease: "power2.out"}, start);
+      } else if (event.action === "grow") {
+        const [itemId, placeCount] = event.targets;
+        const held = findItem(itemId);
+        if (!roomOrderList.includes(itemId)) {
+          throw new Error(`${itemId} grows before it is put in the room`);
+        }
+        if (!Number.isInteger(placeCount) || placeCount < 1 || placeCount > data.total) {
+          throw new Error(`${itemId} grows into ${placeCount} places; give a whole number from 1 to ${data.total}`);
+        }
+        const isGrowing = placeCount > held.places;
+        held.places = placeCount;
+        for (const pushedId of arrangeRoom(start, kit.readEventSeconds(event, ARRANGE_SECONDS / thingsSpeed))) {
+          pushOut(itemMap.get(pushedId), start + 0.1);
+        }
+        if (isGrowing) {
+          masterTimeline.to(held.picture, {scale: GROW_PULSE_SCALE, duration: 0.35 / thingsSpeed, ease: "power1.out", yoyo: true,
+                                           repeat: 1}, start);
+        }
+      } else if (event.action === "take_out") {
+        const itemId = event.targets[0];
+        const held = findItem(itemId);
+        if (!roomOrderList.includes(itemId)) {
+          throw new Error(`${itemId} is taken out of the room, and it is not in the room`);
+        }
+        roomOrderList.splice(roomOrderList.indexOf(itemId), 1);
+        masterTimeline.to(held.block, {y: `-=${size * TAKEN_LIFT_SHARE}`, opacity: 0,
+                                       duration: kit.readEventSeconds(event, TAKE_OUT_SECONDS / thingsSpeed),
+                                       ease: "power2.in"}, start);
+        arrangeRoom(start + 0.2);
+      } else {
+        throw new Error(`the unit chart has no action ${event.action}; it knows show, fill, highlight, caption, put, `
+                        + "grow and take_out");
+      }
+    }
+  });
+</script>
+</body>
+</html>

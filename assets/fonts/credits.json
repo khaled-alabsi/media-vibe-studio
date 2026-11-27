@@ -1,0 +1,33 @@
+{
+  "about": "Fonts the web templates load from this folder, tracked in git (the Inter files the kit loads are fetched by `mvs fetch-assets` into assets/downloaded/fonts/).",
+  "fonts": [
+    {
+      "file": "EMSCasualHand.svg",
+      "name": "EMS Casual Hand",
+      "kind": "a single-line SVG font: each glyph is the path a pen follows, with a move (`M`) at every pen lift, so the `chalkboard` template draws every letter stroke by stroke",
+      "author": "Sheldon B. Michaels (EMS fonts); SVG font conversion by Windell H. Oskay",
+      "derived_from": "Covered By Your Grace, by Kimberly Geswein (Kimberly Geswein Fonts)",
+      "licence": "SIL Open Font License 1.1 (stated in the file's own metadata)",
+      "licence_url": "http://scripts.sil.org/OFL",
+      "source_url": "https://fonts.google.com/specimen/Covered+By+Your+Grace",
+      "covers": "Latin letters with the accents of English, German, Turkish, French and Spanish (ä ö ü ß ç ğ ı ş İ é è ñ and more), digits and punctuation; a letter it lacks is left as a gap",
+      "used_by": "the `chalkboard` web template: the chalk handwriting",
+      "changed": "the capital I has a bar on top and at the bottom, since a single upright stroke read as a stray chalk line on the board (allowed by the OFL)",
+      "credit": null
+    },
+    {
+      "file": "geometry-signs/DejaVuSansBold-geometry.ttf",
+      "name": "DejaVu Sans Bold, cut down to 28 maths signs",
+      "kind": "a TrueType font holding only the signs a maths figure writes next to its angles and lengths, so the angle sign is drawn at the size of the letters round it on every machine instead of falling back to a small sign of another font",
+      "author": "Bitstream, Inc. (Bitstream Vera); DejaVu changes are public domain",
+      "derived_from": "DejaVu Sans Bold 2.37, as shipped with matplotlib",
+      "licence": "Bitstream Vera licence, a free licence that allows copying and changing the font when the licence text goes with it (geometry-signs/LICENSE.txt)",
+      "licence_url": "https://dejavu-fonts.github.io/License.html",
+      "source_url": "https://dejavu-fonts.github.io/",
+      "covers": "the angle sign, the right angle sign, parallel, triangle, congruent, similar, approximately, not equal, less or equal, greater or equal, degree, squared, cubed, square root, pi, alpha, beta, gamma, delta, theta, phi, arrow, therefore, times, dot and minus",
+      "used_by": "the `geometry` web template: the signs in a part's text, after Inter, which lacks them",
+      "changed": "cut down with `pyftsubset` to these signs; the letters and digits stay Inter's",
+      "credit": null
+    }
+  ]
+}

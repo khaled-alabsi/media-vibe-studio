@@ -1,0 +1,98 @@
+{
+  "template": "flowchart",
+  "hint": "The steps, decisions and loops of a process",
+  "use_for": "steps, yes/no decisions and loops of a process, laid out top to bottom or left to right; arrows can be coloured (green for yes, red for no), dashed (a path that may not happen) or plain lines with no head, and the look of the chart (the lit step, the travelling dot, the line width, the space between the boxes) is set under `look`",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["nodes", "edges"],
+    "properties": {
+      "direction": {"title": "Direction of the chart", "enum": ["down", "right"]},
+      "nodes": {
+        "title": "Boxes of the chart",
+        "type": "array", "minItems": 2, "maxItems": 10, "shown_text": "label",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "label": {"title": "Text in the box", "type": "string", "minLength": 1, "maxLength": 28},
+            "shape": {"title": "Shape of the box", "enum": ["start", "step", "decision", "io", "end"],
+                      "enum_titles": {"start": "Start (rounded)", "step": "Step (box)", "decision": "Decision (diamond)", "io": "Input or output (slanted)", "end": "End (rounded)"}},
+            "style": {"title": "Colour of the box", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                      "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                      "hint": "Left empty it is the look's main colour"}
+          }
+        }
+      },
+      "edges": {
+        "title": "Arrows between boxes",
+        "type": "array", "maxItems": 14,
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["from", "to"],
+          "properties": {"from": {"title": "Arrow starts at", "type": "string", "choose_from": "nodes[].id"},
+                         "to": {"title": "Arrow ends at", "type": "string", "choose_from": "nodes[].id"},
+                         "label": {"title": "Word on the arrow", "type": "string", "maxLength": 12},
+                         "colour": {"title": "Colour of the arrow", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                    "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                    "hint": "Green for yes, red for no; left empty it is the look's grey",
+                                    "description": "the arrow's colour, so two ways out of a decision can be told apart (success for the yes arrow, danger for the no arrow); the look's grey when left out"},
+                         "dashed": {"title": "Dashed line", "type": "boolean", "hint": "For a path that may not happen",
+                                    "description": "true draws the arrow as a dashed line, for an optional or rare path; a solid line when left out"}}
+        }
+      },
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the texts are long",
+                    "description": "the size of every word of the chart (the boxes grow with them); `large` for a lesson watched on a phone, `small` for long box texts"},
+      "look": {"title": "Look of the chart", "type": "object", "additionalProperties": false,
+               "description": "how the chart is drawn; leave it out unless the lesson needs it: `directed` false for a plain line between boxes, `lit_colour` danger for an alert step, a larger `dot_size` for a phone, `spacing` roomy for 3 boxes and tight for 10",
+               "properties": {"directed": {"title": "Arrowheads", "type": "boolean", "default": true, "hint": "Turn off for plain lines between the boxes",
+                                           "description": "false draws every arrow as a plain line with no head, for a network or a relation that has no direction"},
+                              "line_width": {"title": "Width of the lines", "enum": ["thin", "normal", "thick"], "default": "normal",
+                                             "enum_titles": {"thin": "Thin", "normal": "Normal", "thick": "Thick"}, "hint": "Of the arrows and the outlines of the boxes",
+                                             "description": "thin 2 px, normal 3 px, thick 5 px; thick for a lesson watched on a phone"},
+                              "lit_colour": {"title": "Colour of the current step", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "The step you talk about; left empty it is the look's highlight colour",
+                                             "description": "the colour a highlighted step is lit in (danger for an alert or a failing step); the look's highlight colour when left out"},
+                              "glow": {"title": "Glow round the current step", "type": "boolean", "default": true, "hint": "Turn off for a flat, quiet highlight",
+                                       "description": "false lights the current step by its colour alone, with no glow round it"},
+                              "dot_colour": {"title": "Colour of the dot", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                             "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                             "hint": "The dot a send action carries along the arrows",
+                                             "description": "the colour of the dot a `send` action carries along the arrows; the look's highlight colour when left out"},
+                              "dot_size": {"title": "Size of the dot", "enum": ["small", "normal", "large"], "default": "normal",
+                                           "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
+                                           "description": "the size of the travelling dot: small 9 px, normal 14 px, large 22 px"},
+                              "hand_drawn": {"title": "Hand-drawn lines", "enum": ["follow", "always", "never"], "default": "follow",
+                                             "enum_titles": {"follow": "Follow the look", "always": "Always", "never": "Never"}, "hint": "Wobbly lines like a marker, or clean straight ones",
+                                             "description": "follow: wobbly lines in the whiteboard, chalkboard and blueprint looks only; always: wobbly in every look; never: clean lines in every look"},
+                              "spacing": {"title": "Space between the boxes", "enum": ["tight", "normal", "roomy"], "default": "normal",
+                                          "enum_titles": {"tight": "Tight", "normal": "Normal", "roomy": "Roomy"}, "hint": "Roomy for few boxes, tight for many",
+                                          "description": "roomy for a chart of 3 boxes that looks lost in the frame, tight for 8 to 10 boxes; the chart is still shrunk to fit the frame"},
+                              "box_size": {"title": "Size of the boxes", "enum": ["small", "normal", "large"], "default": "normal",
+                                           "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "The room round the words in each box",
+                                           "description": "the least size of a box and the room round its words; large for a chart of few short texts"}}}
+    }
+  },
+  "ids": {"node": "nodes[].id", "edge": "edges[].from->to"},
+  "actions": {
+    "show": {"targets": "node or edge ids", "does": "draws each named part in the order named",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3, "default": 0.8}}},
+    "highlight": {"targets": "node or edge ids", "does": "lights the current step; the step lit before goes back"},
+    "send": {"targets": "edge ids in order", "target_ids": "edge", "does": "a dot travels along the named arrows over the beat",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 10}}}
+  },
+  "example": {
+    "data": {"direction": "down",
+             "nodes": [{"id": "start", "label": "User submits form", "shape": "start"},
+                       {"id": "check", "label": "Password correct?", "shape": "decision"},
+                       {"id": "session", "label": "Create session", "style": "success"},
+                       {"id": "retry", "label": "Show error", "style": "warning"}],
+             "edges": [{"from": "start", "to": "check"}, {"from": "check", "to": "session", "label": "yes", "colour": "success"},
+                       {"from": "check", "to": "retry", "label": "no", "colour": "danger", "dashed": true}, {"from": "retry", "to": "start"}]},
+    "events": [{"beat": 1, "action": "show", "targets": ["start", "start->check", "check"]},
+               {"beat": 2, "action": "show", "targets": ["check->session", "session", "check->retry", "retry", "retry->start"]},
+               {"beat": 3, "action": "send", "targets": ["start->check", "check->session"]}]
+  }
+}

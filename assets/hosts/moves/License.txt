@@ -1,0 +1,8 @@
+ual-moves-on-modular.json holds 22 moves of the Universal Animation Library 1 and 2 (Standard) by Quaternius, carried
+onto the Ultimate Modular characters' skeleton by util/bake_moves.mjs.
+https://quaternius.itch.io/universal-animation-library
+https://quaternius.itch.io/universal-animation-library-2
+
+License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+(the License.txt in each Standard zip says so; credit is not required)

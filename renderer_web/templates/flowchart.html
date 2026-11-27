@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>flowchart</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .graph-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .graph-edge-label {
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--background);
+    padding: 0 6px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/MotionPathPlugin.min.js"></script>
+<script src="../../node_modules/elkjs/lib/elk.bundled.js"></script>
+<script src="../../node_modules/roughjs/bundled/rough.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/graph_kit.js"></script>
+<script>
+  // A flowchart: steps, yes/no decisions and loops, laid out top to bottom (or left to right).
+  // data: {direction: "down" | "right",
+  //        nodes: [{id, label, shape: "start" | "step" | "decision" | "io" | "end", style?}],
+  //        edges: [{from, to, label?, colour?, dashed?}],      an arrow's id is "<from>-><to>"
+  //        text_size?, look?: {directed, line_width, lit_colour, glow, dot_colour, dot_size, hand_drawn, spacing, box_size}}
+  // events: show      targets: node ids and arrow ids, drawn in the order named
+  //         highlight targets: the current step(s), lit in the accent colour; the step lit before goes back
+  //         send      targets: arrow ids in order; a dot travels along them over the beat
+  gsap.registerPlugin(MotionPathPlugin);
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    // the teacher's settings (`text_size`, `look`) read into the kit's own words; a scene that names none draws as before
+    const graphData = {...timeline.data, ...D2VGraph.readLook(timeline.data)};
+    const layout = await D2VGraph.layoutGraph(graphData);
+    const graph = D2VGraph.drawGraph(graphData, layout);
+    D2VGraph.hideAll(graph);
+    for (const [nodeId, part] of graph.nodeParts) {
+      kit.registerText(`node:${nodeId}`, part.labelElement);
+    }
+    for (const [edgeId, part] of graph.edgeParts) {
+      if (part.labelElement) {
+        kit.registerText(`edge:${edgeId}`, part.labelElement);
+      }
+    }
+
+    const findPart = (target) => {
+      const part = graph.nodeParts.get(target) || graph.edgeParts.get(target);
+      if (!part) {
+        throw new Error(`event names ${target}, which is neither a node nor an arrow of the flowchart`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+
+    let litPartList = [];
+    const drawnIds = new Set();                 // the nodes and arrows a `show` has already drawn
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const stepSeconds = kit.readEventStep(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (beatEnd(event.beat) - start) / event.targets.length));
+        const drawSeconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS);
+        event.targets.forEach((target, index) => {
+          if (drawnIds.has(target)) {
+            return;                             // an arrow drawn with its box before the events named it
+          }
+          const showAt = start + index * stepSeconds;
+          D2VGraph.addShow(masterTimeline, findPart(target), showAt, graph.isDrawnOn, drawSeconds);
+          drawnIds.add(target);
+          // an arrow between two drawn boxes is part of the picture: it is drawn with the box that completes it
+          for (const edge of timeline.data.edges) {
+            const edgeId = `${edge.from}->${edge.to}`;
+            if (!drawnIds.has(edgeId) && drawnIds.has(edge.from) && drawnIds.has(edge.to)) {
+              D2VGraph.addShow(masterTimeline, findPart(edgeId), showAt + stepSeconds / 2, graph.isDrawnOn, drawSeconds);
+              drawnIds.add(edgeId);
+            }
+          }
+        });
+      } else if (event.action === "highlight") {
+        for (const part of litPartList) {
+          D2VGraph.addHighlight(masterTimeline, part, start, false);
+        }
+        litPartList = event.targets.map(findPart);
+        for (const part of litPartList) {
+          D2VGraph.addHighlight(masterTimeline, part, start, true);
+        }
+      } else if (event.action === "send") {
+        // a dot never travels along a line that is not there: an arrow no `show` named is drawn as the dot sets out
+        for (const target of event.targets) {
+          if (!drawnIds.has(target)) {
+            D2VGraph.addShow(masterTimeline, findPart(target), start, graph.isDrawnOn);
+            drawnIds.add(target);
+          }
+        }
+        const travelSeconds = kit.readEventSeconds(event, Math.max(0.6, (beatEnd(event.beat) - start) * 0.8));
+        D2VGraph.addToken(masterTimeline, graph, event.targets, start, travelSeconds);
+      } else {
+        throw new Error(`the flowchart has no action ${event.action}; it knows show, highlight and send`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tree</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .tree-label {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0 22px;
+    white-space: pre;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 14px;
+  }
+  /* a node with a second, smaller line (`note`) stacks its two lines */
+  .tree-label.has-note {
+    flex-direction: column;
+  }
+  .tree-note {
+    font-size: 0.6em;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/MotionPathPlugin.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A tree: an org chart, a file tree, a DOM, a decision tree; the root on top, each level below it.
+  // data: {direction: "down" | "right", root: {id, label, note?, style?, children: [ ...same shape... ]},
+  //        text_size?, look?: {node_shape, branch_style, line_width, spacing, lit_colour, dot_colour, dot_size}}
+  // events: show      targets: node ids; a node comes with the branch line from its parent
+  //         highlight targets: node ids lit as the current ones; the ones lit before go back
+  //         walk      targets: node ids from the root down; a dot runs along the branches and each node lights
+  gsap.registerPlugin(MotionPathPlugin);
+
+  const CONTENT_SIDE = 99;                // the content region: 99 px in from each side, 160 px down, 130 px up from the bottom
+  const CONTENT_TOP = 160;
+  const CONTENT_BOTTOM_MARGIN = 130;
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const LABEL_FONT_PX = 32;
+  // tall: the tree is laid out in the free part beside the presenter with names a phone reads; laid out for the whole
+  // frame at the wide size, the kit shrank it to half the free part's width with names 32 px high
+  const TALL_LABEL_FONT_PX = 48;
+  const LEVEL_GAP = 150;                  // between a parent's row and its children's row
+  const MAX_TALL_GAP_FACTOR = 2.2;        // a tall frame spreads levels and neighbours apart up to this many times
+                                          // LEVEL_GAP and SIBLING_GAP
+  const SIBLING_GAP = 40;
+  // what a teacher's `look` means in numbers (the defaults are what the tree always drew)
+  const SPACING_FACTORS = {tight: 0.6, normal: 1, roomy: 1.5};
+  const LINE_WIDTHS_PX = {thin: 2, normal: 3, thick: 5};
+  const DOT_RADII_PX = {small: 9, normal: 13, large: 20};
+  const NODE_RADII_PX = {rounded: 14, pill: 999, square: 0, plain: 0};
+
+  // a node's words: its text, and under it a second smaller line when it has a `note`
+  function fillLabel(element, text, note) {
+    if (!note) {
+      element.textContent = text;
+      return;
+    }
+    element.classList.add("has-note");
+    const main = document.createElement("div");
+    main.textContent = text;
+    const small = document.createElement("div");
+    small.className = "tree-note";
+    small.textContent = note;
+    element.append(main, small);
+  }
+
+  function measureLabel(text, fontPx, note) {
+    const probe = document.createElement("div");
+    probe.className = "tree-label";
+    probe.style.visibility = "hidden";
+    probe.style.fontSize = `${fontPx}px`;
+    fillLabel(probe, text, note);
+    document.body.appendChild(probe);
+    const size = {width: probe.offsetWidth, height: Math.max(78 * fontPx / LABEL_FONT_PX, probe.offsetHeight + 24)};
+    probe.remove();
+
+    return size;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const frame = kit.frame();
+    const isTall = frame.width / frame.height < TALL_RATIO;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const CONTENT = isTall ? {left: free.left, top: free.top, width: free.right - free.left,
+                              height: free.bottom - free.top}
+                           : {left: CONTENT_SIDE, top: CONTENT_TOP, width: frame.width - 2 * CONTENT_SIDE,
+                              height: frame.height - CONTENT_TOP - CONTENT_BOTTOM_MARGIN};
+    // the teacher's settings: the size of the words, and `look` (the nodes, the branches, the space between them)
+    const look = timeline.data.look || {};
+    const textScale = kit.applyTextScale(timeline.data.text_size ?? "normal");
+    const labelFontPx = (isTall ? TALL_LABEL_FONT_PX : LABEL_FONT_PX) * textScale;
+    const nodeShape = look.node_shape || "rounded";
+    const branchStyle = look.branch_style || "curved";
+    const lineWidth = LINE_WIDTHS_PX[look.line_width || "normal"];
+    const spacingFactor = SPACING_FACTORS[look.spacing || "normal"];
+    const levelGapBase = LEVEL_GAP * spacingFactor;
+    const siblingGapBase = SIBLING_GAP * spacingFactor;
+    const hierarchy = d3.hierarchy(timeline.data.root);
+    hierarchy.each((node) => { node.size = measureLabel(node.data.label, labelFontPx, node.data.note); });
+
+    // 1. Lay the tree out for one direction and one gap between levels, and fit it into the content region, never
+    // above full size.
+    const arrange = (isRightward, levelGap, siblingGap = siblingGapBase) => {
+      const acrossOf = (node) => (isRightward ? node.size.height : node.size.width);
+      const alongOf = (node) => (isRightward ? node.size.width : node.size.height);
+      const widestAcross = d3.max(hierarchy.descendants(), acrossOf);
+      const deepestAlong = d3.max(hierarchy.descendants(), alongOf);
+      // every pair of neighbours one slot apart: D3's default puts cousins two slots apart, a gap the eye reads as meaning
+      d3.tree().nodeSize([widestAcross + siblingGap, deepestAlong + levelGap]).separation(() => 1)(hierarchy);
+      const minAcross = d3.min(hierarchy.descendants(), (node) => node.x) - widestAcross / 2;
+      const maxAcross = d3.max(hierarchy.descendants(), (node) => node.x) + widestAcross / 2;
+      const maxDown = d3.max(hierarchy.descendants(), (node) => node.y) + deepestAlong;
+      const spanX = isRightward ? maxDown : maxAcross - minAcross;
+      const spanY = isRightward ? maxAcross - minAcross : maxDown;
+
+      return {isRight: isRightward, minAcross, spanX, spanY, deepest: deepestAlong, widest: widestAcross,
+              depth: hierarchy.height, leafCount: hierarchy.leaves().length,
+              scale: Math.min(1, CONTENT.width / spanX, CONTENT.height / spanY)};
+    };
+    // a wide frame draws the direction the data names; a tall frame draws whichever direction fits it larger (a broad
+    // tree runs rightward down the frame's height, a deep one downward), the data's own when they fit alike
+    const namedIsRight = timeline.data.direction === "right";
+    let arranged = arrange(namedIsRight, levelGapBase);
+    if (isTall) {
+      const other = arrange(!namedIsRight, levelGapBase);
+      arranged = other.scale > arranged.scale + 0.001 ? other : arrange(namedIsRight, levelGapBase);
+      // and the levels, and the neighbours in a level, spread apart over the length of the frame the tree leaves free
+      const alongContent = arranged.isRight ? CONTENT.width : CONTENT.height;
+      const acrossContent = arranged.isRight ? CONTENT.height : CONTENT.width;
+      const roomyLevelGap = (alongContent / arranged.scale - arranged.deepest) / Math.max(1, arranged.depth)
+                            - arranged.deepest;
+      const roomySiblingGap = (acrossContent / arranged.scale - arranged.widest) / Math.max(1, arranged.leafCount - 1)
+                              - arranged.widest;
+      const compact = arranged;
+      arranged = arrange(compact.isRight,
+                         Math.min(levelGapBase * MAX_TALL_GAP_FACTOR, Math.max(levelGapBase, roomyLevelGap)),
+                         Math.min(siblingGapBase * MAX_TALL_GAP_FACTOR, Math.max(siblingGapBase, roomySiblingGap)));
+      if (arranged.scale < compact.scale - 0.001) {          // the spread made the tree no larger: keep the tight one
+        arranged = arrange(compact.isRight, levelGapBase);
+      }
+    }
+    const {isRight, minAcross, spanX, spanY, scale} = arranged;
+    if (scale < 0.6) {
+      throw new Error(`the tree needs ${Math.round(spanX)}x${Math.round(spanY)} px, too large to read in one frame`);
+    }
+    const offsetX = CONTENT.left + (CONTENT.width - spanX * scale) / 2;
+    const offsetY = CONTENT.top + (CONTENT.height - spanY * scale) / 2;
+    const place = (node) => {
+      const acrossPx = (node.x - minAcross) * scale;
+      const downPx = node.y * scale;
+      return isRight ? {x: offsetX + downPx, y: offsetY + acrossPx} : {x: offsetX + acrossPx, y: offsetY + downPx};
+    };
+
+    // 2. Branch lines first (an S-curve from parent to child), then the labelled boxes on top.
+    const stage = document.getElementById("stage");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const css = getComputedStyle(document.documentElement);
+    const accent = kit.resolveColour(look.lit_colour, css.getPropertyValue("--accent").trim());
+    const dotColour = kit.resolveColour(look.dot_colour, css.getPropertyValue("--accent").trim());
+    // a node's outline: one of the look's names or a colour of the teacher's own, else the look's main colour
+    const strokeOf = (node) => kit.resolveColour(node.data.style, css.getPropertyValue("--node-stroke").trim());
+    const parts = new Map();
+    for (const node of hierarchy.descendants()) {
+      const centre = place(node);
+      const box = document.createElement("div");
+      box.className = "tree-label";
+      const width = node.size.width * scale;
+      const height = node.size.height * scale;
+      box.style.cssText += `font-size:${labelFontPx * scale}px;width:${width}px;height:${height}px;` +
+        `left:${centre.x - (isRight ? 0 : width / 2)}px;top:${centre.y - (isRight ? height / 2 : 0)}px;`;
+      if (node.data.style) {
+        box.style.borderColor = strokeOf(node);
+      }
+      if (look.line_width) {
+        box.style.borderWidth = `${lineWidth}px`;
+      }
+      if (nodeShape !== "rounded") {
+        box.style.borderRadius = `${NODE_RADII_PX[nodeShape]}px`;
+      }
+      if (nodeShape === "plain") {            // the words alone: no outline and no fill
+        box.style.borderWidth = "0px";
+        box.style.background = "transparent";
+      }
+      fillLabel(box, node.data.label, node.data.note);
+      stage.appendChild(box);
+      kit.registerText(`node:${node.data.id}`, box);
+      const anchorIn = isRight ? {x: centre.x, y: centre.y} : {x: centre.x, y: centre.y};
+      const anchorOut = isRight ? {x: centre.x + width, y: centre.y} : {x: centre.x, y: centre.y + height};
+      parts.set(node.data.id, {node, box, anchorIn, anchorOut, branch: null});
+    }
+    for (const part of parts.values()) {
+      if (!part.node.parent) {
+        continue;
+      }
+      const from = parts.get(part.node.parent.data.id).anchorOut;
+      const to = part.anchorIn;
+      const middle = isRight ? (from.x + to.x) / 2 : (from.y + to.y) / 2;
+      let pathData;
+      if (branchStyle === "straight") {
+        pathData = `M ${from.x} ${from.y} L ${to.x} ${to.y}`;
+      } else if (branchStyle === "right_angle") {       // leaves, turns, runs across and turns again, all along the axes
+        pathData = isRight
+          ? `M ${from.x} ${from.y} L ${middle} ${from.y} L ${middle} ${to.y} L ${to.x} ${to.y}`
+          : `M ${from.x} ${from.y} L ${from.x} ${middle} L ${to.x} ${middle} L ${to.x} ${to.y}`;
+      } else {
+        pathData = isRight
+          ? `M ${from.x} ${from.y} C ${middle} ${from.y} ${middle} ${to.y} ${to.x} ${to.y}`
+          : `M ${from.x} ${from.y} C ${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y}`;
+      }
+      const branch = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      branch.setAttribute("d", pathData);
+      branch.setAttribute("fill", "none");
+      branch.setAttribute("stroke", css.getPropertyValue("--edge").trim());
+      branch.setAttribute("stroke-width", String(lineWidth));
+      svg.appendChild(branch);
+      const length = branch.getTotalLength();
+      branch.style.strokeDasharray = `${length}`;
+      branch.style.strokeDashoffset = `${length}`;
+      part.branch = branch;
+      part.pathData = pathData;
+    }
+    for (const part of parts.values()) {
+      gsap.set(part.box, {opacity: 0});
+    }
+
+    // 3. Events.
+    const findPart = (nodeId) => {
+      const part = parts.get(nodeId);
+      if (!part) {
+        throw new Error(`event names ${nodeId}, which is not a node of the tree`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    let litList = [];
+    const light = (part, at, isOn) => {
+      const stroke = strokeOf(part.node);
+      // plain words have no box to glow: their own text glows instead
+      const glow = nodeShape === "plain" ? {textShadow: isOn ? `0 0 14px ${accent}` : "0 0 0px rgba(0,0,0,0)"}
+                                         : {boxShadow: isOn ? `0 0 18px ${accent}` : "0 0 0px rgba(0,0,0,0)"};
+      masterTimeline.to(part.box, {borderColor: isOn ? accent : stroke,
+                                   color: isOn ? accent : css.getPropertyValue("--text").trim(),
+                                   ...glow, duration: 0.4}, at);
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        // a teacher's own "how long it takes" is each node's time to appear
+        const stepSeconds = kit.readEventSeconds(event, Math.min(kit.DEFAULT_EVENT_SECONDS, (beatEnd(event.beat) - start) / event.targets.length));
+        event.targets.forEach((nodeId, index) => {
+          const part = findPart(nodeId);
+          const at = start + index * stepSeconds;
+          if (part.branch) {
+            masterTimeline.to(part.branch, {strokeDashoffset: 0, duration: stepSeconds * 0.7}, at);
+          }
+          masterTimeline.fromTo(part.box, {opacity: 0, scale: 0.85}, {opacity: 1, scale: 1, duration: stepSeconds * 0.6},
+                                at + stepSeconds * 0.4);
+        });
+      } else if (event.action === "highlight") {
+        litList.forEach((part) => light(part, start, false));
+        litList = event.targets.map(findPart);
+        litList.forEach((part) => light(part, start, true));
+      } else if (event.action === "walk") {
+        litList.forEach((part) => light(part, start, false));
+        litList = [];
+        const walkList = event.targets.map(findPart);
+        // a teacher's own "how long it takes" is the whole walk
+        const walkSeconds = kit.readEventSeconds(event, Math.max(0.4 * walkList.length, (beatEnd(event.beat) - start) * 0.8));
+        const legSeconds = walkSeconds / walkList.length;
+        const token = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        token.setAttribute("r", String(DOT_RADII_PX[look.dot_size || "normal"] * scale));
+        token.setAttribute("fill", dotColour);
+        svg.appendChild(token);
+        gsap.set(token, {opacity: 0});
+        walkList.forEach((part, index) => {
+          const at = start + index * legSeconds;
+          if (index > 0) {
+            masterTimeline.set(token, {opacity: 1}, at - legSeconds);
+            masterTimeline.to(token, {motionPath: {path: part.pathData}, duration: legSeconds, ease: "none"},
+                              at - legSeconds);
+          }
+          light(part, at, true);
+          litList.push(part);
+        });
+        masterTimeline.to(token, {opacity: 0, duration: 0.2}, start + walkList.length * legSeconds - legSeconds);
+      } else {
+        throw new Error(`the tree has no action ${event.action}; it knows show, highlight and walk`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

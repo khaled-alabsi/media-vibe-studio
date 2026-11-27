@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>isometric</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #scene3d { position: absolute; left: 0; top: 0; }
+  .tile-label {
+    position: absolute;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: 0 0 8px var(--background), 0 0 8px var(--background);
+  }
+  .is-tall .tile-label { font-size: 46px; }   /* tall: a 30 px name stood under a phone's 44 px */
+  /* tall: a name left of its tile wraps between its words: on one line ("Your laptop", 255 px) it widened the picture
+     so much that the fit left a third of the free part's height empty */
+  .is-tall .tile-label { white-space: normal; width: max-content; max-width: 230px; text-align: right;
+                         line-height: 1.15; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="scene3d"></canvas></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // An isometric system: devices standing on tiles (laptops, phones, routers, servers, databases, clouds), joined by
+  // links, a packet travelling along them, a device lit or turned red. No person stands here: no video draws a person
+  // as an icon, so a person's device stands for them.
+  // data: {tiles: [{id, label, object: "laptop" | "phone" | "router" | "server" | "database" | "cloud",
+  //                 column?, row?}],                 a tile without a column and row is placed in one line
+  //        links: [{from, to}]}                      a link's id is "<from>-><to>"
+  // events: show      targets: tile ids and link ids, in order (a tile rises, a link draws)
+  //         send      targets: link ids in order; a glowing packet travels along them
+  //         highlight targets: tile ids; their tiles glow in the accent colour; the ones lit before go back
+  //         alert     targets: tile ids; their tiles turn red (an attack, a failure)    recover: back to normal
+  //         every action may carry `seconds` (how long it takes): a `show` takes it for each tile (a link takes 5/6 of it),
+  //         with `step` the gap between the parts; a `send` takes it for each link, and fits the beat when it is left out
+  import * as THREE from "../../node_modules/three/build/three.module.js";
+
+  const TILE = 2.2;                       // a tile's side, in scene units
+  const TILE_RISE_SECONDS = 0.6;          // a tile rises (`show`)
+  const LINK_DRAW_SECONDS = 0.5;          // a link draws (`show`)
+  const SHOW_STEP_MAX_SECONDS = 0.5;      // the gap between two shown parts, at most (less when the beat is short)
+  const GLOW_SECONDS = 0.4;               // `highlight`
+  const ALERT_SECONDS = 0.5;              // `alert` and `recover`
+  const SPACING = 4.4;                    // from one tile's centre to the next, room for a label between tiles
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const CAMERA_OFFSET = [20, 18, 20];     // where the camera stands, from the middle of the scene
+  const LABEL_BELOW_PX = 40;              // a label hangs this far under the point just below its tile
+  const LABEL_SIDE_GAP_PX = 12;           // a label left of its tile stands this far from the tile's corner
+  const FIT_MARGIN_PX = 40;               // the picture keeps this far from the frame's side and bottom edges
+  const FIT_TOP_PX = 142;                 // and this far from the top edge, under the title (the kit's content top)
+  // a tall frame keeps the content area page_kit.js sets: under the title and the route strip, above the captions;
+  // with the wide margins the lower tile and its label ran into the captions and the top stayed empty
+  const TALL_EDGE_MAX_PX = 0;             // tall: the free part's side margin counts at most this much (none: only the gap below)
+  const TALL_SIDE_GAP_PX = 20;          // tall: the picture keeps this far inside the free part's edges
+  const LINE_PITCH_UNITS = 3.0;          // tiles on a line stand at least this far apart on the screen, in scene
+                                          // units, so a tile's slab stays clear of the next tile's device
+  const DEVICE_TOP_PAD = 0.1;           // room over a device's own top
+  const DEVICE_TOP = 1.7;             // the tallest device's top above its tile, in scene units
+  const TALL_LINE_ANGLE = Math.PI / 4;  // on the floor, toward the camera: a tall frame's line of tiles runs straight down the picture
+
+  function material(colour) {
+    return new THREE.MeshLambertMaterial({color: new THREE.Color(colour)});
+  }
+
+  function buildObject(kind, colours) {
+    // each device is a few boxes, cylinders and spheres, sized to stand on one tile
+    const group = new THREE.Group();
+    const add = (geometry, colour, x, y, z) => {
+      const mesh = new THREE.Mesh(geometry, material(colour));
+      mesh.position.set(x, y, z);
+      group.add(mesh);
+      return mesh;
+    };
+    if (kind === "server") {
+      for (let level = 0; level < 3; level += 1) {
+        add(new THREE.BoxGeometry(1.2, 0.5, 1.0), colours.body, 0, 0.3 + level * 0.56, 0);
+        add(new THREE.BoxGeometry(0.12, 0.12, 0.05), colours.light, -0.35, 0.3 + level * 0.56, 0.52);
+      }
+    } else if (kind === "database") {
+      for (let level = 0; level < 3; level += 1) {
+        add(new THREE.CylinderGeometry(0.6, 0.6, 0.42, 32), level === 2 ? colours.accentBody : colours.body,
+            0, 0.25 + level * 0.48, 0);
+      }
+    } else if (kind === "cloud") {
+      for (const [x, y, z, radius] of [[0, 0.9, 0, 0.6], [-0.55, 0.7, 0.1, 0.42], [0.55, 0.7, 0, 0.45],
+                                       [0.2, 1.25, -0.1, 0.42]]) {
+        add(new THREE.SphereGeometry(radius, 24, 16), "#f8fafc", x, y, z);
+      }
+    } else if (kind === "laptop") {
+      add(new THREE.BoxGeometry(1.4, 0.08, 0.95), colours.body, 0, 0.1, 0.2);
+      const screen = add(new THREE.BoxGeometry(1.4, 0.9, 0.06), colours.body, 0, 0.55, -0.27);
+      screen.rotation.x = -0.25;
+      add(new THREE.BoxGeometry(1.2, 0.72, 0.02), colours.screen, 0, 0.56, -0.23).rotation.x = -0.25;
+    } else if (kind === "phone") {
+      add(new THREE.BoxGeometry(0.6, 1.1, 0.1), colours.body, 0, 0.6, 0);
+      add(new THREE.BoxGeometry(0.5, 0.9, 0.02), colours.screen, 0, 0.6, 0.06);
+    } else if (kind === "router") {
+      add(new THREE.BoxGeometry(1.3, 0.35, 0.8), colours.body, 0, 0.2, 0);
+      add(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8), colours.body, -0.45, 0.75, -0.25);
+      add(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8), colours.body, 0.45, 0.75, -0.25);
+      add(new THREE.BoxGeometry(0.1, 0.1, 0.05), colours.light, 0.3, 0.2, 0.42);
+    } else {
+      throw new Error(`the isometric scene has no object ${kind}`);
+    }
+
+    return group;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const read = (name) => css.getPropertyValue(name).trim();
+    const colours = {tile: read("--node-fill"), tileEdge: read("--node-stroke"), body: "#cbd5e1", accentBody: read("--stroke-secondary"),
+                     light: read("--stroke-success"), screen: read("--stroke-primary"), accent: read("--accent"),
+                     danger: read("--cross-out"), link: read("--edge")};
+
+    // 1. An orthographic camera looking down at 35 degrees from a corner: the classic isometric view.
+    const canvas = document.getElementById("scene3d");
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, preserveDrawingBuffer: true});
+    renderer.setPixelRatio(1);
+    const frame = kit.frame();
+    const aspect = frame.width / frame.height;
+    const isTall = aspect < TALL_RATIO;
+    if (isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+    renderer.setSize(frame.width, frame.height, false);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.AmbientLight("#ffffff", 1.6));
+    const sun = new THREE.DirectionalLight("#ffffff", 1.8);
+    sun.position.set(6, 12, 8);
+    scene.add(sun);
+
+    // The camera looks down at the scene from a corner, so a floor line of tiles runs across the picture as a slope.
+    // A wide frame takes the line along the floor's x axis, which slopes the way a wide frame is shaped. A tall frame
+    // turns the line toward the camera's own direction until its slope matches the frame's shape: the angle on the
+    // floor, measured from the picture's horizontal, whose width to height on the screen is the frame's.
+    const cameraLength = Math.hypot(...CAMERA_OFFSET);
+    const sinElevation = CAMERA_OFFSET[1] / cameraLength;
+    // a placed grid is turned by the angle whose slope matches the frame's shape; a line of tiles with no place runs
+    // straight down the picture, since a slope left the picture as wide as it was high and the zoom stopped at the
+    // width, with half the free part's height empty
+    const gridAngle = isTall ? Math.atan(1 / (sinElevation * aspect)) - Math.PI / 4 : 0;
+    const lineAngle = isTall ? TALL_LINE_ANGLE : 0;
+    // in a tall frame the line also runs steeply down the picture, where each device would stand over the tile before
+    // it, so the tiles stand further apart along it until each is LINE_PITCH_UNITS lower than the last
+    const findSpacing = (angle) => (isTall ? Math.max(SPACING, LINE_PITCH_UNITS / (Math.sin(angle + Math.PI / 4) * sinElevation))
+                                           : SPACING);
+    const gridSpacing = findSpacing(gridAngle);
+    const lineSpacing = findSpacing(lineAngle);
+
+    // 2. Tiles in their columns and rows, each with its device and an HTML label below it. A tile with no column and
+    //    no row stands on the line.
+    const tiles = new Map();
+    data.tiles.forEach((tile, index) => {
+      const isPlaced = tile.column !== undefined || tile.row !== undefined;
+      const column = tile.column ?? index;
+      const row = tile.row ?? 0;
+      const holder = new THREE.Group();
+      if (isPlaced && isTall) {
+        // a tall frame turns the placed grid by the line's angle, its columns spaced as the line's steps: unturned,
+        // a row of columns ran across the narrow frame and left the scene a band in the middle of a tall screen
+        const x = column * gridSpacing;
+        const z = row * gridSpacing;
+        holder.position.set(x * Math.cos(gridAngle) - z * Math.sin(gridAngle), 0,
+                            x * Math.sin(gridAngle) + z * Math.cos(gridAngle));
+      } else if (isPlaced) {
+        holder.position.set(column * SPACING, 0, row * SPACING);
+      } else {
+        holder.position.set(index * lineSpacing * Math.cos(lineAngle), 0, index * lineSpacing * Math.sin(lineAngle));
+      }
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(TILE, 0.3, TILE), material(colours.tile));
+      slab.position.y = -0.15;
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),
+                                          new THREE.LineBasicMaterial({color: colours.tileEdge}));
+      edge.position.y = -0.15;
+      holder.add(slab, edge, buildObject(tile.object, colours));
+      scene.add(holder);
+      const label = document.createElement("div");
+      label.className = "tile-label";
+      label.textContent = tile.label;
+      document.getElementById("stage").appendChild(label);
+      kit.registerText(`tile:${tile.id}`, label);
+      // a label hangs under its tile; on a steep line in a tall frame the next tile's device stands there, so the
+      // label stands left of its tile instead, where the line leaves room
+      tiles.set(tile.id, {holder, slab, edge, label, isLabelLeft: isTall && !isPlaced, rise: {height: -4, opacity: 0},
+                          glow: {amount: 0}, red: {amount: 0}});
+    });
+    const box = new THREE.Box3().setFromObject(scene);
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const span = Math.max(size.x, size.z) * 0.62 + 3;   // the scene fills most of the frame's width
+    const camera = new THREE.OrthographicCamera(-span * aspect / 2, span * aspect / 2, span / 2, -span / 2, 0.1, 200);
+    camera.position.set(centre.x + CAMERA_OFFSET[0], centre.y + CAMERA_OFFSET[1], centre.z + CAMERA_OFFSET[2]);
+    camera.lookAt(centre);
+    camera.updateProjectionMatrix();
+    // the labels are placed with the camera's world matrix, which three.js otherwise sets only inside render(): on the
+    // page's first seek every label was placed by a camera at the origin, measured far outside the frame, and a scene
+    // whose frames were right was refused as text outside the picture
+    camera.updateMatrixWorld();
+
+    // The view's size: `span` above is how much of the scene's height a wide frame shows. Whatever the frame, the
+    // view must also hold every tile with its device and its label, and a label can be wider than its tile. Each part
+    // is placed in the camera's own plane (x right, y up, in scene units); the margin and the labels are measured in
+    // pixels, which cover more scene units the larger the view is, so the view's size is found by repeating until
+    // it holds them.
+    const partList = [...tiles.values()].map((part) => {
+      const corners = [];
+      // the device's own top, not the tallest a device may be: a laptop under a 1.7 high reserve left 200 px of empty
+      // screen over a tall picture, 57% of its height instead of 65%
+      const deviceTop = Math.min(DEVICE_TOP, new THREE.Box3().setFromObject(part.holder).max.y + DEVICE_TOP_PAD);
+      for (const dx of [-TILE / 2, TILE / 2]) {
+        for (const dz of [-TILE / 2, TILE / 2]) {
+          for (const y of [-0.3, deviceTop]) {
+            corners.push(new THREE.Vector3(part.holder.position.x + dx, y, part.holder.position.z + dz)
+                           .applyMatrix4(camera.matrixWorldInverse));
+          }
+        }
+      }
+      // where the label is anchored: under the tile, or at the tile's leftmost corner (the corner nearest the picture's
+      // left, which is the corner at -x and +z for this camera)
+      const labelAt = (part.isLabelLeft ? new THREE.Vector3(part.holder.position.x - TILE / 2, -0.15,
+                                                             part.holder.position.z + TILE / 2)
+                                        : new THREE.Vector3(part.holder.position.x, -0.6, part.holder.position.z))
+                        .applyMatrix4(camera.matrixWorldInverse);
+      return {corners, labelAt, isLabelLeft: part.isLabelLeft, labelWidth: part.label.offsetWidth,
+              labelHeight: part.label.offsetHeight};
+    });
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    // tall: the picture is as wide as the screen lets it (its width, not its height, sets the view's size), so a side
+    // margin of 119 px (the content area's 99 and 20) left a picture of two devices at 54% of the screen's height
+    const tallMargins = {left: Math.min(free.left, TALL_EDGE_MAX_PX) + TALL_SIDE_GAP_PX,
+                         right: Math.min(frame.width - free.right, TALL_EDGE_MAX_PX) + TALL_SIDE_GAP_PX,
+                         top: free.top + TALL_SIDE_GAP_PX, bottom: frame.height - free.bottom + TALL_SIDE_GAP_PX};
+    const findView = () => {
+      let height = 1;
+      let bounds = null;
+      for (let step = 0; step < 40; step += 1) {
+        const unit = height / frame.height;               // scene units in one pixel
+        bounds = {left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity};
+        for (const {corners, labelAt, isLabelLeft, labelWidth, labelHeight} of partList) {
+          for (const corner of corners) {
+            bounds.left = Math.min(bounds.left, corner.x);
+            bounds.right = Math.max(bounds.right, corner.x);
+            bounds.bottom = Math.min(bounds.bottom, corner.y);
+            bounds.top = Math.max(bounds.top, corner.y);
+          }
+          if (isLabelLeft) {
+            bounds.left = Math.min(bounds.left, labelAt.x - (LABEL_SIDE_GAP_PX + labelWidth) * unit);
+          } else {
+            bounds.left = Math.min(bounds.left, labelAt.x - labelWidth / 2 * unit);
+            bounds.right = Math.max(bounds.right, labelAt.x + labelWidth / 2 * unit);
+            bounds.bottom = Math.min(bounds.bottom, labelAt.y - (LABEL_BELOW_PX + labelHeight) * unit);
+          }
+        }
+        // tall: the picture keeps inside the free part above the presenter, as the content area's bottom ran it past her
+        // top and the wide side margin put a name at the frame's edge
+        bounds.left -= (isTall ? tallMargins.left : FIT_MARGIN_PX) * unit;
+        bounds.right += (isTall ? tallMargins.right : FIT_MARGIN_PX) * unit;
+        bounds.bottom -= (isTall ? tallMargins.bottom : FIT_MARGIN_PX) * unit;
+        bounds.top += (isTall ? tallMargins.top : FIT_TOP_PX) * unit;
+        const needed = Math.max(bounds.top - bounds.bottom, (bounds.right - bounds.left) / aspect);
+        if (Math.abs(needed - height) < 1e-4) {
+          break;
+        }
+        height = needed;
+      }
+      return {height, middleX: (bounds.left + bounds.right) / 2, middleY: (bounds.bottom + bounds.top) / 2};
+    };
+    const view = findView();
+    // a wide frame keeps the view `span` gives it, centred on the scene, as long as that holds everything; a tall
+    // frame, or a scene too big for it, takes the view found above
+    if (isTall || view.height > span) {
+      camera.left = view.middleX - view.height * aspect / 2;
+      camera.right = view.middleX + view.height * aspect / 2;
+      camera.top = view.middleY + view.height / 2;
+      camera.bottom = view.middleY - view.height / 2;
+      camera.updateProjectionMatrix();
+    }
+
+    // 3. Links as glowing tubes along the floor between two tiles, drawn by growing their length.
+    const links = new Map();
+    for (const link of data.links || []) {
+      const from = tiles.get(link.from);
+      const to = tiles.get(link.to);
+      if (!from || !to) {
+        throw new Error(`link ${link.from}->${link.to} names a tile the scene does not have`);
+      }
+      const start = from.holder.position.clone().setY(0.05);
+      const end = to.holder.position.clone().setY(0.05);
+      const length = start.distanceTo(end);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), material(colours.link));
+      tube.rotation.z = Math.PI / 2;
+      const direction = end.clone().sub(start).normalize();
+      tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+      scene.add(tube);
+      links.set(`${link.from}->${link.to}`, {tube, start, end, length, direction, grow: {share: 0}});
+    }
+
+    const findPart = (target) => tiles.get(target) || links.get(target);
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const packets = [];
+    let litList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const beatSpan = beatEnd(event.beat) - start;
+      const targets = event.targets || [];
+      for (const target of targets) {
+        if (!findPart(target)) {
+          throw new Error(`event names ${target}, which is neither a tile nor a link of the scene`);
+        }
+      }
+      if (event.action === "show") {
+        const step = kit.readEventStep(event, Math.min(SHOW_STEP_MAX_SECONDS, beatSpan / Math.max(targets.length, 1)));
+        const tileSeconds = kit.readEventSeconds(event, TILE_RISE_SECONDS);
+        const linkSeconds = tileSeconds * LINK_DRAW_SECONDS / TILE_RISE_SECONDS;     // 0.5 when `seconds` is left empty
+        targets.forEach((target, index) => {
+          const part = findPart(target);
+          const at = start + index * step;
+          if (part.rise) {
+            masterTimeline.to(part.rise, {height: 0, opacity: 1, duration: tileSeconds, ease: "back.out(1.4)"}, at);
+          } else {
+            masterTimeline.to(part.grow, {share: 1, duration: linkSeconds, ease: "power1.inOut"}, at);
+          }
+        });
+      } else if (event.action === "send") {
+        const packet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16),
+                                      new THREE.MeshBasicMaterial({color: colours.accent}));
+        packet.visible = false;
+        scene.add(packet);
+        const travel = {leg: 0, share: 0, visible: 0};
+        const legSeconds = kit.readEventSeconds(event, Math.max(0.5, beatSpan * 0.75 / targets.length));
+        masterTimeline.set(travel, {visible: 1}, start);
+        targets.forEach((linkId, index) => {
+          masterTimeline.set(travel, {leg: index, share: 0}, start + index * legSeconds);
+          masterTimeline.to(travel, {share: 1, duration: legSeconds, ease: "none"}, start + index * legSeconds);
+        });
+        masterTimeline.set(travel, {visible: 0}, start + targets.length * legSeconds);
+        packets.push({packet, travel, linkIds: targets});
+      } else if (event.action === "highlight") {
+        const glowSeconds = kit.readEventSeconds(event, GLOW_SECONDS);
+        litList.forEach((part) => masterTimeline.to(part.glow, {amount: 0, duration: glowSeconds}, start));
+        litList = targets.map(findPart);
+        litList.forEach((part) => masterTimeline.to(part.glow, {amount: 1, duration: glowSeconds}, start));
+      } else if (event.action === "alert" || event.action === "recover") {
+        targets.map(findPart).forEach((part) => masterTimeline.to(part.red, {
+          amount: event.action === "alert" ? 1 : 0, duration: kit.readEventSeconds(event, ALERT_SECONDS)}, start));
+      } else {
+        throw new Error(`the isometric scene has no action ${event.action}`);
+      }
+    }
+
+    // 4. Every frame is set from the animated values alone, then rendered and the labels placed on screen.
+    const tileColour = new THREE.Color(colours.tile);
+    const accentColour = new THREE.Color(colours.accent);
+    const dangerColour = new THREE.Color(colours.danger);
+    kit.onSeek(() => {
+      for (const part of tiles.values()) {
+        part.holder.position.y = part.rise.height;
+        part.holder.visible = part.rise.opacity > 0.01;
+        const tint = tileColour.clone().lerp(accentColour, part.glow.amount * 0.6).lerp(dangerColour, part.red.amount * 0.8);
+        part.slab.material.color.copy(tint);
+        if (part.isLabelLeft) {
+          const corner = part.holder.position.clone().add(new THREE.Vector3(-TILE / 2, -0.15, TILE / 2)).project(camera);
+          part.label.style.left = `${(corner.x + 1) / 2 * frame.width - LABEL_SIDE_GAP_PX}px`;
+          part.label.style.top = `${(1 - corner.y) / 2 * frame.height}px`;
+          part.label.style.transform = "translate(-100%, -50%)";
+        } else {
+          const onScreen = part.holder.position.clone().setY(part.rise.height - 0.6).project(camera);
+          part.label.style.left = `${(onScreen.x + 1) / 2 * frame.width}px`;
+          part.label.style.top = `${(1 - onScreen.y) / 2 * frame.height + LABEL_BELOW_PX}px`;
+          part.label.style.transform = "translateX(-50%)";
+        }
+        part.label.style.opacity = String(part.rise.opacity);
+      }
+      for (const link of links.values()) {
+        const share = Math.max(0.0001, link.grow.share);
+        link.tube.scale.set(1, link.length * share, 1);
+        link.tube.position.copy(link.start).addScaledVector(link.direction, link.length * share / 2);
+        link.tube.visible = link.grow.share > 0.001;
+      }
+      for (const {packet, travel, linkIds} of packets) {
+        packet.visible = travel.visible > 0.5;
+        const link = links.get(linkIds[Math.min(travel.leg, linkIds.length - 1)]);
+        packet.position.copy(link.start).lerp(link.end, travel.share).setY(0.45);
+      }
+      renderer.render(scene, camera);
+    });
+  });
+</script>
+</body>
+</html>

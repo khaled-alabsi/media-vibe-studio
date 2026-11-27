@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>matrix</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .quadrant {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border: 3px solid var(--group-stroke);
+    background: var(--node-fill);
+    z-index: 0;
+  }
+  .quadrant-name, .axis-end, .axis-name, .item { z-index: 1; }   /* the texts go on top of the quadrants, whatever the order they were made in */
+  /* every size is multiplied by the scene's text size (`text_size`: Small, Normal, Large), which page_kit.js puts on #stage */
+  .quadrant-tint { position: absolute; inset: 0; pointer-events: none; }     /* a corner's own colour, laid over its fill */
+  .quadrant-name { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .axis-end { position: absolute; font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .axis-name { position: absolute; font-size: calc(30px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .item { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .dot { width: var(--dot-size, 22px); height: var(--dot-size, 22px); border-radius: 50%; background: var(--accent); flex: none; }
+  .item-text { font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; color: var(--text); }
+  .is-tall .quadrant-name, .is-tall .axis-end { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .axis-name, .is-tall .item-text { font-size: calc(46px * var(--text-scale, 1)); }
+  .is-tall .dot { width: var(--dot-size, 30px); height: var(--dot-size, 30px); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A 2 x 2 matrix: two axes, four quadrants with names (urgent and important, effort and value, risk and impact),
+  // and items placed by where they score on both axes, which can move to another place.
+  // data: {x_axis: {name?, low, high}, y_axis: {name?, low, high},
+  //        quadrants?: {top_left?, top_right?, bottom_left?, bottom_right?},
+  //        items: [{id, text, x, y, style?}],     x and y from 0 (low) to 1 (high); `style`: the item's dot colour
+  //        quadrant_styles?: {top_left?, ...},    a colour (a look's name or #rrggbb) or "none" for each corner, laid over its fill
+  //        dot_size?: 22, show_border?: true, show_axis_words?: true, highlight_scale?: 1.25, text_size?: "small" | "normal" | "large"}
+  // every event may carry `seconds` (how long it takes) and, for show and place, `step` (the gap between its parts)
+  // events: show       the four quadrants, the axis ends and the quadrant names appear
+  //         place      targets: item ids placed in order; none places every item
+  //         move       targets: [item id, x, y] the item slides to its new place
+  //         highlight  targets: quadrant names (top_left, top_right, bottom_left, bottom_right) or item ids lit;
+  //                    the ones lit before go back
+  // The grid is as large as the frame allows, but never wider than tall in a wide frame: in a tall frame it grows
+  // taller than it is wide (up to MAX_ASPECT times), so the extra height is used.
+  const CONTENT_SIDE = 99;               // the content region of page_kit.css keeps this far in from each side
+  const MIN_TOP = 190;                   // the grid's top edge, or lower when the grid leaves room: the header's room and 48 px more
+  const AXIS_STRIP = 50;                 // under the grid: the gap and the x axis' labels
+  const BOTTOM_MARGIN = 60;              // under the x axis' labels
+  const TALL_AXIS_STRIP = 70;            // tall: the same rooms for 44 px labels
+  const TALL_BOTTOM_MARGIN = 70;
+  const Y_LABEL_GAP = 24;                // between the y axis' labels and the grid
+  const MAX_ASPECT = 1.6;              // the grid's height is at most this many times its width
+  const QUADRANT_NAMES = ["top_left", "top_right", "bottom_left", "bottom_right"];
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const groupStroke = css.getPropertyValue("--group-stroke").trim();
+    const frame = kit.frame();
+    // tall: the grid stands in the free part above the presenter, with larger words, as a grid laid out for the
+    // whole frame was shrunk to 0.65 and its words fell to 18 px; the class is set before the words are measured
+    const isTall = kit.contentArea().isTall;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    kit.applyTextScale(data.text_size ?? "normal");
+    const dotHalf = (data.dot_size ?? 22) / 2;          // the dot's half size the item's text keeps clear of
+    if (data.dot_size) {
+      stage.style.setProperty("--dot-size", `${data.dot_size}px`);
+    }
+    const areAxisWordsShown = data.show_axis_words !== false;
+    const addText = (className, text, textId) => {
+      const element = document.createElement("div");
+      element.className = className;
+      element.textContent = text;
+      stage.appendChild(element);
+      kit.registerText(textId, element);
+      return element;
+    };
+
+    // 1. The texts first, so the grid is sized to leave room for the y axis' labels on its left.
+    const quadrantTexts = new Map();
+    QUADRANT_NAMES.forEach((name) => {
+      const label = data.quadrants?.[name];
+      if (label) {
+        quadrantTexts.set(name, addText("quadrant-name", label, `quadrant:${name}`));
+      }
+    });
+    // `show_axis_words` false leaves out the axes' end words and names: a plain grid
+    const xLow = areAxisWordsShown ? addText("axis-end", data.x_axis.low, "x:low") : null;
+    const xHigh = areAxisWordsShown ? addText("axis-end", data.x_axis.high, "x:high") : null;
+    const yHigh = areAxisWordsShown ? addText("axis-end", data.y_axis.high, "y:high") : null;
+    const yLow = areAxisWordsShown ? addText("axis-end", data.y_axis.low, "y:low") : null;
+    const xName = areAxisWordsShown && data.x_axis.name ? addText("axis-name", `${data.x_axis.name} →`, "x:name") : null;
+    const yName = areAxisWordsShown && data.y_axis.name ? addText("axis-name", `↑ ${data.y_axis.name}`, "y:name") : null;
+    const yLabelRoom = areAxisWordsShown
+      ? Y_LABEL_GAP + Math.max(yHigh.offsetWidth, yLow.offsetWidth, yName ? yName.offsetWidth : 0) : 0;
+
+    // 2. The grid: GRID_W x GRID_H at (LEFT, TOP), its left labels and its right edge inside the content region; tall,
+    //    inside the free part above the presenter.
+    const room = isTall ? {left: free.left, right: free.right, top: free.top + 20, bottom: free.bottom}
+                        : {left: CONTENT_SIDE, right: frame.width - CONTENT_SIDE, top: MIN_TOP, bottom: frame.height};
+    const axisStrip = isTall ? TALL_AXIS_STRIP : AXIS_STRIP;
+    const bottomMargin = isTall ? TALL_BOTTOM_MARGIN : BOTTOM_MARGIN;
+    const gridHeightMax = room.bottom - room.top - axisStrip - bottomMargin;
+    const GRID_W = Math.min(room.right - room.left - yLabelRoom, gridHeightMax);
+    const GRID_H = Math.min(gridHeightMax, GRID_W * MAX_ASPECT);
+    const TOP = room.top + (gridHeightMax - GRID_H) / 2;    // the grid centred in the room it has, when it leaves some
+    const middleLeft = (room.left + room.right - GRID_W) / 2 - 10;
+    const LEFT = Math.max(room.left + yLabelRoom, Math.min(middleLeft, room.right - GRID_W));
+    const halfW = GRID_W / 2;
+    const halfH = GRID_H / 2;
+
+    // 3. The quadrants and their names (in each quadrant's outer corner, clear of the middle where items gather).
+    const quadrants = new Map();
+    const shownAtStart = [];
+    QUADRANT_NAMES.forEach((name, index) => {
+      const column = index % 2;
+      const row = Math.floor(index / 2);
+      const box = document.createElement("div");
+      box.className = "quadrant";
+      box.style.cssText += `width:${halfW}px;height:${halfH}px;`;
+      if (data.show_border === false) {
+        box.style.borderWidth = "0";
+      }
+      const cornerStyle = data.quadrant_styles?.[name];
+      const cornerColour = cornerStyle && cornerStyle !== "none" ? kit.resolveColour(cornerStyle, "") : "";
+      if (cornerColour) {                            // the corner's own colour, at 18 percent, over its fill
+        const tint = document.createElement("div");
+        tint.className = "quadrant-tint";
+        tint.style.background = `rgba(${[1, 3, 5].map((at) => parseInt(cornerColour.slice(at, at + 2), 16)).join(", ")}, 0.18)`;
+        box.appendChild(tint);
+      }
+      gsap.set(box, {x: LEFT + column * halfW, y: TOP + row * halfH, opacity: 0});
+      stage.appendChild(box);
+      shownAtStart.push(box);
+      quadrants.set(name, box);
+      const text = quadrantTexts.get(name);
+      if (text) {
+        const x = column === 0 ? LEFT + 20 : LEFT + GRID_W - 20 - text.offsetWidth;
+        const y = row === 0 ? TOP + 16 : TOP + GRID_H - 16 - text.offsetHeight;
+        gsap.set(text, {x: 0, y: 0, opacity: 0});
+        text.style.left = `${x}px`;
+        text.style.top = `${y}px`;
+        shownAtStart.push(text);
+      }
+    });
+
+    // 4. The axes: the low and high ends and the name of each, outside the grid.
+    if (areAxisWordsShown) {
+      xLow.style.cssText += `left:${LEFT}px;top:${TOP + GRID_H + 14}px;`;
+      xHigh.style.cssText += `left:${LEFT + GRID_W - xHigh.offsetWidth}px;top:${TOP + GRID_H + 14}px;`;
+      yHigh.style.cssText += `left:${LEFT - Y_LABEL_GAP - yHigh.offsetWidth}px;top:${TOP}px;`;
+      yLow.style.cssText += `left:${LEFT - Y_LABEL_GAP - yLow.offsetWidth}px;top:${TOP + GRID_H - yLow.offsetHeight}px;`;
+      shownAtStart.push(xLow, xHigh, yHigh, yLow);
+    }
+    if (xName) {
+      xName.style.cssText += `left:${LEFT + halfW - xName.offsetWidth / 2}px;top:${TOP + GRID_H + 14}px;`;
+      shownAtStart.push(xName);
+    }
+    if (yName) {
+      yName.style.cssText += `left:${LEFT - Y_LABEL_GAP - yName.offsetWidth}px;top:${TOP + halfH - yName.offsetHeight / 2}px;`;
+      shownAtStart.push(yName);
+    }
+    shownAtStart.forEach((element) => gsap.set(element, {opacity: 0}));
+
+    // 3. The items: a dot at the item's place and its text beside it, on the side with more room.
+    const items = new Map();
+    const placeOf = (x, y) => [LEFT + x * GRID_W, TOP + (1 - y) * GRID_H];
+    for (const item of data.items || []) {
+      const element = document.createElement("div");
+      element.className = "item";
+      element.innerHTML = `<div class="dot"></div><div class="item-text"></div>`;
+      element.lastChild.textContent = item.text;
+      if (item.style) {                                // the item's own dot colour: a look's name or #rrggbb
+        element.firstChild.style.background = kit.resolveColour(item.style, accent);
+      }
+      stage.appendChild(element);
+      kit.registerText(`item:${item.id}`, element.lastChild);
+      gsap.set(element, {opacity: 0});
+      items.set(item.id, element);
+    }
+    const positionFor = (element, x, y) => {
+      const [px, py] = placeOf(x, y);
+      // the text goes on the side of the dot with more room inside the dot's own quadrant, so it never crosses into
+      // the next quadrant or out of the grid
+      const quadrantLeft = x < 0.5 ? 0 : 0.5;
+      const roomLeft = (x - quadrantLeft) * GRID_W;
+      const roomRight = (quadrantLeft + 0.5 - x) * GRID_W;
+      const needed = element.offsetWidth - dotHalf;
+      const fitsLeft = needed <= roomLeft;
+      const fitsRight = needed <= roomRight;
+      // fits on one side only: that side; on both: the roomier; on neither: centred under the dot
+      if (!fitsLeft && !fitsRight) {
+        element.style.flexDirection = "column";
+        element.style.gap = "4px";
+        return {x: px - element.offsetWidth / 2, y: py - dotHalf};
+      }
+      const isTextLeft = fitsLeft !== fitsRight ? fitsLeft : roomLeft > roomRight;
+      element.style.flexDirection = isTextLeft ? "row-reverse" : "row";
+      return {x: isTextLeft ? px + dotHalf - element.offsetWidth : px - dotHalf, y: py - element.offsetHeight / 2};
+    };
+    const itemAt = (itemId) => {
+      if (!items.has(itemId)) {
+        throw new Error(`event names item ${itemId}, which the data does not have`);
+      }
+      return items.get(itemId);
+    };
+
+    // 4. The events.
+    let lit = [];
+    const highlightScale = data.highlight_scale ?? 1.25;
+    const unlight = (at, seconds) => lit.forEach((element) => masterTimeline.to(element, element.classList.contains("quadrant")
+      ? {borderColor: groupStroke, boxShadow: "none", duration: seconds}
+      : {scale: 1, duration: seconds}, at));
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const fadeSeconds = kit.readEventSeconds(event, 0.35);
+        const stepSeconds = kit.readEventStep(event, 0.12);
+        shownAtStart.forEach((element, order) => masterTimeline.to(element, {opacity: 1, duration: fadeSeconds},
+                                                                     start + Math.min(order, 4) * stepSeconds));
+      } else if (event.action === "place") {
+        const ids = targets.length > 0 ? targets : (data.items || []).map((item) => item.id);
+        ids.forEach((itemId, order) => {
+          const element = itemAt(itemId);
+          const item = (data.items || []).find((candidate) => candidate.id === itemId);
+          const place = positionFor(element, item.x, item.y);
+          masterTimeline.fromTo(element, {opacity: 0, x: place.x, y: place.y - 30},
+                                {opacity: 1, x: place.x, y: place.y, duration: kit.readEventSeconds(event, 0.4), ease: "back.out(1.6)"},
+                                start + order * kit.readEventStep(event, 0.35));
+        });
+      } else if (event.action === "move") {
+        const [itemId, x, y] = targets;
+        const element = itemAt(itemId);
+        const place = positionFor(element, Number(x), Number(y));
+        masterTimeline.to(element, {x: place.x, y: place.y, duration: kit.readEventSeconds(event, 1.0), ease: "power2.inOut"}, start);
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.3);
+        unlight(start, lightSeconds);
+        lit = targets.map((target) => {
+          if (quadrants.has(target)) {
+            return quadrants.get(target);
+          }
+          return itemAt(target);
+        });
+        lit.forEach((element) => masterTimeline.to(element, element.classList.contains("quadrant")
+          ? {borderColor: accent, boxShadow: `inset 0 0 40px ${accent}`, duration: lightSeconds}
+          : {scale: highlightScale, duration: lightSeconds}, start));
+      } else {
+        throw new Error(`the matrix has no action ${event.action}; it knows show, place, move and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

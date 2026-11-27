@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>terminal</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A terminal window: dark in every look, as terminals are; its frame takes the look's outline colour. */
+  .terminal {
+    position: absolute;
+    /* centred, 1500 px or the frame's width less 80 px: in a tall 1080 px frame a fixed 1500 px window at x 210 ran
+       off the right edge; in the wide frame this is the old left 210 */
+    /* inside the content area's 99 px sides: 40 px sides made a tall window wider than the area, and the kit shrank
+       it with its text to fit */
+    left: calc((var(--frame-w) - min(1500px, var(--frame-w) - 198px)) / 2);
+    top: calc(var(--content-top, 142px) + 28px);
+    width: min(1500px, calc(var(--frame-w) - 198px));
+    /* the content area's height less 56 px: 767 px in the wide frame, and in a tall one the rows between the route
+       strip and the captions */
+    height: calc(var(--frame-h) - var(--content-top, 142px) - var(--content-bottom, 115px) - 56px);
+    box-sizing: border-box;
+    border: 3px solid var(--node-stroke);
+    border-radius: 18px;
+    background: #0b1020;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 58px;
+    padding: 0 24px;
+    background: #161d33;
+  }
+  .terminal-dot { width: 18px; height: 18px; border-radius: 50%; }
+  .terminal-title {
+    margin-left: 18px;
+    font-size: 24px;
+    color: #94a3b8;
+  }
+  .terminal-body {
+    padding: 28px 36px;
+    font-family: "Menlo", monospace;
+    font-size: 34px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    white-space: pre;
+  }
+  .terminal-line { min-height: 51px; border-radius: 8px; padding: 0 8px; margin: 0 -8px; }
+  .terminal-prompt { color: #4ade80; }
+  .terminal-output { color: #cbd5e1; }
+  .terminal-error { color: #f87171; }
+  .terminal-cursor {
+    display: inline-block;
+    width: 18px;
+    height: 38px;
+    margin-left: 2px;
+    vertical-align: -6px;
+    background: #e2e8f0;
+  }
+  /* tall, beside the presenter: the window fills the free part above her (set by the script). The script sizes the text
+     so the longest line fits the window without wrapping (a line of 28 characters wrapped at 46 px as "4 voice,
+     pictures, / presenter"), never below 44 px unless the lines would not fit the window's height, and spreads the
+     lines down the window so it does not stand half empty. A line that still does not fit wraps between words, and
+     only a word longer than the whole line is broken: breaking anywhere cut "harness" into "har / ness". The sizes
+     are in em, so the script's font size scales them. */
+  .is-tall .terminal-body { box-sizing: border-box; height: calc(100% - 58px); padding: 24px 28px; font-size: 46px;
+                            line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; display: flex;
+                            flex-direction: column; justify-content: space-evenly; }
+  .is-tall .terminal-line { flex: none; min-height: 1.35em; }
+  .is-tall .terminal-title { font-size: 36px; }
+  .is-tall .terminal-cursor { width: 0.52em; height: 1.08em; vertical-align: -0.17em; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A terminal session: a command typed letter by letter, then its output printed.
+  // data: {title: "bash", prompt: "$", lines: [{id, kind: "command" | "output" | "error", text}]}
+  // events: type      targets: line ids; a command is typed over the beat, an output or error line appears whole
+  //                   seconds?: how long a command takes to type (18 letters a second, at most 0.7 of the beat) or an
+  //                   output takes to fade in (0.25); step?: the pause after a line (0.35 after a command, 0.3 after an output)
+  //         highlight targets: line ids marked with an accent band; the ones marked before go back; seconds?: 0.3
+  const TYPE_CHARS_PER_SECOND = 18;       // a person typing fast, slow enough to read along
+  const TALL_MAX_FONT_PX = 64;            // a few short lines are drawn this large at most
+  const TALL_PHONE_FONT_PX = 44;          // the smallest text a phone reads: a longer line wraps between words below this
+  const TALL_LEAST_FONT_PX = 30;          // only when the lines would not fit the window's height at 44 px
+  const TALL_LINE_HEIGHT = 1.35;          // the same as the stylesheet's line height
+  const TALL_BAR_HEIGHT_PX = 58;          // the window's title bar
+  const TALL_BODY_PADDING_PX = 24;        // the body's top and bottom padding; its sides are 28 px
+  const TALL_BODY_SIDE_PX = 28;
+  const TALL_BORDER_PX = 3;
+
+  // How many rows a line takes when `charsPerRow` letters fit a row: it wraps between words, and a word longer than a
+  // row is broken, as `white-space: pre-wrap` with `overflow-wrap: anywhere` lays it out.
+  const countRows = (text, charsPerRow) => {
+    let rowCount = 1;
+    let used = 0;
+    for (const token of text.match(/\S+|\s+/g) || []) {
+      if (/^\s/.test(token)) {
+        used = Math.min(used + token.length, charsPerRow);       // spaces hang at the row's end
+        continue;
+      }
+      if (used > 0 && used + token.length > charsPerRow) {
+        rowCount += 1;
+        used = 0;
+      }
+      let rest = token.length;
+      while (rest > charsPerRow) {
+        rowCount += 1;
+        rest -= charsPerRow;
+      }
+      used += rest;
+    }
+
+    return rowCount;
+  };
+
+  // The width of one letter of the body's monospace font, as a share of its font size, measured on the page.
+  const measureLetterShare = (body) => {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font-size:100px;";
+    probe.textContent = "M".repeat(50);
+    body.appendChild(probe);
+    const share = probe.getBoundingClientRect().width / 5000;
+    probe.remove();
+
+    return share;
+  };
+
+  // Tall frame: give me the font size (px) for these lines in a window `windowWidth` wide and `freeHeight` tall. It is
+  // the largest up to 64 px at which the longest line fits the window without wrapping; when that is under 44 px, 44
+  // px, with the long lines wrapping between words; and under 44 px only when the rows would not fit the window's
+  // height.
+  const fitTallText = (body, textList, windowWidth, freeHeight) => {
+    const letterShare = measureLetterShare(body);
+    const innerWidth = windowWidth - 2 * TALL_BORDER_PX - 2 * TALL_BODY_SIDE_PX;
+    const bodyHeightLimit = freeHeight - 2 * TALL_BORDER_PX - TALL_BAR_HEIGHT_PX - 2 * TALL_BODY_PADDING_PX;
+    const longest = Math.max(...textList.map((text) => text.length));
+    const countAllRows = (size) => {
+      const charsPerRow = Math.floor(innerWidth / (letterShare * size * 1.01));
+
+      return textList.reduce((sum, text) => sum + countRows(text, charsPerRow), 0);
+    };
+    let fontPx = TALL_LEAST_FONT_PX;
+    for (let size = TALL_MAX_FONT_PX; size >= TALL_LEAST_FONT_PX; size -= 2) {
+      const isWidthFit = longest <= Math.floor(innerWidth / (letterShare * size * 1.01)) || size <= TALL_PHONE_FONT_PX;
+      if (isWidthFit && countAllRows(size) * size * TALL_LINE_HEIGHT <= bodyHeightLimit) {
+        fontPx = size;
+        break;
+      }
+    }
+
+    return fontPx;
+  };
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const stage = document.getElementById("stage");
+    const windowElement = document.createElement("div");
+    windowElement.className = "terminal";
+    windowElement.innerHTML = `<div class="terminal-bar">
+        <div class="terminal-dot" style="background:#f87171"></div>
+        <div class="terminal-dot" style="background:#fbbf24"></div>
+        <div class="terminal-dot" style="background:#4ade80"></div>
+        <div class="terminal-title"></div></div><div class="terminal-body"></div>`;
+    stage.appendChild(windowElement);
+    windowElement.querySelector(".terminal-title").textContent = timeline.data.title || "terminal";
+    const body = windowElement.querySelector(".terminal-body");
+    const cursor = document.createElement("span");
+    cursor.className = "terminal-cursor";
+    const prompt = timeline.data.prompt || "$";
+    if (kit.contentArea().isTall) {
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      const inset = 24;                                     // clear of the area's edge, where the fit shrinks by 1.05
+      const windowWidth = free.right - free.left - 2 * inset;
+      const freeHeight = free.bottom - free.top - 2 * inset;
+      const textList = timeline.data.lines.map((line) => (line.kind === "command" ? `${prompt} ` : "") + line.text);
+      stage.classList.add("is-tall");
+      body.style.fontSize = `${fitTallText(body, textList, windowWidth, freeHeight)}px`;
+      Object.assign(windowElement.style, {left: `${free.left + inset}px`, top: `${free.top + inset}px`,
+                                          width: `${windowWidth}px`, height: `${freeHeight}px`});
+    }
+
+    // 1. Every line is built now, empty and hidden; its event fills it in.
+    const parts = new Map();
+    for (const line of timeline.data.lines) {
+      const row = document.createElement("div");
+      row.className = "terminal-line";
+      const text = document.createElement("span");
+      text.className = line.kind === "command" ? "" : (line.kind === "error" ? "terminal-error" : "terminal-output");
+      if (line.kind === "command") {
+        const promptElement = document.createElement("span");
+        promptElement.className = "terminal-prompt";
+        promptElement.textContent = `${prompt} `;
+        row.appendChild(promptElement);
+      }
+      row.appendChild(text);
+      body.appendChild(row);
+      gsap.set(row, {opacity: 0});
+      kit.registerText(`line:${line.id}`, row);
+      parts.set(line.id, {line, row, text});
+    }
+
+    const findPart = (lineId) => {
+      const part = parts.get(lineId);
+      if (!part) {
+        throw new Error(`event names line ${lineId}, which the terminal does not have`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    masterTimeline.fromTo(windowElement, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5}, 0);
+
+    // 2. Typing is worked out from the time alone, so any frame renders the same whatever was rendered before it:
+    //    each line gets a start and a typing length; at time t a line shows the letters typed by then.
+    const typingList = [];
+    let markedList = [];
+    for (const event of timeline.events) {
+      let at = kit.findEventStart(timeline, event);
+      if (event.action === "type") {
+        for (const lineId of event.targets) {
+          const part = findPart(lineId);
+          masterTimeline.set(part.row, {opacity: 1}, at);
+          if (part.line.kind !== "command") {
+            typingList.push({part, start: at, seconds: 0});
+            masterTimeline.fromTo(part.row, {opacity: 0}, {opacity: 1, duration: kit.readEventSeconds(event, 0.25)}, at);
+            at += kit.readEventStep(event, 0.3);
+            continue;
+          }
+          const typeSeconds = kit.readEventSeconds(event, Math.max(0.2, Math.min(part.line.text.length / TYPE_CHARS_PER_SECOND,
+                                                                                 (beatEnd(event.beat) - at) * 0.7)));
+          typingList.push({part, start: at, seconds: typeSeconds});
+          at += typeSeconds + kit.readEventStep(event, 0.35);     // the Enter key: a short pause before the output comes
+        }
+      } else if (event.action === "highlight") {
+        const markSeconds = kit.readEventSeconds(event, 0.3);
+        for (const part of markedList) {
+          masterTimeline.to(part.row, {backgroundColor: "rgba(0,0,0,0)", duration: markSeconds}, at);
+        }
+        markedList = event.targets.map(findPart);
+        for (const part of markedList) {
+          masterTimeline.to(part.row, {backgroundColor: `${accent}40`, duration: markSeconds}, at);
+        }
+      } else {
+        throw new Error(`the terminal has no action ${event.action}; it knows type and highlight`);
+      }
+    }
+    kit.onSeek((timeSeconds) => {
+      let cursorRow = null;
+      for (const typing of typingList) {
+        const fullText = typing.part.line.text;
+        const share = typing.seconds === 0 ? 1 : (timeSeconds - typing.start) / typing.seconds;
+        const letterCount = timeSeconds < typing.start ? 0 : Math.round(Math.min(1, share) * fullText.length);
+        typing.part.text.textContent = fullText.slice(0, letterCount);
+        if (timeSeconds >= typing.start && typing.part.line.kind === "command") {
+          cursorRow = typing.part.row;
+        }
+      }
+      cursor.remove();
+      if (cursorRow) {
+        cursorRow.appendChild(cursor);
+      }
+    });
+  });
+</script>
+</body>
+</html>

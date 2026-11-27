@@ -1,0 +1,91 @@
+// Checks of a studio page that every browser test of the studio runs: nothing runs past the screen's side, and nothing
+// paints a gradient or a violet, indigo or purple colour.
+import assert from "node:assert/strict";
+
+const PURPLE_RANGE = [250, 335];        // indigo, violet, purple and the pink next to it, in degrees of hue
+
+// Nothing runs past the right edge of the screen, and the page needs no sideways scroll. A part inside a box that
+// scrolls by itself (the component bar) or clips what it holds (the live view's frame) may be wider than the screen.
+export async function expectNoSidewaysOverflow(page, where) {
+  const overflowList = await page.evaluate(() => {
+    const screenWidth = window.innerWidth;
+    const isClipped = (element) => {
+      for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        const clips = style.overflowX !== "visible";
+        if (clips && parent.getBoundingClientRect().right <= screenWidth + 1) {
+          return true;
+        }
+      }
+      return false;
+    };
+    const found = [];
+    if (document.documentElement.scrollWidth > screenWidth) {
+      found.push(`the page scrolls sideways: ${document.documentElement.scrollWidth} > ${screenWidth}`);
+    }
+    for (const element of document.querySelectorAll("body *")) {
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden"
+          && box.right > screenWidth + 1 && !isClipped(element)) {
+        found.push(`${element.tagName.toLowerCase()}.${String(element.className).slice(0, 40)} ends at ${Math.round(box.right)} of ${screenWidth}`);
+      }
+    }
+    return found.slice(0, 5);
+  });
+  assert.deepEqual(overflowList, [], `${where}: something runs past the screen's side`);
+}
+
+// Every colour the page paints, read from the browser: no gradient anywhere and nothing violet, indigo or purple.
+export async function findLookFaults(page) {
+  return page.evaluate((purpleRange) => {
+    const toRgb = (text) => {
+      const parts = text.match(/-?\d*\.?\d+/g);
+      if (!parts || parts.length < 3) {
+        return null;
+      }
+      const isUnit = text.startsWith("color(");
+      const [red, green, blue] = parts.slice(0, 3).map((part) => (isUnit ? Number(part) * 255 : Number(part)));
+      const alpha = parts.length > 3 ? Number(parts[3]) : 1;
+      return {red, green, blue, alpha};
+    };
+    const readHue = ({red, green, blue}) => {
+      const [r, g, b] = [red, green, blue].map((part) => part / 255);
+      const high = Math.max(r, g, b);
+      const low = Math.min(r, g, b);
+      const spread = high - low;
+      if (spread === 0) {
+        return {hue: 0, saturation: 0};
+      }
+      const hue = high === r ? ((g - b) / spread) % 6 : high === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+      const lightness = (high + low) / 2;
+      return {hue: (hue * 60 + 360) % 360, saturation: spread / (1 - Math.abs(2 * lightness - 1))};
+    };
+    const faultList = [];
+    for (const element of document.querySelectorAll("body *")) {
+      const style = getComputedStyle(element);
+      const name = `${element.tagName.toLowerCase()}.${String(element.className.baseVal ?? element.className).slice(0, 30)}`;
+      if (style.backgroundImage.includes("gradient")) {
+        faultList.push(`${name} has a gradient`);
+      }
+      for (const property of ["color", "backgroundColor", "borderTopColor", "borderLeftColor", "outlineColor", "fill", "stroke"]) {
+        const rgb = toRgb(style[property] || "");
+        if (rgb && rgb.alpha > 0.05) {
+          const {hue, saturation} = readHue(rgb);
+          if (saturation > 0.2 && hue >= purpleRange[0] && hue <= purpleRange[1]) {
+            faultList.push(`${name} ${property} is purple (${style[property]})`);
+          }
+        }
+      }
+    }
+    return faultList.slice(0, 5);
+  }, PURPLE_RANGE);
+}
+
+// Open a section of the scene's details when it is folded, and leave it open when it is open: a section the page
+// remembers as the user left it may already be either.
+export async function openSection(page, title) {
+  const details = page.locator("details.section").filter({has: page.locator("summary", {hasText: new RegExp(`^${title}$`)})});
+  if (!(await details.evaluate((element) => element.open))) {
+    await details.locator("summary").click();
+  }
+}

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>clock</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #face { position: absolute; inset: 0; width: var(--frame-w); height: var(--frame-h); overflow: visible; }
+  .readout { position: absolute; left: 0; width: var(--frame-w); text-align: center; font-family: "Menlo", monospace;
+             font-size: 96px; font-weight: 700; color: var(--text); }
+  .caption { position: absolute; left: 0; width: var(--frame-w); text-align: center; font-size: 36px; font-weight: 600;
+             color: var(--text-muted); }
+  .mark { position: absolute; font-size: 30px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  .mark.is-centred { left: 0; width: var(--frame-w); text-align: center; }
+  .is-tall .caption { font-size: 48px; }
+  .is-tall .mark { font-size: 46px; }
+  /* a tall frame's words are boxes as wide as their words, centred under the face by the script: boxes as wide as the
+     frame (1080 px) were measured as content wider than the free part, and the fit shrank the clock to 0.78 */
+  .is-tall .readout, .is-tall .caption, .is-tall .mark.is-centred { width: max-content; max-width: 834px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="face"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Time passing: a clock whose hands run from one time to another (an hour passing in seconds), or a countdown or
+  // stopwatch: a ring that empties or fills, with the time written in the middle.
+  // data: {mode: "clock" or "countdown" or "stopwatch", start: "09:00" (clock) or seconds (countdown, stopwatch),
+  //        caption?: "text under it"}
+  // events: show      the clock or the ring appears, at its start time
+  //         run       targets: [to] the time runs to `to` over the beat ("17:30" for a clock, seconds for the others)
+  //         mark      targets: [label] a label pops up beside the face at that moment, and stays
+  //         highlight the face's rim lights
+  // `show`, `mark` and `highlight` may carry `seconds` (how long it takes: the face coming in 0.5 s, a label 0.4 s, the rim 0.3 s);
+  // a scene without it is drawn as before. How long `run` takes follows the beat, so it takes none.
+  // A wide frame puts the face left of the middle with the labels on its right. A tall frame (width under 1.3 x
+  // height) stacks everything down the frame: the face as large as the content region allows, its time and caption
+  // under it, then the labels one under another. Sizes below are for a 1920 x 1080 frame and follow the frame's size.
+  const TALL_RATIO = 1.3;
+  const WIDE_CENTRE = {x: 960, y: 560};
+  const FACE_RADIUS = 300;                // the face's radius in a 1920 x 1080 frame
+  const TALL_MAX_RADIUS = 440;            // the face is never drawn larger than this
+  const CONTENT_SIDE = 99;                // the content region's margins (page_kit.css `.d2v-content`)
+  const RIM_MARGIN = 20;                  // room kept between the rim and the content region's side
+  const CLOCK_READOUT_DROP = 20;          // from the face's bottom to the time written under a clock
+  const CLOCK_READOUT_HEIGHT = 78;
+  const CLOCK_CAPTION_DROP = 110;         // from the face's bottom to a clock's caption
+  const RING_CAPTION_DROP = 30;           // from the face's bottom to a countdown's or a stopwatch's caption
+  const CAPTION_HEIGHT = 44;
+  const MARK_PITCH = 60;                  // one label's line and the space under it
+  const MARK_GAP = 24;                    // between the caption and the first label in a tall frame
+  const TALL_CAPTION_HEIGHT = 60;         // tall: a caption at 48 px
+  const TALL_MARK_PITCH = 64;             // tall: a label at 46 px and the space under it
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("face");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const nodeFill = css.getPropertyValue("--node-fill").trim();
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const isClock = data.mode === "clock";
+
+    // 0. The layout from the frame's size: where the face stands and how large it is, and where the labels go.
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();
+    const isTall = FRAME_W < FRAME_H * TALL_RATIO;
+    const markCount = timeline.events.filter((event) => event.action === "mark").length;
+    const captionDrop = isClock ? CLOCK_CAPTION_DROP : RING_CAPTION_DROP;
+    // tall: the caption and the labels are larger, as 36 and 30 px words fell to 28 and 23 px once the fit shrank the
+    // face into the part above the presenter
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const captionHeight = isTall ? TALL_CAPTION_HEIGHT : CAPTION_HEIGHT;
+    const markPitch = isTall ? TALL_MARK_PITCH : MARK_PITCH;
+    // what stands under the face: a clock's time and caption, or a countdown's caption only (its time is inside)
+    const belowFace = data.caption ? captionDrop + captionHeight : (isClock ? CLOCK_READOUT_DROP + CLOCK_READOUT_HEIGHT : 0);
+    let centreX = FRAME_W * WIDE_CENTRE.x / 1920;
+    let centreY = FRAME_H * WIDE_CENTRE.y / 1080;
+    let radius = FACE_RADIUS * Math.min(FRAME_W / 1920, FRAME_H / 1080);
+    if (isTall) {
+      // the free part of the content area, above the presenter, not the wide frame's margins
+      const content = kit.findLargestFreeArea(timeline.presenterBox);
+      const regionHeight = content.bottom - content.top;
+      const marksHeight = markCount > 0 ? MARK_GAP + markCount * markPitch : 0;
+      const widthLimit = (content.right - content.left) / 2 - RIM_MARGIN;
+      const heightLimit = (regionHeight - belowFace - marksHeight) / 2;
+      radius = Math.min(TALL_MAX_RADIUS, widthLimit, heightLimit);
+      const groupHeight = 2 * radius + belowFace + marksHeight;
+      centreX = (content.left + content.right) / 2;
+      centreY = content.top + (regionHeight - groupHeight) / 2 + radius;
+    }
+    const lineScale = Math.max(1, radius / FACE_RADIUS);        // strokes grow with a face larger than the wide one
+    const stroke = (width) => width * lineScale;
+    const readoutSize = Math.round(radius * 0.32);              // 96 px in the wide frame, inside a ring
+    const clockReadoutSize = Math.round(radius * 0.2133);       // 64 px in the wide frame, under a clock
+
+    // a clock's time is minutes after midnight; the others count seconds
+    const parseTime = (value) => {
+      if (!isClock) {
+        return Number(value);
+      }
+      const [hours, minutes] = String(value).split(":").map(Number);
+      return hours * 60 + minutes;
+    };
+    const startValue = parseTime(data.start);
+    const make = (name, attributes) => {
+      const element = document.createElementNS(SVG_NS, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      svg.appendChild(element);
+      return element;
+    };
+    const parts = [];
+
+    // 1. The face: a clock dial with twelve ticks and two hands, or a ring and its track.
+    const rim = make("circle", {cx: centreX, cy: centreY, r: radius, fill: nodeFill, stroke: nodeStroke,
+                                "stroke-width": stroke(8)});
+    parts.push(rim);
+    let hourHand = null;
+    let minuteHand = null;
+    let ring = null;
+    const readout = document.createElement("div");
+    readout.className = "readout";
+    stage.appendChild(readout);
+    kit.registerText("readout", readout);
+    if (isClock) {
+      for (let tick = 0; tick < 12; tick += 1) {
+        const angle = (tick / 12) * 2 * Math.PI;
+        const inner = tick % 3 === 0 ? radius - 46 * lineScale : radius - 28 * lineScale;
+        parts.push(make("line", {x1: centreX + inner * Math.sin(angle), y1: centreY - inner * Math.cos(angle),
+                                 x2: centreX + (radius - 12 * lineScale) * Math.sin(angle),
+                                 y2: centreY - (radius - 12 * lineScale) * Math.cos(angle),
+                                 stroke: textColour, "stroke-width": stroke(tick % 3 === 0 ? 8 : 4),
+                                 "stroke-linecap": "round"}));
+      }
+      hourHand = make("line", {x1: centreX, y1: centreY, x2: centreX, y2: centreY - radius * 0.5, stroke: textColour,
+                               "stroke-width": stroke(16), "stroke-linecap": "round"});
+      minuteHand = make("line", {x1: centreX, y1: centreY, x2: centreX, y2: centreY - radius * 0.78,
+                                 stroke: accent, "stroke-width": stroke(9), "stroke-linecap": "round"});
+      parts.push(hourHand, minuteHand, make("circle", {cx: centreX, cy: centreY, r: stroke(14), fill: accent}));
+      readout.style.top = `${centreY + radius + CLOCK_READOUT_DROP}px`;
+      readout.style.fontSize = `${clockReadoutSize}px`;
+    } else {
+      const ringRadius = radius - 30 * lineScale;
+      parts.push(make("circle", {cx: centreX, cy: centreY, r: ringRadius, fill: "none", stroke: nodeStroke,
+                                 "stroke-width": stroke(26), "stroke-opacity": 0.2}));
+      ring = make("circle", {cx: centreX, cy: centreY, r: ringRadius, fill: "none", stroke: accent,
+                             "stroke-width": stroke(26), "stroke-linecap": "round",
+                             transform: `rotate(-90 ${centreX} ${centreY})`});
+      ring.circumference = 2 * Math.PI * ringRadius;
+      ring.setAttribute("stroke-dasharray", String(ring.circumference));
+      parts.push(ring);
+      readout.style.fontSize = `${readoutSize}px`;
+      readout.style.top = `${centreY - readoutSize * 62 / 96}px`;     // 62 px above the middle at 96 px
+    }
+    parts.push(readout);
+    // tall: each word box is centred on the face (its time as wide as the face, as the time it shows changes)
+    const centreOnFace = (element) => {
+      if (isTall) {
+        element.style.left = `${centreX - element.offsetWidth / 2}px`;
+      }
+    };
+    if (isTall) {
+      Object.assign(readout.style, {width: `${2 * radius}px`, left: `${centreX - radius}px`});
+    }
+    if (data.caption) {
+      const caption = document.createElement("div");
+      caption.className = "caption";
+      caption.textContent = data.caption;
+      caption.style.top = `${centreY + radius + captionDrop}px`;
+      stage.appendChild(caption);
+      centreOnFace(caption);
+      kit.registerText("caption", caption);
+      parts.push(caption);
+    }
+    parts.forEach((part) => gsap.set(part, {opacity: 0}));
+
+    // 2. The events: the runs are kept as segments of time over time, drawn in step 3.
+    const runs = [];
+    let current = startValue;
+    const marks = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        parts.forEach((part) => masterTimeline.to(part, {opacity: 1, duration: kit.readEventSeconds(event, 0.5)}, start));
+      } else if (event.action === "run") {
+        const to = parseTime(targets[0]);
+        runs.push({start, end: start + kit.findEventSpan(timeline, event) * 0.85, from: current, to});
+        current = to;
+      } else if (event.action === "mark") {
+        const label = document.createElement("div");
+        label.className = "mark";
+        label.textContent = String(targets[0]);
+        stage.appendChild(label);
+        kit.registerText(`mark:${marks.length}`, label);
+        if (isTall) {
+          // marks stack one under another below the face's time and caption, each centred
+          label.classList.add("is-centred");
+          label.style.top = `${centreY + radius + belowFace + MARK_GAP + marks.length * markPitch}px`;
+          label.style.left = `${centreX - label.offsetWidth / 2}px`;
+        } else {
+          // marks stack down the right side of the face
+          label.style.left = `${centreX + radius + 60}px`;
+          label.style.top = `${centreY - radius + 40 + marks.length * MARK_PITCH}px`;
+        }
+        gsap.set(label, {opacity: 0});
+        masterTimeline.fromTo(label, {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: kit.readEventSeconds(event, 0.4)}, start);
+        marks.push(label);
+      } else if (event.action === "highlight") {
+        masterTimeline.to(rim, {attr: {stroke: accent}, duration: kit.readEventSeconds(event, 0.3)}, start);
+      } else {
+        throw new Error(`the clock has no action ${event.action}; it knows show, run, mark and highlight`);
+      }
+    }
+
+    // 3. Every frame: the value at that time, the hands or the ring, and the readout.
+    const two = (number) => String(Math.floor(number)).padStart(2, "0");
+    const total = isClock ? 0 : Math.max(startValue, ...runs.map((run) => Math.max(run.from, run.to)), 1);
+    kit.onSeek((time) => {
+      let value = startValue;
+      for (const run of runs) {
+        if (time >= run.end) {
+          value = run.to;
+        } else if (time >= run.start) {
+          value = run.from + (run.to - run.from) * (time - run.start) / (run.end - run.start);
+        }
+      }
+      if (isClock) {
+        const minutes = ((value % 1440) + 1440) % 1440;
+        const minuteAngle = (minutes % 60) / 60 * 360;
+        const hourAngle = (minutes % 720) / 720 * 360;
+        hourHand.setAttribute("transform", `rotate(${hourAngle} ${centreX} ${centreY})`);
+        minuteHand.setAttribute("transform", `rotate(${minuteAngle} ${centreX} ${centreY})`);
+        readout.textContent = `${two(minutes / 60)}:${two(minutes % 60)}`;
+      } else {
+        const seconds = Math.max(0, value);
+        ring.setAttribute("stroke-dashoffset", String(ring.circumference * (1 - seconds / total)));
+        // a countdown shows 00:01 until the last second is over, as a kitchen timer does
+        const whole = Math.ceil(seconds - 0.001);
+        readout.textContent = `${two(whole / 60)}:${two(whole % 60)}`;
+      }
+    });
+  });
+</script>
+</body>
+</html>

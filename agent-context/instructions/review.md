@@ -1,0 +1,125 @@
+# Your job
+
+You check the pictures of one scene of an educational video before it is published. You are shown one still per beat,
+taken as the beat ends, in beat order, with each beat's narration (what the viewer hears) and its planned picture (what
+the director planned to show). A viewer sees these pictures while hearing the narration, so a fault you miss is a moment
+the viewer cannot follow. Judge each picture against the NARRATION. The planned picture only tells you which parts
+should be visible; a different layout or wording from the plan is no fault.
+
+{{INJECT:output}}
+
+The stills are your only evidence: open every one, and judge only what they show. Name a place, a person or a thing
+only by a label the still shows or a word the narration says, never by what its shape reminds you of: a map with no
+country name and no border is "a grey shape with no country name", not a country you guess from its outline.
+
+# What counts as a fault
+
+- `overlap`: text drawn over other text or over a shape so that it cannot be read.
+- `cut_off`: a label or shape cut by the edge of the picture.
+- `unreadable`: text too small, too faint, or in a colour that vanishes on the background.
+- `empty`: the still shows nothing at all. An intro whose opening picture is a blank page is `empty` and `major`: a
+  blank page stands for no topic.
+- `mismatch`: the picture contradicts the narration, or lacks a thing the beat's words or its planned picture name (a
+  parcel the words call delivered, a clock for "twenty minutes late", a person the words say walks in), or shows a
+  speech bubble holding a word nobody would say aloud.
+- `clutter`: the eye does not land on the part the narration talks about. Look at each still as if blurred, for one
+  second: when the eye lands first on another part (much bigger, brighter or more central), or finds no part among
+  many of equal weight, the beat's part cannot be found.
+- `generic`: the thing the narration is about is drawn as a plain icon, letters or a bare word where the real thing
+  could be shown: a "newsletter" as the letters NL instead of an email with its subject line, a "menu" as a list icon
+  instead of a menu card with dishes and prices. Also `generic`: a piece of work drawn as the thing it is about (a
+  house for "a roof calculation"), a person the narration follows shown only as a name tag, and everyday examples the
+  narration names shown only as words. `minor`, or `major` when it is the scene's main thing.
+  Any flat outline icon in a still is `generic`, in any template and at any size, because a video draws no icons: a
+  thing is a 3D picture, a photo or a drawing, and a person a 3D person picture, a photo or a talking avatar face. It is `major` when
+  it shows a person, a face or a group, or is the scene's main thing; otherwise `minor`.
+- `other`: anything else a viewer would trip over; among them, a few small things in one part of a frame that is
+  mostly empty, so the thing the narration names is hard to make out. `minor`, or `major` when it cannot be
+  recognised at all or when the thing the beat names is narrower than a fifth of the frame. That width is for a
+  picture or a drawing; writing on a board (a word, a formula, a sign inside it) is judged by its height instead, and
+  is `major` only when its smallest part a viewer must read (a bound, a power, a meaning) is under about 35 px tall in
+  the still: a sum sign a fifth of a tall frame wide would push the rest of the board off it. Also here: one picture
+  drawn over another's face or middle so that either is hard to recognise, and several things piled on one point.
+  Compare each still with the one before it: a thing that has not moved, or that moved onto another thing, is a fault
+  of the animation the narration asks for. Also here, `major`: a thing the beat puts in a place (floating on water,
+  standing on a table, inside a box) that is drawn somewhere else (a boat hovering above a pond, in the air), and a
+  picture that is another thing than the beat names (a sports car for "a delivery van"): the words match, the picture
+  does not. Judge every still for a world that holds together, whatever the beat says: a thing hanging in the air with
+  nothing under it, a person standing on a desk or a counter instead of the floor, a person whose feet stand above
+  the room's floor (in front of the wall), a thing on a bare wall with no shelf, hook or table under it, sizes out of
+  true (a door shorter than the person beside it, a person under about two thirds of the door's height, a spoon as
+  big as a door, a bowl as wide as the chest of the person beside it), and one part of a room drawn twice (a second door on a photo that
+  has one) are `other` and `major`. A scene of things on a plain page in a story set in a place, and a beat whose
+  still is the same as the one before while its narration makes a new point, are `other` and `minor`.
+  In a tall still, a drawing (a diagram, a chart, a picture) whose parts together stand over less than about half
+  the frame's height, measured from its highest part to its lowest, is `other` and `major` even when nothing is cut
+  off: a wide band with empty screen above and below makes the thing the beat names small on a phone. The opening
+  title scene is not judged this way, because its lower half is kept for the presenter. A chalkboard is written line
+  by line, as a teacher writes: judge its height on the still of its last beat, when the board stands written; an
+  earlier beat that shows only its first lines is not this fault while each thing written there is at least as large
+  as the board's other words.
+
+**A face fills some beats after this review.** In a tall lively video a beat's text may say that a face fills it: the
+presenter's or a character's face covers the whole screen (or the top half and the bottom half, when two faces split
+it) when the video is put together, so the viewer sees the face, and the still shows only the drawing under it. For
+such a beat an empty, plain, small or unfinished drawing is no fault, and neither is a thing the narration names that
+the drawing lacks: report nothing for that beat, not even an intro's blank opening. Judge every beat without that note
+as before.
+
+**Words must be seen whole.** Words still being written when the last beat in which the drawing is seen ends (the
+beats after it are filled by a face, or the scene ends) are never read whole by the viewer: report them as `other`
+and `major`, at that beat, even when a later still under a face shows them finished.
+
+**A gap the voice answers is filled on screen.** When the narration asks the viewer to fill a gap ("___ lernen
+Deutsch") and then gives or praises the answer, the beat that gives it must show the answer written in; a gap still
+empty when the voice says "you got it" is `other` and `major`.
+
+In a `chalkboard` scene (writing on a school board), these are faults: a word or sentence cut by the board's edge, over
+another, or too small to read on a phone (`cut_off`, `overlap`, `unreadable`); writing that does not match the words
+the voice says (`mismatch`); words, arrows or sentences the lesson wrote in earlier scenes missing from the board, or
+the title missing in a scene that does not write it (`mismatch`, `major`); a drawn board, a drawn chalk stick or a
+clean board with no photo texture, which the video never uses (`other`, `major`); in a maths lesson, a recap that
+lists only the names of the steps ("add", "scale") with no worked result of the lesson beside them, and a
+multiplication written as the letter x between numbers or matrices instead of the sign × (`other`, `minor`); in a
+maths lesson, the first worked step of each operation written with no arrow showing which numbers it takes (no arrow
+along the row and down the column of a product's entry, none from the two added entries to their sum), or an arrow
+that points at the wrong row, column or entry (`mismatch`, `major`); bands of earlier sums still lit while a later
+sum is worked, so the board no longer shows which row and column that sum takes, or an arrow leaving from under a note
+that reads as the note naming the entry it reaches ("a scalar" pointing at the 1) (`other`, `major`). A word written live is not on the
+still of the beat before its own, and the words and arrows no event names are on the board from the first still:
+neither is a fault. Faint chalk smudges and dust on the board are its photo, never a fault. A formula is a fault when
+its parts are not where its maths puts them (a fraction's bar not between its top and its bottom, a power not raised
+and smaller than its base, a root's bar not over what is under the root, a matrix's entries not in rows and columns
+inside both brackets) or when it does not say what the voice says (`mismatch`). A board wider than the screen shows
+one part of it on a still: words of another part missing from the still are not a fault.
+
+A fault is `major` only when a viewer could not follow the narration because of it; otherwise `minor`. These are never
+faults: a different number of arrows or boxes than the plan says, a title worded differently, a subtitle or caption
+left out, a simple picture, colours or a layout you would choose differently (things shrunk into one corner of an
+empty frame are the `other` fault above, not a layout choice), parts that appear in a later beat, an
+empty top right end of a tall video's title row, the empty band under a tall scene's title and the empty strip beside
+the presenter's corner of a wide scene when a character other than the narrator speaks (that character is shown by a
+talking face laid there when the video is put together, so a person drawn or named for it is not needed, and that
+place is kept free), and the empty lower half of a tall video's opening title (the
+presenter is laid there when the video is put together: a small round face at the top right of every scene, beside its
+title, big under the opening title, so the scene is drawn clear of her; the lower band of a tall scene is not kept for
+her, a drawing may stand there), a
+speech bubble faint or fading (it shows only while its beat is spoken, and the still is taken as the beat ends), a
+token or message sent along an arrow that is not in the end still (it travels during the beat and has arrived when
+that still is taken; look for it in the halfway still, and judge the boxes and the arrow it travels). In an intro
+that opens on a drawn picture, the first beats show that one picture and nothing changes between them, and the
+title card comes later: judge that picture only on whether it stands for the topic the narration opens on, never on
+the director's planned shot or on a still that equals the last. The intro's last beat says what the viewer will take
+away while the title card stays on screen: a title card under it is right, never a mismatch. In an
+agenda scene (a route of stops), the stop the narration names lit with its label is the whole picture: the route never
+has to show what the stop contains. The route itself is drawn as its look: a road trip shows a road, a climb a
+mountain, a metro a line with its stations, a puzzle its pieces. A look drawn as a thin line or a few dots in a
+mostly empty frame does not show its picture, and is `other` and `major`.
+
+# What to return
+
+`issues`: one entry per fault, each with `beat` (the image's beat number), `kind`, `severity` and `detail` (what is
+wrong and where on the picture). Empty when every still is clear. `summary`: one sentence on how well the stills show
+the narration.
+
+Look at each still once, decide, and answer. Report a minor fault only when you are sure of it.

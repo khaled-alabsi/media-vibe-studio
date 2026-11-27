@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>request_response</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A client on the left, a server on the right, and the messages between them drawn as cards that travel. */
+  /* the boxes' and the wire's places are set by the page script from the frame's size */
+  .party {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    border: 3px solid var(--node-stroke);
+    border-radius: 24px;
+    background: var(--node-fill);
+  }
+  .party-icon { width: 120px; height: 120px; }
+  .party-label { font-size: 36px; font-weight: 600; color: var(--text); }
+  .wire {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0.6;
+  }
+  .wire.across { border-top: 3px dashed var(--edge); }
+  /* 6 px, not 3: a 3 px line is too thin to count as part of the picture, and the two cards at the wire's two ends
+     stood as two pictures with a 260 px gap between them */
+  .wire.down { border-left: 6px dashed var(--edge); }
+  /* a tall frame: the client above the server, each a wide, low box with its picture beside its name */
+  .party.tall { flex-direction: row; gap: 24px; }
+  .party.tall .party-icon { width: 80px; height: 80px; }
+  .message-card.tall { min-width: 0; padding: 14px 20px; font-size: 24px; }
+  .message-card.tall .message-head { font-size: 28px; }
+  .message-card.tall .message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .is-tall .party-label { font-size: 48px; }
+  .is-tall .message-card.tall { font-size: 44px; line-height: 1.25; }
+  .is-tall .message-card.tall .message-head { font-size: 48px; }
+  .message-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    min-width: 380px;
+    max-width: 640px;
+    box-sizing: border-box;
+    padding: 18px 24px;
+    border-radius: 16px;
+    border: 3px solid var(--node-stroke);
+    background: var(--background);
+    font-family: "Menlo", monospace;
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .message-head { font-weight: 700; margin-bottom: 8px; font-family: "Inter", sans-serif; font-size: 30px; }
+  .method { color: var(--stroke-secondary); }
+  .status-ok { color: var(--stroke-success); }
+  .status-bad { color: var(--cross-out); }
+  .message-body { color: var(--text-muted); white-space: pre; }   /* only the JSON keeps its line breaks */
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A request and its response: the client sends a request card to the server, the server sends the answer back.
+  // data: {client: {label: "Browser"}, server: {label: "Shop API"},
+  //        exchanges: [{id, request: {method: "POST", path: "/orders", body?: {...}},
+  //                         response: {status: 201, text?: "Created", body?: {...}}}]}
+  // events: send      targets: [exchange id]; the request card travels from the client to the server
+  //         reply     targets: [exchange id]; the response card travels back to the client
+  //                   (send and reply: seconds?: how long the card travels, 0.8 to 1.8 by the beat's length)
+  //         highlight targets: ["<exchange id>.request" | "<exchange id>.response"]; that card is ringed;
+  //                   seconds?: how long it takes (0.3)
+  const LAPTOP_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/>
+    <path d="M2 19h20"/></svg>`;
+  const SERVER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="8" rx="1.5"/>
+    <rect x="4" y="13" width="16" height="8" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg>`;
+  const TALL_RATIO = 1.3;                 // a frame whose width over height is below this is tall
+  // A wide frame (the numbers are those of a 1920 x 1080 frame; the code takes them from the frame's size): the boxes
+  // stand left and right of the wire at 49% of the height, the request rides above the wire, the response below it.
+  const WIDE_WIRE_SHARE = 530 / 1080;     // the wire's height as a share of the frame's height
+  const WIDE_PARTY_INSET_PX = 110;        // a box's distance from its side edge
+  const WIDE_PARTY_SIZE_PX = 300;
+  const WIDE_CARD_GAP_PX = 30;            // the cards travel from this far right of the client's box to this far left
+  const WIDE_REQUEST_ABOVE_PX = 230;      // the request card's middle, above the wire
+  const WIDE_RESPONSE_BELOW_PX = 100;     // the response card's top, below the wire
+  // A tall frame: the client on top, the server at the bottom, the wire between them, the request riding down the
+  // left side and the response up the right side.
+  const TALL_PARTY_WIDTH_PX = 480;
+  const TALL_PARTY_HEIGHT_PX = 130;
+  const TALL_SPAN_MAX_PX = 1100;          // the client's top to the server's bottom, at most: a taller frame centres it
+  const TALL_CARD_GAP_PX = 24;            // between a box and the cards' travel
+  const TALL_CARD_WIDTH_SHARE = 0.75;     // a card is at most this share of the free width, room for 44 px words
+  const TALL_STACK_GAP_PX = 20;           // between the cards of two exchanges stacked in one side
+
+  function formatBody(body) {
+    return body === undefined ? "" : JSON.stringify(body, null, 2);
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const frame = kit.frame();
+    const isTall = frame.width < frame.height * TALL_RATIO;
+    const probe = document.createElement("div");
+    probe.className = "d2v-content";                 // the kit's content region, measured so no margin is repeated
+    probe.style.visibility = "hidden";
+    stage.appendChild(probe);
+    const contentBox = probe.getBoundingClientRect();
+    probe.remove();
+    // tall: the free part above the presenter, with larger words: laid out down to the captions, the scene was shrunk
+    // and its message cards fell to 19 px
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = isTall ? {...free, width: free.right - free.left, height: free.bottom - free.top} : contentBox;
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const wire = document.createElement("div");
+    wire.className = isTall ? "wire down" : "wire across";
+    stage.appendChild(wire);
+    const buildParty = (kind, label, icon) => {
+      const party = document.createElement("div");
+      party.className = isTall ? `party tall ${kind}` : `party ${kind}`;
+      party.innerHTML = `<div class="party-icon" style="color:var(--node-stroke)">${icon}</div>
+                         <div class="party-label"></div>`;
+      party.querySelector(".party-label").textContent = label;
+      stage.appendChild(party);
+      kit.registerText(kind, party.querySelector(".party-label"));
+      return party;
+    };
+    const client = buildParty("client", data.client.label, LAPTOP_ICON);
+    const server = buildParty("server", data.server.label, SERVER_ICON);
+    masterTimeline.fromTo([client, server, wire], {opacity: 0}, {opacity: 1, duration: 0.5, stagger: 0.15}, 0);
+
+    // The boxes, the wire and the lanes the cards travel in, from the frame.
+    const place = (element, box) => Object.assign(element.style, {left: `${box.left}px`, top: `${box.top}px`,
+                                                                  width: `${box.width}px`, height: `${box.height}px`});
+    let travel;                           // {left, right, wireY} (wide) or {top, bottom} (tall): the free space between
+    if (isTall) {
+      const left = area.left + (area.width - Math.min(TALL_PARTY_WIDTH_PX, area.width)) / 2;
+      const width = Math.min(TALL_PARTY_WIDTH_PX, area.width);
+      // the two boxes stand at the ends of a column at most 1100 px high, centred in the content region
+      const spanHeight = Math.min(area.height, TALL_SPAN_MAX_PX);
+      const spanTop = area.top + (area.height - spanHeight) / 2;
+      place(client, {left, top: spanTop, width, height: TALL_PARTY_HEIGHT_PX});
+      place(server, {left, top: spanTop + spanHeight - TALL_PARTY_HEIGHT_PX, width, height: TALL_PARTY_HEIGHT_PX});
+      const top = spanTop + TALL_PARTY_HEIGHT_PX;
+      const bottom = spanTop + spanHeight - TALL_PARTY_HEIGHT_PX;
+      wire.style.left = `${left + width / 2 - 3}px`;
+      wire.style.top = `${top}px`;
+      wire.style.height = `${bottom - top}px`;
+      travel = {top: top + TALL_CARD_GAP_PX, bottom: bottom - TALL_CARD_GAP_PX};
+    } else {
+      const wireY = Math.round(frame.height * WIDE_WIRE_SHARE);
+      const top = wireY - WIDE_PARTY_SIZE_PX / 2;
+      place(client, {left: WIDE_PARTY_INSET_PX, top, width: WIDE_PARTY_SIZE_PX, height: WIDE_PARTY_SIZE_PX});
+      place(server, {left: frame.width - WIDE_PARTY_INSET_PX - WIDE_PARTY_SIZE_PX, top, width: WIDE_PARTY_SIZE_PX,
+                     height: WIDE_PARTY_SIZE_PX});
+      const wireLeft = WIDE_PARTY_INSET_PX + WIDE_PARTY_SIZE_PX;
+      wire.style.left = `${wireLeft}px`;
+      wire.style.width = `${frame.width - 2 * wireLeft}px`;
+      wire.style.top = `${wireY - 2}px`;
+      travel = {left: wireLeft + WIDE_CARD_GAP_PX, right: frame.width - wireLeft - WIDE_CARD_GAP_PX, wireY};
+    }
+
+    // 1. Each exchange has two cards, built now and hidden; the request starts at the client, the response at
+    //    the server. Each card has its start and end place ({x, y}): a wide frame moves it across, a tall one down
+    //    (the request) or up (the response), the exchanges' cards one under the other.
+    const cards = new Map();
+    const builtList = [];
+    for (const exchange of data.exchanges) {
+      const request = document.createElement("div");
+      request.className = isTall ? "message-card tall" : "message-card";
+      request.innerHTML = `<div class="message-head"><span class="method"></span> <span class="path"></span></div>
+                           <div class="message-body"></div>`;
+      request.querySelector(".method").textContent = exchange.request.method;
+      request.querySelector(".path").textContent = exchange.request.path;
+      request.querySelector(".message-body").textContent = formatBody(exchange.request.body);
+      const response = document.createElement("div");
+      response.className = isTall ? "message-card tall" : "message-card";
+      const isOk = exchange.response.status < 400;
+      response.innerHTML = `<div class="message-head"><span class="${isOk ? "status-ok" : "status-bad"}"></span></div>
+                            <div class="message-body"></div>`;
+      response.querySelector(".message-head span").textContent =
+        `${exchange.response.status} ${exchange.response.text || ""}`.trim();
+      response.querySelector(".message-body").textContent = formatBody(exchange.response.body);
+      stage.append(request, response);
+      kit.registerText(`${exchange.id}.request`, request);
+      kit.registerText(`${exchange.id}.response`, response);
+      if (isTall) {
+        request.style.maxWidth = response.style.maxWidth = `${area.width * TALL_CARD_WIDTH_SHARE}px`;
+      }
+      builtList.push({id: exchange.id, request, response});
+    }
+    // where each card starts and ends; the places need every card's size, so they are set after all are built
+    const tallCardHeight = Math.max(0, ...builtList.flatMap((built) => [built.request.offsetHeight,
+                                                                          built.response.offsetHeight]));
+    const tallSpace = isTall ? travel.bottom - travel.top : 0;
+    const tallStep = builtList.length > 1
+      ? Math.min(tallCardHeight + TALL_STACK_GAP_PX, (tallSpace - tallCardHeight) / (builtList.length - 1)) : 0;
+    builtList.forEach(({id, request, response}, index) => {
+      let requestFrom;
+      let requestTo;
+      let responseFrom;
+      let responseTo;
+      if (isTall) {
+        const responseX = area.right - response.offsetWidth;
+        requestFrom = {x: area.left, y: travel.top};
+        requestTo = {x: area.left, y: travel.bottom - request.offsetHeight - index * tallStep};
+        responseFrom = {x: responseX, y: travel.bottom - response.offsetHeight};
+        responseTo = {x: responseX, y: travel.top + index * tallStep};
+      } else {
+        const rightX = travel.right - Math.max(request.offsetWidth, response.offsetWidth);
+        const requestY = travel.wireY - WIDE_REQUEST_ABOVE_PX - request.offsetHeight / 2;
+        const responseY = travel.wireY + WIDE_RESPONSE_BELOW_PX;
+        requestFrom = {x: travel.left, y: requestY};
+        requestTo = {x: travel.right - request.offsetWidth, y: requestY};
+        responseFrom = {x: rightX, y: responseY};
+        responseTo = {x: travel.left, y: responseY};
+      }
+      gsap.set(request, {x: requestFrom.x, y: requestFrom.y, opacity: 0});
+      gsap.set(response, {x: responseFrom.x, y: responseFrom.y, opacity: 0});
+      cards.set(id, {request, response, requestFrom, requestTo, responseFrom, responseTo});
+    });
+
+    const findCards = (exchangeId) => {
+      const found = cards.get(exchangeId);
+      if (!found) {
+        throw new Error(`event names exchange ${exchangeId}, which the scene does not have`);
+      }
+      return found;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    let ringedList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const travelSeconds = kit.readEventSeconds(event, Math.min(1.8, Math.max(0.8, (beatEnd(event.beat) - start) * 0.45)));
+      if (event.action === "send" || event.action === "reply") {
+        const found = findCards(event.targets[0]);
+        const card = event.action === "send" ? found.request : found.response;
+        const from = event.action === "send" ? found.requestFrom : found.responseFrom;
+        const to = event.action === "send" ? found.requestTo : found.responseTo;
+        masterTimeline.fromTo(card, {x: from.x, y: from.y, opacity: 0}, {opacity: 1, duration: 0.3}, start);
+        masterTimeline.to(card, {x: to.x, y: to.y, duration: travelSeconds, ease: "power2.inOut"}, start + 0.3);
+        const receiver = event.action === "send" ? server : client;
+        masterTimeline.to(receiver, {borderColor: accent, duration: 0.2, yoyo: true, repeat: 1},
+                          start + 0.3 + travelSeconds);
+      } else if (event.action === "highlight") {
+        const ringSeconds = kit.readEventSeconds(event, 0.3);
+        for (const card of ringedList) {
+          masterTimeline.to(card, {borderColor: nodeStroke, boxShadow: "0 0 0px rgba(0,0,0,0)",
+                                   duration: ringSeconds}, start);
+        }
+        ringedList = event.targets.map((target) => {
+          const [exchangeId, side] = target.split(".");
+          const found = findCards(exchangeId);
+          if (side !== "request" && side !== "response") {
+            throw new Error(`highlight names ${target}; write <exchange id>.request or <exchange id>.response`);
+          }
+          return found[side];
+        });
+        for (const card of ringedList) {
+          masterTimeline.to(card, {borderColor: accent, boxShadow: `0 0 20px ${accent}`, duration: ringSeconds}, start);
+        }
+      } else {
+        throw new Error(`the request scene has no action ${event.action}; it knows send, reply and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

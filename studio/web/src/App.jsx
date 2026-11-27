@@ -1,0 +1,579 @@
+// Media Vibe Studio: the start screen, then the editor laid out like PowerPoint: the scenes on the left, the live view
+// (the stage, with its timeline) in the middle, the chosen scene's details on the right. The two side panels can be
+// dragged wider or narrower, folded away, or both hidden for a stage-only view. On a phone the three are tabs.
+import {useEffect, useRef, useState} from "react";
+import {Button, Drawer, Tabs, Text, TextInput, UnstyledButton} from "@mantine/core";
+import {useMediaQuery} from "@mantine/hooks";
+import * as api from "./api_client.js";
+import * as model from "./project_model.js";
+import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
+import {ComponentBar} from "./ComponentBar.jsx";
+import {sayPageProblem} from "./form_problem.js";
+import {LiveView} from "./LiveView.jsx";
+import {LoginScreen} from "./LoginScreen.jsx";
+import {LogoMark} from "./Logo.jsx";
+import {MakeMenu} from "./MakeMenu.jsx";
+import {PanelHandle} from "./PanelHandle.jsx";
+import {DraftDialog} from "./DraftDialog.jsx";
+import * as experience from "./experience_model.js";
+import * as stageText from "./stage_text.js";
+import {expandSchemaRefs} from "./schema_rules.js";
+import {SceneDetails} from "./SceneDetails.jsx";
+import {SceneList} from "./SceneList.jsx";
+import {ShareDialog} from "./ShareDialog.jsx";
+import {StartScreen} from "./StartScreen.jsx";
+import {setThumbnailsAvailable} from "./thumbnail_client.js";
+import {MOTION_MS} from "./theme.js";
+import {ToolPicker} from "./ToolPicker.jsx";
+import {UndoMarkContext} from "./undo_mark.js";
+import {usePublishApp, usePublishEditor} from "./webmcp_bridge.js";
+
+const SAVE_WAIT_MS = 600;       // a pause in typing this long saves the project
+const PREVIEW_WAIT_MS = 500;    // a pause this long rebuilds the live view of the scene being edited
+const NOTICE_MS = 8000;         // the "Scene deleted. Undo" notice stays this long (the owner asked for some seconds)
+const NEW_SCENE_TOOL = "text_card";   // a new scene starts as a card of words, the simplest tool
+const PHONE_TABS = [["scenes", "Scenes"], ["view", "View"], ["details", "Details"]];
+const PROJECT_HASH = /^#\/project\/([a-z0-9-]+)$/;
+const PHONE_WIDTH = 820;        // at this width and below the panels are tabs (app.css)
+const PHONE_QUERY = `(max-width: ${PHONE_WIDTH}px)`;
+const PANEL_STORE_KEY = "mvs-panels";   // the panels' widths and which are folded, kept in this browser (a convenience, never needed)
+
+const TAB_ICONS = {
+  scenes: <path d="M4 5h6v6H4z M14 5h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z" />,
+  view: <path d="M4 5h16v14H4z M10 9l5 3-5 3z" />,
+  details: <path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 5v4 M6 15v4" />,
+};
+
+function isPhoneLayout() {
+  return window.matchMedia(PHONE_QUERY).matches;
+}
+
+// Give me the panels' saved state: {scenes, details} widths in pixels (0 or null for the page's own width) and which are folded.
+function readStoredPanels() {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(PANEL_STORE_KEY) || "null");
+    return {scenesWidth: stored && Number(stored.scenesWidth) || null, detailsWidth: stored && Number(stored.detailsWidth) || null,
+            isScenesFolded: Boolean(stored && stored.isScenesFolded), isDetailsFolded: Boolean(stored && stored.isDetailsFolded)};
+  } catch (error) {
+    return {scenesWidth: null, detailsWidth: null, isScenesFolded: false, isDetailsFolded: false};
+  }
+}
+
+const FOCUS_TRIES = 12;         // frames a request to put the cursor in a box waits for the box to be drawn
+
+function Editor({catalogue, me, startProject, startTopic = "", startDraft = false, onClose}) {
+  const [project, setProject] = useState(startProject);
+  const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
+  const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [beatIndex, setBeatIndex] = useState(0);
+  const [previewDict, setPreviewDict] = useState({});
+  const [checkDict, setCheckDict] = useState({});   // what d2v refuses only once it draws the scene, by scene id
+  const checkToken = useRef(0);
+  const [pageProblemDict, setPageProblemDict] = useState({});   // what a tool's page could not draw, by scene id, as {detail, raw}
+  const [buildingId, setBuildingId] = useState("");
+  const [saveProblem, setSaveProblem] = useState("");   // shown only when a save failed; a save that works says nothing
+  const [phoneTab, setPhoneTab] = useState("view");
+  const [component, setComponent] = useState("tool");
+  const [pickMode, setPickMode] = useState("");   // "" | "add" (the bar's All tools: a new scene) | "change" (Change tool: this scene)
+  const [isSharing, setIsSharing] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);        // on a phone: the sheet with the component bar
+  const [undoStepList, setUndoStepList] = useState([]);   // the project as it was before each delete, tool change and remove, the newest last
+  const [notice, setNotice] = useState(null);             // {label} of the last such change, shown with its Undo button for a while
+  const [panels, setPanels] = useState(readStoredPanels);
+  const [isStageOnly, setIsStageOnly] = useState(false);  // both side panels hidden, the stage as large as the window allows
+  const [isResizing, setIsResizing] = useState(false);
+  const [playToken, setPlayToken] = useState("");         // "" while no play of all scenes runs; else the scene of the row that plays now
+  const [watchVideo, setWatchVideo] = useState("");       // the address of a made video shown on the stage
+  const saveTimer = useRef(null);
+  const previewTimer = useRef(null);
+  const panelsRef = useRef(null);
+  const playRunRef = useRef(0);
+  const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
+  const undoRef = useRef(null);
+  const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
+  const scene = project.scenes[selectedIndex];
+
+  // 1. Every change is saved after a short pause in typing. A change a button marked for undo first keeps the project as it was.
+  const changeProject = (next) => {
+    if (markedUndo.current && !model.isSameProject(project, next)) {
+      const label = markedUndo.current;
+      setUndoStepList((old) => model.addUndoStep(old, {label, project, selectedIndex, beatIndex}));
+      setNotice({label});
+    }
+    markedUndo.current = "";
+    setProject(next);
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      try {
+        await api.saveProject(next);
+        setSaveProblem("");
+      } catch (error) {
+        setSaveProblem(`Not saved: ${error.message}`);
+      }
+    }, SAVE_WAIT_MS);
+  };
+  // the ways to make the video read the saved project, so it is saved at once when one of them starts
+  const saveNow = async () => {
+    clearTimeout(saveTimer.current);
+    await api.saveProject(project);
+    setSaveProblem("");
+  };
+  const changeScene = (next) => changeProject(model.replaceScene(project, selectedIndex, next));
+  const reportPageProblem = (sceneId, message) => {
+    const said = message ? sayPageProblem(message) : null;
+    setPageProblemDict((old) => (JSON.stringify(old[sceneId] || null) === JSON.stringify(said) ? old : {...old, [sceneId]: said}));
+  };
+  const select = (index) => {
+    setSelectedIndex(index);
+    setBeatIndex(0);
+  };
+  const applyListChange = ({project: next, index}) => {
+    changeProject(next);
+    select(index);
+  };
+
+  // 1b. Undo: a button calls markUndo with its notice's words right before the change it makes (the mark ends with the
+  // click, so a change that never comes marks nothing later); Undo puts back the newest project kept, and saves it.
+  const markUndo = (label) => {
+    markedUndo.current = label;
+    queueMicrotask(() => { markedUndo.current = ""; });
+  };
+  const undo = () => {
+    const step = undoStepList[undoStepList.length - 1];
+    if (!step) {
+      return;
+    }
+    setUndoStepList(undoStepList.slice(0, -1));
+    setNotice(null);
+    changeProject(step.project);
+    setSelectedIndex(Math.min(step.selectedIndex, step.project.scenes.length - 1));
+    setBeatIndex(step.beatIndex);
+  };
+  undoRef.current = undo;
+  const stageKeyRef = useRef(null);
+  stageKeyRef.current = {isStageOnly, toggle: () => setIsStageOnly((old) => !old), leave: () => setIsStageOnly(false)};
+  useEffect(() => {      // Ctrl+Z and Cmd+Z, except in a box where they undo the typing; F is the stage-only view, Escape leaves it
+    const onKeyDown = (event) => {
+      const isUndoKey = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z";
+      if (isUndoKey && !model.isTypingIn(event.target)) {
+        event.preventDefault();
+        undoRef.current();
+      }
+      const isPlainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
+      if (isPlainKey && event.key.toLowerCase() === "f" && !model.isTypingIn(event.target) && !event.target.closest("[role=dialog]")) {
+        event.preventDefault();
+        stageKeyRef.current.toggle();
+      } else if (event.key === "Escape" && stageKeyRef.current.isStageOnly && !event.target.closest("[role=dialog]")) {
+        stageKeyRef.current.leave();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  useEffect(() => {      // the notice goes after a while; the top bar's Undo stays
+    if (!notice) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  useEffect(() => {      // the panels' widths are kept in this browser; a browser that refuses keeps them for this visit only
+    try {
+      window.localStorage.setItem(PANEL_STORE_KEY, JSON.stringify(panels));
+    } catch (error) {
+      // nothing to do: the widths are a convenience
+    }
+  }, [panels]);
+
+  // 2. A part of the scene chosen (tapped on the scene, or a tab of the details): its settings open on the right.
+  const chooseComponent = (name) => {
+    setComponent(name);
+    if (isPhoneLayout()) {
+      setPhoneTab("details");
+    }
+  };
+  const changeTool = (entry) => {
+    markUndo("Tool changed");
+    changeScene(model.changeSceneTemplate(scene, entry, project.resolution, project));
+    setBeatIndex(0);
+    setPickMode("");
+    chooseComponent("tool");
+  };
+  // a tool of the bar, or one chosen in its All tools, is a new scene right after the chosen one; the chosen scene keeps its tool.
+  // The part of the scene that was open stays open (the words being written go on in the new scene); the Scene part gives way to Tool.
+  const addToolScene = (entry) => {
+    markUndo("Scene added");
+    applyListChange(model.addScene(project, entry, selectedIndex));
+    setPickMode("");
+    chooseComponent(component === "scene" ? "tool" : component);
+  };
+  // A click on the words strip puts the cursor in that beat's words box; a click on a text of the stage, in the box that holds the text.
+  // The details panel is shown first (a folded one opens), and the box is looked for as soon as it is drawn.
+  const requestFocus = (request) => {
+    setIsStageOnly(false);
+    setPanels((old) => ({...old, isDetailsFolded: false}));
+    setFocusRequest({...request, count: (focusRequest ? focusRequest.count : 0) + 1});
+  };
+  const editWords = (beat) => {
+    chooseComponent("words");
+    requestFocus({label: `Words of beat ${beat + 1}`});
+  };
+  const editStageText = (textList) => {
+    chooseComponent("tool");
+    if (textList.length > 0) {
+      requestFocus({textList});
+    }
+  };
+  useEffect(() => {
+    if (!focusRequest) {
+      return undefined;
+    }
+    let frame = 0;
+    let tries = 0;
+    const attempt = () => {
+      const panel = document.querySelector(".panel-details");
+      const box = panel && stageText.findFormBox(panel, focusRequest);
+      if (box) {
+        stageText.focusBox(box);
+      } else if (tries < FOCUS_TRIES) {
+        tries += 1;
+        frame = requestAnimationFrame(attempt);
+      }
+    };
+    attempt();
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
+  // the scenes "Draft for me" drafted: they come after the scene the draft was asked for (`afterIndex`); the first of them is chosen,
+  // and one Undo takes them all away
+  const buildPlannedScenes = (plan, afterIndex) => {
+    const built = experience.addPlannedScenes(project, catalogue.templates, plan, afterIndex);
+    setIsPlanning(false);
+    if (built.count > 0) {
+      markUndo("Scenes drafted");
+      applyListChange({project: built.project, index: built.index});
+    }
+  };
+  // a scene dragged (in the scene list or on the timeline) or moved with Alt and an arrow key goes to a place; Undo takes it back
+  const moveSceneTo = (from, to) => {
+    if (from !== to) {
+      markUndo("Scene moved");
+      applyListChange(experience.moveSceneTo(project, from, to));
+    }
+  };
+  // a component added from the bar, tapped or dropped on the scene (an avatar takes the corner it was dropped in)
+  const addComponent = (added, corner) => {
+    if (added.kind === "tool") {
+      addToolScene(catalogue.templates.find((entry) => entry.name === added.tool));
+      return;
+    }
+    if (added.kind === "avatar") {
+      const kindAvatar = catalogue.kinds[project.kind].avatar;
+      const avatar = scene.avatar && scene.avatar.shape !== "none" ? scene.avatar : {...kindAvatar, size: "small"};
+      changeScene({...scene, avatar: {...avatar, ...(corner ? {corner, size: "small"} : {})}});
+    }
+    chooseComponent(added.kind);
+  };
+  // the avatar dragged on the stage to a corner, or its size handle dragged out (large) or in (small)
+  const changeAvatar = (part) => changeScene({...scene, avatar: {...scene.avatar, ...part}});
+
+  // 2b. The timeline and the play of all scenes: a beat clicked jumps there; Play all plays every scene in a row from the first.
+  const seek = (sceneIndex, beat) => {
+    select(sceneIndex);
+    setBeatIndex(beat);
+  };
+  const stepScene = (direction) => {
+    const next = selectedIndex + direction;
+    if (next >= 0 && next < project.scenes.length) {
+      select(next);
+    }
+  };
+  const playAll = () => {
+    playRunRef.current += 1;
+    select(0);
+    setPlayToken(`${playRunRef.current}:0`);
+  };
+  const endScene = () => {      // a scene of the row ended: the next one plays, or the row is over
+    if (!playToken) {
+      return;
+    }
+    const next = selectedIndex + 1;
+    if (next < project.scenes.length) {
+      select(next);
+      setPlayToken(`${playRunRef.current}:${next}`);
+    } else {
+      setPlayToken("");
+    }
+  };
+  const watchOnStage = (address) => {
+    setWatchVideo(address);
+    setIsStageOnly(true);
+    setPhoneTab("view");
+  };
+  const closeWatch = () => {
+    setWatchVideo("");
+    setIsStageOnly(false);
+  };
+  // an AI agent in the person's browser (WebMCP) drives the editor through the same functions the buttons call (webmcp_tools.js)
+  usePublishEditor({project, selectedIndex, beatIndex, undoCount: undoStepList.length, saveProblem, markUndo, applyListChange, select,
+                    setBeatIndex, undo, saveNow, watchOnStage});
+
+  // 3. The chosen scene's live view is rebuilt by d2v after a short pause in editing.
+  const sceneKey = JSON.stringify([scene, project.resolution, project.style, project.styleColours]);
+  useEffect(() => {
+    clearTimeout(previewTimer.current);
+    checkToken.current += 1;
+    previewTimer.current = setTimeout(async () => {
+      setBuildingId(scene.id);
+      const token = checkToken.current;
+      const look = scene.style || project.style;
+      try {
+        const preview = await api.buildPreview(scene, project.resolution, look, project.styleColours);
+        setPreviewDict((old) => ({...old, [scene.id]: preview}));
+        // the scene d2v's compile checks accept is drawn once by d2v, which refuses what its template page cannot show
+        setCheckDict((old) => ({...old, [scene.id]: []}));
+        if (preview.timeline) {
+          api.checkScene(scene, project.resolution, look)
+            .then((answer) => { if (token === checkToken.current) setCheckDict((old) => ({...old, [scene.id]: answer.findings})); })
+            .catch(() => {});
+        }
+      } catch (error) {
+        setPreviewDict((old) => ({...old, [scene.id]: {timeline: null, timing: null,
+                                                       findings: [{code: "STUDIO", detail: error.message}]}}));
+      }
+      setBuildingId("");
+    }, PREVIEW_WAIT_MS);
+    return () => clearTimeout(previewTimer.current);
+  }, [sceneKey]);
+
+  // 4. The panels: dragged to a width, folded, or both hidden for the stage-only view. A width is kept in pixels; a panel never gets
+  // so wide that the stage would be narrower than MIN_STAGE_PX.
+  const setPanelWidth = (side, width) => setPanels((old) => ({...old, [`${side}Width`]: Math.round(width), [`is${side === "scenes" ? "Scenes" : "Details"}Folded`]: false}));
+  const toggleFold = (side) => setPanels((old) => {
+    const key = `is${side === "scenes" ? "Scenes" : "Details"}Folded`;
+    return {...old, [key]: !old[key]};
+  });
+  const panelStyle = {};
+  if (panels.scenesWidth) {
+    panelStyle["--scenes-w"] = `${panels.scenesWidth}px`;
+  }
+  if (panels.detailsWidth) {
+    panelStyle["--details-w"] = `${panels.detailsWidth}px`;
+  }
+  const isScenesHidden = isStageOnly || panels.isScenesFolded;
+  const isDetailsHidden = isStageOnly || panels.isDetailsFolded;
+  if (isScenesHidden) {
+    panelStyle["--scenes-w"] = "0px";
+  }
+  if (isDetailsHidden) {
+    panelStyle["--details-w"] = "0px";
+  }
+
+  const newSceneTool = catalogue.templates.find((entry) => entry.name === NEW_SCENE_TOOL) || catalogue.templates[0];
+  const preview = previewDict[scene.id];
+  const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
+  const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
+  const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
+  const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
+  return (
+    <UndoMarkContext.Provider value={markUndo}>
+    <div className="editor" data-tab={phoneTab} data-stage-only={isStageOnly ? "true" : "false"}>
+      <header className="top-bar">
+        <UnstyledButton className="logo-button" aria-label="All projects" onClick={onClose}>
+          <LogoMark size={32} />
+        </UnstyledButton>
+        <TextInput className="project-name" aria-label="Project name" value={project.name}
+                   onChange={(event) => changeProject({...project, name: event.currentTarget.value})} />
+        <Text className="project-kind" size="sm" c="dimmed">{project.kind === "short" ? "Short · tall" : "Long · wide"}</Text>
+        <Button size="compact-md" variant="default" aria-label="Undo the last change" disabled={undoStepList.length === 0}
+                onClick={undo}>Undo</Button>
+        <div className="panel-toggles" role="group" aria-label="Panels">
+          <Button size="compact-md" variant={isScenesHidden ? "default" : "light"} aria-pressed={!isScenesHidden} disabled={isStageOnly}
+                  title="Show or hide the scene list" onClick={() => toggleFold("scenes")}>Scenes</Button>
+          <Button size="compact-md" variant={isDetailsHidden ? "default" : "light"} aria-pressed={!isDetailsHidden} disabled={isStageOnly}
+                  title="Show or hide the details" onClick={() => toggleFold("details")}>Details</Button>
+          <Button size="compact-md" variant={isStageOnly ? "filled" : "default"} aria-pressed={isStageOnly}
+                  title="Hide both panels: the stage only (key F, Escape comes back)" onClick={() => setIsStageOnly(!isStageOnly)}>Stage only</Button>
+        </div>
+        {project.owner === me.user
+          ? <Button className="top-bar-end" size="compact-md" variant="default" onClick={() => setIsSharing(true)}>Share</Button>
+          : <Text size="sm" c="dimmed">by {project.owner}</Text>}
+        <MakeMenu project={project} onSaveNow={saveNow} onWatchOnStage={watchOnStage} catalogue={catalogue} sceneIndex={selectedIndex}
+                  onOpenScene={(index) => { select(index); setPhoneTab("view"); }} />
+        <ColorSchemeMenu />
+        {saveProblem && <Text className="save-problem" c="red" role="alert">{saveProblem}</Text>}
+      </header>
+      <div className={isResizing ? "panels resizing" : "panels"} ref={panelsRef} style={panelStyle}
+           data-scenes-hidden={isScenesHidden ? "true" : "false"} data-details-hidden={isDetailsHidden ? "true" : "false"}>
+        <div className="panel panel-scenes" aria-hidden={isScenesHidden ? "true" : undefined}>
+          <SceneList project={project} selectedIndex={selectedIndex} entryList={catalogue.templates}
+                     onSelect={(index) => { select(index); setPhoneTab("view"); }}
+                     onAdd={() => { markUndo("Scene added"); applyListChange(model.addScene(project, newSceneTool, selectedIndex)); }}
+                     onDuplicate={() => { markUndo("Scene copied"); applyListChange(model.duplicateScene(project, selectedIndex)); }}
+                     onDelete={() => { markUndo("Scene deleted"); applyListChange(model.deleteScene(project, selectedIndex)); }}
+                     onMove={(direction) => { markUndo("Scene moved"); applyListChange(model.moveScene(project, selectedIndex, direction)); }}
+                     onMoveTo={moveSceneTo} />
+          <Button className="plan-button" variant="default" onClick={() => setIsPlanning(true)}>Draft for me</Button>
+        </div>
+        <div className="panel panel-view">
+          {!isPhone && !isStageOnly && <ComponentBar {...barProps} onAdd={(added) => addComponent(added, null)} />}
+          <LiveView key={scene.id} project={project} scene={scene} entry={catalogue.templates.find((item) => item.name === scene.template)} preview={preview}
+                    isBuilding={buildingId === scene.id} beatIndex={Math.min(beatIndex, scene.beats.length - 1)}
+                    onBeatIndex={setBeatIndex} component={component} onComponent={chooseComponent}
+                    onDropComponent={addComponent} onAvatarChange={changeAvatar} pageProblem={pageProblemDict[scene.id] || null}
+                    onPageProblem={(message) => reportPageProblem(scene.id, message)}
+                    sceneIndex={selectedIndex} timingList={timingList} onSeek={seek} onStepScene={stepScene}
+                    onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
+                    onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
+                    onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo} />
+        </div>
+        <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}>
+          <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
+                        findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
+                                   ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
+                        component={component} onComponent={setComponent}
+                        beatIndex={beatIndex} onBeatIndex={setBeatIndex} onChange={changeScene}
+                        onProjectChange={changeProject} onPickTool={() => setPickMode("change")} />
+        </div>
+        <PanelHandle side="scenes" label="Resize the scene list" panelsRef={panelsRef} isHidden={isScenesHidden}
+                     onResize={(width) => setPanelWidth("scenes", width)} onFold={() => toggleFold("scenes")}
+                     onResizing={setIsResizing} />
+        <PanelHandle side="details" label="Resize the details" panelsRef={panelsRef} isHidden={isDetailsHidden}
+                     onResize={(width) => setPanelWidth("details", width)} onFold={() => toggleFold("details")}
+                     onResizing={setIsResizing} />
+      </div>
+      <nav className="phone-tabs" aria-label="Panels">
+        <Tabs value={phoneTab} onChange={setPhoneTab}>
+          <Tabs.List grow aria-label="Panels">
+            {PHONE_TABS.map(([tab, label]) => (
+              <Tabs.Tab key={tab} value={tab} leftSection={<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"
+                                                                fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"
+                                                                strokeLinecap="round">{TAB_ICONS[tab]}</svg>}>{label}</Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs>
+      </nav>
+      {isPhone && (
+        <Drawer opened={isAdding} onClose={() => setIsAdding(false)} position="bottom" size="auto" title="Add to the video"
+                transitionProps={{duration: MOTION_MS}} closeButtonProps={{"aria-label": "Close"}}>
+          <ComponentBar {...barProps} onAdd={(added) => { setIsAdding(false); addComponent(added, null); }} />
+        </Drawer>
+      )}
+      {pickMode && <ToolPicker catalogue={catalogue} current={pickMode === "change" ? scene.template : ""}
+                               look={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}}
+                               title={pickMode === "add" ? "Add a scene with this tool" : "Change this scene's tool"}
+                               hint={pickMode === "add" ? `It comes after scene ${selectedIndex + 1}; this scene stays as it is.`
+                                 : "The content is replaced by the tool's example; the words stay."}
+                               onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
+      {isPlanning && <DraftDialog project={project} catalogue={catalogue} initialTopic={startTopic} isAutoDraft={startTopic !== "" && !startDraft}
+                                  sceneIndex={selectedIndex} onUse={buildPlannedScenes} onClose={() => setIsPlanning(false)} />}
+      {isSharing && <ShareDialog project={project} otherUsers={me.otherUsers}
+                                 onShared={(sharedWith) => setProject((old) => ({...old, sharedWith}))}
+                                 onClose={() => setIsSharing(false)} />}
+      {notice && (
+        <div className="undo-notice" role="status">
+          <Text size="sm">{notice.label}.</Text>
+          <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>
+        </div>
+      )}
+    </div>
+    </UndoMarkContext.Provider>
+  );
+}
+
+// Give me the folder the address names ("#/project/my-video"), or "" for the start screen's address.
+function readAddressFolder() {
+  const match = window.location.hash.match(PROJECT_HASH);
+  return match ? match[1] : "";
+}
+
+export function App() {
+  const [me, setMe] = useState(null);               // the logged-in user and the others to share with
+  const [isLoggedOut, setIsLoggedOut] = useState(false);
+  const [catalogue, setCatalogue] = useState(null);
+  const [project, setProject] = useState(null);
+  const [problem, setProblem] = useState("");
+  const [startTopic, setStartTopic] = useState("");   // what a project made on the start screen is about, for its draft of scenes
+  const [startDraft, setStartDraft] = useState(false);   // did the start screen's "Draft for me" make it: its dialog opens, with no draft yet
+  const [isOpeningProject, setIsOpeningProject] = useState(Boolean(readAddressFolder()));
+  const projectRef = useRef(null);
+  projectRef.current = project;
+
+  // who is logged in first; then the catalogue, and the project the address names, so a reload opens it again
+  const start = async () => {
+    try {
+      setMe(await api.whoAmI());
+      setIsLoggedOut(false);
+      const loaded = await api.loadCatalogue();
+      setThumbnailsAvailable(loaded.thumbnails === true);
+      // a tool whose parts refer to a definition (the tree's node below a node) is laid out where each part stands, at every depth
+      setCatalogue({...loaded, templates: loaded.templates.map((entry) => ({...entry, dataSchema: expandSchemaRefs(entry.dataSchema)}))});
+      if (readAddressFolder()) {
+        setProject(await api.loadProject(readAddressFolder()));
+      }
+    } catch (error) {
+      if (error.status === api.NOT_LOGGED_IN) {
+        setIsLoggedOut(true);
+      } else {
+        setProblem(error.message);
+      }
+    }
+    setIsOpeningProject(false);
+  };
+  useEffect(() => { start(); }, []);
+
+  // The address and the page agree both ways: opening a project and leaving it each add a step to the browser's history (so Back
+  // returns to the list and Forward to the project), and a change of the address (Back, Forward, a typed address) shows what it names.
+  useEffect(() => {
+    const onAddressChange = async () => {
+      const folder = readAddressFolder();
+      const shown = projectRef.current;
+      if (!folder && shown) {
+        setProject(null);
+      } else if (folder && (!shown || shown.folder !== folder)) {
+        try {
+          setProject(await api.loadProject(folder));
+        } catch (error) {
+          setProblem(error.message);
+        }
+      }
+    };
+    window.addEventListener("hashchange", onAddressChange);
+    return () => window.removeEventListener("hashchange", onAddressChange);
+  }, []);
+  const logOut = async () => {
+    await api.logOut();
+    setMe(null);
+    setProject(null);
+    window.location.hash = "";
+    setIsLoggedOut(true);
+  };
+
+  // `topic` is what a new project's video is about when the start screen asked for a plan of its scenes: the editor drafts them at once;
+  // `isDraft` is the start screen's "Draft for me": the editor opens the dialog with the topic written in, and drafts when the person asks
+  const open = (opened, topic = "", isDraft = false) => {
+    window.location.hash = `#/project/${opened.folder}`;
+    setStartTopic(topic);
+    setStartDraft(isDraft);
+    setProject(opened);
+  };
+  const close = () => {
+    window.location.hash = "#/";
+    setStartTopic("");
+    setStartDraft(false);
+    setProject(null);
+  };
+  usePublishApp({me, catalogue, open, close});
+  if (problem) {
+    return <Text c="red" role="alert" p="md">{problem}</Text>;
+  }
+  if (isLoggedOut) {
+    return <LoginScreen onLogIn={start} />;
+  }
+  if (!me || !catalogue || isOpeningProject) {
+    return <Text c="dimmed" p="lg">Loading Media Vibe Studio…</Text>;
+  }
+  return project
+    ? <Editor key={project.folder} catalogue={catalogue} me={me} startProject={project} startTopic={startTopic} startDraft={startDraft} onClose={close} />
+    : <StartScreen user={me.user} onOpen={open} onLogOut={logOut} />;
+}

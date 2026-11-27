@@ -1,0 +1,255 @@
+// Features of the chalkboard's editor that need no browser: a formula's matrices and the places an arrow can name in
+// them, the cells, arrows, sentences and parts of a board changed by the buttons with every action following, the steps
+// of a diagram, and the ids each action of the chalkboard can name.
+// Run: node --test studio/tests/chalkboard_model.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import * as formula from "../web/src/chalk_formula.js";
+import * as board from "../web/src/chalkboard_model.js";
+
+const CONTRACT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
+                                   "../../renderer_web/templates/chalkboard.contract.json");
+const CONTRACT = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+const TWO_MATRICES = "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix} + \\begin{bmatrix} 5 & 6 & 7 \\end{bmatrix}";
+
+function buildScene() {
+  return {
+    id: "scene-1", title: "T", template: "chalkboard",
+    data: {
+      parts: ["rules", "plural"], part_titles: {plural: "Plural"}, starts_on: "rules",
+      cells: [
+        {id: "A", math: "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", stage: 1},
+        {id: "ich", text: "ich", note: "I", frame: "box", stage: 1, part: "plural"},
+        {id: "bars", chart: {kind: "bar_chart", names: ["a", "b", "c"], values: [1, 2, 3]}, stage: 2},
+      ],
+      arrows: [{from: "A:row 1", to: "A:row 2"}, {from: "ich", to: "bars"}],
+      sentences: [{id: "sum", text: "ich + du = wir", underline: "pink"}],
+    },
+    beats: [
+      {words: "one", mood: "calm", events: [{action: "write", targets: ["A", "ich"]}]},
+      {words: "two", mood: "calm", events: [{action: "arrow", targets: ["A:row 1->A:row 2", "ich->bars"]},
+                                             {action: "go", targets: ["plural"]}, {action: "mark", targets: ["ich"]}]},
+    ],
+  };
+}
+
+test("a formula's matrices are counted and every row, column and entry is a place an arrow can name", () => {
+  assert.deepEqual(formula.findMatrices(TWO_MATRICES), [{rowCount: 2, columnCount: 2}, {rowCount: 1, columnCount: 3}]);
+  assert.deepEqual(formula.listMatrixPlaces("\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"),
+                   ["row 1", "row 2", "column 1", "column 2", "entry 1 1", "entry 1 2", "entry 2 1", "entry 2 2"]);
+  assert.equal(formula.listMatrixPlaces("x^{2}").length, 0);
+  assert.ok(formula.listMatrixPlaces(TWO_MATRICES).includes("matrix 2 column 3"), "a second matrix is named by its number");
+});
+
+test("every place the page lists for a formula is one the board's own grammar reads", () => {
+  const board_pattern = /^(?:matrix\s*(\d+)\s+)?(row|column|entry)\s*(\d+)(?:\s*,?\s*(\d+))?$/i;   // chalkboard.html's PLACE
+  for (const place of formula.listMatrixPlaces(TWO_MATRICES)) {
+    assert.match(place, board_pattern);
+  }
+});
+
+test("a new cell of each kind gets an id no other cell has, and holds only its own kind of content", () => {
+  const cellList = [{id: "word", text: "x", stage: 1}];
+  const word = board.buildEmptyCell("text", cellList);
+  const math = board.buildEmptyCell("math", cellList);
+  const chart = board.buildEmptyCell("chart", cellList);
+  const plot = board.buildEmptyCell("plot", cellList);
+  assert.deepEqual([word.id, math.id, chart.id, plot.id], ["word2", "formula", "chart", "diagram"]);
+  assert.deepEqual(board.CELL_KIND_LIST.map((kind) => board.findCellKind({[kind.key]: kind.key === "text" ? "" : {}})),
+                   ["text", "math", "chart", "plot"]);
+  assert.equal(board.findCellKind(plot), "plot");
+  assert.equal(Object.keys(chart).filter((key) => ["text", "math", "chart", "plot"].includes(key)).length, 1);
+});
+
+test("changing what a cell holds keeps its id, frame, colour, stage and part and drops the old content", () => {
+  const cell = {id: "ich", text: "ich", note: "I", frame: "circle", colour: "pink", stage: 2, part: "plural"};
+  const formulaCell = board.switchCellKind(cell, "math");
+  assert.equal(formulaCell.text, undefined);
+  assert.deepEqual({id: formulaCell.id, frame: formulaCell.frame, colour: formulaCell.colour, stage: formulaCell.stage,
+                    part: formulaCell.part, math: formulaCell.math}, {id: "ich", frame: "circle", colour: "pink", stage: 2,
+                                                                      part: "plural", math: ""});
+});
+
+test("a ready-made diagram of every kind the contract names starts with numbers the board can draw, and its steps are counted", () => {
+  const kindList = CONTRACT.data_schema.properties.cells.items.properties.chart.properties.kind.enum;
+  assert.deepEqual(Object.keys(board.CHART_FIELD_DICT).sort(), [...kindList].sort(), "the page knows every kind, and no other");
+  for (const kind of kindList) {
+    const chart = board.switchChartKind({kind: "bar_chart", colour: "pink", labels: ["x", "y"]}, kind);
+    assert.equal(chart.kind, kind);
+    const unknown = Object.keys(chart).filter((key) => key !== "kind" && !board.CHART_FIELD_DICT[kind].includes(key));
+    assert.deepEqual(unknown, [], `${kind} starts with a setting its own form does not show`);
+    assert.ok(board.countDiagramSteps({id: "c", chart}) >= 1);
+  }
+  assert.equal(board.switchChartKind({kind: "bar_chart", colour: "pink"}, "pie_chart").colour, "pink", "the colour carries over");
+  assert.equal(board.countDiagramSteps({id: "c", chart: {kind: "bar_chart", values: [1, 2, 3]}}), 4);
+  assert.equal(board.countDiagramSteps({id: "c", chart: {kind: "histogram", values: [1], curve: false}}), 2);
+  assert.equal(board.countDiagramSteps({id: "c", chart: {kind: "scatter_clusters", groups: [[[1, 1]], [[2, 2]]]}}), 4);
+  assert.equal(board.countDiagramSteps({id: "c", chart: {kind: "network", edges: [["a", "b"], ["b", "c"]]}}), 3);
+});
+
+test("a drawn diagram has as many steps as its highest numbered piece, and a step is named `<cell id>:<step>`", () => {
+  const cell = {id: "d", plot: {points: [{at: [1, 1], step: 2}], lines: [{through: [[0, 0], [1, 1]], step: "4"}]}};
+  assert.equal(board.countDiagramSteps(cell), 4);
+  assert.deepEqual(board.listStepIds(cell), ["d:2", "d:3", "d:4"]);
+  assert.equal(board.countDiagramSteps({id: "d", plot: {points: [{at: [1, 1]}]}}), 1);
+  assert.deepEqual(board.listStepIds({id: "w", text: "x"}), []);
+});
+
+test("every piece a drawn diagram can hold is one of the contract's, with a start the contract accepts", () => {
+  const plotProperties = CONTRACT.data_schema.properties.cells.items.properties.plot.properties;
+  const pieceKeyList = board.PLOT_PIECE_LIST.map((piece) => piece.key).sort();
+  const contractPieceList = Object.keys(plotProperties).filter((key) => plotProperties[key].type === "array" && key !== "labels"
+    && key !== "x" && key !== "y" && key !== "z").sort();
+  assert.deepEqual(pieceKeyList, contractPieceList);
+  for (const piece of board.PLOT_PIECE_LIST) {
+    for (const required of plotProperties[piece.key].items.required) {
+      assert.ok(piece.start[required] !== undefined, `a new ${piece.key} entry holds its required ${required}`);
+    }
+  }
+});
+
+test("a copied cell is a separate cell right after the first, with an id of its own", () => {
+  const scene = buildScene();
+  const copied = board.duplicateCell(scene.data.cells, 1);
+  assert.deepEqual(copied.map((cell) => cell.id), ["A", "ich", "ich2", "bars"]);
+  copied[2].note = "changed";
+  assert.equal(copied[1].note, "I");
+});
+
+test("moving an item stays put at the ends and swaps with its neighbour elsewhere", () => {
+  assert.deepEqual(board.moveItem(["a", "b", "c"], 0, -1), ["a", "b", "c"]);
+  assert.deepEqual(board.moveItem(["a", "b", "c"], 2, 1), ["a", "b", "c"]);
+  assert.deepEqual(board.moveItem(["a", "b", "c"], 1, 1), ["a", "c", "b"]);
+});
+
+test("renaming a cell renames it in the arrows' ends, in an arrow's name and in the actions that write, point or mark it", () => {
+  const renamed = board.renameItemId(buildScene(), "cell", "A", "left");
+  assert.deepEqual(renamed.data.cells.map((cell) => cell.id), ["left", "ich", "bars"]);
+  assert.deepEqual(renamed.data.arrows, [{from: "left:row 1", to: "left:row 2"}, {from: "ich", to: "bars"}]);
+  assert.deepEqual(renamed.beats[0].events[0].targets, ["left", "ich"]);
+  assert.deepEqual(renamed.beats[1].events[0].targets, ["left:row 1->left:row 2", "ich->bars"]);
+  assert.equal(buildScene().data.cells[0].id, "A", "the scene given is not changed");
+});
+
+test("renaming a cell leaves a cell whose id only starts with the same letters alone", () => {
+  const scene = buildScene();
+  scene.data.cells.push({id: "Ab", text: "ab", stage: 1});
+  scene.beats[0].events[0].targets.push("Ab");
+  const renamed = board.renameItemId(scene, "cell", "A", "left");
+  assert.deepEqual(renamed.beats[0].events[0].targets, ["left", "ich", "Ab"]);
+  assert.equal(renamed.data.cells[3].id, "Ab");
+});
+
+test("renaming a sentence renames it in the actions", () => {
+  const scene = buildScene();
+  scene.beats.push({words: "three", mood: "calm", events: [{action: "write", targets: ["sum"]}]});
+  const renamed = board.renameItemId(scene, "sentence", "sum", "total");
+  assert.equal(renamed.data.sentences[0].id, "total");
+  assert.deepEqual(renamed.beats[2].events[0].targets, ["total"]);
+});
+
+test("removing a cell removes its arrows and its targets, and an action left with nothing to name goes too", () => {
+  const removed = board.removeItem(buildScene(), "cell", "ich");
+  assert.deepEqual(removed.data.cells.map((cell) => cell.id), ["A", "bars"]);
+  assert.deepEqual(removed.data.arrows, [{from: "A:row 1", to: "A:row 2"}]);
+  assert.deepEqual(removed.beats[0].events[0].targets, ["A"]);
+  assert.deepEqual(removed.beats[1].events.map((event) => event.action), ["arrow", "go"], "the mark that named only ich is gone");
+  assert.deepEqual(removed.beats[1].events[0].targets, ["A:row 1->A:row 2"]);
+});
+
+test("removing the cell an arrow ends at removes that arrow too", () => {
+  const removed = board.removeItem(buildScene(), "cell", "bars");
+  assert.deepEqual(removed.data.arrows, [{from: "A:row 1", to: "A:row 2"}]);
+  assert.deepEqual(removed.beats[1].events[0].targets, ["A:row 1->A:row 2"]);
+});
+
+test("changing or removing one arrow changes the action that names it", () => {
+  const scene = buildScene();
+  const replaced = board.replaceArrow(scene, 1, {from: "ich", to: "A"});
+  assert.deepEqual(replaced.beats[1].events[0].targets, ["A:row 1->A:row 2", "ich->A"]);
+  const removed = board.removeArrow(scene, 0);
+  assert.deepEqual(removed.data.arrows, [{from: "ich", to: "bars"}]);
+  assert.deepEqual(removed.beats[1].events[0].targets, ["ich->bars"]);
+});
+
+test("renaming a part renames it for the cells, the sentences, the heading, the starting part and the camera's moves", () => {
+  const renamed = board.renamePart(buildScene(), "plural", "many");
+  assert.deepEqual(renamed.data.parts, ["rules", "many"]);
+  assert.equal(renamed.data.cells[1].part, "many");
+  assert.deepEqual(renamed.data.part_titles, {many: "Plural"});
+  assert.deepEqual(renamed.beats[1].events[1].targets, ["many"]);
+  const first = board.renamePart(buildScene(), "rules", "start");
+  assert.equal(first.data.starts_on, "start");
+});
+
+test("removing a part puts what stood on it back on the first part and drops the camera's move to it", () => {
+  const removed = board.removePart(buildScene(), "plural");
+  assert.deepEqual(removed.data.parts, ["rules"]);
+  assert.equal("part" in removed.data.cells[1], false);
+  assert.equal("part_titles" in removed.data, false);
+  assert.deepEqual(removed.beats[1].events.map((event) => event.action), ["arrow", "mark"]);
+  const none = board.removePart(removed, "rules");
+  assert.equal("parts" in none.data || "starts_on" in none.data, false, "a board with no parts is one screen again");
+});
+
+test("each action of the chalkboard offers only the ids it can name, in groups", () => {
+  const data = buildScene().data;
+  const idsOf = (action) => board.groupActionTargets(action, data).map((group) => group.idList);
+  assert.deepEqual(idsOf("write"), [["A", "ich", "bars"], ["bars:2", "bars:3", "bars:4"], ["sum"]]);
+  assert.deepEqual(idsOf("arrow"), [["A:row 1->A:row 2", "ich->bars"]]);
+  assert.deepEqual(idsOf("erase"), idsOf("arrow"));
+  assert.deepEqual(idsOf("go"), [["rules", "plural"]]);
+  assert.deepEqual(idsOf("mark"), [["A", "ich", "bars"], ["sum"]]);
+  const point = idsOf("point");
+  assert.ok(point[1].includes("A:entry 2 1"), "the laser dot can name one entry of a matrix");
+});
+
+test("the actions the chalkboard offers are the contract's, and each has a list of targets", () => {
+  assert.deepEqual(Object.keys(CONTRACT.actions).sort(), ["arrow", "erase", "go", "mark", "point", "write"]);
+  const data = buildScene().data;
+  for (const action of Object.keys(CONTRACT.actions)) {
+    assert.ok(board.groupActionTargets(action, data).length > 0, `${action} has ids to pick from`);
+  }
+});
+
+test("the laser's choice offers no resting dot, and the contract says the dot never rests defect", () => {
+  // Defect: the laser's choice offered "Rests on it", the dot standing in the middle of a matrix, which the owner found
+  // confusing ("it does not say the whole object is meant"). Fix: the choice is automatic, underlines it or circles it.
+  assert.deepEqual(board.LASER_TRACES.map(([value]) => value), ["", "underline", "circle"]);
+  assert.equal(board.LASER_TRACES.some(([, label]) => /rests on/i.test(label)), false, "no choice leaves the dot resting");
+  assert.match(board.LASER_TRACES[0][1], /^Automatic/, "the empty choice is the board's own pick from the target");
+  assert.match(CONTRACT.actions.point.does, /never resting on a point/, "the contract tells the workers the dot never rests");
+  assert.match(CONTRACT.actions.point.does, /circle/, "the contract names the circle");
+  assert.match(CONTRACT.actions.point.does, /underline/, "the contract names the underline");
+});
+
+test("the laser marks by underlining or circling, and clearing it leaves the board to choose from the target", () => {
+  const event = {action: "point", targets: ["ich"]};
+  assert.deepEqual(board.setLaserTrace(event, "underline"), {action: "point", targets: ["ich"], trace: "underline"});
+  assert.deepEqual(board.setLaserTrace({...event, trace: "underline"}, "circle"), {action: "point", targets: ["ich"], trace: "circle"});
+  assert.deepEqual(board.setLaserTrace({...event, trace: "circle"}, ""), event, "the empty choice leaves no trace");
+  assert.deepEqual(board.setLaserTrace(event, "zigzag"), event, "a way the laser does not have leaves no trace");
+  assert.equal("trace" in event, false, "the event handed in is not changed");
+  assert.match(CONTRACT.actions.point.does, /`trace`/, "the contract tells the workers about the trace");
+  assert.doesNotMatch(CONTRACT.actions.point.does, /`size`/, "the laser's dot has no size to set");
+});
+
+test("the form's counters and list limits are the contract's own, a word and a meaning and a sentence each with theirs defect", () => {
+  // Defect: the form counted 56 characters for a word and for its meaning (only a sentence may hold 56), so a 34-letter
+  // word showed "34/56" in grey while the board refused it; and it offered a ninth cell, a seventh sentence and a ninth
+  // arrow, which empty the picture.
+  // Fix: every limit is read from the contract's data schema.
+  const limits = board.readBoardLimits(CONTRACT.data_schema);
+  const {cells, arrows, sentences, parts, part_titles: partTitles} = CONTRACT.data_schema.properties;
+  assert.equal(limits.wordChars, cells.items.properties.text.maxLength);
+  assert.equal(limits.noteChars, cells.items.properties.note.maxLength);
+  assert.equal(limits.sentenceChars, sentences.items.properties.text.maxLength);
+  assert.equal(limits.markWordChars, sentences.items.properties.mark_word.maxLength);
+  assert.equal(limits.partChars, parts.items.maxLength);
+  assert.equal(limits.headingChars, partTitles.additionalProperties.maxLength);
+  assert.deepEqual([limits.cellCount, limits.arrowCount, limits.sentenceCount], [cells.maxItems, arrows.maxItems, sentences.maxItems]);
+  assert.ok(limits.wordChars < limits.sentenceChars && limits.noteChars < limits.sentenceChars, "a word is shorter than a sentence");
+});

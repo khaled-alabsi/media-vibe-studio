@@ -1,0 +1,16 @@
+# Nothing big or private goes into the image: these are mounted or rebuilt inside it
+.git
+.venv
+node_modules
+internal
+temp
+output
+models
+projects
+assets/downloaded
+.cache
+.harness
+**/__pycache__
+*.mp4
+playbook.local.json
+playbook.*.local.json

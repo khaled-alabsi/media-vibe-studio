@@ -1,0 +1,39 @@
+{
+ "scene": "midsegment",
+ "title": "The midsegment of a triangle",
+ "beats": [3.4, 3.6, 3.0, 3.0, 3.6, 3.6],
+ "data": {
+  "unit": "cm",
+  "points": [
+   {"id": "A", "at": [2, 5]}, {"id": "B", "at": [0, 0]}, {"id": "C", "at": [8, 0]},
+   {"id": "D", "midpoint": ["A", "B"]}, {"id": "E", "midpoint": ["A", "C"]}
+  ],
+  "parts": [
+   {"id": "sab", "kind": "segment", "from": "A", "to": "B"},
+   {"id": "sbc", "kind": "segment", "from": "B", "to": "C"},
+   {"id": "sca", "kind": "segment", "from": "C", "to": "A"},
+   {"id": "sad", "kind": "segment", "from": "A", "to": "D"},
+   {"id": "sdb", "kind": "segment", "from": "D", "to": "B"},
+   {"id": "sae", "kind": "segment", "from": "A", "to": "E"},
+   {"id": "sec", "kind": "segment", "from": "E", "to": "C"},
+   {"id": "half1", "kind": "equal", "of": ["sad", "sdb"], "count": 1},
+   {"id": "half2", "kind": "equal", "of": ["sae", "sec"], "count": 2},
+   {"id": "de", "kind": "segment", "from": "D", "to": "E", "style": "success"},
+   {"id": "par", "kind": "parallel", "of": ["de", "sbc"], "count": 1},
+   {"id": "alt", "kind": "perpendicular", "from": "A", "onto": ["B", "C"], "foot": "H", "text": "h"}
+  ]
+ },
+ "events": [
+  {"beat": 1, "action": "place", "targets": ["A", "B", "C"]},
+  {"beat": 1, "action": "draw", "targets": ["sab", "sbc", "sca"]},
+  {"beat": 2, "action": "place", "targets": ["D", "E"]},
+  {"beat": 2, "action": "draw", "targets": ["half1", "half2"]},
+  {"beat": 3, "action": "draw", "targets": ["de"]},
+  {"beat": 4, "action": "draw", "targets": ["par"]},
+  {"beat": 5, "action": "measure", "targets": ["de", "sbc"]},
+  {"beat": 5, "action": "caption", "targets": ["The midsegment is **parallel** to the base and **half** as long"]},
+  {"beat": 6, "action": "draw", "targets": ["alt"]},
+  {"beat": 6, "action": "label", "targets": ["alt"]},
+  {"beat": 6, "action": "measure", "targets": ["alt"]}
+ ]
+}

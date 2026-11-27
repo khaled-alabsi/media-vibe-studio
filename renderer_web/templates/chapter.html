@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chapter</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A chapter card between sections: a small label ("Part 2"), the chapter's name in big type, a line drawn under it. */
+  .chapter {
+    position: absolute;
+    left: 240px;
+    top: 380px;
+  }
+  .chapter-label {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .chapter-title {
+    margin-top: 18px;
+    font-size: 104px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .chapter-rule {
+    margin-top: 34px;
+    width: 420px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--accent);
+    transform-origin: left center;
+  }
+  .chapter-subtitle {
+    margin-top: 30px;
+    font-size: 40px;
+    color: var(--text-muted);
+  }
+  /* a tall frame's card fills the part above the presenter, framed, its words large enough for a phone: laid out for
+     the wide frame, it filled two fifths of that part's height */
+  #stage.is-tall .chapter {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 56px;
+    border: 6px solid var(--edge);
+    border-radius: 36px;
+  }
+  /* --fit shrinks the words and the gaps between them together when the part left free is too small for them */
+  #stage.is-tall .chapter-label { font-size: calc(52px * var(--fit, 1)); }
+  #stage.is-tall .chapter-title { margin-top: calc(36px * var(--fit, 1)); font-size: calc(128px * var(--fit, 1));
+                                  overflow-wrap: anywhere; }
+  #stage.is-tall .chapter-rule { margin-top: calc(48px * var(--fit, 1)); width: 60%; }
+  #stage.is-tall .chapter-subtitle { margin-top: calc(48px * var(--fit, 1)); font-size: calc(56px * var(--fit, 1));
+                                     line-height: 1.25; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {label: "Part 2", title: "Partitions", subtitle: "how Kafka spreads a topic"}; the subtitle may be left out.
+  // events: show on the first beat brings the card in from the scene's first frame; a later "show" with target
+  // "subtitle" brings the subtitle in. `seconds` on either: how long each part takes (the title 0.7 s, the subtitle 0.6 s); `step`
+  // on the card: the gap between its parts (0.15 s). A scene without them is drawn as before.
+  const TALL_INSET_PX = 24;
+  const MIN_TALL_FIT = 0.3;                // the words are never shrunk below this share of their size
+  const TALL_FIT_STEP = 0.04;
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const stage = document.getElementById("stage");
+    const card = document.createElement("div");
+    card.className = "chapter";
+    card.innerHTML = `<div class="chapter-label"></div><div class="chapter-title"></div>
+                      <div class="chapter-rule"></div><div class="chapter-subtitle"></div>`;
+    stage.appendChild(card);
+    if (kit.contentArea().isTall) {
+      // inset from the free area's edge: content touching it is shrunk by the fit's padding
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      stage.classList.add("is-tall");
+      Object.assign(card.style, {left: `${free.left + TALL_INSET_PX}px`, top: `${free.top + TALL_INSET_PX}px`,
+                                 width: `${free.right - free.left - 2 * TALL_INSET_PX}px`,
+                                 height: `${free.bottom - free.top - 2 * TALL_INSET_PX}px`});
+    }
+    const label = card.querySelector(".chapter-label");
+    const title = card.querySelector(".chapter-title");
+    const rule = card.querySelector(".chapter-rule");
+    const subtitle = card.querySelector(".chapter-subtitle");
+    label.textContent = timeline.data.label;
+    title.textContent = timeline.data.title;
+    subtitle.textContent = timeline.data.subtitle || "";
+    if (stage.classList.contains("is-tall")) {
+      // the words, shrunk until they fit inside the card's padding: a card made small by a large face once let its
+      // label out over its top border and its title touch both sides
+      const lastPart = timeline.data.subtitle ? subtitle : rule;
+      const padding = parseFloat(getComputedStyle(card).paddingTop) + parseFloat(getComputedStyle(card).paddingBottom);
+      let fit = 1;
+      const measureWords = () => lastPart.offsetTop + lastPart.offsetHeight - label.offsetTop;
+      while (measureWords() > card.clientHeight - padding && fit > MIN_TALL_FIT) {
+        fit -= TALL_FIT_STEP;
+        card.style.setProperty("--fit", fit.toFixed(2));
+      }
+    }
+    kit.registerText("label", label);
+    kit.registerText("title", title);
+    if (timeline.data.subtitle) {
+      kit.registerText("subtitle", subtitle);
+    }
+    gsap.set([label, title, rule, subtitle], {opacity: 0});
+
+    const firstBeatIndex = timeline.beats[0].index;
+    for (const event of timeline.events) {
+      const eventStart = kit.findEventStart(timeline, event);
+      if (event.action !== "show") {
+        continue;
+      }
+      if (event.targets.includes("subtitle")) {
+        masterTimeline.to(subtitle, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), startAt: {y: 16}}, eventStart);
+        continue;
+      }
+      // a card shown on the first beat comes in from the scene's first frame: waiting for the voice after the opening
+      // silence once left its empty border on screen for two seconds
+      const start = event.beat === firstBeatIndex ? 0 : eventStart;
+      // each part of the card takes the event's `seconds` (the label 0.5 s, the title 0.7 s and the rule 0.8 s when it has none);
+      // the title follows the label after `step` (0.15 s) and the rule the title after two more
+      const gap = kit.readEventStep(event, 0.15);
+      masterTimeline.to(label, {opacity: 1, x: 0, duration: kit.readEventSeconds(event, 0.5), startAt: {x: -30}}, start);
+      masterTimeline.to(title, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.7), startAt: {y: 30}, ease: "power3.out"},
+                        start + gap);
+      masterTimeline.to(rule, {opacity: 1, scaleX: 1, duration: kit.readEventSeconds(event, 0.8), startAt: {scaleX: 0}, ease: "power2.inOut"},
+                        start + 3 * gap);
+    }
+  });
+</script>
+</body>
+</html>

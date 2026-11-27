@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "note": [
+    "THE single answer to 'what is this phase's model told?'. Read by the system-prompt builder.",
+    "",
+    "Keys match the PHASE constant each message builder names. `instruction` is one file in",
+    "instructions/. The lists are filenames inside the folder named by the key, injected where the",
+    "instruction says `{{INJECT:base}}`, `{{INJECT:contracts}}`, `{{INJECT:templates}}` or `{{INJECT:output}}`. A",
+    "declared file that is not on disk RAISES, and a file on disk that no phase declares fails the suite.",
+    "",
+    "`output` holds what a run that makes no narrated video is told: a `when` rule on the item field",
+    "`outputKind` (silent, animation or image) names the file for that kind. A narrated video matches no",
+    "rule, so its anchor renders nothing and its prompt is the same as before kinds existed.",
+    "",
+    "A chain pipeline's model has no tools, so there is no catalogue and nothing is fetched on",
+    "demand: whatever a call needs is in its instruction, in what is injected here, or in the message.",
+    "",
+    "`contractsSection` gives a phase only the item's own entry of each catalogue in `contracts`: when the",
+    "item holds `field`, a file of entries (each headed `## ` and a name in backticks) is cut to its opening",
+    "part and the entry headed with the item's value; a file without that entry is left out, its opening part kept only when",
+    "`keepOpening` names the file. A file with no entries is given whole. A value no file holds raises.",
+    "",
+    "`contractsEntries` gives a phase that chooses among the entries of a catalogue (the director) each catalogue cut to",
+    "its opening part and the entries named by the list in the item's `field` (the templates the planner chose for the",
+    "scenes) plus `always`; a name no catalogue holds raises. The same phase's `base` holds the index of every tool",
+    "(`base/tool-index.md`), so it can choose a template whose entry it is not given."
+  ],
+
+  "phases": {
+    "enumerate": {
+      "why": "plans the scenes; without the teaching, a model lists facts instead of building one idea on the last",
+      "instruction": "outline.md",
+      "identity": {"number": "1", "label": "outline", "doing": "planning the scenes of one educational video"},
+      "base": ["web-template-choices.md"],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-outline.md"]},
+        {"field": "outputKind", "in": ["animation"], "output": ["animation-outline.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-outline.md"]}
+      ]
+    },
+    "script": {
+      "why": "writes the narration in beats; without cues, the pictures cannot be timed to the words",
+      "instruction": "script.md",
+      "identity": {"number": "2", "label": "script", "doing": "writing the narration of every scene, beat by beat"},
+      "base": ["web-template-choices.md"],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-script.md"]},
+        {"field": "outputKind", "in": ["animation"], "output": ["animation-script.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-script.md"]}
+      ]
+    },
+    "fact-check": {
+      "why": "checks the narration for wrong facts and gaps; the checks in code measure length and form, never truth",
+      "instruction": "fact_check.md",
+      "identity": {"number": "2", "label": "fact check", "doing": "checking the narration for wrong facts and unclear steps"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image", "animation"], "output": ["unshown-text-fact-check.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-fact-check.md"]}
+      ]
+    },
+    "direct": {
+      "why": "plans the cast, the template per scene and a shot per beat; without it, each scene names the same part differently",
+      "instruction": "direct.md",
+      "identity": {"number": "4", "label": "direct", "doing": "planning the pictures of every scene before any is drawn"},
+      "base": ["tool-index.md"],
+      "contracts": ["template-catalogue.md", "web-template-catalogue.md"],
+      "contractsEntries": {"field": "templates", "always": ["motion"], "keepOpening": ["template-catalogue.md", "web-template-catalogue.md"]},
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-direct.md"]},
+        {"field": "outputKind", "in": ["animation", "silent"], "output": ["motion-direct.md"]}
+      ]
+    },
+    "casting": {
+      "why": "judges each character's and object's picture; the director and the designer name a look by words and never see the picture a viewer gets",
+      "instruction": "casting.md",
+      "identity": {"number": "4", "label": "casting", "doing": "judging whether a viewer would recognise each picture of the video"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unvoiced-casting.md"]}
+      ]
+    },
+    "work": {
+      "why": "designs one scene's picture; without the catalogue, a model names ids and actions the renderer lacks",
+      "instruction": "visualize.md",
+      "identity": {"number": "5", "label": "visualize", "doing": "designing the animated picture of ONE scene"},
+      "base": [],
+      "contracts": ["template-catalogue.md", "web-template-catalogue.md", "web-template-design-notes.md"],
+      "contractsSection": {"field": "template", "keepOpening": ["template-catalogue.md"]},
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-scene.md"]},
+        {"field": "outputKind", "in": ["animation", "silent"], "output": ["motion-scene.md"]}
+      ]
+    },
+    "picture-prompt": {
+      "why": "writes the description an image model draws a picture from; given the designer's few words alone, the image model drew vague, generic or wrong pictures",
+      "instruction": "picture_prompt.md",
+      "identity": {"number": "5", "label": "picture writer", "doing": "describing one picture for the image model in full detail"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unvoiced-picture.md"]}
+      ]
+    },
+    "picture-critique": {
+      "why": "judges a picture's description against the whole video before it is drawn; the writer sees one scene",
+      "instruction": "picture_critique.md",
+      "identity": {"number": "5", "label": "picture critic", "doing": "judging one picture's description against the whole video"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent", "animation", "image"], "output": ["unvoiced-picture.md"]}
+      ]
+    },
+    "enhance": {
+      "why": "repairs a refused scene with small edits; asked for a whole new spec, a model breaks parts that already worked",
+      "instruction": "enhance.md",
+      "identity": {"number": "5", "label": "enhance", "doing": "repairing the refused picture of ONE scene with small edits"},
+      "base": [],
+      "contracts": ["template-catalogue.md", "web-template-catalogue.md", "web-template-design-notes.md"],
+      "contractsSection": {"field": "template", "keepOpening": ["template-catalogue.md"]},
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-scene.md"]},
+        {"field": "outputKind", "in": ["animation", "silent"], "output": ["motion-scene.md"]}
+      ]
+    },
+    "final-review": {
+      "why": "judges the cuts between scenes; every other check sees one scene at a time",
+      "instruction": "final_review.md",
+      "identity": {"number": "6", "label": "final review", "doing": "checking the cuts between the scenes of a finished video"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-final-review.md"]}
+      ]
+    },
+    "review": {
+      "why": "checks rendered stills; code finds overlaps and cut text, not a picture that shows the wrong thing",
+      "instruction": "review.md",
+      "identity": {"number": "5", "label": "review", "doing": "checking the stills of ONE rendered scene"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image"], "output": ["image-review.md"]},
+        {"field": "outputKind", "in": ["animation"], "output": ["motion-review.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-review.md"]}
+      ]
+    },
+    "content": {
+      "why": "writes the book a project made step by step is planned from; without it, the planner knows only a topic line",
+      "instruction": "content.md",
+      "identity": {"number": "0", "label": "content", "doing": "writing the whole content a video is made from, before any scene is planned"},
+      "base": [],
+      "contracts": [],
+      "templates": [],
+      "output": [],
+      "when": [
+        {"field": "outputKind", "in": ["image", "animation"], "output": ["single-scene-content.md"]},
+        {"field": "outputKind", "in": ["silent"], "output": ["silent-content.md"]}
+      ]
+    }
+  }
+}

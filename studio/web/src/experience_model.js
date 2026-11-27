@@ -1,0 +1,119 @@
+// What makes a first video easy to make (round 16): a scene's default name, whether it still holds the tool's example, the
+// list of what still looks unfinished before the video is made, a scene moved to a place, one face for every scene, and the
+// scenes a plan from a topic builds. Every function takes a project or a scene and gives back a new one, never changing what it
+// was given, like project_model.js.
+import {
+  EMPTY_BEAT_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
+  listOfferedActions, makeDefaultSceneTitle, makeSceneId,
+} from "./project_model.js";
+
+// Is the scene's content still the tool's own example, as it was when the scene was made?
+export function isExampleContent(scene, entry, resolution) {
+  return JSON.stringify(scene.data) === JSON.stringify(copyExampleData(entry, resolution));
+}
+
+// Give me the scene with its name changed by the person: it is theirs now, so the video prints it.
+export function renameScene(scene, title) {
+  const {titleIsDefault, ...rest} = scene;
+  return {...rest, title};
+}
+
+// Give me the lines that say what will look unfinished in the video, in the scene list's order: [{index, sceneId, kind, text}], `index`
+// the scene's place (0 for the first). `entryList` are the tools of the catalogue; a scene whose tool is not in it is not asked about
+// its content. A scene is named by its place and its title.
+export function listUnfinishedScenes(project, entryList) {
+  const lineList = [];
+  project.scenes.forEach((scene, index) => {
+    const name = `Scene ${index + 1} (${scene.title})`;
+    const add = (kind, text) => lineList.push({index, sceneId: scene.id, kind, text});
+    if (scene.titleIsDefault) {
+      add("title", `${name} still has the name the studio gave it: the video prints no headline for it.`);
+    }
+    const entry = entryList.find((one) => one.name === scene.template);
+    if (entry && isExampleContent(scene, entry, project.resolution)) {
+      add("example", `${name} still shows the tool's example, not your own content.`);
+    }
+    const silentCount = scene.beats.filter((beat) => (beat.words || "").trim() === "").length;
+    if (silentCount > 0) {
+      add("words", `${name} has ${silentCount} of its ${scene.beats.length} beats with no words: the voice is silent for ${EMPTY_BEAT_SECONDS} s in each.`);
+    }
+  });
+  return lineList;
+}
+
+// Move the scene at `from` to the place `to`, the others making room; give me the project and the scene's new place.
+export function moveSceneTo(project, from, to) {
+  const last = project.scenes.length - 1;
+  if (from === to || from < 0 || from > last || to < 0 || to > last) {
+    return {project, index: from};
+  }
+  const scenes = [...project.scenes];
+  const [moved] = scenes.splice(from, 1);
+  scenes.splice(to, 0, moved);
+  return {project: {...project, scenes}, index: to};
+}
+
+// Give me the project with one face for every scene: the project's face is `face`, and no scene keeps a face of its own.
+export function useFaceInEveryScene(project, face) {
+  const scenes = project.scenes.map((scene) => {
+    if (!scene.avatar || scene.avatar.face === undefined) {
+      return scene;
+    }
+    const {face: ignored, ...avatar} = scene.avatar;
+    return {...scene, avatar};
+  });
+  return {...project, face, scenes};
+}
+
+export const MAX_PLAN_BEATS = 8;     // the beats of one planned scene that are kept
+
+// Give me the events of a planned scene's beats when the model wrote the scene's own content: for each beat the action it named, if the
+// content's kind offers it (the first beat shows the content when it named none), so the scene plays its own content and never the example's.
+function buildPlannedEvents(entry, data, wordCount, actionList) {
+  const offeredList = listOfferedActions(entry, data);
+  const events = [];
+  for (let place = 0; place < Math.max(wordCount, 1); place += 1) {
+    const named = typeof actionList[place] === "string" ? actionList[place] : "";
+    const action = offeredList.includes(named) ? named : place === 0 && offeredList.includes("show") ? "show" : "";
+    events.push(action ? [completeEvent(entry, data, {action})] : []);
+  }
+  return events;
+}
+
+// Give me the scenes a plan builds: `plan` is [{tool, title, words: [one sentence per beat], content?, actions?}], `entryList` the
+// catalogue's tools. A scene holds its tool's example content and example actions, or the content and the actions the plan wrote for it;
+// its beats start with the planned words, and its title is the planned one, so it is the person's own and is printed. A tool the
+// catalogue lacks is left out. `previousScene` is the scene the first new one follows: its small face is carried on.
+export function buildScenesFromPlan(project, entryList, plan, previousScene = project.scenes[project.scenes.length - 1]) {
+  const sceneList = [];
+  for (const planned of plan) {
+    const entry = entryList.find((one) => one.name === planned.tool);
+    if (!entry) {
+      continue;
+    }
+    const idProject = {...project, scenes: [...project.scenes, ...sceneList]};
+    const plannedTitle = String(planned.title || "").trim().slice(0, MAX_TITLE_CHARS);
+    const title = plannedTitle || makeDefaultSceneTitle(entry, idProject.scenes);
+    const base = {...buildSceneFromTemplate(entry, makeSceneId(idProject), title, project.resolution), ...(plannedTitle ? {} : {titleIsDefault: true})};
+    const wordList = (planned.words || []).slice(0, MAX_PLAN_BEATS);
+    const hasContent = planned.content !== undefined && planned.content !== null && typeof planned.content === "object";
+    const data = hasContent ? JSON.parse(JSON.stringify(planned.content)) : base.data;
+    const exampleBeats = hasContent ? buildPlannedEvents(entry, data, wordList.length, planned.actions || []) : groupExampleEvents(entry);
+    const beatCount = Math.max(wordList.length, exampleBeats.length);
+    const beats = [];
+    for (let place = 0; place < beatCount; place += 1) {
+      beats.push({words: wordList[place] || "", mood: "calm", events: JSON.parse(JSON.stringify(exampleBeats[place] || []))});
+    }
+    sceneList.push({...base, data, beats, avatar: carryAvatar(sceneList.length > 0 ? sceneList[sceneList.length - 1] : previousScene)});
+  }
+  return sceneList;
+}
+
+// Give me the project with the planned scenes after the scene at `afterIndex` (the last scene when it is not given); the new scenes' first
+// place is given with it.
+export function addPlannedScenes(project, entryList, plan, afterIndex = project.scenes.length - 1) {
+  const place = Math.min(Math.max(afterIndex, -1), project.scenes.length - 1);
+  const sceneList = buildScenesFromPlan(project, entryList, plan, project.scenes[place]);
+  const scenes = [...project.scenes.slice(0, place + 1), ...sceneList, ...project.scenes.slice(place + 1)];
+  return {project: {...project, scenes}, index: place + 1, count: sceneList.length};
+}

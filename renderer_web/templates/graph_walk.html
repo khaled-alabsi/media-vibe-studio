@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>graph_walk</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .graph-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .graph-edge-label { font-weight: 600; color: var(--text-muted); background: var(--background); padding: 0 6px; }
+  /* every size is multiplied by the scene's text size (`text_size`), which page_kit.js puts on #stage; the graph's own words follow it in graph_kit.js */
+  .frontier-title { position: absolute; font-size: calc(34px * var(--text-scale, 1)); font-weight: 700; color: var(--text); }
+  .frontier-hint { position: absolute; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted); }
+  .frontier-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(30px * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 10px;
+  }
+  /* tall: words a phone reads, 44 px and more */
+  .is-tall .frontier-title { font-size: calc(48px * var(--text-scale, 1)); }
+  .is-tall .frontier-hint { font-size: calc(44px * var(--text-scale, 1)); }
+  .is-tall .frontier-item { font-size: calc(44px * var(--text-scale, 1)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/MotionPathPlugin.min.js"></script>
+<script src="../../node_modules/elkjs/lib/elk.bundled.js"></script>
+<script src="../../node_modules/roughjs/bundled/rough.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script src="../kit/graph_kit.js"></script>
+<script>
+  // A walk through a graph, as breadth-first or depth-first search does it: the node being visited, the nodes already
+  // visited, and beside the graph the frontier, the queue (or stack) of nodes waiting their turn.
+  // data: {direction?: "down" | "right", nodes: [{id, label, shape?: "pill" | "box" | "diamond" | "slanted", style?}],
+  //        edges: [{from, to, label?}], frontier?: "queue" | "stack", directed?: true (false: plain lines, no arrow heads),
+  //        frontier_title?, show_frontier_hint?: true, current_colour?, visited_colour?, found_colour?, walk_speed?: 1,
+  //        text_size?: "small" | "normal" | "large"}     a colour is a look's name or #rrggbb
+  //       an edge's id is "<from>-><to>"; every event may carry `seconds` and, for show and frontier, `step`
+  // events: show      targets: node and edge ids drawn in the order named; none draws the whole graph
+  //         visit     targets: [node id] the walk is now at this node (lit); the node before is marked visited
+  //         explore   targets: [edge id] a dot travels along the edge
+  //         frontier  targets: node ids waiting, the next one out first; the panel changes to this list
+  //         done      targets: node ids turned green for good (the goal found, a finished path)
+  gsap.registerPlugin(MotionPathPlugin);
+  // The frame decides the layout. A wide frame has the frontier as a column at the right of the graph, as in a
+  // 1920 x 1080 frame (every size below is that frame's, scaled by the frame's width). A tall frame has less width
+  // than height, so the frontier is a strip under the graph, its cards side by side and wrapping into rows.
+  const TALL_RATIO = 1.3;                                   // a frame narrower than 1.3 : 1 is tall
+  const CONTENT_LEFT = 99;                                  // the kit's content region: 99 px in from each side,
+  const CONTENT_TOP = 142;                                  // 142 px down, 115 px up from the bottom edge
+  const CONTENT_BOTTOM_MARGIN = 115;
+  const WIDE_PANEL_RIGHT_MARGIN = 130;                      // in a 1920 px frame
+  const WIDE_PANEL_WIDTH = 330;
+  const WIDE_PANEL_TOP = 180;
+  const WIDE_GRAPH_GAP = 60;                                // between the graph and the panel
+  const WIDE_ITEM_HEIGHT = 66;
+  const TALL_ITEM_HEIGHT = 84;                              // a card holding a 44 px name
+  const ITEM_GAP = 12;
+  const TALL_ITEM_MIN_WIDTH = 150;                          // a card in a tall frame is at least this wide
+  const TALL_ITEM_MAX_WIDTH = 330;
+  const WIDE_PANEL_HEADER_HEIGHT = 110;                     // the title and the hint above the cards
+  const TALL_PANEL_HEADER_HEIGHT = 130;
+  const TALL_PANEL_GAP = 30;                                // between the graph and the strip
+  const ENTER_SHIFT = 140;                                  // a card slides in and out this far in a wide frame
+  const TALL_ENTER_SHIFT = 70;
+  const NODE_SHAPES = {pill: "start", box: "step", diamond: "decision", slanted: "io"};   // a node's `shape` and the kit's shape name
+
+  function findLongestFrontier(events) {
+    return Math.max(1, ...events.filter((event) => event.action === "frontier").map((event) => (event.targets || []).length));
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const frontierName = data.frontier || "queue";
+    const frame = kit.frame();
+    const isTall = frame.width / frame.height < TALL_RATIO;
+    // the content area page_kit.js sets: in a tall frame between the route strip and the captions, where the wide
+    // frame's margins put the queue under the captions, and beside a presenter the largest part she leaves free: laid
+    // out under her, the kit shrank the graph and the queue above her and their words stood 18 px high
+    const rootStyle = getComputedStyle(document.documentElement);
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const contentTop = isTall ? free.top : parseFloat(rootStyle.getPropertyValue("--content-top")) || CONTENT_TOP;
+    const contentBottom = isTall ? free.bottom : frame.height
+                          - (parseFloat(rootStyle.getPropertyValue("--content-bottom")) || CONTENT_BOTTOM_MARGIN);
+    const ITEM_HEIGHT = isTall ? TALL_ITEM_HEIGHT : WIDE_ITEM_HEIGHT;
+    const PANEL_HEADER_HEIGHT = isTall ? TALL_PANEL_HEADER_HEIGHT : WIDE_PANEL_HEADER_HEIGHT;
+    if (isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+
+    // 1. Where the frontier panel stands: its cards' size, how many cards a row holds, and the graph's area.
+    const longestFrontier = findLongestFrontier(timeline.events);
+    let panelLeft, panelTop, itemWidth, itemsPerRow, graphArea, enterShift;
+    if (isTall) {
+      const rowWidth = free.right - free.left;
+      itemsPerRow = Math.max(1, Math.min(longestFrontier, Math.floor((rowWidth + ITEM_GAP) / (TALL_ITEM_MIN_WIDTH + ITEM_GAP))));
+      itemWidth = Math.min(TALL_ITEM_MAX_WIDTH, (rowWidth - ITEM_GAP * (itemsPerRow - 1)) / itemsPerRow);
+      const rowCount = Math.ceil(longestFrontier / itemsPerRow);
+      const panelHeight = PANEL_HEADER_HEIGHT + rowCount * ITEM_HEIGHT + (rowCount - 1) * ITEM_GAP;
+      panelLeft = free.left;
+      panelTop = contentBottom - panelHeight;
+      graphArea = {left: free.left, top: contentTop, width: rowWidth,
+                   height: panelTop - TALL_PANEL_GAP - contentTop};
+      enterShift = TALL_ENTER_SHIFT;
+    } else {
+      const widthScale = frame.width / 1920;
+      itemWidth = WIDE_PANEL_WIDTH * widthScale;
+      itemsPerRow = 1;
+      panelLeft = frame.width - WIDE_PANEL_RIGHT_MARGIN * widthScale - itemWidth;
+      panelTop = WIDE_PANEL_TOP * frame.height / 1080;
+      graphArea = {left: CONTENT_LEFT, top: CONTENT_TOP, width: panelLeft - WIDE_GRAPH_GAP * widthScale - CONTENT_LEFT,
+                   height: contentBottom - CONTENT_TOP};
+      enterShift = ENTER_SHIFT;
+    }
+    const itemSlot = (slot) => ({x: panelLeft + (slot % itemsPerRow) * (itemWidth + ITEM_GAP),
+                                 y: panelTop + PANEL_HEADER_HEIGHT + Math.floor(slot / itemsPerRow) * (ITEM_HEIGHT + ITEM_GAP)});
+
+    // a node is a pill unless it says otherwise; an edge may carry a label (a weight); `directed: false` draws plain lines
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const graphData = {direction: data.direction || "down",
+                       nodes: data.nodes.map((node) => ({...node, shape: NODE_SHAPES[node.shape ?? "pill"] || "start"})),
+                       edges: data.edges.map((edge) => (edge.label ? {from: edge.from, to: edge.to, label: edge.label}
+                                                                    : {from: edge.from, to: edge.to})),
+                       directed: data.directed !== false, textScale};
+    const walkSpeed = data.walk_speed ?? 1;                  // 1 is the usual pace; the dot and the drawing go this many times as fast
+    const layout = await D2VGraph.layoutGraph(graphData, graphArea);
+    const graph = D2VGraph.drawGraph(graphData, layout, graphArea);
+    D2VGraph.hideAll(graph);
+    for (const [nodeId, part] of graph.nodeParts) {
+      kit.registerText(`node:${nodeId}`, part.labelElement);
+    }
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const success = css.getPropertyValue("--stroke-success").trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const visitedColour = kit.resolveColour(data.visited_colour, success);       // the walk's three state colours: now, visited, found
+    const foundColour = kit.resolveColour(data.found_colour, success);
+    const currentColour = kit.resolveColour(data.current_colour, accent);
+    const labelOf = new Map(data.nodes.map((node) => [node.id, node.label]));
+
+    const findPart = (target) => {
+      const part = graph.nodeParts.get(target) || graph.edgeParts.get(target);
+      if (!part) {
+        throw new Error(`event names ${target}, which is neither a node nor an edge of the graph`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+
+    // 1. The frontier panel: a title, a hint saying which end comes out next, one card per waiting node.
+    const title = document.createElement("div");
+    title.className = "frontier-title";
+    title.textContent = data.frontier_title || (frontierName === "stack" ? "Stack" : "Queue");     // the panel's own name when the lesson has one
+    title.style.left = `${panelLeft}px`;
+    title.style.top = `${panelTop}px`;
+    const hint = document.createElement("div");
+    hint.className = "frontier-hint";
+    const hintWords = isTall ? {out: "left", queueIn: "right", stackIn: "left"}     // cards in rows: the first is the left
+                             : {out: "top", queueIn: "bottom", stackIn: "top"};     // cards in a column: the first is the top
+    hint.textContent = `next out: ${hintWords.out}, new in: ${frontierName === "stack" ? hintWords.stackIn : hintWords.queueIn}`;
+    hint.style.left = `${panelLeft}px`;
+    hint.style.top = `${panelTop + 50}px`;
+    const isHintShown = data.show_frontier_hint !== false;
+    const panelTextList = isHintShown ? [title, hint] : [title];
+    stage.append(...panelTextList);
+    kit.registerText("frontier-title", title);
+    if (isHintShown) {
+      kit.registerText("frontier-hint", hint);
+    }
+    gsap.set(panelTextList, {opacity: 0});
+    // a card slides in from, and out toward, the side its row or column runs along: in a wide frame sideways, in a
+    // tall frame up and down
+    const shiftOf = (shift) => (isTall ? {x: 0, y: shift} : {x: shift, y: 0});
+    const items = new Map();
+    const itemFor = (nodeId) => {
+      if (!labelOf.has(nodeId)) {
+        throw new Error(`frontier names ${nodeId}, which is not a node of the graph`);
+      }
+      let item = items.get(nodeId);
+      if (!item) {
+        item = document.createElement("div");
+        item.className = "frontier-item";
+        item.style.width = `${itemWidth}px`;
+        item.style.height = `${ITEM_HEIGHT}px`;
+        item.textContent = labelOf.get(nodeId);
+        stage.appendChild(item);
+        kit.registerText(`frontier:${nodeId}`, item);
+        gsap.set(item, {...itemSlot(0), opacity: 0});
+        items.set(nodeId, item);
+      }
+      return item;
+    };
+    let frontierNow = [];
+    let isPanelShown = false;
+
+    // 2. The walk's events.
+    let currentNode = null;
+    const visitedNodes = new Set();
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const partList = targets.length > 0 ? targets.map(findPart)
+          : [...graph.nodeParts.values(), ...graph.edgeParts.values()];
+        const stepSeconds = kit.readEventStep(event, Math.min(0.35, (beatEnd(event.beat) - start) / Math.max(partList.length, 1)) / walkSpeed);
+        const drawSeconds = kit.readEventSeconds(event, kit.DEFAULT_EVENT_SECONDS / walkSpeed);
+        partList.forEach((part, index) => D2VGraph.addShow(masterTimeline, part, start + index * stepSeconds,
+                                                           graph.isDrawnOn, drawSeconds));
+      } else if (event.action === "visit") {
+        const part = findPart(targets[0]);
+        if (currentNode) {
+          D2VGraph.addHighlight(masterTimeline, currentNode, start, false, currentColour);
+          // a visited node keeps a green outline; its fill stays, since a hand-drawn fill is made of strokes too
+          const pathList = [...currentNode.group.querySelectorAll("path")];
+          masterTimeline.to(pathList, {stroke: visitedColour, strokeWidth: 5, duration: 0.4}, start + 0.05);
+          visitedNodes.add(currentNode);
+        }
+        currentNode = part;
+        D2VGraph.addHighlight(masterTimeline, part, start, true, currentColour);
+      } else if (event.action === "explore") {
+        findPart(targets[0]);
+        const travelSeconds = kit.readEventSeconds(event, Math.min(1.2, Math.max(0.5, (beatEnd(event.beat) - start) * 0.4)) / walkSpeed);
+        D2VGraph.addToken(masterTimeline, graph, [targets[0]], start, travelSeconds);
+      } else if (event.action === "frontier") {
+        if (!isPanelShown) {
+          masterTimeline.to(panelTextList, {opacity: 1, duration: 0.4}, start);
+          isPanelShown = true;
+        }
+        const cardSeconds = kit.readEventSeconds(event, 0.45);
+        const cardStep = kit.readEventStep(event, 0.08);
+        const leaving = frontierNow.filter((nodeId) => !targets.includes(nodeId));
+        leaving.forEach((nodeId) => {
+          const rest = itemSlot(frontierNow.indexOf(nodeId));
+          const away = shiftOf(enterShift);
+          masterTimeline.to(items.get(nodeId), {x: rest.x + away.x, y: rest.y + away.y, opacity: 0, duration: 0.4,
+                                                ease: "power2.in"}, start);
+        });
+        targets.forEach((nodeId, slot) => {
+          const item = itemFor(nodeId);
+          const place = itemSlot(slot);
+          if (frontierNow.includes(nodeId)) {
+            masterTimeline.to(item, {x: place.x, y: place.y, duration: 0.5, ease: "power2.inOut"}, start + 0.3);
+          } else {
+            const from = shiftOf(-enterShift);
+            masterTimeline.fromTo(item, {x: place.x + from.x, y: place.y + from.y, opacity: 0},
+                                  {x: place.x, y: place.y, opacity: 1, duration: cardSeconds, ease: "power2.out"},
+                                  start + 0.3 + slot * cardStep);
+          }
+        });
+        frontierNow = [...targets];
+      } else if (event.action === "done") {
+        targets.map(findPart).forEach((part) => {
+          if (part === currentNode) {
+            D2VGraph.addHighlight(masterTimeline, part, start, false, currentColour);
+            currentNode = null;
+          }
+          const pathList = [...part.group.querySelectorAll("path")];
+          masterTimeline.to(pathList, {stroke: foundColour, strokeWidth: 7, duration: 0.4}, start + 0.05);
+          masterTimeline.to(part.group, {filter: `drop-shadow(0px 0px 16px ${foundColour})`, duration: 0.4}, start + 0.05);
+          if (part.labelElement) {
+            masterTimeline.to(part.labelElement, {color: foundColour, duration: 0.4}, start + 0.05);
+          }
+        });
+      } else {
+        throw new Error(`the graph walk has no action ${event.action}; it knows show, visit, explore, frontier, done`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

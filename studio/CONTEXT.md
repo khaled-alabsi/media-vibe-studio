@@ -1,0 +1,467 @@
+# Media Vibe Studio: context
+
+## What it is
+
+Media Vibe Studio (MVS) is a web page for building a d2v video scene by scene, laid out like PowerPoint: the scenes on
+the left, the chosen scene shown live in the middle, its details on the right. The owner takes the planner's and the
+director's place: he chooses each scene's tool, its content, its words, its actions and its avatar. d2v stays the
+engine: it checks every scene with the checks a video's scenes pass, and it draws each scene with its own template
+pages. The parts still to come (the three ways to make the video, the picture and face maker)
+are not built yet; what is built is listed in `FEATURES.md`.
+
+## How it runs
+
+One Python process, `server/studio_server.py`, started with the repository's `.venv` after the page is built:
+
+```bash
+npm run build:studio                                       # makes studio/web/dist/, the page the server serves
+.venv/bin/python studio/server/studio_server.py            # http://<this Mac>:8790/, the phone on the same network too
+.venv/bin/python studio/server/studio_server.py --host 127.0.0.1 --port 0 --projects-dir <folder> --users-file <json>
+.venv/bin/python studio/server/studio_server.py --base-path /mac/vibe-studio   # behind a proxy that keeps the prefix
+```
+
+Without `--users-file` the only user is `admin` with the password `admin`, the owner's placeholder until accounts are
+built; a users file is `{"name": "password"}`. The server refuses to start when `studio/web/dist/index.html` is missing.
+
+Every setting can also come from an environment variable, and the flag wins over the variable: `MVS_HOST` (default
+`0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output/studio-projects` under the repository), `MVS_USERS_FILE`
+(none) and `MVS_BASE_PATH` (`/`). No setting names a path of one machine, so a container needs only the environment and
+two mounted folders (the projects and the users file).
+
+The base path is the address the studio lives under at a reverse proxy, such as `https://example.com/mac/vibe-studio/`.
+With `--base-path /mac/vibe-studio` the server answers only below that prefix: the bare root is a 404, the bare prefix
+redirects to its slash form so the page's relative addresses resolve below it, and the login cookie is set for
+`Path=/mac/vibe-studio/` and cleared on the same path. With the default `/` the cookie path is `/`, or the
+`X-Forwarded-Prefix` header's value when a proxy that strips the prefix sends one. The built page writes every address
+relative to itself (`base: "./"` in Vite, `api/...` for the API, `media-vibe-studio/renderer_web/...` for the live view's frame), so it
+works under any prefix whether the proxy keeps or strips it; only the file paths d2v puts in a scene's timeline start
+with a slash, and `web/src/base_path.js` puts the page's own base path (read from its address) in front of them
+before the template page loads the scene.
+
+It listens on every address by default, so the owner's phone on the home network opens the same page. It imports d2v's
+code once at start (about 37 s on a busy Mac), then answers at once. It prints `Media Vibe Studio on http://...` when
+it is ready; the browser tests wait for that line. Each request runs in its own thread, and up to 128 connections
+wait to be taken: the page and a tool page ask for dozens of files at the same moment, and the standard 5 reset the
+rest.
+
+## The parts
+
+The server (`server/`, Python, standard library only, plus d2v's own packages):
+
+- `studio_server.py` serves the page, the libraries it loads, d2v's template pages and pictures, and the API.
+- `project_store.py` makes, lists, reads, saves and shares projects, and refuses a user who is neither a project's
+  owner nor shared on it.
+- `user_store.py` holds the users and passwords, checks a login and signs the session cookie (`mvs_session`, the user's
+  name and an HMAC of it). The signing key is made once and kept in `<projects folder>/.session-key`, so a session
+  stays valid across server restarts with no list of sessions; the browser keeps the cookie for 30 days.
+- `template_catalogue_service.py` reads every web template's contract file into the tools the page offers.
+- `known_names_service.py` reads the names the map's boxes take (its countries, its rivers, the things that can travel a route)
+  from the files the map's page draws from; the catalogue gives them to the page as `knownNames` once, at the server's start.
+- `transcription_service.py` writes down the sound push to talk recorded: PyAV decodes it to mono 16 kHz numbers and
+  faster-whisper's Whisper small (from the Hugging Face cache, on the processor in 8-bit numbers) turns it into one
+  line of text; the model is loaded by the first recording and kept, and one recording is written down at a time.
+- `scene_preview_service.py` turns one scene into the timeline and colours a template page needs, with d2v's
+  `timeline_compile_service.compile_timeline`, `event_timing.place_event_starts` and `theme`.
+- `maker_service.py` makes what the details panel asks for: words from an OpenAI-compatible chat host, the voice with
+  Kokoro (loaded in the server on the first voice, English only, the face's own voice), a picture and a face from an
+  OpenAI-compatible images host (`POST <url>/images/generations`, base64 answer); each as a file in the project's
+  `media/` folder. The hosts come from `MVS_LM_URL` (else d2v's `lmstudioBaseUrl`), `MVS_LM_MODEL`, `MVS_LM_API_KEY`,
+  `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S`; a host that is not set or does
+  not answer is a `StudioHostError`, shown to the owner as a plain line. The studio calls no model on its own: only a
+  button press does.
+- `export_service.py` (way A) writes a project as the request folder `mvs run --request` and the vibe2video skill
+  read, under `<project>/request/`: `request.md` (a section per worker, the owner's words, moods, tools, content,
+  actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
+  a step-by-step project) and `resources/`; it also builds the zip.
+- `preview_video_service.py` and `preview_clip.mjs` (way B) make the fast preview in a background thread, one at a time:
+  Kokoro speaks every beat (the language's own d2v voice for German and Turkish), each beat's start and end are measured
+  from the sound, d2v compiles each scene's timeline at the video's real size with those times
+  (`scene_preview_service.compile_scene_timeline`), a Chromium lays the tool's page out at that size and screenshots it
+  at half the width and height (device scale factor 0.5) and 15 frames a second, two scenes at a time, and FFmpeg joins
+  the silent clips and puts the voice under them. Sentences and clips are cached under `<project>/preview/cache/` by
+  their content; the video is `<project>/preview/preview.mp4`. The job's state (phase, done of total, message, then the
+  seconds of work per second of video) is kept in memory per project and read by the page once a second.
+- `full_video_service.py` (way C) makes the full video with the presenter's face talking: it runs d2v's own build as a child
+  process (`mvs build --project <project.json> --output <project>/full/video-N.mp4 --talking --profile studio-full`)
+  in a background thread, one at a time, and reads how far it is from the lines the build prints (the scene being drawn,
+  the face being made and on which machine, the joining). The build speaks every beat with Kokoro, draws each scene at the
+  video's full size, makes the talking clip of each scene whose avatar is not none on the first machine that answers (FlashHead-Lite, about
+  20 s of work per second of video on a 4 GB NVIDIA card or an Apple Silicon Mac; each computer names its machines in
+  `playbook.studio-full.local.json`, which git ignores, and a machine that does not answer is skipped for the rest of the build) and
+  lays it in the corner, shape and size the project chose. A face that cannot be made fails the build with the machines'
+  reasons and no video is assembled; the job then fails with that reason in plain words and the next build goes on in the
+  same run folder. The talking clips made are copied into `<project>/full/cache/` and put into the next build's run folder
+  first, so a face whose voice did not change is not made again. The job's state is kept in memory per project and read by
+  the page every 2 s. The build runs in its own process group, so the owner's Stop ends it and every program it started
+  (FFmpeg, the browser, ssh) with a termination signal, then a kill after 5 s for what stays; the job then reads
+  `stopped` ("Stopped"), a job still waiting for the video before it is `stopped` at once, and the next build chooses the
+  same run folder again and goes on from what was drawn and made. `MVS_FULL_BUILD_SCRIPT` names a script run in place of
+  d2v's build, for the studio's own tests.
+- `thumbnail_service.py` and `thumbnail_frames.mjs` draw the small pictures of scenes (the scene list, the tool cards,
+  the project cards, the look cards, the Make dialogs): each is the scene's own tool page at the video's size at the end of
+  its first beat, a JPEG up to 320 px on its long side, drawn by one Chromium (Playwright, no model) at a time under a lock
+  and kept in `<projects folder>/.thumbnails/` by a hash of the scene's timeline, the look and colours, the second, the
+  templates' fingerprint and the script's version (so a changed template draws the picture again); `POST /api/thumbnails`
+  draws or finds a batch and answers a key or a reason for each, `GET /api/thumbnails/<key>.jpg` serves one.
+- `beat_timing_service.py` gives each beat its seconds from its words, before any voice exists.
+- `repo_paths.py` finds the repository's root by d2v's `main.py` and names every folder the server reads.
+
+The page (`web/`, React with the Mantine component library, built by Vite into `web/dist/` and served at the server's
+root; git ignores `dist/`). `npm run build:studio` builds it, and the pytest run and the browser tests build it first.
+The page's one `package.json` is the repository's root one. The sources are in `web/src/`:
+
+- `App.jsx` holds the start screen or the editor, the top bar (the project's name, its kind and "by <owner>" as plain
+  text, Undo, Share, the colour scheme menu, and a red line only when a save failed), the phone tabs (Mantine Tabs),
+  saving and the live view's rebuilds. A save that works shows nothing. Delete scene, Change tool and every Remove button
+  ask no question: the button calls `markUndo` (from `undo_mark.js`, a React context the editor provides) with the
+  notice's words right before its change, `changeProject` then keeps the project as it was (up to 30 steps), and the
+  top bar's Undo, the notice's Undo and Ctrl+Z or Cmd+Z (not inside a text box, which keeps its own) put the newest
+  one back and save it.
+- `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
+  panels; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
+  tool's content form from its JSON schema. Menus, dialogs, tabs, buttons and inputs are Mantine's own (`Modal`, `Menu`,
+  `Tabs`, `NativeSelect`, ...).
+- The stage's parts: `LiveView.jsx` is the stage (the frame on a dark backdrop, two stacked frames so the old picture stays
+  until the new one is drawn, the avatar's drag and size handle, the scene stepper and swipe of a phone, the words strip and
+  the transport row) with `Timeline.jsx` under it (`timeline_model.js` lays the scenes end to end from the builds' timing or
+  the page's estimate; `playhead.js` holds the playhead's second outside React's state so a 60-frame-a-second change redraws
+  only the playhead); `PanelHandle.jsx` resizes and folds the side panels (`App.jsx` keeps the widths in the browser's
+  `localStorage` and the stage-only mode, key F and Escape); `Thumb.jsx` (with `thumbnail_client.js`) is every small picture;
+  `ToolPicker.jsx` (with `tool_groups.js`, which reads the use cases from the program's `agent-context/tool_groups.json`,
+  the file the workers' tool index is written from, so there is one list; a test names a tool no use case is the home of)
+  is the tool cards; `LookCards.jsx` chooses the look and the accent colour; `MakeSummary.jsx` shows what a Make dialog will make;
+  `UserMenu.jsx` is the logged-in user's menu; `time_words.js` says how long ago a project changed. The page's colours for
+  the stage come from `theme.js` as `--mvs-stage-*` variables, so no colour code is written outside it.
+- A project-wide setting lives in the details menu of the part it belongs to, beside that part's per-scene setting: the
+  language in Words, the face for all scenes in Avatar, the look for all scenes in Scene.
+- `section_memory.js` remembers, per scene and in the browser's storage only, which sections of the details a user opened or folded;
+  a section with no choice starts as its own default says, and a page with no storage still works.
+- `project_model.js` holds every change of the scenes and beats as plain functions with no page, which the unit tests
+  call directly. It also reads what a tool's contract says about its form: the actions a kind of content offers
+  (an action text that begins `quote:` belongs to the kind `quote`), what an action's `targets` text asks for (none,
+  typed values, any number, at least one), the page-only keys of an action (`fixed_targets`, `target_numbers` (with an
+  optional `shown_for` of its own), `target_kinds` (`[]` for no id button), `target_ids` (the kind of id from the
+  tool's `ids` an action takes: a flowchart's send takes arrows, a dialogue's say takes lines; an action with it takes
+  ids only, never a typed list), `target_hint` (the words
+  under a typed box where `targets` is written for the models), `target_slots` (`[{title, <one kind>}]`: the places of an
+  action whose targets are an ordered list of different kinds of value, a git history's `branch` (a branch, then the commit it
+  starts from), saved in the order of the places; the kind is `ids` (the kind of id from the tool's `ids`; `optional: "<words
+  for none>"` on a last place leaves it out), `names` (fixed words), `text` (the most characters), `value` (a number or a word),
+  `number` (`{minimum, maximum}`) or `positions` (`{list, from, changed_by, past_end}`: the places a list of the content holds
+  at that moment, `or_null: "<words>"` saves none as null); a `default` starts a text, value or number), `max_targets`, `for_kinds`
+  (read against the content's
+  `kind`, or the field its schema's `kind_field` names: a funnel's `shape`), `target_cells` (`{rows, columns, join}`: an
+  action may name one cell by a row's id and a column's id joined by `join`), `event_fields` (the settings of an action besides
+  its targets, each described like a data field, with `required: true` where a new action must start it), `needs_data` (the
+  key of the content the action plays, or `{key: value}`: it is offered only while the content holds it, with that value), `ordered_targets` (the order of the
+  chosen targets is the order they play in, so the buttons number them), `min_targets` (an ordered action needs at least that many
+  targets: a path needs two boxes), `path_through` (`{list, from, to}` on an ordered action: each two targets next to each other must be
+  the two ends of an item of that list, a sankey's trace follows its flows; a step no flow follows is red; `{tree, children, id}` for a
+  tree's walk: each target must be a child of the one before, and a step that is not says "<node> is not directly below <node>"), `target_group_titles` (`{kind of id: title}`: the
+  sections the buttons stand in), and `target_numbers`' `count_of` (the numbers 0 to one less than the number the content holds
+  at a path, or the largest of several paths)) and of a field (`title`, `hint`, `less_than` (a whole number stays below the
+  number the content holds at that path), `beat_number` (the number names a beat of the scene), `grid_of` (`{rows, columns}`:
+  a list of rows of numbers that fills a grid of two lists of the content), `distinct` (`{keys, unset}`: no two items of the
+  list share the place the keys give; a key left out stands for the value in `unset`; `{keys, step}` for numbers with decimals: a
+  new item takes the free place nearest the last item, a step away), a list's `prefixItems` pair (one box
+  of its own kind for each place) and `uniqueItems`, `kind_choices` (`{unset, kinds: [{title, start}]}` on a `oneOf`: a choice by
+  titles, then the boxes of the chosen one), `names_from` (`{list, is_checked, unknown}`: a text box suggests the names of a list
+  the server reads, `studio/server/known_names_service.py`, and is red when `is_checked` and the name is not in it), `value_prefix`
+  (the words a saved value starts with that the box hides: `object:`), `start_between` (`{keys, list, id, at}`: a new item starts
+  half way between two parts of the content), `prefix_choices` (`[{value, title, names_from}]` on a text: a choice of the kind of
+  picture by its title, then a box for the words after the saved prefix; a value with no such prefix is shown whole), `frame_range`
+  (`{axis, margin, half_of}` on a place's number: it stays inside the project's frame, and a new scene made from the tool's example
+  has those numbers scaled to the frame), an action slot's `or_null` on a last choice of ids (saved as null: a cut arrow), the
+  `changed_by` of a `target_numbers` (`{insert: 1, remove: -1}`: the list as the
+  earlier actions leave it), a slot's `shown_for` (the slot exists only while the content holds that value: the gauge's set takes one
+  number for a dial and a bar and a number for bars), a slot's `optional` (any kind may be left out), a `positions` slot's `count_of`
+  (the places 0 to one less than the number the content holds at a path), a field's `series` (`"next"`: a new item's text goes on from the
+  texts before it, `findNextInSeries`; `"narrowing"`: its number follows the narrowing of the last two, `findNextNarrowing`; both in
+  `continueSeries`), `copies_into` (the path of a list that a list's new, removed and renamed items are copied into: a hash table's grown
+  entries, `followCopiedLists`), `index_of` (a whole number that is the place of an item of another list is a choice of that list's words, and
+  `followItemPlace` keeps it on its item when an item is removed or moved), a `distinct` over a pair key (`readPlaceOf` flattens a pair into its
+  two numbers), a `start_between` with one or two keys, its list as a text or a list of texts and an optional `step` (a place a step from the
+  part the key names), a tool's and an action's `hint` (one everyday sentence the page shows in place of the models' `use_for` and `does`, which
+  carry code words; the server's catalogue gives `hint` beside `useFor`), and a chalkboard event's `until` (the beat whose end wipes a mark),
+  `shown_for` (also on a ticked box: `{donut: [true]}`; a box never set counts as its default, else unticked), `default` (a flag's tick,
+  a choice's first word or the number the page draws for an empty box, shown as that box's placeholder), `keys_from` (the id path of
+  a list of the content that the keys of a map of numbers follow: one box for each id, a new id 0, a removed id's number gone, a renamed
+  id's number kept; read by `fitMapKeys` on every change of the content), `no_loops` (`{from, to}` on a list of flows: a new flow
+  starts on two boxes with no way back, and a flow that closes a loop is red), `choose_from` (the id path of the list whose ids the box
+  chooses from: `nodes[].id` for a list of
+  items, `branches[]` for a list of plain texts, each text its own id; a list of such paths for a box that names a person or a thing:
+  the people first, then the things, `readChoicePaths`), `enum_hints` (`{choice: sentence}`: the line under the box follows the chosen
+  choice, `readHintOf`), `only_while_shown` (on a box that has a `shown_for`: the box holds a value only while it is shown, an empty one
+  when it becomes shown and none when it becomes hidden, `followShownBoxes`: a move's place, which only a walk, a run or a drive has;
+  a hint on a list is shown under its title), `shown_text` (on a
+  list: the field of its items that is their shown text), `enum_titles` (the plain words of each choice, the saved
+  value unchanged), `fits_in` (`{with, inside}`: the number plus the box beside it stays inside a number of the
+  content; `{sum_of: "groups[].count", inside}`: the same number of every item of a list, added, stays inside it, and every box of the list
+  is red while the sum runs past; `{inside}`: the number alone), and `uniqueItems` on a list of choices (the words of an `enum`, or ids
+  with `choose_from`): each item offers the choices the others do not hold, and "+ Add" goes once all are held, `listFreeChoices`; this one
+  is a real rule the models read too)), none of which the models'
+  catalogue text shows (it shows only `targets` and `does` of an action and the schema without those words), the list
+  ids a rename follows into the beats and into every box that is a choice from that list (an arrow's ends, a line's
+  speaker, a task's waits; an arrow named in an action follows by its ends, a card by its suffix: `order.request`; a period named by a
+  number is an id too), and a field's first help sentence. A
+  `minimum`, `exclusiveMinimum` and `minLength` are real rules the models read too. `schema_rules.js` reads the `allOf` pairs of a
+  schema (`if kind is X then required [...]`) to tell which boxes the chosen kind needs and which only another kind
+  needs (and, for the checker's sentence "<list> is needed", which keys the chosen kind requires: a gauge of bars needs its
+  bars), which boxes a field's `shown_for` shows for a record, and whether a typed number or text is outside its
+  schema's limits. `applyMatchingRules(schema, record)` gives a schema with the matching `allOf` pair's `then`
+  properties laid over it (a stack's 10-cell limit, a clock's start kind for its mode); the form's boxes, its limits and
+  the live view's fault wording all read that merged schema. A field that takes a number or a text (`type` of `number`
+  or `integer` together with `string`) is one box that keeps "2.5" a number. A list item that is not an object (a
+  plain value, a pair) is never filled or read as one. `form_problem.js` says the checker's schema finding, and its
+  finding about an action that names a part the content no longer holds, in the form's own labels, for the live view; it
+  also says a tool page's own error as "This scene cannot be drawn: <first words>" with the whole text kept to show under
+  More in the Scene part's Problems list; a page error that is no "Error:" line is listed by its first sentence that is not a
+  line of the stack. When a tool's page cannot draw a build, the live view keeps the last build that
+  was drawn, dimmed; the frame's `data-page-state` is `loading`, `drawn` or `failed`. A tool whose parts refer to a definition
+  (`$ref` into `$defs`: the tree's node, whose children are nodes) is laid out where each part stands: the page reads the catalogue
+  through `expandSchemaRefs` (`schema_rules.js`, called once in `App.jsx`), which replaces every `$ref` by the definition and follows a
+  node that holds nodes for 6 levels, the level after that being a box of JSON; every walker of the schema then reads plain `properties`
+  and `items`.
+- `api_client.js` is one function per API call; an error carries the answer's status, and a 401 makes the page show
+  `LoginScreen.jsx`.
+- `DraftDialog.jsx` is "Draft for me": an idea, a context and a scene count go to the plan route, the drafted scenes are
+  rows the person changes, and `addPlannedScenes` (in `experience_model.js`) puts them after the chosen scene as one
+  Undo step. `PushToTalk.jsx` is the microphone button of its two boxes (MediaRecorder while the button is held, the
+  recording posted to `/api/transcribe/<language>`, the text added to the box); `microphone_words.js` says in plain
+  words why a microphone does not work (refused, none found, busy, a page that is not https).
+- `MakerParts.jsx` holds the four makers of the details panel (write the words, make a beat's voice, make a picture,
+  make a face); a picture kept in a scene is in `project.pictures` and the scene's `pictures`, a kept face in
+  `project.madeFaces` and named `made:<file>` where an avatar names its face.
+- `target_check.js` finds the targets a beat's actions name that the scene's content no longer holds; the actions editor
+  shows them as "<id> (missing)" and the Scene part lists them under Problems (`tests/target_check.test.mjs`).
+- The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
+  cells, the arrows, the sentences) and `ChalkboardDiagrams.jsx` (a ready-made diagram's form for each of its 15 kinds, a
+  drawn diagram's form with its lists of pieces). `chalkboard_model.js` holds what the form's buttons do to a scene as
+  plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the beats'
+  actions that name it), the ids each action of the chalkboard can name and the limits of the board read from its
+  contract (`readBoardLimits`: the length of a word, a note and a sentence, the most cells, arrows and sentences);
+  `chalk_formula.js` holds the pieces of
+  LaTeX the page offers and reads a formula's matrices, whose rows, columns and entries an arrow's end or the laser dot
+  can name. A `point` action of the chalkboard never leaves the laser dot resting on a point: the board underlines a line
+  of text (the dot sweeps to and fro under it) and circles anything else (the dot goes all the way round a matrix with
+  its brackets, a formula, a drawing, a row or an entry), and the action may carry a `trace` (`underline` or `circle`) to
+  choose the other way. The Details panel sets it in a "Laser" choice under the action (Automatic, Underlines it,
+  Circles it); d2v's event model keeps it, so it reaches the board's page. The dot has one small size. The schema form shared by every tool reads a pair of numbers as one row of boxes, a value of several kinds as
+  a choice of the kind and its box, and a map of names as rows; a list has move buttons (`SchemaForm.jsx`). A text whose
+  contract has a `colour` map and a `pattern` of the names and `#rrggbb` is a colour box (`ColourControl.jsx`): a choice of
+  the look's colours and "A colour of my own" (the chalkboard's own form uses the same box for every chalk); the pages read
+  a name or a `#rrggbb` through `kit.resolveColour`. Every tool whose page reads `text_size` (small, normal, large) draws its
+  words through one scale (`kit.applyTextScale`), and an action that moves reads `seconds` and, where it brings in parts one
+  by one, `step` from its event (`kit.readEventSeconds`, `kit.readEventStep`), both set in the Details panel by the action's
+  `event_fields`. The matrix, scatter, physics, graph walk, Venn, unit chart and chalkboard keep their settings as optional keys of
+  their data (the scatter's drawing keys in a `look` object), each with a default equal to what the page drew before. The gauge, funnel, heat map, sankey, pie, racing bars and bits keep their
+  looks (colours, thickness, gaps, decimals, what a label shows) in one `look` object of their data, each key optional
+  and read by the tool's page with a default equal to what the page drew before the key existed, so a scene with no
+  `look` is drawn as it always was; a gauge zone's end that runs past the highest value turns red through `fits_in`.
+  The tree, hash table, linked list, data structure, memory, state machine and flowchart are built the same way: their words, looks and
+  shown parts are optional keys of their data (`text_size`, a `look` object, the memory's `areas` object, the printed words such as
+  `hash_name`, `front_word`, `stack_title` and `end_marker_text`), each read by the page with a default equal to what it drew before, and the
+  Tool tab shows each under its plain title, nested ones inside a folded group. The state machine and flowchart share one reader of their
+  `look` in `kit/graph_kit.js`, which the graph walk uses too.
+  The geometry tool is built the same way, with no code of the studio's own: its points and parts are lists of
+  records whose fields appear by the part's kind (`shown_for`), its settings are the shared form's choices and boxes,
+  and its `look` holds the colours, thickness and what is written; its live view loads the font that carries the angle
+  sign from `assets/fonts/`, which the server serves like any other asset. The function plot and the
+  number line are built the same way: their curves, points, jumps, intervals, splits and zooms are lists of records, a
+  colour is a text with a `colour` map and a `pattern`, their `look` holds widths, sizes and colours, and the tool's `hint`
+  is the line on its picker card; the live view and the preview play their own pages. The transform plane is built the
+  same way, with one rule of the studio's own: an action whose contract names fixed targets and also `target_ids` (its
+  `show` and `hide`: the picture's parts and the scene's shapes) offers the fixed names first and then the ids of those
+  kinds, and the check for missing targets accepts both; its axis, direction and mirror choices are `target_slots` of
+  names that appear by the scene's `dimension`, and a matrix action is one number box for each entry.
+- `ShareDialog.jsx` is the owner's list of other users to share the open project with.
+- `MakeMenu.jsx` is the top bar's Make menu with its three ways to make the video: `ExportDialog.jsx` (way A, the request
+  folder for the agent), `PreviewDialog.jsx` (way B, the fast preview) and `FullVideoDialog.jsx` (way C, the full video with
+  the talking face: it shows a running or finished video when opened and starts one only when there is none, or on "Make it
+  again" and "Try again").
+- `webmcp_tools.js` and `webmcp_bridge.js` let an AI agent in the user's browser drive the open studio through WebMCP
+  (`document.modelContext`). The bridge is what the page publishes to the tools: who is logged in, the catalogue, the open
+  project and the same functions its buttons call (`markUndo` with `applyListChange`, `select`, `undo`, `saveNow`), each
+  drawn at once with `flushSync` so the next tool call reads the project as it now is. The 34 tools in `webmcp_tools.js`
+  are plain functions that build their answers and their changes with `project_model.js` and `experience_model.js`, so a
+  tool's change shows on the screen and is undone with Undo like a button's. A browser without a native modelContext gets the
+  MCP-B polyfill (`@mcp-b/global`, its own file loaded after the page is drawn, answering only the studio's own address).
+  The agent has the user's login and no other permission. `docs/agent-guide.md` is the guide an agent reads before it
+  drives the page (built into the page and given by the tool `get_studio_guide`), and `docs/webmcp.md` says how a user
+  connects an agent.
+- `base_path.js` reads the page's base path from its address and puts it in front of a timeline's root file paths.
+- `Logo.jsx` draws the flat logo as an inline SVG in the theme's primary colour; the browser tab's icon is made from the
+  same colour in `main.jsx`.
+
+## The theme
+
+`web/src/theme.js` is the one place a colour is written. It holds two hue values: `PRIMARY_HUE` (180, teal, the docs
+website's accent hue) and `ACCENT_HUE` (14, a red-orange that Mantine's red, used by error messages and the Delete
+button, follows). `buildTheme` makes Mantine's ten-shade colour scales from them with fixed lightness ladders (`brand`,
+`accent`, `red`, and the greys `gray` and `dark`, which carry a trace of the primary hue, as the docs website's greys
+carry its base hue), the system font stack, the docs' heading sizes and 8 px corners; `buildCssVariables` adds the few
+colours Mantine has no name for (the live view's frame, the note over it, the avatar's rim) as `--mvs-*` variables per
+colour scheme. `app.css` and every component use only Mantine's variables, so nothing else holds a colour code, and a
+test searches every source file for one. The light and dark schemes are Mantine's: it follows the device until the user
+picks one in the colour scheme menu, and keeps the choice in the browser. The studio's own look follows `BRO-UI-DEV-MODE.md`:
+no violet, indigo or purple, no gradient, glow, glass or pill, no status mark, no letter-spaced capitals, and the system
+font; the d2v template pages in the frame are not restyled.
+
+## The API
+
+- `POST /api/login` with `{user, password}` sets the session cookie; `POST /api/logout` clears it; `GET /api/me` gives
+  `{user, otherUsers}`. These three are the only calls answered without a login; every other one answers 401.
+- `GET /api/templates`: the tools (name, what each is for, data schema, ids, actions, example), the looks, the voice's
+  moods (from `narration.chatterboxMoods` in `playbook.default.json`), the avatar faces (the pictures in
+  `assets/presenters/`) and the two kinds.
+- `GET /api/projects` (the user's own and those shared with them, each with its `owner`), `POST /api/projects` with
+  `{name, kind}`, `GET /api/projects/<folder>`, `PUT /api/projects/<folder>` with the whole project, and
+  `PUT /api/projects/<folder>/sharing` with `{sharedWith}`, by the owner only. Someone else's project answers 403.
+- `POST /api/preview` with `{scene, resolution, style, colours}` (`colours` optional: `{accent: "#rrggbb"}` changes the look's
+  accent; any other text is refused by name): `{timeline, style, timing, findings}`; `timeline` is null when
+  d2v's checks refuse the scene, and `findings` then says why. `GET /api/templates` also carries `styleColours` (the
+  background, text and accent of each look, for the look cards).
+- `POST /api/thumbnails` with `{items: [{scene, resolution, style, colours}]}` answers `{pictures: [{key} or {error}]}`;
+  `GET /api/thumbnails/<key>.jpg` is the picture (a key that is not 32 hex digits is refused).
+- `POST /api/check` with `{scene, resolution, style}`: `{findings}`; d2v draws the scene once at 2 frames a second (one
+  drawing at a time, an unchanged scene answered from a cache) and answers its renderer's refusal or its layout check's
+  findings. The page calls it after each preview that has a timeline and adds the findings to the Problems list.
+- `POST /api/make/words` with `{folder, scene, language}`: `{sentences}`, one for each beat, written by the language
+  model; `POST /api/make/voice` with `{folder, text, face, language}`: `{file, url, voice, seconds}`, the text spoken by
+  Kokoro; `POST /api/make/picture` with `{folder, prompt}` and `POST /api/make/face` with `{folder, prompt}`: `{file,
+  url, prompt}`, a picture or a 512 x 512 face from the picture model. `GET /api/projects/<folder>/media/<file>` serves
+  what was made (`voice-`, `picture-` or `face-` and 16 hex digits). All need a login and a project the user may open.
+  A model host that is not set or does not answer gives 503 with the message the page shows beside the button.
+  `POST /api/make/plan` with `{folder, topic, language}` and optionally `{context, sceneCount, sceneTitles, afterIndex}`:
+  `{scenes}`, each `{tool, title, words}` (words: one sentence for each beat) and, for a tool that takes plain content
+  and no ids (today the text card), `{content, actions}` the model wrote and the server checked against the tool's
+  schema, planned by the language model from the topic over the tools the project's kind allows; `context` is quoted to
+  the model as text to read, `sceneCount` 0 asks for the whole video (4 to 8 scenes) and 1 to 12 for exactly that many,
+  `sceneTitles` and `afterIndex` tell it which scenes exist and where the new ones go. A tool the model names that the
+  catalogue lacks becomes `text_card`, an empty topic answers 400, and so does a count outside 0 to 12.
+  `POST /api/transcribe/<language>` (`en`, `de`, `tr`; another value lets Whisper find the language) takes the
+  recording the page made (webm, mp4, ogg or wav, up to 20 MB) as the request body and gives `{text}`: push to talk.
+  `transcription_service.py` decodes it with PyAV (faster-whisper's own reader does not work with the installed PyAV) and
+  runs Whisper small on the processor, loaded on the first recording and kept, one recording at a time.
+- `POST /api/projects/<folder>/export` writes the request folder and gives `{path, files, sceneCount, missingPictures,
+  command}`; `GET .../export/download` is the same folder as a zip. `POST .../preview-video` starts the fast preview (with
+  `{sceneId}` in its body, of that scene alone; an unknown id answers 400; a running one is handed back, never started
+  twice) and gives its job `{status: running | done | failed, phase, done,
+  total, message}`, which `GET .../preview-video` keeps up to date and which ends with `videoSeconds`, `workSeconds` and
+  `workPerVideoSecond`; `GET .../preview-video/file` is the MP4 and answers `Range` requests (206, 416), which Safari
+  needs to play it. Both read the saved project, so the page saves first. `POST .../full-video` starts the full video (a
+  running one is handed back, never started twice) and gives its job `{status, phase: voice | draw | face | join | done,
+  done, total, message, elapsedSeconds, faceCount}`, which `GET .../full-video` keeps up to date and which ends `done` with
+  `video`, `videoSeconds`, `workSeconds` and `workPerVideoSecond`, `failed` with the build's reason as `message`, or
+  `stopped` after `POST .../full-video/stop` (which answers the job at once with `isStopRequested` true while the programs
+  end, and changes nothing when no video runs); `GET .../full-video/file` is the newest finished MP4 and answers `Range`
+  requests like the preview's.
+- A request the server cannot carry out answers 400 with `{error}`, which the page shows.
+- Files are served only from the built page `studio/web/dist/` (at the root: `/`, `/assets/...`), `node_modules/`,
+  `media-vibe-studio/renderer_web/` and `media-vibe-studio/assets/`; any other path is a 404.
+
+## The project file
+
+A project is a folder under `output/studio-projects/` (git ignores `output/`) holding `project.json`, written whole
+through a side file so a kill never leaves half of it. Its fields: `folder` (the name in small letters joined by
+dashes, the project's identity, unique across all users), `name`, `kind` (`short` or `long`), `owner` (the user who
+made it; a project with none belongs to `admin`), `sharedWith` (the other users who may open and edit it; a save from
+the page never changes these two), `resolution` (1080 x 1920 or 1920 x 1080),
+`language`, `face` (the default avatar, `young-woman` as d2v's `presenter.defaultFace`), `style`, `createdAt`,
+`updatedAt` and `scenes`. A scene holds `id`, `title` (d2v's scene header, at most 48 characters; `titleIsDefault` is
+true while the title is still the tool's name the studio gave, and then the video prints no headline), `template` (a web
+template's name), `data` (the template's data in its contract's shape), `beats` (each `{words, mood, events}`, where an
+event is d2v's `{action, targets, ...}`), `avatar` (`{shape: none | circle, corner, size: small | large, face}`; a saved `box`, the old square frame, opens as `circle`)
+and an optional `style`. A scene converts to d2v's `VisualSpec` with `header` from `title` (empty while `titleIsDefault`), `web_data` from `data` and
+the beats' events numbered from 1.
+
+## The live view
+
+The page shows a scene on the stage (a dark backdrop that takes the middle) by loading its tool's own page
+(`media-vibe-studio/renderer_web/templates/<template>.html`) in a frame at the video's real size, scaled to fit, then calling `D2V.loadScene(timeline, style)` and `D2V.seek(second)` on it, as d2v's
+renderer does in headless Chromium. Each change rebuilds the timeline half a second after the last keystroke, and a
+new timeline loads a fresh page, since a template page builds its scene once. A beat is shown at its end second, when
+its actions have played. A picture d2v resolved to a file path under the repository is handed to the page as the same
+path from the server's root. While a scene cannot be built, the frame keeps the last page of the same tool that could be,
+dimmed, with the problem over it said in the content form's labels; when the checker's finding and the page's own error are both
+there, the two notes stack one under the other. On a phone the view is hidden while Details shows, and a tool's page drawn then
+measures its texts in a box with no width, so when the view is first shown after such a drawing the page is made again at its real
+size (`data-page-state` is `loading` meanwhile). The avatar is drawn by the studio over the frame (its
+face picture in a circle), not by the template.
+
+## Beat timing
+
+Before a voice exists, a beat lasts its word count divided by 3.1 words a second, with 0.63 s between beats and 2 s for
+a beat with no words; the median pace and the mean pause were measured on 7 finished English videos' `03_timing.json`.
+The server and `js/project_model.js` hold the same three numbers, and `tests/test_beat_timing.py` fails when they
+differ.
+
+## Phone and desktop
+
+Above 820 px wide the three panels sit side by side (250, the rest, 380 px at first; 220 and 330 px under 1200 px; the two
+side panels can be dragged, folded, or hidden together in stage-only mode, and the page keeps that in the browser). At 820 px
+and below, one panel shows at a time and three tabs sit at the bottom (Scenes, View, Details), each with an icon; tapping a
+scene opens its view, which has its own scene stepper and a swipe across the stage; the component bar is a sheet there. 320 px is the smallest screen width the page supports: at 320, 390, 768, 1100 and 1440 px nothing runs past the
+side of the screen.
+
+## Tests
+
+- `tests/test_*.py` (pytest, `studio/pytest.ini` puts `server/` on the path; `tests/conftest.py` builds the page once
+  per run): the project store, the catalogue, the beat timing, the live view's timeline and the server's API, files,
+  base path and settings. Run: `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests`.
+- `tests/project_model.test.mjs` (Node's own test runner): the scene and beat changes. Run:
+  `node --test studio/tests/project_model.test.mjs`.
+- `tests/webmcp_tools.test.mjs` (Node's own test runner): the WebMCP tools against a fake page, a fake model context and a
+  fake server. Run: `node --test studio/tests/webmcp_tools.test.mjs`.
+- `tests/chalkboard_model.test.mjs` (Node's own test runner): what the chalkboard form's buttons do to a scene, the
+  places of a formula's matrices, and the diagram kinds and pieces checked against the contract. Run:
+  `node --test studio/tests/chalkboard_model.test.mjs`. `tests/chalkboard.e2e.test.mjs` (Playwright): every group of the
+  form driven in the page at 320, 390, 768 and 1440 px, each step read back from the saved project.
+- `tests/tool_fixes.e2e.test.mjs` (Playwright, 1280 px and a 375 px phone with touch, its own server): the text card's
+  kinds, the chapter's buttons, a renamed phrase, the red line of an action that needs a target, the chalkboard's limits
+  and the help lines. Run: `node --test --test-timeout=900000 studio/tests/tool_fixes.e2e.test.mjs`.
+  `MVS_KEEP_BUILT_PAGE=1` runs it on the page as last built, without building again.
+- `tests/theme.test.mjs` (Node's test runner): a changed hue changes the primary colour and the tinted greys, no scale
+  holds violet, indigo or purple, text contrast, no colour code outside `theme.js`, and the base path functions. Run:
+  `node --test studio/tests/theme.test.mjs`.
+- `tests/studio_page.e2e.test.mjs` (Node's test runner with Playwright): builds the page, then runs the whole page in
+  Chromium at 1440 x 900 and on an iPhone 13 with touch against its own servers and projects folders, the overflow
+  check at 320, 390, 768, 1100 and 1440 px, the colour scheme menu, the check that nothing paints a gradient or a purple
+  colour, and a second server started with `--base-path /mac/vibe-studio` that the login and an editor action go
+  through. A save is awaited by the page's PUT request, since no line says "Saved". Run:
+  `node --test --test-timeout=600000 studio/tests/studio_page.e2e.test.mjs`.
+- `tests/test_maker.py` and `tests/details_makers.e2e.test.mjs`: the makers against `tests/fake_model_host.py`, a fake
+  OpenAI-compatible host that answers sentences and flat-coloured pictures, so no real model is called; the voice is
+  really spoken by Kokoro. Run: `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests/test_maker.py` and
+  `node --test --test-timeout=600000 studio/tests/details_makers.e2e.test.mjs`.
+- `tests/test_full_video.py` and `tests/full_video.e2e.test.mjs`: the full video against `tests/fake_full_build.py`, a
+  stand-in for d2v's build that prints the lines the build prints, makes a clip and a 2 s video, and ends as a test says
+  (through, held at the face until a named pipe is written to, or the other machine not answering). Both check the
+  progress, the finished video, the kept clips and the shown reason; the browser test runs at 320, 390, 768 and 1440 px in
+  Chrome. Run: `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests/test_full_video.py` and
+  `node --test --test-timeout=600000 studio/tests/full_video.e2e.test.mjs`. `tests/page_checks.mjs` holds the overflow and
+  colour checks the browser tests share. The program's own part is `tests/cases/test_studio_build_talking.py`.
+  The stand-in can also hold with a helper program beside it, and say when it is held through a second pipe, so the
+  stop tests check that both programs end.
+- `tests/undo_and_stop.e2e.test.mjs` (Playwright, 1280 px and a 375 px phone with touch): each way to take back a delete,
+  a tool change and a remove read back from the saved project, and the Stop of a full video held by the stand-in build.
+  Run: `node --test --test-timeout=900000 studio/tests/undo_and_stop.e2e.test.mjs`.
+- `tests/test_thumbnails.py` (pytest): the small pictures of scenes: drawn once and not again, one for each look and accent,
+  a changed title draws a new one and a changed avatar does not, an undrawable scene gives its reason while the others are
+  drawn, a bad key is refused. `tests/round15_model.test.mjs` (Node's test runner): the timeline's numbers, the tool groups
+  (every tool in exactly one), the bar's tools and how long ago a project changed.
+  `tests/stage_round15.e2e.test.mjs` (Playwright, 1440, 768, 375 and 320 px, light and dark, reduced motion): the stage, the
+  panels, the movement, the pictures, the tool cards, the start screen, the timeline, the looks, the phone's stepper, the
+  Make summary, the avatar's drag, the bar's order, Back and the address, the login's stage, no sideways scroll, and the
+  screenshots of `temp/round15-shots/`. Run: `node --test --test-timeout=900000 studio/tests/stage_round15.e2e.test.mjs`.
+
+## Limits of what is built
+
+Only the 42 web templates are tools: the 16 Manim templates have no page to show live. The studio makes the request
+folder for the agent, the fast preview and the full video with the talking face (made on another machine the local settings name, so it needs one of
+them to answer; the build never falls back to a still photo). A
+`run --request` on the exported folder follows `studio-project.json`: d2v writes the owner's scenes, words, actions and
+avatars as the run's plan, so the skill's agent is asked only the scene reviewer, the final critic and the picture
+workers; the request's worker sections stay in the folder for a reader and are not sent to a planner, scriptwriter or
+director. The preview's Kokoro voice is English only; a language Kokoro lacks uses d2v's voice for
+it.

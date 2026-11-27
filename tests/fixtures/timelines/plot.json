@@ -1,0 +1,27 @@
+{
+  "scene": "s04-descent",
+  "template": "plot",
+  "title": "Walking downhill",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "duration": 7.0,
+  "beats": [
+    {"index": 1, "start": 0.0, "end": 2.6},
+    {"index": 2, "start": 2.85, "end": 6.4}
+  ],
+  "data": {
+    "axes": {"x_range": [-3, 3, 1], "y_range": [0, 9, 3], "x_label": "x", "y_label": "loss"},
+    "functions": [{"id": "f", "label": "f(x) = x²",
+                   "samples": [[-3, 9], [-2.5, 6.25], [-2, 4], [-1.5, 2.25], [-1, 1], [-0.5, 0.25], [0, 0],
+                               [0.5, 0.25], [1, 1], [1.5, 2.25], [2, 4], [2.5, 6.25], [3, 9]]}],
+    "points": [{"id": "min", "x": 0, "y": 0, "label": "minimum"}],
+    "tangents": [{"id": "t", "x": 2, "y": 4, "slope": 4, "half_width": 0.6}]
+  },
+  "events": [
+    {"beat": 1, "action": "show", "targets": ["axes"]},
+    {"beat": 1, "action": "plot", "targets": ["f"]},
+    {"beat": 2, "action": "show", "targets": ["t"]},
+    {"beat": 2, "action": "trace", "function": "f", "x_from": 2.5, "x_to": 0},
+    {"beat": 2, "action": "show", "targets": ["min"]}
+  ]
+}

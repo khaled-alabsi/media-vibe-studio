@@ -1,0 +1,282 @@
+{
+ "scene": "circle-parts",
+ "title": "Parts of a circle",
+ "beats": [
+  3.4,
+  4.2,
+  4.2,
+  4.2,
+  4.0,
+  3.6
+ ],
+ "data": {
+  "unit": "cm",
+  "points": [
+   {
+    "id": "O",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "P",
+    "polar": [
+     "O",
+     3,
+     60
+    ]
+   },
+   {
+    "id": "A",
+    "polar": [
+     "O",
+     3,
+     180
+    ]
+   },
+   {
+    "id": "B",
+    "polar": [
+     "O",
+     3,
+     0
+    ]
+   },
+   {
+    "id": "E",
+    "polar": [
+     "O",
+     3,
+     220
+    ]
+   },
+   {
+    "id": "F",
+    "polar": [
+     "O",
+     3,
+     320
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "id": "k",
+    "kind": "circle",
+    "centre": "O",
+    "radius": 3
+   },
+   {
+    "id": "rad",
+    "kind": "segment",
+    "from": "O",
+    "to": "P",
+    "text": "r"
+   },
+   {
+    "id": "dia",
+    "kind": "segment",
+    "from": "A",
+    "to": "B",
+    "text": "d"
+   },
+   {
+    "id": "chord",
+    "kind": "segment",
+    "from": "E",
+    "to": "F",
+    "text": "chord"
+   },
+   {
+    "id": "arcPB",
+    "kind": "arc",
+    "centre": "O",
+    "from": "B",
+    "to": "P",
+    "text": "arc"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "place",
+   "targets": [
+    "O"
+   ]
+  },
+  {
+   "beat": 1,
+   "action": "draw",
+   "targets": [
+    "k"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "place",
+   "targets": [
+    "P"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "draw",
+   "targets": [
+    "rad"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "highlight",
+   "targets": [
+    "rad"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "label",
+   "targets": [
+    "rad"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "measure",
+   "targets": [
+    "rad"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "unhighlight"
+  },
+  {
+   "beat": 3,
+   "action": "place",
+   "targets": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "draw",
+   "targets": [
+    "dia"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "highlight",
+   "targets": [
+    "dia"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "label",
+   "targets": [
+    "dia"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "measure",
+   "targets": [
+    "dia"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "unhighlight"
+  },
+  {
+   "beat": 4,
+   "action": "place",
+   "targets": [
+    "E",
+    "F"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "draw",
+   "targets": [
+    "chord"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "highlight",
+   "targets": [
+    "chord"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "label",
+   "targets": [
+    "chord"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "measure",
+   "targets": [
+    "chord"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "unhighlight"
+  },
+  {
+   "beat": 5,
+   "action": "draw",
+   "targets": [
+    "arcPB"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "highlight",
+   "targets": [
+    "arcPB"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "label",
+   "targets": [
+    "arcPB"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "measure",
+   "targets": [
+    "arcPB"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "unhighlight"
+  },
+  {
+   "beat": 6,
+   "action": "shade",
+   "targets": [
+    "k"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "caption",
+   "targets": [
+    "The **diameter** is twice the **radius**"
+   ]
+  }
+ ]
+}

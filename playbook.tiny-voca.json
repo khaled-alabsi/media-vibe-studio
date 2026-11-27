@@ -1,0 +1,14 @@
+{
+  "_comment": "English spoken by tiny-voca (n4ze3m/tiny-voca, Apache-2.0) instead of the default Chatterbox: `mvs run --profile tiny-voca ...`. It sounds like a game character, so it is kept for the doodle characters (the owner: \"Yes keep the tiny model\"). Two fixed voices only, F2 (a woman who sounds young) and M2 (a man), no feelings, English only; runs on the CPU. The narrator is F2, a new term and every male character M2; a female character speaks in the narrator's voice. A run under another profile (the vibe2video skill's harness) sets the same four keys in playbook.local.json. Kept in git.",
+  "narration": {
+    "engines": {"en": "tiny-voca"},
+    "voices": {"en": "F2"},
+    "_comment": "termVoices and characterVoices name every language: playbook.default.json does not hold them, so a profile that named English alone would drop the German and Turkish ones the code sets.",
+    "termVoices": {"en": "M2", "de": "de_DE-kerstin-low", "tr": "male_1"},
+    "characterVoices": {
+      "en": {"female": [], "male": ["M2"]},
+      "de": {"female": ["de_DE-kerstin-low"], "male": []},
+      "tr": {"female": ["female_2", "female_3"], "male": ["male_1", "male_2", "male_3"]}
+    }
+  }
+}

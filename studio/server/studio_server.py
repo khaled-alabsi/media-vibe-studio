@@ -1,0 +1,602 @@
+"""Media Vibe Studio's server: it serves the editor page, d2v's template pages for the live view, and the owner's
+projects, and asks d2v for each scene's timeline.
+
+    .venv/bin/python studio/server/studio_server.py [--host 0.0.0.0] [--port 8790] [--projects-dir <folder>]
+        [--base-path /mac/vibe-studio] [--users-file <json>]
+
+Each flag can be set by an environment variable instead: MVS_HOST, MVS_PORT, MVS_PROJECTS_DIR, MVS_USERS_FILE,
+MVS_BASE_PATH; the flag wins.
+
+The page is built first: `npm run build:studio` writes `studio/web/dist/`, which this server serves at `/`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import os
+import re
+import sys
+from http import HTTPStatus
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+import export_service
+import full_video_service
+import known_names_service
+import maker_service
+import preview_video_service
+import project_store
+import repo_paths
+import scene_check_service
+import scene_preview_service
+import template_catalogue_service
+import thumbnail_service
+import transcription_service
+import user_store
+from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
+from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
+
+DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
+DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
+PLAYBOOK_FILE = repo_paths.D2V_DIR / "playbook.default.json"   # d2v's settings: the voice's moods
+STATIC_ROOT_DICT = {                                      # a page path's first part -> the folder it is read from
+    "node_modules": repo_paths.NODE_MODULES_DIR,
+    "media-vibe-studio/renderer_web": repo_paths.D2V_DIR / "renderer_web",
+    # a scene page under media-vibe-studio/renderer_web/templates/ loads its libraries from ../../node_modules/
+    "media-vibe-studio/node_modules": repo_paths.NODE_MODULES_DIR,
+    "media-vibe-studio/assets": repo_paths.D2V_DIR / "assets",
+    "media-vibe-studio/.cache": repo_paths.REPO_ROOT / ".cache",  # the pictures the program found or made, which a scene names
+}
+JSON_TYPE = "application/json; charset=utf-8"             # every API answer
+LIBRARY_CACHE_SECONDS = 3600                              # an editing session's length: a pulled change shows by the next hour
+OPEN_API_PATHS = (["login"], ["logout"], ["me"])          # the only calls answered before a login
+mimetypes.add_type("text/javascript", ".mjs")             # an ES module must come with a script type
+mimetypes.add_type("text/javascript", ".js")
+
+
+def load_mood_names() -> list[str]:
+    """Give me the moods the voice can speak a beat in, from d2v's settings."""
+
+    playbook = json.loads(PLAYBOOK_FILE.read_text(encoding="utf-8"))
+
+    return list(playbook["narration"]["chatterboxMoods"])
+
+
+def list_face_names() -> list[str]:
+    """Give me the avatar faces d2v has, by name."""
+
+    return sorted(path.stem for path in repo_paths.PRESENTERS_DIR.glob("*.png"))
+
+
+def load_face_titles() -> dict[str, str]:
+    """Give me what each avatar face looks like in a few words ("Young woman, long dark hair"), by the face's name, as the page shows
+    it in a face choice; a face with no words here is shown by its file name."""
+
+    titles_file = repo_paths.PRESENTERS_DIR / "face-titles.json"
+    if not titles_file.is_file():
+        return {}
+
+    return json.loads(titles_file.read_text(encoding="utf-8"))
+
+
+def normalize_base_path(base_path: str) -> str:
+    """Give me the base path as "" for the root, or "/mac/vibe-studio": a slash first, none at the end."""
+
+    trimmed = base_path.strip().strip("/")
+
+    return f"/{trimmed}" if trimmed else ""
+
+
+def find_static_file(url_path: str) -> Path | None:
+    """Give me the file a page path names, only inside the folders the studio serves (the built page at the root,
+    the libraries, d2v's template pages and pictures); None for anything else."""
+
+    relative_path = unquote(url_path).lstrip("/") or "index.html"
+    for prefix, root in STATIC_ROOT_DICT.items():
+        if relative_path.startswith(f"{prefix}/"):
+            candidate = (root / relative_path[len(prefix) + 1:]).resolve()
+            if candidate.is_relative_to(root.resolve()) and candidate.is_file():
+                return candidate
+    page_candidate = (repo_paths.PAGE_DIR / relative_path).resolve()
+    if page_candidate.is_relative_to(repo_paths.PAGE_DIR.resolve()) and page_candidate.is_file():
+        return page_candidate
+
+    return None
+
+
+class StudioRequestHandler(BaseHTTPRequestHandler):
+    projects_dir: Path = repo_paths.DEFAULT_PROJECTS_DIR   # set by `main` from `--projects-dir`
+    catalogue: dict = {}                                    # the tools, styles, moods and faces, read once at start
+    user_password_dict: dict = {}                           # who may log in, read once at start
+    base_path: str = ""                                     # "" serves at the root; "/mac/vibe-studio" serves only under it
+    maker_settings: maker_service.MakerSettings = maker_service.read_maker_settings(environment={})   # the model hosts, set at start
+
+    def log_message(self, format: str, *args) -> None:      # one line per request is noise in the console
+        return
+
+    def _send_json(self,
+                   status: HTTPStatus,
+                   body: object,
+                   cookie: str = "") -> None:
+
+        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", JSON_TYPE)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _find_cookie_path(self) -> str:
+        """The address the login cookie is kept for: the studio's base path; behind a proxy that strips the prefix
+        before this server sees it, the prefix the proxy names in X-Forwarded-Prefix; else the whole site."""
+
+        prefix = self.base_path or normalize_base_path(base_path=self.headers.get("X-Forwarded-Prefix") or "")
+
+        return f"{prefix}/"
+
+    def _read_user_name(self) -> str:
+        """The logged-in user, from the session cookie the browser sends; refused when there is none."""
+
+        morsel = SimpleCookie(self.headers.get("Cookie") or "").get(user_store.SESSION_COOKIE)
+        if morsel is None:
+            raise StudioLoginError("You are not logged in. Log in again.")
+
+        return user_store.read_session_user(projects_dir=self.projects_dir,
+                                            user_password_dict=self.user_password_dict,
+                                            session_token=morsel.value)
+
+    def _route_login(self,
+                     part_list: list[str]) -> None:
+        """Log in, log out, or say who is logged in."""
+
+        if part_list == ["login"]:
+            request = self._read_json()
+            user_name = str(request.get("user", ""))
+            user_store.check_login(user_password_dict=self.user_password_dict,
+                                   user_name=user_name,
+                                   password=str(request.get("password", "")))
+            session_token = user_store.make_session_token(projects_dir=self.projects_dir, user_name=user_name)
+            cookie = (f"{user_store.SESSION_COOKIE}={session_token}; Path={self._find_cookie_path()}; HttpOnly; "
+                      f"SameSite=Lax; Max-Age={user_store.SESSION_SECONDS}")
+            self._send_json(status=HTTPStatus.OK, body={"user": user_name}, cookie=cookie)
+            return
+        if part_list == ["logout"]:
+            cookie = f"{user_store.SESSION_COOKIE}=; Path={self._find_cookie_path()}; HttpOnly; SameSite=Lax; Max-Age=0"
+            self._send_json(status=HTTPStatus.OK, body={"user": ""}, cookie=cookie)
+            return
+        user_name = self._read_user_name()
+        other_user_list = sorted(name for name in self.user_password_dict if name != user_name)
+        self._send_json(status=HTTPStatus.OK, body={"user": user_name, "otherUsers": other_user_list})
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            return json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError as error:       # the page sent something that is not JSON: say where
+            raise StudioRequestError("The studio could not read what the page sent. Reload the page and try again.") from error
+
+    @staticmethod
+    def _read_whole_number(request: dict,
+                           key: str) -> int:
+        """Give me the whole number the page sent under `key`, 0 when it sent none."""
+
+        try:
+            return int(request.get(key) or 0)
+        except (TypeError, ValueError) as error:
+            raise StudioRequestError(f"The studio could not read the number the page sent for {key}. Reload the page and try again.") from error
+
+    def _send_bytes(self,
+                    payload: bytes,
+                    content_type: str) -> None:
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "private, max-age=3600")   # a made file's name holds its content's hash
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _route_make(self,
+                    user_name: str,
+                    what: str) -> None:
+        """Make the words, the plan of scenes, the voice, a picture or a face the details panel asked for, in the project named by the
+        request; the user must be allowed to open that project."""
+
+        request = self._read_json()
+        folder_name = str(request.get("folder", ""))
+        project = project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+        project_dir = self.projects_dir / folder_name
+        language = str(request.get("language") or project.get("language") or "en")
+        if what == "words":
+            scene = request["scene"]
+            entry = next((tool for tool in self.catalogue["templates"] if tool["name"] == scene.get("template")), {})
+            body = {"sentences": maker_service.write_words(settings=self.maker_settings, scene=scene,
+                                                           tool_use=entry.get("useFor", ""), language=language)}
+        elif what == "plan":
+            kind = str(project.get("kind") or "long")
+            kind_tool_list = studio_project_service.list_tools_for_kind(kind=kind)
+            tool_list = [tool for tool in self.catalogue["templates"] if tool["name"] in kind_tool_list]
+            body = {"scenes": maker_service.plan_scenes(
+                settings=self.maker_settings, topic=str(request.get("topic", "")), language=language, kind=kind,
+                tool_list=tool_list, context=str(request.get("context") or ""),
+                scene_count=self._read_whole_number(request=request, key="sceneCount"),
+                scene_title_list=[str(title) for title in request.get("sceneTitles") or []],
+                after_index=self._read_whole_number(request=request, key="afterIndex"))}
+        elif what == "voice":
+            body = maker_service.make_voice(project_dir=project_dir, text=str(request.get("text", "")),
+                                            face=str(request.get("face") or project.get("face") or ""),
+                                            language=language)
+        elif what == "picture":
+            body = maker_service.make_picture(settings=self.maker_settings, project_dir=project_dir,
+                                              prompt=str(request.get("prompt", "")),
+                                              resolution=project.get("resolution") or [])
+        elif what == "face":
+            body = maker_service.make_face(settings=self.maker_settings, project_dir=project_dir,
+                                           description=str(request.get("prompt", "")))
+        else:
+            raise StudioRequestError("The studio makes words, a plan, a voice, a picture or a face, and nothing else. Pick one of those.")
+        self._send_json(status=HTTPStatus.OK, body=body)
+
+    def _route_transcribe(self,
+                          language: str) -> None:
+        """Write down the words of a recording the page made while the person held the microphone button: the request's body is
+        the sound itself (webm, mp4, ogg or wav), `language` is the project's, and the answer is {"text": "..."}."""
+
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > transcription_service.MAX_AUDIO_BYTES:
+            raise StudioRequestError("The recording is too long to write down. Speak for a minute or two at a time.")
+        text = transcription_service.transcribe_audio(audio_bytes=self.rfile.read(length), language=language)
+        self._send_json(status=HTTPStatus.OK, body={"text": text})
+
+    def _route_api(self,
+                   method: str,
+                   part_list: list[str]) -> None:
+
+        # 0. Logging in and out; every other call needs a logged-in user.
+        if part_list in OPEN_API_PATHS:
+            self._route_login(part_list=part_list)
+            return
+        user_name = self._read_user_name()
+
+        # 1. The tools, styles, moods and faces the page offers.
+        if method == "GET" and part_list == ["templates"]:
+            self._send_json(status=HTTPStatus.OK, body=self.catalogue)
+            return
+
+        # 2. The projects: the user's list, a new one, one project read or saved whole, who it is shared with.
+        if part_list == ["projects"] and method == "GET":
+            summary_list = project_store.list_projects(projects_dir=self.projects_dir, user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=summary_list)
+            return
+        if part_list == ["projects"] and method == "POST":
+            request = self._read_json()
+            project = project_store.create_project(projects_dir=self.projects_dir,
+                                                   project_name=str(request.get("name", "")),
+                                                   kind=str(request.get("kind", "")),
+                                                   owner=user_name)
+            self._send_json(status=HTTPStatus.CREATED, body=project)
+            return
+        if len(part_list) == 2 and part_list[0] == "projects" and method == "GET":
+            project = project_store.load_project(projects_dir=self.projects_dir,
+                                                 folder_name=part_list[1],
+                                                 user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=project)
+            return
+        if len(part_list) == 2 and part_list[0] == "projects" and method == "PUT":
+            project = project_store.save_project(projects_dir=self.projects_dir,
+                                                 folder_name=part_list[1],
+                                                 project=self._read_json(),
+                                                 user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=project)
+            return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "sharing" and method == "PUT":
+            shared_with = [str(name) for name in self._read_json().get("sharedWith", [])]
+            project = project_store.share_project(projects_dir=self.projects_dir,
+                                                  folder_name=part_list[1],
+                                                  user_name=user_name,
+                                                  shared_with=shared_with,
+                                                  known_user_names=list(self.user_password_dict))
+            self._send_json(status=HTTPStatus.OK, body=project)
+            return
+
+        # 2b. What the details panel makes (the words, the voice, a picture, a face), and the files it made.
+        if method == "POST" and len(part_list) == 2 and part_list[0] == "make":
+            self._route_make(user_name=user_name, what=part_list[1])
+            return
+        if method == "POST" and len(part_list) == 2 and part_list[0] == "transcribe":
+            self._route_transcribe(language=part_list[1])
+            return
+        if method == "GET" and len(part_list) == 4 and part_list[0] == "projects" and part_list[2] == "media":
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
+            payload, content_type = maker_service.read_media(project_dir=self.projects_dir / part_list[1],
+                                                             file_name=part_list[3])
+            self._send_bytes(payload=payload, content_type=content_type)
+            return
+
+        # 2c. The ways to make the video: the export for the agent (A), the fast preview (B) and the full video (C).
+        if len(part_list) >= 3 and part_list[0] == "projects" \
+                and part_list[2] in ("export", "preview-video", "full-video"):
+            self._route_ways(user_name=user_name, method=method, part_list=part_list)
+            return
+
+        # 2d. The small pictures of scenes (scene list, tool picker, look cards, start screen): the page sends the scenes it
+        # wants drawn and gets each picture's name; `GET thumbnails/<name>.jpg` is the picture.
+        if method == "POST" and part_list == ["thumbnails"]:
+            item_list = self._read_json()["items"]
+            self._send_json(status=HTTPStatus.OK, body={"pictures": thumbnail_service.make_thumbnails(
+                item_list=item_list, projects_dir=self.projects_dir)})
+            return
+        if method == "GET" and len(part_list) == 2 and part_list[0] == "thumbnails" and part_list[1].endswith(".jpg"):
+            payload = thumbnail_service.read_thumbnail(key=part_list[1].removesuffix(".jpg"), projects_dir=self.projects_dir)
+            self._send_bytes(payload=payload, content_type="image/jpeg")
+            return
+
+        # 3. One scene's live view: d2v's timeline, colours and findings.
+        if method == "POST" and part_list == ["preview"]:
+            request = self._read_json()
+            resolution = tuple(request.get("resolution") or project_store.KIND_SETTINGS["short"]["resolution"])
+            preview = scene_preview_service.build_scene_preview(scene=request["scene"],
+                                                                resolution=resolution,
+                                                                style_name=str(request.get("style") or "dark"),
+                                                                colours=request.get("colours") or {})
+            self._send_json(status=HTTPStatus.OK, body=preview)
+            return
+
+        # 4. What d2v's renderer refuses once it draws the scene (the template page's own checks, the layout check).
+        if method == "POST" and part_list == ["check"]:
+            request = self._read_json()
+            resolution = tuple(request.get("resolution") or project_store.KIND_SETTINGS["short"]["resolution"])
+            finding_list = scene_check_service.check_scene(scene=request["scene"], resolution=resolution,
+                                                           style_name=str(request.get("style") or "dark"))
+            self._send_json(status=HTTPStatus.OK, body={"findings": finding_list})
+            return
+        self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})
+
+    def _route_ways(self,
+                    user_name: str,
+                    method: str,
+                    part_list: list[str]) -> None:
+        """Way A: `POST /api/projects/<folder>/export` writes the request folder, `GET .../export/download` is its zip.
+        Way B: `POST .../preview-video` starts the fast preview, `GET .../preview-video` says how far it is, and
+        `GET .../preview-video/file` is the MP4 (ranges answered, which a phone's player asks for).
+        Way C: `POST .../full-video` starts the full video with the talking face, `GET .../full-video` says how far it is,
+        `POST .../full-video/stop` ends a running one, and `GET .../full-video/file` is the MP4."""
+
+        folder_name, way, rest = part_list[1], part_list[2], part_list[3:]
+        project = project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+        if way == "export" and method == "POST" and not rest:
+            self._send_json(status=HTTPStatus.OK, body=export_service.export_project(projects_dir=self.projects_dir,
+                                                                                    project=project))
+            return
+        if way == "export" and method == "GET" and rest == ["download"]:
+            payload = export_service.build_export_zip(projects_dir=self.projects_dir, project=project)
+            self._send_download(payload=payload, content_type="application/zip", file_name=f"{folder_name}-request.zip")
+            return
+        if way == "preview-video" and method == "POST" and not rest:
+            scene_id = str(self._read_json().get("sceneId") or "")
+            job = preview_video_service.start_preview(project=project, projects_dir=self.projects_dir, scene_id=scene_id)
+            self._send_json(status=HTTPStatus.OK, body=job)
+            return
+        if way == "preview-video" and method == "GET" and not rest:
+            self._send_json(status=HTTPStatus.OK, body=preview_video_service.read_job(project_folder=folder_name,
+                                                                                     projects_dir=self.projects_dir))
+            return
+        if way == "preview-video" and method == "GET" and rest == ["file"]:
+            video = preview_video_service.find_video(project_folder=folder_name, projects_dir=self.projects_dir)
+            if video is None:
+                raise StudioRequestError("No preview video was made for this project yet. Make the preview first.")
+            self._send_video(video=video)
+            return
+        if way == "full-video" and method == "POST" and not rest:
+            job = full_video_service.start_full_video(project=project, projects_dir=self.projects_dir)
+            self._send_json(status=HTTPStatus.OK, body=job)
+            return
+        if way == "full-video" and method == "POST" and rest == ["stop"]:
+            job = full_video_service.stop_full_video(project_folder=folder_name, projects_dir=self.projects_dir)
+            self._send_json(status=HTTPStatus.OK, body=job)
+            return
+        if way == "full-video" and method == "GET" and not rest:
+            self._send_json(status=HTTPStatus.OK, body=full_video_service.read_job(project_folder=folder_name,
+                                                                                  projects_dir=self.projects_dir))
+            return
+        if way == "full-video" and method == "GET" and rest == ["file"]:
+            video = full_video_service.find_video(project_folder=folder_name, projects_dir=self.projects_dir)
+            if video is None:
+                raise StudioRequestError("No full video was made for this project yet. Make the full video first.")
+            self._send_video(video=video)
+            return
+        self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "The studio does not know this request. Reload the page; if it comes back, the page and the studio are of different versions."})
+
+    def _send_download(self,
+                       payload: bytes,
+                       content_type: str,
+                       file_name: str) -> None:
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Content-Disposition", f'attachment; filename="{file_name}"')
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _send_video(self,
+                    video: Path) -> None:
+        """Send an MP4, or the part of it a `Range` header asks for: Safari plays a video only through range answers."""
+
+        size = video.stat().st_size
+        start, end, status = 0, size - 1, HTTPStatus.OK
+        range_match = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range") or "")
+        if range_match and (range_match.group(1) or range_match.group(2)):
+            if range_match.group(1):
+                start = int(range_match.group(1))
+                end = min(int(range_match.group(2)), size - 1) if range_match.group(2) else size - 1
+            else:                                              # "bytes=-500": the last 500 bytes
+                start = max(0, size - int(range_match.group(2)))
+            if start >= size or start > end:
+                self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            status = HTTPStatus.PARTIAL_CONTENT
+        with video.open("rb") as handle:
+            handle.seek(start)
+            payload = handle.read(end - start + 1)
+        self.send_response(status)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(len(payload)))
+        if status == HTTPStatus.PARTIAL_CONTENT:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _handle(self,
+                method: str) -> None:
+
+        parsed_url = urlparse(self.path)
+        url_path = parsed_url.path
+
+        # 0. Under a base path only addresses below it are served; the bare prefix goes to its slash form, so the
+        # page's relative addresses resolve below the prefix.
+        if self.base_path:
+            if url_path == self.base_path:
+                self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+                self.send_header("Location", f"{self.base_path}/" + (f"?{parsed_url.query}" if parsed_url.query else ""))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if not url_path.startswith(f"{self.base_path}/"):
+                self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "There is nothing at this address. Open the studio from its own address."})
+                return
+            url_path = url_path[len(self.base_path):]
+        if url_path.startswith("/api/"):
+            part_list = [part for part in url_path[len("/api/"):].split("/") if part]
+            try:
+                self._route_api(method=method, part_list=part_list)
+            except StudioRequestError as error:               # a request the studio cannot carry out: the page says why
+                self._send_json(status=HTTPStatus.BAD_REQUEST, body={"error": str(error)})
+            except KeyError:                                  # the page left a part out of its request
+                self._send_json(status=HTTPStatus.BAD_REQUEST,
+                                body={"error": "The page left something out of its request. Reload the page and try again."})
+            except StudioLoginError as error:                 # nobody logged in: the page shows its login screen
+                self._send_json(status=HTTPStatus.UNAUTHORIZED, body={"error": str(error)})
+            except StudioHostError as error:                  # a model host does not answer: the page says so in plain words
+                self._send_json(status=HTTPStatus.SERVICE_UNAVAILABLE, body={"error": str(error)})
+            except StudioAccessError as error:                # someone else's project
+                self._send_json(status=HTTPStatus.FORBIDDEN, body={"error": str(error)})
+            return
+        static_file = find_static_file(url_path=url_path) if method == "GET" else None
+        if static_file is None:
+            self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "There is nothing at this address. Open the studio from its own address."})
+            return
+        payload = static_file.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", mimetypes.guess_type(static_file.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(len(payload)))
+        # the libraries, fonts and pictures a tool page loads again for every rebuilt view change only with a pull
+        is_library = not static_file.is_relative_to(repo_paths.WEB_DIR) and static_file.suffix != ".html"
+        self.send_header("Cache-Control", f"max-age={LIBRARY_CACHE_SECONDS}" if is_library else "no-cache")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self) -> None:
+        self._handle(method="GET")
+
+    def do_POST(self) -> None:
+        self._handle(method="POST")
+
+    def do_PUT(self) -> None:
+        self._handle(method="PUT")
+
+
+class StudioServer(ThreadingHTTPServer):
+    # a page and a tool page ask for dozens of files at the same moment; the standard 5 reset the rest on a phone
+    request_queue_size = 128
+    daemon_threads = True                                   # a stuck request never keeps the server from stopping
+
+
+def build_catalogue() -> dict:
+    """Give me what the page offers: the tools, the looks, the voice's moods, the avatar faces and the names a map's boxes know."""
+
+    return {"templates": template_catalogue_service.load_template_catalogue(),
+            "styles": scene_preview_service.list_style_names(),
+            "styleColours": scene_preview_service.list_style_colours(),
+            "thumbnails": True,                             # this server draws the small pictures of scenes: the page asks for them only when it says so
+            "moods": load_mood_names(),
+            "faces": list_face_names(),
+            "faceTitles": load_face_titles(),
+            "kinds": project_store.KIND_SETTINGS,
+            "knownNames": known_names_service.load_known_names()}
+
+
+def start_server(host: str,
+                 port: int,
+                 projects_dir: Path,
+                 users_file: Path | None = None,
+                 base_path: str = "",
+                 maker_settings: maker_service.MakerSettings | None = None) -> StudioServer:
+    """Give me the studio's server, bound and ready to serve; the caller runs `serve_forever`."""
+
+    StudioRequestHandler.base_path = normalize_base_path(base_path=base_path)
+    StudioRequestHandler.projects_dir = projects_dir
+    StudioRequestHandler.maker_settings = maker_settings or maker_service.read_maker_settings(environment=dict(os.environ))
+    StudioRequestHandler.catalogue = build_catalogue()
+    StudioRequestHandler.user_password_dict = user_store.load_users(users_file=users_file)
+
+    return StudioServer((host, port), StudioRequestHandler)
+
+
+def read_settings(argument_list: list[str],
+                  environment: dict[str, str]) -> argparse.Namespace:
+    """Give me the server's settings: each from its flag, else from its MVS_ environment variable, else its default,
+    so a container needs only the environment and two mounted folders (the projects and the users file)."""
+
+    def from_environment(name: str, default: str) -> str:
+        return environment.get(name) or default
+
+    parser = argparse.ArgumentParser(description="Media Vibe Studio: the scene editor for d2v. Every flag can also be "
+                                                 "set by the environment variable named in its help; the flag wins.")
+    parser.add_argument("--host", default=from_environment("MVS_HOST", DEFAULT_HOST), help="env MVS_HOST")
+    parser.add_argument("--port", type=int, default=int(from_environment("MVS_PORT", str(DEFAULT_PORT))),
+                        help="env MVS_PORT")
+    parser.add_argument("--projects-dir", type=Path,
+                        default=Path(from_environment("MVS_PROJECTS_DIR", str(repo_paths.DEFAULT_PROJECTS_DIR))),
+                        help="env MVS_PROJECTS_DIR")
+    parser.add_argument("--users-file", type=Path,
+                        default=Path(environment["MVS_USERS_FILE"]) if environment.get("MVS_USERS_FILE") else None,
+                        help='env MVS_USERS_FILE: a JSON file {"name": "password"} of who may log in; without it only '
+                             'admin / admin')
+    parser.add_argument("--base-path", default=from_environment("MVS_BASE_PATH", "/"),
+                        help="env MVS_BASE_PATH: the address the studio is served under, e.g. /mac/vibe-studio, for a "
+                             "reverse proxy that keeps the prefix; leave it at / when the proxy strips the prefix "
+                             "before it reaches here")
+
+    return parser.parse_args(argument_list)
+
+
+def main() -> None:
+    args = read_settings(argument_list=sys.argv[1:], environment=dict(os.environ))
+    if not (repo_paths.PAGE_DIR / "index.html").is_file():
+        raise SystemExit(f"the page is not built: {repo_paths.PAGE_DIR / 'index.html'} is missing; run `npm run build:studio`")
+    args.projects_dir.mkdir(parents=True, exist_ok=True)
+    server = start_server(host=args.host,
+                          port=args.port,
+                          projects_dir=args.projects_dir,
+                          users_file=args.users_file,
+                          base_path=args.base_path)
+    print(f"Media Vibe Studio on http://{args.host}:{server.server_address[1]}{StudioRequestHandler.base_path}/", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

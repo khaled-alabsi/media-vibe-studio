@@ -1,0 +1,458 @@
+"""Speak one beat's text with the local voice configured for its language, cached by everything that changes the sound;
+words a voice misreads are handed to it respelled, from the language's pronunciation list."""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import subprocess
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+import soundfile
+from kokoro_onnx import Kokoro
+from piper import PiperVoice, SynthesisConfig
+
+import config
+from services import chatterbox_speech_service
+from services import ming_speech_service
+from services import pocket_speech_service
+from services import pronunciation_service
+from services import tiny_voca_speech_service
+from services import word_recording_service
+
+ASSET_DIR = config.PLAYBOOK_ROOT / "assets" / "downloaded"   # what `fetch-assets` downloads
+CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "tts"          # one WAV per distinct (engine, voice, speed, text)
+WORD_RECORDING_PEAK = 0.9                                     # a real recording's peak, near the voices' own
+KOKORO_MODEL = ASSET_DIR / "kokoro" / "kokoro-v1.0.int8.onnx"  # Kokoro-82M, int8, Apache-2.0 weights
+KOKORO_VOICES = ASSET_DIR / "kokoro" / "voices-v1.0.bin"      # Kokoro's voice table
+PIPER_DIR = ASSET_DIR / "piper"                               # Piper voices: `<voice>.onnx` with `<voice>.onnx.json`
+KOKORO_LANGUAGES = {"en": "en-us"}                            # Kokoro's language code per `--language`
+# a presenter face's own voice is a Kokoro voice id, spoken by Kokoro itself or copied by Chatterbox, in English only
+FACE_VOICE_LANGUAGE = "en"
+KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
+SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
+EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
+# Piper says a short line at its long-sentence pace, far faster than a person: "Tschüss!" lasted 0.27 s and "Du und
+# ich!" 0.58 s in a German lesson. A line of at most N words is stretched this much (1.6 is 60% of the pace)
+PIPER_SHORT_LINE_STRETCH = ((2, 1.6), (5, 1.3))
+PHONEMIZER_LOGGER = "phonemizer"                              # the library Kokoro turns text into sounds with
+# the sound the owner chose for a new technical term: about three semitones deeper (the pitch lowered by playing at
+# 0.84 of the rate, the tempo then restored), a double echo, and louder; `{rate}` is the term's own sample rate
+TERM_EFFECT = ("asetrate={rate}*0.84,aresample={rate},atempo=1.19,"
+               "aecho=0.8:0.6:120|260:0.45|0.25,volume=1.6")
+# the words leading to a new term slow down at their end, as a speaker does before a reveal: the owner heard the term
+# come in "fast", with no build-up ("you start fast, then slow, then pause, then the terminology")
+LEAD_IN_SLOW_S = 1.2                                          # the lead-in's last seconds that slow down
+LEAD_IN_SLOW_SHARE = 0.5                                      # never more than this share of the lead-in
+LEAD_IN_TEMPO = 0.8                                           # their pace, the pitch kept
+CHATTERBOX_REFERENCE_TEXT = ("The river turns twice before it reaches the old bridge. Every morning the bakery on "
+                             "the corner opens its doors, and the smell of fresh bread fills the whole street.")
+
+
+class NarrationUnavailable(RuntimeError):
+    """The language has no engine, or the engine's model files are missing; the message names the fix."""
+
+
+@lru_cache(maxsize=1)
+def _load_kokoro():
+    for path in (KOKORO_MODEL, KOKORO_VOICES):
+        if not path.is_file():
+            raise NarrationUnavailable(f"{path.name} is missing in {path.parent}: run `mvs fetch-assets`")
+    _set_phonemizer_to_errors_only()
+
+    return Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
+
+
+def _set_phonemizer_to_errors_only() -> None:
+    """Silence the phonemizer's warnings: Kokoro's text-to-sounds step printed "initializing backend espeak-1.52.0" and
+    "words count mismatch on 100.0% of the lines (1/1)" on the run's console (its loggers pass up to the run's console
+    handler), which say nothing to its reader; each phonemizer logger is raised to ERROR. Measured on eight beats of a
+    real script: 6 such lines before, 0 after."""
+
+    for name in [PHONEMIZER_LOGGER, *logging.root.manager.loggerDict]:
+        if name == PHONEMIZER_LOGGER or name.startswith(PHONEMIZER_LOGGER + "."):
+            logging.getLogger(name).setLevel(logging.ERROR)
+
+
+def _speak_kokoro(text: str,
+                  voice: str,
+                  speed: float,
+                  language: str,
+                  mood: str) -> tuple[np.ndarray, int]:
+    # Kokoro has no mood control: `mood` is taken only so every engine is called the same way
+    samples, sample_rate = _load_kokoro().create(text, voice=voice, speed=speed, lang=KOKORO_LANGUAGES[language])
+
+    return np.asarray(samples, dtype=np.float32), int(sample_rate)
+
+
+@lru_cache(maxsize=4)
+def _load_piper(voice: str):
+    model = PIPER_DIR / f"{voice}.onnx"
+    if not model.is_file() or not model.with_suffix(".onnx.json").is_file():
+        raise NarrationUnavailable(f"Piper voice {voice} is missing in {PIPER_DIR}: run `mvs fetch-assets`")
+
+    return PiperVoice.load(str(model))
+
+
+def _find_short_line_stretch(text: str) -> float:
+    """Give me how much slower Piper says a short line than its own pace: a word said alone is said slowly and
+    clearly, as a teacher or a native says it to a learner."""
+
+    word_count = len(text.split())
+    for most_words, stretch in PIPER_SHORT_LINE_STRETCH:
+        if word_count <= most_words:
+            return stretch
+
+    return 1.0
+
+
+def _speak_piper(text: str,
+                 voice: str,
+                 speed: float,
+                 language: str,
+                 mood: str) -> tuple[np.ndarray, int]:
+    # Piper has no mood control: `mood` is taken only so every engine is called the same way
+    piper_voice = _load_piper(voice)
+    # Piper stretches time rather than setting a speed: a length scale of 1/0.9 speaks at 90% of the voice's pace
+    length_scale = _find_short_line_stretch(text) / speed
+    chunks = list(piper_voice.synthesize(text, syn_config=SynthesisConfig(length_scale=length_scale)))
+    samples = np.concatenate([chunk.audio_float_array for chunk in chunks]).astype(np.float32)
+
+    return samples, int(chunks[0].sample_rate)
+
+
+def _make_reference_clip(voice: str) -> Path | None:
+    """Give me the clip Chatterbox copies a voice from: the Kokoro voice `voice` reading one fixed English text, made
+    once; None for an empty voice, which keeps Chatterbox's own (male-sounding) voice."""
+
+    if not voice:
+        return None
+    target = CACHE_DIR / f"chatterbox-reference-{voice}.wav"
+    if not target.is_file():
+        samples, sample_rate = _speak_kokoro(text=CHATTERBOX_REFERENCE_TEXT, voice=voice, speed=1.0, language="en",
+                                             mood="calm")
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        soundfile.write(target, samples, sample_rate, subtype="PCM_16")
+
+    return target
+
+
+def _find_chatterbox_delivery(mood: str) -> chatterbox_speech_service.DeliverySettings:
+    """Give me how Chatterbox speaks a beat in `mood`: that mood's own exaggeration and cfg_weight from the settings."""
+
+    mood_settings = config.settings.narration.chatterbox_moods.get(mood)
+    if mood_settings is None:
+        raise NarrationUnavailable(f"Chatterbox has no delivery for the mood {mood!r}: set "
+                                   f"`narration.chatterboxMoods.{mood}` in playbook.default.json")
+
+    return chatterbox_speech_service.DeliverySettings(exaggeration=mood_settings.exaggeration,
+                                                      cfg_weight=mood_settings.cfg_weight)
+
+
+def _speak_chatterbox(text: str,
+                      voice: str,
+                      speed: float,
+                      language: str,
+                      mood: str) -> tuple[np.ndarray, int]:
+    reference_clip = _make_reference_clip(voice)
+
+    return chatterbox_speech_service.speak_chatterbox(text=text,
+                                                      reference_clip=reference_clip,
+                                                      speed=speed,
+                                                      language=language,
+                                                      delivery=_find_chatterbox_delivery(mood))
+
+
+def _speak_ming(text: str,
+                voice: str,
+                speed: float,
+                language: str,
+                mood: str) -> tuple[np.ndarray, int]:
+    # Ming's designed voice speaks English only, and its moods are not used: `mood` is taken only so every engine is
+    # called the same way
+    if language != "en":
+        raise NarrationUnavailable(f"the ming voice speaks only English, not {language!r}: set another engine for it")
+    ming_settings = config.settings.narration.ming
+    if not ming_settings.python or not ming_settings.repository_dir:
+        raise NarrationUnavailable("Ming-3.0-tts is not set up on this machine: set `narration.ming.python` (the Python "
+                                   "of its environment) and `narration.ming.repositoryDir` in playbook.local.json")
+    if voice not in ming_settings.voices:
+        raise NarrationUnavailable(f"Ming has no voice {voice!r}: describe it in `narration.ming.voices.{voice}`; "
+                                   f"described: {sorted(ming_settings.voices)}")
+    samples, sample_rate = ming_speech_service.speak_ming(ming_settings=ming_settings, text=text,
+                                                          voice_description=ming_settings.voices[voice])
+    if speed != 1.0:
+        samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
+
+    return samples, sample_rate
+
+
+def _speak_pocket(text: str,
+                  voice: str,
+                  speed: float,
+                  language: str,
+                  mood: str) -> tuple[np.ndarray, int]:
+    # Pocket TTS speaks Turkish only and at its own pace: its sample, at that pace, is what the owner heard
+    if language != "tr":
+        raise NarrationUnavailable(f"the pocket voice speaks only Turkish, not {language!r}: set another engine for it")
+    samples, sample_rate = pocket_speech_service.speak_pocket(text=text, voice=voice, mood=mood)
+    if speed != 1.0:
+        samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
+
+    return samples, sample_rate
+
+
+def _speak_tiny_voca(text: str,
+                     voice: str,
+                     speed: float,
+                     language: str,
+                     mood: str) -> tuple[np.ndarray, int]:
+    # tiny-voca has no mood control: `mood` is taken only so every engine is called the same way
+    if language != "en":
+        raise NarrationUnavailable(f"tiny-voca speaks only English, not {language!r}: set another engine for it")
+    if voice not in tiny_voca_speech_service.VOICES:
+        raise NarrationUnavailable(f"tiny-voca has only the voices {', '.join(tiny_voca_speech_service.VOICES)}, not "
+                                   f"{voice!r}: set `narration.voices.en`, `narration.termVoices.en` and "
+                                   f"`narration.characterVoices.en` to them, as `--profile tiny-voca` does")
+
+    return tiny_voca_speech_service.speak_tiny_voca(text=text, voice=voice, speed=speed)
+
+
+ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
+           "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
+           "tiny-voca": _speak_tiny_voca, "ming": _speak_ming}
+MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with a beat's mood
+# an engine whose sound changed is cached under a new key, so no beat spoken the old way is reused; version 2 of
+# chatterbox shortens its long pauses and drops the stray click after the last word, version 3 slows speech with
+# FFmpeg's atempo instead of a phase vocoder that added an echo, version 4 speaks each mood with its own settings;
+# version 2 of piper says a short line slower
+ENGINE_VERSIONS = {"chatterbox": "4", "piper": "2"}
+
+
+def _trim_silence(samples: np.ndarray,
+                  sample_rate: int) -> np.ndarray:
+    loud = np.flatnonzero(np.abs(samples) > SILENCE_LEVEL)
+    if loud.size == 0:
+        return samples
+    pad = int(EDGE_PAD_S * sample_rate)
+
+    return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
+
+
+def _build_beat_cache_key(engine: str,
+                          voice: str,
+                          speed: float,
+                          language: str,
+                          mood: str,
+                          text: str) -> str:
+    """Give me the name a spoken beat is cached under: one per engine, its version, voice, speed, language, text, and
+    for an engine that acts the mood, the mood and how it is spoken."""
+
+    engine_version = ENGINE_VERSIONS.get(engine, "")
+    if engine == "chatterbox":
+        # its delivery changes the sound as much as the voice does, so a beat is cached under it
+        delivery = _find_chatterbox_delivery(mood)
+        engine_version += f"-{delivery.exaggeration}-{delivery.cfg_weight}"
+    if engine == "ming":
+        # a voice's description is its sound: a changed description is a new voice under the same name
+        engine_version += f"-{config.settings.narration.ming.voices.get(voice, '')}"
+    if engine in MOOD_ENGINES:
+        engine_version += f"-{mood}"
+
+    return hashlib.sha256(f"{engine}{engine_version}|{voice}|{speed}|{language}|{text}".encode("utf-8")).hexdigest()[:24]
+
+
+def find_voice(language: str) -> tuple[str, str]:
+    """Give me the (engine, voice) configured for a language, or say which setting is missing."""
+
+    narration = config.settings.narration
+    if language not in narration.engines or language not in narration.voices:
+        raise NarrationUnavailable(f"no narration engine and voice for language {language!r}: set "
+                                   f"`narration.engines.{language}` and `narration.voices.{language}`")
+    engine = narration.engines[language]
+    if engine not in ENGINES:
+        raise NarrationUnavailable(f"unknown narration engine {engine!r}; known: {sorted(ENGINES)}")
+
+    return engine, narration.voices[language]
+
+
+def find_speaker_languages(characters: list[dict],
+                           language: str) -> dict[str, str]:
+    """Give me the language each speaker talks in: the video's for the narrator, a character's own `language` when it
+    has one (a native who says the words a lesson teaches), else the video's."""
+
+    languages = {"narrator": language}
+    for character in characters:
+        languages[character["id"]] = character.get("language") or language
+
+    return languages
+
+
+def find_narrator_voice(language: str,
+                        face_voice: str = "") -> str:
+    """Give me the voice the narrator speaks in: the presenter face's own Kokoro voice (`face_voice`) when the narration
+    is English and its engine takes a Kokoro voice, else the language's narrator voice."""
+
+    engine, language_voice = find_voice(language)
+    if face_voice and language == FACE_VOICE_LANGUAGE and engine in KOKORO_VOICE_ENGINES:
+        return face_voice
+
+    return language_voice
+
+
+def find_speaker_voices(characters: list[dict],
+                        language: str,
+                        face_voice: str = "",
+                        face_looks: dict[str, dict[str, str]] | None = None) -> dict[str, str]:
+    """Give me each speaker's voice: the narrator's (the presenter face's own when `face_voice` applies), and for each
+    character in order the next unused voice of its kind in the language it talks in; a character whose kind has no
+    voice left speaks in that language's narrator voice, said on the console. A character shown by a face of
+    `face_looks` (its `sex` and Kokoro `voice_id`) speaks in that face's own voice when it talks the video's English
+    and the engine takes one, and in the kind of voice the face's sex says in any other case."""
+
+    narrator_voice = find_narrator_voice(language=language, face_voice=face_voice)
+    used = {narrator_voice}
+    voices = {"narrator": narrator_voice}
+    speaker_languages = find_speaker_languages(characters=characters, language=language)
+    for character in characters:
+        character_language = speaker_languages[character["id"]]
+        character_engine, fallback_voice = find_voice(character_language)
+        face_look = (face_looks or {}).get(character.get("face") or "", {})
+        face_character_voice = face_look.get("voice_id", "")
+        if (face_character_voice and character_language == FACE_VOICE_LANGUAGE
+                and character_engine in KOKORO_VOICE_ENGINES and face_character_voice not in used):
+            voices[character["id"]] = face_character_voice
+            used.add(face_character_voice)
+            continue
+        voice_kind = face_look.get("sex") or character["voice"]
+        pools = config.settings.narration.character_voices.get(character_language, {})
+        free = [voice for voice in pools.get(voice_kind, []) if voice not in used]
+        if not free:
+            print(f"note: {character['name']} speaks in the {character_language!r} narrator's voice: no other "
+                  f"{voice_kind} voice is set for {character_language!r} (`narration.character_voices`)")
+        voices[character["id"]] = free[0] if free else fallback_voice
+        used.add(voices[character["id"]])
+
+    return voices
+
+
+def _find_single_word_recording(text: str,
+                                language: str,
+                                speaker: str) -> Path | None:
+    """Give me the WAV of a one-word line from `speaker`'s real recording, at the loudness the voices speak at (its
+    peak at WORD_RECORDING_PEAK); None when the line is more than one word or the speaker never recorded it."""
+
+    word = word_recording_service.find_single_word(text)
+    if word is None:
+        return None
+    recording = word_recording_service.find_word_recording(language=language, speaker=speaker, word=word)
+    if recording is None:
+        return None
+    target = CACHE_DIR / f"word-{language}-{speaker}-{recording.stem}.wav"
+    if target.is_file():
+        return target
+    samples, sample_rate = soundfile.read(recording, dtype="float32")
+    peak = float(np.max(np.abs(samples))) or 1.0
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".partial.wav")
+    soundfile.write(partial, samples * (WORD_RECORDING_PEAK / peak), sample_rate, subtype="PCM_16")
+    partial.replace(target)
+
+    return target
+
+
+def speak_beat(text: str,
+               language: str,
+               mood: str = "calm",
+               voice: str | None = None) -> Path:
+    """Give me the WAV of one beat spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
+    edge silence; made once per distinct input."""
+
+    engine, narrator_voice = find_voice(language)
+    voice = voice or narrator_voice
+    narration = config.settings.narration
+    word_speaker = narration.word_speakers.get(voice)
+    if word_speaker:
+        recording = _find_single_word_recording(text=text, language=language, speaker=word_speaker)
+        if recording is not None:
+            return recording
+    speed = narration.language_speeds.get(language, narration.speed)
+    # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
+    # the caller keeps `text` as written for the subtitles, and the beat is cached under what the voice was given
+    spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
+    key = _build_beat_cache_key(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=spoken_text)
+    target = CACHE_DIR / f"{key}.wav"
+    if target.is_file():
+        return target
+    samples, sample_rate = ENGINES[engine](text=spoken_text, voice=voice, speed=speed, language=language, mood=mood)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    partial = target.with_suffix(".partial.wav")
+    soundfile.write(partial, _trim_silence(samples, sample_rate), sample_rate, subtype="PCM_16")
+    partial.replace(target)
+
+    return target
+
+
+def find_term_voice(language: str,
+                    voice: str | None) -> str | None:
+    """Give me the voice a new term is said in: the language's term voice, unless the beat's speaker already speaks in
+    it (then the narrator's), or none is set (then the speaker's own)."""
+
+    term_voice = config.settings.narration.term_voices.get(language)
+    if term_voice is None:
+        return voice
+    if term_voice == voice:
+        return find_voice(language)[1]
+
+    return term_voice
+
+
+def speak_lead_in(text: str,
+                  language: str,
+                  mood: str = "calm",
+                  voice: str | None = None) -> Path:
+    """Give me the WAV of the words leading to a new term, their last second or so slowed down with the pitch kept;
+    made once per distinct input."""
+
+    spoken = speak_beat(text=text, language=language, mood=mood, voice=voice)
+    info = soundfile.info(spoken)
+    cut = max(0.0, info.duration - min(LEAD_IN_SLOW_S, info.duration * LEAD_IN_SLOW_SHARE))
+    graph = (f"[0]atrim=0:{cut:.3f},asetpts=N/SR/TB[a];[0]atrim={cut:.3f},asetpts=N/SR/TB,atempo={LEAD_IN_TEMPO}[b];"
+             "[a][b]concat=n=2:v=0:a=1")
+    key = hashlib.sha256(f"{spoken.name}|{graph}".encode("utf-8")).hexdigest()[:24]
+    target = CACHE_DIR / f"lead-in-{key}.wav"
+    if target.is_file():
+        return target
+    partial = target.with_suffix(".partial.wav")
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(spoken), "-filter_complex", graph,
+               "-ar", str(info.samplerate), "-ac", "1", "-c:a", "pcm_s16le", str(partial)]
+    subprocess.run(args=command, check=True, capture_output=True)
+    partial.replace(target)
+
+    return target
+
+
+def speak_term(text: str,
+               language: str,
+               mood: str = "calm",
+               voice: str | None = None) -> Path:
+    """Give me the WAV of a new technical term spoken like a beat, then said deeper, louder and with an echo, at the
+    voice's own sample rate; made once per distinct input."""
+
+    spoken_term = speak_beat(text=text, language=language, mood=mood, voice=voice)
+    sample_rate = soundfile.info(spoken_term).samplerate
+    effect = TERM_EFFECT.format(rate=sample_rate)
+    # the spoken term's file name already stands for everything that made its sound
+    key = hashlib.sha256(f"{spoken_term.name}|{effect}".encode("utf-8")).hexdigest()[:24]
+    target = CACHE_DIR / f"term-{key}.wav"
+    if target.is_file():
+        return target
+    partial = target.with_suffix(".partial.wav")
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(spoken_term), "-af", effect, "-ar", str(sample_rate),
+               "-ac", "1", "-c:a", "pcm_s16le", str(partial)]
+    subprocess.run(args=command, check=True, capture_output=True)
+    partial.replace(target)
+
+    return target

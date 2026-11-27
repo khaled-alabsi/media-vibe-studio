@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mind_map</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .mind-label {
+    position: absolute;
+    padding: 12px 24px;
+    white-space: pre;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 999px;
+  }
+  .mind-label.centre {
+    padding: 22px 38px;
+    font-weight: 700;
+    color: var(--background);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A mind map: one idea in the centre, its branches around it, each branch's own ideas beyond it.
+  // data: {centre: {id, label, children: [{id, label, children: [{id, label}]}]}}
+  // events: show      targets: ids; a branch grows out from its parent, then its label appears
+  //                   seconds?: how long one idea takes to grow, step?: the gap between two ideas (both: the beat's share
+  //                   of the ideas named, 0.8 at most)
+  //         highlight targets: ids lit as the current ones; the ones lit before go back; seconds?: how long it takes (0.4)
+  // The rings are ellipses around the centre. A wide frame draws them 0.82 as high as wide; a tall frame draws them
+  // as high and as wide as the free part of its content area allows (beside the presenter when there is one), and the
+  // labels are then moved apart where two would touch and in where one would leave that part.
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const CENTRE_DROP = 20;                 // the centre sits this far under the frame's middle
+  const RINGS = [0, 260, 510];            // distance from the centre of each level, in pixels
+  const WIDE_HEIGHT_SHARE = 0.82;         // wide: the rings are this much as high as wide
+  const FONT_PX = [44, 32, 26];           // label size of each level
+  // tall: a phone reads names of 44 px and more; the map drew the wide sizes over the whole frame and the kit shrank
+  // it beside the presenter, so its leaves stood 18 px high in the top half of the screen
+  const TALL_FONT_PX = [64, 52, 44];
+  const TALL_FONT_SHRINK = 0.92;          // when the labels cannot stand apart, all of them get this much smaller
+  const TALL_MIN_FONT_SCALE = 0.6;        // and never smaller than this share of their tall size
+  const EDGE_MARGIN = 40;                 // a label keeps this far from the frame's sides and bottom
+  const TOP_LIMIT = 142;                  // and below the header: the content region's top (page_kit.css)
+  const LABEL_GAP = 10;                   // two labels keep at least this far apart
+  const SPREAD_ROUNDS = 400;              // how many times the labels are moved apart before the layout is taken as it is
+  const BRANCH_SHOWN_PX = 72;             // a first-ring branch shows at least this much line between the two labels,
+                                          // about 60 once a tall scene is zoomed to fit
+  const BRANCH_PUSH_PX = 4;               // a first-ring label too close to the centre moves out this far per step
+  const BRANCH_SAMPLES = 60;              // points along a branch curve when its shown length is measured
+
+  // The branch from a parent to a child: a curve that leaves the parent level, its control point half way across.
+  function buildBranchControl(from, to) {
+    return {x: from.x + (to.x - from.x) * 0.5, y: from.y};
+  }
+
+  // How long the branch curve between two labels (each {x, y, width, height}, x and y the middle) is outside both.
+  function measureShownBranch(from, to) {
+    const control = buildBranchControl(from, to);
+    const isInside = (label, x, y) => Math.abs(x - label.x) <= label.width / 2 && Math.abs(y - label.y) <= label.height / 2;
+    let shownPx = 0;
+    let previous = from;
+    for (let step = 1; step <= BRANCH_SAMPLES; step += 1) {
+      const t = step / BRANCH_SAMPLES;
+      const point = {x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x,
+                     y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y};
+      if (!isInside(from, point.x, point.y) && !isInside(to, point.x, point.y)) {
+        shownPx += Math.hypot(point.x - previous.x, point.y - previous.y);
+      }
+      previous = point;
+    }
+
+    return shownPx;
+  }
+
+  // Moves each first-ring label out from the centre along its own direction until its branch shows, and that label's
+  // own ideas out by the same distance: the rings are drawn from the centre's middle, and a long centre label reached
+  // past its first ring, so a branch label sat on its corner over a hidden stub of line.
+  function pushClearOfCentre(placeList, centrePlace, frame) {
+    const reach = Math.hypot(frame.width, frame.height);
+    for (const place of placeList.filter((item) => item.part.node.depth === 1)) {
+      const distance = Math.hypot(place.x - centrePlace.x, place.y - centrePlace.y);
+      const unit = {x: (place.x - centrePlace.x) / distance, y: (place.y - centrePlace.y) / distance};
+      let pushPx = 0;
+      while (measureShownBranch(centrePlace, place) < BRANCH_SHOWN_PX && pushPx < reach) {
+        place.x += unit.x * BRANCH_PUSH_PX;
+        place.y += unit.y * BRANCH_PUSH_PX;
+        pushPx += BRANCH_PUSH_PX;
+      }
+      for (const child of placeList.filter((item) => item.part.node.parent === place.part.node)) {
+        const childDistance = Math.hypot(child.x - centrePlace.x, child.y - centrePlace.y);
+        child.x += (child.x - centrePlace.x) / childDistance * pushPx;
+        child.y += (child.y - centrePlace.y) / childDistance * pushPx;
+      }
+    }
+  }
+
+  // Do two labels (each {x, y, width, height}, x and y the middle) stand closer than the gap they keep?
+  function hasTouchingLabels(labels) {
+    return labels.some((a, first) => labels.slice(first + 1).some((b) =>
+      Math.abs(a.x - b.x) - (a.width + b.width) / 2 < LABEL_GAP - 1
+      && Math.abs(a.y - b.y) - (a.height + b.height) / 2 < LABEL_GAP - 1));
+  }
+
+  // Moves the whole map (each label {x, y, width, height}) to the middle of `bounds` and spreads it out from there along
+  // each axis, by one factor per axis, until its outermost label meets `bounds`: a tall map whose ideas lean to one side
+  // (two leaves above, one below) filled half of its free part's height.
+  function stretchToBounds(labels, bounds) {
+    for (const [axis, size, low, high] of [["x", "width", bounds.left, bounds.right],
+                                           ["y", "height", bounds.top, bounds.bottom]]) {
+      const lowEdge = Math.min(...labels.map((label) => label[axis] - label[size] / 2));
+      const highEdge = Math.max(...labels.map((label) => label[axis] + label[size] / 2));
+      const middle = (low + high) / 2;
+      labels.forEach((label) => { label[axis] += middle - (lowEdge + highEdge) / 2; });
+      const factorList = labels.filter((label) => Math.abs(label[axis] - middle) > 1).map((label) => {
+        const offset = label[axis] - middle;
+        const room = offset > 0 ? high - label[size] / 2 - middle : middle - low - label[size] / 2;
+        return room / Math.abs(offset);
+      });
+      const factor = Math.max(1, Math.min(...factorList));
+      if (Number.isFinite(factor)) {
+        labels.forEach((label) => { label[axis] = middle + (label[axis] - middle) * factor; });
+      }
+    }
+  }
+
+  // Moves the labels (each {x, y, width, height, isFixed}, x and y the label's middle) apart, and inside `bounds`
+  // ({left, top, right, bottom}).
+  function spreadLabels(labels, bounds) {
+    for (let round = 0; round < SPREAD_ROUNDS; round += 1) {
+      let isMoved = false;
+      for (let first = 0; first < labels.length; first += 1) {
+        for (let second = first + 1; second < labels.length; second += 1) {
+          const a = labels[first];
+          const b = labels[second];
+          const roomX = Math.abs(a.x - b.x) - (a.width + b.width) / 2 - LABEL_GAP;
+          const roomY = Math.abs(a.y - b.y) - (a.height + b.height) / 2 - LABEL_GAP;
+          if (roomX >= 0 || roomY >= 0) {
+            continue;
+          }
+          // they touch: move them apart along the axis they overlap least, the fixed one staying where it is
+          const isAlongX = -roomX < -roomY;
+          const overlap = isAlongX ? -roomX : -roomY;
+          const away = (isAlongX ? a.x - b.x : a.y - b.y) >= 0 ? 1 : -1;
+          const shareA = a.isFixed ? 0 : (b.isFixed ? 1 : 0.5);
+          const shareB = b.isFixed ? 0 : (a.isFixed ? 1 : 0.5);
+          if (isAlongX) {
+            a.x += away * overlap * shareA;
+            b.x -= away * overlap * shareB;
+          } else {
+            a.y += away * overlap * shareA;
+            b.y -= away * overlap * shareB;
+          }
+          isMoved = true;
+        }
+      }
+      for (const label of labels) {
+        if (label.isFixed) {
+          continue;
+        }
+        const x = Math.max(bounds.left + label.width / 2, Math.min(bounds.right - label.width / 2, label.x));
+        const y = Math.max(bounds.top + label.height / 2, Math.min(bounds.bottom - label.height / 2, label.y));
+        isMoved = isMoved || x !== label.x || y !== label.y;
+        label.x = x;
+        label.y = y;
+      }
+      if (!isMoved) {
+        return;
+      }
+    }
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const branchColours = ["primary", "secondary", "success", "warning", "muted"]
+      .map((name) => css.getPropertyValue(`--stroke-${name}`).trim());
+    const hierarchy = d3.hierarchy(timeline.data.centre);
+    if (hierarchy.height > 2) {
+      throw new Error("a mind map holds two levels around its centre; a deeper idea belongs in a tree scene");
+    }
+    // spread the leaves evenly around the circle; a branch sits at the middle of its own leaves
+    d3.cluster().size([2 * Math.PI, 1]).separation((a, b) => (a.parent === b.parent ? 1 : 1.6))(hierarchy);
+    const frame = kit.frame();
+    const isTallFrame = frame.width / frame.height < TALL_RATIO;
+    // where the labels may stand: a tall frame's free part beside the presenter, a wide frame's whole content region
+    const bounds = isTallFrame ? kit.findLargestFreeArea(timeline.presenterBox)
+                               : {left: EDGE_MARGIN, top: TOP_LIMIT, right: frame.width - EDGE_MARGIN,
+                                  bottom: frame.height - EDGE_MARGIN};
+    const centre = isTallFrame ? {x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2}
+                               : {x: frame.width / 2, y: frame.height / 2 + CENTRE_DROP};
+
+    const stage = document.getElementById("stage");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+
+    // 1. The labels first, so their sizes decide how far out the rings can go.
+    const parts = new Map();
+    const branchColourOf = (node) => {
+      const branchIndex = node.depth === 0 ? -1 : (node.depth === 1 ? node.parent.children.indexOf(node)
+                                                                     : node.parent.parent.children.indexOf(node.parent));
+
+      return branchIndex < 0 ? css.getPropertyValue("--accent").trim() : branchColours[branchIndex % branchColours.length];
+    };
+    for (const node of hierarchy.descendants()) {
+      const colour = branchColourOf(node);
+      const label = document.createElement("div");
+      label.className = node.depth === 0 ? "mind-label centre" : "mind-label";
+      label.textContent = node.data.label;
+      label.style.fontSize = `${(isTallFrame ? TALL_FONT_PX : FONT_PX)[node.depth]}px`;
+      if (node.depth > 0) {
+        label.style.borderColor = colour;
+      }
+      stage.appendChild(label);
+      kit.registerText(`node:${node.data.id}`, label);
+      gsap.set(label, {opacity: 0, xPercent: -50, yPercent: -50});   // centred on its point, kept when scaled
+      parts.set(node.data.id, {node, label, branch: null, colour});
+    }
+    // 2. Each label's place on its ring: the rings are scaled down across when the frame is too narrow for them, and
+    // a tall frame draws them as high and as wide as its free part has room.
+    const placeLabels = () => {
+      const outerLabels = [...parts.values()].filter((part) => part.node.depth === RINGS.length - 1);
+      const outerHalfWidth = Math.max(0, ...outerLabels.map((part) => part.label.offsetWidth / 2));
+      const outerHalfHeight = Math.max(0, ...outerLabels.map((part) => part.label.offsetHeight / 2));
+      const outerRing = RINGS[RINGS.length - 1];
+      const ringScaleX = isTallFrame ? ((bounds.right - bounds.left) / 2 - outerHalfWidth) / outerRing
+                                     : Math.min(1, (frame.width / 2 - EDGE_MARGIN - outerHalfWidth) / outerRing);
+      const ringScaleY = isTallFrame ? ((bounds.bottom - bounds.top) / 2 - outerHalfHeight) / outerRing
+                                     : WIDE_HEIGHT_SHARE;
+      const placeList = [...parts.values()].map((part) => {
+        const radius = RINGS[part.node.depth];
+        const angle = part.node.x - Math.PI / 2;
+
+        return {part, x: centre.x + radius * ringScaleX * Math.cos(angle), y: centre.y + radius * ringScaleY * Math.sin(angle),
+                width: part.label.offsetWidth, height: part.label.offsetHeight, isFixed: part.node.depth === 0};
+      });
+      pushClearOfCentre(placeList, placeList.find((place) => place.isFixed), frame);
+      spreadLabels(placeList, bounds);
+
+      return placeList;
+    };
+    let placeList = placeLabels();
+    // a tall map with more labels than its free part holds at the phone's size gets smaller labels, step by step, until
+    // they stand apart and every branch from the centre shows
+    const isCrowded = () => {
+      const centrePlace = placeList.find((place) => place.isFixed);
+      const hasHiddenBranch = placeList.some((place) => place.part.node.depth === 1
+                                                         && measureShownBranch(centrePlace, place) < BRANCH_SHOWN_PX);
+
+      return hasTouchingLabels(placeList) || hasHiddenBranch;
+    };
+    let fontScale = 1;
+    while (isTallFrame && isCrowded() && fontScale * TALL_FONT_SHRINK >= TALL_MIN_FONT_SCALE) {
+      fontScale *= TALL_FONT_SHRINK;
+      for (const part of parts.values()) {
+        part.label.style.fontSize = `${TALL_FONT_PX[part.node.depth] * fontScale}px`;
+      }
+      placeList = placeLabels();
+    }
+    if (isTallFrame) {
+      stretchToBounds(placeList, bounds);
+    }
+    const positionOfPart = new Map(placeList.map((place) => [place.part, {x: place.x, y: place.y}]));
+
+    // 3. The branches, from where each parent ended up, and the labels at their places.
+    for (const part of parts.values()) {
+      const {node, label, colour} = part;
+      const position = positionOfPart.get(part);
+      let branch = null;
+      if (node.parent) {
+        const from = positionOfPart.get(parts.get(node.parent.data.id));
+        const control = buildBranchControl(from, position);
+        branch = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        branch.setAttribute("d", `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${position.x} ${position.y}`);
+        branch.setAttribute("fill", "none");
+        branch.setAttribute("stroke", colour);
+        branch.setAttribute("stroke-width", node.depth === 1 ? "8" : "4");
+        branch.setAttribute("stroke-linecap", "round");
+        svg.appendChild(branch);
+        const length = branch.getTotalLength();
+        branch.style.strokeDasharray = `${length}`;
+        branch.style.strokeDashoffset = `${length}`;
+      }
+      part.branch = branch;
+      label.style.left = `${position.x}px`;
+      label.style.top = `${position.y}px`;
+    }
+
+    const findPart = (nodeId) => {
+      const part = parts.get(nodeId);
+      if (!part) {
+        throw new Error(`event names ${nodeId}, which is not an idea of the mind map`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const accent = css.getPropertyValue("--accent").trim();
+    let litList = [];
+    const light = (part, at, isOn, seconds) => {
+      if (part.node.depth === 0) {
+        return;
+      }
+      masterTimeline.to(part.label, {boxShadow: isOn ? `0 0 22px ${accent}` : "0 0 0px rgba(0,0,0,0)",
+                                     borderColor: isOn ? accent : part.colour,
+                                     scale: isOn ? 1.08 : 1, duration: seconds}, at);
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        // one idea takes `growSeconds` to grow (the line, then its label), and the next starts `gapSeconds` after it
+        const fitSeconds = Math.min(kit.DEFAULT_EVENT_SECONDS, (beatEnd(event.beat) - start) / event.targets.length);
+        const growSeconds = kit.readEventSeconds(event, fitSeconds);
+        const gapSeconds = kit.readEventStep(event, fitSeconds);
+        event.targets.forEach((nodeId, index) => {
+          const part = findPart(nodeId);
+          const at = start + index * gapSeconds;
+          if (part.branch) {
+            masterTimeline.to(part.branch, {strokeDashoffset: 0, duration: growSeconds * 0.7, ease: "power2.out"}, at);
+          }
+          masterTimeline.fromTo(part.label, {opacity: 0, scale: 0.7}, {opacity: 1, scale: 1, duration: growSeconds * 0.5,
+                                                                      ease: "back.out(1.6)"}, at + growSeconds * 0.45);
+        });
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((part) => light(part, start, false, lightSeconds));
+        litList = event.targets.map(findPart);
+        litList.forEach((part) => light(part, start, true, lightSeconds));
+      } else {
+        throw new Error(`the mind map has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

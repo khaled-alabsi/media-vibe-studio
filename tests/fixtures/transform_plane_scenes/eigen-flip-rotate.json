@@ -1,0 +1,81 @@
+{
+ "scene": "eigen-flip-rotate",
+ "title": "A negative eigenvalue, and a rotation",
+ "beats": [
+  3.4,
+  4,
+  4.6,
+  3.6,
+  3.4,
+  3.8,
+  4
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "matrix_name": "A",
+  "shapes": [
+   {
+    "id": "fan",
+    "kind": "fan",
+    "count": 15,
+    "radius": 1
+   }
+  ],
+  "look": {
+   "grid_colour": "muted",
+   "show_faint_grid": false
+  }
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "fan"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "eigen",
+   "targets": [
+    "next"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "eigenvalues"
+  },
+  {
+   "beat": 3,
+   "action": "matrix",
+   "targets": [1, 2, 2, -2],
+   "text": "Apply the matrix A"
+  },
+  {
+   "beat": 4,
+   "action": "equation",
+   "targets": [
+    "numbers"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "undo",
+   "targets": [
+    "all"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "rotate",
+   "targets": [
+    90
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "eigen"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+  "template": "venn",
+  "hint": "Two or three overlapping sets and the things in each part",
+  "use_for": "two or three overlapping sets (a Venn diagram) and the things in each part: in one set only, in two, in all three; an overlap lit to say what two things share",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["sets", "items"],
+    "properties": {
+      "sets": {"title": "Circles of the diagram", "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "name",
+               "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                         "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the circle", "type": "string", "minLength": 1, "maxLength": 18},
+                                        "style": {"title": "Colour of the circle", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                  "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                  "hint": "Left empty the circles are blue, orange and green in turn",
+                                                  "description": "the circle's colour (its line, its fill and its name); give each circle the colour its group has elsewhere in the lesson"}}}},
+      "circle_opacity": {"title": "Strength of the circles' fill", "type": "number", "minimum": 0.05, "maximum": 0.6, "default": 0.18, "hint": "Higher shows each circle's colour more strongly",
+                         "description": "how strongly the circles are filled (0.05 almost clear, 0.6 strong); raise it when the circles' colours carry the lesson, lower it to keep the overlap easy to read"},
+      "lit_colour": {"title": "Colour of the lit part", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                     "colour": {"accent": "Highlight colour of the look", "primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                     "hint": "Left empty it is the look's highlight colour",
+                     "description": "the colour of the part a highlight lights, so the shared part can stand out from the circles' own colours"},
+      "lit_opacity": {"title": "Strength of the lit part", "type": "number", "minimum": 0.1, "maximum": 0.9, "default": 0.35, "hint": "Higher makes the lit part stand out more",
+                      "description": "how strongly the lit part is filled (0.1 faint, 0.9 almost solid)"},
+      "show_set_names": {"title": "Names of the circles", "type": "boolean", "default": true, "hint": "Turn off when the voice names the circles or the title does",
+                         "description": "false leaves the circles' names out of the picture, for a diagram whose circles the narration or the title names"},
+      "item_look": {"title": "Look of the things", "enum": ["pill", "plain"], "default": "pill", "enum_titles": {"pill": "In a pill", "plain": "Plain words"},
+                    "hint": "Plain words leave the pill round each thing out",
+                    "description": "pill (the default) draws each thing in a rounded box; plain writes only the words, which crowds less when many things sit in one part"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
+                    "description": "the size of the circles' names and of the things in them; `large` for a phone, `small` for long names"},
+      "items": {"title": "Things in the circles", "type": "array", "maxItems": 10, "shown_text": "text",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "in"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "text": {"title": "Name of the thing", "type": "string", "minLength": 1, "maxLength": 18},
+                                         "in": {"title": "Circles it belongs to", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
+                                                "items": {"type": "string", "choose_from": "sets[].id"}},
+                                         "style": {"title": "Colour of the thing", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it has the usual outline",
+                                                   "description": "the colour of this thing's outline (of its words, in the plain look); mark the one thing the lesson is about"}}}}
+    }
+  },
+  "ids": {"set": "sets[].id", "item": "items[].id"},
+  "actions": {
+    "show": {"targets": "set ids, or none for every set", "target_ids": "set", "does": "the named sets' circles and names appear in order",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.45},
+                              "step": {"title": "Gap between the circles", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
+    "place": {"targets": "item ids, or none for every item", "target_ids": "item", "does": "each item flies into the part of the picture its sets make",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
+                               "step": {"title": "Gap between the things", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
+    "highlight": {"targets": "set ids", "target_ids": "set", "does": "lights the part inside every named set (one id: its whole circle; two: their overlap)",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
+  },
+  "example": {
+    "data": {"sets": [{"id": "cats", "name": "Cats"}, {"id": "dogs", "name": "Dogs"}],
+             "items": [{"id": "purr", "text": "Purr", "in": ["cats"]}, {"id": "bark", "text": "Bark", "in": ["dogs"]},
+                       {"id": "pets", "text": "Kept as pets", "in": ["cats", "dogs"]}]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "place"},
+               {"beat": 3, "action": "highlight", "targets": ["cats", "dogs"]}]
+  }
+}

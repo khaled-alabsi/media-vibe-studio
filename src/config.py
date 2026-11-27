@@ -1,0 +1,564 @@
+# <!-- sync: seed/config v7 -->
+"""Settings, and the vocabularies that are contract rather than preference.
+
+Two kinds of value live here and they are NOT interchangeable:
+
+  * `Settings` - budgets, hosts, model choices. Overridable from the environment, from
+    `playbook.default.json` (shared, kept in git), from `playbook.local.json` (this machine's, read on
+    top of it, key by key) and from `playbook.<name>.json` when a command line says `--profile <name>`,
+    which is read on top of both. Change these freely.
+
+  * The module-level constants - statuses, section names, markers. These are the OUTPUT CONTRACT.
+    The template, the prompt and the validator all state them, and changing one alone produces a run
+    where every item fails a check the artifacts actually satisfy.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PLAYBOOK_NAME = "mvs"
+# `src/config.py` -> `src/` -> the playbook root. Two levels, because `src/` is FLAT: there is
+# no package directory between this file and the source root.
+PLAYBOOK_ROOT = Path(__file__).resolve().parent.parent
+# Where a finished video, image or animation goes when its command line names no file; git-ignored.
+OUTPUT_DIR = PLAYBOOK_ROOT / "output"
+LOCAL_CONFIG_FILE = PLAYBOOK_ROOT / "playbook.local.json"
+# The default settings, kept in git and read first: a machine without its local file runs on them rather than on the
+# code's bare defaults.
+DEFAULT_CONFIG_FILE = PLAYBOOK_ROOT / "playbook.default.json"
+# A named set of settings on top of both, asked for by `--profile NAME`: `playbook.<name>.json` beside them. It is
+# read LAST, so a profile asked for on the command line wins over this machine's own file - the whole point of asking
+# for it. The name reaches a child process through this variable, so a queued job runs the profile its line named.
+PROFILE_ENV_VAR = "PLAYBOOK_PROFILE"
+# Where a role on the `harness` host leaves its request for the agent and reads the answer from; git-ignored. Two
+# skill-mode runs at once each set their own folder in this variable, for the run and its `answer` calls alike, so
+# neither writes over the other's request.
+HARNESS_DIR_ENV_VAR = "MVS_HARNESS_DIR"
+HARNESS_DIR = Path(os.environ.get(HARNESS_DIR_ENV_VAR) or PLAYBOOK_ROOT / ".harness")
+
+# Everything the worker is given, sorted by HOW it must reach the worker. See
+# prompts/system_prompt_builder.py and agent-context/context_map.json.
+AGENT_CONTEXT_DIR = PLAYBOOK_ROOT / "agent-context"
+# Read by `services/ignore_list_service.load_ignore_list`. A missing file means no rules, never a
+# crash: an unreadable ignore list must not stop a run, and an empty one analyses everything rather
+# than silently skipping everything.
+DEFAULT_IGNORE_FILE = PLAYBOOK_ROOT / "ignore.json"
+CONTEXT_MAPPING_FILE = "context_map.json"
+# The on-demand half of agent-context/: a catalogue tool lists and reads it, nothing injects it.
+KNOWLEDGE_SUBDIR = "knowledge"
+
+# outline, narration, fact check and picture critique, picture plan, picture looks, scene visuals, picture descriptions,
+# frame review, and the book a project made step by step starts from
+ROLES = ("planner", "scriptwriter", "critic", "director", "casting", "storyboarder", "illustrator", "reviewer",
+         "author")
+
+# The templates a scene can be drawn with: the Manim ones (renderer/templates/), then the web ones.
+MANIM_TEMPLATE_NAMES = ("title", "bullets", "diagram", "sequence", "log", "equation", "plot", "picture", "number",
+                        "compare", "table", "code", "headline", "bars", "timeline", "custom")
+# The web templates: a page and a `<name>.contract.json` each. The names and actions are read from the contract files,
+# so a new template needs no line of Python; services/web_template_contract_service.py reads the rest of each contract.
+WEB_TEMPLATES_DIR = PLAYBOOK_ROOT / "renderer_web" / "templates"
+WEB_CONTRACT_SUFFIX = ".contract.json"
+WEB_TEMPLATE_NAMES = tuple(sorted(path.name.removesuffix(WEB_CONTRACT_SUFFIX)
+                                  for path in WEB_TEMPLATES_DIR.glob(f"*{WEB_CONTRACT_SUFFIX}")))
+WEB_TEMPLATE_ACTIONS = tuple(sorted({action
+                                     for path in WEB_TEMPLATES_DIR.glob(f"*{WEB_CONTRACT_SUFFIX}")
+                                     for action in json.loads(path.read_text(encoding="utf-8"))["actions"]}))
+TEMPLATE_NAMES = MANIM_TEMPLATE_NAMES + WEB_TEMPLATE_NAMES
+AGENDA_TEMPLATE = "agenda"                                    # the route of stops after the intro, and only there
+
+
+class _Overlayable(BaseModel):
+    """Base for anything `playbook.local.json` can set."""
+
+    # Two settings, both load-bearing:
+    #
+    #   * `alias_generator=to_camel` + `populate_by_name` - the JSON overlay is camelCase, matching what
+    #     the run store writes, while the Python fields stay snake_case. Without it, pydantic matches
+    #     FIELD names only, so `{"budgets": {"maxAttempts": 3}}` is silently dropped.
+    #
+    #   * `extra="forbid"` - an unknown or misspelled key is an error, not silence. This was found the
+    #     hard way: the whole camelCase `budgets` block was being ignored, and it looked correct because
+    #     the values written happened to equal the defaults. A silently-ignored override is worse than a
+    #     crash, because the run proceeds with settings nobody chose.
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+class ModelSettings(_Overlayable):
+    """`spec` is `provider:model`. `structured_method` is per-provider, never the library default."""
+
+    # Measured on a local model: `json_schema` returns prose for a flat schema and the bare inner array
+    # for a list-wrapper schema. `function_calling` is the local default for a reason.
+
+    spec: str = "ollama:qwen3.6:35b-a3b-nvfp4"
+    temperature: float = 0.0
+    num_ctx: int | None = 32768
+    num_predict: int | None = None
+    max_tokens: int | None = None
+    # Sampling beyond the temperature, as the model's maker recommends it for the mode and the kind of task (its card
+    # names the set). `top_p` is set on the client; `sampling` holds the rest (top_k, min_p, repeat_penalty,
+    # presence_penalty, frequency_penalty, seed). Each provider is sent only what its client or host takes, and a key it
+    # cannot take is refused by name (`chat_model_service`). Empty: the host decides, as before. Measured on a local
+    # model: the host's defaults gave a 47-81% spread over seven runs of one test, the card's set 72-84% over five.
+    top_p: float | None = None
+    sampling: dict[str, float | int] = Field(default_factory=dict)
+    # OLLAMA ONLY. True separates the model's thinking into `additional_kwargs["reasoning_content"]`,
+    # which attempt_log_service writes into messages.jsonl and transcript.md; False drops it; None
+    # leaves `<think>` tags inline in `content`. An OpenAI-compatible host ignores this field
+    # entirely - it decides for itself, and `ChatOpenAICompatible` logs whatever it separates.
+    reasoning: bool | None = False
+    # OPENAI-COMPATIBLE HOSTS: sent as `reasoning_effort` in the request body. `none` turns a thinking model's thinking
+    # off where the host honours it (LM Studio does, per the creator's measurement); send the card's no-thinking
+    # sampling with it. None: the host decides.
+    reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
+    # Per HTTP request. Without it a hung host blocks the worker for as long as the process lives,
+    # with no error and no log of why. A local model on a long transcript legitimately takes
+    # minutes; `None` restores the unbounded wait.
+    request_timeout_s: int | None = 900
+    base_url: str | None = None
+    api_key: str | None = None
+    # The NAME of the environment variable that holds the key (`OPENROUTER_API_KEY`), so no file ever holds the key.
+    # Unset: the provider's own variable (`chat_model_service`), and a local host needs none.
+    api_key_env: str | None = None
+    # `prompted`: the JSON Schema goes in the request and the program parses and validates the reply's JSON itself.
+    # Measured on LM Studio with a 35B model: `prompted` and `json_schema` ran at ~41 tokens/s, a forced tool call at
+    # 0.9-1.7 tokens/s.
+    structured_method: Literal["function_calling", "json_schema", "json_mode", "prompted"] | None = None
+
+
+class Budgets(_Overlayable):
+    max_attempts: int = 5
+    attempt_timeout_s: int = 1800
+    model_calls: int = 40
+    tool_calls: int = 120
+    recursion_limit: int = 80
+    # The WHOLE run's graph steps: one per item plus one per phase, so it grows with the work. It is a
+    # guard against a route that never advances, and nothing else. Separate from `recursion_limit`,
+    # which bounds ONE attempt's inner loop: handed that 80, every run over about 75 items stopped
+    # before its first model call.
+    # Refused at zero or below: a run with no steps stops before its first item and reports it as the limit.
+    run_steps: int = Field(default=20000, gt=0)
+    # Identical consecutive tool calls (name and arguments) that end the attempt in-band, as a
+    # `limit`. A worker that has started repeating itself has stopped making progress, and the
+    # budgets above only stop it once the whole attempt is spent.
+    repeat_limit: int = 6
+    restore_on_reject: bool = False
+    max_read_chars: int = 24000
+    max_grep_matches: int = 80
+
+
+class VideoSettings(_Overlayable):
+    """The picture and the sound of the finished video."""
+
+    width: int = 1920                                         # requirement 2.7: 1920x1080
+    height: int = 1080                                        # requirement 2.7
+    fps: int = 30                                             # requirement 2.7: 30 FPS
+    crf: int = 20                                             # x264 quality; 18-23 is visually clean for flat graphics
+    audio_rate: int = 48000                                   # AAC sample rate of the final file
+    burn_subtitles: bool = False                              # requirement 2.7: subtitles optional; soft track always
+    # a music track of the sound library laid under the narration (its id in assets/sound/index.json); "" for none.
+    # Background music is optional; pick the track that suits the video's mood and pace
+    music_track: str = ""
+    # a quiet effect on what the viewer sees happen (a scene arriving, a pin, something travelling), at most one per
+    # beat; the owner asked for sound effects
+    sound_effects: bool = True
+    # the shape a new video or animation takes when its command line gives no `--format` (an image is always wide);
+    # playbook.default.json sets the owner's standing choice, the tall shape, so a wide video is the `--format
+    # landscape` a run asks for
+    default_format: Literal["landscape", "shorts"] = "landscape"
+    # `--format shorts`: the canvas of YouTube Shorts, TikTok and Reels is 1080 x 1920 (9:16), H.264, 30 fps, AAC. The
+    # feeds cover the top and the bottom of the picture with their own buttons, names and titles, and the right edge
+    # with the like and share column; the figures below keep every caption inside the part no feed covers (the sources
+    # differ, the common cross-platform box is about 900 x 1400, so the margins are the middle of what they give).
+    shorts_width: int = 1080
+    shorts_height: int = 1920
+    shorts_safe_top_px: int = 240
+    shorts_safe_bottom_px: int = 420
+    shorts_safe_side_px: int = 120
+    # a caption's text height and the characters of a line at it: 60 px read as too big on a phone (the owner: "the
+    # subtitle has a very big font. It can be less and it can be pushed down more")
+    # the owner, a second time: the caption lower, the font a little smaller, a longer line before it breaks
+    shorts_caption_px: int = 40
+    shorts_caption_chars: int = 42
+    shorts_max_bitrate: str = "10M"                           # the feeds re-encode above about 15 Mbit/s
+    # a tall video's scenes are drawn on the whole 1080 x 1920 screen: a photo or a background goes edge to edge, the
+    # route strip and the captions lie over the scene, and each template keeps its title and words between them
+    # (`theme.py`, `page_kit.js`). A smaller scene in the middle with its edges stretched and blurred to the screen's
+    # top and bottom read on a phone as a band with filler around it, and the owner judged every such video not tall.
+    shorts_scene_width: int = 1080
+    shorts_scene_height: int = 1920
+    shorts_route_band_px: int = 0
+    shorts_caption_top_px: int = 1690                        # a caption's top row over the scene, above the feeds' buttons
+    # a tall video's narration written on the picture; playbook.default.json sets the owner's standing choice, none
+    # (the owner: "no need for the captions"); `--no-captions` leaves them out of a run either way
+    shorts_burn_captions: bool = True
+
+
+class PresenterHostSettings(_Overlayable):
+    """A machine of the network with an NVIDIA card that makes the presenter's clip over SSH with the upstream CUDA
+    FlashHead-Lite (`presenter/flashhead_cuda_entry.py`, copied there with each clip): it needs that folder and its own
+    Python, no copy of this program. Paths there are written with `/`, also on Windows (`C:/flashhead`)."""
+
+    ssh: str                                                  # the SSH destination, `user@address`; `local`: this machine
+    name: str = ""                                            # what the studio calls the machine ("the GPU box"); empty: its SSH destination
+    # added after `-o BatchMode=yes -o ConnectTimeout=10`, so no password is ever asked: `["-i", "~/.ssh/id_rsa"]`
+    ssh_options: list[str] = Field(default_factory=list)
+    # what makes the clip there: `flashhead` (FlashHead-Lite, `flashhead_dir`) or `anytalker` (AnyTalker 1.3B,
+    # `anytalker_dir`, with more natural mouth, blinks and head moves, about 2 minutes of work a second of speech)
+    engine: Literal["flashhead", "anytalker"] = "flashhead"
+    python: str                                               # the Python of that engine's environment there
+    flashhead_dir: str = ""                                   # FlashHead's upstream code there, its weights under `models/`
+    anytalker_dir: str = ""                                   # AnyTalker's folder there: `src/` and `checkpoints/`
+    work_dir: str                                             # where the face, the narration and the clip are put there
+    ffmpeg: str = "ffmpeg"                                    # the ffmpeg program there, when it is not on its PATH
+
+
+class PresenterSettings(_Overlayable):
+    """The talking presenter `--presenter` adds: a person who speaks each scene's narration in a corner of the screen,
+    made by SoulX-FlashHead-Lite."""
+
+    # NVIDIA machines that make a clip this one cannot make now, tried in order before `image.hosts`
+    hosts: list[PresenterHostSettings] = Field(default_factory=list)
+
+    # the Apple-GPU port of FlashHead with its weights (about 8 GB), set in playbook.local.json; without it no
+    # presenter is made and the run says so
+    flashhead_dir: str = ""
+    # the presenter's square as a share of the screen's width: in a wide video beside the diagram, and in a tall one in
+    # a large round window at the top right of the opening title, where she starts the video (the owner's accepted
+    # opening, demo 7: half the width, so the title has the middle of the screen); the row its top stands on
+    landscape_width_share: float = 0.22
+    shorts_opening_width_share: float = 0.5
+    shorts_opening_top_px: int = 56
+    margin_px: int = 36                                       # the gap between the square and the screen's edges
+    # in a tall video after the opening she is a small round face at the top right, on the row of the scene's title
+    # (the owner's choice, from the pictures of three places), so every drawing gets the middle of the screen: her
+    # side, the row her top stands on, her gap to the right edge, the gap under her where a drawing may start, and the
+    # gap between the title's end and her
+    shorts_face_side_px: int = 220
+    shorts_face_top_px: int = 150
+    shorts_face_right_px: int = 60
+    shorts_face_content_gap_px: int = 30
+    shorts_face_title_gap_px: int = 40
+    # a script character shown by a face (`ScriptCharacter.face`) talks in its own round clip. In a tall scene its face
+    # is big enough to read as a person speaking, centred under the title row and the presenter's small face; several
+    # faces stand side by side with a gap and shrink to fit the width. The drawing starts under it, the same way it
+    # starts under the presenter's face. In a wide scene each stands, at this share of the screen's width, in a row to the
+    # left of the presenter on her bottom row (at the right edge when the video has no presenter)
+    landscape_character_width_share: float = 0.17
+    shorts_character_side_px: int = 380
+    shorts_character_top_px: int = 410
+    shorts_character_gap_px: int = 40
+    shorts_character_content_gap_px: int = 30
+    # the live moves of a tall video (the director's `layout` of a beat): how long a face's window takes to grow, shrink,
+    # split or swipe from the layout of the beat before to the new one
+    live_move_seconds: float = 0.6
+    # the face that speaks a new narrated video when its command line gives no `--presenter`; "" for none. A silent
+    # video, an animation and an image have no voice and take none. playbook.default.json sets the owner's standing
+    # choice, so a video without her is the `--presenter none` a run asks for
+    default_face: str = ""
+    # which version of a video with a presenter a new run makes: `draft` lays her still portrait where the talking clip
+    # would be (no presenter model, no GPU, no waiting), `final` animates her. playbook.default.json sets the owner's
+    # standing choice, draft first: most videos are changed several times before the animated one is worth its hours,
+    # and `run --resume --presenter-final` makes the final version from the same run folder
+    default_stage: Literal["draft", "final"] = "final"
+
+
+class ChatterboxDeliverySettings(_Overlayable):
+    """How Chatterbox speaks one mood: `exaggeration` (higher is livelier) and `cfg_weight` (lower follows the voice's
+    own pace)."""
+
+    exaggeration: float
+    cfg_weight: float
+
+
+class MingSettings(_Overlayable):
+    """Where Ming-3.0-tts is installed on this machine, and the voices it designs from a written description."""
+
+    # Ming runs in its own environment, so its pinned packages never meet this program's; both are this machine's
+    # paths and belong in playbook.local.json
+    python: str = ""                                          # the Python of Ming's environment
+    repository_dir: str = ""                                  # Ming's repository, which holds `infer.py`
+    # a Hugging Face model id, or the folder it was downloaded to (relative to the repository or absolute)
+    model: str = "inclusionAI/Ming-3.0-tts-0.5b"
+    # voice name -> the description Ming designs it from; Ming follows a Chinese description more closely
+    voices: dict[str, str] = Field(default_factory=dict)
+
+
+class NarrationSettings(_Overlayable):
+    """Which local voice speaks each language, and the pauses around beats."""
+
+    # Kokoro has no German and no Turkish. Turkish: Pocket TTS's bright female voice with an emotion per beat, which the
+    # was chosen over Chatterbox and Piper's male voice. English: playbook.default.json sets
+    # Chatterbox copying Kokoro's bf_emma as the default; these bare values are the Kokoro voice a machine without that file speaks in
+    engines: dict[str, str] = Field(default_factory=lambda: {"en": "kokoro", "de": "piper", "tr": "pocket"})
+    voices: dict[str, str] = Field(default_factory=lambda: {"en": "af_heart", "de": "de_DE-thorsten-medium",
+                                                            "tr": "female_1"})
+    # the voice a new technical term is said in, of the other sex than the narrator's: the owner heard the term in the
+    # narrator's own voice and asked for "different voices for this terminology voice, not always the same female"
+    term_voices: dict[str, str] = Field(default_factory=lambda: {"en": "am_michael", "de": "de_DE-kerstin-low",
+                                                                 "tr": "male_1"})
+    # the voices a script's characters speak in, besides the narrator's, by language and kind; the owner asked for
+    # "Multiple voices". A language with none of a kind gives that character the narrator's voice, with a console note
+    character_voices: dict[str, dict[str, list[str]]] = Field(default_factory=lambda: {
+        "tr": {"female": ["female_2", "female_3"], "male": ["male_1", "male_2", "male_3"]},
+        # af_heart last: Kokoro's narrator, free for a character when Chatterbox narrates in bf_emma
+        "en": {"female": ["af_bella", "bf_emma", "af_heart"], "male": ["am_michael", "bm_george"]},
+        # German: Kerstin (CC0); the other German men's voices are M-AILABS or non-commercial data, so a German man
+        # speaks in the narrator's voice
+        "de": {"female": ["de_DE-kerstin-low"], "male": []}})
+    # a voice whose lines of one word are played from a native speaker's real recording on Lingua Libre (Wikimedia
+    # Commons) instead of being spoken: the owner heard Kerstin, Eva K, Ramona and Chatterbox as broken or English on a
+    # word said alone, and chose Natschoba's recordings ("This works")
+    word_speakers: dict[str, str] = Field(default_factory=lambda: {"de_DE-kerstin-low": "Natschoba"})
+    speed: float = 1.0                                        # 1.0 is the voice's own pace
+    # a language whose voice speaks too fast for its listeners gets its own pace; the owner found the Turkish voice
+    # "a bit fast" at 1.0
+    # empty: the Turkish voice the owner chose was heard at its own pace (Piper's male voice had needed 0.9)
+    language_speeds: dict[str, float] = Field(default_factory=dict)
+    # Chatterbox's delivery per mood, set in playbook.default.json: one dial moved a little per mood put surprised and
+    # angry both at 0.95, and the owner heard the moods as one; a mood missing here is refused by name
+    chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
+    ming: MingSettings = Field(default_factory=MingSettings)
+    # the pauses: at 0.25 s between beats, 0.6 s between scenes and none before the first word, the owner could not
+    # tell which part he was in, a question ran into its answer, and the video "started too quickly"
+    beat_gap_s: float = 0.6                                   # silence between two beats of one scene
+    question_gap_s: float = 1.1                               # silence after a beat that ends on a question
+    # a beat said again (`repeat`): the pause between the two sayings, long enough for a learner to say it along
+    repeat_gap_s: float = 1.5
+    # a line spoken in another language than the video's (a native in a language lesson) is raised by this much, held
+    # under clipping: the owner heard the natives' German lines too quiet beside the teacher
+    foreign_line_gain_db: float = 4.0
+    tail_s: float = 1.3                                       # silence after a scene's last beat, between two parts
+    # silence before the video's first word: at 1 s the owner still heard the video start "too quickly"
+    lead_in_s: float = 2.0
+    # Speaking pace in characters per second, steadier than words across short and long words. Measured after edge
+    # trimming: Kokoro af_heart 17.2 and 19.2 on two short English test scripts, but 16.6 (Kafka), 15.25 and 14.7
+    # (go-live twice) on whole 90 s videos, which came out 113 s and 115 s at 18 and 103 s at 16; Piper thorsten 20.4
+    # on short German tests but 17.7 on a whole 90 s German video (a city budget, with slowed term lead-ins), which
+    # came out 118 s at 20.4; Pocket TTS female_1 16.8 on four short Turkish sentences in calm and happy moods, set
+    # lower as English's short tests ran faster than its whole videos. English's narrator beats on whole 90 s videos,
+    # characters over the seconds the voice spoke them: 17.6 (water cycle), 17.4 (git branching) and 16.6 (sales
+    # funnel) before a term's lead-in was slowed, and 15.66 (TCP handshake: 1340 characters in 85.6 s, its three term
+    # beats at 12.7) with the slowed lead-in and the pause before the term, which every video has now.
+    chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 17.5, "tr": 15.5})
+
+
+class OutputKindSettings(_Overlayable):
+    """How long a beat lasts when no voice times it, and the GIF an animation can be written as."""
+
+    min_caption_beat_s: float = 1.5                           # a silent video's beat: its reading time, at least this
+    min_animation_beat_s: float = 1.0                         # an animation's beat: its share of the length, at least this
+    image_beat_s: float = 2.5                                 # an image's beat: room for its events to finish
+    # a run with no voice keeps the short pauses: the narration's longer ones (for a question and its answer, and
+    # between parts) left a 10 s animation of six beats no room
+    beat_gap_s: float = 0.25                                  # silence between two beats with no voice
+    tail_s: float = 0.6                                       # after a scene's last beat with no voice
+    gif_fps: int = 15                                         # an animation's GIF: frames a second
+    gif_width: int = 960                                      # an animation's GIF: its width in pixels, height by ratio
+
+
+class RenderSettings(_Overlayable):
+    """How scenes are rendered and checked."""
+
+    timeout_s: int = 300                                      # one scene renders in ~6 s per 10 s of video (measured)
+    custom_code_timeout_s: int = 180                          # LLM-written Manim code gets less time
+    is_review_on: bool = True                                 # the owner asked for the vision review in v1
+    is_casting_on: bool = True                                # the owner asked for a casting agent that sees each picture
+    min_text_px: float = 24.0                                 # a text line shorter than this at 1080p is too small
+    allowed_templates: list[str] = Field(default_factory=lambda: list(TEMPLATE_NAMES))
+    # the templates that draw whole inside the tall frame (checked by rendering each one's own example at 1080 x 1040
+    # and reading where its texts stand); a tall run offers the planner and the director only these. A template is
+    # added here when it is made tall.
+    tall_templates: list[str] = Field(default_factory=lambda: [
+        "title", "bullets", "diagram", "sequence", "equation", "plot", "number", "headline", "card", "bars",
+        "timeline", "table", "code", "compare", "motion", "agenda", "app_screen", "chapter", "flowchart", "gauge",
+        "globe", "kinetic_text", "layer_stack", "physics", "state_machine", "terminal", "text_card", "atom", "bits",
+        "clock", "conveyor", "cycle", "data_structure", "dialogue", "funnel", "gantt", "git_history", "graph_walk",
+        "hash_table", "heat_map", "isometric", "linked_list", "map", "matrix", "memory", "mind_map", "pie",
+        "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
+        "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
+        "transform_plane"])
+
+
+class ImageHostSettings(_Overlayable):
+    """Another machine of the network that draws a picture over SSH when no image model can draw on this one."""
+
+    ssh: str                                                  # the SSH destination there, `user@address`
+    name: str = ""                                            # what the studio calls the machine ("the GPU box"); empty: its SSH destination
+    # added after `-o BatchMode=yes -o ConnectTimeout=10`, so no password is ever asked: `["-i", "~/.ssh/id_rsa"]`
+    ssh_options: list[str] = Field(default_factory=list)
+    repo: str                                                 # this program's folder there, the one holding main.py
+    python: str                                               # the Python there that runs it
+    # set there for the command, `~/` read there: `HF_HUB_CACHE` when its image models are not in that folder
+    env: dict[str, str] = Field(default_factory=dict)
+
+
+class ImageSettings(_Overlayable):
+    """Which image models of `image-models.json` this machine draws with, and which other machines draw for it."""
+
+    # the names of the models this machine may use, in `image-models.json`; empty: every listed model it holds
+    models: list[str] = Field(default_factory=list)
+    # tried in order when no image model can draw a picture, or FlashHead make the presenter's clip, on this machine
+    # now; empty: the picture or the presenter is left out
+    hosts: list[ImageHostSettings] = Field(default_factory=list)
+
+
+class Settings(BaseSettings):
+    # The SAME overlay contract as `_Overlayable`, applied to the top level - both spellings bind, an
+    # unknown key is an error. `extra="ignore"` with no alias generator is silent twice over: a
+    # camelCase key at the top level names no field AND is dropped without a word, so the run uses the
+    # value nobody chose and every signal reads healthy. Measured: a local file's `"discoveryMode":
+    # "script"` was ignored for a whole run, which froze the default mode instead.
+    #
+    # `extra="forbid"` is why `read_settings_file` strips `_`-prefixed keys: the local file documents itself
+    # with a `_comment` block, and that is a note, not a setting.
+    model_config = SettingsConfigDict(env_prefix="PB_", env_nested_delimiter="__",
+                                      alias_generator=to_camel, populate_by_name=True,
+                                      extra="forbid")
+
+    ollama_base_url: str = "http://localhost:11434"
+    lmstudio_base_url: str = "http://localhost:1234/v1"
+    llamacpp_base_url: str = "http://localhost:8080/v1"
+    models: dict[str, ModelSettings] = Field(default_factory=dict)
+    budgets: Budgets = Field(default_factory=Budgets)
+    video: VideoSettings = Field(default_factory=VideoSettings)
+    narration: NarrationSettings = Field(default_factory=NarrationSettings)
+    presenter: PresenterSettings = Field(default_factory=PresenterSettings)
+    output_kinds: OutputKindSettings = Field(default_factory=OutputKindSettings)
+    render: RenderSettings = Field(default_factory=RenderSettings)
+    image: ImageSettings = Field(default_factory=ImageSettings)
+
+    def resolve_model_for(self,
+                          role: str) -> ModelSettings:
+        if role in self.models:
+            return self.models[role]
+        if "default" in self.models:
+            return self.models["default"]
+
+        return ModelSettings()
+
+
+def drop_notes(entries: dict) -> dict:
+    """`entries` without its `_`-prefixed keys, at every depth: a note belongs beside the settings it explains, not only
+    at the top of the file."""
+
+    return {key: (drop_notes(value) if isinstance(value, dict) else value)
+            for key, value in entries.items() if not key.startswith("_")}
+
+
+def read_settings_file(path: Path) -> dict:
+    """One settings file's settings, or {}. A missing file adds nothing; a malformed one warns and is ignored."""
+
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"warning: ignoring {path.name}: {exc}", file=sys.stderr)
+
+        return {}
+    if not isinstance(data, dict):
+        return {}
+
+    # `_`-prefixed keys are the operator's own notes (`_comment`), not settings. The overlay refuses
+    # an unknown key on purpose, so they are dropped here rather than made to look like one.
+
+    return drop_notes(data)
+
+
+def merge_settings(base: dict,
+                   overlay: dict) -> dict:
+    """`overlay`'s values over `base`'s, key by key at every depth."""
+
+    merged = dict(base)
+    for key, value in overlay.items():
+        merged[key] = (merge_settings(merged[key], value) if isinstance(value, dict) and isinstance(merged.get(key), dict)
+                       else value)
+
+    return merged
+
+
+def build_profile_path(name: str) -> Path:
+    """Where a profile's settings live: `playbook.<name>.json` beside the default and local files."""
+
+    return PLAYBOOK_ROOT / f"playbook.{name}.json"
+
+
+# `playbook.<name>.local.json`: this machine's own additions to one profile (its hosts, its paths), read on top of the
+# profile and never kept in git, the way `playbook.local.json` is to the default settings
+PRIVATE_PROFILE_SUFFIX = ".local"
+
+
+def build_private_profile_path(name: str) -> Path:
+    """Where this machine's own additions to a profile live: `playbook.<name>.local.json` beside the profile."""
+
+    return PLAYBOOK_ROOT / f"playbook.{name}{PRIVATE_PROFILE_SUFFIX}.json"
+
+
+# `playbook.spec.json` is the generator's description of the playbook, not a set of settings
+_NOT_PROFILES = ("default", "local", "spec")
+
+
+def list_profile_names() -> list[str]:
+    """The profiles a command line may name: every `playbook.<name>.json` beside the default settings but them."""
+
+    names = sorted(path.name[len("playbook."):-len(".json")] for path in PLAYBOOK_ROOT.glob("playbook.*.json"))
+
+    return [name for name in names if name not in _NOT_PROFILES and not name.endswith(PRIVATE_PROFILE_SUFFIX)]
+
+
+def read_settings_files(default_file: Path,
+                        local_file: Path,
+                        profile_path: Path | None = None) -> dict:
+    """The settings `default_file` holds, with `local_file`'s on top and `profile_path`'s on top of both, key by key: a
+    machine without its local file runs on the default settings rather than the code's bare ones, and a profile asked
+    for by name wins over both. A file missing or unreadable adds nothing."""
+
+    merged = merge_settings(read_settings_file(default_file), read_settings_file(local_file))
+
+    return merge_settings(merged, read_settings_file(profile_path)) if profile_path else merged
+
+
+def load_profile(name: str) -> list[str]:
+    """Read `playbook.<name>.json` on top of the default and local files, and this machine's
+    `playbook.<name>.local.json` on top of it when there is one, and rebind `settings` to the result. Returns the
+    top-level sections the profile changed, for the line the command line prints. A name with no file raises: a
+    profile asked for and silently not applied runs the whole job on the settings it was meant to replace."""
+
+    global LOCAL_OVERRIDES, PROFILE_NAME, settings
+    path = build_profile_path(name)
+    if not path.is_file():
+        raise FileNotFoundError(f"no profile {name!r}: {path.name} is not on disk")
+    overrides = read_settings_file(path)
+    if not overrides:
+        raise ValueError(f"profile {name!r} ({path.name}) sets nothing - it is empty, unreadable or all comments")
+    LOCAL_OVERRIDES = merge_settings(read_settings_files(DEFAULT_CONFIG_FILE, LOCAL_CONFIG_FILE, path),
+                                     read_settings_file(build_private_profile_path(name)))
+    PROFILE_NAME = name
+    settings = Settings(**LOCAL_OVERRIDES)
+
+    return sorted(overrides)
+
+
+# The profile `settings` was built with, empty for the default settings alone
+PROFILE_NAME = ""
+LOCAL_OVERRIDES = read_settings_files(DEFAULT_CONFIG_FILE, LOCAL_CONFIG_FILE)
+settings = Settings(**LOCAL_OVERRIDES)
+
+# Every model the program downloads through Hugging Face (the Turkish voice, Chatterbox) lives in the repository's own
+# folder, ignored by git, never in the user's Hugging Face cache: the owner cleared that cache to free the disk, and
+# both voices were gone. `MVS_MODELS_DIR` points it elsewhere; `mvs fetch-assets` fills it on a new machine. Set
+# before any library reads it: huggingface_hub reads the variable when it is first imported.
+MODELS_DIR = Path(os.environ.get("MVS_MODELS_DIR") or PLAYBOOK_ROOT / "assets" / "downloaded" / "models")
+os.environ.setdefault("HF_HUB_CACHE", str(MODELS_DIR / "huggingface"))

@@ -1,0 +1,121 @@
+"""A fake model host for the studio's tests: it answers like an OpenAI-compatible host would, so no real model is ever
+loaded or called. `POST /v1/chat/completions` answers the sentences the request asks for as JSON; `POST
+/v1/images/generations` answers a flat-coloured PNG of the size asked for.
+
+As a program it prints `fake model host on http://127.0.0.1:<port>/v1` and serves until it is stopped:
+
+    .venv/bin/python studio/tests/fake_model_host.py
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import re
+import struct
+import threading
+import zlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PICTURE_COLOUR = (190, 120, 60)                           # flat, so a picture is easy to tell from the page around it
+
+
+def make_png(width: int,
+             height: int,
+             colour: tuple[int, int, int] = PICTURE_COLOUR) -> bytes:
+    """Give me a PNG of one flat colour."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    row = b"\x00" + bytes(colour) * width
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(row * height)) + chunk(b"IEND", b"")
+
+
+class FakeModelHost:
+    """A host on a free local port; `request_list` holds every request body it was sent, in order."""
+
+    def __init__(self) -> None:
+        self.request_list: list[dict] = []
+        host = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args) -> None:
+                return
+
+            def do_POST(self) -> None:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+                host.request_list.append({"path": self.path, "authorization": self.headers.get("Authorization"), **body})
+                if self.path.endswith("/chat/completions"):
+                    answer = host.answer_chat(body=body)
+                elif self.path.endswith("/images/generations"):
+                    answer = host.answer_picture(body=body)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                payload = json.dumps(answer).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+
+    def answer_plan(self,
+                    prompt: str) -> dict:
+        """Answer the plan of a video's scenes: four scenes with the tools the request listed first, then one named wrongly."""
+
+        topic = re.search(r"Topic: (.*)", prompt).group(1)
+        tool_name_list = re.findall(r"^([a-z0-9_]+): ", prompt.split("Tools, one per line")[1], flags=re.MULTILINE)
+        asked = re.search(r"Plan exactly (\d+) scene", prompt)
+        tool_name_list = tool_name_list[:1] + ["text_card"] + tool_name_list[1:] if "text_card" in tool_name_list else tool_name_list
+        tool_name_list = list(dict.fromkeys(tool_name_list))   # the second scene is a card of words, when the request lists the tool
+        scene_list = [{"tool": tool_name_list[number % len(tool_name_list)], "title": f"{topic}: part {number + 1}",
+                       "words": [f"First sentence of part {number + 1}.", f"Second sentence of part {number + 1}."]}
+                      for number in range(int(asked.group(1)) if asked else 4)]
+        for scene in scene_list:                          # a card of words comes with the content the request asked for
+            if scene["tool"] == "text_card" and "text_card schema" in prompt:
+                scene["content"] = {"kind": "quote", "text": f"A quote for {scene['title']}", "author": "The studio"}
+                scene["actions"] = ["show", "author"]
+        if not asked:
+            scene_list.append({"tool": "Not A Tool", "title": "", "words": "One sentence that is no list."})
+
+        return {"choices": [{"message": {"content": "<think>plan</think>" + json.dumps({"scenes": scene_list})}}]}
+
+    def answer_chat(self,
+                    body: dict) -> dict:
+        prompt = body["messages"][-1]["content"]
+        if prompt.startswith("Topic: "):
+            return self.answer_plan(prompt=prompt)
+        count = int(re.search(r"exactly (\d+) sentence", prompt).group(1))
+        title = re.search(r"Scene title: (.*)", prompt).group(1)
+        sentence_list = [f"Part {number} of {title}: a plain sentence the presenter says." for number in range(1, count + 1)]
+
+        return {"choices": [{"message": {"content": "<think>count the beats</think>"
+                                                    + json.dumps({"sentences": sentence_list})}}]}
+
+    def answer_picture(self,
+                       body: dict) -> dict:
+        width, height = (int(side) for side in body["size"].split("x"))
+
+        return {"data": [{"b64_json": base64.b64encode(make_png(width=width, height=height)).decode("ascii")}]}
+
+    def start(self) -> "FakeModelHost":
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+        return self
+
+    def stop(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+if __name__ == "__main__":
+    fake_host = FakeModelHost().start()
+    print(f"fake model host on {fake_host.url}", flush=True)
+    threading.Event().wait()

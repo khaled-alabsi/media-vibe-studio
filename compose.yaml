@@ -1,0 +1,21 @@
+# Runs the studio with every big or private file outside the image. Works with `podman compose` and `docker compose`.
+# The folders below are created next to this file on the first start; change the left side of each line to move them.
+services:
+  studio:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: media-vibe-studio
+    ports:
+      - "8790:8790"
+    environment:
+      # where the program looks for model weights: the mounted models folder below
+      MVS_MODELS_DIR: /models
+    volumes:
+      - ./playbook.local.json:/app/playbook.local.json:ro      # your settings: model host address, machines, keys' names
+      - ./output:/app/output                                    # finished videos and their run folders
+      - ./models:/models                                        # image, voice and presenter model weights
+      - ./assets/downloaded:/app/assets/downloaded              # fonts and pictures `mvs fetch-assets` downloads
+      - ./projects:/data/projects                               # the studio's saved projects
+    extra_hosts:
+      - "host.containers.internal:host-gateway"

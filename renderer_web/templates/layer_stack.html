@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>layer_stack</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #wire { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+  .layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border: 3px solid var(--node-stroke);
+    border-left-width: 16px;
+    border-radius: 12px;
+    background: var(--node-fill);
+    padding: 0 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .layer-name { font-size: 32px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .layer-note { font-size: 22px; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+  .stack-label { position: absolute; font-size: 30px; font-weight: 700; color: var(--text-muted); text-align: center; }
+  .packet { position: absolute; top: 0; display: flex; height: 52px; }
+  .chip { height: 52px; width: 0; overflow: hidden; border-radius: 6px 0 0 6px; margin-right: 0; }
+  .payload {
+    height: 52px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    border-radius: 0 8px 8px 0;
+    background: var(--text);
+    color: var(--background);
+    font-family: "Menlo", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .is-tall .layer-name, .is-tall .stack-label { font-size: 46px; }
+  .is-tall .layer-note { font-size: 44px; }
+  .is-tall .packet, .is-tall .chip, .is-tall .payload { height: 64px; }
+  .is-tall .payload { font-size: 44px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="wire"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Layers stacked one on another (the OSI model, a software stack, the layers of the Earth), top layer first, and a
+  // packet that passes through them: going down it gains one header per layer, going up it loses them again.
+  // data: {layers: [{id, name, note?}], pair?: false, labels?: ["Sender", "Receiver"]}
+  //       pair draws a second, equal stack on the right, joined to the first by a wire under them
+  //       labels names whose each stack is, one name above each stack: one name for one stack, two for a pair
+  // events: show       targets: layer ids shown in order; none shows every layer, top first
+  //                    seconds?: how long each layer takes to come in (0.35); step?: the gap between two layers (0.15)
+  //         highlight  targets: layer ids lit; the ones lit before go back; seconds?: how long the change takes (0.3)
+  //         down       targets: [packet text] the packet goes down the (left) stack, gaining a header per layer
+  //                    [packet text, layer id] it stops at that layer; the next down of the same text goes on
+  //         up         targets: [packet text] the packet comes up the (right) stack from the bottom, losing them
+  //                    [packet text, layer id] it stops at that layer; the next up of the same text goes on
+  //         send       targets: [packet text] pair only: down the left stack, along the wire, up the right one
+  //                    (down, up and send take the beat's own length: a packet's journey fills it, so they have no seconds)
+  // A packet stays where it stopped until the next down, up or send; that one moves it on when it carries the same
+  // text and goes on the same way (an up after a down that reached the bottom goes on too, along the wire in a pair),
+  // and otherwise the old packet fades and a new one starts.
+  const TOP = 170;                         // the wide frame's stack area, under the title and above the captions
+  const BOTTOM = 1010;
+  const GAP = 14;
+  const MAX_LAYER_PX = 130;                // a layer's most height; a tall frame's layers fill its taller area
+  const MAX_TALL_LAYER_PX = 330;           // at 260 four layers filled 60% of the tall screen's height, short of what a viewer needs
+  const TALL_PAIR_GAP = 60;                // between a tall frame's two stacks, side by side
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const LAYER_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--accent", "--stroke-primary",
+                         "--cross-out", "--stroke-muted"];
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const wire = document.getElementById("wire");
+    const css = getComputedStyle(document.documentElement);
+    const colourOf = (index) => css.getPropertyValue(LAYER_COLOURS[index % LAYER_COLOURS.length]).trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const layerCount = data.layers.length;
+    const isPair = Boolean(data.pair);
+    // narrower header chips on a tall stack, so a packet carrying every header stays clear of the layer's name
+    const CHIP = layerCount > 5 ? 18 : 26;
+    // a tall frame: the stacks span the content area's width and its layers fill the rows between the route strip and
+    // the captions; laid out for 1920 x 1080 the stack was a small band in the middle of the tall screen
+    const frame = kit.frame();
+    // tall: the free part above the presenter, with words of 44 px and more (the 32 and 22 px names and notes stood
+    // under what a phone reads)
+    const contentArea = kit.contentArea();
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const content = contentArea.isTall ? {...free, isTall: true, width: free.right - free.left} : contentArea;
+    if (content.isTall) {
+      stage.classList.add("is-tall");
+    }
+    const areaTop = content.isTall ? content.top : TOP;
+    const areaBottom = content.isTall ? content.bottom : BOTTOM;
+    const stackWidth = content.isTall ? (isPair ? (content.width - TALL_PAIR_GAP) / 2 : content.width)
+                                      : (isPair ? 700 : 900);
+    const stackLefts = content.isTall ? (isPair ? [content.left, content.left + stackWidth + TALL_PAIR_GAP]
+                                                : [content.left])
+                                      : (isPair ? [180, frame.width - 180 - stackWidth]
+                                                : [(frame.width - stackWidth) / 2]);
+    const labelRoom = data.labels ? (content.isTall ? 72 : 56) : 0;
+    const packetHalf = content.isTall ? 32 : 26;            // half a packet's height: 64 px tall, 52 px wide
+    const wireRoom = isPair ? 90 : 0;
+    const layerHeight = Math.min(content.isTall ? MAX_TALL_LAYER_PX : MAX_LAYER_PX,
+                                 (areaBottom - areaTop - labelRoom - wireRoom - GAP * (layerCount - 1)) / layerCount);
+    // the stacks, their labels and the wire are centred in the space under the title
+    const usedHeight = labelRoom + layerCount * layerHeight + GAP * (layerCount - 1) + wireRoom;
+    const firstTop = areaTop + (areaBottom - areaTop - usedHeight) / 2 + labelRoom;
+    const topOf = (index) => firstTop + index * (layerHeight + GAP);
+    const stackBottom = topOf(layerCount - 1) + layerHeight;
+    // the packet travels in the right part of each layer box, clear of the layer's name and note
+    const packetRight = (stackIndex) => stackLefts[stackIndex] + stackWidth - 24;
+    const packetTop = (index) => topOf(index) + layerHeight / 2 - packetHalf;
+
+    // 1. The layers of each stack (the right stack's boxes repeat the left's), the labels and the wire.
+    const layerIndex = new Map(data.layers.map((layer, index) => [layer.id, index]));
+    const boxes = stackLefts.map((left, stackIndex) => data.layers.map((layer, index) => {
+      const box = document.createElement("div");
+      box.className = "layer";
+      box.style.width = `${stackWidth}px`;
+      box.style.height = `${layerHeight}px`;
+      box.style.borderLeftColor = colourOf(index);
+      box.innerHTML = `<div class="layer-name"></div>${layer.note ? '<div class="layer-note"></div>' : ""}`;
+      box.firstChild.textContent = layer.name;
+      kit.registerText(`layer:${stackIndex}:${layer.id}`, box.firstChild);
+      if (layer.note) {
+        box.lastChild.textContent = layer.note;
+        kit.registerText(`note:${stackIndex}:${layer.id}`, box.lastChild);
+      }
+      gsap.set(box, {x: left, y: topOf(index), opacity: 0});
+      stage.appendChild(box);
+      return box;
+    }));
+    const extras = [];
+    if (data.labels) {
+      // one name above each stack; the contract gives one name for one stack and two for a pair
+      data.labels.forEach((text, stackIndex) => {
+        const label = document.createElement("div");
+        label.className = "stack-label";
+        label.textContent = text;
+        label.style.cssText += `left:${stackLefts[stackIndex]}px;width:${stackWidth}px;top:${firstTop - labelRoom}px;`;
+        gsap.set(label, {opacity: 0});
+        stage.appendChild(label);
+        kit.registerText(`label:${stackIndex}`, label);
+        extras.push(label);
+      });
+    }
+    const wireY = stackBottom + 50;
+    if (isPair) {
+      const path = document.createElementNS(SVG_NS, "path");
+      const fromX = stackLefts[0] + stackWidth / 2;
+      const toX = stackLefts[1] + stackWidth / 2;
+      path.setAttribute("d", `M ${fromX} ${stackBottom} V ${wireY} H ${toX} V ${stackBottom}`);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", css.getPropertyValue("--edge").trim());
+      path.setAttribute("stroke-width", "5");
+      gsap.set(path, {opacity: 0});
+      wire.appendChild(path);
+      extras.push(path);
+    }
+    const layerAt = (layerId) => {
+      if (!layerIndex.has(layerId)) {
+        throw new Error(`event names layer ${layerId}; the layers are ${[...layerIndex.keys()].join(", ")}`);
+      }
+      return layerIndex.get(layerId);
+    };
+
+    // 2. A packet: the payload on the right, one hidden header chip per layer on its left, the lowest layer's
+    //    outermost; it is anchored by its right edge, so it grows to the left as headers are added.
+    const makePacket = (text, startsFull) => {
+      const packet = document.createElement("div");
+      packet.className = "packet";
+      const chips = [];
+      for (let index = layerCount - 1; index >= 0; index -= 1) {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.style.background = colourOf(index);
+        chip.style.width = startsFull ? `${CHIP}px` : "0px";
+        packet.appendChild(chip);
+        chips[index] = chip;
+      }
+      const payload = document.createElement("div");
+      payload.className = "payload";
+      payload.textContent = text;
+      packet.appendChild(payload);
+      packet.style.right = `${frame.width - packetRight(0)}px`;
+      gsap.set(packet, {opacity: 0});
+      stage.appendChild(packet);
+      kit.registerText(`packet:${text}`, payload);
+      return {packet, chips};
+    };
+    const crossX = isPair ? stackLefts[1] - stackLefts[0] : 0;
+
+    // 3. The events. `journey` is the packet on screen: its text, its last action and the layer it stopped at.
+    let litLayers = [];
+    let packetCount = 0;
+    let journey = null;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const indices = targets.length > 0 ? targets.map(layerAt) : data.layers.map((_, index) => index);
+        const showStep = kit.readEventStep(event, 0.15);
+        extras.forEach((element) => masterTimeline.to(element, {opacity: 1, duration: kit.readEventSeconds(event, 0.4)}, start));
+        indices.forEach((index, order) => boxes.forEach((stackBoxes) => masterTimeline.fromTo(
+          stackBoxes[index], {opacity: 0, y: topOf(index) - 30},
+          {opacity: 1, y: topOf(index), duration: kit.readEventSeconds(event, 0.35)}, start + order * showStep)));
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.3);
+        litLayers.forEach((box) => masterTimeline.to(box, {borderTopColor: nodeStroke, borderRightColor: nodeStroke,
+                                                           borderBottomColor: nodeStroke, boxShadow: "none",
+                                                           duration: lightSeconds}, start));
+        litLayers = targets.map(layerAt).flatMap((index) => boxes.map((stackBoxes) => stackBoxes[index]));
+        litLayers.forEach((box) => masterTimeline.to(box, {borderTopColor: accent, borderRightColor: accent,
+                                                           borderBottomColor: accent,
+                                                           boxShadow: `0 0 26px ${accent}`, duration: lightSeconds}, start));
+      } else if (["down", "up", "send"].includes(event.action)) {
+        if (event.action === "send" && !isPair) {
+          throw new Error("send needs pair: true (two stacks joined by a wire); one stack takes down or up");
+        }
+        if (event.action === "send" && targets.length > 1) {
+          throw new Error("send takes only the packet text; to stop at a layer use down or up with a layer id");
+        }
+        const text = String(targets[0] ?? `packet ${packetCount + 1}`);
+        const last = layerCount - 1;
+        const stopIndex = targets.length > 1 ? layerAt(String(targets[1])) : null;
+
+        // 3a. Does this event move the packet on screen on, or start a new one?
+        const isSameText = journey !== null && journey.text === text;
+        const goesOnDown = event.action === "down" && isSameText && journey.action === "down" && journey.reached < last;
+        const goesOnUp = event.action === "up" && isSameText
+                         && ((journey.action === "up" && journey.reached > 0)
+                             || (journey.action === "down" && journey.reached === last));
+        const crossesWire = event.action === "send" || (goesOnUp && journey.action === "down" && isPair);
+
+        // 3b. The layers it passes, top to bottom going down and bottom to top going up; -1 to -2 passes none.
+        let downFrom = -1;
+        let downTo = -2;
+        let upFrom = -1;
+        let upTo = 0;
+        if (event.action !== "up") {
+          downFrom = goesOnDown ? journey.reached + 1 : 0;
+          downTo = event.action === "down" && stopIndex !== null ? stopIndex : last;
+          if (downTo < downFrom) {
+            throw new Error(`down to ${targets[1]}: the packet ${text} already went past it`);
+          }
+        }
+        if (event.action !== "down") {
+          upFrom = goesOnUp && journey.action === "up" ? journey.reached - 1 : last;
+          upTo = event.action === "up" && stopIndex !== null ? stopIndex : 0;
+          if (upTo > upFrom) {
+            throw new Error(`up to ${targets[1]}: the packet ${text} already went past it`);
+          }
+        }
+        const steps = (downTo - downFrom + 1) + (upFrom - upTo + 1) + (crossesWire ? 1 : 0);
+        const step = (kit.findEventSpan(timeline, event) * 0.92) / steps;
+
+        // 3c. A new packet: the old one fades, the new one comes in at the top (down, send) or the bottom (up).
+        if (!goesOnDown && !goesOnUp) {
+          if (journey !== null) {
+            masterTimeline.to(journey.packet, {opacity: 0, duration: 0.25}, start);
+          }
+          packetCount += 1;
+          const startsFull = event.action === "up";
+          journey = {text, ...makePacket(text, startsFull)};
+          const enterY = startsFull ? packetTop(last) + 40 : packetTop(0) - 40;
+          const enterX = startsFull && isPair ? crossX : 0;
+          masterTimeline.set(journey.packet, {y: enterY, x: enterX}, start);
+          masterTimeline.to(journey.packet, {opacity: 1, duration: Math.min(0.3, step * 0.4)}, start);
+        }
+        const {packet, chips} = journey;
+
+        // 3d. Down, gaining a header at each layer; along the wire; up, losing one at each layer.
+        let at = start;
+        for (let index = downFrom; index <= downTo; index += 1) {
+          masterTimeline.to(packet, {y: packetTop(index), duration: step * 0.5, ease: "power1.inOut"}, at);
+          masterTimeline.to(chips[index], {width: CHIP, duration: step * 0.35}, at + step * 0.55);
+          at += step;
+        }
+        if (crossesWire) {
+          masterTimeline.to(packet, {y: wireY - packetHalf, duration: step * 0.25, ease: "power1.in"}, at);
+          masterTimeline.to(packet, {x: crossX, duration: step * 0.5, ease: "power1.inOut"}, at + step * 0.25);
+          masterTimeline.to(packet, {y: packetTop(last), duration: step * 0.25, ease: "power1.out"}, at + step * 0.75);
+          at += step;
+        }
+        for (let index = upFrom; index >= upTo; index -= 1) {
+          masterTimeline.to(packet, {y: packetTop(index), duration: step * 0.5, ease: "power1.inOut"}, at);
+          masterTimeline.to(chips[index], {width: 0, duration: step * 0.35}, at + step * 0.55);
+          at += step;
+        }
+        // the packet stays where it stopped until the next down, up or send, so the last picture shows the result
+        journey.action = event.action;
+        journey.reached = event.action === "down" ? downTo : upTo;
+      } else {
+        throw new Error(`the layer stack has no action ${event.action}; it knows show, highlight, down, up and send`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

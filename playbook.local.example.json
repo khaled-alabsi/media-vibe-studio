@@ -1,0 +1,30 @@
+{
+  "_comment": [
+    "Copy this file to playbook.local.json and set your own values. playbook.local.json is never committed.",
+    "It overrides playbook.default.json; leave out any key you do not need."
+  ],
+  "lmstudioBaseUrl": "http://localhost:1234/v1",
+  "presenter": {
+    "_comment": "Other machines that make the talking presenter's clips over SSH, tried in this order; leave the list empty to make them here.",
+    "hosts": [
+      {
+        "ssh": "user@gpu-box",
+        "name": "the GPU box",
+        "python": "C:/flashhead/.venv/Scripts/python.exe",
+        "flashhead_dir": "C:/flashhead",
+        "work_dir": "C:/flashhead/work"
+      }
+    ]
+  },
+  "image": {
+    "_comment": "Other machines that draw pictures for this one over SSH; leave the list empty to draw here.",
+    "hosts": [
+      {
+        "ssh": "user@mac-box",
+        "name": "the other Mac",
+        "repo": "~/media-vibe-studio",
+        "python": "~/media-vibe-studio/.venv/bin/python"
+      }
+    ]
+  }
+}

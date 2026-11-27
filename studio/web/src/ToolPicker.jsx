@@ -1,0 +1,76 @@
+// The picker of tools: each tool is a card with a small picture of its example and its purpose in one line, sorted into
+// use cases (maths graphs, statistics, machine learning, processes, software and the rest, listed in
+// `agent-context/tool_groups.json`), with a search box. `title` and
+// `hint` say what a pick does: a new scene, or a new tool for this scene.
+import {useState} from "react";
+import {Button, Modal, Text, TextInput, UnstyledButton} from "@mantine/core";
+import {useMediaQuery} from "@mantine/hooks";
+import {Thumb} from "./Thumb.jsx";
+import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
+import {MOTION_MS} from "./theme.js";
+import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
+
+const PHONE_QUERY = "(max-width: 820px)";
+const ALL_GROUPS = "All";
+
+// Give me the first part of a tool's help text, with "…" when there is more.
+export function shortUse(text) {
+  const {short, rest} = splitShortText(text);
+  return `${short}${rest ? "…" : ""}`;
+}
+
+function ToolCard({entry, isCurrent, look, onPick}) {
+  const item = {scene: buildSceneFromTemplate(entry, "example", entry.name, look.resolution), resolution: look.resolution,
+                style: look.style, colours: look.colours};
+  return (
+    <li>
+      <UnstyledButton className={isCurrent ? "tool-row chosen" : "tool-row"} aria-label={`Tool ${entry.name}`} onClick={() => onPick(entry)}>
+        <Thumb item={item} className="tool-thumb" label={`Example of ${sayToolName(entry.name)}`} />
+        <strong>{sayToolName(entry.name)}</strong>
+        <small>{entry.hint || shortUse(entry.useFor)}</small>
+      </UnstyledButton>
+    </li>
+  );
+}
+
+// `look` is {resolution, style, colours} of the project: the examples are drawn the way the project's scenes are.
+export function ToolPicker({catalogue, current, title, hint, look, onPick, onClose}) {
+  const [search, setSearch] = useState("");
+  const [groupName, setGroupName] = useState(ALL_GROUPS);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const words = search.trim().toLowerCase();
+  // a tool whose name holds the words comes before one whose description only mentions them
+  const nameMatchList = catalogue.templates.filter((entry) => sayToolName(entry.name).includes(words));
+  const textMatchList = catalogue.templates.filter((entry) => !nameMatchList.includes(entry)
+    && `${entry.hint} ${entry.useFor}`.toLowerCase().includes(words));
+  const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;
+  const groupList = groupTools(matchList);
+  // under "All" each tool stands once, at its home use case; a use case's chip shows every tool that serves it
+  const shownGroupList = groupName === ALL_GROUPS ? groupList : [listGroupTools(matchList, groupName)].filter((group) => group.entries.length > 0);
+  // a search lists the best match first, whatever the group; with no search the tools stand in their groups
+  const isFlat = Boolean(words);
+  const flatList = isFlat ? matchList.filter((entry) => shownGroupList.some((group) => group.entries.includes(entry))) : [];
+  const cardOf = (entry) => <ToolCard key={entry.name} entry={entry} isCurrent={entry.name === current} look={look} onPick={onPick} />;
+  return (
+    <Modal opened onClose={onClose} title={title} size={900} fullScreen={Boolean(isPhone)}
+           transitionProps={{duration: MOTION_MS}} closeButtonProps={{"aria-label": "Close"}}>
+      <Text size="sm" c="dimmed" mb="xs">{hint}</Text>
+      <TextInput type="search" placeholder="Search: chart, map, board…" aria-label="Search tools" value={search}
+                 onChange={(event) => setSearch(event.currentTarget.value)} data-autofocus />
+      <div className="chips tool-groups" role="group" aria-label="Kinds of tool">
+        {[ALL_GROUPS, ...listGroupNames(catalogue.templates)].map((name) => (
+          <Button key={name} size="compact-sm" variant={name === groupName ? "filled" : "default"} aria-pressed={name === groupName}
+                  onClick={() => setGroupName(name)}>{name}</Button>
+        ))}
+      </div>
+      <div className="tool-sections">
+        {isFlat ? <ul className="tool-list">{flatList.map(cardOf)}</ul> : shownGroupList.map((group) => (
+          <section key={group.name} aria-label={group.name}>
+            <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>            <ul className="tool-list">{group.entries.map(cardOf)}</ul>
+          </section>
+        ))}
+        {matchList.length === 0 && <Text c="dimmed" mt="sm">No tool matches “{search.trim()}”.</Text>}
+      </div>
+    </Modal>
+  );
+}

@@ -1,0 +1,23 @@
+{
+  "scene": "s03-update-rule",
+  "template": "equation",
+  "title": "The update rule",
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "duration": 7.0,
+  "beats": [
+    {"index": 1, "start": 0.0, "end": 2.6},
+    {"index": 2, "start": 2.85, "end": 6.4}
+  ],
+  "data": {
+    "steps": [
+      {"id": "e1", "latex": "x_{n+1} = x_n - \\eta \\, f'(x_n)"},
+      {"id": "e2", "latex": "x_{n+1} = x_n - 0.1 \\cdot 2 x_n"}
+    ]
+  },
+  "events": [
+    {"beat": 1, "action": "write", "targets": ["e1"], "seconds": 1.5},
+    {"beat": 2, "action": "transform", "from": "e1", "to": "e2"},
+    {"beat": 2, "action": "box", "targets": ["e2"]}
+  ]
+}

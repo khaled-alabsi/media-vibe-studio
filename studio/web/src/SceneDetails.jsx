@@ -1,0 +1,697 @@
+// The details panel on the right: the settings of the one part of the scene that is chosen. The tool (its title,
+// content and the actions on each beat), the words (what the voice says in each beat, and its mood), the avatar, or
+// the scene itself (its look and the problems d2v's checks found).
+import {Fragment, createContext, useContext, useState} from "react";
+import {Button, NativeSelect, Tabs, Text, Textarea, TextInput} from "@mantine/core";
+import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
+import {makeFieldLabel} from "./form_problem.js";
+import {ChalkboardForm} from "./ChalkboardForm.jsx";
+import {LASER_TRACES, groupActionTargets, setLaserTrace} from "./chalkboard_model.js";
+import {findMissingTargets, sayMissingTarget} from "./target_check.js";
+import {LookCards} from "./LookCards.jsx";
+import {shortUse} from "./ToolPicker.jsx";
+import {isExampleContent, renameScene, useFaceInEveryScene} from "./experience_model.js";
+import {useUndoMark} from "./undo_mark.js";
+import {isSectionOpen, writeSectionState} from "./section_memory.js";
+import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
+import {
+  MAX_TITLE_CHARS, addBeat, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
+  completeEvent, describeTargetRule, estimateBeatSeconds, findTargetNumberRule, formatTargetText, listActionTargetIds,
+  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeBeat, replaceBeat, sayFileName, sayToolName, splitShortText,
+} from "./project_model.js";
+
+const AVATAR_SHAPES = [["none", "None"], ["circle", "Circle"]];
+const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["bottom-right", "Bottom right"],
+                        ["bottom-left", "Bottom left"]];
+const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
+const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
+export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Words"], ["picture", "Picture"], ["avatar", "Avatar"],
+                               ["scene", "Scene"]];
+
+const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
+const toNames = (nameList) => nameList.map((name) => ({value: name, label: name}));
+const toActionOptions = (nameList) => nameList.map((name) => ({value: name, label: sayToolName(name)}));   // "cross out" for cross_out
+
+// A tool's or an action's help text: its sentence in everyday words (`hint`) when the contract has one, else the first
+// part of its text without the backticks round code words, and a button for the rest.
+function ShortText({text, hint = ""}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const hasMore = !hint && splitShortText(text).rest !== "";
+  return (
+    <div className="short-text">
+      <Text size="sm" c="dimmed" className="short-text-body">
+        {hint || (isOpen ? removeBackticks(text).trim() : shortUse(text))}
+      </Text>
+      {hasMore && (
+        <Button size="compact-xs" variant="subtle" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? "Less" : "More"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// The targets as a typed line: for an action whose targets are not ids of the content (a cell number, a count, a
+// word, a key and a bucket). It keeps what is being typed, and shows the list again when a button changes it.
+function TargetText({value, onChange}) {
+  const [typed, setTyped] = useState(formatTargetText(value));
+  if (formatTargetText(value) !== formatTargetText(parseTargetText(typed))) {
+    setTyped(formatTargetText(value));
+  }
+  return (
+    <TextInput label="Targets, typed" placeholder="comma separated, or none" value={typed}
+               onChange={(event) => {
+                 setTyped(event.currentTarget.value);
+                 onChange(parseTargetText(event.currentTarget.value));
+               }} />
+  );
+}
+
+const NUMBER_WORDS = {2: "two", 3: "three", 4: "four"};
+
+// What the line under the target buttons says while none is chosen: an action that needs a target (ids, or numbers the
+// content counts) says so in red; one that takes any number of targets (none means all of them) says so; one that takes
+// typed values says nothing.
+function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0}) {
+  if (isRequired && minTargets > 1 && count < minTargets) {       // a path needs two boxes: one chosen is still short
+    return <Text size="xs" c="red">Choose at least {NUMBER_WORDS[minTargets] ?? minTargets}.</Text>;
+  }
+  if (isChosen) {
+    return null;
+  }
+  if (isRequired) {
+    return <Text size="xs" c="red">Choose at least one.</Text>;
+  }
+  return need === "optional" ? <Text size="xs" c="dimmed">none chosen: all</Text> : null;
+}
+
+// What a target button shows: the part's text and kind when the content has them ("Sign in (button)", its id in the
+// tooltip), else the id or number.
+// An action whose targets are played in order (`place` is the button's number in that order, 0 while it is not chosen) shows the number
+// before the text ("1 Your laptop").
+function TargetButton({id, choice, isChosen, place = 0, onToggle}) {
+  const text = choice ? choice.label : id;
+  return (
+    <Button size="compact-sm" variant={isChosen ? "filled" : "default"} aria-pressed={isChosen}
+            title={choice ? choice.title : undefined} onClick={() => onToggle(id)}>{place > 0 ? `${place} ${text}` : text}</Button>
+  );
+}
+
+// One cell of a grid chosen by its row and its column (a heat map's "South" row and "Jul" column), added to the action's targets as the
+// two ids joined by the contract's sign. `cells` is {rowList, columnList, join} (listTargetCells); `labelEnd` says whose choice it is.
+function CellPicker({cells, labelEnd, onAdd}) {
+  const [rowId, setRowId] = useState("");
+  const [columnId, setColumnId] = useState("");
+  const chosenRow = cells.rowList.some((row) => row.id === rowId) ? rowId : cells.rowList[0].id;
+  const chosenColumn = cells.columnList.some((column) => column.id === columnId) ? columnId : cells.columnList[0].id;
+  const optionsOf = (partList) => partList.map((part) => ({value: part.id, label: part.label}));
+  return (
+    <div className="target-slots" role="group" aria-label={`Cell of ${labelEnd}`}>
+      <NativeSelect label="Row of a cell" aria-label={`Row of the cell of ${labelEnd}`} value={chosenRow} data={optionsOf(cells.rowList)}
+                    className="target-slot" onChange={(change) => setRowId(change.currentTarget.value)} />
+      <NativeSelect label="Column of a cell" aria-label={`Column of the cell of ${labelEnd}`} value={chosenColumn} data={optionsOf(cells.columnList)}
+                    className="target-slot" onChange={(change) => setColumnId(change.currentTarget.value)} />
+      <Button size="compact-sm" variant="default" className="target-slot-add" aria-label={`Add the cell of ${labelEnd}`}
+              onClick={() => onAdd(`${chosenRow}${cells.join}${chosenColumn}`)}>Add cell</Button>
+    </div>
+  );
+}
+
+// A choice of one value for one place of an action: the ids of a kind (a branch, a layer), fixed words (an arrow's name) or the
+// positions of a list at that moment (a node), each as its option; a place that may be left out (`optional`) or hold none (`or_null`)
+// starts with an option that says so. A value the options lack stays shown, marked, until another is chosen.
+function SlotChoice({slot, kind, current, choiceList, positionList, labelEnd, onChange}) {
+  let optionList;
+  if (kind === "ids") {
+    const partList = choiceList.filter((choice) => choice.idKind === slot.ids);
+    optionList = partList.map((part) => ({
+      value: part.id, label: partList.filter((other) => other.label === part.label).length > 1 ? `${part.label} (${part.id})` : part.label,
+    }));
+  } else if (kind === "names") {
+    optionList = slot.names.map((name) => ({value: name, label: name}));
+  } else {
+    optionList = positionList.map((position) => ({value: String(position), label: String(position)}));
+  }
+  const noneWords = slot.optional ?? slot.or_null;
+  const isNone = current === "" && noneWords !== undefined;
+  const isKnown = isNone || optionList.some((option) => option.value === current);
+  const noneList = noneWords === undefined ? [] : [{value: "", label: noneWords}];
+  const shownList = isKnown ? [...noneList, ...optionList]
+    : [{value: current, label: current === "" ? "Choose" : `${current} (not in the list)`}, ...noneList, ...optionList];
+  return (
+    <NativeSelect label={slot.title} aria-label={`${slot.title} of ${labelEnd}`} value={current} data={shownList} error={!isKnown}
+                  className="target-slot" onChange={(change) => onChange(change.currentTarget.value)} />
+  );
+}
+
+// The targets of an action whose places each have their own kind (a branch and the commit it starts from, a packet's text and the layer
+// it stops at, an arrow and the node it points at, an item and its two places on a matrix): one box for each place, under the title the
+// contract gives it, so the targets are saved in the order the page reads them, never in the order of the clicks. A place that takes
+// words, a value or a number is a box of its own kind (a text with its length, a number with its range) and a place that takes ids, fixed
+// words or the positions of a list is a choice. A value the place does not take, or none, stays shown as such (marked) until another is
+// chosen. `choiceList` is every part the content holds (collectTargetChoices), `positionLists` the numbers each place of positions
+// chooses from, `hint` the contract's line under the boxes (its `target_hint`, empty when it has none), `labelEnd` says whose boxes they
+// are ("action 2 of beat 1").
+function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd, onChange}) {
+  const held = Array.isArray(value) ? value : [];
+  const context = {positionLists};
+  const changeAt = (place, next) => onChange(changeSlotTarget(slotList, choiceList, value, place, next, context));
+  // a place that may be left out and is empty ends the row: the places after it (a range's end) show once it is chosen
+  const lastShown = slotList.findIndex((slot, place) => slot.optional !== undefined && (held[place] === undefined || held[place] === null || held[place] === ""));
+  const boxOf = (slot, place, schema, shown, onBox) => (
+    <div className="target-slot" key={slot.title}>
+      <SchemaField label={`${slot.title} of ${labelEnd}`} shownLabel={slot.title} schema={schema} value={shown} isRequired={true} onChange={onBox} />
+    </div>
+  );
+  return (
+    <>
+      <div className="target-slots" role="group" aria-label="Targets">
+        {slotList.map((slot, place) => {
+          if (lastShown >= 0 && place > lastShown) {
+            return null;
+          }
+          const kind = readSlotKind(slot);
+          const current = held[place] === undefined || held[place] === null ? "" : String(held[place]);
+          if (kind === "text") {
+            return boxOf(slot, place, {type: "string", minLength: 1, maxLength: slot.text}, current, (next) => changeAt(place, next ?? ""));
+          }
+          if (kind === "value") {
+            return boxOf(slot, place, {type: ["string", "number"]}, held[place] ?? "", (next) => changeAt(place, next ?? ""));
+          }
+          if (kind === "number") {
+            const emptied = slot.optional !== undefined ? "" : null;      // a place that may be left out is left out; any other is empty (red), not a number made up
+            return boxOf(slot, place, {type: "number", minimum: slot.number.minimum, maximum: slot.number.maximum, ...(slot.default === undefined ? {} : {default: slot.default})},
+                         held[place], (next) => changeAt(place, next === undefined ? emptied : next));
+          }
+          const isPosition = kind === "positions";
+          const noPosition = slot.optional !== undefined ? "" : null;
+          return <SlotChoice key={slot.title} slot={slot} kind={kind} current={current} choiceList={choiceList} positionList={positionLists[place] || []}
+                             labelEnd={labelEnd} onChange={(next) => changeAt(place, isPosition ? (next === "" ? noPosition : Number(next)) : next)} />;
+        })}
+      </div>
+      {hint !== "" && <Text size="xs" c="dimmed" className="field-hint">{hint}</Text>}
+    </>
+  );
+}
+
+// The ids of a tool's content that an action can name, as buttons: in groups when the tool lists them in groups (the
+// chalkboard: cells, later steps, sentences, arrows, places, parts), each under its own title, so an action offers only
+// the kind of id it can name; else in one row. A typed box stands beside them only for values a button cannot hold, and
+// under it the contract's own words for the targets; an action whose targets are a pair of ids (`slotList`) shows one choice for
+// each place instead. `rule` is what the contract says of the targets (describeTargetRule),
+// `choiceById` the text and kind of the parts the buttons stand for, `hasNumbers` that the buttons are numbers the content
+// counts (the stops of an agenda). `cells` (listTargetCells) is the rows and columns of an action that may name one cell of a grid: its
+// chosen cells are buttons too, and a choice of a row and a column adds one. An action whose targets are played in order
+// (`rule.isOrdered`) numbers its chosen buttons in that order.
+function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, value, onChange}) {
+  const {need, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
+  if (slotList.length > 0) {
+    return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} value={value} hint={slotHint} labelEnd={labelEnd}
+                       onChange={onChange} />;
+  }
+  const chosen = new Set((value || []).map(String));
+  if (need === "none" && chosen.size === 0) {
+    return null;                                 // the action takes no target: there is nothing to choose
+  }
+  const rawById = new Map(idList.map((id) => [String(id), id]));    // a number stays a number in the saved scene
+  const toggle = (id) => {
+    if (chosen.has(id)) {
+      onChange((value || []).filter((old) => String(old) !== id));
+    } else {
+      const picked = rawById.has(id) ? rawById.get(id) : id;
+      const isFirstStep = startId !== undefined && (value || []).length === 0 && id !== startId;     // a walk down a tree starts at its top node
+      onChange(maxTargets === 1 ? [picked] : [...(isFirstStep ? [rawById.get(startId) ?? startId] : value || []), picked]);
+    }
+  };
+  const sectionList = groupList || (idList.length > 0 ? [{title: "", idList: idList.map(String)}] : []);
+  const knownIds = new Set(sectionList.flatMap((section) => section.idList));
+  // named by the action, no longer in the content; an action of typed values (a count, a name and a place) holds words and
+  // numbers that are no ids, so none of them is missing
+  const chosenCellList = cells ? [...chosen].filter((id) => !knownIds.has(id) && readCellTarget(cells, id) !== null) : [];
+  const missingIds = need === "values" ? [] : [...chosen].filter((id) => !knownIds.has(id) && !chosenCellList.includes(id));
+  const hasButtons = sectionList.length > 0;
+  // an action that names a kind of id has a button for each id it can take: a typed box beside them adds nothing
+  const hasTypedBox = ((need === "values" && !(isOfIds && hasButtons)) || !hasButtons) && !(isAnything && !hasButtons && chosen.size === 0);
+  const missingButtons = missingIds.map((id) => (
+    <Button key={`missing-${id}`} size="compact-sm" color="red" variant="outline" aria-pressed={true}
+            title="The content has no such id for this action: tap to remove it" onClick={() => toggle(id)}>{id} (missing)</Button>
+  ));
+  const placeOf = (id) => (isOrdered ? [...chosen].indexOf(id) + 1 : 0);
+  const buttonOf = (id) => <TargetButton key={id} id={id} choice={choiceById.get(id)} isChosen={chosen.has(id)} place={placeOf(id)} onToggle={toggle} />;
+  const cellButtons = chosenCellList.map((id) => {
+    const {rowId, columnId} = readCellTarget(cells, id);
+    return <TargetButton key={`cell-${id}`} id={id} choice={{label: `${rowId} | ${columnId}`, title: id}} isChosen={true} place={placeOf(id)} onToggle={toggle} />;
+  });
+  const tooMany = maxTargets !== undefined && chosen.size > maxTargets;
+  const hasCellChoice = cells !== null && cells !== undefined && cells.rowList.length > 0 && cells.columnList.length > 0;
+  return (
+    <>
+      {hasButtons && groupList && (
+        <div className="target-groups" role="group" aria-label="Targets">
+          {sectionList.map((section) => (
+            <div key={section.title} className="target-group" role="group" aria-label={section.title}>
+              <Text size="xs" c="dimmed">{section.title}</Text>
+              <div className="chips">{section.idList.map(buttonOf)}</div>
+            </div>
+          ))}
+          {(missingIds.length > 0 || cellButtons.length > 0) && <div className="chips">{cellButtons}{missingButtons}</div>}
+          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} />
+        </div>
+      )}
+      {hasButtons && !groupList && (
+        <div className="chips" role="group" aria-label="Targets">
+          {sectionList[0].idList.map(buttonOf)}
+          {cellButtons}
+          {missingButtons}
+          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} />
+        </div>
+      )}
+      {hasCellChoice && <CellPicker cells={cells} labelEnd={labelEnd} onAdd={(cellId) => { if (!chosen.has(cellId)) { toggle(cellId); } }} />}
+      {hasTypedBox && <TargetText value={value} onChange={onChange} />}
+      {hasTypedBox && !hasButtons && <NoTargetLine need="values" isRequired={isRequired} isChosen={chosen.size > 0} />}
+      {(hasTypedBox || hasNumbers) && hint !== "" && <Text size="xs" c="dimmed" className="field-hint">{hint}</Text>}
+      {tooMany && (
+        <Text size="xs" c="red">{maxTargets === 1 ? "This action takes one target only." : `This action takes at most ${maxTargets} targets.`}</Text>
+      )}
+      {brokenStepList.map((step) => (
+        <Text key={`${step.fromId}>${step.toId}`} size="xs" c="red">
+          {step.isBranch ? `${step.toLabel} is not directly below ${step.fromLabel}, so the walk cannot go from one to the other.`
+            : `No flow runs from ${step.fromLabel} to ${step.toLabel}, so the path does not light it.`}
+        </Text>
+      ))}
+    </>
+  );
+}
+
+// Give me the typed JSON object as the compact text the page shows it in, or the empty text when it is not an object.
+function formatOptionsText(text) {
+  try {
+    return JSON.stringify(JSON.parse(text));
+  } catch (error) {
+    return "";
+  }
+}
+
+// The settings of an action that its contract describes (`event_fields`: the host that raises a hologram, the label under it, where it
+// floats to), each in a box of its own kind: a choice of the hosts of the cast, a text with its length, a choice of words. A setting
+// the action does not require is taken out of the action when its box is emptied. `labelEnd` says whose settings they are.
+function EventFields({fieldList, event, entry, data, beatCount, beatNumber, labelEnd, onChange}) {
+  if (fieldList.length === 0) {
+    return null;
+  }
+  const changeField = (key, schema, next) => {
+    const updated = {...event};
+    if (next === undefined || (next === "" && schema.required !== true)) {
+      delete updated[key];
+    } else {
+      updated[key] = next;
+    }
+    onChange(updated);
+  };
+  return (
+    <ContentContext.Provider value={{schema: entry.dataSchema, data, beatCount}}>
+      <div className="event-fields">
+        {fieldList.map(({key, schema}) => (
+          <SchemaField key={key} label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`} shownLabel={schema.title || makeFieldLabel(key)}
+                       fieldKey={key} schema={schema.beat_number === true ? {...schema, minimum: beatNumber} : schema} value={event[key]} isRequired={schema.required === true}
+                       onChange={(next) => changeField(key, schema, next)} />
+        ))}
+      </div>
+    </ContentContext.Provider>
+  );
+}
+
+// The settings of an action besides its targets (the host that raises the hologram, the label under it, when in the
+// beat it happens): typed as a JSON object. `hiddenKeys` are settings a control above already sets: they are left out
+// of the box and kept in the action.
+function ActionOptions({event, hiddenKeys, onChange}) {
+  const {action, targets, ...allOptions} = event;
+  const options = Object.fromEntries(Object.entries(allOptions).filter(([key]) => !hiddenKeys.includes(key)));
+  const kept = Object.fromEntries(Object.entries(allOptions).filter(([key]) => hiddenKeys.includes(key)));
+  const optionsText = Object.keys(options).length ? JSON.stringify(options) : "";
+  const [typed, setTyped] = useState(optionsText);
+  const [isBad, setIsBad] = useState(false);
+  if (!isBad && optionsText !== typed.trim() && optionsText !== formatOptionsText(typed)) {
+    setTyped(optionsText);
+  }
+  const [isOpen, setIsOpen] = useState(optionsText !== "");
+  return (
+    <details className="more-settings" open={isOpen} onToggle={(change) => setIsOpen(change.currentTarget.open)}>
+      <summary>More settings</summary>
+      <TextInput label="Other settings" placeholder="{}"
+                 value={typed} error={isBad ? "Not a JSON object" : undefined}
+                 onChange={(change) => {
+                   const text = change.currentTarget.value;
+                   setTyped(text);
+                   if (text.trim() === "") {
+                     setIsBad(false);
+                     onChange({...kept, action, targets});
+                     return;
+                   }
+                   try {
+                     const parsed = JSON.parse(text);
+                     const isObject = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed);
+                     setIsBad(!isObject);
+                     if (isObject) {
+                       onChange({...parsed, ...kept, action, targets});
+                     }
+                   } catch (error) {
+                     setIsBad(true);
+                   }
+                 }} />
+    </details>
+  );
+}
+
+// The actions the tool plays while one beat is said.
+function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, isSelected, onSelect, onChange}) {
+  const markUndo = useUndoMark();
+  const actionNames = listOfferedActions(entry, data);
+  const events = beat.events || [];
+  // `earlierEvents` are the events of the beats before this one; the ones of this beat before an action are added: a list the actions
+  // change (the linked list's nodes) holds what they left, so each action chooses from the nodes at its own moment.
+  const playedBefore = (eventIndex) => [...earlierEvents, ...events.slice(0, eventIndex)];
+  // The ids an action can name: the chalkboard's by group, else the contract's fixed ones, the numbers it counts, or the
+  // ids of the content of the kinds it takes.
+  const groupsFor = (action) => (entry.name === "chalkboard" ? groupActionTargets(action, data) : listTargetGroups(entry, action, data));
+  const idsFor = (action, eventIndex = events.length) => {
+    if (entry.name === "chalkboard") {
+      return groupsFor(action).flatMap((group) => group.idList);
+    }
+    return listActionTargetIds(entry, action, data, playedBefore(eventIndex));
+  };
+  const targetsTextOf = (action) => (entry.actions[action] || {}).targets;
+  const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
+  const choiceList = collectTargetChoices(entry, data);
+  const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
+  const changeEvent = (eventIndex, event) => onChange({...beat, events: events.map((old, place) => (place === eventIndex ? event : old))});
+  return (
+    <div className={isSelected ? "beat selected" : "beat"} onFocus={onSelect}>
+      <div className="beat-head"><strong>Beat {beatIndex + 1}</strong>
+        <Text size="sm" c="dimmed" className="beat-words">{beat.words || "(no words yet)"}</Text></div>
+      {events.map((event, eventIndex) => (
+        <div className="event" key={eventIndex}>
+          <div className="event-head">
+            <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames])} className="event-select"
+                          onChange={(change) => {
+                            const next = change.currentTarget.value;
+                            changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
+                                                                  event.action, playedBefore(eventIndex)));
+                          }} />
+            <Button size="compact-md" variant="subtle" color="red" aria-label={`Remove action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                    onClick={() => {
+                      markUndo("Action removed");
+                      onChange({...beat, events: events.filter((_, place) => place !== eventIndex)});
+                    }}>Remove</Button>
+          </div>
+          <ShortText text={(entry.actions[event.action] || {}).does || "not an action of this tool"} hint={(entry.actions[event.action] || {}).hint} />
+          <TargetPicker rule={describeTargetRule(entry, event.action, data)} idList={idsFor(event.action, eventIndex)}
+                        groupList={groupsFor(event.action)} choiceById={choiceById} hasNumbers={isNumberedAction(event.action)}
+                        slotList={listTargetSlots(entry, event.action, data)} choiceList={choiceList} cells={listTargetCells(entry, event.action, data)}
+                        brokenStepList={listBrokenPathSteps(entry, event.action, data, event.targets)}
+                        positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
+                        slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
+                        labelEnd={`action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                        value={event.targets} onChange={(targets) => changeEvent(eventIndex, {...event, targets})} />
+          <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} beatCount={beatCount} beatNumber={beatIndex + 1}
+                       labelEnd={`action ${eventIndex + 1} of beat ${beatIndex + 1}`} onChange={(next) => changeEvent(eventIndex, next)} />
+          {entry.name === "chalkboard" && event.action === "point" && (
+            <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                          value={event.trace || ""} data={LASER_TRACES.map(([value, label]) => ({value, label}))}
+                          onChange={(change) => changeEvent(eventIndex, setLaserTrace(event, change.currentTarget.value))} />
+          )}
+          <ActionOptions event={event} hiddenKeys={[...(entry.name === "chalkboard" && event.action === "point" ? ["trace"] : []),
+                                                    ...listEventFields(entry, event.action).map((field) => field.key)]}
+                         onChange={(next) => changeEvent(eventIndex, next)} />
+        </div>
+      ))}
+      <Button size="compact-md" variant="default" aria-label={`Add action to beat ${beatIndex + 1}`}
+              onClick={() => onChange({...beat, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
+                                                                                  undefined, playedBefore(events.length))]})}>+ Action</Button>
+    </div>
+  );
+}
+
+// What the voice says in one beat, and its mood.
+function BeatWords({project, scene, beat, beatIndex, beatCount, moods, isSelected, onSelect, onChange, onRemove}) {
+  return (
+    <div className={isSelected ? "beat selected" : "beat"} onFocus={onSelect}>
+      <div className="beat-head">
+        <strong>Beat {beatIndex + 1}</strong>
+        <Text size="sm" c="dimmed">{estimateBeatSeconds(beat).toFixed(1)} s{beat.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
+        <NativeSelect className="mood-select" value={beat.mood} aria-label={`Mood of beat ${beatIndex + 1}`}
+                      data={toNames(moods)} onChange={(event) => onChange({...beat, mood: event.currentTarget.value})} />
+        {beatCount > 1 && (
+          <Button size="compact-md" variant="subtle" color="red" aria-label={`Remove beat ${beatIndex + 1}`} onClick={onRemove}>Remove</Button>
+        )}
+      </div>
+      <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this beat, one sentence" value={beat.words}
+                aria-label={`Words of beat ${beatIndex + 1}`}
+                onChange={(event) => onChange({...beat, words: event.currentTarget.value})} />
+      <VoiceMaker project={project} scene={scene} beat={beat} beatIndex={beatIndex} />
+    </div>
+  );
+}
+
+// The scene a details panel shows, so that each section is remembered open or folded for that scene.
+const SceneKeyContext = createContext("");
+
+// A part of the details a user opens and folds; `isOpen` is how it starts, and the user's choice is remembered per scene.
+function Section({title, children, isOpen = true}) {
+  const sceneKey = useContext(SceneKeyContext);
+  const [isShown, setIsShown] = useState(() => isSectionOpen(sceneKey, title, isOpen));
+  return (
+    <details className="section" open={isShown}
+             onToggle={(event) => {
+               const isNowOpen = event.currentTarget.open;
+               if (isNowOpen !== isShown) {
+                 setIsShown(isNowOpen);
+                 writeSectionState(sceneKey, title, isNowOpen);
+               }
+             }}>
+      <summary>{title}</summary>{children}
+    </details>
+  );
+}
+
+function ToolSettings({scene, entry, frame, knownNames, madePictures, beatIndex, onBeatIndex, onChange, onPickTool}) {
+  const isTitleTooLong = scene.title.length > MAX_TITLE_CHARS;
+  return (
+    <>
+      <Section title="Scene title">
+        <TextInput aria-label="Scene title" value={scene.title}
+                   label={<span className="field-label-row">Name in the scene list
+                     <Text span size="xs" c={isTitleTooLong ? "red" : "dimmed"} fw={isTitleTooLong ? 700 : 400}>
+                       {scene.title.length}/{MAX_TITLE_CHARS}</Text></span>}
+                   description={scene.titleIsDefault ? "Not shown in the video until you change it." : "Shown as the headline of the scene in the video."}
+                   onChange={(event) => onChange(renameScene(scene, event.currentTarget.value))} />
+      </Section>
+      <Section title="Tool">
+        <div className="tool-now">
+          <div><strong>{entry.name.replace(/_/g, " ")}</strong><ShortText text={entry.useFor} hint={entry.hint} /></div>
+          <Button size="compact-md" variant="default" onClick={onPickTool}>Change tool</Button>
+        </div>
+      </Section>
+      <Section title="Content">
+        {isExampleContent(scene, entry, frame) && (
+          <Text size="sm" c="dimmed" className="example-line">This is the tool's example: change it to your own.</Text>
+        )}
+        <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
+                     idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} beatCount={scene.beats.length} frame={frame}
+                     knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
+          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} onChange={onChange} />}
+        </ContentForm>
+      </Section>
+      <Section title="Actions on each beat">
+        {scene.beats.map((beat, index) => (
+          <BeatActions key={`${scene.id}-${index}`} beat={beat} beatIndex={index} beatCount={scene.beats.length} entry={entry} data={scene.data}
+                       earlierEvents={scene.beats.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === beatIndex} onSelect={() => onBeatIndex(index)}
+                       onChange={(next) => onChange(replaceBeat(scene, index, next))} />
+        ))}
+      </Section>
+    </>
+  );
+}
+
+function WordsSettings({project, scene, moods, beatIndex, onBeatIndex, onChange, onProjectChange}) {
+  const markUndo = useUndoMark();
+  return (
+    <>
+      <Section title="Words and voice">
+        <Text size="sm" c="dimmed" className="beat-explain">
+          One beat is one sentence the voice says; the picture changes when the next beat starts.
+        </Text>
+        {scene.beats.map((beat, index) => (
+          <BeatWords key={`${scene.id}-${index}`} project={project} scene={scene} beat={beat} beatIndex={index}
+                     beatCount={scene.beats.length}
+                     moods={moods} isSelected={index === beatIndex} onSelect={() => onBeatIndex(index)}
+                     onChange={(next) => onChange(replaceBeat(scene, index, next))}
+                     onRemove={() => {
+                       markUndo("Beat removed");
+                       onChange(removeBeat(scene, index));
+                       onBeatIndex(Math.max(0, Math.min(beatIndex, scene.beats.length - 2)));
+                     }} />
+        ))}
+        <Button size="compact-md" variant="default" onClick={() => { onChange(addBeat(scene)); onBeatIndex(scene.beats.length); }}>+ Beat</Button>
+      </Section>
+      <Section title="Write with the model" isOpen={false}>
+        <WordsMaker project={project} scene={scene} onChange={onChange} />
+      </Section>
+      <Section title="Language" isOpen={false}>
+        <NativeSelect label="The voice's language, for all scenes" aria-label="Language" value={project.language}
+                      data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
+      </Section>
+    </>
+  );
+}
+
+function PictureSettings({project, scene, onChange, onProjectChange}) {
+  return (
+    <Section title="Make a picture">
+      <PictureMaker project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />
+    </Section>
+  );
+}
+
+// A choice of face with the chosen face's picture beside it; with no face chosen, the picture is the project's face.
+function FaceSelect({project, titles, label, ariaLabel, value, data, onChange}) {
+  const shownFace = value || project.face;
+  return (
+    <div className="face-row">
+      <NativeSelect label={label} aria-label={ariaLabel} value={value} data={data} onChange={onChange} />
+      <img className="face-thumb" src={findFaceUrl(project, shownFace)} alt={`Face: ${sayFace(project, shownFace, titles)}`} />
+    </div>
+  );
+}
+
+// Every face as a picture card with the words that say who it is, so a face is chosen by looking at it: a tap on a card makes it the project's face.
+function FaceGallery({project, titles, faceList, onChoose}) {
+  return (
+    <details className="face-gallery">
+      <summary>See every face</summary>
+      <div className="face-cards" role="group" aria-label="Faces to choose from">
+        {faceList.map((face) => (
+          <button type="button" key={face} className="face-card" aria-pressed={project.face === face} onClick={() => onChoose(face)}>
+            <img src={findFaceUrl(project, face)} alt="" loading="lazy" />
+            <span>{sayFace(project, face, titles)}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function AvatarSettings({project, scene, catalogue, onChange, onProjectChange}) {
+  const markUndo = useUndoMark();
+  const avatar = scene.avatar || {shape: "none"};
+  const changeAvatar = (part) => onChange({...scene, avatar: {...avatar, ...part}});
+  const titles = catalogue.faceTitles || {};
+  const faceOptions = [...catalogue.faces.map((name) => ({value: name, label: sayFace(project, name, titles)})), ...listMadeFaceOptions(project)];
+  return (
+    <>
+      <Section title="Avatar in this scene">
+        <div className="segmented" role="radiogroup" aria-label="Avatar shape">
+          {AVATAR_SHAPES.map(([shape, label]) => (
+            <Button key={shape} role="radio" aria-checked={avatar.shape === shape} variant={avatar.shape === shape ? "filled" : "default"}
+                    onClick={() => changeAvatar({shape})}>{label}</Button>
+          ))}
+        </div>
+        {avatar.shape !== "none" && (
+          <>
+            <div className="field-row">
+              <NativeSelect label="Size" aria-label="Avatar size" value={avatar.size || "small"} data={toOptions(AVATAR_SIZES)}
+                            onChange={(event) => changeAvatar({size: event.currentTarget.value})} />
+              {avatar.size !== "large" && (
+                <NativeSelect label="Corner" aria-label="Avatar corner" value={avatar.corner || "top-right"}
+                              data={toOptions(AVATAR_CORNERS)} onChange={(event) => changeAvatar({corner: event.currentTarget.value})} />
+              )}
+            </div>
+            <FaceSelect project={project} titles={titles} label="Face" ariaLabel="Avatar face" value={avatar.face || ""}
+                        data={[{value: "", label: `Project face (${sayFace(project, project.face, titles)})`}, ...faceOptions]}
+                        onChange={(event) => changeAvatar({face: event.currentTarget.value || undefined})} />
+          </>
+        )}
+      </Section>
+      <Section title="Avatar in all scenes">
+        <FaceSelect project={project} titles={titles} label="Face for all scenes" ariaLabel="Face for all scenes" value={project.face}
+                    data={faceOptions} onChange={(event) => onProjectChange({...project, face: event.currentTarget.value})} />
+        <FaceGallery project={project} titles={titles} faceList={catalogue.faces} onChoose={(face) => onProjectChange({...project, face})} />
+      </Section>
+      <Section title="One face for every scene">
+        <Text size="sm" c="dimmed">Gives this scene's face to every scene, so the whole video has one presenter.</Text>
+        <Button size="compact-md" variant="default" mt="xs" onClick={() => {
+          markUndo("Face for every scene");
+          onProjectChange(useFaceInEveryScene(project, avatar.face || project.face));
+        }}>Use this face in every scene</Button>
+      </Section>
+      <Section title="Make a face">
+        <FaceMaker project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />
+      </Section>
+    </>
+  );
+}
+
+function SceneSettings({project, scene, entry, catalogue, findings, onChange, onProjectChange}) {
+  const missingList = findMissingTargets(entry, scene);
+  return (
+    <>
+      <Section title="Look">
+        <LookCards project={project} scene={scene} catalogue={catalogue} onChange={onChange} onProjectChange={onProjectChange} />
+      </Section>
+      {(findings.length > 0 || missingList.length > 0) && (
+        <Section title="Problems">
+          <ul className="findings" aria-label="Problems">
+            {missingList.map((missing) => (
+              <li key={`${missing.beatIndex}-${missing.eventIndex}-${missing.slotTitle ?? ""}-${missing.id}`}>
+                {missing.slotTitle === undefined
+                  ? <strong>Beat {missing.beatIndex + 1}: the action {missing.action} names {missing.id}, which the content no longer holds</strong>
+                  : <strong>{sayMissingTarget(missing).headline}</strong>}
+                <small>{sayMissingTarget(missing).fix}</small>
+              </li>
+            ))}
+            {findings.map((finding, index) => (
+              <li key={index}>
+                <strong>{finding.detail}</strong>{finding.fix && <small>{finding.fix}</small>}
+                {finding.raw && <details className="finding-more"><summary>More</summary><small>{finding.raw}</small></details>}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </>
+  );
+}
+
+export function SceneDetails({project, scene, catalogue, findings, component, onComponent, beatIndex, onBeatIndex,
+                              onChange, onProjectChange, onPickTool}) {
+  const entry = catalogue.templates.find((item) => item.name === scene.template);
+  if (!entry) {
+    return <aside className="details"><Text c="red">The tool {scene.template} is not one of the studio's tools.</Text></aside>;
+  }
+  const settingsByComponent = {
+    tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
+                              madePictures={{folder: project.folder, pictureList: project.pictures || []}} beatIndex={beatIndex} onBeatIndex={onBeatIndex}
+                              onChange={onChange} onPickTool={onPickTool} />,
+    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} beatIndex={beatIndex}
+                                onBeatIndex={onBeatIndex} onChange={onChange} onProjectChange={onProjectChange} />,
+    picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
+    avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}
+                                  onProjectChange={onProjectChange} />,
+    scene: () => <SceneSettings project={project} scene={scene} entry={entry} catalogue={catalogue} findings={findings}
+                                onChange={onChange} onProjectChange={onProjectChange} />,
+  };
+  return (
+    <aside className="details" aria-label="Scene details">
+      <Tabs value={component} onChange={onComponent} className="component-tabs">
+        <Tabs.List grow aria-label="Part of the scene">
+          {COMPONENT_TABS.map(([name, label]) => <Tabs.Tab key={name} value={name}>{label}</Tabs.Tab>)}
+        </Tabs.List>
+      </Tabs>
+      <SceneKeyContext.Provider value={`${project.folder}/${scene.id}`}>
+        <Fragment key={`${project.folder}/${scene.id}/${component}`}>{settingsByComponent[component]()}</Fragment>
+      </SceneKeyContext.Provider>
+    </aside>
+  );
+}

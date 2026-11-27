@@ -1,0 +1,54 @@
+{
+  "source": "openly licensed photos from Wikimedia Commons, each looked at whole before it was kept, scaled and cropped to 1920 x 1080; a `scenery:` whose words name one of them is taken from here and the search is not asked",
+  "count": 4,
+  "objects": [
+    {
+      "file": "clear-sky.jpg",
+      "name": "clear-sky",
+      "keywords": ["clear", "blue", "sunny", "cloudless", "plain", "day"],
+      "title": "Clear sky over Riga, 2008",
+      "author": "Mee2ch",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Clear_sky_over_Riga,_2008.jpg",
+      "changes": "scaled and cropped to 1920 x 1080",
+      "credit": "Photo: Mee2ch, CC BY 3.0"
+    },
+    {
+      "file": "cloudy-sky.jpg",
+      "name": "cloudy-sky",
+      "keywords": ["clouds", "cloud", "white", "blue", "cumulus", "fluffy", "fair", "weather"],
+      "title": "White Cumulus Clouds against Blue Sky (4)",
+      "author": "Lance Vanlewen",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:White_Cumulus_Clouds_against_Blue_Sky_(4).jpg",
+      "changes": "scaled and cropped to 1920 x 1080",
+      "credit": "Photo: Lance Vanlewen, CC BY-SA 4.0"
+    },
+    {
+      "file": "stormy-sky.jpg",
+      "name": "stormy-sky",
+      "keywords": ["storm", "stormy", "dark", "grey", "gray", "rain", "rainy", "clouds", "thunder"],
+      "title": "Storm clouds coming in over Gåseberg 1",
+      "author": "W.carter",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Storm_clouds_coming_in_over_G%C3%A5seberg_1.jpg",
+      "changes": "scaled and cropped to 1920 x 1080",
+      "credit": "Photo: W.carter, CC0"
+    },
+    {
+      "file": "night-sky.jpg",
+      "name": "night-sky",
+      "keywords": ["night", "stars", "star", "starry", "dark", "space"],
+      "title": "Night sky (140224109)",
+      "author": "J Doll",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Night_sky_(140224109).jpg",
+      "changes": "scaled and cropped to 1920 x 1080",
+      "credit": "Photo: J Doll, CC BY 3.0"
+    }
+  ]
+}

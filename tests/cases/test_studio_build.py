@@ -1,0 +1,340 @@
+"""`mvs build --project`: a Media Vibe Studio project turned into the run folder d2v reads, and into a video with no
+worker. The projects are made with the studio's own `project_store`, so the file's shape is the one the studio writes."""
+
+import json
+import logging
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from support import harness
+from support import kokoro_voice
+
+import cli
+import config
+from cli import build_command
+from models import output_contract
+from models.run_errors import BadTarget
+from services import avatar_look_service
+from services import chain_dispatch_service
+from services import presenter_place_service
+from services import run_input_service
+from services import studio_project_service
+
+STUDIO_SERVER_DIR = Path(__file__).resolve().parents[2] / "studio" / "server"
+sys.path.insert(0, str(STUDIO_SERVER_DIR))
+import project_store  # noqa: E402  the studio's own project file writer
+
+PIE_DATA = {"donut": True, "centre": {"value": "48,000", "caption": "visits a month"},
+            "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
+                       {"id": "direct", "label": "Direct", "value": 27}]}
+
+
+def _make_project(kind: str,
+                  avatar: dict) -> tuple[dict, Path]:
+    """A project the studio made: its opening title card and one pie scene, both with words; gives it and its file."""
+
+    projects_dir = Path(tempfile.mkdtemp())
+    project = project_store.create_project(projects_dir, "Traffic report", kind, "admin")
+    project["scenes"][0]["beats"] = [{"words": "Welcome to the traffic report.", "mood": "warm",
+                                      "events": [{"action": "show", "targets": []}]}]
+    project["scenes"].append({"id": "scene-2", "title": "Traffic sources", "template": "pie", "data": PIE_DATA,
+                              "beats": [{"words": "Search brings more than half of the visits.", "mood": "happy",
+                                         "events": [{"action": "highlight", "targets": ["search"]}]}],
+                              "avatar": avatar})
+    project_store.save_project(projects_dir, project["folder"], project, "admin")
+
+    return project, projects_dir / project["folder"] / project_store.PROJECT_FILE
+
+
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_folder(project: dict) -> tuple[Path, list[str]]:
+    output_file = Path(tempfile.mkdtemp()) / "video.mp4"
+    slug_list = studio_project_service.write_run_folder(project, output_file, "studio-build")
+
+    return output_file.with_suffix(""), slug_list
+
+
+def test_the_project_is_written_as_the_files_every_run_reads():
+    project, _ = _make_project("short", {"shape": "circle", "corner": "top-right", "size": "small"})
+    root, slug_list = _write_folder(project)
+    harness.check("the scenes' ids are s01-, s02- and the title's words",
+                  slug_list == ["s01-traffic-report", "s02-traffic-sources"], str(slug_list))
+    script = _read_json(root / output_contract.SCRIPT_FILE)
+    harness.check("the script holds the owner's words and moods, one beat each",
+                  [(beat["text"], beat["mood"]) for beat in script["scenes"][1]["beats"]]
+                  == [("Search brings more than half of the visits.", "happy")], str(script["scenes"][1]))
+    harness.check("the cue names the owner's action", script["scenes"][1]["beats"][0]["cue"] == "highlight search")
+    direction = _read_json(root / output_contract.DIRECTION_FILE)
+    harness.check("the direction has the owner's tool and a small shot per beat",
+                  [(scene["template"], [shot["layout"] for shot in scene["shots"]]) for scene in direction["scenes"]]
+                  == [("chapter", ["small"]), ("pie", ["small"])], str(direction["scenes"]))
+    harness.check("the project's look and no music", direction["style"] == "dark" and direction["music"] == "")
+    spec = _read_json(root / output_contract.ITEMS_DIR_NAME / "s02-traffic-sources.json")
+    harness.check("the scene's spec has its header, its data and its events on beat 1",
+                  spec["header"] == "Traffic sources" and spec["web_data"] == PIE_DATA
+                  and spec["beats"][0]["events"][0]["action"] == "highlight", str(spec)[:300])
+    run_input = run_input_service.read_run_input(root)
+    harness.check("the run is a tall voiced video whose presenter is a still", run_input["videoFormat"] == "shorts"
+                  and run_input["outputKind"] == "video" and run_input["presenterStage"] == "draft"
+                  and run_input["isWorkerFree"] is True and run_input["profile"] == "studio-build")
+    outline = _read_json(root / output_contract.LOOP_ITEMS_FILE)
+    harness.check("the outline names the scenes in order with their tools",
+                  [(item["slug"], item["kind"]) for item in outline["items"]]
+                  == [("s01-traffic-report", "chapter"), ("s02-traffic-sources", "pie")], str(outline["items"]))
+
+
+def test_a_long_project_is_wide_and_each_scenes_avatar_is_kept():
+    project, _ = _make_project("long", {"shape": "circle", "corner": "bottom-left", "size": "small", "face": "man"})
+    root, slug_list = _write_folder(project)
+    run_input = run_input_service.read_run_input(root)
+    harness.check("wide", run_input["videoFormat"] == "landscape")
+    looks = run_input["studioAvatars"]
+    harness.check("the opening scene keeps the kind's own look, large",
+                  looks[slug_list[0]]["shape"] == "circle" and looks[slug_list[0]]["size"] == "large"
+                  and looks[slug_list[0]]["corner"] == "bottom-right", str(looks[slug_list[0]]))
+    harness.check("the second scene's circle, corner and face are the owner's",
+                  (looks[slug_list[1]]["shape"], looks[slug_list[1]]["corner"], looks[slug_list[1]]["face"],
+                   looks[slug_list[1]]["isDefault"]) == ("circle", "bottom-left", "man", False), str(looks[slug_list[1]]))
+
+
+def test_a_scene_whose_avatar_is_a_box_is_refused_by_name_defect():
+    # Defect: a scene of a Long video showed the talking face in a square frame, because its avatar said "box" and the
+    # build drew it so. Fix: the face is always in a circle, so a scene whose avatar says "box" is refused by name.
+    project, _ = _make_project("long", {"shape": "box", "corner": "bottom-left", "size": "small", "face": "man"})
+    try:
+        _write_folder(project)
+    except BadTarget as refusal:
+        harness.check("the refusal names the box and the shapes there are",
+                      "'box'" in str(refusal) and "none, circle" in str(refusal), str(refusal))
+        return
+    harness.check("a box avatar is refused", False, "the run folder was written with a box avatar")
+
+
+def test_a_scene_with_no_avatar_is_written_with_none():
+    project, _ = _make_project("short", {"shape": "none"})
+    root, slug_list = _write_folder(project)
+    harness.check("none", run_input_service.read_run_input(root)["studioAvatars"][slug_list[1]] == {"shape": "none"})
+
+
+def test_the_default_look_is_the_presenters_own_place():
+    video = config.settings.video
+    harness.check("tall: a small circle at the top right is where d2v's presenter stands",
+                  avatar_look_service.find_avatar_place(is_tall=True, corner="top-right", size="small")
+                  == presenter_place_service.find_presenter_place(video=video, is_tall=True)
+                  and avatar_look_service.is_default_look(True, "top-right", "small"))
+    harness.check("wide: a small circle at the bottom right is where it stands",
+                  avatar_look_service.find_avatar_place(is_tall=False, corner="bottom-right", size="small")
+                  == presenter_place_service.find_presenter_place(video=video, is_tall=False)
+                  and avatar_look_service.is_default_look(False, "bottom-right", "small"))
+    harness.check("another corner or a large circle is not the default",
+                  not avatar_look_service.is_default_look(True, "top-left", "small")
+                  and not avatar_look_service.is_default_look(True, "top-right", "large"))
+    for corner in avatar_look_service.CORNERS:
+        for size in avatar_look_service.SIZES:
+            for is_tall in (True, False):
+                left, top, side = avatar_look_service.find_avatar_place(is_tall=is_tall, corner=corner, size=size)
+                width, height = (1080, 1920) if is_tall else (1920, 1080)
+                harness.check(f"{'tall' if is_tall else 'wide'} {corner} {size} lies on the screen",
+                              left >= 0 and top >= 0 and left + side <= width and top + side <= height,
+                              f"{(left, top, side)}")
+
+
+def test_what_no_video_can_be_made_from_is_refused_by_name():
+    project, _ = _make_project("short", {"shape": "none"})
+    project["scenes"][1]["beats"][0]["words"] = "  "
+    for name, change, expected in (
+            ("a beat with no words", lambda: None, "scene 2 (Traffic sources), beat 1 has no words"),
+            ("a tool d2v does not have", lambda: project["scenes"][1].update(template="nope", beats=[
+                {"words": "Hi.", "mood": "calm", "events": []}]), "uses the tool 'nope'"),
+            ("a scene with no beat", lambda: project["scenes"][1].update(template="pie", beats=[]),
+             "scene 2 (Traffic sources) has no beat")):
+        change()
+        try:
+            _write_folder(project)
+            message = ""
+        except BadTarget as refused:
+            message = str(refused)
+        harness.check(f"{name} is refused", expected in message, message)
+
+
+def test_a_project_with_no_scene_or_a_wrong_kind_is_refused():
+    project, project_file = _make_project("short", {"shape": "none"})
+    for name, change, expected in (("no scene", {"scenes": []}, "holds no scene"),
+                                   ("a wrong kind", {"kind": "medium"}, "not one of")):
+        broken = {**project, **change}
+        broken_file = project_file.with_name(f"{name.replace(' ', '-')}.json")
+        broken_file.write_text(json.dumps(broken), encoding="utf-8")
+        try:
+            studio_project_service.read_project(broken_file)
+            message = ""
+        except BadTarget as refused:
+            message = str(refused)
+        harness.check(f"{name} is refused", expected in message, message)
+
+
+def test_a_short_whose_tool_does_not_fit_the_tall_frame_is_listed():
+    project, _ = _make_project("short", {"shape": "none"})
+    render = config.settings.render
+    all_tall = render.tall_templates
+    render.tall_templates = [name for name in all_tall if name != "pie"]     # as if the pie did not fit the tall frame
+    try:
+        harness.check("the scene is named with its tool",
+                      any("pie" in line and "scene 2" in line
+                          for line in studio_project_service.list_tall_template_refusals(project)))
+    finally:
+        render.tall_templates = all_tall
+    harness.check("a template that fits is not listed", studio_project_service.list_tall_template_refusals(project) == [])
+    project["kind"] = "long"
+    harness.check("a Long has none", studio_project_service.list_tall_template_refusals(project) == [])
+
+
+def test_a_scene_with_the_name_the_studio_gave_it_has_no_headline_defect():
+    # Defect: every new scene of a studio project was called "New scene" and the video printed it as the scene's headline.
+    # Fix: a scene marked titleIsDefault has an empty header in its spec; a scene whose title the owner changed, or one saved
+    # before the mark existed, keeps its title as its header.
+    project, _ = _make_project("short", {"shape": "none"})
+    project["scenes"][1]["title"] = "Pie"
+    project["scenes"][1]["titleIsDefault"] = True
+    root, slug_list = _write_folder(project)
+    untouched = _read_json(root / output_contract.ITEMS_DIR_NAME / f"{slug_list[1]}.json")
+    first = _read_json(root / output_contract.ITEMS_DIR_NAME / f"{slug_list[0]}.json")
+    harness.check("the untouched name is not the header", untouched["header"] == "", untouched["header"])
+    harness.check("a scene with no mark keeps its title as the header", first["header"] == "Traffic report", first["header"])
+    harness.check("a scene's headline rule is one function",
+                  studio_project_service.find_scene_header({"title": "A", "titleIsDefault": True}) == ""
+                  and studio_project_service.find_scene_header({"title": "A", "titleIsDefault": False}) == "A")
+
+
+def test_the_tools_a_kind_can_use_are_every_tool_in_a_long_and_the_tall_ones_in_a_short():
+    long_list = studio_project_service.list_tools_for_kind("long")
+    short_list = studio_project_service.list_tools_for_kind("short")
+    harness.check("a Short offers tools, and the card of words is one of them", "text_card" in short_list)
+    harness.check("every tool of a Short is a tool of a Long", set(short_list) <= set(long_list))
+    config.settings.render.tall_templates, tall_templates = ["pie"], config.settings.render.tall_templates
+    try:
+        harness.check("a tool that does not fit the tall frame is left out of a Short, and kept in a Long",
+                      studio_project_service.list_tools_for_kind("short") == ["pie"]
+                      and studio_project_service.list_tools_for_kind("long") == long_list)
+    finally:
+        config.settings.render.tall_templates = tall_templates
+
+
+def _build(project_file: Path,
+           output_file: Path) -> tuple[int, list[str], list[str]]:
+    """The command line run as the editor runs it; gives the exit code, the lines printed and every model call."""
+
+    args = cli.build_parser().parse_args(["build", "--project", str(project_file), "--output", str(output_file)])
+    lines: list[str] = []
+
+    class _Catcher(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            lines.append(record.getMessage())
+
+    args.logger = logging.getLogger("build-test")
+    args.logger.setLevel(logging.INFO)
+    args.logger.propagate = False
+    catcher = _Catcher()
+    args.logger.addHandler(catcher)
+    model_calls: list[str] = []
+    real_invoke = chain_dispatch_service.invoke_chain
+    chain_dispatch_service.invoke_chain = lambda *call_args, **call_kwargs: model_calls.append(str(call_args[1]))
+    try:
+        with kokoro_voice.speak_english_with_kokoro():
+            exit_code = build_command.cmd_build(args)
+    finally:
+        chain_dispatch_service.invoke_chain = real_invoke
+        args.logger.removeHandler(catcher)
+
+    return exit_code, lines, model_calls
+
+
+def _probe_size(video: Path) -> tuple[int, int]:
+    shown = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height", "-of", "csv=p=0", str(video)], capture_output=True, text=True)
+    width, height = shown.stdout.strip().strip(",").split(",")
+
+    return int(width), int(height)
+
+
+def test_a_short_is_built_into_a_tall_video_with_voice_and_no_model_call():
+    _, project_file = _make_project("short", {"shape": "circle", "corner": "top-left", "size": "small"})
+    output_file = Path(tempfile.mkdtemp()) / "short.mp4"
+    exit_code, lines, model_calls = _build(project_file, output_file)
+    harness.check("exit 0", exit_code == 0, "\n".join(lines))
+    harness.check("the video is 1080 x 1920", output_file.is_file() and _probe_size(output_file) == (1080, 1920))
+    harness.check("each scene is named as it is drawn",
+                  "  scene 1 of 2: s01-traffic-report" in lines and "  scene 2 of 2: s02-traffic-sources" in lines,
+                  "\n".join(lines))
+    harness.check("no model is called", model_calls == [], str(model_calls))
+    harness.check("no final critic judged it", not (output_file.with_suffix("") / output_contract.FINAL_REVIEW_FILE).exists())
+    exit_again, again_lines, _ = _build(project_file, output_file)
+    harness.check("a finished video is never written over: exit 2", exit_again == 2 and any(
+        "finished video" in line for line in again_lines), "\n".join(again_lines))
+
+
+def test_a_long_is_built_into_a_wide_video_with_a_circle_avatar():
+    _, project_file = _make_project("long", {"shape": "circle", "corner": "bottom-left", "size": "small"})
+    output_file = Path(tempfile.mkdtemp()) / "long.mp4"
+    exit_code, lines, model_calls = _build(project_file, output_file)
+    harness.check("exit 0", exit_code == 0, "\n".join(lines))
+    harness.check("the video is 1920 x 1080", output_file.is_file() and _probe_size(output_file) == (1920, 1080))
+    harness.check("no model is called", model_calls == [], str(model_calls))
+
+
+CARD_TOP_BELOW_FACE_PX = 36 + 24 + 6 + 64     # the face's margin, the card's inset, its border and its inner padding
+
+
+def _overlaps(box: list[float],
+              place: list[int]) -> bool:
+    """Whether a text box [left, top, right, bottom] and the avatar's square (left, top, side) share any pixels."""
+
+    left, top, side = place
+
+    return box[0] < left + side and box[2] > left and box[1] < top + side and box[3] > top
+
+
+def test_a_large_opening_face_keeps_clear_of_the_title_and_the_card_defect():
+    # Defect: a Short's large opening face covered the title, and the card left small beside it let its label out over its
+    # border. Fix: the face starts under the title, and the chapter card shrinks its words to fit inside its padding.
+    project, project_file = _make_project("short", {"shape": "none"})
+    project["name"] = project["scenes"][0]["title"] = "Adding two matrices"
+    project["scenes"][0]["data"] = {"label": "Linear algebra", "title": "Adding two matrices",
+                                    "subtitle": "one rule, entry by entry"}
+    project_file.write_text(json.dumps(project), encoding="utf-8")
+    output_file = Path(tempfile.mkdtemp()) / "opening.mp4"
+    exit_code, lines, _ = _build(project_file, output_file)
+    harness.check("exit 0", exit_code == 0, "\n".join(lines))
+    root = output_file.with_suffix("")
+    slug = "s01-adding-two-matrices"
+    look = run_input_service.read_run_input(root)["studioAvatars"][slug]
+    harness.check("the opening look is large and round, at the top right", (look["shape"], look["size"], look["corner"])
+                  == ("circle", "large", "top-right"), str(look))
+    report = _read_json(root / output_contract.SCENES_DIR_NAME / slug / "layout-report.json")
+    text_list = [text for snapshot in report["snapshots"] for text in snapshot["texts"]]
+    header_list = [text for text in text_list if text["id"] == "header"]
+    harness.check("the scene's title was measured", bool(header_list), str({text["id"] for text in text_list}))
+    for text in header_list:       # the card's own texts are measured before the page fits the card beside the face
+        harness.check("the face does not cover the title", not _overlaps(text["box"], look["place"]),
+                      f"{text['box']} under the face {look['place']}")
+    # the card starts below the face and its margin; its label sits inside it, under its border and its padding
+    card_inner_top = look["place"][1] + look["place"][2] + CARD_TOP_BELOW_FACE_PX
+    label = next(text for text in text_list if text["id"] == "label")
+    harness.check("the card's label is inside the card, under its border", label["box"][1] >= card_inner_top - 1,
+                  f"label top {label['box'][1]}, the card's inside starts at {card_inner_top}")
+    title = next(text for text in text_list if text["id"] == "title")
+    harness.check("the card's title is inside the card, under its label", title["box"][1] >= label["box"][3],
+                  f"{title['box']} under {label['box']}")
+    # Defect: the card's words waited for the voice after the 2 s opening silence, so its empty border stood alone on
+    # screen. Fix: a card shown on the first beat comes in from the first frame; at 1.5 s its title is drawn.
+    left, top, right, bottom = (round(value) for value in title["box"])
+    drawn = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.5", "-i", str(output_file), "-frames:v", "1", "-vf",
+                            f"crop={right - left}:{bottom - top}:{left}:{top},format=gray", "-f", "rawvideo", "-"],
+                           capture_output=True)
+    brightest = max(drawn.stdout, default=0)
+    harness.check("the card's title is drawn before the first word is spoken", brightest > 180,
+                  f"the brightest pixel in the title's box at 1.5 s is {brightest}")

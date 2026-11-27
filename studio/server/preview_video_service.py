@@ -1,0 +1,360 @@
+"""Way B, the fast preview: the whole project as one small MP4 in a few minutes, with the fastest voice (Kokoro; the
+language's own d2v voice for German and Turkish, which Kokoro lacks), the tools' pages rendered at a quarter of the
+pixels and half the frames, no avatar and no model. A sentence already spoken and a scene already drawn come from the
+cache, so a small change redoes only what it touched."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import scipy.signal
+import soundfile
+
+import beat_timing_service
+import repo_paths
+import scene_preview_service
+from studio_errors import StudioRequestError
+
+PREVIEW_DIR_NAME = "preview"                              # under the project's folder: the cache and the finished video
+VIDEO_FILE_NAME = "preview.mp4"
+VOICE_CACHE_NAME = "voice"                                # one WAV per distinct sentence, voice and speed
+CLIP_CACHE_NAME = "clips"                                 # one silent clip per distinct scene at its spoken timing
+CLIP_SCRIPT = repo_paths.REPO_ROOT / "studio" / "server" / "preview_clip.mjs"
+CLIP_SCRIPT_VERSION = "1"                                 # changed with the script, so the cached clips are drawn again
+CLIP_SCALE = 0.5                                          # half the width and height: a quarter of the pixels
+CLIP_FPS = 15                                             # half the full render's frame rate
+PARALLEL_CLIPS = 2                                        # scenes drawn at the same time: each is a Chromium
+CLIP_TIMEOUT_SECONDS = 3600                               # a scene's render that takes longer is stuck: a 3D scene of 400 frames
+#                                                           takes 260 s alone and over 600 s on a machine short of memory
+TIMELINE_FPS = 30                                         # the rate d2v compiles its timeline at; the clip seeks by time
+KOKORO_ENGINE = "kokoro"
+KOKORO_LANGUAGE = "en"
+SILENCE_LEVEL = 0.01                                      # samples quieter than this at a sentence's ends are trimmed
+EDGE_PAD_SECONDS = 0.04
+OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
+
+JOB_LOCK = threading.Lock()                               # guards JOB_DICT
+JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest preview job's state
+THREAD_DICT: dict[str, threading.Thread] = {}             # project folder -> the thread of its newest job
+RUN_LOCK = threading.Lock()                              # one preview at a time: Kokoro and two Chromiums share the Mac
+
+
+def _hash_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:24]
+
+
+def _trim_edges(samples: np.ndarray,
+                sample_rate: int) -> np.ndarray:
+    loud = np.flatnonzero(np.abs(samples) > SILENCE_LEVEL)
+    if loud.size == 0:
+        return samples
+    pad = int(EDGE_PAD_SECONDS * sample_rate)
+
+    return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
+
+
+def _resample(samples: np.ndarray,
+              from_rate: int,
+              to_rate: int) -> np.ndarray:
+    if from_rate == to_rate or not len(samples):
+        return samples
+    common = math.gcd(from_rate, to_rate)
+
+    return scipy.signal.resample_poly(samples, to_rate // common, from_rate // common).astype(np.float32)
+
+
+class Speaker:
+    """Speaks one sentence with d2v's own voice code, cached on disk under the sentence and the voice."""
+
+    def __init__(self, cache_dir: Path, language: str) -> None:
+        sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+        import config                                         # d2v's settings, read once
+        from services import tts_service                      # imported when the first preview starts, not at server start
+
+        self.config = config
+        self.tts_service = tts_service
+        self.language = language
+        self.cache_dir = cache_dir
+        cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def speak(self, text: str,
+              mood: str) -> tuple[np.ndarray, int]:
+        """Give me the samples and the rate of the sentence: Kokoro for English; the language's own voice else."""
+
+        narration = self.config.settings.narration
+        if self.language != KOKORO_LANGUAGE:
+            path = self.tts_service.speak_beat(text=text, language=self.language, mood=mood)
+            samples, rate = soundfile.read(path, dtype="float32")
+
+            return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
+        voice = narration.voices.get(self.language, "af_heart")
+        speed = narration.language_speeds.get(self.language, narration.speed)
+        target = self.cache_dir / f"{_hash_text(f'{KOKORO_ENGINE}|{voice}|{speed}|{self.language}|{text}')}.wav"
+        if not target.is_file():
+            samples, rate = self.tts_service.ENGINES[KOKORO_ENGINE](text=text, voice=voice, speed=speed,
+                                                                    language=self.language, mood=mood)
+            partial = target.with_suffix(".partial.wav")
+            soundfile.write(partial, _trim_edges(samples, rate), rate, subtype="PCM_16")
+            partial.replace(target)
+        samples, rate = soundfile.read(target, dtype="float32")
+
+        return samples, int(rate)
+
+    def read_gaps(self) -> tuple[float, float, float]:
+        """The pause between beats, after a question, and at a scene's end, as d2v's own narration keeps them."""
+
+        narration = self.config.settings.narration
+
+        return narration.beat_gap_s, narration.question_gap_s, narration.tail_s
+
+
+def speak_scene(scene: dict,
+                speak,
+                gap_seconds: tuple[float, float, float]) -> tuple[np.ndarray, dict]:
+    """Give me a scene's whole voice track and its timing: every beat's start and end second, measured from the
+    sound. `speak(text, mood)` gives the samples and rate of one sentence; a beat with no words is silent for the time
+    the live view gives it. The track is at OUTPUT_SAMPLE_RATE."""
+
+    beat_gap, question_gap, tail = gap_seconds
+    piece_list: list[np.ndarray] = []
+    beat_list = []
+    cursor = 0.0
+    pause = 0.0
+    for index, beat in enumerate(scene["beats"], start=1):
+        words = (beat.get("words") or "").strip()
+        if pause:
+            piece_list.append(np.zeros(int(round(pause * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
+            cursor += pause
+        if words:
+            samples, rate = speak(words, beat.get("mood") or "calm")
+            samples = _resample(samples=samples, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE)
+        else:
+            samples = np.zeros(int(round(beat_timing_service.EMPTY_BEAT_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
+        seconds = len(samples) / OUTPUT_SAMPLE_RATE
+        beat_list.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+                          "words": len(words.split())})
+        piece_list.append(samples)
+        cursor += seconds
+        pause = question_gap if words.endswith("?") else beat_gap
+    piece_list.append(np.zeros(int(round(tail * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
+    track = np.concatenate(piece_list)
+
+    return track, {"slug": scene["id"], "duration": round(len(track) / OUTPUT_SAMPLE_RATE, 3), "beats": beat_list}
+
+
+def _render_clip(timeline: dict,
+                 style: dict,
+                 clip_path: Path,
+                 work_dir: Path) -> None:
+    """Draw one scene to a silent clip with the preview runner; raise with the end of its output when it fails."""
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    timeline_path = work_dir / "timeline.json"
+    style_path = work_dir / "style.json"
+    timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+    style_path.write_text(json.dumps(style), encoding="utf-8")
+    partial = clip_path.with_suffix(".partial.mp4")
+    completed = subprocess.run(["node", str(CLIP_SCRIPT), "--timeline", str(timeline_path), "--style-file",
+                                str(style_path), "--output", str(partial), "--templates-dir",
+                                str(repo_paths.TEMPLATES_DIR), "--scale", str(CLIP_SCALE), "--fps",
+                                str(CLIP_FPS)], capture_output=True, text=True, timeout=CLIP_TIMEOUT_SECONDS,
+                               cwd=repo_paths.REPO_ROOT)
+    if completed.returncode != 0 or not partial.is_file():
+        tail = "\n".join((completed.stdout + completed.stderr).strip().splitlines()[-6:])
+        raise StudioRequestError(f"The scene could not be drawn into a clip. Try again; if it fails again, change the scene. The last lines of the drawing program: {tail}")
+    partial.replace(clip_path)
+
+
+def find_template_fingerprint(template: str) -> str:
+    """Give me a short fingerprint of a tool's page and of the kit every page draws with, so a fix made to either draws
+    a cached scene again instead of showing the old picture."""
+
+    page_dir = repo_paths.TEMPLATES_DIR
+    digest = hashlib.sha256()
+    for part in [page_dir / f"{template}.html", *sorted((page_dir.parent / "kit").glob("*"))]:
+        if part.is_file():
+            digest.update(part.read_bytes())
+
+    return digest.hexdigest()[:16]
+
+
+def _join(clip_list: list[Path],
+          track: np.ndarray,
+          video_path: Path,
+          work_dir: Path) -> None:
+    """Join the clips end to end and put the voice under them, without drawing anything again."""
+
+    work_dir.mkdir(parents=True, exist_ok=True)               # no scene was drawn when every clip came from the cache
+    list_file = work_dir / "clips.txt"
+    list_file.write_text("".join(f"file '{clip.resolve()}'\n" for clip in clip_list), encoding="utf-8")
+    voice_path = work_dir / "voice.wav"
+    soundfile.write(voice_path, track, OUTPUT_SAMPLE_RATE, subtype="PCM_16")
+    partial = video_path.with_suffix(".partial.mp4")
+    completed = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(list_file),
+                                "-i", str(voice_path), "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-movflags",
+                                "+faststart", str(partial)], capture_output=True, text=True)
+    if completed.returncode != 0:
+        raise StudioRequestError(f"The scenes' clips could not be joined into one video. Try again. The video program said: {completed.stderr.strip()[-300:]}")
+    partial.replace(video_path)
+
+
+def make_preview(project: dict,
+                 projects_dir: Path,
+                 report) -> dict:
+    """Make the project's fast preview and give back how it went: the video's path, its length, the seconds the work
+    took. `report(phase, done, total, message)` tells the page how far it is. A scene d2v's checks refuse stops the
+    preview with the reason, never a guess."""
+
+    started = time.monotonic()
+    preview_dir = projects_dir / project["folder"] / PREVIEW_DIR_NAME
+    work_dir = preview_dir / "work"
+    clip_cache = preview_dir / "cache" / CLIP_CACHE_NAME
+    clip_cache.mkdir(parents=True, exist_ok=True)
+    scene_list = project["scenes"]
+    resolution = tuple(project["resolution"])
+    language = project.get("language") or "en"
+    total = len(scene_list)
+
+    # 1. The voice of every scene, and with it every beat's real start and end.
+    report("voice", 0, total, "Speaking the scenes")
+    speaker = Speaker(cache_dir=preview_dir / "cache" / VOICE_CACHE_NAME, language=language)
+    track_list, timeline_list = [], []
+    for number, scene in enumerate(scene_list, start=1):
+        track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps())
+        style_name = scene.get("style") or project.get("style") or "dark"
+        timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
+                                                                              resolution=resolution,
+                                                                              style_name=style_name, fps=TIMELINE_FPS)
+        if timeline is None:
+            reason = "; ".join(finding.get("detail", "") for finding in finding_list)
+            raise StudioRequestError(f"Scene {number} \"{scene['title']}\" cannot be drawn yet: {reason}. Change the scene and try again.")
+        track_list.append(track)
+        timeline_list.append((timeline, scene_preview_service.find_style(style_name=style_name,
+                                                                         colours=project.get("styleColours") or {}),
+                              find_template_fingerprint(template=scene["template"])))
+        report("voice", number, total, f"Spoke scene {number} of {total}")
+
+    # 2. Each scene drawn to a clip, two at a time; a scene unchanged since the last preview comes from the cache.
+    done_count = 0
+    count_lock = threading.Lock()
+    clip_path_list: list[Path] = []
+    job_list = []
+    for number, (timeline, style, fingerprint) in enumerate(timeline_list, start=1):
+        key = _hash_text(json.dumps([timeline, style, CLIP_SCALE, CLIP_FPS, CLIP_SCRIPT_VERSION, fingerprint],
+                                    sort_keys=True))
+        clip_path_list.append(clip_cache / f"{key}.mp4")
+        job_list.append((number, timeline, style, clip_path_list[-1]))
+    report("draw", 0, total, "Drawing the scenes")
+
+    def draw(job: tuple) -> None:
+        nonlocal done_count
+        number, timeline, style, clip_path = job
+        if not clip_path.is_file():
+            _render_clip(timeline=timeline, style=style, clip_path=clip_path, work_dir=work_dir / f"scene-{number}")
+        with count_lock:
+            done_count += 1
+            report("draw", done_count, total, f"Drew scene {done_count} of {total}")
+
+    with ThreadPoolExecutor(max_workers=PARALLEL_CLIPS) as pool:
+        for outcome in pool.map(draw, job_list):
+            pass
+
+    # 3. The clips and the voice joined into the one video.
+    report("join", 0, 1, "Joining the video")
+    video_path = preview_dir / VIDEO_FILE_NAME
+    _join(clip_list=clip_path_list, track=np.concatenate(track_list), video_path=video_path, work_dir=work_dir)
+    shutil.rmtree(work_dir, ignore_errors=True)
+    video_seconds = round(sum(len(track) for track in track_list) / OUTPUT_SAMPLE_RATE, 2)
+    work_seconds = round(time.monotonic() - started, 2)
+
+    return {"videoSeconds": video_seconds, "workSeconds": work_seconds,
+            "workPerVideoSecond": round(work_seconds / video_seconds, 3) if video_seconds else 0.0}
+
+
+def _run_job(job: dict,
+             project: dict,
+             projects_dir: Path) -> None:
+
+    def report(phase: str,
+               done: int,
+               total: int,
+               message: str) -> None:
+        with JOB_LOCK:
+            job.update({"phase": phase, "done": done, "total": total, "message": message})
+
+    try:
+        with RUN_LOCK:
+            outcome = make_preview(project=project, projects_dir=projects_dir, report=report)
+        with JOB_LOCK:
+            job.update({"status": "done", "phase": "done", "message": "The preview is ready", **outcome})
+    except Exception as error:      # any failure is the owner's to read, never a silent hang of the page's progress
+        with JOB_LOCK:
+            job.update({"status": "failed", "message": str(error) or error.__class__.__name__})
+
+
+def start_preview(project: dict,
+                  projects_dir: Path,
+                  scene_id: str = "") -> dict:
+    """Start the project's fast preview in the background and give back its job; with a `scene_id`, the preview is that
+    scene alone. A preview of this project that is still running is handed back as it is, never started twice."""
+
+    if scene_id:
+        chosen_list = [scene for scene in project["scenes"] if scene["id"] == scene_id]
+        if not chosen_list:
+            raise StudioRequestError(f"The project has no scene {scene_id!r}, so there is no scene to preview.")
+        project = {**project, "scenes": chosen_list}
+    with JOB_LOCK:
+        running = JOB_DICT.get(project["folder"])
+        if running and running["status"] == "running":
+            return dict(running)
+        job = {"status": "running", "phase": "voice", "done": 0, "total": len(project["scenes"]),
+               "message": "Starting", "sceneCount": len(project["scenes"]), "sceneId": scene_id}
+        JOB_DICT[project["folder"]] = job
+    thread = threading.Thread(target=_run_job, args=(job, project, projects_dir), daemon=True)
+    THREAD_DICT[project["folder"]] = thread
+    thread.start()
+
+    return dict(job)
+
+
+def wait_for_job(project_folder: str) -> None:
+    """Return when the project's newest preview job has ended; for the tests and for a caller that has nothing else to
+    do (the page polls instead)."""
+
+    thread = THREAD_DICT.get(project_folder)
+    if thread is not None:
+        thread.join()
+
+
+def read_job(project_folder: str,
+             projects_dir: Path) -> dict:
+    """Give me the project's newest preview job; with none since the server started, the video made earlier if one is
+    on disk, else an idle job."""
+
+    with JOB_LOCK:
+        job = JOB_DICT.get(project_folder)
+        if job:
+            return dict(job)
+    if (projects_dir / project_folder / PREVIEW_DIR_NAME / VIDEO_FILE_NAME).is_file():
+        return {"status": "done", "phase": "done", "done": 1, "total": 1, "message": "The last preview"}
+
+    return {"status": "idle", "phase": "", "done": 0, "total": 0, "message": ""}
+
+
+def find_video(project_folder: str,
+               projects_dir: Path) -> Path | None:
+    """Give me the project's finished preview video, or None when none was made."""
+
+    path = projects_dir / project_folder / PREVIEW_DIR_NAME / VIDEO_FILE_NAME
+
+    return path if path.is_file() else None

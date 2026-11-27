@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>geometry</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* the angle sign and the other maths signs Inter lacks: a cut-down font whose signs stand as large as the letters */
+  @font-face { font-family: "Geometry signs"; font-weight: 100 900; src: url("../../assets/fonts/geometry-signs/DejaVuSansBold-geometry.ttf"); }
+  .gm-tag, .gm-note { position: absolute; line-height: 1.2; font-family: "Inter", "Geometry signs", sans-serif; }
+  .gm-tag { white-space: nowrap; }
+  /* a tag is a short text on the figure: a card of the page's colour keeps it readable over a grid line */
+  .gm-tag { font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 8px;
+            background: color-mix(in srgb, var(--background) 78%, transparent); }
+  .gm-note { text-align: center; font-weight: 600; color: var(--text); line-height: 1.25; white-space: normal; }
+  .gm-note .gm-strong { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Geometry construction: a teacher builds a figure with a ruler and a compass, one event per sentence of the voice.
+  // data: {points: [{id, label?, name?: false, label_dir?: degrees,
+  //                  at: [x, y]                          a free point (it can `move`)
+  //                  | polar: [centre id, radius, degrees]   a point on a circle round another point (it can `orbit`)
+  //                  | midpoint: [point id, point id]    the middle of two points
+  //                  | foot: {from, onto: [id, id]}      where the perpendicular from a point meets a line}],
+  //        parts: [{id, kind, text?, style?, dash?, width?, ...}]   kinds: segment, ray, line, circle, arc, angle, polygon,
+  //                  square, perpendicular, bisector, perp_bisector, equal, parallel (fields in geometry.contract.json)
+  //        view?: [x from, x to, y from, y to]   (left out: fitted to what is on screen, growing with the figure),
+  //        camera?: "grow" | "fixed", grid?: true | false, grid_step?: 1, unit?: "cm", decimals?, angle_decimals?,
+  //        text_size?: "small" | "normal" | "large", look?: {line_width, point_size, shade_strength, show_point_names,
+  //        show_labels, show_measures, line_colour, arc_colour, angle_colour, guide_colour, point_colour, highlight_colour,
+  //        grid_colour, note_colour}}
+  // events: place, draw, label, measure, highlight, unhighlight, move, orbit, shade, equation, caption, clear,
+  //         show_grid, hide_grid; `seconds` and `step` set how long an action takes and the gap between its parts
+  const WIDE_SIZES = {point: 9, ring: 18, line: 5, lineHot: 5, arc: 4, mark: 4.5, head: 9, name: 42, value: 36, angleText: 34,
+                      areaText: 46, note: 52, noteStrong: 60, tagPad: "1px 8px", angleMin: 38, angleMax: 76, angleFrac: 0.3,
+                      rightMin: 26, rightMax: 44, rightFrac: 0.2, tickHalf: 13, tickGap: 11, chevron: 10, dash: "14 10", grid: 1.5,
+                      padX: 80, padY: 60, noteRow: 104, noteGap: 28, arcGap: 9, labelGap: 12};
+  const TALL_SIZES = {point: 12, ring: 24, line: 7, lineHot: 7, arc: 5.5, mark: 6, head: 12, name: 56, value: 48, angleText: 46,
+                      areaText: 60, note: 60, noteStrong: 68, tagPad: "2px 10px", angleMin: 50, angleMax: 100, angleFrac: 0.3,
+                      rightMin: 34, rightMax: 58, rightFrac: 0.2, tickHalf: 18, tickGap: 15, chevron: 14, dash: "18 13", grid: 2,
+                      padX: 66, padY: 84, noteRow: 150, noteGap: 18, arcGap: 12, labelGap: 16};
+  const TALL_HANG_RAISE = 40;              // px the tall block's top stands above the content area's top, so it hangs under the title
+  const TALL_MAX_FIGURE_ASPECT = 1.8;     // a tall figure is at most this much taller than wide
+  const TALL_FIGURE_SIDE_MARGIN = 48;      // px between the frame's edge and the figure's box in a tall frame
+  const SAMPLES_PER_CIRCLE = 144;
+  const OBSTACLE_STEP = 8;                 // px between two obstacle samples on a line
+  const GRID_OPACITY = 0.32;
+  const HOT_WIDTH_FACTOR = 1.7;            // a highlighted line is this much thicker
+  const CAMERA_SECONDS = 0.5;              // the window widens this fast when an event brings parts
+  const MIN_WINDOW_SHARE = 0.35;           // the window is never narrower than this share of the finished figure
+  const SQUARE_STYLES = ["secondary", "success", "warning"];
+  const DEFAULT_STYLES = {segment: "primary", ray: "primary", line: "primary", circle: "primary", arc: "secondary",
+                          angle: "warning", polygon: "primary", square: "secondary", perpendicular: "success",
+                          bisector: "success", perp_bisector: "success", equal: "primary", parallel: "primary"};
+  // the look setting that gives every part of a kind its colour when the part names none
+  const KIND_COLOUR_SETTINGS = {segment: "line_colour", ray: "line_colour", line: "line_colour", circle: "line_colour",
+                                polygon: "line_colour", equal: "line_colour", parallel: "line_colour", arc: "arc_colour",
+                                angle: "angle_colour", perpendicular: "guide_colour", bisector: "guide_colour",
+                                perp_bisector: "guide_colour"};
+  const KINDS_WITH_TEXT = new Set(["segment", "ray", "line", "circle", "arc", "angle", "polygon", "square", "perpendicular",
+                                   "bisector", "perp_bisector"]);
+  const KINDS_WITH_FILL = new Set(["polygon", "square", "circle", "angle", "arc"]);
+  const KINDS_WITH_MEASURE = new Set(["segment", "angle", "arc", "polygon", "square", "perpendicular", "bisector"]);
+  const ALL_KINDS = Object.keys(DEFAULT_STYLES);
+
+  // ---- 1. Small vector helpers (world coordinates have y pointing up) ----
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const length = (a) => Math.hypot(a[0], a[1]);
+  const unit = (a) => { const l = length(a) || 1; return [a[0] / l, a[1] / l]; };
+  const leftOf = (a) => [-a[1], a[0]];
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const TAU = Math.PI * 2;
+  const radiansOf = (degrees) => degrees * Math.PI / 180;
+
+  function mixColour(from, to, share) {
+    const parse = (text) => {
+      const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
+      if (!match) { return null; }
+      const hex = match[1].length === 3 ? match[1].split("").map((digit) => digit + digit).join("") : match[1];
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+    };
+    const first = parse(from);
+    const second = parse(to);
+    if (!first || !second || share <= 0) { return from; }
+    return "#" + first.map((value, index) => Math.round(value + (second[index] - value) * share).toString(16).padStart(2, "0")).join("");
+  }
+
+  // The part of a list of runs (each a list of [x, y]) that a pen has drawn when it has gone `share` of the whole way.
+  function revealRuns(runList, share) {
+    if (share >= 1) {
+      const last = runList[runList.length - 1];
+      return {runs: runList, tip: last[last.length - 1]};
+    }
+    let total = 0;
+    for (const run of runList) {
+      for (let index = 1; index < run.length; index += 1) { total += length(sub(run[index], run[index - 1])); }
+    }
+    const target = share * total;
+    const out = [];
+    let walked = 0;
+    let tip = runList[0][0];
+    for (const run of runList) {
+      if (walked >= target) { break; }
+      const piece = [run[0]];
+      for (let index = 1; index < run.length; index += 1) {
+        const step = length(sub(run[index], run[index - 1]));
+        if (walked + step <= target) {
+          piece.push(run[index]);
+          walked += step;
+        } else {
+          piece.push(lerp(run[index - 1], run[index], (target - walked) / step));
+          walked = target;
+          break;
+        }
+      }
+      out.push(piece);
+      tip = piece[piece.length - 1];
+    }
+    return {runs: out, tip};
+  }
+  const writePath = (runList) => runList.map((run) => "M" + run.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")).join("");
+  const densify = (run, step) => {
+    const out = [];
+    for (let index = 1; index < run.length; index += 1) {
+      const count = Math.max(1, Math.ceil(length(sub(run[index], run[index - 1])) / step));
+      for (let k = 0; k < count; k += 1) { out.push(lerp(run[index - 1], run[index], k / count)); }
+    }
+    out.push(run[run.length - 1]);
+    return out;
+  };
+  // how far a box of this size reaches from its centre in a direction (so its edge, not its centre, stands at a gap)
+  const supportOf = (direction, width, height) => Math.abs(direction[0]) * width / 2 + Math.abs(direction[1]) * height / 2;
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const stage = document.getElementById("stage");
+    const area = kit.contentArea();
+    const isTall = area.isTall;
+    const look = data.look || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    // The sizes the page draws with: the frame's own table, the teacher's line width and point size as shares of it (a
+    // tall frame draws the same setting thicker by the table's own ratio), and every size of words times the text size.
+    const BASE = isTall ? TALL_SIZES : WIDE_SIZES;
+    const lineScale = (look.line_width ?? 5) / WIDE_SIZES.line;
+    const pointScale = (look.point_size ?? 9) / WIDE_SIZES.point;
+    const SIZE = {...BASE, line: BASE.line * lineScale, lineHot: BASE.lineHot * lineScale, arc: BASE.arc * lineScale,
+                  point: BASE.point * pointScale, ring: BASE.ring * pointScale, head: BASE.head * Math.max(pointScale, lineScale),
+                  name: BASE.name * textScale, value: BASE.value * textScale, angleText: BASE.angleText * textScale,
+                  areaText: BASE.areaText * textScale, note: BASE.note * textScale, noteStrong: BASE.noteStrong * textScale};
+    const frame = kit.frame();
+    const textColour = css.getPropertyValue("--text").trim();
+    const backgroundColour = css.getPropertyValue("--background").trim();
+    const strokeColour = (name) => css.getPropertyValue(`--stroke-${name}`).trim();
+    // a setting names one of the look's colours, "text", or the teacher's own #rrggbb
+    const pickColour = (value, fallback) => (value === "text" ? textColour : kit.resolveColour(value, fallback));
+    const accentColour = pickColour(look.highlight_colour, css.getPropertyValue("--accent").trim());
+    const pointColour = pickColour(look.point_colour, textColour);
+    const gridColour = pickColour(look.grid_colour, css.getPropertyValue("--group-stroke").trim());
+    const noteColour = pickColour(look.note_colour, textColour);
+    const unitName = (data.unit || "none") !== "none" ? data.unit : "";
+    const isPointNameShown = look.show_point_names !== false;
+    const isLabelShown = look.show_labels !== false;
+    const isMeasureShown = look.show_measures !== false;
+    const fillOpacity = (look.shade_strength ?? 24) / 100;
+    const fail = (why) => { throw new Error(`geometry: ${why}`); };
+
+    // ---- 2. Points and parts, read from the data ----
+    const pointSpecList = [...(data.points || [])];
+    const partSpecList = data.parts || [];
+    const addDerived = (spec) => { if (!pointSpecList.some((known) => known.id === spec.id)) { pointSpecList.push({...spec, isAuto: true}); } };
+    for (const spec of partSpecList) {
+      if (spec.kind === "perpendicular" && spec.foot) { addDerived({id: spec.foot, foot: {from: spec.from, onto: spec.onto}}); }
+      if (spec.kind === "bisector" && spec.meets) { addDerived({id: spec.meets, meet: {at: spec.at, from: spec.from, to: spec.to}}); }
+      if (spec.kind === "perp_bisector" && spec.midpoint) { addDerived({id: spec.midpoint, midpoint: [spec.from, spec.to]}); }
+    }
+
+    const svgNs = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("width", frame.width);
+    svg.setAttribute("height", frame.height);
+    Object.assign(svg.style, {position: "absolute", left: "0", top: "0"});
+    stage.appendChild(svg);
+    const makeSvg = (parent, name, attributeDict) => {
+      const element = document.createElementNS(svgNs, name);
+      for (const [key, value] of Object.entries(attributeDict || {})) { element.setAttribute(key, value); }
+      parent.appendChild(element);
+      return element;
+    };
+    const gridPath = makeSvg(svg, "path", {fill: "none", stroke: gridColour, "stroke-width": SIZE.grid, opacity: 0});
+    const fillLayer = makeSvg(svg, "g");
+    const lineLayer = makeSvg(svg, "g");
+    const pointLayer = makeSvg(svg, "g");
+
+    // a tag: a short text on the figure, placed every frame at the spot that touches the fewest lines and no other tag
+    const makeTag = (textId, fontSize) => {
+      const element = document.createElement("div");
+      element.className = "gm-tag";
+      Object.assign(element.style, {fontSize: `${fontSize}px`, padding: SIZE.tagPad, opacity: 0, left: "0px", top: "0px"});
+      stage.appendChild(element);
+      kit.registerText(textId, element);
+      const tag = {element, text: "", id: textId,
+        setText(text) { if (text !== tag.text) { tag.text = text; element.textContent = text; } },
+        measure() { return {width: element.offsetWidth, height: element.offsetHeight}; }};
+      return tag;
+    };
+
+    const pointList = pointSpecList.map((spec) => {
+      const kindCount = ["at", "polar", "midpoint", "foot", "meet"].filter((key) => spec[key] !== undefined).length;
+      if (kindCount !== 1) { fail(`point ${spec.id} needs exactly one of at, polar, midpoint, foot`); }
+      const point = {id: spec.id, spec, state: {x: spec.at ? spec.at[0] : 0, y: spec.at ? spec.at[1] : 0,
+                                                 deg: spec.polar ? spec.polar[2] : 0, appear: 0, hl: 0, opacity: 1}};
+      point.pulse = makeSvg(pointLayer, "circle", {r: SIZE.ring, fill: "none", stroke: pointColour, "stroke-width": 3, opacity: 0});
+      point.hotRing = makeSvg(pointLayer, "circle", {r: SIZE.ring, fill: "none", stroke: accentColour, "stroke-width": 4, opacity: 0});
+      point.dot = makeSvg(pointLayer, "circle", {r: SIZE.point, fill: pointColour, stroke: backgroundColour, "stroke-width": 2.5, opacity: 0});
+      point.tag = spec.name === false || !isPointNameShown ? null : makeTag(`point:${spec.id}`, SIZE.name);
+      if (point.tag) { point.tag.setText(spec.label || spec.id); }
+      return point;
+    });
+    const pointById = new Map(pointList.map((point) => [point.id, point]));
+    if (pointById.size !== pointList.length) { fail("two points have the same id"); }
+    const findPoint = (id) => {
+      const found = pointById.get(id);
+      if (!found) { fail(`a name refers to point ${id}, which the scene does not have`); }
+      return found;
+    };
+
+    // where a point is now: a free point from its two numbers, a point on a circle from its angle, a derived one from the
+    // points it is made of; worked out once per frame
+    const posCache = new Map();
+    function posOf(id) {
+      if (posCache.has(id)) { return posCache.get(id); }
+      const point = findPoint(id);
+      const spec = point.spec;
+      let position;
+      if (spec.polar) {
+        const centre = posOf(spec.polar[0]);
+        const angle = radiansOf(point.state.deg);
+        position = [centre[0] + spec.polar[1] * Math.cos(angle), centre[1] + spec.polar[1] * Math.sin(angle)];
+      } else if (spec.midpoint) {
+        position = lerp(posOf(spec.midpoint[0]), posOf(spec.midpoint[1]), 0.5);
+      } else if (spec.foot) {
+        const from = posOf(spec.foot.from);
+        const lineA = posOf(spec.foot.onto[0]);
+        const along = sub(posOf(spec.foot.onto[1]), lineA);
+        position = add(lineA, mul(along, dot(sub(from, lineA), along) / (dot(along, along) || 1)));
+      } else if (spec.meet) {
+        const vertex = posOf(spec.meet.at);
+        const pointA = posOf(spec.meet.from);
+        const pointB = posOf(spec.meet.to);
+        const direction = add(unit(sub(pointA, vertex)), unit(sub(pointB, vertex)));
+        const across = sub(pointB, pointA);
+        const denominator = direction[0] * across[1] - direction[1] * across[0];
+        if (Math.abs(denominator) < 1e-9) {
+          position = lerp(pointA, pointB, 0.5);
+        } else {
+          const offset = sub(pointA, vertex);
+          const reach = (offset[0] * across[1] - offset[1] * across[0]) / denominator;
+          position = add(vertex, mul(direction, reach));
+        }
+      } else {
+        position = [point.state.x, point.state.y];
+      }
+      posCache.set(id, position);
+      return position;
+    }
+
+    // ---- 3. The measures: what a part is worth, from the live positions ----
+    const angleOf = (vertexId, fromId, toId) => {
+      const vertex = posOf(vertexId);
+      const first = sub(posOf(fromId), vertex);
+      const second = sub(posOf(toId), vertex);
+      const start = Math.atan2(first[1], first[0]);
+      let delta = Math.atan2(second[1], second[0]) - start;
+      delta = ((delta + Math.PI) % TAU + TAU) % TAU - Math.PI;       // the smaller way round, from -pi to pi
+      return {start, delta};
+    };
+    const shoelace = (corners) => Math.abs(corners.reduce((total, corner, index) => {
+      const next = corners[(index + 1) % corners.length];
+      return total + corner[0] * next[1] - next[0] * corner[1];
+    }, 0)) / 2;
+    const squareCorners = (spec) => {
+      const first = posOf(spec.on[0]);
+      const second = posOf(spec.on[1]);
+      const edge = sub(second, first);
+      let normal = leftOf(edge);
+      if (spec.away_from) {
+        if (dot(normal, sub(posOf(spec.away_from), lerp(first, second, 0.5))) > 0) { normal = mul(normal, -1); }
+      } else if (spec.side === "right") {
+        normal = mul(normal, -1);
+      }
+      return [first, second, add(second, normal), add(first, normal)];
+    };
+    // lengths and areas: the teacher's decimals, else one decimal at most (5 cm, 4.6 cm); angles: whole degrees, else the teacher's decimals
+    const formatNumber = (value) => (data.decimals === undefined ? kit.formatNumber(Math.round(value * 10) / 10)
+                                                                 : kit.formatNumber(value, data.decimals)).replace(/^-/, "−");
+    const angleDecimals = data.angle_decimals === undefined ? 0 : data.angle_decimals;
+    const formatAngle = (degrees) => `${kit.formatNumber(degrees, angleDecimals)}°`;
+
+    // ---- 4. Parts: each kind says how it is drawn, where its tag goes and what it measures ----
+    const PART_CENTRE_FALLBACK = [frame.width / 2, frame.height / 2];
+
+    // candidate places for a tag round a point: the outward ones first, a ring of directions at three distances
+    function spotsAround(anchor, outward, width, height, gaps, extraBonus) {
+      const spotList = [];
+      const gapList = gaps || [SIZE.ring + 8, SIZE.ring * 2 + 6, SIZE.ring * 3 + 10];
+      const base = Math.atan2(outward[1], outward[0]);
+      gapList.forEach((gap, gapIndex) => {
+        for (let step = 0; step < 16; step += 1) {
+          const turn = (step % 2 === 0 ? 1 : -1) * Math.ceil(step / 2) * (Math.PI / 8);
+          const direction = [Math.cos(base + turn), Math.sin(base + turn)];
+          const reach = gap + supportOf(direction, width, height);
+          spotList.push([anchor[0] + direction[0] * reach - width / 2, anchor[1] + direction[1] * reach - height / 2,
+                         Math.abs(turn) * 1.6 + gapIndex * 1.5 + (extraBonus || 0)]);
+        }
+      });
+      return spotList;
+    }
+    // candidate places beside a line stretch: both sides, the side away from the figure's centre preferred
+    function spotsBeside(from, to, centre, width, height, shares) {
+      const direction = unit(sub(to, from));
+      let normal = [-direction[1], direction[0]];
+      const middle = lerp(from, to, 0.5);
+      if (dot(normal, sub(middle, centre)) < 0) { normal = mul(normal, -1); }
+      const spotList = [];
+      for (const side of [1, -1]) {
+        for (const share of shares || [0, 0.18, -0.18, 0.3, -0.3, 0.42, -0.42]) {
+          const anchor = add(middle, mul(sub(to, from), share));
+          const gap = SIZE.labelGap + supportOf(normal, width, height);
+          const place = add(anchor, mul(normal, side * gap));
+          spotList.push([place[0] - width / 2, place[1] - height / 2, (side === 1 ? 0 : 2.5) + Math.abs(share) * 4]);
+          const far = add(anchor, mul(normal, side * (gap + 26)));
+          spotList.push([far[0] - width / 2, far[1] - height / 2, (side === 1 ? 1.5 : 4) + Math.abs(share) * 4]);
+        }
+      }
+      return spotList;
+    }
+    function spotsCentred(centre, width, height) {
+      const spotList = [[centre[0] - width / 2, centre[1] - height / 2, 0]];
+      for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) {
+        spotList.push([centre[0] + dx * (width / 2 + 10) - width / 2, centre[1] + dy * (height / 2 + 10) - height / 2, 3]);
+      }
+      return spotList;
+    }
+
+    // an arc of a circle sampled in world coordinates and mapped
+    function arcRun(map, centre, radius, start, delta) {
+      const count = Math.max(8, Math.ceil(Math.abs(delta) / TAU * SAMPLES_PER_CIRCLE));
+      const run = [];
+      for (let step = 0; step <= count; step += 1) {
+        const angle = start + delta * step / count;
+        run.push(map.pt([centre[0] + radius * Math.cos(angle), centre[1] + radius * Math.sin(angle)]));
+      }
+      return run;
+    }
+    // the right angle's small square at a corner, in world coordinates; `size` is in world units
+    const squareMarkRun = (map, corner, firstDir, secondDir, size) => [
+      map.pt(add(corner, mul(firstDir, size))), map.pt(add(add(corner, mul(firstDir, size)), mul(secondDir, size))),
+      map.pt(add(corner, mul(secondDir, size)))];
+    const clipTo = (origin, direction, rect) => {         // how far from `origin` along `direction` stays inside the rect
+      let reach = Infinity;
+      if (direction[0] > 1e-9) { reach = Math.min(reach, (rect.right - origin[0]) / direction[0]); }
+      if (direction[0] < -1e-9) { reach = Math.min(reach, (rect.left - origin[0]) / direction[0]); }
+      if (direction[1] > 1e-9) { reach = Math.min(reach, (rect.bottom - origin[1]) / direction[1]); }
+      if (direction[1] < -1e-9) { reach = Math.min(reach, (rect.top - origin[1]) / direction[1]); }
+      return Math.max(0, reach);
+    };
+    // the two end points of a segment part that equal and parallel marks name (the segment itself need not be drawn)
+    const segmentEnds = (item) => {
+      const found = partById.get(item);
+      if (!found || found.kind !== "segment") { fail(`${JSON.stringify(item)} is not the id of a segment part`); }
+      return [found.spec.from, found.spec.to];
+    };
+
+    const KIND = {
+      segment: {
+        points: (spec) => ({[spec.from]: 0, [spec.to]: 0.85}),
+        extent: (spec) => [posOf(spec.from), posOf(spec.to)],
+        compute(spec, map, ctx) {
+          const a = map.pt(posOf(spec.from)); const b = map.pt(posOf(spec.to));
+          return {runs: [[a, b]], spots: (w, h) => spotsBeside(a, b, ctx.centre, w, h)};
+        },
+        measure: (spec) => ({type: "length", value: length(sub(posOf(spec.to), posOf(spec.from)))}),
+      },
+      ray: {
+        points: (spec) => ({[spec.from]: 0, [spec.to]: 0.2}),
+        extent: (spec) => [posOf(spec.from), posOf(spec.to)],
+        compute(spec, map, ctx) {
+          const a = map.pt(posOf(spec.from));
+          const direction = unit(sub(map.pt(posOf(spec.to)), a));
+          const far = add(a, mul(direction, clipTo(a, direction, ctx.rect)));
+          return {runs: [[a, far]], spots: (w, h) => spotsBeside(a, far, ctx.centre, w, h, [0.2, 0.35, 0.05, -0.1])};
+        },
+      },
+      line: {
+        points: (spec) => ({[spec.from]: 0.4, [spec.to]: 0.6}),
+        extent: (spec) => [posOf(spec.from), posOf(spec.to)],
+        compute(spec, map, ctx) {
+          const a = map.pt(posOf(spec.from)); const b = map.pt(posOf(spec.to));
+          const direction = unit(sub(b, a));
+          const back = add(a, mul(direction, -clipTo(a, mul(direction, -1), ctx.rect)));
+          const front = add(a, mul(direction, clipTo(a, direction, ctx.rect)));
+          return {runs: [[back, front]], spots: (w, h) => spotsBeside(front, lerp(back, front, 0.7), ctx.centre, w, h, [0.2, 0, -0.2])};
+        },
+      },
+      circle: {
+        points: (spec) => ({[spec.centre]: 0, ...(spec.through ? {[spec.through]: 0} : {})}),
+        radiusOf: (spec) => (spec.radius !== undefined ? spec.radius : length(sub(posOf(spec.through), posOf(spec.centre)))),
+        extent(spec) {
+          const centre = posOf(spec.centre); const radius = KIND.circle.radiusOf(spec);
+          return [[centre[0] - radius, centre[1] - radius], [centre[0] + radius, centre[1] + radius]];
+        },
+        compute(spec, map) {
+          const centre = posOf(spec.centre); const radius = KIND.circle.radiusOf(spec);
+          const start = spec.through ? Math.atan2(posOf(spec.through)[1] - centre[1], posOf(spec.through)[0] - centre[0]) : Math.PI / 2;
+          const run = arcRun(map, centre, radius, start, TAU);
+          const outAngle = radiansOf(45);
+          const edge = map.pt([centre[0] + radius * Math.cos(outAngle), centre[1] + radius * Math.sin(outAngle)]);
+          return {runs: [run], fill: run, arm: map.pt(centre),
+                  spots: (w, h) => spotsAround(edge, [Math.cos(outAngle), -Math.sin(outAngle)], w, h)};
+        },
+      },
+      arc: {
+        points: (spec) => ({[spec.centre]: 0, [spec.from]: 0, [spec.to]: 0.95}),
+        sweepOf(spec) {
+          const centre = posOf(spec.centre);
+          const first = sub(posOf(spec.from), centre); const second = sub(posOf(spec.to), centre);
+          const start = Math.atan2(first[1], first[0]);
+          let delta = ((Math.atan2(second[1], second[0]) - start) % TAU + TAU) % TAU;
+          if (delta < 1e-6) { delta = TAU; }
+          return {centre, start, delta, radius: length(first)};
+        },
+        extent(spec) {
+          const {centre, start, delta, radius} = KIND.arc.sweepOf(spec);
+          return [0, 0.25, 0.5, 0.75, 1].map((share) => [centre[0] + radius * Math.cos(start + delta * share),
+                                                         centre[1] + radius * Math.sin(start + delta * share)]);
+        },
+        compute(spec, map) {
+          const {centre, start, delta, radius} = KIND.arc.sweepOf(spec);
+          const run = arcRun(map, centre, radius, start, delta);
+          const middle = start + delta / 2;
+          const edge = map.pt([centre[0] + radius * Math.cos(middle), centre[1] + radius * Math.sin(middle)]);
+          return {runs: [run], fill: [map.pt(centre), ...run], arm: map.pt(centre),
+                  spots: (w, h) => spotsAround(edge, [Math.cos(middle), -Math.sin(middle)], w, h)};
+        },
+        measure: (spec) => ({type: "angle", value: KIND.arc.sweepOf(spec).delta * 180 / Math.PI}),
+      },
+      angle: {
+        points: () => ({}),
+        extent: (spec) => [posOf(spec.at), posOf(spec.from), posOf(spec.to)],
+        compute(spec, map) {
+          const vertex = posOf(spec.at);
+          const {start, delta} = angleOf(spec.at, spec.from, spec.to);
+          const armPx = Math.min(length(sub(map.pt(posOf(spec.from)), map.pt(vertex))), length(sub(map.pt(posOf(spec.to)), map.pt(vertex))));
+          const radiusPx = clamp(SIZE.angleFrac * armPx, SIZE.angleMin, SIZE.angleMax);
+          const degrees = Math.abs(delta) * 180 / Math.PI;
+          const isRight = spec.right === true || (spec.right !== false && Math.abs(degrees - 90) < 0.3);
+          const middle = start + delta / 2;
+          const vertexPx = map.pt(vertex);
+          const runs = [];
+          let fill;
+          if (isRight) {
+            const sizePx = clamp(SIZE.rightFrac * armPx, SIZE.rightMin, SIZE.rightMax);
+            const firstDir = [Math.cos(start), Math.sin(start)];
+            const secondDir = [Math.cos(start + delta), Math.sin(start + delta)];
+            runs.push(squareMarkRun(map, vertex, firstDir, secondDir, sizePx / map.s));
+            fill = [vertexPx, ...runs[0]];
+          } else {
+            const count = clamp(spec.arcs || 1, 1, 3);
+            for (let index = 0; index < count; index += 1) {
+              runs.push(arcRun(map, vertex, (radiusPx + index * SIZE.arcGap) / map.s, start, delta));
+            }
+            fill = [vertexPx, ...runs[0]];
+          }
+          const innerPx = isRight ? clamp(SIZE.rightFrac * armPx, SIZE.rightMin, SIZE.rightMax) * 1.4 : radiusPx + ((spec.arcs || 1) - 1) * SIZE.arcGap;
+          const direction = [Math.cos(middle), -Math.sin(middle)];
+          return {runs, fill, spots(width, height) {
+            const spotList = [];
+            for (let reach = innerPx + 14 + supportOf(direction, width, height), index = 0; index < 14; reach += 20, index += 1) {
+              spotList.push([vertexPx[0] + direction[0] * reach - width / 2, vertexPx[1] + direction[1] * reach - height / 2, index * 0.3]);
+            }
+            // when the wedge is too narrow for the words, a ring of places round the corner outside the arcs
+            return spotList.concat(spotsAround(vertexPx, direction, width, height, [innerPx + 10, innerPx + 70, innerPx + 140], 5));
+          }};
+        },
+        measure: (spec) => ({type: "angle", value: Math.abs(angleOf(spec.at, spec.from, spec.to).delta) * 180 / Math.PI}),
+      },
+      polygon: {
+        points: (spec) => Object.fromEntries(spec.points.map((id, index) => [id, index / spec.points.length])),
+        extent: (spec) => spec.points.map(posOf),
+        compute(spec, map) {
+          const corners = spec.points.map((id) => map.pt(posOf(id)));
+          const centre = corners.reduce((sum, corner) => add(sum, mul(corner, 1 / corners.length)), [0, 0]);
+          return {runs: [[...corners, corners[0]]], fill: corners, spots: (w, h) => spotsCentred(centre, w, h)};
+        },
+        measure: (spec) => ({type: "area", value: shoelace(spec.points.map(posOf))}),
+      },
+      square: {
+        points: (spec) => ({[spec.on[0]]: 0, [spec.on[1]]: 0.2}),
+        extent: (spec) => squareCorners(spec),
+        compute(spec, map) {
+          const corners = squareCorners(spec).map(map.pt);
+          const centre = lerp(corners[0], corners[2], 0.5);
+          return {runs: [[...corners, corners[0]]], fill: corners, spots: (w, h) => spotsCentred(centre, w, h)};
+        },
+        measure(spec) { const corners = squareCorners(spec); return {type: "area", value: length(sub(corners[1], corners[0])) ** 2}; },
+      },
+      perpendicular: {
+        points: (spec) => ({[spec.from]: 0, ...(spec.foot ? {[spec.foot]: 0.7} : {})}),
+        footOf(spec) {
+          const from = posOf(spec.from);
+          const lineA = posOf(spec.onto[0]);
+          const along = sub(posOf(spec.onto[1]), lineA);
+          return add(lineA, mul(along, dot(sub(from, lineA), along) / (dot(along, along) || 1)));
+        },
+        extent: (spec) => [posOf(spec.from), KIND.perpendicular.footOf(spec)],
+        compute(spec, map, ctx) {
+          const from = posOf(spec.from); const foot = KIND.perpendicular.footOf(spec);
+          const toward = unit(sub(from, foot));
+          const lineA = posOf(spec.onto[0]); const lineB = posOf(spec.onto[1]);
+          const middle = lerp(lineA, lineB, 0.5);
+          const alongRaw = length(sub(middle, foot)) > 1e-6 ? sub(middle, foot) : sub(lineB, foot);
+          const along = unit(alongRaw);
+          const dropPx = length(sub(map.pt(from), map.pt(foot)));
+          const sizePx = clamp(SIZE.rightFrac * dropPx, SIZE.rightMin, SIZE.rightMax);
+          const a = map.pt(from); const b = map.pt(foot);
+          return {runs: [[a, b], squareMarkRun(map, foot, toward, along, sizePx / map.s)],
+                  spots: (w, h) => spotsBeside(a, b, ctx.centre, w, h, [0.1, 0, 0.25])};
+        },
+        measure: (spec) => ({type: "length", value: length(sub(posOf(spec.from), KIND.perpendicular.footOf(spec)))}),
+      },
+      bisector: {
+        points: (spec) => ({[spec.at]: 0, ...(spec.meets ? {[spec.meets]: 0.8} : {})}),
+        endOf(spec) {
+          if (spec.meets) { return posOf(spec.meets); }
+          const vertex = posOf(spec.at);
+          const direction = unit(add(unit(sub(posOf(spec.from), vertex)), unit(sub(posOf(spec.to), vertex))));
+          return add(vertex, mul(direction, 0.8 * Math.min(length(sub(posOf(spec.from), vertex)), length(sub(posOf(spec.to), vertex)))));
+        },
+        extent: (spec) => [posOf(spec.at), posOf(spec.from), posOf(spec.to), KIND.bisector.endOf(spec)],
+        compute(spec, map, ctx) {
+          const vertex = posOf(spec.at);
+          const end = KIND.bisector.endOf(spec);
+          const {start, delta} = angleOf(spec.at, spec.from, spec.to);
+          const armPx = Math.min(length(sub(map.pt(posOf(spec.from)), map.pt(vertex))), length(sub(map.pt(posOf(spec.to)), map.pt(vertex))));
+          const radiusPx = clamp(SIZE.angleFrac * armPx, SIZE.angleMin, SIZE.angleMax);
+          const runs = [[map.pt(vertex), map.pt(end)]];
+          for (const [from, span] of [[start, delta / 2], [start + delta / 2, delta / 2]]) {
+            for (const index of [0, 1]) { runs.push(arcRun(map, vertex, (radiusPx + index * SIZE.arcGap) / map.s, from, span)); }
+          }
+          const a = map.pt(vertex); const b = map.pt(end);
+          return {runs, spots: (w, h) => spotsBeside(a, b, ctx.centre, w, h, [0.1, 0.3, -0.1])};
+        },
+        measure: (spec) => ({type: "angle", value: Math.abs(angleOf(spec.at, spec.from, spec.to).delta) * 90 / Math.PI}),
+      },
+      perp_bisector: {
+        points: (spec) => (spec.midpoint ? {[spec.midpoint]: 0.5} : {}),
+        shapeOf(spec) {
+          const first = posOf(spec.from); const second = posOf(spec.to);
+          const middle = lerp(first, second, 0.5);
+          const normal = unit(leftOf(sub(second, first)));
+          const half = (spec.length !== undefined ? spec.length : 0.8 * length(sub(second, first))) ;
+          return {first, second, middle, normal, half};
+        },
+        extent(spec) {
+          const {first, second, middle, normal, half} = KIND.perp_bisector.shapeOf(spec);
+          return [first, second, add(middle, mul(normal, half)), add(middle, mul(normal, -half))];
+        },
+        compute(spec, map, ctx) {
+          const {first, second, middle, normal, half} = KIND.perp_bisector.shapeOf(spec);
+          const top = map.pt(add(middle, mul(normal, half))); const bottom = map.pt(add(middle, mul(normal, -half)));
+          const runs = [[bottom, top]];
+          const alongDir = unit(sub(second, first));
+          const sizePx = clamp(SIZE.rightFrac * length(sub(map.pt(second), map.pt(first))) * 0.5, SIZE.rightMin, SIZE.rightMax);
+          runs.push(squareMarkRun(map, middle, alongDir, normal, sizePx / map.s));
+          if (spec.marks !== false) {             // the two halves are equal: one tick on each
+            for (const end of [first, second]) { runs.push(...tickRuns(map.pt(lerp(middle, end, 0.5)), map.pt(end), map.pt(middle), 1)); }
+          }
+          return {runs, spots: (w, h) => spotsBeside(map.pt(add(middle, mul(normal, half * 0.45))), top, ctx.centre, w, h, [0.2, 0, -0.2])};
+        },
+      },
+      equal: {
+        points: () => ({}),
+        extent: () => [],
+        compute(spec, map) {
+          const runs = [];
+          for (const item of spec.of) {
+            const [from, to] = segmentEnds(item);
+            runs.push(...tickRuns(map.pt(lerp(posOf(from), posOf(to), 0.5)), map.pt(posOf(from)), map.pt(posOf(to)), spec.count || 1));
+          }
+          return {runs, spots: null};
+        },
+      },
+      parallel: {
+        points: () => ({}),
+        extent: () => [],
+        compute(spec, map) {
+          const runs = [];
+          for (const item of spec.of) {
+            const [from, to] = segmentEnds(item);
+            let direction = unit(sub(map.pt(posOf(to)), map.pt(posOf(from))));
+            if (direction[0] < -1e-6 || (Math.abs(direction[0]) <= 1e-6 && direction[1] > 0)) { direction = mul(direction, -1); }
+            const middle = map.pt(lerp(posOf(from), posOf(to), 0.5));
+            const normal = [-direction[1], direction[0]];
+            const count = spec.count || 1;
+            for (let index = 0; index < count; index += 1) {
+              const centre = add(middle, mul(direction, (index - (count - 1) / 2) * SIZE.chevron * 1.5));
+              const tip = add(centre, mul(direction, SIZE.chevron * 0.7));
+              runs.push([add(add(centre, mul(direction, -SIZE.chevron * 0.7)), mul(normal, SIZE.chevron)), tip,
+                         add(add(centre, mul(direction, -SIZE.chevron * 0.7)), mul(normal, -SIZE.chevron))]);
+            }
+          }
+          return {runs, spots: null};
+        },
+      },
+    };
+    // equal-length ticks: short strokes across a segment, `count` of them side by side, in pixels
+    function tickRuns(middle, from, to, count) {
+      const direction = unit(sub(to, from));
+      const normal = [-direction[1], direction[0]];
+      const out = [];
+      for (let index = 0; index < count; index += 1) {
+        const centre = add(middle, mul(direction, (index - (count - 1) / 2) * SIZE.tickGap));
+        out.push([add(centre, mul(normal, SIZE.tickHalf)), add(centre, mul(normal, -SIZE.tickHalf))]);
+      }
+      return out;
+    }
+
+    // the parts, with their elements
+    const squareCount = {n: 0};
+    const partList = partSpecList.map((spec) => {
+      if (!KIND[spec.kind]) { fail(`part ${spec.id} has the kind ${spec.kind}; the tool knows ${ALL_KINDS.join(", ")}`); }
+      // the part's own colour, else its kind's colour in the look settings, else the kind's own (squares take turns)
+      const style = spec.style || look[KIND_COLOUR_SETTINGS[spec.kind]]
+                    || (spec.kind === "square" ? SQUARE_STYLES[squareCount.n++ % SQUARE_STYLES.length] : DEFAULT_STYLES[spec.kind]);
+      const isThin = spec.kind === "angle" || spec.kind === "arc" || spec.kind === "equal" || spec.kind === "parallel";
+      const part = {id: spec.id, kind: spec.kind, spec, styleName: style, colour: kit.resolveColour(style, strokeColour("primary")),
+                    baseWidth: spec.width !== undefined ? spec.width * BASE.line / WIDE_SIZES.line : (isThin ? SIZE.arc : SIZE.line),
+                    state: {reveal: 0, opacity: 1, hl: 0, shade: 0, text: 0, measure: 0}, hasBeenDrawn: false};
+      part.group = makeSvg(lineLayer, "g", {opacity: 0});
+      part.fill = makeSvg(fillLayer, "path", {fill: part.colour, stroke: "none", "fill-opacity": 0});
+      part.path = makeSvg(part.group, "path", {fill: "none", stroke: part.colour, "stroke-width": part.baseWidth, "stroke-linecap": "round",
+                                               "stroke-linejoin": "round"});
+      if (spec.dash) { part.path.setAttribute("stroke-dasharray", SIZE.dash); }
+      // the compass arm and the pen's tip are out of the layout (display none) while they are not in use: a hidden shape at
+      // the frame's corner would otherwise stretch the box the kit measures to fit a tall scene
+      part.arm = makeSvg(part.group, "line", {stroke: part.colour, "stroke-width": 2.5, "stroke-dasharray": "6 6", opacity: 0.8, display: "none"});
+      part.head = makeSvg(part.group, "circle", {r: SIZE.head, fill: part.colour, display: "none"});
+      part.tag = KINDS_WITH_TEXT.has(spec.kind) ? makeTag(`part:${spec.id}`, spec.kind === "square" || spec.kind === "polygon" ? SIZE.areaText
+                                                   : spec.kind === "angle" || spec.kind === "arc" || spec.kind === "bisector" ? SIZE.angleText : SIZE.value) : null;
+      part.tagColour = part.colour;
+      return part;
+    });
+    const partById = new Map(partList.map((part) => [part.id, part]));
+    if (partById.size !== partList.length) { fail("two parts have the same id"); }
+    for (const part of partList) {           // equal and parallel marks take the colour of the first segment they mark
+      if (part.kind === "equal" || part.kind === "parallel") {
+        const source = partById.get(part.spec.of[0]);
+        if (source) { part.colour = source.colour; part.path.setAttribute("stroke", part.colour); }
+      }
+    }
+    const findPart = (id) => {
+      const found = partById.get(id);
+      if (!found) { fail(`an event names part ${id}, which the scene does not have`); }
+      return found;
+    };
+    for (const part of partList) {           // a bad name fails when the scene loads, with the name
+      KIND[part.kind].extent(part.spec);
+    }
+    const measureOf = (part) => (KIND[part.kind].measure ? KIND[part.kind].measure(part.spec) : null);
+    const measureText = (part) => {
+      const measure = measureOf(part);
+      if (!measure) { return ""; }
+      if (measure.type === "angle") { return formatAngle(measure.value); }
+      return `${formatNumber(measure.value)}${unitName ? ` ${unitName}${measure.type === "area" ? "²" : ""}` : ""}`;
+    };
+
+    // ---- 5. The view: world coordinates to pixels, equal on both axes ----
+    // The window of the plane the picture shows is `camera`: four numbers the timeline moves. With the camera `grow` it starts
+    // on what the first event brings and widens, at the event that brings more, to hold everything on screen then (the
+    // window never shrinks, and a point that moves is held by its destination from the start of its glide); with `fixed`, or
+    // with `view` given, it is one window for the whole scene.
+    const camera = {x0: 0, x1: 1, y0: 0, y1: 1};
+    let map = null;
+    // the lines under the figure: one in a wide frame, two in a tall one (the line wraps)
+    const noteRowPx = isTall ? 2 * SIZE.note * 1.25 + SIZE.noteGap : SIZE.noteRow;
+    // a tall figure may use almost the frame's whole width: its names stand in the margin beside it
+    const sideMargin = isTall ? TALL_FIGURE_SIDE_MARGIN : area.left;
+    const fitBox = {left: sideMargin, right: frame.width - sideMargin, top: area.top, bottom: area.bottom - noteRowPx};
+    // where the figure's names, rays and graph paper may go: the fit box, and in a tall frame the part of it the finished
+    // figure and its lines under it stand in, centred in the frame so the lower half is not left empty
+    const figureBox = {...fitBox};
+    const tallPlace = {top: null, height: null};
+    const boundsOf = (worldList) => ({x0: Math.min(...worldList.map((p) => p[0])), x1: Math.max(...worldList.map((p) => p[0])),
+                                      y0: Math.min(...worldList.map((p) => p[1])), y1: Math.max(...worldList.map((p) => p[1]))});
+    const unionOf = (first, second) => (first === null ? {...second} : {x0: Math.min(first.x0, second.x0), x1: Math.max(first.x1, second.x1),
+                                                                         y0: Math.min(first.y0, second.y0), y1: Math.max(first.y1, second.y1)});
+    const isSameBounds = (first, second) => ["x0", "x1", "y0", "y1"].every((key) => Math.abs(first[key] - second[key]) < 1e-9);
+    // The bounds of the points in `shownIdSet` and of `shownPartList`, with every point at `placeById`'s position.
+    function measureBoundsAt(placeById, shownIdSet, shownPartList) {
+      const snapshot = pointList.map((point) => ({...point.state}));
+      for (const [id, place] of placeById) { Object.assign(findPoint(id).state, place); }
+      posCache.clear();
+      const worldList = [...shownIdSet].map((id) => posOf(id));
+      for (const part of shownPartList) { worldList.push(...KIND[part.kind].extent(part.spec)); }
+      pointList.forEach((point, index) => Object.assign(point.state, snapshot[index]));
+      posCache.clear();
+      return worldList.length > 0 ? boundsOf(worldList) : null;
+    }
+    // A window at least `minSpan` wide and high round the bounds' middle, so one lonely point is not blown up to the frame.
+    function widenBounds(bounds, minSpan) {
+      const middleX = (bounds.x0 + bounds.x1) / 2;
+      const middleY = (bounds.y0 + bounds.y1) / 2;
+      const halfX = Math.max((bounds.x1 - bounds.x0) / 2, minSpan / 2);
+      const halfY = Math.max((bounds.y1 - bounds.y0) / 2, minSpan / 2);
+      return {x0: middleX - halfX, x1: middleX + halfX, y0: middleY - halfY, y1: middleY + halfY};
+    }
+    function makeMap(view) {
+      const worldWidth = Math.max(view.x1 - view.x0, 1e-6);
+      const worldHeight = Math.max(view.y1 - view.y0, 1e-6);
+      const boxWidth = fitBox.right - fitBox.left;
+      const boxHeight = fitBox.bottom - fitBox.top;
+      let scale = Math.min((boxWidth - 2 * SIZE.padX) / worldWidth, (boxHeight - 2 * SIZE.padY) / worldHeight);
+      if (isTall) { scale = Math.min(scale, (boxWidth - 2 * SIZE.padX) * TALL_MAX_FIGURE_ASPECT / Math.max(worldHeight, worldWidth)); }
+      const width = worldWidth * scale;
+      const height = worldHeight * scale;
+      const originX = fitBox.left + (boxWidth - width) / 2;
+      // wide: centred in the box; tall: centred on the finished figure's place, found from the first call's height
+      const originY = !isTall ? fitBox.top + (boxHeight - height) / 2
+                              : tallPlace.top === null ? fitBox.top + SIZE.padY : tallPlace.top + (tallPlace.height - height) / 2;
+      const result = {s: scale, view,
+        pt: ([x, y]) => [originX + (x - view.x0) * scale, originY + (view.y1 - y) * scale]};
+      result.figure = {left: originX, top: originY, right: originX + width, bottom: originY + height};
+      return result;
+    }
+
+    // ---- 6. Placing tags ----
+    const OVERLAP_PENALTY = 400;
+    const POINT_PENALTY = 6;
+    const OUTSIDE_PENALTY = 20;
+    const OBSTACLE_MARGIN = 7;
+    const TAG_JUMP_PX = 40;                  // a tag's place that changes by more than this in one frame slides instead
+    const TAG_SLIDE_SECONDS = 0.07;
+    const TAG_SLIDE_SPEED = 1500;            // px a second, the fastest a sliding tag closes its distance
+    const TAG_STAY_MARGIN = 1;              // a kept place worse than the best by more than this score is given up
+    const TAG_SLIDE_MAX_FRAME = 0.12;        // frames further apart than this are a seek, not playing on
+    let frameSeconds = 0;
+    let lastFrameTime = null;
+    function scoreSpot(left, top, width, height, takenList, obstacleList, limit) {
+      let score = 0;
+      const outside = Math.max(0, limit.left - left) + Math.max(0, left + width - limit.right)
+                      + Math.max(0, limit.top - top) + Math.max(0, top + height - limit.bottom);
+      score += outside * OUTSIDE_PENALTY;
+      let isTaken = false;
+      for (const box of takenList) {
+        if (left < box.right + 4 && left + width > box.left - 4 && top < box.bottom + 4 && top + height > box.top - 4) { score += OVERLAP_PENALTY; isTaken = true; }
+      }
+      let hits = 0;
+      for (const [x, y] of obstacleList) {
+        if (x > left - OBSTACLE_MARGIN && x < left + width + OBSTACLE_MARGIN && y > top - OBSTACLE_MARGIN && y < top + height + OBSTACLE_MARGIN) {
+          score += POINT_PENALTY;
+          if (x > left && x < left + width && y > top && y < top + height) { hits += 1; }
+        }
+      }
+      return {score, hits, isClash: isTaken || hits > 0 || outside > 0};
+    }
+    const report = {hitList: []};
+    // A tag's place is one of the candidate places the part offers, in a fixed order. The tag keeps the candidate it had a
+    // frame ago while that one touches no line, no other tag and not the frame's edge, so a name does not hop while a point
+    // moves; it picks the best candidate when it first appears and again when its candidate would clash. When every candidate
+    // clashes, places farther away from the part's own are tried, so a crowded figure still puts the word on free paper.
+    function putTag(tag, spotList, opacity, takenList, obstacleList, limit, colour) {
+      if (opacity < 0.01 || !spotList) { tag.element.style.opacity = 0; tag.keptIndex = -1; tag.lastSpot = null; return; }
+      const size = tag.measure();
+      const candidateList = spotList(size.width, size.height);
+      const resultList = candidateList.map(([left, top]) => scoreSpot(left, top, size.width, size.height, takenList, obstacleList, limit));
+      const pickBest = (list, scores) => list.reduce((best, [left, top, bonus], index) => (
+        best === null || scores[index].score + bonus < best.score ? {left, top, score: scores[index].score + bonus, hits: scores[index].hits, index, isClash: scores[index].isClash} : best), null);
+      let best = pickBest(candidateList, resultList);
+      // the kept place stays while it is free and not clearly worse than the best one, so a name that was pushed away by a
+      // line comes back to its point once the way is clear
+      const hasKept = tag.keptIndex >= 0 && tag.keptCount === candidateList.length;
+      const isKept = hasKept && !resultList[tag.keptIndex].isClash
+                     && resultList[tag.keptIndex].score + candidateList[tag.keptIndex][2] <= best.score + TAG_STAY_MARGIN;
+      const freeList = candidateList.map((spot, index) => index).filter((index) => !resultList[index].isClash);
+      if (isKept) {
+        const [left, top] = candidateList[tag.keptIndex];
+        best = {left, top, score: resultList[tag.keptIndex].score, hits: 0, index: tag.keptIndex, isClash: false};
+      } else if (tag.lastSpot && freeList.length > 0) {
+        // the kept place is taken: move to the free place nearest to where the tag stood, so it slides a short way
+        const nearest = freeList.reduce((closest, index) => (
+          Math.hypot(candidateList[index][0] - tag.lastSpot[0], candidateList[index][1] - tag.lastSpot[1])
+          < Math.hypot(candidateList[closest][0] - tag.lastSpot[0], candidateList[closest][1] - tag.lastSpot[1]) ? index : closest));
+        best = {left: candidateList[nearest][0], top: candidateList[nearest][1], score: resultList[nearest].score, hits: 0, index: nearest, isClash: false};
+      } else if (best.isClash) {
+        const middle = [candidateList[0][0] + size.width / 2, candidateList[0][1] + size.height / 2];
+        const farList = spotsAround(middle, [0, -1], size.width, size.height, [20, 70, 130, 200, 280], 6);
+        const farResultList = farList.map(([left, top]) => scoreSpot(left, top, size.width, size.height, takenList, obstacleList, limit));
+        const farBest = pickBest(farList, farResultList);
+        if (farBest.score < best.score) { best = {...farBest, index: -1}; }
+      }
+      tag.keptIndex = best.index;
+      tag.keptCount = candidateList.length;
+      // a tag whose place changes by a jump slides the rest of the way: it starts where it stood and eases to its place
+      // within about a quarter of a second; a seek far from the last frame, or backwards, puts it in its place at once
+      const isPlayingOn = frameSeconds >= 0 && frameSeconds <= TAG_SLIDE_MAX_FRAME;       // 0: the same moment drawn again
+      const jump = tag.lastSpot && isPlayingOn ? Math.hypot(best.left - tag.lastSpot[0], best.top - tag.lastSpot[1]) : 0;
+      if (!isPlayingOn || !tag.lastSpot) {
+        tag.slide = [0, 0];
+      } else if (jump > TAG_JUMP_PX) {
+        tag.slide = [tag.lastSpot[0] + tag.slide[0] - best.left, tag.lastSpot[1] + tag.slide[1] - best.top];
+      } else {
+        // the distance left shrinks by an ease out, never faster than a steady speed, so a far jump is a glide of a third of a second
+        const left = Math.hypot(tag.slide[0], tag.slide[1]);
+        const step = Math.min(left * (1 - Math.exp(-frameSeconds / TAG_SLIDE_SECONDS)), TAG_SLIDE_SPEED * frameSeconds);
+        const share = left > 0 ? Math.max(0, left - step) / left : 0;
+        tag.slide = [tag.slide[0] * share, tag.slide[1] * share];
+      }
+      tag.lastSpot = [best.left, best.top];
+      const shownLeft = best.left + tag.slide[0];
+      const shownTop = best.top + tag.slide[1];
+      tag.element.style.left = `${shownLeft}px`;
+      tag.element.style.top = `${shownTop}px`;
+      tag.element.style.opacity = opacity;
+      if (colour) { tag.element.style.color = colour; }
+      takenList.push({left: shownLeft, top: shownTop, right: shownLeft + size.width, bottom: shownTop + size.height});
+      if (best.score >= OVERLAP_PENALTY || best.hits > 0) { report.hitList.push({id: tag.id, text: tag.text, hits: best.hits, score: Math.round(best.score)}); }
+    }
+
+    // ---- 7. Notes: the caption and the equation under the figure ----
+    const noteList = [];
+    const noteWidth = area.right - area.left;
+    function makeNote(item) {
+      const element = document.createElement("div");
+      element.className = "gm-note";
+      Object.assign(element.style, {left: `${area.left}px`, width: `${noteWidth}px`, fontSize: `${SIZE.note}px`, opacity: 0, color: noteColour});
+      stage.appendChild(element);
+      kit.registerText(`note:${noteList.length}`, element);
+      Object.assign(item, {element, state: {opacity: 0, reveal: 0}, lead: document.createElement("span"), strong: document.createElement("span"), shown: ""});
+      item.strong.className = "gm-strong";
+      item.strong.style.color = accentColour;
+      element.append(item.lead, item.strong);
+      noteList.push(item);
+      return item;
+    }
+    // an equation: part ids become what they measure now, any other word is written as it is; a last "=" asks for the total
+    function writeEquation(tokenList) {
+      const valueList = tokenList.map((token) => (partById.has(token) ? measureOf(partById.get(token)) : null));
+      const equalsIndex = tokenList.lastIndexOf("=");
+      const isSum = equalsIndex === tokenList.length - 1 && equalsIndex > 0;
+      const angleIndexList = valueList.map((value, index) => (value && value.type === "angle" ? index : -1)).filter((index) => index >= 0);
+      const rounded = new Map();
+      if (isSum && angleIndexList.length > 0 && angleIndexList.length === valueList.filter(Boolean).length) {
+        // the shown angles are rounded so that they add up to the rounded total: the largest remainders are rounded up
+        const unitsPerDegree = 10 ** angleDecimals;
+        const exact = angleIndexList.map((index) => valueList[index].value * unitsPerDegree);
+        const target = Math.round(exact.reduce((total, value) => total + value, 0));
+        const floors = exact.map(Math.floor);
+        let spare = target - floors.reduce((total, value) => total + value, 0);
+        exact.map((value, position) => [value - floors[position], position]).sort((a, b) => b[0] - a[0])
+          .forEach(([, position]) => { if (spare > 0) { floors[position] += 1; spare -= 1; } });
+        angleIndexList.forEach((index, position) => rounded.set(index, floors[position] / unitsPerDegree));
+      }
+      const wordList = tokenList.map((token, index) => {
+        const value = valueList[index];
+        if (!value) { return token; }
+        if (value.type === "angle") { return formatAngle(rounded.has(index) ? rounded.get(index) : value.value); }
+        return formatNumber(value.value);
+      });
+      if (isSum) {
+        const total = valueList.filter(Boolean).reduce((sum, value) => sum + value.value, 0);
+        const isAllAngles = valueList.filter(Boolean).every((value) => value.type === "angle");
+        wordList.push(isAllAngles ? formatAngle(total) : formatNumber(total));
+      }
+      const lastEquals = isSum ? wordList.length - 2 : equalsIndex;
+      return lastEquals < 0 ? {lead: wordList.join(" "), strong: ""}
+                            : {lead: wordList.slice(0, lastEquals + 1).join(" ") + " ", strong: wordList.slice(lastEquals + 1).join(" ")};
+    }
+
+    // ---- 8. Elements the events make live in the state objects below; one draw for the moment the timeline is at ----
+    const gridState = {opacity: data.grid ? 1 : 0};
+    const grid = {step: data.grid_step || 1};
+    function drawGrid() {
+      gridPath.setAttribute("opacity", GRID_OPACITY * gridState.opacity);
+      if (gridState.opacity <= 0) { return; }
+      // the plane's own coordinates of the box's four edges
+      const worldLeft = map.view.x0 + (figureBox.left - map.figure.left) / map.s;
+      const worldRight = map.view.x0 + (figureBox.right - map.figure.left) / map.s;
+      const worldTop = map.view.y1 + (map.figure.top - figureBox.top) / map.s;
+      const worldBottom = map.view.y1 - (figureBox.bottom - map.figure.top) / map.s;
+      let path = "";
+      for (let x = Math.ceil(worldLeft / grid.step) * grid.step; x <= worldRight; x += grid.step) {
+        const px = map.pt([x, 0])[0];
+        path += `M${px.toFixed(1)} ${figureBox.top}V${figureBox.bottom}`;
+      }
+      for (let y = Math.ceil(worldBottom / grid.step) * grid.step; y <= worldTop; y += grid.step) {
+        const py = map.pt([0, y])[1];
+        path += `M${figureBox.left} ${py.toFixed(1)}H${figureBox.right}`;
+      }
+      gridPath.setAttribute("d", path);
+    }
+
+    function drawScene(time) {
+      frameSeconds = lastFrameTime === null || typeof time !== "number" ? 0 : time - lastFrameTime;
+      lastFrameTime = typeof time === "number" ? time : null;
+      posCache.clear();
+      map = makeMap({x0: camera.x0, x1: camera.x1, y0: camera.y0, y1: camera.y1});
+      report.hitList = [];
+      const ctx = {rect: {left: figureBox.left + 8, right: figureBox.right - 8, top: figureBox.top + 8, bottom: figureBox.bottom - 8},
+                   centre: PART_CENTRE_FALLBACK};
+      // the centre of the figure: the middle of the points that are on show, so a name or a value goes away from it
+      const shownPoints = pointList.filter((point) => point.state.appear > 0.01);
+      if (shownPoints.length > 0) {
+        ctx.centre = shownPoints.reduce((sum, point) => add(sum, mul(map.pt(posOf(point.id)), 1 / shownPoints.length)), [0, 0]);
+      }
+      drawGrid();
+      const obstacleList = [];
+      const requestList = [];
+      for (const part of partList) {
+        const state = part.state;
+        const isShown = state.reveal > 0.001 && state.opacity > 0.001;
+        part.group.setAttribute("opacity", isShown ? state.opacity : 0);
+        if (!isShown) {
+          part.fill.setAttribute("fill-opacity", 0);
+          if (part.tag) { part.tag.element.style.opacity = 0; }
+          continue;
+        }
+        const geometry = KIND[part.kind].compute(part.spec, map, ctx);
+        const reveal = revealRuns(geometry.runs, Math.min(1, state.reveal));
+        part.path.setAttribute("d", writePath(reveal.runs));
+        const hot = state.hl;
+        const colour = mixColour(part.colour, accentColour, hot);
+        part.path.setAttribute("stroke", colour);
+        part.path.setAttribute("stroke-width", part.baseWidth * (1 + (HOT_WIDTH_FACTOR - 1) * hot));
+        const isPenDown = state.reveal < 1;
+        part.head.setAttribute("display", isPenDown ? "inline" : "none");
+        part.head.setAttribute("fill", colour);
+        part.head.setAttribute("cx", reveal.tip[0]); part.head.setAttribute("cy", reveal.tip[1]);
+        if (geometry.arm && isPenDown) {
+          part.arm.setAttribute("display", "inline");
+          part.arm.setAttribute("x1", geometry.arm[0]); part.arm.setAttribute("y1", geometry.arm[1]);
+          part.arm.setAttribute("x2", reveal.tip[0]); part.arm.setAttribute("y2", reveal.tip[1]);
+        } else {
+          part.arm.setAttribute("display", "none");
+        }
+        if (geometry.fill && state.shade > 0.001) {
+          part.fill.setAttribute("d", writePath([geometry.fill]) + "Z");
+          part.fill.setAttribute("fill", colour);
+          part.fill.setAttribute("fill-opacity", fillOpacity * state.shade * state.opacity);
+        } else {
+          part.fill.setAttribute("fill-opacity", 0);
+        }
+        for (const run of reveal.runs) { obstacleList.push(...densify(run, OBSTACLE_STEP)); }
+        // the tag: what `label` and `measure` made visible, joined as "c = 5 cm"
+        if (part.tag && geometry.spots) {
+          const hasText = isLabelShown && Boolean(part.spec.text) && state.text > 0.01;
+          const hasMeasure = isMeasureShown && state.measure > 0.01 && measureOf(part);
+          const words = [hasText && state.text >= 0.5 ? part.spec.text : null, hasMeasure && state.measure >= 0.5 ? measureText(part) : null].filter(Boolean);
+          if (words.length === 0 && (hasText || hasMeasure)) { words.push(hasText ? part.spec.text : measureText(part)); }
+          part.tag.setText(words.join(" = "));
+          requestList.push({tag: part.tag, spots: geometry.spots, colour,
+                            opacity: Math.max(hasText ? state.text : 0, hasMeasure ? state.measure : 0) * state.opacity * (state.reveal >= 0.9 ? 1 : 0),
+                            priority: part.kind === "square" || part.kind === "polygon" ? 1 : part.kind === "angle" || part.kind === "arc" || part.kind === "bisector" ? 2 : 3});
+        }
+      }
+      // points: dots and rings, after the parts so a tag keeps clear of every dot too
+      const outwardOf = (point) => {
+        const spec = point.spec;
+        if (spec.label_dir !== undefined) { return [Math.cos(radiansOf(spec.label_dir)), -Math.sin(radiansOf(spec.label_dir))]; }
+        const here = map.pt(posOf(point.id));
+        const from = spec.polar ? map.pt(posOf(spec.polar[0])) : ctx.centre;
+        const away = sub(here, from);
+        return length(away) < 4 ? [0.7, -0.7] : unit(away);
+      };
+      for (const point of pointList) {
+        const state = point.state;
+        const here = map.pt(posOf(point.id));
+        const appear = clamp(state.appear, 0, 1) * state.opacity;
+        point.dot.setAttribute("cx", here[0]); point.dot.setAttribute("cy", here[1]);
+        point.dot.setAttribute("r", SIZE.point * (0.4 + 0.6 * clamp(state.appear, 0, 1)) * (1 + 0.35 * state.hl));
+        point.dot.setAttribute("opacity", appear);
+        point.dot.setAttribute("fill", mixColour(pointColour, accentColour, state.hl));
+        const pulse = state.appear > 0.001 && state.appear < 1 ? 1 - state.appear : 0;
+        point.pulse.setAttribute("cx", here[0]); point.pulse.setAttribute("cy", here[1]);
+        point.pulse.setAttribute("r", SIZE.ring * (2 - state.appear));
+        point.pulse.setAttribute("opacity", pulse * 0.8);
+        point.hotRing.setAttribute("cx", here[0]); point.hotRing.setAttribute("cy", here[1]);
+        point.hotRing.setAttribute("opacity", state.hl * appear);
+        if (appear > 0.01) { obstacleList.push(here, [here[0] + 6, here[1]], [here[0] - 6, here[1]], [here[0], here[1] - 6], [here[0], here[1] + 6]); }
+        if (point.tag) {
+          requestList.push({tag: point.tag, spots: appear > 0.01 ? (w, h) => spotsAround(here, outwardOf(point), w, h) : null,
+                            colour: mixColour(pointColour, accentColour, state.hl), opacity: appear, priority: 0});
+        }
+      }
+      const limit = {left: figureBox.left, right: figureBox.right, top: figureBox.top - (isTall ? 0 : 24), bottom: figureBox.bottom};
+      const takenList = [];
+      requestList.sort((first, second) => first.priority - second.priority);
+      for (const request of requestList) { putTag(request.tag, request.spots, request.opacity, takenList, obstacleList, limit, request.colour); }
+      // notes
+      for (const item of noteList) {
+        const words = item.kind === "equation" ? writeEquation(item.tokens) : item.words;
+        if (item.kind === "equation") {
+          item.lead.textContent = words.lead; item.strong.textContent = words.strong;
+        } else if (!item.built) {
+          item.built = true;
+          item.text.split("**").forEach((piece, index) => {
+            const span = document.createElement("span");
+            span.textContent = piece;
+            if (index % 2 === 1) { span.className = "gm-strong"; span.style.fontSize = `${SIZE.noteStrong}px`; span.style.color = accentColour; }
+            item.element.insertBefore(span, item.strong);
+          });
+        }
+        item.element.style.opacity = item.state.opacity;
+        item.element.style.clipPath = item.state.reveal >= 1 ? "none" : `inset(-10% ${((1 - item.state.reveal) * 100).toFixed(1)}% -10% 0)`;
+      }
+    }
+    kit.onSeek(drawScene);
+
+    // ---- 9. The events: each becomes tweens of the numbers above ----
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const tweenFrom = (target, fromValues, toValues, start) => masterTimeline.fromTo(target, fromValues, {...toValues, immediateRender: false}, start);
+    const liveHighlightList = [];
+    const liveNoteList = [];
+    const appearSet = new Set();
+    const positionNow = new Map(pointList.map((point) => [point.id, {x: point.state.x, y: point.state.y, deg: point.state.deg}]));
+    const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
+    const partsOrAll = (targets) => (targets.length > 0 ? targets.map(findPart) : partList);
+    const popPoint = (id, begin) => {
+      if (appearSet.has(id)) { return; }
+      appearSet.add(id);
+      tweenFrom(findPoint(id).state, {appear: 0}, {appear: 1, duration: 0.35, ease: "power2.out"}, begin);
+    };
+    const stageList = [];                    // what is on screen after each event that brings or moves something: {start, seconds, bounds}
+    let grownBounds = null;
+    const moveList = [];                     // the moves in time order, to find the window of the finished figure
+    const startPlaceById = new Map(pointList.map((point) => [point.id, {...positionNow.get(point.id)}]));
+    for (const event of sortedEventList) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      const targets = event.targets || [];
+      const action = event.action;
+      let glideSeconds = CAMERA_SECONDS;     // a moved point and the window follow the same curve over the same time
+      if (action === "place") {
+        const list = targets.length > 0 ? targets.map(findPoint) : pointList.filter((point) => !point.spec.isAuto);
+        const each = kit.readEventStep(event, Math.min(0.5, Math.max(0.22, span * 0.7 / list.length)));
+        list.forEach((point, index) => popPoint(point.id, start + index * each));
+      } else if (action === "draw") {
+        const list = partsOrAll(targets);
+        const fitEach = clamp(span * 0.85 / list.length, 0.45, 2.4);        // the parts share the beat unless the event says how long
+        const duration = kit.readEventSeconds(event, fitEach * 0.92);
+        const each = kit.readEventStep(event, typeof event.seconds === "number" ? duration : fitEach);
+        list.forEach((part, index) => {
+          const begin = start + index * each;
+          if (part.hasBeenDrawn) { masterTimeline.set(part.state, {text: 0, measure: 0, shade: 0, hl: 0}, begin); }
+          part.hasBeenDrawn = true;
+          tweenFrom(part.state, {reveal: 0, opacity: 1}, {reveal: 1, opacity: 1, duration, ease: "power1.inOut"}, begin);
+          for (const [pointId, share] of Object.entries(KIND[part.kind].points(part.spec))) { popPoint(pointId, begin + duration * share); }
+        });
+      } else if (action === "label" || action === "measure") {
+        const key = action === "label" ? "text" : "measure";
+        partsOrAll(targets).forEach((part, index) => {
+          if (action === "label" && !part.spec.text) { fail(`part ${part.id} has no text to label it with`); }
+          if (action === "measure" && !KINDS_WITH_MEASURE.has(part.kind)) {
+            fail(`part ${part.id} is a ${part.kind}: measure works on ${[...KINDS_WITH_MEASURE].join(", ")}`);
+          }
+          tweenFrom(part.state, {[key]: 0}, {[key]: 1, duration: 0.4, ease: "power2.out"}, start + index * 0.3);
+        });
+      } else if (action === "highlight" || action === "unhighlight") {
+        const isOn = action === "highlight";
+        const items = targets.length > 0 ? targets.map((id) => partById.get(id) || findPoint(id)) : (isOn ? [] : [...liveHighlightList]);
+        items.forEach((item) => {
+          tweenFrom(item.state, {hl: isOn ? 0 : 1}, {hl: isOn ? 1 : 0, duration: kit.readEventSeconds(event, 0.4), ease: "power2.inOut"}, start);
+          if (isOn) { liveHighlightList.push(item); } else if (liveHighlightList.includes(item)) { liveHighlightList.splice(liveHighlightList.indexOf(item), 1); }
+        });
+      } else if (action === "move" || action === "orbit") {
+        const point = findPoint(targets[0]);
+        const now = positionNow.get(point.id);
+        const duration = kit.readEventSeconds(event, clamp(span * 0.85, 0.6, 3));
+        glideSeconds = duration;
+        if (action === "move") {
+          if (!point.spec.at) { fail(`point ${point.id} is not a free point: only a point with "at" can move`); }
+          const [x, y] = [Number(targets[1]), Number(targets[2])];
+          tweenFrom(point.state, {x: now.x, y: now.y}, {x, y, duration, ease: "power1.inOut"}, start);
+          Object.assign(now, {x, y});
+          moveList.push({id: point.id, place: {x, y}});
+        } else {
+          if (!point.spec.polar) { fail(`point ${point.id} is not on a circle: only a point with "polar" can orbit`); }
+          const deg = Number(targets[1]);
+          tweenFrom(point.state, {deg: now.deg}, {deg, duration, ease: "power1.inOut"}, start);
+          now.deg = deg;
+          moveList.push({id: point.id, place: {deg}});
+        }
+      } else if (action === "shade") {
+        partsOrAll(targets).forEach((part, index) => {
+          if (!KINDS_WITH_FILL.has(part.kind)) { fail(`part ${part.id} is a ${part.kind}: shade works on ${[...KINDS_WITH_FILL].join(", ")}`); }
+          tweenFrom(part.state, {shade: 0}, {shade: 1, duration: kit.readEventSeconds(event, 0.6), ease: "power1.inOut"}, start + index * 0.3);
+        });
+      } else if (action === "equation" || action === "caption") {
+        for (const old of liveNoteList.splice(0)) { tweenFrom(old.state, {opacity: 1}, {opacity: 0, duration: 0.3}, start); }
+        const item = makeNote(action === "equation" ? {kind: "equation", tokens: targets.map(String)} : {kind: "caption", text: String(targets[0] || ""), words: ""});
+        liveNoteList.push(item);
+        tweenFrom(item.state, {opacity: 0, reveal: 0}, {opacity: 1, reveal: 1, duration: kit.readEventSeconds(event, Math.max(0.5, Math.min(1.2, span * 0.6))), ease: "power1.inOut"}, start + 0.1);
+      } else if (action === "clear") {
+        const items = targets.length > 0 ? targets.map((id) => partById.get(id) || findPoint(id)) : [...partList, ...liveNoteList.splice(0)];
+        for (const item of items) {
+          tweenFrom(item.state, {opacity: 1}, {opacity: 0, duration: 0.4}, start);
+        }
+        if (targets.length === 0) { liveHighlightList.length = 0; }
+      } else if (action === "show_grid" || action === "hide_grid") {
+        const isShow = action === "show_grid";
+        tweenFrom(gridState, {opacity: isShow ? 0 : 1}, {opacity: isShow ? 1 : 0, duration: 0.6}, start);
+      } else {
+        fail(`the tool has no action ${action}; it knows place, draw, label, measure, highlight, unhighlight, move, orbit, shade, equation, caption, clear, show_grid and hide_grid`);
+      }
+      // what is on screen once this event has brought its parts, with every point where the events so far leave it
+      const shownParts = partList.filter((part) => part.hasBeenDrawn);
+      const bounds = measureBoundsAt(positionNow, appearSet, shownParts);
+      if (bounds !== null && (grownBounds === null || !isSameBounds(unionOf(grownBounds, bounds), grownBounds))) {
+        grownBounds = unionOf(grownBounds, bounds);
+        stageList.push({start, seconds: Math.min(glideSeconds, Math.max(0.3, span * 0.5)), bounds: grownBounds});
+      }
+    }
+    // the window of every stage: the finished figure's own (every point at every place it goes) for `fixed` or `view`
+    const fullBounds = (() => {
+      const everyId = new Set(pointList.map((point) => point.id));
+      let bounds = measureBoundsAt(startPlaceById, everyId, partList);
+      const replay = new Map([...startPlaceById].map(([id, place]) => [id, {...place}]));
+      for (const move of moveList) {
+        Object.assign(replay.get(move.id), move.place);
+        bounds = unionOf(bounds, measureBoundsAt(replay, everyId, partList));
+      }
+      return bounds;
+    })();
+    const minSpan = Math.max(fullBounds.x1 - fullBounds.x0, fullBounds.y1 - fullBounds.y0) * MIN_WINDOW_SHARE;
+    const windowOf = (bounds) => (data.view ? {x0: data.view[0], x1: data.view[1], y0: data.view[2], y1: data.view[3]} : widenBounds(bounds, minSpan));
+    const fixedWindow = windowOf(fullBounds);
+    if (data.view || (data.camera || "grow") === "fixed" || stageList.length === 0) {
+      Object.assign(camera, fixedWindow);
+    } else {
+      Object.assign(camera, windowOf(stageList[0].bounds));
+      stageList.slice(1).forEach((stage, index) => {
+        tweenFrom(camera, windowOf(stageList[index].bounds), {...windowOf(stage.bounds), duration: stage.seconds, ease: "power1.inOut"}, stage.start);
+      });
+    }
+    // the notes stand under the figure: the caption row of the wide frame, just under the figure in a tall one
+    let noteTop = area.bottom - SIZE.noteRow + SIZE.noteGap;
+    if (isTall) {
+      // the finished figure with its names above and below and the lines under it stand as one block that hangs just under
+      // the title (a gap wider than the tall check allows would split title and figure into two blocks)
+      const finalMap = makeMap(fixedWindow);
+      const figureHeight = finalMap.figure.bottom - finalMap.figure.top;
+      const blockTop = area.top - TALL_HANG_RAISE;
+      tallPlace.top = blockTop + SIZE.padY;
+      tallPlace.height = figureHeight;
+      figureBox.top = blockTop;
+      figureBox.bottom = blockTop + figureHeight + 2 * SIZE.padY;
+      noteTop = figureBox.bottom + SIZE.noteGap / 2;
+    }
+    for (const item of noteList) { item.element.style.top = `${noteTop}px`; }
+    // A tall scene is scaled and moved by the kit to fit the content it measures at the scene's end, and the picture here
+    // changes during a scene (a line is cleared, a note comes and goes). A faint box over the whole content area makes
+    // that measured content the same in every state, so the kit leaves the layout as it is.
+    const extentBox = document.createElement("div");
+    Object.assign(extentBox.style, {position: "absolute", left: `${area.left}px`, top: `${area.top}px`, width: `${area.right - area.left}px`,
+                                    height: `${area.bottom - area.top}px`, opacity: 0.02, pointerEvents: "none"});
+    stage.appendChild(extentBox);
+    window.GM = {report: () => report, info: () => ({scale: map.s, figure: map.figure, fitBox, view: map.view})};
+    drawScene();
+  });
+</script>
+</body>
+</html>

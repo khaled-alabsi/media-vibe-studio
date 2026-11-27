@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app_screen</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* An app as the user sees it: a browser window or a phone, light inside, with its parts stacked top to bottom. */
+  .device {
+    position: absolute;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 3px solid var(--node-stroke);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    font-family: "Inter", sans-serif;
+    color: #0f172a;
+  }
+  /* both centred in the frame: the window at 1400 px or the frame's width less 80 px, whichever is smaller, so a tall
+     1080 px frame holds it whole; in the wide frame this is the old left 260 and 700 */
+  /* the window and the phone stand in the content area (page_kit.css): in the wide frame at their old rows (top 160 and
+     150, 790 and 820 px high), in a tall one from under the title to above the captions, where a 790 px window was a
+     band in the middle of the screen */
+  .device.browser { left: calc((var(--frame-w) - min(1400px, var(--frame-w) - 198px)) / 2);
+    top: calc(var(--content-top, 142px) + 18px); width: min(1400px, calc(var(--frame-w) - 198px));
+    height: calc(var(--frame-h, 1080px) - var(--content-top, 142px) - var(--content-bottom, 115px) - 33px);
+    border-radius: 18px; }
+  .device.phone { left: calc(var(--frame-w) / 2 - 260px); top: calc(var(--content-top, 142px) + 8px); width: 520px;
+                  height: max(820px, calc(var(--frame-h, 1080px) - var(--content-top, 142px) - var(--content-bottom, 115px) - 16px));
+                  border-radius: 56px; border-width: 12px; border-color: #1f2937; }
+  .browser-bar {
+    display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 22px; background: #e2e8f0;
+  }
+  .browser-dot { width: 16px; height: 16px; border-radius: 50%; }
+  .browser-url {
+    flex: 1; margin-left: 20px; padding: 8px 20px; border-radius: 999px; background: #ffffff;
+    font-size: 24px; color: #475569;
+  }
+  .phone-notch { width: 170px; height: 30px; margin: 0 auto; border-radius: 0 0 18px 18px; background: #1f2937; }
+  .screen-body { padding: 40px 56px; display: flex; flex-direction: column; gap: 26px; }
+  .device.phone .screen-body { padding: 30px 30px; gap: 18px; }
+  .el-heading { font-size: 46px; font-weight: 700; }
+  .el-text { font-size: 30px; color: #334155; }
+  .el-input {
+    box-sizing: border-box; height: 72px; padding: 0 22px; display: flex; align-items: center;
+    border: 3px solid #cbd5e1; border-radius: 12px; font-size: 30px; color: #0f172a;
+  }
+  .el-input .placeholder { color: #94a3b8; }
+  .el-button {
+    align-self: flex-start; padding: 18px 44px; border-radius: 12px; background: #2563eb; color: #ffffff;
+    font-size: 30px; font-weight: 600;
+  }
+  .el-message { max-width: 78%; padding: 16px 24px; border-radius: 24px; font-size: 28px; line-height: 1.3; }
+  .el-message.left { align-self: flex-start; background: #e2e8f0; border-bottom-left-radius: 6px; }
+  .el-message.right { align-self: flex-end; background: #2563eb; color: #ffffff; border-bottom-right-radius: 6px; }
+  .el-notice { padding: 18px 26px; border-radius: 12px; font-size: 28px; font-weight: 600; }
+  .el-notice.success { background: #dcfce7; color: #166534; }
+  /* tall, beside the presenter: the device stands in the free part above her (set by the script), with every word at
+     46 px and more, as a device laid out down to the captions was shrunk to 0.76 and its 30 px words fell to 23 px */
+  .is-tall .el-heading { font-size: 56px; }
+  .is-tall .el-text, .is-tall .el-input, .is-tall .el-button, .is-tall .el-message,
+  .is-tall .el-notice { font-size: 46px; }
+  .is-tall .el-input { height: 88px; }
+  .is-tall .browser-url { font-size: 34px; }
+  .el-notice.error { background: #fee2e2; color: #991b1b; }
+  .pointer { position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // An app screen: a sign-up form filled in, a button pressed, a chat with messages arriving, a notice shown.
+  // data: {device: "browser" | "phone", url?: "shop.example/login",
+  //        elements: [{id, kind: "heading" | "text" | "input" | "button" | "message" | "notice",
+  //                    text, placeholder?, secret?: true (an input typed as dots, a password),
+  //                    side?: "left" | "right" (a message), tone?: "success" | "error" (a notice)}]}
+  // events: show      targets: element ids, appearing in order
+  //         type      targets: [input id]; the pointer moves to the field and its text is typed in
+  //         click     targets: [button id]; the pointer moves to the button and presses it
+  //         highlight targets: element ids ringed in the accent colour; the ones ringed before go back
+  // Every event may carry `seconds` (how long it takes: an element coming in 0.4 s, the pointer reaching its target
+  // 0.7 s, a ring 0.3 s); `show` may carry `step` (the gap between the elements, 0.5 s at most). How fast text is typed
+  // follows the text's length and the beat, not `seconds`. A scene without them is drawn as before.
+  const TYPE_CHARS_PER_SECOND = 14;
+  const TALL_PHONE_WIDTH = 600;           // tall: a phone wide enough for 46 px words
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const device = document.createElement("div");
+    device.className = `device ${data.device === "phone" ? "phone" : "browser"}`;
+    device.innerHTML = data.device === "phone" ? `<div class="phone-notch"></div><div class="screen-body"></div>`
+      : `<div class="browser-bar"><div class="browser-dot" style="background:#f87171"></div>
+         <div class="browser-dot" style="background:#fbbf24"></div><div class="browser-dot" style="background:#4ade80"></div>
+         <div class="browser-url"></div></div><div class="screen-body"></div>`;
+    stage.appendChild(device);
+    if (kit.contentArea().isTall) {
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      const inset = 24;                                     // clear of the area's edge, where the fit shrinks by 1.05
+      const freeWidth = free.right - free.left - 2 * inset;
+      const width = data.device === "phone" ? Math.min(TALL_PHONE_WIDTH, freeWidth) : freeWidth;
+      stage.classList.add("is-tall");
+      Object.assign(device.style, {left: `${(free.left + free.right - width) / 2}px`, top: `${free.top + inset}px`,
+                                   width: `${width}px`, height: `${free.bottom - free.top - 2 * inset}px`});
+    }
+    if (data.device !== "phone") {
+      device.querySelector(".browser-url").textContent = data.url || "";
+    }
+    const body = device.querySelector(".screen-body");
+    const pointer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    pointer.setAttribute("viewBox", "0 0 24 24");
+    pointer.classList.add("pointer");
+    pointer.innerHTML = `<path d="M4 2 L4 20 L9 15 L12.5 22 L15.5 20.5 L12 14 L19 14 Z" fill="#0f172a"
+                          stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>`;
+    stage.appendChild(pointer);
+    gsap.set(pointer, {opacity: 0, x: 1500, y: 900});
+
+    // 1. Every element is built now and hidden; an input's typed text is worked out from the time on each seek.
+    const parts = new Map();
+    for (const element of data.elements) {
+      const node = document.createElement("div");
+      node.className = `el-${element.kind}` + (element.side ? ` ${element.side}` : "") +
+                       (element.tone ? ` ${element.tone}` : "");
+      if (element.kind === "input") {
+        node.innerHTML = `<span class="placeholder"></span><span class="typed"></span>`;
+        node.querySelector(".placeholder").textContent = element.placeholder || "";
+      } else {
+        node.textContent = element.text;
+      }
+      body.appendChild(node);
+      gsap.set(node, {opacity: 0});
+      kit.registerText(`element:${element.id}`, element.kind === "input" ? node.querySelector(".typed") : node);
+      parts.set(element.id, {element, node});
+    }
+
+    const findPart = (elementId) => {
+      const part = parts.get(elementId);
+      if (!part) {
+        throw new Error(`event names ${elementId}, which is not an element of the screen`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    const pointAt = (node) => {
+      const box = node.getBoundingClientRect();
+      // the pointer's tip lands low on the right of a button and at the end of a field, clear of the words
+      return {x: box.left + Math.min(box.width * 0.82, box.width - 24), y: box.top + box.height * 0.72};
+    };
+
+    const typingList = [];
+    let ringedList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const stepSeconds = kit.readEventStep(event, Math.min(0.5, (beatEnd(event.beat) - start) / event.targets.length));
+        const comeInSeconds = kit.readEventSeconds(event, 0.4);
+        event.targets.forEach((elementId, index) => {
+          const part = findPart(elementId);
+          const fromY = part.element.kind === "message" ? 24 : 12;
+          masterTimeline.fromTo(part.node, {opacity: 0, y: fromY}, {opacity: 1, y: 0, duration: comeInSeconds},
+                                start + index * stepSeconds);
+        });
+      } else if (event.action === "type" || event.action === "click") {
+        const part = findPart(event.targets[0]);
+        const target = pointAt(part.node);
+        const travelSeconds = kit.readEventSeconds(event, 0.7);          // how long the pointer takes to reach it
+        masterTimeline.to(pointer, {opacity: 1, duration: 0.2}, start);
+        masterTimeline.to(pointer, {x: target.x, y: target.y, duration: travelSeconds, ease: "power2.inOut"}, start);
+        if (event.action === "click") {
+          masterTimeline.to(part.node, {scale: 0.94, duration: 0.12, yoyo: true, repeat: 1}, start + travelSeconds + 0.05);
+          masterTimeline.to(pointer, {scale: 0.85, duration: 0.12, yoyo: true, repeat: 1}, start + travelSeconds + 0.05);
+        } else {
+          masterTimeline.to(part.node, {borderColor: "#2563eb", duration: 0.2}, start + travelSeconds);
+          const text = part.element.text;
+          const seconds = Math.max(0.3, Math.min(text.length / TYPE_CHARS_PER_SECOND, (beatEnd(event.beat) - start) - (travelSeconds + 0.5)));
+          typingList.push({part, start: start + travelSeconds + 0.2, seconds});
+          masterTimeline.to(part.node, {borderColor: "#cbd5e1", duration: 0.2}, start + travelSeconds + 0.2 + seconds + 0.2);
+        }
+      } else if (event.action === "highlight") {
+        const ringSeconds = kit.readEventSeconds(event, 0.3);
+        for (const part of ringedList) {
+          masterTimeline.to(part.node, {boxShadow: "0 0 0 0px rgba(0,0,0,0)", duration: ringSeconds}, start);
+        }
+        ringedList = event.targets.map(findPart);
+        for (const part of ringedList) {
+          masterTimeline.to(part.node, {boxShadow: `0 0 0 6px ${accent}`, duration: ringSeconds}, start);
+        }
+      } else {
+        throw new Error(`the app screen has no action ${event.action}; it knows show, type, click and highlight`);
+      }
+    }
+    // added last: its start state moves the window 30 px down, which would shift every point measured above
+    masterTimeline.fromTo(device, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5}, 0);
+    kit.onSeek((timeSeconds) => {
+      for (const typing of typingList) {
+        const text = typing.part.element.text;
+        const share = Math.min(1, Math.max(0, (timeSeconds - typing.start) / typing.seconds));
+        const typed = text.slice(0, Math.round(share * text.length));
+        const shownText = typing.part.element.kind === "input" && typing.part.element.secret ? "•".repeat(typed.length)
+                                                                                                : typed;
+        typing.part.node.querySelector(".typed").textContent = shownText;
+        typing.part.node.querySelector(".placeholder").style.display = typed.length > 0 ? "none" : "";
+      }
+    });
+  });
+</script>
+</body>
+</html>

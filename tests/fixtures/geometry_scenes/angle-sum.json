@@ -1,0 +1,160 @@
+{
+ "scene": "angle-sum",
+ "title": "Angles of a triangle",
+ "beats": [
+  3.0,
+  3.0,
+  3.6,
+  4.0,
+  4.0,
+  5.0,
+  4.0
+ ],
+ "data": {
+  "points": [
+   {
+    "id": "A",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "id": "B",
+    "at": [
+     8,
+     0
+    ]
+   },
+   {
+    "id": "C",
+    "at": [
+     4.7392,
+     5.6479
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "id": "tri",
+    "kind": "polygon",
+    "points": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   {
+    "id": "angA",
+    "kind": "angle",
+    "at": "A",
+    "from": "B",
+    "to": "C",
+    "text": "α"
+   },
+   {
+    "id": "angB",
+    "kind": "angle",
+    "at": "B",
+    "from": "C",
+    "to": "A",
+    "text": "β"
+   },
+   {
+    "id": "angC",
+    "kind": "angle",
+    "at": "C",
+    "from": "A",
+    "to": "B",
+    "text": "γ"
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "place",
+   "targets": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "draw",
+   "targets": [
+    "tri"
+   ]
+  },
+  {
+   "beat": 3,
+   "action": "draw",
+   "targets": [
+    "angA",
+    "angB",
+    "angC"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "label",
+   "targets": [
+    "angA",
+    "angB",
+    "angC"
+   ]
+  },
+  {
+   "beat": 4,
+   "action": "measure",
+   "targets": [
+    "angA",
+    "angB",
+    "angC"
+   ]
+  },
+  {
+   "beat": 5,
+   "action": "equation",
+   "targets": [
+    "angA",
+    "+",
+    "angB",
+    "+",
+    "angC",
+    "="
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "highlight",
+   "targets": [
+    "angC"
+   ]
+  },
+  {
+   "beat": 6,
+   "action": "move",
+   "targets": [
+    "C",
+    6.6108,
+    7.8785
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "unhighlight",
+   "targets": [
+    "angC"
+   ]
+  },
+  {
+   "beat": 7,
+   "action": "caption",
+   "targets": [
+    "The three angles always add up to **180°**"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>linked_list</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    box-sizing: border-box;
+    height: 100px;
+    border: 3px solid var(--node-stroke);
+    border-radius: 12px;
+    background: var(--node-fill);
+    overflow: hidden;
+  }
+  .node-value {
+    width: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Menlo", monospace;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .node-next {
+    width: 46px;
+    border-left: 3px solid var(--node-stroke);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .node-next::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--edge); }
+  /* a doubly linked list's node also has a prev box before its value */
+  .node-prev {
+    width: 46px;
+    border-right: 3px solid var(--node-stroke);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .node-prev::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--edge); }
+  /* `--text-scale` is the teacher's `text_size` (small 0.85, normal 1, large 1.25); `--pointer-colour` is the colour the
+     teacher gave this pointer's name */
+  .pointer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: calc(28px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--pointer-colour, var(--accent));
+  }
+  .pointer-arrow { width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+                   border-top: 22px solid var(--pointer-colour, var(--accent)); margin-top: 4px; }
+  .null-label { position: absolute; left: 0; top: 0; font-family: "Menlo", monospace; font-size: calc(30px * var(--text-scale, 1));
+                font-weight: 600; color: var(--text-muted); }
+  #links { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+
+  /* a tall frame runs the list down the frame: each node is a value on top of its next field, and a pointer stands to
+     the left of its node, its arrow pointing right */
+  body.tall .node { flex-direction: column; }
+  body.tall .node-value { width: auto; flex: 1 1 0; }
+  body.tall .node-next { width: auto; height: 36px; flex: none; border-left: 0; border-top: 3px solid var(--node-stroke); }
+  body.tall .node-prev { width: auto; height: 36px; flex: none; border-right: 0; border-bottom: 3px solid var(--node-stroke); }
+  body.tall .pointer { flex-direction: row; align-items: center; white-space: nowrap; font-size: calc(44px * var(--text-scale, 1)); }
+  body.tall .null-label { font-size: calc(44px * var(--text-scale, 1)); }
+  body.tall .pointer-arrow { border-top: 14px solid transparent; border-bottom: 14px solid transparent;
+                             border-left: 22px solid var(--pointer-colour, var(--accent)); border-right: 0; margin: 0 0 0 6px; }
+  /* a node in the right-hand column of a wrapped list has its pointer on its right, its arrow pointing left */
+  body.tall .pointer.on-right { flex-direction: row-reverse; }
+  body.tall .pointer.on-right .pointer-arrow { border-left: 0; border-right: 22px solid var(--pointer-colour, var(--accent)); margin: 0 6px 0 0; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="links"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A linked list: nodes of a value and a next field, each next field an arrow to the following node; `kind` doubly
+  // adds a prev field and an arrow back, `kind` circular an arrow from the last node round to the first.
+  // data: {values: [..], show_null?: true, kind?: "singly" | "doubly" | "circular", end_marker_text?, text_size?,
+  //        look?: {show_next_field, node_size, link_width, link_dashed, pointer_colours: {head, current, prev}}}
+  // events: show       the nodes appear one after another, each linked to the next
+  //         highlight  targets: node positions (0 = head) lit; the ones lit before go back
+  //         done       targets: node positions turned green for good (a found value)
+  //         point      targets: [name, i] a named arrow ("head", "current") moves above node i; [name, null] hides it
+  //         insert     targets: [i, value] a new node rises into place i; the nodes from i move right; links re-made
+  //         remove     targets: [i] node i drops out; its neighbours link to each other; the rest move left
+  // Positions count the nodes as they are at that moment, after every earlier insert and remove.
+  // The links are drawn from where the nodes are on every frame, so they follow every move.
+  // The list runs along one axis: left to right in a wide frame (nodes 156 x 100), top to bottom in a tall one (nodes
+  // 170 x 104). When one line cannot hold every node, the list wraps into a second line beside the first.
+  // "along" is the way the list runs, "across" is the other axis.
+  const TALL_RATIO = 1.3;                    // a frame narrower than 1.3 : 1 is tall
+  const CONTENT_SIDE = 99;
+  const CONTENT_BOTTOM = 115;
+  const WIDE = {alongSize: 156, acrossSize: 100, linkGap: 96, minGap: 48, lineGap: 80, nullAlong: 120};
+  // tall: nodes large enough for 56 px values; drawn at 170 x 104 over the whole frame, the kit shrank the list beside
+  // the presenter and its values stood 35 px high
+  // the tall nodes are 440 px wide: at 260 px the list was a thin column filling half the free part's width
+  // tall: linkGap 260, so a list spreads over the whole room whatever its length: at 150 the list of the moment an
+  // insert has made it one node longer was longer than the list at the scene's end, the kit scaled the picture by the
+  // shorter one, and the longer one's "null" stood under the captions (rows 1729 to 1792)
+  const TALL = {alongSize: 130, acrossSize: 500, linkGap: 260, minGap: 40, lineGap: 70, nullAlong: 84};
+  const VALUE_FONT_PX = {wide: [42, 30], tall: [64, 50]};   // a value of up to 3 letters, a longer one
+  const TALL_POINTER_ROOM_PX = 150;          // tall: the room a pointer's name takes beside its node
+  const TALL_MIN_NODE_WIDTH_PX = 200;        // tall: a node never narrower, however many lines the list wraps into
+  const ROW_OFFSET_Y = -20;                  // the wide row's centre sits this far above the frame's middle
+  const ELBOW_RUN_PX = 22;                   // how far a link that wraps to the next line leaves its node before it turns
+  const SLIDE_PX = 220;                      // an inserted node comes in, a removed node drops, this far across
+  const POINTER_ROW_PX = 64;                 // wide: each pointer name stands this much higher than the one before
+  const POINTER_SIDE_GAP_PX = 24;            // tall: the space between two pointers standing beside one node
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  // what a teacher's `look` means in numbers (the defaults are what the list always drew)
+  const NODE_FACTORS = {small: 0.8, normal: 1, large: 1.25};
+  const LINK_WIDTHS_PX = {thin: 2, normal: 4, thick: 6};
+  const ARROW_HEAD_PX = 28;                  // an arrow's head keeps this size whatever the line's width
+  const LINK_DASH = "12 8";
+  const FIELD_PX = 46;                       // wide: the width of a next or a prev box; tall: its height is 36
+  const TALL_FIELD_PX = 36;
+  const PAIR_SHIFT_PX = 14;                  // the two arrows between two nodes of a doubly linked list lie this far off the middle
+  const WRAP_ROOM_PX = 40;                   // a circular list's way back runs this far outside the nodes
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const frame = kit.frame();
+    const isTallFrame = frame.width / frame.height < TALL_RATIO;
+    document.body.classList.toggle("tall", isTallFrame);
+    const SHAPE = {...(isTallFrame ? TALL : WIDE)};
+    // the teacher's settings: the kind of list, the size of the words and `look`
+    const look = data.look || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const kind = data.kind || "singly";
+    const isDoubly = kind === "doubly";
+    const isCircular = kind === "circular";
+    const hasFields = look.show_next_field !== false;
+    const nodeFactor = NODE_FACTORS[look.node_size || "normal"];
+    const linkWidth = LINK_WIDTHS_PX[look.link_width || "normal"];
+    const showsEnd = Boolean(data.show_null) && !isCircular;       // a circular list has no end
+    const isOwnLook = isDoubly || !hasFields || nodeFactor !== 1 || textScale !== 1;     // the node is laid out inside, not by the style sheet
+    if (isDoubly && hasFields) {
+      SHAPE.alongSize += isTallFrame ? TALL_FIELD_PX : FIELD_PX;    // room for the prev box
+    }
+    SHAPE.alongSize *= nodeFactor;
+    SHAPE.acrossSize *= nodeFactor;
+    // the room the list has along its way, and the middle of the frame along and across it
+    // a tall list runs down the kit's content area, between the route strip and the captions: with the wide frame's
+    // margins its "null" stood under the captions (rows 1587 to 1630)
+    // and beside a presenter it runs down the largest part of that area she leaves free
+    const content = kit.findLargestFreeArea(timeline.presenterBox);
+    const alongRoom = isTallFrame ? content.bottom - content.top : frame.width - 2 * CONTENT_SIDE;
+    const alongCentre = isTallFrame ? (content.top + content.bottom) / 2 : frame.width / 2;
+    const acrossCentre = isTallFrame ? (content.left + content.right) / 2 : frame.height / 2 + ROW_OFFSET_Y;
+    const nullAlong = showsEnd ? SHAPE.nullAlong : 0;
+    const toPoint = (along, across) => (isTallFrame ? {x: across, y: along} : {x: along, y: across});
+    const stage = document.getElementById("stage");
+    const linkLayer = document.getElementById("links");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const success = css.getPropertyValue("--stroke-success").trim();
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const textColour = css.getPropertyValue("--text").trim();
+    const edgeColour = css.getPropertyValue("--edge").trim();
+    const POINTER_SECONDS = 0.5;
+
+    // the arrowhead every link ends in: a marker grows with its line's width, so it is sized to stay 28 px
+    const headSize = ARROW_HEAD_PX / linkWidth;
+    linkLayer.innerHTML = `<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${headSize}"
+      markerHeight="${headSize}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${edgeColour}"/></marker></defs>`;
+
+    // How `count` nodes lie in the frame: as many nodes to a line as fit (the gap between them shrinks to at most
+    // minGap before the list wraps), the lines centred in the frame with room for "null" after the last node.
+    const arrange = (count) => {
+      let perLine = count;
+      for (let lines = 1; lines <= count; lines += 1) {
+        perLine = Math.ceil(count / lines);
+        if (perLine * SHAPE.alongSize + (perLine - 1) * SHAPE.minGap + nullAlong <= alongRoom) {
+          break;
+        }
+      }
+      const gap = perLine > 1 ? Math.min(SHAPE.linkGap, (alongRoom - nullAlong - perLine * SHAPE.alongSize) / (perLine - 1))
+                              : SHAPE.linkGap;
+      const lineCount = Math.ceil(count / perLine);
+      const lineLength = perLine * SHAPE.alongSize + (perLine - 1) * gap + nullAlong;
+      const acrossLength = lineCount * SHAPE.acrossSize + (lineCount - 1) * SHAPE.lineGap;
+
+      return {perLine, gap, lineLength, acrossLength, lineCount};
+    };
+    // tall: the nodes are as wide as the most lines the list ever wraps into leave room for, beside their pointers
+    if (isTallFrame) {
+      let count = data.values.length;
+      let mostCount = count;
+      for (const event of timeline.events) {
+        count += event.action === "insert" ? 1 : event.action === "remove" ? -1 : 0;
+        mostCount = Math.max(mostCount, count);
+      }
+      const {lineCount} = arrange(mostCount);
+      const roomAcross = content.right - content.left - 2 * TALL_POINTER_ROOM_PX - (lineCount - 1) * SHAPE.lineGap;
+      SHAPE.acrossSize = Math.max(TALL_MIN_NODE_WIDTH_PX, Math.min(TALL.acrossSize * nodeFactor, roomAcross / lineCount));
+    }
+    const NODE_WIDTH = isTallFrame ? SHAPE.acrossSize : SHAPE.alongSize;
+    const NODE_HEIGHT = isTallFrame ? SHAPE.alongSize : SHAPE.acrossSize;
+    // a node's place in a list of `count` nodes
+    const placeOf = (position, count) => {
+      const {perLine, gap, lineLength, acrossLength} = arrange(count);
+      const along = alongCentre - lineLength / 2 + (position % perLine) * (SHAPE.alongSize + gap);
+      const across = acrossCentre - acrossLength / 2 + Math.floor(position / perLine) * (SHAPE.acrossSize + SHAPE.lineGap);
+
+      return toPoint(along, across);
+    };
+    // a point moved `distance` across the list's way (wide: down, tall: to the right)
+    const slidAcross = (place, distance) => toPoint(isTallFrame ? place.y : place.x, (isTallFrame ? place.x : place.y) + distance);
+    let nodeCount = 0;
+    const makeNode = (value) => {
+      const node = document.createElement("div");
+      node.className = "node";
+      node.style.width = `${NODE_WIDTH}px`;
+      node.style.height = `${NODE_HEIGHT}px`;
+      // the boxes of a node: a prev box (doubly linked), the value, a next box (every kind but a list drawn without them)
+      node.innerHTML = hasFields ? `${isDoubly ? `<div class="node-prev"></div>` : ""}<div class="node-value"></div><div class="node-next"></div>`
+                                 : `<div class="node-value"></div>`;
+      const valueBox = node.querySelector(".node-value");
+      valueBox.textContent = String(value);
+      const [shortValuePx, longValuePx] = VALUE_FONT_PX[isTallFrame ? "tall" : "wide"];
+      let valuePx = (String(value).length > 3 ? longValuePx : shortValuePx) * textScale;
+      if (isOwnLook) {
+        // a node of a look of its own: its boxes are sized from its width (wide) or height (tall) and its value takes
+        // what they leave, in words that fit it
+        const fieldCount = hasFields ? (isDoubly ? 2 : 1) : 0;
+        const fieldPx = (isTallFrame ? TALL_FIELD_PX : FIELD_PX) * nodeFactor;
+        node.querySelectorAll(".node-prev, .node-next").forEach((field) => { field.style[isTallFrame ? "height" : "width"] = `${fieldPx}px`; });
+        valueBox.style.width = "auto";
+        valueBox.style.flex = "1 1 0";
+        const valueRoomPx = isTallFrame ? NODE_WIDTH - 12 : NODE_WIDTH - fieldCount * (fieldPx + 3) - 12;
+        valuePx = Math.min(valuePx, valueRoomPx / (String(value).length * 0.62));
+      }
+      valueBox.style.fontSize = `${valuePx}px`;
+      stage.appendChild(node);
+      nodeCount += 1;
+      kit.registerText(`node:${nodeCount}`, valueBox);
+      return node;
+    };
+
+    // 1. The list as it starts, and the history of its order: the links are drawn from the order at each moment.
+    let order = data.values.map((value) => makeNode(value));
+    // the x each node rests at from each moment on, which sets the side its pointers stand on: a node sliding out or
+    // in does not swap them
+    const restingX = new Map();
+    const restAt = (node, atSeconds, x) => restingX.set(node, [...(restingX.get(node) || []), {atSeconds, x}]);
+    order.forEach((node, position) => {
+      const place = placeOf(position, order.length);
+      restAt(node, 0, place.x);
+      gsap.set(node, {...place, opacity: 0});
+    });
+    // every node moves to its place in the list as it is now, but a node that is still coming in has its own motion
+    const reflow = (start, newcomer = null) => order.forEach((node, position) => {
+      if (node === newcomer) {
+        return;
+      }
+      const {x, y} = placeOf(position, order.length);
+      restAt(node, start + 0.3, x);
+      masterTimeline.to(node, {x, y, duration: 0.6, ease: "power2.inOut"}, start);
+    });
+    const orderHistory = [{from: 0, order: [...order]}];
+    const nullLabel = document.createElement("div");
+    nullLabel.className = "null-label";
+    nullLabel.textContent = data.end_marker_text ?? "null";           // the teacher's words for the end, in the video's language
+    gsap.set(nullLabel, {opacity: 0});
+    if (showsEnd) {
+      stage.appendChild(nullLabel);
+      if (nullLabel.textContent) {
+        kit.registerText("null", nullLabel);
+      }
+    }
+    const valueOf = (node) => node.querySelector(".node-value");
+
+    const pointers = new Map();
+    const nodeAt = (position) => {
+      const node = order[position];
+      if (!node) {
+        throw new Error(`event names node ${position}, but the list holds ${order.length} nodes at that moment`);
+      }
+      return node;
+    };
+    const doneNodes = new Set();
+    let litNodes = [];
+    const restingStroke = (node) => (doneNodes.has(node) ? success : nodeStroke);
+    let showTime = null;
+
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        showTime = start;
+        order.forEach((node, position) => {
+          masterTimeline.fromTo(node, {opacity: 0, scale: 0.6}, {opacity: 1, scale: 1, duration: 0.35,
+                                                                 ease: "back.out(1.7)"}, start + position * 0.3);
+        });
+        if (showsEnd) {
+          masterTimeline.to(nullLabel, {opacity: 1, duration: 0.3}, start + order.length * 0.3);
+        }
+      } else if (event.action === "highlight") {
+        litNodes.forEach((node) => masterTimeline.to(node, {borderColor: restingStroke(node), duration: 0.3}, start));
+        litNodes.forEach((node) => masterTimeline.to(valueOf(node), {color: textColour, duration: 0.3}, start));
+        litNodes = targets.map(nodeAt);
+        litNodes.forEach((node) => masterTimeline.to(node, {borderColor: accent, duration: 0.3}, start));
+        litNodes.forEach((node) => masterTimeline.to(valueOf(node), {color: accent, duration: 0.3}, start));
+      } else if (event.action === "done") {
+        targets.map(nodeAt).forEach((node) => {
+          doneNodes.add(node);
+          masterTimeline.to(node, {borderColor: success, backgroundColor: `${success}33`, duration: 0.4}, start);
+          masterTimeline.to(valueOf(node), {color: textColour, duration: 0.4}, start);
+        });
+        litNodes = litNodes.filter((node) => !doneNodes.has(node));
+      } else if (event.action === "point") {
+        const [name, position] = targets;
+        if (!pointers.has(name)) {
+          const element = document.createElement("div");
+          element.className = "pointer";
+          if (!isTallFrame) {
+            element.style.width = `${NODE_WIDTH}px`;
+          }
+          element.innerHTML = `<div></div><div class="pointer-arrow"></div>`;
+          element.firstChild.textContent = name;
+          // the teacher's colour for this pointer's name and arrow (head, current, prev), else the highlight colour
+          const pointerColour = kit.resolveColour(((look.pointer_colours || {})[name]), "");
+          if (pointerColour) {
+            element.style.setProperty("--pointer-colour", pointerColour);
+          }
+          stage.appendChild(element);
+          kit.registerText(`pointer:${name}`, element.firstChild);
+          // each name its own place, so two pointers on one node stay readable: wide, one above the other; tall, one
+          // beside the other, the first nearest the node
+          const sideOffset = [...pointers.values()].reduce((sum, other) => sum + other.element.offsetWidth + POINTER_SIDE_GAP_PX, 0);
+          gsap.set(element, {opacity: 0});
+          pointers.set(name, {element, history: [], row: pointers.size, sideOffset});
+        }
+        const pointerState = pointers.get(name);
+        if (position === null) {
+          masterTimeline.to(pointerState.element, {opacity: 0, duration: 0.3}, start);
+          continue;
+        }
+        // the pointer follows its node wherever the node moves; a new target is reached over POINTER_SECONDS
+        pointerState.history.push({at: start, node: nodeAt(position)});
+        masterTimeline.to(pointerState.element, {opacity: 1, duration: 0.3}, start);
+      } else if (event.action === "insert") {
+        const [position, value] = targets;
+        if (position < 0 || position > order.length) {
+          throw new Error(`insert at ${position}, but the list holds ${order.length} nodes at that moment`);
+        }
+        const node = makeNode(value);
+        order.splice(position, 0, node);
+        const place = placeOf(position, order.length);
+        restAt(node, start, place.x);
+        gsap.set(node, {...place, opacity: 0});
+        reflow(start, node);
+        // the new node comes in from across the list's way (wide: from below, tall: from the right) and moves in
+        const below = slidAcross(place, SLIDE_PX);
+        masterTimeline.fromTo(node, {...below, opacity: 0}, {...below, opacity: 1, duration: 0.3}, start + 0.3);
+        masterTimeline.to(node, {x: place.x, y: place.y, duration: 0.6, ease: "power3.out"}, start + 1.0);
+        orderHistory.push({from: start + 0.3, order: [...order]});
+      } else if (event.action === "remove") {
+        const [position] = targets;
+        const node = nodeAt(position);
+        order.splice(position, 1);
+        orderHistory.push({from: start + 0.3, order: [...order]});
+        // a pointer on the removed node moves on to the node that takes its place (the one before it when the last
+        // node goes) instead of staying on a node that has dropped out; with no node left it fades out with the list
+        for (const pointerState of pointers.values()) {
+          const lastReached = pointerState.history[pointerState.history.length - 1];
+          if (!lastReached || lastReached.node !== node) {
+            continue;
+          }
+          const successor = order[position] || order[order.length - 1];
+          if (successor) {
+            pointerState.history.push({at: start, node: successor});
+          } else {
+            masterTimeline.to(pointerState.element, {opacity: 0, duration: 0.4}, start + 0.9);
+          }
+        }
+        masterTimeline.to(node, {[isTallFrame ? "x" : "y"]: `+=${SLIDE_PX}`, borderColor: css.getPropertyValue("--cross-out").trim(),
+                                 duration: 0.5, ease: "power2.in"}, start);
+        masterTimeline.to(node, {opacity: 0, duration: 0.4}, start + 0.9);
+        reflow(start + 1.1);
+      } else {
+        throw new Error(`the linked list has no action ${event.action}`);
+      }
+    }
+    if (showTime === null) {
+      throw new Error("the linked list needs a show event before anything else happens to it");
+    }
+
+    // 2. The links, drawn on every frame from the order of that moment and where its nodes are.
+    const drawLinks = (timeSeconds) => {
+      let current = orderHistory[0].order;
+      for (const entry of orderHistory) {
+        if (entry.from <= timeSeconds) {
+          current = entry.order;
+        }
+      }
+      linkLayer.querySelectorAll("polyline").forEach((line) => line.remove());
+      const visible = current.filter((node) => Number(gsap.getProperty(node, "opacity")) > 0.5);
+      const nodeAt =(node) => ({x: Number(gsap.getProperty(node, "x")), y: Number(gsap.getProperty(node, "y"))});
+      const addArrow = (turns) => {
+        const line = document.createElementNS(SVG_NS, "polyline");
+        line.setAttribute("points", turns.map(([along, across]) => (isTallFrame ? `${across},${along}` : `${along},${across}`)).join(" "));
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", edgeColour);
+        line.setAttribute("stroke-width", String(linkWidth));
+        if (look.link_dashed) {
+          line.setAttribute("stroke-dasharray", LINK_DASH);
+        }
+        line.setAttribute("marker-end", "url(#head)");
+        linkLayer.appendChild(line);
+      };
+      // the way an arrow runs from one node to the next, `shift` off the middle (a doubly linked list's two arrows)
+      const routeOn = (from, to, shift) => {
+        // a link leaves its node on the side the list runs towards and enters the next one on the opposite side
+        const fromAlong = isTallFrame ? from.y : from.x;
+        const toAlong = isTallFrame ? to.y : to.x;
+        const fromAcross = (isTallFrame ? from.x : from.y) + SHAPE.acrossSize / 2 + shift;
+        const toAcross = (isTallFrame ? to.x : to.y) + SHAPE.acrossSize / 2 + shift;
+        const leaveAlong = fromAlong + SHAPE.alongSize + 2;
+        const enterAlong = toAlong - 4;
+        const isNextLine = Math.abs(toAcross - fromAcross) > SHAPE.acrossSize / 2;
+        // the next node on another line: the link leaves, turns into the gap between the lines, runs back beside the
+        // node and goes in; the arrow back of a doubly linked list turns a little further out
+        const lineChannel = (fromAcross + toAcross) / 2;
+        const run = ELBOW_RUN_PX + (shift > 0 ? PAIR_SHIFT_PX : 0);
+
+        return isNextLine
+          ? [[leaveAlong, fromAcross], [leaveAlong + run, fromAcross], [leaveAlong + run, lineChannel],
+             [toAlong - run - 4, lineChannel], [toAlong - run - 4, toAcross], [enterAlong, toAcross]]
+          : [[leaveAlong, fromAcross], [enterAlong, toAcross]];
+      };
+      const shift = PAIR_SHIFT_PX * nodeFactor / 2;
+      for (let index = 0; index + 1 < visible.length; index += 1) {
+        const from = nodeAt(visible[index]);
+        const to = nodeAt(visible[index + 1]);
+        if (isDoubly) {
+          addArrow(routeOn(from, to, -shift));
+          addArrow(routeOn(from, to, shift).reverse());      // the arrow back: the same way, run from the later node
+        } else {
+          addArrow(routeOn(from, to, 0));
+        }
+      }
+      // a circular list: from the last node down (tall: out to the side) and round the whole list to the first node
+      if (isCircular && visible.length > 0) {
+        const placeList = visible.map((node) => nodeAt(node));
+        const alongOf = (place) => (isTallFrame ? place.y : place.x);
+        const acrossOf = (place) => (isTallFrame ? place.x : place.y);
+        const first = placeList[0];
+        const last = placeList[placeList.length - 1];
+        const lowest = Math.max(...placeList.map((place) => acrossOf(place) + SHAPE.acrossSize));
+        const outermost = Math.min(...placeList.map((place) => alongOf(place)));
+        const wrapOn = (offset) => [[alongOf(last) + SHAPE.alongSize / 2 + offset, acrossOf(last) + SHAPE.acrossSize + 2],
+                                    [alongOf(last) + SHAPE.alongSize / 2 + offset, lowest + WRAP_ROOM_PX + offset],
+                                    [outermost - WRAP_ROOM_PX - offset, lowest + WRAP_ROOM_PX + offset],
+                                    [outermost - WRAP_ROOM_PX - offset, acrossOf(first) + SHAPE.acrossSize / 2 + offset],
+                                    [alongOf(first) - 4, acrossOf(first) + SHAPE.acrossSize / 2 + offset]];
+        if (isDoubly) {
+          addArrow(wrapOn(-shift));
+          addArrow(wrapOn(shift).reverse());
+        } else {
+          addArrow(wrapOn(0));
+        }
+      }
+      for (const {element, history, row, sideOffset} of pointers.values()) {
+        const reached = history.filter((entry) => entry.at <= timeSeconds);
+        if (reached.length === 0) {
+          continue;
+        }
+        // a pointer stands by its node: wide, above it, each name on its own row; tall, to its left, each name further
+        // out, or to its right when the node is in the right-hand column of a wrapped list
+        const isOnRight = (node) => {
+          const entries = restingX.get(node);
+          const rested = entries.filter((entry) => entry.atSeconds <= timeSeconds);
+          const {x} = rested.length > 0 ? rested[rested.length - 1] : entries[0];
+
+          return isTallFrame && x + NODE_WIDTH / 2 > frame.width / 2 + 1;
+        };
+        const standAt = (node) => {
+          const place = nodeAt(node);
+          if (!isTallFrame) {
+            return {x: place.x, y: place.y - 84 - row * POINTER_ROW_PX};
+          }
+          const y = place.y + NODE_HEIGHT / 2 - element.offsetHeight / 2;
+
+          return isOnRight(node) ? {x: place.x + NODE_WIDTH + POINTER_SIDE_GAP_PX + sideOffset, y}
+                                 : {x: place.x - element.offsetWidth - POINTER_SIDE_GAP_PX - sideOffset, y};
+        };
+        const target = reached[reached.length - 1];
+        element.classList.toggle("on-right", isOnRight(target.node));
+        const targetAt = standAt(target.node);
+        let at = targetAt;
+        if (reached.length > 1) {
+          const progress = Math.min(1, (timeSeconds - target.at) / POINTER_SECONDS);
+          const eased = progress * progress * (3 - 2 * progress);
+          const fromAt = standAt(reached[reached.length - 2].node);
+          at = {x: fromAt.x + (targetAt.x - fromAt.x) * eased, y: fromAt.y + (targetAt.y - fromAt.y) * eased};
+        }
+        gsap.set(element, at);
+      }
+      const last = visible[visible.length - 1];
+      if (last && showsEnd) {
+        const lastAt = nodeAt(last);
+        // after the last node, on the way the list runs: wide, to its right; tall, under it
+        gsap.set(nullLabel, isTallFrame ? {x: lastAt.x + NODE_WIDTH / 2 - nullLabel.offsetWidth / 2, y: lastAt.y + NODE_HEIGHT + 12}
+                                        : {x: lastAt.x + NODE_WIDTH + 40, y: lastAt.y + NODE_HEIGHT / 2 - 20});
+      }
+    };
+    kit.onSeek(drawLinks);
+  });
+</script>
+</body>
+</html>

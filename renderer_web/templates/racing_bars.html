@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>racing_bars</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .row { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 64px; }
+  .row-name { width: calc(330px * var(--text-scale, 1)); padding-right: 20px; box-sizing: border-box; text-align: right;
+              font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .row-bar { height: 52px; border-radius: 8px; }
+  .row-value { padding-left: 14px; font-size: calc(26px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .period { position: absolute; right: 120px; bottom: 90px; font-size: calc(120px * var(--text-scale, 1) * var(--period-scale, 1));
+            font-weight: 800; color: var(--text-muted); opacity: 0.6; }
+  /* a tall frame: each row's name stands above its bar, the bar then runs the frame's full width */
+  .row.stacked { flex-wrap: wrap; align-items: center; align-content: flex-start; height: auto; }
+  .row.stacked .row-name { width: 100%; padding: 0 0 8px; text-align: left; line-height: 52px; font-size: calc(44px * var(--text-scale, 1)); }
+  .row.stacked .row-value { font-size: calc(44px * var(--text-scale, 1)); }
+  /* at the content area's bottom, above the captions: 115 px from the frame's bottom put it under them */
+  .period.stacked { font-size: calc(80px * var(--text-scale, 1) * var(--period-scale, 1)); right: 99px; bottom: var(--content-bottom, 115px); line-height: 1; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A ranking that changes over time (racing bars): one bar per item, sorted largest first; as the periods pass the
+  // bars grow and shrink and overtake one another, and the period's name stands large in the corner.
+  // data: {items: [{id, name, style?}], periods: [{label, values: {item id: number}}], unit?: " M", top?: 8,
+  //        text_size?: "small" | "normal" | "large",
+  //        look?: {bar_thickness?: "thin" | "normal" | "thick", row_gap?: 24, show_values?: true, value_decimals?: 0 to 2,
+  //                show_period?: true, period_size?: "small" | "normal" | "large", highlight_colour?, highlight_glow?: true}}
+  //       a colour (an item's `style`, `highlight_colour`) is one of the look's names or #rrggbb; an item with none takes
+  //       the next of the look's colours by its place in the list
+  //       an item missing from a period counts as 0 there; only the top `top` items are shown
+  // events: show       the bars of the first period appear
+  //         play       targets: [from label, to label] the periods run from one to the other over the beat (none:
+  //                    from the current period to the last)
+  //         highlight  targets: item ids lit; the ones lit before go back
+  const TALL_RATIO = 1.3;                // a frame whose width over height is below this is tall
+  const WIDE_TOP_SHARE = 200 / 1080;     // a wide frame: the first row's top, as a share of the frame's height
+  const WIDE_ROW_PX = 76;                // ... and a row's pitch, less when the rows would run below the content
+  const WIDE_LEFT_PX = 60;               // ... the row's left edge; its name column is 330 px wide
+  const WIDE_NAME_COLUMN_PX = 330;
+  const WIDE_RIGHT_ROOM_PX = 350;        // ... what the bar's end, its value and the margin keep clear on the right
+  const NAME_LINE_PX = 60;               // a tall frame: the name's line above its bar (44 px words on 52 px, 8 px gap)
+  const VALUE_ROOM_PX = 220;             // a tall frame: room right of the longest bar for its 44 px value
+  const PERIOD_BAND_PX = 110;            // a tall frame: the period's line under the rows
+  const TALL_ROW_MAX_PX = 560;          // a tall frame: a row's pitch at most; two rows need 560 to fill the screen's height
+  const TALL_BAR_MAX_PX = 480;          // ... and a bar's height at most
+  const TALL_ROWS_TOP_GAP_PX = 40;      // ... the first row's name stands this far under the content area's top
+  const BAR_COLOURS = ["--stroke-secondary", "--stroke-success", "--stroke-warning", "--stroke-primary", "--cross-out",
+                       "--stroke-muted"];
+  const DEFAULT_BAR_PX = 52;             // a bar's height in a wide frame; thin and thick are 0.7 and 1.3 of it
+  const BAR_THICKNESS_SHARES = {thin: 0.7, normal: 1, thick: 1.3};
+  const TALL_THIN_SHARE = 0.5;           // a tall frame's bars fill their row, so thin makes them half as thick and thick is normal
+  const TALL_BAR_GAP_PX = 14;            // the room a tall frame's bar leaves under its row
+  const PERIOD_SHARES = {small: 0.7, normal: 1, large: 1.3};
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const colourOf = (index) => css.getPropertyValue(BAR_COLOURS[index % BAR_COLOURS.length]).trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const highlightColour = kit.resolveColour(look.highlight_colour, accent);
+    stage.style.setProperty("--period-scale", String(PERIOD_SHARES[look.period_size ?? "normal"]));
+    const shown = Math.min(data.top || 8, data.items.length, 10);
+    const periods = data.periods;
+
+    // The rows' place from the frame. A wide frame: names left of the bars, a row every 76 px. A tall frame: each name
+    // above its bar, the bars as long as the content region allows, the rows spread over its height and the period in
+    // the line under them.
+    const frame = kit.frame();
+    const isTall = frame.width < frame.height * TALL_RATIO;
+    const probe = document.createElement("div");
+    probe.className = "d2v-content";                 // the kit's content region, measured so no margin is repeated
+    probe.style.visibility = "hidden";
+    stage.appendChild(probe);
+    const contentBox = probe.getBoundingClientRect();
+    probe.remove();
+    // tall: the free part beside the presenter; laid out in the whole content area, the kit shrank the race above her
+    // and its names stood 25 px high
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = isTall ? {left: free.left, top: free.top, width: free.right - free.left, height: free.bottom - free.top}
+                        : contentBox;
+    let rowsLeft;
+    let rowsTop;
+    let rowPitch;
+    let barMax;
+    let barHeight = null;                            // null: the stylesheet's 52 px
+    if (isTall) {
+      rowsLeft = area.left;
+      rowPitch = Math.min(TALL_ROW_MAX_PX, (area.height - PERIOD_BAND_PX) / shown);
+      // the rows and the period under them stand together just under the title: two rows with the period far below
+      // were two pictures 440 px apart, 33% of the screen's height at the largest
+      rowsTop = area.top + TALL_ROWS_TOP_GAP_PX;
+      // thick bars: with 100 px bars a row left 100 px of gap, and a frame in the middle of an overtake (rows passing
+      // each other) split the chart into pieces, 22% of the screen at its largest
+      const fullBarHeight = Math.max(20, Math.min(TALL_BAR_MAX_PX, Math.floor(rowPitch - NAME_LINE_PX - (look.row_gap ?? TALL_BAR_GAP_PX))));
+      barHeight = (look.bar_thickness ?? "normal") === "thin" ? Math.max(20, Math.round(fullBarHeight * TALL_THIN_SHARE)) : fullBarHeight;
+      barMax = area.width - VALUE_ROOM_PX;
+    } else {
+      rowsLeft = WIDE_LEFT_PX;
+      rowsTop = Math.round(frame.height * WIDE_TOP_SHARE);
+      // a bar of 52 px and 24 px between two bars make the row's pitch of 76 px; thin and thick bars change the bar
+      const wideBarHeight = Math.round(DEFAULT_BAR_PX * (BAR_THICKNESS_SHARES[look.bar_thickness ?? "normal"]));
+      if (wideBarHeight !== DEFAULT_BAR_PX) {
+        barHeight = wideBarHeight;
+      }
+      rowPitch = Math.min(wideBarHeight + (look.row_gap ?? 24), (area.bottom - rowsTop) / shown);
+      barMax = frame.width - WIDE_LEFT_PX - WIDE_NAME_COLUMN_PX * textScale - WIDE_RIGHT_ROOM_PX;
+    }
+    const valueOf = (period, itemId) => Number(periods[period].values[itemId] || 0);
+    // the rank of each item in each period, 0 the largest
+    const ranks = periods.map((_, period) => {
+      const order = [...data.items].sort((a, b) => valueOf(period, b.id) - valueOf(period, a.id));
+      return new Map(order.map((item, rank) => [item.id, rank]));
+    });
+
+    // 1. One row per item: its name, its bar, its value.
+    const rows = data.items.map((item, index) => {
+      const row = document.createElement("div");
+      row.className = isTall ? "row stacked" : "row";
+      if (isTall) {
+        row.style.width = `${area.width}px`;
+      }
+      row.innerHTML = `<div class="row-name"></div><div class="row-bar"></div><div class="row-value"></div>`;
+      row.children[0].textContent = item.name;
+      row.children[1].style.background = kit.resolveColour(item.style, colourOf(index));
+      if (barHeight !== null) {
+        row.children[1].style.height = `${barHeight}px`;
+        if (!isTall) {
+          row.style.height = `${Math.max(64, barHeight + 12)}px`;
+        }
+      }
+      stage.appendChild(row);
+      kit.registerText(`item:${item.id}`, row.children[0]);
+      if (look.show_values === false) {
+        row.children[2].remove();
+      } else {
+        kit.registerText(`value:${item.id}`, row.children[2]);
+      }
+      return {item, row, bar: row.children[1], value: row.children[2]};
+    });
+    const period = document.createElement("div");
+    period.className = isTall ? "period stacked" : "period";
+    if (isTall) {
+      period.style.right = `${frame.width - free.right}px`;
+      period.style.bottom = "auto";
+      period.style.top = `${rowsTop + shown * rowPitch}px`;
+    }
+    const isPeriodShown = look.show_period !== false;
+    if (isPeriodShown) {
+      stage.appendChild(period);
+      kit.registerText("period", period);
+    }
+    const container = {opacity: 0};
+    const indexOfLabel = (label) => {
+      const index = periods.findIndex((candidate) => String(candidate.label) === String(label));
+      if (index < 0) {
+        throw new Error(`event names period ${label}; the periods are ${periods.map((p) => p.label).join(", ")}`);
+      }
+      return index;
+    };
+
+    // 2. The events: the plays are kept as segments of the period position over time, drawn in step 3.
+    const plays = [];                                   // {start, end, from, to} period positions
+    let current = 0;
+    let shownAt = Infinity;
+    let litRows = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        shownAt = Math.min(shownAt, start);
+        masterTimeline.to(container, {opacity: 1, duration: 0.5}, start);
+      } else if (event.action === "play") {
+        const from = targets.length > 0 ? indexOfLabel(targets[0]) : current;
+        const to = targets.length > 1 ? indexOfLabel(targets[1]) : periods.length - 1;
+        plays.push({start, end: start + kit.findEventSpan(timeline, event) * 0.9, from, to});
+        current = to;
+      } else if (event.action === "highlight") {
+        litRows.forEach((row) => masterTimeline.to(row.bar, {boxShadow: "none", duration: 0.3}, start));
+        litRows = targets.map((itemId) => {
+          const found = rows.find((row) => row.item.id === itemId);
+          if (!found) {
+            throw new Error(`event names item ${itemId}, which the data does not have`);
+          }
+          return found;
+        });
+        litRows.forEach((row) => masterTimeline.to(row.bar, {boxShadow: look.highlight_glow === false
+                                                               ? `0 0 0 5px ${highlightColour}`
+                                                               : `0 0 0 5px ${highlightColour}, 0 0 24px ${highlightColour}`,
+                                                             duration: 0.3}, start));
+      } else {
+        throw new Error(`racing bars have no action ${event.action}; they know show, play and highlight`);
+      }
+    }
+
+    // 3. Every frame: the period position at that time, each item's value and place between two periods, the bars
+    //    sized against the largest value of ALL periods, so a value that falls is drawn falling (a scale that follows
+    //    the largest bar on screen made a rate falling for every item look unchanged). Values keep as many decimals
+    //    as the data gives (7.4 % stayed "7 %" when rounded), at most two.
+    const allValues = periods.flatMap((entry) => Object.values(entry.values));
+    const decimals = look.value_decimals ?? Math.min(2, Math.max(0, ...allValues.map((value) => (String(value).split(".")[1] || "").length)));
+    const largest = Math.max(...allValues, 1);
+    const format = (value) => `${kit.formatNumber(value, decimals)}${data.unit || ""}`;
+    kit.onSeek((time) => {
+      let position = plays.length > 0 ? plays[0].from : 0;
+      for (const play of plays) {
+        if (time >= play.end) {
+          position = play.to;
+        } else if (time >= play.start) {
+          position = play.from + (play.to - play.from) * (time - play.start) / (play.end - play.start);
+        }
+      }
+      const low = Math.floor(position);
+      const high = Math.min(periods.length - 1, low + 1);
+      const share = position - low;
+      const valueNow = (itemId) => valueOf(low, itemId) * (1 - share) + valueOf(high, itemId) * share;
+      const rankNow = (itemId) => ranks[low].get(itemId) * (1 - share) + ranks[high].get(itemId) * share;
+      const opacity = container.opacity;
+      for (const row of rows) {
+        const rank = rankNow(row.item.id);
+        const value = valueNow(row.item.id);
+        row.row.style.transform = `translate(${rowsLeft}px, ${rowsTop + rank * rowPitch}px)`;
+        row.bar.style.width = `${Math.max(4, (value / largest) * barMax)}px`;
+        if (look.show_values !== false) {
+          row.value.textContent = format(value);
+        }
+        // rows past the shown number fade out below the last place
+        row.row.style.opacity = String(opacity * Math.max(0, Math.min(1, shown - rank)));
+      }
+      if (isPeriodShown) {
+        period.textContent = String(periods[share < 0.5 ? low : high].label);
+        period.style.opacity = String(0.6 * opacity);
+      }
+    });
+  });
+</script>
+</body>
+</html>

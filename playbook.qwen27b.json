@@ -1,0 +1,8 @@
+{
+  "_comment": "Every role on Qwen3.8-27B (dense, reads pictures) in LM Studio, to compare it with the default Qwen3.6-35B-A3B in the enhancing loop: `mvs run --profile qwen27b ...`. Same sampling as the default (the Qwen card's thinking and no-thinking sets). Kept in git.",
+  "models": {
+    "default": {"spec": "lmstudio:qwen/qwen3.8-27b"},
+    "reviewer": {"spec": "lmstudio:qwen/qwen3.8-27b"},
+    "casting": {"spec": "lmstudio:qwen/qwen3.8-27b"}
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "note": [
+    "THE one list of which tools serve which use case. Read by the tool index (`contracts/tool-index.md`, written by `mvs export-schemas`) and by the studio's tool picker (`studio/web/src/tool_groups.js`).",
+    "",
+    "A use case is a topic a video maker starts from, never a drawing technique. `title` is its short name (the picker's chip), `when` says when a video needs it.",
+    "`tools` are the tools whose home is this use case: each tool is the home of exactly one use case, where its line says what it draws and when it fits better than its neighbours, and where the index gives its actions and its link. The picker shows a tool under its home when it lists all tools.",
+    "`also` are tools of another home that serve this use case too: each line says the tool's role here. The picker shows them under this use case's chip.",
+    "Every tool of the program (each `renderer_web/templates/<name>.contract.json` and each name in `MANIM_TEMPLATE_NAMES`) must be the home of one use case: a test names one that is not, one that is a home twice, and a name that is no tool. A new tool is added by one line in the use case it fits."
+  ],
+
+  "use_cases": [
+    {
+      "id": "maths-graphs",
+      "title": "Maths graphs and geometry",
+      "when": "The lesson is maths and shows something drawn: the graph of a function, its slope or the area under it, numbers placed on a line, a shape with its angles, a plane bent by a matrix. A written formula or a worked sum is the next use case, and a matrix of numbers is written there on the chalkboard.",
+      "tools": [
+        {"tool": "function_plot", "line": "One to four curves written as formulas in x, drawn on axes, then worked: a point running along a curve, the tangent and its slope, the area under it, roots, tops and bottoms, a zoom. Choose it over `plot` whenever the curve is a formula."},
+        {"tool": "geometry", "line": "A construction on a plane built like a ruler and compass drawing: named points, segments, circles, angles that read their degrees, triangles, a perpendicular, bisectors, lengths written beside parts, and a point that slides while its angles and lengths change. For triangles, the angle sum, Pythagoras, the circle, midpoints and bisectors; choose it over `custom` for any figure with measures."},
+        {"tool": "number_line", "line": "A line of numbers (whole, decimal, fraction, negative) with marked points, jumps that add and take away, a shaded interval for an inequality, a unit split into equal parts, two numbers compared, a zoom between two numbers. Better than `chalkboard` when the viewer must see where numbers sit."},
+        {"tool": "transform_plane", "line": "A grid of the plane or of space that a matrix bends: the two basis arrows land on the matrix's columns, a shape and a fan of arrows stretch, shear, turn, flip or squash, the eigenvector arrows keep their line, the determinant shows as the area, and steps combine or undo. For linear algebra: what a matrix does, eigenvectors, determinant, composition, inverse; choose it over `chalkboard` when the viewer must see the plane move."},
+        {"tool": "plot", "line": "An older, plainer graph: one curve from an expression, points and tangents on it, a dot running along it. `function_plot` does all of it and more, so choose that first."}
+      ],
+      "also": [
+        {"tool": "chalkboard", "line": "The working around a drawing: the curve's formula, the slope as a fraction, a label with an arrow, written by hand. It draws no graph."},
+        {"tool": "scatter", "line": "Measured points on two axes with a fitted line or a bell curve: for data, not for a formula."},
+        {"tool": "custom", "line": "Code for a figure or a movement no tool above draws; slow and often refused, so only when none of them fits."}
+      ]
+    },
+    {
+      "id": "maths-equations",
+      "title": "Maths equations and numbers",
+      "when": "The lesson works a formula, an equation or a calculation step by step, or teaches how numbers are written: algebra, fractions, matrices and vectors, sums and limits, binary. Choose by how much is written: one formula changing in place, or a lesson's whole working over several scenes.",
+      "tools": [
+        {"tool": "chalkboard", "line": "A teacher writing on a school board stroke by stroke: equations, fractions, powers, roots, sums, integrals and small matrices, with slow arrows from the numbers a step uses to the entry it makes and a mark on the part to look at; the board carries over from scene to scene. Choose it for any working of more than one step, and for a language lesson of several scenes."},
+        {"tool": "equation", "line": "One formula in up to five steps on one line; a step turns into the next and keeps the shared symbols, one step boxed. For a short derivation; choose `chalkboard` when steps pile up or need arrows or a matrix."},
+        {"tool": "bits", "line": "A binary number as a row of 0 and 1 cells with their place values and the number they make; bits are flipped, set or shifted."}
+      ],
+      "also": [
+        {"tool": "number_line", "line": "Arithmetic made visible: jumps for adding and taking away, a unit cut into fractions, which number is bigger, an inequality's interval."},
+        {"tool": "text_card", "line": "A definition, a rule or a theorem said once in words before it is worked."},
+        {"tool": "kinetic_text", "line": "A famous formula or one key sentence said big, word by word."}
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics and probability",
+      "when": "The lesson is about data and chance: how two quantities go together, how values spread, how likely something is, what a share of a group means. Plain figures (a ranking, a budget, a total) are in Numbers, shares and rankings.",
+      "tools": [
+        {"tool": "scatter", "line": "Dots on two axes with a trend line (how one quantity goes with another), grouped and named dots, or a bell curve (how values spread); a note rings one dot. The first choice for correlation, regression, outliers and a distribution."},
+        {"tool": "unit_chart", "line": "A count as a grid of dots or squares with some coloured: '1 in 3 people', a risk, a proportion. Better than `pie` when the viewer must count units, not read an angle."},
+        {"tool": "heat_map", "line": "A grid of two categories coloured by value (counts by weekday and hour, errors by service and day); a row, a column or a cell framed. For a table of frequencies or a correlation grid."}
+      ],
+      "also": [
+        {"tool": "venn", "line": "Two or three overlapping sets and what is in each part, an overlap lit: 'and' and 'or' in probability, what two groups share."},
+        {"tool": "pie", "line": "A whole split into slices with a figure in the centre: a probability or a share of one group."},
+        {"tool": "bars", "line": "A bar chart of two to six values: which is bigger, by how much."},
+        {"tool": "table", "line": "Facts in rows and columns: a small table of counts or results, a row flagged."},
+        {"tool": "function_plot", "line": "A distribution or any curve drawn from its formula, the area under it shaded."}
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine learning and clustering",
+      "when": "The lesson shows how a model learns from data: points grouped into clusters, a line fitted to points, a decision tree, a loss that falls, a score on test data. No tool draws a network of neurons and weights: show its layers with `layer_stack` and its steps with `flowchart`.",
+      "tools": [],
+      "also": [
+        {"tool": "scatter", "line": "Clusters as named, coloured groups of dots, a fitted line for regression, a note on one point: the first choice for k-means, nearest neighbours and any model drawn on two features."},
+        {"tool": "tree", "line": "A decision tree: a question at each node, a branch for each answer, a walk that follows one sample down to its label."},
+        {"tool": "function_plot", "line": "A loss, a cost or an activation function drawn from its formula; the tangent and a point sliding along the curve show gradient descent."},
+        {"tool": "heat_map", "line": "A confusion matrix or a correlation grid: rows and columns coloured by count or strength."},
+        {"tool": "transform_plane", "line": "What a matrix does to space, the linear algebra under a model: a weight matrix stretching and turning the plane, the eigenvectors that keep their line (the idea behind PCA), the determinant as the area that squashes to nothing."},
+        {"tool": "layer_stack", "line": "A model as layers stacked on one another with data passing down through them; no neurons or weights are drawn."},
+        {"tool": "flowchart", "line": "The training pipeline or loop: collect, clean, train, test, with a yes or no decision such as 'good enough?' that goes back."},
+        {"tool": "gauge", "line": "An accuracy or an error as a dial or filling bars, with zones for poor, fair and good."},
+        {"tool": "unit_chart", "line": "Class imbalance: one fraud in a hundred as dots, the rare class coloured."},
+        {"tool": "venn", "line": "Precision and recall: what the model found against what was true, their overlap lit."}
+      ]
+    },
+    {
+      "id": "numbers-and-data",
+      "title": "Numbers, shares and rankings",
+      "when": "The video is about figures: how a whole splits, which is biggest, how a total changes over the years, where an amount goes, how many drop out at each step, a level against a limit.",
+      "tools": [
+        {"tool": "pie", "line": "How a whole splits into shares, as a pie or a donut with a figure in the centre."},
+        {"tool": "bars", "line": "A bar chart of two to six values that makes one point: which is bigger and by how much. Better than `pie` when the values are not parts of one whole."},
+        {"tool": "racing_bars", "line": "A ranking that changes over periods: one bar per item, bars grow, shrink and overtake one another while the years run by. For 'who was first when'."},
+        {"tool": "funnel", "line": "A funnel where people drop out from stage to stage (visitors, sign-ups, buyers), each band as wide as its number; or a pyramid of levels. For conversion and attrition."},
+        {"tool": "sankey", "line": "Amounts that split and join: where a budget goes, where energy is lost, where users come from; each band as thick as its amount."},
+        {"tool": "gauge", "line": "One level on a dial with coloured zones, or progress bars that fill: a load, a speed, a score against a limit."},
+        {"tool": "number", "line": "One number in large type with what it counts, for a figure the narration makes a point of."},
+        {"tool": "table", "line": "Facts in rows and columns, up to five rows and four columns: prices, plans or results side by side."}
+      ],
+      "also": [
+        {"tool": "heat_map", "line": "Values on a grid of two categories: a month by city, a weekday by hour."},
+        {"tool": "unit_chart", "line": "'1 in 3' as a grid of dots: a proportion made countable."}
+      ]
+    },
+    {
+      "id": "processes-and-flows",
+      "title": "Processes and flows",
+      "when": "The video explains how something happens step by step or how work moves: a business or technical process, a choice with yes and no, a cycle that repeats, the states something can be in, a queue or a pipeline.",
+      "tools": [
+        {"tool": "flowchart", "line": "Steps, yes or no decisions and loops laid out top to bottom or left to right, with a token that travels along an arrow. The first choice for a process or an algorithm's steps."},
+        {"tool": "cycle", "line": "Stages that repeat in a ring (the water cycle, plan-do-check-act, a product's life), each joined to the next, a token going round."},
+        {"tool": "state_machine", "line": "The states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next."},
+        {"tool": "conveyor", "line": "Items flowing through stations on a belt and piling up in front of the slowest one: a bottleneck, a queue, a pipeline."},
+        {"tool": "diagram", "line": "Boxes joined by arrows with tokens travelling, value badges and speech bubbles; its boxes are cast members that come back in other scenes. Choose it over `flowchart` when the same parts return in several scenes."},
+        {"tool": "sequence", "line": "Two to five parties exchanging messages in time order, each message sent as a token, a lost one crossed out. For 'who asks whom'."}
+      ],
+      "also": [
+        {"tool": "funnel", "line": "Stages where some drop out, each band as wide as its number."},
+        {"tool": "sankey", "line": "How an amount splits and joins on its way."},
+        {"tool": "gantt", "line": "A project's tasks over time, with what waits on what."}
+      ]
+    },
+    {
+      "id": "software-and-networks",
+      "title": "Software, networks and tools",
+      "when": "The video is about software or how it is used: a command typed in a terminal, an app's screen, a git history, an API call, the layers or devices of a network, a program's memory, a piece of code.",
+      "tools": [
+        {"tool": "terminal", "line": "A terminal session: a command typed letter by letter, then what it prints."},
+        {"tool": "app_screen", "line": "An app as its user sees it: a browser window or a phone where a form is filled in, a button clicked, a chat or a notice shown."},
+        {"tool": "git_history", "line": "Commits on branches, a branch split off and merged, a fast-forward, a conflict and its resolution, where HEAD points."},
+        {"tool": "request_response", "line": "One API call: the request card travels from the client to the server and the response comes back. For a single exchange; use `sequence` for several."},
+        {"tool": "layer_stack", "line": "Layers stacked on one another (OSI or TCP/IP, a software stack) and a packet passing through: one header gained per layer going down, lost going up; two stacks show a sender and a receiver."},
+        {"tool": "isometric", "line": "A system in 3D: laptops, phones, routers, servers, databases and clouds on tiles with links, a packet travelling, a device under attack."},
+        {"tool": "memory", "line": "How a program uses memory: stack frames with variables, objects on the heap, pointers, a call returning, an object freed."},
+        {"tool": "code", "line": "A short piece of code (up to 12 lines) shown line by line, the line being discussed lit and a piece of it boxed."}
+      ],
+      "also": [
+        {"tool": "sequence", "line": "A protocol as messages between up to five parties in time order."},
+        {"tool": "state_machine", "line": "The states of a connection or a session and the events between them."},
+        {"tool": "flowchart", "line": "A program's or a deployment's steps with their decisions."},
+        {"tool": "bits", "line": "A byte or a set of flags as a row of bits."}
+      ]
+    },
+    {
+      "id": "data-structures",
+      "title": "Data structures and algorithms",
+      "when": "The video teaches how data is kept and how an algorithm works on it: arrays, stacks and queues, lists, hash tables, trees and graphs, sorting and searching.",
+      "tools": [
+        {"tool": "data_structure", "line": "An array, a stack or a queue and the steps an algorithm takes on it: a sort's swaps, a binary search's pointers and the half it drops, push and pop, a counter of the steps. Up to 20 cells."},
+        {"tool": "linked_list", "line": "A linked list: walking it node by node, inserting or removing a node and re-linking its neighbours, a head or current pointer."},
+        {"tool": "hash_table", "line": "How keys go to buckets: the hash, an arrow to the bucket, a chain when keys collide, a lookup, a missing key, a resize."},
+        {"tool": "graph_walk", "line": "A graph walked breadth-first or depth-first: the node visited now, the visited ones, and the queue or stack of nodes waiting beside it."},
+        {"tool": "log", "line": "Rows of cells with writers on one side, readers on the other and pointers under cells: a queue, a buffer, a log appended to and read. For a few rows; `data_structure` for an algorithm's steps."}
+      ],
+      "also": [
+        {"tool": "tree", "line": "A binary or search tree, or a file tree, with a walk that visits the nodes."},
+        {"tool": "memory", "line": "Where the variables and objects of a program live: the stack and the heap."},
+        {"tool": "bits", "line": "A number as bits, flipped and shifted."},
+        {"tool": "code", "line": "The algorithm's code line by line beside its picture."},
+        {"tool": "flowchart", "line": "The algorithm's steps and decisions as a chart."}
+      ]
+    },
+    {
+      "id": "science",
+      "title": "Science and nature",
+      "when": "The video teaches a science idea: atoms, forces and motion, the cycles of nature, the earth, a measured value over time.",
+      "tools": [
+        {"tool": "atom", "line": "An atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, an atom gaining or losing an electron to become an ion."},
+        {"tool": "physics", "line": "Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics."}
+      ],
+      "also": [
+        {"tool": "cycle", "line": "A process that repeats: the water cycle, the carbon cycle, a life cycle."},
+        {"tool": "globe", "line": "The earth from space turning to a place, arcs between places: climate, migration, time zones."},
+        {"tool": "function_plot", "line": "A physics graph drawn from its formula: position against time, a decay, a wave; the tangent as speed."},
+        {"tool": "heat_map", "line": "Measurements on a grid of two categories, such as temperature by month and city."},
+        {"tool": "gauge", "line": "A reading on a dial with zones: a pH, a speed, a temperature."},
+        {"tool": "motion", "line": "A story of things moving (a water drop's trip, a migration) on a scenery."},
+        {"tool": "tree", "line": "A classification of living things or materials as a tree."}
+      ]
+    },
+    {
+      "id": "time-and-plans",
+      "title": "Time and plans",
+      "when": "The video is about when things happen: a schedule, a deadline, a history, versions over time, a day, a rhythm that repeats.",
+      "tools": [
+        {"tool": "gantt", "line": "Tasks as bars over days or weeks with arrows to the tasks that wait on them, the critical path lit, a today line, progress and delays."},
+        {"tool": "clock", "line": "Time passing: a clock whose hands run from one time to another, or a countdown or stopwatch ring (a timeout, a time to live, a deadline)."},
+        {"tool": "timeline", "line": "Two to six dated cards along a line: history, the steps of a week, versions."}
+      ],
+      "also": [
+        {"tool": "cycle", "line": "A rhythm that repeats: a week, a sprint, a season."},
+        {"tool": "racing_bars", "line": "A ranking that changes over the years."},
+        {"tool": "git_history", "line": "How a project changed over time: commits, branches, releases."}
+      ]
+    },
+    {
+      "id": "places",
+      "title": "Places and geography",
+      "when": "The video is about where things are: countries, cities, routes, the earth, a real place or object seen as a photo.",
+      "tools": [
+        {"tool": "map", "line": "Places on a flat world map: pins with names, routes between them, countries shaded, rivers. The first choice for 'where'."},
+        {"tool": "globe", "line": "The earth from space: the globe turns to a place, arcs fly between cities. For distances and routes across the world; `map` for regions."},
+        {"tool": "picture", "line": "A real photo of a thing or place no diagram draws, found by the photo search, with up to three points beside it."}
+      ],
+      "also": [
+        {"tool": "motion", "line": "Things and cut-out people moving on a photo of a real place."},
+        {"tool": "scene_3d", "line": "People doing everyday things in a 3D street, park or beach."},
+        {"tool": "racing_bars", "line": "Cities or countries ranked over the years."}
+      ]
+    },
+    {
+      "id": "people-and-stories",
+      "title": "People and stories",
+      "when": "The video tells what people do or say: a small story, a conversation, a person's day, hosts explaining a topic to each other.",
+      "tools": [
+        {"tool": "motion", "line": "Pictures, drawn pieces and cut-out people standing on a place, walking, travelling, saying or thinking in a bubble: a story told by things moving. The first choice for who goes where."},
+        {"tool": "scene_3d", "line": "Up to six 3D people doing everyday things (walking, running, jumping, waving, sitting) in a street, a park or a beach, with cars passing. Never for a feeling or a conversation."},
+        {"tool": "dialogue", "line": "One or two flat figures talking in speech or thought bubbles, waving, pointing, nodding: a conversation example."},
+        {"tool": "hosts", "line": "Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts."}
+      ],
+      "also": [
+        {"tool": "text_card", "line": "A quote with its author, or a myth stamped and corrected."},
+        {"tool": "picture", "line": "A real photo of a person's place or thing."}
+      ]
+    },
+    {
+      "id": "ideas",
+      "title": "Ideas, comparisons and hierarchies",
+      "when": "The video explains a concept by how its parts relate: what belongs to what, what is the same or different, what sits on top of what, how two options compare.",
+      "tools": [
+        {"tool": "mind_map", "line": "One idea in the centre with its parts around it and each part's own ideas beyond."},
+        {"tool": "tree", "line": "Anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree."},
+        {"tool": "venn", "line": "Two or three overlapping sets and the things in each part; the overlap lit to say what they share."},
+        {"tool": "matrix", "line": "A 2 x 2 method grid (urgent and important, effort and value, risk and impact) with items placed by their two scores. Not a matrix of numbers: that is written on `chalkboard`."},
+        {"tool": "compare", "line": "Two things side by side in two panels, up to three points each, a losing point crossed out."}
+      ],
+      "also": [
+        {"tool": "table", "line": "Several things against several attributes in rows and columns."},
+        {"tool": "layer_stack", "line": "Layers on one another: a stack of concepts, the layers of the Earth."},
+        {"tool": "text_card", "line": "A definition, a myth and its correction, or a quiz question revealed."},
+        {"tool": "cycle", "line": "An idea that goes round: stages that repeat."}
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Words and language lessons",
+      "when": "The video teaches words, a grammar rule, a definition or a quiz: vocabulary, a foreign language, a term and its meaning.",
+      "tools": [
+        {"tool": "text_card", "line": "A card of words: a definition with its example, a quote, a myth stamped and corrected, or a quiz question with its answer revealed."}
+      ],
+      "also": [
+        {"tool": "chalkboard", "line": "Words, sentences and small word diagrams written by hand on a school board, the board carrying over from scene to scene: the first choice for a language lesson of several scenes."},
+        {"tool": "dialogue", "line": "A short spoken exchange between two figures to practise."},
+        {"tool": "kinetic_text", "line": "A key phrase said big, word by word."},
+        {"tool": "headline", "line": "A few words said big, one phrase per beat."}
+      ]
+    },
+    {
+      "id": "titles-and-text",
+      "title": "Titles, section cards and plain text",
+      "when": "A scene that is words: an opening title, a card between parts, an agenda, one big phrase, a few points. Choose one only when the words are what the viewer must see; a picture that moves teaches more.",
+      "tools": [
+        {"tool": "title", "line": "The opening card: a title with a subtitle, optionally on a photo. The first scene of a video."},
+        {"tool": "chapter", "line": "A card between the parts of a video: a small label ('Part 2'), the part's name in big type, an optional line under it."},
+        {"tool": "agenda", "line": "The video's stops drawn as a route right after the intro, and only there; the program gives it its stops."},
+        {"tool": "headline", "line": "A few words said big, one phrase at a time (up to six)."},
+        {"tool": "kinetic_text", "line": "The narration's key phrase on its own, word by word, the important words large."},
+        {"tool": "bullets", "line": "Up to six points shown one or two per beat, for points no picture can draw."}
+      ],
+      "also": [
+        {"tool": "number", "line": "One number in large type with what it counts."},
+        {"tool": "text_card", "line": "A quote, a definition, a myth or a quiz question."}
+      ]
+    },
+    {
+      "id": "no-tool-fits",
+      "title": "Anything else",
+      "when": "No tool above draws what the scene must show. Look at the use cases again first: most pictures already have a tool.",
+      "tools": [
+        {"tool": "custom", "line": "A scene written as code: any shape, line and movement, at most 200 lines, every beat animated; slower, more often refused and costlier than a tool. Only when no tool draws the idea."}
+      ],
+      "also": []
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scene_3d</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #scene3d { position: absolute; left: 0; top: 0; }
+  .name-label {
+    position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+    padding: 6px 20px; border-radius: 999px; background: #0f172a; color: #ffffff;
+    font-size: 34px; font-weight: 700; white-space: nowrap;
+  }
+  .is-tall .name-label { font-size: 46px; }   /* tall: a 34 px name stood under a phone's 44 px */
+  /* the scene's title stands on a light card over the sky */
+  .d2v-header { background: rgba(255, 255, 255, 0.88); color: #0f172a; padding: 4px 22px; border-radius: 14px; }
+</style>
+<script type="importmap">
+  {"imports": {"three": "../../node_modules/three/build/three.module.js",
+               "three/addons/": "../../node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="scene3d"></canvas></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // A 3D scene: a place, objects, people with ready-made moves, a camera that frames whom each shot names, and a light.
+  // data: {place, light?, people: [{id, model, name?, x, z, facing?, visible?}],
+  //        objects?: [{id, model, label?, x, z, facing?, visible?}],
+  //        moves?: [{who, beat, do, start?, to?: [x, z], facing?, toward?}],
+  //        shots?: [{beat, start?, on?: [ids], size?: "wide" | "medium" | "close", side?: "front" | "left" | "right"}]}
+  // events: show (person and object ids appear: seconds? how long one grows, 0.4; step? the gap between two, 0),
+  //         highlight (a ring glows under each: seconds? how long it takes to light, and the one before to go dark, 0.3)
+  // The models, moves, places and lights are named in ../../assets/models-3d/catalog.json. Every frame is computed from
+  // the time alone, so the runner can seek any frame in any order and get the same picture.
+  import * as THREE from "three";
+  import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+  import {HDRLoader} from "three/addons/loaders/HDRLoader.js";
+  import {MTLLoader} from "three/addons/loaders/MTLLoader.js";
+  import {OBJLoader} from "three/addons/loaders/OBJLoader.js";
+  import {GroundedSkybox} from "three/addons/objects/GroundedSkybox.js";
+  import {Sky} from "three/addons/objects/Sky.js";
+  import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+  const MODELS_DIR = "../../assets/models-3d/";
+  const CLIP_FADE_SECONDS = 0.25;        // two moves blend over this long when one follows the other
+  const TURN_SECONDS = 0.4;              // a person turns to a new facing over this long
+  const APPEAR_SECONDS = 0.4;            // a shown person or object grows to its size over this long
+  const RING_FADE_SECONDS = 0.3;         // a highlight ring lights up or goes dark over this long
+  const SHOT_CHANGE_SECONDS = 1.5;       // the camera glides from one shot to the next over this long, at most
+  const NAME_GAP_METRES = 0.15;          // a name floats this far above the top of its person or object
+  const REST_POSE_WEIGHT = 0.001;        // the rest pose shows only where no move covers a bone
+  const FRAME_MARGIN_PX = 16;            // a name whose box comes this close to the frame's edge is not shown
+  // The lens: 35 degrees tall in a 16:9 frame. A frame less wide than that keeps the same sideways view, so a shot
+  // frames the same people from the same distance, as far as MAX_VERTICAL_FOV_DEGREES allows; a frame narrower than
+  // that is framed from farther back, by the width fit in calculateShotPose.
+  const WIDE_VERTICAL_FOV_DEGREES = 35;
+  const WIDE_ASPECT = 16 / 9;
+  const MAX_VERTICAL_FOV_DEGREES = 70;
+  // room around whom a shot frames, how far the camera looks down, and how high above the ground it aims: a steep,
+  // roomy wide shot aimed at the people's middle left the frame's lower 40% as empty ground with them small in it
+  // a close shot with 3 m of room stood 2.7 m away and cut a person at the knees, the head filling the frame
+  const SHOT_PADDING_METRES = {wide: 13, medium: 8, close: 5};
+  // a frame narrower than 16:9 asks for less room beside the people, in proportion to its width, down to this share:
+  // a tall frame's few metres across would otherwise be mostly empty ground and sky above and below them
+  const MIN_PADDING_SHARE = 0.6;
+  const SHOT_ELEVATION_DEGREES = {wide: 7, medium: 6, close: 4};
+  const SHOT_LOOK_HEIGHT_METRES = {wide: 2.0, medium: 1.6, close: 1.3};
+  const SIDE_DEGREES = {front: 0, left: -35, right: 35};
+
+  function smoothStep(share) {
+    const clamped = Math.min(1, Math.max(0, share));
+    return clamped * clamped * (3 - 2 * clamped);
+  }
+
+  function findEntry(catalogPart, name, kind) {
+    const entry = catalogPart[name];
+    if (!entry) {
+      throw new Error(`the 3D catalog has no ${kind} ${name}; it has ${Object.keys(catalogPart).join(", ")}`);
+    }
+    return entry;
+  }
+
+  async function loadModelFile(file) {
+    // a model file is loaded once; every use of it is a clone
+    const url = MODELS_DIR + file;
+    if (file.endsWith(".obj")) {
+      // an OBJ's colours sit in the MTL file of the same name beside it
+      const materials = await new MTLLoader().loadAsync(url.replace(/\.obj$/, ".mtl"));
+      materials.preload();
+      const group = await new OBJLoader().setMaterials(materials).loadAsync(url);
+      return {scene: group, animations: []};
+    }
+    const gltf = await new GLTFLoader().loadAsync(url);
+    return {scene: gltf.scene, animations: gltf.animations};
+  }
+
+  function buildSizedInstance(loaded, entry) {
+    // A clone of the model, scaled to its catalog height (or scale), centred on its spot, its feet on the ground.
+    const model = SkeletonUtils.clone(loaded.scene);
+    model.traverse((part) => {
+      if (part.isMesh) {
+        part.castShadow = true;
+        part.receiveShadow = true;
+      }
+      // a kit that marks its plain colours as full metal renders them black with nothing to reflect
+      if (part.isMesh && entry.matte) {
+        part.material = part.material.clone();
+        part.material.metalness = 0;
+      }
+    });
+    const box = new THREE.Box3().setFromObject(model);
+    const scale = entry.scale ?? entry.height / (box.max.y - box.min.y);
+    model.scale.setScalar(scale);
+    const centre = box.getCenter(new THREE.Vector3());
+    model.position.set(-centre.x * scale, -box.min.y * scale, -centre.z * scale);
+    const holder = new THREE.Group();
+    holder.add(model);
+    const grower = new THREE.Group();     // a shown thing grows from its feet without changing its own scale
+    grower.add(holder);
+
+    return {grower, holder, model};
+  }
+
+  function buildMadeHereClip(recipe, model, baseClip) {
+    // A move the models do not ship: the base clip's tracks for every other bone, and this bone swung by keyframes,
+    // repeated over the base clip's length. The recipe's axes are in the character's own frame and are turned into
+    // the bone's own axes here: a guess at the bone's axes lifted nothing, because z ran along the arm.
+    const bone = model.getObjectByName(recipe.bone);
+    const restQuaternion = bone.quaternion.clone();
+    model.updateMatrixWorld(true);
+    const boneToCharacter = model.getWorldQuaternion(new THREE.Quaternion()).invert()
+                                 .multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+    const characterToBone = boneToCharacter.clone().invert();
+    const findBoneAxis = (axis) => new THREE.Vector3(...axis).applyQuaternion(characterToBone).normalize();
+    const raise = new THREE.Quaternion().setFromAxisAngle(findBoneAxis(recipe.raise.axis),
+                                                          THREE.MathUtils.degToRad(recipe.raise.degrees));
+    const cycleCount = Math.max(1, Math.round(baseClip.duration / recipe.seconds));
+    const timeList = [];
+    const valueList = [];
+    for (let step = 0; step <= cycleCount * 2; step += 1) {
+      const swingDegrees = (step % 2 === 0 ? -1 : 1) * recipe.swing.degrees;
+      const swing = new THREE.Quaternion().setFromAxisAngle(findBoneAxis(recipe.swing.axis),
+                                                            THREE.MathUtils.degToRad(swingDegrees));
+      const pose = restQuaternion.clone().multiply(raise).multiply(swing);
+      timeList.push(step * recipe.seconds / 2);
+      valueList.push(pose.x, pose.y, pose.z, pose.w);
+    }
+    const otherTrackList = baseClip.tracks.filter((track) => !track.name.startsWith(`${recipe.bone}.`))
+                                          .map((track) => track.clone());
+    const boneTrack = new THREE.QuaternionKeyframeTrack(`${recipe.bone}.quaternion`, timeList, valueList);
+
+    return new THREE.AnimationClip(recipe.bone, cycleCount * recipe.seconds, [...otherTrackList, boneTrack]);
+  }
+
+  function buildRestAction(mixer, model) {
+    // a rest-pose clip at a tiny weight, always on: a bone no move covers (a nod moves no legs) is held at rest by
+    // the mixer itself, the same on every seek; the mixer writes a bone only when its own value changes, so bones
+    // set by hand were never undone
+    const restTrackList = [];
+    model.traverse((part) => {
+      if (part.isBone) {
+        restTrackList.push(new THREE.VectorKeyframeTrack(`${part.name}.position`, [0], part.position.toArray()),
+                           new THREE.QuaternionKeyframeTrack(`${part.name}.quaternion`, [0], part.quaternion.toArray()),
+                           new THREE.VectorKeyframeTrack(`${part.name}.scale`, [0], part.scale.toArray()));
+      }
+    });
+    const restAction = mixer.clipAction(new THREE.AnimationClip("rest", 1, restTrackList));
+    restAction.play();
+    restAction.setEffectiveWeight(REST_POSE_WEIGHT);
+  }
+
+  function buildPathList(start, startFacing, stepList, findFacingToward) {
+    // Where a person or object is and which way it faces at the start and end of each step: a step with `to` moves it
+    // in a straight line by its end and faces it along the way, unless the step names its own facing.
+    let position = new THREE.Vector2(start[0], start[1]);
+    let facing = startFacing;
+    return stepList.map((step) => {
+      const from = position.clone();
+      const previousFacing = facing;
+      if (step.to) {
+        position = new THREE.Vector2(step.to[0], step.to[1]);
+        const direction = position.clone().sub(from);
+        if (direction.length() > 0.001) {
+          facing = THREE.MathUtils.radToDeg(Math.atan2(direction.x, direction.y));
+        }
+      }
+      if (step.toward) {
+        facing = findFacingToward(position, step.toward, step.start);
+      } else if (step.facing !== undefined) {
+        facing = step.facing;
+      }
+      return {start: step.start, travelEnd: step.travelEnd, fromPosition: from, toPosition: position.clone(),
+              previousFacing, facing, isTravel: Boolean(step.to)};
+    });
+  }
+
+  function findPathPlace(pathList, startAt, startFacing, time) {
+    const current = [...pathList].reverse().find((path) => path.start <= time);
+    if (!current) {
+      return {x: startAt[0], z: startAt[1], facing: startFacing};
+    }
+    const share = current.isTravel
+      ? Math.min(1, Math.max(0, (time - current.start) / Math.max(0.001, current.travelEnd - current.start)))
+      : 1;
+    const point = current.fromPosition.clone().lerp(current.toPosition, share);
+    const turnDegrees = ((current.facing - current.previousFacing + 540) % 360) - 180;   // the shorter way round
+    const turnShare = smoothStep((time - current.start) / TURN_SECONDS);
+
+    return {x: point.x, z: point.y, facing: current.previousFacing + turnDegrees * turnShare};
+  }
+
+  async function buildPlace(scene, place, light, catalog, loadedDict) {
+    // 1. A photo place: the photo is the sky and the ground around the scene, and lights it; a shadow catcher on top.
+    if (place.photo) {
+      const texture = await new HDRLoader().loadAsync(MODELS_DIR + place.photo);
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      const skybox = new GroundedSkybox(texture, place.photo_height, place.photo_radius);
+      skybox.position.y = place.photo_height - 0.01;
+      skybox.rotation.y = THREE.MathUtils.degToRad(place.photo_turn_degrees ?? 0);   // which side of the photo is ahead
+      scene.add(skybox);
+      scene.environment = texture;
+      scene.environmentRotation.y = skybox.rotation.y;
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({opacity: 0.35}));
+      catcher.rotation.x = -Math.PI / 2;
+      catcher.receiveShadow = true;
+      scene.add(catcher);
+      return;
+    }
+
+    // 2. A built place: a sky, a ground, and the pieces and objects it lists.
+    const sky = new Sky();
+    sky.scale.setScalar(4500);
+    sky.material.uniforms.turbidity.value = 4;
+    sky.material.uniforms.rayleigh.value = 1.2;
+    sky.material.uniforms.sunPosition.value.setFromSphericalCoords(
+      1, THREE.MathUtils.degToRad(90 - light.sun_elevation), THREE.MathUtils.degToRad(light.sun_azimuth));
+    scene.add(sky);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400),
+                                  new THREE.MeshStandardMaterial({color: place.ground, roughness: 1}));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.02;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    for (const piece of place.pieces) {
+      const entry = piece.piece ? findEntry(catalog.pieces, piece.piece, "piece")
+                                : findEntry(catalog.objects, piece.object, "object");
+      const spotList = [];
+      if (piece.from_x !== undefined) {
+        for (let x = piece.from_x; x <= piece.to_x + 0.001; x += piece.step) {
+          if (!(piece.skip_x || []).includes(x)) {
+            spotList.push([x, piece.z]);
+          }
+        }
+      } else {
+        spotList.push(piece.at);
+      }
+      for (const [x, z] of spotList) {
+        const {grower} = buildSizedInstance(loadedDict[entry.file], entry);
+        if (piece.piece) {
+          // a flat tile's shadow falls on nothing, and drawing it into the shadow map cost every frame
+          grower.traverse((part) => { part.castShadow = false; });
+        }
+        grower.position.set(x, 0, z);
+        grower.rotation.y = THREE.MathUtils.degToRad(piece.facing ?? 0);
+        scene.add(grower);
+      }
+    }
+  }
+
+  function collectPlaceFiles(place, catalog) {
+    const fileList = [];
+    for (const piece of place.pieces || []) {
+      fileList.push(piece.piece ? findEntry(catalog.pieces, piece.piece, "piece").file
+                                : findEntry(catalog.objects, piece.object, "object").file);
+    }
+    return fileList;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const catalog = await new THREE.FileLoader().setResponseType("json").loadAsync(MODELS_DIR + "catalog.json");
+    const css = getComputedStyle(document.documentElement);
+    const accent = new THREE.Color(css.getPropertyValue("--accent").trim() || "#38bdf8");
+    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
+    const beatOf = (beatIndex) => {
+      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
+      if (!beat) {
+        throw new Error(`a move or a shot names beat ${beatIndex}, which the timeline does not have`);
+      }
+      return beat;
+    };
+    const findStepStart = (step) => {
+      const beat = beatOf(step.beat);
+      return beat.start + (step.start ?? 0) * (beat.end - beat.start);
+    };
+
+    // 1. Renderer, light preset and camera, all at the frame's own size.
+    const {width: WIDTH, height: HEIGHT} = kit.frame();
+    if (kit.contentArea().isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+    const canvas = document.getElementById("scene3d");
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+    renderer.setPixelRatio(1);
+    renderer.setSize(WIDTH, HEIGHT, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.85;
+    const scene = new THREE.Scene();
+    const light = findEntry(catalog.lights, data.light || "day", "light");
+    const place = findEntry(catalog.places, data.place, "place");
+    scene.add(new THREE.HemisphereLight("#dbeafe", "#5b6b4a", light.sky_strength));
+    const sun = new THREE.DirectionalLight(light.sun, light.sun_strength);
+    sun.position.setFromSphericalCoords(60, THREE.MathUtils.degToRad(90 - light.sun_elevation),
+                                        THREE.MathUtils.degToRad(light.sun_azimuth));
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.radius = 3;
+    sun.shadow.bias = -0.0004;
+    Object.assign(sun.shadow.camera, {left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160});
+    scene.add(sun, sun.target);
+    const wideHalfWidthTangent = Math.tan(THREE.MathUtils.degToRad(WIDE_VERTICAL_FOV_DEGREES / 2)) * WIDE_ASPECT;
+    const verticalFovDegrees = Math.min(MAX_VERTICAL_FOV_DEGREES,
+      THREE.MathUtils.radToDeg(2 * Math.atan(wideHalfWidthTangent * HEIGHT / WIDTH)));   // 35 in a 16:9 frame
+    const camera = new THREE.PerspectiveCamera(verticalFovDegrees, WIDTH / HEIGHT, 0.1, 5000);
+    const halfWidthTangent = Math.tan(THREE.MathUtils.degToRad(verticalFovDegrees / 2)) * WIDTH / HEIGHT;
+
+    // 2. Every model file the scene names, loaded once, then the place.
+    const peopleList = data.people || [];
+    const objectList = data.objects || [];
+    const fileSet = new Set(collectPlaceFiles(place, catalog));
+    objectList.forEach((item) => fileSet.add(findEntry(catalog.objects, item.model, "object").file));
+    peopleList.forEach((item) => fileSet.add(findEntry(catalog.people, item.model, "person").file));
+    const loadedDict = {};
+    await Promise.all([...fileSet].map(async (file) => { loadedDict[file] = await loadModelFile(file); }));
+    await buildPlace(scene, place, light, catalog, loadedDict);
+
+    // 3. When each person or object is shown, and the steps of its moves in time order.
+    const showTimeDict = {};
+    const litSpanList = [];                                   // {id, from, until}: a ring glows under id
+    let litNow = [];
+    const sortedEvents = [...timeline.events].sort((first, second) => first.start - second.start);
+    for (const event of sortedEvents) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        // a show that names no one shows everyone and everything that starts hidden
+        const allIdList = [...peopleList, ...objectList].map((item) => item.id);
+        const targetList = event.targets && event.targets.length > 0 ? event.targets : allIdList;
+        const showSeconds = kit.readEventSeconds(event, APPEAR_SECONDS);
+        const showStep = kit.readEventStep(event, 0);
+        targetList.forEach((target, order) => {
+          const shownAt = start + order * showStep;
+          if (shownAt < (showTimeDict[target]?.at ?? Infinity)) {
+            showTimeDict[target] = {at: shownAt, seconds: showSeconds};
+          }
+        });
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, RING_FADE_SECONDS);
+        litNow.forEach((span) => { span.until = start; span.fadeOut = lightSeconds; });
+        litNow = (event.targets || []).map((target) => ({id: target, from: start, until: Infinity, fadeIn: lightSeconds,
+                                                         fadeOut: RING_FADE_SECONDS}));
+        litSpanList.push(...litNow);
+      } else {
+        throw new Error(`the scene_3d template has no action ${event.action}`);
+      }
+    }
+    const moveList = (data.moves || []).map((move) => ({...move, start: findStepStart(move),
+                                                         beatEnd: beatOf(move.beat).end}))
+                                       .sort((first, second) => first.start - second.start);
+    const moveStepsOf = (id) => {
+      const ownList = moveList.filter((move) => move.who === id);
+      // a travelling step ends where its beat ends, or sooner when the next step of the same person starts first
+      return ownList.map((move, index) => ({...move,
+                                            travelEnd: Math.min(move.beatEnd, ownList[index + 1]?.start ?? Infinity)}));
+    };
+
+    // 4. The people and objects, each in a grower group placed every frame.
+    const thingDict = {};
+    const addThing = (item, entry, isPerson) => {
+      const loaded = loadedDict[entry.file];
+      const {grower, model} = buildSizedInstance(loaded, entry);
+      scene.add(grower);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 48),
+                                  new THREE.MeshBasicMaterial({color: accent, transparent: true, opacity: 0,
+                                                               depthWrite: false}));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      scene.add(ring);
+      const thing = {item, entry, grower, model, ring, isPerson, steps: moveStepsOf(item.id),
+                     shownAt: item.visible === false ? (showTimeDict[item.id]?.at ?? Infinity) : -Infinity,
+                     growSeconds: showTimeDict[item.id]?.seconds ?? APPEAR_SECONDS};
+      const labelText = isPerson ? item.name : item.label;
+      if (labelText) {
+        const label = document.createElement("div");
+        label.className = "name-label";
+        label.textContent = labelText;
+        document.getElementById("stage").appendChild(label);
+        kit.registerText(`name:${item.id}`, label);
+        thing.label = label;
+      }
+      thingDict[item.id] = thing;
+    };
+    peopleList.forEach((item) => addThing(item, findEntry(catalog.people, item.model, "person"), true));
+    objectList.forEach((item) => addThing(item, findEntry(catalog.objects, item.model, "object"), false));
+    const findFacingToward = (fromPoint, targetId, atTime) => {
+      const target = thingDict[targetId];
+      if (!target) {
+        throw new Error(`a move faces toward ${targetId}, which the scene does not have`);
+      }
+      const place = findPathPlace(target.pathList || [], [target.item.x, target.item.z], target.item.facing ?? 0, atTime);
+      return THREE.MathUtils.radToDeg(Math.atan2(place.x - fromPoint.x, place.z - fromPoint.y));
+    };
+    // paths are built after every thing exists, so a step may face toward any of them at the step's start; twice,
+    // because a facing reads where the other one is, which its own path gives (a facing never moves anyone)
+    for (const thing of Object.values(thingDict)) {
+      thing.pathList = [];
+    }
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (const thing of Object.values(thingDict)) {
+        thing.pathList = buildPathList([thing.item.x, thing.item.z], thing.item.facing ?? 0, thing.steps,
+                                       findFacingToward);
+      }
+    }
+
+    // 5. Each person's moves as actions of its own mixer, one per step, with the rest pose under them.
+    for (const thing of Object.values(thingDict).filter((candidate) => candidate.isPerson)) {
+      const mixer = new THREE.AnimationMixer(thing.model);
+      buildRestAction(mixer, thing.model);
+      const animations = loadedDict[thing.entry.file].animations;
+      const stepList = thing.steps.length > 0 && thing.steps[0].start <= 0 ? thing.steps
+                                                                          : [{do: "idle", start: 0}, ...thing.steps];
+      thing.mixer = mixer;
+      thing.segments = stepList.map((step, index) => {
+        const move = findEntry(catalog.moves, step.do, "move");
+        const recipe = move.made_here ? catalog.made_here[move.made_here] : null;
+        const clip = recipe ? buildMadeHereClip(recipe, thing.model,
+                                                THREE.AnimationClip.findByName(animations, recipe.base_clip))
+                            : THREE.AnimationClip.findByName(animations, move.clip);
+        if (!clip) {
+          throw new Error(`${thing.item.model} has no clip for the move ${step.do}`);
+        }
+        const action = mixer.clipAction(clip.clone());
+        action.play();
+        const next = stepList[index + 1];
+        return {action, start: step.start, end: next ? next.start : sceneEnd + CLIP_FADE_SECONDS,
+                duration: clip.duration, isLooping: move.loop, hopMetres: move.hop_metres ?? 0,
+                hopSeconds: move.hop_seconds ?? 0, isFirst: index === 0};
+      });
+      // the head bone sits at the neck; the name floats above the top of the head, measured in the rest pose
+      thing.head = thing.model.getObjectByName("head");
+      thing.grower.updateMatrixWorld(true);
+      thing.labelLift = thing.entry.height + NAME_GAP_METRES - thing.head.getWorldPosition(new THREE.Vector3()).y;
+    }
+
+    // 6. The shots: whom each frames, how close, from which side, from its beat on.
+    const shotList = (data.shots && data.shots.length > 0 ? data.shots : [{beat: timeline.beats[0].index}])
+      .map((shot) => ({...shot, start: findStepStart(shot)}))
+      .sort((first, second) => first.start - second.start);
+    shotList[0].start = Math.min(shotList[0].start, 0);       // the first shot holds from the scene's start
+
+    function placeThings(time) {
+      for (const thing of Object.values(thingDict)) {
+        const where = findPathPlace(thing.pathList, [thing.item.x, thing.item.z], thing.item.facing ?? 0, time);
+        thing.where = where;
+        const growShare = thing.shownAt === -Infinity ? 1 : smoothStep((time - thing.shownAt) / thing.growSeconds);
+        thing.isShown = growShare > 0.001;
+        thing.grower.visible = thing.isShown;
+        thing.grower.scale.setScalar(Math.max(0.001, growShare));
+        thing.grower.position.set(where.x, 0, where.z);
+        thing.grower.rotation.y = THREE.MathUtils.degToRad(where.facing);
+        thing.ring.position.x = where.x;
+        thing.ring.position.z = where.z;
+        let glow = 0;
+        for (const span of litSpanList.filter((candidate) => candidate.id === thing.item.id)) {
+          glow = Math.max(glow, Math.min(smoothStep((time - span.from) / span.fadeIn),
+                                         1 - smoothStep((time - span.until) / span.fadeOut)));
+        }
+        thing.ring.material.opacity = thing.isShown ? 0.9 * glow : 0;
+      }
+    }
+
+    function poseThings(time) {
+      for (const thing of Object.values(thingDict).filter((candidate) => candidate.isPerson)) {
+        for (const segment of thing.segments) {
+          const fadeIn = segment.isFirst ? 1 : smoothStep((time - segment.start) / CLIP_FADE_SECONDS);
+          const fadeOut = 1 - smoothStep((time - segment.end) / CLIP_FADE_SECONDS);
+          const weight = time < segment.start && !segment.isFirst ? 0 : fadeIn * fadeOut;
+          const localTime = Math.max(0, time - segment.start);
+          segment.action.enabled = weight > 0;
+          segment.action.setEffectiveWeight(weight);
+          segment.action.time = segment.isLooping ? localTime % segment.duration
+                                                  : Math.min(localTime, segment.duration - 0.001);
+          // a move whose clip is only a pose (the jump) lifts the whole person along an arc: up, then down
+          const hopShare = (time - segment.start) / Math.max(0.001, segment.hopSeconds);
+          if (segment.hopMetres > 0 && hopShare > 0 && hopShare < 1) {
+            thing.grower.position.y = 4 * segment.hopMetres * hopShare * (1 - hopShare);
+          }
+        }
+        thing.mixer.update(0);
+      }
+    }
+
+    function calculateShotPose(shot) {
+      // the camera stands in front of whom the shot names (everyone when it names no one), far enough back that they
+      // and the room the shot's size asks for fit the frame's width, looking at them a little from above
+      const onList = shot.on && shot.on.length > 0 ? shot.on : peopleList.map((person) => person.id);
+      const placeList = onList.map((id) => thingDict[id]).filter(Boolean).map((thing) => thing.where);
+      const centre = new THREE.Vector3();
+      placeList.forEach((where) => centre.add(new THREE.Vector3(where.x, 0, where.z)));
+      centre.divideScalar(Math.max(1, placeList.length));
+      let spread = 0;
+      for (const first of placeList) {
+        for (const second of placeList) {
+          spread = Math.max(spread, Math.hypot(first.x - second.x, first.z - second.z));
+        }
+      }
+      const size = shot.size || "medium";
+      const paddingShare = Math.min(1, Math.max(MIN_PADDING_SHARE, WIDTH / HEIGHT / WIDE_ASPECT));
+      const distance = (spread + SHOT_PADDING_METRES[size] * paddingShare) / (2 * halfWidthTangent);
+      const side = THREE.MathUtils.degToRad(SIDE_DEGREES[shot.side || "front"]);
+      const elevation = THREE.MathUtils.degToRad(SHOT_ELEVATION_DEGREES[size]);
+      const lookAt = centre.clone().setY(SHOT_LOOK_HEIGHT_METRES[size]);
+      const position = new THREE.Vector3(lookAt.x + Math.sin(side) * distance * Math.cos(elevation),
+                                         lookAt.y + distance * Math.sin(elevation),
+                                         lookAt.z + Math.cos(side) * distance * Math.cos(elevation));
+      return {position, lookAt};
+    }
+
+    function placeCamera(time) {
+      const index = Math.max(0, shotList.findLastIndex((shot) => shot.start <= time));
+      const current = calculateShotPose(shotList[index]);
+      if (index > 0) {
+        const glideSeconds = Math.min(SHOT_CHANGE_SECONDS, Math.max(0.3, sceneEnd - shotList[index].start));
+        const share = smoothStep((time - shotList[index].start) / glideSeconds);
+        const previous = calculateShotPose(shotList[index - 1]);
+        current.position.lerpVectors(previous.position, current.position, share);
+        current.lookAt.lerpVectors(previous.lookAt, current.lookAt, share);
+      }
+      camera.position.copy(current.position);
+      camera.lookAt(current.lookAt);
+      // the names are placed with the camera's world matrix, which three.js otherwise sets only inside render(): on
+      // the isometric page's first seek every label was measured as placed by a camera at the origin
+      camera.updateMatrixWorld();
+    }
+
+    function placeNames() {
+      for (const thing of Object.values(thingDict)) {
+        if (!thing.label) {
+          continue;
+        }
+        const top = thing.isPerson ? thing.head.getWorldPosition(new THREE.Vector3())
+                                   : new THREE.Vector3(thing.where.x, thing.entry.height + NAME_GAP_METRES, thing.where.z);
+        if (thing.isPerson) {
+          top.y += thing.labelLift;
+        }
+        const onScreen = top.project(camera);
+        thing.label.style.left = `${(onScreen.x + 1) / 2 * WIDTH}px`;
+        thing.label.style.top = `${(1 - onScreen.y) / 2 * HEIGHT}px`;
+        thing.label.style.visibility = "visible";
+        const box = thing.label.getBoundingClientRect();
+        // a name is shown only while its person is shown and its whole box is inside the frame: a person walking out
+        // of the shot takes the name along rather than leaving it cut at the edge
+        const isInside = onScreen.z < 1 && box.left >= FRAME_MARGIN_PX && box.top >= FRAME_MARGIN_PX
+                         && box.right <= WIDTH - FRAME_MARGIN_PX && box.bottom <= HEIGHT - FRAME_MARGIN_PX;
+        thing.label.style.visibility = thing.isShown && isInside ? "visible" : "hidden";
+      }
+    }
+
+    // 7. Every frame is set from the time alone: places, poses, camera, picture, names.
+    kit.onSeek((time) => {
+      placeThings(time);
+      poseThings(time);
+      placeCamera(time);
+      scene.updateMatrixWorld(true);
+      renderer.render(scene, camera);
+      placeNames();
+    });
+    masterTimeline.set({}, {}, sceneEnd);                     // the timeline spans the scene, so every seek lands in it
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "_comment": "The writing workers on GLM-4.7-Flash in its MLX build (mlx-community) in LM Studio, against the GGUF build of the glm profile and the default Qwen3.6-35B-A3B: `mvs run --profile glm-mlx ...`. GLM cannot read pictures, so casting and the reviewer keep Qwen3.6, and d2v swaps the two in LM Studio before each call. Kept in git.",
+  "models": {
+    "default": {"spec": "lmstudio:glm-4.7-flash", "temperature": 0.7, "topP": 0.95, "sampling": {}},
+    "reviewer": {"spec": "lmstudio:qwen3.6-35b-a3b-mtp"},
+    "casting": {"spec": "lmstudio:qwen3.6-35b-a3b-mtp"}
+  }
+}

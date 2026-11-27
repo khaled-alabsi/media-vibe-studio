@@ -1,0 +1,65 @@
+{
+  "template": "pie",
+  "hint": "How a whole splits into shares, as a pie or a donut",
+  "use_for": "how a whole splits into shares, as a pie or a donut with a figure in its centre; the hole, the first slice's angle, the gaps, the order and what each label says (percent, number, name) can be set",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["slices"],
+    "properties": {
+      "donut": {"title": "Donut with a hole", "type": "boolean"},
+      "hole_size": {"title": "Size of the hole", "type": "number", "minimum": 20, "maximum": 85, "default": 55, "shown_for": {"donut": [true]},
+                    "hint": "Percent of the radius: 80 is a thin ring, 70 leaves room for a big figure",
+                    "description": "a donut's hole as a percent of the pie's radius (55 by default); a larger hole makes a thin ring and leaves room for a long figure in the centre"},
+      "centre": {"title": "Figure in the centre", "type": "object", "shown_for": {"donut": [true]}, "additionalProperties": false, "required": ["value"],
+                 "properties": {"value": {"title": "Number in the centre", "type": "string", "maxLength": 10}, "caption": {"title": "Words under the number", "type": "string", "maxLength": 20}}},
+      "unit": {"title": "Unit after the number", "type": "string", "maxLength": 6, "hint": "Written after a slice's number when a label shows it, such as people or EUR",
+               "description": "the unit written after a slice's size when a label shows the number (`label_shows` number_and_name, number or all): a word of letters (people, EUR) stands after a space, a symbol (%) hugs the number"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
+                    "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the slice names are long",
+                    "description": "the size of every word of the pie (the labels, the figure in the centre); `large` for a lesson watched on a phone, `small` for long slice names"},
+      "look": {"title": "Look of the pie", "type": "object", "additionalProperties": false,
+               "description": "how the slices are drawn; leave it out unless the lesson needs it: `start_angle` 270 to start the biggest slice at 9 o'clock, `order` biggest_first for unsorted data, a larger `slice_gap` for clear gaps, a larger `pull_distance` for a highlight that must be seen from far",
+               "properties": {"start_angle": {"title": "Where the first slice starts", "type": "number", "minimum": 0, "maximum": 359, "default": 0, "hint": "In degrees: 0 is the top, then clockwise (90 is the right, 270 the left)"},
+                              "slice_gap": {"title": "Gap between the slices", "type": "number", "minimum": 0, "maximum": 20, "default": 4, "hint": "The width of the line between two slices; 0 for slices that touch"},
+                              "pull_distance": {"title": "Pull-out distance", "type": "number", "minimum": 10, "maximum": 100, "default": 36, "hint": "How far a highlighted slice moves out; more is seen from further away"},
+                              "order": {"title": "Order of the slices", "enum": ["as_written", "biggest_first"], "default": "as_written",
+                                        "enum_titles": {"as_written": "As written in the list", "biggest_first": "Biggest first"}, "hint": "Biggest first also orders the list in a tall picture"}}},
+      "labels": {"title": "Labels of the slices", "type": "object", "additionalProperties": false,
+                 "description": "what each label says and where it stands; leave it out unless the lesson needs it: `label_shows` number_and_name when the sizes are people, euros or hours and not shares, name when the voice speaks the numbers, `label_place` inside for a big pie with few slices; `label_place` has no effect in a tall picture, whose labels are a list under the pie",
+                 "properties": {"label_shows": {"title": "What a label shows", "enum": ["percent_and_name", "number_and_name", "name", "percent", "number", "all"], "default": "percent_and_name",
+                                                "enum_titles": {"percent_and_name": "Percent and name", "number_and_name": "Number and name", "name": "Name only", "percent": "Percent only", "number": "Number only", "all": "Number, percent and name"},
+                                                "hint": "The number is the size of the slice with its unit"},
+                                "percent_decimals": {"title": "Decimals of the percent", "type": "integer", "minimum": 0, "maximum": 2, "default": 0, "hint": "1 writes 0.4% where 0 writes 0%"},
+                                "label_place": {"title": "Where a label stands", "enum": ["outside", "inside"], "default": "outside",
+                                                "enum_titles": {"outside": "Outside the pie", "inside": "Inside its slice"}, "hint": "Inside needs slices wide enough to hold the words"},
+                                "show_leader_lines": {"title": "Lines to moved labels", "type": "boolean", "default": true, "hint": "A label of a small slice that had to move aside gets a thin line to its slice"}}},
+      "slices": {
+        "title": "Slices of the pie",
+        "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label", "value"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "label": {"title": "Name of the slice", "type": "string", "minLength": 1, "maxLength": 16},
+            "value": {"title": "Size of the slice", "type": "number", "exclusiveMinimum": 0},
+            "style": {"title": "Colour of the slice", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                      "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                      "hint": "Left empty it takes the next colour of the look"}
+          }
+        }
+      }
+    }
+  },
+  "ids": {"slice": "slices[].id"},
+  "actions": {
+    "show": {"targets": "slice ids, or none for all", "does": "each share sweeps in, its percentage and name after it"},
+    "highlight": {"targets": "slice ids", "does": "pulls the named shares out from the centre; the ones pulled before go back"}
+  },
+  "example": {
+    "data": {"donut": true, "centre": {"value": "48,000", "caption": "visits a month"},
+             "slices": [{"id": "search", "label": "Search", "value": 52}, {"id": "social", "label": "Social", "value": 21},
+                        {"id": "direct", "label": "Direct", "value": 27}]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "highlight", "targets": ["search"]}]
+  }
+}

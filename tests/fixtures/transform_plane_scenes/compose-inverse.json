@@ -1,0 +1,61 @@
+{
+ "scene": "compose-inverse",
+ "title": "Two steps in a row, and undoing them",
+ "beats": [
+  3,
+  3.6,
+  3.8,
+  3.6,
+  3.6
+ ],
+ "data": {
+  "dimension": "2d",
+  "range": 4,
+  "shapes": [
+   {
+    "id": "F",
+    "kind": "polygon",
+    "preset": "f",
+    "at": [
+     0.6,
+     0.3
+    ],
+    "scale": 1.1
+   }
+  ]
+ },
+ "events": [
+  {
+   "beat": 1,
+   "action": "show",
+   "targets": [
+    "F"
+   ]
+  },
+  {
+   "beat": 2,
+   "action": "rotate",
+   "targets": [
+    90
+   ],
+   "name": "A"
+  },
+  {
+   "beat": 3,
+   "action": "stretch",
+   "targets": [
+    "x",
+    2
+   ],
+   "name": "B"
+  },
+  {
+   "beat": 4,
+   "action": "undo"
+  },
+  {
+   "beat": 5,
+   "action": "undo"
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+"""The `mind_map` web page keeps every first-ring branch label clear of the centre label, with a branch line between
+them that can be seen. Each case renders a mind map with a long centre label in the wide and the tall format and
+measures the label boxes the page reports at its last beat."""
+
+import json
+import math
+import subprocess
+import tempfile
+from pathlib import Path
+
+from support import harness
+
+from models import video_format
+from schemas.visual_spec import VisualSpec
+from services import scene_render_service
+from services import timeline_compile_service
+from services import video_format_service
+
+BEAT_S = 2.5                                                  # long enough for the last label to have faded in
+LABEL_GAP = 10                                                # the page keeps two labels at least this far apart
+MIN_BRANCH_PX = 40                                            # a branch line shorter than this reads as a stub
+# The layout report boxes a label's words; its pill adds the page's padding and border (mind_map.html's CSS) around them,
+# scaled by the zoom the page kit gives a tall scene: the centre label's drawn word box over its unscaled line height.
+CENTRE_PILL_PAD = (38 + 3, 22 + 3)
+BRANCH_PILL_PAD = (24 + 3, 12 + 3)
+BEZIER_STEPS = 400
+LONG_CENTRE_SPEC = {
+    "template": "mind_map", "header": "Executive functions",
+    "web_data": {"centre": {"id": "ef", "label": "Executive functions", "children": [
+        {"id": "wm", "label": "Working memory", "children": [{"id": "room", "label": "Room number"},
+                                                             {"id": "keys", "label": "Keys put where?"}]},
+        {"id": "inhib", "label": "Inhibition", "children": [{"id": "phone", "label": "Phone stays down"}]},
+        {"id": "flex", "label": "Flexibility", "children": [{"id": "bus", "label": "Take the bus"}]}]}},
+    "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["ef", "wm", "inhib", "flex"]}]},
+              {"beat": 2, "events": [{"action": "show", "targets": ["room", "keys", "phone", "bus"]}]}]}
+FIRST_RING_ID_LIST = ["wm", "inhib", "flex"]
+TWO_KINDS_SPEC = {
+    "template": "mind_map", "header": "Two kinds of smart",
+    "web_data": {"centre": {"id": "mind", "label": "A clever mind", "children": [
+        {"id": "intel", "label": "Intelligence", "children": [{"id": "reason", "label": "reasoning"},
+                                                             {"id": "know", "label": "knowledge"}]},
+        {"id": "exec", "label": "Executive functions", "children": [{"id": "wm", "label": "working memory"},
+                                                                    {"id": "plan", "label": "planning"},
+                                                                    {"id": "selfc", "label": "self-control"},
+                                                                    {"id": "switch", "label": "task switching"}]}]}},
+    "beats": [{"beat": 1, "events": [{"action": "show", "targets": ["mind", "intel", "exec"]}]},
+              {"beat": 2, "events": [{"action": "show", "targets": ["reason", "know", "wm", "plan", "selfc",
+                                                                    "switch"]}]}]}
+
+
+def render_mind_map(spec: dict,
+                    format_name: str,
+                    work_dir: Path) -> tuple[dict[str, list[float]], Path]:
+    """Render `spec` for `format_name` and give me each label's drawn pill box at the last beat, by idea id, and the
+    still."""
+
+    beat_count = len(spec["beats"])
+    beats = [{"index": number, "start": BEAT_S * (number - 1), "end": BEAT_S * number}
+             for number in range(1, beat_count + 1)]
+    canvas = video_format_service.read_scene_canvas(format_name)
+    timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
+                                                                 {"slug": "s01-mind", "beats": beats,
+                                                                  "duration": BEAT_S * beat_count + 0.5},
+                                                                 canvas, 15)
+    harness.check(f"the mind map compiles for {format_name}", report.ok, report.render_summary())
+    (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)
+    harness.check(f"the mind map renders for {format_name}", rendered["ok"], (rendered.get("error") or "")[-300:])
+    still = work_dir / f"mind-map-{format_name}.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{BEAT_S * beat_count - 0.2:.2f}", "-i",
+                    str(work_dir / "video.mp4"), "-frames:v", "1", str(still)], check=True)
+    layout = json.loads((work_dir / "layout-report.json").read_text(encoding="utf-8"))
+    centre_id = spec["web_data"]["centre"]["id"]
+    text_dict = {text["id"].removeprefix("node:"): text for text in layout["snapshots"][-1]["texts"]
+                 if text["id"].startswith("node:")}
+    centre_text = text_dict[centre_id]
+    zoom = (centre_text["box"][3] - centre_text["box"][1]) / centre_text["lineHeightPx"]
+    box_dict = {}
+    for idea_id, text in text_dict.items():
+        pad_x, pad_y = CENTRE_PILL_PAD if idea_id == centre_id else BRANCH_PILL_PAD
+        left, top, right, bottom = text["box"]
+        box_dict[idea_id] = [left - pad_x * zoom, top - pad_y * zoom, right + pad_x * zoom, bottom + pad_y * zoom]
+
+    return box_dict, still
+
+
+def _is_inside(box: list[float],
+               x: float,
+               y: float) -> bool:
+    """Is the point (x, y) inside `box` ([left, top, right, bottom])?"""
+
+    return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+
+def measure_visible_branch(centre_box: list[float],
+                           label_box: list[float]) -> float:
+    """Give me the length of the branch line from the centre label to `label_box` that neither label covers.
+
+    The page draws it as a quadratic curve from the centre's middle to the label's middle, its control point half way
+    across at the centre's height."""
+
+    start = ((centre_box[0] + centre_box[2]) / 2, (centre_box[1] + centre_box[3]) / 2)
+    end = ((label_box[0] + label_box[2]) / 2, (label_box[1] + label_box[3]) / 2)
+    control = (start[0] + (end[0] - start[0]) * 0.5, start[1])
+    visible_px = 0.0
+    previous = start
+    for step in range(1, BEZIER_STEPS + 1):
+        t = step / BEZIER_STEPS
+        point = ((1 - t) ** 2 * start[0] + 2 * (1 - t) * t * control[0] + t ** 2 * end[0],
+                 (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * control[1] + t ** 2 * end[1])
+        if not _is_inside(centre_box, *point) and not _is_inside(label_box, *point):
+            visible_px += math.dist(previous, point)
+        previous = point
+
+    return visible_px
+
+
+def test_a_branch_label_stands_clear_of_a_long_centre_label_defect():
+    # Defect: with the 19-character centre label "Executive functions", the page drew "Working memory" on the centre
+    # label's top-right corner and its branch line was a stub hidden under the two labels, while the other branches
+    # got clear lines. Fix: the first ring starts outside the centre label's measured box, so every branch label
+    # stands clear of it with a visible line, in the wide and the tall format.
+    for format_name in video_format.VIDEO_FORMATS:
+        work_dir = Path(tempfile.mkdtemp())
+        box_dict, still = render_mind_map(spec=LONG_CENTRE_SPEC, format_name=format_name, work_dir=work_dir)
+        centre_box = box_dict["ef"]
+        for idea_id in FIRST_RING_ID_LIST:
+            label_box = box_dict[idea_id]
+            room_x = max(label_box[0] - centre_box[2], centre_box[0] - label_box[2])
+            room_y = max(label_box[1] - centre_box[3], centre_box[1] - label_box[3])
+            harness.check(f"{format_name}: `{idea_id}` stands clear of the centre label",
+                          max(room_x, room_y) >= LABEL_GAP - 1,
+                          f"its box {label_box} is {max(room_x, room_y):.0f} px from the centre's {centre_box}; {still}")
+            visible_px = measure_visible_branch(centre_box=centre_box, label_box=label_box)
+            harness.check(f"{format_name}: `{idea_id}`'s branch line shows", visible_px >= MIN_BRANCH_PX,
+                          f"{visible_px:.0f} px of it shows, at least {MIN_BRANCH_PX} wanted; {still}")
+
+
+def test_a_branch_named_executive_functions_holds_its_four_skills_defect():
+    # Defect: a video's map of "two kinds of smart" needed the branch "Executive functions" (19 characters) with its
+    # four skills under it, but a branch name could hold 16 characters and 3 sub-ideas, so the four skills hung off the
+    # centre beside "Intelligence" and the map never showed two kinds. Fix: a branch name holds 20 characters and 4
+    # sub-ideas, and the page draws all of them clear of each other, in the wide and the tall format.
+    for format_name in video_format.VIDEO_FORMATS:
+        work_dir = Path(tempfile.mkdtemp())
+        box_dict, still = render_mind_map(spec=TWO_KINDS_SPEC, format_name=format_name, work_dir=work_dir)
+        idea_list = sorted(box_dict)
+        harness.check(f"{format_name}: all nine ideas are drawn", len(idea_list) == 9, f"{idea_list}; {still}")
+        for first_index, first in enumerate(idea_list):
+            for second in idea_list[first_index + 1:]:
+                one, other = box_dict[first], box_dict[second]
+                overlap_x = min(one[2], other[2]) - max(one[0], other[0])
+                overlap_y = min(one[3], other[3]) - max(one[1], other[1])
+                harness.check(f"{format_name}: `{first}` and `{second}` stand apart",
+                              overlap_x <= 0 or overlap_y <= 0, f"{one} and {other} overlap; {still}")

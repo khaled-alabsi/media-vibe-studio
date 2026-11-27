@@ -1,0 +1,77 @@
+{
+  "_comment": "The design is PLAN.md. The generator reads name, language, profile, target and loops[0].unit; every other key records the design for fix and doctor.",
+  "schemaVersion": 1,
+  "language": "python",
+  "profile": "chain-pipeline",
+  "name": "d2v",
+  "target": {
+    "dest": "document"
+  },
+  "models": {
+    "roles": [
+      "planner",
+      "scriptwriter",
+      "storyboarder",
+      "reviewer"
+    ],
+    "default": {
+      "spec": "lmstudio:qwen3.6-35b-a3b-mtp",
+      "num_ctx": 32768,
+      "temperature": 0.3
+    }
+  },
+  "loops": [
+    {
+      "name": "visualize",
+      "unit": "scene",
+      "enumerator": "the scenes of 01_outline.json, read by code",
+      "stopsAt": "the outline: scene id, goal, visual kind, target seconds; no narration",
+      "itemFields": [
+        "slug",
+        "index",
+        "role",
+        "goal",
+        "visualKind",
+        "targetSeconds"
+      ],
+      "slugRule": "s<NN>-<kebab title>, unique",
+      "sequential": true,
+      "sequentialBecause": "each scene's call reads the previous accepted scene spec; one Manim render at a time",
+      "artifacts": [
+        "04_scenes/<slug>/visual.json",
+        "04_scenes/<slug>/timeline.json",
+        "04_scenes/<slug>/video.mp4"
+      ],
+      "contentChecks": [
+        "SPEC_SCHEMA",
+        "DIAGRAM_SYNTAX",
+        "EVENT_TARGET_UNKNOWN",
+        "BEAT_MISSING",
+        "LABEL_TOO_LONG",
+        "CODE_FORBIDDEN",
+        "RENDER_FAILED",
+        "DURATION_MISMATCH",
+        "TEXT_OFF_FRAME",
+        "TEXT_OVERLAP",
+        "TEXT_TOO_SMALL",
+        "MOTION_CROSSES_TEXT",
+        "VISUAL_ISSUE"
+      ],
+      "parent": null
+    }
+  ],
+  "finalize": {
+    "deterministic": [
+      "mux",
+      "concat",
+      "subtitles",
+      "final_video_check"
+    ],
+    "workerArtifacts": []
+  },
+  "ignoreDimensions": [],
+  "controlPlane": false,
+  "budgets": {
+    "maxAttempts": 6
+  }
+}

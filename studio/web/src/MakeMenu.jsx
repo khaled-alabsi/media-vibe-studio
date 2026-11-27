@@ -1,0 +1,58 @@
+// The top bar's "Make" menu: the ways to turn the project into a video. Export for the agent writes the request folder
+// the vibe2video skill reads; Fast preview makes a small MP4 with the quick voice and no avatar; Full video makes the
+// whole video on the server, with the presenter's face talking. A finished video can be watched on the stage.
+import {useState} from "react";
+import {Button, Menu} from "@mantine/core";
+import {ExportDialog} from "./ExportDialog.jsx";
+import {FullVideoDialog} from "./FullVideoDialog.jsx";
+import {PreviewDialog} from "./PreviewDialog.jsx";
+import {MOTION_MS} from "./theme.js";
+
+const WAY_ICONS = {
+  export: <path d="M5 4h9l5 5v11H5z M14 4v5h5 M9 14h6 M9 17h4" />,
+  preview: <path d="M4 6h16v12H4z M10 9.500l5 2.500-5 2.500z" />,
+  full: <path d="M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.500l5 2.500-5 2.500z" />,
+};
+
+function WayIcon({way}) {
+  return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"
+              strokeWidth="1.800" strokeLinejoin="round" strokeLinecap="round">{WAY_ICONS[way]}</svg>;
+}
+
+// `catalogue` names every tool (the check of what looks unfinished needs each tool's example); `sceneIndex` is the chosen scene, which the
+// fast preview can make alone; `onOpenScene(index)` chooses a scene, and the dialog closes so the scene is in view.
+export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, onSaveNow, onWatchOnStage, onOpenScene = () => {}}) {
+  const [openWay, setOpenWay] = useState("");   // "export", "preview" or "full" while its dialog is open
+  const watch = (address) => {
+    setOpenWay("");
+    onWatchOnStage(address);
+  };
+  const openScene = (index) => {
+    setOpenWay("");
+    onOpenScene(index);
+  };
+  const checkProps = {entryList: catalogue.templates, onOpenScene: openScene};
+  return (
+    <>
+      <Menu position="bottom-end" withinPortal transitionProps={{duration: MOTION_MS}}>
+        <Menu.Target>
+          <Button size="compact-md" aria-label="Make the video" rightSection={<span aria-hidden="true">▾</span>}>Make</Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item leftSection={<WayIcon way="export" />} title="A folder an assistant turns into the video"
+                     onClick={() => setOpenWay("export")}>Export for the agent</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="preview" />} title="A small video in a few minutes: the quick voice, no faces"
+                     onClick={() => setOpenWay("preview")}>Fast preview</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="full" />} title="The whole video at full size, with the talking faces"
+                     onClick={() => setOpenWay("full")}>Full video</Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+      {openWay === "export" && <ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
+                                              onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}
+      {openWay === "preview" && <PreviewDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
+                                               scene={project.scenes[sceneIndex]} sceneIndex={sceneIndex} {...checkProps} />}
+      {openWay === "full" && <FullVideoDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}
+                                              {...checkProps} />}
+    </>
+  );
+}

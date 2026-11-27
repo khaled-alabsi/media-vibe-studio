@@ -1,0 +1,63 @@
+// The studio server's API, one function per call; an answer that is not OK throws its message for the page to show.
+
+async function callApi(method, path, body) {
+  const response = await fetch(`api/${path}`, {   // relative: under a base path the call goes below it too
+    method,
+    headers: body === undefined ? {} : {"Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const answer = await response.json();
+  if (!response.ok) {
+    const error = new Error(answer.error || `${method} /api/${path} answered ${response.status}`);
+    error.status = response.status;   // 401: nobody is logged in, so the page shows its login screen
+    throw error;
+  }
+  return answer;
+}
+
+export const NOT_LOGGED_IN = 401;
+export const logIn = (user, password) => callApi("POST", "login", {user, password});
+export const logOut = () => callApi("POST", "logout", {});
+export const whoAmI = () => callApi("GET", "me");
+export const shareProject = (folder, sharedWith) => callApi("PUT", `projects/${encodeURIComponent(folder)}/sharing`, {sharedWith});
+
+export const loadCatalogue = () => callApi("GET", "templates");
+export const listProjects = () => callApi("GET", "projects");
+export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});
+export const loadProject = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}`);
+export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
+export const buildPreview = (scene, resolution, style, colours) => callApi("POST", "preview", {scene, resolution, style, colours});
+// The small pictures of scenes: each item is {scene, resolution, style, colours}; the answer has one {key} or {error} each
+export const makeThumbnails = (items) => callApi("POST", "thumbnails", {items});
+// What d2v refuses only once it draws the scene: the page errors of the template and the layout check
+export const checkScene = (scene, resolution, style) => callApi("POST", "check", {scene, resolution, style});
+
+// What the details panel makes: the words by a language model, the voice by Kokoro, a picture and a face by a picture model.
+export const makeWords = (folder, scene, language) => callApi("POST", "make/words", {folder, scene, language});
+// The scenes the language model drafts for a video about `topic` and `context`: {scenes: [{tool, title, words: [one sentence per beat],
+// content?, actions?}]}. `sceneCount` is how many (0 for the whole video); `sceneTitles` and `afterIndex` tell where the new scenes go.
+export const makePlan = (folder, topic, language, {context = "", sceneCount = 0, sceneTitles = [], afterIndex = 0} = {}) =>
+  callApi("POST", "make/plan", {folder, topic, language, context, sceneCount, sceneTitles, afterIndex});
+// The words spoken in a recording the microphone button made (`audio` is the recording's Blob): {text}
+export async function transcribeAudio(audio, language) {
+  const response = await fetch(`api/transcribe/${encodeURIComponent(language)}`, {method: "POST", headers: {"Content-Type": audio.type || "application/octet-stream"}, body: audio});
+  const answer = await response.json();
+  if (!response.ok) {
+    throw new Error(answer.error || `POST /api/transcribe answered ${response.status}`);
+  }
+  return answer;
+}
+export const makeVoice = (folder, text, face, language) => callApi("POST", "make/voice", {folder, text, face, language});
+export const makePicture = (folder, prompt) => callApi("POST", "make/picture", {folder, prompt});
+export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder, prompt});
+
+// The ways to make the video: the export for the agent (A) and the fast preview (B).
+export const exportProject = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/export`, {});
+// `sceneId` makes the preview of that scene alone; without it the preview is the whole video
+export const startPreview = (folder, sceneId = "") => callApi("POST", `projects/${encodeURIComponent(folder)}/preview-video`, sceneId ? {sceneId} : {});
+export const readPreviewJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/preview-video`);
+
+// The full video (C): the whole video with the presenter's face talking, made on the server.
+export const startFullVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/full-video`, {});
+export const readFullVideoJob = (folder) => callApi("GET", `projects/${encodeURIComponent(folder)}/full-video`);
+export const stopFullVideo = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/full-video/stop`, {});

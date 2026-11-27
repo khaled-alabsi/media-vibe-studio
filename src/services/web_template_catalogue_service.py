@@ -1,0 +1,334 @@
+"""Write the web templates' part of the models' instructions from their contract files.
+
+Three files under `agent-context/`, all written by `mvs export-schemas` and checked against the contracts
+by the suite, so the instructions never name a template, a field or an action the contracts do not hold:
+- `web-template-choices.md`, for the planner: each template's name and when to choose it;
+- `web-template-catalogue.md`, for the director, the storyboarder and the repair step: when to choose each one, the
+  shape of its data, its ids, its actions and an example scene;
+- `web-template-design-notes.md`, for the scene designer and the repair step: how to design a scene in a template,
+  for the templates whose contract holds `design_notes`; each worker is given only its scene's template's entry.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import config
+from models.web_template_spec import WebTemplateSpec
+from services import web_template_contract_service
+
+CHOICES_FILE = config.AGENT_CONTEXT_DIR / "base" / "web-template-choices.md"   # facts for the planner, no check
+CATALOGUE_FILE = config.AGENT_CONTEXT_DIR / "contracts" / "web-template-catalogue.md"
+DESIGN_NOTES_FILE = config.AGENT_CONTEXT_DIR / "contracts" / "web-template-design-notes.md"  # the designer's, per template
+COMPACT_JSON = (",", ":")                       # a schema or an example in the catalogue, with no spaces after , and :
+SHARED_PART_MIN_CHARS = 24                      # a part this long or longer that stands 3 times or more is written once
+SHARED_PART_MIN_USES = 3
+
+DESIGN_NOTES_HEADER = """# How to design a scene in this template
+"""
+
+CHOICES_HEADER = """# Web templates
+
+These draw one kind of picture each, as an animated page, and draw it better than a general template. Choose one when
+the scene is exactly that thing; choose a template above when none of them is.
+"""
+
+CATALOGUE_HEADER = """# Web templates
+
+Each of these draws one kind of picture well. Choose one when the scene is exactly what its "Use for" line names.
+
+- **Its field is `web_data`**: the scene's data in the shape its entry shows (a JSON Schema). Leave every other field
+  out. In a shape, an object with `properties` is an object that takes only the fields it lists, unless it says
+  `"additionalProperties":true`.
+- **Its events use only the actions its entry lists.** The common actions of the templates above (`hide`, `focus`,
+  `caption`, `cross_out`) exist here only where an entry lists one.
+- **`targets` holds what the action's entry says**: ids from the data, positions as numbers (0 is the first), a value,
+  or `null` where the entry says so.
+- **No cast members**: leave `on_screen` empty in the shots, and say in `action` what appears.
+- **The data's own words are what the viewer reads**: keep labels short, as the limits in the shape say.
+"""
+
+
+def _render_spec_example(contract: WebTemplateSpec) -> str:
+    beat_events: dict[int, list[dict]] = {}
+    for event in contract.example["events"]:
+        spec_event = {key: field for key, field in event.items() if key != "beat"}
+        beat_events.setdefault(event["beat"], []).append(spec_event)
+    beat_list = [{"beat": beat, "events": events} for beat, events in sorted(beat_events.items())]
+    header = contract.template.replace("_", " ").capitalize()
+    example_spec = {"template": contract.template, "header": header, "web_data": contract.example["data"],
+                    "beats": beat_list}
+
+    return json.dumps(example_spec, ensure_ascii=False, separators=COMPACT_JSON)
+
+
+def _dump_compact(part: object) -> str:
+    return json.dumps(part, ensure_ascii=False, separators=COMPACT_JSON)
+
+
+def _count_shared_candidate(use_counts: Counter,
+                            owner_counts: dict,
+                            key: str,
+                            part: object,
+                            name: str) -> None:
+    """Note one more place where `part` stands under `key`, owned by the property `name`."""
+
+    text = _dump_compact(part)
+    if len(text) >= SHARED_PART_MIN_CHARS:
+        use_counts[(key, text)] += 1
+        owner_counts[(key, text)][name] += 1
+
+
+def _walk_for_shared_parts(use_counts: Counter,
+                           owner_counts: dict,
+                           node: object,
+                           property_name: str,
+                           is_property_map: bool) -> None:
+    """Count every list of allowed values, every pattern (a colour field's names and #rrggbb) and every property's schema
+    under `node`."""
+
+    if isinstance(node, dict):
+        for key, child in node.items():
+            if (key == "enum" and isinstance(child, list)) or (key == "pattern" and isinstance(child, str)):
+                _count_shared_candidate(use_counts, owner_counts, key, child, property_name)
+            elif is_property_map and isinstance(child, dict) and set(child) != {"enum"}:
+                _count_shared_candidate(use_counts, owner_counts, key, child, key)
+            if isinstance(child, (dict, list)):
+                _walk_for_shared_parts(use_counts, owner_counts, child, key if is_property_map else property_name,
+                                       key == "properties")
+    elif isinstance(node, list):
+        for item in node:
+            _walk_for_shared_parts(use_counts, owner_counts, item, property_name, False)
+
+
+def strip_implied_object_words(schema: object) -> object:
+    """Give me `schema` without the words every reader of the catalogue's header already knows: an object that has
+    `properties` is an object (its `type` is left out) and takes only those fields (its `additionalProperties: false`
+    is left out); one that takes other fields says `additionalProperties: true`."""
+
+    if isinstance(schema, list):
+        return [strip_implied_object_words(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    stripped = {key: strip_implied_object_words(child) for key, child in schema.items()}
+    field_map = schema.get("properties")
+    if isinstance(field_map, dict) and all(isinstance(field, dict) for field in field_map.values()):
+        if schema.get("type") == "object":
+            del stripped["type"]
+        if schema.get("additionalProperties") is False:
+            del stripped["additionalProperties"]
+        elif "additionalProperties" not in schema:
+            stripped["additionalProperties"] = True
+
+    return stripped
+
+
+def _is_word_of_the_studios_form(
+    key: str,
+    child: object,
+) -> bool:
+    """Is this key of a field's schema one only the studio's form reads: the label (`title`), the line under the box
+    (`hint`), the choices that show the box (`shown_for`), the box's start state (`default`: true or false, a choice's word or a number), the list a box
+    chooses its id from (`choose_from`), the field that holds a list item's shown text (`shown_text`), the box a number
+    must fit inside (`fits_in`), the number a box's number stays below (`less_than`), the box whose number names a beat of the
+    scene (`beat_number`), the keys that no two items of a list may share (`distinct`), the rows and columns a list of numbers
+    is a grid of (`grid_of`), the field that holds the content's kind (`kind_field`), the titles a field that is one of several
+    things is chosen by (`kind_choices`), the list of names a text box suggests or checks (`names_from`), the words a box's value
+    starts with that the box does not show (`value_prefix`), the kinds of picture a box's words start with, chosen by title
+    (`prefix_choices`), the box that holds a value only while its choice shows it (`only_while_shown`), the lists a box chooses
+    its ids from when it names several (`choose_from` as a list of paths), the range a position's number keeps inside the project's frame (`frame_range`), the two parts a new item
+    starts half way between (`start_between`), the list whose ids a map's keys follow (`keys_from`), the two boxes of a flow that
+    may not lead back (`no_loops`), how a new item's text or number goes on from the items before it (`series`), the list that
+    gets a copy of every key a list gets (`copies_into`), the list whose items a number is the place of (`index_of`) or the look's named
+    colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
+    has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
+    (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
+    `_is_enum_titles_of_a_field`."""
+
+    if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of"):
+        return isinstance(child, str)
+    if key == "choose_from":
+        return isinstance(child, str) or (isinstance(child, list) and bool(child) and all(isinstance(path, str) for path in child))
+    if key == "only_while_shown":
+        return child is True
+    if key == "colour":                     # a colour box: the look's named colours by the words the box shows them with
+        return (isinstance(child, dict) and bool(child) and all(isinstance(title, str) for title in child.values())
+                and not {"type", "title", "enum", "description", "pattern"} & set(child))     # a property named `colour` holds a schema, a colour box's names do not
+    if key == "no_loops":
+        return isinstance(child, dict) and set(child) == {"from", "to"} and all(isinstance(name, str) for name in child.values())
+    if key == "beat_number":
+        return child is True
+    if key == "grid_of":
+        return isinstance(child, dict) and set(child) == {"rows", "columns"} and all(isinstance(name, str) for name in child.values())
+    if key == "distinct":
+        return (isinstance(child, dict) and "keys" in child and set(child) <= {"keys", "unset", "step"} and isinstance(child["keys"], list)
+                and ("unset" in child or "step" in child))
+    if key == "kind_choices":
+        return isinstance(child, dict) and isinstance(child.get("kinds"), list) and set(child) <= {"unset", "kinds"}
+    if key == "names_from":
+        return isinstance(child, dict) and isinstance(child.get("list"), str) and set(child) <= {"list", "is_checked", "unknown"}
+    if key == "start_between":
+        return (isinstance(child, dict) and {"keys", "list", "id", "at"} <= set(child) <= {"keys", "list", "id", "at", "step"}
+                and isinstance(child["keys"], list) and isinstance(child["list"], (str, list)))      # the middle of two parts, or a step from one part of one of several lists
+    if key == "prefix_choices":
+        return isinstance(child, list) and bool(child) and all(isinstance(kind, dict) and isinstance(kind.get("value"), str) for kind in child)
+    if key == "frame_range":
+        return isinstance(child, dict) and child.get("axis") in ("x", "y") and set(child) <= {"axis", "margin", "half_of"}
+    if key == "fits_in":
+        return (isinstance(child, dict) and isinstance(child.get("inside"), str) and set(child) in ({"inside"}, {"with", "inside"}, {"sum_of", "inside"})
+                and all(isinstance(name, str) for name in child.values()))      # a number inside a total: beside another number, with a list's numbers added, or alone
+    if key == "shown_for":
+        return isinstance(child, dict) and bool(child) and all(isinstance(choice_list, list) for choice_list in child.values())
+    if key == "default":
+        return not isinstance(child, dict)       # a field named `default` has a schema (a dict); the start value is a flag, a choice's word or a number
+
+    return False
+
+
+def strip_form_only_words(schema: object) -> object:
+    """Give me `schema` without the words only the studio's form reads (a field's label, hint, the choices that show it, its
+    start state, where its ids come from, its shown text, the words of its choices and what a number must fit inside); a
+    field that is named like one of them is kept."""
+
+    if isinstance(schema, list):
+        return [strip_form_only_words(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+
+    return {key: strip_form_only_words(child) for key, child in schema.items()
+            if not _is_word_of_the_studios_form(key=key, child=child) and not _is_enum_titles_of_a_field(key=key, schema=schema)}
+
+
+def _is_enum_titles_of_a_field(
+    key: str,
+    schema: dict,
+) -> bool:
+    """Is this key the words a field's choices are shown by? Only a schema that lists its choices (`enum`) holds them; a field
+    that is named `enum_titles` sits under `properties`, whose own schema lists none."""
+
+    return key in ("enum_titles", "enum_hints") and isinstance(schema.get("enum"), list) and isinstance(schema[key], dict)
+
+
+def _find_shared_parts(schema: object) -> list[tuple[str, str, str]]:
+    """Give me the parts a schema holds several times with the same words, as (the key they stand under, the part's
+    compact JSON, its name): a list of allowed values (`enum`) or a pattern is named after the property it limits, and a property's
+    whole schema after the property, unless that schema is only a list of allowed values."""
+
+    use_counts: Counter = Counter()
+    owner_counts: dict = defaultdict(Counter)
+    _walk_for_shared_parts(use_counts, owner_counts, schema, "", False)
+    part_list = []
+    used_names: set[str] = set()
+    for (key, text), uses in sorted(use_counts.items(), key=lambda item: -len(item[0][1])):
+        if uses < SHARED_PART_MIN_USES:
+            continue
+        name = owner_counts[(key, text)].most_common(1)[0][0]
+        while name in used_names:
+            name += "2"
+        used_names.add(name)
+        part_list.append((key, text, name))
+
+    return part_list
+
+
+def _render_schema(schema: object) -> tuple[str, list[str]]:
+    """Give me a schema as compact JSON where each part it holds several times is replaced by `"<name>"`, and one line
+    per such part that says what it stands for."""
+
+    schema = strip_implied_object_words(strip_form_only_words(schema))
+    schema_text = _dump_compact(schema)
+    legend_list = []
+    for key, text, name in _find_shared_parts(schema):
+        replaced_text = schema_text.replace(f'"{key}":{text}', f'"{key}":"<{name}>"')
+        if replaced_text != schema_text:
+            legend_list.append(f"- `<{name}>`: `{text}`")
+        schema_text = replaced_text
+
+    return schema_text, legend_list
+
+
+TIMING_EVENT_FIELDS = ("seconds", "step")         # the two settings every moving action may take on its event
+
+
+def _describe_timing_fields(action: dict) -> str:
+    """Give me the sentence that tells a worker an action's timing settings on its event, with the time it takes without
+    them: ' Event settings, optional: `seconds` (how long it takes, 0.45 s without it), `step` (...).'; empty when the action
+    takes neither."""
+
+    field_list = [f"`{key}` ({str(field['title'])[0].lower()}{str(field['title'])[1:]}, {field['default']} s without it)"
+                  for key, field in (action.get("event_fields") or {}).items()
+                  if key in TIMING_EVENT_FIELDS and "default" in field]
+
+    return f" Event settings, optional: {', '.join(field_list)}." if field_list else ""
+
+
+def _render_template_entry(contract: WebTemplateSpec) -> str:
+    action_line_list = [f"- `{name}` (targets: {action['targets']}): {action['does']}{_describe_timing_fields(action)}"
+                        for name, action in contract.actions.items()]
+    id_line_list = [f"- {kind}: {where}" for kind, where in contract.id_paths.items()]
+    schema_text, shared_line_list = _render_schema(contract.data_schema)
+    shared_block = (["Where the shape shows `\"<name>\"`, it stands for the part written here:", "", *shared_line_list, ""]
+                    if shared_line_list else [])
+    part_list = [f"## `{contract.template}`",
+                 "",
+                 f"Use for: {contract.use_for}.",
+                 "",
+                 "`web_data` shape:",
+                 "",
+                 "```json",
+                 schema_text,
+                 "```",
+                 "",
+                 *shared_block,
+                 "Ids:",
+                 *id_line_list,
+                 "",
+                 "Actions:",
+                 *action_line_list,
+                 "",
+                 "```json",
+                 _render_spec_example(contract=contract),
+                 "```",
+                 ""]
+
+    return "\n".join(part_list)
+
+
+def render_choices() -> str:
+    """Give me the planner's list: every web template's name and when to choose it."""
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    line_list = [f"- `{name}`: {contract.use_for}." for name, contract in sorted(contract_dict.items())]
+
+    return CHOICES_HEADER + "\n" + "\n".join(line_list) + "\n"
+
+
+def render_catalogue() -> str:
+    """Give me the director's and storyboarder's catalogue of every web template."""
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    entry_list = [_render_template_entry(contract=contract) for _, contract in sorted(contract_dict.items())]
+
+    return CATALOGUE_HEADER + "\n" + "\n".join(entry_list)
+
+
+def render_design_notes() -> str:
+    """Give me the scene designer's notes: how to design a scene in each template that has notes, one entry each."""
+    contract_dict = web_template_contract_service.load_web_template_contracts()
+    entry_list = []
+    for name, contract in sorted(contract_dict.items()):
+        if not contract.design_notes:
+            continue
+        note_line_list = [f"- {note}" for note in contract.design_notes]
+        entry_list.append("\n".join([f"## `{name}`", "", *note_line_list, ""]))
+
+    return DESIGN_NOTES_HEADER + "\n" + "\n".join(entry_list)
+
+
+def write_catalogues() -> list[Path]:
+    """Write the three files and give me their paths."""
+    CHOICES_FILE.write_text(render_choices(), encoding="utf-8")
+    CATALOGUE_FILE.write_text(render_catalogue(), encoding="utf-8")
+    DESIGN_NOTES_FILE.write_text(render_design_notes(), encoding="utf-8")
+
+    return [CHOICES_FILE, CATALOGUE_FILE, DESIGN_NOTES_FILE]

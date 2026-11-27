@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>motion</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  #backdrop { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); }
+  #sceneries { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: hidden; }
+  .scenery { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); object-fit: cover; opacity: 0;
+             transform-origin: 50% 50%; }
+  /* the header and the credits stay readable over a photo */
+  #scenery-bands { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+                   background: linear-gradient(to bottom, var(--background) 0, transparent 190px),
+                               linear-gradient(to top, var(--background) 0, transparent 90px); }
+  /* the paper look: a soft dark edge and a fine grain over the faded picture */
+  #paper-edge { position: absolute; inset: 0; pointer-events: none; display: none;
+                background: radial-gradient(ellipse at center, transparent 55%, rgba(40, 25, 10, 0.35) 100%); }
+  #trails { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); pointer-events: none; }
+  .object { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; }
+  .object img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .object-label { margin-top: 8px; font-size: 28px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  /* on a photo a name stands on a light card: dark text on a dark photo could not be read */
+  body[data-scenery="true"] .object-label { background: rgba(255, 255, 255, 0.88); color: #1d1d1f; padding: 2px 14px;
+                                            border-radius: 14px; }
+  /* the scene title too: dark text over a dark drawn or photographed place could not be read (round 16's scene 4) */
+  body[data-scenery="true"] .d2v-header { background: rgba(255, 255, 255, 0.88); color: #1d1d1f; padding: 4px 18px;
+                                          border-radius: 16px; }
+  body[data-look="sticker"] .object img, body[data-look="paper"] .object img {
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff)
+            drop-shadow(12px 16px 10px rgba(0, 0, 0, 0.35));
+  }
+  /* a prop keeps its own shape: the object's own picture fills the box, a prop never does */
+  .object img.prop { position: absolute; display: block; pointer-events: none; height: auto; }
+  .bubble { position: absolute; bottom: calc(100% + 18px); left: 50%; transform: translateX(-50%); opacity: 0;
+            background: #fff; color: #1d1d1f; border: 4px solid #282828; border-radius: 26px; padding: 12px 24px;
+            font-size: 34px; font-weight: 700; white-space: nowrap; }
+  .bubble::after { content: ""; position: absolute; left: var(--tail, 30px); bottom: -22px; border: 11px solid transparent;
+                   border-top: 14px solid #282828; }
+  /* a thought: a white cloud (a rounded body with two bumps on top) holding words, a picture or both, and small circles
+     trailing down to the head; the outline is drawn round the whole white shape, so the bumps and circles share it */
+  .think { position: absolute; bottom: calc(100% + 6px); left: 0; width: 100%; display: flex; flex-direction: column;
+           align-items: center; opacity: 0;
+           filter: drop-shadow(4px 0 0 #282828) drop-shadow(-4px 0 0 #282828) drop-shadow(0 4px 0 #282828)
+                   drop-shadow(0 -4px 0 #282828); }
+  .think-cloud { position: relative; display: flex; align-items: center; justify-content: center; gap: 20px;
+                 width: max-content; min-width: 200px; padding: 26px 48px; background: #fff; color: #1d1d1f;
+                 border-radius: 70px; font-size: 34px; font-weight: 700; white-space: nowrap; }
+  .think-picture, .think-cloud span { position: relative; z-index: 1; }
+  .think-puff { position: absolute; background: #fff; border-radius: 50%; }
+  .think-picture { height: 120px; width: auto; }
+  .think-dot { background: #fff; border-radius: 50%; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="backdrop"></svg><div id="sceneries"></div><div id="scenery-bands"></div>
+  <div id="paper-edge"></div><svg id="trails"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/MotionPathPlugin.min.js"></script>
+<script src="../../node_modules/lottie-web/build/player/lottie_svg.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Objects (pictures, drawn SVG pieces, cut-outs) that move about the frame: in from outside, along a curve, many at
+  // once or one after another, bobbing, shaking, growing, hopping, saying a word. A move is data tied to a beat, so new
+  // moves are appended to the list without touching the ones before.
+  // data: {background?: {color} or {top, bottom, ground, ground_y},
+  //        sceneries?: [{src, beat, zoom?: "in"|"out"|"none"}]   pictures behind the objects; each fades in at its
+  //                                                              beat over the one before, the same objects stay
+  //        look?: "clean" | "sticker" | "paper"   sticker: a white outline and a shadow round every object; paper:
+  //                                               that, the pictures faded like print, and moves in stop-motion steps
+  //        objects: [{id, src, width, height, x, y, label?, visible?: false,       x, y: the object's centre at the start
+  //                   props?: [{src, on, beat?, scale?}]}]   a comic prop the object wears from `beat` on, at a spot:
+  //                   head (sits on top), above (floats over it), eyes, nose, body (the object becomes the head on
+  //                   it), behind, beside, under; it pops on and moves with the object
+  //        moves: [{object: id or [ids], beat, kind?: "move", to?: [x, y], from?: [x, y], via?: [[x, y], ...],
+  //                 scale?, rotate?, start?: 0..1, length?: 0..1, ease?: "smooth"|"linear"|"bounce"|"spring",
+  //                 stagger?: seconds, text?: "for say", trail?: true}]}
+  //        kind: move (to a place; `from` makes it enter from there; `via` bends the path through points),
+  //              hop (to a place in small jumps, squashing as it lands: only for a thing that really jumps, a frog or a
+  //              ball, never a person, who `appear`s in place or `move`s along the ground), say (a speech bubble with `text` above it),
+  //              think (a cloud with circles down to the head, holding `text`, a picture `src` or both), appear, vanish, bob (up and down), shake (side to side), pulse (grows and back), spin (one turn)
+  //        trail: a move or a hop leaves a dotted line behind it, drawn as the object goes and gone after its beat
+  //        faces?: "right" (the default: every library picture faces right) | "left" | "none": the way
+  //        the picture's front points; a move or a hop that goes the other way mirrors the picture, and one that goes
+  //        back turns it again, so nobody walks backwards; "none" never mirrors (a sign, a word, a round thing)
+  //        a name sits under what its picture shows, travels with it, and fades while its thing is inside a bigger
+  //        thing that shows (a drop in the sea), coming back when it leaves
+  //        start and length are shares of the beat: start 0.5 begins halfway through it; length 1 lasts the beat
+  // events: show       targets: object ids that appear in place at the beat; none shows every object
+  //                    seconds?: how long one object takes to fade in (0.4); step?: the gap between two objects (0.15)
+  //         highlight  targets: object ids that glow; the ones lit before go back; seconds?: how long it takes (0.3)
+  //         (a move's own timing is `start`, `length` and `stagger` on the move, shares of its beat)
+  gsap.registerPlugin(MotionPathPlugin);
+  const EASES = {smooth: "power2.inOut", linear: "none", bounce: "bounce.out", spring: "back.out(1.7)"};
+  const MARGIN = 40;                        // an object's centre must end at least this far inside the frame
+  // a picture's path starts with "/" for a file on this machine when the page is opened from a file (the renderer), and
+  // is a path the studio's server serves when the page is opened over the network (the studio's live view)
+  const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+  const HOP_SECONDS = 0.45;                 // one jump of a hop
+  const THOUGHT_DOT_PX = [30, 21, 14];      // the circles of a thought, from the cloud down to the head
+  const BUBBLE_EDGE_PX = 24;                // the least a speech bubble or a thought keeps between itself and the frame's edge
+  // the bumps that make a thought's body a cloud: each a circle of `size` px standing `left` of the cloud's width from
+  // its left edge, `out` px beyond its top (or its bottom, when `below`)
+  const THOUGHT_PUFFS = [{left: 4, out: 34, size: 110}, {left: 30, out: 58, size: 150}, {left: 62, out: 44, size: 124},
+                         {left: 14, out: 26, size: 96, below: true}, {left: 52, out: 30, size: 110, below: true}];
+  const HOP_HEIGHT = 70;                    // how high a jump lifts the object, in pixels
+  const LIGHT_TEXT = "#f5f5f4";             // words on a dark backdrop
+  const LIGHT_TEXT_MUTED = "#d6d3d1";
+  const DARK_TEXT = "#1d1d1f";               // words on a light backdrop
+  const DARK_TEXT_MUTED = "#57534e";
+  const DARK_LUMINANCE = 0.35;              // a backdrop colour below this relative brightness counts as dark
+  // whether a `#rrggbb` (or `#rgb`) colour is dark; anything else (a name, nothing) counts as light
+  const isDarkColour = (colour) => {
+    const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(colour || "").trim());
+    if (!match) {
+      return false;
+    }
+    const hex = match[1].length === 3 ? [...match[1]].map((digit) => digit + digit).join("") : match[1];
+    const [red, green, blue] = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue < DARK_LUMINANCE;
+  };
+  // the rectangle a picture drawn `contain` really fills inside its object's box, in the box's own pixels; a drawn
+  // sticker or icon has no natural size and fills the whole box
+  const findShownBox = (item, picture) => {
+    const naturalWidth = picture.naturalWidth || item.width;
+    const naturalHeight = picture.naturalHeight || item.height;
+    const fit = Math.min(item.width / naturalWidth, item.height / naturalHeight);
+    const width = naturalWidth * fit;
+    const height = naturalHeight * fit;
+
+    return {left: (item.width - width) / 2, top: (item.height - height) / 2, width, height};
+  };
+  // the part of a picture that is not see-through, as shares of its own width and height; a 3D cloud's file has a wide
+  // clear band under the cloud, and its name hung 110 px below what a viewer sees. A drawn sticker or icon counts whole
+  const OPAQUE_ALPHA = 24;                  // a pixel more opaque than this (of 255) is part of what the picture shows
+  const OPAQUE_SAMPLE_PX = 160;             // the picture is read at most this wide or high: enough for its edges
+  const measureOpaqueShares = (picture) => {
+    const whole = {left: 0, top: 0, right: 1, bottom: 1};
+    if (picture.tagName !== "IMG" || !picture.naturalWidth) {
+      return whole;
+    }
+    const fit = Math.min(1, OPAQUE_SAMPLE_PX / Math.max(picture.naturalWidth, picture.naturalHeight));
+    const width = Math.max(1, Math.round(picture.naturalWidth * fit));
+    const height = Math.max(1, Math.round(picture.naturalHeight * fit));
+    const canvas = document.createElement("canvas");
+    Object.assign(canvas, {width, height});
+    const context = canvas.getContext("2d");
+    context.drawImage(picture, 0, 0, width, height);
+    let pixels;
+    try {
+      pixels = context.getImageData(0, 0, width, height).data;
+    } catch (error) {
+      // a picture from another origin cannot be read back; the renderer opens files with file access allowed, so
+      // this is a page opened some other way, where the whole box is the best that can be said
+      if (error.name !== "SecurityError") {
+        throw error;
+      }
+      return whole;
+    }
+    let [left, top, right, bottom] = [width, height, -1, -1];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (pixels[(y * width + x) * 4 + 3] > OPAQUE_ALPHA) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+      }
+    }
+    if (right < 0) {
+      return whole;
+    }
+    return {left: left / width, top: top / height, right: (right + 1) / width, bottom: (bottom + 1) / height};
+  };
+  const LABEL_GAP_PX = 8;                   // between the bottom of what the picture shows and its name
+  // a thing whose middle lies this far inside a bigger thing that shows has gone into it (a drop into the sea, a cloud
+  // or the soil): its name fades out over this depth, since the bigger picture covered it while it stood there
+  const INSIDE_FADE_PX = 60;
+  const REST_BEFORE_MOVE_S = 0.05;          // the layout is measured this long before a move starts
+  const TRAIL_FADE_S = 0.5;                // a trail fades out over this, from the end of its move's beat
+  const MIN_TURN_PX = 8;                    // a move this short sideways (up, down) never turns the picture
+  const TURN_S = 0.2;                       // a picture turns round over this, as its move starts
+  const STEPS_PER_SECOND = 8;             // the paper look moves in this many still steps a second, like stop-motion
+  const SCENERY_FADE_S = 0.8;
+  const ZOOM_SCALE = 1.08;                  // a scenery's slow push in (or out) over its time on screen
+  // where a prop sits on its object: the point as shares of the object's picture box, the prop's width against the
+  // object's, the shift that puts the prop's own anchor on that point, and whether it is drawn behind the object
+  const BODY_PER_HEAD_HEIGHT = 1.6;         // a body is at most this many times the head's shown height wide
+  const PROP_SPOTS = {
+    head: {x: 0.5, y: 0.04, width: 0.7, shift: [-50, -92], behind: false},
+    above: {x: 0.5, y: -0.06, width: 0.7, shift: [-50, -100], behind: false},
+    eyes: {x: 0.5, y: 0.36, width: 0.8, shift: [-50, -50], behind: false},
+    nose: {x: 0.5, y: 0.56, width: 0.5, shift: [-50, -30], behind: false},
+    body: {x: 0.5, y: 0.9, width: 1.8, shift: [-50, -4], behind: true},
+    behind: {x: 0.5, y: 0.5, width: 1.5, shift: [-50, -50], behind: true},
+    beside: {x: 1.0, y: 1.0, width: 0.55, shift: [-15, -100], behind: false},
+    under: {x: 0.5, y: 1.0, width: 0.8, shift: [-50, -12], behind: false},
+  };
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const {width: FRAME_W, height: FRAME_H} = kit.frame();     // 1920 x 1080, or the tall scene's 1080 x 1040
+    const data = timeline.data;
+    // Keeps a speech bubble or a thought inside the frame. `shape` is centred over its object at `centreX`; while it is
+    // wider than the frame allows, each of `narrowers` makes it narrower (a thought lays its picture above its words,
+    // then its words wrap), and then it slides sideways as far as it needs. Gives back how far it slid, so the tail or
+    // the small circles can still lead down to the object.
+    const keepInsideFrame = (shape, centreX, narrowers) => {
+      for (const narrow of narrowers) {
+        if (shape.offsetWidth <= FRAME_W - 2 * BUBBLE_EDGE_PX) {
+          break;
+        }
+        narrow();
+      }
+      const left = centreX - shape.offsetWidth / 2;
+      const right = centreX + shape.offsetWidth / 2;
+      if (left < BUBBLE_EDGE_PX) {
+        return BUBBLE_EDGE_PX - left;
+      }
+      return right > FRAME_W - BUBBLE_EDGE_PX ? FRAME_W - BUBBLE_EDGE_PX - right : 0;
+    };
+    const stage = document.getElementById("stage");
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim();
+    const look = data.look || "clean";
+    document.body.dataset.look = look;
+    document.body.dataset.scenery = String((data.sceneries || []).length > 0);
+    const sceneEnd = Math.max(...timeline.beats.map((beat) => beat.end));
+    const beatOf = (beatIndex) => {
+      const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
+      if (!beat) {
+        throw new Error(`a move or a scenery names beat ${beatIndex}, which the timeline does not have`);
+      }
+      return beat;
+    };
+
+    // 1. The background: one colour, or a sky and a ground; then the pictures behind the objects, one after another.
+    const background = data.background || {};
+    const backdrop = document.getElementById("backdrop");
+    if (background.top) {
+      backdrop.innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${background.top}"/><stop offset="1" stop-color="${background.bottom || background.top}"/>
+        </linearGradient></defs><rect width="${FRAME_W}" height="${FRAME_H}" fill="url(#sky)"/>
+        ${background.ground ? `<rect y="${background.ground_y || Math.round(FRAME_H * 760 / 1080)}" width="${FRAME_W}" height="${FRAME_H}" fill="${background.ground}"/>` : ""}`;
+    } else if (background.color) {
+      backdrop.innerHTML = `<rect width="${FRAME_W}" height="${FRAME_H}" fill="${background.color}"/>`;
+    }
+    // a dark backdrop (a night sky) takes light words: the title and the names stayed the look's dark ink on it
+    if (isDarkColour(background.top || background.color)) {
+      const root = document.documentElement.style;
+      root.setProperty("--text", LIGHT_TEXT);
+      root.setProperty("--header", LIGHT_TEXT);
+      root.setProperty("--text-muted", LIGHT_TEXT_MUTED);
+      root.setProperty("--background", background.top || background.color);
+    } else if (background.top || background.color) {
+      // a light backdrop takes dark words: the video's dark look draws pale words, which vanish on it
+      const root = document.documentElement.style;
+      root.setProperty("--text", DARK_TEXT);
+      root.setProperty("--header", DARK_TEXT);
+      root.setProperty("--text-muted", DARK_TEXT_MUTED);
+      root.setProperty("--background", background.top || background.color);
+    }
+    const sceneryList = [...(data.sceneries || [])].sort((one, other) => one.beat - other.beat);
+    sceneryList.forEach((scenery, order) => {
+      const picture = document.createElement("img");
+      picture.className = "scenery";
+      picture.src = toPictureUrl(scenery.src);
+      if (look === "paper") {
+        picture.style.filter = "saturate(0.55) sepia(0.3) contrast(0.95) brightness(1.03)";
+      }
+      document.getElementById("sceneries").appendChild(picture);
+      const from = order === 0 ? 0 : beatOf(scenery.beat).start;
+      const until = order + 1 < sceneryList.length ? beatOf(sceneryList[order + 1].beat).start + SCENERY_FADE_S : sceneEnd;
+      masterTimeline.to(picture, {opacity: 1, duration: order === 0 ? 0.4 : SCENERY_FADE_S}, from);
+      const zoom = scenery.zoom || "in";
+      if (zoom !== "none") {
+        masterTimeline.fromTo(picture, {scale: zoom === "in" ? 1 : ZOOM_SCALE},
+                              {scale: zoom === "in" ? ZOOM_SCALE : 1, duration: Math.max(0.5, until - from), ease: "none"},
+                              from);
+      }
+    });
+    if (sceneryList.length > 0) {
+      masterTimeline.to(document.getElementById("scenery-bands"), {opacity: 1, duration: 0.4}, 0);
+      document.getElementById("paper-edge").style.display = look === "paper" ? "block" : "none";
+    }
+
+    // 2. The objects, placed by their centre; each speech bubble rides above its own object.
+    const bubbleCount = new Map();
+    const thoughtCount = new Map();
+    const thoughtImages = [];                   // a thought's picture, loaded with the others before the first frame
+    const travellerIds = new Set();             // what travels (a move or a hop) is drawn over what stays where it is
+    for (const move of data.moves || []) {
+      for (const objectId of Array.isArray(move.object) ? move.object : [move.object]) {
+        if (move.kind === "say") {
+          bubbleCount.set(objectId, (bubbleCount.get(objectId) || 0) + 1);
+        } else if (move.kind === "think") {
+          thoughtCount.set(objectId, (thoughtCount.get(objectId) || 0) + 1);
+          if (move.src) {
+            const image = new Image();
+            image.src = toPictureUrl(move.src);
+            thoughtImages.push(image);
+          }
+        } else if ((move.kind || "move") === "move" || move.kind === "hop") {
+          travellerIds.add(objectId);
+        }
+      }
+    }
+    const objects = new Map();
+    const wornList = [];
+    const stickerList = [];
+    const iconList = [];
+    for (const item of data.objects) {
+      const element = document.createElement("div");
+      element.className = "object";
+      element.style.width = `${item.width}px`;
+      // an envelope that arrives at a phone listed before it was drawn behind it and never seen to arrive
+      element.style.zIndex = travellerIds.has(item.id) ? "3" : "1";
+      // a moving sticker is a Lottie animation drawn by the player and set to the timeline's frame on every seek
+      const isSticker = item.src.endsWith(".json");
+      // an outline icon takes the look's own accent colour: drawn in one fixed gold, it clashed with every look
+      const isIcon = item.src.includes("/.cache/icons/") && item.src.endsWith(".svg");
+      // a thing the casting left without a picture is shown by its label alone: an <img> with no source drew the
+      // browser's broken-image box in its place
+      const hasPicture = item.src !== "";
+      const picture = document.createElement(isSticker || isIcon || !hasPicture ? "div" : "img");
+      const source = toPictureUrl(item.src);
+      if (!hasPicture) {
+        picture.style.width = `${item.width}px`;
+      } else if (isSticker) {
+        picture.className = "sticker";
+        Object.assign(picture.style, {width: `${item.width}px`, height: `${item.height}px`});
+        stickerList.push({picture, source});
+      } else if (isIcon) {
+        picture.className = "icon";
+        Object.assign(picture.style, {width: `${item.width}px`, height: `${item.height}px`, color: "var(--accent)"});
+        iconList.push({picture, source});
+      } else {
+        picture.src = source;
+      }
+      picture.style.height = `${item.height}px`;
+      element.appendChild(picture);
+      const ownTextIds = [`label:${item.id}`];
+      for (let number = 1; number <= (bubbleCount.get(item.id) || 0); number += 1) {
+        ownTextIds.push(`say:${item.id}:${number}`);
+      }
+      for (let number = 1; number <= (thoughtCount.get(item.id) || 0); number += 1) {
+        ownTextIds.push(`think:${item.id}:${number}`);
+      }
+      let label = null;
+      if (item.label) {
+        label = document.createElement("div");
+        label.className = "object-label";
+        label.textContent = item.label;
+        element.appendChild(label);
+        kit.registerText(`label:${item.id}`, label);
+      }
+      // the picture is what moves over the scene; its own label and bubbles travel with it and never count as crossed
+      kit.registerMover(item.id, picture, ownTextIds);
+      stage.appendChild(element);
+      // the object's position is its picture's centre; the label hangs below what the picture shows (placed below)
+      gsap.set(element, {x: item.x - item.width / 2, y: item.y - item.height / 2,
+                         opacity: item.visible === false ? 0 : 1, transformOrigin: `50% ${item.height / 2}px`});
+      objects.set(item.id, {item, element, picture, label, ownTextIds, place: [item.x, item.y], bubbles: 0, thoughts: 0,
+                            faces: item.faces || "right", isMirrored: false});
+      // the props it wears ride inside it, so every move, hop and bob carries them along; they are placed once the
+      // pictures have loaded, against the part of the box the picture really fills
+      const onSpot = new Map();
+      for (const prop of item.props || []) {
+        const spot = PROP_SPOTS[prop.on];
+        if (!spot) {
+          throw new Error(`object ${item.id} wears a prop on ${prop.on}; the spots are ${Object.keys(PROP_SPOTS).join(", ")}`);
+        }
+        const wear = document.createElement("img");
+        wear.className = "prop";
+        wear.src = toPictureUrl(prop.src);
+        wear.style.zIndex = spot.behind ? "-1" : "2";
+        element.style.isolation = "isolate";
+        element.appendChild(wear);
+        // a second prop on the same spot stands next to the first, not on top of it
+        const order = onSpot.get(prop.on) || 0;
+        onSpot.set(prop.on, order + 1);
+        wornList.push({wear, spot, prop, item, picture, label, order});
+        // a prop counts as moving over the scene too: a gold chain lay across another object's name unseen
+        kit.registerMover(`${item.id}:prop:${wornList.length}`, wear, ownTextIds);
+        gsap.set(wear, {xPercent: spot.shift[0], yPercent: spot.shift[1], opacity: 0, scale: 0.3});
+        masterTimeline.to(wear, {opacity: 1, scale: 1, duration: 0.45, ease: EASES.spring},
+                          prop.beat ? beatOf(prop.beat).start + 0.2 : 0);
+      }
+    }
+    await Promise.all([...objects.values()].map((object) => object.picture)
+      .concat(wornList.map((worn) => worn.wear), thoughtImages)
+      .filter((image) => typeof image.decode === "function")
+      .map((image) => image.decode().catch(() => undefined)));
+    // each icon drawn inline, its strokes in the element's colour (the look's accent) instead of the file's gold
+    await Promise.all(iconList.map(async ({picture, source}) => {
+      const svgText = await (await fetch(source)).text();
+      picture.innerHTML = svgText.replace(/stroke="#[0-9a-fA-F]{3,8}"/g, 'stroke="currentColor"')
+                                 .replace(/fill="#[0-9a-fA-F]{3,8}"/g, 'fill="currentColor"');
+      const drawing = picture.querySelector("svg");
+      if (drawing) {
+        Object.assign(drawing.style, {width: "100%", height: "100%"});
+      }
+    }));
+    // each sticker loaded and paused; on every seek it shows the frame its own clock reaches, looping
+    const players = await Promise.all(stickerList.map(({picture, source}) => new Promise((resolve) => {
+      const player = lottie.loadAnimation({container: picture, renderer: "svg", loop: true, autoplay: false,
+                                           path: source});
+      player.addEventListener("DOMLoaded", () => resolve(player));
+      player.addEventListener("data_failed", () => resolve(null));
+    })));
+    kit.onSeek((timeSeconds) => {
+      for (const player of players) {
+        if (player) {
+          player.goToAndStop((timeSeconds * player.frameRate) % player.totalFrames, true);
+        }
+      }
+    });
+    // each name starts under what its picture shows: a figure narrower than its box's shape is drawn with an empty band
+    // of the box under its feet, and a name hung under the box sat 80 px below the feet; a picture whose file is clear
+    // under its subject (a 3D cloud) left its name as far below again
+    const nameLines = new Map();              // object id -> the y inside its box under which its name starts
+    for (const object of objects.values()) {
+      object.opaque = measureOpaqueShares(object.picture);
+      const shown = findShownBox(object.item, object.picture);
+      // the layout check measures a name against the part of another picture that shows, not its clear margins
+      kit.setShownShares(object.item.id, {
+        left: (shown.left + shown.width * object.opaque.left) / object.item.width,
+        top: (shown.top + shown.height * object.opaque.top) / object.item.height,
+        right: (shown.left + shown.width * object.opaque.right) / object.item.width,
+        bottom: (shown.top + shown.height * object.opaque.bottom) / object.item.height});
+      object.headTop = shown.top + shown.height * object.opaque.top;   // where the picture's top shows, for a thought
+      if (object.label) {
+        nameLines.set(object.item.id, shown.top + shown.height * object.opaque.bottom);
+      }
+    }
+    for (const {wear, spot, prop, item, picture, label, order} of wornList) {
+      const shown = findShownBox(item, picture);
+      // a body is sized from the head's height: from a wide head's width it grew off the bottom of the frame
+      const baseWidth = prop.on === "body" ? Math.min(spot.width * shown.width, BODY_PER_HEAD_HEIGHT * shown.height)
+                                           : spot.width * shown.width;
+      const width = baseWidth * (prop.scale ?? 1);
+      Object.assign(wear.style, {left: `${shown.left + spot.x * shown.width + order * width * 0.75}px`,
+                                 top: `${shown.top + spot.y * shown.height}px`, width: `${width}px`});
+      if (prop.on === "body" && label) {
+        // the name goes under the body, not across its chest
+        const bodyHeight = width * (wear.naturalHeight / (wear.naturalWidth || 1));
+        const bodyBottom = shown.top + spot.y * shown.height + bodyHeight * 0.96;
+        nameLines.set(item.id, Math.max(nameLines.get(item.id), bodyBottom));
+      }
+    }
+    for (const {item, label} of objects.values()) {
+      if (label) {
+        label.style.marginTop = `${nameLines.get(item.id) - item.height + LABEL_GAP_PX}px`;
+      }
+    }
+    const objectAt = (objectId) => {
+      if (!objects.has(objectId)) {
+        throw new Error(`a move names object ${objectId}; the objects are ${[...objects.keys()].join(", ")}`);
+      }
+      return objects.get(objectId);
+    };
+    const toCorner = (object, [x, y]) => ({x: x - object.item.width / 2, y: y - object.item.height / 2});
+    const isInside = ([x, y]) => x >= MARGIN && x <= FRAME_W - MARGIN && y >= MARGIN && y <= FRAME_H - MARGIN;
+    const trails = document.getElementById("trails");
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    // a dotted line that grows behind the mover, along the same path and with the same ease, so it never shows where
+    // the mover has not been yet (the whole line faded in at the move's start, and stood above a rising drop); it fades
+    // out once its move's beat ends, so it does not run through the names drawn later
+    const drawTrail = ({points, isCurved, at, seconds, ease, fadeAt}) => {
+      const pointList = points.map(([x, y]) => ({x, y}));
+      const pathText = isCurved
+        ? MotionPathPlugin.rawPathToString(MotionPathPlugin.arrayToRawPath(pointList, {curviness: 1.25}))
+        : `M ${points[0][0]} ${points[0][1]} ` + points.slice(1).map(([x, y]) => `L ${x} ${y}`).join(" ");
+      const maskId = `trail-reveal-${trails.childElementCount}`;
+      const mask = document.createElementNS(SVG_NS, "mask");
+      Object.entries({id: maskId, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: FRAME_W, height: FRAME_H})
+        .forEach(([name, value]) => mask.setAttribute(name, value));
+      const reveal = document.createElementNS(SVG_NS, "path");
+      reveal.setAttribute("d", pathText);
+      mask.appendChild(reveal);
+      trails.appendChild(mask);
+      const length = reveal.getTotalLength() || 1;
+      Object.entries({fill: "none", stroke: "#fff", "stroke-width": 40, "stroke-dasharray": `${length} ${length}`,
+                      "stroke-dashoffset": length}).forEach(([name, value]) => reveal.setAttribute(name, value));
+      const line = document.createElementNS(SVG_NS, "path");
+      line.setAttribute("d", pathText);
+      Object.entries({fill: "none", stroke: accent, "stroke-width": 9, "stroke-linecap": "round",
+                      "stroke-dasharray": "0 24", opacity: 0, mask: `url(#${maskId})`})
+        .forEach(([name, value]) => line.setAttribute(name, value));
+      trails.appendChild(line);
+      masterTimeline.set(line, {opacity: 0.8}, at);
+      masterTimeline.to(reveal, {attr: {"stroke-dashoffset": 0}, duration: seconds, ease}, at);
+      masterTimeline.to(line, {opacity: 0, duration: TRAIL_FADE_S}, fadeAt);
+    };
+    // a point at `share` (0 to 1) of the way along a line through `points`, measured by length
+    const makePathWalker = (points) => {
+      const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+      const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
+      return (share) => {
+        let left = share * total;
+        for (let index = 0; index < lengths.length; index += 1) {
+          if (left <= lengths[index] || index === lengths.length - 1) {
+            const part = lengths[index] ? Math.min(1, left / lengths[index]) : 1;
+            return {x: points[index].x + (points[index + 1].x - points[index].x) * part,
+                    y: points[index].y + (points[index + 1].y - points[index].y) * part};
+          }
+          left -= lengths[index];
+        }
+        return points[points.length - 1];
+      };
+    };
+    const stepEase = (ease, seconds) => (look === "paper" ? `steps(${Math.max(3, Math.round(seconds * STEPS_PER_SECOND))})`
+                                                          : ease);
+
+    // 3. The moves, in list order; each object's place is tracked, so a later move starts where the last one ended.
+    for (const move of data.moves || []) {
+      const beat = beatOf(move.beat);
+      const beatLength = beat.end - beat.start;
+      const startShare = Math.max(0, Math.min(1, move.start ?? 0));
+      const lengthShare = Math.max(0.05, Math.min(1 - startShare, move.length ?? (1 - startShare) * 0.9));
+      const ease = EASES[move.ease || "smooth"] || EASES.smooth;
+      const ids = Array.isArray(move.object) ? move.object : [move.object];
+      const kind = move.kind || "move";
+      ids.forEach((objectId, order) => {
+        const object = objectAt(objectId);
+        const at = beat.start + startShare * beatLength + order * (move.stagger ?? 0);
+        const seconds = lengthShare * beatLength;
+        // the layout is measured where the object stands still, just before this move and where it ends: a packet's
+        // name stood on the server's picture between appearing and moving off, and no check looked
+        kit.addLayoutMoment(beat.index, Math.max(0, at - REST_BEFORE_MOVE_S));
+        kit.addLayoutMoment(beat.index, Math.min(sceneEnd, at + seconds));
+        const element = object.element;
+        if (kind === "move" || kind === "hop") {
+          const target = move.to || object.place;
+          if (!isInside(target)) {
+            throw new Error(`object ${objectId} would end at ${target}, outside the frame; keep x in 40..1880, y in 40..1040`);
+          }
+          const start = move.from || object.place;
+          if (move.from) {
+            masterTimeline.set(element, {...toCorner(object, move.from), opacity: 1}, at);
+          }
+          // the picture turns to face the way it goes: a person walking left kept facing right and looked as if they
+          // walked backwards. Only the picture turns (its name and bubbles stay readable), around its own middle
+          const sideways = target[0] - start[0];
+          if (object.faces !== "none" && Math.abs(sideways) > MIN_TURN_PX) {
+            const isMirrored = object.faces === "left" ? sideways > 0 : sideways < 0;
+            if (isMirrored !== object.isMirrored) {
+              masterTimeline.to(object.picture, {rotationY: isMirrored ? 180 : 0, duration: TURN_S, ease: "none"}, at);
+              object.isMirrored = isMirrored;
+            }
+          }
+          if (move.trail) {
+            // a hop covers its path at an even pace, a move with its own ease; the paper look in its stop-motion steps
+            drawTrail({points: [start, ...(move.via || []), target], isCurved: kind === "move" && (move.via || []).length > 0,
+                       at, seconds, ease: kind === "hop" ? stepEase("none", seconds) : stepEase(ease, seconds),
+                       fadeAt: Math.max(beat.end, at + seconds)});
+          }
+          if (kind === "hop") {
+            const hops = Math.max(2, Math.round(seconds / HOP_SECONDS));
+            const hopSeconds = seconds / hops;
+            // the hop follows its whole path, `via` bends included: it went straight to `to` and crossed the names
+            // the bends were drawn around
+            const pathAt = makePathWalker([start, ...(move.via || []), target].map((point) => toCorner(object, point)));
+            for (let hop = 0; hop < hops; hop += 1) {
+              const middle = pathAt((hop + 0.5) / hops);
+              const land = pathAt((hop + 1) / hops);
+              masterTimeline.to(element, {x: middle.x, y: Math.min(middle.y, land.y) - HOP_HEIGHT, duration: hopSeconds / 2,
+                                          ease: "power1.out"}, at + hop * hopSeconds);
+              masterTimeline.to(element, {x: land.x, y: land.y, duration: hopSeconds / 2, ease: "power1.in"},
+                                at + (hop + 0.5) * hopSeconds);
+              masterTimeline.to(object.picture, {scaleY: 0.86, scaleX: 1.1, transformOrigin: "50% 100%", duration: 0.07,
+                                                 yoyo: true, repeat: 1}, at + (hop + 1) * hopSeconds - 0.02);
+            }
+          } else {
+            const props = {duration: seconds, ease: stepEase(ease, seconds)};
+            if (move.via && move.via.length > 0) {
+              props.motionPath = {path: [start, ...move.via, target].map((point) => toCorner(object, point)),
+                                  curviness: 1.25};
+            } else {
+              Object.assign(props, toCorner(object, target));
+            }
+            if (move.scale !== undefined) {
+              props.scale = move.scale;
+            }
+            if (move.rotate !== undefined) {
+              props.rotation = move.rotate;
+            }
+            masterTimeline.to(element, props, at);
+          }
+          object.place = target;
+        } else if (kind === "say") {
+          object.bubbles += 1;
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.textContent = move.text || "";
+          element.appendChild(bubble);
+          const bubbleSlide = keepInsideFrame(bubble, object.place[0], [() => {
+            bubble.style.boxSizing = "border-box";
+            bubble.style.whiteSpace = "normal";
+            bubble.style.width = `${FRAME_W - 2 * BUBBLE_EDGE_PX}px`;
+          }]);
+          if (bubbleSlide) {
+            bubble.style.left = `calc(50% + ${bubbleSlide}px)`;
+            // the tail stays under the speaker: the speaker's centre, measured from the bubble's left edge
+            const tail = Math.max(18, Math.min(bubble.offsetWidth - 40, bubble.offsetWidth / 2 - bubbleSlide - 11));
+            bubble.style.setProperty("--tail", `${tail}px`);
+          }
+          kit.registerText(`say:${objectId}:${object.bubbles}`, bubble);
+          // a bubble shows for a moment inside a beat, so the beat-end check never saw one over a name; it is
+          // sampled with the moving pictures, and covers no text of its own object
+          kit.registerMover(`say:${objectId}:${object.bubbles}`, bubble, object.ownTextIds);
+          masterTimeline.fromTo(bubble, {opacity: 0, scale: 0.5}, {opacity: 1, scale: 1, duration: 0.3, ease: EASES.spring},
+                                at);
+          masterTimeline.to(bubble, {opacity: 0, duration: 0.25}, at + Math.max(0.6, seconds));
+        } else if (kind === "think") {
+          // a thought: a cloud holding the move's words, its picture or both, with small circles down to the head; it
+          // is registered like a speech bubble (its cloud as a text, the whole shape as a mover), so it never covers
+          // another name and the layout checks see it inside the frame
+          object.thoughts += 1;
+          const thoughtId = `think:${objectId}:${object.thoughts}`;
+          const thought = document.createElement("div");
+          thought.className = "think";
+          // the circles end just above where the picture's top shows, not above its box: a person drawn smaller than
+          // its box has an empty band over the head
+          thought.style.bottom = `${object.item.height - object.headTop + 6}px`;
+          const cloud = document.createElement("div");
+          cloud.className = "think-cloud";
+          for (const puff of THOUGHT_PUFFS) {
+            const bump = document.createElement("div");
+            bump.className = "think-puff";
+            Object.assign(bump.style, {width: `${puff.size}px`, height: `${puff.size}px`, left: `${puff.left}%`,
+                                       [puff.below ? "bottom" : "top"]: `${-puff.out}px`});
+            cloud.appendChild(bump);
+          }
+          if (move.src) {
+            const picture = document.createElement("img");
+            picture.className = "think-picture";
+            picture.src = toPictureUrl(move.src);
+            cloud.appendChild(picture);
+          }
+          if (move.text) {
+            const words = document.createElement("span");
+            words.textContent = move.text;
+            cloud.appendChild(words);
+          }
+          thought.appendChild(cloud);
+          for (const size of THOUGHT_DOT_PX) {
+            const dot = document.createElement("div");
+            dot.className = "think-dot";
+            Object.assign(dot.style, {width: `${size}px`, height: `${size}px`});
+            thought.appendChild(dot);
+          }
+          element.appendChild(thought);
+          // a cloud wider than the frame has room for lays its picture above its words, then wraps the words; one that
+          // only stands too near a side slides along (its circles stay over the head, where the cloud still reaches)
+          const cloudSlide = keepInsideFrame(cloud, object.place[0], [
+            () => { cloud.style.flexDirection = "column"; },
+            () => {
+              cloud.style.boxSizing = "border-box";
+              cloud.style.whiteSpace = "normal";
+              cloud.style.maxWidth = `${FRAME_W - 2 * BUBBLE_EDGE_PX}px`;
+            }]);
+          cloud.style.left = `${cloudSlide}px`;
+          kit.registerText(thoughtId, cloud);
+          kit.registerMover(thoughtId, thought, object.ownTextIds);
+          masterTimeline.fromTo(thought, {opacity: 0, scale: 0.5, transformOrigin: "50% 100%"},
+                                {opacity: 1, scale: 1, duration: 0.3, ease: EASES.spring}, at);
+          masterTimeline.to(thought, {opacity: 0, duration: 0.25}, at + Math.max(0.6, seconds));
+        } else if (kind === "label") {
+          // a changed amount is shown by its number: the new label fades in over the old one, which fades out, so a seek
+          // to any frame shows one of the two (a callback that rewrote the text would not survive a seek backwards)
+          const old = object.currentLabel || object.label;
+          if (old) {
+            object.labelChanges = (object.labelChanges || 0) + 1;
+            const next = document.createElement("div");
+            next.className = "object-label";
+            next.textContent = move.text || "";
+            Object.assign(next.style, {position: "absolute", left: "50%", transform: "translateX(-50%)",
+                                       top: `${old.offsetTop}px`, margin: "0", opacity: 0});
+            element.appendChild(next);
+            kit.registerText(`label:${objectId}:${object.labelChanges}`, next);
+            object.ownTextIds.push(`label:${objectId}:${object.labelChanges}`);   // it travels with its picture
+            // fromTo with both ends named: a plain `to` took its start from whatever the page showed when the timeline
+            // was first rendered, and the new label showed from the first beat, over the old one
+            masterTimeline.fromTo(old, {autoAlpha: 1}, {autoAlpha: 0, duration: 0.25}, at);
+            masterTimeline.fromTo(next, {autoAlpha: 0}, {autoAlpha: 1, duration: 0.25}, at);
+            // `object.label` stays the first one: the events that show and hide a name still act on it
+            object.currentLabel = next;
+          }
+        } else if (kind === "appear") {
+          masterTimeline.fromTo(element, {opacity: 0, scale: 0.6}, {opacity: 1, scale: move.scale ?? 1, duration: Math.min(seconds, 0.6),
+                                                                   ease: EASES.spring}, at);
+        } else if (kind === "vanish") {
+          masterTimeline.to(element, {opacity: 0, scale: 0.6, duration: Math.min(seconds, 0.5)}, at);
+        } else if (kind === "bob" || kind === "shake") {
+          const hops = Math.max(1, Math.round(seconds / 0.4));
+          const offset = kind === "bob" ? {y: "-=24"} : {x: "-=16"};
+          masterTimeline.to(element, {...offset, duration: seconds / (hops * 2), yoyo: true, repeat: hops * 2 - 1,
+                                      ease: "sine.inOut"}, at);
+        } else if (kind === "pulse") {
+          masterTimeline.to(element, {scale: move.scale ?? 1.25, duration: seconds / 2, yoyo: true, repeat: 1,
+                                      ease: "sine.inOut"}, at);
+        } else if (kind === "spin") {
+          masterTimeline.to(element, {rotation: `+=${move.rotate ?? 360}`, duration: seconds, ease}, at);
+        } else {
+          throw new Error(`a move has kind ${kind}; the kinds are move, hop, say, think, label, appear, vanish, bob, shake, pulse and spin`);
+        }
+      });
+    }
+
+    // 4. The events.
+    let lit = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        const ids = targets.length > 0 ? targets : [...objects.keys()];
+        const showSeconds = kit.readEventSeconds(event, 0.4);
+        const showStep = kit.readEventStep(event, 0.15);
+        ids.forEach((objectId, order) => masterTimeline.to(objectAt(objectId).element, {opacity: 1, duration: showSeconds},
+                                                            start + order * showStep));
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.3);
+        lit.forEach((object) => masterTimeline.to(object.element, {filter: "none", duration: lightSeconds}, start));
+        lit = targets.map(objectAt);
+        lit.forEach((object) => masterTimeline.to(object.element, {filter: `drop-shadow(0 0 18px ${accent})`,
+                                                                   duration: lightSeconds}, start));
+      } else {
+        throw new Error(`the motion scene has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+
+    // 5. A name whose thing has gone into a bigger thing that shows (a drop into the sea, a cloud or the soil) fades
+    //    out, and comes back when the thing leaves it: the name stayed where the thing arrived, and the bigger picture
+    //    covered it. Each frame's moment is read after the seek, from where the pictures really are.
+    const findOpaqueRect = (object) => {
+      const box = object.picture.getBoundingClientRect();
+      const shown = findShownBox(object.item, object.picture);
+      const scale = box.width / object.item.width;
+      // a turned picture shows its opaque part mirrored: its left share is what was its right
+      const isMirrored = Math.abs(Number(gsap.getProperty(object.picture, "rotationY"))) > 90;
+      const opaqueLeft = isMirrored ? 1 - object.opaque.right : object.opaque.left;
+      const opaqueRight = isMirrored ? 1 - object.opaque.left : object.opaque.right;
+      const left = box.left + (shown.left + shown.width * opaqueLeft) * scale;
+      const top = box.top + (shown.top + shown.height * object.opaque.top) * scale;
+      const right = box.left + (shown.left + shown.width * opaqueRight) * scale;
+      const bottom = box.top + (shown.top + shown.height * object.opaque.bottom) * scale;
+      return {left, top, right, bottom, area: (right - left) * (bottom - top)};
+    };
+    const labelled = [...objects.values()].filter((object) => object.label);
+    if (labelled.length > 0) {
+      kit.onSeek(() => {
+        const rectList = [...objects.values()].map((object) => ({object, rect: findOpaqueRect(object),
+                                                                 opacity: Number(getComputedStyle(object.element).opacity)}));
+        for (const object of labelled) {
+          const own = rectList.find((entry) => entry.object === object).rect;
+          const [middleX, middleY] = [(own.left + own.right) / 2, (own.top + own.bottom) / 2];
+          let covered = 0;
+          for (const {object: other, rect, opacity} of rectList) {
+            if (other === object || rect.area <= own.area || opacity < 0.05) {
+              continue;
+            }
+            const depth = Math.min(middleX - rect.left, rect.right - middleX, middleY - rect.top, rect.bottom - middleY);
+            covered = Math.max(covered, Math.max(0, Math.min(1, depth / INSIDE_FADE_PX)) * opacity);
+          }
+          object.label.style.opacity = String(1 - covered);
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "template": "layer_stack",
+  "hint": "Stacked layers, such as the network layers, with a packet passing through them",
+  "use_for": "layers stacked on one another (the OSI or TCP/IP model, a software stack, the layers of the Earth) and a packet passing through them: going down it gains one header per layer, going up it loses them; two stacks joined by a wire show a sender and a receiver",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["layers"],
+    "properties": {
+      "layers": {"title": "Layers of the stack", "type": "array", "minItems": 2, "maxItems": 7, "shown_text": "name",
+                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the layer", "type": "string", "minLength": 1, "maxLength": 16},
+                                          "note": {"title": "Note beside the layer", "type": "string", "maxLength": 22}}}},
+      "pair": {"title": "Two stacks side by side", "type": "boolean"},
+      "labels": {"title": "Names above the stacks", "description": "whose stack it is, a name above each stack: one name for one stack, two for a pair",
+                 "type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "maxLength": 14}}
+    },
+    "allOf": [{"if": {"required": ["pair"], "properties": {"pair": {"const": true}}},
+               "then": {"properties": {"labels": {"minItems": 2}}},
+               "else": {"properties": {"labels": {"maxItems": 1}}}}]
+  },
+  "ids": {"layer": "layers[].id"},
+  "actions": {
+    "show": {"targets": "layer ids, or none for every layer top first", "target_ids": "layer", "does": "the named layers appear in order, in both stacks, with each stack's label above it",
+             "event_fields": {"seconds": {"title": "How long each layer takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.35},
+                              "step": {"title": "Gap between the layers", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}},
+    "highlight": {"targets": "layer ids", "target_ids": "layer", "does": "lights the named layers; the ones lit before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
+    "down": {"hint": "A packet goes down the left stack and gains one coloured header per layer; name a layer to stop there", "targets": "[packet text, at most 12 characters], or [packet text, layer id]",
+             "target_slots": [{"title": "Packet text", "text": 12, "default": "Message"}, {"title": "Stops at layer", "ids": "layer", "optional": "the bottom"}],
+             "target_hint": "Leave the layer empty and the packet goes down to the bottom.", "does": "a packet goes down the (left) stack and gains one coloured header per layer; with a layer id it stops at that layer, and the next `down` of the same text goes on from there, so each beat can show one layer's step"},
+    "up": {"hint": "A packet comes up the right stack from the bottom and loses its headers; name a layer to stop there", "targets": "[packet text, at most 12 characters], or [packet text, layer id]",
+           "target_slots": [{"title": "Packet text", "text": 12, "default": "Message"}, {"title": "Stops at layer", "ids": "layer", "optional": "the top"}],
+           "target_hint": "Leave the layer empty and the packet comes up to the top.", "does": "a packet comes up the (right) stack from the bottom and loses its headers; with a layer id it stops at that layer, and the next `up` of the same text goes on from there; an `up` of the same text right after a `down` that reached the bottom goes on from the bottom (along the wire in a pair)"},
+    "send": {"targets": "[packet text, at most 12 characters]", "target_slots": [{"title": "Packet text", "text": 12, "default": "Message"}],
+             "needs_data": {"pair": true}, "does": "pair only: down the left stack, along the wire, up the right stack"}
+  },
+  "example": {
+    "data": {"layers": [{"id": "app", "name": "Application", "note": "HTTP: GET /home"},
+                        {"id": "transport", "name": "Transport", "note": "TCP: port 443"},
+                        {"id": "internet", "name": "Internet", "note": "IP: 10.0.0.7"},
+                        {"id": "link", "name": "Link", "note": "Ethernet frame"}],
+             "labels": ["Phone"]},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "down", "targets": ["GET /home", "transport"]},
+               {"beat": 3, "action": "down", "targets": ["GET /home", "internet"]},
+               {"beat": 4, "action": "down", "targets": ["GET /home"]}]
+  }
+}

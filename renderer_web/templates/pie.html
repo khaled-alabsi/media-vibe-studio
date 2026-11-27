@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pie</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .slice-label {
+    position: absolute;
+    font-size: calc(30px * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .slice-label .share { display: block; font-size: calc(40px * var(--text-scale, 1)); font-weight: 700; }
+  /* in a tall frame the shares are a legend under the pie: one line each, the share before its name */
+  .slice-label.legend .share { display: inline; margin-right: 16px; }
+  /* tall: words a phone reads, 44 px and more */
+  .slice-label.legend { font-size: calc(44px * var(--text-scale, 1)); }
+  .slice-label.legend .share { font-size: calc(48px * var(--text-scale, 1)); }
+  /* a label that stands inside its slice: centred on its point, with the name's own colour left to the page */
+  .slice-label.inside { text-align: center; }
+  .slice-label.inside .share { display: block; margin-right: 0; }
+  .centre-text {
+    position: absolute;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .centre-text small { display: block; font-weight: 600; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A pie or donut chart: how a whole splits into shares.
+  // data: {donut?: true, centre?: {value: "2.1 bn", caption: "people online"},
+  //        slices: [{id, label, value, style?: "primary" | "secondary" | "success" | "warning" | "muted" or #rrggbb}],
+  //        hole_size?: 55 (percent of the radius, a donut), unit?: "people", text_size?: "small" | "normal" | "large",
+  //        look?: {start_angle?: 0 (degrees, 0 is the top, clockwise), slice_gap?: 4, pull_distance?: 36,
+  //                order?: "as_written" | "biggest_first"},
+  //        labels?: {label_shows?: "percent_and_name" | "number_and_name" | "name" | "percent" | "number" | "all",
+  //                  percent_decimals?: 0, label_place?: "outside" | "inside", show_leader_lines?: true}}
+  //        a share is shown as a percentage of the sum of the values
+  // events: show      targets: slice ids (or none for all); each slice sweeps in, its label after it
+  //         highlight targets: slice ids pulled out from the centre; the ones pulled before go back
+  const MAX_RADIUS = 330;                 // the pie's radius in a wide frame, when the frame is tall enough for it
+  const INSIDE_LABEL_SHARE = 0.75;        // a label inside its slice stands at this share of the radius (a donut: in the ring's middle)
+  const LABEL_GAP_PX = 70;                // a wide frame's labels stand this far outside the pie's edge
+  const LEGEND_ROW_PX = 66;               // a tall frame's legend: one line per share, 48 px share on a 58 px line
+  const TALL_MIN_CENTRE_PX = 44;          // a tall donut's middle figure and caption are at least this size
+  const LEGEND_COLUMN_GAP_PX = 48;
+  const LEGEND_PIE_GAP_PX = 40;           // between the pie (with its pulled-out slice) and its legend
+  const TALL_RATIO = 1.3;                 // a frame whose width over height is below this is tall
+  const STYLE_ORDER = ["primary", "secondary", "success", "warning", "muted"];
+
+  // The frame's content region, measured from the kit's own .d2v-content rule so no margin is repeated here.
+  function measureContentRegion() {
+    const probe = document.createElement("div");
+    probe.className = "d2v-content";
+    probe.style.visibility = "hidden";
+    document.getElementById("stage").appendChild(probe);
+    const box = probe.getBoundingClientRect();
+    probe.remove();
+
+    return {left: box.left, right: box.right, top: box.top, bottom: box.bottom,
+            width: box.width, height: box.height};
+  }
+
+  // A wide frame's labels stand on a circle round the pie, so the labels of two small neighbouring slices land on each
+  // other. A label that stands on an earlier label moves along the circle's tangent, away from it, until it is clear.
+  const LABEL_CLEAR_PX = 8;               // labels keep this far from each other
+  const LABEL_STEP_PX = 4;
+  const LABEL_MAX_MOVE_PX = 700;
+  const LEADER_MIN_MOVE_PX = 16;          // a label moved this far or more gets a line to its slice
+
+  function isOverlapping(first, second) {
+    return first.left < second.right + LABEL_CLEAR_PX && second.left < first.right + LABEL_CLEAR_PX
+           && first.top < second.bottom + LABEL_CLEAR_PX && second.top < first.bottom + LABEL_CLEAR_PX;
+  }
+
+  // Gives me, for each label that had to move, its index in `labelList` and how far it moved in x and in y.
+  function findLabelMoves(labelList) {
+    const placedList = [];
+    const moveList = [];
+    labelList.forEach(({arc, label}, index) => {
+      const home = label.getBoundingClientRect();
+      const angle = (arc.startAngle + arc.endAngle) / 2;
+      const tangent = {x: Math.cos(angle), y: Math.sin(angle)};          // the way the angle runs, clockwise from the top
+      let move = {x: 0, y: 0};
+      for (let distance = 0; distance <= LABEL_MAX_MOVE_PX; distance += LABEL_STEP_PX) {
+        const box = {left: home.left + move.x, right: home.right + move.x,
+                     top: home.top + move.y, bottom: home.bottom + move.y};
+        const other = placedList.find((placed) => isOverlapping(box, placed.box));
+        if (!other) {
+          placedList.push({box, angle});
+          break;
+        }
+        // away from the label it stands on: clockwise when its slice lies clockwise of the other's slice
+        const direction = Math.sin(angle - other.angle) >= 0 ? 1 : -1;
+        move = {x: direction * tangent.x * (distance + LABEL_STEP_PX), y: direction * tangent.y * (distance + LABEL_STEP_PX)};
+      }
+      if (move.x !== 0 || move.y !== 0) {
+        moveList.push({index, dx: move.x, dy: move.y});
+      }
+    });
+
+    return moveList;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const look = data.look || {};
+    const labelLook = data.labels || {};
+    const PULL_PX = look.pull_distance ?? 36;          // how far a highlighted slice moves out from the centre
+    const total = d3.sum(data.slices, (slice) => slice.value);
+    // the first slice starts `start_angle` degrees clockwise from the top; "biggest first" orders the slices by size
+    const startAngle = (look.start_angle ?? 0) * Math.PI / 180;
+    const arcs = d3.pie().sort((look.order ?? "as_written") === "biggest_first" ? (first, second) => second.value - first.value : null)
+      .value((slice) => slice.value).startAngle(startAngle).endAngle(startAngle + 2 * Math.PI)(data.slices);
+    const stage = document.getElementById("stage");
+    const frame = kit.frame();
+    const isTall = frame.width < frame.height * TALL_RATIO;
+    // tall: the free part beside the presenter; laid out in the whole content area, the kit shrank the pie above her and
+    // its legend stood 22 px high
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = isTall ? {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
+                           width: free.right - free.left, height: free.bottom - free.top}
+                        : measureContentRegion();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const background = css.getPropertyValue("--background").trim();
+
+    // 1. One label per slice, built first: a tall frame sizes its legend from them.
+    // what a label says: the share in percent and the name (as before), or the number, the name alone, and so on
+    const unit = data.unit || "";
+    const unitSeparator = /^\p{L}/u.test(unit) ? " " : "";
+    const percentDecimals = labelLook.percent_decimals ?? 0;
+    const labelShows = labelLook.label_shows ?? "percent_and_name";
+    const hasPercent = ["percent_and_name", "percent", "all"].includes(labelShows);
+    const hasNumber = ["number_and_name", "number", "all"].includes(labelShows);
+    const hasName = ["percent_and_name", "number_and_name", "name", "all"].includes(labelShows);
+    const isInsideLabel = !isTall && (labelLook.label_place ?? "outside") === "inside";
+    const writeShare = (slice) => {
+      const percentValue = slice.value / total * 100;
+      const percent = `${percentDecimals === 0 ? Math.round(percentValue) : kit.formatNumber(percentValue, percentDecimals)}%`;
+      const number = `${kit.formatNumber(slice.value)}${unitSeparator}${unit}`;
+
+      return hasNumber && hasPercent ? `${number} · ${percent}` : hasNumber ? number : percent;
+    };
+    const labelList = arcs.map((arc) => {
+      const slice = arc.data;
+      const index = data.slices.indexOf(slice);          // a colour goes by the slice's place as written, whatever the order drawn
+      const colour = kit.resolveColour(slice.style, css.getPropertyValue(`--stroke-${STYLE_ORDER[index % STYLE_ORDER.length]}`).trim());
+      const label = document.createElement("div");
+      label.className = isTall ? "slice-label legend" : isInsideLabel ? "slice-label inside" : "slice-label";
+      label.innerHTML = `<span class="share"></span><span class="name"></span>`;
+      if (hasPercent || hasNumber) {
+        label.querySelector(".share").textContent = writeShare(slice);
+        label.querySelector(".share").style.color = colour;
+      } else {
+        label.querySelector(".share").remove();
+      }
+      if (hasName) {
+        label.querySelector(".name").textContent = slice.label;
+      } else {
+        label.querySelector(".name").remove();
+      }
+      stage.appendChild(label);
+      return {arc, slice, colour, label};
+    });
+
+    // 2. The pie's place and size. A wide frame: the pie in the middle of the content region, its labels round it. A
+    //    tall frame: the pie as wide as the region lets it be, its legend in rows beneath, the two centred together.
+    let radius = Math.min(MAX_RADIUS, Math.floor(area.height * 0.41), Math.floor(frame.width / 2 - 400));
+    let centre = {x: frame.width / 2, y: Math.round(area.top + area.height / 2)};
+    const legendCells = [];
+    if (isTall) {
+      const cellWidth = Math.max(...labelList.map((entry) => entry.label.offsetWidth));
+      // one share a line, down the frame: shares side by side in one row left the ring and its legend in the upper
+      // half of a tall screen, a band a phone shows as not tall
+      const columns = 1;
+      const rows = Math.ceil(labelList.length / columns);
+      const legendHeight = rows * LEGEND_ROW_PX;
+      radius = Math.floor(Math.min(area.width / 2, (area.height - legendHeight - LEGEND_PIE_GAP_PX) / 2) - PULL_PX);
+      const blockHeight = 2 * (radius + PULL_PX) + LEGEND_PIE_GAP_PX + legendHeight;
+      const blockTop = area.top + (area.height - blockHeight) / 2;
+      const middleX = area.left + area.width / 2;
+      centre = {x: middleX, y: blockTop + radius + PULL_PX};
+      const legendTop = blockTop + 2 * (radius + PULL_PX) + LEGEND_PIE_GAP_PX;
+      const legendLeft = middleX - (columns * cellWidth + (columns - 1) * LEGEND_COLUMN_GAP_PX) / 2;
+      labelList.forEach((entry, index) => {
+        legendCells.push({x: legendLeft + (index % columns) * (cellWidth + LEGEND_COLUMN_GAP_PX),
+                          y: legendTop + Math.floor(index / columns) * LEGEND_ROW_PX});
+      });
+    }
+    const innerRadius = data.donut ? radius * (data.hole_size ?? 55) / 100 : 0;      // a donut's hole is 55% of the pie's radius
+    // of the look's text and background colours, the one further in lightness from a slice's colour: a label inside a slice
+    const textColour = css.getPropertyValue("--text").trim();
+    const readableOn = (sliceColour) => {
+      const sliceLightness = d3.hsl(sliceColour).l;
+
+      return Math.abs(d3.hsl(textColour).l - sliceLightness) >= Math.abs(d3.hsl(background).l - sliceLightness) ? textColour : background;
+    };
+
+    // 3. One path per slice; its sweep is drawn from the time alone (kit.onSeek), so any frame renders the same.
+    const parts = new Map();
+    labelList.forEach(({arc, slice, colour, label}, index) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("fill", colour);
+      path.setAttribute("stroke", background);
+      path.setAttribute("stroke-width", String(look.slice_gap ?? 4));            // the line in the background colour between two slices
+      path.setAttribute("transform", `translate(${centre.x} ${centre.y})`);
+      svg.appendChild(path);
+      const middleAngle = (arc.startAngle + arc.endAngle) / 2;
+      if (isTall) {
+        label.style.left = `${legendCells[index].x}px`;
+        label.style.top = `${legendCells[index].y}px`;
+        gsap.set(label, {opacity: 0});
+      } else if (isInsideLabel) {
+        // inside the slice, in a colour that reads on it; a donut's label stands in the middle of the ring
+        const labelRadius = innerRadius + (radius - innerRadius) * (data.donut ? 0.5 : INSIDE_LABEL_SHARE);
+        label.style.left = `${centre.x + labelRadius * Math.sin(middleAngle)}px`;
+        label.style.top = `${centre.y - labelRadius * Math.cos(middleAngle)}px`;
+        label.style.color = readableOn(colour);
+        label.querySelectorAll(".share").forEach((share) => { share.style.color = ""; });
+        gsap.set(label, {xPercent: -50, yPercent: -50, opacity: 0});
+      } else {
+        const labelRadius = radius + LABEL_GAP_PX;
+        const isLeftSide = Math.sin(middleAngle) < 0;
+        label.style.left = `${centre.x + labelRadius * Math.sin(middleAngle)}px`;
+        label.style.top = `${centre.y - labelRadius * Math.cos(middleAngle)}px`;
+        label.style.textAlign = isLeftSide ? "right" : "left";
+        gsap.set(label, {xPercent: isLeftSide ? -100 : 0, yPercent: -50, opacity: 0});
+      }
+      kit.registerText(`slice:${slice.id}`, label);
+      parts.set(slice.id, {arc, path, label, middleAngle, sweep: {share: 0}, pull: {distance: 0}});
+    });
+    if (!isTall && !isInsideLabel) {
+      // a label moved off the circle gets a thin line from its slice's edge, so the reader still sees whose it is
+      for (const move of findLabelMoves(labelList)) {
+        const {arc, label, slice} = labelList[move.index];
+        label.style.left = `${parseFloat(label.style.left) + move.dx}px`;
+        label.style.top = `${parseFloat(label.style.top) + move.dy}px`;
+        if (Math.hypot(move.dx, move.dy) < LEADER_MIN_MOVE_PX || labelLook.show_leader_lines === false) {
+          continue;
+        }
+        const middleAngle = (arc.startAngle + arc.endAngle) / 2;
+        const edge = {x: centre.x + (radius + 4) * Math.sin(middleAngle), y: centre.y - (radius + 4) * Math.cos(middleAngle)};
+        const box = label.getBoundingClientRect();
+        const leader = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        leader.setAttribute("x1", String(edge.x));
+        leader.setAttribute("y1", String(edge.y));
+        leader.setAttribute("x2", String(Math.min(Math.max(edge.x, box.left), box.right)));
+        leader.setAttribute("y2", String(Math.min(Math.max(edge.y, box.top), box.bottom)));
+        leader.setAttribute("stroke", css.getPropertyValue("--text-muted").trim());
+        leader.setAttribute("stroke-width", "3");
+        leader.setAttribute("opacity", "0");
+        svg.appendChild(leader);
+        parts.get(slice.id).leader = leader;
+      }
+    }
+    if (data.centre && data.donut) {
+      // the figure is sized to the hole: 56 px in a wide frame's 181 px hole, smaller in a smaller pie
+      const centreSize = isTall ? Math.max(TALL_MIN_CENTRE_PX + 12, Math.min(72, Math.round(innerRadius * 0.31)))
+                                : Math.min(56, Math.round(innerRadius * 0.31));
+      const captionSize = isTall ? TALL_MIN_CENTRE_PX : Math.max(24, Math.round(centreSize * 26 / 56));
+      const centreText = document.createElement("div");
+      centreText.className = "centre-text";
+      centreText.innerHTML = `<span></span><small></small>`;
+      centreText.style.fontSize = `${centreSize * textScale}px`;
+      centreText.querySelector("small").style.fontSize = `${captionSize * textScale}px`;
+      centreText.querySelector("span").textContent = data.centre.value;
+      centreText.querySelector("small").textContent = data.centre.caption || "";
+      const textWidth = Math.round(innerRadius * 2.2);
+      centreText.style.width = `${textWidth}px`;
+      stage.appendChild(centreText);
+      centreText.style.left = `${centre.x - textWidth / 2}px`;
+      centreText.style.top = `${centre.y - centreText.offsetHeight / 2}px`;
+      kit.registerText("centre", centreText);
+      masterTimeline.fromTo(centreText, {opacity: 0}, {opacity: 1, duration: 0.5}, 0.4);
+    }
+
+    const findPart = (sliceId) => {
+      const part = parts.get(sliceId);
+      if (!part) {
+        throw new Error(`event names slice ${sliceId}, which the chart does not have`);
+      }
+      return part;
+    };
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    let pulledList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets && event.targets.length > 0 ? event.targets : [...parts.keys()];
+      if (event.action === "show") {
+        const step = Math.min(0.6, (beatEnd(event.beat) - start) / targets.length);
+        targets.forEach((sliceId, index) => {
+          const part = findPart(sliceId);
+          masterTimeline.to(part.sweep, {share: 1, duration: step, ease: "power1.inOut"}, start + index * step);
+          masterTimeline.to(part.label, {opacity: 1, duration: 0.3}, start + (index + 0.7) * step);
+          if (part.leader) {
+            masterTimeline.to(part.leader, {attr: {opacity: 1}, duration: 0.3}, start + (index + 0.7) * step);
+          }
+        });
+      } else if (event.action === "highlight") {
+        pulledList.forEach((part) => masterTimeline.to(part.pull, {distance: 0, duration: 0.4}, start));
+        pulledList = targets.map(findPart);
+        pulledList.forEach((part) => masterTimeline.to(part.pull, {distance: PULL_PX, duration: 0.4,
+                                                                  ease: "back.out(2)"}, start));
+      } else {
+        throw new Error(`the pie has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+    kit.onSeek(() => {
+      for (const part of parts.values()) {
+        const endAngle = part.arc.startAngle + (part.arc.endAngle - part.arc.startAngle) * part.sweep.share;
+        const shape = d3.arc().innerRadius(innerRadius).outerRadius(radius)
+          .startAngle(part.arc.startAngle).endAngle(endAngle)();
+        part.path.setAttribute("d", part.sweep.share > 0 ? shape : "");
+        const dx = part.pull.distance * Math.sin(part.middleAngle);
+        const dy = -part.pull.distance * Math.cos(part.middleAngle);
+        part.path.setAttribute("transform", `translate(${centre.x + dx} ${centre.y + dy})`);
+      }
+    });
+  });
+</script>
+</body>
+</html>

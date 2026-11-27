@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>agenda</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The video's route: its stops on a trail, a metro line, a road, a puzzle, a mountain or a game board. */
+  #route {
+    position: absolute;
+    inset: 0;
+  }
+  .stop-label {
+    position: absolute;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--text);
+    text-align: center;
+  }
+  .stop-label.is-left {
+    text-align: right;
+  }
+  .stop-label.is-right {
+    text-align: left;
+  }
+  /* a name beside a mountain's face sits on a plate of the page's colour, so the face's edge does not run through it */
+  .stop-label.has-plate {
+    padding: 4px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+  }
+  /* A video of two parts has no route to follow: its preview is two big numbered cards, one per part. */
+  .part {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    padding: 40px 56px;
+    border: 4px solid var(--node-stroke);
+    border-radius: 32px;
+    background: var(--node-fill);
+  }
+  .part-number {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 6px solid var(--accent);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 88px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .part-label {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--text);
+  }
+  .part-check {
+    position: absolute;
+    top: 24px;
+    right: 36px;
+    font-size: 84px;
+    font-weight: 700;
+    color: var(--stroke-success);
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {look: "metro", stops: [{label: "Why it matters"}, ...], step: 2}. Without `step` the page is the full
+  // agenda: `show` draws the route and its stops, the marker waits at the start, and `light` [n] lights stop n while
+  // its beat names it. With `step` it is the short return before stop `step`: the whole route at once, the stops
+  // before the last one done, the last one gets its check, and the marker travels on to stop `step`, which lights.
+  // events: show; light [stop number]. Both may carry `seconds` (how long it takes: the route drawn in, 1.4 s; two cards
+  // coming in, 0.55 s; a stop lit, 0.3 s) and `show` a `step` (the gap between the stops, or between the two cards,
+  // 0.3 s); a scene without them is drawn as before. (The `step` in the data above is a different thing: the return.)
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const FIRST_STOP_X = 400;                    // the stops spread between these two x, the start left of the first
+  const LAST_STOP_X = 1660;
+  const START_X = 160;
+  const MARK_SCALE = 1.35;                     // every mark, check and marker is drawn at this size round its point
+  const MAX_LABEL_WIDTH_PX = 560;              // a name's box; two names on one side stand two stops apart
+  const LABEL_SIZE_PX = 50;                    // 44 px with five stops
+  const REVEAL_SECONDS = 1.4;                  // `show`: the route drawn from left to right
+  const STOP_POP_SECONDS = 0.35;
+  const RETURN_FADE_IN_SECONDS = 0.25;         // a return: the whole route fades in, then the marker moves on
+  const RETURN_TRAVEL_START_SECONDS = 0.35;
+  const RETURN_TRAVEL_SECONDS = 0.6;
+  const RETURN_CHECK_SECONDS = 0.6;            // the stop just finished gets its check as the marker leaves it
+  // climb in a wide frame: the mountain's peak at (960, 260), its foot 620 px to each side at y 1010
+  const WIDE_MOUNTAIN = {summitX: 960, summitY: 260, footY: 1010, halfWidth: 620};
+  const CLIMB_FIRST_Y = 860;
+  const FRAME_MARGIN_PX = 40;                  // a name's box keeps this far from the frame's left and right edges
+  // A tall frame (the whole 1080 x 1920 screen) draws every look down the frame, inside the content area the kit gives
+  // (rows 300 to 1500), or inside the largest part of it the presenter leaves free: the route runs from the top to the
+  // bottom of that area, each name to the right of its stop. Laid out for the wide frame and only scaled, the route was
+  // a thin line in the top half of the screen with names of 32 px, and every look was drawn as the metro.
+  const TALL_RATIO = 1.3;                      // a frame narrower than 1.3 : 1 is tall
+  const TALL_MARK_SCALE = 1.5;                 // the marks, checks and marker, larger on a phone's screen
+  const TALL_LABEL_SIZE_PX = 56;               // 50 px with five stops; a name's box is then about 60 px high
+  const TALL_MAX_LABEL_SIZE_PX = 80;           // short names grow up to this size to fill their column
+  const TALL_START_ROOM_PX = 40;               // the start sits this far under the area's top
+  const TALL_FIRST_STOP_ROOM_PX = 140;         // the first stop this far under it, the last this far over its bottom
+  const TALL_LAST_STOP_ROOM_PX = 80;
+  const TALL_METRO_X_PX = 110;                 // the metro's line, from the area's left side
+  const TALL_METRO_LABEL_GAP_PX = 110;         // past the ring that lights a station (about 72 px at the tall size)
+  // road_trip, game_map and board_game wind down the area's left part, the stops on two columns in turn
+  const TALL_WINDING_X_PX = [100, 260];
+  const TALL_WINDING_LABEL_X_PX = 380;         // the names' column, right of the winding route
+  const TALL_SIGN_X_PX = 390;                  // road_trip: each stop's signpost stands right of the road
+  const TALL_SIGN_LABEL_X_PX = 480;            // and its name right of the signpost
+  const TALL_CLIMB_LABEL_GAP_PX = 90;          // a camp's name, on the mountain's face toward its middle
+  const TALL_PUZZLE_MARKER_ROOM_PX = 80;       // puzzle: the pieces stand in a column, the marker left of it
+  const TALL_PUZZLE_MAX_PIECE_HEIGHT_PX = 260;
+  const TALL_LABEL_RIGHT_ROOM_PX = 10;         // a name's box ends this far inside the area's right side
+  let isTallFrame = false;                     // set when the scene starts, read by every drawing function below
+  let frameSize = {width: 1920, height: 1080};
+  let tallArea = null;                         // the part of the frame a tall route fills: {left, top, right, bottom}
+  let mountain = WIDE_MOUNTAIN;                // climb: the mountain drawn in this frame
+
+  // climb: how far the mountain's face reaches to each side of the peak at a height
+  function findMountainHalfWidth(y) {
+    return mountain.halfWidth * (y - mountain.summitY) / (mountain.footY - mountain.summitY);
+  }
+
+  // Where the start and every stop sit in a tall frame: down the area, the climb up its mountain from the foot.
+  function placeTallPoints(lookName, stopCount, piece) {
+    const area = tallArea;
+    const height = area.bottom - area.top;
+    if (lookName === "puzzle") {
+      const centreX = area.left + TALL_PUZZLE_MARKER_ROOM_PX + piece.width / 2;
+      const firstY = area.top + (height - stopCount * piece.height) / 2 + piece.height / 2;
+      const stops = Array.from({length: stopCount}, (_, index) => ({x: centreX, y: firstY + index * piece.height}));
+      return {start: stops[0], stops};
+    }
+    if (lookName === "climb") {
+      // switchbacks up the mountain's face, left and right in turn, the last stop on the summit
+      const firstY = mountain.footY - 0.14 * (mountain.footY - mountain.summitY);
+      const stops = Array.from({length: stopCount}, (_, index) => {
+        const y = firstY - (index / (stopCount - 1)) * (firstY - mountain.summitY);
+        const side = index === stopCount - 1 ? 0 : (index % 2 === 0 ? -1 : 1);
+        return {x: mountain.summitX + side * 0.5 * findMountainHalfWidth(y), y};
+      });
+      return {start: {x: mountain.summitX - 0.15 * mountain.halfWidth, y: mountain.footY - 40}, stops};
+    }
+    const firstY = area.top + TALL_FIRST_STOP_ROOM_PX;
+    const spacing = (height - TALL_FIRST_STOP_ROOM_PX - TALL_LAST_STOP_ROOM_PX) / Math.max(1, stopCount - 1);
+    const findX = lookName === "metro" ? () => area.left + TALL_METRO_X_PX
+                                       : (index) => area.left + TALL_WINDING_X_PX[index % 2];
+    const stops = Array.from({length: stopCount}, (_, index) => ({x: findX(index), y: firstY + index * spacing}));
+    const startX = lookName === "metro" ? findX(0) : area.left + TALL_WINDING_X_PX[1];
+
+    return {start: {x: startX, y: area.top + TALL_START_ROOM_PX}, stops};
+  }
+
+  // Each look: where the start and the stops sit, how the route between two points is drawn, and where a name goes.
+  const LOOKS = {
+    metro: {ys: () => 560, startY: 560, curve: false, labelSide: "alternate", gapAbove: 80, gapBelow: 76},
+    game_map: {ys: (index) => (index % 2 === 0 ? 450 : 690), startY: 610, curve: true, labelSide: "alternate",
+               gapAbove: 124, gapBelow: 76},
+    road_trip: {ys: (index) => (index % 2 === 0 ? 500 : 660), startY: 600, curve: true, labelSide: "alternate",
+                gapAbove: 214, gapBelow: 84},
+    board_game: {ys: (index) => (index % 2 === 0 ? 510 : 640), startY: 580, curve: true, labelSide: "alternate",
+                 gapAbove: 86, gapBelow: 86},
+    climb: {ys: null, startY: 950, curve: false, labelSide: "sides", gapAbove: 0, gapBelow: 0},
+    puzzle: {ys: () => 600, startY: 600, curve: false, labelSide: "inside", gapAbove: 0, gapBelow: 0},
+  };
+
+  function makeSvg(tag, attributes, parent) {
+    const element = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attributes)) {
+      element.setAttribute(name, String(value));
+    }
+    parent.appendChild(element);
+
+    return element;
+  }
+
+  function readColour(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  // Where the start and every stop sit, for a look and a number of stops.
+  function placePoints(lookName, stopCount, piece) {
+    const look = LOOKS[lookName];
+    if (isTallFrame) {
+      return placeTallPoints(lookName, stopCount, piece);
+    }
+    if (lookName === "puzzle") {
+      const firstX = 960 - (stopCount * piece.width) / 2 + piece.width / 2;
+      const stops = Array.from({length: stopCount}, (_, index) => ({x: firstX + index * piece.width, y: 600}));
+      // the marker waits over the first piece: left of the row it floated alone in the empty frame
+      return {start: {x: firstX, y: 600}, stops};
+    }
+    if (lookName === "climb") {
+      // switchbacks up the mountain's face, left and right in turn, the last stop on the summit
+      const stops = Array.from({length: stopCount}, (_, index) => {
+        const y = CLIMB_FIRST_Y - (index / (stopCount - 1)) * (CLIMB_FIRST_Y - mountain.summitY);
+        const side = index === stopCount - 1 ? 0 : (index % 2 === 0 ? -1 : 1);
+        return {x: mountain.summitX + side * 0.55 * findMountainHalfWidth(y), y};
+      });
+      return {start: {x: mountain.summitX - 60, y: look.startY}, stops};
+    }
+    const spacing = (LAST_STOP_X - FIRST_STOP_X) / (stopCount - 1);
+    const stops = Array.from({length: stopCount}, (_, index) => ({x: FIRST_STOP_X + index * spacing,
+                                                                  y: look.ys(index)}));
+
+    return {start: {x: START_X, y: look.startY}, stops};
+  }
+
+  // The route from one point to the next: a level S-curve (a standing one in a tall frame), or a straight line.
+  function drawLeg(from, to, isCurve) {
+    if (!isCurve) {
+      return `L ${to.x} ${to.y}`;
+    }
+    if (isTallFrame) {
+      const middleY = (from.y + to.y) / 2;
+      return `C ${from.x} ${middleY} ${to.x} ${middleY} ${to.x} ${to.y}`;
+    }
+    const middleX = (from.x + to.x) / 2;
+
+    return `C ${middleX} ${from.y} ${middleX} ${to.y} ${to.x} ${to.y}`;
+  }
+
+  // A puzzle piece: a square with a knob out of its right side and a notch in its left, except at the row's ends. The
+  // knob sits in the piece's upper part, above the name: centred, it ran into the next piece's name. In a tall frame
+  // the pieces stand in a column: a wide tile with a knob out of its bottom and a notch in its top, in its left part.
+  function drawPiece(centre, piece, hasNotch, hasKnob) {
+    const left = centre.x - piece.width / 2;
+    const right = centre.x + piece.width / 2;
+    const top = centre.y - piece.height / 2;
+    const bottom = centre.y + piece.height / 2;
+    if (isTallFrame) {
+      const knob = piece.height * 0.17;            // at 0.11 of a low tile the knob read as a dent, not a puzzle
+      const knobX = left + piece.width * 0.12;
+      const bottomEdge = hasKnob ? `L ${knobX + knob} ${bottom} A ${knob} ${knob} 0 1 1 ${knobX - knob} ${bottom} ` : "";
+      const topEdge = hasNotch ? `L ${knobX - knob} ${top} A ${knob} ${knob} 0 1 0 ${knobX + knob} ${top} ` : "";
+      return `M ${left} ${top} ${topEdge}L ${right} ${top} L ${right} ${bottom} ${bottomEdge}L ${left} ${bottom} Z`;
+    }
+    const width = piece.width;
+    const knob = width * 0.11;
+    const knobY = top + width * 0.24;
+    const rightEdge = hasKnob ? `L ${right} ${knobY - knob} A ${knob} ${knob} 0 1 1 ${right} ${knobY + knob} ` : "";
+    const leftEdge = hasNotch ? `L ${left} ${knobY + knob} A ${knob} ${knob} 0 1 0 ${left} ${knobY - knob} ` : "";
+
+    return `M ${left} ${top} L ${right} ${top} ${rightEdge}L ${right} ${bottom} L ${left} ${bottom} ${leftEdge}Z`;
+  }
+
+  function drawScenery(lookName, points, layer, colours) {
+    if (lookName === "game_map" && !isTallFrame) {
+      // faint contour rings in two corners, as on a hiking map; a tall frame has no free corner (the rings at the wide
+      // frame's corners made the kit shrink the whole trail to a third of its size)
+      for (const [cx, cy] of [[1760, 170], [1000, 930]]) {
+        for (let ring = 0; ring < 3; ring += 1) {
+          makeSvg("ellipse", {cx, cy, rx: 150 + ring * 40, ry: 55 + ring * 22, fill: "none",
+                              stroke: colours.groupStroke, "stroke-width": 3, opacity: 0.35}, layer);
+        }
+      }
+    }
+    if (lookName === "climb") {
+      const peak = {x: mountain.summitX, y: mountain.summitY};
+      const left = peak.x - mountain.halfWidth;
+      const right = peak.x + mountain.halfWidth;
+      makeSvg("polygon", {points: `${left},${mountain.footY} ${peak.x},${peak.y} ${right},${mountain.footY}`,
+                          fill: colours.nodeFill, stroke: colours.nodeStroke, "stroke-width": 4,
+                          "stroke-linejoin": "round"}, layer);
+      // a snow cap under the peak, over the top seventh of the mountain's height (110 px of the wide 750)
+      const capY = peak.y + 110 * (mountain.footY - peak.y) / 750;
+      const capHalf = findMountainHalfWidth(capY);
+      makeSvg("polygon", {points: `${peak.x},${peak.y} ${peak.x + capHalf},${capY} ${peak.x + capHalf * 0.4},`
+                                  + `${capY - 22} ${peak.x},${capY + 8} ${peak.x - capHalf * 0.4},${capY - 22} `
+                                  + `${peak.x - capHalf},${capY}`,
+                          fill: colours.text, opacity: 0.22}, layer);
+    }
+  }
+
+  function drawRoute(lookName, points, layer, colours) {
+    const look = LOOKS[lookName];
+    const all = [points.start, ...points.stops];
+    let pathText = `M ${all[0].x} ${all[0].y}`;
+    for (let index = 1; index < all.length; index += 1) {
+      pathText += ` ${drawLeg(all[index - 1], all[index], look.curve)}`;
+    }
+    if (lookName === "metro") {
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.secondary, "stroke-width": 16,
+                       "stroke-linecap": "round"}, layer);
+      const tick = isTallFrame ? {width: 60, height: 12} : {width: 12, height: 60};
+      makeSvg("rect", {x: points.start.x - tick.width / 2, y: points.start.y - tick.height / 2, ...tick, rx: 6,
+                       fill: colours.secondary}, layer);
+    } else if (lookName === "game_map") {
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.muted, "stroke-width": 9,
+                       "stroke-linecap": "round", "stroke-dasharray": "2 22"}, layer);
+      makeSvg("circle", {cx: points.start.x, cy: points.start.y, r: 12, fill: colours.muted}, layer);
+    } else if (lookName === "road_trip") {
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.nodeStroke, "stroke-width": 78,
+                       "stroke-linecap": "round"}, layer);
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.nodeFill, "stroke-width": 66,
+                       "stroke-linecap": "round"}, layer);
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.muted, "stroke-width": 5,
+                       "stroke-dasharray": "26 22"}, layer);
+    } else if (lookName === "board_game") {
+      // a track of small squares between the stops, which are the big squares
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.groupStroke, "stroke-width": 64,
+                       "stroke-linecap": "round", opacity: 0.18}, layer);
+      for (let index = 1; index < all.length; index += 1) {
+        const leg = makeSvg("path", {d: `M ${all[index - 1].x} ${all[index - 1].y} ${drawLeg(all[index - 1],
+                                                                                             all[index], true)}`,
+                                     fill: "none"}, layer);
+        const length = leg.getTotalLength();
+        for (const share of [0.4, 0.62]) {
+          const point = leg.getPointAtLength(share * length);
+          makeSvg("rect", {x: point.x - 22, y: point.y - 22, width: 44, height: 44, rx: 9, fill: colours.nodeFill,
+                           stroke: colours.groupStroke, "stroke-width": 3}, layer);
+        }
+      }
+      makeSvg("rect", {x: points.start.x - 30, y: points.start.y - 30, width: 60, height: 60, rx: 12,
+                       fill: colours.nodeFill, stroke: colours.groupStroke, "stroke-width": 3}, layer);
+    } else if (lookName === "climb") {
+      makeSvg("path", {d: pathText, fill: "none", stroke: colours.text, "stroke-width": 5,
+                       "stroke-linejoin": "round", "stroke-dasharray": "14 12"}, layer);
+      makeSvg("circle", {cx: points.start.x, cy: points.start.y, r: 11, fill: colours.text}, layer);
+    }
+  }
+
+  // A road_trip stop's signpost in a tall frame: right of the road, on its column, at the stop's height. Above the stop,
+  // as in a wide frame, it stood on the road coming down to the stop. Drawn in the stop's group, scaled round its point.
+  function drawTallSignpost(point, markScale, group, colours) {
+    const signX = point.x + (tallArea.left + TALL_SIGN_X_PX - point.x) / markScale;
+    makeSvg("line", {x1: signX, y1: point.y + 12, x2: signX, y2: point.y + 46, stroke: colours.text,
+                     "stroke-width": 6}, group);
+    makeSvg("rect", {x: signX - 40, y: point.y - 40, width: 80, height: 52, rx: 8, fill: colours.success,
+                     stroke: colours.text, "stroke-width": 3}, group);
+    makeSvg("path", {d: `M ${signX - 20} ${point.y - 14} L ${signX + 16} ${point.y - 14} M ${signX + 4} `
+                        + `${point.y - 26} L ${signX + 18} ${point.y - 14} L ${signX + 4} ${point.y - 2}`,
+                     fill: "none", stroke: colours.background, "stroke-width": 5, "stroke-linecap": "round",
+                     "stroke-linejoin": "round"}, group);
+    makeSvg("circle", {cx: point.x, cy: point.y, r: 12, fill: colours.text}, group);
+  }
+
+  // A stop's own mark; puzzle pieces are drawn here too, since each piece is its stop.
+  function drawStopMark(lookName, point, index, stopCount, piece, markScale, group, colours) {
+    if (lookName === "metro") {
+      makeSvg("circle", {cx: point.x, cy: point.y, r: 24, fill: colours.background, stroke: colours.text,
+                         "stroke-width": 8}, group);
+    } else if (lookName === "game_map") {
+      makeSvg("line", {x1: point.x, y1: point.y, x2: point.x, y2: point.y - 70, stroke: colours.text,
+                       "stroke-width": 5, "stroke-linecap": "round"}, group);
+      makeSvg("path", {d: `M ${point.x} ${point.y - 70} L ${point.x + 46} ${point.y - 56} L ${point.x} ${point.y - 42} Z`,
+                       fill: colours.warning}, group);
+      makeSvg("circle", {cx: point.x, cy: point.y, r: 10, fill: colours.text}, group);
+    } else if (lookName === "road_trip" && isTallFrame) {
+      drawTallSignpost(point, markScale, group, colours);
+    } else if (lookName === "road_trip") {
+      makeSvg("line", {x1: point.x, y1: point.y - 40, x2: point.x, y2: point.y - 98, stroke: colours.text,
+                       "stroke-width": 6}, group);
+      makeSvg("rect", {x: point.x - 40, y: point.y - 146, width: 80, height: 52, rx: 8, fill: colours.success,
+                       stroke: colours.text, "stroke-width": 3}, group);
+      makeSvg("path", {d: `M ${point.x - 20} ${point.y - 120} L ${point.x + 16} ${point.y - 120} M ${point.x + 4} `
+                          + `${point.y - 132} L ${point.x + 18} ${point.y - 120} L ${point.x + 4} ${point.y - 108}`,
+                       fill: "none", stroke: colours.background, "stroke-width": 5, "stroke-linecap": "round",
+                       "stroke-linejoin": "round"}, group);
+      makeSvg("circle", {cx: point.x, cy: point.y, r: 12, fill: colours.text}, group);
+    } else if (lookName === "board_game") {
+      makeSvg("rect", {x: point.x - 44, y: point.y - 44, width: 88, height: 88, rx: 16, fill: colours.nodeFill,
+                       stroke: colours.secondary, "stroke-width": 6}, group);
+    } else if (lookName === "climb") {
+      if (index === stopCount - 1) {
+        makeSvg("line", {x1: point.x, y1: point.y, x2: point.x, y2: point.y - 80, stroke: colours.text,
+                         "stroke-width": 5, "stroke-linecap": "round"}, group);
+        makeSvg("path", {d: `M ${point.x} ${point.y - 80} L ${point.x + 52} ${point.y - 64} L ${point.x} ${point.y - 48} Z`,
+                         fill: colours.warning}, group);
+      } else {
+        makeSvg("path", {d: `M ${point.x - 28} ${point.y + 18} L ${point.x} ${point.y - 26} L ${point.x + 28} ${point.y + 18} Z`,
+                         fill: colours.secondary, stroke: colours.text, "stroke-width": 3, "stroke-linejoin": "round"},
+                group);
+      }
+    } else if (lookName === "puzzle") {
+      makeSvg("path", {d: drawPiece(point, piece, index > 0, index < stopCount - 1), fill: colours.nodeFill,
+                       stroke: colours.groupStroke, "stroke-width": 4, "stroke-linejoin": "round"}, group);
+    }
+  }
+
+  // What lights a stop: a ring round its mark, or the piece's own outline.
+  function drawHalo(lookName, point, index, stopCount, piece, layer, colours) {
+    if (lookName === "puzzle") {
+      return makeSvg("path", {d: drawPiece(point, piece, index > 0, index < stopCount - 1), fill: colours.accent,
+                              "fill-opacity": 0.14, stroke: colours.accent, "stroke-width": 8,
+                              "stroke-linejoin": "round", opacity: 0}, layer);
+    }
+    const radius = lookName === "board_game" ? 62 : 46;
+
+    return makeSvg("circle", {cx: point.x, cy: point.y, r: radius, fill: "none", stroke: colours.accent,
+                              "stroke-width": 7, opacity: 0}, layer);
+  }
+
+  // A finished stop's check: a green disc with a tick, beside the mark (inside a puzzle piece's corner).
+  // In a tall frame the check stands on the side away from the name: left of the stop, or right of a camp whose name
+  // is to its left.
+  function drawCheck(lookName, point, piece, layer, colours) {
+    const isNameLeft = isTallFrame && lookName === "climb" && point.x > mountain.summitX + 1;
+    const sideX = isTallFrame && !isNameLeft ? -30 : 30;
+    const at = lookName === "puzzle" ? {x: point.x + piece.width / 2 - 40, y: point.y - piece.height / 2 + 40}
+                                     : {x: point.x + sideX, y: point.y + 26};
+    const check = makeSvg("g", {transform: `translate(${at.x} ${at.y})`, opacity: 0}, layer);
+    makeSvg("circle", {cx: 0, cy: 0, r: 19, fill: colours.success}, check);
+    makeSvg("path", {d: "M -9 0 L -2 7 L 10 -7", fill: "none", stroke: colours.background, "stroke-width": 5,
+                     "stroke-linecap": "round", "stroke-linejoin": "round"}, check);
+
+    return check;
+  }
+
+  // The marker that says "you are here", in the look's own shape, drawn round (0, 0).
+  function drawMarker(lookName, layer, colours) {
+    const marker = makeSvg("g", {}, layer);
+    if (lookName === "metro") {
+      makeSvg("rect", {x: -40, y: -22, width: 80, height: 44, rx: 20, fill: colours.accent, stroke: colours.background,
+                       "stroke-width": 4}, marker);
+      for (const x of [-22, 6]) {
+        makeSvg("rect", {x, y: -11, width: 16, height: 12, rx: 3, fill: colours.background}, marker);
+      }
+    } else if (lookName === "road_trip") {
+      makeSvg("rect", {x: -34, y: -17, width: 68, height: 34, rx: 10, fill: colours.accent, stroke: colours.background,
+                       "stroke-width": 4}, marker);
+      makeSvg("rect", {x: 4, y: -11, width: 18, height: 22, rx: 4, fill: colours.background, opacity: 0.8}, marker);
+    } else if (lookName === "board_game") {
+      makeSvg("path", {d: "M -18 26 L 18 26 L 9 -2 L -9 -2 Z", fill: colours.accent, stroke: colours.background,
+                       "stroke-width": 3}, marker);
+      makeSvg("circle", {cx: 0, cy: -16, r: 14, fill: colours.accent, stroke: colours.background,
+                         "stroke-width": 3}, marker);
+    } else if (lookName === "puzzle" && isTallFrame) {
+      makeSvg("path", {d: "M -34 -26 L -34 26 L 0 0 Z", fill: colours.accent}, marker);   // left of the column
+    } else if (lookName === "puzzle") {
+      makeSvg("path", {d: "M -26 -30 L 26 -30 L 0 4 Z", fill: colours.accent}, marker);
+    } else {
+      makeSvg("circle", {cx: 0, cy: 0, r: 21, fill: colours.accent, stroke: colours.background, "stroke-width": 6},
+              marker);
+    }
+
+    return marker;
+  }
+
+  // Where the marker stands at a point: on the route, or above a puzzle piece (left of it in a tall frame's column).
+  function findMarkerPoint(lookName, point, piece) {
+    if (lookName !== "puzzle") {
+      return point;
+    }
+
+    return isTallFrame ? {x: point.x - piece.width / 2 - 14, y: point.y} : {x: point.x, y: point.y - piece.width / 2 - 40};
+  }
+
+  // A tall frame's name: right of its stop in a column, inside a puzzle piece, or on the mountain toward its middle.
+  function placeTallLabel(lookName, point, stopCount, piece, label) {
+    const area = tallArea;
+    const fontSize = stopCount >= 5 ? TALL_LABEL_SIZE_PX - 6 : TALL_LABEL_SIZE_PX;
+    label.style.fontSize = `${fontSize}px`;
+    const rightEdge = area.right - TALL_LABEL_RIGHT_ROOM_PX;
+    if (lookName === "puzzle") {
+      Object.assign(label.style, {left: `${point.x}px`, top: `${point.y}px`, width: `${piece.width - 80}px`,
+                                  transform: "translate(-50%, -50%)"});
+      return;
+    }
+    if (lookName === "climb") {
+      // a camp on the left face has its name to its right, one on the right face to its left, the summit's to its
+      // right: the mountain fills the area, so a name sits on its face, on a plate as wide as the words
+      const isLeft = point.x > mountain.summitX + 1;
+      label.classList.add(isLeft ? "is-left" : "is-right", "has-plate");
+      const side = isLeft ? {right: `${frameSize.width - (point.x - TALL_CLIMB_LABEL_GAP_PX)}px`}
+                          : {left: `${point.x + TALL_CLIMB_LABEL_GAP_PX}px`};
+      const room = isLeft ? point.x - TALL_CLIMB_LABEL_GAP_PX - area.left : rightEdge - point.x - TALL_CLIMB_LABEL_GAP_PX;
+      Object.assign(label.style, {...side, top: `${point.y}px`, width: "fit-content", maxWidth: `${room}px`,
+                                  transform: "translate(0, -50%)"});
+      return;
+    }
+    const columnX = {metro: point.x + TALL_METRO_LABEL_GAP_PX,
+                     road_trip: area.left + TALL_SIGN_LABEL_X_PX}[lookName] || area.left + TALL_WINDING_LABEL_X_PX;
+    Object.assign(label.style, {left: `${columnX}px`, top: `${point.y}px`, width: `${rightEdge - columnX}px`,
+                                transform: "translate(0, -50%)", textAlign: "left"});
+  }
+
+  // A tall route's names in a column, all grown by one factor until the longest fills its column on one line, up to
+  // TALL_MAX_LABEL_SIZE_PX: three short names at 56 px left the free part's right third empty.
+  function growTallLabels(labelList) {
+    const factorList = labelList.map((label) => {
+      const columnWidth = label.offsetWidth;
+      label.style.width = "max-content";
+      const wordsWidth = label.offsetWidth;
+      label.style.width = `${columnWidth}px`;
+      return columnWidth / wordsWidth;
+    });
+    const fontSize = parseFloat(labelList[0].style.fontSize);
+    const grownSize = Math.floor(Math.min(TALL_MAX_LABEL_SIZE_PX, fontSize * Math.min(...factorList)));
+    if (grownSize > fontSize) {
+      labelList.forEach((label) => { label.style.fontSize = `${grownSize}px`; });
+    }
+  }
+
+  function placeLabel(lookName, point, index, stopCount, piece, label) {
+    if (isTallFrame) {
+      placeTallLabel(lookName, point, stopCount, piece, label);
+      return;
+    }
+    const look = LOOKS[lookName];
+    const fontSize = stopCount >= 5 ? LABEL_SIZE_PX - 6 : LABEL_SIZE_PX;
+    label.style.fontSize = `${fontSize}px`;
+    if (look.labelSide === "inside") {
+      // under the knobs, which sit in the piece's upper part
+      Object.assign(label.style, {left: `${point.x}px`, top: `${point.y + piece.width * 0.14}px`,
+                                  width: `${piece.width - 40}px`, transform: "translate(-50%, -50%)",
+                                  fontSize: `${fontSize - 4}px`});
+      return;
+    }
+    if (look.labelSide === "sides") {
+      // a camp on the mountain's left face has its name to the left, outside the mountain; the summit's to its right
+      // the plate is as wide as the words: a box of fixed width showed as a long dark bar beside a short name
+      const isLeft = point.x < mountain.summitX - 1;
+      label.classList.add(isLeft ? "is-left" : "is-right", "has-plate");
+      const side = isLeft ? {right: `${1920 - (point.x - 70)}px`} : {left: `${point.x + 70}px`};
+      Object.assign(label.style, {...side, top: `${point.y}px`, width: "fit-content",
+                                  maxWidth: `${MAX_LABEL_WIDTH_PX - 80}px`, transform: "translate(0, -50%)"});
+      return;
+    }
+    const isAbove = index % 2 === 0;
+    const spacing = (LAST_STOP_X - FIRST_STOP_X) / (stopCount - 1);
+    const width = Math.min(MAX_LABEL_WIDTH_PX, 2 * spacing - 60);
+    // centred on its stop, but never past the frame's edge: the last stop's long name ran out of a 3-stop route
+    const boxLeft = Math.min(Math.max(point.x - width / 2, FRAME_MARGIN_PX), 1920 - FRAME_MARGIN_PX - width);
+    Object.assign(label.style, {left: `${boxLeft}px`, width: `${width}px`,
+                                top: `${isAbove ? point.y - look.gapAbove : point.y + look.gapBelow}px`,
+                                transform: isAbove ? "translate(0, -100%)" : "translate(0, 0)"});
+  }
+
+  // the second part's card pops in this soon after the first: at 0.7 s the screen's first half second showed one card
+  const TWO_PART_STAGGER_SECONDS = 0.3;
+
+  function drawTwoParts({timeline, masterTimeline, kit}) {
+    // Two stops are two parts, not a route: the owner, shown a route of two stops ("rising prices", "protecting
+    // value"), said a roadmap is not needed for two parts. A lit card is never scaled up: it then ran past the content
+    // area and the kit shrank both cards to fit. Two big numbered cards, stacked down a tall frame or side by
+    // side in a wide one; `show` pops them in one after the other, `light` [n] brightens card n and dims the other,
+    // and a short return (`step` 2) shows both at once, the first one done.
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const holder = document.createElement("div");
+    holder.id = "route";
+    stage.appendChild(holder);
+    const area = isTallFrame
+      ? {left: 99, top: 340, width: frameSize.width - 198, height: frameSize.height - 340 - 440, gap: 60}
+      : {left: 180, top: 230, width: frameSize.width - 360, height: 640, gap: 80};
+    const cardList = data.stops.map((stop, index) => {
+      const card = document.createElement("div");
+      card.className = "part";
+      if (isTallFrame) {
+        const height = (area.height - area.gap) / 2;
+        Object.assign(card.style, {left: `${area.left}px`, top: `${area.top + index * (height + area.gap)}px`,
+                                   width: `${area.width}px`, height: `${height}px`});
+      } else {
+        const width = (area.width - area.gap) / 2;
+        Object.assign(card.style, {left: `${area.left + index * (width + area.gap)}px`, top: `${area.top}px`,
+                                   width: `${width}px`, height: `${area.height}px`});
+      }
+      const number = document.createElement("div");
+      number.className = "part-number";
+      number.textContent = String(index + 1);
+      const label = document.createElement("div");
+      label.className = "part-label";
+      label.textContent = stop.label;
+      const check = document.createElement("div");
+      check.className = "part-check";
+      check.textContent = "✓";
+      card.append(number, label, check);
+      holder.appendChild(card);
+      kit.registerText(`stop:${index + 1}`, label);
+      return {card, number, label, check};
+    });
+    const accent = readColour("--accent");
+    const stroke = readColour("--node-stroke");
+    const lightCard = (lit, other, at, seconds = 0.3) => {
+      masterTimeline.to(lit.card, {opacity: 1, borderColor: accent, duration: seconds}, at);
+      masterTimeline.to(lit.label, {color: accent, duration: seconds}, at);
+      if (other) {
+        masterTimeline.to(other.card, {opacity: 0.45, borderColor: stroke, duration: seconds}, at);
+        masterTimeline.to(other.label, {color: readColour("--text"), duration: seconds}, at);
+      }
+    };
+    if (data.step) {
+      masterTimeline.from(holder, {opacity: 0, duration: RETURN_FADE_IN_SECONDS}, 0);
+      masterTimeline.to(cardList[0].check, {opacity: 1, duration: 0.25}, RETURN_CHECK_SECONDS);
+      lightCard(cardList[1], cardList[0], RETURN_TRAVEL_START_SECONDS);
+      return;
+    }
+    const showEvent = timeline.events.find((event) => event.action === "show");
+    const showStart = showEvent ? kit.findEventStart(timeline, showEvent) : 0;
+    const cardSeconds = kit.readEventSeconds(showEvent || {}, STOP_POP_SECONDS + 0.2);   // the event's own "how long it takes"
+    const cardGap = kit.readEventStep(showEvent || {}, TWO_PART_STAGGER_SECONDS);        // and "gap between the parts"
+    cardList.forEach((part, index) => {
+      masterTimeline.fromTo(part.card, {opacity: 0, scale: 0.85, transformOrigin: "50% 50%"},
+                            {opacity: 1, scale: 1, duration: cardSeconds, ease: "back.out(1.6)"},
+                            showStart + index * cardGap);
+    });
+    for (const event of timeline.events) {
+      if (event.action === "light") {
+        const index = event.targets[0] - 1;
+        lightCard(cardList[index], cardList[1 - index], kit.findEventStart(timeline, event), kit.readEventSeconds(event, 0.3));
+      }
+    }
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    frameSize = D2V.frame();
+    isTallFrame = frameSize.width < frameSize.height * TALL_RATIO;
+    if (data.stops.length === 2) {
+      drawTwoParts({timeline, masterTimeline, kit});
+      return;
+    }
+    const lookName = data.look;
+    const stopCount = data.stops.length;
+    const step = data.step || null;
+    let piece = {width: Math.min(400, Math.floor(1500 / stopCount))};
+    piece.height = piece.width;
+    mountain = WIDE_MOUNTAIN;
+    if (isTallFrame) {
+      tallArea = D2V.findLargestFreeArea(timeline.presenterBox);   // with a presenter, the largest part she leaves free
+      const areaWidth = tallArea.right - tallArea.left;
+      const areaHeight = tallArea.bottom - tallArea.top;
+      piece = {width: areaWidth - TALL_PUZZLE_MARKER_ROOM_PX - TALL_LABEL_RIGHT_ROOM_PX,
+               height: Math.min(TALL_PUZZLE_MAX_PIECE_HEIGHT_PX, (areaHeight - 20) / stopCount)};
+      // the mountain fills the area: its peak under the area's top, its foot across the area's width at its bottom
+      mountain = {summitX: (tallArea.left + tallArea.right) / 2, summitY: tallArea.top + 110,
+                  footY: tallArea.bottom - 10, halfWidth: areaWidth / 2 - 10};
+    }
+    const colours = {background: readColour("--background"), text: readColour("--text"),
+                     muted: readColour("--text-muted"), accent: readColour("--accent"),
+                     nodeFill: readColour("--node-fill"), nodeStroke: readColour("--node-stroke"),
+                     groupStroke: readColour("--group-stroke"), secondary: readColour("--stroke-secondary"),
+                     success: readColour("--stroke-success"), warning: readColour("--stroke-warning")};
+    const points = placePoints(lookName, stopCount, piece);
+    const stage = document.getElementById("stage");
+    const holder = document.createElement("div");
+    holder.id = "route";
+    stage.appendChild(holder);
+    const svg = makeSvg("svg", {width: frameSize.width, height: frameSize.height,
+                                viewBox: `0 0 ${frameSize.width} ${frameSize.height}`}, holder);
+    svg.style.position = "absolute";
+
+    // 1. The scenery and the route, revealed from left to right by a clip that grows.
+    const defs = makeSvg("defs", {}, svg);
+    const clip = makeSvg("clipPath", {id: "reveal"}, defs);
+    const revealRect = makeSvg("rect", {x: 0, y: 0, width: frameSize.width, height: frameSize.height}, clip);
+    const sceneryLayer = makeSvg("g", {}, svg);
+    drawScenery(lookName, points, sceneryLayer, colours);
+    const routeLayer = makeSvg("g", {"clip-path": "url(#reveal)"}, svg);
+    drawRoute(lookName, points, routeLayer, colours);
+
+    // 2. Each stop: its mark, its halo, its check and its name.
+    // a puzzle piece is already drawn at its size; every other mark is scaled round its point
+    const markScale = lookName === "puzzle" ? 1 : (isTallFrame ? TALL_MARK_SCALE : MARK_SCALE);
+    const scaleAbout = (point) => `translate(${point.x} ${point.y}) scale(${markScale}) translate(${-point.x} ${-point.y})`;
+    const stopList = points.stops.map((point, index) => {
+      const sized = makeSvg("g", {transform: scaleAbout(point)}, svg);
+      const halo = drawHalo(lookName, point, index, stopCount, piece, sized, colours);
+      const group = makeSvg("g", {}, sized);
+      drawStopMark(lookName, point, index, stopCount, piece, markScale, group, colours);
+      const check = drawCheck(lookName, point, piece, sized, colours);
+      const label = document.createElement("div");
+      label.className = "stop-label";
+      label.textContent = data.stops[index].label;
+      holder.appendChild(label);
+      placeLabel(lookName, point, index, stopCount, piece, label);
+      kit.registerText(`stop:${index + 1}`, label);
+      return {point, halo, group, check, label};
+    });
+    if (isTallFrame && lookName !== "puzzle" && lookName !== "climb") {
+      growTallLabels(stopList.map((stop) => stop.label));
+    }
+    const marker = drawMarker(lookName, svg, colours);
+
+    // 3. The marker's place at every moment: still, or travelling one leg of the route.
+    const markerPoints = [points.start, ...points.stops].map((point) => findMarkerPoint(lookName, point, piece));
+    const legPath = makeSvg("path", {d: "M 0 0", fill: "none"}, defs);
+    let travel = null;                           // {from, to, start, end}: indexes into markerPoints
+    let restIndex = 0;
+    function placeMarker(time) {
+      let point = markerPoints[restIndex];
+      if (travel && time >= travel.start) {
+        const share = Math.min(1, (time - travel.start) / (travel.end - travel.start));
+        const eased = share * share * (3 - 2 * share);
+        const from = markerPoints[travel.from];
+        const to = markerPoints[travel.to];
+        legPath.setAttribute("d", `M ${from.x} ${from.y} ${drawLeg(from, to, LOOKS[lookName].curve)}`);
+        point = legPath.getPointAtLength(eased * legPath.getTotalLength());
+      }
+      marker.setAttribute("transform", `translate(${point.x} ${point.y}) scale(${markScale})`);
+    }
+    kit.onSeek(placeMarker);
+
+    const textColour = colours.text;
+    const mutedColour = colours.muted;
+    if (step !== null) {
+      // 4a. A short return before stop `step`: all drawn at once, the stops before it done, the marker moves on.
+      masterTimeline.from(holder, {opacity: 0, duration: RETURN_FADE_IN_SECONDS}, 0);
+      stopList.forEach((stop, index) => {
+        if (index < step - 2) {
+          gsap.set(stop.check, {opacity: 1});
+          gsap.set(stop.label, {color: mutedColour});
+        }
+      });
+      const finished = stopList[step - 2];
+      masterTimeline.to(finished.check, {opacity: 1, duration: 0.25}, RETURN_CHECK_SECONDS);
+      masterTimeline.to(finished.label, {color: mutedColour, duration: 0.25}, RETURN_CHECK_SECONDS);
+      restIndex = step - 1;
+      travel = {from: step - 1, to: step, start: RETURN_TRAVEL_START_SECONDS,
+                end: RETURN_TRAVEL_START_SECONDS + RETURN_TRAVEL_SECONDS};
+      const arrival = RETURN_TRAVEL_START_SECONDS + RETURN_TRAVEL_SECONDS;
+      masterTimeline.to(stopList[step - 1].halo, {opacity: 1, duration: 0.25}, arrival);
+      masterTimeline.to(stopList[step - 1].label, {color: colours.accent, duration: 0.25}, arrival);
+      placeMarker(0);
+      return;
+    }
+
+    // 4b. The full agenda: `show` draws the route and the stops in turn; `light` lights one stop at a time.
+    const showEvent = timeline.events.find((event) => event.action === "show");
+    const showStart = showEvent ? kit.findEventStart(timeline, showEvent) : 0;
+    const revealSeconds = kit.readEventSeconds(showEvent || {}, REVEAL_SECONDS);        // "how long it takes": the route drawn in
+    const ownGap = kit.readEventStep(showEvent || {}, null);                            // "gap between the parts": null keeps the spread along the route
+    gsap.set([marker, ...stopList.flatMap((stop) => [stop.group, stop.label])], {opacity: 0});
+    // the route is drawn from the start to the last stop: left to right, or top to bottom in a tall frame
+    // a tall frame shows the whole route at once and lets its stops pop in down it: drawn in over the first seconds, it
+    // left the start of the scene a small picture at the top of a tall screen
+    if (isTallFrame) {
+      masterTimeline.set(revealRect, {attr: {height: frameSize.height}}, showStart);
+    } else {
+      masterTimeline.fromTo(revealRect, {attr: {width: 0}},
+                            {attr: {width: frameSize.width}, duration: revealSeconds, ease: "power1.inOut"}, showStart);
+    }
+    masterTimeline.from(sceneryLayer, {opacity: 0, duration: 0.6}, showStart);
+    masterTimeline.to(marker, {opacity: 1, duration: 0.3}, showStart);
+    // where along the route's drawing a stop stands, as the time it is reached
+    const reachedAt = (index) => revealSeconds * (isTallFrame ? (index + 1) / (stopCount + 1) : stopList[index].point.x / 1920);
+    stopList.forEach((stop, index) => {
+      // in route order: a tall climb's route runs up the frame, so the stops pop in by number, not by height
+      // a gap the teacher gave spaces the stops from the first one's moment; without it each pops as the route reaches it
+      const at = showStart + (ownGap === null ? reachedAt(index) : reachedAt(0) + index * ownGap);
+      masterTimeline.fromTo(stop.group, {opacity: 0, scale: 0.4, transformOrigin: "50% 50%"},
+                            {opacity: 1, scale: 1, duration: STOP_POP_SECONDS, ease: "back.out(2)"}, at);
+      masterTimeline.to(stop.label, {opacity: 1, duration: STOP_POP_SECONDS}, at + 0.1);
+    });
+    let litStop = null;
+    for (const event of timeline.events) {
+      if (event.action !== "light") {
+        continue;
+      }
+      const start = kit.findEventStart(timeline, event);
+      const stop = stopList[event.targets[0] - 1];
+      const lightSeconds = kit.readEventSeconds(event, 0.3);
+      if (litStop !== null) {
+        masterTimeline.to(litStop.halo, {opacity: 0, duration: lightSeconds}, start);
+        masterTimeline.to(litStop.label, {color: textColour, duration: lightSeconds}, start);
+      }
+      masterTimeline.to(stop.halo, {opacity: 1, duration: lightSeconds}, start);
+      masterTimeline.to(stop.label, {color: colours.accent, duration: lightSeconds}, start);
+      litStop = stop;
+    }
+    placeMarker(0);
+  });
+</script>
+</body>
+</html>

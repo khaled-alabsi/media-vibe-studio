@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hash_table</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .bucket, .entry, .hash-box, .key-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Menlo", monospace;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--node-fill);
+    border: 3px solid var(--node-stroke);
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .bucket { color: var(--text-muted); }
+  .hash-box { flex-direction: column; border-color: var(--accent); font-family: "Inter", sans-serif; }
+  /* `--text-scale` is the teacher's `text_size` (small 0.85, normal 1, large 1.25) */
+  .hash-name { font-size: calc(38px * var(--text-scale, 1)); font-weight: 700; color: var(--accent); }
+  .hash-rule { font-family: "Menlo", monospace; font-size: calc(24px * var(--text-scale, 1)); color: var(--text-muted); margin-top: 8px; }
+  /* tall: words a phone reads, 44 px and more */
+  .is-tall .hash-name { font-size: calc(48px * var(--text-scale, 1)); }
+  .is-tall .hash-rule { font-size: calc(48px * var(--text-scale, 1)); margin-top: 4px; }   /* 44 px was shrunk to 42 by the fit */
+  .missing {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    color: var(--cross-out);
+    white-space: nowrap;
+  }
+  #links, #picks { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="links"></svg><svg id="picks"></svg></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A hash table with chaining: a hash function sends each key to a bucket; keys in the same bucket form a chain.
+  // data: {buckets: 2..8, entries?: [[key, bucket], ..] there from the start, hash_rule?: "len(key) % 5",
+  //        start_shown?: true when the table and its entries are on screen from the first frame (a scene that goes on
+  //        from the last one), missing_label?: the words beside a key a lookup does not find ("not found"),
+  //        resize?: {buckets, entries: every key's bucket after the resize, hash_rule?},
+  //        hash_name?: the words on the function's box ("hash(key)"), text_size?,
+  //        look?: {found_colour, missing_colour, lit_colour, arrow_width, show_bucket_numbers, show_chain_links, show_rule}}
+  // events: show       the hash function and the buckets appear, then the starting entries
+  //         put        targets: [key, bucket] the key goes through the hash function, an arrow points at the bucket,
+  //                    and the key joins the end of the bucket's chain (a full chain shows a collision)
+  //         get        targets: [key] the hash function points at the key's bucket and the chain is read entry by
+  //                    entry until the key, which turns green; [key, bucket] for a key not in the table: the chain is
+  //                    read to its end and a red cross with the key and the missing label shows where it would be
+  //         remove     targets: [key] the key leaves its chain and the keys after it move up
+  //         highlight  targets: bucket numbers lit, all of them; the ones lit before go back; a put or a get on a lit
+  //                    bucket leaves it lit
+  //         resize     the table gets `resize.buckets` buckets and every key moves to its bucket in `resize.entries`
+  // A key is named by its text; a key is in the table once.
+  // The frame decides the layout, every distance measured from the frame's own edges. A wide frame has the hash
+  // function on the left, the buckets in a column beside it and each chain running to the right. A tall frame has
+  // too little width for that: the hash function stands on top, the buckets in a column under it, the chains to the
+  // right of the buckets, and the arrow from the hash runs down a lane beside the buckets.
+  const TALL_RATIO = 1.3;                                   // a frame narrower than 1.3 : 1 is tall
+  const WIDE_SIDE_MARGIN = 120;                             // from the left and the right edge
+  const WIDE_CONTENT_TOP = 190;                             // from the top edge
+  const WIDE_BOTTOM_MARGIN = 150;                           // from the bottom edge
+  // tall: the table stands in the free part of the content area beside the presenter (kit.findLargestFreeArea); laid
+  // out for the whole frame, the kit shrank it above her to half the free width with keys 14 px high
+  const TALL_FONT_SHARE = 0.62;                             // a key's words take this share of its box's height
+  const TALL_MAX_FONT_SIZE = 52;
+  // tall: the chain's places stand closer, so four of them fit the free part's 882 px at a phone's size
+  const TALL_ENTRY_GAP = 30;
+  const TALL_ENTRY_PADDING = 24;                            // around a key's letters in its box
+  const TALL_BUCKET_WIDTH_SHARE = 1.8;                      // a bucket's box, in font sizes: it holds one digit
+  const WIDE_MAX_ROW_HEIGHT = 150;                          // two buckets do not each take half the frame
+  const TALL_MAX_ROW_HEIGHT = 170;
+  const MIN_FONT_SIZE = 24;
+  const TALL_MIN_FONT_SIZE = 50;                            // tall: a 40 px key, shrunk a little by the fit, fell under 44
+  const MAX_WIDEN = 1.4;                                    // a short table spreads out at most this much
+  const HASH_WIDTH = 340;
+  const MISSING_MARK_MIN_S = 0.6;                           // a "not found" mark is read for at least this long
+  const WIDE_HASH_HEIGHT = 170;
+  const TALL_HASH_HEIGHT = 150;
+  const TALL_HASH_TO_BUCKETS = 50;                          // between the hash box and the first bucket
+  const ARROW_LANE = 60;                                    // tall frame: the lane left of the buckets the arrow runs in
+  const HASH_TO_BUCKETS = 200;                              // room for the arrow from the hash to its bucket
+  const ENTRY_GAP = 64;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  // a teacher's `look.arrow_width`: the arrow from the function to a bucket, and the links of a chain
+  const ARROW_WIDTHS_PX = {thin: 3, normal: 5, thick: 8};
+  const LINK_WIDTHS_PX = {thin: 2, normal: 3, thick: 5};
+
+  // Every bucket's chain length over the whole scene, so the table is laid out once for its longest chain: a lookup
+  // of a missing key needs one place more for its mark.
+  function findLongestChain(data, events) {
+    const lengths = Array.from({length: Math.max(data.buckets, (data.resize || {}).buckets || 0)}, () => 0);
+    const bucketByKey = new Map();
+    for (const [key, bucket] of data.entries || []) {
+      lengths[bucket] += 1;
+      bucketByKey.set(String(key), bucket);
+    }
+    let longest = Math.max(...lengths);
+    for (const event of events) {
+      const targets = event.targets || [];
+      if (event.action === "put") {
+        lengths[targets[1]] += 1;
+        bucketByKey.set(String(targets[0]), targets[1]);
+      } else if (event.action === "remove" && bucketByKey.has(String(targets[0]))) {
+        lengths[bucketByKey.get(String(targets[0]))] -= 1;
+        bucketByKey.delete(String(targets[0]));
+      } else if (event.action === "get" && !bucketByKey.has(String(targets[0])) && targets.length > 1) {
+        longest = Math.max(longest, lengths[targets[1]] + 1);
+      } else if (event.action === "resize" && data.resize) {
+        lengths.fill(0);
+        bucketByKey.clear();
+        for (const [key, bucket] of data.resize.entries) {
+          lengths[bucket] += 1;
+          bucketByKey.set(String(key), bucket);
+        }
+      }
+      longest = Math.max(longest, ...lengths);
+    }
+
+    return longest;
+  }
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const firstCount = data.buckets;
+    if (!Number.isInteger(firstCount) || firstCount < 2 || firstCount > 8) {
+      throw new Error(`a hash table here has 2 to 8 buckets, not ${firstCount}`);
+    }
+    const resize = data.resize || null;
+    const hasResizeEvent = timeline.events.some((event) => event.action === "resize");
+    if (hasResizeEvent && !resize) {
+      throw new Error("a resize event needs `resize` in the data: the new bucket count and every key's new bucket");
+    }
+    if (resize && !(Number.isInteger(resize.buckets) && resize.buckets > firstCount && resize.buckets <= 8)) {
+      throw new Error(`a resize goes from ${firstCount} buckets to more, at most 8, not ${resize.buckets}`);
+    }
+    const mostBuckets = resize ? resize.buckets : firstCount;
+    const stage = document.getElementById("stage");
+    const linkLayer = document.getElementById("links");
+    const pickLayer = document.getElementById("picks");
+    const css = getComputedStyle(document.documentElement);
+    // the teacher's settings: the colours (`look`), the widths of the lines and the size of the words
+    const look = data.look || {};
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    const accent = kit.resolveColour(look.lit_colour, css.getPropertyValue("--accent").trim());
+    const success = kit.resolveColour(look.found_colour, css.getPropertyValue("--stroke-success").trim());
+    const crossOut = kit.resolveColour(look.missing_colour, css.getPropertyValue("--cross-out").trim());
+    const arrowWidth = ARROW_WIDTHS_PX[look.arrow_width || "normal"];
+    const linkWidth = LINK_WIDTHS_PX[look.arrow_width || "normal"];
+    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+    const nodeFill = css.getPropertyValue("--node-fill").trim();
+    const mutedColour = css.getPropertyValue("--text-muted").trim();
+    const edgeColour = css.getPropertyValue("--edge").trim();
+
+    // 1. The layout, planned for the whole scene: rows for the most buckets it ever has, places for its longest
+    //    chain, and the whole of it spread across the frame's width.
+    const frame = kit.frame();
+    const isTall = frame.width / frame.height < TALL_RATIO;
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    if (isTall) {
+      stage.classList.add("is-tall");
+    }
+    const leftEdge = isTall ? free.left : WIDE_SIDE_MARGIN;
+    const rightEdge = isTall ? free.right : frame.width - WIDE_SIDE_MARGIN;
+    const hashHeight = isTall ? TALL_HASH_HEIGHT : WIDE_HASH_HEIGHT;
+    const hashTop = free.top;                               // used in a tall frame, where the hash stands on top
+    // the part of the frame the buckets use, top to bottom
+    const contentTop = isTall ? hashTop + hashHeight + TALL_HASH_TO_BUCKETS : WIDE_CONTENT_TOP;
+    const contentBottom = isTall ? free.bottom : frame.height - WIDE_BOTTOM_MARGIN;
+    const maxRowHeight = isTall ? TALL_MAX_ROW_HEIGHT : WIDE_MAX_ROW_HEIGHT;
+    const middleY = (contentTop + contentBottom) / 2;
+    const hashCentreY = isTall ? hashTop + hashHeight / 2 : middleY;      // where the hash function's box is centred
+    const findRowHeight = (count) => Math.min(maxRowHeight, (contentBottom - contentTop) / count);
+    const boxHeight = findRowHeight(mostBuckets) * 0.78;
+    const baseFontSize = (isTall ? Math.round(Math.min(TALL_MAX_FONT_SIZE, boxHeight * TALL_FONT_SHARE))
+                                 : Math.round(Math.min(44, boxHeight * 0.45))) * textScale;
+    const allKeys = [...(data.entries || []).map(([key]) => String(key)),
+                     ...timeline.events.filter((event) => event.action === "put" || event.action === "get")
+                       .map((event) => String(event.targets[0]))];
+    const longestKey = Math.max(...allKeys.map((key) => key.length), 3);
+    const slots = Math.max(findLongestChain(data, timeline.events), 2);
+    const naturalEntryWidth = isTall ? Math.max(120, longestKey * baseFontSize * 0.62 + TALL_ENTRY_PADDING)
+                                     : Math.max(120, longestKey * baseFontSize * 0.62 + 40);
+    const naturalBucketWidth = isTall ? baseFontSize * TALL_BUCKET_WIDTH_SHARE : Math.max(110, baseFontSize * 2.6);
+    const naturalEntryGap = isTall ? TALL_ENTRY_GAP : ENTRY_GAP;
+    // a missing key's mark ("✗ zoe: not found") stands in a chain's next place and may be wider than a key's box
+    const markTexts = timeline.events.filter((event) => event.action === "get" && (event.targets || []).length > 1)
+      .map((event) => `✗ ${event.targets[0]}${data.missing_label ? `: ${data.missing_label}` : ""}`);
+    const longestMark = Math.max(0, ...markTexts.map((text) => text.length));
+    const markOverhang = Math.max(0, longestMark * baseFontSize * 0.9 * 0.58 - naturalEntryWidth);
+    // what stands left of the buckets: in a wide frame the hash box and the room for its arrow, in a tall one only the
+    // lane the arrow runs in (the hash box is above)
+    const naturalLead = isTall ? ARROW_LANE : HASH_WIDTH + HASH_TO_BUCKETS;
+    const naturalWidth = naturalLead + naturalBucketWidth + slots * (naturalEntryGap + naturalEntryWidth) + markOverhang;
+    const widen = Math.min(MAX_WIDEN, (rightEdge - leftEdge) / naturalWidth);
+    const fontSize = Math.max((isTall ? TALL_MIN_FONT_SIZE : MIN_FONT_SIZE) * textScale, Math.round(baseFontSize * Math.min(widen, 1)));
+    const hashWidth = HASH_WIDTH * Math.min(widen, 1.15);
+    // tall: a key's box holds its letters at the tall font's floor, which can be larger than the narrowed font
+    const entryWidth = isTall ? Math.max(naturalEntryWidth * widen, longestKey * fontSize * 0.62 + TALL_ENTRY_PADDING)
+                              : naturalEntryWidth * widen;
+    const bucketWidth = isTall ? Math.max(naturalBucketWidth * Math.min(widen, 1.15), fontSize * TALL_BUCKET_WIDTH_SHARE)
+                               : naturalBucketWidth * Math.min(widen, 1.15);
+    const entryGap = naturalEntryGap * widen;
+    const hashGap = HASH_TO_BUCKETS * widen;
+    const leadWidth = isTall ? ARROW_LANE : hashWidth + hashGap;
+    const usedWidth = leadWidth + bucketWidth + slots * (entryGap + entryWidth) + markOverhang * widen;
+    const hashX = leftEdge + (rightEdge - leftEdge - usedWidth) / 2;
+    const bucketX = hashX + leadWidth;
+    const rowY = (bucket, count) => middleY - (findRowHeight(count) * count) / 2 + bucket * findRowHeight(count)
+                                    + (findRowHeight(count) - boxHeight) / 2;
+    const entryX = (slot) => bucketX + bucketWidth + entryGap + slot * (entryWidth + entryGap);
+
+    linkLayer.innerHTML = `<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6"
+      markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${edgeColour}"/></marker></defs>`;
+    pickLayer.innerHTML = `<defs><marker id="pick-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5"
+      markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${accent}"/></marker></defs>`;
+
+    // 2. The hash function's box and the bucket column: every bucket the scene ever has, the later ones hidden.
+    const hashBox = document.createElement("div");
+    hashBox.className = "hash-box";
+    hashBox.style.cssText += `width:${hashWidth}px;height:${hashHeight}px;`;
+    hashBox.innerHTML = `<div class="hash-name"></div><div class="hash-rule"></div>`;
+    hashBox.firstChild.textContent = data.hash_name ?? "hash(key)";     // an empty name writes nothing
+    hashBox.style.borderColor = accent;
+    hashBox.firstChild.style.color = accent;
+    if (look.show_rule === false) {
+      hashBox.lastChild.style.display = "none";
+    }
+    const ruleText = data.hash_rule || `→ bucket 0..${firstCount - 1}`;
+    const resizedRuleText = resize ? (resize.hash_rule || `→ bucket 0..${resize.buckets - 1}`) : ruleText;
+    hashBox.lastChild.textContent = ruleText;
+    gsap.set(hashBox, {x: hashX, y: hashCentreY - hashHeight / 2, opacity: 0});
+    stage.appendChild(hashBox);
+    if (isTall) {
+      // as wide as its longer rule at the tall size: "len(key) % 8" at 44 px ran out of a 340 px box
+      hashBox.lastChild.textContent = resizedRuleText.length > ruleText.length ? resizedRuleText : ruleText;
+      hashBox.style.width = `${Math.max(hashWidth, hashBox.lastChild.scrollWidth + 40)}px`;
+      hashBox.lastChild.textContent = ruleText;
+    }
+    if (hashBox.firstChild.textContent) {
+      kit.registerText("hash", hashBox.firstChild);
+    }
+    if (look.show_rule !== false) {
+      kit.registerText("hash-rule", hashBox.lastChild);
+    }
+    const bucketBoxes = [];
+    for (let bucket = 0; bucket < mostBuckets; bucket += 1) {
+      const box = document.createElement("div");
+      box.className = "bucket";
+      box.style.width = `${bucketWidth}px`;
+      box.style.height = `${boxHeight}px`;
+      box.style.fontSize = `${fontSize}px`;
+      box.textContent = look.show_bucket_numbers === false ? "" : String(bucket);      // an empty box
+      gsap.set(box, {x: bucketX, y: rowY(bucket, Math.max(firstCount, bucket + 1)), opacity: 0});
+      stage.appendChild(box);
+      if (box.textContent) {
+        kit.registerText(`bucket:${bucket}`, box);
+      }
+      bucketBoxes.push(box);
+    }
+
+    let bucketCount = firstCount;                           // the buckets the table has at this point of the scene
+    let chains = Array.from({length: firstCount}, () => []);
+    const entryOf = new Map();
+    const makeEntry = (key) => {
+      const entry = document.createElement("div");
+      entry.className = "entry";
+      entry.style.width = `${entryWidth}px`;
+      entry.style.height = `${boxHeight}px`;
+      entry.style.fontSize = `${fontSize}px`;
+      entry.textContent = key;
+      stage.appendChild(entry);
+      kit.registerText(`entry:${key}`, entry);
+      return entry;
+    };
+    const bucketOf = (bucket) => {
+      if (!Number.isInteger(bucket) || bucket < 0 || bucket >= bucketCount) {
+        throw new Error(`event names bucket ${bucket}; the table has buckets 0 to ${bucketCount - 1}`);
+      }
+      return bucket;
+    };
+    const keyOf = (key) => {
+      const entry = entryOf.get(String(key));
+      if (!entry) {
+        throw new Error(`event names key ${key}, which is not in the table at that moment`);
+      }
+      return entry;
+    };
+    for (const [key, bucket] of data.entries || []) {
+      const entry = makeEntry(String(key));
+      gsap.set(entry, {x: entryX(chains[bucketOf(bucket)].length), y: rowY(bucket, firstCount), opacity: 0});
+      chains[bucket].push(entry);
+      entryOf.set(String(key), entry);
+      entry.dataset.bucket = String(bucket);
+    }
+    if (data.start_shown) {
+      gsap.set([hashBox, ...bucketBoxes.slice(0, firstCount), ...entryOf.values()], {opacity: 1});
+    }
+
+    // 3. Which buckets are lit at a moment: the last highlight before it names them. A put or a get that ends on a
+    //    bucket gives it back this look, so a later step never unlights a bucket a highlight lit.
+    const highlightMoments = timeline.events.filter((event) => event.action === "highlight")
+      .map((event) => ({time: kit.findEventStart(timeline, event), buckets: new Set(event.targets || [])}))
+      .sort((first, second) => first.time - second.time);
+    const isLitAt = (bucket, time) => {
+      const before = highlightMoments.filter((moment) => moment.time <= time + 1e-6);
+      return before.length > 0 && before[before.length - 1].buckets.has(bucket);
+    };
+    const restBucket = (bucket, time) => {
+      const isLit = isLitAt(bucket, time);
+      masterTimeline.to(bucketBoxes[bucket], {borderColor: isLit ? accent : nodeStroke, color: isLit ? accent : mutedColour,
+                                              backgroundColor: isLit ? `${accent}33` : nodeFill, duration: 0.3}, time);
+    };
+
+    // the hash function at work: the key card shrinks into the box, the box pulses, an arrow runs to the bucket it
+    // picks, which lights; the arrow fades at `arrowEnd`
+    const runHash = (keyText, bucket, start, arrowEnd) => {
+      const card = document.createElement("div");          // a passing card: not a table entry, not in the report
+      card.className = "key-card";
+      card.style.width = `${entryWidth}px`;
+      card.style.height = `${boxHeight}px`;
+      card.style.fontSize = `${fontSize}px`;
+      card.textContent = keyText;
+      stage.appendChild(card);
+      // the card comes from the side the table is not on: left of the box in a wide frame, right of it in a tall one
+      const cardX = isTall ? hashX + hashWidth + 40 : Math.max(20, hashX - entryWidth - 40);
+      gsap.set(card, {x: cardX, y: hashCentreY - boxHeight / 2, opacity: 0});
+      masterTimeline.to(card, {opacity: 1, duration: 0.3}, start);
+      masterTimeline.to(card, {x: hashX + hashWidth / 2 - entryWidth / 2, scale: 0.6, opacity: 0, duration: 0.5,
+                               ease: "power2.in"}, start + 0.5);
+      masterTimeline.to(hashBox, {scale: 1.08, duration: 0.18, yoyo: true, repeat: 1}, start + 0.9);
+      const makeLine = (x1, y1, x2, y2, hasHead) => {
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        line.setAttribute("stroke", accent);
+        line.setAttribute("stroke-width", String(arrowWidth));
+        if (hasHead) {
+          line.setAttribute("marker-end", "url(#pick-head)");
+        }
+        line.setAttribute("opacity", "0");
+        pickLayer.appendChild(line);
+        return line;
+      };
+      const toX = bucketX - 8;
+      const toY = rowY(bucket, bucketCount) + boxHeight / 2;
+      const arrowList = [];
+      if (isTall) {
+        // down the lane left of the buckets from the box's bottom edge, then into the bucket's side
+        const laneX = bucketX - ARROW_LANE / 2;
+        const fromY = hashCentreY + hashHeight / 2 + 6;
+        const down = makeLine(laneX, fromY, laneX, fromY, false);
+        const across = makeLine(laneX, toY, laneX, toY, true);
+        masterTimeline.to(down, {attr: {opacity: 1}, duration: 0.1}, start + 0.9);
+        masterTimeline.to(down, {attr: {y2: toY}, duration: 0.25, ease: "power1.in"}, start + 0.9);
+        masterTimeline.to(across, {attr: {opacity: 1}, duration: 0.05}, start + 1.15);
+        masterTimeline.to(across, {attr: {x2: toX}, duration: 0.15, ease: "power1.out"}, start + 1.15);
+        arrowList.push(down, across);
+      } else {
+        const fromX = hashX + hashWidth + 6;
+        const arrow = makeLine(fromX, hashCentreY, fromX, hashCentreY, true);
+        masterTimeline.to(arrow, {attr: {opacity: 1}, duration: 0.1}, start + 0.9);
+        masterTimeline.to(arrow, {attr: {x2: toX, y2: toY}, duration: 0.35, ease: "power1.out"}, start + 0.9);
+        arrowList.push(arrow);
+      }
+      masterTimeline.to(bucketBoxes[bucket], {borderColor: accent, color: accent, duration: 0.25}, start + 1.1);
+      arrowList.forEach((arrow) => masterTimeline.to(arrow, {attr: {opacity: 0}, duration: 0.3}, arrowEnd));
+    };
+    const missingMarks = [];                                 // each missing key's mark and when it shows
+
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets || [];
+      if (event.action === "show") {
+        masterTimeline.to(hashBox, {opacity: 1, duration: 0.4}, start);
+        bucketBoxes.slice(0, bucketCount).forEach((box, bucket) => masterTimeline.to(box, {opacity: 1, duration: 0.3},
+                                                                                    start + 0.3 + bucket * 0.08));
+        let order = 0;
+        chains.forEach((chain) => chain.forEach((entry) => {
+          masterTimeline.to(entry, {opacity: 1, duration: 0.3}, start + 0.9 + order * 0.12);
+          order += 1;
+        }));
+      } else if (event.action === "put") {
+        const [key, bucketNumber] = targets;
+        const bucket = bucketOf(bucketNumber);
+        if (entryOf.has(String(key))) {
+          throw new Error(`put ${key}, but the key is already in the table`);
+        }
+        runHash(String(key), bucket, start, start + 2.0);
+        const entry = makeEntry(String(key));
+        const slot = chains[bucket].length;
+        gsap.set(entry, {x: hashX + hashWidth + 10, y: hashCentreY - boxHeight / 2, opacity: 0});   // out of the box's side
+        masterTimeline.to(entry, {opacity: 1, duration: 0.1}, start + 1.2);
+        masterTimeline.to(entry, {x: entryX(slot), y: rowY(bucket, bucketCount), duration: 0.8, ease: "power2.inOut"},
+                          start + 1.2);
+        restBucket(bucket, start + 2.2);
+        chains[bucket].push(entry);
+        entryOf.set(String(key), entry);
+        entry.dataset.bucket = String(bucket);
+      } else if (event.action === "get") {
+        const key = String(targets[0]);
+        const isMissing = !entryOf.has(key);
+        if (isMissing && targets.length < 2) {
+          throw new Error(`get ${key}, which is not in the table: a lookup of a missing key names the bucket it ` +
+                          "hashes to, [key, bucket]");
+        }
+        const bucket = isMissing ? bucketOf(targets[1]) : Number(keyOf(key).dataset.bucket);
+        if (!isMissing && targets.length > 1 && targets[1] !== bucket) {
+          throw new Error(`get ${key} names bucket ${targets[1]}, but the key is in bucket ${bucket}`);
+        }
+        const chain = chains[bucket];
+        const position = isMissing ? chain.length : chain.indexOf(keyOf(key));
+        const endTime = start + 1.4 + position * 0.45;     // the key found, or the chain's end reached
+        runHash(key, bucket, start, endTime + 0.4);
+        chain.slice(0, isMissing ? chain.length : position + 1).forEach((link, index) => {
+          const isFound = !isMissing && index === position;
+          masterTimeline.to(link, {borderColor: isFound ? success : accent, duration: 0.25}, start + 1.4 + index * 0.45);
+          if (!isFound) {
+            masterTimeline.to(link, {borderColor: nodeStroke, duration: 0.25}, start + 1.4 + index * 0.45 + 0.4);
+          }
+        });
+        if (isMissing) {
+          const mark = document.createElement("div");
+          mark.className = "missing";
+          mark.style.height = `${boxHeight}px`;
+          mark.style.fontSize = `${Math.round(fontSize * 0.9)}px`;
+          mark.style.color = crossOut;
+          mark.textContent = data.missing_label ? `✗ ${key}: ${data.missing_label}` : `✗ ${key}`;
+          gsap.set(mark, {x: entryX(chain.length), y: rowY(bucket, bucketCount), opacity: 0});
+          stage.appendChild(mark);
+          kit.registerText(`missing:${key}`, mark);
+          masterTimeline.to(mark, {opacity: 1, duration: 0.3}, endTime);
+          missingMarks.push({mark, lookupStart: start, shownAt: endTime});
+        } else {
+          masterTimeline.to(keyOf(key), {backgroundColor: `${success}33`, duration: 0.3}, endTime);
+        }
+        restBucket(bucket, endTime + 0.4);
+      } else if (event.action === "remove") {
+        const entry = keyOf(targets[0]);
+        const bucket = Number(entry.dataset.bucket);
+        const chain = chains[bucket];
+        const position = chain.indexOf(entry);
+        masterTimeline.to(entry, {borderColor: crossOut, duration: 0.25}, start);
+        masterTimeline.to(entry, {y: `+=${findRowHeight(bucketCount) * 0.6}`, opacity: 0, duration: 0.5,
+                                  ease: "power2.in"}, start + 0.4);
+        chain.splice(position, 1);
+        chain.slice(position).forEach((rest, offset) => {
+          masterTimeline.to(rest, {x: entryX(position + offset), duration: 0.5, ease: "power2.inOut"}, start + 0.9);
+        });
+        entryOf.delete(String(targets[0]));
+      } else if (event.action === "highlight") {
+        const litBuckets = targets.map(bucketOf);
+        bucketBoxes.slice(0, bucketCount).forEach((box, bucket) => {
+          const isLit = litBuckets.includes(bucket);
+          masterTimeline.to(box, {borderColor: isLit ? accent : nodeStroke, color: isLit ? accent : mutedColour,
+                                  backgroundColor: isLit ? `${accent}33` : nodeFill, duration: 0.3}, start);
+        });
+      } else if (event.action === "resize") {
+        if (bucketCount !== firstCount) {
+          throw new Error("a hash table here is resized once");
+        }
+        const newCount = resize.buckets;
+        const newKeys = resize.entries.map(([key]) => String(key));
+        const oldKeys = [...entryOf.keys()];
+        if (newKeys.length !== oldKeys.length || !oldKeys.every((key) => newKeys.includes(key))) {
+          throw new Error(`resize.entries names ${newKeys.join(", ") || "no key"}, but the table holds ` +
+                          `${oldKeys.join(", ") || "no key"} at the resize`);
+        }
+        // the rows spread to make room, every chain moving with its bucket; the new buckets come in
+        bucketBoxes.slice(0, bucketCount).forEach((box, bucket) => {
+          masterTimeline.to(box, {y: rowY(bucket, newCount), duration: 0.6, ease: "power2.inOut"}, start);
+        });
+        chains.forEach((chain, bucket) => chain.forEach((entry) => {
+          masterTimeline.to(entry, {y: rowY(bucket, newCount), duration: 0.6, ease: "power2.inOut"}, start);
+        }));
+        bucketBoxes.slice(bucketCount, newCount).forEach((box, offset) => {
+          gsap.set(box, {y: rowY(bucketCount + offset, newCount)});
+          masterTimeline.to(box, {opacity: 1, duration: 0.3}, start + 0.4 + offset * 0.06);
+        });
+        // then every key goes to its bucket in the bigger table, one after another
+        chains = Array.from({length: newCount}, () => []);
+        bucketCount = newCount;
+        resize.entries.forEach(([key, bucketNumber], order) => {
+          const bucket = bucketOf(bucketNumber);
+          const entry = entryOf.get(String(key));
+          masterTimeline.to(entry, {x: entryX(chains[bucket].length), y: rowY(bucket, newCount), duration: 0.7,
+                                    ease: "power2.inOut"}, start + 1.0 + order * 0.15);
+          chains[bucket].push(entry);
+          entry.dataset.bucket = String(bucket);
+        });
+        const ruleSwitch = start + 0.3;
+        kit.onSeek((time) => { hashBox.lastChild.textContent = time >= ruleSwitch ? resizedRuleText : ruleText; });
+      } else {
+        throw new Error(`the hash table has no action ${event.action}`);
+      }
+    }
+
+    // a missing key's mark stays until the step after its lookup starts, and at least MISSING_MARK_MIN_S after it shows:
+    // counted from the lookup's end, a lookup that ran past its beat kept the mark through the next beat, where the
+    // same key was put into the very place the mark stood ("✗ eagle: not found" over "eagle")
+    const eventStarts = timeline.events.map((event) => kit.findEventStart(timeline, event));
+    for (const {mark, lookupStart, shownAt} of missingMarks) {
+      const nextStart = eventStarts.filter((eventStart) => eventStart > lookupStart)
+        .sort((first, second) => first - second)[0];
+      if (nextStart !== undefined) {
+        masterTimeline.to(mark, {opacity: 0, duration: 0.3}, Math.max(nextStart, shownAt + MISSING_MARK_MIN_S));
+      }
+    }
+
+    // 4. The chain links, drawn on every frame: each shown bucket to the keys resting in its row, in their current
+    //    places, read from where the boxes are, since a resize moves the rows.
+    const everyEntry = [...stage.querySelectorAll(".entry")];
+    kit.onSeek(() => {
+      linkLayer.querySelectorAll("line").forEach((line) => line.remove());
+      const addLink = (x1, y1, x2, y2) => {
+        const line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        line.setAttribute("stroke", edgeColour);
+        line.setAttribute("stroke-width", String(linkWidth));
+        line.setAttribute("marker-end", "url(#head)");
+        linkLayer.appendChild(line);
+      };
+      for (const box of look.show_chain_links === false ? [] : bucketBoxes) {
+        if (Number(gsap.getProperty(box, "opacity")) <= 0.5) {
+          continue;
+        }
+        const boxY = Number(gsap.getProperty(box, "y"));
+        const resting = everyEntry
+          .filter((entry) => Number(gsap.getProperty(entry, "opacity")) > 0.5
+                  && Math.abs(Number(gsap.getProperty(entry, "y")) - boxY) < 2
+                  && Number(gsap.getProperty(entry, "x")) > bucketX)
+          .sort((first, second) => Number(gsap.getProperty(first, "x")) - Number(gsap.getProperty(second, "x")));
+        const centreY = boxY + boxHeight / 2;
+        let fromX = bucketX + bucketWidth;
+        for (const entry of resting) {
+          const entryLeft = Number(gsap.getProperty(entry, "x"));
+          addLink(fromX + 4, centreY, entryLeft - 4, centreY);
+          fromX = entryLeft + entryWidth;
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

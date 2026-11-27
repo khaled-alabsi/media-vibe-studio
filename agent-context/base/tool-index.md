@@ -1,0 +1,214 @@
+# Tools by use case
+
+Every tool a scene can be drawn with, grouped by what a video is about. Find your scene's topic, read that use case's
+tools, and choose the one whose line fits the scene best.
+
+- A tool stands in full under one use case, its home: its line, its actions and its link. Under another use case it
+  stands with its role there only.
+- A web template's actions are written after its line: they are all its events may use. A built-in template's extra
+  actions are in its entry, and the common actions of every template are in the catalogue's opening part.
+- `entry` links to the tool's full entry: the shape of its data, its ids, what each action does with its targets, and an
+  example scene.
+
+## Maths graphs and geometry
+
+When a video needs it: The lesson is maths and shows something drawn: the graph of a function, its slope or the area under it, numbers placed on a line, a shape with its angles, a plane bent by a matrix. A written formula or a worked sum is the next use case, and a matrix of numbers is written there on the chalkboard.
+
+- `function_plot`: One to four curves written as formulas in x, drawn on axes, then worked: a point running along a curve, the tangent and its slope, the area under it, roots, tops and bottoms, a zoom. Choose it over `plot` whenever the curve is a formula. Actions: draw, formula, trace, tangent, slide, area, roots, maxima, minima, zoom, reset_view, show_grid, hide_grid, clear. [entry](../contracts/web-template-catalogue.md#function_plot)
+- `geometry`: A construction on a plane built like a ruler and compass drawing: named points, segments, circles, angles that read their degrees, triangles, a perpendicular, bisectors, lengths written beside parts, and a point that slides while its angles and lengths change. For triangles, the angle sum, Pythagoras, the circle, midpoints and bisectors; choose it over `custom` for any figure with measures. Actions: place, draw, label, measure, highlight, unhighlight, move, orbit, shade, equation, caption, clear, show_grid, hide_grid. [entry](../contracts/web-template-catalogue.md#geometry)
+- `number_line`: A line of numbers (whole, decimal, fraction, negative) with marked points, jumps that add and take away, a shaded interval for an inequality, a unit split into equal parts, two numbers compared, a zoom between two numbers. Better than `chalkboard` when the viewer must see where numbers sit. Actions: show, mark, jump, shade, split, take, compare, zoom, clear, caption. [entry](../contracts/web-template-catalogue.md#number_line)
+- `transform_plane`: A grid of the plane or of space that a matrix bends: the two basis arrows land on the matrix's columns, a shape and a fan of arrows stretch, shear, turn, flip or squash, the eigenvector arrows keep their line, the determinant shows as the area, and steps combine or undo. For linear algebra: what a matrix does, eigenvectors, determinant, composition, inverse; choose it over `chalkboard` when the viewer must see the plane move. Actions: show, hide, stretch, squeeze, shear, rotate, flip, project, matrix, undo, determinant, eigen, eigenvalues, equation, camera. [entry](../contracts/web-template-catalogue.md#transform_plane)
+- `plot`: An older, plainer graph: one curve from an expression, points and tangents on it, a dot running along it. `function_plot` does all of it and more, so choose that first. [entry](../contracts/template-catalogue.md#plot)
+- `chalkboard`: The working around a drawing: the curve's formula, the slope as a fraction, a label with an arrow, written by hand. It draws no graph.
+- `scatter`: Measured points on two axes with a fitted line or a bell curve: for data, not for a formula.
+- `custom`: Code for a figure or a movement no tool above draws; slow and often refused, so only when none of them fits.
+
+## Maths equations and numbers
+
+When a video needs it: The lesson works a formula, an equation or a calculation step by step, or teaches how numbers are written: algebra, fractions, matrices and vectors, sums and limits, binary. Choose by how much is written: one formula changing in place, or a lesson's whole working over several scenes.
+
+- `chalkboard`: A teacher writing on a school board stroke by stroke: equations, fractions, powers, roots, sums, integrals and small matrices, with slow arrows from the numbers a step uses to the entry it makes and a mark on the part to look at; the board carries over from scene to scene. Choose it for any working of more than one step, and for a language lesson of several scenes. Actions: write, arrow, erase, point, mark, go. [entry](../contracts/web-template-catalogue.md#chalkboard)
+- `equation`: One formula in up to five steps on one line; a step turns into the next and keeps the shared symbols, one step boxed. For a short derivation; choose `chalkboard` when steps pile up or need arrows or a matrix. [entry](../contracts/template-catalogue.md#equation)
+- `bits`: A binary number as a row of 0 and 1 cells with their place values and the number they make; bits are flipped, set or shifted. Actions: show, flip, set, shift, highlight. [entry](../contracts/web-template-catalogue.md#bits)
+- `number_line`: Arithmetic made visible: jumps for adding and taking away, a unit cut into fractions, which number is bigger, an inequality's interval.
+- `text_card`: A definition, a rule or a theorem said once in words before it is worked.
+- `kinetic_text`: A famous formula or one key sentence said big, word by word.
+
+## Statistics and probability
+
+When a video needs it: The lesson is about data and chance: how two quantities go together, how values spread, how likely something is, what a share of a group means. Plain figures (a ranking, a budget, a total) are in Numbers, shares and rankings.
+
+- `scatter`: Dots on two axes with a trend line (how one quantity goes with another), grouped and named dots, or a bell curve (how values spread); a note rings one dot. The first choice for correlation, regression, outliers and a distribution. Actions: show, trend, curve, highlight, note. [entry](../contracts/web-template-catalogue.md#scatter)
+- `unit_chart`: A count as a grid of dots or squares with some coloured: '1 in 3 people', a risk, a proportion. Better than `pie` when the viewer must count units, not read an angle. Actions: show, fill, highlight, caption, put, grow, take_out. [entry](../contracts/web-template-catalogue.md#unit_chart)
+- `heat_map`: A grid of two categories coloured by value (counts by weekday and hour, errors by service and day); a row, a column or a cell framed. For a table of frequencies or a correlation grid. Actions: show, sweep, highlight. [entry](../contracts/web-template-catalogue.md#heat_map)
+- `venn`: Two or three overlapping sets and what is in each part, an overlap lit: 'and' and 'or' in probability, what two groups share.
+- `pie`: A whole split into slices with a figure in the centre: a probability or a share of one group.
+- `bars`: A bar chart of two to six values: which is bigger, by how much.
+- `table`: Facts in rows and columns: a small table of counts or results, a row flagged.
+- `function_plot`: A distribution or any curve drawn from its formula, the area under it shaded.
+
+## Machine learning and clustering
+
+When a video needs it: The lesson shows how a model learns from data: points grouped into clusters, a line fitted to points, a decision tree, a loss that falls, a score on test data. No tool draws a network of neurons and weights: show its layers with `layer_stack` and its steps with `flowchart`.
+
+- `scatter`: Clusters as named, coloured groups of dots, a fitted line for regression, a note on one point: the first choice for k-means, nearest neighbours and any model drawn on two features.
+- `tree`: A decision tree: a question at each node, a branch for each answer, a walk that follows one sample down to its label.
+- `function_plot`: A loss, a cost or an activation function drawn from its formula; the tangent and a point sliding along the curve show gradient descent.
+- `heat_map`: A confusion matrix or a correlation grid: rows and columns coloured by count or strength.
+- `transform_plane`: What a matrix does to space, the linear algebra under a model: a weight matrix stretching and turning the plane, the eigenvectors that keep their line (the idea behind PCA), the determinant as the area that squashes to nothing.
+- `layer_stack`: A model as layers stacked on one another with data passing down through them; no neurons or weights are drawn.
+- `flowchart`: The training pipeline or loop: collect, clean, train, test, with a yes or no decision such as 'good enough?' that goes back.
+- `gauge`: An accuracy or an error as a dial or filling bars, with zones for poor, fair and good.
+- `unit_chart`: Class imbalance: one fraud in a hundred as dots, the rare class coloured.
+- `venn`: Precision and recall: what the model found against what was true, their overlap lit.
+
+## Numbers, shares and rankings
+
+When a video needs it: The video is about figures: how a whole splits, which is biggest, how a total changes over the years, where an amount goes, how many drop out at each step, a level against a limit.
+
+- `pie`: How a whole splits into shares, as a pie or a donut with a figure in the centre. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#pie)
+- `bars`: A bar chart of two to six values that makes one point: which is bigger and by how much. Better than `pie` when the values are not parts of one whole. [entry](../contracts/template-catalogue.md#bars)
+- `racing_bars`: A ranking that changes over periods: one bar per item, bars grow, shrink and overtake one another while the years run by. For 'who was first when'. Actions: show, play, highlight. [entry](../contracts/web-template-catalogue.md#racing_bars)
+- `funnel`: A funnel where people drop out from stage to stage (visitors, sign-ups, buyers), each band as wide as its number; or a pyramid of levels. For conversion and attrition. Actions: show, highlight, pour. [entry](../contracts/web-template-catalogue.md#funnel)
+- `sankey`: Amounts that split and join: where a budget goes, where energy is lost, where users come from; each band as thick as its amount. Actions: show, flow, highlight, trace. [entry](../contracts/web-template-catalogue.md#sankey)
+- `gauge`: One level on a dial with coloured zones, or progress bars that fill: a load, a speed, a score against a limit. Actions: show, set, highlight. [entry](../contracts/web-template-catalogue.md#gauge)
+- `number`: One number in large type with what it counts, for a figure the narration makes a point of. [entry](../contracts/template-catalogue.md#number)
+- `table`: Facts in rows and columns, up to five rows and four columns: prices, plans or results side by side. [entry](../contracts/template-catalogue.md#table)
+- `heat_map`: Values on a grid of two categories: a month by city, a weekday by hour.
+- `unit_chart`: '1 in 3' as a grid of dots: a proportion made countable.
+
+## Processes and flows
+
+When a video needs it: The video explains how something happens step by step or how work moves: a business or technical process, a choice with yes and no, a cycle that repeats, the states something can be in, a queue or a pipeline.
+
+- `flowchart`: Steps, yes or no decisions and loops laid out top to bottom or left to right, with a token that travels along an arrow. The first choice for a process or an algorithm's steps. Actions: show, highlight, send. [entry](../contracts/web-template-catalogue.md#flowchart)
+- `cycle`: Stages that repeat in a ring (the water cycle, plan-do-check-act, a product's life), each joined to the next, a token going round. Actions: show, highlight, start, advance, spin. [entry](../contracts/web-template-catalogue.md#cycle)
+- `state_machine`: The states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next. Actions: show, enter, transition. [entry](../contracts/web-template-catalogue.md#state_machine)
+- `conveyor`: Items flowing through stations on a belt and piling up in front of the slowest one: a bottleneck, a queue, a pipeline. Actions: start, highlight. [entry](../contracts/web-template-catalogue.md#conveyor)
+- `diagram`: Boxes joined by arrows with tokens travelling, value badges and speech bubbles; its boxes are cast members that come back in other scenes. Choose it over `flowchart` when the same parts return in several scenes. [entry](../contracts/template-catalogue.md#diagram)
+- `sequence`: Two to five parties exchanging messages in time order, each message sent as a token, a lost one crossed out. For 'who asks whom'. [entry](../contracts/template-catalogue.md#sequence)
+- `funnel`: Stages where some drop out, each band as wide as its number.
+- `sankey`: How an amount splits and joins on its way.
+- `gantt`: A project's tasks over time, with what waits on what.
+
+## Software, networks and tools
+
+When a video needs it: The video is about software or how it is used: a command typed in a terminal, an app's screen, a git history, an API call, the layers or devices of a network, a program's memory, a piece of code.
+
+- `terminal`: A terminal session: a command typed letter by letter, then what it prints. Actions: type, highlight. [entry](../contracts/web-template-catalogue.md#terminal)
+- `app_screen`: An app as its user sees it: a browser window or a phone where a form is filled in, a button clicked, a chat or a notice shown. Actions: show, type, click, highlight. [entry](../contracts/web-template-catalogue.md#app_screen)
+- `git_history`: Commits on branches, a branch split off and merged, a fast-forward, a conflict and its resolution, where HEAD points. Actions: show, head, highlight, done, branch, fast_forward, conflict. [entry](../contracts/web-template-catalogue.md#git_history)
+- `request_response`: One API call: the request card travels from the client to the server and the response comes back. For a single exchange; use `sequence` for several. Actions: send, reply, highlight. [entry](../contracts/web-template-catalogue.md#request_response)
+- `layer_stack`: Layers stacked on one another (OSI or TCP/IP, a software stack) and a packet passing through: one header gained per layer going down, lost going up; two stacks show a sender and a receiver. Actions: show, highlight, down, up, send. [entry](../contracts/web-template-catalogue.md#layer_stack)
+- `isometric`: A system in 3D: laptops, phones, routers, servers, databases and clouds on tiles with links, a packet travelling, a device under attack. Actions: show, send, highlight, alert, recover. [entry](../contracts/web-template-catalogue.md#isometric)
+- `memory`: How a program uses memory: stack frames with variables, objects on the heap, pointers, a call returning, an object freed. Actions: show, push, pop, point, free, highlight. [entry](../contracts/web-template-catalogue.md#memory)
+- `code`: A short piece of code (up to 12 lines) shown line by line, the line being discussed lit and a piece of it boxed. [entry](../contracts/template-catalogue.md#code)
+- `sequence`: A protocol as messages between up to five parties in time order.
+- `state_machine`: The states of a connection or a session and the events between them.
+- `flowchart`: A program's or a deployment's steps with their decisions.
+- `bits`: A byte or a set of flags as a row of bits.
+
+## Data structures and algorithms
+
+When a video needs it: The video teaches how data is kept and how an algorithm works on it: arrays, stacks and queues, lists, hash tables, trees and graphs, sorting and searching.
+
+- `data_structure`: An array, a stack or a queue and the steps an algorithm takes on it: a sort's swaps, a binary search's pointers and the half it drops, push and pop, a counter of the steps. Up to 20 cells. Actions: show, highlight, done, cross_out, compare, swap, set, point, count, push, pop, enqueue, dequeue. [entry](../contracts/web-template-catalogue.md#data_structure)
+- `linked_list`: A linked list: walking it node by node, inserting or removing a node and re-linking its neighbours, a head or current pointer. Actions: show, highlight, done, point, insert, remove. [entry](../contracts/web-template-catalogue.md#linked_list)
+- `hash_table`: How keys go to buckets: the hash, an arrow to the bucket, a chain when keys collide, a lookup, a missing key, a resize. Actions: show, put, get, remove, highlight, resize. [entry](../contracts/web-template-catalogue.md#hash_table)
+- `graph_walk`: A graph walked breadth-first or depth-first: the node visited now, the visited ones, and the queue or stack of nodes waiting beside it. Actions: show, visit, explore, frontier, done. [entry](../contracts/web-template-catalogue.md#graph_walk)
+- `log`: Rows of cells with writers on one side, readers on the other and pointers under cells: a queue, a buffer, a log appended to and read. For a few rows; `data_structure` for an algorithm's steps. [entry](../contracts/template-catalogue.md#log)
+- `tree`: A binary or search tree, or a file tree, with a walk that visits the nodes.
+- `memory`: Where the variables and objects of a program live: the stack and the heap.
+- `bits`: A number as bits, flipped and shifted.
+- `code`: The algorithm's code line by line beside its picture.
+- `flowchart`: The algorithm's steps and decisions as a chart.
+
+## Science and nature
+
+When a video needs it: The video teaches a science idea: atoms, forces and motion, the cycles of nature, the earth, a measured value over time.
+
+- `atom`: An atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, an atom gaining or losing an electron to become an ion. Actions: show, highlight, add, remove, nucleus. [entry](../contracts/web-template-catalogue.md#atom)
+- `physics`: Real motion worked out by a physics engine: balls and boxes that fall, roll down ramps, collide and swing on strings. Better than `motion` when the motion must obey physics. Actions: release, push, highlight. [entry](../contracts/web-template-catalogue.md#physics)
+- `cycle`: A process that repeats: the water cycle, the carbon cycle, a life cycle.
+- `globe`: The earth from space turning to a place, arcs between places: climate, migration, time zones.
+- `function_plot`: A physics graph drawn from its formula: position against time, a decay, a wave; the tangent as speed.
+- `heat_map`: Measurements on a grid of two categories, such as temperature by month and city.
+- `gauge`: A reading on a dial with zones: a pH, a speed, a temperature.
+- `motion`: A story of things moving (a water drop's trip, a migration) on a scenery.
+- `tree`: A classification of living things or materials as a tree.
+
+## Time and plans
+
+When a video needs it: The video is about when things happen: a schedule, a deadline, a history, versions over time, a day, a rhythm that repeats.
+
+- `gantt`: Tasks as bars over days or weeks with arrows to the tasks that wait on them, the critical path lit, a today line, progress and delays. Actions: show, grow, highlight, today, progress, delay. [entry](../contracts/web-template-catalogue.md#gantt)
+- `clock`: Time passing: a clock whose hands run from one time to another, or a countdown or stopwatch ring (a timeout, a time to live, a deadline). Actions: show, run, mark, highlight. [entry](../contracts/web-template-catalogue.md#clock)
+- `timeline`: Two to six dated cards along a line: history, the steps of a week, versions. [entry](../contracts/template-catalogue.md#timeline)
+- `cycle`: A rhythm that repeats: a week, a sprint, a season.
+- `racing_bars`: A ranking that changes over the years.
+- `git_history`: How a project changed over time: commits, branches, releases.
+
+## Places and geography
+
+When a video needs it: The video is about where things are: countries, cities, routes, the earth, a real place or object seen as a photo.
+
+- `map`: Places on a flat world map: pins with names, routes between them, countries shaded, rivers. The first choice for 'where'. Actions: show, mark, route, shade, highlight. [entry](../contracts/web-template-catalogue.md#map)
+- `globe`: The earth from space: the globe turns to a place, arcs fly between cities. For distances and routes across the world; `map` for regions. Actions: turn, mark, arc. [entry](../contracts/web-template-catalogue.md#globe)
+- `picture`: A real photo of a thing or place no diagram draws, found by the photo search, with up to three points beside it. [entry](../contracts/template-catalogue.md#picture)
+- `motion`: Things and cut-out people moving on a photo of a real place.
+- `scene_3d`: People doing everyday things in a 3D street, park or beach.
+- `racing_bars`: Cities or countries ranked over the years.
+
+## People and stories
+
+When a video needs it: The video tells what people do or say: a small story, a conversation, a person's day, hosts explaining a topic to each other.
+
+- `motion`: Pictures, drawn pieces and cut-out people standing on a place, walking, travelling, saying or thinking in a bubble: a story told by things moving. The first choice for who goes where. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#motion)
+- `scene_3d`: Up to six 3D people doing everyday things (walking, running, jumping, waving, sitting) in a street, a park or a beach, with cars passing. Never for a feeling or a conversation. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#scene_3d)
+- `dialogue`: One or two flat figures talking in speech or thought bubbles, waving, pointing, nodding: a conversation example. Actions: enter, say, wave, point, nod. [entry](../contracts/web-template-catalogue.md#dialogue)
+- `hosts`: Two hosts, Ada and Milo, talking to each other and to the viewer in a studio, a hologram showing the point. Only when the request asks for hosts. Actions: show, hologram, hologram_move, hologram_off. [entry](../contracts/web-template-catalogue.md#hosts)
+- `text_card`: A quote with its author, or a myth stamped and corrected.
+- `picture`: A real photo of a person's place or thing.
+
+## Ideas, comparisons and hierarchies
+
+When a video needs it: The video explains a concept by how its parts relate: what belongs to what, what is the same or different, what sits on top of what, how two options compare.
+
+- `mind_map`: One idea in the centre with its parts around it and each part's own ideas beyond. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#mind_map)
+- `tree`: Anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree. Actions: show, highlight, walk. [entry](../contracts/web-template-catalogue.md#tree)
+- `venn`: Two or three overlapping sets and the things in each part; the overlap lit to say what they share. Actions: show, place, highlight. [entry](../contracts/web-template-catalogue.md#venn)
+- `matrix`: A 2 x 2 method grid (urgent and important, effort and value, risk and impact) with items placed by their two scores. Not a matrix of numbers: that is written on `chalkboard`. Actions: show, place, move, highlight. [entry](../contracts/web-template-catalogue.md#matrix)
+- `compare`: Two things side by side in two panels, up to three points each, a losing point crossed out. [entry](../contracts/template-catalogue.md#compare)
+- `table`: Several things against several attributes in rows and columns.
+- `layer_stack`: Layers on one another: a stack of concepts, the layers of the Earth.
+- `text_card`: A definition, a myth and its correction, or a quiz question revealed.
+- `cycle`: An idea that goes round: stages that repeat.
+
+## Words and language lessons
+
+When a video needs it: The video teaches words, a grammar rule, a definition or a quiz: vocabulary, a foreign language, a term and its meaning.
+
+- `text_card`: A card of words: a definition with its example, a quote, a myth stamped and corrected, or a quiz question with its answer revealed. Actions: show, author, meaning, example, stamp, fact, think, reveal. [entry](../contracts/web-template-catalogue.md#text_card)
+- `chalkboard`: Words, sentences and small word diagrams written by hand on a school board, the board carrying over from scene to scene: the first choice for a language lesson of several scenes.
+- `dialogue`: A short spoken exchange between two figures to practise.
+- `kinetic_text`: A key phrase said big, word by word.
+- `headline`: A few words said big, one phrase per beat.
+
+## Titles, section cards and plain text
+
+When a video needs it: A scene that is words: an opening title, a card between parts, an agenda, one big phrase, a few points. Choose one only when the words are what the viewer must see; a picture that moves teaches more.
+
+- `title`: The opening card: a title with a subtitle, optionally on a photo. The first scene of a video. [entry](../contracts/template-catalogue.md#title)
+- `chapter`: A card between the parts of a video: a small label ('Part 2'), the part's name in big type, an optional line under it. Actions: show. [entry](../contracts/web-template-catalogue.md#chapter)
+- `agenda`: The video's stops drawn as a route right after the intro, and only there; the program gives it its stops. Actions: show, light. [entry](../contracts/web-template-catalogue.md#agenda)
+- `headline`: A few words said big, one phrase at a time (up to six). [entry](../contracts/template-catalogue.md#headline)
+- `kinetic_text`: The narration's key phrase on its own, word by word, the important words large. Actions: say. [entry](../contracts/web-template-catalogue.md#kinetic_text)
+- `bullets`: Up to six points shown one or two per beat, for points no picture can draw. [entry](../contracts/template-catalogue.md#bullets)
+- `number`: One number in large type with what it counts.
+- `text_card`: A quote, a definition, a myth or a quiz question.
+
+## Anything else
+
+When a video needs it: No tool above draws what the scene must show. Look at the use cases again first: most pictures already have a tool.
+
+- `custom`: A scene written as code: any shape, line and movement, at most 200 lines, every beat animated; slower, more often refused and costlier than a tool. Only when no tool draws the idea. [entry](../contracts/template-catalogue.md#custom)

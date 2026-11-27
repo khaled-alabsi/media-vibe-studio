@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>map</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .place-label {
+    position: absolute;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: 0 0 6px var(--background), 0 0 6px var(--background);
+  }
+  .locator-name { position: absolute; font-size: 26px; font-weight: 700; color: var(--text); white-space: nowrap;
+                  text-shadow: 0 0 6px var(--background), 0 0 6px var(--background); }
+  .legend { position: absolute; left: 140px; bottom: 140px; font-size: 26px; color: var(--text-muted); }
+  /* tall: every name at 46 px and more, as the 26 to 30 px names stood under a phone's 44 px on screen */
+  .is-tall .place-label { font-size: 48px; }
+  .is-tall .locator-name, .is-tall .legend, .is-tall .river-label { font-size: 46px !important; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/MotionPathPlugin.min.js"></script>
+<script src="../../node_modules/d3/dist/d3.min.js"></script>
+<script src="../../node_modules/topojson-client/dist/topojson-client.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A map: countries from Natural Earth (public domain), places marked, routes drawn between them, countries shaded.
+  // data: {view?: "world" | [west, south, east, north] in degrees (the area to fit; default: the places with margin),
+  //        places: [{id, label, lon, lat}], routes?: [{id, from: place id, to: place id}],
+  //        shades?: [{country: "Germany", style: "primary" | "secondary" | "success" | "warning" | "muted" | "#rrggbb"}]}
+  // events: show   the land appears                    mark: targets place ids; pins drop in with their names
+  //                seconds?: how long a pin takes to drop (0.45); step?: the gap between two pins (0.4 at most)
+  //         route  targets: [route id]; a dashed arc is drawn and a dot travels it; seconds?: how long it takes (2.2 at most)
+  //         shade  targets: country names (as in data.shades); they fill with their colour
+  //                seconds?: how long a country takes to fill (0.6); step?: the gap between two countries (0)
+  //         highlight targets: place ids; their pins pulse in the accent colour; seconds?: one swell of the pulse (0.3)
+  gsap.registerPlugin(MotionPathPlugin);
+  // The map's box and the corner map's size, set from the frame when the scene starts (setFrameBoxes).
+  const MAP_BOX = {left: 0, top: 0, width: 0, height: 0};
+  const LOCATOR = {width: 0, height: 0};      // the corner map that shows where a region lies
+  const MAP_SIDE_MARGIN = 110;              // the map box keeps this far from the frame's sides,
+  const MAP_TOP = 150;                      // starts this far down,
+  const MAP_BOTTOM_MARGIN = 110;            // and ends this far above the frame's bottom edge
+  const MAP_MAX_ASPECT = 1.0;               // a map of a region is at most this many times as high as wide (higher shows sea past the poles)
+  const TALL_MAP_MAX_ASPECT = 1.5;          // a tall frame's map of a region stands this many times as high as wide: it fills the content area's height
+  // A Natural Earth map of the whole world is twice as wide as high: on a tall screen it filled a quarter of the
+  // height. A tall frame draws the world as a Mercator map, which is as high as wide (to 85 degrees north and south),
+  // as wide as the content area and in the middle of it; the sea fills the room above and under it.
+  const LOCATOR_WIDTH_PX = 340;             // the corner map's width, or less in a narrow box
+  const LOCATOR_MAX_SHARE = 0.3;            // the corner map takes at most this share of the map box's width
+  const LOCATOR_ASPECT = 230 / 340;
+  const LOCATOR_MAX_SPAN_DEG = 25;          // a view narrower than this many degrees gets the corner map
+  const LOCATOR_SPAN_DEG = 22;              // the corner map shows this many degrees each side of the region's centre
+  const PIN_REACH = 17;
+  const RIDER_PX = 96;                      // a route's travelling picture, its width and height                     // a pin's radius and its outline: no name may cover this round a pin
+  const isOverlapping = ([ax, ay, aw, ah], [bx, by, bw, bh]) => ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
+  // Natural Earth's rivers (public domain), fetched by `mvs fetch-assets`: the world's large rivers, and Europe's
+  // smaller ones (the Saale is only in the second)
+  const RIVER_FILES = ["../../assets/downloaded/geo/ne_10m_rivers_lake_centerlines.geojson",
+                       "../../assets/downloaded/geo/ne_10m_rivers_europe.geojson"];
+  const RIVER_COLOUR = "#2f74b5";
+  const LAND_FILL = "color-mix(in srgb, var(--text) 9%, var(--node-fill))";  // land a shade off the page in every look
+  const RIVER_WIDTH_PX = 4;
+  const RIVER_LABEL_MARGIN_PX = 90;         // a river's name keeps this far inside the map's edges (twice on the right)
+
+  // The named rivers, drawn over the land with their name beside the middle of their visible course. A Halle video
+  // could not show the Saale: the map drew no river at all.
+  async function drawRivers(riverList, placeList, land, path, kit, masterTimeline) {
+    if (riverList.length === 0) {
+      return;
+    }
+    const avoidList = placeList.map((place) => path.projection()([place.lon, place.lat]));
+    const features = [];
+    for (const file of RIVER_FILES) {
+      features.push(...(await (await fetch(file)).json()).features);
+    }
+    for (const river of riverList) {
+      const wanted = river.name.toLowerCase();
+      const parts = features.filter((feature) => [feature.properties.name, feature.properties.name_en]
+        .some((name) => name && name.toLowerCase() === wanted));
+      if (parts.length === 0) {
+        throw new Error(`the map knows no river named ${river.name}: give its English name as Natural Earth has it, `
+                        + "or leave it out");
+      }
+      const visible = [];
+      for (const part of parts) {
+        land.append("path").attr("d", path(part)).attr("fill", "none").attr("stroke", RIVER_COLOUR)
+          .attr("stroke-width", RIVER_WIDTH_PX).attr("stroke-linecap", "round").attr("stroke-linejoin", "round");
+        const lines = part.geometry.type === "LineString" ? [part.geometry.coordinates] : part.geometry.coordinates;
+        for (const point of lines.flat()) {
+          const [x, y] = path.projection()(point) || [NaN, NaN];
+          if (x > MAP_BOX.left && x < MAP_BOX.left + MAP_BOX.width && y > MAP_BOX.top && y < MAP_BOX.top + MAP_BOX.height) {
+            visible.push([x, y]);
+          }
+        }
+      }
+      // the name goes where the river is farthest from every pin and every name placed before: put at the middle of
+      // its course, the Saale's name sat on Halle's pin and the airport's route
+      const inner = visible.filter(([x, y]) => x > MAP_BOX.left + RIVER_LABEL_MARGIN_PX
+        && x < MAP_BOX.left + MAP_BOX.width - RIVER_LABEL_MARGIN_PX * 2 && y > MAP_BOX.top + RIVER_LABEL_MARGIN_PX
+        && y < MAP_BOX.top + MAP_BOX.height - RIVER_LABEL_MARGIN_PX
+        // nor on the corner map of a region's view: the Elbe's name sat on its edge
+        && !(x > MAP_BOX.left + MAP_BOX.width - LOCATOR.width - 20 - RIVER_LABEL_MARGIN_PX * 2
+             && y > MAP_BOX.top + MAP_BOX.height - LOCATOR.height - 20 - RIVER_LABEL_MARGIN_PX / 2));
+      if (inner.length === 0) {
+        continue;                           // the river runs outside this map's view: drawn, but not named
+      }
+      const distance = ([x, y]) => Math.min(...avoidList.map(([ax, ay]) => Math.hypot(x - ax, y - ay)), Infinity);
+      const [x, y] = inner.reduce((best, point) => (distance(point) > distance(best) ? point : best));
+      avoidList.push([x, y]);
+      const label = document.createElement("div");
+      label.textContent = river.label || river.name;
+      label.className = "river-label";
+      Object.assign(label.style, {position: "absolute", left: `${Math.round(x + 14)}px`, top: `${Math.round(y - 18)}px`,
+                                  fontSize: "28px", fontStyle: "italic", fontWeight: "600", color: RIVER_COLOUR,
+                                  whiteSpace: "nowrap", opacity: 0,
+                                  textShadow: "0 0 4px var(--background), 0 0 4px var(--background)"});
+      document.getElementById("stage").appendChild(label);
+      kit.registerText(`river:${river.name}`, label);
+      masterTimeline.to(label, {opacity: 1, duration: 0.6}, 0);  // with the land, from the scene's first frame
+    }
+  }
+
+  // Sizes the map box from the frame: as wide as the frame allows, and as high as the frame allows. A map of the whole
+  // world is only as high as the world is at that width, and a map of a region at most MAP_MAX_ASPECT times its width,
+  // and the box is centred in the room it has. A tall frame gives it the whole content area (the kit's `contentArea`).
+  function setFrameBoxes(frame, isWorld, area) {
+    const sideMargin = area.isTall ? area.left : MAP_SIDE_MARGIN;
+    const topMargin = area.isTall ? area.top : MAP_TOP;
+    const bottomMargin = area.isTall ? frame.height - area.bottom : MAP_BOTTOM_MARGIN;
+    const maxAspect = area.isTall ? TALL_MAP_MAX_ASPECT : MAP_MAX_ASPECT;
+    const boxWidth = frame.width - 2 * sideMargin;
+    const roomHeight = frame.height - topMargin - bottomMargin;
+    const sphere = {type: "Sphere"};
+    if (area.isTall && isWorld) {
+      // the box is the whole room; the Mercator world stands in the middle of it
+      Object.assign(MAP_BOX, {left: sideMargin, top: topMargin, width: boxWidth, height: roomHeight});
+    } else {
+      const [[, worldTop], [, worldBottom]] = d3.geoPath(d3.geoNaturalEarth1().fitWidth(boxWidth, sphere)).bounds(sphere);
+      const boxHeight = Math.min(roomHeight, isWorld ? worldBottom - worldTop : boxWidth * maxAspect);
+      Object.assign(MAP_BOX, {left: sideMargin, top: topMargin + (roomHeight - boxHeight) / 2, width: boxWidth,
+                              height: boxHeight});
+    }
+    const locatorWidth = Math.min(LOCATOR_WIDTH_PX, MAP_BOX.width * LOCATOR_MAX_SHARE);
+    Object.assign(LOCATOR, {width: locatorWidth, height: locatorWidth * LOCATOR_ASPECT});
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const frame = kit.frame();
+    const area = kit.contentArea();
+    if (area.isTall) {
+      document.getElementById("stage").classList.add("is-tall");
+    }
+    setFrameBoxes(frame, data.view === "world", area);
+    const css = getComputedStyle(document.documentElement);
+    const world = await (await fetch("../../node_modules/world-atlas/countries-50m.json")).json();
+    const countries = topojson.feature(world, world.objects.countries).features;
+
+    // 1. Fit the projection to the area asked for: the whole world, a box of degrees, or the places with a margin.
+    let fitTarget;
+    let viewBox = null;                     // [west, south, east, north] of a map of one region
+    if (data.view === "world") {
+      fitTarget = {type: "Sphere"};
+    } else {
+      const [west, south, east, north] = Array.isArray(data.view) ? data.view : (() => {
+        const lons = data.places.map((place) => place.lon);
+        const lats = data.places.map((place) => place.lat);
+        const margin = Math.max(6, (d3.max(lons) - d3.min(lons)) * 0.25);
+        return [d3.min(lons) - margin, d3.min(lats) - margin, d3.max(lons) + margin, d3.max(lats) + margin];
+      })();
+      viewBox = [west, south, east, north];
+      // clockwise as seen on the map: d3 reads a counter-clockwise ring as the whole globe outside the box
+      fitTarget = {type: "Polygon", coordinates: [[[west, south], [west, north], [east, north], [east, south],
+                                                   [west, south]]]};
+    }
+    // a Mercator world is as high as wide: as large as the box allows, in the middle of it
+    const worldSize = Math.min(MAP_BOX.width, MAP_BOX.height);
+    const projection = area.isTall && data.view === "world"
+      ? d3.geoMercator().scale(worldSize / (2 * Math.PI))
+          .translate([MAP_BOX.left + MAP_BOX.width / 2, MAP_BOX.top + MAP_BOX.height / 2])
+      : d3.geoNaturalEarth1().fitExtent([[MAP_BOX.left, MAP_BOX.top],
+          [MAP_BOX.left + MAP_BOX.width, MAP_BOX.top + MAP_BOX.height]], fitTarget);
+    const path = d3.geoPath(projection);
+    const stage = document.getElementById("stage");
+    const svg = d3.select(stage).append("svg").attr("width", frame.width).attr("height", frame.height)
+      .style("position", "absolute").style("left", 0).style("top", 0);
+    const clip = svg.append("clipPath").attr("id", "map-box").append("rect").attr("x", MAP_BOX.left - 10)
+      .attr("y", MAP_BOX.top - 10).attr("width", MAP_BOX.width + 20).attr("height", MAP_BOX.height + 20)
+      .attr("rx", 24);
+    const land = svg.append("g").attr("clip-path", "url(#map-box)").attr("opacity", 0);
+    // the sea is a soft blue of the look's own background: unshaded land and sea were both the page colour, and the
+    // Mediterranean read as land
+    land.append("rect").attr("x", MAP_BOX.left - 10).attr("y", MAP_BOX.top - 10).attr("width", MAP_BOX.width + 20)
+      .attr("height", MAP_BOX.height + 20)
+      .style("fill", "color-mix(in srgb, #3b82c4 26%, var(--background))");
+    const countryPaths = new Map();
+    for (const country of countries) {
+      // land is tinted with the text colour: in the whiteboard look the plain fill is the page's own cream, and a map
+      // of Halle with no sea in view showed no land at all, only a river on an empty page
+      const countryPath = land.append("path").attr("d", path(country)).style("fill", LAND_FILL)
+        .attr("stroke", css.getPropertyValue("--group-stroke").trim()).attr("stroke-width", 1.2);
+      countryPaths.set(country.properties.name, countryPath.node());
+    }
+    await drawRivers(data.rivers || [], data.places, land, path, kit, masterTimeline);
+    masterTimeline.to(land.node(), {opacity: 1, duration: 0.6}, 0);
+
+    // 1b. A map of one region gets a small locator in its corner: the wider area with the region boxed and its
+    // country named. A crop of eastern Germany with no name was read as Kansas by two viewers.
+    let locatorArea = null;                 // where the corner map stands, so no pin's name is put on it
+    if (viewBox && viewBox[2] - viewBox[0] < LOCATOR_MAX_SPAN_DEG) {
+      const [west, south, east, north] = viewBox;
+      const centre = [(west + east) / 2, (south + north) / 2];
+      const span = LOCATOR_SPAN_DEG;
+      const area = {type: "Polygon", coordinates: [[[centre[0] - span, centre[1] - span / 2],
+        [centre[0] - span, centre[1] + span / 2], [centre[0] + span, centre[1] + span / 2],
+        [centre[0] + span, centre[1] - span / 2], [centre[0] - span, centre[1] - span / 2]]]};
+      const box = {left: MAP_BOX.left + MAP_BOX.width - LOCATOR.width - 20, top: MAP_BOX.top + MAP_BOX.height - LOCATOR.height - 20};
+      locatorArea = [box.left, box.top, LOCATOR.width, LOCATOR.height];
+      const locatorProjection = d3.geoNaturalEarth1().fitExtent([[box.left, box.top],
+        [box.left + LOCATOR.width, box.top + LOCATOR.height]], area);
+      const locatorPath = d3.geoPath(locatorProjection);
+      const locator = svg.append("g").attr("opacity", 0);
+      locator.append("clipPath").attr("id", "locator-box").append("rect").attr("x", box.left).attr("y", box.top)
+        .attr("width", LOCATOR.width).attr("height", LOCATOR.height).attr("rx", 12);
+      const inside = locator.append("g").attr("clip-path", "url(#locator-box)");
+      inside.append("rect").attr("x", box.left).attr("y", box.top).attr("width", LOCATOR.width)
+        .attr("height", LOCATOR.height).style("fill", "color-mix(in srgb, #3b82c4 26%, var(--background))");
+      const home = countries.find((country) => d3.geoContains(country, centre));
+      for (const country of countries) {
+        inside.append("path").attr("d", locatorPath(country))
+          .attr("fill", country === home ? css.getPropertyValue("--stroke-muted").trim() : css.getPropertyValue("--node-fill").trim())
+          .attr("stroke", css.getPropertyValue("--group-stroke").trim()).attr("stroke-width", 0.8);
+      }
+      const corner = locatorProjection([west, north]);
+      const far = locatorProjection([east, south]);
+      inside.append("rect").attr("x", corner[0]).attr("y", corner[1]).attr("width", Math.max(6, far[0] - corner[0]))
+        .attr("height", Math.max(6, far[1] - corner[1])).attr("fill", "none").attr("stroke", css.getPropertyValue("--accent").trim())
+        .attr("stroke-width", 4);
+      locator.append("rect").attr("x", box.left).attr("y", box.top).attr("width", LOCATOR.width)
+        .attr("height", LOCATOR.height).attr("rx", 12).attr("fill", "none")
+        .attr("stroke", css.getPropertyValue("--node-stroke").trim()).attr("stroke-width", 3);
+      if (home) {
+        const name = document.createElement("div");
+        name.className = "locator-name";
+        name.textContent = home.properties.name;
+        Object.assign(name.style, {left: `${box.left + 12}px`, top: `${box.top + 8}px`});
+        stage.appendChild(name);
+        kit.registerText("locator", name);
+        masterTimeline.fromTo(name, {opacity: 0}, {opacity: 1, duration: 0.6}, 0.3);
+      }
+      masterTimeline.to(locator.node(), {opacity: 1, duration: 0.6}, 0.3);
+    }
+
+    // 2. Pins with names, and routes as great-circle arcs.
+    const accent = css.getPropertyValue("--accent").trim();
+    const places = new Map();
+    for (const place of data.places) {
+      const [x, y] = projection([place.lon, place.lat]);
+      // the outer group holds the place; the inner one is what drops and pulses, so animating it never moves the place
+      const pin = svg.append("g").attr("transform", `translate(${x} ${y})`).append("g").attr("opacity", 0);
+      pin.append("circle").attr("r", 13).attr("fill", accent).attr("stroke", css.getPropertyValue("--background").trim())
+        .attr("stroke-width", 4);
+      const label = document.createElement("div");
+      label.className = "place-label";
+      label.textContent = place.label;
+      stage.appendChild(label);
+      gsap.set(label, {opacity: 0});
+      kit.registerText(`place:${place.id}`, label);
+      places.set(place.id, {pin: pin.node(), label, x, y});
+    }
+    // each name takes the first side of its pin (above, below, right, left) that covers no other name and no pin:
+    // an airport's name above its pin lay on the city's name next to it
+    const takenBoxes = [...places.values()].map(({x, y}) => [x - PIN_REACH, y - PIN_REACH, 2 * PIN_REACH, 2 * PIN_REACH]);
+    if (locatorArea) {
+      takenBoxes.push(locatorArea);
+    }
+    for (const {label, x, y} of places.values()) {
+      const [width, height] = [label.offsetWidth, label.offsetHeight];
+      const sides = [[x - width / 2, y - 54], [x - width / 2, y + PIN_REACH + 6], [x + PIN_REACH + 8, y - height / 2],
+                     [x - width - PIN_REACH - 8, y - height / 2]]
+        .map(([left, top]) => [Math.max(MAP_BOX.left, Math.min(MAP_BOX.left + MAP_BOX.width - width, left)), top]);
+      const [left, top] = sides.find(([left, top]) => !takenBoxes.some((box) => isOverlapping([left, top, width, height], box)))
+        || sides[0];
+      Object.assign(label.style, {left: `${left}px`, top: `${top}px`});
+      takenBoxes.push([left, top, width, height]);
+    }
+    const routes = new Map();
+    for (const route of data.routes || []) {
+      const from = data.places.find((place) => place.id === route.from);
+      const to = data.places.find((place) => place.id === route.to);
+      if (!from || !to) {
+        throw new Error(`route ${route.id} names a place the map does not have`);
+      }
+      // `via` bends the route through points with no pin (a sea route round a coast): waypoints given as places
+      // showed dots before the route was drawn
+      const arc = {type: "LineString", coordinates: [[from.lon, from.lat], ...(route.via || []), [to.lon, to.lat]]};
+      const routePath = svg.append("path").attr("d", path(arc)).attr("fill", "none").attr("stroke", accent)
+        .attr("stroke-width", 5).attr("stroke-linecap", "round").node();
+      const length = routePath.getTotalLength();
+      // hidden until it is drawn: its round line end showed as a red dot at Berlin from the first frame
+      gsap.set(routePath, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+      routes.set(route.id, {routePath, length, pathData: path(arc), rider: route.src || ""});
+    }
+
+    const beatEnd = (beatIndex) => timeline.beats.find((beat) => beat.index === beatIndex).end;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const span = beatEnd(event.beat) - start;
+      if (event.action === "show") {
+        continue;                         // the land is shown from the first frame
+      } else if (event.action === "mark" || event.action === "highlight") {
+        event.targets.forEach((placeId, index) => {
+          const place = places.get(placeId);
+          if (!place) {
+            throw new Error(`event names place ${placeId}, which the map does not have`);
+          }
+          if (event.action === "mark") {
+            // the name comes in with the last two thirds of the pin's fall: 0.3 s after its start in 0.45 s
+            const dropSeconds = kit.readEventSeconds(event, 0.45);
+            const at = start + index * kit.readEventStep(event, Math.min(0.4, span / event.targets.length));
+            masterTimeline.fromTo(place.pin, {opacity: 0, y: -40}, {opacity: 1, y: 0, duration: dropSeconds,
+                                                                    ease: "bounce.out"}, at);
+            masterTimeline.to(place.label, {opacity: 1, duration: dropSeconds * (0.3 / 0.45)}, at + dropSeconds * (0.3 / 0.45));
+          } else {
+            masterTimeline.to(place.pin, {scale: 1.8, duration: kit.readEventSeconds(event, 0.3), yoyo: true, repeat: 3,
+                                          transformOrigin: "50% 50%"}, start);
+          }
+        });
+      } else if (event.action === "route") {
+        const route = routes.get(event.targets[0]);
+        if (!route) {
+          throw new Error(`event names route ${event.targets[0]}, which the map does not have`);
+        }
+        const seconds = kit.readEventSeconds(event, Math.min(2.2, span * 0.75));
+        masterTimeline.set(route.routePath, {opacity: 1}, start);
+        masterTimeline.to(route.routePath, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
+        // what travels: the route's picture (a ship, a lorry, a plane) centred on the line, or a plain dot
+        const dot = route.rider
+          ? svg.append("image").attr("href", route.rider.startsWith("/") && location.protocol === "file:" ? `file://${route.rider}` : route.rider)
+            .attr("width", RIDER_PX).attr("height", RIDER_PX).attr("x", -RIDER_PX / 2).attr("y", -RIDER_PX / 2)
+            .attr("opacity", 0).node()
+          : svg.append("circle").attr("r", 10).attr("fill", css.getPropertyValue("--text").trim()).attr("opacity", 0).node();
+        masterTimeline.set(dot, {opacity: 1}, start);
+        masterTimeline.to(dot, {motionPath: {path: route.pathData}, duration: seconds, ease: "power1.inOut"}, start);
+        masterTimeline.to(dot, {opacity: 0, duration: 0.2}, start + seconds);
+      } else if (event.action === "shade") {
+        const shadeSeconds = kit.readEventSeconds(event, 0.6);
+        const shadeStep = kit.readEventStep(event, 0);
+        event.targets.forEach((countryName, order) => {
+          const shade = (data.shades || []).find((entry) => entry.country === countryName);
+          const countryPath = countryPaths.get(countryName);
+          if (!shade || !countryPath) {
+            throw new Error(`shade names ${countryName}; it must be in data.shades and be a Natural Earth country name`);
+          }
+          masterTimeline.to(countryPath, {fill: kit.resolveColour(shade.style || "primary", css.getPropertyValue("--stroke-primary").trim()),
+                                          duration: shadeSeconds}, start + order * shadeStep);
+        });
+      } else {
+        throw new Error(`the map has no action ${event.action}; it knows show, mark, route, shade and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

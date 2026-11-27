@@ -1,0 +1,58 @@
+"""What the director returns: the cast every scene draws, and for each scene its template and one shot per beat."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from schemas.outline_record import VisualKind
+from schemas.visual_spec import NodeStyle
+
+CastShape = Literal["box", "round", "cylinder", "circle", "diamond"]  # the diagram shapes the parser draws
+
+
+class CastMember(BaseModel):
+    """One thing the video draws, with the one name, colour and shape it keeps in every scene."""
+
+    id: str = Field(description="letters, digits and `_`, starting with a letter; every scene uses it as the part's id")
+    label: str = Field(description="the name shown on screen, the narration's word for it, at most 28 characters")
+    style: NodeStyle = Field(description="its colour, the same in every scene")
+    shape: CastShape = Field(description="its shape in a diagram: box, round, cylinder (storage), circle, diamond")
+    stands_for: str = Field(description="what it is, in a few words")
+    icon: str = Field(default="", description="always \"\": the video draws no icons")
+
+
+class Shot(BaseModel):
+    """What the viewer sees at the end of one beat, and what happens during it."""
+
+    beat: int = Field(description="the beat number, from 1, as numbered in the request")
+    on_screen: list[str] = Field(default_factory=list,
+                                 description="cast ids visible when the beat ends; empty for title, bullets, "
+                                             "equation and plot scenes")
+    action: str = Field(description="what changes during the beat, at most 15 words")
+    layout: Literal["small", "full", "swipe-left", "swipe-right", "swipe-up", "swipe-down", "split", "half"] = Field(
+        default="small",
+        description="always `small`: the face stays in its round window (the owner allows no big face); any other "
+                    "value is drawn as `small`")
+    partner: str = Field(default="", description="for `split` only: the other face on the screen, `narrator` or a "
+                                                 "character's id; \"\" for every other layout")
+
+
+class SceneDirection(BaseModel):
+    id: str = Field(description="the scene id from the outline, unchanged")
+    template: VisualKind = Field(description="the template that draws this scene")
+    shots: list[Shot]
+
+
+class DirectionRecord(BaseModel):
+    """The director's whole answer: the video's look, the cast, then one entry per outline scene, in outline order."""
+
+    style: Literal["dark", "whiteboard", "chalkboard", "blueprint"] = Field(
+        default="dark", description="the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream "
+                                    "paper, marker lines), `chalkboard` (green slate, chalk lines) or `blueprint` "
+                                    "(deep blue grid paper, white lines)")
+    music: str = Field(default="", description="the id of the one music track laid under the narration, from the music "
+                                               "list in the instruction, or \"\" for none")
+    cast: list[CastMember]
+    scenes: list[SceneDirection]

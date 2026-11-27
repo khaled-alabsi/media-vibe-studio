@@ -1,0 +1,33 @@
+{
+ "scene": "perp-bisector",
+ "title": "The perpendicular bisector",
+ "beats": [3.2, 4.0, 3.2, 3.4, 3.0, 3.4, 4.4, 4.6],
+ "data": {
+  "unit": "cm",
+  "points": [{"id": "A", "at": [0, 0]}, {"id": "B", "at": [6, 0]}, {"id": "P", "at": [3, 4]}],
+  "parts": [
+   {"id": "ab", "kind": "segment", "from": "A", "to": "B"},
+   {"id": "pbis", "kind": "perp_bisector", "from": "A", "to": "B", "midpoint": "M", "length": 4.4},
+   {"id": "pa", "kind": "segment", "from": "P", "to": "A"},
+   {"id": "pb", "kind": "segment", "from": "P", "to": "B"},
+   {"id": "same", "kind": "equal", "of": ["pa", "pb"], "count": 2},
+   {"id": "bis", "kind": "bisector", "at": "P", "from": "A", "to": "B", "meets": "M"}
+  ]
+ },
+ "events": [
+  {"beat": 1, "action": "place", "targets": ["A", "B"]},
+  {"beat": 1, "action": "draw", "targets": ["ab"]},
+  {"beat": 2, "action": "draw", "targets": ["pbis"]},
+  {"beat": 2, "action": "highlight", "targets": ["pbis"], "at": 0.7},
+  {"beat": 3, "action": "unhighlight", "targets": ["pbis"]},
+  {"beat": 3, "action": "place", "targets": ["P"]},
+  {"beat": 3, "action": "draw", "targets": ["pa", "pb"]},
+  {"beat": 4, "action": "draw", "targets": ["same"]},
+  {"beat": 5, "action": "measure", "targets": ["pa", "pb"]},
+  {"beat": 6, "action": "move", "targets": ["P", 3, 2.2]},
+  {"beat": 6, "action": "caption", "targets": ["Every point on it is **equally far** from A and B"], "at": 0.1},
+  {"beat": 7, "action": "clear", "targets": ["pbis"]},
+  {"beat": 7, "action": "draw", "targets": ["bis"]},
+  {"beat": 8, "action": "caption", "targets": ["It also **bisects** the angle at P"]}
+ ]
+}

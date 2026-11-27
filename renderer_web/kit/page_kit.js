@@ -1,0 +1,726 @@
+// The shared part of every web template page: applies the video's look, builds the scene title, keeps the one GSAP
+// timeline the runner seeks frame by frame, and reports where every text sits for the layout checks.
+// A template page loads gsap, then this file, then its own script, which calls D2V.defineTemplate(buildScene).
+
+(function () {
+  let frameWidth = 1920;                  // the scene's own size: the timeline's `resolution`, 1080 x 1920 for a tall scene
+  let frameHeight = 1080;
+  const HEADER_SIZE_PX = 48;              // Inter at 48 px matches the Manim header's measured 27 px per letter
+  const DEFAULT_EVENT_SECONDS = 0.8;      // one event's animation when the spec gives none (theme.py)
+  const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
+
+  const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
+  const CREDIT_SIDE_PX = 40;              // the credits' distance from the frame's left and right edges
+  const CREDIT_BOTTOM_PX = 14;            // the credits' distance from a wide frame's bottom edge
+  const TALL_CREDIT_BELOW_CONTENT_PX = 35;  // a tall frame's credits end this far under its content area, 5 px over the captions
+  const CROSSING_SHARE = 0.15;            // a moving object covering 15% of a text's box crosses it (OVERLAP_SHARE)
+  const HAND_DRAWN_FILTER_ID = "d2v-hand-drawn";  // the filter page_kit.css names for drawings in a hand-drawn look
+  const HAND_DRAWN_FREQUENCY = 0.02;      // the waver's grain: about one bend every 50 px of line
+  const HAND_DRAWN_SCALE_PX = 6;          // how far a line strays, at most, from where it was drawn
+  // a tall scene's content is scaled to fill its content area (the same rule as base_scene.py's fitted view): a
+  // template laid out at its own size left small content in the middle of the tall screen, which a phone showed as
+  // a band, not a tall picture
+  const TALL_RATIO = 1.3;                 // a frame narrower than 1.3 : 1 is tall
+  const TALL_FIT_MAX_ZOOM = 2.0;
+  const TALL_FIT_MIN_ZOOM = 1.05;         // content that nearly fills its area is left as it is
+  const TALL_FIT_PADDING = 1.05;
+  const TALL_HANG_MAX_PX = 80;            // a tall frame's content starts at most this far under its content area's top
+  const BESIDE_CIRCLE_MIN_GAIN = 1.04;  // the fit beside the presenter's circle is used when it shows the drawing this much larger
+  const CONTENT_SIDE_PX = 99;             // the content region's sides, page_kit.css `.d2v-content`
+  // a tall frame is the whole 1080 x 1920 screen with the route strip over its top 150 px and the captions over its
+  // rows from 1690: its title stands at 220 px and its content between 300 px and 1650 px (theme.py's tall values; at
+  // 1500 every scene sat in the top half of the phone's screen)
+  const TALL_HEADER_TOP_PX = 220;
+  const TALL_CONTENT_TOP_PX = 300;
+  const TALL_CONTENT_BOTTOM_MARGIN_PX = 270;
+  const WIDE_CONTENT_TOP_PX = 142;        // the wide frame's content region, page_kit.css `.d2v-content`
+  const WIDE_CONTENT_BOTTOM_MARGIN_PX = 115;
+
+  // Where a template's content goes: under the title, inside the sides and above the captions, in the frame's pixels.
+  // A template that placed itself with the wide frame's own margins ran, in a tall frame, under the captions that lie
+  // over its rows from 1540 (venn's circles, graph_walk's queue), so every template reads its area here.
+  function contentArea() {
+    const isTall = frameWidth < frameHeight * TALL_RATIO;
+    // a tall scene with her small round face at the top right starts its content under that face, and under the big
+    // faces of the characters who speak in it, whichever reaches lower
+    const presenterTop = scenePresenterFace ? scenePresenterFace.contentTop : TALL_CONTENT_TOP_PX;
+    const top = isTall ? Math.max(presenterTop, sceneCharacterFaces ? sceneCharacterFaces.contentTop : 0)
+                       : WIDE_CONTENT_TOP_PX;
+    const bottom = frameHeight - (isTall ? TALL_CONTENT_BOTTOM_MARGIN_PX : WIDE_CONTENT_BOTTOM_MARGIN_PX);
+
+    return {left: CONTENT_SIDE_PX, right: frameWidth - CONTENT_SIDE_PX, top, bottom,
+            width: frameWidth - 2 * CONTENT_SIDE_PX, height: bottom - top, isTall};
+  }
+
+  const textRegistry = new Map();         // text id -> its element, for the layout report
+  // moving object id -> {element, ownTextIds, shownShares}, for the crossing check and the pictures in the layout
+  const moverRegistry = new Map();
+  // moments inside a beat where a template's things stand still (a packet before it moves off, where a move ends), at
+  // which the runner measures the layout too: a name that stood on another picture between two moves was never seen
+  const layoutMomentList = [];
+  let masterTimeline = null;
+  let sceneDuration = 0;
+  let scenePresenterBox = null;           // the timeline's `presenterBox`, set when the scene loads
+  // the timeline's `presenterFace` (her round frame {left, top, right, bottom}, the first row a drawing may use under
+  // it `contentTop`, the column the title ends before `titleRight`): a tall scene's small face at the top right
+  let scenePresenterFace = null;
+  // the timeline's `characterFaces` ({faces: [{id, face, left, top, right, bottom}], contentTop}): the big round faces
+  // of the script's characters who speak in a tall scene, centred under the title row; the content starts under them
+  let sceneCharacterFaces = null;
+  const TITLE_LEFT_PX = 81;               // page_kit.css `.d2v-header`'s left
+  const WHOLE_LAYOUT_MODE = "whole";      // the timeline's `layoutMode` of the runner's first pass in a tall scene
+  let sceneLayoutMode = "";               // the timeline's `layoutMode`, set when the scene loads
+  let usedWholeArea = false;              // set when a template asked for its area and got the whole content area
+  let lastFit = null;                  // {zoom} of the scene's fit, null when the fit left the picture as it was
+  let paintedRectList = [];             // the painted parts' screen boxes at the scene's end, set by measureContentBox
+  let buildScene = null;
+
+  function applyStyle(style) {
+    const root = document.documentElement.style;
+    root.setProperty("--background", style.BACKGROUND);
+    root.setProperty("--text", style.TEXT);
+    root.setProperty("--text-muted", style.TEXT_MUTED);
+    root.setProperty("--header", style.HEADER);           // the scene title's colour, the one Manim draws it in
+    root.setProperty("--node-fill", style.NODE_FILL);
+    root.setProperty("--node-stroke", style.NODE_STROKE);
+    root.setProperty("--group-stroke", style.GROUP_STROKE);
+    root.setProperty("--edge", style.EDGE);
+    root.setProperty("--accent", style.ACCENT);
+    root.setProperty("--cross-out", style.CROSS_OUT);
+    for (const [name, colour] of Object.entries(style.STYLE_STROKES)) {
+      root.setProperty(`--stroke-${name}`, colour);
+    }
+    document.body.dataset.style = style.NAME;
+    document.body.dataset.drawnOn = String(Boolean(style.IS_DRAWN_ON));
+    document.body.dataset.grid = String(style.GRID_SPACING > 0);
+    // a page that draws its shapes with Rough.js is hand-drawn already; any other page in a hand-drawn look had the
+    // whiteboard's colours with a machine's straight lines (the chocolate video's conveyor), so its drawings wobble
+    if (style.IS_DRAWN_ON && typeof rough === "undefined") {
+      addHandDrawnFilter();
+    }
+  }
+
+  // One fixed displacement filter the page CSS puts on every SVG drawing: lines waver by a few pixels as a marker's
+  // would. Fixed seed, so every frame of a scene wavers the same way; text and photos are HTML and stay sharp.
+  function addHandDrawnFilter() {
+    const holder = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    holder.setAttribute("width", "0");
+    holder.setAttribute("height", "0");
+    holder.style.position = "absolute";
+    holder.innerHTML = `<filter id="${HAND_DRAWN_FILTER_ID}" x="-2%" y="-2%" width="104%" height="104%">`
+      + `<feTurbulence type="fractalNoise" baseFrequency="${HAND_DRAWN_FREQUENCY}" numOctaves="2" seed="7"/>`
+      + `<feDisplacementMap in="SourceGraphic" scale="${HAND_DRAWN_SCALE_PX}"/></filter>`;
+    document.body.appendChild(holder);
+    document.body.dataset.handDrawn = "true";
+  }
+
+  function buildHeader(title) {
+    const header = document.createElement("h1");
+    header.className = "d2v-header";
+    header.textContent = title;
+    header.style.fontSize = `${HEADER_SIZE_PX}px`;
+    document.getElementById("stage").appendChild(header);
+    if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check
+      registerText("header", header);
+    }
+
+    return header;
+  }
+
+  // The photos' authors and licences, as their licences ask, in one line at the bottom left: the program adds
+  // `credits` when it fetched a photo a worker named by words.
+  function buildCredits(creditList) {
+    if (!creditList || creditList.length === 0) {
+      return;
+    }
+    const line = document.createElement("div");
+    line.className = "d2v-credits";
+    line.textContent = creditList.join(" · ");
+    // it wraps inside the frame: six photos' credits on one line ran 2208 px wide in a 1920 px frame
+    // it sits on the frame's bottom edge, under the ground where a scene's people stand and their names hang
+    // on a soft card of the page's colour, in the text colour: as grey type it could not be read on busy photos
+    // a tall frame's captions are burned over its rows from 1690 and cover the frame's bottom edge, so its credits
+    // stand just above them, under the content area
+    const isTall = frameWidth < frameHeight * TALL_RATIO;
+    const bottomPx = isTall ? TALL_CONTENT_BOTTOM_MARGIN_PX - TALL_CREDIT_BELOW_CONTENT_PX : CREDIT_BOTTOM_PX;
+    Object.assign(line.style, {position: "absolute", left: "40px", bottom: `${bottomPx}px`,
+                               fontSize: `${CREDIT_SIZE_PX}px`,
+                               color: "var(--text)", maxWidth: `${frameWidth - 2 * CREDIT_SIDE_PX}px`,
+                               whiteSpace: "normal", lineHeight: "1.2",
+                               padding: "2px 8px", borderRadius: "6px",
+                               background: "color-mix(in srgb, var(--background) 82%, transparent)"});
+    document.getElementById("stage").appendChild(line);
+    registerText("credits", line);
+  }
+
+  function registerText(textId, element) {
+    textRegistry.set(textId, element);
+  }
+
+  function findBeat(timeline, beatIndex) {
+    const beat = timeline.beats.find((candidate) => candidate.index === beatIndex);
+    if (!beat) {
+      throw new Error(`event names beat ${beatIndex}, which the timeline does not have`);
+    }
+
+    return beat;
+  }
+
+  // When an event starts, in seconds: render_entry.py places every event inside its beat before the page loads (the
+  // beat's events spread across its speaking time in their order, or where an event's `at` puts it), the same way
+  // Manim plays them. Each event used to start at its beat's start, so a step's picture came before its words.
+  function findEventStart(timeline, event) {
+    findBeat(timeline, event.beat);
+    if (typeof event.start !== "number") {
+      throw new Error(`an event of beat ${event.beat} has no start: render the timeline through render_entry.py`);
+    }
+
+    return event.start;
+  }
+
+  // The seconds from an event's start to its beat's end: an animation that fills its time ends with the beat.
+  function findEventSpan(timeline, event) {
+    return findBeat(timeline, event.beat).end - findEventStart(timeline, event);
+  }
+
+  function isVisible(element) {
+    let node = element;
+    while (node && node !== document.body) {
+      const computed = getComputedStyle(node);
+      if (computed.display === "none" || computed.visibility === "hidden" || Number(computed.opacity) < 0.05) {
+        return false;
+      }
+      node = node.parentElement;
+    }
+
+    return true;
+  }
+
+  function measureLayout() {
+    const textList = [];
+    for (const [textId, element] of textRegistry) {
+      if (!isVisible(element)) {
+        continue;
+      }
+      const box = measureTextBox(element);
+      const lineHeightPx = measureSmallestFontSize(element) * 1.2;
+      textList.push({id: textId,
+                     text: element.textContent.trim(),
+                     box: [round1(box.left), round1(box.top), round1(box.right), round1(box.bottom)],
+                     lineHeightPx: round1(lineHeightPx),
+                     screenLineHeightPx: round1(lineHeightPx * measureScreenScale(element))});
+    }
+
+    return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures()};
+  }
+
+  // Every visible picture an object shows, with the part of its box the picture really fills and the texts that are
+  // its own (its name, its bubbles): a moving name ran into a server's picture, and only texts against texts were
+  // checked. A bubble is a text box itself, measured as a text.
+  function measurePictures() {
+    const textElements = new Set(textRegistry.values());
+    const pictureList = [];
+    for (const [moverId, mover] of moverRegistry) {
+      if (textElements.has(mover.element) || !isVisible(mover.element)) {
+        continue;
+      }
+      const box = measureShownBox(mover);
+      pictureList.push({id: moverId, box: [round1(box.left), round1(box.top), round1(box.right), round1(box.bottom)],
+                        ownTextIds: mover.ownTextIds});
+    }
+
+    return pictureList;
+  }
+
+  // The part of a mover's box its picture really shows, from the shares a template measured (its clear margins left
+  // out); the whole box when none were given.
+  function measureShownBox(mover) {
+    const box = mover.element.getBoundingClientRect();
+    const shares = mover.shownShares || {left: 0, top: 0, right: 1, bottom: 1};
+
+    return {left: box.left + shares.left * box.width, top: box.top + shares.top * box.height,
+            right: box.left + shares.right * box.width, bottom: box.top + shares.bottom * box.height};
+  }
+
+  // The font size of the smallest words a registered text holds: a template may register a box of word elements
+  // (kinetic_text's phrase), whose own font is the page's 16 px while its words are 64 to 128 px; read from the box,
+  // every phrase measured 19.2 px and was refused as too small.
+  function measureSmallestFontSize(element) {
+    let smallest = Infinity;
+    for (const node of [element, ...element.querySelectorAll("*")]) {
+      const holdsWords = [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE
+                                                              && child.textContent.trim() !== "");
+      if (holdsWords) {
+        smallest = Math.min(smallest, parseFloat(getComputedStyle(node).fontSize));
+      }
+    }
+
+    return Number.isFinite(smallest) ? smallest : parseFloat(getComputedStyle(element).fontSize);
+  }
+
+  // How much larger than its own size an element is drawn on the screen: the tall fit scales the whole scene, and an
+  // SVG's view box scales its words, so a name set at 28 px could stand 56 px high while its font still read 28 px.
+  function measureScreenScale(element) {
+    if (element instanceof SVGGraphicsElement && element.getScreenCTM()) {
+      const matrix = element.getScreenCTM();
+      return Math.sqrt(matrix.a * matrix.a + matrix.b * matrix.b);
+    }
+    if (element.offsetHeight > 0) {
+      return element.getBoundingClientRect().height / element.offsetHeight;
+    }
+
+    return 1;
+  }
+
+  function measureTextBox(element) {
+    const textRange = document.createRange();         // the text's own extent, not its block's full width
+    textRange.selectNodeContents(element);
+
+    return textRange.getBoundingClientRect();
+  }
+
+  function registerMover(moverId, element, ownTextIds = []) {
+    moverRegistry.set(moverId, {element, ownTextIds, shownShares: null});
+  }
+
+  // The part of a mover's box its picture shows, as shares of the box's width and height ({left, top, right, bottom}).
+  function setShownShares(moverId, shownShares) {
+    moverRegistry.get(moverId).shownShares = shownShares;
+  }
+
+  function addLayoutMoment(beatIndex, timeSeconds) {
+    layoutMomentList.push({beat: beatIndex, time: timeSeconds});
+  }
+
+  function listLayoutMoments() {
+    return layoutMomentList;
+  }
+
+  // Every visible moving object that covers a visible text other than its own label, at the current moment; measured
+  // on what its picture shows, as a packet's name passing a laptop's clear margin was counted as crossing it.
+  function findCrossings() {
+    const crossingList = [];
+    for (const [moverId, mover] of moverRegistry) {
+      if (!isVisible(mover.element)) {
+        continue;
+      }
+      const moverBox = measureShownBox(mover);
+      for (const [textId, element] of textRegistry) {
+        if (mover.ownTextIds.includes(textId) || !isVisible(element)) {
+          continue;
+        }
+        const textBox = measureTextBox(element);
+        const sharedWidth = Math.min(moverBox.right, textBox.right) - Math.max(moverBox.left, textBox.left);
+        const sharedHeight = Math.min(moverBox.bottom, textBox.bottom) - Math.max(moverBox.top, textBox.top);
+        const textArea = textBox.width * textBox.height;
+        if (sharedWidth > 0 && sharedHeight > 0 && textArea > 0
+            && (sharedWidth * sharedHeight) / textArea >= CROSSING_SHARE) {
+          // where the words stand, so the repair can move the object or the words to a place that is free
+          // and where the covering picture stands, so a repair sees a picture that never moves from one that passes
+          crossingList.push({mover: moverId, text: textId, words: element.textContent.trim(),
+                             textBox: [textBox.left, textBox.top, textBox.width, textBox.height].map(Math.round),
+                             moverBox: [moverBox.left, moverBox.top, moverBox.right - moverBox.left,
+                                        moverBox.bottom - moverBox.top].map(Math.round)});
+        }
+      }
+    }
+
+    return crossingList;
+  }
+
+  function round1(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  // A number as the video's language writes it: Turkish and German write "399.045" and "12,5" where English writes
+  // "399,045" and "12.5". `decimals` fixes how many decimals show; without it the value keeps its own, at most two.
+  function formatNumber(value, decimals) {
+    const options = decimals === undefined ? {maximumFractionDigits: 2}
+                                           : {minimumFractionDigits: decimals, maximumFractionDigits: decimals};
+
+    return Number(value).toLocaleString(document.documentElement.lang || "en", options);
+  }
+
+  function isShown(element, stage) {
+    // seen when neither it nor a parent up to the stage is transparent, hidden or not displayed
+    for (let node = element; node && node !== stage; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) === 0) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function findClipRect(element, stage) {
+    // the screen box of the clip a parent cuts this element to (an SVG `clip-path="url(#id)"`), null when none: a
+    // map's countries clipped to its box report the whole world's size, and measured whole they made the kit shrink
+    // the map to a 300 px square
+    for (let node = element; node && node !== stage; node = node.parentElement) {
+      const match = /url\(["']?#([^"')]+)["']?\)/.exec(node.getAttribute ? node.getAttribute("clip-path") || "" : "");
+      const shape = match ? document.getElementById(match[1])?.firstElementChild : null;
+      const matrix = shape && node.getScreenCTM ? node.getScreenCTM() : null;
+      if (shape && matrix) {
+        const box = shape.getBBox();
+        const corners = [[box.x, box.y], [box.x + box.width, box.y + box.height]]
+          .map(([x, y]) => [matrix.a * x + matrix.c * y + matrix.e, matrix.b * x + matrix.d * y + matrix.f]);
+        return {left: Math.min(corners[0][0], corners[1][0]), right: Math.max(corners[0][0], corners[1][0]),
+                top: Math.min(corners[0][1], corners[1][1]), bottom: Math.max(corners[0][1], corners[1][1])};
+      }
+    }
+
+    return null;
+  }
+
+  function measureContentBox(stage, header) {
+    // every drawn thing (an element with no element inside it: a shape, a word, a picture), as it stands at the
+    // scene's end; the title is pinned and left out, and so is a backdrop the size of the frame. A container (a
+    // frame-sized SVG layer) measured whole made every scene look as large as its frame, and nothing was fitted.
+    let box = null;
+    paintedRectList = [];
+    for (const element of stage.querySelectorAll("*")) {
+      if (element === header || header.contains(element)) {
+        continue;
+      }
+      // a thing not seen at the scene's end is left out: a conveyor's items still waiting to arrive stand invisible at
+      // the frame's corner, and measured they made the kit shrink the whole belt to a third of the screen
+      if (!isShown(element, stage)) {
+        continue;
+      }
+      if (element.closest("defs, clipPath, mask")) {
+        continue;                                   // a clip's or a mask's own shape is never drawn
+      }
+      const whole = element.getBoundingClientRect();
+      const clip = findClipRect(element, stage);
+      const left = clip ? Math.max(whole.left, clip.left) : whole.left;
+      const top = clip ? Math.max(whole.top, clip.top) : whole.top;
+      const right = clip ? Math.min(whole.right, clip.right) : whole.right;
+      const bottom = clip ? Math.min(whole.bottom, clip.bottom) : whole.bottom;
+      const rect = {left, top, right, bottom, width: right - left, height: bottom - top};
+      const isFrameSized = rect.width >= 0.9 * frameWidth && rect.height >= 0.9 * frameHeight;
+      if (isFrameSized && element.children.length === 0) {
+        // a canvas or a picture the size of the frame: what it draws cannot be measured from here, and it fills the
+        // frame already; an isometric scene's canvas left out made only its labels measured, and the zoom pushed its
+        // laptop and its server off the frame
+        return null;
+      }
+      // a frame-sized container (an SVG layer) is left out, its shapes are measured; a smaller container counts, since
+      // it may paint a panel: a terminal's window measured by its text lines only was zoomed off the frame
+      if (isFrameSized || rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+      box = box === null ? {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom}
+                         : {left: Math.min(box.left, rect.left), top: Math.min(box.top, rect.top),
+                            right: Math.max(box.right, rect.right), bottom: Math.max(box.bottom, rect.bottom)};
+      // the parts that paint something (a shape, a word, a picture, a panel with a colour), for the fit that lets a
+      // drawing reach down beside the presenter's circle
+      paintedRectList.push(...listPaintedRects(element, rect));
+    }
+
+    return box;
+  }
+
+  function listPaintedRects(element, rect) {
+    // the screen boxes of what `element` paints: the whole box of a shape, a word, a picture or a panel with a colour,
+    // and only the four edges of a container that has just a border (a card's outline leaves its inside empty)
+    const whole = {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom};
+    if (element.children.length === 0) {
+      return [whole];
+    }
+    const style = getComputedStyle(element);
+    if (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent") {
+      return [whole];
+    }
+    const [top, right, bottom, left] = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth,
+                                        style.borderLeftWidth].map((width) => parseFloat(width) || 0);
+    const edgeList = [];
+    if (top > 0) edgeList.push({...whole, bottom: whole.top + top});
+    if (bottom > 0) edgeList.push({...whole, top: whole.bottom - bottom});
+    if (left > 0) edgeList.push({...whole, right: whole.left + left});
+    if (right > 0) edgeList.push({...whole, left: whole.right - right});
+
+    return edgeList;
+  }
+
+  // The most a drawing may be scaled by, centred in the whole content area (or pushed to its left or right side),
+  // before one of its painted parts touches the presenter's circle (her box less its corners): a drawing whose lower
+  // left stays empty reaches down beside her instead of stopping above her box. {zoom, shiftX, shiftY} or null.
+  function findZoomBesideCircle(box, area, presenterBox, maxZoom, minZoom) {
+    const circleX = (presenterBox.left + presenterBox.right) / 2;
+    const circleY = (presenterBox.top + presenterBox.bottom) / 2;
+    const radius = Math.min(presenterBox.right - presenterBox.left, presenterBox.bottom - presenterBox.top) / 2;
+    const contentWidth = box.right - box.left;
+    const contentHeight = box.bottom - box.top;
+    const fullZoom = Math.min(area.width / contentWidth, area.height / contentHeight, maxZoom) / TALL_FIT_PADDING;
+    const touchesCircle = (zoom, shiftX, shiftY) => paintedRectList.some((rect) => {
+      const nearX = Math.min(Math.max(circleX, shiftX + zoom * rect.left), shiftX + zoom * rect.right);
+      const nearY = Math.min(Math.max(circleY, shiftY + zoom * rect.top), shiftY + zoom * rect.bottom);
+
+      return Math.hypot(nearX - circleX, nearY - circleY) < radius;
+    });
+    let best = null;
+    for (let zoom = fullZoom; zoom >= minZoom; zoom -= 0.02) {
+      const scaledWidth = zoom * contentWidth;
+      const centreX = area.left + (area.width - scaledWidth) / 2 - zoom * box.left;
+      const shiftY = area.top + (area.height - zoom * contentHeight) / 2 - zoom * box.top;
+      const shiftXList = [centreX, area.right - scaledWidth - zoom * box.left, area.left - zoom * box.left];
+      const shiftX = shiftXList.find((candidate) => !touchesCircle(zoom, candidate, shiftY));
+      if (shiftX !== undefined) {
+        best = {zoom, shiftX, shiftY};
+        break;
+      }
+    }
+
+    return best;
+  }
+
+  function listFreeAreas(area, presenterBox) {
+    // The parts of the content area where content may stand: the whole area in a scene without a presenter, else the
+    // area above, below, left and right of her box (the timeline's `presenterBox`), each that has room
+    // (theme.py's list_free_areas).
+    const box = presenterBox;
+    if (!box || box.left >= area.right || box.right <= area.left || box.top >= area.bottom
+        || box.bottom <= area.top) {
+      return [area];
+    }
+    const sideList = [
+      {left: area.left, right: area.right, top: area.top, bottom: Math.min(area.bottom, box.top)},
+      {left: area.left, right: area.right, top: Math.max(area.top, box.bottom), bottom: area.bottom},
+      {left: area.left, right: Math.min(area.right, box.left), top: area.top, bottom: area.bottom},
+      {left: Math.max(area.left, box.right), right: area.right, top: area.top, bottom: area.bottom},
+    ];
+
+    return sideList.filter((side) => side.right > side.left && side.bottom > side.top);
+  }
+
+  // The largest part of the content area the presenter leaves free (the whole area without her), {left, top, right,
+  // bottom}: a tall template lays its picture out there at a phone's size, as the fit only shrank a picture laid out
+  // for the whole frame into the part above her.
+  // `presenterBox` left out: the scene's own (the timeline's), for a kit that is not handed the timeline.
+  // In a tall frame the first pass (the timeline's `layoutMode` "whole") returns the whole content area, centred on the
+  // screen: the fit then brings the picture clear of her circle, so a picture whose lower left is clear (a funnel, a
+  // belt) reaches down beside her instead of stopping above her box. The runner keeps that pass when the fit left the
+  // picture at 85% of its laid-out size or more, and otherwise loads the page again in the mode "free part", which
+  // lays the picture out in the part she leaves free at its own full size (page_kit.js `lastFit`).
+  function findLargestFreeArea(presenterBox = scenePresenterBox) {
+    const area = contentArea();
+    if (area.isTall && sceneLayoutMode === WHOLE_LAYOUT_MODE && presenterBox) {
+      usedWholeArea = true;
+      return area;
+    }
+    const sideList = listFreeAreas(area, presenterBox);
+    const measureSize = (side) => (side.right - side.left) * (side.bottom - side.top);
+
+    return sideList.reduce((best, side) => (measureSize(side) > measureSize(best) ? side : best));
+  }
+
+  function fitContentToArea(duration, presenterBox) {
+    // Scale the template's content to fill the tall scene's content area: measured at the scene's end, moved into one
+    // wrapper whose transform scales and shifts it; each element keeps its own place inside the wrapper, so the
+    // template's tweens and the layout report (which reads screen boxes) stay right. With a presenter, in either
+    // frame, the content goes into the free part beside her that shows it largest; a wide scene is only made smaller.
+    const stage = document.getElementById("stage");
+    const header = stage.querySelector(".d2v-header");
+    // `seek` runs the seek listeners too: a pie's arcs, drawn by one, were missing from a box measured on the timeline
+    seek(Math.max(0, duration - TAIL_FADE_SECONDS - 0.05));
+    const box = measureContentBox(stage, header);
+    seek(0);
+    if (box === null) {
+      return;
+    }
+    const area = contentArea();
+    const areaList = listFreeAreas(area, presenterBox);
+    const contentWidth = Math.max(box.right - box.left, 1);
+    const contentHeight = Math.max(box.bottom - box.top, 1);
+    const measureFill = (side) => Math.min((side.right - side.left) / contentWidth,
+                                           (side.bottom - side.top) / contentHeight);
+    const chosen = areaList.reduce((best, side) => (measureFill(side) > measureFill(best) ? side : best));
+    const areaLeft = chosen.left;
+    const areaTop = chosen.top;
+    const areaWidth = chosen.right - chosen.left;
+    const areaHeight = chosen.bottom - chosen.top;
+    const maxZoom = area.isTall ? TALL_FIT_MAX_ZOOM : 1;
+    const zoom = Math.min(areaWidth / contentWidth, areaHeight / contentHeight, maxZoom) / TALL_FIT_PADDING;
+    // content already inside the area at about its size is left as it is; content smaller than the area grows into
+    // it, and content running over the route strip or the captions (a template's own tall layout made for a shorter
+    // scene) is brought into it
+    const isInsideArea = areaList.some((side) => box.left >= side.left - 1 && box.right <= side.right + 1
+                                                 && box.top >= side.top - 1 && box.bottom <= side.bottom + 1);
+    // a tall drawing beside a presenter may reach down past her box's top when its own parts keep clear of her circle
+    const besideCircle = area.isTall && presenterBox && areaList.length > 0 && areaList[0] !== area
+                         ? findZoomBesideCircle(box, area, presenterBox, maxZoom, zoom * BESIDE_CIRCLE_MIN_GAIN) : null;
+    const isBesideCircleLarger = besideCircle !== null && besideCircle.zoom > zoom * BESIDE_CIRCLE_MIN_GAIN;
+    const isLeftAsIs = !isBesideCircleLarger && isInsideArea && (zoom <= TALL_FIT_MIN_ZOOM || !area.isTall);
+    // content left at its size still hangs under a tall frame's title: it moves up to start TALL_HANG_MAX_PX under the
+    // area's top (with a presenter the template's own place beside her stays)
+    const hangMovePx = area.isTall && !presenterBox ? box.top - (areaTop + TALL_HANG_MAX_PX) : 0;
+    if (isLeftAsIs && hangMovePx <= 0) {
+      return;
+    }
+    const wrapper = document.createElement("div");
+    wrapper.className = "d2v-fit";
+    wrapper.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;";
+    for (const child of [...stage.children]) {
+      if (child !== header) {
+        wrapper.appendChild(child);
+      }
+    }
+    stage.appendChild(wrapper);
+    // the content's centre goes to the area's centre, everything scaled from the frame's top left corner
+    const shiftX = isLeftAsIs ? 0 : isBesideCircleLarger ? besideCircle.shiftX
+                                        : areaLeft + areaWidth / 2 - zoom * (box.left + box.right) / 2;
+    // a tall frame hangs the content under its title: the slack over and under it is not split evenly, the content
+    // starts at most TALL_HANG_MAX_PX under the area's top, so title and drawing stand together as one picture
+    const slackAbove = area.isTall ? Math.min((areaHeight - zoom * contentHeight) / 2, TALL_HANG_MAX_PX)
+                                   : (areaHeight - zoom * contentHeight) / 2;
+    const shiftY = isLeftAsIs ? -hangMovePx : isBesideCircleLarger ? besideCircle.shiftY
+                                        : areaTop + Math.max(slackAbove, 0) - zoom * box.top;
+    const appliedZoom = isLeftAsIs ? 1 : isBesideCircleLarger ? besideCircle.zoom : zoom;
+    lastFit = {zoom: appliedZoom, isBesideCircle: isBesideCircleLarger};
+    wrapper.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(${appliedZoom})`;
+    console.log(`d2v-fit box ${JSON.stringify(box)} zoom ${appliedZoom} shift ${shiftX} ${shiftY}`
+                + `${isBesideCircleLarger ? ` beside her circle (the part above her gave ${zoom})` : ""}`);
+  }
+
+  async function loadScene(timeline, style) {
+    document.documentElement.lang = timeline.language || "en";
+    if (timeline.resolution) {
+      [frameWidth, frameHeight] = timeline.resolution;
+    }
+    scenePresenterBox = timeline.presenterBox || null;
+    scenePresenterFace = timeline.presenterFace || null;
+    sceneCharacterFaces = timeline.characterFaces || null;
+    sceneLayoutMode = timeline.layoutMode || "";
+    document.documentElement.style.setProperty("--frame-w", `${frameWidth}px`);
+    document.documentElement.style.setProperty("--frame-h", `${frameHeight}px`);
+    if (frameWidth < frameHeight * TALL_RATIO) {
+      document.documentElement.style.setProperty("--header-top", `${TALL_HEADER_TOP_PX}px`);
+      document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
+      document.documentElement.style.setProperty("--content-bottom", `${TALL_CONTENT_BOTTOM_MARGIN_PX}px`);
+      if (scenePresenterFace) {                      // the title wraps before her face
+        document.documentElement.style.setProperty("--header-max-width",
+                                                   `${scenePresenterFace.titleRight - TITLE_LEFT_PX}px`);
+      }
+    }
+    applyStyle(style);
+    await document.fonts.ready;
+    buildHeader(timeline.title);
+    masterTimeline = gsap.timeline({paused: true});
+    masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
+    await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
+    if (frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox) {
+      fitContentToArea(timeline.duration, timeline.presenterBox);
+    }
+    buildCredits(timeline.data && timeline.data.credits);
+    sceneDuration = timeline.duration;
+    masterTimeline.to("#stage", {opacity: 0, duration: TAIL_FADE_SECONDS}, sceneDuration - TAIL_FADE_SECONDS);
+    masterTimeline.seek(0, false);
+
+    return sceneDuration;
+  }
+
+  const seekListeners = [];               // functions of time that draw what a tween cannot (typed text)
+
+  // The pen strokes a template's hand writes live, for the sound laid under the scene (the chalkboard's chalk):
+  // [{begin, end, length, kind: "word" | "line", width}] in the scene's seconds, each stroke with its own pen-down and
+  // pen-up. The runner writes them into the layout report; the template knows them from its own timeline, so no
+  // recording of the page is needed. What a template shows before the scene starts is not in the list.
+  let penStrokeList = [];
+
+  function setPenStrokes(strokeList) {
+    penStrokeList = strokeList;
+  }
+
+  // [{id, box: [left, top, right, bottom], live}] every piece a chalkboard scene draws, those written live and those
+  // already on the board at the first frame, in board pixels: the layout report's `drawnPieces`
+  let drawnPieceList = [];
+
+  function setDrawnPieces(pieceList) {
+    drawnPieceList = pieceList;
+  }
+
+  function onSeek(listener) {
+    seekListeners.push(listener);
+  }
+
+  function seek(timeSeconds) {
+    masterTimeline.seek(timeSeconds, false);
+    for (const listener of seekListeners) {
+      listener(timeSeconds);
+    }
+  }
+
+  // A colour a tool's setting names: one of the look's names ("primary", "success", "danger" ...) or a colour of the
+  // teacher's own, written #rrggbb. `fallback` stands for a setting left out or a name the look does not have.
+  const OWN_COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+  function resolveColour(value, fallback) {
+    if (typeof value !== "string" || value === "") {
+      return fallback;
+    }
+    if (OWN_COLOUR_PATTERN.test(value)) {
+      return value;
+    }
+    const variable = value === "danger" ? "--cross-out" : value === "accent" ? "--accent" : `--stroke-${value}`;
+    const found = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+
+    return found || fallback;
+  }
+
+  // The text size a tool's `text_size` setting names, as one number every font size of the page is multiplied by
+  // (`calc(26px * var(--text-scale, 1))`); the stage carries it, so the page's texts are measured with it.
+  const TEXT_SCALES = {small: 0.85, normal: 1, large: 1.25};
+
+  function applyTextScale(textSize) {
+    const scale = TEXT_SCALES[textSize] ?? 1;
+    document.getElementById("stage").style.setProperty("--text-scale", String(scale));
+
+    return scale;
+  }
+
+  // How long an action takes and the gap between the parts it brings in one by one: the numbers the teacher gave the
+  // event (`seconds`, `step`), else the value the page draws without them.
+  function readEventSeconds(event, fallback) {
+    return typeof event.seconds === "number" && event.seconds > 0 ? event.seconds : fallback;
+  }
+
+  function readEventStep(event, fallback) {
+    return typeof event.step === "number" && event.step >= 0 ? event.step : fallback;
+  }
+
+  window.D2V = {
+    DEFAULT_EVENT_SECONDS,
+    resolveColour,
+    applyTextScale,
+    readEventSeconds,
+    readEventStep,
+    defineTemplate(templateBuilder) { buildScene = templateBuilder; },
+    frame() { return {width: frameWidth, height: frameHeight}; },
+    contentArea,
+    listFreeAreas,
+    findLargestFreeArea,
+    // what the runner reads after the first pass: whether the template laid itself out on the whole area, the zoom the
+    // fit then applied (null when it applied none) and whether that fit reached down beside her circle
+    readLastFit() {
+      return {usedWholeArea, zoom: lastFit ? lastFit.zoom : null, isBesideCircle: lastFit ? lastFit.isBesideCircle : false};
+    },
+    registerText,
+    registerMover,
+    setShownShares,
+    addLayoutMoment,
+    listLayoutMoments,
+    findCrossings,
+    formatNumber,
+    findEventStart,
+    findEventSpan,
+    loadScene,
+    onSeek,
+    setPenStrokes,
+    listPenStrokes() { return penStrokeList; },
+    setDrawnPieces,
+    listDrawnPieces() { return drawnPieceList; },
+    seek,
+    measureLayout,
+  };
+})();

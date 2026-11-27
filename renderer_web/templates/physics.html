@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>physics</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .body-label {
+    position: absolute;
+    font-size: 26px;                    /* the page sets the size from the scene's `label_size` and `text_size` */
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/matter-js/build/matter.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Real physics: balls and boxes that fall, roll down ramps, collide and swing, worked out by Matter.js.
+  // data: {gravity?: 1, bodies: [{id, shape: "ball" | "box", x, y, size, label?, style?, mass?, bounce?,
+  //                                held?: true (stays put until released)}],
+  //        ramps?: [{x, y, length, angle}],            fixed slopes, angle in degrees (positive slopes down to the right)
+  //        pendulums?: [{id, pivot: [x, y], body: body id}],
+  //        air_drag?: 0.002, walls?: true, floor?: true, speed?: 1 (slow motion below 1), label_size?: 26, show_strings?: true,
+  //        text_size?: "small" | "normal" | "large"}
+  // a body also takes friction?: 0.05, fill?: "pale" | "solid" | "outline", outline?: 5, trail?: false; a ramp takes friction?: 0.02,
+  // style? (a look's name or #rrggbb) and thickness?: 10; a body's `style` is a look's name or #rrggbb
+  // every event may carry `seconds` (how long it takes; only highlight animates)
+  // positions are pixels on the 1920 x 1080 frame; the floor is at 960
+  // events: release targets: body ids; held bodies start to fall
+  //         push    targets: [body id, vx, vy]; the body gets that speed in pixels per frame
+  //         highlight targets: body ids; their outline turns the accent colour
+  // The whole run is simulated once, frame by frame, when the page loads; each frame then only shows the recorded
+  // positions, so a frame looks the same however often and in whatever order it is rendered.
+  const {Engine, Bodies, Body, Composite, Constraint} = Matter;
+  const FLOOR_Y = 960;
+  const TALL_FLOOR_OVERHANG_PX = 60;    // a tall frame's floor runs this far past the outermost body or ramp
+  const TALL_LABEL_SCREEN_PX = 48;      // a tall frame's body names, as they stand on the screen after the fit
+  const TALL_FIT_MAX_ZOOM = 2.0;        // the kit's fit: at most this enlargement, less its padding (page_kit.js)
+  const TALL_FIT_PADDING = 1.05;
+  // A world laid out for a wide frame is wider than it is high, so on a tall screen its bodies stand in a band a third
+  // of the screen high. A tall frame draws the world as a tall panel: sky above, a thin ground slab under the floor
+  // line, so the bodies stand on the ground at the bottom of the screen and fall through the sky above them.
+  const TALL_PANEL_FILL_SHARE = 0.95; // the panel is as high as lets the drawing fill this share of the free part's height
+  const TALL_GROUND_SLAB_PX = 60;       // the ground slab's depth under the floor line, in world pixels
+  const TRAIL_FRAME_STEP = 3;           // a body's trail has a dot every this many frames,
+  const TRAIL_MIN_GAP_PX = 6;           // none where the body moved less than this,
+  const TRAIL_DOT_PX = 5;               // each this large, at 45 percent
+  const TRAIL_OPACITY = 0.45;
+  let labelFontSize = 26;
+
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    const read = (name) => css.getPropertyValue(name).trim();
+    const engine = Engine.create();
+    engine.gravity.y = data.gravity ?? 1;
+    const speed = data.speed ?? 1;                       // 1 is real time; less shows the motion in slow motion
+    labelFontSize = (data.label_size ?? 26) * kit.applyTextScale(data.text_size ?? "normal");
+
+    // 1. The world: a floor, walls, ramps, bodies and pendulum strings. `floor` and `walls` false leave them out, so
+    // a body falls out of the picture.
+    const fixedList = [];
+    if (data.floor !== false) {
+      fixedList.push(Bodies.rectangle(960, FLOOR_Y + 40, 2400, 80, {isStatic: true}));
+    }
+    if (data.walls !== false) {
+      fixedList.push(Bodies.rectangle(-40, 540, 80, 2000, {isStatic: true}),
+                     Bodies.rectangle(1960, 540, 80, 2000, {isStatic: true}));
+    }
+    for (const ramp of data.ramps || []) {
+      fixedList.push(Bodies.rectangle(ramp.x, ramp.y, ramp.length, 16,
+                                      {isStatic: true, angle: ramp.angle * Math.PI / 180, friction: ramp.friction ?? 0.02}));
+    }
+    Composite.add(engine.world, fixedList);
+    const bodies = new Map();
+    for (const spec of data.bodies) {
+      const options = {restitution: spec.bounce ?? 0.4, friction: spec.friction ?? 0.05, frictionAir: data.air_drag ?? 0.002};
+      const body = spec.shape === "box" ? Bodies.rectangle(spec.x, spec.y, spec.size, spec.size, options)
+                                        : Bodies.circle(spec.x, spec.y, spec.size / 2, options);
+      if (spec.mass) {
+        Body.setMass(body, spec.mass);
+      }
+      // held only after its mass is set: a mass set on a static body leaves no valid mass to restore on release,
+      // and the released body's position becomes NaN
+      if (spec.held) {
+        Body.setStatic(body, true);
+      }
+      Composite.add(engine.world, body);
+      bodies.set(spec.id, {spec, body});
+    }
+    for (const pendulum of data.pendulums || []) {
+      const found = bodies.get(pendulum.body);
+      if (!found) {
+        throw new Error(`pendulum ${pendulum.id} names body ${pendulum.body}, which the scene does not have`);
+      }
+      // the string is as long as the bob starts from its pivot: a length of 0 pulled the bob onto the pivot, and the
+      // pendulum showed as a ball hanging in the air with no string
+      Composite.add(engine.world, Constraint.create({pointA: {x: pendulum.pivot[0], y: pendulum.pivot[1]},
+                                                     bodyB: found.body, stiffness: 1}));
+      found.pivot = pendulum.pivot;
+    }
+
+    // 2. Simulate the whole scene now, applying each release and push at its beat, and record every frame.
+    const timedActions = [];
+    for (const event of timeline.events) {
+      const at = kit.findEventStart(timeline, event);
+      if (event.action === "release" || event.action === "push") {
+        timedActions.push({at, event});
+      }
+    }
+    const frameCount = Math.ceil(timeline.duration * timeline.fps) + 1;
+    const recording = [];
+    for (let frame = 0; frame < frameCount; frame += 1) {
+      const time = frame / timeline.fps;
+      for (const action of timedActions.filter((candidate) => !candidate.done && candidate.at <= time)) {
+        action.done = true;
+        if (action.event.action === "release") {
+          action.event.targets.forEach((bodyId) => Body.setStatic(bodies.get(bodyId).body, false));
+        } else {
+          const [bodyId, vx, vy] = action.event.targets;
+          Body.setVelocity(bodies.get(bodyId).body, {x: vx ?? 0, y: vy ?? 0});     // a speed left out is 0: a push of a body id alone stands still
+        }
+      }
+      recording.push([...bodies.values()].map(({body}) => ({x: body.position.x, y: body.position.y,
+                                                              angle: body.angle})));
+      for (let substep = 0; substep < 2; substep += 1) {
+        Engine.update(engine, 1000 / timeline.fps / 2 * speed);
+      }
+    }
+
+    // 3. Drawing: ramps and floor as lines, bodies as shapes with labels, strings to pivots.
+    const stage = document.getElementById("stage");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "1920");
+    svg.setAttribute("height", "1080");
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const svgElement = (name, attributes) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+      svg.appendChild(element);
+      return element;
+    };
+    // A tall frame shows only the part of the world the bodies and ramps use, enlarged by the fit above the presenter:
+    // a floor drawn across the whole 1920 px world shrank the scene to half, and "1 kg" stood 11 px high.
+    const isTall = kit.contentArea().isTall;
+    let floorLeft = 100;
+    let floorRight = 1820;
+    let panel = null;                   // a tall frame's panel {left, top, width, height} in world pixels
+    if (isTall) {
+      const used = {left: Infinity, right: -Infinity, top: FLOOR_Y};
+      const take = (x, y, half) => {
+        used.left = Math.min(used.left, x - half);
+        used.right = Math.max(used.right, x + half);
+        used.top = Math.min(used.top, y - half);
+      };
+      recording.forEach((frameStates) => frameStates.forEach((state, index) => {
+        take(state.x, state.y, [...bodies.values()][index].spec.size / 2);
+      }));
+      for (const ramp of data.ramps || []) {
+        const dx = Math.abs(Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2);
+        const dy = Math.abs(Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2);
+        take(ramp.x - dx, ramp.y - dy, 8);
+        take(ramp.x + dx, ramp.y + dy, 8);
+      }
+      for (const pendulum of data.pendulums || []) {
+        take(pendulum.pivot[0], pendulum.pivot[1], 4);
+      }
+      floorLeft = Math.max(0, used.left - TALL_FLOOR_OVERHANG_PX);
+      floorRight = Math.min(1920, used.right + TALL_FLOOR_OVERHANG_PX);
+      const viewWidth = floorRight - floorLeft;
+      const free = kit.findLargestFreeArea(timeline.presenterBox);
+      // The world a worker lays out is as wide as it is high, and the fit stops at the free part's width. The panel
+      // stands down the free part's height instead: as high as it takes for the fit to fill TALL_PANEL_FILL_SHARE of
+      // it, and at least as high as the bodies and ramps use. Its bottom is the ground slab under the floor line.
+      const zoomByWidth = Math.min((free.right - free.left) / viewWidth, TALL_FIT_MAX_ZOOM) / TALL_FIT_PADDING;
+      const usedHeight = FLOOR_Y + TALL_GROUND_SLAB_PX - (used.top - TALL_FLOOR_OVERHANG_PX);
+      const panelHeight = Math.max(usedHeight, TALL_PANEL_FILL_SHARE * (free.bottom - free.top) / zoomByWidth);
+      panel = {left: floorLeft, top: FLOOR_Y + TALL_GROUND_SLAB_PX - panelHeight, width: viewWidth, height: panelHeight};
+      // the drawing's box is the panel only: a 1920 x 1080 svg was measured by the fit as the scene's size
+      svg.setAttribute("viewBox", `${panel.left} ${panel.top} ${panel.width} ${panel.height}`);
+      svg.setAttribute("width", String(panel.width));
+      svg.setAttribute("height", String(panel.height));
+      svg.style.cssText = `position:absolute;left:${panel.left}px;top:${panel.top}px;overflow:visible;`;
+      // the fit enlarges the panel into the free area; the labels are sized so they stand 48 px on the screen
+      const zoom = Math.min(zoomByWidth, (free.bottom - free.top) / panel.height / TALL_FIT_PADDING);
+      labelFontSize = Math.max(labelFontSize, TALL_LABEL_SCREEN_PX * kit.applyTextScale(data.text_size) / zoom);
+    }
+    if (panel) {
+      svgElement("rect", {x: panel.left, y: panel.top, width: panel.width, height: panel.height, rx: 24,
+                          fill: read("--node-fill"), "fill-opacity": 0.35, stroke: read("--edge"), "stroke-width": 5});
+      if (data.floor !== false) {
+        svgElement("rect", {x: panel.left, y: FLOOR_Y, width: panel.width, height: TALL_GROUND_SLAB_PX,
+                            fill: read("--node-fill"), stroke: read("--edge"), "stroke-width": 5});
+      }
+    }
+    if (data.floor !== false) {
+      svgElement("line", {x1: floorLeft, x2: floorRight, y1: FLOOR_Y, y2: FLOOR_Y, stroke: read("--edge"),
+                          "stroke-width": 5});
+    }
+    for (const ramp of data.ramps || []) {
+      const dx = Math.cos(ramp.angle * Math.PI / 180) * ramp.length / 2;
+      const dy = Math.sin(ramp.angle * Math.PI / 180) * ramp.length / 2;
+      svgElement("line", {x1: ramp.x - dx, y1: ramp.y - dy, x2: ramp.x + dx, y2: ramp.y + dy,
+                          stroke: kit.resolveColour(ramp.style, read("--edge")),
+                          "stroke-width": ramp.thickness ?? 10, "stroke-linecap": "round"});
+    }
+    // a body's trail: a faint dot every 3 frames along the path it took, coming in as the time passes
+    const trailList = [];
+    [...bodies.values()].forEach(({spec}, index) => {
+      if (!spec.trail) {
+        return;
+      }
+      const trailColour = kit.resolveColour(spec.style || "primary", read("--stroke-primary"));
+      let last = null;
+      for (let frame = 0; frame < recording.length; frame += TRAIL_FRAME_STEP) {
+        const place = recording[frame][index];
+        if (last && Math.hypot(place.x - last.x, place.y - last.y) < TRAIL_MIN_GAP_PX) {
+          continue;                                  // a body at rest leaves no pile of dots
+        }
+        last = place;
+        trailList.push({frame, dot: svgElement("circle", {cx: place.x, cy: place.y, r: TRAIL_DOT_PX, fill: trailColour, opacity: 0})});
+      }
+    });
+    const drawn = [];
+    for (const {spec, pivot} of bodies.values()) {
+      const colour = kit.resolveColour(spec.style || "primary", read("--stroke-primary"));
+      const string = pivot && data.show_strings !== false ? svgElement("line", {stroke: read("--text-muted"), "stroke-width": 3}) : null;
+      // `fill`: pale (the colour at a third, as before), solid, or only the outline
+      const fillKind = spec.fill ?? "pale";
+      const fill = fillKind === "solid" ? colour : fillKind === "outline" ? "none" : `${colour}55`;
+      const outline = spec.outline ?? 5;
+      const shape = spec.shape === "box"
+        ? svgElement("rect", {x: -spec.size / 2, y: -spec.size / 2, width: spec.size, height: spec.size, rx: 8,
+                              fill, stroke: colour, "stroke-width": outline})
+        : svgElement("circle", {r: spec.size / 2, fill, stroke: colour, "stroke-width": outline});
+      let label = null;
+      if (spec.label) {
+        label = document.createElement("div");
+        label.className = "body-label";
+        label.textContent = spec.label;
+        label.style.fontSize = `${labelFontSize}px`;
+        stage.appendChild(label);
+        kit.registerText(`body:${spec.id}`, label);
+      }
+      drawn.push({spec, shape, label, string, pivot, colour, glow: {amount: 0}});
+    }
+    const accent = read("--accent");
+    for (const event of timeline.events) {
+      if (event.action !== "highlight") {
+        if (event.action !== "release" && event.action !== "push") {
+          throw new Error(`physics has no action ${event.action}; it knows release, push and highlight`);
+        }
+        continue;
+      }
+      const at = kit.findEventStart(timeline, event);
+      for (const item of drawn.filter((candidate) => event.targets.includes(candidate.spec.id))) {
+        masterTimeline.to(item.glow, {amount: 1, duration: kit.readEventSeconds(event, 0.3)}, at);
+      }
+    }
+    kit.onSeek((timeSeconds) => {
+      const frame = Math.min(recording.length - 1, Math.round(timeSeconds * timeline.fps));
+      trailList.forEach((trail) => trail.dot.setAttribute("opacity", trail.frame <= frame ? TRAIL_OPACITY : 0));
+      recording[frame].forEach((state, index) => {
+        const item = drawn[index];
+        item.shape.setAttribute("transform", `translate(${state.x} ${state.y}) rotate(${state.angle * 180 / Math.PI})`);
+        item.shape.setAttribute("stroke", item.glow.amount > 0.5 ? accent : item.colour);
+        if (item.label) {
+          item.label.style.left = `${state.x}px`;
+          item.label.style.top = `${state.y}px`;
+        }
+        if (item.string) {
+          item.string.setAttribute("x1", item.pivot[0]);
+          item.string.setAttribute("y1", item.pivot[1]);
+          item.string.setAttribute("x2", state.x);
+          item.string.setAttribute("y2", state.y);
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

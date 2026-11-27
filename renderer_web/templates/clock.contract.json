@@ -1,0 +1,38 @@
+{
+  "template": "clock",
+  "hint": "A clock, a countdown or a stopwatch that runs from one time to another",
+  "use_for": "time passing: a clock whose hands run from one time to another (a day in seconds), or a countdown or stopwatch ring that empties or fills with the time in the middle (a timeout, a time to live, a deadline); labels pop up at moments",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["mode", "start"],
+    "properties": {
+      "mode": {"title": "Kind of clock", "enum": ["clock", "countdown", "stopwatch"]},
+      "start": {"title": "Time it starts at", "type": ["string", "number"], "hint": "A time such as 09:00 for a clock, seconds for a countdown or a stopwatch"},
+      "caption": {"title": "Caption under the clock", "type": "string", "maxLength": 44}
+    },
+    "allOf": [
+      {"if": {"properties": {"mode": {"const": "clock"}}},
+       "then": {"properties": {"start": {"type": "string", "pattern": "^\\d{1,2}:\\d{2}$", "hint": "A time of day such as 09:00"}}}},
+      {"if": {"properties": {"mode": {"const": "countdown"}}},
+       "then": {"properties": {"start": {"type": "number", "hint": "Seconds to count down from, such as 30"}}}},
+      {"if": {"properties": {"mode": {"const": "stopwatch"}}},
+       "then": {"properties": {"start": {"type": "number", "hint": "Seconds to count up from, such as 0"}}}}
+    ]
+  },
+  "ids": {},
+  "actions": {
+    "show": {"targets": "none", "does": "the clock or the ring appears at its start time",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5}}},
+    "run": {"targets": "[to]: \"17:30\" for a clock, seconds for a countdown or stopwatch", "target_hint": "A time such as 17:30 for a clock, seconds for a countdown or a stopwatch", "target_slots": [{"title": "Run to", "value": true}], "does": "the time runs to that value over the beat"},
+    "mark": {"targets": "[label, at most 24 characters]", "target_slots": [{"title": "Label", "text": 24}], "does": "a label pops up beside the face and stays",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "highlight": {"targets": "none", "does": "the face's rim lights",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
+  },
+  "example": {
+    "data": {"mode": "countdown", "start": 30, "caption": "the session times out"},
+    "events": [{"beat": 1, "action": "show"}, {"beat": 2, "action": "run", "targets": [0]},
+               {"beat": 3, "action": "mark", "targets": ["logged out"]}]
+  }
+}
