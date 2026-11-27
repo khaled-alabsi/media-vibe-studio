@@ -25,7 +25,7 @@ from cases import test_direction_plan
 from cases import test_presenter
 from graph.nodes import finalize_run_node
 from models import live_plan
-from models.video_faces import VideoFaces
+from models.video_face_spec import VideoFaceSpec
 from prompts import final_review_messages
 from prompts import review_messages
 from models import output_contract
@@ -696,7 +696,7 @@ def _build_face_beats(**changes) -> dict[str, list[dict]]:
     arguments = {"clips": [{"slug": "s01-open", "isFallback": False}, {"slug": "s02-board", "isFallback": False}],
                  "timing": FACE_TIMING, "direction": FACE_DIRECTION, "presenter": "young-woman",
                  "character_list": [JONAS], "is_tall": True, **changes}
-    faces = VideoFaces(presenter=arguments.pop("presenter"), character_list=arguments.pop("character_list"),
+    faces = VideoFaceSpec(presenter=arguments.pop("presenter"), character_list=arguments.pop("character_list"),
                        is_tall=arguments.pop("is_tall"))
 
     return final_review_service.build_face_beats(faces=faces, **arguments)

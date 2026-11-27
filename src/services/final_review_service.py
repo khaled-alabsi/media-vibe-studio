@@ -16,7 +16,7 @@ from models import output_kind
 from models import video_format
 from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
-from models.video_faces import VideoFaces
+from models.video_face_spec import VideoFaceSpec
 from services import call_log_service
 from services import chain_dispatch_service
 from services import character_face_service
@@ -196,7 +196,7 @@ def build_review_pictures(clips: list[dict],
 def build_face_beats(clips: list[dict],
                      timing: dict,
                      direction: dict,
-                     faces: VideoFaces) -> dict[str, list[dict]]:
+                     faces: VideoFaceSpec) -> dict[str, list[dict]]:
     """Give me, for each accepted scene of a tall video, the beats a face will fill after this review (the director's
     `full`, `split` and `swipe-` layouts, as the assembly will really draw them), by the scene's slug. A scene that
     shows the presenter has her face to give a beat (when the run asks for her), and a scene that shows characters has
@@ -251,7 +251,7 @@ def review_cuts(ctx: RunContext,
                                      "ending": pictures["ending"], "characters": character_list,
                                      "scene_stills": pictures["scene_stills"],
                                      "face_beats": build_face_beats(clips=clips, timing=timing, direction=direction,
-                                                                    faces=VideoFaces(presenter=presenter,
+                                                                    faces=VideoFaceSpec(presenter=presenter,
                                                                                      character_list=character_list,
                                                                                      is_tall=is_faced)),
                                      "presenter": presenter,

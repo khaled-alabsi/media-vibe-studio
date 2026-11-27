@@ -186,7 +186,7 @@ def _measure_video_frame(path: Path,
     return _measure_still(still) if still.is_file() else None
 
 
-def _settle_sample(path: Path,
+def _pick_settled_sample(path: Path,
                    seconds: float,
                    frame: TallFrameResult,
                    duration: float,
@@ -209,7 +209,7 @@ def _settle_sample(path: Path,
 
 def check_file(path: Path) -> TallCheckResult:
     """Give me the tall check of a picture, or of a video on one frame every SAMPLE_EVERY_S seconds, each judged on its
-    settled picture (`_settle_sample`); a tall scene's own clip or still is judged on the tall screen it will stand on."""
+    settled picture (`_pick_settled_sample`); a tall scene's own clip or still is judged on the tall screen it will stand on."""
 
     result = TallCheckResult(path=path)
     with tempfile.TemporaryDirectory() as work_dir:
@@ -225,7 +225,7 @@ def check_file(path: Path) -> TallCheckResult:
             if frame is None:
                 # the container's length can run past its last frame: a sample there has no picture, and ends here
                 break
-            result.frame_list.append(_settle_sample(path=path, seconds=seconds, frame=frame, duration=duration,
+            result.frame_list.append(_pick_settled_sample(path=path, seconds=seconds, frame=frame, duration=duration,
                                                     work_dir=Path(work_dir)))
             seconds += SAMPLE_EVERY_S
 

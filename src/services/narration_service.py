@@ -12,7 +12,7 @@ import soundfile
 
 import config
 from models.narration_pace import NarrationPaceSettings
-from models.scene_speakers import SceneSpeakers
+from models.scene_speaker_spec import SceneSpeakerSpec
 from services import chatterbox_speech_service
 from services import tts_service
 from utils import spoken_term_utils
@@ -129,7 +129,7 @@ def _apply_gain_and_repeat(samples: np.ndarray,
 def narrate_scene(scene: dict,
                   language: str,
                   output_root: Path,
-                  speakers: SceneSpeakers | None = None,
+                  speakers: SceneSpeakerSpec | None = None,
                   lead_in_s: float = 0.0) -> dict:
     """Give me the scene's timing: every beat's measured start and end, and the scene's length, with its WAV written.
     Each beat is said in its speaker's voice from `speakers.voices` and in its speaker's language from
@@ -137,7 +137,7 @@ def narrate_scene(scene: dict,
     silence come before the first beat (the video's first scene); a beat that ends on a question is followed by the
     longer question pause, so its answer is heard apart."""
 
-    speakers = speakers or SceneSpeakers()
+    speakers = speakers or SceneSpeakerSpec()
     slug, beats = scene["id"], scene["beats"]
     narration = config.settings.narration
     scene_dir = output_root / AUDIO_DIR_NAME / slug
@@ -212,7 +212,7 @@ def narrate_script(script: dict,
     speaker_languages = tts_service.find_speaker_languages(characters=characters, language=language)
     # the video's first word comes after a short silence, not with its first frame
     lead_in_s = config.settings.narration.lead_in_s
-    speakers = SceneSpeakers(voices=speaker_voices, languages=speaker_languages)
+    speakers = SceneSpeakerSpec(voices=speaker_voices, languages=speaker_languages)
     scenes = [narrate_scene(scene, language, output_root, speakers, lead_in_s=lead_in_s if number == 0 else 0.0)
               for number, scene in enumerate(script["scenes"])]
     # the rest of the run draws scenes and speaks nothing, so a voice that holds GPU memory lets it go
