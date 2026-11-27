@@ -24,6 +24,20 @@ podman compose up --build
 
 The studio then answers at http://localhost:8790.
 
+## Use the published image instead of building
+
+Every push to `main` builds the image on GitHub and publishes it, for Apple-chip Macs (arm64) and PCs (amd64), as
+`ghcr.io/<owner>/media-vibe-studio:latest`, with the commit's first seven characters as a second tag. To run the newest
+version on a machine, pull it and start it with the same mounts:
+
+```bash
+podman pull ghcr.io/<owner>/media-vibe-studio:latest
+podman tag ghcr.io/<owner>/media-vibe-studio:latest media-vibe-studio
+podman compose up --no-build
+```
+
+Pull again after each push to get the newest version; nothing else on the machine changes.
+
 Run any command instead of the studio:
 
 ```bash
