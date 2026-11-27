@@ -5,6 +5,7 @@ import {createContext, useContext, useId, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
+import {RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
@@ -403,8 +404,8 @@ function TupleField({label, schema, value, onChange}) {
                   onClick={() => onChange([...numberList, 0])}>+ {nameList[shownCount]}</Button>
         )}
         {shownCount > schema.minItems && (
-          <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${nameList[shownCount - 1]} from ${label}`}
-                  onClick={() => { markUndo("Item removed"); onChange(numberList.slice(0, -1)); }}>Remove {nameList[shownCount - 1]}</Button>
+          <RemoveButton label={`Remove ${nameList[shownCount - 1]} from ${label}`}
+                        onClick={() => { markUndo("Item removed"); onChange(numberList.slice(0, -1)); }} />
         )}
       </div>
     </fieldset>
@@ -554,8 +555,8 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
                       onClick={() => moveItem(index, 1)}>↓</Button>
             )}
             {canRemove && (
-              <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${label} ${index + 1}`}
-                      onClick={() => { markUndo("Item removed"); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }}>Remove</Button>
+              <RemoveButton label={`Remove ${label} ${index + 1}`}
+                            onClick={() => { markUndo("Item removed"); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }} />
             )}
           </div>
         </div>
@@ -612,11 +613,11 @@ function MapField({label, schema, value, onChange}) {
           <SchemaField label={`${label} ${index + 1} value`} schema={valueSchema} value={record[key]} isRequired={true}
                        onChange={(next) => onChange({...record, [key]: next})} />
           <div className="item-buttons">
-            <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${label} ${index + 1}`}
-                    onClick={() => {
-                      markUndo("Item removed");
-                      onChange(Object.fromEntries(keyList.filter((other) => other !== key).map((other) => [other, record[other]])));
-                    }}>Remove</Button>
+            <RemoveButton label={`Remove ${label} ${index + 1}`}
+                          onClick={() => {
+                            markUndo("Item removed");
+                            onChange(Object.fromEntries(keyList.filter((other) => other !== key).map((other) => [other, record[other]])));
+                          }} />
           </div>
         </div>
       ))}

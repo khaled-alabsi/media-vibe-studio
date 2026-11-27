@@ -21,6 +21,7 @@ const ICON_PATHS = {
   draft: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
   info: "M12 11v6 M12 7.5v.01 M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0",
   tools: "M4 6h16 M4 12h16 M4 18h16",
+  grip: "M9 6v2 M15 6v2 M9 11v2 M15 11v2 M9 16v2 M15 16v2",
 };
 
 // Give me one icon by its name; it is hidden from screen readers, because the button beside it carries the words.

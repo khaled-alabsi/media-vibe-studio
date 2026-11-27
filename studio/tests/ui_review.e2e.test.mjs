@@ -206,31 +206,46 @@ for (const size of SIZE_LIST) {
       assert.deepEqual(bare, [], "no visible button without a background or a border");
     });
 
-    test("scenes are added from the component bar only, and the timeline joins its blocks with a radius at its two ends only (defect)", async () => {
-      // Defect: the timeline's scene blocks were round on every side with a gap between them.
-      // Fix: the blocks touch, and only the first block's left corners and the last block's right corners are round.
+    test("scenes are added from the component bar only, and the timeline has one round card per scene whose beats join with a radius at the row's two ends only (defect)", async () => {
+      // Defect: the timeline's blocks were the parts of a scene, round on every side with a gap between them, so a scene had no block of its own.
+      // Fix: each scene is one card (round, with a gap to the next card) and its beats are smaller blocks inside it that touch, and only the
+      // first beat's left corners and the last beat's right corners are round.
       await addTextCardScene();
       await addTextCardScene();
       assert.equal((await readTitles()).length, 3);
       await showPanel("View");
-      const beats = page.locator(".timeline-beat");
-      const count = await beats.count();
-      assert.ok(count >= 3, "a beat for each scene at least");
-      const radii = [];
-      for (let index = 0; index < count; index += 1) {
-        radii.push(await beats.nth(index).evaluate((element) => {
-          const style = getComputedStyle(element);
-          return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
-        }));
+      const cards = page.locator(".timeline-scene-card");
+      assert.equal(await cards.count(), 3, "one card for each scene");
+      const cardBoxes = [];
+      for (let index = 0; index < 3; index += 1) {
+        assert.notEqual(await cards.nth(index).evaluate((element) => getComputedStyle(element).borderTopLeftRadius), "0px", `card ${index + 1} is round`);
+        cardBoxes.push(await cards.nth(index).boundingBox());
       }
-      assert.ok(radii[0][0] !== "0px" && radii[0][3] !== "0px", "the first block is round at its left");
-      assert.deepEqual([radii[0][1], radii[0][2]], ["0px", "0px"], "and square at its right");
-      assert.ok(radii[count - 1][1] !== "0px" && radii[count - 1][2] !== "0px", "the last block is round at its right");
-      for (let index = 1; index < count - 1; index += 1) {
-        assert.deepEqual(radii[index], ["0px", "0px", "0px", "0px"], `block ${index + 1} is square on every side`);
+      assert.ok(cardBoxes[1].x - (cardBoxes[0].x + cardBoxes[0].width) >= 2, "a gap between two cards");
+      for (let sceneIndex = 0; sceneIndex < 3; sceneIndex += 1) {   // a text card has one beat; a scene of several beats is checked in timeline_two_strips.e2e.test.mjs
+        const beats = page.locator(".timeline-scene").nth(sceneIndex).locator(".timeline-beat");
+        const count = await beats.count();
+        assert.ok(count >= 1, `scene ${sceneIndex + 1} has a beat inside its card`);
+        const radii = [];
+        for (let index = 0; index < count; index += 1) {
+          radii.push(await beats.nth(index).evaluate((element) => {
+            const style = getComputedStyle(element);
+            return [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
+          }));
+        }
+        assert.ok(radii[0][0] !== "0px" && radii[0][3] !== "0px", "the first beat is round at its left");
+        assert.ok(radii[count - 1][1] !== "0px" && radii[count - 1][2] !== "0px", "the last beat is round at its right");
+        if (count > 1) {
+          assert.deepEqual([radii[0][1], radii[0][2]], ["0px", "0px"], "and the first beat is square at its right");
+        }
+        for (let index = 1; index < count - 1; index += 1) {
+          assert.deepEqual(radii[index], ["0px", "0px", "0px", "0px"], `beat ${index + 1} is square on every side`);
+        }
+        for (let index = 1; index < count; index += 1) {
+          const [before, after] = [await beats.nth(index - 1).boundingBox(), await beats.nth(index).boundingBox()];
+          assert.ok(after.x - (before.x + before.width) <= 0.5, "no gap between two beats");
+        }
       }
-      const boxes = [await beats.nth(0).boundingBox(), await beats.nth(1).boundingBox()];
-      assert.ok(boxes[1].x - (boxes[0].x + boxes[0].width) <= 0.5, "no gap between two blocks");
       await shot("timeline");
     });
 

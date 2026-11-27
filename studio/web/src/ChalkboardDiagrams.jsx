@@ -7,6 +7,7 @@ import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, switchChartKind} f
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
+import {RemoveButton} from "./RemoveButton.jsx";
 
 const PAIR = {type: "array", items: {type: "number"}, minItems: 2, maxItems: 2};          // a point [x, y], a range [from, to]
 const TRIPLE = {type: "array", items: {type: "number"}, minItems: 3, maxItems: 3};
@@ -65,8 +66,8 @@ function EdgesField({label, nameList, value, onChange}) {
                        onChange={(weight) => changeEdge(index, weight === undefined ? edge.slice(0, 2) : [edge[0], edge[1], weight])} />
           </div>
           <div className="item-buttons">
-            <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${label} ${index + 1}`}
-                    onClick={() => { markUndo("Item removed"); onChange(edgeList.filter((_, place) => place !== index)); }}>Remove</Button>
+            <RemoveButton label={`Remove ${label} ${index + 1}`}
+                          onClick={() => { markUndo("Item removed"); onChange(edgeList.filter((_, place) => place !== index)); }} />
           </div>
         </div>
       ))}

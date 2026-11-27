@@ -14,6 +14,7 @@ import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, renameScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
+import {RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
@@ -401,11 +402,11 @@ function BeatActions({beat, beatIndex, beatCount, entry, data, earlierEvents, is
                             changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
                                                                   event.action, playedBefore(eventIndex)));
                           }} />
-            <Button size="compact-md" variant="subtle" color="red" aria-label={`Remove action ${eventIndex + 1} of beat ${beatIndex + 1}`}
-                    onClick={() => {
-                      markUndo("Action removed");
-                      onChange({...beat, events: events.filter((_, place) => place !== eventIndex)});
-                    }}>Remove</Button>
+            <RemoveButton label={`Remove action ${eventIndex + 1} of beat ${beatIndex + 1}`}
+                          onClick={() => {
+                            markUndo("Action removed");
+                            onChange({...beat, events: events.filter((_, place) => place !== eventIndex)});
+                          }} />
           </div>
           <ShortText text={(entry.actions[event.action] || {}).does || "not an action of this tool"} hint={(entry.actions[event.action] || {}).hint} />
           <TargetPicker rule={describeTargetRule(entry, event.action, data)} idList={idsFor(event.action, eventIndex)}
@@ -445,7 +446,7 @@ function BeatWords({project, scene, beat, beatIndex, beatCount, moods, isSelecte
         <NativeSelect className="mood-select" value={beat.mood} aria-label={`Mood of beat ${beatIndex + 1}`} name={`beat-${beatIndex + 1}-mood`}
                       data={toNames(moods)} onChange={(event) => onChange({...beat, mood: event.currentTarget.value})} />
         {beatCount > 1 && (
-          <Button size="compact-md" variant="subtle" color="red" aria-label={`Remove beat ${beatIndex + 1}`} onClick={onRemove}>Remove</Button>
+          <RemoveButton label={`Remove beat ${beatIndex + 1}`} onClick={onRemove} />
         )}
       </div>
       <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this beat, one sentence" value={beat.words}

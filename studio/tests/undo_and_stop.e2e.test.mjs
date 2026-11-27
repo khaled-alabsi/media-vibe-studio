@@ -271,7 +271,7 @@ describe("undo and stop", () => {
 
         // an item of the content's list
         const firstItem = page.locator(".panel-details .field-list .list-item").first();
-        await saveAfter(() => firstItem.locator("button", {hasText: /^Remove$/}).first().click());
+        await saveAfter(() => firstItem.locator("button[aria-label^='Remove ']").first().click());
         assert.notDeepEqual((await readSaved()).scenes[1].data, before.scenes[1].data, "the item is gone from the saved content");
         assert.match(await notice().innerText(), /^Item removed\./);
         await shot("item-removed");
@@ -288,7 +288,7 @@ describe("undo and stop", () => {
         await selectScene(4);
         await showPart("Tool");
         const before = await readSaved();
-        const removeButton = page.locator(".panel-details .item-buttons button", {hasText: /^Remove$/}).first();
+        const removeButton = page.locator(".panel-details .item-buttons button[aria-label^='Remove ']").first();
         await removeButton.waitFor({timeout: VIEW_READY_LIMIT_MS});
         await saveAfter(() => removeButton.click());
         assert.notDeepEqual((await readSaved()).scenes[3], before.scenes[3], "the board lost a piece");

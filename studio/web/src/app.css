@@ -177,24 +177,43 @@ small { font-size: var(--mantine-font-size-xs); }
 
 /* the timeline under the stage: scenes as blocks as long as their time, each with its beats inside */
 .timeline { padding: 0 12px 12px; min-width: 0; }
-.timeline-scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
-.timeline-track { position: relative; display: flex; gap: 0; min-width: 100%; }
-.timeline-scene { display: grid; gap: 2px; min-width: 0; align-content: start; }
-.timeline-scene-title { font-size: var(--mantine-font-size-xs); color: var(--mantine-color-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline-scroll { overflow-x: auto; scrollbar-width: thin; padding: 0 8px 4px; }   /* the side room is where the grab head of the play line stands at the very start and end */
+.timeline-track { position: relative; display: grid; gap: 6px; min-width: 100%; }
+/* the play strip: a time ruler; a press or a drag on it moves the play line and selects nothing */
+.timeline-ruler { position: relative; height: 24px; border-bottom: 1px solid var(--mantine-color-default-border); cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.timeline-ruler:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 1px; }
+.timeline-mark { position: absolute; top: 0; bottom: 0; padding: 2px 0 0 4px; border-left: 1px solid var(--mantine-color-dimmed); font-size: var(--mantine-font-size-xs);
+                 line-height: 1.2; color: var(--mantine-color-dimmed); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* the scene strip: one card per scene, as long as the scene's time, with its grip and title on top and the scene's parts (its beats) as smaller blocks inside */
+.timeline-scenes { position: relative; display: flex; gap: 0; min-width: 0; }
+.timeline-scene { min-width: 0; }
+.timeline-scene-card { display: grid; align-content: start; min-width: 0; height: 100%; margin: 0 2px; border: 1px solid var(--mantine-color-default-border);
+                       border-radius: var(--mantine-radius-sm); background: var(--mantine-color-default-hover); }
+.timeline-scene-head { display: flex; align-items: center; gap: 2px; min-width: 0; height: 22px; user-select: none; -webkit-user-select: none; }
+.timeline-scene-handle { display: flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 100%; color: var(--mantine-color-dimmed); cursor: grab; touch-action: none; }
+.timeline-scene-handle:hover { color: var(--mantine-color-text); }
+.timeline-scene-title { min-width: 0; font-size: var(--mantine-font-size-xs); color: var(--mantine-color-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; }
+.timeline-scene.selected .timeline-scene-card { border-color: var(--mantine-primary-color-filled); box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled); }
 .timeline-scene.selected .timeline-scene-title { color: var(--mantine-color-text); font-weight: 600; }
-.timeline-beats { display: flex; gap: 0; min-width: 0; }
-/* the blocks join into one strip: no gap and no radius between two blocks (their borders overlap by one line), a radius only at the strip's two ends */
-.timeline-beat { position: relative; min-width: 0; height: 34px; padding: 0 6px; overflow: hidden; text-align: left; font-size: var(--mantine-font-size-xs); white-space: nowrap;
+.timeline-beats { display: flex; gap: 0; min-width: 0; margin: 0 3px 3px; }
+/* the beats of one scene join into one row inside its card: no gap and no radius between two beats (their borders overlap by one line), a radius only at the row's two ends */
+.timeline-beat { position: relative; min-width: 0; height: 28px; padding: 0 6px; overflow: hidden; text-align: left; font-size: var(--mantine-font-size-xs); white-space: nowrap;
                  margin-left: -1px; border: 1px solid var(--mantine-color-default-border); border-radius: 0; background: var(--mantine-color-default); color: inherit; cursor: pointer; }
-.timeline-scene:first-child .timeline-beats > .timeline-beat:first-child { margin-left: 0; border-top-left-radius: var(--mantine-radius-sm); border-bottom-left-radius: var(--mantine-radius-sm); }
-.timeline-scene:last-of-type .timeline-beats > .timeline-beat:last-child { border-top-right-radius: var(--mantine-radius-sm); border-bottom-right-radius: var(--mantine-radius-sm); }
+.timeline-beats > .timeline-beat:first-child { margin-left: 0; border-top-left-radius: var(--mantine-radius-sm); border-bottom-left-radius: var(--mantine-radius-sm); }
+.timeline-beats > .timeline-beat:last-child { border-top-right-radius: var(--mantine-radius-sm); border-bottom-right-radius: var(--mantine-radius-sm); }
 .timeline-beat:hover, .timeline-beat:focus-visible { z-index: 1; }
-.timeline-scene.selected .timeline-beat, .timeline-beat.chosen { z-index: 1; }
+.timeline-beat.chosen { z-index: 1; }
 .timeline-beat span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .timeline-beat:hover { background: var(--mantine-color-default-hover); }
-.timeline-scene.selected .timeline-beat { border-color: var(--mantine-primary-color-filled); }
 .timeline-beat.chosen { background: var(--mantine-primary-color-filled); border-color: var(--mantine-primary-color-filled); color: var(--mantine-color-white); }
-.timeline-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--mantine-color-text); pointer-events: none; }
+/* the play line stands over both strips and takes no pointer itself: the ruler is what is dragged */
+.timeline-playhead { position: absolute; top: 0; bottom: 0; z-index: 5; width: 2px; margin-left: -1px; background: var(--mantine-color-text); pointer-events: none; }
+/* the grab head on top of the line, on the ruler: the one part of the line that takes the pointer, like a video editor's current-time marker */
+.timeline-playhead-handle { position: absolute; top: 0; left: 50%; width: 16px; height: 20px; margin-left: -8px; background: var(--mantine-color-text);
+                            clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.timeline-playhead-handle:active { cursor: grabbing; }
+/* while a scene or the play line is dragged, no text of the page is selected */
+.is-dragging-timeline, .is-dragging-timeline * { user-select: none !important; -webkit-user-select: none !important; }
 
 /* the details */
 .details { padding: 0 12px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; min-width: 0; }
@@ -408,10 +427,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .make-check-line { display: block; width: 100%; padding: 4px 6px; text-align: left; font-size: var(--mantine-font-size-sm);
                    border-radius: var(--mantine-radius-sm); text-decoration: underline; text-underline-offset: 2px; }
 .make-check-line:hover, .make-check-line:focus-visible { background: var(--mantine-color-default-border); }
-.timeline-scene-title[draggable="true"] { cursor: grab; }
 .timeline-scene.dragging { opacity: 0.5; }
-.timeline-scene.drop-before { box-shadow: -3px 0 0 0 var(--mantine-primary-color-filled); }
-.timeline-scene.drop-after { box-shadow: 3px 0 0 0 var(--mantine-primary-color-filled); }
+/* where the dragged scene would land: a line over the beats (never behind them) across the whole scene strip */
+.timeline-drop-line { position: absolute; top: -2px; bottom: -2px; z-index: 4; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--mantine-primary-color-filled); pointer-events: none; }
 .scene-card.dragging { opacity: 0.5; }
 .scene-card.drop-before { box-shadow: 0 -3px 0 0 var(--mantine-primary-color-filled); }
 .scene-card.drop-after { box-shadow: 0 3px 0 0 var(--mantine-primary-color-filled); }

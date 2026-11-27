@@ -141,14 +141,32 @@ for (const size of SIZE_LIST) {
       assert.deepEqual(titleList, ["Words and voice", "Write with the model", "Language"]);
     });
 
-    test("every Remove button has one look and one word (defect)", async () => {
-      // Defect: a beat's Remove was grey text, an action's was a bare "✕" and a scene's Delete a red framed button.
+    test("every Remove button is one square trash button as tall as the input beside it (defect)", async () => {
+      // Defect: a beat's Remove was grey text, an action's a bare "✕"; then every Remove was a red word, wider than it
+      // needed and shorter than the select beside it. Fix: one red trash icon button, square, at the input's height,
+      // whose title names what it removes.
       await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
       const lookList = await page.locator(".panel-details button[aria-label^='Remove']").evaluateAll((buttonList) =>
-        buttonList.map((button) => ({text: button.innerText.trim(), color: getComputedStyle(button).color,
-                                     border: getComputedStyle(button).borderTopWidth})));
+        buttonList.map((button) => {
+          const box = button.getBoundingClientRect();
+          const input = button.parentElement.querySelector("select, input");
+          return {label: button.getAttribute("aria-label"), title: button.title, text: button.innerText.trim(),
+                  hasIcon: Boolean(button.querySelector("svg")), width: box.width, height: box.height,
+                  inputHeight: input ? input.getBoundingClientRect().height : null,
+                  color: getComputedStyle(button).color, border: getComputedStyle(button).borderTopWidth};
+        }));
       assert.ok(lookList.length > 0, "the Tool tab shows a Remove button");
-      assert.deepEqual([...new Set(lookList.map((look) => look.text))], ["Remove"]);
+      for (const look of lookList) {
+        assert.equal(look.text, "", `${look.label} shows no word`);
+        assert.ok(look.hasIcon, `${look.label} shows the trash icon`);
+        assert.equal(look.title, look.label, `${look.label} names what it removes on hover`);
+        assert.ok(Math.abs(look.width - look.height) < 1, `${look.label} is square: ${look.width} by ${look.height}`);
+      }
+      const besideInput = lookList.filter((look) => look.inputHeight !== null);
+      assert.ok(besideInput.length > 0, "a Remove button stands beside a select");
+      for (const look of besideInput) {
+        assert.ok(Math.abs(look.height - look.inputHeight) < 1, `${look.label} is ${look.height} tall, its input ${look.inputHeight}`);
+      }
       assert.equal(new Set(lookList.map((look) => `${look.color} ${look.border}`)).size, 1, JSON.stringify(lookList));
     });
 

@@ -418,7 +418,7 @@ describe("the round 16 experience fixes", () => {
           await shot("drag");
         });
 
-        test("a scene is dragged by its title on the timeline", async () => {
+        test("a scene is dragged by its grip on the timeline", async () => {
           await freshPage();
           await logIn(page);
           const folder = await makeProject(page, `Timeline drag ${size.name}`, "long", (project) => {
@@ -428,7 +428,7 @@ describe("the round 16 experience fixes", () => {
           const blocks = page.getByRole("group", {name: "Timeline"}).locator(".timeline-scene");
           await blocks.nth(2).waitFor({timeout: SEEN_LIMIT_MS});
           const last = await blocks.nth(2).boundingBox();
-          await blocks.nth(0).locator(".timeline-scene-title").dragTo(blocks.nth(2), {targetPosition: {x: last.width - 4, y: 10}});
+          await blocks.nth(0).locator(".timeline-scene-handle").dragTo(blocks.nth(2), {targetPosition: {x: last.width - 4, y: 10}});
           assert.deepEqual(await readTitles(), ["Two", "Three", "One"], "the first scene went after the last one");
           await noticeUndo().click();
           assert.deepEqual(await readTitles(), ["One", "Two", "Three"], "Undo puts it back");

@@ -17,6 +17,7 @@ import {FieldHint, SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
+import {RemoveButton} from "./RemoveButton.jsx";
 
 const toOptions = (valueList) => valueList.map((value) => ({value, label: value}));
 const CONTENT_KEY_SET = new Set(CELL_KIND_LIST.map((kind) => kind.key));   // text, math, chart, plot: a cell keeps its own
@@ -115,8 +116,7 @@ function ItemButtons({name, index, count, onMove, onCopy, onRemove}) {
       {index > 0 && <Button size="compact-sm" variant="subtle" aria-label={`Move ${name} up`} onClick={() => onMove(-1)}>↑</Button>}
       {index < count - 1 && <Button size="compact-sm" variant="subtle" aria-label={`Move ${name} down`} onClick={() => onMove(1)}>↓</Button>}
       {onCopy && <Button size="compact-sm" variant="subtle" aria-label={`Copy ${name}`} onClick={onCopy}>Copy</Button>}
-      <Button size="compact-sm" variant="subtle" color="red" aria-label={`Remove ${name}`}
-              onClick={() => { markUndo("Item removed"); onRemove(); }}>Remove</Button>
+      <RemoveButton label={`Remove ${name}`} onClick={() => { markUndo("Item removed"); onRemove(); }} />
     </div>
   );
 }
