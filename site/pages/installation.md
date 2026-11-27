@@ -22,6 +22,7 @@ Create one virtual environment at the repository root, with the pinned packages.
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e .
+.venv/bin/pip install -r requirements-host.txt     # only on the computer that serves models (`mvs serve-models`)
 ```
 
 If `pycairo` fails to build because pkg-config cannot find `bzip2`, write this file as
@@ -83,6 +84,7 @@ Windows, and torch runs on the CPU there.
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m pip install -r requirements-host.txt
 ```
 
 Then install the web renderer from the repository root, with the same two commands as on macOS

@@ -32,11 +32,13 @@ npx playwright install chromium
 ```
 
 `pip install -e .` installs the packages of `requirements.txt` and the `mvs` command, which runs the code in this
-checkout, so a change you make is used at once.
+checkout, so a change you make is used at once. `pip install -e ".[host]"` adds the model packages of
+`requirements-host.txt`, which only a computer running `mvs serve-models` needs.
 
-Use one virtual environment, the `.venv/` at the repository root, and one `requirements.txt`. When a change needs a
-new package, add it to `requirements.txt` with an exact version. Do not create a second environment inside a
-folder.
+Use one virtual environment, the `.venv/` at the repository root. When a change needs a new package, add it with an
+exact version to `requirements.txt`, or to `requirements-host.txt` when it is a model package that only
+`mvs serve-models` loads (the program itself and the container image never import one; `tests/cases/test_no_model_packages.py`
+checks it). Do not create a second environment inside a folder.
 
 Settings you change for your own machine go in `playbook.local.json` (start from `playbook.local.example.json`),
 which git ignores. A secret

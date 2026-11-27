@@ -58,16 +58,18 @@ def test_a_streamed_call_still_reports_its_token_counts():
                   model.stream_usage is True, str(model.stream_usage))
 
 
-def test_ollama_takes_the_fields_its_client_has():
-    model = chat_model_service._build(ModelSettings(spec="ollama:a-model", top_p=0.95,
-                                                    sampling={"top_k": 20, "repeat_penalty": 1.0}))
-    harness.check("top_p, top_k and repeat_penalty are set on the Ollama client",
-                  (model.top_p, model.top_k, model.repeat_penalty) == (0.95, 20, 1.0),
-                  str((model.top_p, model.top_k, model.repeat_penalty)))
+def test_a_provider_the_program_has_no_client_for_is_refused_by_name():
+    for spec in ("ollama:a-model", "openai:a-model", "anthropic:a-model"):
+        try:
+            chat_model_service._build(ModelSettings(spec=spec, api_key="k"))
+            harness.check(f"{spec} is refused", False)
+        except ModelUnavailable as refused:
+            harness.check(f"{spec} is refused, naming the provider and the known ones",
+                          spec.split(":")[0] in str(refused) and "lmstudio" in str(refused), str(refused))
 
 
 def test_a_setting_the_provider_cannot_take_is_refused_by_name():
-    for spec, key in (("ollama:a-model", "min_p"), ("openai:a-model", "top_k"), ("anthropic:a-model", "repeat_penalty")):
+    for spec, key in (("gemini:a-model", "min_p"), ("gemini:a-model", "top_k")):
         try:
             chat_model_service._build(ModelSettings(spec=spec, api_key="k", sampling={key: 1.0}))
             harness.check(f"{spec} with {key} is refused", False)

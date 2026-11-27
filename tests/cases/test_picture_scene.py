@@ -14,6 +14,7 @@ from PIL import Image
 from PIL import ImageDraw
 
 from support import harness
+from support import model_server_fakes
 
 import config
 from models.image_model_spec import GeneratedPictureResult
@@ -241,13 +242,13 @@ def test_a_cut_out_object_is_searched_on_commons_only_when_named_defect():
 
 def test_a_moving_object_whose_cut_out_fails_is_refused_with_what_to_do_defect():
     # Defect: a cut-out that failed came back as a framed factory photo among the moving objects, and nothing told the
-    # scene designer. Fix: with the cut-out model installed, a failed cut-out is refused as CUTOUT_FAILED.
+    # scene designer. Fix: with a cut-out server named, a failed cut-out is refused as CUTOUT_FAILED.
     _use_fake(results=RESULTS)
-    original_model_path = image_cutout_service.MODEL_PATH
     original_build_cutout = image_cutout_service.build_cutout
+    saved_providers = config.settings.providers
     try:
-        image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()) / "silueta.onnx"
-        image_cutout_service.MODEL_PATH.write_bytes(b"model")
+        config.settings.providers = config.Settings(
+            **{"providers": {"cutout": {"url": "http://127.0.0.1:9/v1"}}}).providers     # named, never called
         image_cutout_service.build_cutout = lambda photo_path: None
         report = ValidationReport("motion")
         resolved = picture_source_service.resolve_picture_sources(
@@ -264,7 +265,7 @@ def test_a_moving_object_whose_cut_out_fails_is_refused_with_what_to_do_defect()
         harness.check("a background is never cut out, so it is never refused for it", background.ok,
                       background.render_summary())
     finally:
-        image_cutout_service.MODEL_PATH = original_model_path
+        config.settings.providers = saved_providers
         image_cutout_service.build_cutout = original_build_cutout
 
 
@@ -405,14 +406,15 @@ def test_a_search_that_does_not_answer_is_named_apart_from_finding_nothing_defec
 
 
 def test_a_cut_out_keeps_the_subject_on_a_clear_background_cropped_to_it():
-    if not image_cutout_service.is_available():
+    if not image_cutout_service.is_model_installed_here():
         harness.check("the cut-out model is installed by fetch-assets", True)
         return
     folder = Path(tempfile.mkdtemp())
     photo = Image.new("RGB", (800, 600), "#f4f4f4")
     photo.paste(Image.new("RGB", (300, 300), "#d22b2b"), (250, 150))       # one red object on a plain wall
     photo.save(folder / "object.jpg")
-    cut = image_cutout_service.build_cutout(str(folder / "object.jpg"))
+    with model_server_fakes.serving_picture_models(cut_out=image_cutout_service.synthesize_cutout):
+        cut = image_cutout_service.build_cutout(str(folder / "object.jpg"))
     harness.check("a PNG beside the photo", cut is not None and cut.endswith("-cut.png"), str(cut))
     with Image.open(cut) as made:
         corner_alpha = made.getpixel((0, 0))[3]
@@ -423,19 +425,20 @@ def test_a_cut_out_keeps_the_subject_on_a_clear_background_cropped_to_it():
 def test_a_subject_that_fills_too_little_of_the_photo_is_not_cut_out_defect():
     # Defect: the cut-out kept only a portafilter handle in front of a whole machine. Fix: a subject covering less than
     # MIN_SUBJECT_SHARE of the photo leaves the framed photo.
-    if not image_cutout_service.is_available():
+    if not image_cutout_service.is_model_installed_here():
         harness.check("the cut-out model is installed by fetch-assets", True)
         return
     folder = Path(tempfile.mkdtemp())
     photo = Image.new("RGB", (800, 600), "#f4f4f4")
     photo.paste(Image.new("RGB", (60, 60), "#d22b2b"), (370, 270))           # a small thing on a large wall
     photo.save(folder / "small.jpg")
-    harness.check("no cut-out for a small subject", image_cutout_service.build_cutout(str(folder / "small.jpg")) is None)
+    with model_server_fakes.serving_picture_models(cut_out=image_cutout_service.synthesize_cutout):
+        harness.check("no cut-out for a small subject",
+                      image_cutout_service.build_cutout(str(folder / "small.jpg")) is None)
 
 
 def test_a_cut_out_that_cannot_be_made_leaves_the_framed_photo():
     _use_fake(RESULTS)
-    image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()) / "missing.onnx"
     spec = _build_spec(1).model_copy(deep=True)
     spec.picture.is_cut_out = True
     report = ValidationReport("picture")
@@ -447,14 +450,13 @@ def test_a_cut_out_that_falls_back_to_the_framed_photo_says_so_and_why_defect():
     # Defect: a scene asked for a cut-out got the framed photo with no word anywhere, so nobody watching the run knew
     # the cut-out had failed or why. Fix: one console line names the photo and the reason.
     _use_fake(RESULTS)
-    image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()) / "missing.onnx"
     spec = _build_spec(1).model_copy(deep=True)
     spec.picture.is_cut_out = True
     console = io.StringIO()
     with contextlib.redirect_stderr(console):
         template_data_service.build_template_data(spec, 1, ValidationReport("picture"), {})
-    harness.check("the console says the photo is framed and that the model is missing",
-                  "shown framed, not cut out" in console.getvalue() and "not installed" in console.getvalue(),
+    harness.check("the console says the photo is framed and that no cut-out server is named",
+                  "shown framed, not cut out" in console.getvalue() and "providers.cutout.url" in console.getvalue(),
                   console.getvalue())
 
 
@@ -462,7 +464,6 @@ def test_a_moving_object_named_by_words_or_an_icon_becomes_a_file_with_its_credi
     # Defect: a motion scene's object needed a file path no worker has, so no run could use the template. Fix: `photo:`
     # and `icon:` names are turned into files before the render, and a photo's credit is kept for the screen.
     _use_fake(RESULTS)
-    image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()) / "missing.onnx"
     data = {"objects": [{"id": "m", "src": "photo:espresso machine"}, {"id": "t", "src": "icon:truck"},
                         {"id": "f", "src": "/already/a/file.png"}]}
     report = ValidationReport("motion")

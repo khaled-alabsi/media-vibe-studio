@@ -232,7 +232,7 @@ clips today).
    `picture_query`, a photo behind the title (its words stand on a dark panel over the photo; words that find no
    photo are tried again without their first word, down to two); the video's opening title copies the planner's
    opening picture into `image_prompt` and names a `picture_query` of the same moment too, shown when no image model
-   can draw now, here or on a machine of `image.hosts` (another program's model on the GPU); when that photo is
+   can draw now (the image model server, `providers.image.url`, names none or is busy); when that photo is
    not found either, d2v itself tries a photo of the title's own words, then draws a backdrop in the video's colours,
    and then shows the title's words from the first frame, so the opening is never an empty page; a diagram takes
    `set_value`, a value badge on a box that changes animation by animation, and `say`, a speech bubble above a box for one animation;
@@ -455,8 +455,7 @@ clips today).
    host or show is refused by name. A `motion` scene's objects name their look as
    `photo:<2 to 4 plain words>` (d2v searches the photo, cuts its subject out and credits it on screen),
    `make:<1 to 4 plain words>` for a common thing no library holds (d2v has the best image model of
-   `image-models.json` this machine holds and can run draw it on a green screen, or, when no model here can draw on
-   the GPU now, a machine of `image.hosts` over SSH (`main.py draw-picture` there),
+   `image-models.json` the image model server (`providers.image.url`) holds and can run draws it on a green screen,
    keys it out, on magenta for a green thing (a thing the screen shows through, such as a bike's wheels, is kept when
    both screens clear the same share of it), and credits the model; an `object:` the 3D library lacks is made the same
    way, and an `object:` of several words finds a library object only when it holds every word or at least the last
@@ -534,11 +533,9 @@ clips today).
    narration with FlashHead-Lite in the assembly and lays it in a round frame: bottom right in a wide video; in a tall one a small round face (220 px) at the top right of every scene, on the row of its title, and big (648 px) in the middle of the title scene, so she opens the video big (a wide video's title and the hosts get none). A run that has her when its scenes are made
    draws each scene clear of her: in a wide scene the renderers move the content beside her box; in a tall scene the title wraps before her face and the drawing is laid out and centred on the screen under her (rows 400 to 1650), so no band of the tall screen is kept for her. Only a `motion` or `custom`
    designer, who places things by number, is told her box or face in its brief and keeps its things out of it (in a tall scene: every picture starts under row 400). Her clips need
-   a free GPU with about 8.3 GB: this Mac's (with the USB stick in), else an NVIDIA machine of `presenter.hosts` makes
-   them over SSH with the upstream CUDA FlashHead (on a 4 GB card: about 15 s of work a second of narration) or, on a
-   machine whose entry says `"engine": "anytalker"`, with AnyTalker 1.3B (on an 8 GB card: about 4 minutes a
-   3.4 s piece with speech; silent pieces are not animated, since the listening clip shows then), else a Mac of `image.hosts` (`main.py make-presenter-clip` there, never while a run of that machine's own
-   goes on). When no machine can, the
+   a model server with a free GPU of about 8.3 GB: the first server of `providers.presenter.urls` that makes a clip
+   makes them (the server decides how: FlashHead on an Apple GPU or a CUDA card, or AnyTalker 1.3B, about 4 minutes a
+   3.4 s piece with speech; silent pieces are not animated, since the listening clip shows then). When no server can, the
    video is made without her, and the run's last line is `NOT WHOLE: no presenter, because ...`: never send that
    video; `run --output <file> --resume` adds her once a machine is free. (This is the final version; a new run makes
    the draft first, with her still portrait and no machine, see "A video with a presenter is made in two versions" in

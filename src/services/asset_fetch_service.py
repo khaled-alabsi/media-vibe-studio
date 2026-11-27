@@ -4,6 +4,8 @@ icon library."""
 from __future__ import annotations
 
 import hashlib
+import importlib
+import importlib.util
 import io
 import ssl
 import sys
@@ -15,7 +17,6 @@ from pathlib import Path
 import certifi
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
-from huggingface_hub import snapshot_download
 from services import icon_library_service
 from services import image_generation_service
 
@@ -138,8 +139,10 @@ def is_model_on_disk(repository: str,
                      file_patterns: tuple[str, ...]) -> bool:
     """Is every file of `repository` that `file_patterns` name already in the models folder? Nothing is downloaded."""
 
+    huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
+
     try:
-        snapshot_download(repository, allow_patterns=list(file_patterns), local_files_only=True)
+        huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns), local_files_only=True)
     except Exception:                                           # not in the folder yet: the answer is no
         return False
 
@@ -151,12 +154,20 @@ def fetch_model(repository: str,
     """Download the files of `repository` that `file_patterns` name into the models folder, and give me the folder
     they are in."""
 
-    return snapshot_download(repository, allow_patterns=list(file_patterns))
+    huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
+
+    return huggingface_hub.snapshot_download(repository, allow_patterns=list(file_patterns))
 
 
 def _fetch_models(report,
                   image_model_names: list[str] | None) -> int:
     """Download every Hugging Face model the program needs that the models folder lacks; give me how many."""
+
+    if importlib.util.find_spec("huggingface_hub") is None:     # the container image and any computer that serves no model
+        report("  the models are not fetched here: huggingface_hub is not installed, and this computer serves no model "
+               "(requirements-host.txt, the `host` extra, installs it)")
+
+        return 0
 
     fetched = 0
     for repository, patterns in _list_models_to_fetch(image_model_names=image_model_names):

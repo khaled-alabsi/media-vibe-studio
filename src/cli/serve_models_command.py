@@ -51,7 +51,7 @@ def build_host_handles(device: HostDevice) -> HostHandles:
     # imported by name here: the voice-to-text module loads av and faster-whisper, which no other command needs, and it is
     # found only once its folder is on the path
     transcription_service = importlib.import_module("transcription_service")
-    installed_name_set = image_generation_service.read_machine_state().installed_model_names
+    installed_name_set = image_generation_service.list_installed_model_names()
 
     return HostHandles(speech_engine_name_list=sorted(tts_service.ENGINES),
                        speak=tts_service.synthesize_speech,

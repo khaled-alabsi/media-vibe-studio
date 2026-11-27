@@ -16,14 +16,14 @@ def test_the_local_file_is_read_on_top_of_the_default_file():
     folder = Path(tempfile.mkdtemp())
     default, local = folder / "playbook.default.json", folder / "playbook.local.json"
     default.write_text(json.dumps({"_comment": ["notes"], "budgets": {"maxAttempts": 4, "recursionLimit": 60},
-                                   "ollamaBaseUrl": "http://localhost:11434"}), encoding="utf-8")
+                                   "lmstudioBaseUrl": "http://localhost:1234/v1"}), encoding="utf-8")
     harness.check("with no local file the default file's values apply, its notes dropped",
                   config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 4, "recursionLimit": 60},
-                                                                 "ollamaBaseUrl": "http://localhost:11434"})
+                                                                 "lmstudioBaseUrl": "http://localhost:1234/v1"})
     local.write_text(json.dumps({"budgets": {"maxAttempts": 2}}), encoding="utf-8")
     harness.check("a local value replaces the default's, and the default's other values stay",
                   config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 2, "recursionLimit": 60},
-                                                                 "ollamaBaseUrl": "http://localhost:11434"})
+                                                                 "lmstudioBaseUrl": "http://localhost:1234/v1"})
     harness.check("with neither file the code's own defaults apply",
                   config.read_settings_files(folder / "none.json", folder / "none-local.json") == {})
     default.write_text("{ not json", encoding="utf-8")

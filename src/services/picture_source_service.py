@@ -207,7 +207,7 @@ def _resolve_photo(words: str,
         return picture.path
     cutout = image_cutout_service.build_cutout(picture.path)
     # a cut-out the model could not make shows a framed rectangle (a framed factory photo among cut-out objects); with
-    # the model installed that is the photo's fault, so the designer is told; without it, no words would help
+    # a cut-out server named that is the photo's fault, so the designer is told; without it, no words would help
     if cutout is None and image_cutout_service.is_available():
         report.add("CUTOUT_FAILED",
                    f"the photo found for `{PHOTO_PREFIX}{words}` could not be cut out of its background (its subject "

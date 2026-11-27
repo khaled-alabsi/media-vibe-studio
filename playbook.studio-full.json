@@ -1,5 +1,5 @@
 {
-  "_comment": "The settings `mvs build --talking` runs with (the studio's Full video): the studio-build settings, no worker and no model, and the presenter's talking clips made by FlashHead-Lite on the first machine of `presenter.hosts` that answers, then by `image.hosts`. A machine that does not answer is skipped for the rest of the build. The machines are this computer's own: put them in `playbook.studio-full.local.json` beside this file (git ignores it), each with its `ssh` destination and the `name` the studio shows for it; `playbook.local.example.json` shows the shape. `render.timeout_s` is raised from 300 to 1200 s because a scene of the studio runs at full size and a minute long.",
+  "_comment": "The settings `mvs build --talking` runs with (the studio's Full video): the studio-build settings, no worker and no model. Every model (voice, picture, cut-out, talking face) is a model server named by URL in `providers.*` of this computer's own `playbook.studio-full.local.json` beside this file (git ignores it); `playbook.local.example.json` shows the shape. `render.timeout_s` is raised from 300 to 1200 s because a scene of the studio runs at full size and a minute long.",
   "narration": {
     "engines": {
       "en": "kokoro"
@@ -7,12 +7,6 @@
     "voices": {
       "en": "af_heart"
     }
-  },
-  "presenter": {
-    "hosts": []
-  },
-  "image": {
-    "hosts": []
   },
   "render": {
     "timeout_s": 1200

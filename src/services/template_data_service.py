@@ -346,10 +346,10 @@ def _build_picture(spec: VisualSpec,
         report.add("PICTURE_NOT_FOUND", f"no openly licensed photo could be fetched for `{spec.picture.query}`",
                    fix="name the thing with fewer, plainer words (`coffee cup`), or draw the scene with another template")
         return None
-    # a cut-out the model cannot make (not installed, no subject found) leaves the framed photo: still a right picture
+    # a cut-out the model cannot make (no server named, no subject found) leaves the framed photo: still a right picture
     cutout = image_cutout_service.build_cutout(picture.path) if spec.picture.is_cut_out else None
     if spec.picture.is_cut_out and cutout is None:
-        reason = ("the cut-out model is not installed (`mvs fetch-assets`)"
+        reason = ("no cut-out model server is named (`providers.cutout.url`)"
                   if not image_cutout_service.is_available() else "its subject covers too little of the photo")
         print(f"note: the photo for `{spec.picture.query}` is shown framed, not cut out: {reason}", file=sys.stderr)
     data = {"image": cutout or picture.path, "is_cutout": cutout is not None,

@@ -112,9 +112,19 @@ def _build_multipart_body(boundary: str,
     return b"".join(part_list)
 
 
+def describe_missing_url(kind: str) -> str:
+    """Give me the sentence that says no server is named for `kind` of model, and which setting names one."""
+
+    setting = "urls" if kind == "presenter" else "url"
+
+    return (f"no model server is named for {kind}: set `providers.{kind}.{setting}` in playbook.local.json, "
+            f"or `PB_PROVIDERS__{kind.upper()}__{setting.upper()}` in the environment")
+
+
 def find_endpoints(kind: str) -> list[ModelEndpointSpec]:
     """Give me the servers set for `kind` of model (`chat`, `vision`, `speech`, `transcription`, `image`, `cutout`,
-    `presenter`), in the order they are tried; none when no URL is set, which keeps the program's own way."""
+    `presenter`), in the order they are tried; none when no URL is set (the caller says so by `describe_missing_url`:
+    the program runs no model of its own)."""
 
     providers = config.settings.providers
     if kind not in type(providers).model_fields:

@@ -4,6 +4,7 @@ so no real model runs."""
 
 import io
 import json
+import sys
 import urllib.error
 import urllib.request
 import wave
@@ -14,7 +15,7 @@ import pytest
 import maker_service
 import template_catalogue_service
 import transcription_service
-from studio_errors import StudioRequestError
+from studio_errors import StudioHostError, StudioRequestError
 from test_maker import USERS, _call, _serve, fake_host, settings  # noqa: F401  the fixtures and helpers of the makers' tests
 
 CATALOGUE = template_catalogue_service.load_template_catalogue()
@@ -122,8 +123,8 @@ def test_a_recording_is_written_down_as_one_line_in_the_projects_language(monkey
     monkeypatch.setattr(transcription_service, "load_model", lambda: whisper)
     recording = _make_wav(seconds=1.0)
 
-    assert transcription_service.transcribe_audio(audio_bytes=recording, language="de") == "Show the four chambers. Then the valves."
-    transcription_service.transcribe_audio(audio_bytes=recording, language="xx")
+    assert transcription_service.transcribe_audio_here(audio_bytes=recording, language="de") == "Show the four chambers. Then the valves."
+    transcription_service.transcribe_audio_here(audio_bytes=recording, language="xx")
     assert [call["language"] for call in whisper.call_list] == ["de", None], "a language the studio lacks lets Whisper find it out"
     sound = whisper.call_list[0]["sound"]
     assert sound.dtype == np.float32 and abs(len(sound) - transcription_service.SAMPLE_RATE) < 400, "one second of mono sound at 16 kHz"
@@ -134,11 +135,23 @@ def test_an_empty_too_large_or_unreadable_recording_is_refused_in_plain_words(mo
     monkeypatch.setattr(transcription_service, "load_model", lambda: _StandInWhisper())
 
     with pytest.raises(StudioRequestError, match="recording is empty"):
-        transcription_service.transcribe_audio(audio_bytes=b"", language="en")
+        transcription_service.transcribe_audio_here(audio_bytes=b"", language="en")
     with pytest.raises(StudioRequestError, match="too long"):
-        transcription_service.transcribe_audio(audio_bytes=b"0" * (transcription_service.MAX_AUDIO_BYTES + 1), language="en")
+        transcription_service.transcribe_audio_here(audio_bytes=b"0" * (transcription_service.MAX_AUDIO_BYTES + 1), language="en")
     with pytest.raises(StudioRequestError, match="could not read this recording"):
-        transcription_service.transcribe_audio(audio_bytes=b"not sound", language="en")
+        transcription_service.transcribe_audio_here(audio_bytes=b"not sound", language="en")
+
+
+def test_no_transcription_server_named_says_which_setting_is_missing():
+    sys.path.insert(0, str(transcription_service.repo_paths.D2V_DIR / "src"))
+    import config
+    saved_providers = config.settings.providers
+    config.settings.providers = config.Settings(**{"providers": {"transcription": {"url": ""}}}).providers
+    try:
+        with pytest.raises(StudioHostError, match="providers.transcription.url"):
+            transcription_service.transcribe_audio(audio_bytes=_make_wav(seconds=0.2), language="en")
+    finally:
+        config.settings.providers = saved_providers
 
 
 def _post_sound(server, path, payload, user="admin"):
@@ -156,9 +169,7 @@ def _post_sound(server, path, payload, user="admin"):
         return error.code, json.loads(error.read())
 
 
-def test_the_api_writes_a_recording_down_and_plans_with_context_and_count(tmp_path, monkeypatch, settings):  # noqa: F811
-    whisper = _StandInWhisper()
-    monkeypatch.setattr(transcription_service, "load_model", lambda: whisper)
+def test_the_api_writes_a_recording_down_and_plans_with_context_and_count(tmp_path, transcription_host, settings):  # noqa: F811
     server = _serve(tmp_path=tmp_path, settings=settings)
     try:
         status, answer = _post_sound(server, "transcribe/en", _make_wav(seconds=0.5))

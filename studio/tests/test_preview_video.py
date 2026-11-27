@@ -56,7 +56,7 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
     project["scenes"][1]["title"] = "x" * 60
 
     class FakeSpeaker:
-        def __init__(self, cache_dir, language):
+        def __init__(self, language):
             pass
 
         speak = staticmethod(_fake_speak)
@@ -75,7 +75,7 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     drawn_list = []
 
     class FakeSpeaker:
-        def __init__(self, cache_dir, language):
+        def __init__(self, language):
             pass
 
         speak = staticmethod(_fake_speak)
@@ -105,7 +105,7 @@ def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_
     project = _make_two_scene_project(projects_dir=tmp_path)
 
     class FakeSpeaker:
-        def __init__(self, cache_dir, language):
+        def __init__(self, language):
             pass
 
         speak = staticmethod(_fake_speak)
@@ -134,7 +134,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
     drawn_list = []
 
     class FakeSpeaker:
-        def __init__(self, cache_dir, language):
+        def __init__(self, language):
             pass
 
         speak = staticmethod(_fake_speak)
@@ -161,7 +161,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
     assert sorted(drawn_list) == ["scene-1", "scene-2"]                    # the kit changed, so every scene is drawn again
 
 
-def test_a_real_preview_is_a_small_mp4_with_voice_and_picture_made_faster_than_it_plays(tmp_path):
+def test_a_real_preview_is_a_small_mp4_with_voice_and_picture_made_faster_than_it_plays(tmp_path, speech_host):
     project = project_store.create_project(projects_dir=tmp_path, project_name="Quick look", kind="short", owner="admin")
     project["scenes"][0]["animations"][0]["words"] = "This is the quick look at the video."
     steps = []

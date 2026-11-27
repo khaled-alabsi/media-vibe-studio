@@ -4,6 +4,8 @@ of the two an error is, is read from the error and every error it wraps."""
 from support import harness
 
 from services import model_retry_service
+from services.openai_compatible_client import OpenAICompatibleChatModel
+from services.retrying_chat_client import RetryingOpenAICompatibleChatModel
 
 
 def test_an_engine_error_in_the_middle_of_a_reply_is_retried_defect():
@@ -27,6 +29,29 @@ def test_an_engine_error_in_the_middle_of_a_reply_is_retried_defect():
     settings = model_retry_service.RetrySettings(attempts=3, backoff_s=0.0, sleep=lambda seconds: None)
     harness.check("the second call answers", model_retry_service.call_with_transport_retry(call, settings) == "answered"
                   and len(calls) == 2, str(calls))
+
+
+def test_a_model_server_chat_client_sends_a_dropped_request_again():
+    calls = []
+
+    def dropped_once(self, *arguments, **options):
+        calls.append(1)
+        if len(calls) < 2:
+            raise RuntimeError("Server disconnected")
+
+        return "answered"
+
+    saved = OpenAICompatibleChatModel._generate
+    OpenAICompatibleChatModel._generate = dropped_once
+    try:
+        client = RetryingOpenAICompatibleChatModel(
+            model="m", base_url="http://127.0.0.1:1/v1", api_key="not-needed",
+            retry_settings=model_retry_service.RetrySettings(attempts=3, backoff_s=0.0, sleep=lambda seconds: None))
+        answer = client._generate([])
+    finally:
+        OpenAICompatibleChatModel._generate = saved
+    harness.check("the request dropped once is sent again and answered", answer == "answered" and len(calls) == 2,
+                  str(calls))
 
 
 def test_a_host_that_is_not_running_gets_the_long_wait():

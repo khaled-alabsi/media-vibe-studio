@@ -9,16 +9,16 @@ import tempfile
 from pathlib import Path
 
 from support import harness
+from support import model_server_fakes
 
 from models.image_generation_errors import PictureNotMadeError
-from models.image_model_spec import MachineStateSnapshot
 from models.image_model_spec import PictureNeedRequest
 from services import asset_fetch_service
 from services import image_generation_service
 from services import image_model_catalogue_service
+from services import model_endpoint_client
 
 CATALOGUE = image_model_catalogue_service.load_catalogue()
-ALL_MODELS = frozenset(spec.name for spec in CATALOGUE)
 # writes a 64 x 64 red PNG to the path after --output, as an mflux command writes its picture
 FAKE_MFLUX_SCRIPT = f"""#!{sys.executable}
 import sys
@@ -30,14 +30,6 @@ import sys
 print("model not found", file=sys.stderr)
 sys.exit(3)
 """
-
-
-def _build_state(unused_memory_gb: float,
-                 is_language_model_loaded: bool = False,
-                 installed: frozenset[str] = ALL_MODELS) -> MachineStateSnapshot:
-    return MachineStateSnapshot(is_language_model_loaded=is_language_model_loaded,
-                                unused_memory_gb=unused_memory_gb,
-                                installed_model_names=installed)
 
 
 def _write_catalogue(entry_list: list[dict]) -> Path:
@@ -129,33 +121,35 @@ def test_fetch_assets_off_macos_leaves_out_the_models_only_apples_mlx_runs_defec
                   str(named_on_windows))
 
 
-def test_the_model_is_chosen_by_what_the_picture_needs():
-    choose = image_generation_service.choose_model
+def _choose_listed(model_names: list[str],
+                   need: PictureNeedRequest) -> str | None:
+    """Give me the name of the model the program picks from an image server that lists `model_names`; None when the
+    server lists no model that draws what is needed."""
+
+    with model_server_fakes.serving_picture_models(model_names=model_names):
+        endpoint = model_endpoint_client.find_endpoints(kind="image")[0]
+        try:
+            return image_generation_service._choose_server_model(endpoint=endpoint, need=need).name
+        except PictureNotMadeError:
+            return None
+
+
+def test_the_model_is_chosen_by_what_the_server_lists_and_the_picture_needs():
     one_thing = image_generation_service.MAKE_NEED
     scene = PictureNeedRequest(draws="scene")
-    same_person = PictureNeedRequest(draws="scene", needs_reference_picture=True)
-    free_gpu = _build_state(unused_memory_gb=30.0)
-    room_for_sdxs_only = _build_state(unused_memory_gb=8.0)
-    busy_gpu = _build_state(unused_memory_gb=30.0, is_language_model_loaded=True)
-    room_for_iris_only = _build_state(unused_memory_gb=12.0)
-    harness.check("a free GPU draws one thing with the best model, Z-Image, the owner's default",
-                  choose(state=free_gpu, need=one_thing)[0].name == "zimage")
-    harness.check("a scene goes to the best model that draws scenes",
-                  choose(state=free_gpu, need=scene)[0].name == "zimage")
-    harness.check("with room for Iris-3B but not for Z-Image's 16.5 GB, Iris-3B draws",
-                  choose(state=room_for_iris_only, need=one_thing)[0].name == "iris")
-    harness.check("the same person from a picture goes to klein, the one that takes a reference picture",
-                  choose(state=free_gpu, need=same_person) == (image_generation_service.find_model(name="klein"),
-                                                               "mps"))
-    harness.check("room for SDXS only draws one thing with SDXS on the GPU",
-                  choose(state=room_for_sdxs_only, need=one_thing)[0].name == "sdxs")
-    harness.check("a scene with room for SDXS only is drawn by nothing: SDXS draws no scenes",
-                  choose(state=room_for_sdxs_only, need=scene) is None)
-    harness.check("the same person beside a language model is drawn by nothing: klein does not run on the CPU",
-                  choose(state=busy_gpu, need=same_person) is None)
-    harness.check("a machine without Iris-3B draws one thing with klein",
-                  choose(state=_build_state(unused_memory_gb=30.0, installed=frozenset({"klein", "sdxs"})),
-                         need=one_thing)[0].name == "klein")
+    every_model = [spec.name for spec in CATALOGUE]
+    harness.check("a server that lists every model draws one thing with the best, Z-Image, the owner's default",
+                  _choose_listed(model_names=every_model, need=one_thing) == "zimage")
+    harness.check("a scene goes to the best listed model that draws scenes",
+                  _choose_listed(model_names=every_model, need=scene) == "zimage")
+    harness.check("a server without Z-Image draws one thing with Iris-3B",
+                  _choose_listed(model_names=["iris", "klein", "sdxs"], need=one_thing) == "iris")
+    harness.check("a server that lists SDXS only draws one thing with SDXS",
+                  _choose_listed(model_names=["sdxs"], need=one_thing) == "sdxs")
+    harness.check("a scene on a server that lists SDXS only is drawn by nothing: SDXS draws no scenes",
+                  _choose_listed(model_names=["sdxs"], need=scene) is None)
+    harness.check("a server without Iris-3B and Z-Image draws one thing with klein",
+                  _choose_listed(model_names=["klein", "sdxs"], need=one_thing) == "klein")
 
 
 def test_an_mflux_model_draws_through_its_command():

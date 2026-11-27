@@ -10,7 +10,7 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
-dynamic = ["dependencies"]
+dynamic = ["dependencies", "optional-dependencies"]
 
 [project.urls]
 Homepage = "https://github.com/khaled-alabsi/media-vibe-studio"
@@ -21,6 +21,8 @@ mvs = "cli:main"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
+# the packages of a computer that serves models (`mvs serve-models`): `pip install -e ".[host]"`; never in the image
+optional-dependencies = {host = {file = ["requirements-host.txt"]}}
 
 # The program reads its settings, templates and assets from the folder around `src/`, so it is installed in place
 # with `pip install -e .`, never copied into site-packages.

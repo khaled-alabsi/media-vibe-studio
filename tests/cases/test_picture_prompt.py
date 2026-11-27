@@ -5,7 +5,6 @@ refuses the picture; the image model is told the description in place of the des
 import dataclasses
 import json
 import logging
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -17,13 +16,13 @@ from PIL import Image, ImageDraw
 
 from support import fixtures as fx
 from support import harness
+from support import model_server_fakes
 from support import pipeline_fakes
 
 import config
 from agent_client.attempt_budget import AttemptBudget
 from graph.nodes.retry_loop import attempt_request_builder
 from models.image_generation_errors import PictureRefusedError
-from models.image_model_spec import MachineStateSnapshot
 from models.run_context import RunContext
 from models.run_identity import RunIdentity
 from models.run_input_request import RunInputRequest
@@ -31,7 +30,6 @@ from models.validation_report import ValidationReport
 from services import chain_dispatch_service
 from services import image_cutout_service
 from services import image_generation_service
-from services import language_model_host_service
 from services import picture_prompt_service
 from services import picture_source_service
 from services import run_input_service
@@ -152,24 +150,15 @@ def test_the_image_model_is_told_the_description_in_place_of_the_few_words_defec
         return picture
 
     previous_maker = image_generation_service.set_picture_maker(draw)
-    previous_reader = image_generation_service.set_machine_state_reader(lambda: MachineStateSnapshot(
-        is_language_model_loaded=True, unused_memory_gb=1.0, installed_model_names=frozenset({"sdxs"})))
     previous_describer = image_generation_service.set_picture_describer(lambda words, draws: SECOND["description"])
     previous_cache, previous_cutout = image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH
     image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH = Path(tempfile.mkdtemp()), CUTOUT_MODEL
-    # freeing the GPU for a picture goes through `lms`: a test never reaches the real LM Studio, which a run may use
-    previous_host = language_model_host_service.set_command_runner(
-        lambda arguments, timeout_s: subprocess.CompletedProcess(arguments, 0, "[]", ""))
-    # no machine of the network draws here, whatever `playbook.local.json` names: test_picture_host covers that way
-    previous_hosts = image_generation_service.config.settings.image.hosts
-    image_generation_service.config.settings.image.hosts = []
     try:
-        image_generation_service.build_generated_cutout(words="ship lantern")
+        with model_server_fakes.serving_picture_models(model_names=["sdxs"],
+                                                       cut_out=image_cutout_service.synthesize_cutout):
+            image_generation_service.build_generated_cutout(words="ship lantern")
     finally:
-        image_generation_service.config.settings.image.hosts = previous_hosts
-        language_model_host_service.set_command_runner(previous_host)
         image_generation_service.set_picture_maker(previous_maker)
-        image_generation_service.set_machine_state_reader(previous_reader)
         image_generation_service.set_picture_describer(previous_describer)
         image_generation_service.CACHE_DIR, image_cutout_service.MODEL_PATH = previous_cache, previous_cutout
     harness.check("the prompt opens with the description and ends with the program's background words",

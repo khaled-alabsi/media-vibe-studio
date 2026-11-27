@@ -1,21 +1,20 @@
-"""Push to talk: turns the sound the page recorded into text, with Whisper (faster-whisper) running on this machine.
+"""Push to talk: turns the sound the page recorded into text. The studio asks the model server `providers.transcription.url`
+names (`transcribe_audio`); it has no Whisper of its own.
 
-The model is Whisper "small" (about 484 MB). It is read from the Hugging Face cache, where d2v's voice checks keep it
-already; on a machine without it, the first recording downloads it once. It runs on the processor in 8-bit numbers, loaded
-on the first recording and kept for the next ones. Nothing is sent to another host.
-
-The recording is decoded here, with PyAV, and handed to Whisper as numbers: faster-whisper's own reader passes PyAV an option
-the installed PyAV does not know.
+`transcribe_audio_here` is the other side: the code `mvs serve-models` runs on the machine that holds the model, answering
+`POST /v1/audio/transcriptions`. The model is Whisper "small" (about 484 MB), read from the Hugging Face cache, on the
+processor in 8-bit numbers, loaded on the first recording and kept for the next ones. The recording is decoded with PyAV and
+handed to Whisper as numbers: faster-whisper's own reader passes PyAV an option the installed PyAV does not know. `av` and
+`faster_whisper` are imported there, when the first recording comes, so the studio starts without them.
 """
 
 from __future__ import annotations
 
+import importlib
 import io
 import sys
 import threading
 
-import av
-import faster_whisper
 import numpy as np
 
 import repo_paths
@@ -35,10 +34,12 @@ TRANSCRIBE_LOCK = threading.Lock()                        # one recording is wri
 _model_cache: dict = {}                                   # the loaded Whisper, made on the first recording
 
 
-def load_model() -> faster_whisper.WhisperModel:
+def load_model():
     """Give me Whisper small, loaded on the first call and kept; tests replace this function with a stand-in."""
 
     if "model" not in _model_cache:
+        faster_whisper = importlib.import_module("faster_whisper")      # host side only: the studio's own start needs no model package
+
         _model_cache["model"] = faster_whisper.WhisperModel(model_size_or_path=MODEL_NAME, device="cpu", compute_type="int8")
 
     return _model_cache["model"]
@@ -47,6 +48,10 @@ def load_model() -> faster_whisper.WhisperModel:
 def decode_recording(audio_bytes: bytes) -> np.ndarray:
     """Give me the sound of a recording the browser made (webm, mp4, ogg or wav) as mono numbers between -1 and 1 at 16,000 a
     second; bytes that are no sound raise StudioRequestError."""
+
+    av = importlib.import_module("av")                        # host side only: the studio's own start needs no model package
+    importlib.import_module("av.audio.resampler")
+    importlib.import_module("av.error")
 
     resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
     piece_list = []
@@ -72,12 +77,13 @@ def _check_recording(audio_bytes: bytes) -> None:
 def transcribe_audio(audio_bytes: bytes,
                      language: str) -> str:
     """Give me the words spoken in a recording the browser made, in one line of text; `language` is "en", "de" or "tr", and
-    anything else lets the model find the language out. With `providers.transcription.url` set the server of that URL
-    writes it down, else Whisper on this machine."""
+    anything else lets the model find the language out. The server of `providers.transcription.url` writes it down;
+    StudioHostError naming that setting when none is named."""
 
     endpoint_list = model_endpoint_client.find_endpoints(kind="transcription")
     if not endpoint_list:
-        return transcribe_audio_here(audio_bytes=audio_bytes, language=language)
+        raise StudioHostError(f"Push to talk cannot write the recording down: "
+                              f"{model_endpoint_client.describe_missing_url(kind='transcription')}.")
     _check_recording(audio_bytes=audio_bytes)
     try:
         return transcription_wire_service.get_transcription(endpoint=endpoint_list[0],

@@ -27,7 +27,6 @@ from studio_errors import StudioRequestError
 
 PREVIEW_DIR_NAME = "preview"                              # under the project's folder: the cache and the finished video
 VIDEO_FILE_NAME = "preview.mp4"
-VOICE_CACHE_NAME = "voice"                                # one WAV per distinct sentence, voice and speed
 CLIP_CACHE_NAME = "clips"                                 # one silent clip per distinct scene at its spoken timing
 CLIP_SCRIPT = repo_paths.REPO_ROOT / "studio" / "server" / "preview_clip.mjs"
 CLIP_SCRIPT_VERSION = "1"                                 # changed with the script, so the cached clips are drawn again
@@ -39,8 +38,6 @@ CLIP_TIMEOUT_SECONDS = 3600                               # a scene's render tha
 TIMELINE_FPS = 30                                         # the rate d2v compiles its timeline at; the clip seeks by time
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
-SILENCE_LEVEL = 0.01                                      # samples quieter than this at a sentence's ends are trimmed
-EDGE_PAD_SECONDS = 0.04
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
@@ -51,16 +48,6 @@ RUN_LOCK = threading.Lock()                              # one preview at a time
 
 def _hash_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:24]
-
-
-def _trim_edges(samples: np.ndarray,
-                sample_rate: int) -> np.ndarray:
-    loud = np.flatnonzero(np.abs(samples) > SILENCE_LEVEL)
-    if loud.size == 0:
-        return samples
-    pad = int(EDGE_PAD_SECONDS * sample_rate)
-
-    return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
 
 
 def _resample(samples: np.ndarray,
@@ -74,9 +61,10 @@ def _resample(samples: np.ndarray,
 
 
 class Speaker:
-    """Speaks one sentence with d2v's own voice code, cached on disk under the sentence and the voice."""
+    """Speaks one sentence through the model server of d2v's `providers.speech.url`, which keeps each sentence it spoke
+    for the same sentence, voice and speed."""
 
-    def __init__(self, cache_dir: Path, language: str) -> None:
+    def __init__(self, language: str) -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
@@ -84,31 +72,20 @@ class Speaker:
         self.config = config
         self.tts_service = tts_service
         self.language = language
-        self.cache_dir = cache_dir
-        cache_dir.mkdir(parents=True, exist_ok=True)
 
     def speak(self, text: str,
               mood: str) -> tuple[np.ndarray, int]:
         """Give me the samples and the rate of the sentence: Kokoro for English; the language's own voice else."""
 
-        narration = self.config.settings.narration
         if self.language != KOKORO_LANGUAGE:
             path = self.tts_service.speak_animation(text=text, language=self.language, mood=mood)
-            samples, rate = soundfile.read(path, dtype="float32")
+        else:
+            voice = self.config.settings.narration.voices.get(self.language, "af_heart")
+            path = self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text,
+                                                      language=self.language, mood=mood)
+        samples, rate = soundfile.read(path, dtype="float32")
 
-            return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
-        voice = narration.voices.get(self.language, "af_heart")
-        speed = narration.language_speeds.get(self.language, narration.speed)
-        target = self.cache_dir / f"{_hash_text(f'{KOKORO_ENGINE}|{voice}|{speed}|{self.language}|{text}')}.wav"
-        if not target.is_file():
-            samples, rate = self.tts_service.ENGINES[KOKORO_ENGINE](text=text, voice=voice, speed=speed,
-                                                                    language=self.language, mood=mood)
-            partial = target.with_suffix(".partial.wav")
-            soundfile.write(partial, _trim_edges(samples, rate), rate, subtype="PCM_16")
-            partial.replace(target)
-        samples, rate = soundfile.read(target, dtype="float32")
-
-        return samples, int(rate)
+        return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
 
     def read_gaps(self) -> tuple[float, float, float]:
         """The pause between animations, after a question, and at a scene's end, as d2v's own narration keeps them."""
@@ -227,7 +204,7 @@ def make_preview(project: dict,
 
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
-    speaker = Speaker(cache_dir=preview_dir / "cache" / VOICE_CACHE_NAME, language=language)
+    speaker = Speaker(language=language)
     track_list, timeline_list = [], []
     for number, scene in enumerate(scene_list, start=1):
         track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps())

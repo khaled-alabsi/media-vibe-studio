@@ -110,7 +110,7 @@ mistakes.
 
 ## Tools
 
-- The presenter's clips are made as for every tall video (FlashHead, on this Mac or a machine of `presenter.hosts`).
+- The presenter's clips are made as for every tall video (FlashHead, on a model server of `providers.presenter.urls`).
 - The templates this style uses are all in the web template catalogue: `flowchart`, `layer_stack`,
   `request_response`, `terminal`, `tree`, `table`, `compare`, `code`.
 

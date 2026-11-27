@@ -15,6 +15,7 @@ from PIL import Image
 
 from support import fixtures as fx
 from support import harness
+from support import model_server_fakes
 
 import config
 from agent_client.attempt_budget import AttemptBudget
@@ -25,7 +26,6 @@ from graph.nodes import finalize_run_node
 from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
-from models.image_model_spec import MachineStateSnapshot
 from models.run_context import RunContext
 from models.run_identity import RunIdentity
 from prompts import final_review_messages
@@ -34,7 +34,6 @@ from prompts import visual_messages
 from schemas.script_record import ScriptCharacter
 from schemas.visual_spec import VisualSpec
 from services import character_face_service
-from services import image_generation_service
 from services import media_probe_service
 from services import presenter_place_service
 from services import presenter_service
@@ -340,22 +339,14 @@ def test_phase_6_makes_one_clip_per_speaking_character_from_that_character_s_ani
 
     def maker(face_path, audio_path, output_path):
         samples, _rate = soundfile.read(audio_path, dtype="float32")
-        made.append((face_path.stem, float(abs(samples).max()), float(abs(samples[int(RATE * 0.7):int(RATE * 1.2)]).max())))
+        # the server keeps the face it was sent under `face-<name>`
+        made.append((face_path.stem.removeprefix("face-"), float(abs(samples).max()),
+                     float(abs(samples[int(RATE * 0.7):int(RATE * 1.2)]).max())))
         test_presenter._make_clip(output_path, len(samples) / RATE, "0xFF0000", "64x64")
 
-    free = MachineStateSnapshot(is_language_model_loaded=False, unused_memory_gb=20.0, installed_model_names=frozenset())
-    previous_maker = presenter_service.set_clip_maker(maker)
-    previous_reader, image_generation_service.read_machine_state = image_generation_service.read_machine_state, lambda: free
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
+    with model_server_fakes.serving_presenter(maker):
         character_clips, reason = finalize_run_node._build_character_clips(
             ctx=ctx, clips=clips, timing={"scenes": [timing]}, run_input=run_input)
-    finally:
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-        config.settings.image.hosts = previous_hosts
-        config.settings.presenter.hosts = previous_nvidia
     harness.check("no reason is given and the scene has two clips", reason == "" and len(character_clips["s02-a"]) == 2,
                   f"{reason} {character_clips}")
     harness.check("Jonas's face is made from audio that is silent outside his animation, Mia's the same",

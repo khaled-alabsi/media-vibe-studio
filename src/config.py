@@ -101,7 +101,7 @@ class ModelSettings(_Overlayable):
     # Measured on a local model: `json_schema` returns prose for a flat schema and the bare inner array
     # for a list-wrapper schema. `function_calling` is the local default for a reason.
 
-    spec: str = "ollama:qwen3.6:35b-a3b-nvfp4"
+    spec: str = "lmstudio:qwen3.6-35b-a3b-mtp"
     temperature: float = 0.0
     num_ctx: int | None = 32768
     num_predict: int | None = None
@@ -113,11 +113,6 @@ class ModelSettings(_Overlayable):
     # model: the host's defaults gave a 47-81% spread over seven runs of one test, the card's set 72-84% over five.
     top_p: float | None = None
     sampling: dict[str, float | int] = Field(default_factory=dict)
-    # OLLAMA ONLY. True separates the model's thinking into `additional_kwargs["reasoning_content"]`,
-    # which attempt_log_service writes into messages.jsonl and transcript.md; False drops it; None
-    # leaves `<think>` tags inline in `content`. An OpenAI-compatible host ignores this field
-    # entirely - it decides for itself, and `ChatOpenAICompatible` logs whatever it separates.
-    reasoning: bool | None = False
     # OPENAI-COMPATIBLE HOSTS: sent as `reasoning_effort` in the request body. `none` turns a thinking model's thinking
     # off where the host honours it (LM Studio does, per the creator's measurement); send the card's no-thinking
     # sampling with it. None: the host decides.
@@ -205,34 +200,12 @@ class VideoSettings(_Overlayable):
     shorts_burn_captions: bool = True
 
 
-class PresenterHostSettings(_Overlayable):
-    """A machine of the network with an NVIDIA card that makes the presenter's clip over SSH with the upstream CUDA
-    FlashHead-Lite (`presenter/flashhead_cuda_entry.py`, copied there with each clip): it needs that folder and its own
-    Python, no copy of this program. Paths there are written with `/`, also on Windows (`C:/flashhead`)."""
-
-    ssh: str                                                  # the SSH destination, `user@address`; `local`: this machine
-    name: str = ""                                            # what the studio calls the machine ("the GPU box"); empty: its SSH destination
-    # added after `-o BatchMode=yes -o ConnectTimeout=10`, so no password is ever asked: `["-i", "~/.ssh/id_rsa"]`
-    ssh_options: list[str] = Field(default_factory=list)
-    # what makes the clip there: `flashhead` (FlashHead-Lite, `flashhead_dir`) or `anytalker` (AnyTalker 1.3B,
-    # `anytalker_dir`, with more natural mouth, blinks and head moves, about 2 minutes of work a second of speech)
-    engine: Literal["flashhead", "anytalker"] = "flashhead"
-    python: str                                               # the Python of that engine's environment there
-    flashhead_dir: str = ""                                   # FlashHead's upstream code there, its weights under `models/`
-    anytalker_dir: str = ""                                   # AnyTalker's folder there: `src/` and `checkpoints/`
-    work_dir: str                                             # where the face, the narration and the clip are put there
-    ffmpeg: str = "ffmpeg"                                    # the ffmpeg program there, when it is not on its PATH
-
-
 class PresenterSettings(_Overlayable):
     """The talking presenter `--presenter` adds: a person who speaks each scene's narration in a corner of the screen,
-    made by SoulX-FlashHead-Lite."""
+    made by SoulX-FlashHead-Lite on a model server (`providers.presenter.urls`)."""
 
-    # NVIDIA machines that make a clip this one cannot make now, tried in order before `image.hosts`
-    hosts: list[PresenterHostSettings] = Field(default_factory=list)
-
-    # the Apple-GPU port of FlashHead with its weights (about 8 GB), set in playbook.local.json; without it no
-    # presenter is made and the run says so
+    # the Apple-GPU port of FlashHead with its weights (about 8 GB), set in the playbook.local.json of the computer
+    # that runs `mvs serve-models`; without it that server makes no clip and says so
     flashhead_dir: str = ""
     # the presenter's square as a share of the screen's width: in a wide video beside the diagram, and in a tall one in
     # a large round window at the top right of the opening title, where she starts the video (the owner's accepted
@@ -393,27 +366,11 @@ class RenderSettings(_Overlayable):
         "transform_plane"])
 
 
-class ImageHostSettings(_Overlayable):
-    """Another machine of the network that draws a picture over SSH when no image model can draw on this one."""
-
-    ssh: str                                                  # the SSH destination there, `user@address`
-    name: str = ""                                            # what the studio calls the machine ("the GPU box"); empty: its SSH destination
-    # added after `-o BatchMode=yes -o ConnectTimeout=10`, so no password is ever asked: `["-i", "~/.ssh/id_rsa"]`
-    ssh_options: list[str] = Field(default_factory=list)
-    repo: str                                                 # this program's folder there, the one holding main.py
-    python: str                                               # the Python there that runs it
-    # set there for the command, `~/` read there: `HF_HUB_CACHE` when its image models are not in that folder
-    env: dict[str, str] = Field(default_factory=dict)
-
-
 class ImageSettings(_Overlayable):
-    """Which image models of `image-models.json` this machine draws with, and which other machines draw for it."""
+    """Which image models of `image-models.json` the model server of this machine (`mvs serve-models`) draws with."""
 
     # the names of the models this machine may use, in `image-models.json`; empty: every listed model it holds
     models: list[str] = Field(default_factory=list)
-    # tried in order when no image model can draw a picture, or FlashHead make the presenter's clip, on this machine
-    # now; empty: the picture or the presenter is left out
-    hosts: list[ImageHostSettings] = Field(default_factory=list)
 
 
 class _EndpointSettings(_Overlayable):
@@ -431,15 +388,15 @@ class _EndpointSettings(_Overlayable):
 class ProviderSettings(_EndpointSettings):
     """One kind of model, served at one URL that speaks the known providers' REST requests."""
 
-    # The server's address up to and including `/v1` (`http://host.docker.internal:8791/v1`). Empty: the program uses
-    # its own in-process way for this kind, as it did before any server was named.
+    # The server's address up to and including `/v1` (`http://host.docker.internal:8791/v1`). Empty: no server is
+    # named, and the program refuses this kind by the setting's name; it runs no model of its own.
     url: str = ""
 
 
 class PresenterProviderSettings(_EndpointSettings):
-    """The presenter's clip, served at several URLs tried in order: today the program asks one machine after another."""
+    """The presenter's clip, served at several URLs tried in order: the first server that makes it."""
 
-    urls: list[str] = Field(default_factory=list)             # empty: the program's own way of making the clip
+    urls: list[str] = Field(default_factory=list)             # empty: the presenter's clip is refused by the setting's name
 
 
 class ProvidersSettings(_Overlayable):
@@ -468,7 +425,6 @@ class Settings(BaseSettings):
                                       alias_generator=to_camel, populate_by_name=True,
                                       extra="forbid")
 
-    ollama_base_url: str = "http://localhost:11434"
     lmstudio_base_url: str = "http://localhost:1234/v1"
     llamacpp_base_url: str = "http://localhost:8080/v1"
     models: dict[str, ModelSettings] = Field(default_factory=dict)

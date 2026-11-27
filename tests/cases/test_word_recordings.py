@@ -13,6 +13,7 @@ import numpy as np
 import soundfile
 
 from support import harness
+from support import model_server_fakes
 
 import config
 from services import tts_service
@@ -77,6 +78,8 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
     word_recording_service.WORDS_DIR = Path(tempfile.mkdtemp())
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
     tts_service.ENGINES["piper"] = fake_piper
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
     try:
         harness.check("Kerstin's single words have a speaker by default",
                       config.settings.narration.word_speakers.get("de_DE-kerstin-low") == "Natschoba",
@@ -108,6 +111,7 @@ def test_a_word_said_alone_comes_from_the_native_speakers_recording_defect():
         harness.check("a word she never recorded is not asked for again", len(fake_commons.url_list) == asked_count,
                       str(fake_commons.url_list))
     finally:
+        speech_server.__exit__(None, None, None)
         word_recording_service.set_url_reader(old_reader)
         word_recording_service.WORDS_DIR, tts_service.CACHE_DIR = old_words_dir, old_cache_dir
         tts_service.ENGINES["piper"] = old_piper

@@ -18,6 +18,7 @@ import soundfile
 from PIL import Image
 
 from support import harness
+from support import model_server_fakes
 
 import config
 from cases import test_character_faces
@@ -31,12 +32,10 @@ from prompts import review_messages
 from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
-from models.image_model_spec import MachineStateSnapshot
 from models.live_plan import AvatarSpec
 from models.validation_report import ValidationReport
 from schemas import direction_record
 from services import final_review_service
-from services import image_generation_service
 from services import live_compositor_service
 from services import listening_clip_service
 from services import live_layout_service
@@ -655,20 +654,10 @@ def test_the_presenter_s_lips_move_only_on_her_own_animations_when_a_character_s
         heard.append((float(abs(samples[:int(rate * 0.5)]).max()), float(abs(samples[int(rate * 0.7):int(rate * 1.2)]).max())))
         test_presenter._make_clip(output_path, len(samples) / rate, "0xFF0000", "64x64")
 
-    free =MachineStateSnapshot(is_language_model_loaded=False, unused_memory_gb=20.0, installed_model_names=frozenset())
-    previous_maker = presenter_service.set_clip_maker(maker)
-    previous_reader, image_generation_service.read_machine_state = image_generation_service.read_machine_state, lambda: free
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
+    with model_server_fakes.serving_presenter(maker):
         finalize_run_node._build_presenter_clips(ctx=ctx, clips=clips, timing={"scenes": [timing]},
                                                  run_input={"videoFormat": "shorts", "presenter": "young-woman",
                                                             "isPresenterGiven": True})
-    finally:
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-        config.settings.image.hosts = previous_hosts
-        config.settings.presenter.hosts = previous_nvidia
     harness.check("the presenter hears her own animation and not Jonas's", heard == [(0.5, 0.0)], str(heard))
 
 

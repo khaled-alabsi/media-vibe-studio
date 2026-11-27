@@ -1,5 +1,5 @@
 """What the details panel makes for a scene: the words, written by a language model; the voice, spoken by Kokoro, the
-fast local voice; a picture and a presenter's face, drawn by a picture model.
+fast voice, asked of the speech host d2v's `providers.speech.url` names; a picture and a presenter's face, drawn by a picture model.
 
 The two models are other programs on the home network. The language model is any OpenAI-compatible chat host (LM
 Studio is one), the picture model any OpenAI-compatible images host (`POST <url>/images/generations`). Each host is set
@@ -25,6 +25,7 @@ import hashlib
 import io
 import json
 import re
+import sys
 import threading
 import time
 import urllib.error
@@ -34,18 +35,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import jsonschema
-import numpy as np
-from kokoro_onnx import Kokoro
 
 import repo_paths
 from studio_errors import StudioHostError, StudioRequestError
 
 LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish"}   # the languages d2v has voices for
-KOKORO_MODEL = repo_paths.D2V_DIR / "assets" / "downloaded" / "kokoro" / "kokoro-v1.0.int8.onnx"
-KOKORO_VOICES = repo_paths.D2V_DIR / "assets" / "downloaded" / "kokoro" / "voices-v1.0.bin"
 DEFAULT_VOICE = "bf_emma"                                 # d2v's English narrator, a British woman
 PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's own Kokoro voice (`voice_id`)
-KOKORO_SPEED = 1.0
 MEDIA_DIR_NAME = "media"                                  # a project's made voices, pictures and faces
 MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face)-[0-9a-f]{16}\.(wav|png|jpg)$")
 MEDIA_TYPES = {".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg"}
@@ -95,8 +91,7 @@ JSON_LINE_MARK = re.compile(r'^\s*"|"?,?\s*$')            # the quote opening an
 SENTENCES_KEY = re.compile(r'^"?sentences"?\s*:\s*\[?$')
 PNG_START = b"\x89PNG\r\n\x1a\n"
 JPEG_START = b"\xff\xd8\xff"
-VOICE_LOCK = threading.Lock()                             # Kokoro's session speaks one text at a time
-_kokoro_cache: dict = {}                                  # the loaded Kokoro, made on the first voice
+VOICE_LOCK = threading.Lock()                             # one voice is asked of the speech host at a time
 
 
 @dataclass(frozen=True)
@@ -424,32 +419,18 @@ def _find_face_voice(face: str) -> str:
 
 
 def _speak_with_kokoro(text: str,
-                       voice: str) -> tuple[np.ndarray, int]:
-    """Give me Kokoro's samples and sample rate for `text`; the model is loaded on the first voice made."""
+                       voice: str) -> bytes:
+    """Give me the WAV Kokoro spoke for `text`, asked of the model server named in d2v's `providers.speech.url`;
+    StudioHostError naming the setting when no server is named or it does not answer."""
 
-    with VOICE_LOCK:
-        if "kokoro" not in _kokoro_cache:
-            for path in (KOKORO_MODEL, KOKORO_VOICES):
-                if not path.is_file():
-                    raise StudioHostError(f"The fast voice cannot start because its file {path.name} is missing in {path.parent}. "
-                                          f"Ask whoever runs the studio to download it with `mvs fetch-assets`.")
-            _kokoro_cache["kokoro"] = Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
-        samples, sample_rate = _kokoro_cache["kokoro"].create(text, voice=voice, speed=KOKORO_SPEED, lang="en-us")
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from services import tts_service                          # imported at the first voice, not at server start
 
-    return np.asarray(samples, dtype=np.float32), int(sample_rate)
-
-
-def _encode_wav(samples: np.ndarray,
-                sample_rate: int) -> bytes:
-    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as wave_file:
-        wave_file.setnchannels(1)
-        wave_file.setsampwidth(2)
-        wave_file.setframerate(sample_rate)
-        wave_file.writeframes(pcm.tobytes())
-
-    return buffer.getvalue()
+    try:
+        with VOICE_LOCK:
+            return tts_service.speak_with_engine(engine="kokoro", voice=voice, text=text, language="en").read_bytes()
+    except tts_service.NarrationUnavailable as error:
+        raise StudioHostError(f"The fast voice cannot be made: {error}.") from error
 
 
 def _read_wav_seconds(wav_bytes: bytes) -> float:
@@ -518,12 +499,10 @@ def make_voice(project_dir: Path,
     if language != "en":
         raise StudioRequestError("The fast voice speaks English only. For German or Turkish, make the full video, which has voices for them.")
     voice = _find_face_voice(face=face)
-    file_name = _make_media_name(kind="voice", seed_text=f"{voice}|{KOKORO_SPEED}|{text}", extension="wav")
+    file_name = _make_media_name(kind="voice", seed_text=f"{voice}|{text}", extension="wav")
     target = project_dir / MEDIA_DIR_NAME / file_name
     if not target.is_file():
-        samples, sample_rate = _speak_with_kokoro(text=text, voice=voice)
-        _write_media(project_dir=project_dir, file_name=file_name,
-                     content=_encode_wav(samples=samples, sample_rate=sample_rate))
+        _write_media(project_dir=project_dir, file_name=file_name, content=_speak_with_kokoro(text=text, voice=voice))
 
     return {"file": file_name, "voice": voice, "seconds": _read_wav_seconds(wav_bytes=target.read_bytes()),
             "url": f"api/projects/{project_dir.name}/media/{file_name}"}

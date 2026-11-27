@@ -98,13 +98,13 @@ def _read_vision_and_tools(base_url: str,
 
 def test_a_role_whose_model_lacks_a_capability_is_refused_by_name():
     role = config.ROLES[0]
-    previous_reader = model_capability_service.CAPABILITY_READERS.get("ollama")
+    previous_reader = model_capability_service.CAPABILITY_READERS.get("lmstudio")
     previous_required = dict(model_capability_service.REQUIRED_CAPABILITIES)
     previous_models = dict(config.settings.models)
-    config.settings.models[role] = config.ModelSettings(spec="ollama:fixture-vision:1b")
+    config.settings.models[role] = config.ModelSettings(spec="lmstudio:fixture-vision:1b")
     model_capability_service.REQUIRED_CAPABILITIES[role] = ("vision", "tools")
     try:
-        model_capability_service.set_capability_reader("ollama", _read_vision_only)
+        model_capability_service.set_capability_reader("lmstudio", _read_vision_only)
         try:
             model_capability_service.check_role_capabilities()
         except MissingModelCapability as exc:
@@ -115,12 +115,15 @@ def test_a_role_whose_model_lacks_a_capability_is_refused_by_name():
             harness.check("a model lacking a capability is refused", False)
 
         # The other side: the same role on a model that lists both is reported, not refused.
-        model_capability_service.set_capability_reader("ollama", _read_vision_and_tools)
+        model_capability_service.set_capability_reader("lmstudio", _read_vision_and_tools)
         lines = model_capability_service.check_role_capabilities()
         harness.check("a capable model is reported in a line of its own",
                       any(line.startswith(f"{role}:") and "has vision, tools" in line for line in lines), str(lines))
     finally:
-        model_capability_service.set_capability_reader("ollama", previous_reader)
+        if previous_reader is None:
+            model_capability_service.CAPABILITY_READERS.pop("lmstudio", None)
+        else:
+            model_capability_service.set_capability_reader("lmstudio", previous_reader)
         model_capability_service.REQUIRED_CAPABILITIES.clear()
         model_capability_service.REQUIRED_CAPABILITIES.update(previous_required)
         config.settings.models.clear()

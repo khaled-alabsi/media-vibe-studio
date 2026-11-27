@@ -9,8 +9,6 @@ import io
 import json
 import logging
 import os
-import shlex
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,26 +21,24 @@ from PIL import Image
 
 from support import fixtures as fx
 from support import harness
+from support import model_server_fakes
 
 import cli
 import config
 from agent_client.attempt_budget import AttemptBudget
-from cli import presenter_clip_command
 from cli import run_command
 from graph import graph_state
 from graph.nodes import finalize_run_node
 from graph.nodes import narrate_node
 from models import output_contract
 from models.assembly_settings import AssemblySettings
-from models.image_model_spec import MachineStateSnapshot
 from models.run_context import RunContext
 from models.run_identity import RunIdentity
 from prompts import outline_messages
 from schemas import direction_record
 from schemas import outline_record
-from services import image_generation_service
-from services import machine_host_service
 from services import media_probe_service
+from services import opening_face_service
 from services import presenter_place_service
 from services import presenter_service
 from services import run_input_service
@@ -222,52 +218,31 @@ def test_a_scene_clip_is_made_once_and_kept_by_its_face_and_voice():
         made.append(output_path)
         _make_red_face(face_path, audio_path, output_path)
 
-    free = MachineStateSnapshot(is_language_model_loaded=False, unused_memory_gb=20.0, installed_model_names=frozenset())
-    previous_maker = presenter_service.set_clip_maker(maker)
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: free
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []   # no other machine is asked here
-    previous_nvidia_hosts, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
+    with contextlib.redirect_stdout(io.StringIO()), model_server_fakes.serving_presenter(maker):
         first = presenter_service.build_scene_clip(face, audio, root / "presenter")
         second = presenter_service.build_scene_clip(face, audio, root / "presenter")
-        image_generation_service.read_machine_state = lambda: MachineStateSnapshot(
-            is_language_model_loaded=False, unused_memory_gb=2.0, installed_model_names=frozenset())
-        other_face = presenter_service.find_face("young-woman")
-        try:
-            presenter_service.build_scene_clip(other_face, audio, root / "presenter")
-            short_memory = ""
-        except presenter_service.PresenterNotMade as refused:
-            short_memory = str(refused)
-    finally:
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-        config.settings.image.hosts = previous_hosts
-        config.settings.presenter.hosts = previous_nvidia_hosts
-    harness.check("the clip is made once and served again", first == second and len(made) == 1, str(made))
-    harness.check("a new face with too little memory free is not made, and says why", "GB of memory" in short_memory,
-                  short_memory)
+    harness.check("the clip is made once, by the server, and served again", first == second and len(made) == 1, str(made))
+    harness.check("the server's clip is the file kept", first.is_file(), str(first))
 
 
-def test_a_machine_with_no_vm_stat_or_pgrep_leaves_the_clip_to_a_host_instead_of_crashing_defect():
-    # Defect: on the Windows laptop the presenter step stopped the run with `FileNotFoundError: vm_stat` while it asked
-    # how much memory was free, so no other machine was ever asked for the clip. Fix: a machine that has neither `vm_stat`
-    # nor `pgrep` reads as having no memory to take, and the clip goes to the hosts.
+def test_a_server_that_fails_the_clip_is_refused_with_its_reason():
     root = Path(tempfile.mkdtemp())
-    audio = root / "scene.wav"
-    soundfile.write(audio, np.zeros(2400, dtype=np.float32), 24000)
-    previous_path, os.environ["PATH"] = os.environ["PATH"], ""        # no program is found by its name
-    previous_lms, image_generation_service.LMS_PATH = image_generation_service.LMS_PATH, root / "no-lms"
-    try:
-        presenter_service.make_clip_here(presenter_service.find_face("man"), audio, root / "clip.mp4")
-        refusal = ""
-    except presenter_service.PresenterNotMade as refused:
-        refusal = str(refused)
-    except FileNotFoundError as crashed:
-        refusal = f"crashed: {crashed}"
-    finally:
-        os.environ["PATH"], image_generation_service.LMS_PATH = previous_path, previous_lms
-    harness.check("the clip is refused here by name, not a crash", refusal.startswith("only 0.0 GB of memory"), refusal)
+    audio = root / "03_audio" / "s02-b" / "scene.wav"
+    audio.parent.mkdir(parents=True)
+    soundfile.write(audio, np.zeros(24000, dtype=np.float32), 24000)
+    face = presenter_service.find_face("man")
+
+    def broken(face_path, audio_path, output_path):
+        raise RuntimeError("CUDA out of memory")
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        with model_server_fakes.serving_presenter(broken):
+            try:
+                presenter_service.build_scene_clip(face, audio, root / "presenter")
+                refusal = ""
+            except presenter_service.PresenterNotMade as refused:
+                refusal = str(refused)
+    harness.check("the refusal carries the server's reason", "CUDA out of memory" in refusal, refusal)
 
 
 def test_the_presenter_stands_in_its_corner_only_while_its_scene_plays():
@@ -340,317 +315,33 @@ def test_a_tall_video_opens_on_a_big_presenter_then_keeps_her_small_in_the_corne
                   and not presenter_place_service.is_presenter_shown("hosts", is_tall=True))
 
 
-class _FakePresenterHost:
-    """Plays the MacBook: `mkdir` and `scp` keep files in its own home folder, and `make-presenter-clip` there writes
-    the clip, or prints why not when it is busy. Keeps every command."""
-
-    def __init__(self,
-                 busy_reason: str = "") -> None:
-        self.busy_reason = busy_reason
-        self.home = Path(tempfile.mkdtemp())
-        self.command_list: list[list[str]] = []
-
-    def _find_local_path(self,
-                         remote_path: str) -> Path:
-        for prefix in ("~/", "$HOME/"):
-            if remote_path.startswith(prefix):
-                return self.home / remote_path[len(prefix):]
-
-        return Path(remote_path)
-
-    def __call__(self, arguments: list[str], timeout_s: int) -> subprocess.CompletedProcess:
-        self.command_list.append(arguments)
-        if arguments[0] == "scp" and arguments[-2].startswith(f"{PRESENTER_HOST.ssh}:"):
-            shutil.copyfile(self._find_local_path(arguments[-2].split(":", 1)[1]), arguments[-1])
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if arguments[0] == "scp":
-            folder = self._find_local_path(arguments[-1].split(":", 1)[1])
-            for name in arguments[1:-1]:
-                if Path(name).is_file():
-                    shutil.copyfile(name, folder / Path(name).name)
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        remote = arguments[-1]
-        if remote.startswith("mkdir -p "):
-            self._find_local_path(shlex.split(remote)[-1]).mkdir(parents=True, exist_ok=True)
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if self.busy_reason:
-            return subprocess.CompletedProcess(arguments, 3, f"not made: {self.busy_reason}\n", "")
-        command = shlex.split(remote.split("&&", 1)[1])
-        repo = self.home / "media-vibe-studio"
-        repo.mkdir(parents=True, exist_ok=True)
-        face, audio, output = (repo / command[command.index(flag) + 1] for flag in ("--face", "--audio", "--output"))
-        if not (face.is_file() and audio.is_file()):
-            return subprocess.CompletedProcess(arguments, 1, "the face or the narration was never copied here\n", "")
-        output.write_bytes(b"a clip of the face speaking")
-
-        return subprocess.CompletedProcess(arguments, 0, presenter_service.RESULT_PREFIX
-                                           + json.dumps({"path": str(output.resolve())}) + "\n", "")
-
-    def list_clip_commands(self) -> list[str]:
-        return [arguments[-1] for arguments in self.command_list
-                if arguments[0] == "ssh" and "make-presenter-clip" in arguments[-1]]
-
-
-PRESENTER_HOST = config.ImageHostSettings(ssh="me@192.0.2.30",
-                                          ssh_options=["-i", "~/.ssh/id_rsa"],
-                                          repo="~/media-vibe-studio",
-                                          python="~/media-vibe-studio/.venv/bin/python")
-SHORT_MEMORY = MachineStateSnapshot(is_language_model_loaded=False,      # another program's work fills this Mac
-                                    unused_memory_gb=2.0,
-                                    installed_model_names=frozenset())
-
-
-def _make_scene_clip_with_host(host,
-                               hosts: list,
-                               root: Path,
-                               nvidia_hosts: list | None = None) -> tuple[Path | str, list]:
-    """Build the young woman's clip of one scene with this machine short of memory, `hosts` as `image.hosts` and
-    `nvidia_hosts` as `presenter.hosts`, the SSH calls going to `host` and the workers calling another machine's LM
-    Studio. Gives me the clip (or the refusal's words) and what was made here."""
-
-    audio = root / "03_audio" / "s02-b" / "scene.wav"
-    audio.parent.mkdir(parents=True, exist_ok=True)
-    soundfile.write(audio, np.zeros(24000, dtype=np.float32), 24000)
-    made_here: list = []
-    settings = config.settings
-    previous_hosts, settings.image.hosts = settings.image.hosts, hosts
-    previous_nvidia_hosts, settings.presenter.hosts = settings.presenter.hosts, nvidia_hosts or []
-    previous_url, settings.lmstudio_base_url = settings.lmstudio_base_url, "http://192.0.2.27:1234/v1"
-    previous_runner = machine_host_service.set_command_runner(host)
-    previous_maker = presenter_service.set_clip_maker(lambda face, voice, output: made_here.append(output))
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: SHORT_MEMORY
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            result = presenter_service.build_scene_clip(presenter_service.find_face("young-woman"), audio,
-                                                        root / "presenter")
-    except presenter_service.PresenterNotMade as refused:
-        result = str(refused)
-    finally:
-        settings.image.hosts, settings.lmstudio_base_url = previous_hosts, previous_url
-        settings.presenter.hosts = previous_nvidia_hosts
-        machine_host_service.set_command_runner(previous_runner)
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-
-    return result, made_here
-
-
-def test_a_clip_this_mac_cannot_make_is_made_on_a_host_and_kept_defect():
-    # Defect: the long video was joined without the presenter its run asked for, because this Mac's GPU was taken,
-    # while the MacBook could have made her clips. Fix: a clip this machine cannot make now is made on a machine of
-    # `image.hosts` over SSH (`main.py make-presenter-clip` there) and copied back into the clip cache.
-    host = _FakePresenterHost()
+def test_the_opening_face_turns_the_pale_wall_dark_blue_and_is_made_once():
     root = Path(tempfile.mkdtemp())
-    clip, made_here = _make_scene_clip_with_host(host, [PRESENTER_HOST], root)
-    harness.check("the clip came back from the host", isinstance(clip, Path) and clip.is_file()
-                  and clip.read_bytes() == b"a clip of the face speaking", str(clip))
-    harness.check("nothing was made here", made_here == [], str(made_here))
-    clip_commands = host.list_clip_commands()
-    harness.check("the host made it from the copied face and narration, in a folder named like the clip",
-                  len(clip_commands) == 1 and f"--face temp/presenter-clips/{clip.stem}/young-woman.png"
-                  in clip_commands[0] and "--audio" in clip_commands[0], str(clip_commands))
-    harness.check("the workers call another machine: the host's model is never unloaded for her",
-                  "--free-gpu" not in clip_commands[0], clip_commands[0])
-    again, _ = _make_scene_clip_with_host(host, [PRESENTER_HOST], root)
-    harness.check("the same face and voice are served from the cache, the host not asked again",
-                  again == clip and len(host.list_clip_commands()) == 1, str(host.command_list[-1]))
-
-
-def test_a_clip_no_machine_can_make_names_every_machines_reason():
-    busy = _FakePresenterHost(busy_reason="a run (`main.py run`) on this machine may be using its model (process 25766)")
-    refused, made_here = _make_scene_clip_with_host(busy, [PRESENTER_HOST], Path(tempfile.mkdtemp()))
-    harness.check("the refusal names this Mac's reason and the host's",
-                  isinstance(refused, str) and "here: only 2.0 GB of memory is unused" in refused
-                  and "me@192.0.2.30: not made: a run" in refused, str(refused))
-    alone, _ = _make_scene_clip_with_host(busy, [], Path(tempfile.mkdtemp()))
-    harness.check("with no host set, the refusal is this Mac's reason alone",
-                  isinstance(alone, str) and alone.startswith("only 2.0 GB"), str(alone))
-
-
-WINDOWS_HOST = config.PresenterHostSettings(ssh="me@192.0.2.35",
-                                         ssh_options=["-i", "~/.ssh/id_rsa"],
-                                         python="C:/tools/flashhead/venv/Scripts/python.exe",
-                                         flashhead_dir="C:/tools/flashhead/SoulX-FlashHead-main",
-                                         work_dir="C:/tools/flashhead/clips",
-                                         ffmpeg="C:/tools/tp/ffmpeg/bin/ffmpeg.exe")
-
-
-class _FakeWindowsHost:
-    """Plays a Windows machine with an NVIDIA card over SSH: it has no `mkdir -p`, no `cd` and no `env`, so a command
-    using them fails as cmd fails it; its folders `C:/...` live under one temporary folder here. Every other ssh or scp
-    call (the Mac host's) goes to `other`."""
-
-    def __init__(self,
-                 other: _FakePresenterHost,
-                 is_broken: bool = False,
-                 is_asleep: bool = False) -> None:
-        self.other = other
-        self.is_broken = is_broken
-        self.is_asleep = is_asleep
-        self.drive = Path(tempfile.mkdtemp())
-        self.command_list: list[str] = []
-
-    def _find_local_path(self,
-                         remote_path: str) -> Path:
-        return self.drive / remote_path.removeprefix("C:/")
-
-    def __call__(self, arguments: list[str], timeout_s: int) -> subprocess.CompletedProcess:
-        is_mine = any(argument.startswith(WINDOWS_HOST.ssh) for argument in arguments)
-        if not is_mine:
-            return self.other(arguments, timeout_s)
-        if arguments[0] == "scp" and arguments[-2].startswith(f"{WINDOWS_HOST.ssh}:"):
-            shutil.copyfile(self._find_local_path(arguments[-2].split(":", 1)[1]), arguments[-1])
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if arguments[0] == "scp":
-            folder = self._find_local_path(arguments[-1].split(":", 1)[1])
-            if not folder.is_dir():
-                return subprocess.CompletedProcess(arguments, 1, "", "scp: dest open: No such file or directory\n")
-            for name in arguments[1:-1]:
-                if Path(name).is_file():
-                    shutil.copyfile(name, folder / Path(name).name)
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        remote = arguments[-1]
-        self.command_list.append(remote)
-        if self.is_asleep:
-            return subprocess.CompletedProcess(arguments, 255, "",
-                                               "ssh: connect to host 192.0.2.35 port 22: Operation timed out\n")
-        words = shlex.split(remote, posix=True)
-        if words[0] != WINDOWS_HOST.python:
-            return subprocess.CompletedProcess(arguments, 1, "", f"'{words[0]}' is not recognized as a command\n")
-        if words[1] == "-c":
-            self._find_local_path(words[3]).mkdir(parents=True, exist_ok=True)
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if self.is_broken:
-            return subprocess.CompletedProcess(arguments, 1, "", "torch.OutOfMemoryError: CUDA out of memory\n")
-        if "--jobs" in words:
-            job_entry_list = json.loads(self._find_local_path(words[words.index("--jobs") + 1]).read_text())
-            for job in job_entry_list:
-                if not (self._find_local_path(job["face"]).is_file() and self._find_local_path(job["audio"]).is_file()):
-                    return subprocess.CompletedProcess(arguments, 1, "", "a face or a voice was never copied\n")
-                self._find_local_path(job["output"]).write_bytes(b"a clip of " + Path(job["audio"]).name.encode())
-            return subprocess.CompletedProcess(arguments, 0, json.dumps([{"seconds": 90.0}]) + "\n", "")
-        entry, face, audio, output = (self._find_local_path(words[1]),
-                                      *(self._find_local_path(words[words.index(flag) + 1])
-                                        for flag in ("--face", "--audio", "--output")))
-        if not (entry.is_file() and face.is_file() and audio.is_file()):
-            return subprocess.CompletedProcess(arguments, 1, "", "the entry, face or narration was never copied\n")
-        output.write_bytes(b"a clip the NVIDIA card made")
-
-        return subprocess.CompletedProcess(arguments, 0, json.dumps({"seconds": 90.0}) + "\n", "")
-
-
-def test_a_clip_this_mac_cannot_make_is_made_on_the_nvidia_machine_first():
-    # The owner gave the Windows machine (Windows, a 4 GB NVIDIA card) to the presenter: a clip this Mac cannot make goes to an
-    # NVIDIA machine of `presenter.hosts` before any Mac of `image.hosts`, with the CUDA entry copied beside the face.
-    mac = _FakePresenterHost()
-    windows_host = _FakeWindowsHost(other=mac)
-    clip, made_here = _make_scene_clip_with_host(windows_host,[PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    harness.check("the clip came back from the Windows machine", isinstance(clip, Path) and clip.is_file()
-                  and clip.read_bytes() == b"a clip the NVIDIA card made", str(clip))
-    harness.check("nothing was made here, and the Mac host was never asked",
-                  made_here == [] and mac.list_clip_commands() == [], f"{made_here} {mac.command_list}")
-    harness.check("the Windows machine ran the copied CUDA entry on the copied face and narration, with its own FlashHead and ffmpeg",
-                  len(windows_host.command_list) == 2
-                  and f"clips/{clip.stem}/flashhead_cuda_entry.py --flashhead-dir {WINDOWS_HOST.flashhead_dir}"
-                  in windows_host.command_list[1] and f"--ffmpeg {WINDOWS_HOST.ffmpeg}" in windows_host.command_list[1],
-                  str(windows_host.command_list))
-
-    broken = _FakeWindowsHost(other=_FakePresenterHost(), is_broken=True)
-    clip, _ = _make_scene_clip_with_host(broken, [PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    harness.check("when the Windows machine fails, the Mac host makes it", isinstance(clip, Path)
-                  and clip.read_bytes() == b"a clip of the face speaking", str(clip))
-    refused, _ = _make_scene_clip_with_host(broken, [], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    harness.check("with the Windows machine alone failing, the refusal names its error",
-                  isinstance(refused, str) and "me@192.0.2.35: torch.OutOfMemoryError" in refused, str(refused))
-
-
-def test_a_machine_whose_engine_is_anytalker_makes_the_clip_with_the_anytalker_entry():
-    # FlashHead's mouth and the program's listening lean looked poor, so AnyTalker runs on an NVIDIA machine: a machine
-    # of `presenter.hosts` whose engine is `anytalker` runs `anytalker_entry.py` with its AnyTalker folder.
-    pc_host = WINDOWS_HOST.model_copy(update={"engine": "anytalker", "flashhead_dir": "",
-                                           "anytalker_dir": "C:/tools/anytalker"})
-    pc = _FakeWindowsHost(other=_FakePresenterHost())
-    clip, _ = _make_scene_clip_with_host(pc, [], Path(tempfile.mkdtemp()), [pc_host])
-    harness.check("the clip came back from the NVIDIA machine", isinstance(clip, Path) and clip.is_file(), str(clip))
-    harness.check("the NVIDIA machine ran the AnyTalker entry with its AnyTalker folder",
-                  len(pc.command_list) == 2
-                  and f"clips/{clip.stem}/anytalker_entry.py --anytalker-dir C:/tools/anytalker"
-                  in pc.command_list[1], str(pc.command_list))
-
-
-def test_a_machine_makes_its_own_presenter_clip_with_no_ssh_defect():
-    # Defect: a Windows laptop made its presenter clips through an ssh to itself, and that ssh stayed open for ever
-    # after the clip was written, so the run never went on. Fix: a presenter host whose ssh is `local` is this machine:
-    # its program is started here and its files are copied here, with no ssh or scp.
-    root = Path(tempfile.mkdtemp())
-    face, narration, clip = root / "young-woman.png", root / "scene.wav", root / "cache" / "s01-clip.mp4"
-    face.write_bytes(b"a face")
-    narration.write_bytes(b"a voice")
-    clip.parent.mkdir()
-    started_list = []
-
-    def run_here(arguments, timeout_s):
-        started_list.append(arguments)
-        if arguments[1].endswith("flashhead_cuda_entry.py"):           # the entry writes the clip it is asked for
-            Path(arguments[arguments.index("--output") + 1]).write_bytes(b"a clip of the voice")
-        return subprocess.CompletedProcess(arguments, 0, "", "")
-
-    own_host = WINDOWS_HOST.model_copy(update={"ssh": "local", "ssh_options": [], "work_dir": str(root / "work")})
-    previous_runner = machine_host_service.set_command_runner(run_here)
+    clip = root / "opening.mp4"
+    _make_clip(clip, 0.4, "0xC8C8C8", "120x120")                   # a pale grey wall and nothing else
+    side = 100
+    opening = opening_face_service.build_opening_face_clip(clip_path=clip, side=side, cache_dir=root / "cache")
+    video = cv2.VideoCapture(str(opening))
     try:
-        presenter_service._make_clip_on_nvidia_host(host=own_host, face_path=face, audio_path=narration, clip_path=clip)
+        _read, frame = video.read()
     finally:
-        machine_host_service.set_command_runner(previous_runner)
-    harness.check("no ssh or scp is started", all(arguments[0] not in ("ssh", "scp") for arguments in started_list),
-                  str(started_list))
-    harness.check("the face and the narration are copied into the work folder",
-                  (root / "work" / clip.stem / "young-woman.png").read_bytes() == b"a face"
-                  and (root / "work" / clip.stem / "scene.wav").read_bytes() == b"a voice")
-    harness.check("the entry runs with the host's own Python, on the files there",
-                  any(arguments[0] == own_host.python and str(root / "work") in arguments[1]
-                      for arguments in started_list), str(started_list))
-    harness.check("the clip comes back to the cache under its name", clip.read_bytes() == b"a clip of the voice")
+        video.release()
+    blue, green, red = (int(value) for value in frame[2, 2])          # BGR; a corner: outside the round window's ring
+    harness.check("the file ends in the opening-face suffix and is made", opening.is_file()
+                  and opening.name.endswith(opening_face_service.SUFFIX), str(opening))
+    harness.check("the wall at the corner is the page's dark blue, not the pale grey",
+                  abs(red - 22) < 14 and abs(green - 30) < 14 and abs(blue - 52) < 14, f"{(red, green, blue)}")
+    made_at = opening.stat().st_mtime_ns
+    again = opening_face_service.build_opening_face_clip(clip_path=clip, side=side, cache_dir=root / "cache")
+    harness.check("the same clip and size are served from the cache", again == opening
+                  and again.stat().st_mtime_ns == made_at, str(again))
 
 
-def test_a_lessons_clips_are_made_in_one_anytalker_run_on_the_pc_a_speed_defect():
-    # Defect: each of a lesson's 21 clips started AnyTalker on the NVIDIA machine again, 6 minutes of loading each time. Fix: the
-    # clips not yet kept go to that machine together, every voice under its clip's name, and come back under those names.
-    pc_host = WINDOWS_HOST.model_copy(update={"engine": "anytalker", "flashhead_dir": "",
-                                           "anytalker_dir": "C:/tools/anytalker"})
-    pc = _FakeWindowsHost(other=_FakePresenterHost())
-    root = Path(tempfile.mkdtemp())
-    job_list = []
-    for scene in ("s01-narrator", "s01-zoe", "s02-narrator"):
-        (root / scene).mkdir()
-        (root / scene / "character.wav").write_bytes(f"the voice of {scene}".encode())
-        face = root / f"{scene.split('-')[1]}.png"
-        face.write_bytes(face.name.encode())
-        job_list.append((face, root / scene / "character.wav"))
-    cache_dir = root / "cache"
-    kept = presenter_service.find_scene_clip_path(face_path=job_list[0][0], audio_path=job_list[0][1],
-                                                  cache_dir=cache_dir)
-    cache_dir.mkdir()
-    kept.write_bytes(b"made before")
-    previous_runner = machine_host_service.set_command_runner(pc)
-    previous_hosts = config.settings.presenter.hosts
-    config.settings.presenter.hosts = [pc_host]
-    try:
-        clip_list = presenter_service.build_scene_clips_on_anytalker_host(job_list=job_list, cache_dir=cache_dir,
-                                                                           steps=20)
-    finally:
-        machine_host_service.set_command_runner(previous_runner)
-        config.settings.presenter.hosts = previous_hosts
-    entry_runs = [command for command in pc.command_list if "--jobs" in command]
-    harness.check("one AnyTalker run on the NVIDIA machine for the two clips not kept yet", len(entry_runs) == 1, str(pc.command_list))
-    harness.check("the kept clip is not made again, the two others come back under their own names",
-                  [path.read_bytes() for path in clip_list]
-                  == [b"made before", f"a clip of {clip_list[1].stem}.wav".encode(),
-                      f"a clip of {clip_list[2].stem}.wav".encode()], str(clip_list))
+ANYTALKER_ENTRY = config.PLAYBOOK_ROOT / "presenter" / "anytalker_entry.py"
 
 
 def _load_anytalker_entry():
-    spec = importlib.util.spec_from_file_location("anytalker_entry", presenter_service.ANYTALKER_ENTRY)
+    spec = importlib.util.spec_from_file_location("anytalker_entry", ANYTALKER_ENTRY)
     module = importlib.util.module_from_spec(spec)
     # its dataclasses look their module up by name while they are built
     sys.modules[spec.name] = module
@@ -785,81 +476,6 @@ def test_anytalker_turns_its_frames_into_pictures_in_16_bit_numbers_a_speed_defe
                   str(half_decode_list))
 
 
-def test_a_machine_that_does_not_answer_is_tried_once_a_run_defect():
-    # Defect: with the Windows machine asleep, every one of a lesson's 21 clips first waited for SSH to the Windows machine to give up (10 s,
-    # once 277 s) before the MacBook made it. Fix: a machine SSH cannot reach is skipped for the rest of the run.
-    asleep = _FakeWindowsHost(other=_FakePresenterHost(), is_asleep=True)
-    presenter_service.clear_unreached_hosts()
-    try:
-        first, _ = _make_scene_clip_with_host(asleep, [PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-        second, _ = _make_scene_clip_with_host(asleep, [PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-        refused, _ = _make_scene_clip_with_host(asleep, [], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    finally:
-        presenter_service.clear_unreached_hosts()
-    harness.check("both clips are made on the Mac host", isinstance(first, Path) and isinstance(second, Path)
-                  and second.read_bytes() == b"a clip of the face speaking", f"{first} {second}")
-    harness.check("the sleeping Windows machine was asked once, for the first clip only", len(asleep.command_list) == 1,
-                  str(asleep.command_list))
-    harness.check("with no other machine, the refusal says the Windows machine did not answer earlier",
-                  isinstance(refused, str) and "me@192.0.2.35: did not answer earlier in this run" in refused,
-                  str(refused))
-
-    broken = _FakeWindowsHost(other=_FakePresenterHost(), is_broken=True)
-    _make_scene_clip_with_host(broken, [PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    _make_scene_clip_with_host(broken, [PRESENTER_HOST], Path(tempfile.mkdtemp()), [WINDOWS_HOST])
-    harness.check("a Windows machine that answers but fails a clip is still tried for the next one", len(broken.command_list) == 4,
-                  str(broken.command_list))
-
-
-def test_make_presenter_clip_never_works_beside_a_run_of_its_own_and_frees_no_model_in_use():
-    root = Path(tempfile.mkdtemp())
-    audio = root / "scene.wav"
-    soundfile.write(audio, np.zeros(24000, dtype=np.float32), 24000)
-    face = presenter_service.find_face("man")
-    asked_free: list = []
-    previous_run, previous_keep = machine_host_service.find_run_on_this_machine, machine_host_service.find_reason_to_keep_gpu
-    previous_take = presenter_service._take_gpu_for_presenter
-
-    def take(may_free_gpu):
-        asked_free.append(may_free_gpu)
-        return previous_take(may_free_gpu)
-
-    previous_maker = presenter_service.set_clip_maker(_make_red_face)
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: MachineStateSnapshot(
-        is_language_model_loaded=False, unused_memory_gb=20.0, installed_model_names=frozenset())
-    presenter_service._take_gpu_for_presenter = take
-    arguments = cli.build_parser().parse_args(["make-presenter-clip", "--face", str(face), "--audio", str(audio),
-                                               "--output", str(root / "clip.mp4"), "--free-gpu"])
-    try:
-        machine_host_service.find_run_on_this_machine = lambda: "a run (`main.py run`) on this machine (process 25766)"
-        busy_printed = io.StringIO()
-        with contextlib.redirect_stdout(busy_printed):
-            busy_code = presenter_clip_command.cmd_make_presenter_clip(arguments)
-        machine_host_service.find_run_on_this_machine = lambda: None
-        machine_host_service.find_reason_to_keep_gpu = lambda: "LM Studio is answering with qwen now"
-        made_printed = io.StringIO()
-        with contextlib.redirect_stdout(made_printed):
-            made_code = presenter_clip_command.cmd_make_presenter_clip(arguments)
-    finally:
-        machine_host_service.find_run_on_this_machine = previous_run
-        machine_host_service.find_reason_to_keep_gpu = previous_keep
-        presenter_service._take_gpu_for_presenter = previous_take
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-    harness.check("a run of the host's own: not made, exit 3, the reason on the last line",
-                  busy_code == presenter_clip_command.NOT_MADE_EXIT
-                  and busy_printed.getvalue().strip().splitlines()[-1].startswith("not made: a run"),
-                  busy_printed.getvalue())
-    last_line = made_printed.getvalue().strip().splitlines()[-1]
-    harness.check("no run: the clip is made and named on the last line",
-                  made_code == 0 and last_line.startswith(presenter_service.RESULT_PREFIX)
-                  and Path(json.loads(last_line[len(presenter_service.RESULT_PREFIX):])["path"]).is_file(),
-                  made_printed.getvalue())
-    harness.check("a model in use is never unloaded, though the caller allowed it", asked_free == [False],
-                  str(asked_free))
-
-
 def _load_run_context(root: Path) -> RunContext:
     paths = fx.make_paths(root)
     run_dir = root / "run"
@@ -900,19 +516,15 @@ def test_a_video_made_without_her_ends_on_not_whole_and_is_assembled_again_on_a_
     soundfile.write(audio, np.zeros(24000, dtype=np.float32), 24000)
     clips = [{"slug": "s02-a", "path": str(scene_dir / "video.mp4"), "isFallback": False}]
     timing = {"scenes": [{"slug": "s02-a", "audio": "03_audio/s02-a/scene.wav"}]}
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia_hosts, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: SHORT_MEMORY
+    saved_providers = config.settings.providers
+    config.settings.providers = config.Settings(**{"providers": {}}).providers      # no presenter server is named
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             presenter_clips, reason = finalize_run_node._build_presenter_clips(ctx, clips, timing,
                                                                               {"presenter": "young-woman"})
     finally:
-        config.settings.image.hosts = previous_hosts
-        config.settings.presenter.hosts = previous_nvidia_hosts
-        image_generation_service.read_machine_state = previous_reader
-    harness.check("no clip, and the reason why", presenter_clips == {} and reason.startswith("only 2.0 GB"),
+        config.settings.providers = saved_providers
+    harness.check("no clip, and the reason why", presenter_clips == {} and "providers.presenter.urls" in reason,
                   f"{presenter_clips} {reason}")
 
     # the run's end, as phase 6 leaves it
@@ -927,7 +539,7 @@ def test_a_video_made_without_her_ends_on_not_whole_and_is_assembled_again_on_a_
     finally:
         ctx.log.removeHandler(lines)
     harness.check("the run's last line says the video is not whole and why",
-                  lines.line_list[-1].startswith("NOT WHOLE: no presenter, because only 2.0 GB")
+                  lines.line_list[-1].startswith("NOT WHOLE: no presenter, because no model server is named")
                   and "--resume" in lines.line_list[-1], str(lines.line_list[-3:]))
     harness.check("the run is incomplete, not complete", code == 1 and ctx.store.data["status"] == "incomplete",
                   f"{code} {ctx.store.data.get('status')}")
@@ -1041,9 +653,12 @@ def _run_narration_phase(root: Path,
     old_speaker, old_cache_dir = tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR
     narration.engines["en"], narration.voices["en"] = "kokoro", "af_heart"
     tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = fake, Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
     try:
         narrate_node.narrate_node(graph_state.new_run_state(3, 3), {"configurable": {"ctx": ctx}})
     finally:
+        speech_server.__exit__(None, None, None)
         narration.engines["en"], narration.voices["en"] = old_engine, old_voice
         tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_speaker, old_cache_dir
 

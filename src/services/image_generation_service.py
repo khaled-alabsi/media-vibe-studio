@@ -4,15 +4,14 @@ colour (a leaf) is drawn again on magenta. The key left no white halo and no gre
 white pictures did (measured). The small model (SDXS) is the exception: it paints the
 thing itself in the screen's colour, so it draws on white and the cut-out model lifts the thing off.
 
-The models are listed in `image-models.json` with what each can draw; this machine uses the listed ones it holds and
-its settings allow. A picture is drawn by the best of them that can draw what it needs and fits what this Mac holds at
-that moment: on a free GPU the best quality first (Iris-3B, then FLUX.2 klein 4B, then SDXS-512), else a model that
-runs on the CPU (SDXS-512, 8 s). The GPU is free only when no large language model is loaded and the unused memory
-covers the model plus GPU_HEADROOM_GB: two models on one GPU have crashed this machine.
+The models are listed in `image-models.json` with what each can draw. The program draws nothing itself: the picture is
+asked of the model server `providers.image.url` names, which lists the models it holds at `GET /models`, and the best
+listed model that draws what the picture needs is asked (a picture with no server named is a PictureNotMadeError that
+names the setting).
 
-When no model here can draw it on the GPU now (another program's language model holds it, or none is installed), the
-picture is drawn on another machine of the network (`image.hosts`, `picture_host_service`) before it falls to the CPU
-model or is left out.
+`synthesize_picture` and what it calls (the diffusers pipelines and mflux) are the host side: the code `mvs serve-models`
+answers `POST /v1/images/generations` with, on the machine that holds the models. Their packages (torch, diffusers,
+huggingface_hub) are imported there, when the first picture comes, so the program starts without them.
 """
 
 from __future__ import annotations
@@ -35,38 +34,28 @@ import numpy as np
 from PIL import Image
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
-import huggingface_hub
-from huggingface_hub.errors import LocalEntryNotFoundError
-from models.image_generation_errors import PictureHostError
 from models.image_generation_errors import PictureNotMadeError
 from models.image_model_spec import GeneratedPictureResult
 from models.image_model_spec import ImageModelSpec
-from models.image_model_spec import MachineStateSnapshot
 from models.image_model_spec import PictureNeedRequest
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.picture_request import PictureRequest
-from services import chat_model_service
 from services import chroma_key_service
 from services import image_cutout_service
 from services import image_model_catalogue_service
 from services import image_wire_service
-from services import language_model_host_service
 from services import model_endpoint_client
-from services import picture_host_service
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
-           "choose_model", "find_model", "read_machine_state", "release_image_model", "set_machine_state_reader",
-           "set_picture_describer", "set_picture_maker", "synthesize_picture"]
+           "find_model", "list_installed_model_names", "release_image_model", "set_picture_describer", "set_picture_maker",
+           "synthesize_picture"]
 
 SEED = 7                                         # the same words make the same picture
 IMAGES_PATH = "images/generations"               # where a model server is asked for a picture, under its `/v1`
 SERVER_DEVICE = "server"                         # the "device" of a picture drawn by the server `providers.image.url` names
 MFLUX_TIMEOUT_S = 600                            # one mflux picture took 44 s (Iris-3B) to 262 s (Ming-Image)
-GPU_HEADROOM_GB = 3.0                            # unused memory kept free beside the model
 CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "generated"
-LMS_PATH = Path.home() / ".lmstudio" / "bin" / "lms"
-LANGUAGE_MODEL_PROCESSES = "ollama runner|llama-server"   # Ollama's runner, and LM Studio's and llama.cpp's server
 # `subject` is the picture writer's description when a run set one (`set_picture_describer`), else "a <words>"
 PROMPT = ("{subject}, studio photo, isolated on a plain flat chroma key {screen} background, evenly lit, no shadow, "
           "centred, whole object visible")
@@ -103,100 +92,31 @@ def find_model(name: str) -> ImageModelSpec:
     raise KeyError(f"no image model `{name}` is listed and allowed (listed: {', '.join(s.name for s in MODEL_LIST)})")
 
 
-def _read_unused_memory_gb() -> float:
-    """Memory a model can take now: free pages plus the inactive and speculative ones macOS hands back on demand.
-    `top`'s "unused" counts the file cache as used, so with no language model loaded it showed 3.4 GB where about
-    22 GB were there to take, and the better image model was never chosen."""
-
-    try:
-        stats = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=60).stdout
-    except FileNotFoundError:                     # no `vm_stat` (Windows): not a Mac, so no unified memory to take
-        return 0.0
-    page_size = re.search(r"page size of (\d+) bytes", stats)
-    counts = {name: re.search(rf"Pages {name}:\s+(\d+)", stats) for name in ("free", "inactive", "speculative")}
-    if page_size is None or any(found is None for found in counts.values()):
-        return 0.0                                # unreadable: counted as no room, so the GPU is never taken blind
-
-    return sum(int(found.group(1)) for found in counts.values()) * int(page_size.group(1)) / 1024 ** 3
-
-
-def _is_language_model_loaded() -> bool:
-    if LMS_PATH.is_file():
-        listing = subprocess.run([str(LMS_PATH), "ps", "--json"], capture_output=True, text=True, timeout=60)
-        try:
-            if listing.returncode != 0 or json.loads(listing.stdout or "[]"):
-                return True                       # a model is loaded, or LM Studio cannot say: the GPU is not taken
-        except json.JSONDecodeError:
-            return True
-    try:
-        runners = subprocess.run(["pgrep", "-f", LANGUAGE_MODEL_PROCESSES], capture_output=True, text=True, timeout=60)
-    except FileNotFoundError:                     # no `pgrep` (Windows): no runner of Ollama or llama.cpp can be listed
-        return False
-
-    return runners.returncode == 0
-
-
 def _find_mflux_command(spec: ImageModelSpec) -> Path:
     return Path(sys.executable).parent / spec.mflux_command
 
 
 def _is_model_installed(spec: ImageModelSpec) -> bool:
+    # host side only: the program's own start needs no model package
+    huggingface_hub = importlib.import_module("huggingface_hub")
+    not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
+
     if spec.runner == "mflux" and not _find_mflux_command(spec=spec).is_file():
         return False                              # mflux itself is not installed in this Python
     try:
-        huggingface_hub.snapshot_download(spec.repository,
-                                          allow_patterns=list(spec.file_patterns),
+        huggingface_hub.snapshot_download(spec.repository, allow_patterns=list(spec.file_patterns),
                                           local_files_only=True)
-    except LocalEntryNotFoundError:               # not in the models folder: `mvs fetch-assets` fetches it
+    except not_found_error:              # not in the models folder: `mvs fetch-assets` fetches it
         return False
 
     return True
 
 
-def read_machine_state() -> MachineStateSnapshot:
-    """Give me what this Mac holds now: a loaded language model, the unused memory, the image models on disk."""
+def list_installed_model_names() -> frozenset[str]:
+    """Give me the names of the allowed image models this machine holds on disk: what `mvs serve-models` lists at
+    `GET /models`."""
 
-    installed_names = frozenset(spec.name for spec in MODEL_LIST if _is_model_installed(spec))
-
-    return MachineStateSnapshot(is_language_model_loaded=_is_language_model_loaded(),
-                                unused_memory_gb=_read_unused_memory_gb(),
-                                installed_model_names=installed_names)
-
-
-def _can_draw(spec: ImageModelSpec,
-              need: PictureNeedRequest) -> bool:
-    if need.needs_reference_picture and not spec.can_take_reference_picture:
-        return False
-
-    return need.draws in spec.draws
-
-
-def choose_model(state: MachineStateSnapshot,
-                 need: PictureNeedRequest = MAKE_NEED) -> tuple[ImageModelSpec, str] | None:
-    """Give me the model and the device (`mps` or `cpu`) a picture is made with on this machine now: the best model
-    that can draw what the picture needs and whose memory fits a free GPU, else one that runs on the CPU; None when no
-    installed model can draw it."""
-
-    installed_list = [spec for spec in MODEL_LIST
-                      if spec.name in state.installed_model_names and _can_draw(spec=spec, need=need)]
-    held_on_gpu = [spec for spec in installed_list if (spec.name, "mps") in _loaded]
-    # 1. a model this process already holds on the GPU is counted in the used memory, so only a language model sends
-    #    it away
-    if held_on_gpu and not state.is_language_model_loaded:
-        return held_on_gpu[0], "mps"
-
-    # 2. a free GPU: no language model, and room for the model beside what is used
-    if not state.is_language_model_loaded:
-        for spec in installed_list:
-            if state.unused_memory_gb >= spec.gpu_memory_gb + GPU_HEADROOM_GB:
-                return spec, "mps"
-
-    # 3. the CPU, the last way
-    for spec in installed_list:
-        if spec.can_run_on_cpu:
-            return spec, "cpu"
-
-    return None
+    return frozenset(spec.name for spec in MODEL_LIST if _is_model_installed(spec))
 
 
 def release_image_model() -> None:
@@ -333,7 +253,6 @@ def _draw_picture(spec: ImageModelSpec,
 
 
 _picture_maker: Callable[..., Image.Image] = _draw_picture
-_machine_state_reader: Callable[..., MachineStateSnapshot] = read_machine_state
 _picture_describer: Callable[[str, str], str | None] | None = None
 
 
@@ -342,15 +261,6 @@ def set_picture_maker(maker: Callable[..., Image.Image]) -> Callable[..., Image.
 
     global _picture_maker
     previous, _picture_maker = _picture_maker, maker
-
-    return previous
-
-
-def set_machine_state_reader(reader: Callable[..., MachineStateSnapshot]) -> Callable[..., MachineStateSnapshot]:
-    """Read the machine's state with `reader()` from now on (a test's fake); give me the one it replaces."""
-
-    global _machine_state_reader
-    previous, _machine_state_reader = _machine_state_reader, reader
 
     return previous
 
@@ -473,34 +383,10 @@ def _find_key_problem(picture: Image.Image,
     return None, keyed_share
 
 
-def _draw_cutout_on_hosts(words: str,
-                          subject: str) -> GeneratedPictureResult | None:
-    """Give me the cut-out of `words` another machine of the network drew, or one kept here from such a drawing; None
-    when no host is set or none drew it."""
-
-    if not config.settings.image.hosts:
-        return None
-    # a GPU model's cut-out kept here, drawn here before or by a host, is served before a host is asked again
-    gpu_model_tuple = tuple(spec for spec in CATALOGUE if not spec.can_run_on_cpu)
-    cached = _find_cached_cutout(words=words, subject=subject, models=gpu_model_tuple)
-    if cached is not None:
-        return cached
-    try:
-        return picture_host_service.draw_picture_on_hosts(words=words,
-                                                          kind="cutout",
-                                                          description=subject,
-                                                          cache_dir=CACHE_DIR)
-    except PictureHostError:
-        return None                               # each host printed its reason; this machine's own way comes next
-
-
-def build_generated_cutout(words: str,
-                           may_free_gpu: bool | None = None,
-                           may_ask_hosts: bool = True) -> GeneratedPictureResult:
-    """Give me the cut-out of a picture of `words` made by an image model, with its credit, made once and kept by its
-    words and model; PictureNotMadeError when no model can make it or the cut-out fails.
-    `may_free_gpu`: whether the language model this machine holds may be unloaded for it (None: when a worker of the
-    program calls it); `may_ask_hosts`: whether another machine of the network may draw it."""
+def build_generated_cutout(words: str) -> GeneratedPictureResult:
+    """Give me the cut-out of a picture of `words` drawn by the server of `providers.image.url`, with its credit, made
+    once and kept by its words and model; PictureNotMadeError when no server is named, the server cannot draw it or the
+    cut-out fails."""
 
     words = " ".join(re.findall(r"[a-z0-9]+", words.lower()))
     # the run's picture writer describes the thing in full (the owner: the few words gave pictures that "make no
@@ -511,44 +397,13 @@ def build_generated_cutout(words: str,
     cached = _find_cached_cutout(words=words, subject=subject, models=MODEL_LIST[:1])
     if cached is not None:
         return cached
-    if model_endpoint_client.find_endpoints(kind="image"):
-        return _draw_cutout_through_server(words=words, subject=subject)
+    if not model_endpoint_client.find_endpoints(kind="image"):
+        raise PictureNotMadeError(detail=f"no image model server is named to make `{words}`: "
+                                         f"{model_endpoint_client.describe_missing_url(kind='image')}",
+                                  fix="use a picture of a library (`object:`) or a `photo:`, or show the thing by its "
+                                      "name alone")
 
-    # 1. the model: the best that is installed, with the GPU the program's own language model holds freed for it (the
-    #    owner: the program holds that memory itself, so it must unload what the current step does not use, never fall
-    #    back to a weaker model because of it); only a GPU held by something the program cannot unload sends a picture
-    #    to a smaller model or the CPU. A model this Mac holds while every worker calls another host is another
-    #    program's, and is never unloaded
-    state = _machine_state_reader()
-    choice = choose_model(state=state)
-    is_gpu_ours = chat_model_service.does_program_use_this_macs_models() if may_free_gpu is None else may_free_gpu
-    is_gpu_wanted = state.is_language_model_loaded and (choice is None or choice[1] == "cpu") and is_gpu_ours
-    if is_gpu_wanted:
-        with language_model_host_service.free_gpu() as is_freed:
-            if is_freed:
-                choice = choose_model(state=_machine_state_reader())
-            # the image model leaves the GPU before the block ends, which loads the language model again: left held, it
-            # shared the Mac's memory with the language model (the owner: two models on the GPU at once)
-            if choice is not None:
-                try:
-                    return _draw_cutout(words=words, subject=subject, choice=choice)
-                finally:
-                    release_image_model()
-
-    # 2. no model here can draw it on the GPU now: another machine of the network draws it with its GPU, before the
-    #    CPU model here (the owner: "you forget you have the image generator")
-    if (choice is None or choice[1] == "cpu") and may_ask_hosts:
-        drawn_elsewhere = _draw_cutout_on_hosts(words=words, subject=subject)
-        if drawn_elsewhere is not None:
-            return drawn_elsewhere
-    if choice is None:
-        raise PictureNotMadeError(detail=f"no image model is installed to make `{words}`",
-                                  fix="use a picture of a library (`object:`) or a `photo:`, or show the "
-                                      "thing by its name alone; `mvs fetch-assets` installs the image models")
-    try:
-        return _draw_cutout(words=words, subject=subject, choice=choice)
-    finally:
-        release_image_model()
+    return _draw_cutout_through_server(words=words, subject=subject)
 
 
 def _choose_server_model(endpoint: ModelEndpointSpec,
@@ -569,7 +424,8 @@ def _choose_server_model(endpoint: ModelEndpointSpec,
 
     raise PictureNotMadeError(detail=f"the image server {endpoint.base_url} lists no model that draws "
                                      f"'{need.draws}' ({sorted(map(str, served_name_set))})",
-                              fix="serve an image model of `image-models.json` there, or show the thing by its name alone")
+                              fix="serve an image model of `image-models.json` there, or use a picture of a library "
+                                  "(`object:`) or a `photo:`, or show the thing by its name alone")
 
 
 def _draw_cutout_through_server(words: str,
@@ -643,85 +499,18 @@ def _build_scene_path(words: str,
     return CACHE_DIR / f"scene-{'-'.join(words.split()[:6])}-{spec.name}-{key}.png".replace("/", "-")
 
 
-def _draw_scene_on_hosts(words: str,
-                         subject: str,
-                         reason: str,
-                         may_ask_hosts: bool) -> GeneratedPictureResult:
-    """Give me the scene another machine of the network drew, or one kept here from such a drawing; PictureNotMadeError
-    saying `reason` no model here can draw it, and why no host drew it."""
-
-    detail = f"no image model can draw the scene `{words}` on this Mac now{reason}"
-    fix = "leave the picture out: the title stands on its own"
-    if not may_ask_hosts or not config.settings.image.hosts:
-        raise PictureNotMadeError(detail=detail, fix=fix)
-    # a picture of this description kept here, drawn here before or by a host, by any model
-    for spec in CATALOGUE:
-        cached = _build_scene_path(words=words, subject=subject, spec=spec)
-        if SCENE_NEED.draws in spec.draws and cached.is_file():
-            return GeneratedPictureResult(path=str(cached), credit=spec.credit)
-    try:
-        return picture_host_service.draw_picture_on_hosts(words=words,
-                                                          kind="scene",
-                                                          description=subject,
-                                                          cache_dir=CACHE_DIR)
-    except PictureHostError as failed:
-        raise PictureNotMadeError(detail=f"{detail}, and no machine of the network drew it ({failed.detail})",
-                                  fix=fix) from None
-
-
-def build_generated_scene(words: str,
-                          may_free_gpu: bool | None = None,
-                          may_ask_hosts: bool = True) -> GeneratedPictureResult:
-    """Give me a whole picture of `words` made by the best scene model, with its credit, made once and kept by its words
-    and model. A language model on the GPU is unloaded for the drawing and loaded again after it (the owner: "unload
-    whatever currently is used in the GPU, then load the image model, generate the image, unload it, then load the
-    worker again"); when no model here can draw it, another machine of the network draws it; PictureNotMadeError when
-    none can. `may_free_gpu` and `may_ask_hosts` as for `build_generated_cutout`."""
+def build_generated_scene(words: str) -> GeneratedPictureResult:
+    """Give me a whole picture of `words` drawn by the best scene model the server of `providers.image.url` lists, with
+    its credit, made once and kept by its words and model; PictureNotMadeError when no server is named or it cannot
+    draw it."""
 
     words = " ".join(words.split())
-    if model_endpoint_client.find_endpoints(kind="image"):
-        return _draw_scene_through_server(words=words)
-    state = _machine_state_reader()
-    # only the best installed model's picture is kept: a picture a lower model drew for the same words came back from the
-    # cache whenever it existed, so the opening of a round stayed Iris's after Z-Image became the default
-    best = next((spec for spec in MODEL_LIST
-                 if SCENE_NEED.draws in spec.draws and spec.name in state.installed_model_names), None)
-    choice = choose_model(state=state, need=SCENE_NEED)
-    is_gpu_ours = chat_model_service.does_program_use_this_macs_models() if may_free_gpu is None else may_free_gpu
-    # the reason names what is missing: with no scene model on disk, blaming another program's model sent a session
-    # looking for a model on the GPU when the fix was the models folder (`mvs fetch-assets`)
-    if best is None:
-        held_reason = ": no image model that draws a scene is installed here (`mvs fetch-assets`)"
-    else:
-        held_reason = "" if is_gpu_ours else ": another program's language model holds its GPU"
-    if choice is None and not is_gpu_ours:
-        # decided before the picture writer and its critic are asked: with another program's model on the GPU and no
-        # machine of the network to draw it, the picture cannot be drawn, and both workers wrote and judged a
-        # description for nothing; a picture drawn earlier for the same words still serves
-        drawn_before = (sorted(CACHE_DIR.glob(_build_scene_path(words=words, subject="", spec=best).name
-                                              .rsplit("-", 1)[0] + "-*.png")) if best is not None else [])
-        if drawn_before:
-            return GeneratedPictureResult(path=str(drawn_before[0]), credit=best.credit)
-        if not may_ask_hosts or not config.settings.image.hosts:
-            raise PictureNotMadeError(detail=f"no image model can draw the scene `{words}` on this Mac now{held_reason}",
-                                      fix="leave the picture out: the title stands on its own")
-    description = _picture_describer(words, SCENE_NEED.draws) if _picture_describer is not None else None
-    subject = description.strip().rstrip(".") if description else words
-    if best is not None:
-        cached = _build_scene_path(words=words, subject=subject, spec=best)
-        if cached.is_file():
-            return GeneratedPictureResult(path=str(cached), credit=best.credit)
-    if choice is None and is_gpu_ours:
-        # the program's own language model holds the GPU: free it for the drawing, then give it back
-        with language_model_host_service.free_gpu() as is_freed:
-            if is_freed:
-                choice = choose_model(state=_machine_state_reader(), need=SCENE_NEED)
-            if choice is not None:
-                return _draw_scene(words=words, subject=subject, choice=choice)
-    if choice is None:
-        return _draw_scene_on_hosts(words=words, subject=subject, reason=held_reason, may_ask_hosts=may_ask_hosts)
+    if not model_endpoint_client.find_endpoints(kind="image"):
+        raise PictureNotMadeError(detail=f"no image model server is named to draw the scene `{words}`: "
+                                         f"{model_endpoint_client.describe_missing_url(kind='image')}",
+                                  fix="leave the picture out: the title stands on its own")
 
-    return _draw_scene(words=words, subject=subject, choice=choice)
+    return _draw_scene_through_server(words=words)
 
 
 def _draw_scene_through_server(words: str) -> GeneratedPictureResult:
@@ -752,7 +541,6 @@ def _draw_scene(words: str,
     picture = _picture_maker(spec=spec, device=device, prompt=SCENE_PROMPT.format(subject=subject)).convert("RGB")
     picture_path = _build_scene_path(words=words, subject=subject, spec=spec)
     picture.save(picture_path)
-    release_image_model()                         # the GPU goes back to the language model
     print(f"    made in {time.monotonic() - started:.1f} s", flush=True)
 
     return GeneratedPictureResult(path=str(picture_path), credit=spec.credit)

@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import importlib
 import json
 import logging
 import shutil
@@ -19,12 +20,14 @@ from PIL import Image
 
 from support import harness
 from support import kokoro_voice
+from support import model_server_fakes
 
 import config
 from cli import assets_command
 from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
+from models.model_endpoint_errors import ModelEndpointError
 from models.run_paths import RunPaths
 from models.scene_speaker_spec import SceneSpeakerSpec
 from models.term_split_result import TermSplitResult
@@ -52,6 +55,7 @@ from services import subtitle_image_service
 from services import template_data_service
 from services import timeline_compile_service
 from services import tiny_voca_speech_service
+from services import speech_wire_service
 from services import tts_service
 from services import video_assembly_service
 from services import tall_check_service
@@ -117,11 +121,12 @@ def test_english_speaks_with_chatterbox_copying_bf_emma_and_kokoro_stays_selecta
     with kokoro_voice.speak_english_with_kokoro():
         harness.check("Kokoro af_heart is chosen by the settings alone",
                       tts_service.find_voice("en") == ("kokoro", "af_heart"), str(tts_service.find_voice("en")))
-    kokoro_key = tts_service._build_animation_cache_key(engine="kokoro", voice="bf_emma", speed=1.0, language="en",
-                                                   mood="calm", text="Orders wait in a line.")
-    chatterbox_key = tts_service._build_animation_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0, language="en",
-                                                       mood="calm", text="Orders wait in a line.")
-    harness.check("an animation Kokoro spoke is never reused as Chatterbox's", kokoro_key != chatterbox_key)
+    request_dict = {engine: speech_wire_service.build_speech_request_body(
+        request=tts_service._build_speech_request(engine=engine, voice="bf_emma", speed=1.0, language="en", mood="calm",
+                                                  text="Orders wait in a line."), model=engine)
+        for engine in ("kokoro", "chatterbox")}
+    harness.check("an animation Kokoro spoke is never reused as Chatterbox's: the server is asked for each by name",
+                  request_dict["kokoro"] != request_dict["chatterbox"], str(request_dict))
 
 
 def test_piper_says_a_short_german_line_slowly_defect():
@@ -132,11 +137,6 @@ def test_piper_says_a_short_german_line_slowly_defect():
     harness.check("three words are said slower", tts_service._find_short_line_stretch("Du und ich!") == 1.3)
     long_line = "Ich trinke jeden Morgen eine Tasse Kaffee."
     harness.check("a long line keeps the voice's pace", tts_service._find_short_line_stretch(long_line) == 1.0)
-    piper_key = tts_service._build_animation_cache_key(engine="piper", voice="de_DE-kerstin-low", speed=1.0,
-                                                  language="de", mood="calm", text="Tschüss!")
-    old_text = "piper|de_DE-kerstin-low|1.0|de|Tschüss!"
-    old_key = hashlib.sha256(old_text.encode("utf-8")).hexdigest()[:24]
-    harness.check("a short line spoken the old way is not reused", piper_key != old_key, piper_key)
 
 
 def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
@@ -154,10 +154,12 @@ def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
         harness.check(f"{mood} speaks at {exaggeration}/{cfg_weight}",
                       delivery == chatterbox_speech_service.DeliverySettings(exaggeration=exaggeration,
                                                                              cfg_weight=cfg_weight), str(delivery))
-    calm_key, angry_key = (tts_service._build_animation_cache_key(engine="chatterbox", voice="bf_emma", speed=1.0,
-                                                             language="en", mood=mood, text="Enough!")
-                           for mood in ("calm", "angry"))
-    harness.check("an animation is cached apart per mood", calm_key != angry_key)
+    calm_body, angry_body = (speech_wire_service.build_speech_request_body(
+        request=tts_service._build_speech_request(engine="chatterbox", voice="bf_emma", speed=1.0, language="en",
+                                                  mood=mood, text="Enough!"), model="chatterbox")
+        for mood in ("calm", "angry"))
+    harness.check("an animation is asked for apart per mood, with the mood's own delivery", calm_body != angry_body,
+                  f"{calm_body} {angry_body}")
     try:
         tts_service._find_chatterbox_delivery("bored")
         harness.check("a mood with no setting is refused", False, "a delivery was found")
@@ -405,8 +407,10 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_vo
     fake = _FakeTinyVoca()
     tiny_voca_speech_service.speak_tiny_voca = fake
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
     try:
         config.load_profile("tiny-voca")
+        speech_server.__enter__()                             # the voice is a model server's; it speaks the stand-in
         harness.check("the profile picks tiny-voca F2", tts_service.find_voice("en") == ("tiny-voca", "F2"),
                       str(tts_service.find_voice("en")))
         speaker_voices = tts_service.find_speaker_voices(characters=[{"id": "c1", "name": "Dot", "voice": "male"}],
@@ -422,17 +426,14 @@ def test_a_run_with_the_tiny_voca_profile_speaks_english_animations_with_tiny_vo
         harness.check("each animation has its own WAV", narrator_animation != character_animation)
         tts_service.speak_animation(text="A small doodle waves hello.", language="en", mood="happy")
         harness.check("an animation spoken once is reused, not spoken again", len(fake.call_list) == 2, str(fake.call_list))
-        tiny_voca_key, chatterbox_key = (tts_service._build_animation_cache_key(engine=engine, voice="F2", speed=1.0,
-                                                                           language="en", mood="calm", text="Hi!")
-                                         for engine in ("tiny-voca", "chatterbox"))
-        harness.check("an animation another engine spoke is never reused as tiny-voca's", tiny_voca_key != chatterbox_key)
         try:
             tts_service.speak_animation(text="Hi!", language="en", voice="af_heart")
             harness.check("a Kokoro voice is refused", False, "tiny-voca spoke af_heart")
-        except tts_service.NarrationUnavailable as refused:
+        except (tts_service.NarrationUnavailable, ModelEndpointError) as refused:       # the server's refusal comes back as its answer
             harness.check("a voice tiny-voca lacks is refused by the settings to fill",
                           "F2, M2" in str(refused) and "narration.voices.en" in str(refused), str(refused))
     finally:
+        speech_server.__exit__(None, None, None)
         config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME = old_settings, old_overrides, old_profile
         tiny_voca_speech_service.speak_tiny_voca, tts_service.CACHE_DIR = old_speak, old_cache_dir
 
@@ -451,15 +452,17 @@ def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_v
 
     ming_speech_service.speak_ming = speak_fake_ming
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
     try:
         config.load_profile("ming")
+        speech_server.__enter__()                             # the voice is a model server's; it speaks the stand-in
         harness.check("the profile picks Ming's kawaii voice", tts_service.find_voice("en") == ("ming", "kawaii"),
                       str(tts_service.find_voice("en")))
         try:
             config.settings.narration.ming.python, config.settings.narration.ming.repository_dir = "", ""
             tts_service.speak_animation(text="Plants eat light.", language="en")
             harness.check("a machine without Ming is refused", False, "Ming spoke with no install set")
-        except tts_service.NarrationUnavailable as refused:
+        except (tts_service.NarrationUnavailable, ModelEndpointError) as refused:       # the server's refusal comes back as its answer
             harness.check("a machine without Ming is refused by the settings to fill",
                           "narration.ming.python" in str(refused) and "playbook.local.json" in str(refused),
                           str(refused))
@@ -474,12 +477,6 @@ def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_v
         samples, rate = soundfile.read(first_animation)
         harness.check("the animation's WAV holds what Ming spoke, at its rate", rate == 44100 and len(samples) > 0.9 * rate,
                       f"{len(samples)} samples at {rate}")
-        key_before = tts_service._build_animation_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
-                                                       mood="calm", text="Hi!")
-        config.settings.narration.ming.voices["kawaii"] = "a calm, low voice"
-        key_after = tts_service._build_animation_cache_key(engine="ming", voice="kawaii", speed=1.0, language="en",
-                                                      mood="calm", text="Hi!")
-        harness.check("a changed description is never served from the old voice's animations", key_before != key_after)
         for language, voice in (("en", "af_heart"), ("de", "kawaii")):
             try:
                 tts_service._speak_ming(text="Hi!", voice=voice, speed=1.0, language=language, mood="calm")
@@ -488,6 +485,7 @@ def test_a_run_with_the_ming_profile_speaks_english_animations_in_its_designed_v
                 harness.check(f"Ming refuses {voice} in {language} by name", repr(language if language != "en" else voice)
                               in str(refused), str(refused))
     finally:
+        speech_server.__exit__(None, None, None)
         config.settings, config.LOCAL_OVERRIDES, config.PROFILE_NAME = old_settings, old_overrides, old_profile
         ming_speech_service.speak_ming, tts_service.CACHE_DIR = old_speak_ming, old_cache_dir
 
@@ -672,6 +670,7 @@ def _read_samples(path: Path) -> np.ndarray:
     return samples
 
 
+@model_server_fakes.serving_speech_engines()
 def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect():
     # Defect: the German term voice (Kerstin, 16000 Hz) is not recorded at the narrator's rate (Thorsten, 22050 Hz), so
     # every German animation that named a term was refused ("came back at 16000 Hz, not 22050 Hz") and the run stopped; a
@@ -1619,7 +1618,8 @@ def test_with_every_asset_on_disk_nothing_is_downloaded():
     missing = asset_fetch_service.list_missing_assets()
     harness.check("every asset is present and matches its checksum", missing == [], str(missing))
     downloads = []
-    real_snapshot_download = asset_fetch_service.snapshot_download
+    huggingface_hub = importlib.import_module("huggingface_hub")       # the model fetch reads it at its call
+    real_snapshot_download = huggingface_hub.snapshot_download
 
     def snapshot_download_on_disk_only(repository, **options):
         if not options.get("local_files_only"):
@@ -1627,11 +1627,11 @@ def test_with_every_asset_on_disk_nothing_is_downloaded():
             return ""
         return real_snapshot_download(repository, **options)
 
-    asset_fetch_service.snapshot_download = snapshot_download_on_disk_only
+    huggingface_hub.snapshot_download = snapshot_download_on_disk_only
     try:
         code = assets_command.cmd_fetch_assets(argparse.Namespace(logger=logging.getLogger("t"), image_models=None))
     finally:
-        asset_fetch_service.snapshot_download = real_snapshot_download
+        huggingface_hub.snapshot_download = real_snapshot_download
     harness.check("fetch-assets exits 0", code == 0)
     harness.check("no model would be downloaded (a missing one is listed here, never fetched by the suite)",
                   downloads == [], str(downloads))

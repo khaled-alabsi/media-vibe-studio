@@ -182,16 +182,18 @@ def test_a_server_that_refuses_or_answers_no_audio_is_named_by_its_url_and_statu
         seams.restore()
 
 
-def test_with_no_speech_url_the_engine_on_this_machine_speaks_as_before():
+def test_with_no_speech_url_the_program_does_not_speak_and_names_the_setting_to_fill():
     engine = _StandInEngine()
     seams = _Seams(engine_dict={"kokoro": engine}, language_engine="kokoro", speech_url="")
+    message = ""
     try:
-        animation_path = tts_service.speak_animation(text="Local.", language="en", mood="calm")
+        tts_service.speak_animation(text="Local.", language="en", mood="calm")
+    except tts_service.NarrationUnavailable as unavailable:
+        message = str(unavailable)
     finally:
         seams.restore()
-    harness.check("the engine was called once with the text", [call["text"] for call in engine.call_list] == ["Local."],
-                  str(engine.call_list))
-    harness.check("a file was written", animation_path.is_file(), str(animation_path))
+    harness.check("the message names the setting to fill", "providers.speech.url" in message, message)
+    harness.check("the engine on this machine was not called", engine.call_list == [], str(engine.call_list))
 
 
 def test_the_speech_body_is_written_and_read_by_one_pair_of_functions_and_a_bad_body_is_refused_by_field():

@@ -319,8 +319,6 @@ def invoke_chain(model: BaseChatModel | None,
     chat_model = model if model is not None else chat_model_service.get_model(role)
     # every call line names the model that answered, so a run's speeds can be compared model by model
     model_name = chat_model_service.find_role_spec(role) if model is None else type(model).__name__
-    if model is None:
-        chat_model_service.prepare_role_model(role)
     started = time.monotonic()
     try:
         reply = structured_chain_runner.invoke_structured_chain(

@@ -52,8 +52,6 @@ REACHED_THROUGH = {
     # Nothing in the suite drives these. Each one needs a case file: an entry here is a note that it
     # does not have one yet, never a decision that it does not need a test.
     "services.dry_run_service": "driven by the work node's dry run in test_phase_nodes",
-    "services.retrying_chat_client":
-        "the Ollama client with request retries, built by chat_model_service for an `ollama:` role; no suite run uses one",
 
     # The video pipeline's steps, every one driven end to end by test_pipeline_rehearsal (real graph, Kokoro, Manim,
     # ffmpeg; only the model is a fake), which asserts their outputs: the phases, the call counts, the retry note,

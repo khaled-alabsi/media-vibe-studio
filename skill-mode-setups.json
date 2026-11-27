@@ -126,7 +126,7 @@
       "hasBaseKit": false,
       "parts": ["picture", "lip-sync"],
       "narrationSettings": null,
-      "notes": "On the computer that runs the video, add this machine to `image.hosts` in playbook.local.json (see Settings in the docs)."
+      "notes": "On the computer that runs the video, run `mvs serve-models` on this machine and name its URL in `providers.image.url` and `providers.presenter.urls` in playbook.local.json (see Settings in the docs)."
     }
   ],
   "narrationSettingsByName": {

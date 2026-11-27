@@ -65,7 +65,7 @@ then make your own.
 - **Resume and redo.** A stopped run continues with `--resume`, and one scene can be redone with `--item`.
 - **Request folders and step by step.** Write your own brief with pictures, or approve each step (content, plan,
   direction, each scene, finish) before the next one is made.
-- **Many model hosts.** LM Studio, Ollama, llama.cpp, any OpenAI-style URL, OpenAI, Gemini, OpenRouter and Anthropic.
+- **Many model hosts.** LM Studio, llama.cpp, any OpenAI-style URL (Ollama too), Gemini and OpenRouter.
 - **No model of its own, if you prefer.** An agent such as Claude Code can answer every worker request through the
   agent skill in [`skill/media-vibe-studio/SKILL.md`](skill/media-vibe-studio/SKILL.md) while the program still speaks, draws and joins.
 - **A web studio.** A page for building a video scene by scene, with the scenes on the left, a live view in the
@@ -77,7 +77,7 @@ then make your own.
 |---|---|---|---|
 | Python | 3.12 | 3.12 | 3.12 |
 | Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` template) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` template) | FFmpeg, Graphviz, Cairo and Pango with their headers, pkg-config, a C compiler, Node.js, TeX Live (only for the `equation` template) |
-| Model host | LM Studio, Ollama, llama.cpp or a hosted API | the same | the same |
+| Model host | LM Studio, llama.cpp, Ollama's OpenAI-style URL or a hosted API | the same | the same |
 | Also | | Smart App Control off and the current Microsoft Visual C++ Redistributable | |
 
 - **Tried on:** macOS on Apple Silicon, and Windows 11 with an NVIDIA GPU. Linux is not tried yet.
@@ -118,7 +118,12 @@ npx playwright install --with-deps chromium
 - **Windows:** the steps, with winget and PowerShell, are in the [installation guide](site/pages/installation.md).
 - **Container:** to run it with Podman or Docker, read [docs/container.md](docs/container.md).
 
-Point the program at a model host, LM Studio on the same computer by default, and check that it answers:
+The program holds no model: it calls a model server by URL for every kind (`providers.*` in the settings). The language
+model comes from LM Studio, llama.cpp, Ollama's OpenAI-style URL or a hosted API. Voices, pictures, cut-outs, the
+talking presenter and voice-to-text come from `mvs serve-models`, which runs on the computer that holds those models and
+needs their packages: install them there with `.venv/bin/pip install -e ".[host]"`. The container image never has them.
+
+Point the program at the model servers, LM Studio on the same computer by default, and check that they answer:
 
 ```bash
 mvs models && mvs probe

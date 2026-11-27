@@ -57,13 +57,14 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
 - `template_catalogue_service.py` reads every web template's contract file into the tools the page offers.
 - `known_names_service.py` reads the names the map's boxes take (its countries, its rivers, the things that can travel a route)
   from the files the map's page draws from; the catalogue gives them to the page as `knownNames` once, at the server's start.
-- `transcription_service.py` writes down the sound push to talk recorded: PyAV decodes it to mono 16 kHz numbers and
-  faster-whisper's Whisper small (from the Hugging Face cache, on the processor in 8-bit numbers) turns it into one
-  line of text; the model is loaded by the first recording and kept, and one recording is written down at a time.
+- `transcription_service.py` writes down the sound push to talk recorded: it sends the recording to the transcription
+  model server (`providers.transcription.url`) and gives back one line of text; with no URL it refuses by the setting's
+  name. The server side of it (`transcribe_audio_here`, run by `mvs serve-models`) decodes the sound with PyAV to mono
+  16 kHz numbers and has faster-whisper's Whisper small turn it into the text.
 - `scene_preview_service.py` turns one scene into the timeline and colours a template page needs, with d2v's
   `timeline_compile_service.compile_timeline`, `event_timing.place_event_starts` and `theme`.
 - `maker_service.py` makes what the details panel asks for: words from an OpenAI-compatible chat host, the voice with
-  Kokoro (loaded in the server on the first voice, English only, the face's own voice), a picture and a face from an
+  Kokoro (made by the speech model server, English only, the face's own voice), a picture and a face from an
   OpenAI-compatible images host (`POST <url>/images/generations`, base64 answer); each as a file in the project's
   `media/` folder. The hosts come from `MVS_LM_URL` (else d2v's `lmstudioBaseUrl`), `MVS_LM_MODEL`, `MVS_LM_API_KEY`,
   `MVS_PICTURE_URL`, `MVS_PICTURE_MODEL`, `MVS_PICTURE_API_KEY` and `MVS_HOST_TIMEOUT_S`; a host that is not set or does
@@ -341,8 +342,8 @@ font; the d2v template pages in the frame are not restyled.
   catalogue lacks becomes `text_card`, an empty topic answers 400, and so does a count outside 0 to 12.
   `POST /api/transcribe/<language>` (`en`, `de`, `tr`; another value lets Whisper find the language) takes the
   recording the page made (webm, mp4, ogg or wav, up to 20 MB) as the request body and gives `{text}`: push to talk.
-  `transcription_service.py` decodes it with PyAV (faster-whisper's own reader does not work with the installed PyAV) and
-  runs Whisper small on the processor, loaded on the first recording and kept, one recording at a time.
+  `transcription_service.py` sends it to the transcription model server, where PyAV decodes it (faster-whisper's own
+  reader does not work with the installed PyAV) and Whisper small writes it down on the processor.
 - `POST /api/projects/<folder>/export` writes the request folder and gives `{path, files, sceneCount, missingPictures,
   command}`; `GET .../export/download` is the same folder as a zip. `POST .../preview-video` starts the fast preview (with
   `{sceneId}` in its body, of that scene alone; an unknown id answers 400; a running one is handed back, never started

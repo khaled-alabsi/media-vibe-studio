@@ -14,15 +14,12 @@ import soundfile
 
 from support import harness
 from support import kokoro_voice
+from support import model_server_fakes
 
 import cli
 import config
 from cli import build_command
 from models import output_contract
-from models.image_model_spec import MachineStateSnapshot
-from services import image_generation_service
-from services import machine_host_service
-from services import presenter_service
 from services import run_input_service
 from services import studio_project_service
 
@@ -31,13 +28,7 @@ sys.path.insert(0, str(STUDIO_SERVER_DIR))
 import project_store  # noqa: E402  the studio's own project file writer
 
 PROFILE_FILE = config.build_profile_path("studio-full")
-FREE_MEMORY = MachineStateSnapshot(is_language_model_loaded=False, unused_memory_gb=20.0,
-                                   installed_model_names=frozenset())
 TALKING_CLIP_RGB = "red"
-GPU_BOX = config.ImageHostSettings(ssh="gpu-box",                      # a made-up machine that makes the face
-                                   name="GPU box",
-                                   repo="~/media-vibe-studio",
-                                   python="~/media-vibe-studio/.venv/bin/python")
 
 
 def _make_project(first_avatar: dict,
@@ -132,16 +123,11 @@ def test_a_talking_build_writes_the_final_stage_and_requires_the_face():
         ["build", "--project", "p.json"]).is_talking is False)
 
 
-def test_the_studio_full_profile_names_no_machine_and_never_frees_a_model_on_one():
+def test_the_studio_full_profile_names_no_model_server():
     settings = config.read_settings_file(PROFILE_FILE)
-    harness.check("the shared profile names no machine: each computer puts its own in playbook.studio-full.local.json",
-                  settings["presenter"]["hosts"] == [] and settings["image"]["hosts"] == [], str(settings))
-    previous_url, config.settings.lmstudio_base_url = config.settings.lmstudio_base_url, "http://192.0.2.22:1234/v1"
-    try:
-        harness.check("the picture machine's language model is not this build's, so no --free-gpu is sent there",
-                      machine_host_service.does_program_use_host_models(GPU_BOX) is False)
-    finally:
-        config.settings.lmstudio_base_url = previous_url
+    harness.check("the shared profile names no model server: each computer puts its own in playbook.studio-full.local.json",
+                  "providers" not in settings and "hosts" not in settings.get("presenter", {})
+                  and "hosts" not in settings.get("image", {}), str(settings))
 
 
 def test_a_talking_build_makes_the_face_speak_where_the_project_chose_and_leaves_none_where_it_said_none():
@@ -156,17 +142,8 @@ def test_a_talking_build_makes_the_face_speak_where_the_project_chose_and_leaves
         made_list.append(output_path)
         _make_red_clip(face_path, audio_path, output_path)
 
-    previous_maker = presenter_service.set_clip_maker(maker)
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: FREE_MEMORY
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []     # no other machine is asked here
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
+    with model_server_fakes.serving_presenter(maker):
         exit_code, lines = _build(project_file, output_file, ["--talking"])
-    finally:
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-        config.settings.image.hosts, config.settings.presenter.hosts = previous_hosts, previous_nvidia
     harness.check("exit 0", exit_code == 0 and output_file.is_file(), "\n".join(lines))
     harness.check("one talking clip was made, for the scene whose avatar is not none", len(made_list) == 1, str(made_list))
     root = output_file.with_suffix("")
@@ -188,38 +165,36 @@ def test_a_talking_build_makes_the_face_speak_where_the_project_chose_and_leaves
 def test_a_face_that_cannot_be_made_stops_the_build_and_says_why_with_no_still_photo_defect():
     # Defect: the studio's video was made with a still photo of the face where the face should talk, and a face that
     # could not be made was left out with only a warning, so the video looked finished. Fix: a build that asks for the
-    # talking face ends with no video when the other machine gives no clip, and its last lines name the machine and its
-    # reason.
+    # talking face ends with no video when the model server gives no clip, and its last lines name the reason.
     project, project_file = _make_project({"shape": "circle", "corner": "top-right", "size": "small"}, {"shape": "none"})
     output_file = Path(tempfile.mkdtemp()) / "unreached.mp4"
-    sent_list: list[list[str]] = []
+    asked_list: list[Path] = []
 
-    def unreachable(arguments: list[str],
-                    timeout_s: int) -> subprocess.CompletedProcess:
-        sent_list.append(arguments)
+    def fails(face_path: Path,
+              audio_path: Path,
+              output_path: Path) -> None:
+        asked_list.append(output_path)
+        raise RuntimeError("CUDA out of memory")
 
-        return subprocess.CompletedProcess(arguments, 255, "", "ssh: connect to host gpu-box port 22: Operation timed out")
-
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, [GPU_BOX]
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    previous_runner = machine_host_service.set_command_runner(unreachable)
-    previous_maker = presenter_service.set_clip_maker(_make_red_clip)
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: MachineStateSnapshot(
-        is_language_model_loaded=True, unused_memory_gb=1.0, installed_model_names=frozenset())   # this Mac cannot
-    presenter_service.clear_unreached_hosts()
-    try:
+    with model_server_fakes.serving_presenter(fails):
         exit_code, lines = _build(project_file, output_file, ["--talking"])
-    finally:
-        presenter_service.clear_unreached_hosts()
-        machine_host_service.set_command_runner(previous_runner)
-        presenter_service.set_clip_maker(previous_maker)
-        image_generation_service.read_machine_state = previous_reader
-        config.settings.image.hosts, config.settings.presenter.hosts = previous_hosts, previous_nvidia
     text = "\n".join(lines)
     harness.check("the build fails with exit 1", exit_code == 1, text)
     harness.check("no video was written, not even one with a still photo", not output_file.exists(), text)
-    harness.check("the line names the other machine and what happened to it",
-                  any("presenter's face was not made" in line and "gpu-box" in line and "Operation timed out" in line
-                      for line in lines), text)
-    harness.check("the other machine was asked", bool(sent_list) and sent_list[0][0] in ("ssh", "scp"), str(sent_list[:1]))
+    harness.check("the line says the face was not made and what the server answered",
+                  any("presenter's face was not made" in line and "CUDA out of memory" in line for line in lines), text)
+    harness.check("the model server was asked", len(asked_list) == 1, str(asked_list))
+
+
+def test_a_talking_build_with_no_model_server_named_says_which_setting_is_missing():
+    project, project_file = _make_project({"shape": "circle", "corner": "top-right", "size": "small"}, {"shape": "none"})
+    output_file = Path(tempfile.mkdtemp()) / "no-server.mp4"
+    saved_providers = config.settings.providers
+    config.settings.providers = config.Settings(**{"providers": {}}).providers
+    try:
+        exit_code, lines = _build(project_file, output_file, ["--talking"])
+    finally:
+        config.settings.providers = saved_providers
+    text = "\n".join(lines)
+    harness.check("the build fails with exit 1 and no video", exit_code == 1 and not output_file.exists(), text)
+    harness.check("the line names the missing setting", any("providers.presenter.urls" in line for line in lines), text)

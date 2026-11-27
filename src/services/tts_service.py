@@ -4,6 +4,7 @@ words a voice misreads are handed to it respelled, from the language's pronuncia
 from __future__ import annotations
 
 import hashlib
+import importlib
 import io
 import json
 import logging
@@ -13,8 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-from kokoro_onnx import Kokoro
-from piper import PiperVoice, SynthesisConfig
 
 import config
 from models.model_endpoint import ModelEndpointSpec
@@ -69,8 +68,10 @@ def _load_kokoro():
         if not path.is_file():
             raise NarrationUnavailable(f"{path.name} is missing in {path.parent}: run `mvs fetch-assets`")
     _set_phonemizer_to_errors_only()
+    # imported here: a model package, which only the model server's computer has
+    kokoro_onnx = importlib.import_module("kokoro_onnx")
 
-    return Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
+    return kokoro_onnx.Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
 
 
 def _set_phonemizer_to_errors_only() -> None:
@@ -101,7 +102,9 @@ def _load_piper(voice: str):
     if not model.is_file() or not model.with_suffix(".onnx.json").is_file():
         raise NarrationUnavailable(f"Piper voice {voice} is missing in {PIPER_DIR}: run `mvs fetch-assets`")
 
-    return PiperVoice.load(str(model))
+    piper = importlib.import_module("piper")        # a model package: only the model server's computer has it
+
+    return piper.PiperVoice.load(str(model))
 
 
 def _find_short_line_stretch(text: str) -> float:
@@ -122,10 +125,11 @@ def _speak_piper(text: str,
                  language: str,
                  mood: str) -> tuple[np.ndarray, int]:
     # Piper has no mood control: `mood` is taken only so every engine is called the same way
+    piper = importlib.import_module("piper")        # a model package: only the model server's computer has it
     piper_voice = _load_piper(voice)
     # Piper stretches time rather than setting a speed: a length scale of 1/0.9 speaks at 90% of the voice's pace
     length_scale = _find_short_line_stretch(text) / speed
-    chunks = list(piper_voice.synthesize(text, syn_config=SynthesisConfig(length_scale=length_scale)))
+    chunks = list(piper_voice.synthesize(text, syn_config=piper.SynthesisConfig(length_scale=length_scale)))
     samples = np.concatenate([chunk.audio_float_array for chunk in chunks]).astype(np.float32)
 
     return samples, int(chunks[0].sample_rate)
@@ -232,11 +236,6 @@ ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> t
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming}
 MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with an animation's mood
-# an engine whose sound changed is cached under a new key, so no animation spoken the old way is reused; version 2 of
-# chatterbox shortens its long pauses and drops the stray click after the last word, version 3 slows speech with
-# FFmpeg's atempo instead of a phase vocoder that added an echo, version 4 speaks each mood with its own settings;
-# version 2 of piper says a short line slower
-ENGINE_VERSIONS = {"chatterbox": "4", "piper": "2"}
 
 
 def _trim_silence(samples: np.ndarray,
@@ -247,29 +246,6 @@ def _trim_silence(samples: np.ndarray,
     pad = int(EDGE_PAD_S * sample_rate)
 
     return samples[max(0, loud[0] - pad): min(len(samples), loud[-1] + pad + 1)]
-
-
-def _build_animation_cache_key(engine: str,
-                          voice: str,
-                          speed: float,
-                          language: str,
-                          mood: str,
-                          text: str) -> str:
-    """Give me the name a spoken animation is cached under: one per engine, its version, voice, speed, language, text, and
-    for an engine that acts the mood, the mood and how it is spoken."""
-
-    engine_version = ENGINE_VERSIONS.get(engine, "")
-    if engine == "chatterbox":
-        # its delivery changes the sound as much as the voice does, so an animation is cached under it
-        delivery = _find_chatterbox_delivery(mood)
-        engine_version += f"-{delivery.exaggeration}-{delivery.cfg_weight}"
-    if engine == "ming":
-        # a voice's description is its sound: a changed description is a new voice under the same name
-        engine_version += f"-{config.settings.narration.ming.voices.get(voice, '')}"
-    if engine in MOOD_ENGINES:
-        engine_version += f"-{mood}"
-
-    return hashlib.sha256(f"{engine}{engine_version}|{voice}|{speed}|{language}|{text}".encode("utf-8")).hexdigest()[:24]
 
 
 def find_voice(language: str) -> tuple[str, str]:
@@ -449,7 +425,8 @@ def speak_animation(text: str,
                mood: str = "calm",
                voice: str | None = None) -> Path:
     """Give me the WAV of one animation spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
-    edge silence; made once per distinct input. With `providers.speech.url` set, a model server speaks it."""
+    edge silence; made once per distinct input. The model server of `providers.speech.url` speaks it; NarrationUnavailable
+    naming that setting when none is set."""
 
     engine, narrator_voice = find_voice(language)
     voice = voice or narrator_voice
@@ -463,21 +440,38 @@ def speak_animation(text: str,
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
     # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
-    # a URL set for speech: the server speaks the animation; none: the engine on this machine does, as it always did
-    speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
-    if speech_endpoint_list:
-        request = _build_speech_request(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
+    return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
                                         text=spoken_text)
 
-        return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
-    key = _build_animation_cache_key(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=spoken_text)
-    target = CACHE_DIR / f"{key}.wav"
-    if target.is_file():
-        return target
-    samples, sample_rate = ENGINES[engine](text=spoken_text, voice=voice, speed=speed, language=language, mood=mood)
-    _write_trimmed_animation(target=target, samples=samples, sample_rate=sample_rate)
 
-    return target
+def _speak_through_speech_server(engine: str,
+                                 voice: str,
+                                 speed: float,
+                                 language: str,
+                                 mood: str,
+                                 text: str) -> Path:
+    speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
+    if not speech_endpoint_list:
+        raise NarrationUnavailable(model_endpoint_client.describe_missing_url(kind="speech"))
+    request = _build_speech_request(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=text)
+
+    return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
+
+
+def speak_with_engine(engine: str,
+                      voice: str,
+                      text: str,
+                      language: str,
+                      mood: str = "calm") -> Path:
+    """Give me the WAV of `text` spoken by the named engine in `voice` at the language's speed, through the model server
+    of `providers.speech.url`: for a caller that picks the engine itself (the studio's fast voice, Kokoro). NarrationUnavailable
+    naming the setting when no server is named."""
+
+    narration = config.settings.narration
+
+    return _speak_through_speech_server(engine=engine, voice=voice,
+                                        speed=narration.language_speeds.get(language, narration.speed),
+                                        language=language, mood=mood, text=text)
 
 
 def find_term_voice(language: str,

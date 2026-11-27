@@ -1,6 +1,7 @@
 """A fake model host for the studio's tests: it answers like an OpenAI-compatible host would, so no real model is ever
 loaded or called. `POST /v1/chat/completions` answers the sentences the request asks for as JSON; `POST
-/v1/images/generations` answers a flat-coloured PNG of the size asked for.
+/v1/images/generations` answers a flat-coloured PNG of the size asked for; `POST /v1/audio/speech` answers a WAV of a
+tone for any sentence; `POST /v1/audio/transcriptions` answers a fixed sentence for any recording.
 
 As a program it prints `fake model host on http://127.0.0.1:<port>/v1` and serves until it is stopped:
 
@@ -10,14 +11,20 @@ As a program it prints `fake model host on http://127.0.0.1:<port>/v1` and serve
 from __future__ import annotations
 
 import base64
+import io
 import json
 import re
 import struct
 import threading
+import wave
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import numpy as np
+
 PICTURE_COLOUR = (190, 120, 60)                           # flat, so a picture is easy to tell from the page around it
+TRANSCRIPTION_TEXT = "Show the four chambers. Then the valves."   # what a transcription host writes down for any recording
+SPEECH_SECONDS = 2.0                                     # how long every sentence a speech host speaks lasts
 
 
 def make_png(width: int,
@@ -34,6 +41,22 @@ def make_png(width: int,
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(row * height)) + chunk(b"IEND", b"")
 
 
+def make_wav(seconds: float,
+             sample_rate: int = 24000) -> bytes:
+    """Give me a WAV of a quiet tone, what a speech host answers for any sentence."""
+
+    count = int(seconds * sample_rate)
+    pcm = (0.3 * 32767 * np.sin(2 * np.pi * 220 * np.arange(count) / sample_rate)).astype("<i2")
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wave_file:
+        wave_file.setnchannels(1)
+        wave_file.setsampwidth(2)
+        wave_file.setframerate(sample_rate)
+        wave_file.writeframes(pcm.tobytes())
+
+    return buffer.getvalue()
+
+
 class FakeModelHost:
     """A host on a free local port; `request_list` holds every request body it was sent, in order."""
 
@@ -46,12 +69,28 @@ class FakeModelHost:
                 return
 
             def do_POST(self) -> None:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-                host.request_list.append({"path": self.path, "authorization": self.headers.get("Authorization"), **body})
-                if self.path.endswith("/chat/completions"):
+                raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                if self.path.endswith("/audio/transcriptions"):    # a multipart recording: answered with the words the host "heard"
+                    host.request_list.append({"path": self.path, "authorization": self.headers.get("Authorization"),
+                                              "size": len(raw)})
+                    body = {}
+                else:
+                    body = json.loads(raw or b"{}")
+                    host.request_list.append({"path": self.path, "authorization": self.headers.get("Authorization"), **body})
+                if self.path.endswith("/audio/transcriptions"):
+                    answer = {"text": TRANSCRIPTION_TEXT}
+                elif self.path.endswith("/chat/completions"):
                     answer = host.answer_chat(body=body)
                 elif self.path.endswith("/images/generations"):
                     answer = host.answer_picture(body=body)
+                elif self.path.endswith("/audio/speech"):
+                    wav = make_wav(seconds=SPEECH_SECONDS)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "audio/wav")
+                    self.send_header("Content-Length", str(len(wav)))
+                    self.end_headers()
+                    self.wfile.write(wav)
+                    return
                 else:
                     self.send_response(404)
                     self.end_headers()

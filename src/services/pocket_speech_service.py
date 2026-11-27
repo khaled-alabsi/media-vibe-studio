@@ -3,10 +3,10 @@ emotion per animation."""
 
 from __future__ import annotations
 
+import importlib
 from functools import lru_cache
 
 import numpy as np
-from pocket_tts_turkish import TurkishTTS
 
 SEED = 7                                                      # the same animation comes out the same, so the cache holds
 # the voice knows five emotions (calm, happy, surprised, sad, angry); an animation's other moods take the nearest one
@@ -14,8 +14,11 @@ NEAREST_EMOTIONS = {"warm": "happy", "excited": "happy", "serious": "calm", "cur
 
 
 @lru_cache(maxsize=1)
-def _load_pocket() -> TurkishTTS:
-    return TurkishTTS.from_pretrained()
+def _load_pocket():
+    # imported here: a model package, which only the model server's computer has
+    pocket_tts_turkish = importlib.import_module("pocket_tts_turkish")
+
+    return pocket_tts_turkish.TurkishTTS.from_pretrained()
 
 
 def speak_pocket(text: str,

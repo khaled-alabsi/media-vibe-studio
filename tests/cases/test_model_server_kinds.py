@@ -28,7 +28,6 @@ from model_server.host_handles import HostHandles
 from model_server.multipart_form import MultipartFormRefusedError
 from model_server.multipart_form import read_multipart_form
 from models.image_generation_errors import PictureNotMadeError
-from models.image_model_spec import MachineStateSnapshot
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
@@ -55,22 +54,15 @@ WEBM_START = b"\x1a\x45\xdf\xa3"
 
 
 class _Providers:
-    """The provider settings a test replaces, put back by `restore`. No machine of `image.hosts` or `presenter.hosts` is
-    named while it holds, so a way that falls back to another machine of the network reaches none."""
+    """The provider settings a test replaces, put back by `restore`."""
 
     def __init__(self,
                  provider_dict: dict) -> None:
         self.saved_providers = config.settings.providers
-        self.saved_image_hosts = config.settings.image.hosts
-        self.saved_presenter_hosts = config.settings.presenter.hosts
         config.settings.providers = config.Settings(**{"providers": provider_dict}).providers
-        config.settings.image.hosts = []
-        config.settings.presenter.hosts = []
 
     def restore(self) -> None:
         config.settings.providers = self.saved_providers
-        config.settings.image.hosts = self.saved_image_hosts
-        config.settings.presenter.hosts = self.saved_presenter_hosts
 
 
 def _build_server(handles: HostHandles) -> http_server.ModelServer:
@@ -228,19 +220,16 @@ def test_a_transcription_server_that_fails_is_a_host_error_and_an_empty_recordin
         providers.restore()
 
 
-def test_with_no_transcription_url_the_recording_is_written_down_on_this_machine():
-    local_call_list: list[tuple[bytes, str]] = []
-    saved = transcription_service.transcribe_audio_here
-    transcription_service.transcribe_audio_here = lambda audio_bytes, language: local_call_list.append(
-        (audio_bytes, language)) or "local words"
+def test_with_no_transcription_url_the_recording_is_refused_naming_the_setting():
     providers = _Providers({})
     try:
-        words = transcription_service.transcribe_audio(audio_bytes=WEBM_START + b"xx", language="en")
+        try:
+            transcription_service.transcribe_audio(audio_bytes=WEBM_START + b"xx", language="en")
+            harness.check("a recording with no server named is refused", False, "words came back")
+        except StudioHostError as refused:
+            harness.check("the refusal names the setting to set", "providers.transcription.url" in str(refused), str(refused))
     finally:
-        transcription_service.transcribe_audio_here = saved
         providers.restore()
-    harness.check("the local way answered with the recording and the language", words == "local words"
-                  and local_call_list == [(WEBM_START + b"xx", "en")], str(local_call_list))
 
 
 def test_the_server_refuses_a_transcription_request_with_no_recording_and_one_the_model_cannot_read():
@@ -653,23 +642,21 @@ def test_a_clip_no_url_makes_is_a_presenter_not_made_naming_every_urls_reason_an
     harness.check("no clip is kept", not list(cache_dir.glob("*.mp4")), str(list(cache_dir.iterdir())))
 
 
-def test_with_no_presenter_url_the_clip_is_made_on_this_machine_as_before():
+def test_with_no_presenter_url_the_clip_is_refused_naming_the_setting_and_no_maker_runs():
     face_path, audio_path, cache_dir = _build_presenter_files()
     maker = _StandInClipMaker()
     previous_maker = presenter_service.set_clip_maker(maker)
-    # this machine has memory to spare and no machine of `presenter.hosts` or `image.hosts` is named: the test reaches none
-    previous_reader = image_generation_service.read_machine_state
-    image_generation_service.read_machine_state = lambda: MachineStateSnapshot(
-        is_language_model_loaded=False, unused_memory_gb=64.0, installed_model_names=frozenset())
     providers = _Providers({})
     try:
-        clip_path = presenter_service.build_scene_clip(face_path=face_path, audio_path=audio_path, cache_dir=cache_dir)
+        try:
+            presenter_service.build_scene_clip(face_path=face_path, audio_path=audio_path, cache_dir=cache_dir)
+            harness.check("a clip with no server named is refused", False, "a clip was made")
+        except presenter_service.PresenterNotMade as refused:
+            harness.check("the refusal names the setting to set", "providers.presenter.urls" in str(refused), str(refused))
     finally:
         providers.restore()
-        image_generation_service.read_machine_state = previous_reader
         presenter_service.set_clip_maker(previous_maker)
-    harness.check("the maker on this machine made it", maker.call_list == [("face.png", "voice.wav")] and clip_path.is_file(),
-                  str(maker.call_list))
+    harness.check("the program's own maker was not called", maker.call_list == [], str(maker.call_list))
 
 
 def test_the_video_job_is_made_while_the_model_lock_is_held_and_its_clip_is_fetched_once():

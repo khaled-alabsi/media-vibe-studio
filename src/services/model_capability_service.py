@@ -11,9 +11,7 @@ role is only held to what this playbook says it needs.
 
 from __future__ import annotations
 
-import json
 import urllib.error
-import urllib.request
 from typing import Callable
 
 import config
@@ -27,25 +25,11 @@ __all__ = ["REQUIRED_CAPABILITIES", "list_missing_capabilities", "check_role_cap
 # and asks for structured output through function calling needs ("vision", "tools").
 REQUIRED_CAPABILITIES: dict[str, tuple[str, ...]] = {}
 
-_TIMEOUT_S = 10
-
-
-def _read_ollama_capabilities(base_url: str,
-                              model: str) -> list[str]:
-    """What an Ollama host says this model can do. Raises when the host cannot be asked."""
-
-    request = urllib.request.Request(f"{base_url.rstrip('/')}/api/show",
-                                     data=json.dumps({"model": model}).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=_TIMEOUT_S) as response:
-        return list(json.loads(response.read().decode("utf-8")).get("capabilities") or [])
-
 
 # provider -> (base_url, model) -> capabilities. Only a provider that can be ASKED has a row; a role
-# on any other provider is reported as unchecked, never as capable.
-CAPABILITY_READERS: dict[str, Callable[[str, str], list[str]]] = {
-    "ollama": _read_ollama_capabilities,
-}
+# on any other provider is reported as unchecked, never as capable. The OpenAI shape has no way to ask, so the table
+# ships empty.
+CAPABILITY_READERS: dict[str, Callable[[str, str], list[str]]] = {}
 
 
 def set_capability_reader(provider: str,
@@ -75,7 +59,7 @@ def check_role_capabilities() -> list[str]:
             lines.append(f"{role}: {row['provider']}:{row['model']}: capabilities not checked, "
                          f"this provider cannot be asked")
             continue
-        base_url = config.settings.resolve_model_for(role).base_url or config.settings.ollama_base_url
+        base_url = config.settings.resolve_model_for(role).base_url or config.settings.lmstudio_base_url
         try:
             capabilities = reader(base_url, row["model"])
         except (OSError, urllib.error.URLError, ValueError) as exc:

@@ -107,3 +107,101 @@ def serving(server: ThreadingHTTPServer):
         server.shutdown()
         thread.join()
         server.server_close()
+
+
+def _providers_naming(named: dict):
+    """The provider settings now, with the kinds in `named` (kind -> its settings) set to the given values: a fake
+    server started inside another fake's block adds its kind and leaves the first one's URL in place."""
+
+    current = config.settings.providers.model_dump(exclude_unset=True)
+
+    return config.Settings(**{"providers": {**current, **named}}).providers
+
+
+@contextlib.contextmanager
+def serving_speech_engines():
+    """Run a model server on a free port of this machine that speaks with whatever `tts_service.ENGINES` holds, and point
+    `providers.speech.url` at it for the block: the program has no voice of its own, so a test that replaces an engine by a
+    stand-in has the server speak it. The provider settings are put back at the end."""
+
+    from model_server import http_server
+    from model_server.host_device import HostDevice
+    from model_server.host_handles import HostHandles
+    from services import tts_service
+
+    def speak_with_the_engine_held(request):
+        """The engine `tts_service.ENGINES` holds for the request's name, a stand-in in these tests, called as it is: the
+        real `synthesize_speech` sends a Chatterbox request carrying its own delivery to the real model."""
+
+        return tts_service.ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
+                                                   language=request.language, mood=request.mood or "calm")
+
+    handles = HostHandles(speech_engine_name_list=sorted(tts_service.ENGINES), speak=speak_with_the_engine_held)
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server.log = lambda line: None                            # the request lines are not the test's output
+    saved_providers = config.settings.providers
+    with serving(server):
+        config.settings.providers = _providers_naming(
+            {"speech": {"url": f"http://127.0.0.1:{server.server_address[1]}/v1"}})
+        try:
+            yield server
+        finally:
+            config.settings.providers = saved_providers
+
+
+@contextlib.contextmanager
+def serving_presenter(make_clip):
+    """Run a model server on a free port of this machine whose presenter calls `make_clip(face_path, audio_path,
+    clip_path)`, and point `providers.presenter.urls` at it for the block: the program makes no clip of its own, so a test
+    that replaces the face model by a stand-in has the server run it. The provider settings are put back at the end."""
+
+    from model_server import http_server
+    from model_server.host_device import HostDevice
+    from model_server.host_handles import HostHandles
+    from services import presenter_wire_service
+
+    handles = HostHandles(make_clip=make_clip, presenter_model_name=presenter_wire_service.PRESENTER_MODEL)
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server.log = lambda line: None                            # the request lines are not the test's output
+    saved_providers = config.settings.providers
+    with serving(server):
+        config.settings.providers = _providers_naming(
+            {"presenter": {"urls": [f"http://127.0.0.1:{server.server_address[1]}/v1"]}})
+        try:
+            yield server
+        finally:
+            config.settings.providers = saved_providers
+
+
+@contextlib.contextmanager
+def serving_picture_models(draw_picture=None, model_names=None, cut_out=None):
+    """Run a model server on a free port of this machine that lists the image models `model_names` names (every model of
+    the catalogue when none), and point `providers.image.url` at it for the block. A test that replaces the program's
+    picture maker by a stand-in never reaches the server's drawing; with `draw_picture(PictureRequest)` the server draws
+    with that, and with none a request to draw is refused by raising. With `cut_out(image, is_cropped)` the server also
+    cuts photos out and `providers.cutout.url` names it. The provider settings are put back at the end."""
+
+    from model_server import http_server
+    from model_server.host_device import HostDevice
+    from model_server.host_handles import HostHandles
+    from services import image_generation_service
+
+    def refuse_to_draw(request):
+        raise AssertionError("this test gave the server no picture maker, and a request to draw reached it")
+
+    listed = list(model_names) if model_names is not None else [spec.name for spec in image_generation_service.MODEL_LIST]
+    handles = HostHandles(picture_model_name_list=listed, draw_picture=draw_picture or refuse_to_draw, cut_out=cut_out,
+                          cutout_model_name="silueta" if cut_out is not None else "")
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server.log = lambda line: None                            # the request lines are not the test's output
+    saved_providers = config.settings.providers
+    with serving(server):
+        url = f"http://127.0.0.1:{server.server_address[1]}/v1"
+        provider_dict = {"image": {"url": url}}
+        if cut_out is not None:
+            provider_dict["cutout"] = {"url": url}
+        config.settings.providers = _providers_naming(provider_dict)
+        try:
+            yield server
+        finally:
+            config.settings.providers = saved_providers

@@ -97,8 +97,9 @@ method for each role from the settings.
 The program has these roles: planner, scriptwriter, critic (facts, pictures and the final cut), director, casting,
 storyboarder (the scene designer and repairer), illustrator (writes a picture description) and reviewer (looks at
 frames). Each role can use its own model. A model entry in the settings names a provider and a model, such as
-`lmstudio:<model name>`. The providers are LM Studio, Ollama, llama.cpp, any OpenAI-style URL, OpenAI, Gemini,
-OpenRouter, Anthropic, and `harness`.
+`lmstudio:<model name>`. The providers are LM Studio, llama.cpp, any OpenAI-style URL (Ollama too), Gemini,
+OpenRouter, and `harness`. The voice, picture, cut-out, transcription and presenter models are not in this list:
+each is a model server named by URL in `providers` (`mvs serve-models` starts one).
 
 With the `harness` provider, the run writes each request to a file and waits. An agent outside the program reads it
 and sends its answer with `mvs answer`, and the program checks that answer like any model's answer. This is how

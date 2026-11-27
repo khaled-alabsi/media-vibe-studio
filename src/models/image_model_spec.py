@@ -45,15 +45,6 @@ class PictureNeedRequest:
 
 
 @dataclass(frozen=True)
-class MachineStateSnapshot:
-    """What this Mac holds when a picture is to be made."""
-
-    is_language_model_loaded: bool      # LM Studio or Ollama holds a large language model
-    unused_memory_gb: float             # memory a model can take now
-    installed_model_names: frozenset[str]
-
-
-@dataclass(frozen=True)
 class GeneratedPictureResult:
     """A made picture's cut-out file and its credit line."""
 

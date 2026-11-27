@@ -1,10 +1,12 @@
 """Shared test setup: the page the server serves is built once for the whole pytest run."""
 
 import subprocess
+import sys
 
 import pytest
 
 import repo_paths
+from fake_model_host import FakeModelHost
 
 
 @pytest.fixture(scope="session")
@@ -15,3 +17,37 @@ def built_page():
     assert result.returncode == 0, result.stdout + result.stderr
 
     return repo_paths.PAGE_DIR
+
+
+def _name_fake_host_for(kind: str, tmp_path):
+    """Start a fake model host and name it as d2v's model server of `kind` (`providers.<kind>.url`) until the caller ends;
+    a generator that yields the host. d2v's voice cache is moved into the test's folder."""
+
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    import config
+    from services import tts_service
+
+    host = FakeModelHost().start()
+    saved_providers, saved_cache_dir = config.settings.providers, tts_service.CACHE_DIR
+    config.settings.providers = config.Settings(**{"providers": {kind: {"url": host.url}}}).providers
+    tts_service.CACHE_DIR = tmp_path / "voice-cache"
+    try:
+        yield host
+    finally:
+        config.settings.providers, tts_service.CACHE_DIR = saved_providers, saved_cache_dir
+        host.stop()
+
+
+@pytest.fixture
+def speech_host(tmp_path):
+    """A fake speech host named in `providers.speech.url`: the program has no voice of its own, so every voice the studio
+    makes comes from a host."""
+
+    yield from _name_fake_host_for(kind="speech", tmp_path=tmp_path)
+
+
+@pytest.fixture
+def transcription_host(tmp_path):
+    """A fake transcription host named in `providers.transcription.url`, the way push to talk gets its words."""
+
+    yield from _name_fake_host_for(kind="transcription", tmp_path=tmp_path)

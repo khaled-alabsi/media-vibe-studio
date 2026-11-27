@@ -1,5 +1,5 @@
 {
-  "_comment": "The studio's Full video made wholly on the Mac the studio runs on, the hosted studio's own machine: the settings of `playbook.studio-full.json` with no other machine, so the presenter's talking clips are made here by FlashHead-Lite's Apple port, at this machine's `presenter.flashheadDir` (its `playbook.local.json`). A face that cannot be made here (another program's language model on the GPU, too little free memory) stops the video with that reason. The studio picks this file when it is started with MVS_FULL_BUILD_PROFILE=studio-full-here. Kept in git.",
+  "_comment": "The studio's Full video made with the model server on the Mac the studio runs on, the hosted studio's own machine: the settings of `playbook.studio-full.json`, the model server (`mvs serve-models`) named in `providers.*.url` of its `playbook.local.json`. A face that the server cannot make (another program's language model on the GPU, too little free memory) stops the video with that reason. The studio picks this file when it is started with MVS_FULL_BUILD_PROFILE=studio-full-here. Kept in git.",
   "narration": {
     "engines": {
       "en": "kokoro"
@@ -7,12 +7,6 @@
     "voices": {
       "en": "af_heart"
     }
-  },
-  "presenter": {
-    "hosts": []
-  },
-  "image": {
-    "hosts": []
   },
   "render": {
     "timeout_s": 1200

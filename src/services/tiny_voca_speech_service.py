@@ -12,8 +12,6 @@ from pathlib import Path
 import numpy as np
 
 import config  # first: it points the Hugging Face cache at the repository's models folder
-from huggingface_hub import snapshot_download
-from huggingface_hub.errors import LocalEntryNotFoundError
 
 MODEL_REPOSITORY = "n4ze3m/tiny-voca"
 # pinned: the checkpoint speaks only with the phonemizer code it was trained with (requirements.txt pins that code)
@@ -26,10 +24,14 @@ PHONEMIZER_DATA_VARIABLE = "DIZIONE_DATA"                       # where tiny-voc
 def _find_model_folder() -> Path:
     """Give me tiny-voca's folder in the models folder, downloaded (about 24 MB) the first time an animation needs it."""
 
+    huggingface_hub = importlib.import_module("huggingface_hub")      # a model package: only the model server's computer has it
+    snapshot_download = huggingface_hub.snapshot_download
+    not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
+
     try:
         folder = snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES,
                                    local_files_only=True)
-    except LocalEntryNotFoundError:                             # not in the models folder yet: fetched once, as Chatterbox is
+    except not_found_error:                           # not in the models folder yet: fetched once, as Chatterbox is
         print(f"note: downloading the tiny-voca voice (about 24 MB) into {config.MODELS_DIR.name}/")
         folder = snapshot_download(MODEL_REPOSITORY, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
 

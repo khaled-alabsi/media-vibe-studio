@@ -16,16 +16,12 @@ import urllib.request
 from functools import lru_cache
 from typing import Any
 
-from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
-from langchain_openai import ChatOpenAI
 
 import config
 from services import harness_chat_client
-from services import language_model_host_service
 from services import model_retry_service
-from services.retrying_chat_client import RetryingOllamaChatModel
-from services.openai_compatible_client import OpenAICompatibleChatModel
+from services.retrying_chat_client import RetryingOpenAICompatibleChatModel
 from config import ModelSettings
 from models.run_errors import ModelUnavailable
 
@@ -33,17 +29,15 @@ __all__ = ["get_model", "resolve_structured_method", "describe_roles", "probe_ho
 
 
 # Which structured-output method a provider can actually honour. Measured, not assumed - see
-# the creator's references/verified-api.md.
+# the creator's references/verified-api.md. Every provider here is a server named by URL that speaks the OpenAI shape
+# (`lmstudio` and the others are names for the same client), or an agent outside the program (`harness`).
 _STRUCTURED_DEFAULT = {
-    "ollama": "function_calling",
     # Measured on LM Studio, 35B model: a forced tool call generated at 0.9-1.7 tokens/s, a prompted JSON reply at ~41
     "lmstudio": "prompted",
     "llamacpp": "prompted",                                   # the same grammar sampler as LM Studio's GGUF engine
     "openai-compatible": "prompted",                          # an unknown host: the one method every host can serve
     "openrouter": "function_calling",
     "gemini": "json_schema",
-    "openai": "json_schema",
-    "anthropic": "json_schema",
     "harness": "prompted",                                    # an agent outside d2v answers; it reads the schema as text
 }
 
@@ -62,14 +56,11 @@ _COMPATIBLE_HOSTS = {
 # provider's two rows is refused by name, never dropped: a setting written and not sent looks exactly like one that
 # made no difference.
 _SAMPLING_FIELDS = {
-    "ollama": ("top_k", "repeat_penalty", "seed"),
     "lmstudio": ("presence_penalty", "frequency_penalty", "seed"),
     "llamacpp": ("presence_penalty", "frequency_penalty", "seed"),
     "openai-compatible": ("presence_penalty", "frequency_penalty", "seed"),
     "openrouter": ("presence_penalty", "frequency_penalty", "seed"),
     "gemini": ("seed",),
-    "openai": ("presence_penalty", "frequency_penalty", "seed"),
-    "anthropic": ("top_k",),
 }
 _SAMPLING_BODY = {
     "lmstudio": ("top_k", "min_p", "repeat_penalty"),
@@ -82,12 +73,12 @@ _SAMPLING_BODY = {
 def _split(spec: str) -> tuple[str, str]:
     """`provider:model` -> (provider, model). A model name may itself contain colons."""
 
-    # `ollama:qwen3.6:35b-a3b-nvfp4` -> ("ollama", "qwen3.6:35b-a3b-nvfp4")
+    # `lmstudio:qwen3.6-35b-a3b-mtp` -> ("lmstudio", "qwen3.6-35b-a3b-mtp")
 
     provider, _, model = spec.partition(":")
     if not provider or not model:
         raise ModelUnavailable(
-            f"model spec {spec!r} is not `provider:model` - e.g. `ollama:qwen3.6:35b-a3b-nvfp4`"
+            f"model spec {spec!r} is not `provider:model` - e.g. `lmstudio:qwen3.6-35b-a3b-mtp`"
         )
 
     return provider, model
@@ -141,7 +132,6 @@ def _build_sampling_kwargs(provider: str,
 # How long LM Studio keeps a model it loads for a request, idle. Its default is an hour: a model loaded for a run that
 # had been unloaded (to free memory for another program) was unloaded again an hour on, in the middle of a request
 LMSTUDIO_LOAD_SECONDS = 86_400
-LOCAL_HOSTS = ("localhost", "127.0.0.1")                    # an LM Studio this Mac's `lms` command loads and unloads
 # How long a harness request waits when its role names no timeout: an agent writing a whole plan takes minutes
 HARNESS_DEADLINE_S = 3600.0
 
@@ -155,31 +145,6 @@ def _build(cfg: ModelSettings) -> BaseChatModel:
     sampling = _build_sampling_kwargs(provider, cfg)
     if provider == "lmstudio":
         sampling["extra_body"] = {**sampling.get("extra_body", {}), "ttl": LMSTUDIO_LOAD_SECONDS}
-
-    if provider == "ollama":
-        kwargs: dict[str, Any] = {
-            "model": model,
-            "base_url": cfg.base_url or config.settings.ollama_base_url,
-            "temperature": cfg.temperature,
-        }
-        if cfg.num_ctx is not None:
-            kwargs["num_ctx"] = cfg.num_ctx
-        if cfg.num_predict is not None:
-            kwargs["num_predict"] = cfg.num_predict
-        if cfg.reasoning is not None:
-            kwargs["reasoning"] = cfg.reasoning
-        kwargs.update(sampling)
-
-        # A LOCAL HOST DROPS SOCKETS on the longest generations - the ones that cost the most to
-        # redo. Retrying the REQUEST is safe because a model call has no side effect of its own: the
-        # tools it asks for run after the reply comes back, so a request that never returned changed
-        # nothing. Retrying the ATTEMPT instead throws away every read, write and line of reasoning
-        # the worker had built. Measured twice in one day, once 27 minutes in.
-        return RetryingOllamaChatModel(
-            **kwargs,
-            retry_settings=model_retry_service.RetrySettings(
-                attempts=getattr(cfg, "request_retries", 3),
-                backoff_s=getattr(cfg, "request_retry_backoff_s", 5.0)))
 
     if provider in _COMPATIBLE_HOSTS:
         default_base, default_key_env = _COMPATIBLE_HOSTS[provider]
@@ -198,33 +163,26 @@ def _build(cfg: ModelSettings) -> BaseChatModel:
         # `api_key` is required even when the host ignores it: the client refuses to construct
         # without one. `base_url`/`api_key` are aliases of openai_api_base/openai_api_key - a
         # model_fields dump does not show them, but they work.
-        # `timeout` is the same liveness floor the Ollama path sets through `client_kwargs`, under
-        # the field name THIS client uses. It has to be set on every provider: `attempt_timeout_s`
+        # `timeout` is the liveness floor, under the field name THIS client uses. It has to be set on every
+        # provider: `attempt_timeout_s`
         # is checked before a model call, so it can never end one that never returns, and without a
         # client timeout a wedged host hangs the attempt for the life of the process.
         # NOT plain `ChatOpenAI`: it targets the official OpenAI schema and drops every field a
         # third-party host adds, `reasoning_content` among them - so a thinking model's thinking
-        # never reaches `messages.jsonl`. `cfg.reasoning` is an Ollama-only switch and is not passed
-        # here; a local host decides for itself whether it separates thinking, and this client logs
-        # it whenever it does. `stream_usage`: a streamed call still reports its token counts, which
+        # never reaches `messages.jsonl`. A local host decides for itself whether it separates thinking, and this
+        # client logs it whenever it does. `stream_usage`: a streamed call still reports its token counts, which
         # the host sends only when asked for them (the Node client asks by default).
 
-        return OpenAICompatibleChatModel(model=model, base_url=base,
-                                         api_key=api_key or "not-needed",
-                                         temperature=cfg.temperature, max_tokens=cfg.max_tokens,
-                                         timeout=cfg.request_timeout_s, stream_usage=True, **sampling)
-
-    if provider == "openai":
-        if not cfg.api_key:
-            if not os.environ.get("OPENAI_API_KEY"):
-                raise ModelUnavailable("provider 'openai' needs an api_key or OPENAI_API_KEY")
-
-        return ChatOpenAI(model=model, api_key=cfg.api_key, temperature=cfg.temperature,
-                          max_tokens=cfg.max_tokens, **sampling)
-
-    if provider == "anthropic":
-        return ChatAnthropic(model=model, temperature=cfg.temperature,
-                             max_tokens=cfg.max_tokens or 8192, **sampling)
+        # A model server drops sockets on the longest generations - the ones that cost the most to redo. Retrying the
+        # REQUEST is safe because a model call has no side effect of its own: the tools it asks for run after the reply
+        # comes back. Retrying the ATTEMPT instead throws away every read, write and line of reasoning the worker built.
+        return RetryingOpenAICompatibleChatModel(
+            model=model, base_url=base, api_key=api_key or "not-needed",
+            temperature=cfg.temperature, max_tokens=cfg.max_tokens,
+            timeout=cfg.request_timeout_s, stream_usage=True, **sampling,
+            retry_settings=model_retry_service.RetrySettings(
+                attempts=getattr(cfg, "request_retries", 3),
+                backoff_s=getattr(cfg, "request_retry_backoff_s", 5.0)))
 
     raise ModelUnavailable(f"provider {provider!r} is known but this module builds no client for it")
 
@@ -245,36 +203,6 @@ def find_role_spec(role: str) -> str:
     """The model a role calls, as `provider:name` (`lmstudio:zai-org/glm-4.7-flash`)."""
 
     return config.settings.resolve_model_for(role).spec
-
-
-def is_role_on_this_mac(role: str) -> bool:
-    """True when `role`'s model runs on LM Studio on this Mac, the host this Mac's `lms` command loads and unloads."""
-
-    cfg = config.settings.resolve_model_for(role)
-    provider, _ = _split_known_spec(cfg)
-    base = cfg.base_url or config.settings.lmstudio_base_url or ""
-
-    return provider == "lmstudio" and any(host in base for host in LOCAL_HOSTS)
-
-
-def does_program_use_this_macs_models() -> bool:
-    """True when any worker of the program calls this Mac's LM Studio. Otherwise a model loaded there belongs to another
-    program, and this one never unloads it: the workers called the MacBook while another project's run held this Mac's
-    model, and drawing a picture would have unloaded that model in the middle of its run."""
-
-    return any(is_role_on_this_mac(role) for role in (list(config.settings.models) or ["default"]))
-
-
-def prepare_role_model(role: str) -> None:
-    """Before a role's call, make its model the one this Mac's LM Studio holds, loaded with the role's window and one
-    slot, when the role runs on LM Studio here: a text-only model for the writers and one that sees for the picture
-    judges are swapped, and a single model is still loaded as asked, never left to LM Studio's own defaults."""
-
-    if not is_role_on_this_mac(role):
-        return
-    cfg = config.settings.resolve_model_for(role)
-    _, model = _split_known_spec(cfg)
-    language_model_host_service.ensure_model_loaded(model, cfg.num_ctx)
 
 
 def describe_roles() -> list[dict[str, Any]]:
@@ -314,9 +242,7 @@ def probe_hosts() -> list[dict[str, Any]]:
         cfg = config.settings.resolve_model_for(role)
         provider, _ = _split(cfg.spec)
         local_bases = {"lmstudio": config.settings.lmstudio_base_url, "llamacpp": config.settings.llamacpp_base_url}
-        if provider == "ollama":
-            endpoints[cfg.base_url or config.settings.ollama_base_url] = "ollama"
-        elif provider in ("lmstudio", "llamacpp", "openai-compatible"):
+        if provider in ("lmstudio", "llamacpp", "openai-compatible"):
             # a remote API (OpenRouter, Gemini, OpenAI) is not probed: listing its models costs a keyed request
             base = cfg.base_url or local_bases.get(provider)
             if base:
@@ -324,14 +250,11 @@ def probe_hosts() -> list[dict[str, Any]]:
 
     results = []
     for base, provider in sorted(endpoints.items()):
-        url = f"{base.rstrip('/')}/api/tags" if provider == "ollama" else f"{base.rstrip('/')}/models"
+        url = f"{base.rstrip('/')}/models"
         try:
             with urllib.request.urlopen(url, timeout=5) as response:
                 payload = json.loads(response.read().decode("utf-8"))
-            if provider == "ollama":
-                available = [m["model"] for m in payload.get("models", [])]
-            else:
-                available = [m["id"] for m in payload.get("data", [])]
+            available = [m["id"] for m in payload.get("data", [])]
             results.append({"host": base, "provider": provider, "reachable": True,
                             "models": available})
         except (urllib.error.URLError, OSError, TimeoutError) as exc:

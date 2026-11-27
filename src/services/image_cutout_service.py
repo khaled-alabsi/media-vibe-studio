@@ -1,16 +1,17 @@
 """A photo's subject cut out of its background: a small salient-object model (U^2-Net, the `silueta` weights rembg
-publishes) gives a mask, the mask becomes the alpha of a PNG cropped to the subject. Run with onnxruntime, which the
-voices already need, so no package is added.
+publishes) gives a mask, the mask becomes the alpha of a PNG cropped to the subject. The program asks a model server for it (`providers.cutout.url`); the model
+itself (`synthesize_cutout`, run with onnxruntime) is the host side, what `mvs serve-models` answers `POST /v1/images/edits`
+with, and onnxruntime is imported there when the first photo comes.
 """
 
 from __future__ import annotations
 
+import importlib
 import io
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import onnxruntime
 from PIL import Image
 
 import config
@@ -42,14 +43,15 @@ def is_model_installed_here() -> bool:
 
 
 def is_available() -> bool:
-    """Give me whether a cut-out can be made: a server is named in `providers.cutout.url`, or the model is installed
-    on this machine."""
+    """Give me whether a cut-out can be made: a server is named in `providers.cutout.url`."""
 
-    return bool(model_endpoint_client.find_endpoints(kind="cutout")) or is_model_installed_here()
+    return bool(model_endpoint_client.find_endpoints(kind="cutout"))
 
 
 @lru_cache(maxsize=1)
 def _load_session():
+    onnxruntime = importlib.import_module("onnxruntime")      # host side only: the studio's own start needs no model package
+
     return onnxruntime.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
 
 
@@ -95,19 +97,15 @@ def _request_cutout(endpoint: ModelEndpointSpec,
 
 
 def find_subject_mask(image: Image.Image) -> np.ndarray | None:
-    """Give me where the picture's subject is, True per pixel, at the picture's size; None when no model can say (none
-    is installed, or the server finds nothing)."""
+    """Give me where the picture's subject is, True per pixel, at the picture's size; None when no server is named in
+    `providers.cutout.url` or the server finds nothing."""
 
     endpoint_list = model_endpoint_client.find_endpoints(kind="cutout")
-    if endpoint_list:
-        cutout = _request_cutout(endpoint=endpoint_list[0], image=image, is_cropped=False)
-
-        return None if cutout is None else np.asarray(cutout.getchannel("A")) > 127
-    if not is_model_installed_here():
+    if not endpoint_list:
         return None
-    mask = np.clip((_build_mask(image.convert("RGB")) - ALPHA_FLOOR) / (ALPHA_CEILING - ALPHA_FLOOR), 0.0, 1.0)
+    cutout = _request_cutout(endpoint=endpoint_list[0], image=image, is_cropped=False)
 
-    return mask > 0.5
+    return None if cutout is None else np.asarray(cutout.getchannel("A")) > 127
 
 
 def build_cutout_image(image: Image.Image,
@@ -146,20 +144,15 @@ def synthesize_cutout(image: Image.Image,
 
 def build_cutout(photo_path: str) -> str | None:
     """Give me the PNG of the photo's subject on a clear background, cropped to it, made once and kept beside the
-    photo (by the server of `providers.cutout.url` when one is named, else by the model on this machine); None when no
-    model can make it or the mask finds no subject."""
+    photo, made by the server of `providers.cutout.url`; None when no server is named or it finds no subject."""
 
     target = Path(photo_path).with_name(Path(photo_path).stem + CUTOUT_SUFFIX)
     if target.is_file():
         return str(target)
     endpoint_list = model_endpoint_client.find_endpoints(kind="cutout")
-    if not endpoint_list and not is_model_installed_here():
+    if not endpoint_list:
         return None
-    image = Image.open(photo_path).convert("RGB")
-    if endpoint_list:
-        cutout = _request_cutout(endpoint=endpoint_list[0], image=image, is_cropped=True)
-    else:
-        cutout = build_cutout_image(image=image, is_cropped=True)
+    cutout = _request_cutout(endpoint=endpoint_list[0], image=Image.open(photo_path).convert("RGB"), is_cropped=True)
     if cutout is None:
         return None
     cutout.save(target)

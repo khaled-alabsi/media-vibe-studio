@@ -86,6 +86,6 @@ program yet. The wizard downloads AnyTalker's weights for a copy that you run by
 
 ## Can a second machine do the heavy part?
 
-Yes, with the `second-machine` setup on the other computer and its address in `image.hosts` of
-`playbook.local.json` on the computer that makes the video. [Settings](~/settings/) shows how to
-write that entry.
+Yes, with the `second-machine` setup on the other computer, running `mvs serve-models`, and its
+address in `providers.image.url` and `providers.presenter.urls` of `playbook.local.json` on the
+computer that makes the video. [Settings](~/settings/) shows how to write that entry.

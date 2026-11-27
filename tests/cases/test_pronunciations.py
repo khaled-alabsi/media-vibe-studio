@@ -11,6 +11,7 @@ import numpy as np
 from kokoro_onnx.tokenizer import Tokenizer
 
 from support import harness
+from support import model_server_fakes
 
 import config
 from models.pronunciation_errors import PronunciationListError
@@ -94,6 +95,8 @@ def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defe
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
     tts_service.ENGINES["chatterbox"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()                                 # the voice is a model server's; it speaks the stand-in
     try:
         harness.check("English is spoken by the engine the test replaced", tts_service.find_voice("en")[0] == "chatterbox",
                       str(tts_service.find_voice("en")))
@@ -118,6 +121,7 @@ def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defe
         harness.check("the animation's term and text still say eigenvector",
                       term_animation["term"] == "eigenvector" and "eigenvector" in term_animation["text"], str(term_animation))
     finally:
+        speech_server.__exit__(None, None, None)
         tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
@@ -126,11 +130,14 @@ def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
     tts_service.ENGINES["chatterbox"] = fake_voice
     tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
     try:
         tts_service.speak_animation(text="A small doodle waves hello.", language="en")
         harness.check("the voice got the line as written", fake_voice.text_list == ["A small doodle waves hello."],
                       str(fake_voice.text_list))
     finally:
+        speech_server.__exit__(None, None, None)
         tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 

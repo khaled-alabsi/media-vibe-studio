@@ -7,7 +7,7 @@ are mounted into the container, so the image stays small and a new model needs n
 
 | On your machine | In the container | Holds |
 |---|---|---|
-| `playbook.local.json` | `/app/playbook.local.json` | your settings: the model host address, your machines |
+| `playbook.local.json` | `/app/playbook.local.json` | your settings: the model servers' addresses |
 | `output/` | `/app/output` | finished videos and their run folders |
 | `models/` | `/models` | image, voice and presenter model weights (`MVS_MODELS_DIR`) |
 | `assets/downloaded/` | `/app/assets/downloaded` | fonts and pictures `mvs fetch-assets` downloads |
@@ -84,8 +84,13 @@ docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
 
 A Linux container needs `--host 0.0.0.0`: the default, `127.0.0.1`, listens on this machine only, and a container on
 Linux reaches the host through the network, not through its own loopback. The server has no login, so start it that way
-only on a network you trust. A kind with no URL keeps the program's own way (the model on the same machine). The
-presenter takes several URLs and tries them in order.
+only on a network you trust. A kind with no URL stops the step that needs it and the message names the setting to fill
+(for example `providers.speech.url`). The presenter takes several URLs and tries them in order.
+
+The image installs `requirements.txt` only. The model packages (Torch, Diffusers, Kokoro, Piper, Whisper and the rest)
+are in `requirements-host.txt`, the `host` extra of `pyproject.toml`, and are installed on the computer that runs
+`mvs serve-models`: `pip install -e ".[host]"`. A test (`tests/cases/test_no_model_packages.py`) imports every module of
+the program with those packages blocked, so the image starts without them.
 
 ## Graphics card
 

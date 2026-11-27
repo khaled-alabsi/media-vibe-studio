@@ -18,7 +18,7 @@ keeps the German and Turkish ones.
 | --- | --- | --- |
 | `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
-| `lmstudioBaseUrl`, `ollamaBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 11434, 8080 |
+| `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
 | `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
 | `narration.engines.en`, `narration.voices.en` | The English engine and voice | `chatterbox`, `bf_emma` |
 | `narration.voices.de` | The German voice | `de_DE-thorsten-medium` |
@@ -49,13 +49,10 @@ The prefix of `spec` picks the model provider.
 | `spec` prefix | Host | Key |
 | --- | --- | --- |
 | `lmstudio:` | LM Studio | None |
-| `ollama:` | Ollama | None |
 | `llamacpp:` | llama.cpp `llama-server` | None |
 | `openai-compatible:` | Any OpenAI-style URL in `baseUrl` | Optional, from `apiKeyEnv` |
-| `openai:` | OpenAI | `OPENAI_API_KEY` |
 | `gemini:` | Google Gemini | `GEMINI_API_KEY` |
 | `openrouter:` | OpenRouter | `OPENROUTER_API_KEY` |
-| `anthropic:` | Anthropic | `ANTHROPIC_API_KEY` |
 | `harness:` | An agent outside d2v, like Claude Code | None |
 
 Leave `structuredMethod` alone unless you have a reason, because the local hosts default to
@@ -91,16 +88,17 @@ and `sdxs` is the only one that runs on the CPU.
 Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.
 Download them with `fetch-assets`, as [Installation](~/installation/) shows.
 
-## Which other machines can draw pictures?
+## Where do the voice, picture, cut-out and presenter models run?
 
-When no image model can draw on this machine, because another program's model holds the GPU,
-`image.hosts` can name other machines of the network that draw the picture instead.
-Without it, the picture is left out.
+d2v runs no voice, picture, cut-out, transcription or presenter model itself. Each kind is a
+model server that `mvs serve-models` starts on the computer that holds the models, and the
+computer that makes the video names its URL under `providers`:
 
-Each host takes these keys:
+- `providers.speech.url`, `providers.transcription.url`, `providers.image.url` and
+  `providers.cutout.url`, each as `http://<address>:8791/v1`.
+- `providers.presenter.urls`, a list of such addresses, tried in order.
+- `apiKeyEnv`, the name of the environment variable that holds the server's key, for a server that needs one.
+- `timeoutS`, the seconds one request may take.
 
-- `ssh`, as `user@address`.
-- `sshOptions`, like `["-o", "HostKeyAlias=...", "-i", "~/.ssh/id_rsa"]`, with a key and never a password.
-- `repo`, the d2v folder on that machine.
-- `python`, the Python of that machine.
-- `env`, like `HF_HUB_CACHE`, where its image models are.
+A kind with no URL is refused by the name of its setting. In a container,
+`PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1` sets one.

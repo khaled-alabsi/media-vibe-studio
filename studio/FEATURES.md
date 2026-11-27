@@ -972,8 +972,8 @@ same change that builds it, and each one names the test that covers it. The page
   drops the content the model wrote for it. "Build N scenes" adds them right after the chosen scene (after the opening
   scene from the start screen), and one Undo ("Scenes drafted") takes all of them away. (5) Push to talk: each of the
   two boxes has a microphone button that is held while speaking (the mouse, or a finger on a phone) and let go when
-  done; the words are written down on this machine by Whisper small (484 MB, kept in the Hugging Face cache; it loads
-  on the first recording, a few seconds) and added after what the box holds. A recording shorter than 0.4 s is
+  done; the words are written down by Whisper small on the transcription model server (484 MB, kept in the Hugging
+  Face cache of the computer that runs it) and added after what the box holds. A recording shorter than 0.4 s is
   ignored. The page says in plain words when the browser refuses the microphone, when no microphone is found, when the
   microphone is busy, and when the page is opened over plain http (the browser offers a microphone only on https or on
   localhost). No sound leaves the machine the studio runs on.

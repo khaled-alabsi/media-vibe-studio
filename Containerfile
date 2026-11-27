@@ -20,8 +20,7 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 WORKDIR /app
 
 COPY requirements.txt pyproject.toml ./
-RUN pip install --no-cache-dir -r requirements.txt \
-    && pip install --no-cache-dir --no-deps chatterbox-tts==0.1.7 mflux==0.24.0
+RUN pip install --no-cache-dir -r requirements.txt
 
 # The build tools (vite) are dev packages: install them all, build the studio page, then drop them
 COPY package.json package-lock.json* ./

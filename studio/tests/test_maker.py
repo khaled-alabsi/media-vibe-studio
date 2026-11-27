@@ -2,6 +2,7 @@
 fake model host so no real model is called, and the plain message when no host answers."""
 
 import json
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -150,7 +151,7 @@ def test_no_picture_host_set_and_an_empty_prompt_say_what_to_do(settings, tmp_pa
         maker_service.make_face(settings=settings, project_dir=tmp_path, description="")
 
 
-def test_the_voice_is_really_spoken_by_kokoro_in_the_faces_own_voice_and_made_once(tmp_path):
+def test_the_voice_is_asked_of_the_speech_host_in_the_faces_own_voice_and_made_once(tmp_path, speech_host):
     project_dir = tmp_path / "heart"
     first = maker_service.make_voice(project_dir=project_dir, text="The heart pumps blood around the body.",
                                      face="young-man-finn", language="en")
@@ -162,6 +163,21 @@ def test_the_voice_is_really_spoken_by_kokoro_in_the_faces_own_voice_and_made_on
     wav_bytes = (project_dir / "media" / first["file"]).read_bytes()
     assert wav_bytes[:4] == b"RIFF" and len(wav_bytes) > 40000
     assert second["file"] == first["file"]
+    asked_list = [request for request in speech_host.request_list if request["path"].endswith("/audio/speech")]
+    assert len(asked_list) == 1, "the same words in the same voice were asked of the host once"
+    assert asked_list[0]["model"] == "kokoro" and asked_list[0]["voice"] == "bm_lewis" and asked_list[0]["input"].startswith("The heart")
+
+
+def test_the_voice_says_which_setting_is_missing_when_no_speech_host_is_named(tmp_path):
+    sys.path.insert(0, str(maker_service.repo_paths.D2V_DIR / "src"))
+    import config
+    saved_providers = config.settings.providers
+    config.settings.providers = config.Settings(**{"providers": {"speech": {"url": ""}}}).providers
+    try:
+        with pytest.raises(StudioHostError, match="providers.speech.url"):
+            maker_service.make_voice(project_dir=tmp_path, text="The heart", face="", language="en")
+    finally:
+        config.settings.providers = saved_providers
 
 
 def test_the_fast_voice_refuses_what_it_cannot_speak_in_plain_words(tmp_path):
@@ -215,7 +231,7 @@ def _call(server, path, method="GET", body=None, user="admin"):
 
 
 @pytest.fixture
-def served(tmp_path, built_page, settings):
+def served(tmp_path, built_page, settings, speech_host):
     server = _serve(tmp_path=tmp_path, settings=settings)
     _call(server, "projects", "POST", {"name": "Heart", "kind": "short"})
     try:

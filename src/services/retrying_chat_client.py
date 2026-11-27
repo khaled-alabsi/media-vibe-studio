@@ -17,32 +17,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from langchain_ollama import ChatOllama
-
 from services import model_retry_service
 from services.openai_compatible_client import OpenAICompatibleChatModel
 
-__all__ = ["RetryingOllamaChatModel", "RetryingOpenAICompatibleChatModel"]
-
-
-class RetryingOllamaChatModel(ChatOllama):
-    """`ChatOllama`, sending a dropped request again. Left unset, it behaves exactly as the base."""
-
-    # Declared as a field because the base is a pydantic model and refuses an attribute it has not
-    # been told about.
-    retry_settings: Any = None
-
-    def _generate(self, *args, **kwargs):
-        if self.retry_settings is None:
-            return super()._generate(*args, **kwargs)
-
-        return model_retry_service.call_with_transport_retry(
-            lambda: ChatOllama._generate(self, *args, **kwargs), self.retry_settings)
+__all__ = ["RetryingOpenAICompatibleChatModel"]
 
 
 class RetryingOpenAICompatibleChatModel(OpenAICompatibleChatModel):
-    """The same, for a local host speaking the OpenAI shape - LM Studio and its neighbours."""
+    """`OpenAICompatibleChatModel`, sending a dropped request again, for a host speaking the OpenAI shape: LM Studio and
+    its neighbours. Left unset, it behaves exactly as the base."""
 
+    # Declared as a field because the base is a pydantic model and refuses an attribute it has not
+    # been told about.
     retry_settings: Any = None
 
     def _generate(self, *args, **kwargs):

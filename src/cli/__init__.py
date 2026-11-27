@@ -26,8 +26,6 @@ import config
 from cli import answer_command
 from cli import assets_command
 from cli import build_command
-from cli import draw_picture_command
-from cli import presenter_clip_command
 from cli import render_scene_command
 from cli import request_command
 from cli import reset_command
@@ -52,8 +50,6 @@ HANDLERS = {
     "render-scene": render_scene_command.cmd_render_scene,  # one scene rendered again from its spec, no model call
     "new-request": request_command.cmd_new_request,  # a request folder to fill: request.md and resources/
     "check-tall": tall_check_command.cmd_check_tall,  # is a video or picture a 9:16 screen its picture fills
-    "draw-picture": draw_picture_command.cmd_draw_picture,  # one picture drawn here for another machine of the network
-    "make-presenter-clip": presenter_clip_command.cmd_make_presenter_clip,  # one presenter clip made here for another
     "step": step_command.cmd_step,            # one video made with the owner step by step, each step approved
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
@@ -206,16 +202,6 @@ def build_parser() -> argparse.ArgumentParser:
                                        help="say whether each video or picture is a 9:16 screen whose picture fills "
                                             "its height, read from its pixels; exit 1 when one is not")
     tall_check_command.add_tall_check_arguments(check_tall)
-    draw_picture = subparsers.add_parser("draw-picture", parents=[COMMON],
-                                         help="draw one picture on this machine from its words and description, for "
-                                              "another machine of the network whose GPU cannot draw it now; prints "
-                                              "`picture: {path, credit}`, or why not and exit 3")
-    draw_picture_command.add_draw_picture_arguments(draw_picture)
-    presenter_clip = subparsers.add_parser("make-presenter-clip", parents=[COMMON],
-                                           help="make the presenter speaking one scene's narration on this machine, for "
-                                                "another machine of the network that cannot make it now; prints "
-                                                "`clip: {path}`, or why not and exit 3")
-    presenter_clip_command.add_presenter_clip_arguments(presenter_clip)
     step = subparsers.add_parser("step", parents=[COMMON],
                                  help="make one video with you step by step: the content, the plan, the direction, "
                                       "each scene, the finish; each drafted, changed as you say and approved before "

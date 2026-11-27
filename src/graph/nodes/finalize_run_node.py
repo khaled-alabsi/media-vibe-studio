@@ -198,8 +198,8 @@ def _build_presenter_clips(ctx: RunContext,
                            clips: list[dict],
                            timing: dict,
                            run_input: dict) -> tuple[dict[str, str], str]:
-    """Each spoken scene's slug and the clip of `--presenter` speaking its narration, made here or on a machine of
-    `image.hosts`, and an empty reason; or no clip and the reason, when no machine can make them now (no model, no free GPU): the
+    """Each spoken scene's slug and the clip of `--presenter` speaking its narration, made by a server of
+    `providers.presenter.urls`, and an empty reason; or no clip and the reason, when no server can make them now (none named, none answers): the
     video is then made without her, and the run says it is not whole. In the draft version (`presenterStage`) each clip is
     her still portrait held as long as the narration, made with no machine. A wide video's title (its picture fills the
     screen), the hosts (they speak themselves), a text card and an agenda return get none; a tall video's title is
@@ -248,8 +248,8 @@ def _build_character_clips(ctx: RunContext,
                            run_input: dict) -> tuple[dict[str, list[dict]], str]:
     """Each scene's slug and, for every script character with a face who speaks in it, the clip of that face speaking
     only that character's animations (the scene's audio is silent elsewhere, so the lips move only on its words) and the
-    place it stands at and its listening clip (the face's own, played while another speaks), made here or on a machine of
-    `presenter.hosts`; or no clips and the reason, when no machine can
+    place it stands at and its listening clip (the face's own, played while another speaks), made by a server of
+    `providers.presenter.urls`; or no clips and the reason, when no server can
     make them now: the video is then made without the faces, and the run says it is not whole. A title, the hosts, a
     text card and an agenda return get none."""
 

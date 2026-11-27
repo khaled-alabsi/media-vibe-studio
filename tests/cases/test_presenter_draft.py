@@ -19,6 +19,7 @@ import soundfile
 
 from support import fixtures as fx
 from support import harness
+from support import model_server_fakes
 
 import cli
 import config
@@ -29,8 +30,6 @@ from models import presenter_stage
 from models.run_context import RunContext
 from models.run_identity import RunIdentity
 from services import agenda_return_service
-from services import image_generation_service
-from services import machine_host_service
 from services import media_probe_service
 from services import phase_file_service
 from services import presenter_service
@@ -75,18 +74,12 @@ def _read_clip(clip_path: Path) -> tuple[float, tuple[int, int], np.ndarray]:
 
 
 class _NoModelCalls:
-    """Stands in for every way a talking clip is made: the avatar model here, the GPU read, and every other machine. Any
-    call is counted, and the clip maker writes a red clip as long as the narration, as the real one does."""
+    """Stands in for the presenter model server, the only way a talking clip is made: any clip it is asked for is counted,
+    and its clip maker writes a red clip as long as the narration, as the real one does."""
 
     def __init__(self) -> None:
         self.call_list: list[str] = []
-        self._saved: list[tuple[object, str, object]] = []
-
-    def _fake(self, name: str):
-        def called(*arguments, **options):
-            self.call_list.append(name)
-            raise AssertionError(f"{name} was called")
-        return called
+        self._serving = contextlib.ExitStack()
 
     def __enter__(self) -> "_NoModelCalls":
         def make_red_clip(face_path: Path, audio_path: Path, output_path: Path) -> None:
@@ -97,19 +90,12 @@ class _NoModelCalls:
                             f"color=c=0xFF0000:s=64x64:r=30:d={len(samples) / rate}", "-c:v", "libx264", "-pix_fmt",
                             "yuv420p", str(output_path)], check=True)
 
-        self.previous_maker = presenter_service.set_clip_maker(make_red_clip)
-        for module, name in ((image_generation_service, "read_machine_state"),
-                             (machine_host_service, "run_program_on_host"), (machine_host_service, "run_main_command"),
-                             (machine_host_service, "copy_to_host"), (machine_host_service, "copy_into_host_folder")):
-            self._saved.append((module, name, getattr(module, name)))
-            setattr(module, name, self._fake(f"{module.__name__}.{name}"))
+        self._serving.enter_context(model_server_fakes.serving_presenter(make_red_clip))
 
         return self
 
     def __exit__(self, *exception_info) -> None:
-        presenter_service.set_clip_maker(self.previous_maker)
-        for module, name, original in self._saved:
-            setattr(module, name, original)
+        self._serving.close()
 
 
 def _load_run_context(root: Path) -> RunContext:
@@ -130,17 +116,11 @@ def test_the_draft_clip_is_the_still_portrait_as_long_as_the_narration_and_calls
     root = Path(tempfile.mkdtemp())
     audio = _write_narration(root, "s02-a")
     face = presenter_service.find_face("young-woman")
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
-        with _NoModelCalls() as watch:
-            clip = presenter_service.build_scene_clip(face, audio, root / "presenter", is_still=True)
-            made_at = clip.stat().st_mtime_ns
-            again = presenter_service.build_scene_clip(face, audio, root / "presenter", is_still=True)
-    finally:
-        config.settings.image.hosts, config.settings.presenter.hosts = previous_hosts, previous_nvidia
-    harness.check("no presenter model, no GPU read and no other machine was used", watch.call_list == [],
-                  str(watch.call_list))
+    with _NoModelCalls() as watch:
+        clip = presenter_service.build_scene_clip(face, audio, root / "presenter", is_still=True)
+        made_at = clip.stat().st_mtime_ns
+        again = presenter_service.build_scene_clip(face, audio, root / "presenter", is_still=True)
+    harness.check("the presenter model server was never asked", watch.call_list == [], str(watch.call_list))
     seconds, size, first_frame = _read_clip(clip)
     harness.check("the clip is as long as the narration", abs(seconds - SECONDS) < 0.1, f"{seconds} s")
     harness.check("the clip is the portrait's size", size == (512, 512), str(size))
@@ -199,27 +179,12 @@ def _build_for_stage(root: Path,
     _write_narration(ctx.paths.output_root, "s02-a")
     clips = [{"slug": "s02-a", "path": str(scene_dir / "video.mp4"), "isFallback": False}]
     timing = {"scenes": [{"slug": "s02-a", "audio": "03_audio/s02-a/scene.wav"}]}
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
-    try:
-        with _NoModelCalls() as watch:
-            # a talking clip may be made here only when memory is free: the draft must not even ask
-            image_generation_service.read_machine_state = lambda: _free_memory(watch)
-            with contextlib.redirect_stdout(io.StringIO()):
-                presenter_clips, reason = finalize_run_node._build_presenter_clips(
-                    ctx, clips, timing, {"presenter": "young-woman", "presenterStage": stage})
-    finally:
-        config.settings.image.hosts, config.settings.presenter.hosts = previous_hosts, previous_nvidia
+    with _NoModelCalls() as watch:
+        with contextlib.redirect_stdout(io.StringIO()):
+            presenter_clips, reason = finalize_run_node._build_presenter_clips(
+                ctx, clips, timing, {"presenter": "young-woman", "presenterStage": stage})
 
     return presenter_clips, reason, list(watch.call_list)
-
-
-def _free_memory(watch: _NoModelCalls):
-    from models.image_model_spec import MachineStateSnapshot
-    watch.call_list.append("read_machine_state")
-
-    return MachineStateSnapshot(is_language_model_loaded=False, unused_memory_gb=40.0,
-                                installed_model_names=frozenset())
 
 
 def test_the_draft_assembly_gives_each_spoken_scene_a_still_clip_and_the_final_gives_it_the_animated_one():
@@ -227,15 +192,15 @@ def test_the_draft_assembly_gives_each_spoken_scene_a_still_clip_and_the_final_g
     harness.check("the draft makes one still clip for the scene and says nothing is missing",
                   list(draft_clips) == ["s02-a"] and draft_clips["s02-a"].endswith("-still.mp4") and draft_reason == "",
                   f"{draft_clips} {draft_reason}")
-    harness.check("the draft asks neither the avatar model nor the GPU", draft_calls == [] , str(draft_calls))
+    harness.check("the draft does not ask the presenter model server", draft_calls == [] , str(draft_calls))
     final_clips, final_reason, final_calls = _build_for_stage(Path(tempfile.mkdtemp()), presenter_stage.FINAL)
-    harness.check("the final makes the talking clip with the avatar model",
+    harness.check("the final makes the talking clip with the presenter model server",
                   list(final_clips) == ["s02-a"] and not final_clips["s02-a"].endswith("-still.mp4")
-                  and final_reason == "" and final_calls == ["read_machine_state", "clip maker"],
+                  and final_reason == "" and final_calls == ["clip maker"],
                   f"{final_clips} {final_calls}")
     old_clips, _reason, old_calls = _build_for_stage(Path(tempfile.mkdtemp()), "")
     harness.check("a run input that names no version of her is not a draft",
-                  not old_clips["s02-a"].endswith("-still.mp4") and old_calls == ["read_machine_state", "clip maker"],
+                  not old_clips["s02-a"].endswith("-still.mp4") and old_calls == ["clip maker"],
                   f"{old_calls}")
 
 
@@ -269,13 +234,10 @@ def test_the_final_step_makes_only_her_clips_and_keeps_the_scenes_and_the_critic
                 (media_probe_service, "probe_media", lambda path: {}),
                 (media_probe_service, "decode_whole", lambda path: [])]
     saved = [(module, name, getattr(module, name)) for module, name, _new in replaced]
-    previous_hosts, config.settings.image.hosts = config.settings.image.hosts, []
-    previous_nvidia, config.settings.presenter.hosts = config.settings.presenter.hosts, []
     try:
         for module, name, new in replaced:
             setattr(module, name, new)
         with _NoModelCalls() as watch:
-            image_generation_service.read_machine_state = lambda: _free_memory(watch)
             with contextlib.redirect_stdout(io.StringIO()):
                 draft_report = finalize_run_node._assemble_video(ctx, timing, run_input)
                 phase_file_service.write_phase_file(ctx.paths, finalize_run_node.PHASE_NUMBER, draft_report)
@@ -285,7 +247,6 @@ def test_the_final_step_makes_only_her_clips_and_keeps_the_scenes_and_the_critic
     finally:
         for module, name, original in saved:
             setattr(module, name, original)
-        config.settings.image.hosts, config.settings.presenter.hosts = previous_hosts, previous_nvidia
     harness.check("the draft report says the presenter is a still photo and the final's that it is animated",
                   draft_report["presenterStage"] == presenter_stage.DRAFT
                   and final_report["presenterStage"] == presenter_stage.FINAL,
