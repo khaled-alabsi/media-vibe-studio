@@ -5,6 +5,7 @@ from __future__ import annotations
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_core.prompts import PromptTemplate
 
+import config
 from models import output_kind
 from models import request_sections
 from models.attempt_request import AttemptRequest
@@ -50,14 +51,19 @@ def _render_length_line(run_input: dict) -> str:
         return (f"- Length: {duration:.0f} seconds. Plan exactly one scene, role body, whose target_seconds is "
                 f"{duration:.0f}.")
 
+    # the video's first word comes after a silence the scenes do not hold: the scenes' seconds are the length without it
+    lead_in_seconds = config.settings.narration.lead_in_s if kind in output_kind.VOICED_KINDS else 0.0
+    scene_seconds = duration - lead_in_seconds
     if run_input.get("isDurationHard"):
         return (f"- Length: {duration:.0f} seconds. Plan {outline_validator.MIN_SCENES} to "
-                f"{outline_validator.MAX_SCENES} scenes whose target_seconds add up to about {duration:.0f} "
-                f"(within {outline_validator.DURATION_TOLERANCE * 100:.0f}%).")
+                f"{outline_validator.MAX_SCENES} scenes whose target_seconds add up to about {scene_seconds:.0f} "
+                f"(the video's {lead_in_seconds:.0f} s of silence before the first word makes up the rest; within "
+                f"{outline_validator.DURATION_TOLERANCE * 100:.0f}%).")
 
     return (f"- Length: about {duration:.0f} seconds, a wish and not a hard limit. Plan "
             f"{outline_validator.MIN_SCENES} to {outline_validator.MAX_SCENES} scenes whose target_seconds add up "
-            f"to about {duration:.0f}; a little more or less is fine.")
+            f"to about {scene_seconds:.0f}, the {lead_in_seconds:.0f} s of silence before the first word making up the "
+            f"rest; a little more or less is fine.")
 
 
 def _render_presenter(run_input: dict) -> str:

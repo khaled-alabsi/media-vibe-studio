@@ -350,8 +350,10 @@ class NarrationSettings(_Overlayable):
     # lower as English's short tests ran faster than its whole videos. English's narrator beats on whole 90 s videos,
     # characters over the seconds the voice spoke them: 17.6 (water cycle), 17.4 (git branching) and 16.6 (sales
     # funnel) before a term's lead-in was slowed, and 15.66 (TCP handshake: 1340 characters in 85.6 s, its three term
-    # beats at 12.7) with the slowed lead-in and the pause before the term, which every video has now.
-    chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 17.5, "tr": 15.5})
+    # beats at 12.7) with the slowed lead-in and the pause before the term, which every video has now. German's two whole
+    # videos: 17.7 (the city budget above) and 15.77 (a 45 s ask that came out 53.3 s at 17.5), whose middle, 16.7, is
+    # the pace set.
+    chars_per_second: dict[str, float] = Field(default_factory=lambda: {"en": 15.5, "de": 16.7, "tr": 15.5})
 
 
 class OutputKindSettings(_Overlayable):

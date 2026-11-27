@@ -34,8 +34,9 @@ from validators import timing_validator
 LIBRARY_LINE_START = "Library pictures the scene's words find"
 VIDEO_HUMAN_MESSAGE_HASHES = {
     # a run given `--about-duration` (or no length) tells the planner its length is a wish, not a hard limit; the planner
-    # also chooses the presenter, so its message ends with the presenter line (none, in this run)
-    "outline": "2e125ddc0ce3c0102080c1f686c3cf4b1990bcc612a6b6d2e8ec22f26b02665c",
+    # also chooses the presenter, so its message ends with the presenter line (none, in this run); its length line asks
+    # for scenes adding up to the length less the 2 s of silence before the first word
+    "outline": "f3e598b7a7046ec3024bb2e573115da5e02f88f1a908fb0f5833f97d6d4f7b19",
     # the scriptwriter's message carries the planner's introduction plan, its field and thing named, and its agenda; the
     # coffee story's intro is planned at 15 s and its agenda at 8 s, the least the plan check allows, so the word budgets moved;
     # the intro's fifth beat says what the viewer takes away and no longer names the stops the agenda names next

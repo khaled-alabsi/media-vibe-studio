@@ -17,6 +17,7 @@ from models.attempt_request import AttemptRequest
 from models.run_input_request import RunInputRequest
 from models.run_paths import RunPaths
 from models.scene_check_request import SceneCheckRequest
+from prompts import outline_messages
 from services import call_log_service
 from services import chain_dispatch_service
 from services import narration_service
@@ -741,6 +742,29 @@ def test_english_is_planned_at_the_pace_a_whole_english_video_speaks_defect():
     harness.check("the planned speech time is within 2% of what the voice took",
                   abs(planned_seconds - spoken_seconds) <= 0.02 * spoken_seconds,
                   f"planned {planned_seconds:.1f} s, spoken {spoken_seconds} s")
+
+
+def test_german_is_planned_at_the_pace_between_its_two_whole_videos_defect():
+    # Defect: a 45 s German video came out 53.3 s: German was planned at 17.5 characters a second, the pace of one whole
+    # video (a city budget, 17.7), and the next whole German video spoke 15.77.
+    # Fix: the pace is the middle of the two whole videos' paces, 16.7.
+    pace = narration_service.build_pace("de").chars_per_second
+    harness.check("German's pace lies between its two whole videos', nearer neither than 0.1 to their middle",
+                  15.77 < pace < 17.7 and abs(pace - (15.77 + 17.7) / 2) <= 0.1, f"{pace}")
+
+
+def test_the_planner_is_told_the_scenes_add_up_to_the_length_less_the_opening_silence_defect():
+    # Defect: the planner was told the scenes add up to the video's whole length (45 s), while a spoken video also holds
+    # 2 s of silence before its first word, so a plan that followed the line ran 2 s over before any pace error.
+    # Fix: the line asks for the length less that silence for a spoken video; a silent one has none.
+    lead_in = config.settings.narration.lead_in_s
+    spoken = outline_messages._render_length_line({"durationSeconds": 45, "outputKind": "video"})
+    hard = outline_messages._render_length_line({"durationSeconds": 45, "outputKind": "video", "isDurationHard": True})
+    silent = outline_messages._render_length_line({"durationSeconds": 45, "outputKind": "silent"})
+    harness.check("a spoken video's wish asks for scenes adding up to 43 s", "add up to about 43" in spoken, spoken)
+    harness.check("a spoken video's hard length asks for scenes adding up to 43 s", "add up to about 43" in hard, hard)
+    harness.check("a silent video's scenes add up to its whole 45 s", "add up to about 45" in silent, silent)
+    harness.check("the silence taken off is the one the validators count", lead_in == 2.0, f"{lead_in}")
 
 
 ROUND_12_TARGETS = (10.0, 2.0, 9.0, 9.0, 9.0, 6.0)   # round 12's 45 s plan: intro, agenda, three body, summary
