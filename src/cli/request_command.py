@@ -70,7 +70,7 @@ def build_draft_run_args(args: argparse.Namespace,
         presenter=args.presenter, has_captions=True, language=args.language, output_file=output_file,
         only_phase=None if is_first_part else last_phase, from_phase=None,
         to_phase=last_phase if is_first_part else None, item_slugs=[], redo_reason="", is_dry_run=False,
-        max_attempts=None, is_resuming=is_resuming or not is_first_part, logger=args.logger)
+        max_attempts=None, is_resuming=is_resuming or not is_first_part, is_presenter_final=False, logger=args.logger)
 
 
 def _build_run_flags(args: argparse.Namespace) -> str:
