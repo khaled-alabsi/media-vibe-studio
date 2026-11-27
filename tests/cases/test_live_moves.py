@@ -535,7 +535,9 @@ def test_every_face_of_the_library_has_a_listening_clip_and_its_record_in_the_cr
 def test_the_layout_the_schema_offers_is_the_layout_the_program_draws_and_the_director_is_taught():
     offered = set(typing.get_args(direction_record.Shot.model_fields["layout"].annotation))
     harness.check("the schema's layouts are the program's", offered == set(live_plan.LAYOUTS), str(offered))
-    taught = DIRECT_FILE.read_text(encoding="utf-8")
+    # the instruction's section on layouts: elsewhere a layout's name is an ordinary word (the number line's `split` of a
+    # unit into equal parts, backquoted as an action), which this check once read as the big face's layout
+    taught = DIRECT_FILE.read_text(encoding="utf-8").split("# Live moves", 1)[-1]
     # the owner allows no big face, so the director is taught `small` alone and never a big layout
     big = [layout for layout in live_plan.LAYOUTS if layout != live_plan.LAYOUT_SMALL and f"`{layout}`" in taught]
     harness.check("the director's instruction teaches the small face", "small" in taught, "")
