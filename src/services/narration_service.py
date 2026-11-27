@@ -12,6 +12,7 @@ import soundfile
 
 import config
 from models.narration_pace import NarrationPaceSettings
+from models.scene_speakers import SceneSpeakers
 from services import chatterbox_speech_service
 from services import tts_service
 from utils import spoken_term_utils
@@ -128,15 +129,15 @@ def _apply_gain_and_repeat(samples: np.ndarray,
 def narrate_scene(scene: dict,
                   language: str,
                   output_root: Path,
-                  speaker_voices: dict[str, str] | None = None,
-                  lead_in_s: float = 0.0,
-                  speaker_languages: dict[str, str] | None = None) -> dict:
+                  speakers: SceneSpeakers | None = None,
+                  lead_in_s: float = 0.0) -> dict:
     """Give me the scene's timing: every beat's measured start and end, and the scene's length, with its WAV written.
-    Each beat is said in its speaker's voice from `speaker_voices` and in its speaker's language from
-    `speaker_languages` (the scene's `language` when it names none); the narrator's when it names none. `lead_in_s` of
+    Each beat is said in its speaker's voice from `speakers.voices` and in its speaker's language from
+    `speakers.languages` (the scene's `language` when it names none); the narrator's when it names none. `lead_in_s` of
     silence come before the first beat (the video's first scene); a beat that ends on a question is followed by the
     longer question pause, so its answer is heard apart."""
 
+    speakers = speakers or SceneSpeakers()
     slug, beats = scene["id"], scene["beats"]
     narration = config.settings.narration
     scene_dir = output_root / AUDIO_DIR_NAME / slug
@@ -144,15 +145,15 @@ def narrate_scene(scene: dict,
     pieces, timed_beats, cursor = [], [], lead_in_s
     # every scene is at the narrator's rate, whoever speaks first: a scene that opened on a character's line took that
     # voice's 16000 Hz, and the video could not be joined with the other scenes at 22050 Hz
-    narrator_voice = (speaker_voices or {}).get("narrator")
+    narrator_voice = speakers.voices.get("narrator")
     rate = soundfile.info(tts_service.speak_beat(text=beats[0]["text"], language=language,
                                                  voice=narrator_voice)).samplerate
     gap_s = narration.beat_gap_s
     for index, beat in enumerate(beats, start=1):
         speaker = beat.get("speaker") or "narrator"
         beat_path = scene_dir / f"beat-{index:02d}.wav"
-        beat_language = (speaker_languages or {}).get(speaker, language)
-        _write_beat_audio(beat=beat, language=beat_language, voice=(speaker_voices or {}).get(speaker),
+        beat_language = speakers.languages.get(speaker, language)
+        _write_beat_audio(beat=beat, language=beat_language, voice=speakers.voices.get(speaker),
                           beat_path=beat_path)
         samples, sample_rate = _read_wav(beat_path)
         # a character's voice may record at another rate than the narrator's: its beat is brought to the scene's rate
@@ -211,8 +212,8 @@ def narrate_script(script: dict,
     speaker_languages = tts_service.find_speaker_languages(characters=characters, language=language)
     # the video's first word comes after a short silence, not with its first frame
     lead_in_s = config.settings.narration.lead_in_s
-    scenes = [narrate_scene(scene, language, output_root, speaker_voices,
-                            lead_in_s=lead_in_s if number == 0 else 0.0, speaker_languages=speaker_languages)
+    speakers = SceneSpeakers(voices=speaker_voices, languages=speaker_languages)
+    scenes = [narrate_scene(scene, language, output_root, speakers, lead_in_s=lead_in_s if number == 0 else 0.0)
               for number, scene in enumerate(script["scenes"])]
     # the rest of the run draws scenes and speaks nothing, so a voice that holds GPU memory lets it go
     chatterbox_speech_service.release_chatterbox()

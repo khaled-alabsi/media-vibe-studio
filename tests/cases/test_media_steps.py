@@ -26,6 +26,7 @@ from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
 from models.run_paths import RunPaths
+from models.scene_speakers import SceneSpeakers
 from models.term_split_result import TermSplitResult
 from models.validation_report import ValidationReport
 from prompts import final_review_messages
@@ -590,9 +591,9 @@ def test_a_german_native_s_beat_is_spoken_by_the_german_engine_in_an_english_sce
     beats = [{"text": "In German, the word for I is short.", "cue": "a woman points at herself"},
              {"text": "Ich bin müde.", "cue": "Lena yawns", "speaker": "lena"}]
     timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "en", root,
-                                             speaker_voices={"narrator": tts_service.find_voice("en")[1],
-                                                             "lena": "de_DE-kerstin-low"},
-                                             speaker_languages={"narrator": "en", "lena": "de"})
+                                             SceneSpeakers(voices={"narrator": tts_service.find_voice("en")[1],
+                                                                   "lena": "de_DE-kerstin-low"},
+                                                           languages={"narrator": "en", "lena": "de"}))
     german_beat = tts_service.speak_beat(text="Ich bin müde.", language="de", voice="de_DE-kerstin-low")
     german_samples, german_rate = soundfile.read(german_beat)
     scene_rate = timing["sampleRate"]
@@ -606,9 +607,9 @@ def test_a_german_native_s_beat_is_spoken_by_the_german_engine_in_an_english_sce
                   rms(lena_samples) > 1.3 * rms(german_samples) and float(np.max(np.abs(lena_samples))) < 1.0,
                   f"{rms(lena_samples):.4f} vs {rms(german_samples):.4f}")
     repeated = narration_service.narrate_scene({"id": "s01-b", "beats": [{**beats[1], "repeat": 2}]}, "en", root,
-                                               speaker_voices={"narrator": tts_service.find_voice("en")[1],
-                                                               "lena": "de_DE-kerstin-low"},
-                                               speaker_languages={"narrator": "en", "lena": "de"})
+                                               SceneSpeakers(voices={"narrator": tts_service.find_voice("en")[1],
+                                                                     "lena": "de_DE-kerstin-low"},
+                                                             languages={"narrator": "en", "lena": "de"}))
     once = len(lena_samples) / lena_rate
     harness.check("a beat with `repeat: 2` is said twice with the repeat pause between, all inside its beat",
                   abs(repeated["beats"][0]["seconds"] - (2 * once + config.settings.narration.repeat_gap_s)) < 0.02,
@@ -680,8 +681,8 @@ def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect(
              {"text": "Dieser Plan heißt... Haushaltsplan.", "cue": "ein Plan", "term": "Haushaltsplan"},
              {"text": "Ich suche einen Kitaplatz.", "cue": "eine Mutter", "speaker": "lena"}]
     timing = narration_service.narrate_scene({"id": "s01-a", "beats": beats}, "de", root,
-                                             speaker_voices={"narrator": tts_service.find_voice("de")[1],
-                                                             "lena": "de_DE-kerstin-low"})
+                                             SceneSpeakers(voices={"narrator": tts_service.find_voice("de")[1],
+                                                                   "lena": "de_DE-kerstin-low"}))
     narrator_rate = soundfile.info(tts_service.speak_beat("Die Stadt plant ihr Geld.", "de")).samplerate
     harness.check("the scene is narrated at the narrator's rate", timing["sampleRate"] == narrator_rate,
                   str(timing["sampleRate"]))
@@ -689,8 +690,8 @@ def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect(
                   all(soundfile.info(root / beat["audio"]).samplerate == narrator_rate for beat in timing["beats"]))
     # a scene that opens on the character's line is still at the narrator's rate
     first_by_lena = narration_service.narrate_scene({"id": "s02-a", "beats": [beats[2], beats[0]]}, "de", root,
-                                                    speaker_voices={"narrator": tts_service.find_voice("de")[1],
-                                                                    "lena": "de_DE-kerstin-low"})
+                                                    SceneSpeakers(voices={"narrator": tts_service.find_voice("de")[1],
+                                                                          "lena": "de_DE-kerstin-low"}))
     harness.check("a scene opened by another voice is at the narrator's rate",
                   first_by_lena["sampleRate"] == narrator_rate, str(first_by_lena["sampleRate"]))
 

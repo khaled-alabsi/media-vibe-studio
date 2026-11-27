@@ -16,6 +16,7 @@ from models import output_kind
 from models import video_format
 from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
+from models.video_faces import VideoFaces
 from services import call_log_service
 from services import chain_dispatch_service
 from services import character_face_service
@@ -195,15 +196,13 @@ def build_review_pictures(clips: list[dict],
 def build_face_beats(clips: list[dict],
                      timing: dict,
                      direction: dict,
-                     presenter: str,
-                     character_list: list[dict],
-                     is_tall: bool) -> dict[str, list[dict]]:
+                     faces: VideoFaces) -> dict[str, list[dict]]:
     """Give me, for each accepted scene of a tall video, the beats a face will fill after this review (the director's
     `full`, `split` and `swipe-` layouts, as the assembly will really draw them), by the scene's slug. A scene that
     shows the presenter has her face to give a beat (when the run asks for her), and a scene that shows characters has
-    the face of each one who speaks in it. A wide video has none."""
+    the face of each one who speaks in it (`faces`). A wide video has none."""
 
-    if not is_tall:
+    if not faces.is_tall:
         return {}
     direction_scene_dict = {scene["id"]: scene for scene in direction.get("scenes") or []}
     scene_dict = {scene["slug"]: scene for scene in timing["scenes"]}
@@ -211,10 +210,10 @@ def build_face_beats(clips: list[dict],
     for clip in [clip for clip in clips if not clip["isFallback"]]:
         slug = clip["slug"]
         direction_scene = direction_scene_dict.get(slug, {})
-        speaking_list = character_face_service.list_scene_characters(character_list=character_list,
+        speaking_list = character_face_service.list_scene_characters(character_list=faces.character_list,
                                                                      scene_timing=scene_dict[slug])
         face_speaker_list = live_layout_service.find_face_speakers(
-            template=direction_scene.get("template") or "", is_tall=is_tall, has_presenter=bool(presenter),
+            template=direction_scene.get("template") or "", is_tall=faces.is_tall, has_presenter=bool(faces.presenter),
             character_id_list=[character["id"] for character in speaking_list])
         face_beat_list = live_layout_service.build_face_beat_list(scene_timing=scene_dict[slug],
                                                                   shot_list=direction_scene.get("shots") or [],
@@ -252,9 +251,9 @@ def review_cuts(ctx: RunContext,
                                      "ending": pictures["ending"], "characters": character_list,
                                      "scene_stills": pictures["scene_stills"],
                                      "face_beats": build_face_beats(clips=clips, timing=timing, direction=direction,
-                                                                    presenter=presenter,
-                                                                    character_list=character_list,
-                                                                    is_tall=is_faced),
+                                                                    faces=VideoFaces(presenter=presenter,
+                                                                                     character_list=character_list,
+                                                                                     is_tall=is_faced)),
                                      "presenter": presenter,
                                      "output_kind": run_input["outputKind"]})
     result = chain_dispatch_service.invoke_chain(ctx.model, FINAL_REVIEW_ROLE, FINAL_REVIEW_KIND,
