@@ -81,13 +81,10 @@ then make your own.
 | Model host | LM Studio, Ollama, llama.cpp or a hosted API | the same | the same |
 | Also | | Smart App Control off and the current Microsoft Visual C++ Redistributable | |
 
-The Windows steps were tried on Windows 11 with an NVIDIA GPU. The Linux steps follow the container image's build
-(Debian 12); they have not been tried on a Linux desktop yet, so a report of how they went is welcome.
-What works only on macOS: custom scene code (it runs under `sandbox-exec`), the MLX image models, and the Apple-GPU
-talking presenter. On Windows and Linux the presenter's clips come from an NVIDIA card.
-
-You also need disk space for the models: the voices, the cut-out model and the font are downloaded once, and image
-and presenter models are large (the standard setup of skill mode is 33.56 GB). Check your free disk first.
+- **Tried on:** macOS on Apple Silicon, and Windows 11 with an NVIDIA GPU. Linux is not tried yet.
+- **macOS only:** custom scene code, the MLX image models, the Apple-GPU presenter.
+- **Presenter on Windows and Linux:** needs an NVIDIA card.
+- **Disk:** about 34 GB for the standard model set.
 
 ## Install (macOS)
 
