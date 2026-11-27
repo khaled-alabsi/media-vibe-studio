@@ -23,11 +23,15 @@ import soundfile
 
 import config
 from models import output_contract
+from models.model_endpoint import ModelEndpointSpec
+from models.model_endpoint_errors import ModelEndpointError
 from models.run_errors import BadTarget
 from services import chat_model_service
 from services import image_generation_service
 from services import language_model_host_service
 from services import machine_host_service
+from services import model_endpoint_client
+from services import presenter_wire_service
 
 FACES_DIR = config.PLAYBOOK_ROOT / "assets" / "presenters"     # the faces a presenter is named by
 FACE_SUFFIXES = (".png", ".jpg", ".jpeg")                      # the picture files a face may be
@@ -400,6 +404,30 @@ def _make_clip_on_hosts(face_path: Path,
     raise PresenterNotMade("; ".join(reason_list))
 
 
+def _make_clip_through_servers(face_path: Path,
+                               audio_path: Path,
+                               clip_path: Path,
+                               endpoint_list: list[ModelEndpointSpec]) -> None:
+    """Make the clip on the first server of `providers.presenter.urls` that makes it, in the order they are named;
+    PresenterNotMade naming every server's reason when none does."""
+
+    reason_list = []
+    for endpoint in endpoint_list:
+        print(f"  presenter: {audio_path.parent.name} (on {endpoint.base_url})", flush=True)
+        started = time.monotonic()
+        try:
+            presenter_wire_service.make_clip_through_server(endpoint=endpoint, face_path=face_path, audio_path=audio_path,
+                                                            clip_path=clip_path)
+        except ModelEndpointError as failed:
+            print(f"    not made there in {time.monotonic() - started:.1f} s: {failed}", flush=True)
+            reason_list.append(str(failed))
+            continue
+        print(f"    made in {time.monotonic() - started:.0f} s on {endpoint.base_url}", flush=True)
+        return
+
+    raise PresenterNotMade("; ".join(reason_list))
+
+
 def find_scene_clip_path(face_path: Path,
                          audio_path: Path,
                          cache_dir: Path) -> Path:
@@ -557,6 +585,11 @@ def build_scene_clip(face_path: Path,
     if is_still:
         return build_still_clip(face_path=face_path, audio_path=audio_path, cache_dir=cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
+    endpoint_list = model_endpoint_client.find_endpoints(kind="presenter")
+    if endpoint_list:
+        _make_clip_through_servers(face_path=face_path, audio_path=audio_path, clip_path=clip_path,
+                                   endpoint_list=endpoint_list)
+        return clip_path
     started = time.monotonic()
     print(f"  presenter: {audio_path.parent.name} ({face_path.stem})", flush=True)
     try:

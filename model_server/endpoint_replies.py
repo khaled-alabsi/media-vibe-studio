@@ -1,24 +1,43 @@
-"""The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`
-and a WAV file for `POST /v1/audio/speech`; a refusal is `{"error": {"message", "type"}}` with the HTTP status that fits."""
+"""The answer to each request the model server takes, in the known providers' shapes: a model list for `GET /v1/models`,
+a WAV file for `POST /v1/audio/speech`, `{"text"}` for `/v1/audio/transcriptions`, `{"data": [{"b64_json"}]}` for
+`/v1/images/generations` and `/v1/images/edits`, and a job for `/v1/videos`; a refusal is `{"error": {"message",
+"type"}}` with the HTTP status that fits."""
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import threading
+import time
 from typing import Callable
 
 import numpy as np
 import soundfile
+from PIL import Image
 
 from model_server.host_device import HostDevice
+from model_server.host_handles import HostHandles
+from model_server.multipart_form import MultipartFormRefusedError
+from model_server.multipart_form import MultipartFormResult
+from model_server.multipart_form import read_multipart_form
 from model_server.route_reply import RouteReply
+from model_server.route_request import RouteRequest
+from model_server.video_job_registry import COMPLETED
+from model_server.video_job_registry import FAILED
+from model_server.video_job_registry import VideoJobRegistry
+from model_server.video_job_registry import VideoJobState
+from models.picture_request import PictureRequest
+from models.picture_request_errors import PictureRequestRefusedError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
+from services import image_wire_service
+from services import presenter_wire_service
 from services import speech_wire_service
 
 JSON_TYPE = "application/json"
 OWNER_NAME = "media-vibe-studio"                              # `owned_by` of every model this server lists
+VIDEOS_PREFIX = "/v1/videos/"                                 # the path of one job: `/v1/videos/<id>`, `/v1/videos/<id>/content`
 
 
 def build_error_reply(status: int,
@@ -31,15 +50,54 @@ def build_error_reply(status: int,
     return RouteReply(status=status, content_type=JSON_TYPE, body=body)
 
 
-def build_models_reply(speech_engine_name_list: list[str],
+def _build_json_reply(body: dict) -> RouteReply:
+    return RouteReply(status=200, content_type=JSON_TYPE, body=json.dumps(body).encode("utf-8"))
+
+
+def _build_bad_request_reply(message: str) -> RouteReply:
+    return build_error_reply(status=400, error_type="invalid_request_error", message=message)
+
+
+def _parse_json_object(request_body: bytes) -> dict:
+    """Give me the JSON object a request body holds; ValueError saying what is wrong when it holds none."""
+
+    try:
+        body = json.loads(request_body)
+    except json.JSONDecodeError as not_json:
+        raise ValueError(f"the request body is not JSON: {not_json}") from not_json
+    if not isinstance(body, dict):
+        raise ValueError("the request body must be a JSON object")
+
+    return body
+
+
+def _build_picture_item_reply(picture: Image.Image) -> RouteReply:
+    """Give me the answer that carries a picture the providers' way: its PNG, base64-coded, in the first item of `data`."""
+
+    buffer = io.BytesIO()
+    picture.save(buffer, format="PNG")
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    return _build_json_reply({"created": int(time.time()), "data": [{"b64_json": encoded}]})
+
+
+def build_models_reply(handles: HostHandles,
                        device: HostDevice) -> RouteReply:
-    """Give me the list of the models this server speaks with, as `GET /v1/models` answers it."""
+    """Give me the list of the models this server serves, as `GET /v1/models` answers it: every voice engine, every
+    image model, and the transcription, cut-out and presenter models when they are served."""
 
-    model_list = [{"id": engine, "object": "model", "owned_by": OWNER_NAME, "kind": "speech", "device": device.backend}
-                  for engine in speech_engine_name_list]
-    body = json.dumps({"object": "list", "data": model_list}).encode("utf-8")
+    kind_by_name_list = [(engine, "speech") for engine in handles.speech_engine_name_list]
+    if handles.transcribe is not None:
+        kind_by_name_list.append((handles.transcription_model_name, "transcription"))
+    kind_by_name_list.extend((model, "image") for model in handles.picture_model_name_list)
+    if handles.cut_out is not None:
+        kind_by_name_list.append((handles.cutout_model_name, "cutout"))
+    if handles.make_clip is not None:
+        kind_by_name_list.append((handles.presenter_model_name, "presenter"))
+    model_list = [{"id": name, "object": "model", "owned_by": OWNER_NAME, "kind": kind, "device": device.backend}
+                  for name, kind in kind_by_name_list]
 
-    return RouteReply(status=200, content_type=JSON_TYPE, body=body)
+    return _build_json_reply({"object": "list", "data": model_list})
 
 
 def build_speech_reply(request_body: bytes,
@@ -50,17 +108,10 @@ def build_speech_reply(request_body: bytes,
     holds a model; a body that is not JSON, names no engine or misses a field is refused."""
 
     try:
-        body = json.loads(request_body)
-    except json.JSONDecodeError as not_json:
-        return build_error_reply(status=400, error_type="invalid_request_error",
-                                 message=f"the request body is not JSON: {not_json}")
-    if not isinstance(body, dict):
-        return build_error_reply(status=400, error_type="invalid_request_error",
-                                 message="the request body must be a JSON object")
-    try:
+        body = _parse_json_object(request_body=request_body)
         request = speech_wire_service.read_speech_request_body(body=body)
-    except SpeechRequestRefusedError as refused:
-        return build_error_reply(status=400, error_type="invalid_request_error", message=str(refused))
+    except (ValueError, SpeechRequestRefusedError) as refused:
+        return _build_bad_request_reply(message=str(refused))
     if request.engine not in speech_engine_name_list:
         return build_error_reply(status=404, error_type="model_not_found",
                                  message=f"no model {request.engine!r}: the speech models are {speech_engine_name_list}")
@@ -70,3 +121,123 @@ def build_speech_reply(request_body: bytes,
     soundfile.write(file=buffer, data=samples, samplerate=sample_rate, format="WAV", subtype="PCM_16")
 
     return RouteReply(status=200, content_type="audio/wav", body=buffer.getvalue())
+
+
+def _read_form(request: RouteRequest,
+               file_name_list: list[str]) -> MultipartFormResult:
+    """Give me the form of a multipart request; MultipartFormRefusedError naming the part that is missing."""
+
+    form = read_multipart_form(content_type=request.content_type, body=request.body)
+    for name in file_name_list:
+        if name not in form.file_dict:
+            raise MultipartFormRefusedError(f"the request has no file part {name!r}")
+
+    return form
+
+
+def build_transcription_reply(request: RouteRequest,
+                              transcribe: Callable[[bytes, str], str],
+                              model_lock: threading.Lock) -> RouteReply:
+    """Give me the words of the recording a `POST /v1/audio/transcriptions` request carries as its `file`, written down
+    by `transcribe` while no other request holds a model; a recording the model cannot read is refused with its
+    reason."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["file"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    try:
+        with model_lock:
+            text = transcribe(form.file_dict["file"].content, form.field_dict.get("language", ""))
+    except ValueError as unreadable:
+        # the transcription function refuses a recording that is empty, too long or no sound with a ValueError whose
+        # message the person who recorded it reads
+        return _build_bad_request_reply(message=str(unreadable))
+
+    return _build_json_reply({"text": text})
+
+
+def build_images_reply(request_body: bytes,
+                       picture_model_name_list: list[str],
+                       draw_picture: Callable[[PictureRequest], Image.Image],
+                       model_lock: threading.Lock) -> RouteReply:
+    """Give me the picture a `POST /v1/images/generations` body asks for, drawn by `draw_picture` while no other request
+    holds a model; a body that is not JSON, names no served model or misses a field is refused."""
+
+    try:
+        request = image_wire_service.read_picture_request_body(body=_parse_json_object(request_body=request_body))
+    except (ValueError, PictureRequestRefusedError) as refused:
+        return _build_bad_request_reply(message=str(refused))
+    if request.model not in picture_model_name_list:
+        return build_error_reply(status=404, error_type="model_not_found",
+                                 message=f"no model {request.model!r}: the image models are {picture_model_name_list}")
+    with model_lock:
+        picture = draw_picture(request)
+
+    return _build_picture_item_reply(picture=picture)
+
+
+def build_edits_reply(request: RouteRequest,
+                      cut_out: Callable[[Image.Image, bool], Image.Image | None],
+                      model_lock: threading.Lock) -> RouteReply:
+    """Give me the cut-out of the photo a `POST /v1/images/edits` request carries as its `image`, made by `cut_out` while no
+    other request holds a model; a photo whose subject is too small to keep is refused with HTTP 422."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["image"])
+        photo = Image.open(io.BytesIO(form.file_dict["image"].content))
+        photo.load()
+    except (MultipartFormRefusedError, OSError) as refused:
+        return _build_bad_request_reply(message=f"the request's `image` is not a picture the server can read: {refused}")
+    with model_lock:
+        cutout = cut_out(photo, image_wire_service.read_is_cropped(field_dict=form.field_dict))
+    if cutout is None:
+        return build_error_reply(status=422, error_type="no_subject",
+                                 message="the photo holds no subject big enough to cut out")
+
+    return _build_picture_item_reply(picture=cutout)
+
+
+def _build_job_reply(job: VideoJobState) -> RouteReply:
+    body = {"id": job.job_id, "object": "video", "model": presenter_wire_service.PRESENTER_MODEL, "status": job.status}
+    if job.status == FAILED:
+        body["error"] = {"message": job.error, "type": "server_error"}
+
+    return _build_json_reply(body)
+
+
+def build_video_create_reply(request: RouteRequest,
+                             registry: VideoJobRegistry) -> RouteReply:
+    """Give me the job a `POST /v1/videos` request starts: the face (`input_reference`) speaking the narration (`audio`),
+    made on a thread of its own; the answer comes at once, with the job's id."""
+
+    try:
+        form = _read_form(request=request, file_name_list=["input_reference", "audio"])
+    except MultipartFormRefusedError as refused:
+        return _build_bad_request_reply(message=str(refused))
+    job = registry.start_job(face=form.file_dict["input_reference"], audio=form.file_dict["audio"])
+
+    return _build_job_reply(job=job)
+
+
+def build_video_reply(request: RouteRequest,
+                      registry: VideoJobRegistry) -> RouteReply:
+    """Give me the answer of `GET /v1/videos/{id}` (the job, after it has ended when the query says `wait=1`) or of
+    `GET /v1/videos/{id}/content` (the clip of a completed job, which is fetched once)."""
+
+    job_id, _, tail = request.path[len(VIDEOS_PREFIX):].partition("/")
+    job = registry.find_job(job_id=job_id)
+    if job is None:
+        return build_error_reply(status=404, error_type="not_found", message=f"no video job {job_id!r}")
+    if tail == "content":
+        if job.status != COMPLETED:
+            return build_error_reply(status=409, error_type="invalid_request_error",
+                                     message=f"the video job {job_id!r} is {job.status}: it has no clip to fetch")
+
+        return RouteReply(status=200, content_type="video/mp4", body=registry.take_clip(job=job))
+    if tail:
+        return build_error_reply(status=404, error_type="not_found", message=f"{request.path} is not served")
+    if "wait=1" in request.query.split("&"):
+        job.is_over.wait()
+
+    return _build_job_reply(job=job)

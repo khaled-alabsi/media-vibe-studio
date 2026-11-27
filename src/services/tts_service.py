@@ -17,7 +17,7 @@ from kokoro_onnx import Kokoro
 from piper import PiperVoice, SynthesisConfig
 
 import config
-from models.model_endpoint import ModelEndpoint
+from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
@@ -401,7 +401,7 @@ def _build_speech_request(engine: str,
                          mood=mood if engine in MOOD_ENGINES else "")
 
 
-def _speak_beat_through_server(endpoint: ModelEndpoint,
+def _speak_beat_through_server(endpoint: ModelEndpointSpec,
                                request: SpeechRequest) -> Path:
     """Give me the WAV of the beat a model server speaks, cached under the server's URL and the whole request body: a new
     URL, or a changed request, is a new sound."""
@@ -411,7 +411,7 @@ def _speak_beat_through_server(endpoint: ModelEndpoint,
     target = CACHE_DIR / f"{key}.wav"
     if target.is_file():
         return target
-    wav = model_endpoint_client.post_json_for_bytes(endpoint=endpoint, path=SPEECH_PATH, body=body)
+    wav = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path=SPEECH_PATH, body=body)
     try:
         samples, sample_rate = soundfile.read(file=io.BytesIO(wav), dtype="float32")
     except soundfile.LibsndfileError as not_audio:

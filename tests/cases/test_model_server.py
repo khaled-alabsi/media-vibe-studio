@@ -23,7 +23,8 @@ from model_server import device_service
 from model_server import endpoint_replies
 from model_server import http_server
 from model_server.host_device import HostDevice
-from models.model_endpoint import ModelEndpoint
+from model_server.host_handles import HostHandles
+from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
@@ -221,11 +222,10 @@ def test_the_device_is_mlx_on_apple_silicon_cuda_when_torch_sees_a_card_and_else
 
 
 def _build_test_server(engine: _StandInEngine) -> http_server.ModelServer:
-    server = http_server.build_model_server(host="127.0.0.1", port=0, speech_engine_name_list=["kokoro", "pocket"],
-                                            speak=lambda request: engine(text=request.text, voice=request.voice,
-                                                                         speed=request.speed, language=request.language,
-                                                                         mood=request.mood),
-                                            device=HostDevice("cpu", "cpu"))
+    handles = HostHandles(speech_engine_name_list=["kokoro", "pocket"],
+                          speak=lambda request: engine(text=request.text, voice=request.voice, speed=request.speed,
+                                                       language=request.language, mood=request.mood))
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
     server.log = lambda line: None                            # the request lines are not the test's output
 
     return server
@@ -235,13 +235,13 @@ def test_the_server_lists_its_models_and_speaks_a_request_and_refuses_what_it_ca
     engine = _StandInEngine()
     server = _build_test_server(engine)
     with model_server_fakes.serving(server):
-        endpoint = ModelEndpoint(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
+        endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
         listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
         harness.check("GET /v1/models lists the two speech models",
                       [model["id"] for model in listed["data"]] == ["kokoro", "pocket"] and listed["object"] == "list",
                       str(listed))
         good = {"model": "kokoro", "voice": "v", "input": "Hi.", "speed": 1.0, "response_format": "wav", "language": "en"}
-        wav = model_endpoint_client.post_json_for_bytes(endpoint=endpoint, path="audio/speech", body=good)
+        wav = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path="audio/speech", body=good)
         samples, rate = soundfile.read(file=io.BytesIO(wav))
         harness.check("POST /v1/audio/speech answers a WAV of the engine's samples",
                       rate == model_server_fakes.SAMPLE_RATE and len(samples) == rate // 2, str((rate, len(samples))))
@@ -252,7 +252,7 @@ def test_the_server_lists_its_models_and_speaks_a_request_and_refuses_what_it_ca
                                                  ("a missing voice", "audio/speech", {**good, "voice": ""}, 400, "voice"),
                                                  ("an unknown path", "audio/nothing", good, 404, "/v1/audio/nothing")):
             try:
-                model_endpoint_client.post_json_for_bytes(endpoint=endpoint, path=path, body=body)
+                model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path=path, body=body)
                 harness.check(f"{name} is refused", False, "it was served")
             except ModelEndpointError as refused:
                 harness.check(f"{name} is refused with HTTP {status} and {wanted!r}",
@@ -264,7 +264,8 @@ def test_a_body_that_is_not_json_is_refused_and_an_engine_that_fails_answers_500
         raise RuntimeError("the voice file is missing")
 
     messages: list[str] = []
-    server = http_server.build_model_server(host="127.0.0.1", port=0, speech_engine_name_list=["kokoro"], speak=failing,
+    server = http_server.build_model_server(host="127.0.0.1", port=0,
+                                            handles=HostHandles(speech_engine_name_list=["kokoro"], speak=failing),
                                             device=HostDevice("cpu", "cpu"))
     server.log = messages.append
     with model_server_fakes.serving(server):
@@ -274,7 +275,7 @@ def test_a_body_that_is_not_json_is_refused_and_an_engine_that_fails_answers_500
                                            ("a good request to a failing engine",
                                             json.dumps({"model": "kokoro", "voice": "v", "input": "Hi.",
                                                         "language": "en"}).encode(), 500, "the voice file is missing")):
-            endpoint = ModelEndpoint(base_url=url.rsplit("/audio/speech", 1)[0], api_key_env="", timeout_s=10)
+            endpoint = ModelEndpointSpec(base_url=url.rsplit("/audio/speech", 1)[0], api_key_env="", timeout_s=10)
             try:
                 model_endpoint_client._send(endpoint=endpoint, path="audio/speech", body=data,
                                             content_type="application/json")
@@ -314,7 +315,11 @@ def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_
     server = serve_models_command.build_models_server(args=args, device=HostDevice("cpu", "cpu"))
     server.log = lambda line: None
     with model_server_fakes.serving(server):
-        endpoint = ModelEndpoint(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
+        endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
         listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
-    harness.check("it lists every engine of the program", [model["id"] for model in listed["data"]] == sorted(tts_service.ENGINES),
+    speech_id_list = [model["id"] for model in listed["data"] if model["kind"] == "speech"]
+    harness.check("it lists every engine of the program as a speech model", speech_id_list == sorted(tts_service.ENGINES),
                   str(listed))
+    kind_set = {model["kind"] for model in listed["data"]}
+    harness.check("it also lists the transcription, cut-out and presenter models it serves",
+                  {"speech", "transcription", "cutout", "presenter"} <= kind_set, str(kind_set))

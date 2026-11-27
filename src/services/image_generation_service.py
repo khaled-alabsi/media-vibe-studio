@@ -17,9 +17,11 @@ model or is left out.
 
 from __future__ import annotations
 
+import dataclasses
 import gc
 import hashlib
 import importlib
+import io
 import json
 import re
 import subprocess
@@ -41,18 +43,25 @@ from models.image_model_spec import GeneratedPictureResult
 from models.image_model_spec import ImageModelSpec
 from models.image_model_spec import MachineStateSnapshot
 from models.image_model_spec import PictureNeedRequest
+from models.model_endpoint import ModelEndpointSpec
+from models.model_endpoint_errors import ModelEndpointError
+from models.picture_request import PictureRequest
 from services import chat_model_service
 from services import chroma_key_service
 from services import image_cutout_service
 from services import image_model_catalogue_service
+from services import image_wire_service
 from services import language_model_host_service
+from services import model_endpoint_client
 from services import picture_host_service
 
 __all__ = ["CACHE_DIR", "CATALOGUE", "MAKE_NEED", "MODEL_LIST", "SCENE_NEED", "build_generated_cutout", "build_generated_scene",
            "choose_model", "find_model", "read_machine_state", "release_image_model", "set_machine_state_reader",
-           "set_picture_describer", "set_picture_maker"]
+           "set_picture_describer", "set_picture_maker", "synthesize_picture"]
 
 SEED = 7                                         # the same words make the same picture
+IMAGES_PATH = "images/generations"               # where a model server is asked for a picture, under its `/v1`
+SERVER_DEVICE = "server"                         # the "device" of a picture drawn by the server `providers.image.url` names
 MFLUX_TIMEOUT_S = 600                            # one mflux picture took 44 s (Iris-3B) to 262 s (Ming-Image)
 GPU_HEADROOM_GB = 3.0                            # unused memory kept free beside the model
 CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "generated"
@@ -232,7 +241,8 @@ def _load_pipeline(spec: ImageModelSpec,
 
 
 def _draw_with_mflux(spec: ImageModelSpec,
-                     prompt: str) -> Image.Image:
+                     prompt: str,
+                     seed: int = SEED) -> Image.Image:
     """Give me one picture drawn by the model's mflux command, in a process of its own on Apple's GPU."""
 
     release_image_model()                         # one image model at a time: a held diffusers pipeline goes first
@@ -245,7 +255,7 @@ def _draw_with_mflux(spec: ImageModelSpec,
                                    "--width", str(spec.side_px),
                                    "--height", str(spec.side_px),
                                    "--steps", str(spec.steps),
-                                   "--seed", str(SEED),
+                                   "--seed", str(seed),
                                    "--no-exif",
                                    "--output", str(output_path)],
                                   capture_output=True,
@@ -262,16 +272,56 @@ def _draw_with_mflux(spec: ImageModelSpec,
     return picture
 
 
+def _build_picture_request(spec: ImageModelSpec,
+                           prompt: str) -> PictureRequest:
+    """Give me what a model server is asked to draw: the model, the words and every setting this program fixes."""
+
+    return PictureRequest(model=spec.name, prompt=prompt, side_px=spec.side_px, seed=SEED, steps=spec.steps,
+                          guidance=spec.guidance)
+
+
+def _draw_picture_through_server(spec: ImageModelSpec,
+                                 prompt: str) -> Image.Image:
+    """Give me the picture the server of `providers.image.url` draws for the prompt; ModelEndpointError when it cannot."""
+
+    endpoint = model_endpoint_client.find_endpoints(kind="image")[0]
+    body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt))
+    answer = model_endpoint_client.send_json(endpoint=endpoint, path=IMAGES_PATH, body=body)
+    item = model_endpoint_client.read_first_data_item(endpoint=endpoint, path=IMAGES_PATH, answer=answer)
+    picture = Image.open(io.BytesIO(model_endpoint_client.read_base64_field(endpoint=endpoint, path=IMAGES_PATH,
+                                                                            answer=item, field="b64_json")))
+    picture.load()
+
+    return picture
+
+
+def synthesize_picture(request: PictureRequest,
+                       device: str) -> Image.Image:
+    """Give me the picture a request asks for, drawn on this machine (never through a server): what a model server that
+    answers `POST /v1/images/generations` runs. The request's own size, seed, steps and guidance replace the model's."""
+
+    spec = find_model(name=request.model)
+    spec = dataclasses.replace(spec,
+                               side_px=request.side_px or spec.side_px,
+                               steps=request.steps or spec.steps,
+                               guidance=spec.guidance if request.guidance is None else request.guidance)
+
+    return _draw_picture(spec=spec, device=device, prompt=request.prompt, seed=SEED if request.seed is None else request.seed)
+
+
 def _draw_picture(spec: ImageModelSpec,
                   device: str,
-                  prompt: str) -> Image.Image:
+                  prompt: str,
+                  seed: int = SEED) -> Image.Image:
     """Give me one square picture of the model's own size for the prompt, the same every time for the same words."""
 
+    if device == SERVER_DEVICE:
+        return _draw_picture_through_server(spec=spec, prompt=prompt)
     if spec.runner == "mflux":
-        return _draw_with_mflux(spec=spec, prompt=prompt)
+        return _draw_with_mflux(spec=spec, prompt=prompt, seed=seed)
     pipeline = _load_pipeline(spec=spec, device=device)
     torch = importlib.import_module("torch")
-    generator = torch.Generator(device="cpu").manual_seed(SEED)
+    generator = torch.Generator(device="cpu").manual_seed(seed)
     result = pipeline(prompt=prompt,
                       width=spec.side_px,
                       height=spec.side_px,
@@ -357,12 +407,27 @@ def _build_cutout_path(picture_path: Path,
     return picture_path.with_name(picture_path.stem + suffix)
 
 
+def _build_cache_key(spec: ImageModelSpec,
+                     prompt: str) -> str:
+    """Give me the short key a drawn picture is kept under: its model, size, seed and words, and with a server named in
+    `providers.image.url` that server's URL and the whole request body, so a new server that serves a model of the same
+    name never gets another server's file."""
+
+    endpoint_list = model_endpoint_client.find_endpoints(kind="image")
+    if endpoint_list:
+        body = image_wire_service.build_picture_request_body(request=_build_picture_request(spec=spec, prompt=prompt))
+        text = f"{endpoint_list[0].base_url}|{json.dumps(body, sort_keys=True)}"
+    else:
+        text = f"{spec.name}|{spec.side_px}|{SEED}|{prompt}"
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
 def _build_picture_path(words: str,
                         subject: str,
                         spec: ImageModelSpec,
                         screen: str) -> Path:
-    prompt = _build_prompt(subject=subject, screen=screen)
-    key = hashlib.sha256(f"{spec.name}|{spec.side_px}|{SEED}|{prompt}".encode("utf-8")).hexdigest()[:12]
+    key = _build_cache_key(spec=spec, prompt=_build_prompt(subject=subject, screen=screen))
 
     return CACHE_DIR / f"{'-'.join(words.split())}-{spec.name}-{screen}-{key}.png"
 
@@ -446,6 +511,8 @@ def build_generated_cutout(words: str,
     cached = _find_cached_cutout(words=words, subject=subject, models=MODEL_LIST[:1])
     if cached is not None:
         return cached
+    if model_endpoint_client.find_endpoints(kind="image"):
+        return _draw_cutout_through_server(words=words, subject=subject)
 
     # 1. the model: the best that is installed, with the GPU the program's own language model holds freed for it (the
     #    owner: the program holds that memory itself, so it must unload what the current step does not use, never fall
@@ -482,6 +549,41 @@ def build_generated_cutout(words: str,
         return _draw_cutout(words=words, subject=subject, choice=choice)
     finally:
         release_image_model()
+
+
+def _choose_server_model(endpoint: ModelEndpointSpec,
+                         need: PictureNeedRequest) -> ImageModelSpec:
+    """Give me the best model of `image-models.json` that the server lists in `GET /models` and that draws what `need`
+    asks; PictureNotMadeError when the server cannot be asked or lists none."""
+
+    try:
+        listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
+    except ModelEndpointError as failed:
+        raise PictureNotMadeError(detail=f"the image server did not list its models: {failed}",
+                                  fix="start `mvs serve-models` on the host, or set `providers.image.url` to a server "
+                                      "that answers") from failed
+    served_name_set = {item.get("id") for item in listed.get("data", []) if isinstance(item, dict)}
+    for spec in MODEL_LIST:
+        if need.draws in spec.draws and spec.name in served_name_set:
+            return spec
+
+    raise PictureNotMadeError(detail=f"the image server {endpoint.base_url} lists no model that draws "
+                                     f"'{need.draws}' ({sorted(map(str, served_name_set))})",
+                              fix="serve an image model of `image-models.json` there, or show the thing by its name alone")
+
+
+def _draw_cutout_through_server(words: str,
+                                subject: str) -> GeneratedPictureResult:
+    """Give me the cut-out of a picture of `words` drawn by the server of `providers.image.url`, keyed here; a server
+    that fails is PictureNotMadeError naming it."""
+
+    endpoint = model_endpoint_client.find_endpoints(kind="image")[0]
+    spec = _choose_server_model(endpoint=endpoint, need=MAKE_NEED)
+    try:
+        return _draw_cutout(words=words, subject=subject, choice=(spec, SERVER_DEVICE))
+    except ModelEndpointError as failed:
+        raise PictureNotMadeError(detail=f"the image server did not draw `{words}`: {failed}",
+                                  fix="check that the server answers, or show the thing by its name alone") from failed
 
 
 def _draw_cutout(words: str,
@@ -533,7 +635,10 @@ def _build_scene_path(words: str,
                       subject: str,
                       spec: ImageModelSpec) -> Path:
     # with no description the subject is the designer's words, the key a scene drawn before the picture writer had
-    key = hashlib.sha256(f"{spec.name}|{spec.side_px}|{SEED}|{subject}".encode("utf-8")).hexdigest()[:12]
+    if model_endpoint_client.find_endpoints(kind="image"):
+        key = _build_cache_key(spec=spec, prompt=SCENE_PROMPT.format(subject=subject))
+    else:
+        key = hashlib.sha256(f"{spec.name}|{spec.side_px}|{SEED}|{subject}".encode("utf-8")).hexdigest()[:12]
 
     return CACHE_DIR / f"scene-{'-'.join(words.split()[:6])}-{spec.name}-{key}.png".replace("/", "-")
 
@@ -574,6 +679,8 @@ def build_generated_scene(words: str,
     none can. `may_free_gpu` and `may_ask_hosts` as for `build_generated_cutout`."""
 
     words = " ".join(words.split())
+    if model_endpoint_client.find_endpoints(kind="image"):
+        return _draw_scene_through_server(words=words)
     state = _machine_state_reader()
     # only the best installed model's picture is kept: a picture a lower model drew for the same words came back from the
     # cache whenever it existed, so the opening of a round stayed Iris's after Z-Image became the default
@@ -615,6 +722,24 @@ def build_generated_scene(words: str,
         return _draw_scene_on_hosts(words=words, subject=subject, reason=held_reason, may_ask_hosts=may_ask_hosts)
 
     return _draw_scene(words=words, subject=subject, choice=choice)
+
+
+def _draw_scene_through_server(words: str) -> GeneratedPictureResult:
+    """Give me a whole picture of `words` drawn by the server of `providers.image.url`, or the one kept from it before;
+    a server that fails is PictureNotMadeError naming it."""
+
+    endpoint = model_endpoint_client.find_endpoints(kind="image")[0]
+    spec = _choose_server_model(endpoint=endpoint, need=SCENE_NEED)
+    description = _picture_describer(words, SCENE_NEED.draws) if _picture_describer is not None else None
+    subject = description.strip().rstrip(".") if description else words
+    cached = _build_scene_path(words=words, subject=subject, spec=spec)
+    if cached.is_file():
+        return GeneratedPictureResult(path=str(cached), credit=spec.credit)
+    try:
+        return _draw_scene(words=words, subject=subject, choice=(spec, SERVER_DEVICE))
+    except ModelEndpointError as failed:
+        raise PictureNotMadeError(detail=f"the image server did not draw the scene `{words}`: {failed}",
+                                  fix="leave the picture out: the title stands on its own") from failed
 
 
 def _draw_scene(words: str,

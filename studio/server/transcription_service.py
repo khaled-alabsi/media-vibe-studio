@@ -11,13 +11,21 @@ the installed PyAV does not know.
 from __future__ import annotations
 
 import io
+import sys
 import threading
 
 import av
 import faster_whisper
 import numpy as np
 
-from studio_errors import StudioRequestError
+import repo_paths
+from studio_errors import StudioHostError, StudioRequestError
+
+sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+
+from models.model_endpoint_errors import ModelEndpointError  # noqa: E402  d2v's error for a model server that did not answer
+from services import model_endpoint_client  # noqa: E402  d2v's client for a model server named in `providers.*.url`
+from services import transcription_wire_service  # noqa: E402
 
 MODEL_NAME = "small"                                      # Whisper small: reads English, German and Turkish well and starts in seconds
 LANGUAGE_CODES = ("en", "de", "tr")                       # the languages the studio's projects have; any other value means "find out"
@@ -54,15 +62,37 @@ def decode_recording(audio_bytes: bytes) -> np.ndarray:
     return np.concatenate(piece_list).astype(np.float32) / 32768.0 if piece_list else np.zeros(0, dtype=np.float32)
 
 
-def transcribe_audio(audio_bytes: bytes,
-                     language: str) -> str:
-    """Give me the words spoken in a recording the browser made, in one line of text; `language` is "en", "de" or "tr", and
-    anything else lets Whisper find the language out."""
-
+def _check_recording(audio_bytes: bytes) -> None:
     if not audio_bytes:
         raise StudioRequestError("The recording is empty. Hold the microphone button while you speak, then let go.")
     if len(audio_bytes) > MAX_AUDIO_BYTES:
         raise StudioRequestError("The recording is too long to write down. Speak for a minute or two at a time.")
+
+
+def transcribe_audio(audio_bytes: bytes,
+                     language: str) -> str:
+    """Give me the words spoken in a recording the browser made, in one line of text; `language` is "en", "de" or "tr", and
+    anything else lets the model find the language out. With `providers.transcription.url` set the server of that URL
+    writes it down, else Whisper on this machine."""
+
+    endpoint_list = model_endpoint_client.find_endpoints(kind="transcription")
+    if not endpoint_list:
+        return transcribe_audio_here(audio_bytes=audio_bytes, language=language)
+    _check_recording(audio_bytes=audio_bytes)
+    try:
+        return transcription_wire_service.get_transcription(endpoint=endpoint_list[0],
+                                                            audio_bytes=audio_bytes,
+                                                            language=language if language in LANGUAGE_CODES else "")
+    except ModelEndpointError as failed:
+        raise StudioHostError(f"The voice-to-text server did not write the recording down: {failed}") from failed
+
+
+def transcribe_audio_here(audio_bytes: bytes,
+                          language: str) -> str:
+    """Give me the words of the recording as `transcribe_audio` does, always by Whisper on this machine: what a model
+    server that answers `POST /v1/audio/transcriptions` runs."""
+
+    _check_recording(audio_bytes=audio_bytes)
     sound = decode_recording(audio_bytes=audio_bytes)
     if sound.size == 0:
         raise StudioRequestError("The recording holds no sound. Hold the microphone button while you speak, then let go.")

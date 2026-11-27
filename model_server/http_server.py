@@ -9,32 +9,55 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 
-import numpy as np
-
 from model_server import endpoint_replies
 from model_server.host_device import HostDevice
+from model_server.host_handles import HostHandles
 from model_server.route_reply import RouteReply
-from models.speech_request import SpeechRequest
+from model_server.route_request import RouteRequest
+from model_server.video_job_registry import VideoJobRegistry
 
 MODELS_PATH = "/v1/models"
 SPEECH_PATH = "/v1/audio/speech"
+TRANSCRIPTION_PATH = "/v1/audio/transcriptions"
+IMAGES_PATH = "/v1/images/generations"
+EDITS_PATH = "/v1/images/edits"
+VIDEOS_PATH = "/v1/videos"
+VIDEOS_PREFIX = VIDEOS_PATH + "/"                             # a route whose key ends in `/` takes every path under it
+
+RouteFunction = Callable[[RouteRequest], RouteReply]
+
+
+def _find_route(route_dict: dict[tuple[str, str], RouteFunction],
+                method: str,
+                path: str) -> RouteFunction | None:
+    """Give me the function of the route whose key is this method and path, or whose key ends in `/` and starts the path."""
+
+    exact = route_dict.get((method, path))
+    if exact is not None:
+        return exact
+    for (route_method, route_path), route in route_dict.items():
+        if route_method == method and route_path.endswith("/") and path.startswith(route_path):
+            return route
+
+    return None
 
 
 class ModelRequestHandler(BaseHTTPRequestHandler):
-    """Answers one request: a GET with the function of its path, a POST with that function given the request's body."""
+    """Answers one request with the function of its method and path, given what the request carried."""
 
     def _answer(self,
                 method: str) -> None:
-        path = self.path.split("?", 1)[0]
-        route = self.server.route_dict.get((method, path))
+        path, _, query = self.path.partition("?")
+        route = _find_route(route_dict=self.server.route_dict, method=method, path=path)
         if route is None:
             reply = endpoint_replies.build_error_reply(status=404, error_type="not_found",
                                                        message=f"{method} {path} is not served: see GET {MODELS_PATH}")
         else:
             length = int(self.headers.get("Content-Length") or 0)
-            request_body = self.rfile.read(length) if length else b""
+            request = RouteRequest(path=path, query=query, content_type=self.headers.get("Content-Type") or "",
+                                   body=self.rfile.read(length) if length else b"")
             try:
-                reply = route(request_body) if method == "POST" else route()
+                reply = route(request)
             except Exception as failure:  # noqa: BLE001
                 # the one place every engine's failure ends: the caller gets the error as an HTTP 500 with its message,
                 # never a dropped connection, and the trace goes to the server's own log
@@ -66,27 +89,57 @@ class ModelServer(ThreadingHTTPServer):
 
     def __init__(self,
                  address: tuple[str, int],
-                 route_dict: dict[tuple[str, str], Callable[..., RouteReply]]) -> None:
+                 route_dict: dict[tuple[str, str], RouteFunction],
+                 model_lock: threading.Lock) -> None:
         super().__init__(server_address=address, RequestHandlerClass=ModelRequestHandler)
         self.route_dict = route_dict
+        self.model_lock = model_lock                          # held while a model runs: one model at a time
         self.log: Callable[[str], None] = print               # where a request's line and a failure's trace go
+
+
+def _build_route_dict(handles: HostHandles,
+                      device: HostDevice,
+                      model_lock: threading.Lock,
+                      registry: VideoJobRegistry | None) -> dict[tuple[str, str], RouteFunction]:
+    """Give me the routes of the kinds `handles` serves, and the model list."""
+
+    route_dict: dict[tuple[str, str], RouteFunction] = {
+        ("GET", MODELS_PATH): lambda request: endpoint_replies.build_models_reply(handles=handles, device=device)}
+    if handles.speak is not None:
+        route_dict[("POST", SPEECH_PATH)] = lambda request: endpoint_replies.build_speech_reply(
+            request_body=request.body, speech_engine_name_list=handles.speech_engine_name_list, speak=handles.speak,
+            model_lock=model_lock)
+    if handles.transcribe is not None:
+        route_dict[("POST", TRANSCRIPTION_PATH)] = functools.partial(
+            endpoint_replies.build_transcription_reply, transcribe=handles.transcribe, model_lock=model_lock)
+    if handles.draw_picture is not None:
+        route_dict[("POST", IMAGES_PATH)] = lambda request: endpoint_replies.build_images_reply(
+            request_body=request.body, picture_model_name_list=handles.picture_model_name_list,
+            draw_picture=handles.draw_picture, model_lock=model_lock)
+    if handles.cut_out is not None:
+        route_dict[("POST", EDITS_PATH)] = functools.partial(
+            endpoint_replies.build_edits_reply, cut_out=handles.cut_out, model_lock=model_lock)
+    if registry is not None:
+        route_dict[("POST", VIDEOS_PATH)] = functools.partial(endpoint_replies.build_video_create_reply, registry=registry)
+        route_dict[("GET", VIDEOS_PREFIX)] = functools.partial(endpoint_replies.build_video_reply, registry=registry)
+
+    return route_dict
 
 
 def build_model_server(host: str,
                        port: int,
-                       speech_engine_name_list: list[str],
-                       speak: Callable[[SpeechRequest], tuple[np.ndarray, int]],
+                       handles: HostHandles,
                        device: HostDevice) -> ModelServer:
-    """Give me the server bound to `host` and `port` (0: a free port, read from `server_address`) that lists
-    `speech_engine_name_list` and speaks a request with `speak`, one model at a time."""
+    """Give me the server bound to `host` and `port` (0: a free port, read from `server_address`) that serves the kinds
+    of model `handles` has a function for, one model at a time."""
 
     model_lock = threading.Lock()
-    route_dict = {("GET", MODELS_PATH): functools.partial(endpoint_replies.build_models_reply,
-                                                          speech_engine_name_list=speech_engine_name_list,
-                                                          device=device),
-                  ("POST", SPEECH_PATH): functools.partial(endpoint_replies.build_speech_reply,
-                                                           speech_engine_name_list=speech_engine_name_list,
-                                                           speak=speak,
-                                                           model_lock=model_lock)}
+    registry = VideoJobRegistry(make_clip=handles.make_clip, model_lock=model_lock) if handles.make_clip is not None else None
+    server = ModelServer(address=(host, port),
+                         route_dict=_build_route_dict(handles=handles, device=device, model_lock=model_lock,
+                                                      registry=registry),
+                         model_lock=model_lock)
+    if registry is not None:
+        registry.log = lambda line: server.log(line)          # a failed job's trace goes where the server's own do
 
-    return ModelServer(address=(host, port), route_dict=route_dict)
+    return server

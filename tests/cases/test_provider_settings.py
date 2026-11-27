@@ -10,8 +10,8 @@ from support import harness
 from support import model_server_fakes
 
 import config
-from models.model_endpoint import ModelEndpoint
-from models.model_endpoint import MultipartFile
+from models.model_endpoint import ModelEndpointSpec
+from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from services import model_endpoint_client
 
@@ -19,8 +19,8 @@ KIND_LIST = ["chat", "vision", "speech", "transcription", "image", "cutout", "pr
 
 
 def _build_endpoint(url: str,
-                    api_key_env: str = "") -> ModelEndpoint:
-    return ModelEndpoint(base_url=url, api_key_env=api_key_env, timeout_s=10)
+                    api_key_env: str = "") -> ModelEndpointSpec:
+    return ModelEndpointSpec(base_url=url, api_key_env=api_key_env, timeout_s=10)
 
 
 def test_every_kind_of_model_has_a_provider_that_is_empty_until_the_owner_sets_it():
@@ -67,7 +67,7 @@ def test_the_endpoints_of_a_kind_come_from_its_provider_in_order():
     try:
         speech = model_endpoint_client.find_endpoints(kind="speech")
         presenter = model_endpoint_client.find_endpoints(kind="presenter")
-        harness.check("speech is one endpoint with its key variable", speech == [ModelEndpoint("http://s:1/v1", "K", 600)],
+        harness.check("speech is one endpoint with its key variable", speech == [ModelEndpointSpec("http://s:1/v1", "K", 600)],
                       str(speech))
         harness.check("presenter is its URLs in order, with the provider's timeout",
                       [(endpoint.base_url, endpoint.timeout_s) for endpoint in presenter]
@@ -88,7 +88,7 @@ def test_the_client_sends_json_with_the_key_and_reads_the_answer():
         with model_server_fakes.serving(server):
             endpoint = _build_endpoint(url=server.build_url(), api_key_env="MVS_TEST_KEY")
             listed = model_endpoint_client.get_json(endpoint=endpoint, path="models")
-            posted = model_endpoint_client.post_json(endpoint=endpoint, path="chat/completions", body={"model": "m"})
+            posted = model_endpoint_client.send_json(endpoint=endpoint, path="chat/completions", body={"model": "m"})
     finally:
         del os.environ["MVS_TEST_KEY"]
     get_request, post_request = server.request_list
@@ -104,10 +104,10 @@ def test_the_client_sends_json_with_the_key_and_reads_the_answer():
 def test_the_client_sends_a_multipart_request_with_fields_and_a_file():
     server = model_server_fakes.build_json_server(status=200, answer={"text": "hello"})
     with model_server_fakes.serving(server):
-        answer = model_endpoint_client.post_multipart(
+        answer = model_endpoint_client.send_multipart(
             endpoint=_build_endpoint(url=server.build_url()), path="audio/transcriptions",
             field_dict={"model": "whisper"},
-            file_dict={"file": MultipartFile(file_name="a.wav", content=b"RIFFxx", media_type="audio/wav")})
+            file_dict={"file": MultipartFileSpec(file_name="a.wav", content=b"RIFFxx", media_type="audio/wav")})
     request = server.request_list[0]
     content_type = request.header_dict.get("Content-Type", "")
     harness.check("the request is multipart with a boundary", content_type.startswith("multipart/form-data; boundary="),
@@ -141,7 +141,7 @@ def test_a_refusal_names_the_url_and_the_status_and_an_absent_server_names_the_u
     with model_server_fakes.serving(server):
         url = server.build_url()
         try:
-            model_endpoint_client.post_json(endpoint=_build_endpoint(url=url), path="audio/speech", body={})
+            model_endpoint_client.send_json(endpoint=_build_endpoint(url=url), path="audio/speech", body={})
             harness.check("an HTTP 503 raises", False, "it was accepted")
         except ModelEndpointError as refused:
             harness.check("the error holds the URL, the status 503 and the server's own message",

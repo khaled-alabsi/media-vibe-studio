@@ -66,6 +66,27 @@ LM Studio must listen on your network, not only on its own machine: start its se
 `lms server start --bind 0.0.0.0`. Load the model with the context window you want before a run, since the
 program cannot load it from inside the container.
 
+## The other models: voices, voice-to-text, pictures, cut-outs and presenter clips
+
+The container holds no voice, picture or presenter model either. `mvs serve-models` runs on your machine and serves the
+ones installed there, through the same kind of requests a hosted provider takes (`/v1/audio/speech`,
+`/v1/audio/transcriptions`, `/v1/images/generations`, `/v1/images/edits`, `/v1/videos`; `GET /v1/models` lists what it
+serves). The container's settings then name it, one URL per kind:
+
+```bash
+mvs serve-models --host 0.0.0.0 --port 8791
+docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__CUTOUT__URL=http://host.docker.internal:8791/v1 \
+           -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
+```
+
+A Linux container needs `--host 0.0.0.0`: the default, `127.0.0.1`, listens on this machine only, and a container on
+Linux reaches the host through the network, not through its own loopback. The server has no login, so start it that way
+only on a network you trust. A kind with no URL keeps the program's own way (the model on the same machine). The
+presenter takes several URLs and tries them in order.
+
 ## Graphics card
 
 An NVIDIA card is used only when the container is started with GPU access (`--device nvidia.com/gpu=all` in Podman).

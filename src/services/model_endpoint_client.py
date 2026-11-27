@@ -15,19 +15,19 @@ import urllib.request
 import uuid
 
 import config
-from models.model_endpoint import ModelEndpoint
-from models.model_endpoint import MultipartFile
+from models.model_endpoint import ModelEndpointSpec
+from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 
 ERROR_DETAIL_CHARS = 500                                      # how much of a server's refusal is kept in the message
 
 
-def _build_url(endpoint: ModelEndpoint,
+def _build_url(endpoint: ModelEndpointSpec,
                path: str) -> str:
     return endpoint.base_url.rstrip("/") + "/" + path.lstrip("/")
 
 
-def _read_api_key(endpoint: ModelEndpoint,
+def _read_api_key(endpoint: ModelEndpointSpec,
                   url: str) -> str:
     """Give me the key the endpoint's environment variable holds; "" when the endpoint needs none."""
 
@@ -54,7 +54,7 @@ def _read_refusal(refused: urllib.error.HTTPError) -> str:
     return str(error.get("message", error) if isinstance(error, dict) else error)[:ERROR_DETAIL_CHARS]
 
 
-def _send(endpoint: ModelEndpoint,
+def _send(endpoint: ModelEndpointSpec,
           path: str,
           body: bytes | None,
           content_type: str) -> bytes:
@@ -80,7 +80,7 @@ def _send(endpoint: ModelEndpoint,
         raise ModelEndpointError(url=url, status=None, detail=str(reason)) from unreachable
 
 
-def _parse_json_answer(endpoint: ModelEndpoint,
+def _parse_json_answer(endpoint: ModelEndpointSpec,
                        path: str,
                        answer: bytes) -> dict:
     try:
@@ -97,7 +97,7 @@ def _parse_json_answer(endpoint: ModelEndpoint,
 
 def _build_multipart_body(boundary: str,
                           field_dict: dict[str, str],
-                          file_dict: dict[str, MultipartFile]) -> bytes:
+                          file_dict: dict[str, MultipartFileSpec]) -> bytes:
     """Give me the `multipart/form-data` body that sends the fields and the files under their names."""
 
     part_list = []
@@ -112,7 +112,7 @@ def _build_multipart_body(boundary: str,
     return b"".join(part_list)
 
 
-def find_endpoints(kind: str) -> list[ModelEndpoint]:
+def find_endpoints(kind: str) -> list[ModelEndpointSpec]:
     """Give me the servers set for `kind` of model (`chat`, `vision`, `speech`, `transcription`, `image`, `cutout`,
     `presenter`), in the order they are tried; none when no URL is set, which keeps the program's own way."""
 
@@ -122,7 +122,8 @@ def find_endpoints(kind: str) -> list[ModelEndpoint]:
     provider = getattr(providers, kind)
     url_list = provider.urls if kind == "presenter" else [provider.url]
 
-    return [ModelEndpoint(base_url=url, api_key_env=provider.api_key_env, timeout_s=provider.timeout_s)
+    return [ModelEndpointSpec(base_url=url, api_key_env=provider.api_key_env, timeout_s=provider.timeout_s,
+                              model=provider.model)
             for url in url_list if url]
 
 
@@ -133,7 +134,7 @@ def build_data_url(content: bytes,
     return f"data:{media_type};base64,{base64.b64encode(content).decode('ascii')}"
 
 
-def read_base64_field(endpoint: ModelEndpoint,
+def read_base64_field(endpoint: ModelEndpointSpec,
                       path: str,
                       answer: dict,
                       field: str) -> bytes:
@@ -150,7 +151,28 @@ def read_base64_field(endpoint: ModelEndpoint,
         raise ModelEndpointError(url=url, status=200, detail=f"{field!r} is not base64") from not_base64
 
 
-def get_json(endpoint: ModelEndpoint,
+def read_first_data_item(endpoint: ModelEndpointSpec,
+                         path: str,
+                         answer: dict) -> dict:
+    """Give me the first item of the answer's `data` list, where the providers put a made picture; the error names the
+    URL when the answer has no item."""
+
+    item_list = answer.get("data")
+    if not isinstance(item_list, list) or not item_list or not isinstance(item_list[0], dict):
+        raise ModelEndpointError(url=_build_url(endpoint=endpoint, path=path), status=200,
+                                 detail=f"the answer has no item in 'data': {str(answer)[:120]}")
+
+    return item_list[0]
+
+
+def get_bytes(endpoint: ModelEndpointSpec,
+              path: str) -> bytes:
+    """Give me the file a GET of `path` answers (the clip of `/videos/{id}/content`)."""
+
+    return _send(endpoint=endpoint, path=path, body=None, content_type="")
+
+
+def get_json(endpoint: ModelEndpointSpec,
              path: str) -> dict:
     """Give me the JSON object a GET of `path` answers (`/models`)."""
 
@@ -158,7 +180,7 @@ def get_json(endpoint: ModelEndpoint,
                               answer=_send(endpoint=endpoint, path=path, body=None, content_type=""))
 
 
-def post_json(endpoint: ModelEndpoint,
+def send_json(endpoint: ModelEndpointSpec,
               path: str,
               body: dict) -> dict:
     """Give me the JSON object the server answers a JSON request to `path` with."""
@@ -168,7 +190,7 @@ def post_json(endpoint: ModelEndpoint,
     return _parse_json_answer(endpoint=endpoint, path=path, answer=answer)
 
 
-def post_json_for_bytes(endpoint: ModelEndpoint,
+def send_json_for_bytes(endpoint: ModelEndpointSpec,
                         path: str,
                         body: dict) -> bytes:
     """Give me the file the server answers a JSON request to `path` with (the WAV of `/audio/speech`)."""
@@ -176,10 +198,10 @@ def post_json_for_bytes(endpoint: ModelEndpoint,
     return _send(endpoint=endpoint, path=path, body=json.dumps(body).encode("utf-8"), content_type="application/json")
 
 
-def post_multipart(endpoint: ModelEndpoint,
+def send_multipart(endpoint: ModelEndpointSpec,
                    path: str,
                    field_dict: dict[str, str],
-                   file_dict: dict[str, MultipartFile]) -> dict:
+                   file_dict: dict[str, MultipartFileSpec]) -> dict:
     """Give me the JSON object the server answers a `multipart/form-data` request to `path` with, carrying the fields and
     the files (the recording of `/audio/transcriptions`, the picture of `/images/edits`)."""
 
