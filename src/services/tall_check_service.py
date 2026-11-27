@@ -44,6 +44,12 @@ TALL_FILL_SHARE = 0.60                                        # the largest bloc
 STRIP_COLOUR_SHARE = 0.10
 EDGE_GAP_PX = 24                                              # empty rows between a picture and an edge allowed
 SAMPLE_EVERY_S = 2.0                                          # a video is judged on one frame every this many seconds
+# A scene draws its picture up in its first seconds (a title card before its bullets, a figure's first line), so a frame
+# sampled there holds little and reads as a band. A sample that does not fill the screen is looked at again each
+# SETTLE_STEP_S seconds for SETTLE_WINDOW_S seconds, and the fullest frame of those stands for it: a scene that really
+# is a band stays one, as no frame of its seconds fills the screen.
+SETTLE_STEP_S = 1.0
+SETTLE_WINDOW_S = 2.0
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
@@ -168,9 +174,42 @@ def _measure_still(still: Path) -> TallFrameResult:
     return measure_frame(Image.open(screen))
 
 
+def _measure_video_frame(path: Path,
+                         seconds: float,
+                         work_dir: Path) -> TallFrameResult | None:
+    """Give me the tall measure of the video's frame at `seconds`, or None when the video has no frame there."""
+
+    still = work_dir / f"{seconds:.1f}.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{seconds:.2f}", "-i", str(path), "-frames:v", "1",
+                    str(still)], check=True)
+
+    return _measure_still(still) if still.is_file() else None
+
+
+def _settle_sample(path: Path,
+                   seconds: float,
+                   frame: TallFrameResult,
+                   duration: float,
+                   work_dir: Path) -> tuple[float, TallFrameResult]:
+    """Give me the sample at `seconds` as (time, frame): the frame itself when it fills the screen, else the fullest
+    frame of the next SETTLE_WINDOW_S seconds, since a scene's first moments have little drawn yet."""
+
+    best = (seconds, frame)
+    later = seconds + SETTLE_STEP_S
+    while not best[1].is_filled and later <= seconds + SETTLE_WINDOW_S and later < duration:
+        later_frame = _measure_video_frame(path=path, seconds=later, work_dir=work_dir)
+        if later_frame is None:
+            break
+        if later_frame.is_filled or later_frame.largest_share > best[1].largest_share:
+            best = (later, later_frame)
+        later += SETTLE_STEP_S
+
+    return best
+
+
 def check_file(path: Path) -> TallCheckResult:
-    """Give me the tall check of a picture, or of a video on one frame every SAMPLE_EVERY_S seconds; a tall scene's
-    own clip or still is judged on the tall screen it will stand on."""
+    """Give me the tall check of a picture, or of a video on one frame every SAMPLE_EVERY_S seconds, each judged on its
+    settled picture (`_settle_sample`); a tall scene's own clip or still is judged on the tall screen it will stand on."""
 
     result = TallCheckResult(path=path)
     with tempfile.TemporaryDirectory() as work_dir:
@@ -182,13 +221,12 @@ def check_file(path: Path) -> TallCheckResult:
         duration = _read_duration(path)
         seconds = min(0.5, duration / 2)
         while seconds < duration:
-            still = Path(work_dir) / f"{seconds:.1f}.png"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{seconds:.2f}", "-i", str(path), "-frames:v", "1",
-                            str(still)], check=True)
-            if not still.is_file():
+            frame = _measure_video_frame(path=path, seconds=seconds, work_dir=Path(work_dir))
+            if frame is None:
                 # the container's length can run past its last frame: a sample there has no picture, and ends here
                 break
-            result.frame_list.append((seconds, _measure_still(still)))
+            result.frame_list.append(_settle_sample(path=path, seconds=seconds, frame=frame, duration=duration,
+                                                    work_dir=Path(work_dir)))
             seconds += SAMPLE_EVERY_S
 
     return result

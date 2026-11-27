@@ -2,6 +2,7 @@
 not, and a wide screen is never tall. Frames are drawn here; nothing is rendered."""
 
 import argparse
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -117,3 +118,39 @@ def test_a_caption_and_a_route_strip_apart_from_the_scene_do_not_make_it_tall():
     result = tall_check_service.measure_frame(screen)
     harness.check("the strip and the caption stand as blocks of their own; the scene alone is judged",
                   len(result.block_list) == 3 and not result.is_filled, f"{result.block_list}")
+
+
+def _write_video(work_dir: Path,
+                 name: str,
+                 part_list: list[tuple[tuple[int, int], int]]) -> Path:
+    """A 1080 x 1920 video of the screens `_draw_screen` makes, each as (picture rows, whole seconds on screen)."""
+
+    still_list = []
+    for number, (rows, seconds) in enumerate(part_list):
+        still = work_dir / f"{name}-{number}.png"
+        _draw_screen(size=(1080, 1920), picture_rows=rows).save(still)
+        still_list.append((still, seconds))
+    command = ["ffmpeg", "-v", "error", "-y"]
+    for still, seconds in still_list:
+        command += ["-loop", "1", "-framerate", "5", "-t", str(seconds), "-i", str(still)]
+    video = work_dir / f"{name}.mp4"
+    command += ["-filter_complex", f"concat=n={len(still_list)}:v=1:a=0,format=yuv420p", "-c:v", "libx264", str(video)]
+    subprocess.run(command, check=True)
+
+    return video
+
+
+def test_a_scene_s_first_moments_with_little_drawn_do_not_make_a_tall_video_not_tall_defect():
+    # Defect: the check judged the frames at 0.5 s, 2.5 s, ... of the video, and a scene that draws its picture up in its
+    # first second or two (a title before the rest) was one sampled frame with little on it: NOT TALL for a video whose
+    # picture filled the screen in every scene. Fix: a sample that does not fill the screen is judged by the fullest
+    # frame of the next two seconds; a scene that stays a band is still one.
+    with tempfile.TemporaryDirectory() as work_dir:
+        folder = Path(work_dir)
+        starts = _write_video(folder, "starts", [((250, 1700), 4), ((250, 400), 1), ((250, 1700), 5)])
+        band = _write_video(folder, "band", [((250, 1700), 4), ((460, 1500), 6)])
+        starting = tall_check_service.check_file(starts)
+        staying = tall_check_service.check_file(band)
+    harness.check("a scene that has little drawn at its first second and fills the screen by the third is tall",
+                  starting.is_tall, starting.render_report())
+    harness.check("a scene that stays a band for six seconds is not tall", not staying.is_tall, staying.render_report())
