@@ -30,6 +30,11 @@ middle, each scene's words and content on the right.
 | ![Clicking through the scenes of a project in the Studio, then playing one](docs/demos/studio-browse.webp) | ![Typing a new chapter title in the Studio while the live view follows](docs/demos/studio-edit.webp) |
 | **Walk through a project**: pick a scene, see it, play it. | **Change a scene**: the live view follows as you type. |
 
+![Making a new project, picking the chalkboard from the tool list and playing it](docs/demos/studio-new.webp)
+
+**Start a new video**: name it, pick a tool by subject or by search, and the scene plays with example content you
+then make your own.
+
 ## Use cases from the command line
 
 | You want | Run |
