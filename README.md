@@ -20,6 +20,26 @@ Each picture below is a few seconds of a scene the program drew; the videos carr
 | ![Two cartoon hosts presenting a rocket](docs/demos/hosts.webp) | |
 | **Two hosts**: two 3D characters present the subject between them. | |
 
+## Build it in the Studio
+
+The Studio is a web page where you build a video scene by scene: the scenes on the left, the live view in the
+middle, each scene's words and content on the right.
+
+| | |
+|---|---|
+| ![Clicking through the scenes of a project in the Studio, then playing one](docs/demos/studio-browse.webp) | ![Typing a new chapter title in the Studio while the live view follows](docs/demos/studio-edit.webp) |
+| **Walk through a project**: pick a scene, see it, play it. | **Change a scene**: the live view follows as you type. |
+
+## Use cases from the command line
+
+| You want | Run |
+|---|---|
+| A 90-second phone video on a topic | `mvs --topic "How a coffee order flows" --about-duration 90 --output output/coffee.mp4` |
+| A wide YouTube lesson from your notes | `mvs run --document notes.md --format landscape --output output/notes.mp4` |
+| The same lesson in German | `mvs run --document notes.md --language de --output output/notes-de.mp4` |
+| Your own scenes, words and pictures | `mvs new-request input/coffee`, fill it in, then `mvs run --request input/coffee --output output/coffee.mp4` |
+| One scene redone after a change | `mvs run --output output/coffee.mp4 --item <scene-name>`, then `--phase 6` |
+
 ## Features
 
 - **Topic or document in, MP4 out.** Give a topic ("How Apache Kafka works") or a Markdown or text file, and get a
