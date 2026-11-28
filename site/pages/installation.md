@@ -1,6 +1,6 @@
 # Installation
 
-This page gets d2v running on macOS (Apple Silicon) or Windows and checks that it works.
+This page gets Media Vibe Studio running on macOS (Apple Silicon) or Windows and checks that it works.
 
 Every command runs from the repository root.
 The install adds the command `mvs` to the virtual environment. Activate the environment
@@ -22,7 +22,14 @@ Create one virtual environment at the repository root, with the pinned packages.
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e .
-.venv/bin/pip install -r requirements-host.txt     # only on the computer that serves models (`mvs serve-models`)
+```
+
+On the computer that serves the models (`mvs serve-models`), install their packages as well.
+Chatterbox and mflux pin older packages than the other models need, so they come without their own dependencies.
+
+```bash
+.venv/bin/pip install -e ".[host]"
+.venv/bin/pip install --no-deps chatterbox-tts==0.1.7 mflux==0.24.0
 ```
 
 If `pycairo` fails to build because pkg-config cannot find `bzip2`, write this file as
@@ -48,7 +55,7 @@ npx playwright install chromium
 
 ## Install on Windows
 
-Two settings of Windows must allow d2v first, or every command stops while Python loads its packages.
+Two settings of Windows must allow Media Vibe Studio first, or every command stops while Python loads its packages.
 
 - **Smart App Control off.** Find it in Windows Security, under App & browser control.
   While it is on, Windows blocks unsigned files inside the pip packages `av` and `scipy`
@@ -84,15 +91,22 @@ Windows, and torch runs on the CPU there.
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pip install -e .
-.venv\Scripts\python.exe -m pip install -r requirements-host.txt
+```
+
+On the computer that serves the models, install their packages as well. mflux runs only on macOS, so Windows
+installs Chatterbox alone without its dependencies.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[host]"
+.venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
 ```
 
 Then install the web renderer from the repository root, with the same two commands as on macOS
 (`npm ci` and `npx playwright install chromium`).
 
 Some features only work on macOS: the [agent skill](~/agent-skill/)'s harness host,
-custom scene code, the MLX image models, the talking presenter,
-and keeping the machine awake during a run.
+custom scene code, the MLX image models, and keeping the machine awake during a run.
+The talking presenter needs an NVIDIA card on Windows.
 
 ## Download the models and fonts
 
@@ -107,7 +121,7 @@ To make videos through the [agent skill](~/agent-skill/), run `setup-skill-mode`
 `fetch-assets`, which shows the download size of each setup first (see
 [Setting up skill mode](~/skill-mode-setup/)).
 
-The downloads go to `assets/downloaded/`. Set the environment variable `D2V_MODELS_DIR`
+The downloads go to `assets/downloaded/`. Set the environment variable `MVS_MODELS_DIR`
 to keep the speech models in another folder.
 
 The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
@@ -119,7 +133,7 @@ mvs fetch-assets --image-models none
 
 ## Check that it works
 
-d2v needs a model host, and the default settings expect LM Studio on the same machine serving
+Media Vibe Studio needs a model host, and the default settings expect LM Studio on the same machine serving
 `qwen3.6-35b-a3b-mtp`. [Settings](~/settings/) lists the other hosts.
 
 `models` shows which model each role uses, and `probe` checks that every configured host answers.
