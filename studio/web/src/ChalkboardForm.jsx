@@ -2,16 +2,17 @@
 // parts), the cells (a word, a formula, a ready-made or a drawn diagram, each with its frame, chalk, stage and part),
 // the arrows between them, and the sentences. Renaming or removing a cell, a sentence, an arrow or a part also changes the
 // arrows and the animations' actions that name it, so no action is left pointing at nothing.
-import {useEffect, useRef, useState} from "react";
+import {createContext, useContext, useEffect, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
 import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, buildEmptyCell, duplicateCell, findArrowId, findCellKind,
   listArrowEnds, moveItem, readBoardLimits, removeArrow, removeItem, removePart, renameItemId, renamePart, replaceArrow,
-  sayCellName, switchCellKind,
+  sayBoardItem, sayCellName, sayCellPlace, switchCellKind,
 } from "./chalkboard_model.js";
 import {makeFreeId} from "./project_model.js";
+import {isMovableKind, readItemMove, sayMove, setItemMove} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
 import {FieldHint, SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -21,6 +22,14 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {findFormBox, focusBox} from "./stage_text.js";
 
 const ADDED_FOCUS_TRIES = 12;   // frames the cursor waits for a card just added to be drawn
+
+// The thing picked on the board, as its card's `data-board-item` ("cell:hallo"), or "": that card is tinted.
+export const PickedItemContext = createContext("");
+
+// Give me the attributes of a thing's card: its name for the board, and the mark of the picked one (`pickedKey` from PickedItemContext).
+function markCard(pickedKey, itemKey) {
+  return {"data-board-item": itemKey, "data-selected": pickedKey === itemKey ? "true" : undefined};
+}
 
 // Give me a function that puts the cursor in the card of a thing just added (`cell:word2`), once the card is drawn, so
 // the person types into it at once instead of scrolling to find it.
@@ -190,6 +199,7 @@ function LimitLine({count, limit, what}) {
 function PartsGroup({scene, onScene, limits}) {
   const data = scene.data;
   const partList = data.parts || [];
+  const pickedKey = useContext(PickedItemContext);
   const setData = (patch) => onScene({...scene, data: applyPatch(data, patch)});
   const changeHeading = (part, text) => {
     const headings = {...(data.part_titles || {})};
@@ -204,13 +214,14 @@ function PartsGroup({scene, onScene, limits}) {
     <Group title="Parts of the board" count={partList.length}>
       <Text size="xs" c="dimmed">A board wider than the screen has parts, left to right, each one screen wide. The camera moves from one to the next.</Text>
       {partList.map((part, index) => (
-        <div className="list-item" key={index} data-board-item={`part:${part}`}>
-          <IdBox label="Name" ariaLabel={`Part ${index + 1} name`} value={part} maxLength={limits.partChars}
-                 takenList={partList.filter((other) => other !== part)} onRename={(name) => onScene(renamePart(scene, part, name))} />
+        <div className="list-item" key={index} {...markCard(pickedKey, `part:${part}`)}>
+          <div className="card-head"><strong>{sayBoardItem(data, {kind: "part", id: part})}</strong></div>
           {index > 0 && (
             <TextBox label="Heading written at the top of this part" ariaLabel={`Part ${index + 1} heading`} maxLength={limits.headingChars}
                      value={(data.part_titles || {})[part] ?? ""} onChange={(text) => changeHeading(part, text)} />
           )}
+          <IdBox label="Name" ariaLabel={`Part ${index + 1} name`} value={part} maxLength={limits.partChars}
+                 takenList={partList.filter((other) => other !== part)} onRename={(name) => onScene(renamePart(scene, part, name))} />
           <ItemButtons name={`part ${index + 1}`} index={index} count={partList.length}
                        onMove={(direction) => setData({parts: moveItem(partList, index, direction)})}
                        onRemove={() => onScene(removePart(scene, part))} />
@@ -234,7 +245,8 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
   const cellList = data.cells;
   const partList = data.parts || [];
   const kind = findCellKind(cell);
-  const name = `cell ${index + 1}`;
+  const place = sayCellPlace(cellList, index);     // "Word 2": the name of its boxes
+  const pickedKey = useContext(PickedItemContext);
   const cellSchema = entry.dataSchema.properties.cells.items.properties;
   const setCell = (patch) => {         // a box left empty removes its setting, except the cell's own content
     const next = {...cell};
@@ -249,37 +261,37 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
   };
   const isWritten = kind === "text" || kind === "math";
   return (
-    <div className="cell-card" data-board-item={`cell:${cell.id}`}>
+    <div className="cell-card" {...markCard(pickedKey, `cell:${cell.id}`)}>
       <div className="card-head">
-        <strong>{sayCellName(cell)}</strong>
+        <strong tabIndex={-1} data-pick-focus={isWritten ? undefined : ""}>{sayCellName(cell)}</strong>   {/* a tapped diagram's card takes the cursor on its title */}
       </div>
-      {kind === "text" && <TextBox label="Word" ariaLabel={`Cell ${index + 1} word`} value={cell.text} maxLength={limits.wordChars}
+      {kind === "text" && <TextBox label="Word" ariaLabel={place} value={cell.text} maxLength={limits.wordChars}
                                   onChange={(text) => setCell({text: text === "" ? "" : text})} />}
-      {kind === "math" && <FormulaBox ariaLabel={`Cell ${index + 1} formula`} value={cell.math} onChange={(math) => setCell({math: math === "" ? "" : math})} />}
-      {kind === "chart" && <ChartEditor label={`Cell ${index + 1} diagram`} cellId={cell.id} chart={cell.chart} chartSchema={cellSchema.chart}
+      {kind === "math" && <FormulaBox ariaLabel={place} value={cell.math} onChange={(math) => setCell({math: math === "" ? "" : math})} />}
+      {kind === "chart" && <ChartEditor label={place} cellId={cell.id} chart={cell.chart} chartSchema={cellSchema.chart}
                                        onChange={(chart) => setCell({chart})} />}
-      {kind === "plot" && <PlotEditor label={`Cell ${index + 1} drawing`} cellId={cell.id} plot={cell.plot} plotSchema={cellSchema.plot}
+      {kind === "plot" && <PlotEditor label={place} cellId={cell.id} plot={cell.plot} plotSchema={cellSchema.plot}
                                      onChange={(plot) => setCell({plot})} />}
       {isWritten && (
         <>
-          <TextBox label="Meaning, written small under it" ariaLabel={`Cell ${index + 1} note`} value={cell.note} maxLength={limits.noteChars}
+          <TextBox label="Meaning, written small under it" ariaLabel={`${place} meaning`} value={cell.note} maxLength={limits.noteChars}
                    onChange={(note) => setCell({note})} />
           <div className="field-row">
-            <NativeSelect label="Frame" aria-label={`Cell ${index + 1} frame`} name={`cell-${index + 1}-frame`} value={cell.frame || "none"} data={toOptions(FRAME_LIST)}
+            <NativeSelect label="Frame" aria-label={`${place} frame`} name={nameInput(`${place} frame`)} value={cell.frame || "none"} data={toOptions(FRAME_LIST)}
                           onChange={(event) => setCell({frame: event.currentTarget.value === "none" ? undefined : event.currentTarget.value})} />
-            <ColourControl label="Chalk" ariaLabel={`Cell ${index + 1} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS}
+            <ColourControl label="Chalk" ariaLabel={`${place} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS}
                            onChange={(value) => setCell({colour: value})} />
-            <ColourControl label="Chalk of the ring round it" ariaLabel={`Cell ${index + 1} ring chalk`} value={cell.mark || ""} optionList={MARK_OPTIONS}
+            <ColourControl label="Chalk of the ring round it" ariaLabel={`${place} ring chalk`} value={cell.mark || ""} optionList={MARK_OPTIONS}
                            onChange={(value) => setCell({mark: value})} />
           </div>
         </>
       )}
       <div className="field-row">
-        <NativeSelect label="Stage" aria-label={`Cell ${index + 1} stage`} name={`cell-${index + 1}-stage`} value={String(cell.stage ?? 1)}
+        <NativeSelect label="Stage" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
                       data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: String(number + 1)}))}
                       onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         {partList.length > 0 && (
-          <NativeSelect label="Part of the board" aria-label={`Cell ${index + 1} part`} name={`cell-${index + 1}-part`} value={cell.part || ""}
+          <NativeSelect label="Part of the board" aria-label={`${place} part`} name={nameInput(`${place} part`)} value={cell.part || ""}
                         data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
                         onChange={(event) => setCell({part: event.currentTarget.value})} />
         )}
@@ -287,15 +299,15 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
       <FieldHint description={cellSchema.stage.description} />
       <Disclosure className="cell-more" title="More" isOpen={false}>
         <div className="field-row">
-          <IdBox label="Name the animations use for it" ariaLabel={`Cell ${index + 1} id`} value={cell.id}
-                 takenList={cellList.filter((_, place) => place !== index).map((other) => other.id)}
+          <IdBox label="Name the animations use for it" ariaLabel={`${place} name for the animations`} value={cell.id}
+                 takenList={cellList.filter((_, other) => other !== index).map((other) => other.id)}
                  onRename={(id) => onScene(renameItemId(scene, "cell", cell.id, id))} />
-          <NativeSelect label="Holds" aria-label={`Cell ${index + 1} holds`} name={`cell-${index + 1}-holds`} value={kind}
+          <NativeSelect label="Holds" aria-label={`${place} holds`} name={nameInput(`${place} holds`)} value={kind}
                         data={CELL_KIND_LIST.map((item) => ({value: item.key, label: item.label}))}
-                        onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, place) => (place === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
+                        onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, other) => (other === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
         </div>
       </Disclosure>
-      <ItemButtons name={name} index={index} count={cellList.length}
+      <ItemButtons name={place.toLowerCase()} index={index} count={cellList.length}
                    onMove={(direction) => onScene({...scene, data: {...data, cells: moveItem(cellList, index, direction)}})}
                    onCopy={() => onScene({...scene, data: {...data, cells: duplicateCell(cellList, index)}})}
                    onRemove={() => onScene(removeItem(scene, "cell", cell.id))} />
@@ -347,10 +359,14 @@ function ArrowsGroup({scene, onScene, limits}) {
   const arrowList = data.arrows || [];
   const ends = listArrowEnds(data);
   const focusAdded = useFocusAdded();
+  const pickedKey = useContext(PickedItemContext);
   return (
     <Group title="Arrows" count={arrowList.length}>
       {arrowList.map((arrow, index) => (
-        <div className="list-item" key={index} data-board-item={`arrow:${findArrowId(arrow)}`}>
+        <div className="list-item" key={index} {...markCard(pickedKey, `arrow:${findArrowId(arrow)}`)}>
+          <div className="card-head">
+            <strong tabIndex={-1} data-pick-focus="">{sayBoardItem(data, {kind: "arrow", id: findArrowId(arrow)})}</strong>
+          </div>
           <div className="field-row">
             <EndSelect label="From" ariaLabel={`Arrow ${index + 1} from`} value={arrow.from} ends={ends}
                        onChange={(from) => onScene(replaceArrow(scene, index, {...arrow, from}))} />
@@ -362,7 +378,9 @@ function ArrowsGroup({scene, onScene, limits}) {
                              onScene(replaceArrow(scene, index, value ? {...rest, colour: value} : rest));
                            }} />
           </div>
-          <Text size="xs" c="dimmed">An action names it as {findArrowId(arrow)}</Text>
+          <Disclosure className="cell-more" title="More" isOpen={false}>
+            <Text size="xs" c="dimmed">An action names it as {findArrowId(arrow)}</Text>
+          </Disclosure>
           <ItemButtons name={`arrow ${index + 1}`} index={index} count={arrowList.length}
                        onMove={(direction) => onScene({...scene, data: {...data, arrows: moveItem(arrowList, index, direction)}})}
                        onRemove={() => onScene(removeArrow(scene, index))} />
@@ -387,6 +405,7 @@ function SentencesGroup({scene, onScene, limits}) {
   const sentenceList = data.sentences || [];
   const partList = data.parts || [];
   const focusAdded = useFocusAdded();
+  const pickedKey = useContext(PickedItemContext);
   const setSentence = (index, patch) => {      // a box left empty removes its setting, except the sentence's own words
     const next = {...sentenceList[index]};
     for (const [key, value] of Object.entries(patch)) {
@@ -401,10 +420,8 @@ function SentencesGroup({scene, onScene, limits}) {
   return (
     <Group title="Sentences" count={sentenceList.length}>
       {sentenceList.map((sentence, index) => (
-        <div className="list-item" key={index} data-board-item={`sentence:${sentence.id}`}>
-          <IdBox label="Id" ariaLabel={`Sentence ${index + 1} id`} value={sentence.id}
-                 takenList={sentenceList.filter((_, place) => place !== index).map((other) => other.id)}
-                 onRename={(id) => onScene(renameItemId(scene, "sentence", sentence.id, id))} />
+        <div className="list-item" key={index} {...markCard(pickedKey, `sentence:${sentence.id}`)}>
+          <div className="card-head"><strong className="card-note">{sayBoardItem(data, {kind: "sentence", id: sentence.id})}</strong></div>
           <TextBox label="Sentence" ariaLabel={`Sentence ${index + 1} text`} value={sentence.text} maxLength={limits.sentenceChars}
                    onChange={(text) => setSentence(index, {text: text === "" ? "" : text})} />
           <div className="field-row">
@@ -422,6 +439,11 @@ function SentencesGroup({scene, onScene, limits}) {
                           data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
                           onChange={(event) => setSentence(index, {part: event.currentTarget.value})} />
           )}
+          <Disclosure className="cell-more" title="More" isOpen={false}>
+            <IdBox label="Name the animations use for it" ariaLabel={`Sentence ${index + 1} name for the animations`} value={sentence.id}
+                   takenList={sentenceList.filter((_, place) => place !== index).map((other) => other.id)}
+                   onRename={(id) => onScene(renameItemId(scene, "sentence", sentence.id, id))} />
+          </Disclosure>
           <ItemButtons name={`sentence ${index + 1}`} index={index} count={sentenceList.length}
                        onMove={(direction) => onScene({...scene, data: {...data, sentences: moveItem(sentenceList, index, direction)}})}
                        onRemove={() => onScene(removeItem(scene, "sentence", sentence.id))} />
@@ -440,11 +462,47 @@ function SentencesGroup({scene, onScene, limits}) {
   );
 }
 
+// The card at the top of the form for the thing picked on the board: its name, a button to its own card further down,
+// and, for a thing dragged from its place, how far and a button that puts it back.
+function PickedCard({scene, onScene}) {
+  const pickedKey = useContext(PickedItemContext);
+  const markUndo = useUndoMark();
+  if (!pickedKey) {
+    return null;
+  }
+  const split = pickedKey.indexOf(":");
+  const item = {kind: pickedKey.slice(0, split), id: pickedKey.slice(split + 1)};
+  const name = sayBoardItem(scene.data, item);
+  const moveWords = isMovableKind(item.kind) ? sayMove(readItemMove(scene.data, item)) : "";
+  const goToCard = () => {
+    const box = findFormBox(document, {item: pickedKey});
+    if (box) {
+      focusBox(box);
+    }
+  };
+  return (
+    <div className="picked-card" role="region" aria-label="Picked on the board">
+      <Text size="sm" fw={600}>Picked: {name}</Text>
+      {moveWords && <Text size="xs" c="dimmed">Moved {moveWords}</Text>}
+      <div className="picked-card-buttons">
+        <Button size="compact-sm" variant="default" onClick={goToCard}>Go to its card</Button>
+        {moveWords && (
+          <Button size="compact-sm" variant="default"
+                  onClick={() => { markUndo("Put back on the board"); onScene({...scene, data: setItemMove(scene.data, item, undefined)}); }}>
+            Put it back
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ChalkboardForm({scene, entry, onChange}) {
   const setData = (patch) => onChange({...scene, data: applyPatch(scene.data, patch)});
   const limits = readBoardLimits(entry.dataSchema);
   return (
     <div className="chalkboard-form">
+      <PickedCard scene={scene} onScene={onChange} />
       <BoardGroup data={scene.data} onData={setData} />
       <LookGroup data={scene.data} onData={setData} schema={entry.dataSchema} />
       <PartsGroup scene={scene} onScene={onChange} limits={limits} />

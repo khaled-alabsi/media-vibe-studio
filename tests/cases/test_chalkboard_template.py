@@ -1630,3 +1630,27 @@ def test_a_mark_on_a_word_with_a_box_goes_over_the_box_and_is_not_a_second_frame
     plain, ring = boxes["cell:plain"], boxes["mark:plain"]
     harness.check("a word with no frame is still ringed, the ring wider and higher than the word",
                   ring[0] < plain[0] and ring[2] > plain[2] and ring[1] < plain[1] and ring[3] > plain[3], f"word {plain}, ring {ring}")
+
+
+def test_a_word_or_sentence_the_teacher_moved_stands_where_it_was_dragged_and_the_rest_stay():
+    # The studio lets a person drag a word or a sentence on the board; the scene keeps the drag as `move`, a fraction
+    # of the frame's width and height. The moved word's frame and meaning go with it, and nothing else moves.
+    width, height = FORMATS["tall"]
+    still = {"title_written": False,
+             "cells": [{"id": "w", "text": "wir", "note": "we", "frame": "box", "stage": 1}, {"id": "du", "text": "du", "stage": 2}],
+             "sentences": [{"id": "s", "text": "ich + du = wir"}]}
+    moved = json.loads(json.dumps(still))
+    moved["cells"][0]["move"] = [0.1, -0.05]
+    moved["sentences"][0]["move"] = [-0.05, 0.02]
+    events = [{"animation": 1, "action": "write", "targets": ["w", "du", "s"]}]
+    harness.check("the contract takes a move on a word and a sentence", _check(moved, events).ok, _check(moved, events).render_summary())
+    three = json.loads(json.dumps(moved))
+    three["cells"][0]["move"] = [0.1, 0.1, 0.1]
+    harness.check("the contract refuses a move that is not two numbers", not _check(three, events).ok, "")
+    before = _owner_boxes(_render(_build_spec(still, events), "tall", extra={"fps": 4})[0]["penStrokes"])
+    after = _owner_boxes(_render(_build_spec(moved, events), "tall", extra={"fps": 4})[0]["penStrokes"])
+    for owner, (dx, dy) in {"cell:w": (0.1, -0.05), "frame:w": (0.1, -0.05), "note:w": (0.1, -0.05),
+                            "sentence:s": (-0.05, 0.02), "cell:du": (0, 0)}.items():
+        shift = (after[owner][0] - before[owner][0], after[owner][1] - before[owner][1])
+        harness.check(f"{owner} moved by its move, within 3 px", abs(shift[0] - dx * width) <= 3 and abs(shift[1] - dy * height) <= 3,
+                      f"moved {shift}, expected {(dx * width, dy * height)}")

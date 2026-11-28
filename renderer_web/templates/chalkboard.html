@@ -1617,7 +1617,9 @@
                                : mainCursor + stageMain[stageIndex] / 2;
           const box = shapes.get(cell);
           // the frame's centre; a note hangs under the frame, so the cell's block is centred on the frame plus its note
-          const centreX = (isFlowDown ? cross : main) + part.offset, centreY = isFlowDown ? main : cross;
+          // a thing the person dragged in the studio stands its `move` (fractions of the frame) from the place the board gives it
+          const [moveX, moveY] = cell.move || [0, 0];
+          const centreX = (isFlowDown ? cross : main) + part.offset + moveX * W, centreY = (isFlowDown ? main : cross) + moveY * H;
           cell.cx = centreX;
           if (aligned) cell.equalsX = centreX + aligned.offsets[index];   // where the "=" of a solved line stands
           cell.cy = centreY - box.noteBlock / 2;
@@ -1631,8 +1633,9 @@
       });
       let sentenceCursor = area.bottom - part.footerHeight;
       part.sentences.forEach((sentence) => {
-        sentence.baseline = sentenceCursor + sentence.size * 0.95;
-        sentence.cx = (area.left + area.right) / 2 + part.offset;
+        const [moveX, moveY] = sentence.move || [0, 0];
+        sentence.baseline = sentenceCursor + sentence.size * 0.95 + moveY * H;
+        sentence.cx = (area.left + area.right) / 2 + part.offset + moveX * W;
         sentenceCursor += rowOf(sentence, part) * sentence.size + sentenceGap(part);
       });
     }

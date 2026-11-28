@@ -8,6 +8,7 @@ import * as api from "./api_client.js";
 import * as model from "./project_model.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {ComponentBar} from "./ComponentBar.jsx";
+import {PickedItemContext} from "./ChalkboardForm.jsx";
 import {Icon} from "./icons.jsx";
 import {decideDeleteKey, readKeyPlace} from "./keyboard_shortcuts.js";
 import {sayPageProblem} from "./form_problem.js";
@@ -21,6 +22,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as chalkboard from "./chalkboard_model.js";
+import {setItemMove} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
@@ -62,12 +64,13 @@ function readStoredPanels() {
   }
 }
 
-const FOCUS_TRIES = 12;         // frames a request to put the cursor in a box waits for the box to be drawn
+const FOCUS_TRIES = 40;         // frames a request to put the cursor in a box waits for the box to be drawn and its folded group to open
 
 function Editor({catalogue, me, startProject, startTopic = "", startDraft = false, onClose}) {
   const [project, setProject] = useState(startProject);
   const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
+  const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [animationIndex, setAnimationIndex] = useState(0);
   const [previewDict, setPreviewDict] = useState({});
@@ -238,16 +241,26 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     chooseComponent("words");
     requestFocus({label: `Words of animation ${animation + 1}`});
   };
-  // a piece the tool's page names (a chalkboard's word, arrow, sentence) picks the card of the thing it belongs to; else a text under the click
-  const editStageText = (textList, pieceId) => {
-    chooseComponent("tool");
-    const item = pieceId && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pieceId) : null;
-    if (item && item.kind !== "board") {       // the title is the scene's own Title box, found by its text
-      requestFocus({item: `${item.kind}:${item.id}`});
+  // A tap on a page that names its pieces (the chalkboard's words, arrows, sentences) picks the thing the nearest piece belongs to: it stays
+  // picked, marked on the stage and in its card, and its card gets the cursor; a tap on empty board clears the pick and stays on the board.
+  // On a page that names no pieces, the box holding a text under the tap gets the cursor.
+  const editStageText = (textList, pick, isPiecePage) => {
+    const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
+    if (item) {
+      setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn});
+      chooseComponent("tool");
+      requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
+    } else if (isPiecePage) {
+      setPickedItem(null);
     } else if (textList.length > 0) {
+      chooseComponent("tool");
       requestFocus({textList});
     }
   };
+  // the picked thing counts only on its own scene and while the scene still holds it
+  const picked = pickedItem && scene && pickedItem.sceneId === scene.id && scene.data && chalkboard.hasBoardItem(scene.data, pickedItem)
+    ? {...pickedItem, key: `${pickedItem.kind}:${pickedItem.id}`, name: chalkboard.sayBoardItem(scene.data, pickedItem)}
+    : null;
   useEffect(() => {
     if (!focusRequest) {
       return undefined;
@@ -257,7 +270,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const attempt = () => {
       const panel = document.querySelector(".panel-details");
       const box = panel && stageText.findFormBox(panel, focusRequest);
-      if (box) {
+      // a folded group opens, and the box has its height a moment later; a group still folding up counts as folded, though
+      // its box still has a height while it shrinks
+      const isFolded = box && stageText.openFoldsAround(box);
+      if (box && !isFolded && (stageText.isBoxShown(box) || tries >= FOCUS_TRIES)) {
         stageText.focusBox(box);
       } else if (tries < FOCUS_TRIES) {
         tries += 1;
@@ -452,15 +468,20 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     sceneIndex={selectedIndex} timingList={timingList} onSeek={seek} onStepScene={stepScene}
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
-                    onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo} />
+                    onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
+                    picked={picked} onClearPick={() => setPickedItem(null)}
+                    onPickItem={(item) => setPickedItem({...item, sceneId: scene.id, isDrawn: true})}
+                    onMovePicked={(move) => { markUndo("Moved on the board"); changeScene({...scene, data: setItemMove(scene.data, picked, move)}); }} />
         </div>
         <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}>
+          <PickedItemContext.Provider value={picked ? picked.key : ""}>
           <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
                                    ...(pageProblemDict[scene.id] ? [pageProblemDict[scene.id]] : [])]}
                         component={component} onComponent={setComponent}
                         animationIndex={animationIndex} onAnimationIndex={setAnimationIndex} onChange={changeScene}
                         onProjectChange={changeProject} onPickTool={() => setPickMode("change")} />
+          </PickedItemContext.Provider>
         </div>
         <PanelHandle side="scenes" label="Resize the scene list" panelsRef={panelsRef} isHidden={isScenesHidden}
                      onResize={(width) => setPanelWidth("scenes", width)} onFold={() => toggleFold("scenes")}

@@ -12,6 +12,9 @@ import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
+import {findBoardItemOfPiece, listPiecesOfItem} from "./chalkboard_model.js";
+import {addMove, isMovableKind, readItemMove, stepMove} from "./board_move.js";
+import {PickBox} from "./PickBox.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 
@@ -88,7 +91,7 @@ function PlayTime({timeline, sceneIndex}) {
 export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
-                          onEditWords, onEditText, isExample, onMoveScene}) {
+                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const kitRef = useRef(null);
@@ -308,9 +311,97 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // one of them gets the cursor (the page is drawn at the frame's size and scaled, so the click is turned into the frame's own pixels).
   const onToolLayerClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
-    const point = pageDocument ? readFramePoint(event) : null;
-    onEditText(point ? listTextsAt(pageDocument, point.left, point.top) : [], point ? findPieceAt(pageDocument, point.left, point.top) : null);
+    if (!pageDocument) {
+      onEditText([], null, false);
+      return;
+    }
+    const point = readFramePoint(event);
+    const isPiecePage = pageDocument.querySelector("[data-piece]") !== null;
+    onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage);
   };
+
+  // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
+  // yet); the box is measured again when the page draws another moment, and when the view is shown again on a phone (its
+  // pieces measure nothing while the view is hidden behind another tab). Escape clears the pick.
+  const [pickBox, setPickBox] = useState(null);
+  const pickedElementsRef = useRef([]);         // the page's pieces of the picked thing, shifted while it is dragged
+  const pickKey = picked ? picked.key : "";
+  const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex);
+  useEffect(() => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    if (!picked || !pageDocument || loadedKey !== pageKey || isPlaying) {
+      setPickBox(null);
+      return;
+    }
+    const pieceList = [...pageDocument.querySelectorAll("[data-piece]")].map((element) => element.getAttribute("data-piece"));
+    const ownList = listPiecesOfItem(scene.data, pieceList, picked);
+    const view = pageDocument.defaultView;
+    const elementList = ownList.map((piece) => pageDocument.querySelector(`[data-piece="${CSS.escape(piece)}"]`));
+    pickedElementsRef.current = elementList;
+    const isDrawnNow = (element) => view.getComputedStyle(element).visibility !== "hidden"
+      && [...element.querySelectorAll("path")].some((path) => Number(view.getComputedStyle(path).opacity) > 0);
+    const drawnList = elementList.filter(isDrawnNow);
+    const boxList = (drawnList.length > 0 ? drawnList : elementList).map((element) => element.getBoundingClientRect())
+      .filter((box) => box.width > 0 || box.height > 0);
+    if (boxList.length === 0) {
+      setPickBox(null);
+      return;
+    }
+    const left = Math.min(...boxList.map((box) => box.left));
+    const top = Math.min(...boxList.map((box) => box.top));
+    setPickBox({left, top, width: Math.max(...boxList.map((box) => box.right)) - left, height: Math.max(...boxList.map((box) => box.bottom)) - top,
+                isDrawn: drawnList.length > 0});
+  }, [pickKey, loadedKey, pageKey, pickSecond, isPlaying, scene.data, scale]);
+  // 6c'. With the keyboard on the drawing, the left and right arrow keys pick the previous and the next thing the board
+  // drew, in the page's order; Tab then reaches the picked thing's box, whose arrow keys move it.
+  const onToolLayerKey = (event) => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const direction = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
+    if (!direction || !pageDocument || !scene.data) {
+      return;
+    }
+    const itemList = [];
+    for (const element of pageDocument.querySelectorAll("[data-piece]")) {
+      const item = findBoardItemOfPiece(scene.data, element.getAttribute("data-piece"));
+      if (item && item.kind !== "board" && !itemList.some((known) => known.kind === item.kind && known.id === item.id)) {
+        itemList.push(item);
+      }
+    }
+    if (itemList.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    const index = picked ? itemList.findIndex((item) => `${item.kind}:${item.id}` === picked.key) : -1;
+    const next = index < 0 ? (direction > 0 ? 0 : itemList.length - 1) : (index + direction + itemList.length) % itemList.length;
+    onPickItem(itemList[next]);
+  };
+
+  // 6d. The picked word, formula, diagram or sentence dragged by its box: the page's pieces of it follow the pointer, and
+  // the drop writes how far it moved; an arrow key steps it.
+  const shiftPicked = (dx, dy) => {
+    for (const element of pickedElementsRef.current) {
+      element.style.translate = dx === 0 && dy === 0 ? "" : `${dx}px ${dy}px`;
+    }
+  };
+  const dropPicked = (dx, dy) => onMovePicked(addMove(readItemMove(scene.data, picked), dx, dy, frameWidth, frameHeight));
+  const stepPicked = (key, isLarge) => {
+    const move = stepMove(readItemMove(scene.data, picked), key, isLarge);
+    if (move !== null) {
+      onMovePicked(move);
+    }
+  };
+  useEffect(() => {
+    if (!picked) {
+      return undefined;
+    }
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        onClearPick();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pickKey]);
 
   // 7. A sideways swipe on the stage changes the scene (on a phone, where the scene list is another tab).
   const onTouchStart = (event) => {
@@ -360,13 +451,19 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const lastSceneIndex = project.scenes.length - 1;
   return (
     <section className="live-view" aria-label="Live view">
+      {/* a tap on the dark stage round the board lets the pick go: a phone's full board may have no empty spot, and no Escape key */}
       <div className="frame-box stage" ref={boxRef} onDragOver={onDragOver} onDrop={onDrop} data-testid="drop-area"
-           onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+           onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
+           onClick={(event) => { if (picked && event.target === event.currentTarget) { onClearPick(); } }}>
         <div className={firstFinding || isPageFailed ? "frame dimmed" : "frame"} data-testid="frame" data-page-state={pageState}
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
           <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
-                  aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} />
+                  aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey} />
+          {pickBox && picked && (
+            <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
+                     onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick} />
+          )}
           {isDragging && AVATAR_CORNERS.map((corner) => {
             const spot = placeAvatar({...scene.avatar, corner, size: "small"}, project.resolution);
             return <span key={corner} className={corner === dragPoint.corner ? "corner-target near" : "corner-target"} data-corner={corner}
@@ -387,7 +484,6 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             </div>
           )}
         </div>
-        <span className="stage-hint" aria-hidden="true">Edit the drawing</span>
         {isExample && <p className="example-note">Example: replace with your own</p>}
         <div className="frame-notes">
           {(isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
@@ -401,6 +497,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           </div>
         )}
       </div>
+      <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
+        {picked
+          ? `${picked.name} picked${(pickBox ? pickBox.isDrawn : picked.isDrawn) ? "" : ": not drawn yet at this point of the timeline"}. Tap an empty spot to let go.`
+          : (scene.template === "chalkboard" ? "Tap a word, formula, arrow or sentence on the board to change it." : "Tap the drawing to change it.")}
+      </Text>
       <div className="scene-nav" role="group" aria-label="Scenes">
         <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Previous scene" disabled={sceneIndex === 0}
                     onClick={() => onStepScene(-1)}><Icon name="left" /></ActionIcon>

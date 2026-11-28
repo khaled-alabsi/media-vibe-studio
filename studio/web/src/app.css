@@ -123,7 +123,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .mantine-Drawer-body .bar-gap { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; }
 
 /* the live view */
-.live-view { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; }
+.live-view { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto auto; }
 /* the stage: the dark backdrop the picture stands on, as large as the middle allows; the panels round it stay lighter */
 .frame-box { position: relative; overflow: hidden; margin: 0; min-height: 0; min-width: 0; background: var(--mvs-stage-bg);
              border-top: 1px solid var(--mvs-stage-edge); border-bottom: 1px solid var(--mvs-stage-edge); }
@@ -139,9 +139,13 @@ small { font-size: var(--mantine-font-size-xs); }
 .tool-layer { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0;
               cursor: pointer; }
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
-.stage-hint { position: absolute; z-index: 2; left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 10px; border-radius: var(--mantine-radius-sm);
-              background: var(--mvs-note-bg); color: var(--mvs-note-text); font-size: var(--mantine-font-size-xs); opacity: 0; pointer-events: none; }
-.frame-box:hover .stage-hint, .frame-box:focus-within .stage-hint { opacity: 1; }
+.pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
+            border: 2px solid var(--mantine-primary-color-filled); border-radius: 6px; }   /* round the thing picked on the board; the border width is set to 2 screen pixels */
+.pick-box.not-drawn { border-style: dashed; }
+.pick-box.movable { pointer-events: auto; cursor: move; touch-action: none; }   /* a word, formula, diagram or sentence is dragged by its box */
+.pick-box.dragging { cursor: grabbing; }
+.pick-box:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.stage-line { padding: 4px 12px; min-height: 1.6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar-wrap { position: absolute; }
 .avatar-wrap.dragging { opacity: 0.85; }
 .avatar { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: grab; touch-action: none; border: 6px solid var(--mvs-avatar-rim); border-radius: 50%;
@@ -274,7 +278,10 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .board-group { margin-left: 8px; padding-left: 10px; border-left: 2px solid var(--mantine-color-default-border); }
 .board-group .disclosure-header { padding: 8px 0; font-size: var(--mantine-font-size-sm); font-weight: 600; }
 .board-group .mantine-Accordion-content { padding-bottom: 10px; }
-[data-board-item]:focus-within { background: var(--mantine-primary-color-light); border-radius: var(--mantine-radius-sm); }   /* the thing picked on the board */
+[data-board-item][data-selected] { background: var(--mantine-primary-color-light); border-radius: var(--mantine-radius-sm); }   /* the thing picked on the board */
+.picked-card { display: grid; gap: 4px; min-width: 0; padding: 8px 10px; margin-bottom: 8px; background: var(--mantine-primary-color-light);
+               border-radius: var(--mantine-radius-sm); }   /* the thing picked on the board, at the top of the form */
+.picked-card-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .cell-card { display: grid; gap: 8px; min-width: 0; padding: 4px 0 10px 10px; border-left: 2px solid var(--mantine-primary-color-filled); }
 .card-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .card-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -365,7 +372,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .stage-video { animation: fade-in 160ms ease both; }
   /* a dialog is mounted already open, which Mantine shows at once: its own fade-in plays here */
   .mantine-Modal-content, .mantine-Modal-overlay, .mantine-Drawer-overlay { animation: fade-in 160ms ease both; }
-  .stage-hint, .avatar-size-handle { transition: opacity 120ms ease; }
+  .avatar-size-handle { transition: opacity 120ms ease; }
 }
 @keyframes scene-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes notice-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -393,6 +400,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .scene-nav .mantine-Button-root { min-height: 44px; min-width: 44px; }
   .scene-nav-count { flex: 1; text-align: center; }
   .frame-box { touch-action: pan-y; }
+  /* the stage keeps most of the screen, so a finger can tap and drag a word on the board; the stepper, the words and the
+     timeline under it scroll */
+  .live-view { overflow-y: auto; grid-template-rows: minmax(60dvh, 1fr) auto auto auto auto auto; }
   /* the scenes tab: two columns of pictures that fill the tab, the title under each */
   .scene-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .scene-card { flex-direction: column; align-items: stretch; padding: 6px; border-left-width: 0; border: 2px solid transparent; }

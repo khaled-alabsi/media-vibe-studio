@@ -280,3 +280,38 @@ test("a piece the board drew names the thing of the scene it belongs to, so a ta
   assert.equal(board.findBoardItemOfPiece(data, "cell:gone"), null, "a piece of nothing the scene holds picks nothing");
   assert.equal(board.findBoardItemOfPiece(data, "sentence:subtitle"), null);
 });
+
+test("the thing picked on the board is named by what it shows, for the line under the stage", () => {
+  const data = {cells: [{id: "ich", text: "ich", stage: 1}], sentences: [{id: "sum", text: "ich + du = wir"}],
+                arrows: [{from: "ich", to: "du"}], parts: ["main", "zwei"], part_titles: {zwei: "Plural"}};
+  assert.equal(board.sayBoardItem(data, {kind: "cell", id: "ich"}), "Word: ich");
+  assert.equal(board.sayBoardItem(data, {kind: "sentence", id: "sum"}), "Sentence: ich + du = wir");
+  assert.equal(board.sayBoardItem(data, {kind: "arrow", id: "ich->du"}), "Arrow: ich to du");
+  assert.equal(board.sayBoardItem(data, {kind: "part", id: "zwei"}), "Part: Plural");
+  assert.equal(board.sayBoardItem(data, {kind: "part", id: "main"}), "Part: main");
+  assert.equal(board.sayBoardItem(data, {kind: "board", id: "title"}), "The board's title");
+});
+
+test("every piece the board drew for a thing belongs to it, and no other thing's", () => {
+  const data = {cells: [{id: "a", text: "a", stage: 1}, {id: "ab", text: "ab", stage: 1}], arrows: [{from: "a", to: "ab"}]};
+  const pieceList = ["cell:a", "frame:a", "note:a", "mark:a", "cell:ab", "frame:ab", "arrow:a->ab", "title"];
+  assert.deepEqual(board.listPiecesOfItem(data, pieceList, {kind: "cell", id: "a"}), ["cell:a", "frame:a", "note:a", "mark:a"]);
+  assert.deepEqual(board.listPiecesOfItem(data, pieceList, {kind: "arrow", id: "a->ab"}), ["arrow:a->ab"]);
+});
+
+test("a cell's boxes are named by what it holds and its place among the same kind, never as a cell number defect", () => {
+  // Defect: a word's boxes were named "Cell 1 word", "Cell 3 note": a word of the code the person never sees on the board.
+  // Fix: they are named "Word 1", "Formula 1", counted among the cells that hold the same kind of thing.
+  const cellList = [{id: "a", text: "a"}, {id: "f", math: "x^2"}, {id: "b", text: "b"}, {id: "c", chart: {kind: "bar"}}];
+  assert.deepEqual(cellList.map((_, index) => board.sayCellPlace(cellList, index)), ["Word 1", "Formula 1", "Word 2", "Ready-made diagram 1"]);
+});
+
+test("a thing picked on the board and then removed or renamed is no longer there", () => {
+  const data = {cells: [{id: "a", text: "a"}], sentences: [{id: "s", text: "x"}], arrows: [{from: "a", to: "s"}], parts: ["main"]};
+  for (const item of [{kind: "cell", id: "a"}, {kind: "sentence", id: "s"}, {kind: "arrow", id: "a->s"}, {kind: "part", id: "main"}, {kind: "board", id: "title"}]) {
+    assert.equal(board.hasBoardItem(data, item), true, item.kind);
+  }
+  for (const item of [{kind: "cell", id: "b"}, {kind: "sentence", id: "a"}, {kind: "arrow", id: "s->a"}, {kind: "part", id: "zwei"}]) {
+    assert.equal(board.hasBoardItem(data, item), false, `${item.kind} ${item.id}`);
+  }
+});

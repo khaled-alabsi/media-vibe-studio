@@ -230,7 +230,7 @@ describe("the tool fixes", () => {
         assert.match(await fieldLabel(/^Word/).first().innerText(), new RegExp(`/${wordLimit}$`));
         assert.match(await fieldLabel("Meaning, written small under it").first().innerText(), new RegExp(`/${noteLimit}$`));
         assert.match(await fieldLabel(/^Sentence/).first().innerText(), new RegExp(`/${sentenceLimit}$`));
-        const word = details.getByLabel("Cell 1 word", {exact: true});
+        const word = details.getByLabel("Word 1", {exact: true});
         await word.fill("");
         await word.pressSequentially("a".repeat(wordLimit + 12));
         assert.equal((await word.inputValue()).length, wordLimit, "a word stops at its own limit");

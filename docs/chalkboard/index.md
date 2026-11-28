@@ -4,6 +4,9 @@ One picture for each thing, or group of things, the `chalkboard` template writes
 board; a strip shows the board after each step, left to right, as the voice would explain it. The fields each one
 uses are in `renderer_web/templates/chalkboard.contract.json`.
 
+The board places every word and sentence itself. A word or a sentence dragged in the studio keeps the drag as its
+`move` (across, then down, as fractions of the frame's width and height), and its frame, meaning and arrows go with it.
+
 ## Words, pointing and arrows
 
 | Picture | What it shows |

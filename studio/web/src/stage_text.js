@@ -25,25 +25,76 @@ export function listTextsAt(pageDocument, x, y) {
   return textList;
 }
 
-// A tap this close to a drawn piece picks it: chalk lines are thin, and a finger is not.
-const PIECE_REACH_PX = 24;
+const REACH_SCREEN_PX = 22;                 // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
+export const INSIDE_SCREEN_PX = 6;          // a tap inside a word's or a diagram's box counts as this many screen pixels from its chalk
+const SAMPLE_STEP_PX = 8;                   // a line's chalk is measured at a point every this many page pixels along it
+const LINE_PIECE_PATTERN = /^(arrow:|line:|mark:|title-line$|heading-line:)/;   // pieces that are only a line, with nothing inside their box
 
-// Give me the name of the drawn piece a tap at (`x`, `y`) of a tool's page picks, in the page's own pixels: of the pieces whose box (grown by
-// PIECE_REACH_PX) holds the point, the smallest one, so a word inside its frame wins over the frame. Null when the page names no piece there.
-export function findPieceAt(pageDocument, x, y) {
-  let best = null;
-  for (const element of pageDocument.querySelectorAll("[data-piece]")) {
-    const box = element.getBoundingClientRect();
-    const view = pageDocument.defaultView;
-    const isVisible = box.width > 0 && box.height > 0 && view.getComputedStyle(element).visibility !== "hidden"
-                      && [...element.querySelectorAll("path")].some((path) => Number(view.getComputedStyle(path).opacity) > 0);   // drawn at this moment
-    const isNear = x >= box.left - PIECE_REACH_PX && x <= box.right + PIECE_REACH_PX && y >= box.top - PIECE_REACH_PX && y <= box.bottom + PIECE_REACH_PX;
-    const area = box.width * box.height;
-    if (isVisible && isNear && (best === null || area < best.area)) {
-      best = {piece: element.getAttribute("data-piece"), area};
+// Is the piece a word, a diagram, a sentence or a heading, whose whole box counts as a hit, rather than a line, whose box is mostly empty?
+export function isAreaPiece(pieceId) {
+  return !LINE_PIECE_PATTERN.test(pieceId);
+}
+
+// Give me the piece a tap picks among the pieces measured near it, or null: each candidate is {piece, distance in page pixels, area,
+// isArea, isDrawn}. A drawn piece in reach wins over one not drawn yet; then the nearest; at the same distance the smaller, so a word wins
+// over its frame. The reach is in screen pixels, so it is the same for a finger on a phone and a mouse on a desktop.
+export function pickNearestPiece(candidateList, scale) {
+  const reach = REACH_SCREEN_PX / scale;
+  const inReachList = candidateList.filter((candidate) => candidate.distance <= reach);
+  const drawnList = inReachList.filter((candidate) => candidate.isDrawn);
+  const pool = drawnList.length > 0 ? drawnList : inReachList;
+  const best = [...pool].sort((first, second) => first.distance - second.distance || first.area - second.area)[0];
+  return best ? {piece: best.piece, isDrawn: best.isDrawn} : null;
+}
+
+// Give me how far the point (`x`, `y`) lies from the box, 0 inside it.
+function measureBoxDistance(box, x, y) {
+  const across = Math.max(box.left - x, 0, x - box.right);
+  const down = Math.max(box.top - y, 0, y - box.bottom);
+  return Math.hypot(across, down);
+}
+
+// Give me how far the point lies from the nearest point of the paths' chalk, in the page's pixels; Infinity with no path to measure.
+function measureChalkDistance(pathList, x, y) {
+  let nearest = Infinity;
+  for (const path of pathList) {
+    const toPage = path.getScreenCTM && path.getScreenCTM();
+    const length = typeof path.getTotalLength === "function" ? path.getTotalLength() : 0;
+    if (!toPage || !(length > 0)) {
+      continue;
+    }
+    for (let along = 0; along <= length; along += SAMPLE_STEP_PX) {
+      const point = path.getPointAtLength(along).matrixTransform(toPage);
+      nearest = Math.min(nearest, Math.hypot(point.x - x, point.y - y));
     }
   }
-  return best && best.piece;
+  return nearest;
+}
+
+// Give me the piece a tap at (`x`, `y`) of a tool's page picks, in the page's own pixels, shown at `scale` screen pixels per page pixel:
+// {piece, isDrawn}, or null when no piece the page names is in reach. Each piece is measured by its chalk; a tap inside a word's or a
+// diagram's box counts as INSIDE_SCREEN_PX from it, so a tap right on an arrow's line over a diagram still picks the arrow.
+export function findPieceAt(pageDocument, x, y, scale) {
+  const view = pageDocument.defaultView;
+  const candidateList = [];
+  for (const element of pageDocument.querySelectorAll("[data-piece]")) {
+    const box = element.getBoundingClientRect();
+    if (box.width === 0 && box.height === 0) {
+      continue;
+    }
+    const piece = element.getAttribute("data-piece");
+    const pathList = [...element.querySelectorAll("path")];
+    const drawnPathList = pathList.filter((path) => Number(view.getComputedStyle(path).opacity) > 0);   // drawn at this moment of the timeline
+    const isDrawn = view.getComputedStyle(element).visibility !== "hidden" && drawnPathList.length > 0;
+    const isArea = isAreaPiece(piece);
+    const boxDistance = measureBoxDistance(box, x, y);
+    let distance = isDrawn && !isArea ? measureChalkDistance(drawnPathList, x, y) : boxDistance;
+    if (isArea && boxDistance === 0) {
+      distance = Math.min(isDrawn ? measureChalkDistance(drawnPathList, x, y) : Infinity, INSIDE_SCREEN_PX / scale);
+    }
+    candidateList.push({piece, distance, area: box.width * box.height, isArea, isDrawn});
+  }
+  return pickNearestPiece(candidateList, scale);
 }
 
 // Give me the box of the form under `root` that a request names: `request.label` is a box's name ("Words of animation 2"); `request.textList`
@@ -53,9 +104,9 @@ export function findFormBox(root, request) {
   if (request.label) {
     return root.querySelector(`[aria-label="${CSS.escape(request.label)}"]`);
   }
-  if (request.item) {                       // the card of a thing of the scene ("cell:hallo"): its first box
+  if (request.item) {                       // the card of a thing of the scene ("cell:hallo"): the part it marks for the cursor, else its first box
     const card = root.querySelector(`[data-board-item="${CSS.escape(request.item)}"]`);
-    return card ? card.querySelector(BOX_SELECTOR) || card.querySelector("select, button") : null;
+    return card ? card.querySelector("[data-pick-focus]") || card.querySelector(BOX_SELECTOR) || card.querySelector("select, button") : null;
   }
   const boxList = [...root.querySelectorAll(BOX_SELECTOR)];
   const wantedList = [...(request.textList || [])].sort((first, second) => second.length - first.length);
@@ -66,6 +117,29 @@ export function findFormBox(root, request) {
     }
   }
   return null;
+}
+
+// Is the box drawn on the screen, with a height, rather than inside a folded part?
+export function isBoxShown(box) {
+  return box.getClientRects().length > 0 && box.offsetHeight > 0;
+}
+
+// Open every folded part of the panel the box stands in (the panel's folding groups and a card's "More"), so it can be shown.
+// Give true when one was opened: the box then has its height only once the part has unfolded.
+export function openFoldsAround(box) {
+  let isOpened = false;
+  for (let item = box.closest(".mantine-Accordion-item"); item; item = item.parentElement && item.parentElement.closest(".mantine-Accordion-item")) {
+    const control = item.querySelector(":scope > * > .mantine-Accordion-control, :scope > .mantine-Accordion-control");
+    if (control && control.getAttribute("aria-expanded") === "false") {
+      control.click();
+      isOpened = true;
+    }
+  }
+  for (let part = box.closest("details"); part; part = part.parentElement && part.parentElement.closest("details")) {
+    isOpened = isOpened || !part.open;
+    part.open = true;
+  }
+  return isOpened;
 }
 
 // Put the cursor in the box: the folded parts it stands in are opened, the cursor goes to the end of a text, and the box

@@ -113,11 +113,11 @@ for (const [kindName, options, width] of SIZE_LIST) {
       const choice = (name) => page.getByRole("combobox", {name, exact: true});
       const press = (name) => page.getByRole("button", {name, exact: true});
       const tick = (name) => page.getByRole("checkbox", {name, exact: true});
-      const openMore = async (number) => {   // a cell's name and what it holds sit in its folded "More"
-        if (!(await text(`Cell ${number} id`).isVisible())) {
+      const openMore = async (place, number) => {   // a cell's name and what it holds sit in its folded "More"; `place` is its name ("Word 3"), `number` its card
+        if (!(await text(`${place} name for the animations`).isVisible())) {
           await page.locator(".cell-card").nth(number - 1).getByRole("button", {name: "More", exact: true}).click();
         }
-        await text(`Cell ${number} id`).waitFor();
+        await text(`${place} name for the animations`).waitFor();
       };
       try {
         await logIn(page);
@@ -128,7 +128,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("button", {name: "Add chalkboard"}).click();
         await showPanel(page, isPhone, "Details");
         await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
-        await text("Cell 1 word").waitFor();
+        await text("Word 1").waitFor();
 
         // 1. the board: title, line under it, wiped board; an unticked box leaves the setting out
         await tick("Title written").check();
@@ -154,22 +154,22 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await text("Part 2 heading").fill("Plural");
         await choice("The camera starts on").selectOption("plural");
         saved = waitForSave(page, (changed) => changed.data.cells[1].part === "plural");
-        await choice("Cell 2 part").selectOption("plural");
+        await choice("Word 2 part").selectOption("plural");
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.parts, ["rules", "plural"]);
         assert.deepEqual(scene.data.part_titles, {plural: "Plural"});
         assert.equal(scene.data.starts_on, "plural");
-        assert.equal(await choice("Cell 1 part").inputValue(), "", "a cell with no part stands on the first part");
+        assert.equal(await choice("Word 1 part").inputValue(), "", "a cell with no part stands on the first part");
 
         // 3. a word: its text, meaning, frame, chalk, ring chalk and stage
-        await text("Cell 1 word").fill("ich bin");
-        await text("Cell 1 note").fill("I am");
-        await choice("Cell 1 frame").selectOption("circle");
-        await choice("Cell 1 chalk").selectOption("pink");
-        await choice("Cell 1 ring chalk").selectOption("blue");
+        await text("Word 1").fill("ich bin");
+        await text("Word 1 meaning").fill("I am");
+        await choice("Word 1 frame").selectOption("circle");
+        await choice("Word 1 chalk").selectOption("pink");
+        await choice("Word 1 ring chalk").selectOption("blue");
         saved = waitForSave(page, (changed) => changed.data.cells[0].stage === 3);
-        await choice("Cell 1 stage").selectOption("3");
+        await choice("Word 1 stage").selectOption("3");
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.cells[0], {id: "ich", text: "ich bin", note: "I am", frame: "circle", colour: "pink",
@@ -177,29 +177,29 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 4. a formula: a piece of LaTeX added where the cursor stands; its matrix's places are offered to the arrows
         await press("Add formula").click();
-        await openMore(4);
-        assert.equal(await choice("Cell 4 holds").inputValue(), "math", "a new formula cell holds a formula");
-        await text("Cell 4 id").fill("M");
+        await openMore("Formula 1", 4);
+        assert.equal(await choice("Formula 1 holds").inputValue(), "math", "a new formula cell holds a formula");
+        await text("Formula 1 name for the animations").fill("M");
         await page.getByText("Add a piece to the formula").click();
         saved = waitForSave(page, (changed) => changed.data.cells[3].math === MATRIX);
-        await press("Add Matrix 2 x 2 to Cell 4 formula").click();
+        await press("Add Matrix 2 x 2 to Formula 1").click();
         await saved;
         saved = waitForSave(page, (changed) => changed.data.cells[3].math.length > MATRIX.length);
-        await press("Add Power to Cell 4 formula").click();
+        await press("Add Power to Formula 1").click();
         await saved;
         assert.match((await readSaved()).data.cells[3].math, /x\^\{2\}/, "the piece is added to the formula");
         saved = waitForSave(page, (changed) => changed.data.cells[3].math === MATRIX);
-        await text("Cell 4 formula").fill(MATRIX);
+        await text("Formula 1").fill(MATRIX);
         await saved;
 
         // 5. a ready-made diagram: its kind changes the settings shown
         await press("Add ready-made diagram").click();
-        await choice("Cell 5 diagram kind").waitFor();
+        await choice("Ready-made diagram 1 kind").waitFor();
         assert.equal(await text("names 1").count(), 1, "a bar chart lists its names");
-        await choice("Cell 5 diagram kind").selectOption("histogram");
+        await choice("Ready-made diagram 1 kind").selectOption("histogram");
         assert.equal(await text("names 1").count(), 0, "a histogram has no names");
         assert.equal(await tick("curve").count(), 1, "a histogram can leave its bell curve out");
-        await choice("Cell 5 diagram kind").selectOption("network");
+        await choice("Ready-made diagram 1 kind").selectOption("network");
         await press("Add edges").click();
         await choice("edges 3 from").selectOption("C");
         await choice("edges 3 to").selectOption("A");
@@ -213,7 +213,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 6. a drawn diagram: axes, a point, a line through the point's name and a pair of coordinates
         await press("Add drawn diagram").click();
-        await choice("Cell 6 drawing axes").waitFor();
+        await choice("Drawn diagram 1 axes").waitFor();
         await page.locator(".disclosure-header").filter({hasText: /^Points/}).click();      // a list of pieces opens when it is tapped
         await press("Add points").click();
         saved = waitForSave(page, (changed) => changed.data.cells[5].plot.points[0].name === "P");
@@ -250,7 +250,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 8. a sentence: its words, chalks, the one word to ring and its part
         await press("Add sentence").click();
-        await text("Sentence 2 id").waitFor();
+        await text("Sentence 2 text").waitFor();
         await text("Sentence 2 text").fill("Wir lernen jetzt");
         await choice("Sentence 2 chalk").selectOption("blue");
         await choice("Sentence 2 line").selectOption("orange");
@@ -264,12 +264,12 @@ for (const [kindName, options, width] of SIZE_LIST) {
                                                     mark: "green", mark_word: "lernen", part: "plural"});
 
         // 9. moving, copying and removing a cell, then renaming one: its arrows and the actions that name it follow
-        await press("Move cell 2 up").click();
-        await press("Copy cell 1").click();
-        await press("Remove cell 2").click();
+        await press("Move word 2 up").click();
+        await press("Copy word 1").click();
+        await press("Remove word 2").click();
         saved = waitForSave(page, (changed) => changed.data.cells.some((cell) => cell.id === "we"));
-        await openMore(3);
-        await text("Cell 3 id").fill("we");
+        await openMore("Word 3", 3);
+        await text("Word 3 name for the animations").fill("we");
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.cells.map((cell) => cell.id), ["du", "ich", "we", "M", "chart", "diagram"]);

@@ -69,7 +69,242 @@ async function findPiecePoint(page, pieceId) {
   return {x: frameBox.x + inner.box.x * scale, y: frameBox.y + inner.box.y * scale};
 }
 
+// Give me a point of the page (CSS pixels) on the drawn board that is at least `gap` screen pixels from every piece (beyond
+// the reach of a tap, which picks the nearest chalk within 22 screen pixels) and off the avatar.
+async function findEmptyPoint(page, gap) {
+  const frame = page.locator('iframe[title="Scene page"]');
+  const frameBox = await frame.boundingBox();
+  const avatarBox = await page.getByTestId("avatar-box").boundingBox().catch(() => null);
+  const frameGap = gap * await frame.evaluate((element) => element.contentWindow.innerWidth) / frameBox.width;
+  const spot = await frame.evaluate((element, far) => {
+    const boxList = [...element.contentDocument.querySelectorAll("[data-piece]")].map((piece) => piece.getBoundingClientRect())
+      .filter((box) => box.width > 0 || box.height > 0);
+    const [width, height] = [element.contentWindow.innerWidth, element.contentWindow.innerHeight];
+    const pointList = [];
+    for (let y = far; y < height - far; y += far / 2) {
+      for (let x = far; x < width - far; x += far / 2) {
+        if (boxList.every((box) => x < box.left - far || x > box.right + far || y < box.top - far || y > box.bottom + far)) {
+          pointList.push({x, y});
+        }
+      }
+    }
+    return {width, pointList};
+  }, frameGap);
+  const scale = frameBox.width / spot.width;
+  const point = spot.pointList.map((inner) => ({x: frameBox.x + inner.x * scale, y: frameBox.y + inner.y * scale}))
+    .find((outer) => !avatarBox || outer.x < avatarBox.x - 10 || outer.x > avatarBox.x + avatarBox.width + 10
+                                 || outer.y < avatarBox.y - 10 || outer.y > avatarBox.y + avatarBox.height + 10);
+  assert.ok(point, `the board has an empty spot to tap: ${spot.pointList.length} spots clear of the pieces, the frame ${spot.width} px wide`
+                   + ` shown ${Math.round(frameBox.width)} x ${Math.round(frameBox.height)}, the avatar ${JSON.stringify(avatarBox)}`);
+  return point;
+}
+
+// Log in, make a project, add a chalkboard scene, and wait until the live view has drawn it; give me the saved board scene.
+async function openBoard(page, name, isPhone) {
+  await page.goto(serverUrl);
+  await page.getByLabel("User name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.getByRole("button", {name: "Log in"}).click();
+  await page.getByLabel("Project name").fill(name);
+  await page.getByRole("radio", {name: /^Short/}).click();
+  await page.getByRole("button", {name: "Create project"}).click();
+  await page.getByRole("button", {name: "All projects"}).waitFor();
+  if (isPhone) {
+    await page.getByRole("button", {name: "Add a part or a scene"}).click();
+  }
+  const saving = page.waitForResponse((response) => response.request().method() === "PUT"
+    && /\/api\/projects\/[^/]+$/.test(new URL(response.url()).pathname)
+    && (JSON.parse(response.request().postData() || "{}").scenes || []).length > BOARD_SCENE_INDEX);
+  await page.getByRole("button", {name: "Add chalkboard"}).click();
+  const saved = JSON.parse((await saving).request().postData());
+  await showView(page, isPhone);
+  return saved.scenes[BOARD_SCENE_INDEX];
+}
+
+// On a phone the live view and the details are two tabs: show the live view and wait until it has drawn the scene.
+async function showView(page, isPhone) {
+  if (isPhone) {
+    await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
+  }
+  await page.getByText("Building the view…").waitFor({state: "hidden", timeout: VIEW_READY_LIMIT_MS});
+  await page.locator('iframe[title="Scene page"]:not(.loading)').waitFor();
+}
+
+async function tapAt(page, point, isPhone) {
+  if (isPhone) {
+    await page.touchscreen.tap(point.x, point.y);
+  } else {
+    await page.mouse.click(point.x, point.y);
+  }
+}
+
 for (const [kindName, options] of SIZE_LIST) {
+  describe(`what a tap picks on the chalkboard (${kindName})`, () => {
+    test("the picked thing is marked on the board and its card is tinted; an empty spot or Escape lets it go", async () => {
+      // Defect: after a tap on a word nothing on the board showed what was picked, and the card's tint went the moment the
+      // cursor left its box; a tap on an empty spot of the board did nothing, and the hint "Edit the drawing" showed only on hover.
+      // Fix: a box is drawn round the picked thing (dashed while it is not drawn yet), its card keeps its tint, a line under the
+      // stage names it, and an empty spot or Escape lets it go; on a phone a tap on the dark stage beside the board does too.
+      const isPhone = kindName === "phone";
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        const scene = await openBoard(page, `Pick ${kindName}`, isPhone);
+        const word = scene.data.cells.find((cell) => cell.text);
+        const stageLine = page.getByTestId("stage-line");
+        assert.match(await stageLine.innerText(), /^Tap a word, formula, arrow or sentence/, "the line under the stage says what a tap does");
+
+        // 1. a tap on the word: its card is tinted and stays tinted, the line names it, and a box stands round it on the board
+        const point = await findPiecePoint(page, `cell:${word.id}`);
+        await tapAt(page, point, isPhone);
+        const card = page.locator(`[data-board-item="cell:${word.id}"]`);
+        await card.locator(":focus").waitFor({timeout: 10000});
+        assert.equal(await card.getAttribute("data-selected"), "true", "the picked card is marked");
+        await page.evaluate(() => document.activeElement.blur());
+        assert.equal(await card.getAttribute("data-selected"), "true", "the tint stays when the cursor leaves the card");
+        await showView(page, isPhone);
+        assert.equal(await stageLine.innerText(), `Word: ${word.text} picked. Tap an empty spot to let go.`);
+        const box = await page.getByTestId("pick-box").boundingBox();
+        assert.ok(box && point.x > box.x && point.x < box.x + box.width && point.y > box.y && point.y < box.y + box.height,
+                  "the box on the board stands round the word");
+        mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
+        await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `pick-box-${kindName}.png`)});
+
+        // 2. a tap on an empty spot lets it go: on the desktop's board; on the phone, whose full portrait board has no spot clear
+        // of the words (defect: the pick could then never be let go there, with no Escape key), on the dark stage beside the board
+        if (isPhone) {
+          const frameBox = await page.getByTestId("frame").boundingBox();
+          const stageBox = await page.getByTestId("drop-area").boundingBox();
+          await tapAt(page, {x: (stageBox.x + frameBox.x) / 2, y: frameBox.y + frameBox.height / 2}, isPhone);
+        } else {
+          await tapAt(page, await findEmptyPoint(page, 40), isPhone);
+        }
+        await page.getByTestId("pick-box").waitFor({state: "detached", timeout: 10000});
+        assert.equal(await page.locator("[data-board-item][data-selected]").count(), 0, "no card stays marked");
+        assert.match(await stageLine.innerText(), /^Tap a word/);
+
+        // 3. Escape lets it go too
+        await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
+        await card.locator(":focus").waitFor({timeout: 10000});
+        await page.keyboard.press("Escape");
+        await page.locator("[data-board-item][data-selected]").waitFor({state: "detached", timeout: 10000});
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("a tap reaches a card in a folded group, and a diagram's card takes the cursor on its title", async () => {
+      // Defect: with the group of words folded, a tap on a word moved the cursor nowhere; a tap on a diagram put it in a box deep
+      // in the diagram's settings, not on the diagram's card.
+      // Fix: the group opens and the word's box gets the cursor; a diagram's card gets the cursor on its title.
+      const isPhone = kindName === "phone";
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        const scene = await openBoard(page, `Fold ${kindName}`, isPhone);
+        const word = scene.data.cells.find((cell) => cell.text);
+        await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
+        const card = page.locator(`[data-board-item="cell:${word.id}"]`);
+        await card.locator(":focus").waitFor({timeout: 10000});
+
+        // 1. the group of words folded, then a tap on the word
+        const groupControl = page.locator(".mantine-Accordion-control", {hasText: "Words, formulas and diagrams"});
+        await groupControl.click();
+        await page.waitForFunction((label) => [...document.querySelectorAll(".mantine-Accordion-control")]
+          .some((control) => control.textContent.includes(label) && control.getAttribute("aria-expanded") === "false"), "Words, formulas and diagrams");
+        await showView(page, isPhone);
+        await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
+        await card.locator("input:focus").waitFor({timeout: 10000});
+
+        // 2. a ready-made diagram added, drawn, then tapped: its card's title holds the cursor
+        await page.getByRole("button", {name: "Add ready-made diagram", exact: true}).click();
+        await showView(page, isPhone);
+        await page.waitForFunction(() => {
+          const element = document.querySelector('iframe[title="Scene page"]:not(.loading)');
+          return element && element.contentDocument.querySelector('[data-piece="cell:chart"]');
+        }, null, {timeout: VIEW_READY_LIMIT_MS});
+        await tapAt(page, await findPiecePoint(page, "cell:chart"), isPhone);
+        await page.locator('[data-board-item="cell:chart"] .card-head strong:focus').waitFor({timeout: 10000});
+      } finally {
+        await context.close();
+      }
+    });
+  });
+
+  describe(`moving a thing on the chalkboard (${kindName})`, () => {
+    test("a picked word is dragged by its box to a new place, and stepped with the arrow keys", async () => {
+      // Defect: a word stood only where the board put it; nothing on the page could move it.
+      // Fix: the box round the picked word drags it; the drop writes how far it moved, the board draws it there, and an
+      // arrow key steps it a hundredth of the frame.
+      const isPhone = kindName === "phone";
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        const scene = await openBoard(page, `Move ${kindName}`, isPhone);
+        const word = scene.data.cells.find((cell) => cell.text);
+        const before = await findPiecePoint(page, `cell:${word.id}`);
+        await tapAt(page, before, isPhone);
+        await page.locator(`[data-board-item="cell:${word.id}"] :focus`).waitFor({timeout: 10000});
+        await showView(page, isPhone);
+
+        // 1. the drag: 80 screen pixels right, by the box's middle
+        const box = await page.getByTestId("pick-box").boundingBox();
+        const frame = page.locator('iframe[title="Scene page"]');
+        const frameWidth = await frame.evaluate((element) => element.contentWindow.innerWidth);
+        const scale = (await frame.boundingBox()).width / frameWidth;
+        const saving = page.waitForResponse((response) => response.request().method() === "PUT"
+          && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
+            .some((cell) => cell.id === word.id && cell.move));
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        for (let step = 1; step <= 8; step += 1) {
+          await page.mouse.move(box.x + box.width / 2 + step * 10, box.y + box.height / 2);
+        }
+        await page.mouse.up();
+        const moved = JSON.parse((await saving).request().postData()).scenes[BOARD_SCENE_INDEX].data.cells.find((cell) => cell.id === word.id);
+        assert.ok(Math.abs(moved.move[0] - 80 / scale / frameWidth) < 0.002 && moved.move[1] === 0, `the word moved a fraction right: ${moved.move}`);
+
+        // 2. the board draws it there
+        await page.waitForFunction(() => {
+          const element = document.querySelector('iframe[title="Scene page"]:not(.loading)');
+          return element && !document.querySelector('iframe[title="Previous scene page"]');
+        }, null, {timeout: VIEW_READY_LIMIT_MS});
+        await showView(page, isPhone);
+        const after = await findPiecePoint(page, `cell:${word.id}`);
+        assert.ok(Math.abs(after.x - before.x - 80) < 6 && Math.abs(after.y - before.y) < 3, "the word stands 80 px further right on the board");
+
+        // 3. an arrow key on the box steps it down a hundredth
+        const stepping = page.waitForResponse((response) => response.request().method() === "PUT"
+          && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
+            .some((cell) => cell.id === word.id && cell.move && cell.move[1] === 0.01));
+        await page.getByTestId("pick-box").focus();
+        await page.keyboard.press("ArrowDown");
+        await stepping;
+        mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
+        await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `moved-${kindName}.png`)});
+
+        // 4. the card at the top of the form names the picked word and how far it moved, and puts it back
+        if (isPhone) {
+          await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
+        }
+        const pickedCard = page.getByRole("region", {name: "Picked on the board", exact: true});
+        await pickedCard.getByText(/^Moved \d+% right, 1% down of the frame$/).waitFor({timeout: 10000});
+        await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `picked-card-${kindName}.png`)});
+        const puttingBack = page.waitForResponse((response) => response.request().method() === "PUT"
+          && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
+            .some((cell) => cell.id === word.id && !cell.move));
+        await pickedCard.getByRole("button", {name: "Put it back", exact: true}).click();
+        await puttingBack;
+        await pickedCard.getByText(/^Moved/).waitFor({state: "detached", timeout: 10000});
+      } finally {
+        await context.close();
+      }
+    });
+  });
+
   describe(`a tap on the chalkboard (${kindName})`, () => {
     test("a tap on a word the board drew puts the cursor in that word's card, titled by the word", async () => {
       const isPhone = kindName === "phone";

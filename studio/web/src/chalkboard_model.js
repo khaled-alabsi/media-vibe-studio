@@ -370,6 +370,14 @@ export function sayCellName(cell) {
   return `${label}: ${written.length > NAME_CHARS ? `${written.slice(0, NAME_CHARS - 1)}…` : written}`;
 }
 
+// Give me the name of a cell's boxes, by what it holds and its place among the cells that hold the same ("Word 2", "Formula 1"): it
+// stays the same while the person types, so a screen reader and a test find the box by it.
+export function sayCellPlace(cellList, index) {
+  const kind = findCellKind(cellList[index]);
+  const label = CELL_KIND_LIST.find((item) => item.key === kind).label;
+  return `${label} ${cellList.slice(0, index + 1).filter((cell) => findCellKind(cell) === kind).length}`;
+}
+
 // The board page names each piece it draws by what it is and whose it is (`cell:hallo`, `frame:hallo`, `line:s1`,
 // `arrow:a->b`, `heading:plural`, `title`); a piece of a cell can carry a step after its id (`cell:bars:bar 2`).
 const CELL_PIECE_LIST = ["cell", "frame", "note"];
@@ -403,6 +411,53 @@ export function findBoardItemOfPiece(data, pieceId) {
     return (data.parts || []).includes(rest) ? {kind: "part", id: rest} : null;
   }
   return null;
+}
+
+// Give me the words that name an arrow's end: the word or formula written in the cell it points at, else the end as it is written.
+function sayArrowEnd(data, end) {
+  const cell = (data.cells || []).find((candidate) => candidate.id === String(end));
+  const written = cell && (cell.text || cell.math);
+  return written ? String(written).trim() : String(end);
+}
+
+// Give me the name a person reads for a thing picked on the board ({kind, id} from findBoardItemOfPiece): "Word: ich",
+// "Sentence: ich + du = wir", "Arrow: ich to du", "Part: Plural", "The board's title".
+export function sayBoardItem(data, item) {
+  if (item.kind === "cell") {
+    const cell = (data.cells || []).find((candidate) => candidate.id === item.id);
+    return cell ? sayCellName(cell) : item.id;
+  }
+  if (item.kind === "sentence") {
+    const sentence = (data.sentences || []).find((candidate) => candidate.id === item.id);
+    return `Sentence: ${sentence ? String(sentence.text || "").trim() || "(still empty)" : item.id}`;
+  }
+  if (item.kind === "arrow") {
+    const arrow = (data.arrows || []).find((candidate) => findArrowId(candidate) === item.id);
+    return arrow ? `Arrow: ${sayArrowEnd(data, arrow.from)} to ${sayArrowEnd(data, arrow.to)}` : "Arrow";
+  }
+  if (item.kind === "part") {
+    return `Part: ${(data.part_titles || {})[item.id] || item.id}`;
+  }
+  return "The board's title";
+}
+
+// Does the scene still hold the thing `item` ({kind, id}): a thing picked on the board and then removed or renamed is no longer picked.
+export function hasBoardItem(data, item) {
+  if (item.kind === "cell" || item.kind === "sentence") {
+    return (data[`${item.kind}s`] || []).some((thing) => thing.id === item.id);
+  }
+  if (item.kind === "arrow") {
+    return (data.arrows || []).some((arrow) => findArrowId(arrow) === item.id);
+  }
+  return item.kind === "part" ? (data.parts || []).includes(item.id) : item.kind === "board";
+}
+
+// Give me the pieces of `pieceList` (the names the board page drew) that belong to the thing `item`, in their order.
+export function listPiecesOfItem(data, pieceList, item) {
+  return pieceList.filter((pieceId) => {
+    const owner = findBoardItemOfPiece(data, pieceId);
+    return owner !== null && owner.kind === item.kind && owner.id === item.id;
+  });
 }
 
 // The ways the laser's dot marks what a `point` event names: going along a line under it or round it. With no `trace`
