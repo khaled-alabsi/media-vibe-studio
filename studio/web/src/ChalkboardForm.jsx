@@ -2,14 +2,14 @@
 // parts), the cells (a word, a formula, a ready-made or a drawn diagram, each with its frame, chalk, stage and part),
 // the arrows between them, and the sentences. Renaming or removing a cell, a sentence, an arrow or a part also changes the
 // arrows and the animations' actions that name it, so no action is left pointing at nothing.
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
 import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, buildEmptyCell, duplicateCell, findArrowId, findCellKind,
   listArrowEnds, moveItem, readBoardLimits, removeArrow, removeItem, removePart, renameItemId, renamePart, replaceArrow,
-  switchCellKind,
+  sayCellName, switchCellKind,
 } from "./chalkboard_model.js";
 import {makeFreeId} from "./project_model.js";
 import {ColourControl} from "./ColourControl.jsx";
@@ -18,6 +18,35 @@ import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
+import {findFormBox, focusBox} from "./stage_text.js";
+
+const ADDED_FOCUS_TRIES = 12;   // frames the cursor waits for a card just added to be drawn
+
+// Give me a function that puts the cursor in the card of a thing just added (`cell:word2`), once the card is drawn, so
+// the person types into it at once instead of scrolling to find it.
+function useFocusAdded() {
+  const [wanted, setWanted] = useState(null);
+  useEffect(() => {
+    if (!wanted) {
+      return undefined;
+    }
+    let tries = 0;
+    let frame = 0;
+    const attempt = () => {
+      const box = findFormBox(document, {item: wanted});
+      if (box) {
+        focusBox(box);
+        setWanted(null);
+      } else if (tries < ADDED_FOCUS_TRIES) {
+        tries += 1;
+        frame = requestAnimationFrame(attempt);
+      }
+    };
+    attempt();
+    return () => cancelAnimationFrame(frame);
+  }, [wanted]);
+  return setWanted;
+}
 
 const toOptions = (valueList) => valueList.map((value) => ({value, label: value}));
 const CONTENT_KEY_SET = new Set(CELL_KIND_LIST.map((kind) => kind.key));   // text, math, chart, plot: a cell keeps its own
@@ -175,7 +204,7 @@ function PartsGroup({scene, onScene, limits}) {
     <Group title="Parts of the board" count={partList.length}>
       <Text size="xs" c="dimmed">A board wider than the screen has parts, left to right, each one screen wide. The camera moves from one to the next.</Text>
       {partList.map((part, index) => (
-        <div className="list-item" key={index}>
+        <div className="list-item" key={index} data-board-item={`part:${part}`}>
           <IdBox label="Name" ariaLabel={`Part ${index + 1} name`} value={part} maxLength={limits.partChars}
                  takenList={partList.filter((other) => other !== part)} onRename={(name) => onScene(renamePart(scene, part, name))} />
           {index > 0 && (
@@ -220,17 +249,9 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
   };
   const isWritten = kind === "text" || kind === "math";
   return (
-    <div className="cell-card">
+    <div className="cell-card" data-board-item={`cell:${cell.id}`}>
       <div className="card-head">
-        <strong>Cell {index + 1}</strong><Text size="sm" c="dimmed" className="card-note">{cell.id}, {CELL_KIND_LIST.find((item) => item.key === kind).label.toLowerCase()}</Text>
-      </div>
-      <div className="field-row">
-        <IdBox label="Id" ariaLabel={`Cell ${index + 1} id`} value={cell.id}
-               takenList={cellList.filter((_, place) => place !== index).map((other) => other.id)}
-               onRename={(id) => onScene(renameItemId(scene, "cell", cell.id, id))} />
-        <NativeSelect label="Holds" aria-label={`Cell ${index + 1} holds`} name={`cell-${index + 1}-holds`} value={kind}
-                      data={CELL_KIND_LIST.map((item) => ({value: item.key, label: item.label}))}
-                      onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, place) => (place === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
+        <strong>{sayCellName(cell)}</strong>
       </div>
       {kind === "text" && <TextBox label="Word" ariaLabel={`Cell ${index + 1} word`} value={cell.text} maxLength={limits.wordChars}
                                   onChange={(text) => setCell({text: text === "" ? "" : text})} />}
@@ -264,6 +285,16 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
         )}
       </div>
       <FieldHint description={cellSchema.stage.description} />
+      <Disclosure className="cell-more" title="More" isOpen={false}>
+        <div className="field-row">
+          <IdBox label="Name the animations use for it" ariaLabel={`Cell ${index + 1} id`} value={cell.id}
+                 takenList={cellList.filter((_, place) => place !== index).map((other) => other.id)}
+                 onRename={(id) => onScene(renameItemId(scene, "cell", cell.id, id))} />
+          <NativeSelect label="Holds" aria-label={`Cell ${index + 1} holds`} name={`cell-${index + 1}-holds`} value={kind}
+                        data={CELL_KIND_LIST.map((item) => ({value: item.key, label: item.label}))}
+                        onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, place) => (place === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
+        </div>
+      </Disclosure>
       <ItemButtons name={name} index={index} count={cellList.length}
                    onMove={(direction) => onScene({...scene, data: {...data, cells: moveItem(cellList, index, direction)}})}
                    onCopy={() => onScene({...scene, data: {...data, cells: duplicateCell(cellList, index)}})}
@@ -275,7 +306,12 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
 function CellsGroup({scene, onScene, entry, limits}) {
   const data = scene.data;
   const cellList = data.cells || [];
-  const addCell = (kind) => onScene({...scene, data: {...data, cells: [...cellList, buildEmptyCell(kind, cellList)]}});
+  const focusAdded = useFocusAdded();
+  const addCell = (kind) => {
+    const cell = buildEmptyCell(kind, cellList);
+    onScene({...scene, data: {...data, cells: [...cellList, cell]}});
+    focusAdded(`cell:${cell.id}`);
+  };
   return (
     <Group title="Words, formulas and diagrams" count={cellList.length}>
       {cellList.map((cell, index) => <CellCard key={index} scene={scene} cell={cell} index={index} onScene={onScene} entry={entry} limits={limits} />)}
@@ -310,10 +346,11 @@ function ArrowsGroup({scene, onScene, limits}) {
   const data = scene.data;
   const arrowList = data.arrows || [];
   const ends = listArrowEnds(data);
+  const focusAdded = useFocusAdded();
   return (
     <Group title="Arrows" count={arrowList.length}>
       {arrowList.map((arrow, index) => (
-        <div className="list-item" key={index}>
+        <div className="list-item" key={index} data-board-item={`arrow:${findArrowId(arrow)}`}>
           <div className="field-row">
             <EndSelect label="From" ariaLabel={`Arrow ${index + 1} from`} value={arrow.from} ends={ends}
                        onChange={(from) => onScene(replaceArrow(scene, index, {...arrow, from}))} />
@@ -333,7 +370,11 @@ function ArrowsGroup({scene, onScene, limits}) {
       ))}
       {arrowList.length < limits.arrowCount && (
         <Button size="compact-md" variant="default" aria-label="Add arrow" disabled={ends.cellIdList.length < 2}
-                onClick={() => onScene({...scene, data: {...data, arrows: [...arrowList, {from: ends.cellIdList[0], to: ends.cellIdList[1]}]}})}>+ Arrow</Button>
+                onClick={() => {
+                  const arrow = {from: ends.cellIdList[0], to: ends.cellIdList[1]};
+                  onScene({...scene, data: {...data, arrows: [...arrowList, arrow]}});
+                  focusAdded(`arrow:${findArrowId(arrow)}`);
+                }}>+ Arrow</Button>
       )}
       <LimitLine count={arrowList.length} limit={limits.arrowCount} what="arrows" />
       {ends.cellIdList.length < 2 && <Text size="xs" c="dimmed">An arrow joins two cells: add a second cell first.</Text>}
@@ -345,6 +386,7 @@ function SentencesGroup({scene, onScene, limits}) {
   const data = scene.data;
   const sentenceList = data.sentences || [];
   const partList = data.parts || [];
+  const focusAdded = useFocusAdded();
   const setSentence = (index, patch) => {      // a box left empty removes its setting, except the sentence's own words
     const next = {...sentenceList[index]};
     for (const [key, value] of Object.entries(patch)) {
@@ -359,7 +401,7 @@ function SentencesGroup({scene, onScene, limits}) {
   return (
     <Group title="Sentences" count={sentenceList.length}>
       {sentenceList.map((sentence, index) => (
-        <div className="list-item" key={index}>
+        <div className="list-item" key={index} data-board-item={`sentence:${sentence.id}`}>
           <IdBox label="Id" ariaLabel={`Sentence ${index + 1} id`} value={sentence.id}
                  takenList={sentenceList.filter((_, place) => place !== index).map((other) => other.id)}
                  onRename={(id) => onScene(renameItemId(scene, "sentence", sentence.id, id))} />
@@ -387,7 +429,11 @@ function SentencesGroup({scene, onScene, limits}) {
       ))}
       {sentenceList.length < limits.sentenceCount && (
         <Button size="compact-md" variant="default" aria-label="Add sentence"
-                onClick={() => onScene({...scene, data: {...data, sentences: [...sentenceList, {id: makeFreeId(sentenceList.map((entry) => entry.id), "sentence"), text: ""}]}})}>+ Sentence</Button>
+                onClick={() => {
+                  const id = makeFreeId(sentenceList.map((entry) => entry.id), "sentence");
+                  onScene({...scene, data: {...data, sentences: [...sentenceList, {id, text: ""}]}});
+                  focusAdded(`sentence:${id}`);
+                }}>+ Sentence</Button>
       )}
       <LimitLine count={sentenceList.length} limit={limits.sentenceCount} what="sentences" />
     </Group>

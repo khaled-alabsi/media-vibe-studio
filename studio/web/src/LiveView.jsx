@@ -11,7 +11,7 @@ import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
-import {listTextsAt} from "./stage_text.js";
+import {findPieceAt, listTextsAt} from "./stage_text.js";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 
@@ -309,7 +309,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const onToolLayerClick = (event) => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const point = pageDocument ? readFramePoint(event) : null;
-    onEditText(point ? listTextsAt(pageDocument, point.left, point.top) : []);
+    onEditText(point ? listTextsAt(pageDocument, point.left, point.top) : [], point ? findPieceAt(pageDocument, point.left, point.top) : null);
   };
 
   // 7. A sideways swipe on the stage changes the scene (on a phone, where the scene list is another tab).

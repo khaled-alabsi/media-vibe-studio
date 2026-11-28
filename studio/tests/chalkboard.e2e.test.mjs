@@ -113,6 +113,12 @@ for (const [kindName, options, width] of SIZE_LIST) {
       const choice = (name) => page.getByRole("combobox", {name, exact: true});
       const press = (name) => page.getByRole("button", {name, exact: true});
       const tick = (name) => page.getByRole("checkbox", {name, exact: true});
+      const openMore = async (number) => {   // a cell's name and what it holds sit in its folded "More"
+        if (!(await text(`Cell ${number} id`).isVisible())) {
+          await page.locator(".cell-card").nth(number - 1).getByRole("button", {name: "More", exact: true}).click();
+        }
+        await text(`Cell ${number} id`).waitFor();
+      };
       try {
         await logIn(page);
         await createProject(page, `Board ${width}`);
@@ -122,7 +128,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("button", {name: "Add chalkboard"}).click();
         await showPanel(page, isPhone, "Details");
         await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Tool"}).click();
-        await text("Cell 1 id").waitFor();
+        await text("Cell 1 word").waitFor();
 
         // 1. the board: title, line under it, wiped board; an unticked box leaves the setting out
         await tick("Title written").check();
@@ -171,7 +177,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 4. a formula: a piece of LaTeX added where the cursor stands; its matrix's places are offered to the arrows
         await press("Add formula").click();
-        await choice("Cell 4 holds").waitFor();
+        await openMore(4);
         assert.equal(await choice("Cell 4 holds").inputValue(), "math", "a new formula cell holds a formula");
         await text("Cell 4 id").fill("M");
         await page.getByText("Add a piece to the formula").click();
@@ -262,6 +268,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await press("Copy cell 1").click();
         await press("Remove cell 2").click();
         saved = waitForSave(page, (changed) => changed.data.cells.some((cell) => cell.id === "we"));
+        await openMore(3);
         await text("Cell 3 id").fill("we");
         await saved;
         scene = await readSaved();

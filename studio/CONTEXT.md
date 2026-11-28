@@ -237,7 +237,11 @@ The page's one `package.json` is the repository's root one. The sources are in `
   shows them as "<id> (missing)" and the Scene part lists them under Problems (`tests/target_check.test.mjs`).
 - The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
   cells, the arrows, the sentences) and `ChalkboardDiagrams.jsx` (a ready-made diagram's form for each of its 15 kinds, a
-  drawn diagram's form with its lists of pieces). `chalkboard_model.js` holds what the form's buttons do to a scene as
+  drawn diagram's form with its lists of pieces). A cell's card is titled by what the board shows ("Word: Hallo",
+  "Formula: x^{2} + 1 = 5", `sayCellName`), and its id ("Name the animations use for it") and its kind ("Holds") sit in
+  the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
+  `arrow:<from>-><to>`, `part:<name>`), and a thing just added with a "+" button gets the cursor in its card's first box.
+  `chalkboard_model.js` holds what the form's buttons do to a scene as
   plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the animations'
   actions that name it), the ids each action of the chalkboard can name and the limits of the board read from its
   contract (`readBoardLimits`: the length of a word, a note and a sentence, the most cells, arrows and sentences);
@@ -392,6 +396,13 @@ measures its texts in a box with no width, so when the view is first shown after
 size (`data-page-state` is `loading` meanwhile). The avatar is drawn by the studio over the frame (its
 face picture in a circle), not by the template.
 
+A tap or a click on the stage puts the cursor in the form box of what was tapped. The chalkboard's page marks each piece
+it draws with `data-piece` (`cell:<id>`, `sentence:<id>`, `arrow:<from>-><to>`, `heading:<part>`, `title`, ...); the
+frame has the studio's own origin, so `findPieceAt` (`stage_text.js`) reads the frame's pieces directly and takes the
+smallest drawn one within 24 px of the point, `findBoardItemOfPiece` (`chalkboard_model.js`) names the thing of the scene
+it belongs to, and the card with that `data-board-item` gets the cursor. Where no piece is found (every other tool, the
+board's title), the words under the point are matched against the form's boxes (`listTextsAt`).
+
 ## Animation timing
 
 Before a voice exists, an animation lasts its word count divided by 3.1 words a second, with 0.63 s between animations and 2 s for
@@ -420,6 +431,9 @@ side of the screen.
   places of a formula's matrices, and the diagram kinds and pieces checked against the contract. Run:
   `node --test studio/tests/chalkboard_model.test.mjs`. `tests/chalkboard.e2e.test.mjs` (Playwright): every group of the
   form driven in the page at 320, 390, 768 and 1440 px, each step read back from the saved project.
+  `tests/chalkboard_tap.e2e.test.mjs` (Playwright, an iPhone 13 with a finger and 1440 px with a mouse): a tap on a word
+  the board drew puts the cursor in that word's card, and a formula just added gets the cursor. Run:
+  `node --test --test-timeout=900000 studio/tests/chalkboard_tap.e2e.test.mjs`.
 - `tests/tool_fixes.e2e.test.mjs` (Playwright, 1280 px and a 375 px phone with touch, its own server): the text card's
   kinds, the chapter's buttons, a renamed phrase, the red line of an action that needs a target, the chalkboard's limits
   and the help lines. Run: `node --test --test-timeout=900000 studio/tests/tool_fixes.e2e.test.mjs`.

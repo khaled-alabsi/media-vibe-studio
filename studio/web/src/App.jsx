@@ -20,6 +20,7 @@ import {ProjectName} from "./ProjectName.jsx";
 import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
+import * as chalkboard from "./chalkboard_model.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
@@ -237,9 +238,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     chooseComponent("words");
     requestFocus({label: `Words of animation ${animation + 1}`});
   };
-  const editStageText = (textList) => {
+  // a piece the tool's page names (a chalkboard's word, arrow, sentence) picks the card of the thing it belongs to; else a text under the click
+  const editStageText = (textList, pieceId) => {
     chooseComponent("tool");
-    if (textList.length > 0) {
+    const item = pieceId && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pieceId) : null;
+    if (item && item.kind !== "board") {       // the title is the scene's own Title box, found by its text
+      requestFocus({item: `${item.kind}:${item.id}`});
+    } else if (textList.length > 0) {
       requestFocus({textList});
     }
   };

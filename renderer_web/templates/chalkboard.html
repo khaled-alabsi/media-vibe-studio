@@ -1651,7 +1651,7 @@
       textGroups.push({group, box: null});
     };
     const makeItem = (id, label, size, part) => {
-      const group = el("g", {filter: "url(#chalk)"}, ink);
+      const group = el("g", {filter: "url(#chalk)", "data-piece": id}, ink);   // the studio finds what a tap on the board picks by it
       if (label !== null) registerGroup(group, id, label, size);
       roughState.key = id;                                 // the shapes drawn next belong to this piece
       roughState.count = 0;

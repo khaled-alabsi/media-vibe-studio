@@ -354,6 +354,57 @@ export function groupActionTargets(actionName, data) {
   return (byAction[actionName] || [cells, steps, sentences, arrows, places, parts]).filter((group) => group.idList.length > 0);
 }
 
+const NAME_CHARS = 30;                   // a card's title shows this much of a long formula
+
+// Give me the name a person reads for a cell: what it holds and, for a word or a formula, what is written ("Word: Hallo").
+export function sayCellName(cell) {
+  const kind = findCellKind(cell);
+  const label = CELL_KIND_LIST.find((item) => item.key === kind).label;
+  const written = kind === "text" || kind === "math" ? String(cell[kind] || "").trim() : null;
+  if (written === null) {
+    return label;
+  }
+  if (written === "") {
+    return `${label} (still empty)`;
+  }
+  return `${label}: ${written.length > NAME_CHARS ? `${written.slice(0, NAME_CHARS - 1)}…` : written}`;
+}
+
+// The board page names each piece it draws by what it is and whose it is (`cell:hallo`, `frame:hallo`, `line:s1`,
+// `arrow:a->b`, `heading:plural`, `title`); a piece of a cell can carry a step after its id (`cell:bars:bar 2`).
+const CELL_PIECE_LIST = ["cell", "frame", "note"];
+const SENTENCE_PIECE_LIST = ["sentence", "line"];
+const PART_PIECE_LIST = ["heading", "heading-line"];
+
+// Give me the thing of the scene a piece the board drew belongs to, as {kind, id} with kind `cell`, `sentence`,
+// `arrow`, `part` or `board` (the title); null when the scene holds no such thing.
+export function findBoardItemOfPiece(data, pieceId) {
+  if (pieceId === "title" || pieceId === "title-line") {
+    return {kind: "board", id: "title"};
+  }
+  const cut = pieceId.indexOf(":");
+  if (cut < 0) {
+    return null;
+  }
+  const [prefix, rest] = [pieceId.slice(0, cut), pieceId.slice(cut + 1)];
+  const cellId = (data.cells || []).map((cell) => cell.id).filter((id) => rest === id || rest.startsWith(`${id}:`))
+    .sort((first, second) => second.length - first.length)[0];
+  const isSentence = (data.sentences || []).some((sentence) => sentence.id === rest);
+  if (CELL_PIECE_LIST.includes(prefix) || (prefix === "mark" && !isSentence)) {
+    return cellId === undefined ? null : {kind: "cell", id: cellId};
+  }
+  if (SENTENCE_PIECE_LIST.includes(prefix) || prefix === "mark") {
+    return isSentence ? {kind: "sentence", id: rest} : null;
+  }
+  if (prefix === "arrow") {
+    return (data.arrows || []).some((arrow) => findArrowId(arrow) === rest) ? {kind: "arrow", id: rest} : null;
+  }
+  if (PART_PIECE_LIST.includes(prefix)) {
+    return (data.parts || []).includes(rest) ? {kind: "part", id: rest} : null;
+  }
+  return null;
+}
+
 // The ways the laser's dot marks what a `point` event names: going along a line under it or round it. With no `trace`
 // the board chooses from the target: a line of text is underlined, anything else (a matrix, a formula, a drawing) is
 // circled. The dot never rests on a target.

@@ -253,3 +253,30 @@ test("the form's counters and list limits are the contract's own, a word and a m
   assert.deepEqual([limits.cellCount, limits.arrowCount, limits.sentenceCount], [cells.maxItems, arrows.maxItems, sentences.maxItems]);
   assert.ok(limits.wordChars < limits.sentenceChars && limits.noteChars < limits.sentenceChars, "a word is shorter than a sentence");
 });
+
+test("a card is titled by what the board shows, never by a cell number", () => {
+  assert.equal(board.sayCellName({id: "w1", text: "Hallo", stage: 1}), "Word: Hallo");
+  assert.equal(board.sayCellName({id: "f", math: "x^{2} + 1 = 5", stage: 1}), "Formula: x^{2} + 1 = 5");
+  assert.equal(board.sayCellName({id: "w2", text: "", stage: 1}), "Word (still empty)");
+  assert.equal(board.sayCellName({id: "c", chart: {kind: "bar_chart"}, stage: 1}), "Ready-made diagram");
+  assert.equal(board.sayCellName({id: "m", math: "a".repeat(60), stage: 1}), `Formula: ${"a".repeat(29)}…`, "a long formula is shortened");
+});
+
+test("a piece the board drew names the thing of the scene it belongs to, so a tap on it picks that thing", () => {
+  const data = {...buildScene().data, cells: [...buildScene().data.cells, {id: "ich:x", text: "x", stage: 1}]};
+  assert.deepEqual(board.findBoardItemOfPiece(data, "cell:ich"), {kind: "cell", id: "ich"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "frame:ich"), {kind: "cell", id: "ich"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "note:ich"), {kind: "cell", id: "ich"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "mark:ich"), {kind: "cell", id: "ich"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "cell:bars:bar 2"), {kind: "cell", id: "bars"}, "a step of a diagram is its cell");
+  assert.deepEqual(board.findBoardItemOfPiece(data, "cell:ich:x"), {kind: "cell", id: "ich:x"}, "the longest id that fits wins");
+  assert.deepEqual(board.findBoardItemOfPiece(data, "sentence:sum"), {kind: "sentence", id: "sum"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "line:sum"), {kind: "sentence", id: "sum"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "mark:sum"), {kind: "sentence", id: "sum"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "arrow:ich->bars"), {kind: "arrow", id: "ich->bars"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "heading:plural"), {kind: "part", id: "plural"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "title"), {kind: "board", id: "title"});
+  assert.deepEqual(board.findBoardItemOfPiece(data, "title-line"), {kind: "board", id: "title"});
+  assert.equal(board.findBoardItemOfPiece(data, "cell:gone"), null, "a piece of nothing the scene holds picks nothing");
+  assert.equal(board.findBoardItemOfPiece(data, "sentence:subtitle"), null);
+});
