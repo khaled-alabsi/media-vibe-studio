@@ -13,6 +13,27 @@ are mounted into the container, so the image stays small and a new model needs n
 | `assets/downloaded/` | `/app/assets/downloaded` | fonts and pictures `mvs fetch-assets` downloads |
 | `projects/` | `/data/projects` | the studio's saved projects |
 
+## Before you start
+
+`podman compose` needs a compose program beside Podman, and Podman's installer brings none, so install one with
+`pip install podman-compose` (or install Docker Compose). On Windows, install Podman from its installer on podman.io,
+which needs WSL 2 (`wsl --install`, as an administrator, once), and start its Linux machine before each session:
+
+```powershell
+python -m pip install --user podman-compose           # once
+$scripts = python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$scripts", 'User')   # once
+podman machine init                                   # once
+podman machine set --user-mode-networking=true        # once
+wsl --shutdown                                        # once, after the line above
+Set-Content .env "MVS_HOST_ADDRESS=192.168.127.254" -Encoding ascii   # once, in the folder of compose.yaml
+podman machine start
+```
+
+The first three lines put `podman-compose` in a folder on your `Path`, where `podman compose` finds it once you open a
+new terminal. The `--user-mode-networking` line lets the container reach the model servers on your PC, and the `.env`
+file names your PC's address in that network, 192.168.127.254.
+
 ## Start
 
 With Podman (Docker works the same with `docker` in place of `podman`):
@@ -27,12 +48,12 @@ The studio then answers at http://localhost:8790.
 ## Use the published image instead of building
 
 Every push to `main` builds the image on GitHub and publishes it, for Apple-chip Macs (arm64) and PCs (amd64), as
-`ghcr.io/<owner>/media-vibe-studio:latest`, with the commit's first seven characters as a second tag. To run the newest
+`ghcr.io/khaled-alabsi/media-vibe-studio:latest`, with the commit's first seven characters as a second tag. To run the newest
 version on a machine, pull it and start it with the same mounts:
 
 ```bash
-podman pull ghcr.io/<owner>/media-vibe-studio:latest
-podman tag ghcr.io/<owner>/media-vibe-studio:latest media-vibe-studio
+podman pull ghcr.io/khaled-alabsi/media-vibe-studio:latest
+podman tag ghcr.io/khaled-alabsi/media-vibe-studio:latest media-vibe-studio
 podman compose up --no-build
 ```
 
@@ -61,6 +82,10 @@ or, without a settings file, as an environment variable of the container:
 podman run -e PB_LMSTUDIO_BASE_URL=http://host.containers.internal:1234/v1 ...
 docker run -e PB_LMSTUDIO_BASE_URL=http://host.docker.internal:1234/v1 ...
 ```
+
+Pick a model that reads pictures, since the casting and review workers send it still frames. With llama.cpp's
+`llama-server`, pass the model's vision file as well (`--mmproj mmproj-<model>.gguf`), or every picture request fails
+with "image input is not supported".
 
 LM Studio must listen on your network, not only on its own machine: start its server with
 `lms server start --bind 0.0.0.0`. Load the model with the context window you want before a run, since the

@@ -78,7 +78,7 @@ then make your own.
 | Python | 3.12 | 3.12 | 3.12 |
 | Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` template) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` template) | FFmpeg, Graphviz, Cairo and Pango with their headers, pkg-config, a C compiler, Node.js, TeX Live (only for the `equation` template) |
 | Model host | LM Studio, llama.cpp, Ollama's OpenAI-style URL or a hosted API | the same | the same |
-| Also | | Smart App Control off and the current Microsoft Visual C++ Redistributable | |
+| Also | | the current Microsoft Visual C++ Redistributable | |
 
 - **Tried on:** macOS on Apple Silicon, and Windows 11 with an NVIDIA GPU. Linux is not tried yet.
 - **macOS only:** custom scene code, the MLX image models, the Apple-GPU presenter.

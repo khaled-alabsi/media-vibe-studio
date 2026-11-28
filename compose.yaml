@@ -18,4 +18,5 @@ services:
       - ./assets/downloaded:/app/assets/downloaded              # fonts and pictures `mvs fetch-assets` downloads
       - ./projects:/data/projects                               # the studio's saved projects
     extra_hosts:
-      - "host.containers.internal:host-gateway"
+      # your machine, as the container names it; on Windows, MVS_HOST_ADDRESS in a .env file beside this file sets it
+      - "host.containers.internal:${MVS_HOST_ADDRESS:-host-gateway}"

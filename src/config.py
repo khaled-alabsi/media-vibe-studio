@@ -469,7 +469,8 @@ def read_settings_file(path: Path) -> dict:
     if not path.is_file():
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        # utf-8-sig reads a file Windows PowerShell saved with a byte-order mark as well as a plain one.
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, json.JSONDecodeError) as exc:
         print(f"warning: ignoring {path.name}: {exc}", file=sys.stderr)
 

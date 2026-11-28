@@ -6,9 +6,10 @@ FROM docker.io/library/node:24.11.0-bookworm-slim AS node
 
 FROM docker.io/library/python:3.12.12-slim-bookworm
 
-# ffmpeg cuts and joins the video; Cairo, Pango and pkg-config build pycairo and ManimPango; git is not needed
+# ffmpeg cuts and joins the video; graphviz lays out the diagrams; procps gives `ps`, which a run reset reads;
+# Cairo, Pango and pkg-config build pycairo and ManimPango. tests/cases/test_container_image_programs.py checks the list.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ffmpeg libcairo2-dev libpango1.0-dev pkg-config build-essential curl ca-certificates \
+        ffmpeg graphviz procps libcairo2-dev libpango1.0-dev pkg-config build-essential curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # Node runs the web renderer (Playwright drives Chromium frame by frame)

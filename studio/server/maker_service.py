@@ -114,7 +114,8 @@ def _read_playbook_value(file_name: str,
     settings_file = repo_paths.D2V_DIR / file_name
     if not settings_file.is_file():
         return ""
-    value = json.loads(settings_file.read_text(encoding="utf-8"))
+    # utf-8-sig reads a file Windows PowerShell saved with a byte-order mark as well as a plain one.
+    value = json.loads(settings_file.read_text(encoding="utf-8-sig"))
     for key in path:
         value = value.get(key) if isinstance(value, dict) else None
 

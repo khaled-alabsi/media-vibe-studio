@@ -31,6 +31,15 @@ def test_the_local_file_is_read_on_top_of_the_default_file():
                   config.read_settings_files(default, local) == {"budgets": {"maxAttempts": 2}})
 
 
+def test_a_local_file_saved_by_windows_powershell_with_a_byte_order_mark_is_read_defect():
+    folder = Path(tempfile.mkdtemp())
+    local = folder / "playbook.local.json"
+    local.write_text(json.dumps({"lmstudioBaseUrl": "http://host.containers.internal:1234/v1"}), encoding="utf-8-sig")
+    harness.check("the file's settings apply, not the warning that ignores it",
+                  config.read_settings_file(local) == {"lmstudioBaseUrl": "http://host.containers.internal:1234/v1"},
+                  str(config.read_settings_file(local)))
+
+
 def test_the_shipped_default_file_is_a_settings_object_the_settings_accept():
     shipped = json.loads(config.DEFAULT_CONFIG_FILE.read_text(encoding="utf-8"))
     harness.check("the default file is there and is a settings object", isinstance(shipped, dict), str(shipped)[:200])

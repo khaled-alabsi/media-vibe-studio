@@ -55,13 +55,8 @@ npx playwright install chromium
 
 ## Install on Windows
 
-Two settings of Windows must allow Media Vibe Studio first, or every command stops while Python loads its packages.
-
-- **Smart App Control off.** Find it in Windows Security, under App & browser control.
-  While it is on, Windows blocks unsigned files inside the pip packages `av` and `scipy`
-  and Graphviz's `dot.exe`, with the error "An Application Control policy has blocked this file".
-- **The current Microsoft Visual C++ Redistributable,** installed as an administrator.
-  With an older one, Python crashes on `import onnxruntime` without a message.
+Install the current Microsoft Visual C++ Redistributable first, as an administrator, since with an older one
+Python crashes on `import onnxruntime` without a message.
 
 ```powershell
 winget install -e --id Microsoft.VCRedist.2015+.x64
@@ -93,11 +88,11 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e .
 ```
 
-On the computer that serves the models, install their packages as well. mflux runs only on macOS, so Windows
-installs Chatterbox alone without its dependencies.
+On the computer that serves the models, install their packages as well, from PyTorch's CUDA index so that torch
+runs on the NVIDIA card. mflux runs only on macOS, so Windows installs Chatterbox alone without its dependencies.
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -e ".[host]"
+.venv\Scripts\python.exe -m pip install -e ".[host]" --extra-index-url https://download.pytorch.org/whl/cu132
 .venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
 ```
 
@@ -107,6 +102,35 @@ Then install the web renderer from the repository root, with the same two comman
 Some features only work on macOS: the [agent skill](~/agent-skill/)'s harness host,
 custom scene code, the MLX image models, and keeping the machine awake during a run.
 The talking presenter needs an NVIDIA card on Windows.
+
+### The talking presenter on an NVIDIA card
+
+On Windows and Linux the presenter's clips come from SoulX-FlashHead, which runs in its own Python 3.10 environment
+beside the studio's. Download its code and make the environment in a folder of your choice, here
+`C:\flashhead`:
+
+```powershell
+cd C:\flashhead
+curl.exe -L -o code.zip https://github.com/Soul-AILab/SoulX-FlashHead/archive/refs/heads/main.zip
+tar -xf code.zip
+py -3.10 -m venv venv
+venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+venv\Scripts\python.exe -m pip install diffusers==0.39.0 transformers==4.57.3 "tokenizers>=0.20.3" "accelerate>=1.8.1" tqdm imageio easydict ftfy imageio-ffmpeg scikit-image loguru pyloudnorm decord librosa opencv-python-headless einops huggingface_hub
+```
+
+Download its weights, about 8 GB, into the code's `models` folder:
+
+```powershell
+cd SoulX-FlashHead-main
+..\venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download as d; d('Soul-AILab/SoulX-FlashHead-1_3B', local_dir='models/SoulX-FlashHead-1_3B', allow_patterns=['Model_Lite/*', 'VAE_LTX/*', '*.json']); d('facebook/wav2vec2-base-960h', local_dir='models/wav2vec2-base-960h')"
+```
+
+Then point the model server at both folders in `playbook.local.json`:
+
+```json
+{"presenter": {"flashheadDir": "C:\\flashhead\\SoulX-FlashHead-main",
+               "flashheadPython": "C:\\flashhead\\venv\\Scripts\\python.exe"}}
+```
 
 ## Download the models and fonts
 
