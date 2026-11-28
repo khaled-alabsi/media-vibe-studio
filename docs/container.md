@@ -17,9 +17,11 @@ are mounted into the container, so the image stays small and a new model needs n
 
 `podman compose` needs a compose program beside Podman, and Podman's installer brings none, so install one with
 `pip install podman-compose` (or install Docker Compose). On Windows, install Podman from its installer on podman.io,
-which needs WSL 2 (`wsl --install`, as an administrator, once), and start its Linux machine before each session:
+which needs WSL 2 (`wsl --install`, as an administrator, once). Since `podman-compose` is a Python program, install
+Python first and open a new terminal, then start Podman's Linux machine before each session:
 
 ```powershell
+winget install -e --id Python.Python.3.12 --scope user   # once, then open a new terminal
 python -m pip install --user podman-compose           # once
 $scripts = python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))"
 [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$scripts", 'User')   # once
@@ -30,7 +32,7 @@ Set-Content .env "MVS_HOST_ADDRESS=192.168.127.254" -Encoding ascii   # once, in
 podman machine start
 ```
 
-The first three lines put `podman-compose` in a folder on your `Path`, where `podman compose` finds it once you open a
+The `pip` line and the two after it put `podman-compose` in a folder on your `Path`, where `podman compose` finds it once you open a
 new terminal. The `--user-mode-networking` line lets the container reach the model servers on your PC, and the `.env`
 file names your PC's address in that network, 192.168.127.254.
 
@@ -56,6 +58,16 @@ The studio then answers at http://localhost:8790. Log in with the user name `adm
 other people their own logins, save their names and passwords as `projects/users.json` (`{"anna": "her-password"}`),
 add the line `MVS_USERS_FILE=/data/projects/users.json` to the `.env` file beside `compose.yaml`, and start the studio
 again. `admin` then no longer logs in.
+
+To start the studio again by itself after Windows restarts, save this line as `media-vibe-studio.cmd` in your Startup
+folder (press Win+R and open `shell:startup`), with your own path to the folder of `compose.yaml`:
+
+```bat
+cd /d "C:\path\to\media-vibe-studio" && podman machine start && podman compose up -d --no-build
+```
+
+At each login it starts Podman's machine and the studio, then closes its window, and the studio keeps answering at
+http://localhost:8790.
 
 ## Use the published image instead of building
 
