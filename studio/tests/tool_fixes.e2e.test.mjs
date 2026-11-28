@@ -368,7 +368,7 @@ describe("the tool fixes", () => {
         await expectNoSidewaysOverflow(page, "the kinetic text form with its help lines");
         const board = await makeToolProject(page, `Help board ${size.name}`, "chalkboard");
         await openTool(board);
-        await details.getByText(/^The step of the board it stands in, counted inside its part/).first().waitFor({timeout: SEEN_LIMIT_MS});
+        await details.getByText(/^Things with 1 stand first on the board/).first().waitFor({timeout: SEEN_LIMIT_MS});
         await expectNoSidewaysOverflow(page, "the chalkboard form with its help line");
       });
     });

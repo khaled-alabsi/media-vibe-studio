@@ -403,18 +403,21 @@ piece whose chalk lies nearest the point, within 22 screen pixels; a piece drawn
 one not drawn yet, and a tap inside a word's or a diagram's box counts as 6 screen pixels from it, so an arrow drawn over a
 diagram is still picked. `findBoardItemOfPiece` (`chalkboard_model.js`) names the thing of the scene it belongs to, and
 the card with that `data-board-item` gets the cursor: the text box of a word, formula, sentence or part, the card's title
-of a diagram or an arrow. A folded group round the card opens first. The pick stays until a tap on an empty spot of the
-board, on the dark stage round it (a phone's full portrait board may have no empty spot) or Escape: its card keeps a tint (`data-selected`), a box stands round every piece of it the page has drawn (dashed
-while none is drawn yet at the timeline's moment), the line under the stage names it, and a "Picked" card at the top of
-the chalkboard form names it too, with a button to its own card. With the stage under the keyboard, the arrow keys pick
+of a diagram or an arrow. A folded group round the card opens first. On a phone the pick stays on the View tab, so the
+finger can drag it at once, and the card opens with "Open its card" under the board. The pick stays until a tap on an empty spot of the
+board, on the dark stage round it (a phone's full portrait board may have no empty spot) or Escape: its card keeps a tint (`data-selected`), a white box with a dark outer line stands round every piece of it the page has drawn (dashed
+while none is drawn yet at the timeline's moment), the line under the stage names it and says how to move it or why it
+stays (`sayPickedLine`, `board_move.js`), and a "Picked on the board" card, kept at the top of the chalkboard form while
+the form scrolls, names it too, with a button to its own card. While a thing is picked, a swipe does not change the scene. With the stage under the keyboard, the arrow keys pick
 the next or previous thing the page has drawn, in the page's order. Where no piece is found (every other tool), the
 words under the point are matched against the form's boxes (`listTextsAt`).
 
 A picked word, formula, diagram or sentence moves: its box (`PickBox.jsx`) is dragged with a mouse or a finger, or
 stepped with the arrow keys while the box has the keyboard (a hundredth of the frame, a twentieth with Shift). While it
 is dragged, the page's pieces of it are shifted under the pointer; the drop writes the thing's `move`, how far it stands
-from the place the board gives it as fractions of the frame's width and height (`board_move.js`), and the board is drawn
-again with its frame, ring, lines and arrows following it. The "Picked" card says how far it was moved and puts it back.
+from the place the board gives it as fractions of the frame's width and height (`board_move.js`; a drag stops where the
+thing's box meets the frame's edge, `limitShift`), and the board is drawn
+again with its frame, ring, lines and arrows following it. The "Picked on the board" card says how far it was moved and puts it back; on a phone "Put it back" stands under the board too.
 Arrows, a part's heading and the title do not move: their places follow from other things.
 
 ## Animation timing
@@ -431,7 +434,7 @@ side panels can be dragged, folded, or hidden together in stage-only mode, and t
 and below, one panel shows at a time and three tabs sit at the bottom (Scenes, View, Details), each with an icon; tapping a
 scene opens its view, which has its own scene stepper and a swipe across the stage; the component bar is a sheet there. In
 the view the stage keeps at least 60% of the screen's height, so a finger can pick and drag a word on it, and the controls
-under it scroll. 320 px is the smallest screen width the page supports: at 320, 390, 768, 1100 and 1440 px nothing runs past the
+under it scroll; the View tab always opens scrolled back to the whole board. 320 px is the smallest screen width the page supports: at 320, 390, 768, 1100 and 1440 px nothing runs past the
 side of the screen.
 
 ## Tests

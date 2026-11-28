@@ -243,13 +243,19 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   // A tap on a page that names its pieces (the chalkboard's words, arrows, sentences) picks the thing the nearest piece belongs to: it stays
   // picked, marked on the stage and in its card, and its card gets the cursor; a tap on empty board clears the pick and stays on the board.
+  // On a phone the pick stays on the board, so the finger can drag it at once; "Open its card" under the board shows the card.
   // On a page that names no pieces, the box holding a text under the tap gets the cursor.
+  const openPickedCard = (item, textList) => {
+    chooseComponent("tool");
+    requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
+  };
   const editStageText = (textList, pick, isPiecePage) => {
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
     if (item) {
-      setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn});
-      chooseComponent("tool");
-      requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
+      setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
+      if (!isPhoneLayout()) {
+        openPickedCard(item, textList);
+      }
     } else if (isPiecePage) {
       setPickedItem(null);
     } else if (textList.length > 0) {
@@ -283,6 +289,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     attempt();
     return () => cancelAnimationFrame(frame);
   }, [focusRequest]);
+  // A phone's View tab opens on the whole board: the controls under it scroll, and a view left scrolled down to them (to "Open its card"
+  // or a button under the board) would come back with the board's top hidden under the bar above it, where a tap picks nothing.
+  useEffect(() => {
+    const view = phoneTab === "view" && isPhoneLayout() ? document.querySelector(".live-view") : null;
+    if (view) {
+      view.scrollTop = 0;
+    }
+  }, [phoneTab]);
   // the scenes "Draft for me" drafted: they come after the scene the draft was asked for (`afterIndex`); the first of them is chosen,
   // and one Undo takes them all away
   const buildPlannedScenes = (plan, afterIndex) => {
@@ -469,7 +483,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => setPickedItem(null)}
+                    picked={picked} onClearPick={() => setPickedItem(null)} isPhone={isPhone}
+                    onOpenPicked={() => openPickedCard(picked, picked.textList || [])}
                     onPickItem={(item) => setPickedItem({...item, sceneId: scene.id, isDrawn: true})}
                     onMovePicked={(move) => { markUndo("Moved on the board"); changeScene({...scene, data: setItemMove(scene.data, picked, move)}); }} />
         </div>

@@ -1257,6 +1257,11 @@
       }
     };
     buildBoard();
+    // The board's pictures are decoded before the scene counts as loaded: a keyframe shot while Chromium still draws a
+    // picture from a half-decoded copy differs, by one colour level here and there, from every later render of the seed.
+    const surfacePicture = new Image();
+    surfacePicture.src = "../../assets/boards/chalkboard-surface.jpg";
+    await Promise.all([surfacePicture, ...world.querySelectorAll("img")].map((picture) => picture.decode().catch(() => {})));
 
     // ---- the ink layers ----
     const defs = el("svg", {width: 0, height: 0, style: "position:absolute"}, stage);
@@ -1316,7 +1321,8 @@
     // a `plot` cell is laid out as a formula is: one box, its strokes in the order the hand makes them
     // a cell writes a formula (`math`), a diagram drawn from its pieces (`plot`) or a ready-made one (`chart`, by its kind)
     const drawingOf = (cell) => cell.chart || cell.plot;
-    const formulas = new Map(cells.filter((cell) => cell.math || drawingOf(cell)).map((cell) => [cell, drawingOf(cell) ? {t: "plot", spec: drawingOf(cell)} : mathParse(cell.math)]));
+    // a cell that has a `math` is a formula even while it is empty (the studio's "+ Formula" adds one): it then draws nothing
+    const formulas = new Map(cells.filter((cell) => typeof cell.math === "string" || drawingOf(cell)).map((cell) => [cell, drawingOf(cell) ? {t: "plot", spec: drawingOf(cell)} : mathParse(cell.math)]));
     const shape = (cell, scale) => {
       const wordSize = SIZE.word * scale, noteSize = SIZE.note * scale;
       const math = formulas.has(cell) ? mathLayout(formulas.get(cell), wordSize * MATH_SIZE_SHARE) : null;

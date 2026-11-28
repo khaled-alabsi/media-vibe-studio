@@ -1514,6 +1514,17 @@ def test_a_cell_holds_a_formula_instead_of_a_word_and_needs_one_of_the_two():
     harness.check("a cell with neither a `text` nor a `math` is refused", "SPEC_SCHEMA" in harness.codes(empty), empty.render_summary())
 
 
+def test_a_formula_not_written_yet_draws_nothing_and_the_board_still_draws_defect():
+    # Defect: "+ Formula" in the studio adds a cell whose formula is empty, and the board page stopped with "text is not
+    # iterable". Fix: a cell that has a formula is a formula even while it is empty, and an empty one draws nothing.
+    data = {"title_written": False, "cells": [{"id": "w", "text": "wir", "stage": 1}, {"id": "f", "math": "", "stage": 1}]}
+    events = [{"animation": 1, "action": "write", "targets": ["w", "f"]}]
+    layout, _ = _render(_build_spec(data, events), "tall", extra={"fps": 4})
+    owners = _owner_boxes(layout["penStrokes"])
+    harness.check("the word beside the empty formula is written", "cell:w" in owners, sorted(owners))
+    harness.check("the empty formula writes no chalk", "cell:f" not in owners, sorted(owners))
+
+
 def test_the_chalkboard_writes_a_fraction_a_power_a_root_and_a_matrix_stroke_by_stroke():
     layout, _ = _render(_build_spec(MATHS_DATA, MATHS_EVENTS), "tall")
     texts = {text["id"]: text for text in layout["snapshots"][-1]["texts"]}

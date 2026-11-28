@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, isMovableKind, readItemMove, sayMove, setItemMove, stepMove} from "../web/src/board_move.js";
+import {addMove, isMovableKind, limitShift, readItemMove, sayMove, sayPickedLine, setItemMove, stepMove} from "../web/src/board_move.js";
 
 test("a drag of 192 px right and 54 px up on a 1920 x 1080 frame is a tenth across and a twentieth up", () => {
   assert.deepEqual(addMove(undefined, 192, -54, 1920, 1080), [0.1, -0.05]);
@@ -44,4 +44,25 @@ test("a move is said as how far right or left and up or down, in hundredths of t
   assert.equal(sayMove([-0.1, 0]), "10% left of the frame");
   assert.equal(sayMove([0, 0.3]), "30% down of the frame");
   assert.equal(sayMove(undefined), "");
+});
+
+test("a drop that would push the thing off the board stops at the board's edge (defect)", () => {
+  // Defect: a word dragged past the side of the board was saved there, out of sight, with nothing to drag back.
+  // Fix: the drop is cut so the thing's box stays inside the frame.
+  const box = {left: 100, top: 50, width: 200, height: 80};
+  assert.deepEqual(limitShift(box, -500, 20, 1920, 1080), [-100, 20]);
+  assert.deepEqual(limitShift(box, 3000, 2000, 1920, 1080), [1620, 950]);
+  assert.deepEqual(limitShift(box, 40, -10, 1920, 1080), [40, -10]);
+});
+
+test("the line under the board says what the picked thing can do (defect)", () => {
+  // Defect: the line said only "picked. Tap an empty spot to let go."; nothing said the word could be dragged, or why an
+  // arrow or a heading would not move.
+  // Fix: the line says how to move a word, formula, diagram or sentence, and why an arrow, a heading or the title stays.
+  assert.equal(sayPickedLine({name: "Word: du", kind: "cell", isDrawn: true}),
+               "Word: du picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go.");
+  assert.equal(sayPickedLine({name: "Arrow: ich to du", kind: "arrow", isDrawn: true}),
+               "Arrow: ich to du picked. An arrow follows the two things it joins: move one of them.");
+  assert.equal(sayPickedLine({name: "Title", kind: "board", isDrawn: false}),
+               "Title picked: not drawn yet at this point of the timeline. A part's heading and the title stand where the board puts them.");
 });

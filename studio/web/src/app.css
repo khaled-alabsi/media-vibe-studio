@@ -140,12 +140,19 @@ small { font-size: var(--mantine-font-size-xs); }
               cursor: pointer; }
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
-            border: 2px solid var(--mantine-primary-color-filled); border-radius: 6px; }   /* round the thing picked on the board; the border width is set to 2 screen pixels */
+            border: 2px solid var(--mantine-color-white); border-radius: 6px;
+            box-shadow: 0 0 0 calc(2px * var(--inverse-scale)) var(--mantine-color-dark-9); }   /* round the thing picked on the board: a white line with a dark one outside, seen on any chalk and board; the border width is set to 2 screen pixels */
 .pick-box.not-drawn { border-style: dashed; }
-.pick-box.movable { pointer-events: auto; cursor: move; touch-action: none; }   /* a word, formula, diagram or sentence is dragged by its box */
+.pick-box.movable { pointer-events: auto; cursor: grab; touch-action: none; }   /* a word, formula, diagram or sentence is dragged by its box */
 .pick-box.dragging { cursor: grabbing; }
 .pick-box:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
-.stage-line { padding: 4px 12px; min-height: 1.6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-line { padding: 4px 12px; min-height: 1.6em; overflow-wrap: anywhere; }
+.stage-pick-buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 6px; }
+.stage-pick-buttons .mantine-Button-root { min-height: 40px; }   /* a finger's target */
+@media (max-width: 820px) {   /* the line and the row under a phone's board keep one height, picked or not, so the board never moves under the finger */
+  .stage-line { min-height: calc(3 * 1.55 * var(--mantine-font-size-sm) + 8px); }
+  .stage-pick-buttons { min-height: 46px; }
+}
 .avatar-wrap { position: absolute; }
 .avatar-wrap.dragging { opacity: 0.85; }
 .avatar { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: grab; touch-action: none; border: 6px solid var(--mvs-avatar-rim); border-radius: 50%;
@@ -279,8 +286,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .board-group .disclosure-header { padding: 8px 0; font-size: var(--mantine-font-size-sm); font-weight: 600; }
 .board-group .mantine-Accordion-content { padding-bottom: 10px; }
 [data-board-item][data-selected] { background: var(--mantine-primary-color-light); border-radius: var(--mantine-radius-sm); }   /* the thing picked on the board */
-.picked-card { display: grid; gap: 4px; min-width: 0; padding: 8px 10px; margin-bottom: 8px; background: var(--mantine-primary-color-light);
-               border-radius: var(--mantine-radius-sm); }   /* the thing picked on the board, at the top of the form */
+.picked-card { display: grid; gap: 4px; min-width: 0; padding: 8px 10px; margin-bottom: 8px; background: var(--mantine-color-body);
+               box-shadow: inset 0 0 0 100vmax var(--mantine-primary-color-light); border-radius: var(--mantine-radius-sm);
+               position: sticky; top: 0; z-index: 3; }   /* the thing picked on the board, at the top of the form; it stays in sight while the form scrolls (an opaque body colour under the light tint) */
 .picked-card-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .cell-card { display: grid; gap: 8px; min-width: 0; padding: 4px 0 10px 10px; border-left: 2px solid var(--mantine-primary-color-filled); }
 .card-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }

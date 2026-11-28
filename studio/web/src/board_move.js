@@ -18,6 +18,26 @@ export function isMovableKind(kind) {
   return MOVABLE_KIND_SET.has(kind);
 }
 
+// Give me the line under the board for the picked thing `picked` ({name, kind, isDrawn}): its name, and what a person
+// can do with it (drag a thing that moves; for an arrow, a part's heading or the title, why it stays).
+export function sayPickedLine(picked) {
+  const head = `${picked.name} picked${picked.isDrawn ? "" : ": not drawn yet at this point of the timeline"}.`;
+  if (isMovableKind(picked.kind)) {
+    return `${head} Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`;
+  }
+  if (picked.kind === "arrow") {
+    return `${head} An arrow follows the two things it joins: move one of them.`;
+  }
+  return `${head} A part's heading and the title stand where the board puts them.`;
+}
+
+// Give me the shift [dx, dy], in frame pixels, cut so the box `box` ({left, top, width, height}) pushed by it stays
+// inside a frame of `width` x `height`.
+export function limitShift(box, dx, dy, width, height) {
+  const cut = (value, start, size, whole) => Math.min(Math.max(value, -start), Math.max(-start, whole - start - size));
+  return [cut(dx, box.left, box.width, width), cut(dy, box.top, box.height, height)];
+}
+
 function roundFraction(value) {
   return Math.round(Math.min(MOVE_LIMIT, Math.max(-MOVE_LIMIT, value)) * MOVE_DIGITS) / MOVE_DIGITS;
 }

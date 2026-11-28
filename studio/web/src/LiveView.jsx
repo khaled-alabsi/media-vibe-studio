@@ -13,7 +13,7 @@ import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, listPiecesOfItem} from "./chalkboard_model.js";
-import {addMove, isMovableKind, readItemMove, stepMove} from "./board_move.js";
+import {addMove, isMovableKind, limitShift, readItemMove, sayPickedLine, stepMove} from "./board_move.js";
 import {PickBox} from "./PickBox.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -91,7 +91,7 @@ function PlayTime({timeline, sceneIndex}) {
 export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
-                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem}) {
+                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem, onOpenPicked, isPhone}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const kitRef = useRef(null);
@@ -377,13 +377,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   };
 
   // 6d. The picked word, formula, diagram or sentence dragged by its box: the page's pieces of it follow the pointer, and
-  // the drop writes how far it moved; an arrow key steps it.
+  // the drop writes how far it moved; an arrow key steps it. A drag stops at the board's edge, so nothing is dropped out of sight.
+  const keepOnBoard = (dx, dy) => (pickBox ? limitShift(pickBox, dx, dy, frameWidth, frameHeight) : [dx, dy]);
   const shiftPicked = (dx, dy) => {
     for (const element of pickedElementsRef.current) {
       element.style.translate = dx === 0 && dy === 0 ? "" : `${dx}px ${dy}px`;
     }
   };
   const dropPicked = (dx, dy) => onMovePicked(addMove(readItemMove(scene.data, picked), dx, dy, frameWidth, frameHeight));
+  const pickedMove = picked && isMovableKind(picked.kind) ? readItemMove(scene.data, picked) : undefined;
   const stepPicked = (key, isLarge) => {
     const move = stepMove(readItemMove(scene.data, picked), key, isLarge);
     if (move !== null) {
@@ -403,7 +405,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     return () => window.removeEventListener("keydown", onKey);
   }, [pickKey]);
 
-  // 7. A sideways swipe on the stage changes the scene (on a phone, where the scene list is another tab).
+  // 7. A sideways swipe on the stage changes the scene (on a phone, where the scene list is another tab); not while a thing
+  // is picked, whose drag would otherwise end on the next scene.
   const onTouchStart = (event) => {
     const touch = event.touches[0];
     touchRef.current = {x: touch.clientX, y: touch.clientY};
@@ -411,7 +414,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const onTouchEnd = (event) => {
     const start = touchRef.current;
     touchRef.current = null;
-    if (!start || dragRef.current) {
+    if (!start || dragRef.current || picked) {
       return;
     }
     const touch = event.changedTouches[0];
@@ -462,7 +465,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey} />
           {pickBox && picked && (
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
-                     onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick} />
+                     keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick} />
           )}
           {isDragging && AVATAR_CORNERS.map((corner) => {
             const spot = placeAvatar({...scene.avatar, corner, size: "small"}, project.resolution);
@@ -499,9 +502,17 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       </div>
       <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
         {picked
-          ? `${picked.name} picked${(pickBox ? pickBox.isDrawn : picked.isDrawn) ? "" : ": not drawn yet at this point of the timeline"}. Tap an empty spot to let go.`
+          ? sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn})
           : (scene.template === "chalkboard" ? "Tap a word, formula, arrow or sentence on the board to change it." : "Tap the drawing to change it.")}
       </Text>
+      {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
+          height while nothing is picked, so a pick never moves the board under the finger. */}
+      {isPhone && (
+        <div className="stage-pick-buttons">
+          {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
+          {pickedMove && <Button size="compact-md" variant="default" onClick={() => onMovePicked(undefined)}>Put it back</Button>}
+        </div>
+      )}
       <div className="scene-nav" role="group" aria-label="Scenes">
         <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Previous scene" disabled={sceneIndex === 0}
                     onClick={() => onStepScene(-1)}><Icon name="left" /></ActionIcon>

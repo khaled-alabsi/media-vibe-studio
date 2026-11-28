@@ -10,10 +10,14 @@ const DRAG_START_PX = 6;      // a press that moves less than this, in screen pi
 // is called while it moves and `onDrop(dx, dy)` when it is let go, both in frame pixels; `onStep(key, isLarge)` for an
 // arrow key; `onTap(event)` for a press that did not move, which picks what lies under it as a tap on the board does
 // (the box covers the picked thing, so a tap on it would otherwise never reach the board).
-export function PickBox({box, isDrawn, scale, name, canMove, onDrag, onDrop, onStep, onTap}) {
+// `keepOnBoard(dx, dy)` gives back the shift cut so the thing stays on the board.
+export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag, onDrop, onStep, onTap}) {
   const dragRef = useRef(null);
   const [offset, setOffset] = useState(null);
-  const readOffset = (drag, event) => ({dx: (event.clientX - drag.x) / scale, dy: (event.clientY - drag.y) / scale});
+  const readOffset = (drag, event) => {
+    const [dx, dy] = keepOnBoard((event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale);
+    return {dx, dy};
+  };
   const onPointerDown = (event) => {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);

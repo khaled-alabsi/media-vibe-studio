@@ -14,7 +14,7 @@ import {
 import {makeFreeId} from "./project_model.js";
 import {isMovableKind, readItemMove, sayMove, setItemMove} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
-import {FieldHint, SchemaField} from "./SchemaForm.jsx";
+import {SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -287,8 +287,8 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
         </>
       )}
       <div className="field-row">
-        <NativeSelect label="Stage" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
-                      data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: String(number + 1)}))}
+        <NativeSelect label="Order on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
+                      data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (first)" : String(number + 1)}))}
                       onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         {partList.length > 0 && (
           <NativeSelect label="Part of the board" aria-label={`${place} part`} name={nameInput(`${place} part`)} value={cell.part || ""}
@@ -296,7 +296,9 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
                         onChange={(event) => setCell({part: event.currentTarget.value})} />
         )}
       </div>
-      <FieldHint description={cellSchema.stage.description} />
+      <Text size="xs" c="dimmed" className="field-hint">
+        Things with 1 stand first on the board (at the top of a tall board, on the left of a wide one), then 2, 3 and 4.
+      </Text>
       <Disclosure className="cell-more" title="More" isOpen={false}>
         <div className="field-row">
           <IdBox label="Name the animations use for it" ariaLabel={`${place} name for the animations`} value={cell.id}
@@ -482,7 +484,8 @@ function PickedCard({scene, onScene}) {
   };
   return (
     <div className="picked-card" role="region" aria-label="Picked on the board">
-      <Text size="sm" fw={600}>Picked: {name}</Text>
+      <Text size="xs" c="dimmed">Picked on the board</Text>
+      <Text size="sm" fw={600}>{name}</Text>
       {moveWords && <Text size="xs" c="dimmed">Moved {moveWords}</Text>}
       <div className="picked-card-buttons">
         <Button size="compact-sm" variant="default" onClick={goToCard}>Go to its card</Button>
