@@ -245,6 +245,42 @@ def test_a_server_that_fails_the_clip_is_refused_with_its_reason():
     harness.check("the refusal carries the server's reason", "CUDA out of memory" in refusal, refusal)
 
 
+def _build_command_for(models_folder: str,
+                       flashhead_python: str) -> tuple[list[str], str]:
+    """The command the model server runs for a FlashHead folder holding `models/<models_folder>`, with
+    `presenter.flashheadPython` set to `flashhead_python`; or the refusal it gives instead."""
+
+    root = Path(tempfile.mkdtemp())
+    (root / "models" / models_folder).mkdir(parents=True)
+    saved = config.settings.presenter
+    config.settings.presenter = saved.model_copy(update={"flashhead_dir": str(root),
+                                                         "flashhead_python": flashhead_python})
+    try:
+        return presenter_service.build_flashhead_command(Path("face.png"), Path("scene.wav"), Path("clip.mp4")), ""
+    except presenter_service.PresenterNotMade as refused:
+        return [], str(refused)
+    finally:
+        config.settings.presenter = saved
+
+
+def test_a_model_server_with_an_nvidia_card_runs_the_nvidia_flashhead_with_its_own_python_defect():
+    # Defect: `mvs serve-models` on Windows with an NVIDIA card refused every presenter clip ("FlashHead-Lite is not
+    # at ..."), since it only ever ran the Apple port. Fix: a FlashHead folder holding the NVIDIA weights runs
+    # `presenter/flashhead_cuda_entry.py` with the Python of FlashHead's own environment, `presenter.flashheadPython`.
+    nvidia_command, _ = _build_command_for("SoulX-FlashHead-1_3B", "C:/flashhead/venv/Scripts/python.exe")
+    harness.check("the NVIDIA folder runs the NVIDIA entry with FlashHead's own Python",
+                  nvidia_command[:2] == ["C:/flashhead/venv/Scripts/python.exe",
+                                         str(config.PLAYBOOK_ROOT / "presenter" / "flashhead_cuda_entry.py")],
+                  str(nvidia_command))
+    _, refusal = _build_command_for("SoulX-FlashHead-1_3B", "")
+    harness.check("an NVIDIA folder without its Python is refused, naming the setting",
+                  "presenter.flashheadPython" in refusal, refusal)
+    apple_command, _ = _build_command_for("avatar", "")
+    harness.check("the Apple port's folder still runs the Apple entry with the program's Python",
+                  apple_command[:2] == [sys.executable, str(config.PLAYBOOK_ROOT / "presenter" / "flashhead_entry.py")],
+                  str(apple_command))
+
+
 def test_the_presenter_stands_in_its_corner_only_while_its_scene_plays():
     root = Path(tempfile.mkdtemp())
     scenes = []

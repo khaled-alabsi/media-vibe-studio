@@ -1,7 +1,8 @@
 """The talking presenter `--presenter` asks for: a face that speaks each scene's narration and is laid in a corner of
 the screen by the assembly. The clip is made by the first model server of `providers.presenter.urls` that makes it. The
-host side, what `mvs serve-models` runs for a request (`make_clip_here`), is FlashHead-Lite in its own process
-(`presenter/flashhead_entry.py`).
+host side, what `mvs serve-models` runs for a request (`make_clip_here`), is FlashHead-Lite in its own process: the
+Apple-GPU port (`presenter/flashhead_entry.py`) on a Mac, upstream FlashHead in its own environment
+(`presenter/flashhead_cuda_entry.py`) on a computer with an NVIDIA card.
 
 The draft version of a video (`presenterStage` `draft`) has no such clip: each scene's clip is the face's still portrait
 held as long as the narration (`build_still_clip`), made by FFmpeg alone, so no model, GPU or other machine is used."""
@@ -29,7 +30,10 @@ from utils import json_store_utils
 
 FACES_DIR = config.PLAYBOOK_ROOT / "assets" / "presenters"     # the faces a presenter is named by
 FACE_SUFFIXES = (".png", ".jpg", ".jpeg")                      # the picture files a face may be
-ENTRY = config.PLAYBOOK_ROOT / "presenter" / "flashhead_entry.py"
+ENTRY = config.PLAYBOOK_ROOT / "presenter" / "flashhead_entry.py"            # the Apple-GPU port, on a Mac
+NVIDIA_ENTRY = config.PLAYBOOK_ROOT / "presenter" / "flashhead_cuda_entry.py"  # upstream FlashHead, on an NVIDIA card
+APPLE_MODEL_FOLDER = "avatar"                                  # under `models/` of the Apple port's folder
+NVIDIA_MODEL_FOLDER = "SoulX-FlashHead-1_3B"                   # under `models/` of the upstream folder
 CLIP_TIMEOUT_S = 3600                                          # about 15 s of work a second of narration
 STILL_FPS = 25                                                 # the draft's still clip, as the talking clips
 STILL_SIDE = 512                                               # its width, as the talking clips
@@ -39,7 +43,7 @@ STILL_LISTENING_SUFFIX = "-listening.mp4"                      # a face kept onl
 __all__ = ["find_face", "list_face_names", "list_face_menu", "list_character_face_menu", "find_face_voice_id",
            "find_face_sex", "choose_video_face",
            "read_video_face", "build_scene_clip", "build_still_clip", "find_draft_face", "make_clip_here", "set_clip_maker",
-           "PresenterNotMade"]
+           "build_flashhead_command", "PresenterNotMade"]
 
 
 class PresenterNotMade(RuntimeError):
@@ -163,17 +167,37 @@ def find_face(presenter: str) -> Path:
                     f"of a photo of a real face, front on, head and shoulders")
 
 
+def build_flashhead_command(face_path: Path,
+                            audio_path: Path,
+                            output_path: Path) -> list[str]:
+    """Give me the command that makes the clip, chosen by what `presenter.flashheadDir` holds: the Apple port runs in
+    the program's own Python, the upstream NVIDIA folder in the Python of its own environment. PresenterNotMade saying
+    which setting is missing."""
+
+    presenter = config.settings.presenter
+    flashhead_dir = Path(presenter.flashhead_dir).expanduser()
+    if (flashhead_dir / "models" / APPLE_MODEL_FOLDER).is_dir():
+        program = [sys.executable, str(ENTRY)]
+    elif (flashhead_dir / "models" / NVIDIA_MODEL_FOLDER).is_dir():
+        if not presenter.flashhead_python:
+            raise PresenterNotMade(f"FlashHead for NVIDIA is at {flashhead_dir}, but presenter.flashheadPython does "
+                                   f"not name the Python of its own environment")
+        program = [presenter.flashhead_python, str(NVIDIA_ENTRY)]
+    else:
+        raise PresenterNotMade(f"FlashHead-Lite is not at {flashhead_dir}: set presenter.flashheadDir to the Apple "
+                               f"port's folder (models/{APPLE_MODEL_FOLDER}) or the upstream SoulX-FlashHead folder "
+                               f"(models/{NVIDIA_MODEL_FOLDER})")
+
+    return [*program, "--flashhead-dir", str(flashhead_dir), "--face", str(face_path), "--audio", str(audio_path),
+            "--output", str(output_path)]
+
+
 def _run_flashhead(face_path: Path,
                    audio_path: Path,
                    output_path: Path) -> None:
     """Make the clip in FlashHead's own process."""
 
-    flashhead_dir = Path(config.settings.presenter.flashhead_dir).expanduser()
-    if not (flashhead_dir / "models" / "avatar").is_dir():
-        raise PresenterNotMade(f"FlashHead-Lite is not at {flashhead_dir} (is the USB stick in?); set "
-                               f"presenter.flashheadDir to the port's folder")
-    command = [sys.executable, str(ENTRY), "--flashhead-dir", str(flashhead_dir), "--face", str(face_path),
-               "--audio", str(audio_path), "--output", str(output_path)]
+    command = build_flashhead_command(face_path=face_path, audio_path=audio_path, output_path=output_path)
     finished = subprocess.run(command, capture_output=True, text=True, timeout=CLIP_TIMEOUT_S)
     if finished.returncode != 0 or not output_path.is_file():
         raise PresenterNotMade(f"FlashHead-Lite failed: {(finished.stderr or finished.stdout).strip()[-300:]}")

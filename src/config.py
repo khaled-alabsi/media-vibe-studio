@@ -204,9 +204,13 @@ class PresenterSettings(_Overlayable):
     """The talking presenter `--presenter` adds: a person who speaks each scene's narration in a corner of the screen,
     made by SoulX-FlashHead-Lite on a model server (`providers.presenter.urls`)."""
 
-    # the Apple-GPU port of FlashHead with its weights (about 8 GB), set in the playbook.local.json of the computer
-    # that runs `mvs serve-models`; without it that server makes no clip and says so
+    # FlashHead with its weights, set in the playbook.local.json of the computer that runs `mvs serve-models`; without
+    # it that server makes no clip and says so. On a Mac it is the Apple-GPU port (its `models/avatar`, about 8 GB); on
+    # a computer with an NVIDIA card it is the upstream SoulX-FlashHead folder (its `models/SoulX-FlashHead-1_3B`)
     flashhead_dir: str = ""
+    # the Python of the upstream folder's own environment, which holds FlashHead's CUDA packages: the NVIDIA FlashHead
+    # runs in it, never in the program's own environment
+    flashhead_python: str = ""
     # the presenter's square as a share of the screen's width: in a wide video beside the diagram, and in a tall one in
     # a large round window at the top right of the opening title, where she starts the video (the owner's accepted
     # opening, demo 7: half the width, so the title has the middle of the screen); the row its top stands on
