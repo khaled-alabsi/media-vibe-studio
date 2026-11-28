@@ -42,7 +42,7 @@ def load_users(users_file: Path | None) -> dict[str, str]:
     if users_file is None:
         return dict(DEFAULT_USER_PASSWORD_DICT)
 
-    return json.loads(users_file.read_text(encoding="utf-8"))
+    return json.loads(users_file.read_text(encoding="utf-8-sig"))   # Windows PowerShell saves it with a byte-order mark
 
 
 def check_login(user_password_dict: dict[str, str],

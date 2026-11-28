@@ -34,6 +34,15 @@ The first three lines put `podman-compose` in a folder on your `Path`, where `po
 new terminal. The `--user-mode-networking` line lets the container reach the model servers on your PC, and the `.env`
 file names your PC's address in that network, 192.168.127.254.
 
+When `podman machine start` stops with "route state is missing a default route", the machine's network was left
+broken when its last terminal closed. Do what the message says, then start it again:
+
+```powershell
+podman machine stop
+wsl --shutdown
+podman machine start
+```
+
 ## Start
 
 With Podman (Docker works the same with `docker` in place of `podman`):
@@ -43,7 +52,10 @@ cp playbook.local.example.json playbook.local.json   # then set your model host'
 podman compose up --build
 ```
 
-The studio then answers at http://localhost:8790.
+The studio then answers at http://localhost:8790. Log in with the user name `admin` and the password `admin`. To give
+other people their own logins, save their names and passwords as `projects/users.json` (`{"anna": "her-password"}`),
+add the line `MVS_USERS_FILE=/data/projects/users.json` to the `.env` file beside `compose.yaml`, and start the studio
+again. `admin` then no longer logs in.
 
 ## Use the published image instead of building
 

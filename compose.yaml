@@ -11,6 +11,8 @@ services:
     environment:
       # where the program looks for model weights: the mounted models folder below
       MVS_MODELS_DIR: /models
+      # who may log in: a JSON file of names and passwords, set in the .env file; empty keeps the built-in admin login
+      MVS_USERS_FILE: ${MVS_USERS_FILE:-}
     volumes:
       - ./playbook.local.json:/app/playbook.local.json:ro      # your settings: model host address, machines, keys' names
       - ./output:/app/output                                    # finished videos and their run folders

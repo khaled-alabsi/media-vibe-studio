@@ -44,3 +44,20 @@ def test_the_studio_reads_a_settings_file_saved_with_a_byte_order_mark_defect():
     plain_url = _read_language_url(settings_text=settings_text, encoding="utf-8")
     check("a settings file with a byte-order mark gives the language host", marked_url == LANGUAGE_URL, marked_url)
     check("a settings file without one gives it too", plain_url == LANGUAGE_URL, plain_url)
+
+
+def test_the_studio_reads_a_users_file_saved_with_a_byte_order_mark_defect():
+    """Defect: the users file (`MVS_USERS_FILE`) was read as plain `utf-8`, so one Windows PowerShell saved stopped the
+    studio at start with "Unexpected UTF-8 BOM". Fix: it is read as `utf-8-sig` too."""
+
+    import user_store  # noqa: E402  the studio's reader of who may log in
+
+    users = {"anna": "her-password"}
+    with tempfile.TemporaryDirectory() as folder:
+        users_file = Path(folder) / "users.json"
+        users_file.write_text(json.dumps(users), encoding="utf-8-sig")
+        try:
+            loaded = user_store.load_users(users_file=users_file)
+        except ValueError as error:
+            loaded = str(error)
+    check("a users file with a byte-order mark gives its users", loaded == users, loaded)
