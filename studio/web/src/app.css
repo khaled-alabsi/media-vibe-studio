@@ -104,7 +104,9 @@ small { font-size: var(--mantine-font-size-xs); }
 .scene-thumb[data-thumb-shape=wide] { width: 80px; }
 .scene-thumb[data-thumb-shape=tall] { height: 64px; }
 .scene-text { display: grid; min-width: 0; }
-.scene-text strong, .scene-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long scene name wraps onto more lines: cut to one line, its end was lost */
+.scene-text strong { overflow-wrap: anywhere; }
+.scene-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scene-text small { color: var(--mantine-color-dimmed); }
 .scene-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 

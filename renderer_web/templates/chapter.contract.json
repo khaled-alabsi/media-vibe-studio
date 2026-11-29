@@ -14,7 +14,7 @@
   },
   "ids": {},
   "actions": {
-    "show": {"targets": "anything", "fixed_targets": ["card", "subtitle"], "does": "on the first animation brings the card in; with target \"subtitle\" brings the subtitle in",
+    "show": {"targets": "anything", "fixed_targets": ["card", "subtitle"], "does": "on the first animation brings the card in; with target \"subtitle\" brings the subtitle in; a subtitle no show names comes in with the card",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.7},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}}
   },

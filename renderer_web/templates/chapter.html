@@ -65,8 +65,9 @@
 <script>
   // data: {label: "Part 2", title: "Partitions", subtitle: "how Kafka spreads a topic"}; the subtitle may be left out.
   // events: show on the first animation brings the card in from the scene's first frame; a later "show" with target
-  // "subtitle" brings the subtitle in. `seconds` on either: how long each part takes (the title 0.7 s, the subtitle 0.6 s); `step`
-  // on the card: the gap between its parts (0.15 s). A scene without them is drawn as before.
+  // "subtitle" brings the subtitle in; a written subtitle no "show" names comes in with the card, after its line. `seconds` on
+  // either: how long each part takes (the title 0.7 s, the subtitle 0.6 s); `step` on the card: the gap between its parts
+  // (0.15 s). A scene without them is drawn as before.
   const TALL_INSET_PX = 24;
   const MIN_TALL_FIT = 0.3;                // the words are never shrunk below this share of their size
   const TALL_FIT_STEP = 0.04;
@@ -118,6 +119,9 @@
     gsap.set([label, title, rule, subtitle], {opacity: 0});
 
     const firstAnimationIndex = timeline.animations[0].index;
+    // a subtitle written in the card's data and never named by a "show" stayed hidden for the whole scene
+    const isSubtitleShownWithCard = Boolean(timeline.data.subtitle)
+      && !timeline.events.some((event) => event.action === "show" && event.targets.includes("subtitle"));
     for (const event of timeline.events) {
       const eventStart = kit.findEventStart(timeline, event);
       if (event.action !== "show") {
@@ -138,6 +142,9 @@
                         start + gap);
       masterTimeline.to(rule, {opacity: 1, scaleX: 1, duration: kit.readEventSeconds(event, 0.8), startAt: {scaleX: 0}, ease: "power2.inOut"},
                         start + 3 * gap);
+      if (isSubtitleShownWithCard) {
+        masterTimeline.to(subtitle, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), startAt: {y: 16}}, start + 5 * gap);
+      }
     }
   });
 </script>
