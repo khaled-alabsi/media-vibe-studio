@@ -471,6 +471,27 @@ same change that builds it, and each one names the test that covers it. The page
   laser's choice among them); the dot's size and its underline and circle are checked in
   `tests/cases/test_chalkboard_template.py`.
 
+## Chalkboard, editing on the board
+
+- **What it does:** the board in the live view is the editor, with a mouse or a finger:
+  - a tap picks the word, formula, sentence, diagram, arrow or drawn line under it (the nearest chalk within 22 screen
+    pixels, 40 for a finger on a thin line); a box marks it, the line under the board names it, its card in the form gets
+    the cursor and keeps a tint, and a tap on an empty spot, on the dark stage or Escape lets it go;
+  - a picked thing is dragged to its own place, snapping to the other things' edges with a guide line, or stepped with
+    the arrow keys; the "Picked on the board" card puts it back, moves it in the order, rings it when the voice says it,
+    underlines it, and removes it (Delete on a desktop, Remove under the board on a phone);
+  - a row under the board adds a word, a formula, a sentence, a ready-made or a drawn diagram, or an arrow, each as one
+    Undo step; a new thing is picked and placed by the next tap on an empty spot;
+  - a round handle beside a picked word is dragged to another word to draw an arrow between the two;
+  - the Line and Pen buttons draw chalk lines by hand, saved as the board's drawings and written by an animation;
+  - each chalk is chosen from round swatches in the board's own colours.
+- **Involved components:** `web/src/LiveView.jsx`, `web/src/PickBox.jsx`, `web/src/stage_text.js`, `web/src/board_move.js`,
+  `web/src/ChalkboardForm.jsx`, `web/src/ColourControl.jsx`, `web/src/chalkboard_model.js`, and the board page
+  `renderer_web/templates/chalkboard.html` with its contract.
+- **Tests:** `tests/chalkboard_model.test.mjs`, `tests/board_move.test.mjs`, `tests/stage_pick.test.mjs`,
+  `tests/chalkboard_tap.e2e.test.mjs`, `tests/chalkboard_arranging.e2e.test.mjs`, `tests/chalkboard_drawing.e2e.test.mjs`;
+  the board page's drawings, underlines and bent arrows in `tests/cases/test_chalkboard_template.py`.
+
 ## Component bar
 
 - **What it does:** a bar over the live view has two groups. "In this scene" holds the parts a scene is made of, each

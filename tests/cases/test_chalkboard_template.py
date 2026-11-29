@@ -1696,3 +1696,46 @@ def test_a_word_put_in_its_own_place_stands_there_and_another_word_added_never_p
     for owner in ["cell:w", "frame:w", "note:w", "sentence:s"]:
         shift = max(abs(a - b) for a, b in zip(before[owner], after[owner]))
         harness.check(f"{owner} stays put when a word is added, within 1 px", shift <= 1, f"{before[owner]} then {after[owner]}")
+
+
+def test_a_line_a_person_drew_on_the_board_is_chalked_where_they_drew_it_and_a_word_can_be_underlined_defect():
+    # Defect: nothing a person drew with a finger or a mouse could be kept, and a word had no line under it.
+    # Fix: `drawings` holds each drawn line as points (fractions of the frame), written by a `write` naming its id;
+    # a cell's `underline` draws a chalk line under its word, written with it.
+    width, height = FORMATS["tall"]
+    board = {"title_written": False,
+             "cells": [{"id": "w", "text": "wir", "stage": 1, "underline": "pink"}],
+             "drawings": [{"id": "drawing", "points": [[0.2, 0.8], [0.7, 0.85]]},
+                          {"id": "drawing2", "points": [[0.2, 0.6], [0.3, 0.65], [0.4, 0.6]], "arrow": True, "colour": "yellow"}]}
+    events = [{"animation": 1, "action": "write", "targets": ["w", "drawing", "drawing2"]}]
+    harness.check("the contract takes drawings and a word's underline", _check(board, events).ok, _check(board, events).render_summary())
+    outside = json.loads(json.dumps(board))
+    outside["drawings"][0]["points"][0] = [1.4, 0.5]
+    harness.check("the contract refuses a drawn point off the frame", not _check(outside, events).ok, "")
+    boxes = _owner_boxes(_render(_build_spec(board, events), "tall", extra={"fps": 4})[0]["penStrokes"])
+    line = boxes.get("drawing:drawing")
+    harness.check("the drawn line is written", line is not None, f"{sorted(boxes)}")
+    if line:
+        harness.check("the drawn line runs where it was drawn, within 12 px",
+                      abs(line[0] - 0.2 * width) <= 12 and abs(line[2] - 0.7 * width) <= 12 and abs(line[1] - 0.8 * height) <= 12,
+                      f"{line}")
+    harness.check("the pen stroke with its head is written", "drawing:drawing2" in boxes, f"{sorted(boxes)}")
+    under, word = boxes.get("line:w"), boxes.get("cell:w")
+    harness.check("the word's underline is written under the word", under is not None and word is not None and under[1] >= word[1]
+                  and abs((under[0] + under[2]) / 2 - (word[0] + word[2]) / 2) <= 0.1 * width, f"{under} under {word}")
+
+
+def test_an_arrow_between_two_words_bends_round_a_word_standing_between_them_defect():
+    # Defect: an arrow drawn from one word to another ran straight through a third word standing between them.
+    # Fix: the board bends the arrow round the word in its way, out of the row.
+    board = {"title_written": False,
+             "cells": [{"id": "a", "text": "ich", "stage": 1}, {"id": "c", "text": "und", "stage": 1}, {"id": "b", "text": "du", "stage": 1}],
+             "arrows": [{"from": "a", "to": "b"}]}
+    events = [{"animation": 1, "action": "write", "targets": ["a", "c", "b"]}, {"animation": 1, "action": "arrow", "targets": ["a->b"]}]
+    harness.check("the scene passes the contract", _check(board, events).ok, _check(board, events).render_summary())
+    boxes = _owner_boxes(_render(_build_spec(board, events), "wide", extra={"fps": 4})[0]["penStrokes"])
+    arrow, middle = boxes.get("arrow:a->b"), boxes.get("cell:c")
+    harness.check("the arrow and the middle word are written", arrow is not None and middle is not None, f"{sorted(boxes)}")
+    if arrow and middle:
+        harness.check("the arrow leaves the row above or below the middle word", arrow[1] < middle[1] or arrow[3] > middle[3],
+                      f"arrow {arrow}, middle word {middle}")

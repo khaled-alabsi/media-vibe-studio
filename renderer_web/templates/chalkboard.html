@@ -1801,7 +1801,7 @@
       return (cumS[low - 1] + (cumS[low] - cumS[low - 1]) * inside) / Math.max(stroke.length, 1e-6);
     };
 
-    const pieces = {title: null, cells: new Map(), sentences: new Map(), arrows: new Map()};
+    const pieces = {title: null, cells: new Map(), sentences: new Map(), arrows: new Map(), drawings: new Map()};
     // a title card (`data.card`, made by the program for the opening title of a video in the chalkboard style): the title
     // in large chalk letters with a chalk line under it and the subtitle smaller below it, the block centred in the free
     // area and written when the events `write` the targets `title` and `subtitle`; no words, stages or sentences
@@ -1969,9 +1969,17 @@
         noteItem = makeItem(`note:${cell.id}`, cell.note, box.noteSize, cell.part);
         writeWord(noteItem, cell.note, cell.cx, cell.cy + box.frameHeight / 2 + box.noteSize * NOTE_BASELINE, box.noteSize, "soft");
       }
+      // an `underline` is a chalk line under the word (under a formula's lowest part), written with it, after its meaning
+      let lineItem = null;
+      if (cell.underline && (typeof cell.text === "string" || box.math)) {
+        lineItem = makeItem(`line:${cell.id}`, null, 0, cell.part);
+        const half = Math.max(box.frameWidth, box.wordWidth) / 2 * 1.02, ws = box.wordSize;
+        const y = cell.frame === "none" && !box.math ? cell.cy + 0.36 * ws : cell.cy + box.frameHeight / 2 + 0.07 * ws;
+        underlineOf(lineItem, cell.cx - half, y, cell.cx + half, y - 3, cell.underline, 5);
+      }
       const ringItem = makeItem(`mark:${cell.id}`, null, 0, cell.part);
       drawMark(ringItem, cell, box);
-      pieces.cells.set(cell.id, {items: [frameItem, wordItem, noteItem].filter((item) => item && item.strokes.length), ring: ringItem});
+      pieces.cells.set(cell.id, {items: [frameItem, wordItem, noteItem, lineItem].filter((item) => item && item.strokes.length), ring: ringItem});
       for (const [name, stepItem] of steps) pieces.cells.set(`${cell.id}:${name}`, {items: [stepItem].filter((item) => item.strokes.length), ring: ringItem});
     }
     for (const sentence of sentences) {
@@ -2146,6 +2154,31 @@
           }
         }
       }
+      // a straight arrow between two words that would run through a third word standing between them bends round it, out
+      // of the row on the side with more room, by the blocking word's half height and a margin
+      if (!route && !band && from.kind === "cell" && to.kind === "cell") {
+        const pad = 10, length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+        const crossesBox = (box) => {
+          for (let step = 1; step < Math.max(2, length / 8); step += 1) {
+            const share = step / Math.max(2, length / 8), x = start[0] + (end[0] - start[0]) * share, y = start[1] + (end[1] - start[1]) * share;
+            if (x > box.left - pad && x < box.right + pad && y > box.top - pad && y < box.bottom + pad) return true;
+          }
+          return false;
+        };
+        const blockers = cells.filter((cell) => cell !== from.cell && cell !== to.cell && cell.part === from.cell.part && cell.box && crossesBox(cell.box));
+        if (blockers.length) {
+          const [nx, ny] = [-(end[1] - start[1]) / length, (end[0] - start[0]) / length];   // the arrow's left-hand side
+          const centreOf = (box) => [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+          const middle = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
+          const reach = Math.max(...blockers.map((cell) => {
+            const [cx, cy] = centreOf(cell.box), across = Math.abs((cell.box.right - cell.box.left) * nx) + Math.abs((cell.box.bottom - cell.box.top) * ny);
+            return Math.abs((cx - middle[0]) * nx + (cy - middle[1]) * ny) + across / 2 + 2 * pad;
+          }));
+          // the side away from the rest of the board's words: up (the smaller y) for a row in the lower half of the board
+          const side = (middle[1] + ny * reach > H - pad) || (middle[1] > H / 2 && ny > 0) ? -1 : 1;
+          route = [start, [middle[0] + side * nx * reach, middle[1] + side * ny * reach]];   // the curve runs through this point
+        }
+      }
       const item = makeItem(`arrow:${arrow.from}->${arrow.to}`, null, 0, from.cell.part);
       const colour = arrow.colour || (isPlace ? "yellow" : "white");
       const before = route ? route[route.length - 1] : start;     // the head points along the shaft's last stretch
@@ -2172,6 +2205,26 @@
       pieces.arrows.set(`${arrow.from}->${arrow.to}`, item);
     }
 
+    // ---- lines a person drew by hand in the studio: chalk through their points, on their part of the board ----
+    for (const drawing of data.drawings || []) {
+      const partIndex = partIndexOf(drawing.part), offset = parts[partIndex].offset;
+      const points = drawing.points.map(([x, y]) => [offset + x * W, y * H]);
+      const item = makeItem(`drawing:${drawing.id}`, null, 0, partIndex);
+      const colour = drawing.colour || "white";
+      const [first, last] = [points[0], points[points.length - 1]];
+      drawShape(item, roughPaths(points.length > 2 ? generator.curve(points, roughOptions()) : generator.line(first[0], first[1], last[0], last[1], roughOptions())),
+                colour, 6, false, 0.5);
+      if (drawing.arrow) {
+        const before = points[points.length - 2], angle = Math.atan2(last[1] - before[1], last[0] - before[0]), head = 0.3 * SIZE.word;
+        for (const turn of [-0.45, 0.45]) {
+          item.strokes[item.strokes.length - 1].hold = 0;
+          drawShape(item, roughPaths(generator.line(last[0], last[1], last[0] - head * Math.cos(angle + turn), last[1] - head * Math.sin(angle + turn),
+                                                    roughOptions())), colour, 6, false, 0.5);
+        }
+      }
+      pieces.drawings.set(String(drawing.id), item);
+    }
+
     // ---- what the events name is written; everything else is on the board before the scene ----
     const targetsOf = (event) => (event.targets || []).map(String);
     const itemsFor = (action, id) => {
@@ -2179,6 +2232,7 @@
       if (action === "arrow") return pieces.arrows.has(id) ? [pieces.arrows.get(id)] : [];
       if (action === "erase") return [];                   // an `erase` wipes an arrow off the board, it writes nothing
       if (data.card && id === "title") return pieces.title || [];       // a title card's title is written by an event naming it
+      if (pieces.drawings.has(id)) return action === "write" ? [pieces.drawings.get(id)] : [];
       const part = pieces.cells.get(id) || pieces.sentences.get(id);
       if (!part) return [];
       return action === "mark" ? [part.ring] : part.items;
@@ -2202,7 +2256,8 @@
       if (members.length && members.every((item) => liveItems.has(item))) { liveHeadings.add(partIndex); items.forEach((item) => liveItems.add(item)); }
     }
     const everyItem = [...(pieces.title || []), ...[...pieces.headings.values()].flat(), ...[...pieces.cells.values()].flatMap((part) => [...part.items, part.ring]),
-                       ...[...pieces.sentences.values()].flatMap((part) => [...part.items, part.ring]), ...pieces.arrows.values()];
+                       ...[...pieces.sentences.values()].flatMap((part) => [...part.items, part.ring]), ...pieces.arrows.values(),
+                       ...pieces.drawings.values()];
     for (const item of everyItem) {
       // a ring is on the board only once a `mark` event writes it; a ring nothing marks is never drawn
       // (a mark an earlier scene made is on the board from the first frame, as it was left)

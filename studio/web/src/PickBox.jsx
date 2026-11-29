@@ -3,15 +3,54 @@
 // follows the pointer, and the page's pieces of the thing are shifted with it, so the person sees where it lands before
 // the board is drawn again.
 import {useRef, useState} from "react";
+import {Icon} from "./icons.jsx";
 
 const DRAG_START_PX = 6;      // a press that moves less than this, in screen pixels, is a tap and moves nothing
+const HANDLE_SCREEN_PX = 40;  // the arrow handle on the screen: a finger's target
+
+// The round handle beside a picked word, formula or diagram: dragged to another one on the board, it draws an arrow from
+// the picked thing to that one. `box` is the picked thing's box in frame pixels on a frame `frameWidth` wide, shown at
+// `scale`; `onAim(event)` is called while it is dragged (null when the drag is cancelled), and `onLetGo(event)` when it is
+// let go. It stands right of the box, or left of it where the frame's edge leaves no room.
+export function ArrowHandle({box, scale, frameWidth, name, onAim, onLetGo}) {
+  const dragRef = useRef(false);
+  const size = HANDLE_SCREEN_PX / scale;
+  const isLeft = box.left + box.width + size * 1.3 > frameWidth;
+  const left = isLeft ? box.left - size * 1.3 : box.left + box.width + size * 0.3;
+  const onPointerDown = (event) => {
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = true;
+    onAim(event);
+  };
+  const onPointerMove = (event) => {
+    if (dragRef.current) {
+      onAim(event);
+    }
+  };
+  const onPointerUp = (event) => {
+    if (dragRef.current) {
+      dragRef.current = false;
+      onLetGo(event);
+    }
+  };
+  return (
+    <span className="arrow-handle" data-testid="arrow-handle" role="button" aria-label={`Draw an arrow from ${name}: drag it to another thing`}
+          title="Drag to another word, formula or diagram to draw an arrow" style={{left, top: box.top + box.height / 2 - size / 2, width: size, height: size}}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+          onPointerCancel={() => { dragRef.current = false; onAim(null); }}
+          onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
+      <Icon name="arrow" size={Math.round(size * 0.6)} />
+    </span>
+  );
+}
 
 // `box` is the picked thing's box in the frame's own pixels, `scale` the screen pixels per frame pixel; `onDrag(dx, dy)`
 // is called while it moves and `onDrop(dx, dy)` when it is let go, both in frame pixels; `onStep(key, isLarge)` for an
 // arrow key; `onTap(event)` for a press that did not move, which picks what lies under it as a tap on the board does
 // (the box covers the picked thing, so a tap on it would otherwise never reach the board).
 // `keepOnBoard(dx, dy)` gives back the shift cut so the thing stays on the board.
-export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag, onDrop, onStep, onTap}) {
+export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag, onDrop, onStep, onTap, onRemove}) {
   const dragRef = useRef(null);
   const [offset, setOffset] = useState(null);
   const readOffset = (drag, event) => {
@@ -56,6 +95,9 @@ export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag
     if (event.key.startsWith("Arrow")) {
       event.preventDefault();
       onStep(event.key, event.shiftKey);
+    } else if ((event.key === "Delete" || event.key === "Backspace") && onRemove) {
+      event.preventDefault();
+      onRemove();
     }
   };
   const className = ["pick-box", isDrawn ? "" : "not-drawn", canMove ? "movable" : "", offset ? "dragging" : ""].filter(Boolean).join(" ");

@@ -56,7 +56,10 @@ def discover(wanted: list[str] = ()) -> list[str]:
 
 def main() -> int:
     verbose = "-v" in sys.argv
-    wanted = [argument for argument in sys.argv[1:] if not argument.startswith("-")]
+    # `file::case` runs that one case of the file (a part of its name is enough: `chalkboard_template::bends_round`)
+    named = [argument for argument in sys.argv[1:] if not argument.startswith("-")]
+    wanted = [argument.split("::", 1)[0] for argument in named]
+    case_parts = [argument.split("::", 1)[1] for argument in named if "::" in argument]
     harness.reset()
     chosen = discover(wanted)
     if wanted and not chosen:
@@ -73,7 +76,7 @@ def main() -> int:
                           traceback.format_exc().strip().splitlines()[-1])
             continue
         for attr in sorted(dir(module)):
-            if not attr.startswith("test_"):
+            if not attr.startswith("test_") or (case_parts and not any(part in attr for part in case_parts)):
                 continue
             func = getattr(module, attr)
             if not callable(func):

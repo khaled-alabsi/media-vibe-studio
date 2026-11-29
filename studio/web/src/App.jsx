@@ -441,8 +441,43 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       openPickedCard(added.item, []);
     }
   };
+  // A drag from the picked word's arrow handle to another word draws an arrow between the two, as one Undo step, and picks
+  // it; it gives back the line under the board says when no arrow could be drawn, else "".
+  const joinPickedTo = (toId) => {
+    const joined = chalkboard.joinCells(scene.data, picked.id, toId, chalkboard.readBoardLimits(sceneEntry.dataSchema));
+    if (joined.problem) {
+      return joined.problem;
+    }
+    markUndo(joined.undoLabel);
+    changeScene({...scene, data: joined.data});
+    setPickedItem({...joined.item, sceneId: scene.id, isDrawn: false});
+    return "";
+  };
+  // A drag with the Line or the Pen tool draws a chalk line through the points it went through (fractions of the frame), as
+  // one Undo step, written by the first animation with no action yet, and picks it; it gives back the line under the board
+  // says when nothing was drawn, else "". The drawing stands on the part of the picked thing, else on the first part.
+  const drawOnBoard = (pointList, isLine) => {
+    const partName = picked ? chalkboard.findBoardItemPart(scene.data, picked) : undefined;
+    const drawn = chalkboard.addDrawing(scene.data, pointList, {isLine, partName}, chalkboard.readBoardLimits(sceneEntry.dataSchema));
+    if (drawn.problem) {
+      return drawn.problem;
+    }
+    markUndo(drawn.undoLabel);
+    changeScene({...scene, data: drawn.data, animations: chalkboard.writeAddedThing(scene.animations || [], drawn.item)});
+    setPlacingKey("");
+    setPickedItem({...drawn.item, sceneId: scene.id, isDrawn: false});
+    return "";
+  };
+  // The Remove button under the board and the Delete key on it take the picked thing off the board, as one Undo step.
+  const removePicked = () => {
+    markUndo(`Removed ${picked.name}`);
+    changeScene(chalkboard.removeBoardItem(scene, picked));
+    setPlacingKey("");
+    setPickedItem(null);
+  };
   const boardAdd = scene.template === "chalkboard" && sceneEntry && scene.data
-    ? {choiceList: chalkboard.listBoardAddChoices(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)), onAdd: addToBoard}
+    ? {choiceList: chalkboard.listBoardAddChoices(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)), onAdd: addToBoard,
+       onDraw: drawOnBoard, ...chalkboard.sayDrawingRoom(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema))}
     : null;
   const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
   const pickedText = picked && pickedWords !== null
@@ -511,6 +546,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])}
                     onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
                     isPlacing={Boolean(picked) && placingKey === picked.key}
+                    onJoinPicked={boardAdd ? joinPickedTo : null}
+                    onRemovePicked={picked && scene.template === "chalkboard" && chalkboard.canRemoveBoardItem(picked) ? removePicked : null}
                     onPlacePicked={(at) => {
                       setPlacingKey("");
                       markUndo(at ? "Moved on the board" : "Put back on the board");

@@ -88,14 +88,23 @@ async function findEmptyPoint(page, gap) {
         }
       }
     }
-    return {width, pointList};
+    const largest = [...element.contentDocument.querySelectorAll("[data-piece]")]
+      .map((piece) => ({name: piece.dataset.piece, box: piece.getBoundingClientRect()}))
+      .sort((one, other) => other.box.width * other.box.height - one.box.width * one.box.height).slice(0, 4)
+      .map(({name, box}) => `${name} ${Math.round(box.width)} x ${Math.round(box.height)}`);
+    return {width, pointList, largest};
   }, frameGap);
+  const addRow = await page.evaluate(() => {
+    const row = document.querySelector(".board-add-row");
+    return row ? `${Math.round(row.getBoundingClientRect().height)} px tall, ${Math.round(row.getBoundingClientRect().width)} wide: `
+      + [...row.children].map((child) => `${child.textContent.trim() || child.getAttribute("aria-label")}@${Math.round(child.getBoundingClientRect().top)}`).join(" ") : "none";
+  });
   const scale = frameBox.width / spot.width;
   const point = spot.pointList.map((inner) => ({x: frameBox.x + inner.x * scale, y: frameBox.y + inner.y * scale}))
     .find((outer) => !avatarBox || outer.x < avatarBox.x - 10 || outer.x > avatarBox.x + avatarBox.width + 10
                                  || outer.y < avatarBox.y - 10 || outer.y > avatarBox.y + avatarBox.height + 10);
   assert.ok(point, `the board has an empty spot to tap: ${spot.pointList.length} spots clear of the pieces, the frame ${spot.width} px wide`
-                   + ` shown ${Math.round(frameBox.width)} x ${Math.round(frameBox.height)}, the avatar ${JSON.stringify(avatarBox)}`);
+                   + ` shown ${Math.round(frameBox.width)} x ${Math.round(frameBox.height)}, the avatar ${JSON.stringify(avatarBox)}, the largest pieces ${spot.largest.join(", ")}, the add row ${addRow}`);
   return point;
 }
 
@@ -261,8 +270,8 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.evaluate(() => document.activeElement.blur());
         assert.equal(await card.getAttribute("data-selected"), "true", "the tint stays when the cursor leaves the card");
         await showView(page, isPhone);
-        assert.equal(await stageLine.innerText(),
-                     `Word: ${word.text} picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`);
+        assert.equal(await stageLine.innerText(), `Word: ${word.text} picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`
+                     + (isPhone ? "" : " Delete removes it."));
         const box = await page.getByTestId("pick-box").boundingBox();
         const wordNow = await findPiecePoint(page, `cell:${word.id}`);
         assert.ok(box && wordNow.x > box.x && wordNow.x < box.x + box.width && wordNow.y > box.y && wordNow.y < box.y + box.height,

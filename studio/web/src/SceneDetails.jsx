@@ -500,7 +500,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
         <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                      idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
                      knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
-          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} onChange={onChange} />}
+          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} animationIndex={animationIndex} onChange={onChange} />}
         </ContentForm>
       </Section>
       <Section title="Actions on each animation">

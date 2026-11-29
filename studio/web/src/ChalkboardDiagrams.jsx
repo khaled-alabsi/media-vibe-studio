@@ -3,7 +3,7 @@
 // circles, arcs, angles, words and rings, each in its own step).
 import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
 import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
-import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, switchChartKind} from "./chalkboard_model.js";
+import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -72,7 +72,7 @@ function EdgesField({label, nameList, value, onChange}) {
         </div>
       ))}
       <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
-              onClick={() => onChange([...edgeList, [nameList[0] ?? "", nameList[1] ?? nameList[0] ?? ""]])}>+ Add</Button>
+              onClick={() => { markUndo("Line added"); onChange([...edgeList, [nameList[0] ?? "", nameList[1] ?? nameList[0] ?? ""]]); }}>+ Add</Button>
     </fieldset>
   );
 }
@@ -205,7 +205,7 @@ export function PlotEditor({label, cellId, plot, plotSchema, onChange}) {
           <Disclosure key={piece.key} className="piece-group" isOpen={(plot[piece.key] || []).length > 0}
                       title={<>{piece.label} <Text span size="xs" c="dimmed">{(plot[piece.key] || []).length}</Text></>}>
             <SchemaField label={piece.key} schema={preferCoordinates(properties[piece.key])} value={plot[piece.key]} isRequired={false}
-                         newItem={() => JSON.parse(JSON.stringify(piece.start))} onChange={(next) => change(piece.key, next)} />
+                         newItem={() => startPieceNear(piece, plot[piece.key] || [])} onChange={(next) => change(piece.key, next)} />
           </Disclosure>
         ))}
       </div>

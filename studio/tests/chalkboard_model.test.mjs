@@ -450,3 +450,120 @@ test("a board still holding an example word after one add still shows the exampl
   assert.deepEqual(cleared.animations[0].events[0].targets, ["word"], "an action naming a removed example thing no longer names it");
   assert.deepEqual(board.listExampleThingsLeft({cells: [{id: "word", text: "Haus"}]}, exampleData), []);
 });
+
+test("an arrow drawn from one word to another joins the two the person chose defect", () => {
+  // Defect: the only way to an arrow was the Arrow button, which joined the picked word to the first other word of the
+  // list ("wir to ich" when "ich to wir" was wanted). Fix: a drag from one word to another joins exactly those two.
+  const limits = {cellCount: 8, sentenceCount: 4, arrowCount: 3};
+  const data = {cells: [{id: "ich", text: "ich"}, {id: "du", text: "du"}, {id: "wir", text: "wir"}], arrows: [{from: "du", to: "wir"}]};
+  const joined = board.joinCells(data, "ich", "wir", limits);
+  assert.deepEqual(joined.data.arrows, [{from: "du", to: "wir"}, {from: "ich", to: "wir"}]);
+  assert.deepEqual(joined.item, {kind: "arrow", id: "ich->wir"});
+  assert.equal(joined.undoLabel, "Arrow added");
+  assert.equal(data.arrows.length, 1, "the data it was given is left as it was");
+  assert.equal(board.joinCells(data, "ich", "ich", limits).problem, "An arrow joins two different things: let go on another one.");
+  assert.equal(board.joinCells(data, "du", "wir", limits).problem, "An arrow from du to wir is already on the board.");
+  assert.equal(board.joinCells({...data, arrows: [1, 2, 3]}, "ich", "du", limits).problem, "The board holds 3 arrows: remove one first.");
+});
+
+test("a line drawn on the board with a finger is kept as a chalk drawing, thinned and named defect", () => {
+  // Defect: nothing on the board could be drawn by hand: a free line had no place in the scene. Fix: a drag with the Line
+  // or Pen tool keeps a drawing, its points fractions of the frame; a long pen stroke is thinned to at most 40 points.
+  const data = {cells: [{id: "ich", text: "ich"}]};
+  const stroke = Array.from({length: 200}, (_, index) => [index / 200, 0.5 + 0.1 * Math.sin(index / 10)]);
+  const thinned = board.thinPoints(stroke, 40);
+  assert.ok(thinned.length <= 40 && thinned.length >= 2, `at most 40 points: ${thinned.length}`);
+  assert.deepEqual(thinned[0], stroke[0], "the first point stays");
+  assert.deepEqual(thinned[thinned.length - 1], stroke[stroke.length - 1], "the last point stays");
+  const pen = board.addDrawing(data, stroke, {isLine: false, partName: undefined}, {drawingCount: 12});
+  assert.equal(pen.data.drawings.length, 1);
+  assert.equal(pen.data.drawings[0].id, "drawing");
+  assert.ok(pen.data.drawings[0].points.length <= 40);
+  assert.ok(pen.data.drawings[0].points.every(([x, y]) => x === Math.round(x * 1000) / 1000 && y === Math.round(y * 1000) / 1000), "three decimals");
+  assert.deepEqual(pen.item, {kind: "drawing", id: "drawing"});
+  assert.equal(pen.undoLabel, "Drawing added");
+  const line = board.addDrawing(pen.data, stroke, {isLine: true, partName: "B"}, {drawingCount: 12});
+  assert.deepEqual(line.data.drawings[1], {id: "drawing2", points: [[0, 0.5], [0.995, Math.round((0.5 + 0.1 * Math.sin(19.9)) * 1000) / 1000]], part: "B"});
+  assert.equal(line.undoLabel, "Line drawn");
+  assert.equal(board.addDrawing(data, [[0.5, 0.5], [0.5, 0.5]], {isLine: false}, {drawingCount: 12}).problem,
+               "Drag across the board to draw: the line was too short.");
+  assert.equal(board.addDrawing({drawings: [1, 2]}, stroke, {isLine: false}, {drawingCount: 2}).problem,
+               "The board holds 2 drawings: remove one first.");
+  assert.deepEqual(board.findBoardItemOfPiece(line.data, "drawing:drawing2"), {kind: "drawing", id: "drawing2"});
+  assert.equal(board.sayBoardItem(line.data, {kind: "drawing", id: "drawing2"}), "Line 2");
+  assert.equal(board.sayBoardItem(line.data, {kind: "drawing", id: "drawing"}), "Drawing 1");
+  assert.equal(board.hasBoardItem(line.data, {kind: "drawing", id: "drawing"}), true);
+  const scene = {id: "s", template: "chalkboard", data: line.data, animations: [{words: "", events: [{action: "write", targets: ["ich", "drawing"]}]}]};
+  const without = board.removeBoardItem(scene, {kind: "drawing", id: "drawing"});
+  assert.deepEqual(without.data.drawings.map((drawing) => drawing.id), ["drawing2"]);
+  assert.deepEqual(without.animations[0].events[0].targets, ["ich"], "the action writing it no longer names it");
+  assert.equal(board.canRemoveBoardItem({kind: "drawing"}), true);
+  const parted = {cells: [{id: "a", text: "a", part: "B"}, {id: "b", text: "b"}], arrows: [{from: "a", to: "b"}], drawings: line.data.drawings};
+  assert.equal(board.findBoardItemPart(parted, {kind: "cell", id: "a"}), "B");
+  assert.equal(board.findBoardItemPart(parted, {kind: "cell", id: "b"}), undefined);
+  assert.equal(board.findBoardItemPart(parted, {kind: "arrow", id: "a->b"}), "B", "an arrow stands where it starts");
+  assert.equal(board.findBoardItemPart(parted, {kind: "drawing", id: "drawing2"}), "B");
+  assert.equal(board.findBoardItemPart(parted, {kind: "part", id: "B"}), "B");
+  assert.deepEqual(board.listBoardTargetChoices(line.data).map((choice) => choice.label).slice(-2), ["Drawing 1", "Line 2"]);
+});
+
+test("a new point, line or bar of a drawn diagram starts next to the last one, not on top of it at (1, 1) defect", () => {
+  // Defect: every new point of a drawn diagram started at (1, 1), so the second one hid under the first. Fix: it starts
+  // one unit to the right of the last one, and a point named by a letter takes the next letter.
+  const points = board.PLOT_PIECE_LIST.find((piece) => piece.key === "points");
+  assert.deepEqual(board.startPieceNear(points, [{at: [2, 3], name: "A"}]), {at: [3, 3], name: "B"});
+  assert.deepEqual(board.startPieceNear(points, []), {at: [1, 1], name: "A"}, "the first one starts where it always did");
+  const lines = board.PLOT_PIECE_LIST.find((piece) => piece.key === "lines");
+  assert.deepEqual(board.startPieceNear(lines, [{through: [[4, 1], [6, 2]]}]), {through: [[5, 1], [8, 3]]});
+  const bars = board.PLOT_PIECE_LIST.find((piece) => piece.key === "bars");
+  assert.deepEqual(board.startPieceNear(bars, [{at: 3, height: 5}]), {at: 4, height: 2});
+  const arcs = board.PLOT_PIECE_LIST.find((piece) => piece.key === "arcs");
+  assert.deepEqual(board.startPieceNear(arcs, [{centre: [2, 2], radius: 1, from: 0, to: 90}]), {centre: [3, 2], radius: 1, from: 0, to: 90},
+                   "an arc's angles stay angles");
+});
+
+test("underline it puts a chalk line under the picked word or sentence, and a second press takes it away defect", () => {
+  // Defect: a word had no underline at all, and a sentence's line was a colour menu deep in its card. Fix: one button on
+  // the Picked card underlines the picked word or sentence in yellow chalk, or takes the line away.
+  const data = {cells: [{id: "ich", text: "ich"}], sentences: [{id: "s", text: "Hallo", underline: "pink"}]};
+  const lined = board.toggleUnderline(data, {kind: "cell", id: "ich"});
+  assert.equal(lined.cells[0].underline, "yellow");
+  assert.equal(board.isUnderlined(lined, {kind: "cell", id: "ich"}), true);
+  assert.equal("underline" in board.toggleUnderline(lined, {kind: "cell", id: "ich"}).cells[0], false);
+  assert.equal(board.isUnderlined(data, {kind: "sentence", id: "s"}), true);
+  assert.equal("underline" in board.toggleUnderline(data, {kind: "sentence", id: "s"}).sentences[0], false, "the sentence's own line goes");
+  assert.equal(data.cells[0].underline, undefined, "the board it was given is left as it was");
+});
+
+test("ring it when the voice says it adds the ring to the animation shown, once defect", () => {
+  // Defect: a word's ring was a colour in one panel and a `mark` action in another, and nothing on the picked word
+  // drew it. Fix: one button on the Picked card adds the ring to the animation shown on the stage, or takes it away.
+  const animationList = [{words: "a", events: [{action: "write", targets: ["ich"]}]}, {words: "b", events: []}];
+  const ringed = board.toggleRingAt(animationList, 1, "ich");
+  assert.deepEqual(ringed[1].events, [{action: "mark", targets: ["ich"]}]);
+  assert.equal(board.isRingedAt(ringed, 1, "ich"), true);
+  assert.equal(board.isRingedAt(ringed, 0, "ich"), false);
+  const twice = board.toggleRingAt(board.toggleRingAt(ringed, 1, "du"), 1, "du");
+  assert.deepEqual(twice[1].events, [{action: "mark", targets: ["ich"]}], "a second press takes the ring away");
+  const both = board.toggleRingAt(ringed, 1, "du");
+  assert.deepEqual(both[1].events, [{action: "mark", targets: ["ich", "du"]}], "one mark action rings both");
+  assert.deepEqual(board.toggleRingAt(both, 1, "ich")[1].events, [{action: "mark", targets: ["du"]}]);
+  assert.deepEqual(animationList[1].events, [], "the animations it was given are left as they were");
+});
+
+test("a thing picked on the board is removed with its arrows and the actions naming it defect", () => {
+  // Defect: a phone had no way to remove a picked thing from the board, and a desktop only through its card.
+  const scene = {id: "s", template: "chalkboard",
+                 data: {cells: [{id: "ich", text: "ich"}, {id: "du", text: "du"}], arrows: [{from: "ich", to: "du"}], sentences: [{id: "s1", text: "Hi"}]},
+                 animations: [{words: "", events: [{action: "write", targets: ["ich", "du"]}, {action: "arrow", targets: ["ich->du"]}]}]};
+  const noWord = board.removeBoardItem(scene, {kind: "cell", id: "ich"});
+  assert.deepEqual(noWord.data.cells.map((cell) => cell.id), ["du"]);
+  assert.deepEqual(noWord.data.arrows, []);
+  assert.deepEqual(noWord.animations[0].events.map((event) => event.targets), [["du"]], "the arrow's action, left with no target, goes");
+  const noArrow = board.removeBoardItem(scene, {kind: "arrow", id: "ich->du"});
+  assert.deepEqual(noArrow.data.arrows, []);
+  assert.equal(noArrow.data.cells.length, 2);
+  assert.deepEqual(board.removeBoardItem(scene, {kind: "sentence", id: "s1"}).data.sentences, []);
+  assert.equal(board.removeBoardItem(scene, {kind: "part", id: "A"}), scene, "a part's heading is not removed from the board");
+  assert.equal(board.canRemoveBoardItem({kind: "cell"}) && board.canRemoveBoardItem({kind: "arrow"}) && !board.canRemoveBoardItem({kind: "board"}), true);
+});

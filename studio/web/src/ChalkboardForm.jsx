@@ -8,18 +8,20 @@ import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantin
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
 import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
-  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, duplicateCell, findArrowId, findCellKind,
-  listArrowEndChoices, listExampleThingsLeft, moveItem, readBoardLimits, removeArrow, removeExampleThings, removeItem, removePart,
+  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findArrowId, findCellKind,
+  isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
   renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
 } from "./chalkboard_model.js";
 import {copyExampleData} from "./project_model.js";
 import {isMovableKind, readItemMove, readItemPlace, sayMove, setItemPlace} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
+import {CHALK_SWATCH_COLOURS} from "./theme.js";
 import {SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
+import {Icon} from "./icons.jsx";
 import {findFormBox, focusBox} from "./stage_text.js";
 
 // The thing picked on the board, as its card's `data-board-item` ("cell:hallo"), or "": that card is tinted.
@@ -140,7 +142,7 @@ function BoardGroup({data, onData}) {
     <Group title="The board">
       <Checkbox label="The teacher writes the title in this scene" aria-label="Title written" name="title-written" checked={Boolean(data.title_written)}
                 onChange={(event) => onData({title_written: event.currentTarget.checked || undefined})} />
-      <ColourControl label="Line under the title" ariaLabel="Line under the title" value={data.underline || ""} optionList={LINE_OPTIONS}
+      <ColourControl label="Line under the title" ariaLabel="Line under the title" value={data.underline || ""} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                      onChange={(value) => onData({underline: value || undefined})} />
       <Checkbox label="Start on a wiped board" aria-label="Clean board" name="clean-board" checked={Boolean(data.clean_board)}
                 onChange={(event) => onData({clean_board: event.currentTarget.checked || undefined})} />
@@ -260,9 +262,11 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
           <div className="field-row">
             <NativeSelect label="Frame" aria-label={`${place} frame`} name={nameInput(`${place} frame`)} value={cell.frame || "none"} data={toOptions(FRAME_LIST)}
                           onChange={(event) => setCell({frame: event.currentTarget.value === "none" ? undefined : event.currentTarget.value})} />
-            <ColourControl label="Chalk" ariaLabel={`${place} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS}
+            <ColourControl label="Chalk" ariaLabel={`${place} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setCell({colour: value})} />
-            <ColourControl label="Chalk of the ring round it" ariaLabel={`${place} ring chalk`} value={cell.mark || ""} optionList={MARK_OPTIONS}
+            <ColourControl label="Line under it" ariaLabel={`${place} line`} value={cell.underline || ""} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
+                           onChange={(value) => setCell({underline: value})} />
+            <ColourControl label="Colour of the ring the voice draws" ariaLabel={`${place} ring chalk`} value={cell.mark || ""} optionList={MARK_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setCell({mark: value})} />
           </div>
         </>
@@ -358,7 +362,7 @@ function ArrowsGroup({scene, onScene, limits}) {
                        onChange={(from) => onScene(replaceArrow(scene, index, {...arrow, from}))} />
             <EndSelect label="To" ariaLabel={`Arrow ${index + 1} to`} value={arrow.to} ends={ends}
                        onChange={(to) => onScene(replaceArrow(scene, index, {...arrow, to}))} />
-            <ColourControl label="Chalk" ariaLabel={`Arrow ${index + 1} chalk`} value={arrow.colour || ""} optionList={COLOUR_OPTIONS}
+            <ColourControl label="Chalk" ariaLabel={`Arrow ${index + 1} chalk`} value={arrow.colour || ""} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => {
                              const {colour, ...rest} = arrow;
                              onScene(replaceArrow(scene, index, value ? {...rest, colour: value} : rest));
@@ -403,12 +407,12 @@ function SentencesGroup({scene, onScene, limits}) {
           <TextBox label="Sentence" ariaLabel={`Sentence ${index + 1} text`} value={sentence.text} maxLength={limits.sentenceChars}
                    onChange={(text) => setSentence(index, {text: text === "" ? "" : text})} />
           <div className="field-row">
-            <ColourControl label="Chalk" ariaLabel={`Sentence ${index + 1} chalk`} value={sentence.colour || ""} optionList={COLOUR_OPTIONS}
+            <ColourControl label="Chalk" ariaLabel={`Sentence ${index + 1} chalk`} value={sentence.colour || ""} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setSentence(index, {colour: value})} />
-            <ColourControl label="Line under it" ariaLabel={`Sentence ${index + 1} line`} value={sentence.underline || ""} optionList={LINE_OPTIONS}
+            <ColourControl label="Line under it" ariaLabel={`Sentence ${index + 1} line`} value={sentence.underline || ""} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setSentence(index, {underline: value})} />
-            <ColourControl label="Chalk of the second line or ring" ariaLabel={`Sentence ${index + 1} ring chalk`} value={sentence.mark || ""}
-                           optionList={MARK_OPTIONS} onChange={(value) => setSentence(index, {mark: value})} />
+            <ColourControl label="Colour of the line or ring the voice draws" ariaLabel={`Sentence ${index + 1} ring chalk`} value={sentence.mark || ""}
+                           optionList={MARK_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS} onChange={(value) => setSentence(index, {mark: value})} />
           </div>
           <TextBox label="One word to ring instead of the whole sentence" ariaLabel={`Sentence ${index + 1} word to ring`}
                    value={sentence.mark_word} maxLength={limits.markWordChars} onChange={(word) => setSentence(index, {mark_word: word})} />
@@ -435,7 +439,7 @@ function SentencesGroup({scene, onScene, limits}) {
 
 // The card at the top of the form for the thing picked on the board: its name, a button to its own card further down,
 // and, for a thing dragged from its place, how far and a button that puts it back.
-function PickedCard({scene, onScene}) {
+function PickedCard({scene, animationIndex, onScene}) {
   const pickedKey = useContext(PickedItemContext);
   const markUndo = useUndoMark();
   if (!pickedKey) {
@@ -473,6 +477,30 @@ function PickedCard({scene, onScene}) {
           </>
         )}
         <Button size="compact-sm" variant="default" onClick={goToCard}>Go to its card</Button>
+        {(item.kind === "sentence" || (cell && (typeof cell.text === "string" || typeof cell.math === "string"))) && (
+          <Button size="compact-sm" variant="default" aria-pressed={isUnderlined(scene.data, item)}
+                  onClick={() => {
+                    markUndo(isUnderlined(scene.data, item) ? "Line taken away" : "Line added under it");
+                    onScene({...scene, data: toggleUnderline(scene.data, item)});
+                  }}>
+            {isUnderlined(scene.data, item) ? "Take the line away" : "Underline it"}
+          </Button>
+        )}
+        {(item.kind === "cell" || item.kind === "sentence") && (scene.animations || []).length > 0 && (
+          <Button size="compact-sm" variant="default" aria-pressed={isRingedAt(scene.animations, animationIndex, item.id)}
+                  title={`Animation ${animationIndex + 1} rings it while the voice speaks`}
+                  onClick={() => {
+                    const isRinged = isRingedAt(scene.animations, animationIndex, item.id);
+                    markUndo(isRinged ? "Ring taken away" : "Ring added");
+                    onScene({...scene, animations: toggleRingAt(scene.animations, animationIndex, item.id)});
+                  }}>
+            {isRingedAt(scene.animations, animationIndex, item.id) ? `Ringed in animation ${animationIndex + 1}` : "Ring it when the voice says it"}
+          </Button>
+        )}
+        {canRemoveBoardItem(item) && (
+          <Button size="compact-sm" variant="default" color="red" leftSection={<Icon name="trash" size={14} />}
+                  onClick={() => { markUndo(`Removed ${name}`); onScene(removeBoardItem(scene, item)); }}>Remove</Button>
+        )}
         {(moveWords || place) && (
           <Button size="compact-sm" variant="default"
                   onClick={() => { markUndo("Put back on the board"); onScene({...scene, data: setItemPlace(scene.data, item, undefined)}); }}>
@@ -485,12 +513,13 @@ function PickedCard({scene, onScene}) {
 }
 
 // `frame` is the project's size, which the tool's example is drawn at.
-export function ChalkboardForm({scene, entry, frame, onChange}) {
+// `animationIndex` is the animation the stage shows, which the Picked card's ring is added to.
+export function ChalkboardForm({scene, entry, frame, animationIndex = 0, onChange}) {
   const setData = (patch) => onChange({...scene, data: applyPatch(scene.data, patch)});
   const limits = readBoardLimits(entry.dataSchema);
   return (
     <div className="chalkboard-form">
-      <PickedCard scene={scene} onScene={onChange} />
+      <PickedCard scene={scene} animationIndex={animationIndex} onScene={onChange} />
       <ExampleLine scene={scene} onScene={onChange} exampleData={copyExampleData(entry, frame)} />
       <BoardGroup data={scene.data} onData={setData} />
       <LookGroup data={scene.data} onData={setData} schema={entry.dataSchema} />

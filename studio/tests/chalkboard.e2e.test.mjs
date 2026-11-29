@@ -111,6 +111,8 @@ for (const [kindName, options, width] of SIZE_LIST) {
       const text = (name) => page.getByRole("textbox", {name, exact: true});
       const number = (name) => page.getByRole("spinbutton", {name, exact: true});
       const choice = (name) => page.getByRole("combobox", {name, exact: true});
+      // a chalk is chosen by its round swatch in the row its box is named by
+      const pickChalk = (name, colour) => page.getByRole("radiogroup", {name, exact: true}).getByRole("radio", {name: colour, exact: true}).click();
       const press = (name) => page.getByRole("button", {name, exact: true});
       const tick = (name) => page.getByRole("checkbox", {name, exact: true});
       const panelTab = (tabName) => page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: tabName});
@@ -142,7 +144,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 1. the board: title, line under it, wiped board; an unticked box leaves the setting out
         await tick("Title written").check();
-        await choice("Line under the title").selectOption("pink");
+        await pickChalk("Line under the title", "pink");
         let saved = waitForSave(page, (scene) => scene.data.clean_board === true);
         await tick("Clean board").check();
         await saved;
@@ -175,8 +177,8 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await text("Word 1").fill("ich bin");
         await text("Word 1 meaning").fill("I am");
         await choice("Word 1 frame").selectOption("circle");
-        await choice("Word 1 chalk").selectOption("pink");
-        await choice("Word 1 ring chalk").selectOption("blue");
+        await pickChalk("Word 1 chalk", "pink");
+        await pickChalk("Word 1 ring chalk", "blue");
         saved = waitForSave(page, (changed) => changed.data.cells[0].stage === 3);
         await choice("Word 1 stage").selectOption("3");
         await saved;
@@ -252,7 +254,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await saved;
         assert.ok((await choice("Arrow 3 to").locator("option").allTextContents()).includes("M:entry 2 2"), "every entry is offered");
         saved = waitForSave(page, (changed) => changed.data.arrows[2].colour === "green");
-        await choice("Arrow 3 chalk").selectOption("green");
+        await pickChalk("Arrow 3 chalk", "green");
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.arrows[2], {from: "M:row 1", to: "M:row 2", colour: "green"});
@@ -261,9 +263,9 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await addOnBoard("Add sentence");
         await text("Sentence 2 text").waitFor();
         await text("Sentence 2 text").fill("Wir lernen jetzt");
-        await choice("Sentence 2 chalk").selectOption("blue");
-        await choice("Sentence 2 line").selectOption("orange");
-        await choice("Sentence 2 ring chalk").selectOption("green");
+        await pickChalk("Sentence 2 chalk", "blue");
+        await pickChalk("Sentence 2 line", "orange");
+        await pickChalk("Sentence 2 ring chalk", "green");
         await choice("Sentence 2 part").selectOption("plural");
         saved = waitForSave(page, (changed) => changed.data.sentences[1].mark_word === "lernen");
         await text("Sentence 2 word to ring").fill("lernen");

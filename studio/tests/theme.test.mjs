@@ -95,6 +95,12 @@ test("the (i) help button has no background and no border (defect)", async () =>
   assert.match(source, /variant="transparent"/);
 });
 
+test("the chalk swatches of the chalkboard's form show the colours the board draws with", () => {
+  const page = readFileSync(path.join(SRC_DIR, "../../../renderer_web/templates/chalkboard.html"), "utf8");
+  const chalk = Object.fromEntries([...page.match(/const CHALK = \{([^}]*)\}/)[1].matchAll(/(\w+): "(#[0-9a-f]{6})"/g)].map((found) => [found[1], found[2]]));
+  assert.deepEqual(theme.CHALK_SWATCH_COLOURS, chalk);
+});
+
 test("no colour code is written outside the theme file", () => {
   const colourCode = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/;
   const fileList = [...readdirSync(SRC_DIR).filter((name) => name !== "theme.js").map((name) => path.join(SRC_DIR, name)),

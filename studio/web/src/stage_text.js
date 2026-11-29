@@ -26,9 +26,10 @@ export function listTextsAt(pageDocument, x, y) {
 }
 
 const REACH_SCREEN_PX = 22;                 // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
+const LINE_TOUCH_REACH_SCREEN_PX = 40;      // on a touch screen a line (an arrow, a drawing) is picked from a finger's width away
 export const INSIDE_SCREEN_PX = 6;          // a tap inside a word's or a diagram's box counts as this many screen pixels from its chalk
 const SAMPLE_STEP_PX = 8;                   // a line's chalk is measured at a point every this many page pixels along it
-const LINE_PIECE_PATTERN = /^(arrow:|line:|mark:|title-line$|heading-line:)/;   // pieces that are only a line, with nothing inside their box
+const LINE_PIECE_PATTERN = /^(arrow:|line:|mark:|drawing:|title-line$|heading-line:)/;   // pieces that are only a line, with nothing inside their box
 
 // Is the piece a word, a diagram, a sentence or a heading, whose whole box counts as a hit, rather than a line, whose box is mostly empty?
 export function isAreaPiece(pieceId) {
@@ -37,10 +38,11 @@ export function isAreaPiece(pieceId) {
 
 // Give me the piece a tap picks among the pieces measured near it, or null: each candidate is {piece, distance in page pixels, area,
 // isArea, isDrawn}. A drawn piece in reach wins over one not drawn yet; then the nearest; at the same distance the smaller, so a word wins
-// over its frame. The reach is in screen pixels, so it is the same for a finger on a phone and a mouse on a desktop.
-export function pickNearestPiece(candidateList, scale) {
-  const reach = REACH_SCREEN_PX / scale;
-  const inReachList = candidateList.filter((candidate) => candidate.distance <= reach);
+// over its frame. The reach is in screen pixels, so it is the same for a finger on a phone and a mouse on a desktop; on a touch
+// screen (`isTouch`) a line's reach is a finger's width.
+export function pickNearestPiece(candidateList, scale, isTouch = false) {
+  const reachOf = (candidate) => (isTouch && !candidate.isArea ? LINE_TOUCH_REACH_SCREEN_PX : REACH_SCREEN_PX) / scale;
+  const inReachList = candidateList.filter((candidate) => candidate.distance <= reachOf(candidate));
   const drawnList = inReachList.filter((candidate) => candidate.isDrawn);
   const pool = drawnList.length > 0 ? drawnList : inReachList;
   const best = [...pool].sort((first, second) => first.distance - second.distance || first.area - second.area)[0];
@@ -94,7 +96,8 @@ export function findPieceAt(pageDocument, x, y, scale) {
     }
     candidateList.push({piece, distance, area: box.width * box.height, isArea, isDrawn});
   }
-  return pickNearestPiece(candidateList, scale);
+  const studioWindow = typeof window === "undefined" ? null : window;   // the studio's own window says whether a finger taps, not the board's page
+  return pickNearestPiece(candidateList, scale, Boolean(studioWindow && studioWindow.matchMedia("(pointer: coarse)").matches));
 }
 
 // Give me the box of the form under `root` that a request names: `request.label` is a box's name ("Words of animation 2"); `request.textList`

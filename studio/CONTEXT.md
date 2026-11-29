@@ -410,7 +410,8 @@ face picture in a circle), not by the template.
 A tap or a click on the stage puts the cursor in the form box of what was tapped. The chalkboard's page marks each piece
 it draws with `data-piece` (`cell:<id>`, `sentence:<id>`, `arrow:<from>-><to>`, `heading:<part>`, `title`, ...); the
 frame has the studio's own origin, so `findPieceAt` (`stage_text.js`) reads the frame's pieces directly and takes the
-piece whose chalk lies nearest the point, within 22 screen pixels; a piece drawn at this moment of the timeline wins over
+piece whose chalk lies nearest the point, within 22 screen pixels (40 for a finger on an arrow or a drawn line, which are
+thin); a piece drawn at this moment of the timeline wins over
 one not drawn yet, and a tap inside a word's or a diagram's box counts as 6 screen pixels from it, so an arrow drawn over a
 diagram is still picked. `findBoardItemOfPiece` (`chalkboard_model.js`) names the thing of the scene it belongs to, and
 the card with that `data-board-item` gets the cursor: the text box of a word, formula, sentence or part, the card's title
@@ -436,6 +437,18 @@ first tap on an empty spot of the board, and the line under the stage says so. T
 it stands and puts it back (no `at`, no `move`); on a phone "Put it back" stands under the board too. For a word, formula
 or diagram that stands in the rows, the card shows its order and moves it to an earlier or a later row
 (`shiftCellOrder`). Arrows, a part's heading and the title do not move: their places follow from other things.
+
+A person draws on the board with the Line and Pen buttons of the add row: while one is on, a layer lies over the board
+(the timeline folds away), and a drag with a mouse or a finger draws there. On letting go, `addDrawing`
+(`chalkboard_model.js`) saves it in the data's `drawings` list as points in fractions of the frame (the Line keeps the two
+ends, the Pen at most 40 points of the stroke), on the picked thing's part, as one Undo step, and picks it. The board page
+draws each drawing in chalk through its points (`data-piece="drawing:<id>"`, an arrow head when `arrow` is set), and a
+`write` naming its id writes it like a word. A picked word, formula or sentence has "Underline it" on the Picked card,
+which sets its `underline` chalk; the board draws that line under it, written with it. A round handle beside a picked word
+is dragged to another word to draw an arrow between the two, and an arrow whose straight line would cross a third word
+standing between its ends bends round it. Every chalk box of the chalkboard form is a row of round swatches in the
+board's own chalk colours (`CHALK_SWATCH_COLOURS` in `theme.js`, a test keeps them equal to the board page's), with one
+for a colour of the person's own.
 
 ## Animation timing
 

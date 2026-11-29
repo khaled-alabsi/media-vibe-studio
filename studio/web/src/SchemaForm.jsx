@@ -401,7 +401,7 @@ function TupleField({label, schema, value, onChange}) {
         ))}
         {shownCount < schema.maxItems && (
           <Button size="compact-sm" variant="default" aria-label={`Add ${nameList[shownCount]} to ${label}`}
-                  onClick={() => onChange([...numberList, 0])}>+ {nameList[shownCount]}</Button>
+                  onClick={() => { markUndo(`${nameList[shownCount]} added`); onChange([...numberList, 0]); }}>+ {nameList[shownCount]}</Button>
         )}
         {shownCount > schema.minItems && (
           <RemoveButton label={`Remove ${nameList[shownCount - 1]} from ${label}`}
@@ -561,7 +561,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
       ))}
       {canAdd && (
         <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
-                onClick={() => onChange([...itemList, buildNewItem()], {kind: "add", index: itemList.length})}>+ Add</Button>
+                onClick={() => { markUndo(`Added to ${label}`); onChange([...itemList, buildNewItem()], {kind: "add", index: itemList.length}); }}>+ Add</Button>
       )}
     </fieldset>
   );
@@ -621,7 +621,7 @@ function MapField({label, schema, value, onChange}) {
       ))}
       {canAdd && (
         <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
-                onClick={() => onChange({...record, [`name${keyList.length + 1}`]: buildEmptyValue(valueSchema)})}>+ Add</Button>
+                onClick={() => { markUndo(`Added to ${label}`); onChange({...record, [`name${keyList.length + 1}`]: buildEmptyValue(valueSchema)}); }}>+ Add</Button>
       )}
     </fieldset>
   );

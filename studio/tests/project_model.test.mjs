@@ -252,7 +252,7 @@ test("a new list item gets an id no item has, in the contract's word for what th
   assert.equal(model.makeFreeId([], "phrase"), "phrase");
   assert.deepEqual(model.listIdWordByList(readEntry("kinetic_text")), {phrases: "phrase"});
   assert.deepEqual(model.listIdWordByList(readEntry("chapter")), {});
-  assert.deepEqual(model.listIdWordByList(readEntry("chalkboard")), {cells: "cell", sentences: "sentence"});
+  assert.deepEqual(model.listIdWordByList(readEntry("chalkboard")), {cells: "cell", sentences: "sentence", drawings: "drawing"});
 });
 
 test("an action's targets text tells whether it needs a target, takes none, or takes typed values", () => {

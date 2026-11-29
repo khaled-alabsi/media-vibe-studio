@@ -12,7 +12,11 @@ import {defaultVariantColorsResolver} from "@mantine/core";
 export const PRIMARY_HUE = 180;   // degrees on the colour wheel: 180 is teal, the docs website's accent hue
 export const ACCENT_HUE = 14;     // 14 is a red-orange; Mantine's own red (inputs with an error, alerts) uses it too
 
-export const MOTION_MS = 160;     // how long a menu, a dialog, a tab or a new part takes to appear; none moves longer than 250 ms (app.css uses 120 to 160)
+// The chalkboard page's own chalk colours, so a swatch in the chalkboard's form shows the chalk the board draws with; a
+// test keeps them equal to the board page's `CHALK`. They are the board's colours, not the studio's, so no hue makes them.
+export const CHALK_SWATCH_COLOURS = {white: "#f5f3ea", yellow: "#ffe08a", pink: "#ffb3c9", blue: "#a9d6ff", green: "#b6e8b0",
+                                     orange: "#ffc08a", soft: "#d5ddd5"};
+export const MOTION_MS = 160;    // how long a menu, a dialog, a tab or a new part takes to appear; none moves longer than 250 ms (app.css uses 120 to 160)
 
 const PRIMARY_SATURATION = 62;   // as soft as the docs' accent (chroma about 0.11)
 const ACCENT_SATURATION = 70;

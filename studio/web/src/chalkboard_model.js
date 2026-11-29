@@ -8,6 +8,7 @@ export const CHALK_COLOUR_LIST = ["white", "yellow", "pink", "blue", "green", "o
 export const FRAME_LIST = ["none", "box", "circle"];
 export const MAX_PARTS = 4;                // the contract's most parts on one board
 export const MAX_STAGE = 4;                // the contract's highest stage
+export const MAX_DRAWING_POINTS = 40;      // the contract's most points of one chalk drawing
 export const CELL_KIND_LIST = [
   {key: "text", label: "Word"},
   {key: "math", label: "Formula"},
@@ -67,6 +68,45 @@ export const PLOT_PIECE_LIST = [
   {key: "clusters", label: "Rings round groups of points", start: {group: "g"}},
 ];
 
+const isPair = (value) => Array.isArray(value) && value.length === 2 && value.every((number) => typeof number === "number");
+
+// Give me where a piece of a drawn diagram stands: its first place (a point's `at`, a line's first point, a circle's
+// centre, a bar's `at` as [at, 0]), or null when it has none.
+function findFirstPlace(item) {
+  if (typeof item.at === "number") {
+    return [item.at, 0];
+  }
+  return [item.at, item.centre, (item.through || [])[0]].find(isPair) || null;
+}
+
+// Give me a new piece of the kind `piece` (an entry of PLOT_PIECE_LIST) that starts one unit to the right of the last one
+// in `itemList`, so it does not hide under it; a point named by a letter takes the next letter. With no piece before it,
+// it starts as `piece.start` says.
+export function startPieceNear(piece, itemList) {
+  const fresh = JSON.parse(JSON.stringify(piece.start));
+  const last = itemList[itemList.length - 1];
+  const lastPlace = last ? findFirstPlace(last) : null;
+  const startPlace = findFirstPlace(fresh);
+  if (!lastPlace || !startPlace) {
+    return fresh;
+  }
+  const [dx, dy] = [lastPlace[0] + 1 - startPlace[0], lastPlace[1] - startPlace[1]];
+  const shift = (pair) => [pair[0] + dx, pair[1] + dy];
+  for (const key of Object.keys(fresh)) {
+    if (key === "at" && typeof fresh.at === "number") {
+      fresh.at += dx;
+    } else if (isPair(fresh[key])) {
+      fresh[key] = shift(fresh[key]);
+    } else if (Array.isArray(fresh[key]) && fresh[key].every(isPair)) {
+      fresh[key] = fresh[key].map(shift);
+    }
+  }
+  if (typeof fresh.name === "string" && /^[A-Y]$/.test(last.name || "")) {
+    fresh.name = String.fromCharCode(last.name.charCodeAt(0) + 1);
+  }
+  return fresh;
+}
+
 export function findCellKind(cell) {
   return CELL_KIND_LIST.find((kind) => cell[kind.key] !== undefined)?.key || "text";
 }
@@ -74,7 +114,7 @@ export function findCellKind(cell) {
 // Give me the limits the form counts and stops at, as the chalkboard's contract (its data schema) gives them: the
 // longest word, meaning, sentence, word to ring, part name and part heading, and the most cells, arrows and sentences.
 export function readBoardLimits(dataSchema) {
-  const {cells, arrows, sentences, parts, part_titles: partTitles} = dataSchema.properties;
+  const {cells, arrows, sentences, drawings, parts, part_titles: partTitles} = dataSchema.properties;
   const cellProperties = cells.items.properties;
   const sentenceProperties = sentences.items.properties;
   return {
@@ -87,6 +127,7 @@ export function readBoardLimits(dataSchema) {
     cellCount: cells.maxItems,
     arrowCount: arrows.maxItems,
     sentenceCount: sentences.maxItems,
+    drawingCount: drawings.maxItems,
   };
 }
 
@@ -412,6 +453,9 @@ export function findBoardItemOfPiece(data, pieceId) {
   if (PART_PIECE_LIST.includes(prefix)) {
     return (data.parts || []).includes(rest) ? {kind: "part", id: rest} : null;
   }
+  if (prefix === "drawing") {
+    return (data.drawings || []).some((drawing) => drawing.id === rest) ? {kind: "drawing", id: rest} : null;
+  }
   return null;
 }
 
@@ -440,6 +484,9 @@ export function sayBoardItem(data, item) {
   if (item.kind === "part") {
     return `Part: ${(data.part_titles || {})[item.id] || item.id}`;
   }
+  if (item.kind === "drawing") {
+    return sayDrawing(data, item.id);
+  }
   return "The board's title";
 }
 
@@ -450,6 +497,9 @@ export function hasBoardItem(data, item) {
   }
   if (item.kind === "arrow") {
     return (data.arrows || []).some((arrow) => findArrowId(arrow) === item.id);
+  }
+  if (item.kind === "drawing") {
+    return (data.drawings || []).some((drawing) => drawing.id === item.id);
   }
   return item.kind === "part" ? (data.parts || []).includes(item.id) : item.kind === "board";
 }
@@ -522,6 +572,156 @@ export function addBoardThing(data, key, picked) {
   return {data: {...data, cells: [...cellList, cell]}, item: {kind: "cell", id: cell.id}, undoLabel};
 }
 
+// Give me the board with an arrow from the cell `from` to the cell `to`, the two ends a drag on the board chose, as
+// {data, item, undoLabel}; or {problem} in words when no arrow can be drawn: the two are one thing, the arrow is there
+// already, or the board holds as many arrows as `limits` (readBoardLimits) allow.
+export function joinCells(data, from, to, limits) {
+  const arrowList = data.arrows || [];
+  if (from === to) {
+    return {problem: "An arrow joins two different things: let go on another one."};
+  }
+  if (arrowList.some((arrow) => arrow.from === from && arrow.to === to)) {
+    return {problem: `An arrow from ${sayArrowEnd(data, from)} to ${sayArrowEnd(data, to)} is already on the board.`};
+  }
+  if (arrowList.length >= limits.arrowCount) {
+    return {problem: `The board holds ${limits.arrowCount} arrows: remove one first.`};
+  }
+  const arrow = {from, to};
+  return {data: {...data, arrows: [...arrowList, arrow]}, item: {kind: "arrow", id: findArrowId(arrow)}, undoLabel: "Arrow added"};
+}
+
+const DRAWING_POINT_DIGITS = 1000;   // a drawing's points keep three decimals of the frame: under 2 pixels on a 1920 px frame
+const SHORTEST_DRAWING = 0.01;       // a drag shorter than this, as a fraction of the frame, draws nothing: it was a tap
+
+// Give me at most `most` of the points `pointList` ([x, y] each), evenly spread along it, the first and the last kept.
+export function thinPoints(pointList, most) {
+  if (pointList.length <= most) {
+    return pointList.map((point) => [...point]);
+  }
+  return Array.from({length: most}, (_, index) => [...pointList[Math.round(index * (pointList.length - 1) / (most - 1))]]);
+}
+
+// Give me the name a person reads for the drawing `id` of the board: "Line 2" for a straight line, "Drawing 1" for a pen's
+// stroke, numbered by its place in the list.
+function sayDrawing(data, id) {
+  const drawingList = data.drawings || [];
+  const index = drawingList.findIndex((drawing) => drawing.id === id);
+  if (index < 0) {
+    return "Drawing";
+  }
+  return `${(drawingList[index].points || []).length === 2 ? "Line" : "Drawing"} ${index + 1}`;
+}
+
+// Give me whether the board holds as many drawings as it can (`isDrawingFull`), and the words that say so (`drawingHint`).
+export function sayDrawingRoom(data, limits) {
+  const isDrawingFull = (data.drawings || []).length >= limits.drawingCount;
+  return {isDrawingFull, drawingHint: isDrawingFull ? `The board holds ${limits.drawingCount} drawings: remove one first.` : undefined};
+}
+
+// Give me the name of the part of the board the thing `item` ({kind, id}) stands on, or undefined for the first part: an
+// arrow stands where its start does, a part's heading on that part.
+export function findBoardItemPart(data, item) {
+  const listOf = {cell: data.cells, sentence: data.sentences, drawing: data.drawings};
+  if (item.kind === "part") {
+    return item.id;
+  }
+  if (item.kind === "arrow") {
+    const arrow = (data.arrows || []).find((each) => findArrowId(each) === item.id);
+    return arrow ? findBoardItemPart(data, {kind: "cell", id: String(arrow.from).split(":")[0]}) : undefined;
+  }
+  const found = (listOf[item.kind] || []).find((each) => each.id === item.id);
+  return found ? found.part : undefined;
+}
+
+// Give me the board with one more chalk drawing through the points a drag on the board went through (`pointList`, [x, y]
+// fractions of the frame), as {data, item, undoLabel}; or {problem} in words. `isLine` keeps only the first and the last
+// point (the Line tool), else the stroke is thinned to the most the board draws (the Pen tool); `partName` is the part of
+// the board it stands on, none for the first. `limits` holds `drawingCount`, the most drawings a board holds.
+export function addDrawing(data, pointList, {isLine, partName}, limits) {
+  const drawingList = data.drawings || [];
+  if (drawingList.length >= limits.drawingCount) {
+    return {problem: `The board holds ${limits.drawingCount} drawings: remove one first.`};
+  }
+  const fraction = (value) => Math.round(Math.min(1, Math.max(0, value)) * DRAWING_POINT_DIGITS) / DRAWING_POINT_DIGITS;
+  const kept = (isLine ? [pointList[0], pointList[pointList.length - 1]] : thinPoints(pointList, MAX_DRAWING_POINTS))
+    .map(([x, y]) => [fraction(x), fraction(y)]);
+  const length = kept.slice(1).reduce((sum, point, index) => sum + Math.hypot(point[0] - kept[index][0], point[1] - kept[index][1]), 0);
+  if (kept.length < 2 || length < SHORTEST_DRAWING) {
+    return {problem: "Drag across the board to draw: the line was too short."};
+  }
+  const id = makeFreeId(drawingList.map((drawing) => drawing.id), "drawing");
+  const drawing = partName ? {id, points: kept, part: partName} : {id, points: kept};
+  return {data: {...data, drawings: [...drawingList, drawing]}, item: {kind: "drawing", id}, undoLabel: isLine ? "Line drawn" : "Drawing added"};
+}
+
+const UNDERLINE_CHALK = "yellow";   // the chalk "Underline it" draws with; the card's "Line under it" menu chooses another
+
+// Is the word, formula or sentence `item` ({kind, id}) underlined?
+export function isUnderlined(data, item) {
+  const listKey = item.kind === "sentence" ? "sentences" : "cells";
+  return Boolean(((data[listKey] || []).find((each) => each.id === item.id) || {}).underline);
+}
+
+// Give me the board with the word, formula or sentence `item` underlined in yellow chalk, or with its line taken away when
+// it has one.
+export function toggleUnderline(data, item) {
+  const listKey = item.kind === "sentence" ? "sentences" : "cells";
+  const isLined = isUnderlined(data, item);
+  return {...data, [listKey]: (data[listKey] || []).map((each) => {
+    if (each.id !== item.id) {
+      return each;
+    }
+    if (isLined) {
+      const {underline, ...rest} = each;
+      return rest;
+    }
+    return {...each, underline: UNDERLINE_CHALK};
+  })};
+}
+
+// Does the animation at `index` ring the thing `id` (a `mark` action naming it)?
+export function isRingedAt(animationList, index, id) {
+  return ((animationList[index] || {}).events || []).some((event) => event.action === "mark" && (event.targets || []).map(String).includes(String(id)));
+}
+
+// Give me the animations with the thing `id` ringed by the animation at `index` (its first `mark` action names it, or a new
+// one does), or, when that animation rings it already, no longer ringed (a `mark` left with no target goes).
+export function toggleRingAt(animationList, index, id) {
+  const isRinged = isRingedAt(animationList, index, id);
+  return animationList.map((animation, place) => {
+    if (place !== index) {
+      return animation;
+    }
+    const eventList = animation.events || [];
+    if (isRinged) {
+      const kept = eventList.map((event) => (event.action === "mark" ? {...event, targets: event.targets.filter((target) => String(target) !== String(id))} : event));
+      return {...animation, events: kept.filter((event) => event.action !== "mark" || event.targets.length > 0)};
+    }
+    const markIndex = eventList.findIndex((event) => event.action === "mark");
+    return {...animation, events: markIndex < 0 ? [...eventList, {action: "mark", targets: [id]}]
+      : eventList.map((event, at) => (at === markIndex ? {...event, targets: [...event.targets, id]} : event))};
+  });
+}
+
+// Can the thing picked on the board (`item`, {kind}) be removed from it: a word, formula, diagram, sentence or arrow.
+export function canRemoveBoardItem(item) {
+  return ["cell", "sentence", "arrow", "drawing"].includes(item.kind);
+}
+
+// Give me the scene without the thing picked on the board (`item`, {kind, id}): a word's arrows and every action's target
+// on it go too. A part or the title stays, and the scene comes back unchanged.
+export function removeBoardItem(scene, item) {
+  if (item.kind === "arrow") {
+    const index = (scene.data.arrows || []).findIndex((arrow) => findArrowId(arrow) === item.id);
+    return index < 0 ? scene : removeArrow(scene, index);
+  }
+  if (item.kind === "drawing") {
+    const data = {...scene.data, drawings: (scene.data.drawings || []).filter((drawing) => drawing.id !== item.id)};
+    return changeEventTargets({...scene, data}, (target) => (target === item.id ? undefined : target));
+  }
+  return item.kind === "cell" || item.kind === "sentence" ? removeItem(scene, item.kind, item.id) : scene;
+}
+
 // Give me the board's parts with one more, named "Part 1", "Part 2" by their place (a name already taken counts on): the first
 // add makes two, since a board with a single part has none.
 export function addPart(partList) {
@@ -551,6 +751,7 @@ export function listBoardTargetChoices(data) {
     ...(data.sentences || []).map((sentence) => ({kind: "sentence", id: sentence.id})),
     ...(data.arrows || []).map((arrow) => ({kind: "arrow", id: findArrowId(arrow)})),
     ...(data.parts || []).map((part) => ({kind: "part", id: part})),
+    ...(data.drawings || []).map((drawing) => ({kind: "drawing", id: drawing.id})),
   ];
   return itemList.map((item) => ({id: item.id, label: sayBoardItem(data, item), title: item.id}));
 }
