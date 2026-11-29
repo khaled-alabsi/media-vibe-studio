@@ -59,7 +59,7 @@ mvs setup-skill-mode --setup standard --yes
 ## Which languages does the voice speak?
 
 Chatterbox Multilingual speaks English, German, Turkish, and Arabic, and 19 other languages.
-d2v accepts English, German, and Turkish today, and Arabic follows when d2v accepts it. Piper
+Media Vibe Studio accepts English, German, and Turkish today, and Arabic follows when it accepts it. Piper
 (German) and Pocket TTS (Turkish) are smaller, but each speaks one language, and the lines that the
 wizard prints replace them with Chatterbox.
 
@@ -81,7 +81,7 @@ AnyTalker is slow. One minute of video takes about 3 hours on an 8 GB NVIDIA car
 62 second video that took 3 hours 3 minutes. On a 4 GB NVIDIA laptop one minute of video takes about 4 days,
 estimated from one test in which 2 seconds of video took 3 hours 13 minutes.
 
-d2v makes the presenter's clips with FlashHead-Lite today, and a runner for AnyTalker is not in the
+Media Vibe Studio makes the presenter's clips with FlashHead-Lite today, and a runner for AnyTalker is not in the
 program yet. The wizard downloads AnyTalker's weights for a copy that you run by hand.
 
 ## Can a second machine do the heavy part?

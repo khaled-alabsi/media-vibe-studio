@@ -28,8 +28,6 @@ and make one video for each.
   is never blocked by its judgement alone. Look at the frames of the finished video.
 - **Failed scenes:** a scene that fails 6 times becomes a text card of its narration, and the console
   names it. Redo it with `run --item`, then join the video again with `run --phase 6`.
-- **Old run folders:** a run folder made before the director phase existed keeps its old file names,
-  `04_scenes.json` and `05_report.json`, and the current program cannot resume it.
 
 ## Voices and languages
 
@@ -40,9 +38,8 @@ for that language.
 
 A scene can come out longer or shorter than planned with a voice or a `narration.speed` that has no
 measured pace, because the script check estimates the speaking time from a pace set for the default
-voices. Give such a voice its own number in `narration.charsPerSecond`. The pace is measured for
-`af_heart` at 15 characters per second and for German `thorsten` at 20.4, and not yet on a whole video
-for Chatterbox `bf_emma`, which is planned at Kokoro's 15.5, or for tiny-voca `F2`.
+voices. That pace is 15.5 characters per second in English and Turkish and 16.7 in German.
+Give a voice with another pace its own number in `narration.charsPerSecond`.
 
 ## Speed and machines
 
@@ -53,9 +50,9 @@ for Chatterbox `bf_emma`, which is planned at Kokoro's 15.5, or for tiny-voca `F
 - **One scene at a time:** each scene reads the previous accepted one to keep names and styles the
   same, and only one render runs at a time, which makes a long video take long.
 - **Local hosts:** a request that forces a JSON answer is 25 to over 300 times slower on LM Studio,
-  and local hosts answer in plain text that d2v checks instead. A reply that is not valid JSON costs
+  and local hosts answer in plain text that the program checks instead. A reply that is not valid JSON costs
   one more attempt.
 - **Custom scenes:** a `custom` scene runs only on macOS, because its sandbox uses `sandbox-exec`.
   On another system, remove `custom` from `render.allowedTemplates`.
-- **Presenter:** her clips are slow to make, and a machine without enough memory or a free GPU
-  cannot make them, as [How it works](~/how-it-works/) says.
+- **Presenter:** her animated clips need a presenter model server and a graphics card, and they are slow
+  to make, as [How it works](~/how-it-works/) says. The draft with her still portrait needs neither.

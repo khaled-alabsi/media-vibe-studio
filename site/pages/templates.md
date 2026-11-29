@@ -2,7 +2,7 @@
 
 Pick a web template by what it is for, what its scenes can do, and how it looks in a tall frame and a wide one.
 
-Each still shows the example of the template's contract. The empty lower left of a tall still is the presenter's place.
+Each still shows the example of the template's contract, drawn without the presenter.
 
 ## `agenda`
 
@@ -38,7 +38,7 @@ Actions: `show`, `flip`, `set`, `shift`, `highlight`.
 
 ## `chalkboard`
 
-For: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.
+For: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene with what earlier scenes wrote already on it, and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.
 
 Actions: `write`, `arrow`, `erase`, `point`, `mark`, `go`.
 
@@ -270,7 +270,7 @@ No still yet.
 
 ## `physics`
 
-For: real motion: balls and boxes that fall, roll down ramps, collide and swing, worked out by a physics engine. Positions are pixels on a 1920 x 1080 world whose floor is at y 960; in a tall video the world is drawn as one tall panel, sky above and the ground at the bottom, and the bodies and ramps stand on that ground at the size the world's width allows: keep them close together and let them start high above the floor, so they use the sky.
+For: real motion: balls and boxes that fall, roll down ramps, collide and swing, worked out by a physics engine. Positions are pixels on a 1920 x 1080 world whose floor is at y 960; in a tall video the world is drawn as one tall panel, sky above and the ground at the bottom, and the bodies and ramps stand on that ground at the size the world's width allows: keep them close together and let them start high above the floor to use the sky.
 
 Actions: `release`, `push`, `highlight`.
 
@@ -366,7 +366,7 @@ Actions: `show`, `highlight`, `walk`.
 
 ## `unit_chart`
 
-For: a count made visible as a grid of small dots or squares, some coloured: "1 in 3 people" (a person is never drawn as an icon, so people are dots too); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: "room for about four things, and one big worry takes three".
+For: a count made visible as a grid of small dots or squares, some coloured: "1 in 3 people" (a person is never drawn as an icon, which makes people dots too); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: "room for about four things, and one big worry takes three".
 
 Actions: `show`, `fill`, `highlight`, `caption`, `put`, `grow`, `take_out`.
 

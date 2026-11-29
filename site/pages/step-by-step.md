@@ -1,12 +1,12 @@
 # Step by step
 
-The `step` commands make one video in five steps, and you approve each step before d2v makes the next.
+The `step` commands make one video in five steps, and you approve each step before Media Vibe Studio makes the next.
 
 Every command runs from the repository root.
 
 ## The five steps
 
-| Step | What d2v makes | What you read |
+| Step | What Media Vibe Studio makes | What you read |
 | --- | --- | --- |
 | Content | The book the video is made from | `content.md` |
 | Plan | The scenes and their words | The video, planner, and scriptwriter sections of `request.md` |
@@ -31,7 +31,7 @@ Without `--output`, the video lands in `output/` under the folder's name, here `
 
 ## Approve or change a step
 
-Read the file of the current step. When it is right, approve it, and d2v drafts the next step.
+Read the file of the current step. When it is right, approve it, and it drafts the next step.
 
 ```bash
 mvs step approve input/coffee

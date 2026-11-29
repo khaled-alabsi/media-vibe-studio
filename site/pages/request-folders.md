@@ -20,7 +20,7 @@ the director, the scene designer, and your notes.
 Under each heading, write what you want in your own words, and what you write there
 comes before that worker's general rules.
 
-A worker reads only its own section.
+A worker reads its own section and the Notes section, which is the place for what every worker should know.
 Fill only the sections you care about, since one you leave empty changes nothing.
 
 The video section holds the idea, the audience, the length in seconds, and the language.
@@ -30,7 +30,7 @@ when you pass none of `--duration`, `--about-duration`, and `--language`.
 To use a picture, put the file in `resources/` and write `resource:<file name>`
 where a worker should use it, like `resource:cups.png`.
 
-## Let d2v draft the folder
+## Let Media Vibe Studio draft the folder
 
 `new-request --draft` plans the scenes, writes the words, and chooses each scene's look and cast,
 and draws nothing. It writes all of it into `request.md` as text, and copies the library pictures
@@ -56,6 +56,6 @@ mvs run --request input/coffee --output output/coffee.mp4
 
 `run --request` takes `--format`, `--presenter`, `--kind`, and `--resume` like any other run.
 For more examples, copy a filled folder from `examples/`,
-like `examples/how-d2v-works`.
+like `examples/inflation-and-money`, which comes with four pictures.
 
 To make a video with an approval at every stage, use [step by step](~/step-by-step/) instead.

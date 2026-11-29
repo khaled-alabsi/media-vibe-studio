@@ -1,15 +1,15 @@
 # How it works
 
-d2v makes a video in six phases, and you can stop, look, and continue after each one.
+Media Vibe Studio makes a video in six phases, and you can stop, look, and continue after each one.
 
 A language model decides what to say and what to show, and local programs speak the words,
 draw every picture, and join the result. Each phase saves its result for the later phases in the
 run folder, which is the output path without its ending.
 
-## Which words does d2v use?
+## Which words does it use?
 
-- **Scene:** one part of the video with one picture and its own narration. A video has 4 to 12.
-- **Animation:** one or two sentences of a scene's narration, at most 40 words, spoken and measured on
+- **Scene:** one part of the video with one picture and its own narration. A video usually has 4 to 12.
+- **Animation:** one or two sentences of a scene's narration, about 40 words at most, spoken and measured on
   its own. A scene has 1 to 6.
 - **Cue:** the scriptwriter's short note with each animation, saying what the picture should show while
   the animation is spoken.
@@ -25,7 +25,7 @@ run folder, which is the output path without its ending.
 
 ## The six phases
 
-1. **Outline.** The planner chooses 4 to 12 scenes for the topic or document, each with a goal,
+1. **Outline.** The planner chooses the scenes, usually 4 to 12, for the topic or document, each with a goal,
    a picture kind, and a length. Each scene of a document names the numbered paragraphs it
    teaches.
 2. **Script.** The scriptwriter writes the narration of every scene in short animations of one or two
@@ -35,14 +35,14 @@ run folder, which is the output path without its ending.
    this phase decides the timing of the whole video, and a second run speaks only the animations whose
    text changed.
 4. **Direct.** The director plans the pictures of the whole video before any scene is drawn.
-   It chooses the look (`dark` or `whiteboard`), the parts that appear in several scenes, the picture
-   kind of each scene, and the presenter. A casting worker then checks how each part looks and
+   It chooses the look (`dark`, `whiteboard`, `chalkboard`, or `blueprint`), the music, the parts that appear
+   in several scenes, the picture kind of each scene, and the presenter. A casting worker then checks how each part looks and
    replaces a picture a viewer could not name.
 5. **Visualize.** Each scene is designed, drawn, and checked in turn. When a check refuses a
    scene, it is repaired and drawn again, up to 6 attempts. A scene that fails all of them
    becomes a plain text card of its narration, and the run goes on.
-6. **Assemble.** A final critic looks at every cut between two scenes and can send one scene back
-   for a repair. Then FFmpeg joins the clips with the audio, adds the subtitles, and checks the
+6. **Assemble.** A final critic looks at every cut between two scenes, at the end of the video, and at the
+   middle of the longest scenes, and can send one scene back for a repair. Then FFmpeg joins the clips with the audio, adds the subtitles, and checks the
    finished MP4.
 
 ## What each phase leaves for you
@@ -50,9 +50,11 @@ run folder, which is the output path without its ending.
 The console names every scene that became a text card, and you can open the video after phase 6.
 Redo such a scene with `run --item`, as [Fixing a video](~/fixing-a-video/) shows.
 
-A presenter makes the last phase much slower. When no machine can make her clips, the video comes
+A new video shows the presenter as a still portrait, and the last console line says
+`draft: the presenter is a still photo`. Run it again with `--resume --presenter-final` to animate her,
+which makes the last phase much slower. When no machine can make her clips, the video comes
 out without her, the run ends as not whole, and the last console line says `NOT WHOLE`.
-Continue with `--resume` to add her.
+Continue with `--resume` to try again.
 
 ## Other kinds of output
 
@@ -63,6 +65,7 @@ Without `--kind`, the ending of `--output` decides, then the words of the topic,
 ## Where to go next
 
 - [Making a video](~/making-a-video/) shows how to start one.
+- [The Studio](~/studio/) builds the same video in a web page, scene by scene.
 - [Fixing a video](~/fixing-a-video/) shows how to continue or redo part of a run.
 - [What a video can show](~/what-a-video-can-show/) lists the picture kinds the director chooses from.
 - [Phase by phase](~/phase-by-phase/) tells what each phase refuses and measures.

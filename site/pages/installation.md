@@ -1,10 +1,11 @@
 # Installation
 
-This page gets Media Vibe Studio running on macOS (Apple Silicon) or Windows and checks that it works.
+This page gets Media Vibe Studio running on macOS (Apple Silicon), Linux, or Windows and checks that it works.
 
 Every command runs from the repository root.
 The install adds the command `mvs` to the virtual environment. Activate the environment
-(`source .venv/bin/activate` on macOS, `.venv\Scripts\Activate.ps1` on Windows) so that your shell finds it.
+(`source .venv/bin/activate` on macOS and Linux, `.venv\Scripts\Activate.ps1` on Windows) so that your shell finds it.
+To use Podman or Docker instead of a local install, see [Running in a container](~/container/).
 
 ## Install on macOS
 
@@ -27,7 +28,7 @@ python3.12 scripts/setup_environment.py
 ```
 
 On the computer that serves the models (`mvs serve-models`), install their packages as well.
-Chatterbox and mflux pin older packages than the other models need, so they come without their own dependencies.
+Chatterbox and mflux pin older packages than the other models need, and therefore come without their own dependencies.
 
 ```bash
 .venv/bin/pip install -e ".[host]"
@@ -49,6 +50,31 @@ Cflags: -I${includedir}
 ```
 
 The setup script already installed the web renderer's libraries and its headless Chromium.
+
+## Install on Linux
+
+Linux is not tried yet. On Debian 12 or Ubuntu 24.04, which both ship Python 3.12, install the system tools with apt.
+Take Node.js 20 or newer from nodejs.org when your distribution's is older, and LaTeX is only needed for the
+`equation` template.
+
+```bash
+sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
+    build-essential nodejs npm
+sudo apt-get install texlive-latex-base texlive-latex-extra
+```
+
+Then run the same setup script as on macOS, which also installs the libraries Chromium needs.
+
+```bash
+python3.12 scripts/setup_environment.py
+```
+
+On the computer that serves the models, install their packages as on macOS, without mflux.
+
+```bash
+.venv/bin/pip install -e ".[host]"
+.venv/bin/pip install --no-deps chatterbox-tts==0.1.7
+```
 
 ## Install on Windows
 
@@ -85,22 +111,23 @@ py -3.12 scripts\setup_environment.py
 ```
 
 On the computer that serves the models, install their packages as well, from PyTorch's CUDA index so that torch
-runs on the NVIDIA card. mflux runs only on macOS, so Windows installs Chatterbox alone without its dependencies.
+runs on the NVIDIA card. Since mflux runs only on macOS, Windows installs Chatterbox alone without its dependencies.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -e ".[host]" --extra-index-url https://download.pytorch.org/whl/cu132
 .venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
 ```
 
-Some features only work on macOS: the [agent skill](~/agent-skill/)'s harness host,
-custom scene code, the MLX image models, and keeping the machine awake during a run.
-The talking presenter needs an NVIDIA card on Windows.
+## What depends on your machine
 
-### The talking presenter on an NVIDIA card
+- **macOS only:** custom scene code, the MLX image models, and the Apple-GPU presenter.
+- **NVIDIA card:** the talking presenter on Windows and Linux, as shown below.
+
+## The talking presenter on an NVIDIA card
 
 On Windows and Linux the presenter's clips come from SoulX-FlashHead, which runs in its own Python 3.10 environment
 beside the studio's. Download its code and make the environment in a folder of your choice, here
-`C:\flashhead`:
+`C:\flashhead` (on Linux, use the same steps with `python3.10 -m venv` and `venv/bin/python`):
 
 ```powershell
 cd C:\flashhead
@@ -147,6 +174,29 @@ or pass `--image-models none` to fetch none, which is the sensible choice on Win
 ```powershell
 mvs fetch-assets --image-models none
 ```
+
+## Point the program at the model servers
+
+Voices, pictures, voice-to-text, and the presenter are not part of the program, and each is a model server named
+by a URL in `playbook.local.json`. A kind with no URL stops the step that needs it, and the message names the
+setting to fill. `mvs serve-models` serves all four from the computer that holds the models,
+once you installed their packages there as shown above.
+
+```bash
+mvs serve-models
+```
+
+Leave it running, and copy the example settings in a second terminal.
+The copy names the server on `localhost`, port 8791, for every kind.
+
+```bash
+cp playbook.local.example.json playbook.local.json
+```
+
+To serve the models to another computer, start the server with `--host 0.0.0.0`
+and replace `localhost` in that computer's `playbook.local.json` with the server's address.
+The server has no login, and you should use it only on a network you trust.
+[Settings](~/settings/) lists other providers that can take a kind's place.
 
 ## Check that it works
 

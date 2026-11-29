@@ -1,16 +1,20 @@
 # Settings
 
-Settings files let you choose the model hosts, the voices, and the image models that d2v uses on your machine.
+Settings files let you choose the model hosts, the voices, and the image models that Media Vibe Studio uses on your machine.
 
 ## Which file do I change?
 
-d2v reads `playbook.default.json`, which is kept in git and shared by every machine,
+Media Vibe Studio reads `playbook.default.json`, which is kept in git and shared by every machine,
 and then `playbook.local.json` on top of it, key by key.
 Put your own choices in `playbook.local.json`, which exists on your machine only.
 A misspelled key is refused by name, and a secret never goes in either file.
 
 A file replaces only the keys it names. A local file that sets the English voice
 keeps the German and Turkish ones.
+
+Any key can also be set by an environment variable that starts with `PB_`,
+with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a container takes its settings.
+`MVS_MODELS_DIR` names the folder that holds the speech models.
 
 ## Which keys can I set?
 
@@ -19,7 +23,13 @@ keeps the German and Turkish ones.
 | `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
 | `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
 | `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
+| `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |
 | `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
+| `video.shortsBurnCaptions` | Write the narration on the picture of a tall video | `false` |
+| `presenter.defaultFace` | The face of a new narrated video | `young-woman` |
+| `presenter.defaultStage` | `draft` shows her as a still portrait, and `final` animates her | `draft` |
+| `presenter.flashheadDir`, `presenter.flashheadPython` | The presenter's code folder and its Python, on a computer with an NVIDIA card | Not set |
+| `providers.<kind>.url` | The model server of a kind, as shown below | Not set |
 | `narration.engines.en`, `narration.voices.en` | The English engine and voice | `chatterbox`, `bf_emma` |
 | `narration.voices.de` | The German voice | `de_DE-thorsten-medium` |
 | `narration.speed` | Speaking speed, where 1.0 is the voice's own pace | 1.0 |
@@ -53,14 +63,14 @@ The prefix of `spec` picks the model provider.
 | `openai-compatible:` | Any OpenAI-style URL in `baseUrl` | Optional, from `apiKeyEnv` |
 | `gemini:` | Google Gemini | `GEMINI_API_KEY` |
 | `openrouter:` | OpenRouter | `OPENROUTER_API_KEY` |
-| `harness:` | An agent outside d2v, like Claude Code | None |
+| `harness:` | An agent outside the program, like Claude Code | None |
 
 Leave `structuredMethod` alone unless you have a reason, because the local hosts default to
 `prompted` since constrained decoding ran far slower on LM Studio.
 The `harness:` provider is what the [agent skill](~/agent-skill/) uses.
 
 This `playbook.local.json` sends the vision review to Gemini, keeps everything else local,
-and points d2v at an LM Studio on another machine.
+and points the program at an LM Studio on another machine.
 
 ```json
 {
@@ -82,7 +92,7 @@ mvs run --profile tiny-voca --output output/coffee.mp4 --resume
 
 ## Which image models can draw pictures?
 
-`image-models.json` lists the image models d2v can draw a picture with: `iris`, `klein`,
+`image-models.json` lists the image models the program can draw a picture with: `iris`, `klein`,
 `zimage`, and `sdxs`. The best model that fits the free GPU draws each picture,
 and `sdxs` is the only one that runs on the CPU.
 Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.
@@ -93,11 +103,11 @@ Download them with `fetch-assets`, as [Installation](~/installation/) shows.
 The models fall into three groups, and each group has its own place.
 
 1. **Replaceable models, one URL each: the language model, voices, voice-to-text and pictures.** Each is a model
-   server that speaks the requests of the known hosted providers, so you can swap one provider for another by
+   server that speaks the requests of the known hosted providers, which lets you swap one provider for another by
    changing a URL. `mvs serve-models` is one such server, for the computer that holds the models; a hosted provider or
    another local server is another.
-2. **The cut-out of a photo, inside d2v.** A small model (U^2-Net `silueta`, about 4 MB) that lifts a photo's subject off its
-   background. It runs on the processor inside d2v and inside the container image, with no setting. Its weights come
+2. **The cut-out of a photo, inside the program.** A small model (U^2-Net `silueta`, about 4 MB) that lifts a photo's subject off its
+   background. It runs on the processor inside the program and inside the container image, with no setting. Its weights come
    with `mvs fetch-assets` (the base kit). With no weights, a photo stays framed.
 3. **The presenter, a video model, one optional URL list.** "Portrait and speech in, a video of the face speaking out",
    as a job: create it, ask until it is done, fetch the clip. `mvs serve-models` answers it on a computer with a
@@ -109,7 +119,7 @@ The keys of the kinds in groups 1 and 3:
 - `providers.speech.url`, `providers.transcription.url` and `providers.image.url`, each as `http://<address>:8791/v1`.
 - `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
   default, the job above) or `"fal"` (fal.ai's queue, each URL being `https://queue.fal.run/<model-id>`).
-- `model`, the provider's own name for the model, where it differs from d2v's name.
+- `model`, the provider's own name for the model, where it differs from the program's name.
 - `apiKeyEnv`, the name of the environment variable that holds the server's key, for a server that needs one.
 - `timeoutS`, the seconds one request may take.
 
@@ -135,7 +145,7 @@ change: read the provider's page before you rely on one.
 | Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY"}` |
 
 llama.cpp's `llama-server` is also a host (`llamacpp:`); its documentation calls its chat route OpenAI compatible but the
-page does not print the path, so it is not checked here.
+page does not print the path, and that is not checked here.
 
 **Voices** (`POST /v1/audio/speech`, `providers.speech`)
 
@@ -176,17 +186,17 @@ checked.
 | DeepInfra | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` | `{"providers": {"image": {"url": "https://api.deepinfra.com/v1/openai", "apiKeyEnv": "DEEPINFRA_API_KEY", "model": "<model>"}}}` |
 | OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"image": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "gpt-image-1-mini"}}}` |
 
-d2v asks for `response_format: "b64_json"` and adds three fields of its own (`seed`, `steps`, `guidance`) that a provider
+The program asks for `response_format: "b64_json"` and adds three fields of its own (`seed`, `steps`, `guidance`) that a provider
 which does not know them should ignore. Whether each hosted provider above accepts those fields is not checked, and
 Together answers a picture as a URL unless it is asked for base64. Fireworks documents only chat on its inference
-address, so it is not listed. vLLM's picture route is not checked.
+address and is not listed. vLLM's picture route is not checked.
 
 **Presenter, a video from a portrait and a speech file** (`providers.presenter`)
 
-d2v asks it the way OpenAI's video request is shaped: `POST /v1/videos` creates a job with the model, a prompt, the
+The program asks it the way OpenAI's video request is shaped: `POST /v1/videos` creates a job with the model, a prompt, the
 portrait as `input_reference` and the speech file as an extra `audio` part; `GET /v1/videos/{id}` is read until its
 `status` is `completed`; `GET /v1/videos/{id}/content` is the clip. OpenAI's own documentation of that request (read
-when this page was written) says its Sora models and Videos API were shut down on 2026-09-24, with no replacement, so
+when this page was written) says its Sora models and Videos API were shut down on 2026-09-24, with no replacement, which means
 no hosted OpenAI model answers it any more.
 
 | Provider | Address | Key | Settings example |
@@ -196,11 +206,11 @@ no hosted OpenAI model answers it any more.
 | fal.ai, Kling Avatar v2 standard | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard"]}}}` |
 | fal.ai, Kling Avatar v2 pro | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/pro` | `FAL_KEY` | the same with `.../ai-avatar/v2/pro` |
 
-With `style = "fal"`, d2v sends `{"image_url", "audio_url"}` (the two files as `data:` URLs) to the model's queue address
+With `style = "fal"`, the program sends `{"image_url", "audio_url"}` (the two files as `data:` URLs) to the model's queue address
 with `Authorization: Key <FAL_KEY>`, reads the status address the answer names until it says `COMPLETED`, reads the
 result's `video.url`, and downloads that file without the key. fal.ai's documentation says its three model pages accept
 base64 data URLs for files and warns that large files may be slow; its REST page does not discuss data URLs, and the
 audio and image size limits are not stated. HeyGen Avatar 6 Turbo is priced per second of video ($0.050 at 1080p),
 Kling Avatar's price is not stated. FlashTalk (`fal-ai/flashtalk`) takes the same two fields, but its page says it is
-no longer supported, so use it only if it answers again. A fal address needs the key in `FAL_KEY`; a key is never put
+no longer supported, and you should use it only if it answers again. A fal address needs the key in `FAL_KEY`; a key is never put
 in a settings file.

@@ -18,18 +18,19 @@ exactly one `body` scene, and an `image` script has 1 to 3 animations.
 
 ## Phase 1: outline
 
-The planner answers with 4 to 12 scenes, each with a slug like `s03-partitions`, a goal,
+The planner answers with scenes, usually 4 to 12, each with a slug like `s03-partitions`, a goal,
 a suggested template, and a target length. An outline is refused when its first scene is not an intro,
-its last scene is not a summary, or it cites a paragraph that does not exist. With `--duration`,
-it is also refused when its scene lengths miss the duration by more than 15%.
+its last scene is not a summary, or it cites a paragraph that does not exist. An `agenda` scene, when there is one,
+must come second and list 3 to 5 stops. With `--duration`, it is also refused when its scene lengths miss the duration by more than 15%.
 
 ## Phase 2: script
 
 The scriptwriter writes the whole narration in one call, cut into animations that each carry a cue.
-A script is refused for markup, URLs, emoji, an animation of more than 40 words, or text that is not in
-the asked language. With `--duration`, it is also refused when a scene misses its target by more than
-35% or the total misses by more than 20%, where d2v estimates a scene's speaking time from
-15 characters per second in English or 20.4 in German, plus the pauses.
+A script is refused for markup, URLs, emoji, a digit written as a number, an animation with no words, a scene with more than 6 animations,
+an introduction with fewer than 4 animations, or text that is not in the asked language.
+With `--duration`, it is also refused when a scene misses its target by more than
+60% or the total misses by more than 10%, where Media Vibe Studio estimates a scene's speaking time from
+15.5 characters per second in English and Turkish or 16.7 in German, plus the pauses.
 
 The critic reads every animation for wrong facts and unclear or missing steps. A major issue sends the
 script back once per run, with the critic's fix, and after that the critic's word is only recorded
@@ -44,18 +45,19 @@ one. The outline and the director's plan are set aside the same way.
 Each animation is spoken on its own. English is spoken by Chatterbox, copying Kokoro's `bf_emma` in the
 mood of the animation, German by Piper, and Turkish by Pocket TTS, and the settings can choose Kokoro for
 English or `--profile tiny-voca`. The silence at both ends of each animation is cut, the animations of a scene
-are joined with 0.25 s gaps, and 0.6 s of silence ends the scene.
+are joined with 0.6 s gaps, or 1.1 s after a question, and 1.3 s of silence ends the scene.
+The video starts with 2 s of silence.
 
 The start and end of every animation are measured on the audio and written to `03_timing.json`, and a scene
 lasts exactly as long as its audio. A spoken animation is cached by its engine, voice, speed, and text.
 
 Only a `video` is spoken. For the other kinds the console says `phase 3: timing the animations without a
 voice`, no audio is written, and each animation's length comes from a rule, with the same pauses
-and `voice` set to `none` in `03_timing.json`:
+and `voice` set to `none` in `03_timing.json`. The gaps are 0.25 s and the scene ends with 0.6 s of silence:
 
 | Kind        | Length of an animation                                          | Example                                |
 | ----------- | --------------------------------------------------------- | -------------------------------------- |
-| `silent`    | Its characters divided by the language's pace, at least 1.5 s | 15 characters per second in English |
+| `silent`    | Its characters divided by the language's pace, at least 1.5 s | 15.5 characters per second in English |
 | `animation` | The asked length split evenly, at least 1.0 s             | 10 s with 4 animations gives 2.16 s an animation  |
 | `image`     | A fixed 2.5 s, room for the animation's events to finish       | 3 animations make an 8.6 s clip             |
 
@@ -66,25 +68,18 @@ with no voice and does not judge a speaking pace.
 
 The director plans the whole video in one call, from the outline and the words, cue, and spoken length
 of every animation. It answers with the look, the cast, the template of each scene, and one shot per animation.
-Each cast member may name an icon from the Tabler library that `fetch-assets` installs, and a name
-the library lacks is refused with the nearest names. A diagram draws the icon above the part's label,
-and a message chart draws it left of the name, in the part's color.
-
 A plan is refused when its scenes are not the outline's in order, or a scene lacks exactly one shot per
 animation. It is refused as well for a cast id used twice, a cast name over 28 characters, a template the
-run does not allow, a shot that names a part the cast lacks, more cast on screen than the template
-holds, or a shot's action of more than 15 words. A shot puts no cast on screen in a `title`, `bullets`,
+run does not allow, a look other than `dark`, `whiteboard`, `chalkboard`, or `blueprint`, a shot that names a
+part the cast lacks, more cast on screen than the template holds, or a shot's action of more than 15 words. A shot puts no cast on screen in a `title`, `bullets`,
 `equation`, or `plot` scene.
 
-**Casting.** After the plan is accepted, a casting worker looks at each cast member's picture and asks
-whether a viewer with the sound off would name what it stands for. A character of the script is searched
-as a photo, and a member with an icon is judged by its icon. A member with neither is judged by a 3D or
-made object of its label when the library holds that name, and is not judged otherwise. The worker
-answers `keep` or `recast` with a one-line critique. A recast names a new look, one of
-`object:` (a person is a 3D `object:<who> <tone> skin`), `photo:`, `make:`, `icon:`, or `prop:`, or an empty one for no picture, and the new picture is
-shown in a second call. A `keep` takes it, and a second `recast` leaves the member with no picture. Both
-turns are saved in `04_casting.json`, and the scene designer draws each member with the look chosen.
-When a casting call gives no answer, the plan stays as the director wrote it.
+**Casting.** After the plan is accepted, a casting worker looks at the picture of each character and object
+and asks whether a viewer with the sound off would name what it stands for. It answers `keep` or `recast` with a
+one-line critique. A recast names a new picture, like `object:` or `photo:` with words, and the new picture is shown
+in a second call. A `keep` takes it, and a second `recast` leaves the member with no picture. Both turns are saved
+in `04_casting.json`, and the scene designer draws each member with the look chosen. When a casting call gives no
+answer, the plan stays as the director wrote it.
 
 ## Phase 5: visualize
 
@@ -93,12 +88,12 @@ Phase 5 is the only loop, and each scene goes through these steps in turn:
 1. **Ask.** The storyboarder gets the scene's goal, the director's template, the cast on screen, each
    animation's words, shot, and measured length, the previous accepted scene, and on a retry the findings
    of the last attempt.
-2. **Compile.** A `diagram` is written as Mermaid or PlantUML, parsed by d2v, and laid out by Graphviz.
+2. **Compile.** A `diagram` is written as Mermaid or PlantUML, parsed by the program, and laid out by Graphviz.
    A spec in another template than the director's is refused, and so is a spec that never draws a cast
    member a shot puts on screen. Every event is checked: its targets must exist at that moment, and
    `custom` code is checked for forbidden imports and calls before it runs.
 3. **Make the pictures.** Every picture name becomes a file: `object:`, `prop:`, and
-   `sticker:` from d2v's libraries, `photo:` and `scenery:` searched, and `make:<1 to 4 words>` drawn
+   `sticker:` from the program's libraries, `photo:` and `scenery:` searched, and `make:<1 to 4 words>` drawn
    by an image model. An `object:` that matches no 3D object is made the same way. A `motion` scene
    also shows each of its pictures to the casting worker, and a recast refuses the attempt with the
    new `src` named.
@@ -115,22 +110,21 @@ Phase 5 is the only loop, and each scene goes through these steps in turn:
    or a line of the diagram, and the same steps run again. When no spec was written yet, the scene is
    asked whole again. After 6 attempts, the scene is recorded as blocked and the run goes on.
 
-Every attempt keeps its files in `_runs/<start time>/work/<scene>/attempt-<n>/`, with the system prompt,
-the message sent, the model's thinking, the findings, and the scene's files before and after.
+Every attempt keeps its files in the run folder under `_runs/`, with the system prompt, the message sent,
+the model's thinking, the findings, and the scene's files before and after.
 
-**Pictures an image model draws.** The model draws "a <words>, studio photo, isolated on plain white
-background" at 512 x 512, a cut-out model lifts it off the white, and d2v keeps the result by its words
-and model so the same words are never drawn twice. The model depends on what this Mac holds at that
-moment. With no large language model loaded and enough free memory, FLUX.2 klein 4B draws it in about
-24 s. Otherwise SDXS-512 DreamShaper draws it on the GPU, and as a last resort SDXS on the CPU in about
-9 s. The credit on screen names the model and its license. When no image model or no cut-out model is
-installed, or the cut-out keeps too little of the picture, the scene is refused as `PICTURE_NOT_MADE`
-with what to use instead. Run `mvs fetch-assets` to fetch the models.
+**Pictures an image model draws.** The best image model that the server named in `providers.image.url` holds
+and that can draw the thing draws it, the program lifts it off its background, and it keeps the result by its words
+and model so the same words are never drawn twice. The credit on screen names the model and its license.
+When no image server is named, no image model is installed, or the cut-out keeps too little of the picture,
+the scene is refused as `PICTURE_NOT_MADE` with what to use instead.
+[Settings](~/settings/) shows how to name the server, and `mvs fetch-assets` fetches the cut-out model.
 
 ## Phase 6: assemble
 
 Before anything is joined, the final critic sees every cut between two accepted scenes, the last still
-and closing words of one beside the first still and opening words of the next. It says what jars,
+and closing words of one beside the first still and opening words of the next, plus the end of the video
+and the middle of the longest scenes, in at most 24 pictures. It says what jars,
 how badly, and which scene should change. The first major issue sends its scene back for one repair,
 once per run, and a refused repair puts the accepted scene back. A minor issue is only recorded in
 `06_final_review.json`.
@@ -159,10 +153,10 @@ An `animation` or `image` run with no accepted clip fails phase 6, because a tex
 | Raised by                                         | Codes                                                                 |
 | ------------------------------------------------- | --------------------------------------------------------------------- |
 | Any model call that ended badly                   | `CALL_LOG_MISSING`, `MODEL_CALL_FAILED`, `MODEL_NO_STRUCTURED_OUTPUT`, `RESPONSE_CUT_AT_LIMIT`, `RESPONSE_LOOPED`, `RESPONSE_THINKING_ONLY` |
-| Phase 1                                           | `OUTLINE_SCENE_COUNT`, `OUTLINE_DURATION`, `OUTLINE_ROLES`, `OUTLINE_SLIDES`, `OUTLINE_KIND`, `OUTLINE_SLUG`, `OUTLINE_SOURCE_REF` |
-| Phase 2                                           | `SCRIPT_SCENES`, `SCRIPT_ANIMATIONS`, `SCRIPT_ANIMATION_LENGTH`, `SCRIPT_CUE`, `SCRIPT_SCENE_LENGTH`, `SCRIPT_TOTAL_LENGTH`, `SCRIPT_MARKUP`, `SCRIPT_LANGUAGE`, `FACT_ISSUE` |
+| Phase 1                                           | `OUTLINE_SCENE_COUNT`, `OUTLINE_DURATION`, `OUTLINE_ROLES`, `OUTLINE_SLIDES`, `OUTLINE_KIND`, `OUTLINE_SLUG`, `OUTLINE_SOURCE_REF`, `OUTLINE_AGENDA`, `OUTLINE_INTRO`, `OUTLINE_PRESENTER` |
+| Phase 2                                           | `SCRIPT_SCENES`, `SCRIPT_ANIMATIONS`, `SCRIPT_ANIMATION_LENGTH`, `SCRIPT_CUE`, `SCRIPT_SCENE_LENGTH`, `SCRIPT_TOTAL_LENGTH`, `SCRIPT_MARKUP`, `SCRIPT_LANGUAGE`, `SCRIPT_DIGITS`, `SCRIPT_INTRO`, `SCRIPT_SPEAKER`, `SCRIPT_FACE`, `SCRIPT_TERM`, `FACT_ISSUE` |
 | Phase 3                                           | `TIMING_SCENES`, `TIMING_ANIMATION`, `TIMING_ORDER`, `TIMING_PACE`          |
-| Phase 4                                           | `DIRECTION_SCENES`, `DIRECTION_CAST_ID`, `DIRECTION_CAST_LABEL`, `DIRECTION_TEMPLATE`, `DIRECTION_SHOTS`, `DIRECTION_SHOT_CAST`, `DIRECTION_SCENE_CAST`, `DIRECTION_ACTION`, `DIRECTION_ICON`, `DIRECTION_LOOK` |
+| Phase 4                                           | `DIRECTION_SCENES`, `DIRECTION_CAST_ID`, `DIRECTION_CAST_LABEL`, `DIRECTION_TEMPLATE`, `DIRECTION_SHOTS`, `DIRECTION_SHOT_CAST`, `DIRECTION_SCENE_CAST`, `DIRECTION_ACTION`, `DIRECTION_ICON`, `DIRECTION_LOOK`, `DIRECTION_MUSIC`, `DIRECTION_LAYOUT` |
 | Phase 5, a repair's edits                         | `EDIT_EMPTY`, `EDIT_TARGET_UNKNOWN`, `EDIT_INVALID`                    |
 | Phase 5, compile                                  | `SPEC_SCHEMA`, `SPEC_TEMPLATE`, `SHOT_CAST_MISSING`, `DIAGRAM_SYNTAX`, `EVENT_TARGET_UNKNOWN`, `ANIMATION_MISSING`, `LABEL_TOO_LONG`, `TOO_MANY_ITEMS`, `PLOT_RANGE`, `CODE_FORBIDDEN`, `EVENT_TIME` |
 | Phase 5, the casting worker refusing a picture    | `CAST_REFUSED`, `PICTURE_NOT_MADE`, `MAKE_WORDS`                       |

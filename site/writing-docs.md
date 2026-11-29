@@ -1,9 +1,9 @@
 # Writing Docs
 
-Instructions for AI agents writing the pages of the d2v documentation website.
+Instructions for AI agents writing the pages of the Media Vibe Studio documentation website.
 
-The reader wants to make a video with d2v and knows the command line, but not d2v.
-Explain what is specific to d2v, not the basics.
+The reader wants to make a video with Media Vibe Studio and knows the command line, but not Media Vibe Studio.
+Explain what is specific to Media Vibe Studio, not the basics.
 
 ## Flow
 
@@ -80,12 +80,12 @@ Colon as a joint:
 
 ## Only what the user needs
 
-The docs serve the person who makes videos with d2v, not the agent who built it.
+The docs serve the person who makes videos with Media Vibe Studio, not the agent who built it.
 A sentence earns its place only when it changes what the reader does or saves them a surprise.
 
 - A fixed bug is now correct behavior and needs no sentence,
   and neither does any behavior the reader already expects.
-- Describe the result the reader can see or use, never how d2v gets there,
+- Describe the result the reader can see or use, never how Media Vibe Studio gets there,
   like the worker that decides it, the check that refuses it, or the files of a run folder.
 - When an internal detail explains a surprise, keep the surprise and what to do about it,
   and drop the mechanism.

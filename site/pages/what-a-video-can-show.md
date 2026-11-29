@@ -20,7 +20,7 @@ A `motion` scene has its own look, which is `clean`, `sticker` (a white outline 
 
 ## Which scene templates exist?
 
-There are 58 templates, 16 drawn by Manim and 42 web pages, and the planner and the director choose
+There are 63 templates, 16 drawn by Manim and 47 web pages, and the planner and the director choose
 one for each scene. All of them work in the tall format, and you can name a template for a scene in
 the Planner or Scene designer section of a request folder.
 
@@ -49,6 +49,8 @@ Pick from the groups below by what the scene must show.
 - `heat_map`: a grid colored by value, like busy hours by weekday.
 - `scatter`: dots on two axes with a trend line, or a bell curve.
 - `plot`: curves on axes, with a point running along a curve.
+- `function_plot`: one to four curves written as formulas, with a running point, a tangent, the area under a curve, and the roots.
+- `number_line`: numbers on a line, with points marked, jumps between numbers, and shaded intervals.
 - `matrix`: a 2 x 2 matrix with items placed by two scores.
 - `venn`: two or three overlapping sets.
 - `sankey`: amounts that split and join, like where a budget goes.
@@ -86,6 +88,12 @@ Pick from the groups below by what the scene must show.
 - `bits`: a byte of 0 and 1 cells with bits flipped.
 - `equation`: a formula worked step by step, up to 5 steps, which needs LaTeX installed.
 
+### Maths and handwriting
+
+- `chalkboard`: words, arrows, and formulas written stroke by stroke on a school chalkboard.
+- `geometry`: a ruler-and-compass figure of points, lines, circles, and angles that read their own degrees.
+- `transform_plane`: a matrix bending the plane, with its eigenvectors.
+
 ### Places and things
 
 - `picture`: a real photo of a thing found by search, with up to 3 points.
@@ -103,11 +111,11 @@ Pick from the groups below by what the scene must show.
 - `hosts`: the two hosts Ada and Milo, described under [Who can appear on screen](#who-can-appear-on-screen).
 
 A last-resort `custom` template runs Manim code that a worker writes, and it fails more often than
-the others. The fields of each template are in `agent-context/contracts/template-catalogue.md`.
+the others. The [template gallery](~/templates/) shows what each web template is for.
 
 ## Where do the pictures come from?
 
-A scene names a picture with a prefix, like `object:chocolate bar`, and d2v looks for it in this
+A scene names a picture with a prefix, like `object:chocolate bar`, and Media Vibe Studio looks for it in this
 order: its own libraries, then a photo search, then an image model.
 
 | Prefix                | What you get                                                              |
@@ -120,7 +128,7 @@ order: its own libraries, then a photo search, then an image model.
 | `photo:`              | a photo found on Openverse, with its credit shown on screen               |
 | `make:`               | one thing drawn by an image model, 1 to 4 words, never a landscape        |
 | `scene:`              | a whole place drawn by an image model                                     |
-| `screen:`             | an ad, a shop page, a chat, or a receipt that d2v draws in the video's language |
+| `screen:`             | an ad, a shop page, a chat, or a receipt that the program draws in the video's language |
 | `resource:`           | a picture from the `resources/` folder of a request folder                |
 
 A photo search needs the internet and allows about 20 searches a minute. A `photo:` search finds a
@@ -141,7 +149,7 @@ A narrated video has a voice for each language, and `--language` picks it.
 | `de`     | Piper, `de_DE-thorsten-medium`                                              |
 | `tr`     | Pocket TTS, `female_1`, with a mood for each sentence                       |
 
-English is the default, and no other language is accepted. A new hard term is said in a second
+English is the default, and `--language` takes `en`, `de`, or `tr`. A new hard term is said in a second
 voice after a short pause. The people of a script can speak in their own voices when you name them
 in the Scriptwriter section of a request folder, although German has no man's voice and he speaks
 in the narrator's.
@@ -154,16 +162,18 @@ Change the voices, their speed, and the sound in [Settings](~/settings/).
 ## Who can appear on screen?
 
 A narrated video has a presenter, `young-woman` by default, who speaks each scene's narration in a
-small round screen in a corner. The corner is bottom right in a wide video and left above the
-captions in a tall one. Pick another face with `--presenter older-woman`, `--presenter man`, or
-`--presenter cartoon-woman`, give the path of a front-on head-and-shoulders photo, or leave her out
-with `--presenter none`. Titles, hosts scenes, and text cards get no presenter, and a silent video,
-an animation, or an image has none.
+round frame. In a tall video she opens large beside the title and then stays as a small round face at the top right,
+and in a wide video she stands beside the diagram. Pick another face with `--presenter older-woman`,
+`--presenter man`, or `--presenter cartoon-woman`, give the path of a front-on head-and-shoulders photo,
+or leave her out with `--presenter none`. A silent video, an animation, or an image has none.
 
-The presenter needs the model on the USB stick and about 10 GB of free GPU memory. Without them
-the video comes out without her, and the run says why. She also adds about 15 seconds of work for
-each second of video. To add, change, or remove her on a finished video, run it again with
-`--phase 6` and the new `--presenter`, but without `--resume`.
+The faces that come with the program are `young-woman`, `older-woman`, `man`, `cartoon-woman`, `anime-man`,
+`anime-woman`, `donkey`, and eight young people with a name each. A face in `assets/presenters/` works by its file name.
+
+A new video shows her as a still portrait, and `--resume --presenter-final` animates her through a presenter model
+server, which makes the last phase much slower. Without a server, the final run says why it came out without her.
+To add, change, or remove her on a finished video, run it again with `--phase 6` and the new `--presenter`,
+but without `--resume`. See [Making a video](~/making-a-video/#shape-and-presenter).
 
 The hosts Ada and Milo are two 3D cartoon hosts who talk to each other and the viewer in a studio.
 Ask for hosts in the request folder. Hosts do not fit numbers or a diagram, since the nine holograms

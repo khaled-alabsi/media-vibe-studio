@@ -6,7 +6,7 @@ import postcssPresetEnv from "postcss-preset-env";
 import rehypeAutolinkHeadings, { type Options as RehypeAutolinkHeadingsOptions } from "rehype-autolink-headings";
 import rehypeCallouts from "rehype-callouts";
 
-const siteUrl = "https://d2v-docs.pages.dev";
+const siteUrl = "https://khaled-alabsi.github.io/media-vibe-studio";
 
 export default defineConfig({
   plugins: [
@@ -22,7 +22,9 @@ export default defineConfig({
       customizations: {
         "~/index.md": {},
         "~/installation.md": {},
+        "~/container.md": {},
         "~/making-a-video.md": {},
+        "~/studio.md": {},
         "~/request-folders.md": {},
         "~/step-by-step.md": {},
         "~/fixing-a-video.md": {},
@@ -59,8 +61,8 @@ export default defineConfig({
     theme.pagefindPlugin(),
     theme.llmsPlugin({
       siteUrl,
-      title: "d2v",
-      summary: "Narrated educational videos with animated diagrams, made from a topic or a Markdown document.",
+      title: "Media Vibe Studio",
+      summary: "Narrated videos with animated diagrams, made from a topic or a Markdown document, by command line, a web studio, or a container.",
     }),
     plugins.analyzeOutputPlugin({
       skipUnusedFiles: true,
