@@ -250,6 +250,45 @@ describe("a word put in its own place (desktop)", () => {
     }
   });
 
+  test("the first drag on a word that is not picked moves it defect", async () => {
+    // Defect: only the picked thing's box could be dragged, so a drag on a word not picked yet only picked it, and the
+    // person had to drag a second time.
+    // Fix: a mouse drag on a word that is not picked picks it and moves it in the same gesture.
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    const frame = page.locator('iframe[title="Scene page"]');
+    const pointOf = async (pieceId) => {
+      const frameBox = await frame.boundingBox();
+      const inner = await frame.evaluate((element, wanted) => {
+        const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);
+        const box = piece ? piece.getBoundingClientRect() : null;
+        return {width: element.contentWindow.innerWidth, box: box && {x: box.x + box.width / 2, y: box.y + box.height / 2}};
+      }, pieceId);
+      assert.ok(inner.box, `the board drew no piece named ${pieceId}`);
+      const scale = frameBox.width / inner.width;
+      return {x: frameBox.x + inner.box.x * scale, y: frameBox.y + inner.box.y * scale};
+    };
+    try {
+      await openBoard(page, "First drag", false);
+      const start = await pointOf("cell:wir");
+      const noSave = new Promise((resolve) => { setTimeout(resolve, 8000, "none"); });
+      const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === "wir" && cell.at));
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      for (let step = 1; step <= 8; step += 1) {
+        await page.mouse.move(start.x + step * 10, start.y + step * 4);
+      }
+      await page.mouse.up();
+      if (await Promise.race([saved.then(() => "saved"), noSave]) !== "saved") {
+        assert.fail(`one drag saved no place; the line under the board says: ${await page.getByTestId("stage-line").innerText()}`);
+      }
+      assert.match(await page.getByTestId("stage-line").innerText(), /^Word: wir picked/, "the dragged word is the picked one");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a menu changed in a word's card is its own Undo step defect", async () => {
     // Defect: a card's menus (a word's row, its frame, a diagram's kind) marked no Undo step, so Undo after a menu change
     // took back the change before it, often the whole word or diagram, and the menu's change stayed.

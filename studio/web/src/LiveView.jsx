@@ -335,6 +335,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // 6b. A click on the drawing opens its part of the details; the texts of the tool's page under the click go with it, so the box that holds
   // one of them gets the cursor (the page is drawn at the frame's size and scaled, so the click is turned into the frame's own pixels).
   const onToolLayerClick = (event) => {
+    if (layerDragRef.current && layerDragRef.current.isDone) {     // the let-go of a drag on the board, not a tap
+      layerDragRef.current = null;
+      return;
+    }
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     if (!pageDocument) {
       onEditText([], null, false);
@@ -562,11 +566,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   };
   const dropPicked = (dx, dy) => {
     setSnapGuideList([]);
-    if (picked.kind === "drawing") {      // a drawn line has no place of its own: its points move
+    placeDropped(picked, dx, dy, mainBoxRef.current || pickBox);
+  };
+  // the thing `item` let go `dx`, `dy` frame pixels from where it stood, its own box `mainBox`: its new place is saved
+  const placeDropped = (item, dx, dy, mainBox) => {
+    if (item.kind === "drawing") {      // a drawn line has no place of its own: its points move
       onMoveDrawing(dx / frameWidth, dy / frameHeight);
       return;
     }
-    const oldAt = readItemPlace(scene.data, picked);
+    const oldAt = readItemPlace(scene.data, item);
     if (oldAt) {
       onPlacePicked(shiftPlace(oldAt, dx, dy, frameWidth, frameHeight));
       return;
@@ -574,13 +582,76 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // the first drag out of a row: the board would lay the row's other words out again, so each keeps the place it stands
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
     const rowMatePlaceDict = {};
-    for (const id of pageDocument ? listRowMates(scene.data, picked) : []) {
+    for (const id of pageDocument ? listRowMates(scene.data, item) : []) {
       const box = measurePlaceBox(pageDocument, "cell", id);
       if (box) {
         rowMatePlaceDict[id] = placeOf(box, 0, 0, frameWidth, frameHeight);
       }
     }
-    onPlacePicked(placeOf(mainBoxRef.current || pickBox, dx, dy, frameWidth, frameHeight), rowMatePlaceDict);
+    onPlacePicked(placeOf(mainBox, dx, dy, frameWidth, frameHeight), rowMatePlaceDict);
+  };
+  // 6d'. A mouse drag on a word, formula, diagram or sentence that is not picked picks it and moves it in the same
+  // gesture; a press that does not move is a click, which picks it as before. A finger's drag on the board keeps
+  // scrolling the view and swiping between scenes.
+  const layerDragRef = useRef(null);      // {x, y, item, elementList, box, mainBox, isMoving, isDone}
+  const onToolLayerDown = (event) => {
+    layerDragRef.current = null;          // a new press: a drag before it that sent no click is over
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    if (event.pointerType === "touch" || event.button !== 0 || !pageDocument || isPlaying) {
+      return;
+    }
+    const point = readFramePoint(event);
+    const found = findPieceAt(pageDocument, point.left, point.top, scale);
+    const item = found ? findBoardItemOfPiece(scene.data, found.piece) : null;
+    if (!item || !isMovableKind(item.kind) || (picked && picked.key === `${item.kind}:${item.id}`)) {
+      return;
+    }
+    const pieceList = [...pageDocument.querySelectorAll("[data-piece]")].map((element) => element.getAttribute("data-piece"));
+    const elementList = listPiecesOfItem(scene.data, pieceList, item)
+      .map((piece) => pageDocument.querySelector(`[data-piece="${CSS.escape(piece)}"]`)).filter(Boolean);
+    const rectList = elementList.map((element) => element.getBoundingClientRect()).filter((rect) => rect.width > 0 || rect.height > 0);
+    if (rectList.length === 0) {
+      return;
+    }
+    const left = Math.min(...rectList.map((rect) => rect.left));
+    const top = Math.min(...rectList.map((rect) => rect.top));
+    const box = {left, top, width: Math.max(...rectList.map((rect) => rect.right)) - left,
+                 height: Math.max(...rectList.map((rect) => rect.bottom)) - top};
+    layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, item, elementList, box,
+                            mainBox: measurePlaceBox(pageDocument, item.kind, item.id) || box, isMoving: false, isDone: false};
+  };
+  const readLayerShift = (drag, event) => limitShift(drag.box, (event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale,
+                                                     frameWidth, frameHeight);
+  const onToolLayerMove = (event) => {
+    const drag = layerDragRef.current;
+    if (!drag || drag.isDone) {
+      return;
+    }
+    if (!drag.isMoving) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START_PX) {
+        return;
+      }
+      drag.isMoving = true;
+      event.currentTarget.setPointerCapture(drag.pointerId);
+      onPickItem(drag.item);
+    }
+    const [dx, dy] = readLayerShift(drag, event);
+    for (const element of drag.elementList) {
+      element.style.translate = `${dx}px ${dy}px`;
+    }
+  };
+  const onToolLayerUp = (event) => {
+    const drag = layerDragRef.current;
+    if (!drag || !drag.isMoving) {
+      layerDragRef.current = null;
+      return;
+    }
+    drag.isDone = true;             // the click that follows a let-go is no tap
+    const [dx, dy] = readLayerShift(drag, event);
+    for (const element of drag.elementList) {
+      element.style.translate = "";
+    }
+    placeDropped(drag.item, dx, dy, drag.mainBox);
   };
   const isPickedMoved = Boolean(picked && isMovableKind(picked.kind)
     && (readItemMove(scene.data, picked) || readItemPlace(scene.data, picked)));
@@ -697,7 +768,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
              style={{width: frameWidth, height: frameHeight, transform: `translate(-50%,-50%) scale(${scale})`, "--inverse-scale": 1 / scale}}>
           {pageFrames}
           <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
-                  aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey} />
+                  aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey}
+                  onPointerDown={onToolLayerDown} onPointerMove={onToolLayerMove} onPointerUp={onToolLayerUp}
+                  onPointerCancel={() => { layerDragRef.current = null; }} />
           {pickBox && picked && !isPickOffBoard && (
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
                      keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick}
