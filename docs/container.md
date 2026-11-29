@@ -10,7 +10,7 @@ are mounted into the container, so the image stays small and a new model needs n
 | `playbook.local.json` | `/app/playbook.local.json` | your settings: the model servers' addresses |
 | `output/` | `/app/output` | finished videos and their run folders |
 | `models/` | `/models` | image, voice and presenter model weights (`MVS_MODELS_DIR`) |
-| `assets/downloaded/` | `/app/assets/downloaded` | fonts and pictures `mvs fetch-assets` downloads |
+| `assets/downloaded/` | `/app/assets/downloaded` | fonts, voices and pictures `mvs fetch-assets` downloads; the studio's start fills it the first time (about 800 MB) |
 | `projects/` | `/data/projects` | the studio's saved projects |
 
 ## Before you start

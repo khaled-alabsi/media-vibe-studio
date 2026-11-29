@@ -24,12 +24,14 @@ Report a security problem privately, as [SECURITY.md](SECURITY.md) says, never i
 Install the system tools first (see "Install" in the [README](README.md)). Then, from the repository root:
 
 ```bash
-python3.12 -m venv .venv                      # Windows: py -3.12 -m venv .venv
-.venv/bin/pip install -e .                    # Windows: .venv\Scripts\python.exe -m pip install -e .
-npm ci
-npx playwright install chromium
-.venv/bin/mvs fetch-assets                    # Windows: .venv\Scripts\mvs.exe fetch-assets
+python3.12 scripts/setup_environment.py       # Windows: py -3.12 scripts\setup_environment.py
 ```
+
+The script makes the `.venv/`, runs `pip install -e .`, installs the Node libraries, Chromium (and Google Chrome,
+which the studio's preview test needs to play an H.264 video), and the fonts, voices and icons of `mvs fetch-assets`.
+It names each system tool that is still missing. When your change needs a new dependency (a package, a browser, a
+downloaded file, a system tool), add it to this script and to the `Containerfile` in the same change, so the next
+developer and the container get it without asking.
 
 `pip install -e .` installs the packages of `requirements.txt` and the `mvs` command, which runs the code in this
 checkout, so a change you make is used at once. `pip install -e ".[host]"` adds the model packages of

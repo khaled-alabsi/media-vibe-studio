@@ -16,12 +16,14 @@ brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
 brew install --cask basictex
 ```
 
-Create one virtual environment at the repository root, with the pinned packages.
+Then run the setup script. It makes one virtual environment at the repository root with the pinned packages,
+installs the web renderer's libraries and browsers, and downloads the fonts, voices and speech model (the image
+models are left out; see "Download the models and fonts" below). It names any system tool still missing, with the
+line that installs it, and the same command works on macOS, Windows and Linux. Run it again after a pull that changes
+what the program needs.
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/pip install -e .
+python3.12 scripts/setup_environment.py
 ```
 
 On the computer that serves the models (`mvs serve-models`), install their packages as well.
@@ -46,12 +48,7 @@ Libs: -L${libdir} -lbz2
 Cflags: -I${includedir}
 ```
 
-Then install the web renderer's libraries and its headless Chromium from the repository root.
-
-```bash
-npm ci
-npx playwright install chromium
-```
+The setup script already installed the web renderer's libraries and its headless Chromium.
 
 ## Install on Windows
 
@@ -79,13 +76,12 @@ put the real folder of FFmpeg first in your user `Path`. It is
 `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-<version>-full_build\bin`.
 Open a new terminal after each `Path` change.
 
-Create the virtual environment and install the packages. The Apple-only packages are skipped on
-Windows, and torch runs on the CPU there.
+Run the same setup script as on macOS. It makes the virtual environment, installs the packages (the Apple-only
+ones are skipped on Windows, and torch runs on the CPU there), the web renderer and its browsers, and the fonts and
+voices.
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m pip install -e .
+py -3.12 scripts\setup_environment.py
 ```
 
 On the computer that serves the models, install their packages as well, from PyTorch's CUDA index so that torch
@@ -95,9 +91,6 @@ runs on the NVIDIA card. mflux runs only on macOS, so Windows installs Chatterbo
 .venv\Scripts\python.exe -m pip install -e ".[host]" --extra-index-url https://download.pytorch.org/whl/cu132
 .venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
 ```
-
-Then install the web renderer from the repository root, with the same two commands as on macOS
-(`npm ci` and `npx playwright install chromium`).
 
 Some features only work on macOS: the [agent skill](~/agent-skill/)'s harness host,
 custom scene code, the MLX image models, and keeping the machine awake during a run.
@@ -134,8 +127,8 @@ Then point the model server at both folders in `playbook.local.json`:
 
 ## Download the models and fonts
 
-`fetch-assets` downloads the voices, the speech models, the cut-out model, the font,
-and the image models once. After it, a run needs the network only to reach the model host.
+The setup script ran `fetch-assets --image-models none`. Run `fetch-assets` yourself to add the image models;
+it downloads the voices, the speech models, the cut-out model, the font, and the image models once. After it, a run needs the network only to reach the model host.
 
 ```bash
 mvs fetch-assets

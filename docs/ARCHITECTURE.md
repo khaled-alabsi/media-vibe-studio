@@ -72,7 +72,8 @@ Redoing work: `--item <scene>` runs phase 5 for one scene, `--phase 6` joins the
 | `skill/media-vibe-studio/` | The skill that lets an agent answer the model's requests. |
 | `input/`, `output/` | Your documents, and the runs and videos. Their contents stay out of git. |
 | `examples/` | Filled request folders to copy or run. |
-| `Containerfile`, `compose.yaml` | The container image and how its folders are mounted. |
+| `Containerfile`, `compose.yaml` | The container image and how its folders are mounted. Its start fills `assets/downloaded/` with `mvs fetch-assets --image-models none`. |
+| `scripts/` | `setup_environment.py`, the one setup command on macOS, Windows and Linux: the `.venv/`, the program, the Node libraries, the browsers and `mvs fetch-assets --image-models none`. |
 
 ## The Python layers
 

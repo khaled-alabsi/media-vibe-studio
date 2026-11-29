@@ -90,13 +90,13 @@ then make your own.
 ```bash
 brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
 brew install --cask basictex                  # for the equation template
-python3.12 -m venv .venv
-.venv/bin/pip install -e .                    # installs the program and its `mvs` command into .venv
+python3.12 scripts/setup_environment.py       # everything else, in one command
 source .venv/bin/activate
-mvs fetch-assets
-npm ci
-npx playwright install chromium
 ```
+
+`scripts/setup_environment.py` makes the `.venv/`, installs the program and its `mvs` command, the Node libraries,
+the browsers, and the fonts, voices and icons `mvs fetch-assets` downloads. It names any system tool still missing,
+with the line that installs it. Run it again after a pull that changes what the program needs.
 
 ## Install (Linux)
 
@@ -107,12 +107,8 @@ distribution's is older):
 sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
     build-essential nodejs npm
 sudo apt-get install texlive-latex-base texlive-latex-extra   # for the equation template
-python3.12 -m venv .venv
-.venv/bin/pip install -e .
+python3.12 scripts/setup_environment.py       # the same one command; it installs Chromium's libraries too
 source .venv/bin/activate
-mvs fetch-assets
-npm ci
-npx playwright install --with-deps chromium
 ```
 
 - **Windows:** the steps, with winget and PowerShell, are in the [installation guide](site/pages/installation.md).
