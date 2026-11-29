@@ -9,7 +9,7 @@ export const MOVE_LARGE_STEP = 0.05;    // with Shift held, a twentieth
 const MOVE_LIMIT = 1;                   // the contract's bound on each fraction
 const MOVE_DIGITS = 1000;               // fractions are kept to three places: a thousandth of a 1920 px frame is 2 px
 
-const MOVABLE_KIND_SET = new Set(["cell", "sentence"]);
+const MOVABLE_KIND_SET = new Set(["cell", "sentence", "drawing"]);   // a drawing moves by its points, the others by a place
 const LIST_OF_KIND = {cell: "cells", sentence: "sentences"};
 const ARROW_KEY_STEPS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
 
@@ -108,6 +108,44 @@ export function sayMove(move) {
 export function placeOf(box, dx, dy, width, height) {
   const fraction = (value) => Math.round(Math.min(1, Math.max(0, value)) * MOVE_DIGITS) / MOVE_DIGITS;
   return [fraction((box.left + box.width / 2 + dx) / width), fraction((box.top + box.height / 2 + dy) / height)];
+}
+
+// Give me where the round arrow handle of a size `size` stands beside the picked thing's box `box` ({left, top}, frame
+// pixels): right of the box, else left, above or below it, the first of those inside the `width` x `height` frame that
+// covers none of the other things' boxes (`otherBoxList`), so a finger on it never lands on the next word. With no such
+// spot it stands right of the box, or left of it at the frame's right edge.
+export function placeArrowHandle(box, size, width, height, otherBoxList) {
+  const gap = size * 0.3;
+  const middleTop = box.top + box.height / 2 - size / 2;
+  const middleLeft = box.left + box.width / 2 - size / 2;
+  const spotList = [
+    {left: box.left + box.width + gap, top: middleTop},
+    {left: box.left - size - gap, top: middleTop},
+    {left: middleLeft, top: box.top - size - gap},
+    {left: middleLeft, top: box.top + box.height + gap},
+  ];
+  const isInside = (spot) => spot.left >= 0 && spot.top >= 0 && spot.left + size <= width && spot.top + size <= height;
+  const coveredArea = (spot) => otherBoxList.reduce((sum, other) => {
+    const across = Math.min(spot.left + size, other.left + other.width) - Math.max(spot.left, other.left);
+    const down = Math.min(spot.top + size, other.top + other.height) - Math.max(spot.top, other.top);
+    return sum + (across > 0 && down > 0 ? across * down : 0);
+  }, 0);
+  const insideList = spotList.filter(isInside);
+  if (insideList.length === 0) {
+    return spotList[0].left + size <= width ? spotList[0] : spotList[1];
+  }
+  // the first free spot; on a small board where none is free, the one that covers the least of the others
+  return insideList.reduce((best, spot) => (coveredArea(spot) < coveredArea(best) ? spot : best));
+}
+
+// Give me the place a tap at `point` ({left, top}, frame pixels) gives a thing whose box is `box` ({width, height}, or null
+// before it is measured): its middle on the tap, pushed back inside the `width` x `height` frame where its box would cross
+// an edge.
+export function placeAtTap(point, box, width, height) {
+  const size = box || {width: 0, height: 0};
+  const centred = {left: point.left - size.width / 2, top: point.top - size.height / 2, width: size.width, height: size.height};
+  const [dx, dy] = limitShift(centred, 0, 0, width, height);
+  return placeOf(centred, dx, dy, width, height);
 }
 
 // Give me the place after an arrow key `key` on the thing whose box is `box` (a large step with Shift), or null when the key

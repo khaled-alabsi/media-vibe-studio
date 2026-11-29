@@ -41,7 +41,9 @@ export function isAreaPiece(pieceId) {
 // over its frame. The reach is in screen pixels, so it is the same for a finger on a phone and a mouse on a desktop; on a touch
 // screen (`isTouch`) a line's reach is a finger's width.
 export function pickNearestPiece(candidateList, scale, isTouch = false) {
-  const reachOf = (candidate) => (isTouch && !candidate.isArea ? LINE_TOUCH_REACH_SCREEN_PX : REACH_SCREEN_PX) / scale;
+  // a thing not drawn yet shows no chalk where it stands, so only a tap on its own box picks it
+  const reachOf = (candidate) => (!candidate.isDrawn ? INSIDE_SCREEN_PX
+    : isTouch && !candidate.isArea ? LINE_TOUCH_REACH_SCREEN_PX : REACH_SCREEN_PX) / scale;
   const inReachList = candidateList.filter((candidate) => candidate.distance <= reachOf(candidate));
   const drawnList = inReachList.filter((candidate) => candidate.isDrawn);
   const pool = drawnList.length > 0 ? drawnList : inReachList;

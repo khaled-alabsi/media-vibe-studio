@@ -8,7 +8,7 @@ import * as api from "./api_client.js";
 import * as model from "./project_model.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
 import {ComponentBar} from "./ComponentBar.jsx";
-import {PickedItemContext} from "./ChalkboardForm.jsx";
+import {PickSheet, PickedItemContext} from "./ChalkboardForm.jsx";
 import {Icon} from "./icons.jsx";
 import {decideDeleteKey, readKeyPlace} from "./keyboard_shortcuts.js";
 import {sayPageProblem} from "./form_problem.js";
@@ -154,7 +154,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       return;
     }
     setUndoStepList(undoStepList.slice(0, -1));
-    setNotice(null);
+    setNotice({label: `Undone: ${step.label}`, isUndone: true});     // the notice says what came back; it has no Undo of its own
     changeProject(step.project);
     setSelectedIndex(Math.min(step.selectedIndex, step.project.scenes.length - 1));
     setAnimationIndex(step.animationIndex);
@@ -430,10 +430,20 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
   // The row under a chalkboard adds a word, a formula, a sentence, a diagram or an arrow: the add can be undone, the new thing
   // is picked on the board at once, and on a desktop its card gets the cursor; on a phone a box under the board writes it.
+  // the stage moves on to the animation that brings a new thing in, so it is drawn while the person writes it; a stage
+  // already past that animation stays where it is
+  const showAddedThing = (animationList, item) => {
+    const showing = chalkboard.findShowingAnimation(animationList, item);
+    if (showing > animationIndex) {
+      setAnimationIndex(showing);
+    }
+  };
   const addToBoard = (key) => {
     const added = chalkboard.addBoardThing(scene.data, key, picked);
     markUndo(added.undoLabel);
-    changeScene({...scene, data: added.data, animations: chalkboard.writeAddedThing(scene.animations || [], added.item)});
+    const animationList = chalkboard.writeAddedThing(scene.animations || [], added.item);
+    changeScene({...scene, data: added.data, animations: animationList});
+    showAddedThing(animationList, added.item);
     setPickedItem({...added.item, sceneId: scene.id, isDrawn: true});
     setAddedKey(`${added.item.kind}:${added.item.id}`);
     setPlacingKey(isMovableKind(added.item.kind) ? `${added.item.kind}:${added.item.id}` : "");   // the next tap on an empty spot puts it there
@@ -449,7 +459,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       return joined.problem;
     }
     markUndo(joined.undoLabel);
-    changeScene({...scene, data: joined.data, animations: chalkboard.writeAddedThing(scene.animations || [], joined.item)});
+    const animationList = chalkboard.writeAddedThing(scene.animations || [], joined.item);
+    changeScene({...scene, data: joined.data, animations: animationList});
+    showAddedThing(animationList, joined.item);
     setPickedItem({...joined.item, sceneId: scene.id, isDrawn: false});
     return "";
   };
@@ -482,6 +494,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
   const pickedText = picked && pickedWords !== null
     ? {key: picked.key, value: pickedWords, isNew: addedKey === picked.key,
+       isFormula: picked.kind === "cell" && Boolean((scene.data.cells || []).find((cell) => cell.id === picked.id && typeof cell.math === "string")),
        onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)})}
     : null;
   const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
@@ -496,7 +509,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <ProjectName name={project.name} onRename={(name) => changeProject({...project, name})} />
         <Text className="project-kind" size="sm" c="dimmed">{project.kind === "short" ? "Short · tall" : "Long · wide"}</Text>
         <div className="bar-group" role="group" aria-label="History">
-          <Button size="compact-md" variant="default" leftSection={<Icon name="undo" />} aria-label="Undo the last change"
+          <Button className="bar-icon-text" size="compact-md" variant="default" leftSection={<Icon name="undo" />} aria-label="Undo the last change"
+                  title={undoStepList.length > 0 ? `Undo: ${undoStepList[undoStepList.length - 1].label}` : undefined}
                   disabled={undoStepList.length === 0} onClick={undo}>Undo</Button>
         </div>
         <Divider className="bar-divider" orientation="vertical" />
@@ -511,7 +525,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
         <Divider className="bar-divider panel-divider" orientation="vertical" />
         <div className="bar-group top-bar-end" role="group" aria-label="Share and make">
           {project.owner === me.user
-            ? <Button size="compact-md" variant="default" leftSection={<Icon name="share" />} onClick={() => setIsSharing(true)}>Share</Button>
+            ? <Button className="bar-icon-text" size="compact-md" variant="default" leftSection={<Icon name="share" />} aria-label="Share"
+                      onClick={() => setIsSharing(true)}>Share</Button>
             : <Text size="sm" c="dimmed">by {project.owner}</Text>}
           <MakeMenu project={project} onSaveNow={saveNow} onWatchOnStage={watchOnStage} catalogue={catalogue} sceneIndex={selectedIndex}
                     onOpenScene={(index) => { select(index); setPhoneTab("view"); }} />
@@ -543,11 +558,18 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
-                    onOpenPicked={() => openPickedCard(picked, picked.textList || [])}
+                    onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab === "view"}
+                    pickSheet={isPhone && picked && boardAdd
+                      ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene} />
+                      : null}
                     onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
                     isPlacing={Boolean(picked) && placingKey === picked.key}
                     onJoinPicked={boardAdd ? joinPickedTo : null}
                     onRemovePicked={picked && scene.template === "chalkboard" && chalkboard.canRemoveBoardItem(picked) ? removePicked : null}
+                    onMoveDrawing={(dx, dy) => {
+                      markUndo("Moved on the board");
+                      changeScene({...scene, data: chalkboard.moveDrawing(scene.data, picked.id, dx, dy)});
+                    }}
                     onPlacePicked={(at) => {
                       setPlacingKey("");
                       markUndo(at ? "Moved on the board" : "Put back on the board");
@@ -602,7 +624,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       {notice && (
         <div className="undo-notice" role="status">
           <Text size="sm">{notice.label}.</Text>
-          <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>
+          {!notice.isUndone && <Button size="compact-md" variant="default" onClick={undo}>Undo</Button>}
         </div>
       )}
     </div>

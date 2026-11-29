@@ -4,6 +4,7 @@
 // the board is drawn again.
 import {useRef, useState} from "react";
 import {Icon} from "./icons.jsx";
+import {placeArrowHandle} from "./board_move.js";
 
 const DRAG_START_PX = 6;      // a press that moves less than this, in screen pixels, is a tap and moves nothing
 const HANDLE_SCREEN_PX = 40;  // the arrow handle on the screen: a finger's target
@@ -11,12 +12,11 @@ const HANDLE_SCREEN_PX = 40;  // the arrow handle on the screen: a finger's targ
 // The round handle beside a picked word, formula or diagram: dragged to another one on the board, it draws an arrow from
 // the picked thing to that one. `box` is the picked thing's box in frame pixels on a frame `frameWidth` wide, shown at
 // `scale`; `onAim(event)` is called while it is dragged (null when the drag is cancelled), and `onLetGo(event)` when it is
-// let go. It stands right of the box, or left of it where the frame's edge leaves no room.
-export function ArrowHandle({box, scale, frameWidth, name, onAim, onLetGo}) {
+// let go. It stands beside the box where it covers none of the other things' boxes (`otherBoxList`, `placeArrowHandle`).
+export function ArrowHandle({box, scale, frameWidth, frameHeight, otherBoxList, name, onAim, onLetGo}) {
   const dragRef = useRef(false);
   const size = HANDLE_SCREEN_PX / scale;
-  const isLeft = box.left + box.width + size * 1.3 > frameWidth;
-  const left = isLeft ? box.left - size * 1.3 : box.left + box.width + size * 0.3;
+  const {left, top} = placeArrowHandle(box, size, frameWidth, frameHeight, otherBoxList);
   const onPointerDown = (event) => {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -36,7 +36,7 @@ export function ArrowHandle({box, scale, frameWidth, name, onAim, onLetGo}) {
   };
   return (
     <span className="arrow-handle" data-testid="arrow-handle" role="button" aria-label={`Draw an arrow from ${name}: drag it to another thing`}
-          title="Drag to another word, formula or diagram to draw an arrow" style={{left, top: box.top + box.height / 2 - size / 2, width: size, height: size}}
+          title="Drag to another word, formula or diagram to draw an arrow" style={{left, top, width: size, height: size}}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
           onPointerCancel={() => { dragRef.current = false; onAim(null); }}
           onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>

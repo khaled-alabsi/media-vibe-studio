@@ -191,7 +191,6 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await openMore("Formula 1", 4);
         assert.equal(await choice("Formula 1 holds").inputValue(), "math", "a new formula cell holds a formula");
         await text("Formula 1 name for the animations").fill("M");
-        await page.getByText("Add a piece to the formula").click();
         saved = waitForSave(page, (changed) => changed.data.cells[3].math === MATRIX);
         await press("Add Matrix 2 x 2 to Formula 1").click();
         await saved;
@@ -220,7 +219,9 @@ for (const [kindName, options, width] of SIZE_LIST) {
         scene = await readSaved();
         assert.equal(scene.data.cells[4].chart.kind, "network");
         assert.equal(scene.data.cells[4].id, "chart");
-        assert.match(await page.getByText(/Drawn in \d+ steps/).first().textContent(), /chart:2/);
+        const stepLine = await page.getByText(/Drawn in \d+ steps/).first().textContent();
+        assert.match(stepLine, /pick "step 2"/, "the step line says how to bring the steps in");
+        assert.doesNotMatch(stepLine, /chart:2/, "the step line names no id");
 
         // 6. a drawn diagram: axes, a point, a line through the point's name and a pair of coordinates
         await addOnBoard("Add drawn diagram");
@@ -252,7 +253,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         saved = waitForSave(page, (changed) => changed.data.arrows[2].to === "M:row 2");
         await choice("Arrow 3 to").selectOption("M:row 2");
         await saved;
-        assert.ok((await choice("Arrow 3 to").locator("option").allTextContents()).includes("M:entry 2 2"), "every entry is offered");
+        assert.ok((await choice("Arrow 3 to").locator("option").allTextContents()).includes("(matrix), row 2 column 2"), "every entry is offered, said in words");
         saved = waitForSave(page, (changed) => changed.data.arrows[2].colour === "green");
         await pickChalk("Arrow 3 chalk", "green");
         await saved;
@@ -264,6 +265,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await text("Sentence 2 text").waitFor();
         await text("Sentence 2 text").fill("Wir lernen jetzt");
         await pickChalk("Sentence 2 chalk", "blue");
+        await press("Underline Sentence 2").click();     // the line's chalk shows once the sentence has a line
         await pickChalk("Sentence 2 line", "orange");
         await pickChalk("Sentence 2 ring chalk", "green");
         await choice("Sentence 2 part").selectOption("plural");
@@ -303,7 +305,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         // a new action starts with the first cell chosen, and a point keeps it: it is let go to name the formula's place only
         await added.locator('button[title="du"]').click();      // the button shows "Word: ..."; its id is its title
         saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:entry 1 2");
-        await added.getByRole("group", {name: "Places in a formula's matrix"}).getByRole("button", {name: "M:entry 1 2", exact: true}).click();
+        await added.getByRole("group", {name: "Rows, columns and entries of a matrix"}).getByRole("button", {name: "(matrix), row 1 column 2", exact: true}).click();
         await saved;
         // how the laser marks its target: only a point has it, and "Automatic" leaves the board to choose from the target
         assert.equal(await added.getByRole("spinbutton", {name: /^Laser size/}).count(), 0, "the laser's dot has no size box");
@@ -324,9 +326,9 @@ for (const [kindName, options, width] of SIZE_LIST) {
         added = animationOne.locator(".event").last();
         await added.getByRole("combobox").selectOption("erase");
         assert.equal(await added.getByLabel(/^Laser of action/).count(), 0, "an erase has no laser choice");
-        assert.equal(await added.getByRole("group", {name: "Places in a formula's matrix"}).count(), 0, "an erase lists no places");
+        assert.equal(await added.getByRole("group", {name: "Rows, columns and entries of a matrix"}).count(), 0, "an erase lists no places");
         saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:row 1->M:row 2");
-        await added.getByRole("group", {name: "Arrows"}).getByRole("button", {name: "Arrow: M:row 1 to M:row 2", exact: true}).click();
+        await added.getByRole("group", {name: "Arrows"}).getByRole("button", {name: "Arrow: (matrix), row 1 to (matrix), row 2", exact: true}).click();
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.animations[0].events.slice(-3).map((event) => [event.action, event.targets]),

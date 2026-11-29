@@ -46,6 +46,17 @@ test("a thing not drawn yet is picked only when no drawn thing is in reach, and 
   assert.equal(stageText.pickNearestPiece([undrawn, drawn], DESKTOP_SCALE).piece, "cell:du");
 });
 
+test("a thing not drawn yet is picked only by a tap on its own box, never from a finger's reach beside it defect", () => {
+  // Defect: on a phone a tap on an empty-looking spot picked a sentence the board writes later, 20 screen pixels away, so
+  // the person could not let a pick go there. Fix: nothing shows where an undrawn thing stands, so only its own box picks it.
+  for (const isTouch of [false, true]) {
+    const beside = {piece: "sentence:sum", distance: 20 / PHONE_SCALE, area: 4000, isArea: true, isDrawn: false};
+    assert.equal(stageText.pickNearestPiece([beside], PHONE_SCALE, isTouch), null, `a tap beside it picks nothing (touch ${isTouch})`);
+    const onIt = {...beside, distance: 0};
+    assert.deepEqual(stageText.pickNearestPiece([onIt], PHONE_SCALE, isTouch), {piece: "sentence:sum", isDrawn: false});
+  }
+});
+
 test("a finger 35 screen pixels from an arrow or a drawn line picks it on a touch screen, a mouse does not defect", () => {
   // Defect: an arrow is a thin chalk line, and a finger had to land within 22 screen pixels of it, closer than a finger's
   // own width. Fix: on a touch screen a line's reach is 40 screen pixels; a word's stays 22, and a mouse keeps 22 for both.

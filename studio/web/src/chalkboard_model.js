@@ -384,7 +384,7 @@ export function groupActionTargets(actionName, data) {
   const steps = {title: "Later steps of a diagram", idList: cellList.flatMap(listStepIds)};
   const sentences = {title: "Sentences", idList: (data.sentences || []).map((sentence) => sentence.id)};
   const arrows = {title: "Arrows", idList: (data.arrows || []).map(findArrowId)};
-  const places = {title: "Places in a formula's matrix", idList: cellList.flatMap(listCellPlaceIds)};
+  const places = {title: "Rows, columns and entries of a matrix", idList: cellList.flatMap(listCellPlaceIds)};
   const parts = {title: "Parts of the board", idList: data.parts || []};
   const byAction = {
     write: [cells, steps, sentences],
@@ -400,10 +400,50 @@ export function groupActionTargets(actionName, data) {
 const NAME_CHARS = 30;                   // a card's title shows this much of a long formula
 
 // Give me the name a person reads for a cell: what it holds and, for a word or a formula, what is written ("Word: Hallo").
+// Each ready-made diagram's kind in a teacher's words, in the contract's order; the page names a diagram by it.
+export const CHART_KIND_NAMES = {
+  bar_chart: "Bar chart", histogram: "Histogram", pie_chart: "Pie chart", line_chart: "Line chart",
+  scatter_clusters: "Groups of points", regression: "Points and a best-fit line", classes: "Two classes split by a line",
+  number_line: "Number line", unit_circle: "Unit circle", venn: "Venn diagram", network: "Network of dots and lines",
+  triangle: "Triangle", normal_curve: "Bell curve", vectors: "Arrows from the origin", point_3d: "A point in 3D",
+};
+
+const LATEX_SYMBOLS = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ",
+  phi: "φ", omega: "ω", Delta: "Δ", Sigma: "Σ", Omega: "Ω", cdot: "·", times: "×", div: "÷", pm: "±", leq: "≤",
+  geq: "≥", neq: "≠", approx: "≈", infty: "∞", to: "→", rightarrow: "→", sum: "Σ", int: "∫", prod: "∏", lim: "lim",
+  circ: "°", cdots: "⋯", ldots: "…", vec: "",
+};
+const SUPERSCRIPTS = {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+                      "n": "ⁿ", "+": "⁺", "-": "⁻"};
+const SUBSCRIPTS = {"0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+                    "n": "ₙ", "i": "ᵢ", "+": "₊", "-": "₋"};
+
+// Give me a formula's LaTeX as a person reads it on one line: `\frac{1}{2}` as `1/2`, `x^{2}` as `x²`, `\sqrt{x}` as
+// `√x`, a matrix as `(matrix)`, a Greek letter as its sign; the page names a formula by it, never by its LaTeX.
+export function sayFormula(latex) {
+  let text = String(latex || "");
+  text = text.replace(/\\begin\{[pbv]?matrix\}[\s\S]*?\\end\{[pbv]?matrix\}/g, "(matrix)");
+  for (let round = 0; round < 4; round += 1) {   // pieces inside pieces: a fraction in a root
+    text = text.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top, bottom) => `${top.length > 1 ? `(${top})` : top}/${bottom.length > 1 ? `(${bottom})` : bottom}`)
+               .replace(/\\sqrt\[([^\]]*)\]\{([^{}]*)\}/g, (_, index, inside) => `${index === "3" ? "∛" : `${index}√`}${inside.length > 1 ? `(${inside})` : inside}`)
+               .replace(/\\sqrt\{([^{}]*)\}/g, (_, inside) => `√${inside.length > 1 ? `(${inside})` : inside}`)
+               .replace(/\\(?:mathrm|text|mathbf|vec|overline|hat)\{([^{}]*)\}/g, "$1");
+  }
+  const lift = (inside, table, mark) => ([...inside].every((sign) => table[sign]) ? [...inside].map((sign) => table[sign]).join("") : `${mark}(${inside})`);
+  text = text.replace(/\^\{([^{}]*)\}/g, (_, inside) => lift(inside, SUPERSCRIPTS, "^"))
+             .replace(/\^([0-9a-z+-])/g, (_, inside) => lift(inside, SUPERSCRIPTS, "^"))
+             .replace(/_\{([^{}]*)\}/g, (_, inside) => lift(inside, SUBSCRIPTS, "_"))
+             .replace(/_([0-9a-z])/g, (_, inside) => lift(inside, SUBSCRIPTS, "_"));
+  text = text.replace(/\\left|\\right|\\,|\\;|\\!/g, "").replace(/\\([A-Za-z]+)/g, (whole, name) => (name in LATEX_SYMBOLS ? LATEX_SYMBOLS[name] : name));
+  return text.replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+}
+
 export function sayCellName(cell) {
   const kind = findCellKind(cell);
-  const label = CELL_KIND_LIST.find((item) => item.key === kind).label;
-  const written = kind === "text" || kind === "math" ? String(cell[kind] || "").trim() : null;
+  const label = kind === "chart" && cell.chart && CHART_KIND_NAMES[cell.chart.kind] ? CHART_KIND_NAMES[cell.chart.kind]
+    : CELL_KIND_LIST.find((item) => item.key === kind).label;
+  const written = kind === "text" ? String(cell.text || "").trim() : kind === "math" ? sayFormula(cell.math) : null;
   if (written === null) {
     return label;
   }
@@ -460,10 +500,24 @@ export function findBoardItemOfPiece(data, pieceId) {
 }
 
 // Give me the words that name an arrow's end: the word or formula written in the cell it points at, else the end as it is written.
-function sayArrowEnd(data, end) {
-  const cell = (data.cells || []).find((candidate) => candidate.id === String(end));
-  const written = cell && (cell.text || cell.math);
-  return written ? String(written).trim() : String(end);
+// A place in a matrix (`A:row 1`, `A:entry 1 2`) or a diagram's step (`A:2`) is said with its cell's name: "x², row 1",
+// "x², row 1 column 2", "Pie chart, step 2".
+export function sayArrowEnd(data, end) {
+  const text = String(end);
+  const cellList = data.cells || [];
+  const sayCell = (cell) => (cell.text ? String(cell.text).trim() : cell.math ? sayFormula(cell.math) : sayCellName(cell));
+  const cell = cellList.find((candidate) => candidate.id === text);
+  if (cell) {
+    return sayCell(cell) || text;
+  }
+  const owner = cellList.find((candidate) => text.startsWith(`${candidate.id}:`));
+  if (!owner) {
+    return text;
+  }
+  const place = text.slice(owner.id.length + 1);
+  const entry = place.match(/^entry (\d+) (\d+)$/);
+  const placeWords = entry ? `row ${entry[1]} column ${entry[2]}` : /^\d+$/.test(place) ? `step ${place}` : place;
+  return `${sayCell(owner)}, ${placeWords}`;
 }
 
 // Give me the name a person reads for a thing picked on the board ({kind, id} from findBoardItemOfPiece): "Word: ich",
@@ -505,13 +559,14 @@ export function hasBoardItem(data, item) {
 }
 
 // The things the row under the board adds, in its order: a cell's kind, a sentence or an arrow.
+// Each add of the row under the board, with the line its button's tooltip says about what it adds.
 export const BOARD_ADD_LIST = [
-  {key: "text", label: "Word"},
-  {key: "math", label: "Formula"},
-  {key: "sentence", label: "Sentence"},
-  {key: "chart", label: "Ready-made diagram"},
-  {key: "plot", label: "Drawn diagram"},
-  {key: "arrow", label: "Arrow"},
+  {key: "text", label: "Word", about: "A short word in big chalk; it can sit in a box or a circle, with its meaning written small under it."},
+  {key: "math", label: "Formula", about: "A formula written by hand: fractions, powers, roots, matrices, from the maths keys."},
+  {key: "sentence", label: "Sentence", about: "A line of chalk words; it can be underlined, or one of its words ringed."},
+  {key: "chart", label: "Ready-made diagram", about: "A bar chart, a pie, a number line and 12 other diagrams, from their numbers."},
+  {key: "plot", label: "Drawn diagram", about: "Axes with your own points, lines, curves and shapes."},
+  {key: "arrow", label: "Arrow", about: "An arrow from the picked thing to another one."},
 ];
 const ARROW_WAITS_HINT = "An arrow joins two things on the board: add a second one first.";
 
@@ -540,6 +595,16 @@ export function listBoardAddChoices(data, limits) {
 export function findWritingAnimation(animationList, id) {
   return animationList.findIndex((animation) => (animation.events || []).some(
     (event) => event.action === "write" && (event.targets || []).some((target) => isTargetOf(target, String(id)))));
+}
+
+// Give me the place (from 0) of the first animation that brings the thing `item` ({kind, id}) onto the board: the one
+// that draws an arrow by its `arrow` action, the one that writes anything else; -1 when none does.
+export function findShowingAnimation(animationList, item) {
+  if (item.kind !== "arrow") {
+    return findWritingAnimation(animationList, item.id);
+  }
+  return animationList.findIndex((animation) => (animation.events || []).some(
+    (event) => event.action === "arrow" && (event.targets || []).map(String).includes(String(item.id))));
 }
 
 // Give me the place of the first animation that writes the arrow end `end` (`M:row 1` is written with `M`), or -1.
@@ -853,6 +918,67 @@ export function toggleRingAt(animationList, index, id) {
   });
 }
 
+// Give me the board with a point added to the drawn diagram of the cell `id` where a tap at `x`, `y` (the diagram's own
+// numbers) lands, each rounded to the nearest half. `axes` ({x: [from, to], y: [from, to]}) are the ranges the page drew;
+// the first point writes them into the diagram, so the axes stay where they are as points are added. A diagram that
+// holds the most points the contract allows (`maxPoints`) is given back unchanged.
+export function addPlotPoint(data, id, x, y, axes, maxPoints) {
+  const half = (value) => Math.round(value * 2) / 2;
+  const target = (data.cells || []).find((cell) => cell.id === id);
+  if (!target || !target.plot || (target.plot.points || []).length >= maxPoints) {
+    return data;
+  }
+  return {...data, cells: data.cells.map((cell) => {
+    const plot = cell.plot;
+    if (cell !== target) {
+      return cell;
+    }
+    return {...cell, plot: {...plot, x: plot.x || axes.x, y: plot.y || axes.y, points: [...(plot.points || []), {at: [half(x), half(y)]}]}};
+  })};
+}
+
+// Give me the board with the drawing `id` shifted by `dx`, `dy` (fractions of the frame's width and height): every point
+// moves the same way, so the line keeps its shape, and the shift stops where a point would leave the frame.
+export function moveDrawing(data, id, dx, dy) {
+  const round = (value) => Math.round(value * 1000) / 1000;
+  return {...data, drawings: (data.drawings || []).map((drawing) => {
+    if (drawing.id !== id) {
+      return drawing;
+    }
+    const cut = (shift, valueList) => Math.min(Math.max(shift, -Math.min(...valueList)), 1 - Math.max(...valueList));
+    const across = cut(dx, drawing.points.map((point) => point[0]));
+    const down = cut(dy, drawing.points.map((point) => point[1]));
+    return {...drawing, points: drawing.points.map(([x, y]) => [round(x + across), round(y + down)])};
+  })};
+}
+
+// The list of the board's data that holds things of the kind `kind`, and how one of them is found by its id.
+const CHALK_LIST_KEY = {cell: "cells", sentence: "sentences", drawing: "drawings", arrow: "arrows"};
+const isItemOf = (kind, id) => (each) => (kind === "arrow" ? findArrowId(each) : each.id) === id;
+
+// Give me the chalk of the thing `item` ({kind, id}): "" for the board's own white, undefined for a thing with no chalk
+// of its own (a part, the title).
+export function readItemChalk(data, item) {
+  const listKey = CHALK_LIST_KEY[item.kind];
+  const thing = listKey ? (data[listKey] || []).find(isItemOf(item.kind, item.id)) : undefined;
+  return thing ? thing.colour || "" : undefined;
+}
+
+// Give me the board with the thing `item` written in chalk `colour` ("" takes the board's own white back).
+export function setItemChalk(data, item, colour) {
+  const listKey = CHALK_LIST_KEY[item.kind];
+  if (!listKey) {
+    return data;
+  }
+  return {...data, [listKey]: (data[listKey] || []).map((each) => {
+    if (!isItemOf(item.kind, item.id)(each)) {
+      return each;
+    }
+    const {colour: _old, ...rest} = each;
+    return colour ? {...rest, colour} : rest;
+  })};
+}
+
 // Can the thing picked on the board (`item`, {kind}) be removed from it: a word, formula, diagram, sentence or arrow.
 export function canRemoveBoardItem(item) {
   return ["cell", "sentence", "arrow", "drawing"].includes(item.kind);
@@ -890,7 +1016,9 @@ export function addPart(partList) {
 // what it shows ("Word: Haus"), and the places in a formula's matrices by their own names.
 export function listArrowEndChoices(data) {
   const cellList = data.cells || [];
-  return {thingList: cellList.map((cell) => ({value: cell.id, label: sayCellName(cell)})), placeIdList: cellList.flatMap(listCellPlaceIds)};
+  const placeIdList = cellList.flatMap(listCellPlaceIds);
+  return {thingList: cellList.map((cell) => ({value: cell.id, label: sayCellName(cell)})), placeIdList,
+          placeList: placeIdList.map((id) => ({value: id, label: sayArrowEnd(data, id)}))};
 }
 
 // Give me what an animation's action chip shows for each thing of the board: [{id, label, title}], the label naming it by
@@ -903,7 +1031,10 @@ export function listBoardTargetChoices(data) {
     ...(data.parts || []).map((part) => ({kind: "part", id: part})),
     ...(data.drawings || []).map((drawing) => ({kind: "drawing", id: drawing.id})),
   ];
-  return itemList.map((item) => ({id: item.id, label: sayBoardItem(data, item), title: item.id}));
+  // a diagram's later steps and a matrix's places are said with their cell's name: "Pie chart, step 2", "x², row 1"
+  const placeList = (data.cells || []).flatMap((cell) => [...listStepIds(cell), ...listCellPlaceIds(cell)])
+    .map((id) => ({id, label: sayArrowEnd(data, id), title: id}));
+  return [...itemList.map((item) => ({id: item.id, label: sayBoardItem(data, item), title: item.id})), ...placeList];
 }
 
 // Give me the words of a picked word, formula or sentence (`item`, {kind, id}); null for a thing written with no words of its own.

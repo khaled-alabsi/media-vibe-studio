@@ -6,11 +6,12 @@
 import {createContext, useContext, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
-import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
+import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS, insertFormulaPiece} from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findAppearingAnimation, findArrowId, findCellKind,
   listAppearances, moveAppearance, moveWritingTo, WRITTEN_KIND_LIST, isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
   renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
+  readItemChalk, setItemChalk,
 } from "./chalkboard_model.js";
 import {copyExampleData} from "./project_model.js";
 import {isMovableKind, readItemMove, readItemPlace, sayMove, setItemPlace} from "./board_move.js";
@@ -95,31 +96,44 @@ function TextBox({label, ariaLabel, value, maxLength, onChange}) {
   );
 }
 
-// A formula in a textarea, with the pieces of LaTeX the board knows to add where the cursor stands.
+// The maths keys of a formula's box: each shows the piece as it looks drawn, puts it where the cursor stands, and
+// selects the letter it left (the `a` of a fraction), so the next typing replaces it. `boxRef` is the box they write in.
+export function FormulaKeys({boxRef, ariaLabel, value, onChange}) {
+  const insert = (piece) => {
+    const box = boxRef.current;
+    const start = box ? box.selectionStart : (value || "").length;
+    const end = box ? box.selectionEnd : start;
+    const placed = insertFormulaPiece(value, start, end, piece);
+    onChange(placed.value);
+    requestAnimationFrame(() => {      // after the box shows the new text
+      if (boxRef.current) {
+        boxRef.current.focus();
+        boxRef.current.setSelectionRange(...placed.selection);
+      }
+    });
+  };
+  return (
+    <div className="formula-keys" role="group" aria-label={`Maths keys of ${ariaLabel}`}>
+      {FORMULA_PIECE_LIST.map((piece) => (
+        <Button key={piece.label} size="compact-md" variant="default" className="formula-key" aria-label={`Add ${piece.label} to ${ariaLabel}`}
+                title={piece.label} onMouseDown={(event) => event.preventDefault()} onClick={() => insert(piece)}>{piece.sign}</Button>
+      ))}
+    </div>
+  );
+}
+
+// A formula in a textarea, with the maths keys under it, always open.
 function FormulaBox({ariaLabel, value, onChange}) {
   const boxRef = useRef(null);
   const length = (value || "").length;
   const isTooLong = length > MAX_FORMULA_CHARS;
-  const insert = (text) => {
-    const box = boxRef.current;
-    const start = box ? box.selectionStart : (value || "").length;
-    const end = box ? box.selectionEnd : start;
-    onChange(`${(value || "").slice(0, start)}${text}${(value || "").slice(end)}`);
-  };
   return (
     <>
       <Textarea ref={boxRef} rows={2} aria-label={ariaLabel} name={nameInput(ariaLabel)} classNames={{input: "json-input"}} value={value ?? ""}
                 label={<span className="field-label-row">Formula
                   <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{MAX_FORMULA_CHARS}</Text></span>}
                 onChange={(event) => onChange(event.currentTarget.value)} />
-      <Disclosure className="formula-pieces" title="Add a piece to the formula" isOpen={false}>
-        <div className="chips">
-          {FORMULA_PIECE_LIST.map((piece) => (
-            <Button key={piece.label} size="compact-sm" variant="default" aria-label={`Add ${piece.label} to ${ariaLabel}`}
-                    onClick={() => insert(piece.text)}>{piece.label}</Button>
-          ))}
-        </div>
-      </Disclosure>
+      <FormulaKeys boxRef={boxRef} ariaLabel={ariaLabel} value={value} onChange={onChange} />
     </>
   );
 }
@@ -265,17 +279,42 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
                           onChange={(event) => setCell({frame: event.currentTarget.value === "none" ? undefined : event.currentTarget.value})} />
             <ColourControl label="Chalk" ariaLabel={`${place} chalk`} value={cell.colour || ""} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setCell({colour: value})} />
-            <ColourControl label="Line under it" ariaLabel={`${place} line`} value={cell.underline || ""} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
-                           onChange={(value) => setCell({underline: value})} />
+            {cell.underline ? (
+              <ColourControl label="Line under it" ariaLabel={`${place} line`} value={cell.underline} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
+                             onChange={(value) => setCell({underline: value})} />
+            ) : (
+              <Button size="compact-sm" variant="default" aria-label={`Underline ${place}`}
+                      onClick={() => { markUndo("Line added under it"); onScene({...scene, data: toggleUnderline(data, {kind: "cell", id: cell.id})}); }}>
+                Underline it
+              </Button>
+            )}
             <ColourControl label="Colour of the ring the voice draws" ariaLabel={`${place} ring chalk`} value={cell.mark || ""} optionList={MARK_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setCell({mark: value})} />
           </div>
         </>
       )}
       <div className="field-row">
-        <NativeSelect label="Row on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
-                      data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (top)" : String(number + 1)}))}
-                      onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
+        {/* a word put somewhere by hand stands out of the rows: its card offers the way back instead of a row */}
+        {cell.at ? (
+          <Button size="compact-sm" variant="default" aria-label={`Put ${place} back in its row`}
+                  onClick={() => { markUndo("Put back on the board"); onScene({...scene, data: setItemPlace(data, {kind: "cell", id: cell.id}, undefined)}); }}>
+            Put it back in its row
+          </Button>
+        ) : (
+          <NativeSelect label="Row on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
+                        data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (top)" : String(number + 1)}))}
+                        onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
+        )}
+        {partList.length === 0 && (
+          <Button size="compact-sm" variant="default" aria-label={`Put ${place} on a part of its own`}
+                  onClick={() => {
+                    markUndo("Two parts added");
+                    const parts = addPart(partList);
+                    onScene({...scene, data: {...data, parts, cells: cellList.map((old, other) => (other === index ? {...old, part: parts[1]} : old))}});
+                  }}>
+            Put it on a part of its own
+          </Button>
+        )}
         {partList.length > 0 && (
           <NativeSelect label="Part of the board" aria-label={`${place} part`} name={nameInput(`${place} part`)} value={cell.part || ""}
                         data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
@@ -340,7 +379,7 @@ function EndSelect({label, ariaLabel, value, ends, onChange}) {
   const isKnown = ends.thingList.some((thing) => thing.value === value) || ends.placeIdList.includes(value);
   const groupList = [
     {group: "Words, formulas and diagrams", items: ends.thingList},
-    ...(ends.placeIdList.length ? [{group: "Places in a formula's matrix", items: ends.placeIdList}] : []),
+    ...(ends.placeIdList.length ? [{group: "Rows, columns and entries of a matrix", items: ends.placeList}] : []),
     ...(isKnown || value === "" ? [] : [{group: "Not on the board", items: [value]}]),
   ];
   return (
@@ -414,8 +453,16 @@ function SentencesGroup({scene, onScene, limits}) {
           <div className="field-row">
             <ColourControl label="Chalk" ariaLabel={`Sentence ${index + 1} chalk`} value={sentence.colour || ""} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
                            onChange={(value) => setSentence(index, {colour: value})} />
-            <ColourControl label="Line under it" ariaLabel={`Sentence ${index + 1} line`} value={sentence.underline || ""} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
-                           onChange={(value) => setSentence(index, {underline: value})} />
+            {/* the line's chalk shows once there is a line, so the card holds one row of swatches until then */}
+            {sentence.underline ? (
+              <ColourControl label="Line under it" ariaLabel={`Sentence ${index + 1} line`} value={sentence.underline} optionList={LINE_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
+                             onChange={(value) => setSentence(index, {underline: value})} />
+            ) : (
+              <Button size="compact-sm" variant="default" aria-label={`Underline Sentence ${index + 1}`}
+                      onClick={() => { markUndo("Line added under it"); onScene({...scene, data: toggleUnderline(data, {kind: "sentence", id: sentence.id})}); }}>
+                Underline it
+              </Button>
+            )}
             <ColourControl label="Colour of the line or ring the voice draws" ariaLabel={`Sentence ${index + 1} ring chalk`} value={sentence.mark || ""}
                            optionList={MARK_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS} onChange={(value) => setSentence(index, {mark: value})} />
           </div>
@@ -529,6 +576,67 @@ function PickedCard({scene, animationIndex, onScene}) {
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+// On a phone, the picked thing's few settings under the board, so the board stays in sight while they change: its chalk,
+// the animation that brings it in, its ring in the animation the stage shows, and its line under it. `item` is {kind, id}.
+export function PickSheet({scene, item, animationIndex, onScene}) {
+  const markUndo = useUndoMark();
+  const name = sayBoardItem(scene.data, item);
+  const chalk = readItemChalk(scene.data, item);
+  const animationList = scene.animations || [];
+  const appearAction = item.kind === "arrow" ? "arrow" : WRITTEN_KIND_LIST.includes(item.kind) ? "write" : null;
+  const appearIndex = appearAction ? findAppearingAnimation(animationList, item.id, appearAction) : -1;
+  const canRing = (item.kind === "cell" || item.kind === "sentence") && animationList.length > 0;
+  const isRinged = canRing && isRingedAt(animationList, animationIndex, item.id);
+  const cell = item.kind === "cell" ? (scene.data.cells || []).find((each) => each.id === item.id) : null;
+  const canUnderline = item.kind === "sentence" || Boolean(cell && (typeof cell.text === "string" || typeof cell.math === "string"));
+  const moveAppearing = (index) => {
+    markUndo(index < 0 ? `${name} on the board from the start` : `${name} ${appearAction === "arrow" ? "drawn" : "written"} in animation ${index + 1}`);
+    onScene({...scene, animations: moveWritingTo(animationList, item.id, index, appearAction)});
+  };
+  return (
+    <div className="pick-sheet" role="group" aria-label={`Settings of ${name}`}>
+      {chalk !== undefined && (
+        <ColourControl label="Chalk" ariaLabel={`Chalk of ${name}`} value={chalk} optionList={COLOUR_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS}
+                       onChange={(value) => { markUndo("Chalk changed"); onScene({...scene, data: setItemChalk(scene.data, item, value)}); }} />
+      )}
+      {appearAction && animationList.length > 0 && (
+        <div className="pick-sheet-row" role="group" aria-label={`When ${name} appears`}>
+          <Text size="sm" fw={500}>{appearAction === "arrow" ? "Drawn in" : "Written in"}</Text>
+          {[-1, ...animationList.map((_, index) => index)].map((index) => (
+            <Button key={index} size="compact-sm" variant={appearIndex === index ? "filled" : "default"} aria-pressed={appearIndex === index}
+                    aria-label={index < 0 ? "On the board from the start" : `Animation ${index + 1}`}
+                    onClick={() => { if (appearIndex !== index) { moveAppearing(index); } }}>
+              {index < 0 ? "Start" : index + 1}
+            </Button>
+          ))}
+        </div>
+      )}
+      {(canRing || canUnderline) && (
+        <div className="pick-sheet-row">
+          {canRing && (
+            <Button size="compact-sm" variant={isRinged ? "filled" : "default"} aria-pressed={isRinged}
+                    onClick={() => {
+                      markUndo(isRinged ? "Ring taken away" : "Ring added");
+                      onScene({...scene, animations: toggleRingAt(animationList, animationIndex, item.id)});
+                    }}>
+              {isRinged ? `Ringed in animation ${animationIndex + 1}` : `Ring it in animation ${animationIndex + 1}`}
+            </Button>
+          )}
+          {canUnderline && (
+            <Button size="compact-sm" variant={isUnderlined(scene.data, item) ? "filled" : "default"} aria-pressed={isUnderlined(scene.data, item)}
+                    onClick={() => {
+                      markUndo(isUnderlined(scene.data, item) ? "Line taken away" : "Line added under it");
+                      onScene({...scene, data: toggleUnderline(scene.data, item)});
+                    }}>
+              Underline it
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

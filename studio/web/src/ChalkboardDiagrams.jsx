@@ -3,8 +3,10 @@
 // circles, arcs, angles, words and rings, each in its own step).
 import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
 import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
-import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
+import {CHART_FIELD_DICT, CHART_KIND_NAMES, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
 import {Disclosure} from "./Disclosure.jsx";
+import {ColourControl, listColourOptions} from "./ColourControl.jsx";
+import {CHALK_SWATCH_COLOURS} from "./theme.js";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
 import {RemoveButton} from "./RemoveButton.jsx";
@@ -110,10 +112,10 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
   return (
     <div className="diagram-editor">
       <NativeSelect label="Kind of diagram" aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chart.kind}
-                    data={kindList.map((kind) => ({value: kind, label: makeLabel(kind)}))}
+                    data={kindList.map((kind) => ({value: kind, label: CHART_KIND_NAMES[kind] || makeLabel(kind)}))}
                     onChange={(event) => onChange(switchChartKind(chart, event.currentTarget.value))} />
       <Text size="xs" c="dimmed">
-        {`Drawn in ${stepCount} ${stepCount === 1 ? "step" : "steps"}: an action writes the first with the id ${cellId}${stepCount > 1 ? `, the next with ${cellId}:2` : ""}${stepCount > 2 ? `, ${cellId}:3 and so on` : ""}.`}
+        {stepCount === 1 ? "Drawn in one step." : `Drawn in ${stepCount} steps. To bring them in one by one, pick "step 2" and the later steps in an animation's "Writes".`}
       </Text>
       {fieldList.map((field) => {
         const schema = findChartFieldSchema(chartSchema, chart.kind, field);
@@ -123,6 +125,9 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
           control = <EdgesField label="edges" nameList={(chart.names || []).map(String)} value={chart.edges} onChange={(next) => changeField("edges", next)} />;
         } else if (field === "open") {
           control = <OpenEndsField label="open" value={chart.open} onChange={(next) => changeField("open", next)} />;
+        } else if (field === "colour") {     // the diagram's chalk: the same round swatches as a word's
+          control = <ColourControl label="Chalk" ariaLabel={`${label} chalk`} value={chart.colour || ""} swatchDict={CHALK_SWATCH_COLOURS}
+                                   optionList={listColourOptions(schema, {isRequired: false})} onChange={(next) => changeField("colour", next || undefined)} />;
         } else {
           control = <SchemaField label={fieldLabel} schema={schema} value={chart[field]} isRequired={false}
                                  onChange={(next) => changeField(field, next)} />;
@@ -199,7 +204,8 @@ export function PlotEditor({label, cellId, plot, plotSchema, onChange}) {
                     onChange={(event) => change("guides", event.currentTarget.checked)} />
         )}
         <Text size="xs" c="dimmed">
-          {`Every piece can name its step: ${stepCount === 1 ? "all pieces are written with the cell's id" : `the cell's id ${cellId} writes step 1, then ${cellId}:2 up to ${cellId}:${stepCount}`}.`}
+          {stepCount === 1 ? "Every piece can name its step: the whole diagram is drawn at once now."
+            : `Every piece can name its step, 1 to ${stepCount}; an animation's "Writes" brings in step 2 and the later ones.`}
         </Text>
         {PLOT_PIECE_LIST.map((piece) => (
           <Disclosure key={piece.key} className="piece-group" isOpen={(plot[piece.key] || []).length > 0}

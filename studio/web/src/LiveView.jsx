@@ -14,8 +14,9 @@ import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
-        stepPlace} from "./board_move.js";
+        stepPlace, placeAtTap} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
+import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 
@@ -95,9 +96,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
-                          boardAdd, pickedText, onJoinPicked, onRemovePicked}) {
+                          boardAdd, pickedText, onJoinPicked, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
+  const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
   const kitRef = useRef(null);
   const playRef = useRef(null);
   const drawnFrameRef = useRef(null);     // the iframe that holds a drawn scene: {reactKey, template}; it stays while the next build loads beside it
@@ -113,6 +115,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const [isPlaying, setIsPlaying] = useState(false);
   const [dragPoint, setDragPoint] = useState(null);      // the avatar being dragged: {left, top} in frame pixels
   const [redrawCount, setRedrawCount] = useState(0);     // the tool's page is made again when the view is first shown after it was drawn hidden
+  const [drawnReactKey, setDrawnReactKey] = useState("");  // the frame whose page drew last: the pick box is measured again on it
   const [isDrawnHidden, setIsDrawnHidden] = useState(false);   // the page was drawn while the view had no width: it is not drawn at size until it is made again
   const wasDrawnHiddenRef = useRef(false);
   const [frameWidth, frameHeight] = project.resolution;
@@ -164,6 +167,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       kit.seek(findAnimationSecond(timing, animationIndex));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
+      setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key
       setLastGood(shown);
       setLoadedKey(pageKey);
       if (isNewest) {
@@ -325,7 +329,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const isOnPicked = pickBox && point.left >= pickBox.left && point.left <= pickBox.left + pickBox.width
       && point.top >= pickBox.top && point.top <= pickBox.top + pickBox.height;
     if (isPlacing && isPiecePage && !isOnPicked && !findPieceAt(pageDocument, point.left, point.top, scale)) {
-      onPlacePicked(placeOf({left: point.left, top: point.top, width: 0, height: 0}, 0, 0, frameWidth, frameHeight));
+      onPlacePicked(placeAtTap(point, mainBoxRef.current || pickBox, frameWidth, frameHeight));
       return;
     }
     onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage);
@@ -380,7 +384,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       [top, height] = height < least ? [top + height / 2 - least / 2, least] : [top, height];
     }
     setPickBox({left, top, width, height, isDrawn: drawnList.length > 0});
-  }, [pickKey, loadedKey, pageKey, pickSecond, isPlaying, scene.data, scale]);
+  }, [pickKey, loadedKey, pageKey, pickSecond, isPlaying, scene.data, scale, isShown, drawnReactKey]);   // a hidden view measures nothing: shown again, it measures again
 
   // 6c''. The arrow handle beside a picked word, formula or diagram: dragged to another one, it draws an arrow between the
   // two. While it is dragged a line follows the pointer and the thing under it is marked; a let-go anywhere else says why
@@ -508,6 +512,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   };
   const dropPicked = (dx, dy) => {
     setSnapGuideList([]);
+    if (picked.kind === "drawing") {      // a drawn line has no place of its own: its points move
+      onMoveDrawing(dx / frameWidth, dy / frameHeight);
+      return;
+    }
     const oldAt = readItemPlace(scene.data, picked);
     onPlacePicked(oldAt ? shiftPlace(oldAt, dx, dy, frameWidth, frameHeight) : placeOf(mainBoxRef.current || pickBox, dx, dy, frameWidth, frameHeight));
   };
@@ -522,6 +530,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const oldAt = readItemPlace(scene.data, picked);
     const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key];
     const size = isLarge ? MOVE_LARGE_STEP : MOVE_STEP;
+    if (picked.kind === "drawing") {
+      if (step) {
+        onMoveDrawing(step[0] * size, step[1] * size);
+      }
+      return;
+    }
     const at = oldAt && step ? shiftPlace(oldAt, step[0] * size * frameWidth, step[1] * size * frameHeight, frameWidth, frameHeight)
       : pickBox ? stepPlace(mainBoxRef.current || pickBox, key, isLarge, frameWidth, frameHeight) : null;
     if (at !== null) {
@@ -588,6 +602,24 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const shownAvatar = avatarBox && isDragging ? {...avatarBox, left: dragPoint.left, top: dragPoint.top} : avatarBox;
   const handleSize = shownAvatar ? Math.min(SIZE_HANDLE_PX / scale, shownAvatar.size * 0.35) : 0;   // on a small face the handle stays in its corner and never covers the face's middle
   const lastSceneIndex = project.scenes.length - 1;
+  // the add buttons of a chalkboard (a word, a formula, ..., the Line and the Pen), in the row under the board, and the
+  // reasons a kind is blocked
+  const renderAddButtons = () => [
+    ...boardAdd.choiceList.map((choice) => (
+      <Button key={choice.key} size="compact-sm" variant="default" leftSection={<Icon name="plus" />}
+              aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint || choice.about}
+              onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
+    )),
+    ...[["line", "Line", "line"], ["pen", "Pen", "pen"]].map(([tool, label, icon]) => (
+      <Button key={tool} size="compact-sm" variant={drawTool === tool ? "filled" : "default"} leftSection={<Icon name={icon} />}
+              aria-pressed={drawTool === tool} disabled={boardAdd.isDrawingFull} title={boardAdd.drawingHint}
+              aria-label={tool === "line" ? "Draw a straight line" : "Draw with the chalk"}
+              onClick={() => { setStroke(null); setDrawTool(drawTool === tool ? "" : tool); }}>
+        <span className="board-draw-label">{label}</span>
+      </Button>
+    )),
+  ];
+  const addHintList = boardAdd ? [...new Set(boardAdd.choiceList.filter((choice) => choice.isBlocked).map((choice) => choice.hint))] : [];
   return (
     <section className="live-view" aria-label="Live view" data-drawing={drawTool ? "true" : "false"}>
       {/* a tap on the dark stage round the board lets the pick go: a phone's full board may have no empty spot, and no Escape key */}
@@ -605,7 +637,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                      onRemove={onRemovePicked} />
           )}
           {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && (
-            <ArrowHandle box={pickBox} scale={scale} frameWidth={frameWidth} name={picked.name} onAim={aimArrow} onLetGo={letGoArrow} />
+            <ArrowHandle box={pickBox} scale={scale} frameWidth={frameWidth} frameHeight={frameHeight} otherBoxList={otherBoxesRef.current}
+                         name={picked.name} onAim={aimArrow} onLetGo={letGoArrow} />
           )}
           {aim && (
             <svg className="aim-layer" width={frameWidth} height={frameHeight} aria-hidden="true">
@@ -686,41 +719,52 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
           height while nothing is picked, so a pick never moves the board under the finger. */}
+      {/* on a phone one row stands under the board: the animation stepper, then the add buttons, or, while a thing is
+          picked, its buttons; the row never wraps, it scrolls sideways, so it never grows over the board */}
       {isPhone && (
+        <div className="phone-strip" role="group" aria-label={picked ? `${picked.name} picked` : "Under the board"}>
         <div className="stage-pick-buttons">
+          {boardAdd && animationCount > 1 && (
+            <div className="animation-stepper" role="group" aria-label="Animations">
+              <ActionIcon size={40} variant="default" aria-label="Previous animation" disabled={animationIndex === 0}
+                          onClick={() => { if (isPlaying) { stop(); } onSeek(sceneIndex, animationIndex - 1); }}><Icon name="left" /></ActionIcon>
+              <Text size="sm" className="animation-stepper-count">Animation {animationIndex + 1} of {animationCount}</Text>
+              <ActionIcon size={40} variant="default" aria-label="Next animation" disabled={animationIndex >= animationCount - 1}
+                          onClick={() => { if (isPlaying) { stop(); } onSeek(sceneIndex, animationIndex + 1); }}><Icon name="right" /></ActionIcon>
+            </div>
+          )}
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
           {isPickedMoved && <Button size="compact-md" variant="default" onClick={() => onPlacePicked(undefined)}>Put it back</Button>}
           {picked && onRemovePicked && (
             <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${picked.name}`} title={`Remove ${picked.name}`}
                         onClick={onRemovePicked}><Icon name="trash" size={20} /></ActionIcon>
           )}
+          {/* the add buttons keep their own group, named the same whether or not a thing is picked */}
+          {boardAdd && <div className="board-add-buttons" role="group" aria-label="Add to the board">{renderAddButtons()}</div>}
+        </div>
+        {boardAdd && !picked && addHintList.map((hint) => (
+          <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>
+        ))}
+        {/* the picked word, formula or sentence is written here, so the board stays in sight while the person types */}
+        {pickedText && (
+          <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
+                     placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
+                     value={pickedText.value} autoFocus={pickedText.isNew}
+                     onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
+        )}
+        {/* a formula's maths keys, one row that scrolls sideways, so a fraction is two taps with the board in sight */}
+        {pickedText && pickedText.isFormula && (
+          <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />
+        )}
+        {/* the picked thing's chalk, the animation that brings it in, its ring and its line */}
+        {pickSheet}
         </div>
       )}
-      {/* on a phone the picked word, formula or sentence is written here, so the board stays in sight while the person types */}
-      {isPhone && pickedText && (
-        <TextInput key={pickedText.key} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
-                   placeholder="Write it here" value={pickedText.value} autoFocus={pickedText.isNew}
-                   onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
-      )}
       {/* a chalkboard's things are added here, under the board, and the new one is picked on it */}
-      {boardAdd && (
+      {boardAdd && !isPhone && (
         <div className="board-add-row" role="group" aria-label="Add to the board">
-          {boardAdd.choiceList.map((choice) => (
-            <Button key={choice.key} size="compact-sm" variant="default" leftSection={<Icon name="plus" />}
-                    aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint}
-                    onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
-          ))}
-          {[["line", "Line", "line"], ["pen", "Pen", "pen"]].map(([tool, label, icon]) => (
-            <Button key={tool} size="compact-sm" variant={drawTool === tool ? "filled" : "default"} leftSection={<Icon name={icon} />}
-                    aria-pressed={drawTool === tool} disabled={boardAdd.isDrawingFull} title={boardAdd.drawingHint}
-                    aria-label={tool === "line" ? "Draw a straight line" : "Draw with the chalk"}
-                    onClick={() => { setStroke(null); setDrawTool(drawTool === tool ? "" : tool); }}>
-              <span className="board-draw-label">{label}</span>
-            </Button>
-          ))}
-          {[...new Set(boardAdd.choiceList.filter((choice) => choice.isBlocked).map((choice) => choice.hint))].map((hint) => (
-            <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>
-          ))}
+          {renderAddButtons()}
+          {addHintList.map((hint) => <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>)}
         </div>
       )}
       <div className="scene-nav" role="group" aria-label="Scenes">

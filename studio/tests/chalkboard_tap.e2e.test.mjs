@@ -57,7 +57,10 @@ after(async () => {
 
 // Give me the point of the page (CSS pixels) at the middle of the piece `pieceId` the board drew in the live view.
 async function findPiecePoint(page, pieceId) {
-  const frame = page.locator('iframe[title="Scene page"]');
+  // the drawn page, not one still loading: on a busy machine the view swaps its frame after the first draw
+  await page.frameLocator('iframe[title="Scene page"]:not(.loading)').locator(`[data-piece="${pieceId}"]`).first()
+    .waitFor({state: "attached", timeout: VIEW_READY_LIMIT_MS}).catch(() => {});
+  const frame = page.locator('iframe[title="Scene page"]:not(.loading)');
   const frameBox = await frame.boundingBox();
   const inner = await frame.evaluate((element, wanted) => {
     const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);

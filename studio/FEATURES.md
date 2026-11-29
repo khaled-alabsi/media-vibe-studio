@@ -440,9 +440,10 @@ same change that builds it, and each one names the test that covers it. The page
     part the camera starts on; renaming or removing a part changes every cell, sentence and camera move that names it;
   - the cells, each a word, a formula, a ready-made diagram or a drawn diagram: add of each kind, copy, move up or down,
     remove, change what it holds, its id, its meaning written small, its frame (none, box, circle), its chalk, the chalk
-    of the ring a `mark` draws, its stage (1 to 4) and its part; a formula has its pieces of LaTeX (fraction, power,
-    index, root, matrices, sum, integral, limit, signs, Greek letters, vector) added where the cursor stands, with its
-    length counted against 90;
+    of the ring a `mark` draws, its stage (1 to 4) and its part; a formula has a row of maths keys always open (fraction,
+    power, index, root, matrices, sum, integral, limit, signs, Greek letters, vector), each showing the piece as it is
+    drawn, put where the cursor stands with its first letter selected, with its length counted against 90; a formula
+    is named in plain maths ("1/2 + √9") and a matrix's places in words ("row 1 column 2");
   - a ready-made diagram: its kind (all 15: bar chart, histogram, pie chart, line chart, scatter clusters, regression,
     classes, number line, unit circle, venn, network, triangle, normal curve, vectors, 3D point) and only the settings
     that kind reads, the settings the board works out left out until set, a network's edges picked from its names, and
@@ -482,14 +483,21 @@ same change that builds it, and each one names the test that covers it. The page
     underlines it, and removes it (Delete on a desktop, Remove under the board on a phone);
   - a row under the board adds a word, a formula, a sentence, a ready-made or a drawn diagram, or an arrow, each as one
     Undo step; a new thing is picked and placed by the next tap on an empty spot;
-  - a round handle beside a picked word is dragged to another word to draw an arrow between the two;
-  - the Line and Pen buttons draw chalk lines by hand, saved as the board's drawings and written by an animation;
-  - each chalk is chosen from round swatches in the board's own colours.
+  - a round handle beside a picked word, on the side where it covers no other word, is dragged to another word to draw
+    an arrow between the two;
+  - the Line and Pen buttons draw chalk lines by hand, saved as the board's drawings and written by an animation; a
+    drawn line is dragged or stepped like a word;
+  - each chalk is chosen from round swatches in the board's own colours;
+  - a thing added is drawn at once: the stage moves on to the animation that brings it in;
+  - on a phone one strip under the board holds the animation stepper, the picked thing's buttons and the add buttons,
+    the box that writes its words (with the maths keys for a formula), and its chalk, "Written in" and ring, so nothing
+    needs the Details tab and the board stays in sight.
 - **Involved components:** `web/src/LiveView.jsx`, `web/src/PickBox.jsx`, `web/src/stage_text.js`, `web/src/board_move.js`,
   `web/src/ChalkboardForm.jsx`, `web/src/ColourControl.jsx`, `web/src/chalkboard_model.js`, and the board page
   `renderer_web/templates/chalkboard.html` with its contract.
 - **Tests:** `tests/chalkboard_model.test.mjs`, `tests/board_move.test.mjs`, `tests/stage_pick.test.mjs`,
-  `tests/chalkboard_tap.e2e.test.mjs`, `tests/chalkboard_arranging.e2e.test.mjs`, `tests/chalkboard_drawing.e2e.test.mjs`;
+  `tests/chalkboard_tap.e2e.test.mjs`, `tests/chalkboard_arranging.e2e.test.mjs`, `tests/chalkboard_drawing.e2e.test.mjs`,
+  `tests/chalkboard_phone.e2e.test.mjs`;
   the board page's drawings, underlines and bent arrows in `tests/cases/test_chalkboard_template.py`.
 
 ## Component bar

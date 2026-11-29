@@ -254,11 +254,33 @@ test("the form's counters and list limits are the contract's own, a word and a m
   assert.ok(limits.wordChars < limits.sentenceChars && limits.noteChars < limits.sentenceChars, "a word is shorter than a sentence");
 });
 
+test("a formula and a matrix's places are named in plain maths, never in LaTeX or by their stored end defect", () => {
+  // Defect: a formula was named by its LaTeX ("Formula: \frac{1}{2}\sqrt{9}\begin{pma…") and an arrow to a matrix row
+  // read "Arrow: M:row 1 to M:row 2". Fix: the formula is read as a person writes it, and a place is said in words.
+  assert.equal(board.sayFormula("\\frac{1}{2} + \\sqrt{9} = x_{1}"), "1/2 + √9 = x₁");
+  assert.equal(board.sayFormula("\\frac{a+b}{2} \\leq \\pi r^{2}"), "(a+b)/2 ≤ π r²");
+  assert.equal(board.sayFormula("A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"), "A = (matrix)");
+  const data = {cells: [{id: "M", math: "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"}, {id: "c", chart: {kind: "pie_chart", names: ["a", "b"], values: [1, 2]}}],
+                arrows: [{from: "M:row 1", to: "M:entry 2 1"}]};
+  assert.equal(board.sayBoardItem(data, {kind: "arrow", id: "M:row 1->M:entry 2 1"}), "Arrow: (matrix), row 1 to (matrix), row 2 column 1");
+  assert.equal(board.sayArrowEnd(data, "c:2"), "Pie chart, step 2");
+});
+
+test("the maths keys put a piece where the cursor stands and select the letter to replace", () => {
+  // Defect: a key added raw text and left "a", "b", "x" to be found and typed over. Fix: its first letter is selected.
+  const fraction = formula.FORMULA_PIECE_LIST.find((piece) => piece.label === "Fraction");
+  assert.deepEqual(formula.insertFormulaPiece("y = ", 4, 4, fraction), {value: "y = \\frac{a}{b}", selection: [10, 11]});
+  const pi = formula.FORMULA_PIECE_LIST.find((piece) => piece.label === "Pi");
+  assert.deepEqual(formula.insertFormulaPiece("2r", 0, 0, pi), {value: "\\pi 2r", selection: [4, 4]});
+  assert.ok(formula.FORMULA_PIECE_LIST.every((piece) => piece.sign && !piece.sign.includes("\\")), "every key shows its piece, not its LaTeX");
+});
+
 test("a card is titled by what the board shows, never by a cell number", () => {
   assert.equal(board.sayCellName({id: "w1", text: "Hallo", stage: 1}), "Word: Hallo");
-  assert.equal(board.sayCellName({id: "f", math: "x^{2} + 1 = 5", stage: 1}), "Formula: x^{2} + 1 = 5");
+  assert.equal(board.sayCellName({id: "f", math: "x^{2} + 1 = 5", stage: 1}), "Formula: x² + 1 = 5");
   assert.equal(board.sayCellName({id: "w2", text: "", stage: 1}), "Word (still empty)");
-  assert.equal(board.sayCellName({id: "c", chart: {kind: "bar_chart"}, stage: 1}), "Ready-made diagram");
+  assert.equal(board.sayCellName({id: "c", chart: {kind: "bar_chart"}, stage: 1}), "Bar chart");
+  assert.equal(board.sayCellName({id: "p", chart: {kind: "pie_chart"}, stage: 1}), "Pie chart");
   assert.equal(board.sayCellName({id: "m", math: "a".repeat(60), stage: 1}), `Formula: ${"a".repeat(29)}…`, "a long formula is shortened");
 });
 
@@ -459,7 +481,7 @@ test("an arrow's ends and an action's chips are named by what the thing shows, n
                 sentences: [{id: "sum", text: "ich + du = wir"}], arrows: [{from: "word", to: "M"}], parts: ["Part 1", "Part 2"]};
   const ends = board.listArrowEndChoices(data);
   assert.deepEqual(ends.thingList[0], {value: "word", label: "Word: Haus"});
-  assert.equal(ends.thingList[2].label, "Ready-made diagram");
+  assert.equal(ends.thingList[2].label, "Bar chart");
   assert.ok(ends.placeIdList.includes("M:row 1"), "the places in a formula's matrix stay offered");
   const choiceById = new Map(board.listBoardTargetChoices(data).map((choice) => [choice.id, choice]));
   assert.equal(choiceById.get("word").label, "Word: Haus");
@@ -655,4 +677,52 @@ test("the when-it-appears list moves a thing one place, across animations at the
   assert.equal(board.moveAppearance(animationList, 0, "write", "a", -1), animationList, "the very first stays");
   const emptied = board.moveAppearance(animationList, 1, "write", "c", -1);
   assert.deepEqual(emptied[1].events, [], "an action left with no target goes");
+});
+
+test("the animation that brings a new thing in is found, so the stage can show it while it is written defect", () => {
+  // Defect: a formula added while the stage stood on animation 1 was a dashed empty box until the person found animation
+  // 2 on the timeline. Fix: the add moves the stage to the animation that writes it (an arrow: the one that draws it).
+  const animationList = [{events: [{action: "write", targets: ["a"]}]}, {events: []}];
+  const written = board.writeAddedThing(animationList, {kind: "cell", id: "f"});
+  assert.equal(board.findShowingAnimation(written, {kind: "cell", id: "f"}), 1);
+  const arrowed = [{events: [{action: "write", targets: ["a", "b"]}]}, {events: [{action: "arrow", targets: ["a->b"]}]}];
+  assert.equal(board.findShowingAnimation(arrowed, {kind: "arrow", id: "a->b"}), 1);
+  assert.equal(board.findShowingAnimation(animationList, {kind: "cell", id: "none"}), -1);
+});
+
+test("a tap on a picked drawn diagram's axes adds a point there, and its axes stay put defect", () => {
+  // Defect: a drawn diagram's points could only be typed as numbers in the Details tab. Fix: a tap inside its axes adds a
+  // point at the tapped numbers, rounded to a half; the first one writes the drawn ranges so the axes do not move.
+  const data = {cells: [{id: "plot", stage: 1, plot: {axes: "2d"}}, {id: "w", stage: 1, text: "w"}]};
+  const axes = {x: [-1, 6], y: [0, 4]};
+  const once = board.addPlotPoint(data, "plot", 2.3, 1.8, axes, 40);
+  assert.deepEqual(once.cells[0].plot, {axes: "2d", x: [-1, 6], y: [0, 4], points: [{at: [2.5, 2]}]});
+  const twice = board.addPlotPoint(once, "plot", 4.1, 3.2, {x: [0, 9], y: [0, 9]}, 40);
+  assert.deepEqual(twice.cells[0].plot.x, [-1, 6], "the ranges written first stay");
+  assert.equal(twice.cells[0].plot.points.length, 2);
+  assert.equal(board.addPlotPoint(twice, "plot", 1, 1, axes, 2), twice, "a full diagram is left as it is");
+  assert.equal(once.cells[1], data.cells[1]);
+});
+
+test("a drawn line is moved whole and stops at the frame's edge defect", () => {
+  // Defect: a drawn line could be picked but not moved, and the line under the board gave a heading's reason. Fix: a drag
+  // shifts every point of the drawing the same way, kept inside the frame.
+  const data = {drawings: [{id: "d", points: [[0.1, 0.2], [0.3, 0.4]]}, {id: "e", points: [[0.5, 0.5], [0.6, 0.6]]}]};
+  assert.deepEqual(board.moveDrawing(data, "d", 0.1, -0.1).drawings[0].points, [[0.2, 0.1], [0.4, 0.3]]);
+  assert.deepEqual(board.moveDrawing(data, "d", -0.5, 0).drawings[0].points, [[0, 0.2], [0.2, 0.4]], "stops at the left edge, shape kept");
+  assert.equal(board.moveDrawing(data, "d", 0.1, 0).drawings[1], data.drawings[1], "another drawing stays");
+});
+
+test("the chalk of a picked word, sentence, drawing or arrow is read and changed under a phone's board", () => {
+  const data = {cells: [{id: "w", text: "Haus", colour: "pink"}], sentences: [{id: "s", text: "Ja"}],
+                drawings: [{id: "d", points: [[0.1, 0.1], [0.2, 0.2]]}], arrows: [{from: "w", to: "s"}], parts: ["Part 1"]};
+  assert.equal(board.readItemChalk(data, {kind: "cell", id: "w"}), "pink");
+  assert.equal(board.readItemChalk(data, {kind: "sentence", id: "s"}), "", "no chalk of its own reads as the board's white");
+  assert.equal(board.readItemChalk(data, {kind: "part", id: "Part 1"}), undefined, "a part has no chalk");
+  const arrowId = board.findArrowId(data.arrows[0]);
+  const changed = board.setItemChalk(board.setItemChalk(data, {kind: "arrow", id: arrowId}, "blue"), {kind: "drawing", id: "d"}, "green");
+  assert.equal(changed.arrows[0].colour, "blue");
+  assert.equal(changed.drawings[0].colour, "green");
+  assert.deepEqual(board.setItemChalk(data, {kind: "cell", id: "w"}, "").cells[0], {id: "w", text: "Haus"}, "white takes the key away");
+  assert.equal(board.setItemChalk(data, {kind: "part", id: "Part 1"}, "blue"), data, "a part is left as it was");
 });

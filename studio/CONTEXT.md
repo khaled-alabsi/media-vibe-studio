@@ -240,18 +240,27 @@ The page's one `package.json` is the repository's root one. The sources are in `
 - The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
   cells, the arrows, the sentences) and `ChalkboardDiagrams.jsx` (a ready-made diagram's form for each of its 15 kinds, a
   drawn diagram's form with its lists of pieces). A cell's card is titled by what the board shows ("Word: Hallo",
-  "Formula: x^{2} + 1 = 5", `sayCellName`), and its id ("Name the animations use for it") and its kind ("Holds") sit in
-  the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
+  "Formula: x² + 1 = 5", "Pie chart", `sayCellName`): a formula is read from its LaTeX as a person writes it
+  (`sayFormula`: `\frac{1}{2}` as `1/2`, a matrix as `(matrix)`), and a place of a matrix or a diagram's later step is
+  said with its cell's name ("(matrix), row 1 column 2", "Pie chart, step 2", `sayArrowEnd`) in the arrow menus, the
+  action chips, the pick line and the Undo notice, while the stored end keeps its `<id>:entry 1 2` form. A formula's
+  box has its maths keys always open under it, and under a phone's board while a formula is picked (`FormulaKeys`):
+  each key shows the piece as it is drawn (`a⁄b`, `√x`, `x²`) and, after it is put in, selects the piece's first
+  letter so the next typing replaces it (`insertFormulaPiece`, `chalk_formula.js`). Its id ("Name the animations use
+  for it") and its kind ("Holds") sit in the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
   `arrow:<from>-><to>`, `part:<name>`). A word, a formula, a sentence, a diagram or an arrow is added with the row of
   buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` keeps a kind the board is full of
   as a blocked button with the reason under the row, and the arrow waits for a second thing), never from the form:
   `addBoardThing` gives the new thing the next order on the board and starts an arrow at the picked thing, the first
   animation with no action yet writes it (`writeAddedThing`, so a board emptied of its example still draws what is added;
   a new arrow is drawn by an `arrow` action of the animation that writes the later of its two ends),
-  App marks the add as one Undo step ("Word added"), picks the new thing, and puts the cursor in its card on a desktop or
+  App marks the add as one Undo step ("Word added"), moves the stage on to the animation that brings the new thing in
+  (`findShowingAnimation`), so it is drawn while it is written, picks it, and puts the cursor in its card on a desktop or
   in the box under the board that writes the picked thing's words on a phone. On a board of more than 3 words, formulas
   and diagrams, each card folds its "Look and place on the board" settings except the picked thing's. "+ Part" on an
-  empty list makes two parts, named "Part 1" and "Part 2". The Undo notice of a remove names what went ("Removed Word: Haus").
+  empty list makes two parts, named "Part 1" and "Part 2"; a word's card on a board with no parts has "Put it on a part of
+  its own", which makes the two and puts the word in the second. A word put somewhere by hand shows "Put it back in its
+  row" in place of its row choice. The Undo notice of a remove names what went ("Removed Word: Haus").
   While things of the tool's example are left on the board the page counts the scene as the example, and "Remove the
   example" takes them off (`listExampleThingsLeft`, `removeExampleThings`). An arrow's ends and an action's buttons are
   named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id. The board writes a
@@ -422,8 +431,8 @@ it draws with `data-piece` (`cell:<id>`, `sentence:<id>`, `arrow:<from>-><to>`, 
 frame has the studio's own origin, so `findPieceAt` (`stage_text.js`) reads the frame's pieces directly and takes the
 piece whose chalk lies nearest the point, within 22 screen pixels (40 for a finger on an arrow or a drawn line, which are
 thin); a piece drawn at this moment of the timeline wins over
-one not drawn yet, and a tap inside a word's or a diagram's box counts as 6 screen pixels from it, so an arrow drawn over a
-diagram is still picked. `findBoardItemOfPiece` (`chalkboard_model.js`) names the thing of the scene it belongs to, and
+one not drawn yet, a piece not drawn yet is picked only by a tap inside its own box (nothing shows where it stands), and a
+tap inside a word's or a diagram's box counts as 6 screen pixels from it, so an arrow drawn over a diagram is still picked. `findBoardItemOfPiece` (`chalkboard_model.js`) names the thing of the scene it belongs to, and
 the card with that `data-board-item` gets the cursor: the text box of a word, formula, sentence or part, the card's title
 of a diagram or an arrow. A folded group round the card opens first. On a phone the pick stays on the View tab, so the
 finger can drag it at once, and the card opens with "Open its card" under the board. The pick stays until a tap on an empty spot of the
@@ -443,7 +452,9 @@ thing's `at`, where the middle of its word, formula or sentence stands, as fract
 leaves it out of its rows, so adding, removing or reordering other things never pushes it, and draws it there with its
 frame, meaning, ring, lines and arrows. A scene saved before `at` existed may hold a `move` (a distance from the place the
 board gives), which the board still draws and a new drop replaces. A thing just added under the board is placed by the
-first tap on an empty spot of the board, and the line under the stage says so. The "Picked on the board" card says where
+first tap on an empty spot of the board, its own box centred on the tap and kept inside the board (`placeAtTap`), and
+the line under the stage says so. A drawn line moves too: a drag or an arrow key shifts all its points the same way,
+kept inside the frame (`moveDrawing`, `chalkboard_model.js`). The "Picked on the board" card says where
 it stands and puts it back (no `at`, no `move`); on a phone "Put it back" stands under the board too. Its "Written in"
 choice (an arrow's "Drawn in") names the animation that brings the thing onto the board, or "On the board from the start",
 and moves it there (`moveWritingTo`). A thing picked while it stands in another part of a wide board lies outside the frame:
@@ -458,7 +469,9 @@ A person draws on the board with the Line and Pen buttons of the add row: while 
 ends, the Pen at most 40 points of the stroke), on the picked thing's part, as one Undo step, and picks it. The board page
 draws each drawing in chalk through its points (`data-piece="drawing:<id>"`, an arrow head when `arrow` is set), and a
 `write` naming its id writes it like a word. A picked word, formula or sentence has "Underline it" on the Picked card,
-which sets its `underline` chalk; the board draws that line under it, written with it. A round handle beside a picked word
+which sets its `underline` chalk; the board draws that line under it, written with it; a card shows its "Line under it"
+chalk only once it has a line. A round handle beside a picked word (right, left, above or below it, the first side that
+covers no other thing, or the one that covers least on a phone's small board: `placeArrowHandle`)
 is dragged to another word to draw an arrow between the two, and an arrow whose straight line would cross a third word
 standing between its ends bends round it. Every chalk box of the chalkboard form is a row of round swatches in the
 board's own chalk colours (`CHALK_SWATCH_COLOURS` in `theme.js`, a test keeps them equal to the board page's), with one
@@ -478,7 +491,16 @@ side panels can be dragged, folded, or hidden together in stage-only mode, and t
 and below, one panel shows at a time and three tabs sit at the bottom (Scenes, View, Details), each with an icon; tapping a
 scene opens its view, which has its own scene stepper and a swipe across the stage; the component bar is a sheet there. In
 the view the stage keeps at least 60% of the screen's height, so a finger can pick and drag a word on it, and the controls
-under it scroll; the View tab always opens scrolled back to the whole board. 320 px is the smallest screen width the page supports: at 320, 390, 768, 1100 and 1440 px nothing runs past the
+under it scroll; the View tab always opens scrolled back to the whole board. Right under a chalkboard's board one strip
+stays above the tabs: a row that never wraps and scrolls sideways (the animation stepper, then the add buttons, or while a
+thing is picked "Open its card", "Put it back", Remove and "Add"), the box that writes the picked thing's words, and its
+settings (`PickSheet` in `ChalkboardForm.jsx`: its chalk, "Written in" with Start and the animations' numbers, its ring
+and its line). While a thing is picked the row shows its own buttons first and the add buttons after them. The board is
+pinned at the top of the view at its full size, and the strip, the settings and the controls under it scroll beneath
+it, so a pick never moves the board under the finger.
+The top bar is one row: the project's name shrinks with an ellipsis, and Undo, Share and Make show their icons only. The
+Undo notice stands at the top of the stage, and after its Undo it says "Undone: <what came back>." with no button. On a
+touch screen every control of the Details panel is at least 44 px. 320 px is the smallest screen width the page supports: at 320, 390, 768, 1100 and 1440 px nothing runs past the
 side of the screen.
 
 ## Tests
@@ -498,7 +520,10 @@ side of the screen.
   the board drew puts the cursor in that word's card, a thing added under the board is picked and can be undone alone, a
   formula just added gets the cursor, and a picked word is dragged,
   stepped with an arrow key and put back from the "Picked" card. Run:
-  `node --test --test-timeout=900000 studio/tests/chalkboard_tap.e2e.test.mjs`. `tests/board_move.test.mjs` (Node's own
+  `node --test --test-timeout=900000 studio/tests/chalkboard_tap.e2e.test.mjs`. `tests/chalkboard_phone.e2e.test.mjs`
+  (Playwright, an iPhone 13): a picked word's chalk, "Written in" and ring set from the strip under the board with the
+  board in sight, the animation stepper, the Undo notice, and the pick box back on the View tab after a change in
+  Details. `tests/board_move.test.mjs` (Node's own
   test runner): what a drag or an arrow key writes into the scene. Run: `node --test studio/tests/board_move.test.mjs`.
 - `tests/tool_fixes.e2e.test.mjs` (Playwright, 1280 px and a 375 px phone with touch, its own server): the text card's
   kinds, the chapter's buttons, a renamed phrase, the red line of an action that needs a target, the chalkboard's limits

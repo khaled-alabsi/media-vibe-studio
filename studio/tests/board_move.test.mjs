@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine, setItemMove, setItemPlace, shiftPlace,
+import {addMove, isMovableKind, limitShift, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine, setItemMove, setItemPlace, shiftPlace,
         snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
 
 test("a dragged box near another thing's edge or the board's middle snaps onto it, and shows a guide there", () => {
@@ -103,4 +103,32 @@ test("the line under the board says what the picked thing can do (defect)", () =
                "Arrow: ich to du picked. An arrow follows the two things it joins: move one of them.");
   assert.equal(sayPickedLine({name: "Title", kind: "board", isDrawn: false}),
                "Title picked: not drawn yet at this point of the timeline. A part's heading and the title stand where the board puts them.");
+});
+
+test("the arrow handle stands where it covers no other word defect", () => {
+  // Defect: the handle stood right of the picked word even when the next word stood there, so a finger on the handle
+  // could land on that word. Fix: right, left, above or below, the first spot that covers no other thing.
+  const box = {left: 400, top: 900, width: 200, height: 100};
+  assert.deepEqual(placeArrowHandle(box, 100, 1080, 1920, []), {left: 630, top: 900}, "right of the word when that is free");
+  const rightWord = {left: 620, top: 880, width: 200, height: 140};
+  assert.deepEqual(placeArrowHandle(box, 100, 1080, 1920, [rightWord]), {left: 270, top: 900}, "left of it when a word stands right");
+  const leftWord = {left: 150, top: 880, width: 200, height: 140};
+  assert.deepEqual(placeArrowHandle(box, 100, 1080, 1920, [rightWord, leftWord]), {left: 450, top: 770}, "above it when both sides are taken");
+  // a phone's small board: the handle is as big as a word there, and no side is free
+  const corner = {left: 20, top: 100, width: 200, height: 100};
+  const beside = {left: 230, top: 80, width: 120, height: 140};
+  const below = {left: 0, top: 230, width: 1080, height: 40};
+  assert.deepEqual(placeArrowHandle(corner, 240, 1080, 1920, [beside, below]), {left: 0, top: 272},
+                   "below, which covers less of the others than the word beside it");
+});
+
+test("a word placed by a tap near the board's edge stands whole on the board defect", () => {
+  // Defect: the tap's point became the word's middle with no regard to its size, so a word tapped near the edge stood half
+  // off the board. Fix: the word's own box is centred on the tap and pushed back inside the frame.
+  const box = {width: 216, height: 100};
+  assert.deepEqual(placeAtTap({left: 20, top: 960}, box, 1080, 1920), [0.1, 0.5], "pushed in from the left edge: its middle at 108 of 1080");
+  assert.deepEqual(placeAtTap({left: 540, top: 1900}, box, 1080, 1920), [0.5, 1870 / 1920].map((value) => Math.round(value * 1000) / 1000),
+                   "pushed up from the bottom edge");
+  assert.deepEqual(placeAtTap({left: 540, top: 960}, box, 1080, 1920), [0.5, 0.5], "a tap in the middle stays");
+  assert.deepEqual(placeAtTap({left: 540, top: 960}, null, 1080, 1920), [0.5, 0.5], "no box yet: the tap's point");
 });

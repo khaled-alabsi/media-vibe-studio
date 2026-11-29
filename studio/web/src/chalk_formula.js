@@ -3,28 +3,39 @@
 
 export const MAX_FORMULA_CHARS = 90;   // the contract's `math` limit
 
-// What the page offers to insert, each with the name shown on its button and the text it adds.
+// What the page offers to insert: the name a screen reader says, the sign the key shows (what the piece looks like
+// drawn), the text it adds, and the letter in it that is selected after the key, so the next typing replaces it.
 export const FORMULA_PIECE_LIST = [
-  {label: "Fraction", text: "\\frac{a}{b}"},
-  {label: "Power", text: "x^{2}"},
-  {label: "Index", text: "a_{1}"},
-  {label: "Square root", text: "\\sqrt{x}"},
-  {label: "Matrix 2 x 2", text: "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"},
-  {label: "Matrix 3 x 3", text: "\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 9 \\end{pmatrix}"},
-  {label: "Sum", text: "\\sum_{i=1}^{n} i"},
-  {label: "Integral", text: "\\int_{0}^{1} x \\, dx"},
-  {label: "Limit", text: "\\lim_{x \\to 0}"},
-  {label: "Plus or minus", text: "\\pm"},
-  {label: "Times", text: "\\times"},
-  {label: "Less or equal", text: "\\le"},
-  {label: "Greater or equal", text: "\\ge"},
-  {label: "Not equal", text: "\\neq"},
-  {label: "Infinity", text: "\\infty"},
-  {label: "Pi", text: "\\pi"},
-  {label: "Theta", text: "\\theta"},
-  {label: "Alpha", text: "\\alpha"},
-  {label: "Vector", text: "\\vec{v}"},
+  {label: "Fraction", sign: "a⁄b", text: "\\frac{a}{b}", hole: "a"},
+  {label: "Power", sign: "x²", text: "x^{2}", hole: "x"},
+  {label: "Index", sign: "aₙ", text: "a_{1}", hole: "a"},
+  {label: "Square root", sign: "√x", text: "\\sqrt{x}", hole: "x"},
+  {label: "Matrix 2 x 2", sign: "(2×2)", text: "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}", hole: "1"},
+  {label: "Matrix 3 x 3", sign: "(3×3)", text: "\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\\\ 7 & 8 & 9 \\end{pmatrix}", hole: "1"},
+  {label: "Sum", sign: "Σ", text: "\\sum_{i=1}^{n} i", hole: "n"},
+  {label: "Integral", sign: "∫", text: "\\int_{0}^{1} x \\, dx", hole: "0"},
+  {label: "Limit", sign: "lim", text: "\\lim_{x \\to 0}", hole: "0"},
+  {label: "Plus or minus", sign: "±", text: "\\pm "},
+  {label: "Times", sign: "×", text: "\\times "},
+  {label: "Less or equal", sign: "≤", text: "\\le "},
+  {label: "Greater or equal", sign: "≥", text: "\\ge "},
+  {label: "Not equal", sign: "≠", text: "\\neq "},
+  {label: "Infinity", sign: "∞", text: "\\infty "},
+  {label: "Pi", sign: "π", text: "\\pi "},
+  {label: "Theta", sign: "θ", text: "\\theta "},
+  {label: "Alpha", sign: "α", text: "\\alpha "},
+  {label: "Vector", sign: "v⃗", text: "\\vec{v}", hole: "v"},
 ];
+
+// Give me the formula with `piece` put where the selection `start` to `end` stands, and the selection that follows it:
+// the piece's letter to replace (`a` of a fraction), else the place right after the piece.
+export function insertFormulaPiece(formula, start, end, piece) {
+  const before = String(formula || "").slice(0, start);
+  const value = `${before}${piece.text}${String(formula || "").slice(end)}`;
+  const holeAt = piece.hole ? piece.text.lastIndexOf(`{${piece.hole}`) + 1 || piece.text.indexOf(piece.hole) : -1;
+  const at = holeAt > 0 ? before.length + holeAt : -1;
+  return at >= 0 ? {value, selection: [at, at + piece.hole.length]} : {value, selection: [before.length + piece.text.length, before.length + piece.text.length]};
+}
 
 const MATRIX_PATTERN = /\\begin\{(?:p|b|v)matrix\}([\s\S]*?)\\end\{(?:p|b|v)matrix\}/g;
 
