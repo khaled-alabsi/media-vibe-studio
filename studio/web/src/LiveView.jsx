@@ -113,7 +113,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
-                          boardAdd, pickedText, onJoinPicked, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing}) {
+                          boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -435,9 +435,24 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // 6c'''. The Line and the Pen tools under the board: while one is on, a layer over the board takes the pointer, a drag
   // draws a chalk line under the finger or the mouse (straight for the Line, the path it went for the Pen), and the let-go
   // adds it to the board as fractions of the frame. Escape or the tool's button again turns the tool off.
-  const [drawTool, setDrawTool] = useState("");   // "", "line" or "pen"
+  // The Arrow tool takes the pointer the same way: a drag from one word, formula or diagram to another draws an arrow
+  // between the two; Enter adds one from the picked word, whose ends its card then chooses.
+  const [drawTool, setDrawTool] = useState("");   // "", "line", "pen" or "arrow"
   const [stroke, setStroke] = useState(null);     // the points the drag went through, in frame pixels
+  const arrowFromRef = useRef("");                // the id of the word the Arrow tool's drag started on
+  const drawLayerRef = useRef(null);
   useEffect(() => setDrawTool(""), [scene.id]);
+  useEffect(() => {                               // a tool turned on takes the keyboard, so Escape (and Enter) reach it
+    if (drawTool && drawLayerRef.current) {
+      drawLayerRef.current.focus({preventScroll: true});
+    }
+  }, [drawTool]);
+  const findCellAt = (point) => {
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const found = pageDocument ? findPieceAt(pageDocument, point.left, point.top, scale) : null;
+    const item = found ? findBoardItemOfPiece(scene.data, found.piece) : null;
+    return item && item.kind === "cell" ? item.id : "";
+  };
   // A drawing tool shows the whole board: on a phone the view under the board scrolls, and a view left scrolled down to the
   // add row would keep the board's top under the bar above it, where a finger's stroke lands on the bar instead.
   useEffect(() => {
@@ -450,6 +465,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = readFramePoint(event);
+    if (drawTool === "arrow") {
+      arrowFromRef.current = findCellAt(point);
+      if (!arrowFromRef.current) {
+        setDrawNote("Start the drag on a word, formula or diagram, and let go on another.");
+        return;
+      }
+    }
     setStroke([[point.left, point.top]]);
   };
   const onDrawMove = (event) => {
@@ -457,10 +479,21 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     const point = readFramePoint(event);
-    setStroke(drawTool === "line" ? [stroke[0], [point.left, point.top]] : [...stroke, [point.left, point.top]]);
+    setStroke(drawTool === "pen" ? [...stroke, [point.left, point.top]] : [stroke[0], [point.left, point.top]]);
   };
-  const onDrawUp = () => {
+  const onDrawUp = (event) => {
     if (!stroke) {
+      return;
+    }
+    if (drawTool === "arrow") {
+      const toId = findCellAt(readFramePoint(event));
+      setStroke(null);
+      if (!toId || toId === arrowFromRef.current) {
+        setDrawNote("Let go on another word, formula or diagram to draw an arrow to it.");
+        return;
+      }
+      setDrawTool("");
+      setDrawNote(onJoinCells(arrowFromRef.current, toId));
       return;
     }
     const pointList = stroke.map(([left, top]) => [left / frameWidth, top / frameHeight]);
@@ -472,6 +505,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     if (event.key === "Escape") {
       setStroke(null);
       setDrawTool("");
+    } else if (event.key === "Enter" && drawTool === "arrow") {
+      setDrawTool("");
+      boardAdd.onAdd("arrow");
     }
   };
   // 6c'. With the keyboard on the drawing, the left and right arrow keys pick the previous and the next thing the board
@@ -632,11 +668,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // the add buttons of a chalkboard (a word, a formula, ..., the Line and the Pen), in the row under the board, and the
   // reasons a kind is blocked
   const renderAddButtons = () => [
-    ...boardAdd.choiceList.map((choice) => (
+    ...boardAdd.choiceList.map((choice) => (choice.key === "arrow" ? (
+      <Button key={choice.key} size="compact-sm" variant={drawTool === "arrow" ? "filled" : "default"} leftSection={<Icon name="plus" />}
+              aria-label="Draw an arrow" aria-pressed={drawTool === "arrow"} disabled={choice.isBlocked} title={choice.hint || choice.about}
+              onClick={() => { setStroke(null); setDrawNote(""); setDrawTool(drawTool === "arrow" ? "" : "arrow"); }}>{choice.label}</Button>
+    ) : (
       <Button key={choice.key} size="compact-sm" variant="default" leftSection={<Icon name="plus" />}
               aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint || choice.about}
               onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
-    )),
+    ))),
     ...[["line", "Line", "line"], ["pen", "Pen", "pen"]].map(([tool, label, icon]) => (
       <Button key={tool} size="compact-sm" variant={drawTool === tool ? "filled" : "default"} leftSection={<Icon name={icon} />}
               aria-pressed={drawTool === tool} disabled={boardAdd.isDrawingFull} title={boardAdd.drawingHint}
@@ -677,8 +717,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   style={{left: aim.targetBox.left, top: aim.targetBox.top, width: aim.targetBox.width, height: aim.targetBox.height}} />
           )}
           {drawTool && (
-            <div className="draw-layer" data-testid="draw-layer" role="application" tabIndex={0}
-                 aria-label={drawTool === "line" ? "Drag across the board to draw a straight chalk line" : "Drag across the board to draw with the chalk"}
+            <div className="draw-layer" data-testid="draw-layer" role="application" tabIndex={0} ref={drawLayerRef}
+                 aria-label={{line: "Drag across the board to draw a straight chalk line", pen: "Drag across the board to draw with the chalk",
+                   arrow: "Drag from one word to another to draw an arrow, or press Enter to add one and choose its ends in its card"}[drawTool]}
                  onPointerDown={onDrawDown} onPointerMove={onDrawMove} onPointerUp={onDrawUp}
                  onPointerCancel={() => setStroke(null)} onKeyDown={onDrawKey}
                  onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
@@ -728,7 +769,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       </div>
       <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
         {drawTool
-          ? (drawTool === "line" ? "Drag across the board to draw a straight line. Escape stops." : "Drag across the board to draw. Escape stops.")
+          ? ({line: "Drag across the board to draw a straight line. Escape stops.", pen: "Drag across the board to draw. Escape stops.",
+              arrow: drawNote || "Drag from one word, formula or diagram to another to draw an arrow. Escape stops."}[drawTool])
           : picked && offBoardPart
           ? (
             <>

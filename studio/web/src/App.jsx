@@ -453,8 +453,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   // A drag from the picked word's arrow handle to another word draws an arrow between the two, as one Undo step, and picks
   // it; it gives back the line under the board says when no arrow could be drawn, else "".
-  const joinPickedTo = (toId) => {
-    const joined = chalkboard.joinCells(scene.data, picked.id, toId, chalkboard.readBoardLimits(sceneEntry.dataSchema));
+  // The Arrow tool's drag from one word to another does the same between the two it went from and to.
+  const joinPickedTo = (toId) => joinCellsOnBoard(picked.id, toId);
+  const joinCellsOnBoard = (fromId, toId) => {
+    const joined = chalkboard.joinCells(scene.data, fromId, toId, chalkboard.readBoardLimits(sceneEntry.dataSchema));
     if (joined.problem) {
       return joined.problem;
     }
@@ -566,7 +568,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       : null}
                     onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
                     isPlacing={Boolean(picked) && placingKey === picked.key}
-                    onJoinPicked={boardAdd ? joinPickedTo : null}
+                    onJoinPicked={boardAdd ? joinPickedTo : null} onJoinCells={joinCellsOnBoard}
                     onRemovePicked={picked && scene.template === "chalkboard" && chalkboard.canRemoveBoardItem(picked) ? removePicked : null}
                     onMoveDrawing={(dx, dy) => {
                       markUndo("Moved on the board");

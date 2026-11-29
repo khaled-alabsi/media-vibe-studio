@@ -206,6 +206,50 @@ describe("a word put in its own place (desktop)", () => {
     }
   });
 
+  test("the Arrow button draws an arrow from the word a drag starts on to the word it ends on defect", async () => {
+    // Defect: the Arrow button added an arrow from the picked word to the next one, ends the person never chose, so an
+    // arrow from "ich" to "wir" took an Undo and a hunt for the round handle.
+    // Fix: the button turns on an arrow tool, as Line does: a drag from one word to another draws the arrow between them.
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    const frame = page.locator('iframe[title="Scene page"]');
+    const pointOf = async (pieceId) => {
+      const frameBox = await frame.boundingBox();
+      const inner = await frame.evaluate((element, wanted) => {
+        const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);
+        const box = piece ? piece.getBoundingClientRect() : null;
+        return {width: element.contentWindow.innerWidth, box: box && {x: box.x + box.width / 2, y: box.y + box.height / 2}};
+      }, pieceId);
+      assert.ok(inner.box, `the board drew no piece named ${pieceId}`);
+      const scale = frameBox.width / inner.width;
+      return {x: frameBox.x + inner.box.x * scale, y: frameBox.y + inner.box.y * scale};
+    };
+    try {
+      await openBoard(page, "Arrow tool", false);
+      // the example already joins "ich" and "du" to "wir"; "du" to "ich" is a new arrow
+      await page.getByRole("button", {name: "Draw an arrow", exact: true}).click();
+      const from = await pointOf("cell:du");          // measured with the tool on: turning it on scrolls the board into sight
+      const to = await pointOf("cell:ich");
+      assert.match(await page.getByTestId("stage-line").innerText(), /^Drag from one word, formula or diagram to another/);
+      const saved = waitForSavedBoard(page, (scene) => scene && (scene.data.arrows || []).some((arrow) => arrow.from === "du" && arrow.to === "ich"));
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      for (let step = 1; step <= 6; step += 1) {
+        await page.mouse.move(from.x + (to.x - from.x) * step / 6, from.y + (to.y - from.y) * step / 6);
+      }
+      await page.mouse.up();
+      const noSave = new Promise((resolve) => { setTimeout(resolve, 8000, "none"); });
+      if (await Promise.race([saved.then(() => "saved"), noSave]) !== "saved") {
+        assert.fail(`no arrow saved; the line under the board says: ${await page.getByTestId("stage-line").innerText()}`);
+      }
+      assert.equal(await page.getByRole("button", {name: "Draw an arrow", exact: true}).getAttribute("aria-pressed"), "false",
+                   "the tool turns off once the arrow is drawn");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a dragged word stays where it was put when another word is added defect", async () => {
     // Defect: a drag was stored as a distance from the place the board gives, so adding a word moved every row and the
     // dragged word slid away from where it was put.

@@ -214,10 +214,11 @@ for (const [kindName, options] of SIZE_LIST) {
         }
         await page.getByText("Example: replace with your own").waitFor({timeout: 10000});
 
-        // 2. "Arrow" under the board starts at the picked word; Undo takes back the arrow alone
+        // 2. "Arrow" under the board, then Enter, starts at the picked word; Undo takes back the arrow alone
         await showView(page, isPhone);
         saved = waitForSavedBoard(page, (scene) => scene && (scene.data.arrows || []).some((arrow) => arrow.from === "word"));
-        await page.getByRole("button", {name: "Add arrow", exact: true}).click();
+        await page.getByRole("button", {name: "Draw an arrow", exact: true}).click();
+        await page.keyboard.press("Enter");
         board = (await saved).scenes[BOARD_SCENE_INDEX];
         assert.deepEqual(board.data.arrows.at(-1), {from: "word", to: "ich"});
         assert.match(await notice.innerText(), /^Arrow added\./);

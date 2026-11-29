@@ -254,16 +254,19 @@ describe("the tool fixes", () => {
           await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
         }
         const addRow = page.getByRole("group", {name: "Add to the board", exact: true});
-        for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
+        for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Draw an arrow", "Add sentence"]) {
           await addRow.getByRole("button", {name: button, exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         }
         const saved = waitForSave(page, (scene) => scene.data.cells.length === cellMax && scene.data.arrows.length === arrowMax
           && scene.data.sentences.length === sentenceMax);
-        for (const button of ["Add word", "Add arrow", "Add sentence"]) {
+        for (const button of ["Add word", "Draw an arrow", "Add sentence"]) {
           await addRow.getByRole("button", {name: button, exact: true}).click();
+          if (button === "Draw an arrow") {          // the Arrow tool: Enter adds one
+            await page.keyboard.press("Enter");
+          }
         }
         await saved;
-        for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
+        for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Draw an arrow", "Add sentence"]) {
           assert.equal(await page.getByRole("button", {name: button, exact: true}).isDisabled(), true, `${button} stays at the limit, blocked`);
         }
         await showPart("Tool");

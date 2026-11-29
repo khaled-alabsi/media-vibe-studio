@@ -566,7 +566,7 @@ export const BOARD_ADD_LIST = [
   {key: "sentence", label: "Sentence", about: "A line of chalk words; it can be underlined, or one of its words ringed."},
   {key: "chart", label: "Ready-made diagram", about: "A bar chart, a pie, a number line and 12 other diagrams, from their numbers."},
   {key: "plot", label: "Drawn diagram", about: "Axes with your own points, lines, curves and shapes."},
-  {key: "arrow", label: "Arrow", about: "An arrow from the picked word to the next one. To choose its end, drag the round button beside a picked word onto another word."},
+  {key: "arrow", label: "Arrow", about: "Drag from one word, formula or diagram to another to draw an arrow between them."},
 ];
 const ARROW_WAITS_HINT = "An arrow joins two things on the board: add a second one first.";
 

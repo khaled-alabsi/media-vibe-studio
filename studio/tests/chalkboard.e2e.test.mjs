@@ -121,6 +121,9 @@ for (const [kindName, options, width] of SIZE_LIST) {
           await panelTab("View").click();
         }
         await press(name).click();
+        if (name === "Draw an arrow") {           // the Arrow tool: Enter adds one, whose ends its card chooses
+          await page.keyboard.press("Enter");
+        }
         if (await panelTab("Details").isVisible()) {
           await panelTab("Details").click();
         }
@@ -248,7 +251,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         assert.deepEqual(scene.data.cells[5].plot.lines[0].through, ["P", [4, 2]]);
 
         // 7. arrows: an end picked from the cells, and from a row of the formula's matrix
-        await addOnBoard("Add arrow");
+        await addOnBoard("Draw an arrow");
         await choice("Arrow 3 from").selectOption("M:row 1");
         saved = waitForSave(page, (changed) => changed.data.arrows[2].to === "M:row 2");
         await choice("Arrow 3 to").selectOption("M:row 2");

@@ -191,7 +191,8 @@ for (const [kindName, options] of SIZE_LIST) {
       try {
         await openBoard(page, `Arrow ${kindName}`, isPhone);
         const saved = waitForSavedBoard(page, (scene) => scene && (scene.data.arrows || []).length === 3);
-        await page.getByRole("button", {name: "Add arrow", exact: true}).click();
+        await page.getByRole("button", {name: "Draw an arrow", exact: true}).click();
+        await page.keyboard.press("Enter");          // the Arrow tool's Enter adds one from the picked word
         const scene = await saved;
         const arrow = scene.data.arrows[2];
         const arrowId = `${arrow.from}->${arrow.to}`;
