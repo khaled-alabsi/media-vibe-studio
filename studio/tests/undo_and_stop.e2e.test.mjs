@@ -194,7 +194,7 @@ describe("undo and stop", () => {
         await shot("deleted");
 
         await saveAfter(() => noticeUndo().click());
-        assert.equal(await notice().count(), 0, "the notice goes once it is used");
+        assert.match(await notice().innerText(), /^Undone: Scene deleted\.$/, "once used, the notice says what came back, with no Undo of its own");
         const restored = await readSaved();
         assert.deepEqual(restored.scenes, before.scenes, "the three scenes are saved as they were, in their places");
         assert.equal(await sceneCard(2).getAttribute("aria-current"), "true", "the scene that was deleted is the chosen one again");
