@@ -18,7 +18,10 @@ sys.path.insert(0, str(repo_paths.D2V_DIR / "renderer"))
 
 import event_timing  # noqa: E402  d2v's renderer: each event's start second
 import theme  # noqa: E402  d2v's renderer: the looks' colours
+from models import output_kind, video_format  # noqa: E402
 from schemas.visual_spec import VisualSpec  # noqa: E402
+from services import avatar_look_service  # noqa: E402  where a studio scene's avatar stands
+from services import presenter_place_service  # noqa: E402  where d2v's own presenter stands
 from services import studio_project_service  # noqa: E402  the headline a scene prints
 from services import timeline_compile_service  # noqa: E402
 
@@ -90,6 +93,33 @@ def estimate_timing(scene: dict) -> dict:
     return animation_timing_service.estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
 
 
+def find_face_place(scene: dict,
+                    resolution: tuple[int, int]) -> dict:
+    """Give me the timeline's keys for the part of a scene's picture its face stands over, as the video's build writes
+    them (`scene_build_service`): `presenterBox`, and for d2v's own small face in a tall scene `presenterFace`; nothing
+    for a scene with no face. A frame taller than wide is a Short."""
+
+    is_tall = resolution[1] > resolution[0]
+    look = studio_project_service._build_avatar_look(project={"kind": "short" if is_tall else "long"}, scene=scene)
+    if look["shape"] == avatar_look_service.NO_AVATAR:
+        return {}
+    format_name = video_format.SHORTS if is_tall else video_format.LANDSCAPE
+    if not look["isDefault"]:
+        return {"presenterBox": avatar_look_service.find_scene_avatar_box(format_name=format_name, kind_name=output_kind.VIDEO,
+                                                                         place=tuple(look["place"]))}
+    place = {}
+    box = presenter_place_service.find_scene_presenter_box(presenter=look["face"], format_name=format_name,
+                                                           kind_name=output_kind.VIDEO, template=scene["template"])
+    if box is not None:
+        place["presenterBox"] = box
+    face = presenter_place_service.find_scene_presenter_face(presenter=look["face"], format_name=format_name,
+                                                             kind_name=output_kind.VIDEO, template=scene["template"])
+    if face is not None:
+        place["presenterFace"] = face
+
+    return place
+
+
 def build_scene_preview(scene: dict,
                         resolution: tuple[int, int],
                         style_name: str,
@@ -105,6 +135,9 @@ def build_scene_preview(scene: dict,
                                                     style_name=style_name, fps=PREVIEW_FPS)
     if timeline is None:
         return {"timeline": None, "style": None, "timing": timing, "findings": finding_list}
+
+    # 3. The part of the picture the scene's face stands over, as the video's build gives it, so the board keeps clear of it.
+    timeline.update(find_face_place(scene=scene, resolution=resolution))
     servable_timeline = _make_paths_servable(value=timeline)
 
     return {"timeline": servable_timeline, "style": _build_style(style_name=style_name, colours=colours or {}),

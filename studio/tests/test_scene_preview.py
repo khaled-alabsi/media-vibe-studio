@@ -59,3 +59,22 @@ def test_a_picture_path_on_this_machine_becomes_a_path_the_page_asks_the_server_
     servable = scene_preview_service._make_paths_servable(value={"items": [{"src": picture_path}], "n": 1})
 
     assert servable == {"items": [{"src": "/media-vibe-studio/assets/presenters/young-woman.png"}], "n": 1}
+
+
+def test_the_live_view_keeps_the_board_clear_of_the_face_where_the_video_shows_it_defect():
+    # Defect: the live view's timeline had no presenterBox, so the board laid words out over the whole frame and a new
+    # word landed on the face; the video's build gives the page that box, so the video kept clear of it.
+    # Fix: the preview adds the same place the video's build adds, from the scene's avatar.
+    from services import avatar_look_service
+
+    scene = _load_example_scene(template="chalkboard")
+    scene["avatar"] = {"shape": avatar_look_service.CIRCLE, "corner": "bottom-left", "size": "large"}
+    place = avatar_look_service.find_avatar_place(is_tall=True, corner="bottom-left", size="large")
+
+    timeline = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="chalkboard")["timeline"]
+
+    assert timeline["presenterBox"] == avatar_look_service.find_scene_avatar_box(format_name="shorts", kind_name="video",
+                                                                                 place=place)
+    scene["avatar"] = {"shape": avatar_look_service.NO_AVATAR}
+    timeline = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="chalkboard")["timeline"]
+    assert "presenterBox" not in timeline and "presenterFace" not in timeline, "a scene with no face keeps the whole board"

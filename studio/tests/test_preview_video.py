@@ -67,7 +67,7 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
     with pytest.raises(StudioRequestError) as error:
         preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
 
-    assert "scene 2" in str(error.value) and "60 characters" in str(error.value)
+    assert "Scene 2" in str(error.value) and "60 characters" in str(error.value)
 
 
 def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
