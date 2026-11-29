@@ -44,8 +44,11 @@ CHARACTER_FACES = {"faces": [{"id": "finn", "face": "young-man-finn", "left": 14
 def _render(spec: dict,
             format_name: str,
             faces: bool = False,
-            extra: dict | None = None) -> tuple[dict, Path]:
-    """Render `spec` in a format and give me the layout report and the scene's folder."""
+            extra: dict | None = None,
+            with_video: bool = False) -> tuple[dict, Path]:
+    """Render `spec` in a format and give me the layout report and the scene's folder. Without `with_video` it makes the
+    report and the keyframes only, the same report about five times sooner: a case that encoded every frame it never
+    read made this file take most of an hour."""
 
     animation_count = len(spec["animations"])
     animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number} for number in range(1, animation_count + 1)]
@@ -56,6 +59,7 @@ def _render(spec: dict,
     timeline["videoSeed"] = "test-video"
     if faces:
         timeline["characterFaces"] = CHARACTER_FACES
+    timeline["layoutOnly"] = not with_video
     timeline.update(extra or {})
     work_dir = Path(tempfile.mkdtemp())
     (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
@@ -759,7 +763,7 @@ def _find_laser_dots(data: dict,
     (x, y) of the middle of its bright red, how many bright red pixels the first frame holds, and the layout report."""
     import subprocess
     from PIL import Image
-    layout, work_dir = _render(_build_spec(data, events), "tall")
+    layout, work_dir = _render(_build_spec(data, events), "tall", with_video=True)
     frame_pattern = str(work_dir / "laser-%02d.png")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(LASER_SAMPLES_FROM_S), "-t", str(LASER_SAMPLES_SECONDS),
                     "-i", str(work_dir / "video.mp4"), "-vf", f"fps={LASER_SAMPLES_PER_SECOND}", frame_pattern], check=True)
@@ -1075,6 +1079,41 @@ def test_solved_lines_on_a_wide_board_stand_in_a_column_with_their_equals_signs_
                       f"{boxes[f'cell:{columns[1][0]}'][1]} against {boxes[f'cell:{columns[0][0]}'][1]}")
 
 
+def test_the_arrow_to_the_next_column_of_solved_lines_crosses_no_line_defect():
+    # Seven solved lines went into three columns of 3, 3 and 1. The arrow from the first column's last line to the
+    # next column's first line climbed straight back across the column and struck "2x = 11 - 3" through, and the last
+    # line stood alone at mid height. The lines are now shared 3, 2, 2, every column starts at the top, and the arrow
+    # to the next column runs up the gap between the columns.
+    from PIL import Image
+
+    lines = ["2x + 3 = 11", "2x = 11 - 3", "2x = 8", "x = \\frac{8}{2}", "x = 4", "x = 4", "4 = 4"]
+    names = [f"e{number}" for number in range(1, len(lines) + 1)]
+    data = {"underline": "yellow", "title_written": True, "clean_board": True,
+            "cells": [{"id": name, "math": math, "stage": 1} for name, math in zip(names, lines)],
+            "arrows": [{"from": upper, "to": lower, "colour": "blue"} for upper, lower in zip(names, names[1:])],
+            "sentences": [{"id": "check", "text": "Check: 2 times 4, plus 3, is 11", "underline": "pink"}]}
+    events = [{"animation": 1, "action": "write", "targets": names},
+              {"animation": 2, "action": "arrow", "targets": [f"{upper}->{lower}" for upper, lower in zip(names, names[1:])]}]
+    layout, work_dir = _render(_build_spec(data, events), "wide")
+    boxes = _owner_boxes(layout["penStrokes"])
+    lefts = [boxes[f"cell:{name}"][0] for name in names]
+    columns: list[list[str]] = []
+    for name, left in zip(names, lefts):                                           # a line right of the last one starts a column
+        if columns and left <= boxes[f"cell:{columns[-1][-1]}"][2]:
+            columns[-1].append(name)
+        else:
+            columns.append([name])
+    harness.check("the seven lines are shared 3, 2, 2 between three columns", [len(column) for column in columns] == [3, 2, 2], str(columns))
+    tops = [boxes[f"cell:{column[0]}"][1] for column in columns]
+    harness.check("every column starts at the top", max(tops) - min(tops) <= 120, str(tops))
+    last = Image.open(sorted((work_dir / "keyframes").glob("*.png"))[-1]).convert("RGB")
+    for name in names:
+        box = [int(value) for value in boxes[f"cell:{name}"]]
+        crop = last.crop((box[0] + 4, box[1] + 4, box[2] - 4, box[3] - 4))
+        blue = sum(1 for red, green, blue in crop.getdata() if blue - red > 35)      # the arrows' chalk; the lines are white
+        harness.check(f"no arrow runs through {name}", blue <= 15, f"{blue} blue pixels inside {box}")
+
+
 def test_a_points_name_stands_clear_of_the_right_angle_square_at_its_corner():
     # The name of a point stood up and right of it, which is where the small square of a right angle at that corner is
     # drawn: "A" at [0, 0] of a triangle was written on the square. The name now stands in the free stretch outside
@@ -1326,6 +1365,24 @@ def test_only_what_the_events_name_is_written_and_the_rest_is_on_the_board_silen
                   all(stroke["length"] > 0 and stroke["kind"] in ("word", "line") for stroke in full), str(full[:2]))
 
 
+def test_a_layout_only_render_writes_the_same_report_and_keyframes_without_a_video():
+    """Defect: every case of this file encoded a whole video it never read, 25 to 55 s a render, and the file took most
+    of an hour. Fix: a `layoutOnly` timeline seeks only the frames the crossing check samples and makes no video; its
+    report and keyframes must be the ones the full render makes, or the layout tests would check another scene."""
+
+    example = CONTRACT["example"]
+    spec = _build_spec(example["data"], example["events"])
+    full_layout, full_dir = _render(spec, "tall", with_video=True)
+    quick_layout, quick_dir = _render(spec, "tall")
+    harness.check("the layout-only render makes no video", not (quick_dir / "video.mp4").exists())
+    harness.check("the full render still makes its video", (full_dir / "video.mp4").is_file())
+    harness.check("both renders write the same layout report", quick_layout == full_layout,
+                  f"{len(json.dumps(quick_layout))} vs {len(json.dumps(full_layout))} characters")
+    keyframes = [[frame.read_bytes() for frame in sorted((folder / "keyframes").glob("*.png"))] for folder in (full_dir, quick_dir)]
+    harness.check("both renders keep the same keyframes", keyframes[0] == keyframes[1] and len(keyframes[0]) > 0,
+                  f"{len(keyframes[0])} vs {len(keyframes[1])}")
+
+
 def test_the_board_is_chosen_by_the_videos_seed():
     example = CONTRACT["example"]
     spec = _build_spec(example["data"], example["events"])
@@ -1335,6 +1392,7 @@ def test_the_board_is_chosen_by_the_videos_seed():
         timeline, _ = timeline_compile_service.compile_timeline(
             VisualSpec.model_validate(spec), {"slug": "s01-chalk", "animations": animations, "duration": 6.5}, FORMATS["wide"], 30)
         timeline["videoSeed"] = seed
+        timeline["layoutOnly"] = True                          # the keyframes are enough; the video is never read
         work_dir = Path(tempfile.mkdtemp())
         (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
         scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)

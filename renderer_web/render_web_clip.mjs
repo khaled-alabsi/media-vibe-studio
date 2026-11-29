@@ -149,12 +149,15 @@ async function main() {
   }
   // 3. Seek to every frame, screenshot it and pipe it into FFmpeg. Every CROSSING_STEP frames, note each moving
   //    object that covers a text, once per object and text, at the first moment it does.
+  //    A timeline with `layoutOnly` (the layout tests, which read the report and the keyframes) makes no video and
+  //    seeks only the frames the crossing check samples: the same report, about five times sooner.
+  const isLayoutOnly = timeline.layoutOnly === true;
   const frameCount = Math.round(timeline.duration * timeline.fps);
-  const {encoder, finished} = startEncoder(path.join(outputDir, "video.mp4"), timeline.fps);
+  const {encoder, finished} = isLayoutOnly ? {} : startEncoder(path.join(outputDir, "video.mp4"), timeline.fps);
   const crossingList = [];
   const seenCrossings = new Map();
   const lastSeenFrame = new Map();              // each crossing pair -> the frame of the last sample that saw it
-  for (let frameIndex = 0; frameIndex < frameCount; frameIndex += 1) {
+  for (let frameIndex = 0; frameIndex < frameCount; frameIndex += isLayoutOnly ? CROSSING_STEP : 1) {
     const time = frameIndex / timeline.fps;
     await page.evaluate((seekTime) => window.D2V.seek(seekTime), time);
     if (frameIndex % CROSSING_STEP === 0) {
@@ -178,13 +181,18 @@ async function main() {
         seen.until = Number(time.toFixed(2));
       }
     }
+    if (isLayoutOnly) {
+      continue;
+    }
     // JPEG at a quality the H.264 encode after it cannot tell apart: a PNG of a full-frame photo took about 0.4 s a
     // frame, so a 24 s scene on a photo ran past the 300 s render limit
     const frameBytes = await page.screenshot({type: "jpeg", quality: FRAME_JPEG_QUALITY});
     await writeFrame(encoder, frameBytes);
   }
-  encoder.stdin.end();
-  await finished;
+  if (!isLayoutOnly) {
+    encoder.stdin.end();
+    await finished;
+  }
   await writeFile(path.join(outputDir, "layout-report.json"),
                   JSON.stringify({snapshots: snapshotList, eventSnapshots: eventSnapshotList, crossings: crossingList,
                                   // each pen stroke written live, for the sound laid under the scene (chalkboard)

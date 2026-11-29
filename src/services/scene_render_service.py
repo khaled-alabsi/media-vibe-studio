@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -70,7 +71,10 @@ def render_scene(timeline_path: Path,
         return {"ok": False, "exitCode": None, "seconds": 0.0, "error": str(missing)}
     output = f"{completed.stdout}\n{completed.stderr}"
     (scene_dir / RENDER_LOG_FILE).write_text(output, encoding="utf-8")
-    is_made = completed.returncode == 0 and (scene_dir / "video.mp4").is_file()
+    # a layout-only timeline (the layout tests) is made when its report is written: it makes no video
+    is_layout_only = json.loads(timeline_path.read_text(encoding="utf-8")).get("layoutOnly") is True
+    made_file = scene_dir / ("layout-report.json" if is_layout_only else "video.mp4")
+    is_made = completed.returncode == 0 and made_file.is_file()
     error = "" if is_made else _trim_error(output) or f"the renderer exited {completed.returncode} and printed nothing"
 
     return {"ok": is_made, "exitCode": completed.returncode, "seconds": round(time.monotonic() - started, 1),
