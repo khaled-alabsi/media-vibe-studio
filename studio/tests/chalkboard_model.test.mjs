@@ -361,19 +361,54 @@ test("the row under the board offers each kind until the board is full, and an a
   assert.equal(arrow.isBlocked, true);
   assert.equal(arrow.hint, "An arrow joins two things on the board: add a second one first.");
   assert.equal(choiceList.filter((choice) => choice.isBlocked).length, 1, "only the arrow waits for a second thing");
-  const full = {cells: Array.from({length: LIMITS.cellCount}, (_, index) => ({id: `w${index}`, text: "w"})),
-                sentences: Array.from({length: LIMITS.sentenceCount}, (_, index) => ({id: `s${index}`, text: "s"}))};
-  assert.deepEqual(board.listBoardAddChoices(full, LIMITS).map((choice) => choice.key), ["arrow"], "a full board offers only what still fits");
 });
 
-test("the first part added makes two parts, since a board with one part has none", () => {
-  assert.deepEqual(board.addPart([]), ["part", "part2"]);
-  assert.deepEqual(board.addPart(["part", "part2"]), ["part", "part2", "part3"]);
+test("a full board keeps every add button, the full kinds blocked with why, so the row under the board keeps its size defect", () => {
+  // Defect: once the board held its most words, the Word, Formula and diagram buttons vanished, the row got shorter and the board jumped.
+  // Fix: a kind the board is full of stays in the row, blocked, and its hint says how many the board holds.
+  const full = {cells: Array.from({length: LIMITS.cellCount}, (_, index) => ({id: `w${index}`, text: "w"})),
+                sentences: Array.from({length: LIMITS.sentenceCount}, (_, index) => ({id: `s${index}`, text: "s"}))};
+  const choiceList = board.listBoardAddChoices(full, LIMITS);
+  assert.deepEqual(choiceList.map((choice) => choice.key), board.BOARD_ADD_LIST.map((choice) => choice.key), "every button stays");
+  assert.deepEqual(choiceList.filter((choice) => choice.isBlocked).map((choice) => choice.key), ["text", "math", "sentence", "chart", "plot"]);
+  assert.equal(choiceList[0].hint, `The board holds ${LIMITS.cellCount} words, formulas and diagrams: remove one first.`);
+  assert.equal(choiceList.find((choice) => choice.key === "arrow").isBlocked, false, "the arrow still fits");
+});
+
+test("the first part added makes two parts, named by their place on the board defect", () => {
+  // Defect: new parts were named "part" and "part2", words of the code the person then read in every menu.
+  // Fix: they are "Part 1", "Part 2", and a name already taken is skipped.
+  assert.deepEqual(board.addPart([]), ["Part 1", "Part 2"]);
+  assert.deepEqual(board.addPart(["Part 1", "Part 2"]), ["Part 1", "Part 2", "Part 3"]);
+  assert.deepEqual(board.addPart(["rules", "Part 3"]), ["rules", "Part 3", "Part 4"]);
+});
+
+test("a thing added on a board whose animation has no action yet is written by that animation defect", () => {
+  // Defect: after "Remove the example" the animations named nothing, so a word added under the board was never drawn and
+  // the board kept showing the old example.
+  // Fix: the first animation with no action gets a "write" of the new thing; an animation that has one is left alone.
+  const animationList = [{words: "a", events: [{action: "write", targets: ["x"]}]}, {words: "b", events: []}, {words: "c"}];
+  const written = board.writeAddedThing(animationList, {kind: "cell", id: "word"});
+  assert.deepEqual(written[1].events, [{action: "write", targets: ["word"]}]);
+  assert.equal(written[0], animationList[0], "an animation with an action is left as it was");
+  assert.equal(written[2], animationList[2], "only the first empty animation writes it");
+  assert.equal(board.writeAddedThing(animationList, {kind: "arrow", id: "a->b"}), animationList, "an arrow is drawn by an arrow action, not a write");
+  const busy = [{words: "a", events: [{action: "write", targets: ["x"]}]}];
+  assert.equal(board.writeAddedThing(busy, {kind: "sentence", id: "s"}), busy);
+});
+
+test("a picked word steps one order earlier or later on the board, kept from 1 to 4", () => {
+  const cellList = [{id: "a", text: "a", stage: 1}, {id: "b", text: "b"}, {id: "c", text: "c", stage: 4}];
+  assert.equal(board.shiftCellOrder(cellList, "a", 1)[0].stage, 2);
+  assert.equal(board.shiftCellOrder(cellList, "a", -1)[0].stage, 1, "order 1 is the first");
+  assert.equal(board.shiftCellOrder(cellList, "b", 1)[1].stage, 2, "a word with no order stands in order 1");
+  assert.equal(board.shiftCellOrder(cellList, "c", 1)[2].stage, board.MAX_STAGE, "the last order is the contract's highest");
+  assert.equal(board.shiftCellOrder(cellList, "a", 1)[1], cellList[1], "the other words are left as they were");
 });
 
 test("an arrow's ends and an action's chips are named by what the thing shows, never only by its id", () => {
   const data = {cells: [{id: "word", text: "Haus"}, {id: "M", math: "\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}"}, {id: "chart", chart: {kind: "bar_chart"}}],
-                sentences: [{id: "sum", text: "ich + du = wir"}], arrows: [{from: "word", to: "M"}], parts: ["part", "part2"]};
+                sentences: [{id: "sum", text: "ich + du = wir"}], arrows: [{from: "word", to: "M"}], parts: ["Part 1", "Part 2"]};
   const ends = board.listArrowEndChoices(data);
   assert.deepEqual(ends.thingList[0], {value: "word", label: "Word: Haus"});
   assert.equal(ends.thingList[2].label, "Ready-made diagram");
@@ -383,7 +418,7 @@ test("an arrow's ends and an action's chips are named by what the thing shows, n
   assert.equal(choiceById.get("word").title, "word");
   assert.equal(choiceById.get("sum").label, "Sentence: ich + du = wir");
   assert.equal(choiceById.get("word->M").label.startsWith("Arrow: Haus to"), true);
-  assert.equal(choiceById.get("part2").label, "Part: part2");
+  assert.equal(choiceById.get("Part 2").label, "Part: Part 2");
 });
 
 test("the words of a picked word, formula or sentence can be written from under the board, and a diagram's cannot", () => {

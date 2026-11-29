@@ -273,7 +273,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
                                                     mark: "green", mark_word: "lernen", part: "plural"});
 
         // 9. moving, copying and removing a cell, then renaming one: its arrows and the actions that name it follow
-        await press("Move word 2 up").click();
+        await press("Move word 2 earlier in the list").click();
         await press("Copy word 1").click();
         await press("Remove word 2").click();
         saved = waitForSave(page, (changed) => changed.data.cells.some((cell) => cell.id === "we"));

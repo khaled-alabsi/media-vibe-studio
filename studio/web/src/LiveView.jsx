@@ -13,7 +13,8 @@ import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, listPiecesOfItem} from "./chalkboard_model.js";
-import {addMove, isMovableKind, limitShift, readItemMove, sayPickedLine, stepMove} from "./board_move.js";
+import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
+        stepPlace} from "./board_move.js";
 import {PickBox} from "./PickBox.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -21,7 +22,8 @@ import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 const AVATAR_SHARE = {small: 0.22, large: 0.5};   // the avatar's width as a share of the frame's shorter side
 const AVATAR_MARGIN_SHARE = 0.03;                  // its distance from the frame's edge, as a share of the same side
 const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
-const PAGE_READY_LIMIT_MS = 10000;                 // a template page that has not defined D2V by then is broken
+const SNAP_REACH_PX = 8;                            // a dragged thing snaps to an edge this many screen pixels away or nearer
+const PAGE_READY_LIMIT_MS = 10000;                // a template page that has not defined D2V by then is broken
 const PAGE_READY_STEP_MS = 50;                     // how often the page is asked whether D2V is there yet
 const STAGE_PAD_PX = 14;                           // the stage's space round the picture
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
@@ -91,7 +93,7 @@ function PlayTime({timeline, sceneIndex}) {
 export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
-                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem, onOpenPicked, isPhone,
+                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
                           boardAdd, pickedText}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
@@ -318,6 +320,13 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     const point = readFramePoint(event);
     const isPiecePage = pageDocument.querySelector("[data-piece]") !== null;
+    // the thing just added goes where the first tap on an empty spot of the board lands
+    const isOnPicked = pickBox && point.left >= pickBox.left && point.left <= pickBox.left + pickBox.width
+      && point.top >= pickBox.top && point.top <= pickBox.top + pickBox.height;
+    if (isPlacing && isPiecePage && !isOnPicked && !findPieceAt(pageDocument, point.left, point.top, scale)) {
+      onPlacePicked(placeOf({left: point.left, top: point.top, width: 0, height: 0}, 0, 0, frameWidth, frameHeight));
+      return;
+    }
     onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage);
   };
 
@@ -326,6 +335,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // pieces measure nothing while the view is hidden behind another tab). Escape clears the pick.
   const [pickBox, setPickBox] = useState(null);
   const pickedElementsRef = useRef([]);         // the page's pieces of the picked thing, shifted while it is dragged
+  const otherBoxesRef = useRef([]);             // the boxes of the page's other pieces, in frame pixels
+  const mainBoxRef = useRef(null);              // the box of the picked thing's own word or formula, in frame pixels
+  const [snapGuideList, setSnapGuideList] = useState([]);
   const pickKey = picked ? picked.key : "";
   const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex);
   useEffect(() => {
@@ -339,6 +351,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const view = pageDocument.defaultView;
     const elementList = ownList.map((piece) => pageDocument.querySelector(`[data-piece="${CSS.escape(piece)}"]`));
     pickedElementsRef.current = elementList;
+    // the word, formula, diagram or sentence itself, without its frame or meaning: its middle is the place a drop writes
+    const mainElement = pageDocument.querySelector(`[data-piece="${CSS.escape(`${picked.kind}:${picked.id}`)}"]`);
+    const mainRect = mainElement ? mainElement.getBoundingClientRect() : null;
+    mainBoxRef.current = mainRect && (mainRect.width > 0 || mainRect.height > 0)
+      ? {left: mainRect.left, top: mainRect.top, width: mainRect.width, height: mainRect.height} : null;
+    // the other things' boxes, which a drag snaps to
+    otherBoxesRef.current = [...pageDocument.querySelectorAll("[data-piece]")].filter((element) => !elementList.includes(element))
+      .map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0 && box.height > 0)
+      .map((box) => ({left: box.left, top: box.top, width: box.width, height: box.height}));
     const isDrawnNow = (element) => view.getComputedStyle(element).visibility !== "hidden"
       && [...element.querySelectorAll("path")].some((path) => Number(view.getComputedStyle(path).opacity) > 0);
     const drawnList = elementList.filter(isDrawnNow);
@@ -379,18 +400,40 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
 
   // 6d. The picked word, formula, diagram or sentence dragged by its box: the page's pieces of it follow the pointer, and
   // the drop writes how far it moved; an arrow key steps it. A drag stops at the board's edge, so nothing is dropped out of sight.
-  const keepOnBoard = (dx, dy) => (pickBox ? limitShift(pickBox, dx, dy, frameWidth, frameHeight) : [dx, dy]);
+  // A drag snaps to the other things' edges and middles and to the board's middle, within SNAP_REACH_PX screen pixels, and a
+  // guide line shows where it snapped.
+  const keepOnBoard = (dx, dy) => {
+    if (!pickBox) {
+      return [dx, dy];
+    }
+    const snapped = snapShift(pickBox, dx, dy, otherBoxesRef.current, frameWidth, frameHeight, SNAP_REACH_PX / scale);
+    const kept = limitShift(pickBox, snapped.dx, snapped.dy, frameWidth, frameHeight);
+    setSnapGuideList(kept[0] === snapped.dx && kept[1] === snapped.dy ? snapped.guideList : []);
+    return kept;
+  };
   const shiftPicked = (dx, dy) => {
     for (const element of pickedElementsRef.current) {
       element.style.translate = dx === 0 && dy === 0 ? "" : `${dx}px ${dy}px`;
     }
+    if (dx === 0 && dy === 0) {
+      setSnapGuideList([]);
+    }
   };
-  const dropPicked = (dx, dy) => onMovePicked(addMove(readItemMove(scene.data, picked), dx, dy, frameWidth, frameHeight));
-  const pickedMove = picked && isMovableKind(picked.kind) ? readItemMove(scene.data, picked) : undefined;
+  const dropPicked = (dx, dy) => {
+    setSnapGuideList([]);
+    const oldAt = readItemPlace(scene.data, picked);
+    onPlacePicked(oldAt ? shiftPlace(oldAt, dx, dy, frameWidth, frameHeight) : placeOf(mainBoxRef.current || pickBox, dx, dy, frameWidth, frameHeight));
+  };
+  const isPickedMoved = Boolean(picked && isMovableKind(picked.kind)
+    && (readItemMove(scene.data, picked) || readItemPlace(scene.data, picked)));
   const stepPicked = (key, isLarge) => {
-    const move = stepMove(readItemMove(scene.data, picked), key, isLarge);
-    if (move !== null) {
-      onMovePicked(move);
+    const oldAt = readItemPlace(scene.data, picked);
+    const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key];
+    const size = isLarge ? MOVE_LARGE_STEP : MOVE_STEP;
+    const at = oldAt && step ? shiftPlace(oldAt, step[0] * size * frameWidth, step[1] * size * frameHeight, frameWidth, frameHeight)
+      : pickBox ? stepPlace(mainBoxRef.current || pickBox, key, isLarge, frameWidth, frameHeight) : null;
+    if (at !== null) {
+      onPlacePicked(at);
     }
   };
   useEffect(() => {
@@ -468,6 +511,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
                      keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick} />
           )}
+          {snapGuideList.map((guide) => (
+            <span key={`${guide.axis}${guide.at}`} className={`snap-guide snap-guide-${guide.axis}`} data-testid="snap-guide" aria-hidden="true"
+                  style={guide.axis === "x" ? {left: guide.at, width: 1 / scale} : {top: guide.at, height: 1 / scale}} />
+          ))}
           {isDragging && AVATAR_CORNERS.map((corner) => {
             const spot = placeAvatar({...scene.avatar, corner, size: "small"}, project.resolution);
             return <span key={corner} className={corner === dragPoint.corner ? "corner-target near" : "corner-target"} data-corner={corner}
@@ -503,7 +550,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       </div>
       <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
         {picked
-          ? sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn})
+          ? (isPlacing ? `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`
+                       : sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn}))
           : (scene.template === "chalkboard" ? "Tap a word, formula, arrow or sentence on the board to change it." : "Tap the drawing to change it.")}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
@@ -511,7 +559,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       {isPhone && (
         <div className="stage-pick-buttons">
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
-          {pickedMove && <Button size="compact-md" variant="default" onClick={() => onMovePicked(undefined)}>Put it back</Button>}
+          {isPickedMoved && <Button size="compact-md" variant="default" onClick={() => onPlacePicked(undefined)}>Put it back</Button>}
         </div>
       )}
       {/* on a phone the picked word, formula or sentence is written here, so the board stays in sight while the person types */}
@@ -528,9 +576,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                     aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint}
                     onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
           ))}
-          {boardAdd.choiceList.some((choice) => choice.isBlocked) && (
-            <Text size="xs" c="dimmed" className="board-add-hint">{boardAdd.choiceList.find((choice) => choice.isBlocked).hint}</Text>
-          )}
+          {[...new Set(boardAdd.choiceList.filter((choice) => choice.isBlocked).map((choice) => choice.hint))].map((hint) => (
+            <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>
+          ))}
         </div>
       )}
       <div className="scene-nav" role="group" aria-label="Scenes">

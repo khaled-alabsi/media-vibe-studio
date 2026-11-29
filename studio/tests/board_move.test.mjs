@@ -2,7 +2,45 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, isMovableKind, limitShift, readItemMove, sayMove, sayPickedLine, setItemMove, stepMove} from "../web/src/board_move.js";
+import {addMove, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine, setItemMove, setItemPlace, shiftPlace,
+        snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
+
+test("a dragged box near another thing's edge or the board's middle snaps onto it, and shows a guide there", () => {
+  const box = {left: 100, top: 100, width: 50, height: 20};
+  const other = {left: 300, top: 400, width: 80, height: 40};
+  // the box's left edge would land at 296, 4 px from the other's left edge at 300
+  assert.deepEqual(snapShift(box, 196, 0, [other], 1920, 1080, 8), {dx: 200, dy: 0, guideList: [{axis: "x", at: 300}]});
+  // its middle would land at 935 + 25 = 960 - 2, by the board's middle
+  const centred = snapShift(box, 833, 0, [], 1920, 1080, 8);
+  assert.equal(centred.dx, 835);
+  assert.deepEqual(centred.guideList, [{axis: "x", at: 960}]);
+  // down the frame: its bottom (120 + dy) lands on the other's top at 400
+  assert.deepEqual(snapShift(box, 0, 283, [other], 1920, 1080, 8).guideList, [{axis: "y", at: 400}]);
+});
+
+test("a dropped thing keeps the place it was put in, which no other thing can push defect", () => {
+  // Defect: a drag was kept as a distance from the place the board gives, and that place moved with every add, remove or
+  // order change, so a word put beside a formula slid away when another word was added.
+  // Fix: a drop writes where the thing's middle stands (`at`, fractions of the frame), and the board leaves it out of its rows.
+  const box = {left: 100, top: 200, width: 200, height: 100};
+  assert.deepEqual(placeOf(box, 280, -50, 1920, 1080), [0.25, 0.185]);     // its middle (200, 250) lands at (480, 200)
+  assert.deepEqual(placeOf(box, -900, 2000, 1920, 1080), [0, 1], "a place stays on the frame");
+  const data = {cells: [{id: "a", text: "a", move: [0.1, 0]}, {id: "b", text: "b"}]};
+  const placed = setItemPlace(data, {kind: "cell", id: "a"}, [0.3, 0.2]);
+  assert.deepEqual(placed.cells[0], {id: "a", text: "a", at: [0.3, 0.2]}, "the place replaces the old move");
+  assert.deepEqual(readItemPlace(placed, {kind: "cell", id: "a"}), [0.3, 0.2]);
+  assert.deepEqual(setItemPlace(placed, {kind: "cell", id: "a"}, undefined).cells[0], {id: "a", text: "a"}, "Put it back takes both away");
+  assert.equal(placed.cells[1], data.cells[1]);
+  assert.deepEqual(stepPlace(box, "ArrowRight", false, 1920, 1080), [0.114, 0.231]);   // a hundredth of the frame right of 200 / 1920
+  assert.equal(stepPlace(box, "Enter", false, 1920, 1080), null);
+  assert.deepEqual(shiftPlace([0.3, 0.2], 192, 10.8, 1920, 1080), [0.4, 0.21], "a placed thing moves from its own place");
+  assert.deepEqual(shiftPlace([0.95, 0.5], 192, 0, 1920, 1080), [1, 0.5], "and stays on the frame");
+});
+
+test("a dragged box farther than the reach from every edge is left where the pointer puts it", () => {
+  const box = {left: 100, top: 100, width: 50, height: 20};
+  assert.deepEqual(snapShift(box, 37, 13, [{left: 500, top: 500, width: 10, height: 10}], 1920, 1080, 8), {dx: 37, dy: 13, guideList: []});
+});
 
 test("a drag of 192 px right and 54 px up on a 1920 x 1080 frame is a tenth across and a twentieth up", () => {
   assert.deepEqual(addMove(undefined, 192, -54, 1920, 1080), [0.1, -0.05]);

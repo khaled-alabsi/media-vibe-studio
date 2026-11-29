@@ -1,7 +1,8 @@
 // Moving a thing on the chalkboard: a word, formula, diagram or sentence dragged on the live view, or stepped with the
-// arrow keys, is stored as its `move`, how far it stands from the place the board gives it, as fractions of the frame's
-// width and height (across, then down). Its frame, meaning, ring, lines and arrows are drawn from its place, so they go
-// with it.
+// arrow keys, is stored as its `at`, where its middle stands, as fractions of the frame's width and height (across, then
+// down); the board then leaves it out of its rows, so adding, removing or reordering other things never pushes it. Its
+// frame, meaning, ring, lines and arrows are drawn from its place, so they go with it. A `move` (how far it stood from the
+// place the board gives it) is still read from older scenes, and a new place replaces it.
 
 export const MOVE_STEP = 0.01;          // an arrow key moves the picked thing a hundredth of the frame
 export const MOVE_LARGE_STEP = 0.05;    // with Shift held, a twentieth
@@ -36,6 +37,31 @@ export function sayPickedLine(picked) {
 export function limitShift(box, dx, dy, width, height) {
   const cut = (value, start, size, whole) => Math.min(Math.max(value, -start), Math.max(-start, whole - start - size));
   return [cut(dx, box.left, box.width, width), cut(dy, box.top, box.height, height)];
+}
+
+// Give me the shift {dx, dy, guideList} after the box `box` pushed by `dx`, `dy` (frame pixels) snaps to the other things'
+// boxes (`otherBoxList`, each {left, top, width, height}) and to the middle of a `width` x `height` frame: its left edge,
+// middle or right edge lands on another's left edge, middle or right edge when it is `reach` pixels or nearer, and the same
+// down the frame. `guideList` holds a line for each snap ({axis: "x", at} is a line down the frame at x = at).
+export function snapShift(box, dx, dy, otherBoxList, width, height, reach) {
+  const snapAxis = (start, size, shift, targetList) => {
+    let best = null;
+    for (const own of [start, start + size / 2, start + size]) {
+      for (const target of targetList) {
+        const gap = target - (own + shift);
+        if (Math.abs(gap) <= reach && (best === null || Math.abs(gap) < Math.abs(best.gap))) {
+          best = {gap, at: target};
+        }
+      }
+    }
+    return best;
+  };
+  const edgesOf = (startKey, sizeKey, whole) => [whole / 2, ...otherBoxList.flatMap((other) => [other[startKey], other[startKey] + other[sizeKey] / 2,
+                                                                                                 other[startKey] + other[sizeKey]])];
+  const snapX = snapAxis(box.left, box.width, dx, edgesOf("left", "width", width));
+  const snapY = snapAxis(box.top, box.height, dy, edgesOf("top", "height", height));
+  const guideList = [...(snapX ? [{axis: "x", at: snapX.at}] : []), ...(snapY ? [{axis: "y", at: snapY.at}] : [])];
+  return {dx: dx + (snapX ? snapX.gap : 0), dy: dy + (snapY ? snapY.gap : 0), guideList};
 }
 
 function roundFraction(value) {
@@ -75,6 +101,59 @@ export function sayMove(move) {
     partList.push(`${Math.round(Math.abs(down) * 100)}% ${down > 0 ? "down" : "up"}`);
   }
   return partList.length > 0 ? `${partList.join(", ")} of the frame` : "";
+}
+
+// Give me the place [across, down] (fractions of a `width` x `height` frame, kept from 0 to 1) of the middle of the box `box`
+// ({left, top, width, height}, frame pixels) pushed by `dx` and `dy`: where a dragged thing now stands, for its `at`.
+export function placeOf(box, dx, dy, width, height) {
+  const fraction = (value) => Math.round(Math.min(1, Math.max(0, value)) * MOVE_DIGITS) / MOVE_DIGITS;
+  return [fraction((box.left + box.width / 2 + dx) / width), fraction((box.top + box.height / 2 + dy) / height)];
+}
+
+// Give me the place after an arrow key `key` on the thing whose box is `box` (a large step with Shift), or null when the key
+// is no arrow key.
+export function stepPlace(box, key, isLarge, width, height) {
+  const direction = ARROW_KEY_STEPS[key];
+  if (!direction) {
+    return null;
+  }
+  const step = isLarge ? MOVE_LARGE_STEP : MOVE_STEP;
+  return placeOf(box, direction[0] * step * width, direction[1] * step * height, width, height);
+}
+
+// Give me the place `at` pushed by `dx` and `dy` frame pixels on a `width` x `height` frame, kept from 0 to 1: a thing that
+// already has its own place moves from it, never from its chalk's box, whose middle can sit a few pixels off it.
+export function shiftPlace(at, dx, dy, width, height) {
+  const fraction = (value) => Math.round(Math.min(1, Math.max(0, value)) * MOVE_DIGITS) / MOVE_DIGITS;
+  return [fraction(at[0] + dx / width), fraction(at[1] + dy / height)];
+}
+
+// Give me the place the scene's data holds for the picked thing `item` ({kind, id}): its `at`, or undefined.
+export function readItemPlace(data, item) {
+  const list = data[LIST_OF_KIND[item.kind]] || [];
+  const found = list.find((entry) => entry.id === item.id);
+  return found ? found.at : undefined;
+}
+
+// Give me the scene's data with the picked thing `item` ({kind, id}) standing at `at`, where nothing else on the board can
+// push it; its `move` goes, since the place replaces it. `at` undefined puts it back where the board puts it (no `at`, no
+// `move`).
+export function setItemPlace(data, item, at) {
+  const key = LIST_OF_KIND[item.kind];
+  const list = (data[key] || []).map((entry) => {
+    if (entry.id !== item.id) {
+      return entry;
+    }
+    const next = {...entry};
+    delete next.move;
+    if (at === undefined) {
+      delete next.at;
+    } else {
+      next.at = at;
+    }
+    return next;
+  });
+  return {...data, [key]: list};
 }
 
 // Give me the move the scene's data holds for the picked thing `item` ({kind, id}), or undefined.

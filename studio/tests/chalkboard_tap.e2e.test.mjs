@@ -187,7 +187,8 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.getByRole("button", {name: "Add word", exact: true}).click();
         let board = (await saved).scenes[BOARD_SCENE_INDEX];
         assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 3, "the new word stands after the example's orders 1 and 2");
-        assert.match(await stageLine.innerText(), /^Word \(still empty\) picked/, "the new word is picked on the board");
+        assert.match(await stageLine.innerText(), /^Word \(still empty\) added\. Tap an empty spot of the board to put it there, or drag it\.$/,
+                     "the new word is picked on the board, and the line says a tap puts it");
         assert.match(await notice.innerText(), /^Word added\./);
         saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.text === "Haus"));
         const typingBox = page.locator("input:focus, textarea:focus");     // the word's card on a desktop, the box under the board on a phone
@@ -327,6 +328,8 @@ for (const [kindName, options] of SIZE_LIST) {
           const element = document.querySelector('iframe[title="Scene page"]:not(.loading)');
           return element && element.contentDocument.querySelector('[data-piece="cell:chart"]');
         }, null, {timeout: VIEW_READY_LIMIT_MS});
+        // the add row leaves a phone's view scrolled down to it: the board's top, where the diagram stands, comes back first
+        await page.locator(".live-view").evaluate((view) => { view.scrollTop = 0; });
         await tapAt(page, await findPiecePoint(page, "cell:chart"), isPhone);
         await page.getByTestId("stage-line").filter({hasNotText: `Word: ${word.text}`}).filter({hasText: "picked"})
           .waitFor({timeout: 10000}).catch(async () => {
@@ -368,7 +371,7 @@ for (const [kindName, options] of SIZE_LIST) {
         const scale = (await frame.boundingBox()).width / frameWidth;
         const saving = page.waitForResponse((response) => response.request().method() === "PUT"
           && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
-            .some((cell) => cell.id === word.id && cell.move));
+            .some((cell) => cell.id === word.id && cell.at));
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
         for (let step = 1; step <= 8; step += 1) {
@@ -376,7 +379,11 @@ for (const [kindName, options] of SIZE_LIST) {
         }
         await page.mouse.up();
         const moved = JSON.parse((await saving).request().postData()).scenes[BOARD_SCENE_INDEX].data.cells.find((cell) => cell.id === word.id);
-        assert.ok(Math.abs(moved.move[0] - 80 / scale / frameWidth) < 0.002 && moved.move[1] === 0, `the word moved a fraction right: ${moved.move}`);
+        // the drop writes where the box's middle stands (`at`); a snap to another thing's edge may pull it up to 8 screen pixels
+        const frameLeft = (await frame.boundingBox()).x;
+        const wantedAcross = (box.x + box.width / 2 + 80 - frameLeft) / scale / frameWidth;
+        assert.ok(Math.abs(moved.at[0] - wantedAcross) < 8 / scale / frameWidth + 0.002, `the word stands where it was dropped: ${moved.at}`);
+        assert.equal(moved.move, undefined, "the place replaces a move");
 
         // 2. the board draws it there
         await page.waitForFunction(() => {
@@ -385,12 +392,14 @@ for (const [kindName, options] of SIZE_LIST) {
         }, null, {timeout: VIEW_READY_LIMIT_MS});
         await showView(page, isPhone);
         const after = await findPiecePoint(page, `cell:${word.id}`);
-        assert.ok(Math.abs(after.x - before.x - 80) < 6 && Math.abs(after.y - before.y) < 3, "the word stands 80 px further right on the board");
+        // a drop may snap up to 8 screen pixels onto another thing's edge or middle, across or down
+        assert.ok(Math.abs(after.x - before.x - 80) < 10 && Math.abs(after.y - before.y) < 10,
+                  `the word stands about 80 px further right on the board: ${JSON.stringify(before)} then ${JSON.stringify(after)}`);
 
         // 3. an arrow key on the box steps it down a hundredth
         const stepping = page.waitForResponse((response) => response.request().method() === "PUT"
           && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
-            .some((cell) => cell.id === word.id && cell.move && cell.move[1] === 0.01));
+            .some((cell) => cell.id === word.id && cell.at && cell.at[1] > moved.at[1] + 0.005));
         await page.getByTestId("pick-box").focus();
         await page.keyboard.press("ArrowDown");
         await stepping;
@@ -402,14 +411,14 @@ for (const [kindName, options] of SIZE_LIST) {
           await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
         }
         const pickedCard = page.getByRole("region", {name: "Picked on the board", exact: true});
-        await pickedCard.getByText(/^Moved \d+% right, 1% down of the frame$/).waitFor({timeout: 10000});
+        await pickedCard.getByText(/^Stands where you put it: \d+% across, \d+% down the frame$/).waitFor({timeout: 10000});
         await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `picked-card-${kindName}.png`)});
         const puttingBack = page.waitForResponse((response) => response.request().method() === "PUT"
           && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
-            .some((cell) => cell.id === word.id && !cell.move));
+            .some((cell) => cell.id === word.id && !cell.move && !cell.at));
         await pickedCard.getByRole("button", {name: "Put it back", exact: true}).click();
         await puttingBack;
-        await pickedCard.getByText(/^Moved/).waitFor({state: "detached", timeout: 10000});
+        await pickedCard.getByText(/^Stands where you put it/).waitFor({state: "detached", timeout: 10000});
       } finally {
         await context.close();
       }
@@ -451,7 +460,7 @@ for (const [kindName, options] of SIZE_LIST) {
           element.contentDocument.querySelector(`[data-piece="${wanted}"]`).getBoundingClientRect().left, `cell:${word.id}`);
         const saving = page.waitForResponse((response) => response.request().method() === "PUT"
           && ((JSON.parse(response.request().postData() || "{}").scenes || [])[BOARD_SCENE_INDEX]?.data.cells || [])
-            .some((cell) => cell.id === word.id && cell.move));
+            .some((cell) => cell.id === word.id && cell.at));
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
         for (let step = 1; step <= 10; step += 1) {
@@ -459,7 +468,9 @@ for (const [kindName, options] of SIZE_LIST) {
         }
         await page.mouse.up();
         const moved = JSON.parse((await saving).request().postData()).scenes[BOARD_SCENE_INDEX].data.cells.find((cell) => cell.id === word.id);
-        assert.ok(moved.move[0] >= -(wordLeft / frameWidth) - 0.01, `the word stays on the board: moved ${moved.move}, it stood ${Math.round(wordLeft)} px from the left`);
+        const halfWidth = box.width / 2 / (frameBox.width / frameWidth);      // the pick box's half width, in frame pixels
+        assert.ok(moved.at[0] * frameWidth >= halfWidth - 0.02 * frameWidth,     // the pick box reaches a few pixels past the chalk
+                  `the word stays on the board: its middle stands at ${moved.at[0]} of the frame, half of it is ${Math.round(halfWidth)} px; it stood ${Math.round(wordLeft)} px from the left`);
         if (isPhone) {
           await page.getByRole("button", {name: "Put it back", exact: true}).waitFor({timeout: 10000});
           await openPickedCard(page, isPhone);

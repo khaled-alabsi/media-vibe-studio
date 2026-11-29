@@ -22,7 +22,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as chalkboard from "./chalkboard_model.js";
-import {setItemMove} from "./board_move.js";
+import {isMovableKind, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
@@ -71,6 +71,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
+  const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
   const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [animationIndex, setAnimationIndex] = useState(0);
@@ -251,6 +252,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
   };
   const editStageText = (textList, pick, isPiecePage) => {
+    setPlacingKey("");
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
     if (item) {
       setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
@@ -431,9 +433,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const addToBoard = (key) => {
     const added = chalkboard.addBoardThing(scene.data, key, picked);
     markUndo(added.undoLabel);
-    changeScene({...scene, data: added.data});
+    changeScene({...scene, data: added.data, animations: chalkboard.writeAddedThing(scene.animations || [], added.item)});
     setPickedItem({...added.item, sceneId: scene.id, isDrawn: true});
     setAddedKey(`${added.item.kind}:${added.item.id}`);
+    setPlacingKey(isMovableKind(added.item.kind) ? `${added.item.kind}:${added.item.id}` : "");   // the next tap on an empty spot puts it there
     if (!isPhoneLayout()) {
       openPickedCard(added.item, []);
     }
@@ -504,10 +507,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => setPickedItem(null)} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
+                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])}
-                    onPickItem={(item) => setPickedItem({...item, sceneId: scene.id, isDrawn: true})}
-                    onMovePicked={(move) => { markUndo("Moved on the board"); changeScene({...scene, data: setItemMove(scene.data, picked, move)}); }} />
+                    onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
+                    isPlacing={Boolean(picked) && placingKey === picked.key}
+                    onPlacePicked={(at) => {
+                      setPlacingKey("");
+                      markUndo(at ? "Moved on the board" : "Put back on the board");
+                      changeScene({...scene, data: setItemPlace(scene.data, picked, at)});
+                    }} />
         </div>
         <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}>
           <PickedItemContext.Provider value={picked ? picked.key : ""}>

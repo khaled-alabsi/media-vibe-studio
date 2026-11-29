@@ -241,11 +241,14 @@ The page's one `package.json` is the repository's root one. The sources are in `
   "Formula: x^{2} + 1 = 5", `sayCellName`), and its id ("Name the animations use for it") and its kind ("Holds") sit in
   the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
   `arrow:<from>-><to>`, `part:<name>`). A word, a formula, a sentence, a diagram or an arrow is added with the row of
-  buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` leaves out a kind the board is full
-  of, and the arrow waits for a second thing), never from the form: `addBoardThing` gives the new thing the next order on
-  the board and starts an arrow at the picked thing, App marks the add as one Undo step ("Word added"), picks the new thing,
-  and puts the cursor in its card on a desktop or in the box under the board that writes the picked thing's words on a
-  phone. "+ Part" on an empty list makes two parts. The Undo notice of a remove names what went ("Removed Word: Haus").
+  buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` keeps a kind the board is full of
+  as a blocked button with the reason under the row, and the arrow waits for a second thing), never from the form:
+  `addBoardThing` gives the new thing the next order on the board and starts an arrow at the picked thing, the first
+  animation with no action yet writes it (`writeAddedThing`, so a board emptied of its example still draws what is added),
+  App marks the add as one Undo step ("Word added"), picks the new thing, and puts the cursor in its card on a desktop or
+  in the box under the board that writes the picked thing's words on a phone. On a board of more than 3 words, formulas
+  and diagrams, each card folds its "Look and place on the board" settings except the picked thing's. "+ Part" on an
+  empty list makes two parts, named "Part 1" and "Part 2". The Undo notice of a remove names what went ("Removed Word: Haus").
   While things of the tool's example are left on the board the page counts the scene as the example, and "Remove the
   example" takes them off (`listExampleThingsLeft`, `removeExampleThings`). An arrow's ends and an action's buttons are
   named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id.
@@ -422,11 +425,17 @@ words under the point are matched against the form's boxes (`listTextsAt`).
 
 A picked word, formula, diagram or sentence moves: its box (`PickBox.jsx`) is dragged with a mouse or a finger, or
 stepped with the arrow keys while the box has the keyboard (a hundredth of the frame, a twentieth with Shift). While it
-is dragged, the page's pieces of it are shifted under the pointer; the drop writes the thing's `move`, how far it stands
-from the place the board gives it as fractions of the frame's width and height (`board_move.js`; a drag stops where the
-thing's box meets the frame's edge, `limitShift`), and the board is drawn
-again with its frame, ring, lines and arrows following it. The "Picked on the board" card says how far it was moved and puts it back; on a phone "Put it back" stands under the board too.
-Arrows, a part's heading and the title do not move: their places follow from other things.
+is dragged, the page's pieces of it are shifted under the pointer, and the box snaps to the other things' edges and middles
+and to the board's middle within 8 screen pixels, with a guide line where it snapped (`snapShift`). The drop writes the
+thing's `at`, where the middle of its word, formula or sentence stands, as fractions of the frame's width and height
+(`placeOf`, `board_move.js`; a drag stops where the thing's box meets the frame's edge, `limitShift`); the board then
+leaves it out of its rows, so adding, removing or reordering other things never pushes it, and draws it there with its
+frame, meaning, ring, lines and arrows. A scene saved before `at` existed may hold a `move` (a distance from the place the
+board gives), which the board still draws and a new drop replaces. A thing just added under the board is placed by the
+first tap on an empty spot of the board, and the line under the stage says so. The "Picked on the board" card says where
+it stands and puts it back (no `at`, no `move`); on a phone "Put it back" stands under the board too. For a word, formula
+or diagram that stands in the rows, the card shows its order and moves it to an earlier or a later row
+(`shiftCellOrder`). Arrows, a part's heading and the title do not move: their places follow from other things.
 
 ## Animation timing
 

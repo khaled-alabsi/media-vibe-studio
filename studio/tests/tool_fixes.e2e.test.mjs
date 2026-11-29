@@ -264,7 +264,7 @@ describe("the tool fixes", () => {
         }
         await saved;
         for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
-          assert.equal(await page.getByRole("button", {name: button, exact: true}).count(), 0, `${button} is gone at the limit`);
+          assert.equal(await page.getByRole("button", {name: button, exact: true}).isDisabled(), true, `${button} stays at the limit, blocked`);
         }
         await showPart("Tool");
         const text = await details.innerText();

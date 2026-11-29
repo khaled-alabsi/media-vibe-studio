@@ -68,7 +68,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .preview-video { display: block; width: 100%; max-height: 45vh; background: var(--mvs-frame-bg); }
 .panels { --scenes-w: 250px; --details-w: 380px; position: relative; display: grid;
           grid-template-columns: var(--scenes-w) minmax(0, 1fr) var(--details-w); min-height: 0; min-width: 0; }
-.panel { min-height: 0; min-width: 0; overflow: auto; }
+.panel { min-height: 0; min-width: 0; overflow: auto; scroll-padding-top: 140px; }   /* a card scrolled into view stays below the sticky "Picked" card */
 .panel-scenes { border-right: 1px solid var(--mantine-color-default-border);
                 background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8)); }
 .panel-details { border-left: 1px solid var(--mantine-color-default-border); }
@@ -173,8 +173,11 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-video { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--mvs-stage-bg); }
 .stage-video video { max-width: 100%; max-height: 100%; background: var(--mvs-frame-bg); }
 .stage-video-close { position: absolute; top: 8px; right: 8px; }
-.frame-notes { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
-               gap: 4px; width: 90%; pointer-events: none; }                     /* the notes stack, one under the other, so none hides another */
+.snap-guide { position: absolute; z-index: 2; pointer-events: none; background: var(--mantine-primary-color-filled); }   /* where a dragged thing snapped */
+.snap-guide-x { top: 0; bottom: 0; }
+.snap-guide-y { left: 0; right: 0; }
+.frame-notes { position: absolute; z-index: 3; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
+               gap: 4px; width: 90%; pointer-events: none; }                     /* the notes stack, one under the other, so none hides another; they stand over the board */
 .frame-note { margin: 0; padding: 6px 12px; pointer-events: auto;
               border-radius: var(--mantine-radius-sm); background: var(--mvs-note-bg); color: var(--mvs-note-text);
               font-size: var(--mantine-font-size-sm); max-width: 100%; text-align: center; overflow-wrap: anywhere; }   /* a long class name in the page's error wraps */

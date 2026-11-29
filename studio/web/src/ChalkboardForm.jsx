@@ -10,10 +10,10 @@ import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, duplicateCell, findArrowId, findCellKind,
   listArrowEndChoices, listExampleThingsLeft, moveItem, readBoardLimits, removeArrow, removeExampleThings, removeItem, removePart,
-  renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, switchCellKind,
+  renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
 } from "./chalkboard_model.js";
 import {copyExampleData} from "./project_model.js";
-import {isMovableKind, readItemMove, sayMove, setItemMove} from "./board_move.js";
+import {isMovableKind, readItemMove, readItemPlace, sayMove, setItemPlace} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
 import {SchemaField} from "./SchemaForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -48,6 +48,8 @@ function applyPatch(record, patch) {
 const COLOUR_OPTIONS = [{value: "", label: "(white)"}, ...toOptions(CHALK_COLOUR_LIST.filter((colour) => colour !== "white"))];
 const MARK_OPTIONS = [{value: "", label: "(yellow)"}, ...toOptions(CHALK_COLOUR_LIST.filter((colour) => colour !== "yellow"))];
 const LINE_OPTIONS = [{value: "", label: "(none)"}, ...toOptions(CHALK_COLOUR_LIST)];
+
+const FOLD_AFTER_CELLS = 3;       // a board with more words, formulas and diagrams than this folds each card's settings
 
 function Group({title, count, children, isOpen = true}) {
   return (
@@ -125,8 +127,8 @@ function ItemButtons({name, shownName, index, count, onMove, onCopy, onRemove}) 
   const markUndo = useUndoMark();
   return (
     <div className="item-buttons">
-      {index > 0 && <ItemIconButton icon="up" label={`Move ${name} up`} onClick={() => onMove(-1)} />}
-      {index < count - 1 && <ItemIconButton icon="down" label={`Move ${name} down`} onClick={() => onMove(1)} />}
+      {index > 0 && <ItemIconButton icon="up" label={`Move ${name} earlier in the list`} onClick={() => onMove(-1)} />}
+      {index < count - 1 && <ItemIconButton icon="down" label={`Move ${name} later in the list`} onClick={() => onMove(1)} />}
       {onCopy && <ItemIconButton icon="copy" label={`Copy ${name}`} onClick={onCopy} />}
       <RemoveButton label={`Remove ${name}`} onClick={() => { markUndo(`Removed ${shownName}`); onRemove(); }} />
     </div>
@@ -208,7 +210,7 @@ function PartsGroup({scene, onScene, limits}) {
       )}
       {partList.length > 1 && (
         <NativeSelect label="The camera starts on" aria-label="The camera starts on" name="camera-starts-on" value={data.starts_on || ""}
-                      data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
+                      data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
                       onChange={(event) => setData({starts_on: event.currentTarget.value || undefined})} />
       )}
     </Group>
@@ -235,6 +237,9 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
     onScene({...scene, data: {...data, cells: cellList.map((old, place) => (place === index ? next : old))}});
   };
   const isWritten = kind === "text" || kind === "math";
+  // on a full board the cards' settings fold, so the list stays short; the picked thing's card opens
+  const isPicked = pickedKey === `cell:${cell.id}`;
+  const isSettingsOpen = isPicked || cellList.length <= FOLD_AFTER_CELLS;
   return (
     <div className="cell-card" {...markCard(pickedKey, `cell:${cell.id}`)}>
       <div className="card-head">
@@ -247,6 +252,7 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
                                        onChange={(chart) => setCell({chart})} />}
       {kind === "plot" && <PlotEditor label={place} cellId={cell.id} plot={cell.plot} plotSchema={cellSchema.plot}
                                      onChange={(plot) => setCell({plot})} />}
+      <Disclosure className="cell-more" title="Look and place on the board" isOpen={isSettingsOpen}>
       {isWritten && (
         <>
           <TextBox label="Meaning, written small under it" ariaLabel={`${place} meaning`} value={cell.note} maxLength={limits.noteChars}
@@ -267,13 +273,14 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
                       onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         {partList.length > 0 && (
           <NativeSelect label="Part of the board" aria-label={`${place} part`} name={nameInput(`${place} part`)} value={cell.part || ""}
-                        data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
+                        data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
                         onChange={(event) => setCell({part: event.currentTarget.value})} />
         )}
       </div>
       <Text size="xs" c="dimmed" className="field-hint">
         Things with 1 stand first on the board (at the top of a tall board, on the left of a wide one), then 2, 3 and 4.
       </Text>
+      </Disclosure>
       <Disclosure className="cell-more" title="More" isOpen={false}>
         <div className="field-row">
           <IdBox label="Name the animations use for it" ariaLabel={`${place} name for the animations`} value={cell.id}
@@ -407,7 +414,7 @@ function SentencesGroup({scene, onScene, limits}) {
                    value={sentence.mark_word} maxLength={limits.markWordChars} onChange={(word) => setSentence(index, {mark_word: word})} />
           {partList.length > 0 && (
             <NativeSelect label="Part of the board" aria-label={`Sentence ${index + 1} part`} name={`sentence-${index + 1}-part`} value={sentence.part || ""}
-                          data={[{value: "", label: `(${partList[0]}, the first)`}, ...toOptions(partList)]}
+                          data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
                           onChange={(event) => setSentence(index, {part: event.currentTarget.value})} />
           )}
           <Disclosure className="cell-more" title="More" isOpen={false}>
@@ -438,6 +445,13 @@ function PickedCard({scene, onScene}) {
   const item = {kind: pickedKey.slice(0, split), id: pickedKey.slice(split + 1)};
   const name = sayBoardItem(scene.data, item);
   const moveWords = isMovableKind(item.kind) ? sayMove(readItemMove(scene.data, item)) : "";
+  const place = isMovableKind(item.kind) ? readItemPlace(scene.data, item) : undefined;
+  const cell = item.kind === "cell" ? (scene.data.cells || []).find((each) => each.id === item.id) : null;
+  const order = cell ? (cell.stage ?? 1) : 0;
+  const stepOrder = (step) => {
+    markUndo(step < 0 ? "Moved to an earlier row" : "Moved to a later row");
+    onScene({...scene, data: {...scene.data, cells: shiftCellOrder(scene.data.cells, item.id, step)}});
+  };
   const goToCard = () => {
     const box = findFormBox(document, {item: pickedKey});
     if (box) {
@@ -449,11 +463,19 @@ function PickedCard({scene, onScene}) {
       <Text size="xs" c="dimmed">Picked on the board</Text>
       <Text size="sm" fw={600}>{name}</Text>
       {moveWords && <Text size="xs" c="dimmed">Moved {moveWords}</Text>}
+      {place && <Text size="xs" c="dimmed">Stands where you put it: {Math.round(place[0] * 100)}% across, {Math.round(place[1] * 100)}% down the frame</Text>}
+      {cell && !place && <Text size="xs" c="dimmed">Order on the board: {order} of {MAX_STAGE}</Text>}
       <div className="picked-card-buttons">
+        {cell && !place && (
+          <>
+            <Button size="compact-sm" variant="default" disabled={order <= 1} onClick={() => stepOrder(-1)}>Earlier on the board</Button>
+            <Button size="compact-sm" variant="default" disabled={order >= MAX_STAGE} onClick={() => stepOrder(1)}>Later on the board</Button>
+          </>
+        )}
         <Button size="compact-sm" variant="default" onClick={goToCard}>Go to its card</Button>
-        {moveWords && (
+        {(moveWords || place) && (
           <Button size="compact-sm" variant="default"
-                  onClick={() => { markUndo("Put back on the board"); onScene({...scene, data: setItemMove(scene.data, item, undefined)}); }}>
+                  onClick={() => { markUndo("Put back on the board"); onScene({...scene, data: setItemPlace(scene.data, item, undefined)}); }}>
             Put it back
           </Button>
         )}

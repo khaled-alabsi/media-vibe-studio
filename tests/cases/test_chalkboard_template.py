@@ -1665,3 +1665,34 @@ def test_a_word_or_sentence_the_teacher_moved_stands_where_it_was_dragged_and_th
         shift = (after[owner][0] - before[owner][0], after[owner][1] - before[owner][1])
         harness.check(f"{owner} moved by its move, within 3 px", abs(shift[0] - dx * width) <= 3 and abs(shift[1] - dy * height) <= 3,
                       f"moved {shift}, expected {(dx * width, dy * height)}")
+
+
+def test_a_word_put_in_its_own_place_stands_there_and_another_word_added_never_pushes_it_defect():
+    # Defect: a drag was kept only as a distance from the place the board gives, so a word added to the board moved the
+    # rows and the dragged word slid away from where the person put it.
+    # Fix: a word or sentence with `at` (its middle, as fractions of the frame) stands there and takes no room in the rows.
+    width, height = FORMATS["tall"]
+    board = {"title_written": False,
+             "cells": [{"id": "w", "text": "wir", "note": "we", "frame": "box", "stage": 1, "at": [0.3, 0.25]},
+                       {"id": "du", "text": "du", "stage": 2}],
+             "sentences": [{"id": "s", "text": "ich + du = wir", "at": [0.5, 0.7]}]}
+    events = [{"animation": 1, "action": "write", "targets": ["w", "du", "s"]}]
+    harness.check("the contract takes an `at` on a word and a sentence", _check(board, events).ok, _check(board, events).render_summary())
+    outside = json.loads(json.dumps(board))
+    outside["cells"][0]["at"] = [1.2, 0.5]
+    harness.check("the contract refuses a place off the frame", not _check(outside, events).ok, "")
+    more = json.loads(json.dumps(board))
+    more["cells"].append({"id": "er", "text": "er", "stage": 1})
+    more_events = [{"animation": 1, "action": "write", "targets": ["w", "du", "er", "s"]}]
+    before = _owner_boxes(_render(_build_spec(board, events), "tall", extra={"fps": 4})[0]["penStrokes"])
+    after = _owner_boxes(_render(_build_spec(more, more_events), "tall", extra={"fps": 4})[0]["penStrokes"])
+    frame_box = before["frame:w"]
+    middle = ((frame_box[0] + frame_box[2]) / 2, (frame_box[1] + frame_box[3]) / 2)
+    harness.check("the placed word's frame stands across at its place, within 3 px", abs(middle[0] - 0.3 * width) <= 3, f"{middle}")
+    sentence = before["sentence:s"]
+    harness.check("the placed sentence stands at its place, within a line's height",
+                  abs((sentence[0] + sentence[2]) / 2 - 0.5 * width) <= 3 and abs((sentence[1] + sentence[3]) / 2 - 0.7 * height) <= 0.05 * height,
+                  f"{sentence}")
+    for owner in ["cell:w", "frame:w", "note:w", "sentence:s"]:
+        shift = max(abs(a - b) for a, b in zip(before[owner], after[owner]))
+        harness.check(f"{owner} stays put when a word is added, within 1 px", shift <= 1, f"{before[owner]} then {after[owner]}")

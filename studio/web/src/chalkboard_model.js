@@ -465,16 +465,39 @@ export const BOARD_ADD_LIST = [
 ];
 const ARROW_WAITS_HINT = "An arrow joins two things on the board: add a second one first.";
 
-// Give me the adds the row under the board offers for `data`: each {key, label, isBlocked, hint}, without a kind the board
-// already holds as many of as it may (`limits` from readBoardLimits). An arrow is blocked until two things stand on the board.
+// Give me the adds the row under the board offers for `data`: each {key, label, isBlocked, hint}. A kind the board already
+// holds as many of as it may (`limits` from readBoardLimits) stays in the row, blocked, so the row keeps its size; an arrow is
+// also blocked until two things stand on the board.
 export function listBoardAddChoices(data, limits) {
   const countOf = {cell: (data.cells || []).length, sentence: (data.sentences || []).length, arrow: (data.arrows || []).length};
   const roomOf = {cell: limits.cellCount, sentence: limits.sentenceCount, arrow: limits.arrowCount};
+  const fullHintOf = {cell: `The board holds ${limits.cellCount} words, formulas and diagrams: remove one first.`,
+                      sentence: `The board holds ${limits.sentenceCount} sentences: remove one first.`,
+                      arrow: `The board holds ${limits.arrowCount} arrows: remove one first.`};
   const listOf = (key) => (key === "sentence" || key === "arrow" ? key : "cell");
-  return BOARD_ADD_LIST.filter((choice) => countOf[listOf(choice.key)] < roomOf[listOf(choice.key)]).map((choice) => {
+  return BOARD_ADD_LIST.map((choice) => {
+    const list = listOf(choice.key);
+    if (countOf[list] >= roomOf[list]) {
+      return {...choice, isBlocked: true, hint: fullHintOf[list]};
+    }
     const isBlocked = choice.key === "arrow" && countOf.cell < 2;
     return {...choice, isBlocked, hint: isBlocked ? ARROW_WAITS_HINT : undefined};
   });
+}
+
+// Give me the animations with the thing just added (`item`, {kind, id}) written by the first animation that has no action
+// yet, so the board shows it at once; with no such animation, or for an arrow (which an "arrow" action draws), unchanged.
+export function writeAddedThing(animationList, item) {
+  const emptyIndex = item.kind === "arrow" ? -1 : animationList.findIndex((animation) => (animation.events || []).length === 0);
+  if (emptyIndex < 0) {
+    return animationList;
+  }
+  return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [{action: "write", targets: [item.id]}]} : animation));
+}
+
+// Give me the cells with the cell `id` set `step` orders earlier (-1) or later (1) on the board, kept from 1 to MAX_STAGE.
+export function shiftCellOrder(cellList, id, step) {
+  return cellList.map((cell) => (cell.id === id ? {...cell, stage: Math.min(MAX_STAGE, Math.max(1, (cell.stage ?? 1) + step))} : cell));
 }
 
 // Give me the board with one new thing of kind `key` (a BOARD_ADD_LIST key) added, as {data, item, undoLabel}: `item` is the
@@ -499,10 +522,18 @@ export function addBoardThing(data, key, picked) {
   return {data: {...data, cells: [...cellList, cell]}, item: {kind: "cell", id: cell.id}, undoLabel};
 }
 
-// Give me the board's parts with one more: the first add makes two, since a board with a single part has none.
+// Give me the board's parts with one more, named "Part 1", "Part 2" by their place (a name already taken counts on): the first
+// add makes two, since a board with a single part has none.
 export function addPart(partList) {
-  const nextList = [...partList, makeFreeId(partList, "part")];
-  return nextList.length === 1 ? [...nextList, makeFreeId(nextList, "part")] : nextList;
+  const addOne = (list) => {
+    let number = list.length + 1;
+    while (list.includes(`Part ${number}`)) {
+      number += 1;
+    }
+    return [...list, `Part ${number}`];
+  };
+  const nextList = addOne(partList);
+  return nextList.length === 1 ? addOne(nextList) : nextList;
 }
 
 // Give me the ends an arrow's menus offer: {thingList: [{value, label}], placeIdList}, each word, formula or diagram named by

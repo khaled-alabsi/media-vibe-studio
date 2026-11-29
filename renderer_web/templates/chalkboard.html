@@ -1312,10 +1312,13 @@
     const sentences = (layoutBoard.sentences || []).map((sentence) => ({...sentence, part: partIndexOf(sentence.part)}));
     // each part is one screen with its own cells, stages and sentences; the title stands in the part the scene starts on
     const parts = partNames.map((name, index) => {
+      // a cell with its own place (`at`, put there by a person in the studio) stands there and takes no room in the rows
       const members = cells.filter((cell) => cell.part === index);
-      const stageNumbers = [...new Set(members.map((cell) => cell.stage))].sort((a, b) => a - b);
-      return {name, index, offset: index * W, cells: members, sentences: sentences.filter((sentence) => sentence.part === index),
-              stages: stageNumbers.map((number) => members.filter((cell) => cell.stage === number))};
+      const flowing = members.filter((cell) => !cell.at);
+      const stageNumbers = [...new Set(flowing.map((cell) => cell.stage))].sort((a, b) => a - b);
+      return {name, index, offset: index * W, cells: members, placed: members.filter((cell) => cell.at),
+              sentences: sentences.filter((sentence) => sentence.part === index),
+              stages: stageNumbers.map((number) => flowing.filter((cell) => cell.stage === number))};
     });
     // a cell holds a word (`text`) or a formula (`math`, parsed once); a formula is as high as its parts make it
     // a `plot` cell is laid out as a formula is: one box, its strokes in the order the hand makes them
@@ -1562,13 +1565,24 @@
         members.forEach((cell) => rowShare.set(cell, share));
       }
     }
-    const shapes = new Map(cells.map((cell) => [cell, shape(cell, parts[cell.part].scale * rowShare.get(cell))]));
+    const shapes = new Map(cells.map((cell) => [cell, shape(cell, parts[cell.part].scale * (rowShare.get(cell) ?? 1))]));
     // a sentence is never larger than a word: it is the board's support, the words are what it teaches
     for (const part of parts) {
       part.sentences.forEach((sentence) => { sentence.size = Math.min(sentence.size, SENTENCE_OF_WORD * SIZE.word * part.scale); });
       part.footerHeight = footerOf(part);
     }
 
+    // a cell's block centred on (centreX, centreY): a note hangs under the frame, so the block is the frame plus its note
+    const placeCell = (cell, centreX, centreY) => {
+      const box = shapes.get(cell);
+      cell.cx = centreX;
+      cell.cy = centreY - box.noteBlock / 2;
+      cell.box = {left: centreX - box.width / 2, right: centreX + box.width / 2,
+                  top: centreY - box.height / 2, bottom: centreY + box.height / 2};
+      // the written word or formula alone, without the note under it: an arrow leaves the word, never the note
+      cell.wordBox = {left: cell.cx - box.frameWidth / 2, right: cell.cx + box.frameWidth / 2,
+                      top: cell.cy - box.frameHeight / 2, bottom: cell.cy + box.frameHeight / 2};
+    };
     // positions: in each part, stages spread along the main axis, the words of a stage along the cross axis; a part's
     // pieces stand one screen further right than the part before it
     for (const part of parts) {
@@ -1621,24 +1635,23 @@
           const aligned = alignments.get(members);
           const main = aligned ? mainCursor + (stageMain[stageIndex] - aligned.span) / 2 + aligned.left - aligned.offsets[index]
                                : mainCursor + stageMain[stageIndex] / 2;
-          const box = shapes.get(cell);
-          // the frame's centre; a note hangs under the frame, so the cell's block is centred on the frame plus its note
           // a thing the person dragged in the studio stands its `move` (fractions of the frame) from the place the board gives it
           const [moveX, moveY] = cell.move || [0, 0];
-          const centreX = (isFlowDown ? cross : main) + part.offset + moveX * W, centreY = (isFlowDown ? main : cross) + moveY * H;
-          cell.cx = centreX;
-          if (aligned) cell.equalsX = centreX + aligned.offsets[index];   // where the "=" of a solved line stands
-          cell.cy = centreY - box.noteBlock / 2;
-          cell.box = {left: centreX - box.width / 2, right: centreX + box.width / 2,
-                      top: centreY - box.height / 2, bottom: centreY + box.height / 2};
-          // the written word or formula alone, without the note under it: an arrow leaves the word, never the note
-          cell.wordBox = {left: cell.cx - box.frameWidth / 2, right: cell.cx + box.frameWidth / 2,
-                          top: cell.cy - box.frameHeight / 2, bottom: cell.cy + box.frameHeight / 2};
+          placeCell(cell, (isFlowDown ? cross : main) + part.offset + moveX * W, (isFlowDown ? main : cross) + moveY * H);
+          if (aligned) cell.equalsX = cell.cx + aligned.offsets[index];   // where the "=" of a solved line stands
         });
         mainCursor += stageMain[stageIndex] + gapMain;
       });
+      // a cell with its own place: the middle of its word or formula stands at `at` (fractions of the part's screen, across
+      // then down), its meaning under it
+      part.placed.forEach((cell) => placeCell(cell, part.offset + cell.at[0] * W, cell.at[1] * H + shapes.get(cell).noteBlock / 2));
       let sentenceCursor = area.bottom - part.footerHeight;
       part.sentences.forEach((sentence) => {
+        if (sentence.at) {          // its own place: the middle of its first line stands at `at`, and it takes no row
+          sentence.baseline = sentence.at[1] * H + sentence.size * 0.35;
+          sentence.cx = part.offset + sentence.at[0] * W;
+          return;
+        }
         const [moveX, moveY] = sentence.move || [0, 0];
         sentence.baseline = sentenceCursor + sentence.size * 0.95 + moveY * H;
         sentence.cx = (area.left + area.right) / 2 + part.offset + moveX * W;
