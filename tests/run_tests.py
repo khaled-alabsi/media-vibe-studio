@@ -13,6 +13,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import traceback
 from pathlib import Path
 
@@ -30,6 +31,11 @@ os.environ["TMPDIR"] = RUN_TEMP_DIR
 from support import harness  # noqa: E402
 
 ORDER = ("test_layout_conventions", "test_contract_coherence", "test_graph_topology")
+
+# A case that takes longer is printed the moment it ends, so a long run shows where its time goes while it runs, and
+# the slowest cases close every run: a slow test is found from the run's own output, never after an hour of silence.
+SLOW_CASE_SECONDS = 5.0
+SLOWEST_SHOWN = 5
 
 
 # NEVER make a test wait on the clock: no `sleep`, no fixed delay, no poll with a pause. Wait on the readiness signal
@@ -61,6 +67,8 @@ def main() -> int:
     wanted = [argument.split("::", 1)[0] for argument in named]
     case_parts = [argument.split("::", 1)[1] for argument in named if "::" in argument]
     harness.reset()
+    run_started = time.monotonic()
+    case_seconds: list[tuple[float, str]] = []
     chosen = discover(wanted)
     if wanted and not chosen:
         return 2
@@ -81,19 +89,29 @@ def main() -> int:
             func = getattr(module, attr)
             if not callable(func):
                 continue
+            case_started = time.monotonic()
             try:
                 func()
             except Exception:
                 # A crash is a failing test, not a stop: the other cases still have information.
                 harness.check(f"{module_name}.{attr}", False,
                               traceback.format_exc().strip().splitlines()[-1])
+            seconds = time.monotonic() - case_started
+            case_seconds.append((seconds, f"{module_name}.{attr}"))
+            if seconds >= SLOW_CASE_SECONDS:
+                print(f"  slow  {seconds:6.1f} s  {module_name}.{attr}", flush=True)
     if verbose:
         for name, _ in harness.PASSED:
             print(f"  pass  {name}")
     for name, detail in harness.FAILED:
         print(f"  FAIL  {name}" + (f"\n          {detail}" if detail else ""))
+    if case_seconds:
+        print(f"\nslowest {min(SLOWEST_SHOWN, len(case_seconds))} cases:")
+        for seconds, name in sorted(case_seconds, reverse=True)[:SLOWEST_SHOWN]:
+            print(f"  {seconds:6.1f} s  {name}")
     total = len(harness.PASSED) + len(harness.FAILED)
-    print(f"\n{len(harness.PASSED)} passed, {len(harness.FAILED)} failed, of {total}")
+    print(f"\n{len(harness.PASSED)} passed, {len(harness.FAILED)} failed, of {total}, "
+          f"in {time.monotonic() - run_started:.1f} s")
 
     return 1 if harness.FAILED else 0
 
