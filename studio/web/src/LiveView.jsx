@@ -13,7 +13,7 @@ import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
-import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
+import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
         stepPlace, placeAtTap} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
@@ -23,6 +23,23 @@ import {buildTimeline, sayPlayTime} from "./timeline_model.js";
 const AVATAR_SHARE = {small: 0.22, large: 0.5};   // the avatar's width as a share of the frame's shorter side
 const AVATAR_MARGIN_SHARE = 0.03;                  // its distance from the frame's edge, as a share of the same side
 const AVATAR_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+
+// Give me the box ({left, top, width, height}, frame pixels) whose middle is where the board stands the thing `kind`:`id`
+// on the page `pageDocument`: a word's chalk frame when it has one, since the board centres the frame on its place and the
+// written letters sit off its middle; else the thing's own strokes. Null when nothing of it is drawn.
+function measurePlaceBox(pageDocument, kind, id) {
+  for (const piece of [`frame:${id}`, `${kind}:${id}`]) {
+    if (piece.startsWith("frame:") && kind !== "cell") {
+      continue;
+    }
+    const element = pageDocument.querySelector(`[data-piece="${CSS.escape(piece)}"]`);
+    const rect = element ? element.getBoundingClientRect() : null;
+    if (rect && (rect.width > 0 || rect.height > 0)) {
+      return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
+    }
+  }
+  return null;
+}
 const SNAP_REACH_PX = 8;                            // a dragged thing snaps to an edge this many screen pixels away or nearer
 const ARROW_BOX_PX = 40;                            // a picked arrow's box is at least this many screen pixels each way: a finger's target
 const PAGE_READY_LIMIT_MS = 10000;                // a template page that has not defined D2V by then is broken
@@ -357,10 +374,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const elementList = ownList.map((piece) => pageDocument.querySelector(`[data-piece="${CSS.escape(piece)}"]`));
     pickedElementsRef.current = elementList;
     // the word, formula, diagram or sentence itself, without its frame or meaning: its middle is the place a drop writes
-    const mainElement = pageDocument.querySelector(`[data-piece="${CSS.escape(`${picked.kind}:${picked.id}`)}"]`);
-    const mainRect = mainElement ? mainElement.getBoundingClientRect() : null;
-    mainBoxRef.current = mainRect && (mainRect.width > 0 || mainRect.height > 0)
-      ? {left: mainRect.left, top: mainRect.top, width: mainRect.width, height: mainRect.height} : null;
+    mainBoxRef.current = measurePlaceBox(pageDocument, picked.kind, picked.id);
     // the other things' boxes, which a drag snaps to
     otherBoxesRef.current = [...pageDocument.querySelectorAll("[data-piece]")].filter((element) => !elementList.includes(element))
       .map((element) => element.getBoundingClientRect()).filter((box) => box.width > 0 && box.height > 0)
@@ -517,7 +531,20 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     const oldAt = readItemPlace(scene.data, picked);
-    onPlacePicked(oldAt ? shiftPlace(oldAt, dx, dy, frameWidth, frameHeight) : placeOf(mainBoxRef.current || pickBox, dx, dy, frameWidth, frameHeight));
+    if (oldAt) {
+      onPlacePicked(shiftPlace(oldAt, dx, dy, frameWidth, frameHeight));
+      return;
+    }
+    // the first drag out of a row: the board would lay the row's other words out again, so each keeps the place it stands
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const rowMatePlaceDict = {};
+    for (const id of pageDocument ? listRowMates(scene.data, picked) : []) {
+      const box = measurePlaceBox(pageDocument, "cell", id);
+      if (box) {
+        rowMatePlaceDict[id] = placeOf(box, 0, 0, frameWidth, frameHeight);
+      }
+    }
+    onPlacePicked(placeOf(mainBoxRef.current || pickBox, dx, dy, frameWidth, frameHeight), rowMatePlaceDict);
   };
   const isPickedMoved = Boolean(picked && isMovableKind(picked.kind)
     && (readItemMove(scene.data, picked) || readItemPlace(scene.data, picked)));

@@ -22,7 +22,7 @@ import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
 import * as chalkboard from "./chalkboard_model.js";
-import {isMovableKind, setItemPlace} from "./board_move.js";
+import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
@@ -572,10 +572,11 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       markUndo("Moved on the board");
                       changeScene({...scene, data: chalkboard.moveDrawing(scene.data, picked.id, dx, dy)});
                     }}
-                    onPlacePicked={(at) => {
+                    onPlacePicked={(at, rowMatePlaceDict) => {
                       setPlacingKey("");
                       markUndo(at ? "Moved on the board" : "Put back on the board");
-                      changeScene({...scene, data: setItemPlace(scene.data, picked, at)});
+                      const placed = setItemPlace(scene.data, picked, at);
+                      changeScene({...scene, data: rowMatePlaceDict ? keepRowMatesInPlace(placed, picked, rowMatePlaceDict) : placed});
                     }} />
         </div>
         <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}>

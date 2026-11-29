@@ -2,8 +2,24 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, isMovableKind, limitShift, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine, setItemMove, setItemPlace, shiftPlace,
-        snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
+import {addMove, isMovableKind, keepRowMatesInPlace, limitShift, listRowMates, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine,
+        setItemMove, setItemPlace, shiftPlace, snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
+
+test("the first drag of a word out of its row keeps the row's other words where they stood defect", () => {
+  const data = {cells: [
+    {id: "ich", text: "ich", stage: 1}, {id: "du", text: "du", stage: 1}, {id: "er", text: "er", stage: 1, at: [0.9, 0.9]},
+    {id: "wir", text: "wir", stage: 2}, {id: "sie", text: "sie", stage: 1, part: "Part 2"}]};
+  // "er" has its own place and "wir" stands in another row; "sie" is in row 1 of another part
+  assert.deepEqual(listRowMates(data, {kind: "cell", id: "ich"}), ["du"]);
+  const moved = keepRowMatesInPlace(setItemPlace(data, {kind: "cell", id: "ich"}, [0.2, 0.7]), {kind: "cell", id: "ich"},
+    {du: [0.6, 0.3]});
+  assert.deepEqual(moved.cells.map((cell) => cell.at), [[0.2, 0.7], [0.6, 0.3], [0.9, 0.9], undefined, undefined]);
+  // a word that already had its own place, or a sentence, has no row to keep
+  assert.deepEqual(listRowMates(data, {kind: "cell", id: "er"}), []);
+  assert.deepEqual(listRowMates(data, {kind: "sentence", id: "s1"}), []);
+  // a row-mate the page did not measure keeps its row
+  assert.equal(keepRowMatesInPlace(data, {kind: "cell", id: "ich"}, {}).cells[1].at, undefined);
+});
 
 test("a dragged box near another thing's edge or the board's middle snaps onto it, and shows a guide there", () => {
   const box = {left: 100, top: 100, width: 50, height: 20};

@@ -162,6 +162,50 @@ for (const [kindName, options] of SIZE_LIST) {
 }
 
 describe("a word put in its own place (desktop)", () => {
+  test("dragging one word out of its row leaves the row's other word where it stood defect", async () => {
+    // Defect: the first drag gave the word its own place and the board laid its row out again without it, so "ich",
+    // left alone in row 1, slid to the row's middle while the person dragged "du".
+    // Fix: the drop also writes the place each other word of that row stood at, in the same Undo step.
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    const frame = page.locator('iframe[title="Scene page"]');
+    const pointOf = async (pieceId) => {
+      const frameBox = await frame.boundingBox();
+      const inner = await frame.evaluate((element, wanted) => {
+        const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);
+        const box = piece ? piece.getBoundingClientRect() : null;
+        return {width: element.contentWindow.innerWidth, box: box && {x: box.x + box.width / 2, y: box.y + box.height / 2}};
+      }, pieceId);
+      assert.ok(inner.box, `the board drew no piece named ${pieceId}`);
+      const scale = frameBox.width / inner.width;
+      return {x: frameBox.x + inner.box.x * scale, y: frameBox.y + inner.box.y * scale};
+    };
+    try {
+      await openBoard(page, "Row mate", false);
+      const matePoint = await pointOf("cell:ich");
+      const start = await pointOf("cell:du");
+      await page.mouse.click(start.x, start.y);
+      const box = await page.getByTestId("pick-box").boundingBox();
+      const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === "du" && cell.at));
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      for (let step = 1; step <= 6; step += 1) {
+        await page.mouse.move(box.x + box.width / 2 + step * 6, box.y + box.height / 2 + step * 12);
+      }
+      await page.mouse.up();
+      const board = await saved;
+      assert.ok(board.data.cells.find((cell) => cell.id === "ich").at, "the row's other word got its own place in the same save");
+      await showView(page, false);
+      await page.locator('iframe[title="Previous scene page"]').waitFor({state: "detached", timeout: VIEW_READY_LIMIT_MS});
+      const afterPoint = await pointOf("cell:ich");
+      assert.ok(Math.abs(afterPoint.x - matePoint.x) < 3 && Math.abs(afterPoint.y - matePoint.y) < 3,
+                `"ich" is drawn where it stood: ${JSON.stringify(matePoint)} then ${JSON.stringify(afterPoint)}`);
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a dragged word stays where it was put when another word is added defect", async () => {
     // Defect: a drag was stored as a distance from the place the board gives, so adding a word moved every row and the
     // dragged word slid away from where it was put.

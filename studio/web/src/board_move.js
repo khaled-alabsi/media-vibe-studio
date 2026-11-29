@@ -194,6 +194,29 @@ export function setItemPlace(data, item, at) {
   return {...data, [key]: list};
 }
 
+// Give me the ids of the words, formulas and diagrams the board lays out in the same row as the cell `item` ({kind, id})
+// (the same `stage` on the same part, with no place of their own): the board lays that row out again once `item` leaves it.
+// A thing with its own place, or anything but a cell, has none.
+export function listRowMates(data, item) {
+  const cellList = data.cells || [];
+  const own = item.kind === "cell" ? cellList.find((cell) => cell.id === item.id) : undefined;
+  if (!own || own.at) {
+    return [];
+  }
+  return cellList.filter((cell) => cell.id !== own.id && !cell.at && cell.stage === own.stage && cell.part === own.part)
+    .map((cell) => cell.id);
+}
+
+// Give me the scene's data with each row-mate of `item` (`listRowMates` of the data as it was before the drag) given the
+// place it stood on the board, from `placeDict` ({id: [across, down]}, measured on the page before the drop), so the
+// first word dragged out of a row leaves the others where the person saw them. A row-mate not in `placeDict` keeps its row.
+export function keepRowMatesInPlace(data, item, placeDict) {
+  const mateSet = new Set(listRowMates({...data, cells: (data.cells || []).map((cell) => (cell.id === item.id ? {...cell, at: undefined} : cell))}, item));
+  const cellList = (data.cells || []).map((cell) => (mateSet.has(cell.id) && placeDict[cell.id]
+    ? (({move, ...rest}) => ({...rest, at: placeDict[cell.id]}))(cell) : cell));
+  return {...data, cells: cellList};
+}
+
 // Give me the move the scene's data holds for the picked thing `item` ({kind, id}), or undefined.
 export function readItemMove(data, item) {
   const list = data[LIST_OF_KIND[item.kind]] || [];
