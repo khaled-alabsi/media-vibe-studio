@@ -251,9 +251,11 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `arrow:<from>-><to>`, `part:<name>`). A word, a formula, a sentence, a diagram or an arrow is added with the row of
   buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` keeps a kind the board is full of
   as a blocked button with the reason under the row, and the arrow waits for a second thing), never from the form:
-  `addBoardThing` gives the new thing the next order on the board and starts an arrow at the picked thing, the first
-  animation with no action yet writes it (`writeAddedThing`, so a board emptied of its example still draws what is added;
-  a new arrow is drawn by an `arrow` action of the animation that writes the later of its two ends),
+  `addBoardThing` gives the new thing the next order on the board (a word joins the picked word's row, or the last
+  row, while that row holds fewer than 3) and starts an arrow at the picked thing, the first animation with no action
+  yet writes it, or a new animation at the end when every one has an action (`writeAddedThing`, so a board emptied of
+  its example still draws what is added and nothing added stands there before the first word; a new arrow is drawn by
+  an `arrow` action of the animation that writes the later of its two ends),
   App marks the add as one Undo step ("Word added"), moves the stage on to the animation that brings the new thing in
   (`findShowingAnimation`), so it is drawn while it is written, picks it, and puts the cursor in its card on a desktop or
   in the box under the board that writes the picked thing's words on a phone. On a board of more than 3 words, formulas

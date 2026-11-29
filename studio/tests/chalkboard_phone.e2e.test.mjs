@@ -129,6 +129,9 @@ describe("the chalkboard on a phone", () => {
       await sheet.waitFor({timeout: SEEN_LIMIT_MS});
       const rowNames = await page.locator(".phone-strip .stage-pick-buttons button").evaluateAll((list) => list.map((each) => each.getAttribute("aria-label") || each.textContent));
       assert.ok(rowNames.indexOf("Open its card") < rowNames.indexOf("Add word"), `while a word is picked, its buttons come first: ${rowNames}`);
+      // round 10 defect: the add buttons shrank to 15 px, each a cut-off plus sign
+      const addWidths = await page.locator(".phone-strip .board-add-buttons button").evaluateAll((list) => list.map((each) => Math.round(each.getBoundingClientRect().width)));
+      assert.ok(addWidths.length > 0 && addWidths.every((width) => width >= 40), `every add button is a finger wide: ${addWidths}`);
 
       let saving = waitForSavedBoard(page, (scene) => scene && scene.data.cells.find((cell) => cell.id === "ich").colour === "pink");
       await sheet.getByRole("radiogroup", {name: "Chalk of Word: ich"}).getByRole("radio", {name: "pink"}).tap();

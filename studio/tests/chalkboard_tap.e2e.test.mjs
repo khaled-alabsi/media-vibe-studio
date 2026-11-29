@@ -198,7 +198,8 @@ for (const [kindName, options] of SIZE_LIST) {
         let saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === "word"));
         await page.getByRole("button", {name: "Add word", exact: true}).click();
         let board = (await saved).scenes[BOARD_SCENE_INDEX];
-        assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 3, "the new word stands after the example's orders 1 and 2");
+        // round 10: it joins the last row ("wir" alone in row 2), as a teacher writes the next word beside the last
+        assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 2, "the new word stands beside the example's last word");
         assert.match(await stageLine.innerText(), /^Word \(still empty\) added\. Tap an empty spot of the board to put it there, or drag it\.$/,
                      "the new word is picked on the board, and the line says a tap puts it");
         assert.match(await notice.innerText(), /^Word added\./);

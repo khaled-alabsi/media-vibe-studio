@@ -354,7 +354,12 @@ test("each add under the board makes its thing, names it for Undo, and gives it 
   const data = {cells: [{id: "ich", text: "ich", stage: 1}, {id: "du", text: "du", stage: 1}], sentences: [{id: "sentence", text: "x"}]};
   const word = board.addBoardThing(data, "text", null);
   assert.deepEqual(word.item, {kind: "cell", id: "word"});
-  assert.deepEqual(word.data.cells[2], {id: "word", text: "", stage: 2});
+  // round 10: a third word joins the row of two, so three words added one after another stand in a row
+  assert.deepEqual(word.data.cells[2], {id: "word", text: "", stage: 1});
+  const fourth = board.addBoardThing(word.data, "text", null);
+  assert.equal(fourth.data.cells[3].stage, 2, "a full row of three starts a new row");
+  const beside = board.addBoardThing({cells: [{id: "a", text: "a", stage: 1}, {id: "b", text: "b", stage: 2}]}, "text", {kind: "cell", id: "a"});
+  assert.equal(beside.data.cells[2].stage, 1, "a word goes beside the picked word");
   assert.equal(word.undoLabel, "Word added");
   const sentence = board.addBoardThing(data, "sentence", null);
   assert.deepEqual(sentence.item, {kind: "sentence", id: "sentence2"});
@@ -414,8 +419,13 @@ test("a thing added on a board whose animation has no action yet is written by t
   assert.deepEqual(written[1].events, [{action: "write", targets: ["word"]}]);
   assert.equal(written[0], animationList[0], "an animation with an action is left as it was");
   assert.equal(written[2], animationList[2], "only the first empty animation writes it");
+  // Defect (round 10): with every animation busy, the fourth thing added stood on the board before the first word. Fix: a
+  // new animation at the end writes it.
   const busy = [{words: "a", events: [{action: "write", targets: ["x"]}]}];
-  assert.equal(board.writeAddedThing(busy, {kind: "sentence", id: "s"}), busy);
+  const grown = board.writeAddedThing(busy, {kind: "sentence", id: "s"});
+  assert.equal(grown.length, 2);
+  assert.equal(grown[0], busy[0]);
+  assert.deepEqual(grown[1], {words: "", mood: "calm", events: [{action: "write", targets: ["s"]}]});
 });
 
 test("a new arrow is drawn by an arrow action once both its ends are written, never from the first frame defect", () => {

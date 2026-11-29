@@ -301,7 +301,7 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
             Put it back in its row
           </Button>
         ) : (
-          <NativeSelect label="Row on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
+          <NativeSelect label="Row on the board" aria-label={`${place} row`} name={nameInput(`${place} row`)} value={String(cell.stage ?? 1)}
                         data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (top)" : String(number + 1)}))}
                         onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         )}

@@ -275,15 +275,16 @@ describe("a full board (desktop)", () => {
         .filter({hasText: "Look and place on the board"}).count();
       assert.equal(openCount, 1, "only the picked word's settings stand open");
       const picked = page.getByRole("region", {name: "Picked on the board"});
-      await picked.getByText("Row 4 of 4").waitFor();
-      assert.equal(await picked.getByRole("button", {name: "Move down a row"}).isDisabled(), true, "row 4 is the last");
-      const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.at(-1).stage === 3);
-      await picked.getByRole("button", {name: "Move up a row"}).click();
+      // round 10: words added one after another fill rows of three, so the last of the eight stands in row 3
+      await picked.getByText("Row 3 of 4").waitFor();
+      const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.at(-1).stage === 4);
+      await picked.getByRole("button", {name: "Move down a row"}).click();
       await saved.catch(async (error) => {
         await page.screenshot({path: path.join(SHOT_DIR, "full-desktop-failed.png"), fullPage: true});
         throw error;
       });
-      await picked.getByText("Row 3 of 4").waitFor();
+      await picked.getByText("Row 4 of 4").waitFor();
+      assert.equal(await picked.getByRole("button", {name: "Move down a row"}).isDisabled(), true, "row 4 is the last");
       await page.screenshot({path: path.join(SHOT_DIR, "full-desktop.png"), fullPage: true});
     } finally {
       await context.close();

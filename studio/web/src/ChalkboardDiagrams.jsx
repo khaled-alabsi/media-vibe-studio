@@ -35,6 +35,9 @@ const CHART_OPTIONAL_SET = new Set(["labels", "x", "y", "boundary", "shade", "in
 const AXES_OPTIONS = [["2d", "2d: an x axis and a y axis"], ["3d", "3d: x, y and z"], ["1d", "1d: a number line"],
                       ["none", "none: no axes"]];
 
+// A ready-made diagram's settings in a teacher's words; a setting not named here shows its own name.
+const CHART_FIELD_NAMES = {names: "Names", values: "Numbers", labels: "Names of the axes"};
+
 function makeLabel(key) {
   return String(key).replace(/_/g, " ");
 }
@@ -119,7 +122,7 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
       </Text>
       {fieldList.map((field) => {
         const schema = findChartFieldSchema(chartSchema, chart.kind, field);
-        const fieldLabel = makeLabel(field);
+        const fieldLabel = CHART_FIELD_NAMES[field] || makeLabel(field);
         let control;
         if (chart.kind === "network" && field === "edges") {
           control = <EdgesField label="edges" nameList={(chart.names || []).map(String)} value={chart.edges} onChange={(next) => changeField("edges", next)} />;

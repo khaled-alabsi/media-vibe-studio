@@ -566,7 +566,7 @@ export const BOARD_ADD_LIST = [
   {key: "sentence", label: "Sentence", about: "A line of chalk words; it can be underlined, or one of its words ringed."},
   {key: "chart", label: "Ready-made diagram", about: "A bar chart, a pie, a number line and 12 other diagrams, from their numbers."},
   {key: "plot", label: "Drawn diagram", about: "Axes with your own points, lines, curves and shapes."},
-  {key: "arrow", label: "Arrow", about: "An arrow from the picked thing to another one."},
+  {key: "arrow", label: "Arrow", about: "An arrow from the picked word to the next one. To choose its end, drag the round button beside a picked word onto another word."},
 ];
 const ARROW_WAITS_HINT = "An arrow joins two things on the board: add a second one first.";
 
@@ -633,14 +633,15 @@ function drawAddedArrow(animationList, id) {
 }
 
 // Give me the animations with the thing just added (`item`, {kind, id}) written by the first animation that has no action
-// yet, so the board shows it at once (unchanged when there is none); a new arrow is drawn once both its ends are written.
+// yet, or by a new animation at the end when every one has an action, so it never stands on the board before the first
+// word; a new arrow is drawn once both its ends are written.
 export function writeAddedThing(animationList, item) {
   if (item.kind === "arrow") {
     return drawAddedArrow(animationList, item.id);
   }
   const emptyIndex = animationList.findIndex((animation) => (animation.events || []).length === 0);
   if (emptyIndex < 0) {
-    return animationList;
+    return [...animationList, {words: "", mood: "calm", events: [{action: "write", targets: [item.id]}]}];
   }
   return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [{action: "write", targets: [item.id]}]} : animation));
 }
@@ -784,8 +785,19 @@ export function addBoardThing(data, key, picked) {
     return {data: {...data, arrows: [...(data.arrows || []), arrow]}, item: {kind: "arrow", id: findArrowId(arrow)}, undoLabel};
   }
   const cell = buildEmptyCell(key, cellList);
+  // a word goes beside the picked word, or beside the last row's words, while that row holds fewer than
+  // WORDS_PER_ADDED_ROW words: three words added one after another stand in a row, as a teacher writes them
+  if (key === "text") {
+    const pickedCell = picked && picked.kind === "cell" ? cellList.find((each) => each.id === picked.id) : null;
+    const row = pickedCell ? pickedCell.stage ?? 1 : Math.max(0, ...cellList.map((each) => each.stage ?? 1));
+    const rowCount = cellList.filter((each) => (each.stage ?? 1) === row).length;
+    if (row > 0 && rowCount > 0 && rowCount < WORDS_PER_ADDED_ROW) {
+      cell.stage = row;
+    }
+  }
   return {data: {...data, cells: [...cellList, cell]}, item: {kind: "cell", id: cell.id}, undoLabel};
 }
+const WORDS_PER_ADDED_ROW = 3;   // a tall board holds three short words side by side
 
 // Give me the board with an arrow from the cell `from` to the cell `to`, the two ends a drag on the board chose, as
 // {data, item, undoLabel}; or {problem} in words when no arrow can be drawn: the two are one thing, the arrow is there

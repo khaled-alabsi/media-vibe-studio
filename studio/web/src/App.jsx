@@ -475,7 +475,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       return drawn.problem;
     }
     markUndo(drawn.undoLabel);
-    changeScene({...scene, data: drawn.data, animations: chalkboard.writeAddedThing(scene.animations || [], drawn.item)});
+    const animationList = chalkboard.writeAddedThing(scene.animations || [], drawn.item);
+    changeScene({...scene, data: drawn.data, animations: animationList});
+    showAddedThing(animationList, drawn.item);
     setPlacingKey("");
     setPickedItem({...drawn.item, sceneId: scene.id, isDrawn: false});
     return "";

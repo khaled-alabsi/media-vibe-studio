@@ -180,7 +180,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await pickChalk("Word 1 chalk", "pink");
         await pickChalk("Word 1 ring chalk", "blue");
         saved = waitForSave(page, (changed) => changed.data.cells[0].stage === 3);
-        await choice("Word 1 stage").selectOption("3");
+        await choice("Word 1 row").selectOption("3");
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.cells[0], {id: "ich", text: "ich bin", note: "I am", frame: "circle", colour: "pink",
@@ -205,9 +205,9 @@ for (const [kindName, options, width] of SIZE_LIST) {
         // 5. a ready-made diagram: its kind changes the settings shown
         await addOnBoard("Add ready-made diagram");
         await choice("Ready-made diagram 1 kind").waitFor();
-        assert.equal(await text("names 1").count(), 1, "a bar chart lists its names");
+        assert.equal(await text("Names 1").count(), 1, "a bar chart lists its names");
         await choice("Ready-made diagram 1 kind").selectOption("histogram");
-        assert.equal(await text("names 1").count(), 0, "a histogram has no names");
+        assert.equal(await text("Names 1").count(), 0, "a histogram has no names");
         assert.equal(await tick("curve").count(), 1, "a histogram can leave its bell curve out");
         await choice("Ready-made diagram 1 kind").selectOption("network");
         await press("Add edges").click();

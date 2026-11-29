@@ -181,6 +181,7 @@ small { font-size: var(--mantine-font-size-xs); }
   .stage-pick-buttons { min-height: 46px; flex-wrap: nowrap; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; }
   .stage-pick-buttons > * { flex: none; }   /* the row scrolls sideways and never wraps over the board */
   .stage-pick-buttons > .board-add-buttons { display: contents; }   /* its buttons stand in the row like the others */
+  .stage-pick-buttons > .board-add-buttons > * { flex: none; }      /* and keep their width: they shrank to 15 px */
   .phone-strip .board-add-hint { padding: 0 12px 6px; }
 }
 .animation-stepper { display: flex; align-items: center; gap: 4px; }
