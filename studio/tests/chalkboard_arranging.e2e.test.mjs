@@ -250,6 +250,31 @@ describe("a word put in its own place (desktop)", () => {
     }
   });
 
+  test("a menu changed in a word's card is its own Undo step defect", async () => {
+    // Defect: a card's menus (a word's row, its frame, a diagram's kind) marked no Undo step, so Undo after a menu change
+    // took back the change before it, often the whole word or diagram, and the menu's change stayed.
+    // Fix: every menu changed in a card is one Undo step, named by the menu.
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    try {
+      await openBoard(page, "Menu undo", false);
+      const rowMenu = page.getByLabel("Word 1 row", {exact: true});
+      await rowMenu.waitFor({timeout: VIEW_READY_LIMIT_MS});
+      let saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells[0].stage === 2);
+      await rowMenu.selectOption("2");
+      await saved;
+      const notice = page.locator(".undo-notice");
+      assert.match(await notice.innerText(), /^Word 1 row changed\./);
+      saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells[0].stage === 1);
+      await notice.getByRole("button", {name: "Undo", exact: true}).click();
+      const board = await saved;
+      assert.deepEqual(board.data.cells.map((cell) => cell.id), ["ich", "du", "wir"], "Undo takes back the row alone");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a dragged word stays where it was put when another word is added defect", async () => {
     // Defect: a drag was stored as a distance from the place the board gives, so adding a word moved every row and the
     // dragged word slid away from where it was put.

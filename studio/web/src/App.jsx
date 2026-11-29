@@ -581,7 +581,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       changeScene({...scene, data: rowMatePlaceDict ? keepRowMatesInPlace(placed, picked, rowMatePlaceDict) : placed});
                     }} />
         </div>
-        <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}>
+        {/* a menu changed in a card (a diagram's kind, a word's row, its frame) is its own Undo step, named by the menu */}
+        <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}
+             onChangeCapture={(event) => {
+               if (event.target.tagName === "SELECT") {
+                 markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`);
+               }
+             }}>
           <PickedItemContext.Provider value={picked ? picked.key : ""}>
           <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),
