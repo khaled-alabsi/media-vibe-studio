@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "build:studio": "vite build --config studio/web/vite.config.mjs",
-    "dev:docs": "npm --prefix docs run dev",
-    "build:docs": "npm --prefix docs run build",
-    "deploy-docs": "npm --prefix docs run build && npx --yes wrangler@4 pages deploy docs/dist --project-name d2v-docs --branch main --commit-dirty=true"
+    "dev:docs": "npm --prefix site run dev",
+    "build:docs": "npm --prefix site run build",
+    "deploy-docs": "npm --prefix site ci --no-audit --no-fund && npm --prefix site run build && touch site/dist/.nojekyll && origin=\"$(git remote get-url origin 2>/dev/null || echo https://github.com/khaled-alabsi/media-vibe-studio.git)\" && cd site/dist && rm -rf .git && git init -q -b gh-pages && git add -A && git commit -q -m 'docs: deploy' && git push -f \"$origin\" gh-pages && rm -rf .git"
   },
   "repository": {
     "type": "git",
