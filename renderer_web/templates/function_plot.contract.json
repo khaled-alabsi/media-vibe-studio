@@ -183,7 +183,7 @@
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 3}}},
     "hide_grid": {"targets": "none", "hint": "The grid fades out", "does": "the grid fades out",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 3}}},
-    "clear": {"targets": "any of: trace, tangent, area, marks; none for all of them", "target_kinds": ["text"],
+    "clear": {"targets": "any of: trace, tangent, area, marks; none for all of them", "fixed_targets": ["trace", "tangent", "area", "marks"],
               "hint": "Takes the moving point, tangent, area or rings off",
               "does": "what an earlier trace, tangent, slide, area, or roots, maxima and minima action put on the plot fades out; the curves stay"}
   },

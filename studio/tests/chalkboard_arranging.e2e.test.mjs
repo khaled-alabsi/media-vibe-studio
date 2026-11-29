@@ -252,7 +252,7 @@ describe("a full board (desktop)", () => {
     // Defect: on a full board the Word, Formula and diagram buttons vanished and the row under the board shrank; every card
     // stood open, so the form ran thousands of pixels; and the picked word's row could be changed only in its card.
     // Fix: the buttons stay, blocked, with "The board holds 8 ...: remove one first."; a full board folds each card's
-    // settings except the picked one's; the "Picked on the board" card has "Earlier on the board" and "Later on the board".
+    // settings except the picked one's; the "Picked on the board" card has "Move up a row" and "Move down a row".
     const context = await browser.newContext({viewport: {width: 1440, height: 900}});
     const page = await context.newPage();
     page.on("pageerror", (error) => { throw error; });
@@ -275,15 +275,15 @@ describe("a full board (desktop)", () => {
         .filter({hasText: "Look and place on the board"}).count();
       assert.equal(openCount, 1, "only the picked word's settings stand open");
       const picked = page.getByRole("region", {name: "Picked on the board"});
-      await picked.getByText("Order on the board: 4 of 4").waitFor();
-      assert.equal(await picked.getByRole("button", {name: "Later on the board"}).isDisabled(), true, "order 4 is the last");
+      await picked.getByText("Row 4 of 4").waitFor();
+      assert.equal(await picked.getByRole("button", {name: "Move down a row"}).isDisabled(), true, "row 4 is the last");
       const saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.at(-1).stage === 3);
-      await picked.getByRole("button", {name: "Earlier on the board"}).click();
+      await picked.getByRole("button", {name: "Move up a row"}).click();
       await saved.catch(async (error) => {
         await page.screenshot({path: path.join(SHOT_DIR, "full-desktop-failed.png"), fullPage: true});
         throw error;
       });
-      await picked.getByText("Order on the board: 3 of 4").waitFor();
+      await picked.getByText("Row 3 of 4").waitFor();
       await page.screenshot({path: path.join(SHOT_DIR, "full-desktop.png"), fullPage: true});
     } finally {
       await context.close();

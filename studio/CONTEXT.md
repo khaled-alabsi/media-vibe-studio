@@ -183,7 +183,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `followItemPlace` keeps it on its item when an item is removed or moved), a `distinct` over a pair key (`readPlaceOf` flattens a pair into its
   two numbers), a `start_between` with one or two keys, its list as a text or a list of texts and an optional `step` (a place a step from the
   part the key names), a tool's and an action's `hint` (one everyday sentence the page shows in place of the models' `use_for` and `does`, which
-  carry code words; the server's catalogue gives `hint` beside `useFor`), and a chalkboard event's `until` (the animation whose end wipes a mark),
+  carry code words; the server's catalogue gives `hint` beside `useFor`), an action's `menu_title` (the words its action menu shows, "Writes" for
+  the chalkboard's `write`; the saved value stays the action's name), and a chalkboard event's `until` (the animation whose end wipes a mark,
+  chosen from this animation and the later ones, or "Never"),
   `shown_for` (also on a ticked box: `{donut: [true]}`; a box never set counts as its default, else unticked), `default` (a flag's tick,
   a choice's first word or the number the page draws for an empty box, shown as that box's placeholder), `keys_from` (the id path of
   a list of the content that the keys of a map of numbers follow: one box for each id, a new id 0, a removed id's number gone, a renamed
@@ -244,14 +246,22 @@ The page's one `package.json` is the repository's root one. The sources are in `
   buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` keeps a kind the board is full of
   as a blocked button with the reason under the row, and the arrow waits for a second thing), never from the form:
   `addBoardThing` gives the new thing the next order on the board and starts an arrow at the picked thing, the first
-  animation with no action yet writes it (`writeAddedThing`, so a board emptied of its example still draws what is added),
+  animation with no action yet writes it (`writeAddedThing`, so a board emptied of its example still draws what is added;
+  a new arrow is drawn by an `arrow` action of the animation that writes the later of its two ends),
   App marks the add as one Undo step ("Word added"), picks the new thing, and puts the cursor in its card on a desktop or
   in the box under the board that writes the picked thing's words on a phone. On a board of more than 3 words, formulas
   and diagrams, each card folds its "Look and place on the board" settings except the picked thing's. "+ Part" on an
   empty list makes two parts, named "Part 1" and "Part 2". The Undo notice of a remove names what went ("Removed Word: Haus").
   While things of the tool's example are left on the board the page counts the scene as the example, and "Remove the
   example" takes them off (`listExampleThingsLeft`, `removeExampleThings`). An arrow's ends and an action's buttons are
-  named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id.
+  named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id. The board writes a
+  thing once, so a chip pressed in a `write` moves the thing out of every other write into this one, and a write left with
+  no target goes (`setChalkTargets`); the chips of a write, an arrow and a laser are numbered in the order they play. Every
+  change of an action (a chip, its menu, a setting, "+ Action") is its own Undo step, named for what changed ("Word: wir
+  added to animation 2"). The form's last group, "When it appears", lists each animation's things in the order the chalk
+  writes them, with Earlier and Later buttons that step one past its neighbour or into the animation before or after
+  (`listAppearances`, `moveAppearance`), and names the things no action writes, which stand on the board from the first
+  frame. d2v lets a chalkboard through with no action in animation 1 when its title is set or the board holds such a thing.
   `chalkboard_model.js` holds what the form's buttons do to a scene as
   plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the animations'
   actions that name it), the ids each action of the chalkboard can name and the limits of the board read from its
@@ -434,7 +444,11 @@ leaves it out of its rows, so adding, removing or reordering other things never 
 frame, meaning, ring, lines and arrows. A scene saved before `at` existed may hold a `move` (a distance from the place the
 board gives), which the board still draws and a new drop replaces. A thing just added under the board is placed by the
 first tap on an empty spot of the board, and the line under the stage says so. The "Picked on the board" card says where
-it stands and puts it back (no `at`, no `move`); on a phone "Put it back" stands under the board too. For a word, formula
+it stands and puts it back (no `at`, no `move`); on a phone "Put it back" stands under the board too. Its "Written in"
+choice (an arrow's "Drawn in") names the animation that brings the thing onto the board, or "On the board from the start",
+and moves it there (`moveWritingTo`). A thing picked while it stands in another part of a wide board lies outside the frame:
+no box is drawn, and the line under the stage names its part with a button to the animation whose camera shows it
+(`findPartOfItem`). For a word, formula
 or diagram that stands in the rows, the card shows its order and moves it to an earlier or a later row
 (`shiftCellOrder`). Arrows, a part's heading and the title do not move: their places follow from other things.
 

@@ -166,6 +166,8 @@ small { font-size: var(--mantine-font-size-xs); }
   .board-add-row .mantine-Button-root { min-height: 40px; }      /* a finger's target */
   .chalkboard-form .mantine-Button-root, .chalkboard-form .mantine-NativeSelect-input, .chalkboard-form .mantine-Select-input { min-height: 40px; }
   .chalkboard-form .mantine-ActionIcon-root { min-width: 40px; min-height: 40px; }
+  .target-groups .mantine-Button-root { min-height: 40px; }      /* an action's chips */
+  .timeline-animations .timeline-animation { height: 40px; }     /* an animation's block on the timeline; more specific than the 28 px rule further down */
   .swatch-row .swatch { width: 40px; height: 40px; }   /* more specific than the 28 px rule written further down */
 }
 @media (max-width: 820px) {   /* the line and the row under a phone's board keep one height, picked or not, so the board never moves under the finger */
@@ -330,6 +332,9 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
                box-shadow: inset 0 0 0 100vmax var(--mantine-primary-color-light); border-radius: var(--mantine-radius-sm);
                position: sticky; top: 0; z-index: 3; }   /* the thing picked on the board, at the top of the form; it stays in sight while the form scrolls (an opaque body colour under the light tint) */
 .picked-card-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.appear-animation { display: grid; gap: 4px; min-width: 0; padding-bottom: 6px; }
+.appear-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.appear-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cell-card { display: grid; gap: 8px; min-width: 0; padding: 4px 0 10px 10px; border-left: 2px solid var(--mantine-primary-color-filled); }
 .card-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .card-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

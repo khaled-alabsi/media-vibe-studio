@@ -8,7 +8,7 @@ import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
-import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setLaserTrace} from "./chalkboard_model.js";
+import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setChalkTargets, setLaserTrace} from "./chalkboard_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
@@ -34,7 +34,8 @@ export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Words"], ["picture",
 
 const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
 const toNames = (nameList) => nameList.map((name) => ({value: name, label: name}));
-const toActionOptions = (nameList) => nameList.map((name) => ({value: name, label: sayToolName(name)}));   // "cross out" for cross_out
+// "cross out" for cross_out, or the action's own `menu_title` in the contract ("Writes" for the chalkboard's write)
+const toActionOptions = (nameList, actionDict = {}) => nameList.map((name) => ({value: name, label: (actionDict[name] || {}).menu_title || sayToolName(name)}));
 
 // A tool's or an action's help text: its sentence in everyday words (`hint`) when the contract has one, else the first
 // part of its text without the backticks round code words, and a button for the rest.
@@ -315,11 +316,19 @@ function EventFields({fieldList, event, entry, data, animationCount, animationNu
   return (
     <ContentContext.Provider value={{schema: entry.dataSchema, data, animationCount}}>
       <div className="event-fields">
-        {fieldList.map(({key, schema}) => (
+        {fieldList.map(({key, schema}) => (schema.animation_number === true ? (
+          // a setting that names an animation (when a ring is wiped off) is a choice of this animation and the later ones
+          <NativeSelect key={key} label={schema.title || makeFieldLabel(key)} aria-label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`}
+                        name={`${labelEnd.replaceAll(" ", "-")}-${key}`} value={event[key] === undefined ? "" : String(event[key])}
+                        description={schema.hint}
+                        data={[{value: "", label: "Never: it stays to the end"},
+                               ...Array.from({length: Math.max(0, animationCount - animationNumber + 1)}, (_, step) => String(animationNumber + step))]}
+                        onChange={(change) => changeField(key, schema, change.currentTarget.value === "" ? undefined : Number(change.currentTarget.value))} />
+        ) : (
           <SchemaField key={key} label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`} shownLabel={schema.title || makeFieldLabel(key)}
                        fieldKey={key} schema={schema.animation_number === true ? {...schema, minimum: animationNumber} : schema} value={event[key]} isRequired={schema.required === true}
                        onChange={(next) => changeField(key, schema, next)} />
-        ))}
+        )))}
       </div>
     </ContentContext.Provider>
   );
@@ -366,8 +375,9 @@ function ActionOptions({event, hiddenKeys, onChange}) {
   );
 }
 
-// The actions the tool plays while one animation is said.
-function AnimationActions({animation, animationIndex, animationCount, entry, data, earlierEvents, isSelected, onSelect, onChange}) {
+// The actions the tool plays while one animation is said. Every change of an action is one Undo step. A chalkboard's chip
+// changes the scene's animations as a whole (`onAnimationsChange`): a written thing moves out of the other animations.
+function AnimationActions({animation, animationIndex, animationCount, animationList, entry, data, earlierEvents, isSelected, onSelect, onAnimationsChange, onChange}) {
   const markUndo = useUndoMark();
   const actionNames = listOfferedActions(entry, data);
   const events = animation.events || [];
@@ -388,6 +398,19 @@ function AnimationActions({animation, animationIndex, animationCount, entry, dat
   const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
   const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
+  const where = `animation ${animationIndex + 1}`;
+  const changeTargets = (eventIndex, targets) => {
+    const oldSet = new Set((events[eventIndex].targets || []).map(String));
+    const addedId = targets.map(String).find((id) => !oldSet.has(id));
+    const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
+    const nameOf = (id) => (choiceById.get(id) || {label: id}).label;
+    markUndo(addedId !== undefined ? `${nameOf(addedId)} added to ${where}` : takenId !== undefined ? `${nameOf(takenId)} taken off ${where}` : `Action of ${where} changed`);
+    if (entry.name === "chalkboard") {
+      onAnimationsChange(setChalkTargets(animationList, animationIndex, eventIndex, targets));
+      return;
+    }
+    changeEvent(eventIndex, {...events[eventIndex], targets});
+  };
   return (
     <div className={isSelected ? "animation selected" : "animation"} onFocus={onSelect}>
       <div className="animation-head"><strong>Animation {animationIndex + 1}</strong>
@@ -396,9 +419,10 @@ function AnimationActions({animation, animationIndex, animationCount, entry, dat
         <div className="event" key={eventIndex}>
           <div className="event-head">
             <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}`}
-                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames])} className="event-select"
+                          data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry.actions)} className="event-select"
                           onChange={(change) => {
                             const next = change.currentTarget.value;
+                            markUndo(`Action of ${where} changed`);
                             changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
                                                                   event.action, playedBefore(eventIndex)));
                           }} />
@@ -416,13 +440,14 @@ function AnimationActions({animation, animationIndex, animationCount, entry, dat
                         positionLists={listSlotPositionLists(entry, event.action, data, playedBefore(eventIndex))}
                         slotHint={typeof (entry.actions[event.action] || {}).target_hint === "string" ? entry.actions[event.action].target_hint : ""}
                         labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
-                        value={event.targets} onChange={(targets) => changeEvent(eventIndex, {...event, targets})} />
+                        value={event.targets} onChange={(targets) => changeTargets(eventIndex, targets)} />
           <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} animationCount={animationCount} animationNumber={animationIndex + 1}
-                       labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} onChange={(next) => changeEvent(eventIndex, next)} />
+                       labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
+                       onChange={(next) => { markUndo(`Setting of ${where} changed`); changeEvent(eventIndex, next); }} />
           {entry.name === "chalkboard" && event.action === "point" && (
             <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}-laser`}
                           value={event.trace || ""} data={LASER_TRACES.map(([value, label]) => ({value, label}))}
-                          onChange={(change) => changeEvent(eventIndex, setLaserTrace(event, change.currentTarget.value))} />
+                          onChange={(change) => { markUndo(`Laser of ${where} changed`); changeEvent(eventIndex, setLaserTrace(event, change.currentTarget.value)); }} />
           )}
           <ActionOptions event={event} hiddenKeys={[...(entry.name === "chalkboard" && event.action === "point" ? ["trace"] : []),
                                                     ...listEventFields(entry, event.action).map((field) => field.key)]}
@@ -430,8 +455,11 @@ function AnimationActions({animation, animationIndex, animationCount, entry, dat
         </div>
       ))}
       <Button size="compact-md" variant="default" aria-label={`Add action to animation ${animationIndex + 1}`}
-              onClick={() => onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
-                                                                                  undefined, playedBefore(events.length))]})}>+ Action</Button>
+              onClick={() => {
+                markUndo(`Action added to ${where}`);
+                onChange({...animation, events: [...events, completeEvent(entry, data, buildNewAction(actionNames[0], targetsTextOf(actionNames[0]), idsFor(actionNames[0]), isNumberedAction(actionNames[0])),
+                                                                        undefined, playedBefore(events.length))]});
+              }}>+ Action</Button>
     </div>
   );
 }
@@ -507,6 +535,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
         {scene.animations.map((animation, index) => (
           <AnimationActions key={`${scene.id}-${index}`} animation={animation} animationIndex={index} animationCount={scene.animations.length} entry={entry} data={scene.data}
                        earlierEvents={scene.animations.slice(0, index).flatMap((earlier) => earlier.events || [])} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                       animationList={scene.animations} onAnimationsChange={(animations) => onChange({...scene, animations})}
                        onChange={(next) => onChange(replaceAnimation(scene, index, next))} />
         ))}
       </Section>

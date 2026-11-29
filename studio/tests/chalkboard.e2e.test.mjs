@@ -227,10 +227,10 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await choice("Drawn diagram 1 axes").waitFor();
         await page.locator(".disclosure-header").filter({hasText: /^Points/}).click();      // a list of pieces opens when it is tapped
         await press("Add points").click();
-        saved = waitForSave(page, (changed) => changed.data.cells[5].plot.points[0].name === "P");
+        saved = waitForSave(page, (changed) => changed.data.cells[5]?.plot?.points?.[0]?.name === "P");
         await text("Name of the point").first().fill("P");
         await saved;
-        saved = waitForSave(page, (changed) => changed.data.cells[5].plot.points[0].at[0] === 2);
+        saved = waitForSave(page, (changed) => changed.data.cells[5]?.plot?.points?.[0]?.at?.[0] === 2);
         await number("Place of the point x").first().fill("2");
         await saved;
         await page.locator(".disclosure-header").filter({hasText: /^Lines and arrows/}).click();

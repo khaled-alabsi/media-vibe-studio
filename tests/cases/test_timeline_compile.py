@@ -79,6 +79,25 @@ def test_an_extra_animation_and_an_empty_first_animation_are_refused():
     harness.check("animation 1 shows nothing", any("animation 1 shows nothing" in f.detail for f in report.findings))
 
 
+def test_a_chalkboard_whose_first_animation_shows_its_title_or_an_unwritten_word_is_not_refused_defect():
+    # Defect: moving the only word of animation 1 into animation 2 in the studio greyed the stage with "animation 1 shows
+    # nothing", though the board shows its title and every thing no action writes from the first frame. Fix: a chalkboard
+    # passes with no action in animation 1 when its title is set or the board holds a thing no action writes or draws.
+    board = {"cells": [{"id": "ich", "text": "ich", "stage": 1}, {"id": "wir", "text": "wir", "stage": 2}]}
+    written_later = [{"animation": 1, "events": []}, {"animation": 2, "events": [{"action": "write", "targets": ["ich", "wir"]}]}]
+    for header, data, why in (("Personalpronomen", board, "the title is written"),
+                              ("", {**board, "cells": [*board["cells"], {"id": "du", "text": "du", "stage": 3}]},
+                               "du stands on the board from the start")):
+        spec = {"template": "chalkboard", "header": header, "web_data": data, "animations": written_later}
+        timeline, report = _compile(spec, 2)
+        harness.check(f"not refused when {why}", timeline is not None and "ANIMATION_MISSING" not in harness.codes(report),
+                      str(report.as_dict()))
+    spec = {"template": "chalkboard", "header": "", "web_data": board, "animations": written_later}
+    timeline, report = _compile(spec, 2)
+    harness.check("refused when the first animation shows nothing at all", "ANIMATION_MISSING" in harness.codes(report),
+                  str(report.as_dict()))
+
+
 def test_an_action_of_another_template_is_refused():
     spec = json.loads(json.dumps(ANSWERS["visuals"]["s05-summary"]))
     spec["animations"][0]["events"].append({"action": "send", "from": "b1", "to": "b2"})

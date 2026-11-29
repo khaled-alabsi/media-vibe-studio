@@ -175,7 +175,7 @@ export function Timeline({project, timeline, selectedIndex, animationIndex, isPl
                                   title={`Animation ${animation.index + 1}${words ? `: ${words}` : ""}, ${animation.seconds.toFixed(1)} s`}
                                   onClick={() => onSeek(placed.index, animation.index)}>
                             <Icon name="animation" size={14} />
-                            {words && <span>{words}</span>}
+                            <span>{words || animation.index + 1}</span>{/* a block with no words yet says which animation it is */}
                           </button>
                         );
                       })}

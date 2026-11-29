@@ -8,8 +8,8 @@ import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantin
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
 import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
-  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findArrowId, findCellKind,
-  isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
+  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findAppearingAnimation, findArrowId, findCellKind,
+  listAppearances, moveAppearance, moveWritingTo, WRITTEN_KIND_LIST, isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
   renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
 } from "./chalkboard_model.js";
 import {copyExampleData} from "./project_model.js";
@@ -220,6 +220,7 @@ function PartsGroup({scene, onScene, limits}) {
 }
 
 function CellCard({scene, cell, index, onScene, entry, limits}) {
+  const markUndo = useUndoMark();
   const data = scene.data;
   const cellList = data.cells;
   const partList = data.parts || [];
@@ -272,13 +273,16 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
         </>
       )}
       <div className="field-row">
-        <NativeSelect label="Order on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
-                      data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (first)" : String(number + 1)}))}
+        <NativeSelect label="Row on the board" aria-label={`${place} stage`} name={nameInput(`${place} stage`)} value={String(cell.stage ?? 1)}
+                      data={Array.from({length: MAX_STAGE}, (_, number) => ({value: String(number + 1), label: number === 0 ? "1 (top)" : String(number + 1)}))}
                       onChange={(event) => setCell({stage: Number(event.currentTarget.value)})} />
         {partList.length > 0 && (
           <NativeSelect label="Part of the board" aria-label={`${place} part`} name={nameInput(`${place} part`)} value={cell.part || ""}
                         data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
-                        onChange={(event) => setCell({part: event.currentTarget.value})} />
+                        onChange={(event) => {
+                          markUndo(`Moved to ${event.currentTarget.value || partList[0]}`);
+                          setCell({part: event.currentTarget.value});
+                        }} />
         )}
       </div>
       <Text size="xs" c="dimmed" className="field-hint">
@@ -384,6 +388,7 @@ function ArrowsGroup({scene, onScene, limits}) {
 }
 
 function SentencesGroup({scene, onScene, limits}) {
+  const markUndo = useUndoMark();
   const data = scene.data;
   const sentenceList = data.sentences || [];
   const partList = data.parts || [];
@@ -419,7 +424,10 @@ function SentencesGroup({scene, onScene, limits}) {
           {partList.length > 0 && (
             <NativeSelect label="Part of the board" aria-label={`Sentence ${index + 1} part`} name={`sentence-${index + 1}-part`} value={sentence.part || ""}
                           data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
-                          onChange={(event) => setSentence(index, {part: event.currentTarget.value})} />
+                          onChange={(event) => {
+                            markUndo(`Moved to ${event.currentTarget.value || partList[0]}`);
+                            setSentence(index, {part: event.currentTarget.value});
+                          }} />
           )}
           <Disclosure className="cell-more" title="More" isOpen={false}>
             <IdBox label="Name the animations use for it" ariaLabel={`Sentence ${index + 1} name for the animations`} value={sentence.id}
@@ -452,6 +460,15 @@ function PickedCard({scene, animationIndex, onScene}) {
   const place = isMovableKind(item.kind) ? readItemPlace(scene.data, item) : undefined;
   const cell = item.kind === "cell" ? (scene.data.cells || []).find((each) => each.id === item.id) : null;
   const order = cell ? (cell.stage ?? 1) : 0;
+  const animationList = scene.animations || [];
+  const appearAction = item.kind === "arrow" ? "arrow" : WRITTEN_KIND_LIST.includes(item.kind) ? "write" : null;
+  const appearIndex = appearAction ? findAppearingAnimation(animationList, item.id, appearAction) : -1;
+  const appearChoices = [{value: "-1", label: "On the board from the start"},
+                         ...animationList.map((_, index) => ({value: String(index), label: `Animation ${index + 1}`}))];
+  const moveAppearing = (index) => {
+    markUndo(index < 0 ? `${name} on the board from the start` : `${name} ${appearAction === "arrow" ? "drawn" : "written"} in animation ${index + 1}`);
+    onScene({...scene, animations: moveWritingTo(animationList, item.id, index, appearAction)});
+  };
   const stepOrder = (step) => {
     markUndo(step < 0 ? "Moved to an earlier row" : "Moved to a later row");
     onScene({...scene, data: {...scene.data, cells: shiftCellOrder(scene.data.cells, item.id, step)}});
@@ -468,12 +485,16 @@ function PickedCard({scene, animationIndex, onScene}) {
       <Text size="sm" fw={600}>{name}</Text>
       {moveWords && <Text size="xs" c="dimmed">Moved {moveWords}</Text>}
       {place && <Text size="xs" c="dimmed">Stands where you put it: {Math.round(place[0] * 100)}% across, {Math.round(place[1] * 100)}% down the frame</Text>}
-      {cell && !place && <Text size="xs" c="dimmed">Order on the board: {order} of {MAX_STAGE}</Text>}
+      {cell && !place && <Text size="xs" c="dimmed">Row {order} of {MAX_STAGE}</Text>}
+      {appearAction && animationList.length > 0 && (
+        <NativeSelect size="xs" label={appearAction === "arrow" ? "Drawn in" : "Written in"} aria-label={`When ${name} appears`}
+                      value={String(appearIndex)} data={appearChoices} onChange={(change) => moveAppearing(Number(change.currentTarget.value))} />
+      )}
       <div className="picked-card-buttons">
         {cell && !place && (
           <>
-            <Button size="compact-sm" variant="default" disabled={order <= 1} onClick={() => stepOrder(-1)}>Earlier on the board</Button>
-            <Button size="compact-sm" variant="default" disabled={order >= MAX_STAGE} onClick={() => stepOrder(1)}>Later on the board</Button>
+            <Button size="compact-sm" variant="default" disabled={order <= 1} onClick={() => stepOrder(-1)}>Move up a row</Button>
+            <Button size="compact-sm" variant="default" disabled={order >= MAX_STAGE} onClick={() => stepOrder(1)}>Move down a row</Button>
           </>
         )}
         <Button size="compact-sm" variant="default" onClick={goToCard}>Go to its card</Button>
@@ -488,13 +509,13 @@ function PickedCard({scene, animationIndex, onScene}) {
         )}
         {(item.kind === "cell" || item.kind === "sentence") && (scene.animations || []).length > 0 && (
           <Button size="compact-sm" variant="default" aria-pressed={isRingedAt(scene.animations, animationIndex, item.id)}
-                  title={`Animation ${animationIndex + 1} rings it while the voice speaks`}
                   onClick={() => {
                     const isRinged = isRingedAt(scene.animations, animationIndex, item.id);
                     markUndo(isRinged ? "Ring taken away" : "Ring added");
                     onScene({...scene, animations: toggleRingAt(scene.animations, animationIndex, item.id)});
                   }}>
-            {isRingedAt(scene.animations, animationIndex, item.id) ? `Ringed in animation ${animationIndex + 1}` : "Ring it when the voice says it"}
+            {isRingedAt(scene.animations, animationIndex, item.id) ? `Ringed in animation ${animationIndex + 1}: tap to take it away`
+              : `Ring it in animation ${animationIndex + 1}`}
           </Button>
         )}
         {canRemoveBoardItem(item) && (
@@ -509,6 +530,64 @@ function PickedCard({scene, animationIndex, onScene}) {
         )}
       </div>
     </div>
+  );
+}
+
+// Give me the name of one thing an animation brings in ({action, target} of listAppearances): "Word: Hallo", with the
+// step of a diagram written in steps ("Diagram: ..., step 2").
+function sayAppearance(data, {action, target}) {
+  if (action === "arrow") {
+    return sayBoardItem(data, {kind: "arrow", id: target});
+  }
+  const [id, step] = target.split(":");
+  const kind = WRITTEN_KIND_LIST.find((each) => (data[`${each}s`] || []).some((thing) => String(thing.id) === id));
+  const name = kind ? sayBoardItem(data, {kind, id}) : target === "title" ? "The board's title" : target;
+  return step ? `${name}, step ${step}` : name;
+}
+
+// "When it appears": every animation with the things it brings onto the board, in the order the chalk writes them, each
+// with buttons that move it one place earlier or later (into the animation before or after from the ends), one Undo
+// step each; and the things no action names, which stand on the board from the first frame.
+function AppearanceGroup({scene, onScene}) {
+  const markUndo = useUndoMark();
+  const animationList = scene.animations || [];
+  if (animationList.length === 0) {
+    return null;
+  }
+  const data = scene.data;
+  const entryList = listAppearances(animationList);
+  const namedSet = new Set(entryList.flatMap((entry) => entry.list.map((each) => (each.action === "arrow" ? each.target : each.target.split(":")[0]))));
+  const startList = [...WRITTEN_KIND_LIST.flatMap((kind) => (data[`${kind}s`] || []).filter((thing) => !namedSet.has(String(thing.id)))
+    .map((thing) => sayBoardItem(data, {kind, id: thing.id}))),
+                     ...(data.arrows || []).filter((arrow) => !namedSet.has(findArrowId(arrow))).map((arrow) => sayBoardItem(data, {kind: "arrow", id: findArrowId(arrow)}))];
+  const step = (index, each, by) => {
+    markUndo(`${sayAppearance(data, each)} moved ${by < 0 ? "earlier" : "later"}`);
+    onScene({...scene, animations: moveAppearance(animationList, index, each.action, each.target, by)});
+  };
+  return (
+    <Group title="When it appears">
+      {startList.length > 0 && <Text size="xs" c="dimmed">On the board from the start: {startList.join(", ")}</Text>}
+      {entryList.map(({index, list}) => (
+        <div key={index} className="appear-animation" role="group" aria-label={`Brought in by animation ${index + 1}`}>
+          <Text size="xs" fw={600}>Animation {index + 1}</Text>
+          {list.length === 0 && <Text size="xs" c="dimmed">Brings nothing new onto the board</Text>}
+          {list.map((each, at) => {
+            const name = sayAppearance(data, each);
+            return (
+              <div key={`${each.action}:${each.target}`} className="appear-row">
+                <Text size="sm" className="appear-name">{at + 1}. {name}</Text>
+                <Button size="compact-sm" variant="default" aria-label={`Earlier: ${name}`}
+                        disabled={moveAppearance(animationList, index, each.action, each.target, -1) === animationList}
+                        onClick={() => step(index, each, -1)}>Earlier</Button>
+                <Button size="compact-sm" variant="default" aria-label={`Later: ${name}`}
+                        disabled={moveAppearance(animationList, index, each.action, each.target, 1) === animationList}
+                        onClick={() => step(index, each, 1)}>Later</Button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </Group>
   );
 }
 
@@ -527,6 +606,7 @@ export function ChalkboardForm({scene, entry, frame, animationIndex = 0, onChang
       <CellsGroup scene={scene} onScene={onChange} entry={entry} limits={limits} />
       <ArrowsGroup scene={scene} onScene={onChange} limits={limits} />
       <SentencesGroup scene={scene} onScene={onChange} limits={limits} />
+      <AppearanceGroup scene={scene} onScene={onChange} />
     </div>
   );
 }

@@ -392,9 +392,57 @@ test("a thing added on a board whose animation has no action yet is written by t
   assert.deepEqual(written[1].events, [{action: "write", targets: ["word"]}]);
   assert.equal(written[0], animationList[0], "an animation with an action is left as it was");
   assert.equal(written[2], animationList[2], "only the first empty animation writes it");
-  assert.equal(board.writeAddedThing(animationList, {kind: "arrow", id: "a->b"}), animationList, "an arrow is drawn by an arrow action, not a write");
   const busy = [{words: "a", events: [{action: "write", targets: ["x"]}]}];
   assert.equal(board.writeAddedThing(busy, {kind: "sentence", id: "s"}), busy);
+});
+
+test("a new arrow is drawn by an arrow action once both its ends are written, never from the first frame defect", () => {
+  // Defect: an arrow added under the board or with the round handle got no action, so it stood on the board from the
+  // first frame, drawn to things written only later. Fix: the animation that writes the later of its two ends draws it.
+  const animationList = [{words: "a", events: [{action: "write", targets: ["hallo"]}]},
+                         {words: "b", events: [{action: "write", targets: ["M"]}]}, {words: "c", events: []}];
+  const drawn = board.writeAddedThing(animationList, {kind: "arrow", id: "hallo->M:row 1"});
+  assert.deepEqual(drawn[1].events, [{action: "write", targets: ["M"]}, {action: "arrow", targets: ["hallo->M:row 1"]}],
+                   "the end in a matrix of M counts as written with M");
+  assert.equal(drawn[0], animationList[0]);
+  assert.equal(drawn[2], animationList[2]);
+  const second = board.writeAddedThing(drawn, {kind: "arrow", id: "M->hallo"});
+  assert.deepEqual(second[1].events[1].targets, ["hallo->M:row 1", "M->hallo"], "an arrow action there already draws it too");
+  const fromStart = board.writeAddedThing([{words: "a", events: []}], {kind: "arrow", id: "x->y"});
+  assert.deepEqual(fromStart[0].events, [{action: "arrow", targets: ["x->y"]}], "ends on the board from the start: the first animation draws it");
+  assert.deepEqual(board.writeAddedThing([], {kind: "arrow", id: "x->y"}), []);
+});
+
+test("the animation that first writes a thing is found, a diagram's later step counting as the diagram", () => {
+  const animationList = [{events: [{action: "point", targets: ["w"]}]}, {events: [{action: "write", targets: ["c:2", "w"]}]}];
+  assert.equal(board.findWritingAnimation(animationList, "w"), 1, "a point is no write");
+  assert.equal(board.findWritingAnimation(animationList, "c"), 1);
+  assert.equal(board.findWritingAnimation(animationList, "none"), -1, "on the board from the start");
+});
+
+test("a chip of a write moves the thing into this animation, and an action left with no target goes defect", () => {
+  // Defect: pressing a word's chip in animation 2 kept it written by animation 1 as well (the board draws it the first
+  // time only, so nothing moved). Fix: a chip of a write takes the thing out of every other write, and another write
+  // left with nothing by it is removed.
+  const animationList = [{events: [{action: "write", targets: ["a", "b"]}]}, {events: [{action: "write", targets: ["c"]}, {action: "mark", targets: ["c"]}]}];
+  const moved = board.setChalkTargets(animationList, 1, 0, ["c", "a"]);
+  assert.deepEqual(moved[0].events, [{action: "write", targets: ["b"]}]);
+  assert.deepEqual(moved[1].events[0].targets, ["c", "a"]);
+  const emptied = board.setChalkTargets(moved, 1, 0, ["c", "a", "b"]);
+  assert.deepEqual(emptied[0].events, [], "the write left with nothing goes");
+  const pointed = board.setChalkTargets([{events: [{action: "point", targets: ["a"]}]}, {events: [{action: "point", targets: []}]}], 1, 0, ["a"]);
+  assert.deepEqual(pointed[0].events[0].targets, ["a"], "only a write moves: pointing at a thing twice is two points");
+});
+
+test("taking the only chip off an action keeps the action, so another thing can be chosen for it defect", () => {
+  // Defect: a new "Points at" action starts on the first word; taking that chip off to choose a formula's place removed
+  // the whole action, so the person could never point at anything but the first word. Fix: the action being set stays
+  // with no target until the next chip, and only other writes emptied by a move go.
+  const animationList = [{events: [{action: "write", targets: ["c"]}, {action: "point", targets: ["c"]}]}];
+  const emptied = board.setChalkTargets(animationList, 0, 1, []);
+  assert.deepEqual(emptied[0].events, [{action: "write", targets: ["c"]}, {action: "point", targets: []}]);
+  const chosen = board.setChalkTargets(emptied, 0, 1, ["M:entry 1 2"]);
+  assert.deepEqual(chosen[0].events[1], {action: "point", targets: ["M:entry 1 2"]});
 });
 
 test("a picked word steps one order earlier or later on the board, kept from 1 to 4", () => {
@@ -566,4 +614,45 @@ test("a thing picked on the board is removed with its arrows and the actions nam
   assert.deepEqual(board.removeBoardItem(scene, {kind: "sentence", id: "s1"}).data.sentences, []);
   assert.equal(board.removeBoardItem(scene, {kind: "part", id: "A"}), scene, "a part's heading is not removed from the board");
   assert.equal(board.canRemoveBoardItem({kind: "cell"}) && board.canRemoveBoardItem({kind: "arrow"}) && !board.canRemoveBoardItem({kind: "board"}), true);
+});
+
+test("the Picked card's written-in choice moves a thing to one animation or to the first frame defect", () => {
+  // Defect: nothing on the Picked card said when the picked word appears, and moving it meant finding its chip in another
+  // animation's action. Fix: "Written in" names the animation and a choice moves the word there.
+  const animationList = [{events: [{action: "write", targets: ["a", "b"]}]}, {events: [{action: "mark", targets: ["a"]}]}];
+  assert.equal(board.findAppearingAnimation(animationList, "b", "write"), 0);
+  const later = board.moveWritingTo(animationList, "b", 1);
+  assert.deepEqual(later[0].events[0].targets, ["a"]);
+  assert.deepEqual(later[1].events, [{action: "mark", targets: ["a"]}, {action: "write", targets: ["b"]}]);
+  const atStart = board.moveWritingTo(later, "a", -1);
+  assert.deepEqual(atStart[0].events, [], "the emptied write goes: a stands on the board from the first frame");
+  assert.equal(board.findAppearingAnimation(atStart, "a", "write"), -1);
+  const drawn = board.moveWritingTo([{events: [{action: "arrow", targets: ["a->b"]}]}, {events: []}], "a->b", 1, "arrow");
+  assert.deepEqual(drawn.map((animation) => animation.events), [[], [{action: "arrow", targets: ["a->b"]}]]);
+});
+
+test("a thing of another part names its part and the animation whose camera shows it defect", () => {
+  // Defect: a word picked while it stood in another part of the board got a box out on the dark stage, and nothing said
+  // where it was. Fix: the page names its part and offers the animation that shows it.
+  const scene = {data: {parts: ["rules", "plural"], part_titles: {plural: "Plural"}, cells: [{id: "a"}, {id: "b", part: "plural"}]},
+                 animations: [{events: [{action: "write", targets: ["a"]}]}, {events: [{action: "go", targets: ["plural"]}]}]};
+  assert.deepEqual(board.findPartOfItem(scene, {kind: "cell", id: "b"}), {part: "plural", title: "Plural", index: 1}, "shown by the go");
+  assert.deepEqual(board.findPartOfItem(scene, {kind: "cell", id: "a"}), {part: "rules", title: "rules", index: 0}, "shown where it is written");
+  assert.equal(board.findPartOfItem({data: {cells: [{id: "a"}]}, animations: []}, {kind: "cell", id: "a"}), null, "a board of one part");
+});
+
+test("the when-it-appears list moves a thing one place, across animations at the ends defect", () => {
+  // Defect: the order things are written in was spread over the action chips of every animation, with no way to step a
+  // thing earlier or later. Fix: one list in the writing order, and a step past the end goes into the next animation.
+  const animationList = [{events: [{action: "write", targets: ["a", "b"]}, {action: "arrow", targets: ["a->b"]}]}, {events: [{action: "write", targets: ["c"]}]}];
+  assert.deepEqual(board.listAppearances(animationList).map((entry) => entry.list.map((each) => each.target)), [["a", "b", "a->b"], ["c"]]);
+  assert.deepEqual(board.moveAppearance(animationList, 0, "write", "b", -1)[0].events[0].targets, ["b", "a"]);
+  const crossed = board.moveAppearance(animationList, 0, "write", "b", 1);
+  assert.deepEqual(crossed[0].events[0].targets, ["a"]);
+  assert.deepEqual(crossed[1].events[0].targets, ["b", "c"], "b is written first in animation 2");
+  const back = board.moveAppearance(crossed, 1, "write", "b", -1);
+  assert.deepEqual(back[0].events[0].targets, ["a", "b"], "and back at the end of animation 1");
+  assert.equal(board.moveAppearance(animationList, 0, "write", "a", -1), animationList, "the very first stays");
+  const emptied = board.moveAppearance(animationList, 1, "write", "c", -1);
+  assert.deepEqual(emptied[1].events, [], "an action left with no target goes");
 });

@@ -13,7 +13,7 @@ from services import web_template_contract_service
 ACTION_KEYS_OF_THE_MODELS = ("targets", "does")                  # what the catalogue writes for each action
 ACTION_KEYS_OF_THE_PAGE = ("fixed_targets", "target_numbers", "target_kinds", "max_targets", "for_kinds",
                            "target_ids", "target_hint", "target_slots", "target_cells", "event_fields", "needs_data",
-                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint")   # read by the studio's page only
+                           "ordered_targets", "target_group_titles", "path_through", "min_targets", "hint", "menu_title")   # read by the studio's page only
 FIELD_KEYS_OF_THE_PAGE = ("hint", "shown_for", "choose_from", "shown_text", "enum_titles", "fits_in", "less_than", "animation_number", "grid_of",
                           "distinct", "kind_choices", "names_from", "value_prefix", "start_between", "prefix_choices", "frame_range",
                           "keys_from", "no_loops", "enum_hints", "only_while_shown", "series", "copies_into", "index_of")   # on a data field: the sentence each choice shows when chosen, the box that holds a value only while its choice shows it, the line under its box, the choices that show it, the list its ids come from, the text its items show, the words of its choices, what its number fits inside, the number it stays below, whether it names an animation, the rows and columns its numbers fill, the places no two items share, the titles it is chosen by when it is one of several things, the names its box suggests or checks, the words its value starts with that the box hides, the two parts a new item starts half way between, the list a map's keys follow, the two boxes of a flow that may not lead back
@@ -823,7 +823,8 @@ def test_needs_data_names_a_part_of_the_data_the_action_plays_and_the_example_ho
 def test_ordered_targets_and_group_titles_name_kinds_of_ids_the_contract_has():
     ordered_list = _find_actions_with(key="ordered_targets")
     harness.check("the isometric's show and send and the sankey's flow and trace play their targets in order", {(template, action_name) for template, action_name, _ in ordered_list}
-                  == {("isometric", "show"), ("isometric", "send"), ("sankey", "flow"), ("sankey", "trace"), ("state_machine", "show"), ("terminal", "type"),
+                  == {("chalkboard", "write"), ("chalkboard", "arrow"), ("chalkboard", "point"),
+                      ("isometric", "show"), ("isometric", "send"), ("sankey", "flow"), ("sankey", "trace"), ("state_machine", "show"), ("terminal", "type"),
                       ("tree", "show"), ("tree", "walk")}, str([(template, action_name) for template, action_name, _ in ordered_list]))
     harness.check("each ordered_targets is true", all(action["ordered_targets"] is True for _, _, action in ordered_list), str(ordered_list))
     titled_list = _find_actions_with(key="target_group_titles")

@@ -535,14 +535,164 @@ export function listBoardAddChoices(data, limits) {
   });
 }
 
+// Give me the place (from 0) of the first animation whose `write` names the thing `id`, or a step or a place of it
+// (`id:2`, `id:row 1`), or -1 when no animation writes it: then it is on the board from the first frame.
+export function findWritingAnimation(animationList, id) {
+  return animationList.findIndex((animation) => (animation.events || []).some(
+    (event) => event.action === "write" && (event.targets || []).some((target) => isTargetOf(target, String(id)))));
+}
+
+// Give me the place of the first animation that writes the arrow end `end` (`M:row 1` is written with `M`), or -1.
+function findEndWriting(animationList, end) {
+  return animationList.findIndex((animation) => (animation.events || []).some(
+    (event) => event.action === "write" && (event.targets || []).some((target) => isTargetOf(end, String(target)))));
+}
+
+// Give me the animations with the new arrow `id` (`from->to`) drawn by the animation that writes the later of its two
+// ends (the first animation when both stand on the board from the start), by its `arrow` action or a new one.
+function drawAddedArrow(animationList, id) {
+  if (animationList.length === 0) {
+    return animationList;
+  }
+  const [from, to] = id.split("->");
+  const drawIndex = Math.max(0, findEndWriting(animationList, from), findEndWriting(animationList, to));
+  return animationList.map((animation, index) => {
+    if (index !== drawIndex) {
+      return animation;
+    }
+    const eventList = animation.events || [];
+    const arrowIndex = eventList.findIndex((event) => event.action === "arrow");
+    return {...animation, events: arrowIndex < 0 ? [...eventList, {action: "arrow", targets: [id]}]
+      : eventList.map((event, at) => (at === arrowIndex ? {...event, targets: [...(event.targets || []), id]} : event))};
+  });
+}
+
 // Give me the animations with the thing just added (`item`, {kind, id}) written by the first animation that has no action
-// yet, so the board shows it at once; with no such animation, or for an arrow (which an "arrow" action draws), unchanged.
+// yet, so the board shows it at once (unchanged when there is none); a new arrow is drawn once both its ends are written.
 export function writeAddedThing(animationList, item) {
-  const emptyIndex = item.kind === "arrow" ? -1 : animationList.findIndex((animation) => (animation.events || []).length === 0);
+  if (item.kind === "arrow") {
+    return drawAddedArrow(animationList, item.id);
+  }
+  const emptyIndex = animationList.findIndex((animation) => (animation.events || []).length === 0);
   if (emptyIndex < 0) {
     return animationList;
   }
   return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [{action: "write", targets: [item.id]}]} : animation));
+}
+
+// Give me the animations with the targets of action `eventIndex` of the animation at `index` set to `targetList`: a thing
+// a `write` takes is taken out of every other write, since the board writes a thing once; another write left with no
+// target by this is removed. The action being set stays even with no target, while the person chooses its next one.
+export function setChalkTargets(animationList, index, eventIndex, targetList) {
+  const event = animationList[index].events[eventIndex];
+  const isWrite = event.action === "write";
+  const oldSet = new Set((event.targets || []).map(String));
+  const addedSet = new Set(targetList.map(String).filter((id) => !oldSet.has(id)));
+  return animationList.map((animation, place) => {
+    const eventList = (animation.events || []).map((other, at) => {
+      if (place === index && at === eventIndex) {
+        return {...other, targets: targetList};
+      }
+      if (!isWrite || other.action !== "write" || !(other.targets || []).some((target) => addedSet.has(String(target)))) {
+        return other;
+      }
+      return {...other, targets: other.targets.filter((target) => !addedSet.has(String(target)))};
+    });
+    const kept = eventList.filter((other, at) => (other.targets || []).length > 0 || (animation.events || []).includes(other)
+                                                || (place === index && at === eventIndex));
+    return kept.length === eventList.length && eventList.every((other, at) => other === (animation.events || [])[at]) ? animation : {...animation, events: kept};
+  });
+}
+
+// Where the thing `item` ({kind, id}) stands on a board of several parts, as {part, title, index}: its part's name, the
+// heading the board writes for it, and the first animation whose camera shows that part (the one that writes the thing,
+// since the camera follows the hand, else the first whose `go` names the part; -1 when none). Null on a board of one part.
+export function findPartOfItem(scene, item) {
+  const data = scene.data || {};
+  const partList = data.parts || [];
+  if (partList.length < 2 || !WRITTEN_KIND_LIST.includes(item.kind)) {
+    return null;
+  }
+  const thing = (data[`${item.kind}s`] || []).find((each) => String(each.id) === String(item.id));
+  const part = thing && thing.part ? thing.part : partList[0];
+  const animationList = scene.animations || [];
+  const writeIndex = findWritingAnimation(animationList, item.id);
+  const goIndex = animationList.findIndex((animation) => (animation.events || []).some(
+    (event) => event.action === "go" && (event.targets || []).map(String).includes(part)));
+  return {part, title: (data.part_titles || {})[part] || part, index: writeIndex >= 0 ? writeIndex : goIndex};
+}
+
+// The kinds of things a `write` brings onto the board, each kept in the data's list of its name plus "s".
+export const WRITTEN_KIND_LIST = ["cell", "sentence", "drawing"];
+
+// The actions that bring a thing onto the board: a `write` writes a word, a formula, a sentence or a drawing, an `arrow`
+// draws an arrow. What none of them names stands on the board from the first frame.
+const APPEARING_ACTIONS = new Set(["write", "arrow"]);
+
+// Give me the place (from 0) of the first animation whose `action` (`write` or `arrow`) brings in the thing `id`, or -1.
+export function findAppearingAnimation(animationList, id, action) {
+  return action === "write" ? findWritingAnimation(animationList, id) : animationList.findIndex((animation) => (animation.events || []).some(
+    (event) => event.action === action && (event.targets || []).map(String).includes(String(id))));
+}
+
+// Give me the animations with `target` taken out of every `action` event (an event left with no target goes), then
+// added to the animation at `index`: at the end of its first such event (`isFirst` puts it at the start), or as a new
+// event when it has none. An `index` of -1 leaves it out: the board then shows it from the first frame.
+function placeAppearance(animationList, target, action, index, isFirst = false) {
+  const text = String(target);
+  return animationList.map((animation, place) => {
+    const takenList = (animation.events || []).map((event) => (event.action === action && (event.targets || []).map(String).includes(text)
+      ? {...event, targets: event.targets.filter((each) => String(each) !== text)} : event))
+      .filter((event) => (event.targets || []).length > 0 || (animation.events || []).includes(event));
+    if (place !== index) {
+      return takenList.length === (animation.events || []).length && takenList.every((event, at) => event === animation.events[at])
+        ? animation : {...animation, events: takenList};
+    }
+    const eventIndex = takenList.findIndex((event) => event.action === action);
+    if (eventIndex < 0) {
+      return {...animation, events: isFirst ? [{action, targets: [target]}, ...takenList] : [...takenList, {action, targets: [target]}]};
+    }
+    return {...animation, events: takenList.map((event, at) => (at !== eventIndex ? event
+      : {...event, targets: isFirst ? [target, ...event.targets] : [...event.targets, target]}))};
+  });
+}
+
+// Give me the animations with the thing `id` brought in by the animation at `index` (-1: on the board from the start)
+// and by no other: the Picked card's "Written in" choice. `action` is `write`, or `arrow` for an arrow.
+export function moveWritingTo(animationList, id, index, action = "write") {
+  return placeAppearance(animationList, id, action, index);
+}
+
+// The things each animation brings onto the board, in the order the chalk writes them: one entry per animation,
+// {index, list: [{action, target}]}, `target` as the action names it (`M:2` for a diagram's second step).
+export function listAppearances(animationList) {
+  return animationList.map((animation, index) => ({index, list: (animation.events || []).filter((event) => APPEARING_ACTIONS.has(event.action))
+    .flatMap((event) => (event.targets || []).map((target) => ({action: event.action, target: String(target)})))}));
+}
+
+// Give me the animations with `target` of an `action` event of the animation at `index` moved one place earlier (`step`
+// -1) or later (1): past its neighbour in the same action, or, from the first or last place, into the animation before
+// (at its end) or after (at its start). Unchanged at the first place of the first animation and the last of the last.
+export function moveAppearance(animationList, index, action, target, step) {
+  const eventList = animationList[index].events || [];
+  const eventIndex = eventList.findIndex((event) => event.action === action && (event.targets || []).map(String).includes(String(target)));
+  if (eventIndex < 0) {
+    return animationList;
+  }
+  const targetList = eventList[eventIndex].targets;
+  const at = targetList.map(String).indexOf(String(target));
+  const next = at + step;
+  if (next >= 0 && next < targetList.length) {
+    const swapped = [...targetList];
+    [swapped[at], swapped[next]] = [swapped[next], swapped[at]];
+    return animationList.map((animation, place) => (place !== index ? animation
+      : {...animation, events: eventList.map((event, each) => (each === eventIndex ? {...event, targets: swapped} : event))}));
+  }
+  const otherIndex = index + step;
+  if (otherIndex < 0 || otherIndex >= animationList.length) {
+    return animationList;
+  }
+  return placeAppearance(animationList, targetList[at], action, otherIndex, step > 0);
 }
 
 // Give me the cells with the cell `id` set `step` orders earlier (-1) or later (1) on the board, kept from 1 to MAX_STAGE.

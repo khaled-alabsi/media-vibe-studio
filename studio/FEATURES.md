@@ -355,8 +355,8 @@ same change that builds it, and each one names the test that covers it. The page
   Each tool, each action with code words in its model text, and about twenty fields say in everyday words what they do (`hint` on the contract, the
   tool's `useFor` stays the models' text): the tool picker, the component bar's tooltip and the Tool tab show the sentence, with no "More" for the
   models' long text. A picture box of a tool offers "A picture you made" (`resource:`) when the project has pictures: a choice by the picture's words
-  with its small picture, never the saved prefix. A chalkboard `mark` has a box "Wiped off at the end of animation": empty, the ring stays until the
-  scene ends and in the scenes after it; an animation number, the chalk wipes the ring off over half a second ending with that animation, and no later scene
+  with its small picture, never the saved prefix. A chalkboard `mark` has a choice "Wiped off at the end of animation": "Never: it stays to the end" keeps the ring until the
+  scene ends and in the scenes after it; this animation or a later one, the chalk wipes the ring off over half a second ending with that animation, and no later scene
   starts with it (`until` on the event).
   Seven tools let a teacher change how they look, each in its "Look of ..." group of the Tool tab, every box left empty keeping today's picture:
   the gauge (decimals, numbers on the scale, marks across the arc, the dial's shape and thickness, the needle's colour, the number and caption under the

@@ -236,6 +236,23 @@ def _drop_missing_subtitle(by_animation: dict[int, list]) -> dict[int, list]:
     return cleaned
 
 
+def _find_chalkboard_shown_at_start(spec: VisualSpec) -> bool:
+    """Whether a chalkboard shows something in its first frame: its title, or a thing of the board no action writes or
+    draws (the board shows those from the start, as an earlier scene left them)."""
+
+    if spec.header.strip():
+        return True
+    data = spec.web_data or {}
+    board_ids = {str(item["id"]) for key in ("cells", "sentences", "drawings") for item in data.get(key, []) if "id" in item}
+    board_ids |= {f"{arrow['from']}->{arrow['to']}" for arrow in data.get("arrows", []) if "from" in arrow and "to" in arrow}
+    # a diagram's later step is written `<cell id>:2`: it writes the cell
+    named_ids = {str(target).split(":")[0] if event.action == "write" else str(target)
+                 for entry in spec.animations for event in entry.events if event.action in ("write", "arrow")
+                 for target in event.targets}
+
+    return bool(board_ids - named_ids)
+
+
 def _check_animations(spec: VisualSpec,
                  animation_count: int,
                  report: ValidationReport) -> dict[int, list[SpecEvent]]:
@@ -248,7 +265,8 @@ def _check_animations(spec: VisualSpec,
         report.add("ANIMATION_MISSING", f"animation(s) {extra} do not exist", fix=f"the scene has animations 1..{animation_count}")
     # a title that opens on a generated picture shows that picture from the first animation: its title comes later
     is_opening_picture = spec.template == "title" and spec.title_card is not None and bool(spec.title_card.image_prompt)
-    if spec.template != "custom" and not by_animation.get(1) and not is_opening_picture:
+    is_board_shown = spec.template == "chalkboard" and _find_chalkboard_shown_at_start(spec=spec)
+    if spec.template != "custom" and not by_animation.get(1) and not is_opening_picture and not is_board_shown:
         report.add("ANIMATION_MISSING", "animation 1 shows nothing", fix="show the first objects in animation 1")
 
     return by_animation

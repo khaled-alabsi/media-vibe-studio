@@ -98,9 +98,12 @@ async function waitForSavedBoard(page, isWanted) {
   return JSON.parse(response.request().postData()).scenes[BOARD_SCENE_INDEX];
 }
 
-// Give me the point of the page (CSS pixels) at the middle of the piece `pieceId` the board drew in the live view.
+// Give me the point of the page (CSS pixels) at the middle of the piece `pieceId` the board drew in the live view. A
+// phone draws the board again when the View tab first shows, so the piece is awaited in the frame that is not loading.
 async function findPiecePoint(page, pieceId) {
-  const frame = page.locator('iframe[title="Scene page"]');
+  const drawnFrame = 'iframe[title="Scene page"]:not(.loading)';
+  await page.frameLocator(drawnFrame).locator(`[data-piece="${pieceId}"]`).first().waitFor({state: "attached", timeout: VIEW_READY_LIMIT_MS});
+  const frame = page.locator(drawnFrame);
   const frameBox = await frame.boundingBox();
   const inner = await frame.evaluate((element, wanted) => {
     const piece = element.contentDocument.querySelector(`[data-piece="${wanted}"]`);
@@ -198,7 +201,7 @@ for (const [kindName, options] of SIZE_LIST) {
 
     test("the Picked card rings the picked word in the animation shown, in one press defect", async () => {
       // Defect: a word's ring was a colour in one panel and a `mark` action in another, and nothing on the picked word
-      // drew it. Fix: "Ring it when the voice says it" on the Picked card adds the ring to the animation the stage shows.
+      // drew it. Fix: "Ring it in animation N" on the Picked card adds the ring to the animation the stage shows.
       const context = await browser.newContext(options);
       const page = await context.newPage();
       page.on("pageerror", (error) => { throw error; });
@@ -210,9 +213,9 @@ for (const [kindName, options] of SIZE_LIST) {
         }
         const saving = waitForSavedBoard(page, (scene) => scene && scene.animations.some((animation) => (animation.events || [])
           .some((event) => event.action === "mark" && event.targets.includes("wir"))));
-        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: "Ring it when the voice says it"}).click();
+        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ring it in animation \d+$/}).click();
         await saving;
-        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ringed in animation \d+$/}).waitFor({timeout: 10000});
+        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ringed in animation \d+: tap to take it away$/}).waitFor({timeout: 10000});
       } finally {
         await context.close();
       }

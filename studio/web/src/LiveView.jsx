@@ -12,7 +12,7 @@ import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
 import {findPieceAt, listTextsAt} from "./stage_text.js";
-import {findBoardItemOfPiece, listPiecesOfItem} from "./chalkboard_model.js";
+import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
         stepPlace} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
@@ -513,6 +513,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   };
   const isPickedMoved = Boolean(picked && isMovableKind(picked.kind)
     && (readItemMove(scene.data, picked) || readItemPlace(scene.data, picked)));
+  // a thing standing in another part of a wide board lies outside the frame at this moment: no box is drawn out on the
+  // stage, and the line under it names its part, with a button to the animation whose camera shows it
+  const isPickOffBoard = Boolean(pickBox && (pickBox.left + pickBox.width <= 0 || pickBox.left >= frameWidth
+    || pickBox.top + pickBox.height <= 0 || pickBox.top >= frameHeight));
+  const offBoardPart = isPickOffBoard && picked ? findPartOfItem(scene, picked) : null;
   const stepPicked = (key, isLarge) => {
     const oldAt = readItemPlace(scene.data, picked);
     const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[key];
@@ -594,12 +599,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {pageFrames}
           <button type="button" className={component === "tool" ? "tool-layer chosen" : "tool-layer"}
                   aria-label={`The drawing: ${scene.template.replace(/_/g, " ")}`} onClick={onToolLayerClick} onKeyDown={onToolLayerKey} />
-          {pickBox && picked && (
+          {pickBox && picked && !isPickOffBoard && (
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
                      keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick}
                      onRemove={onRemovePicked} />
           )}
-          {pickBox && picked && picked.kind === "cell" && onJoinPicked && !isPlacing && (
+          {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && (
             <ArrowHandle box={pickBox} scale={scale} frameWidth={frameWidth} name={picked.name} onAim={aimArrow} onLetGo={letGoArrow} />
           )}
           {aim && (
@@ -664,6 +669,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       <Text className="stage-line" size="sm" c={picked ? undefined : "dimmed"} data-testid="stage-line" aria-live="polite">
         {drawTool
           ? (drawTool === "line" ? "Drag across the board to draw a straight line. Escape stops." : "Drag across the board to draw. Escape stops.")
+          : picked && offBoardPart
+          ? (
+            <>
+              {`${picked.name} is in ${offBoardPart.title}. The camera shows another part of the board now. `}
+              {offBoardPart.index >= 0 && (
+                <Button size="compact-sm" variant="default" onClick={() => onSeek(sceneIndex, offBoardPart.index)}>Show {offBoardPart.title}</Button>
+              )}
+            </>
+          )
           : picked
           ? (drawNote || (isPlacing ? `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`
                                     : sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn})

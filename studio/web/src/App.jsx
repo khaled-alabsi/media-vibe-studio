@@ -449,7 +449,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       return joined.problem;
     }
     markUndo(joined.undoLabel);
-    changeScene({...scene, data: joined.data});
+    changeScene({...scene, data: joined.data, animations: chalkboard.writeAddedThing(scene.animations || [], joined.item)});
     setPickedItem({...joined.item, sceneId: scene.id, isDrawn: false});
     return "";
   };

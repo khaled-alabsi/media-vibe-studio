@@ -377,16 +377,17 @@ describe("the round 14 fixes", () => {
 
       test("a chalk mark names the animation that wipes it off defect", async () => {
         // Defect: a chalk ring stayed on its word until the scene ended, and the page had no box for how long a mark stays.
-        // Fix: a mark has a box "Wiped off at the end of animation"; left empty the ring stays until the scene ends.
+        // Fix: a mark has a choice "Wiped off at the end of animation" (this animation or a later one); "Never" keeps the
+        // ring until the scene ends.
         const folder = await makeToolProject(page, `Chalk mark ${size.name}`, "chalkboard");
         await openTool(folder);
         const mark = eventOf(3, 1);
         const until = mark.getByLabel("Wiped off at the end of animation of action 1 of animation 3", {exact: true});
         await until.waitFor({timeout: SEEN_LIMIT_MS});
-        assert.equal(await until.inputValue(), "", "empty: the ring stays until the scene ends");
-        const saved = await changeAndSave((scene) => scene.animations[2].events[0].until === 3, () => until.fill("3"));
+        assert.equal(await until.inputValue(), "", "never: the ring stays until the scene ends");
+        const saved = await changeAndSave((scene) => scene.animations[2].events[0].until === 3, () => until.selectOption("3"));
         assert.equal(saved.animations[2].events[0].action, "mark");
-        const cleared = await changeAndSave((scene) => scene.animations[2].events[0].until === undefined, () => until.fill(""));
+        const cleared = await changeAndSave((scene) => scene.animations[2].events[0].until === undefined, () => until.selectOption(""));
         assert.equal(cleared.animations[2].events[0].until, undefined, "emptied, the ring stays again");
         await shot("chalk-mark-end");
         await expectNoSidewaysOverflow(page, "the chalk mark's end animation");
