@@ -104,10 +104,12 @@ function buildEmptyContent(kind) {
   }
 }
 
-// Give me a new cell of one kind, with an id no cell of the board uses.
+// Give me a new cell of one kind, with an id no cell of the board uses. It takes the order after the highest one in use (up
+// to the board's last), so it stands after what is on the board and adding it moves none of them.
 export function buildEmptyCell(kind, cellList) {
   const base = {text: "word", math: "formula", chart: "chart", plot: "diagram"}[kind];
-  return {id: makeFreeId(cellList.map((cell) => cell.id), base), [kind]: buildEmptyContent(kind), stage: 1};
+  const highestStage = Math.max(0, ...cellList.map((cell) => cell.stage ?? 1));
+  return {id: makeFreeId(cellList.map((cell) => cell.id), base), [kind]: buildEmptyContent(kind), stage: Math.min(MAX_STAGE, highestStage + 1)};
 }
 
 // Give me the cell holding another kind of content: the id, frame, colours, stage and part stay, the old content goes.
@@ -450,6 +452,126 @@ export function hasBoardItem(data, item) {
     return (data.arrows || []).some((arrow) => findArrowId(arrow) === item.id);
   }
   return item.kind === "part" ? (data.parts || []).includes(item.id) : item.kind === "board";
+}
+
+// The things the row under the board adds, in its order: a cell's kind, a sentence or an arrow.
+export const BOARD_ADD_LIST = [
+  {key: "text", label: "Word"},
+  {key: "math", label: "Formula"},
+  {key: "sentence", label: "Sentence"},
+  {key: "chart", label: "Ready-made diagram"},
+  {key: "plot", label: "Drawn diagram"},
+  {key: "arrow", label: "Arrow"},
+];
+const ARROW_WAITS_HINT = "An arrow joins two things on the board: add a second one first.";
+
+// Give me the adds the row under the board offers for `data`: each {key, label, isBlocked, hint}, without a kind the board
+// already holds as many of as it may (`limits` from readBoardLimits). An arrow is blocked until two things stand on the board.
+export function listBoardAddChoices(data, limits) {
+  const countOf = {cell: (data.cells || []).length, sentence: (data.sentences || []).length, arrow: (data.arrows || []).length};
+  const roomOf = {cell: limits.cellCount, sentence: limits.sentenceCount, arrow: limits.arrowCount};
+  const listOf = (key) => (key === "sentence" || key === "arrow" ? key : "cell");
+  return BOARD_ADD_LIST.filter((choice) => countOf[listOf(choice.key)] < roomOf[listOf(choice.key)]).map((choice) => {
+    const isBlocked = choice.key === "arrow" && countOf.cell < 2;
+    return {...choice, isBlocked, hint: isBlocked ? ARROW_WAITS_HINT : undefined};
+  });
+}
+
+// Give me the board with one new thing of kind `key` (a BOARD_ADD_LIST key) added, as {data, item, undoLabel}: `item` is the
+// new thing as the board picks it ({kind, id}), `undoLabel` the words of the Undo notice. A new arrow starts at the picked
+// thing when it is a word, a formula or a diagram (`picked`, {kind, id} or null), else at the first one, and ends at another.
+export function addBoardThing(data, key, picked) {
+  const label = BOARD_ADD_LIST.find((choice) => choice.key === key).label;
+  const undoLabel = `${label} added`;
+  if (key === "sentence") {
+    const sentenceList = data.sentences || [];
+    const id = makeFreeId(sentenceList.map((sentence) => sentence.id), "sentence");
+    return {data: {...data, sentences: [...sentenceList, {id, text: ""}]}, item: {kind: "sentence", id}, undoLabel};
+  }
+  const cellList = data.cells || [];
+  if (key === "arrow") {
+    const idList = cellList.map((cell) => cell.id);
+    const from = picked && picked.kind === "cell" && idList.includes(picked.id) ? picked.id : idList[0];
+    const arrow = {from, to: idList.find((id) => id !== from)};
+    return {data: {...data, arrows: [...(data.arrows || []), arrow]}, item: {kind: "arrow", id: findArrowId(arrow)}, undoLabel};
+  }
+  const cell = buildEmptyCell(key, cellList);
+  return {data: {...data, cells: [...cellList, cell]}, item: {kind: "cell", id: cell.id}, undoLabel};
+}
+
+// Give me the board's parts with one more: the first add makes two, since a board with a single part has none.
+export function addPart(partList) {
+  const nextList = [...partList, makeFreeId(partList, "part")];
+  return nextList.length === 1 ? [...nextList, makeFreeId(nextList, "part")] : nextList;
+}
+
+// Give me the ends an arrow's menus offer: {thingList: [{value, label}], placeIdList}, each word, formula or diagram named by
+// what it shows ("Word: Haus"), and the places in a formula's matrices by their own names.
+export function listArrowEndChoices(data) {
+  const cellList = data.cells || [];
+  return {thingList: cellList.map((cell) => ({value: cell.id, label: sayCellName(cell)})), placeIdList: cellList.flatMap(listCellPlaceIds)};
+}
+
+// Give me what an animation's action chip shows for each thing of the board: [{id, label, title}], the label naming it by
+// what it shows ("Word: Haus") and the title holding the id the action writes.
+export function listBoardTargetChoices(data) {
+  const itemList = [
+    ...(data.cells || []).map((cell) => ({kind: "cell", id: cell.id})),
+    ...(data.sentences || []).map((sentence) => ({kind: "sentence", id: sentence.id})),
+    ...(data.arrows || []).map((arrow) => ({kind: "arrow", id: findArrowId(arrow)})),
+    ...(data.parts || []).map((part) => ({kind: "part", id: part})),
+  ];
+  return itemList.map((item) => ({id: item.id, label: sayBoardItem(data, item), title: item.id}));
+}
+
+// Give me the words of a picked word, formula or sentence (`item`, {kind, id}); null for a thing written with no words of its own.
+export function readBoardItemText(data, item) {
+  if (item.kind === "sentence") {
+    const sentence = (data.sentences || []).find((candidate) => candidate.id === item.id);
+    return sentence ? sentence.text ?? "" : null;
+  }
+  const cell = item.kind === "cell" ? (data.cells || []).find((candidate) => candidate.id === item.id) : undefined;
+  const kind = cell ? findCellKind(cell) : null;
+  return kind === "text" || kind === "math" ? cell[kind] ?? "" : null;
+}
+
+// Give me the board with the words of the word, formula or sentence `item` changed to `text`.
+export function setBoardItemText(data, item, text) {
+  if (item.kind === "sentence") {
+    return {...data, sentences: (data.sentences || []).map((sentence) => (sentence.id === item.id ? {...sentence, text} : sentence))};
+  }
+  return {...data, cells: (data.cells || []).map((cell) => (cell.id === item.id ? {...cell, [findCellKind(cell)]: text} : cell))};
+}
+
+// Give me a record as text with its keys in order, so two records holding the same are the same text.
+function writeSorted(record) {
+  return JSON.stringify(record, (_, value) => (value && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([first], [second]) => first.localeCompare(second))) : value));
+}
+
+// Give me the things of the tool's example (`exampleData`) that still stand on the board unchanged, as [{kind, id}]: the
+// words, formulas and diagrams, then the arrows, then the sentences. A thing the person changed is theirs.
+export function listExampleThingsLeft(data, exampleData) {
+  const isLeft = (exampleList, thing) => (exampleList || []).some((example) => writeSorted(example) === writeSorted(thing));
+  return [
+    ...(data.cells || []).filter((cell) => isLeft(exampleData.cells, cell)).map((cell) => ({kind: "cell", id: cell.id})),
+    ...(data.arrows || []).filter((arrow) => isLeft(exampleData.arrows, arrow)).map((arrow) => ({kind: "arrow", id: findArrowId(arrow)})),
+    ...(data.sentences || []).filter((sentence) => isLeft(exampleData.sentences, sentence)).map((sentence) => ({kind: "sentence", id: sentence.id})),
+  ];
+}
+
+// Give me the scene without the example's things left on its board (listExampleThingsLeft): the actions naming them lose those targets.
+export function removeExampleThings(scene, exampleData) {
+  let next = scene;
+  for (const item of listExampleThingsLeft(scene.data, exampleData)) {
+    if (item.kind === "arrow") {
+      const index = (next.data.arrows || []).findIndex((arrow) => findArrowId(arrow) === item.id);
+      next = index < 0 ? next : removeArrow(next, index);      // an arrow on a removed word went with it
+    } else {
+      next = removeItem(next, item.kind, item.id);
+    }
+  }
+  return next;
 }
 
 // Give me the pieces of `pieceList` (the names the board page drew) that belong to the thing `item`, in their order.

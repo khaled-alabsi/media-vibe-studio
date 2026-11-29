@@ -8,7 +8,7 @@ import {makeFieldLabel} from "./form_problem.js";
 import {ChalkboardForm} from "./ChalkboardForm.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {nameInput} from "./input_name.js";
-import {LASER_TRACES, groupActionTargets, setLaserTrace} from "./chalkboard_model.js";
+import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setLaserTrace} from "./chalkboard_model.js";
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
@@ -385,7 +385,7 @@ function AnimationActions({animation, animationIndex, animationCount, entry, dat
   };
   const targetsTextOf = (action) => (entry.actions[action] || {}).targets;
   const isNumberedAction = (action) => findTargetNumberRule(entry, action, data) !== null;
-  const choiceList = collectTargetChoices(entry, data);
+  const choiceList = entry.name === "chalkboard" ? listBoardTargetChoices(data) : collectTargetChoices(entry, data);   // "Word: Haus", not its id
   const choiceById = new Map(choiceList.map((choice) => [choice.id, choice]));
   const changeEvent = (eventIndex, event) => onChange({...animation, events: events.map((old, place) => (place === eventIndex ? event : old))});
   return (
@@ -500,7 +500,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
         <ContentForm key={`${scene.id}-${scene.template}`} schema={entry.dataSchema} value={scene.data}
                      idWordByList={listIdWordByList(entry)} exampleData={entry.example.data} animationCount={scene.animations.length} frame={frame}
                      knownNames={knownNames} madePictures={madePictures} onChange={(data) => onChange(changeSceneContent(entry, scene, data))}>
-          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} onChange={onChange} />}
+          {entry.name === "chalkboard" && <ChalkboardForm scene={scene} entry={entry} frame={frame} onChange={onChange} />}
         </ContentForm>
       </Section>
       <Section title="Actions on each animation">

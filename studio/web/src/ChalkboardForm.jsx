@@ -1,17 +1,18 @@
 // The chalkboard's content form: every option of the tool as its own control. The board (title, line, wiped board,
 // parts), the cells (a word, a formula, a ready-made or a drawn diagram, each with its frame, chalk, stage and part),
-// the arrows between them, and the sentences. Renaming or removing a cell, a sentence, an arrow or a part also changes the
-// arrows and the animations' actions that name it, so no action is left pointing at nothing.
-import {createContext, useContext, useEffect, useRef, useState} from "react";
+// the arrows between them, and the sentences. A new word, formula, diagram, arrow or sentence is added with the row under
+// the board (LiveView.jsx), never here. Renaming or removing a cell, a sentence, an arrow or a part also changes the arrows
+// and the animations' actions that name it, so no action is left pointing at nothing.
+import {createContext, useContext, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
 import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS} from "./chalk_formula.js";
 import {
-  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, buildEmptyCell, duplicateCell, findArrowId, findCellKind,
-  listArrowEnds, moveItem, readBoardLimits, removeArrow, removeItem, removePart, renameItemId, renamePart, replaceArrow,
-  sayBoardItem, sayCellName, sayCellPlace, switchCellKind,
+  CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, duplicateCell, findArrowId, findCellKind,
+  listArrowEndChoices, listExampleThingsLeft, moveItem, readBoardLimits, removeArrow, removeExampleThings, removeItem, removePart,
+  renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, switchCellKind,
 } from "./chalkboard_model.js";
-import {makeFreeId} from "./project_model.js";
+import {copyExampleData} from "./project_model.js";
 import {isMovableKind, readItemMove, sayMove, setItemMove} from "./board_move.js";
 import {ColourControl} from "./ColourControl.jsx";
 import {SchemaField} from "./SchemaForm.jsx";
@@ -21,40 +22,12 @@ import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {findFormBox, focusBox} from "./stage_text.js";
 
-const ADDED_FOCUS_TRIES = 12;   // frames the cursor waits for a card just added to be drawn
-
 // The thing picked on the board, as its card's `data-board-item` ("cell:hallo"), or "": that card is tinted.
 export const PickedItemContext = createContext("");
 
 // Give me the attributes of a thing's card: its name for the board, and the mark of the picked one (`pickedKey` from PickedItemContext).
 function markCard(pickedKey, itemKey) {
   return {"data-board-item": itemKey, "data-selected": pickedKey === itemKey ? "true" : undefined};
-}
-
-// Give me a function that puts the cursor in the card of a thing just added (`cell:word2`), once the card is drawn, so
-// the person types into it at once instead of scrolling to find it.
-function useFocusAdded() {
-  const [wanted, setWanted] = useState(null);
-  useEffect(() => {
-    if (!wanted) {
-      return undefined;
-    }
-    let tries = 0;
-    let frame = 0;
-    const attempt = () => {
-      const box = findFormBox(document, {item: wanted});
-      if (box) {
-        focusBox(box);
-        setWanted(null);
-      } else if (tries < ADDED_FOCUS_TRIES) {
-        tries += 1;
-        frame = requestAnimationFrame(attempt);
-      }
-    };
-    attempt();
-    return () => cancelAnimationFrame(frame);
-  }, [wanted]);
-  return setWanted;
 }
 
 const toOptions = (valueList) => valueList.map((value) => ({value, label: value}));
@@ -147,14 +120,15 @@ function FormulaBox({ariaLabel, value, onChange}) {
   );
 }
 
-function ItemButtons({name, index, count, onMove, onCopy, onRemove}) {
+// The buttons of a thing's card; `shownName` is what the thing shows ("Word: Haus"), so the Undo notice says what went.
+function ItemButtons({name, shownName, index, count, onMove, onCopy, onRemove}) {
   const markUndo = useUndoMark();
   return (
     <div className="item-buttons">
       {index > 0 && <ItemIconButton icon="up" label={`Move ${name} up`} onClick={() => onMove(-1)} />}
       {index < count - 1 && <ItemIconButton icon="down" label={`Move ${name} down`} onClick={() => onMove(1)} />}
       {onCopy && <ItemIconButton icon="copy" label={`Copy ${name}`} onClick={onCopy} />}
-      <RemoveButton label={`Remove ${name}`} onClick={() => { markUndo("Item removed"); onRemove(); }} />
+      <RemoveButton label={`Remove ${name}`} onClick={() => { markUndo(`Removed ${shownName}`); onRemove(); }} />
     </div>
   );
 }
@@ -200,6 +174,7 @@ function PartsGroup({scene, onScene, limits}) {
   const data = scene.data;
   const partList = data.parts || [];
   const pickedKey = useContext(PickedItemContext);
+  const markUndo = useUndoMark();
   const setData = (patch) => onScene({...scene, data: applyPatch(data, patch)});
   const changeHeading = (part, text) => {
     const headings = {...(data.part_titles || {})};
@@ -222,14 +197,14 @@ function PartsGroup({scene, onScene, limits}) {
           )}
           <IdBox label="Name" ariaLabel={`Part ${index + 1} name`} value={part} maxLength={limits.partChars}
                  takenList={partList.filter((other) => other !== part)} onRename={(name) => onScene(renamePart(scene, part, name))} />
-          <ItemButtons name={`part ${index + 1}`} index={index} count={partList.length}
+          <ItemButtons name={`part ${index + 1}`} shownName={sayBoardItem(data, {kind: "part", id: part})} index={index} count={partList.length}
                        onMove={(direction) => setData({parts: moveItem(partList, index, direction)})}
                        onRemove={() => onScene(removePart(scene, part))} />
         </div>
       ))}
       {partList.length < MAX_PARTS && (
         <Button size="compact-md" variant="default" aria-label="Add part"
-                onClick={() => setData({parts: [...partList, makeFreeId(partList, "part")]})}>+ Part</Button>
+                onClick={() => { markUndo(partList.length === 0 ? "Two parts added" : "Part added"); setData({parts: addPart(partList)}); }}>+ Part</Button>
       )}
       {partList.length > 1 && (
         <NativeSelect label="The camera starts on" aria-label="The camera starts on" name="camera-starts-on" value={data.starts_on || ""}
@@ -309,7 +284,7 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
                         onChange={(event) => onScene({...scene, data: {...data, cells: cellList.map((old, other) => (other === index ? switchCellKind(cell, event.currentTarget.value) : old))}})} />
         </div>
       </Disclosure>
-      <ItemButtons name={place.toLowerCase()} index={index} count={cellList.length}
+      <ItemButtons name={place.toLowerCase()} shownName={sayCellName(cell)} index={index} count={cellList.length}
                    onMove={(direction) => onScene({...scene, data: {...data, cells: moveItem(cellList, index, direction)}})}
                    onCopy={() => onScene({...scene, data: {...data, cells: duplicateCell(cellList, index)}})}
                    onRemove={() => onScene(removeItem(scene, "cell", cell.id))} />
@@ -317,36 +292,39 @@ function CellCard({scene, cell, index, onScene, entry, limits}) {
   );
 }
 
+// The line and button that remove what is left of the tool's example (`exampleData`), with Undo.
+function ExampleLine({scene, onScene, exampleData}) {
+  const markUndo = useUndoMark();
+  const leftCount = listExampleThingsLeft(scene.data, exampleData).length;
+  if (leftCount === 0) {
+    return null;
+  }
+  return (
+    <div className="example-left">
+      <Text size="xs" c="dimmed">{leftCount === 1 ? "1 thing of the example is still on the board." : `${leftCount} things of the example are still on the board.`}</Text>
+      <Button size="compact-md" variant="default"
+              onClick={() => { markUndo("Example removed"); onScene(removeExampleThings(scene, exampleData)); }}>Remove the example</Button>
+    </div>
+  );
+}
+
 function CellsGroup({scene, onScene, entry, limits}) {
-  const data = scene.data;
-  const cellList = data.cells || [];
-  const focusAdded = useFocusAdded();
-  const addCell = (kind) => {
-    const cell = buildEmptyCell(kind, cellList);
-    onScene({...scene, data: {...data, cells: [...cellList, cell]}});
-    focusAdded(`cell:${cell.id}`);
-  };
+  const cellList = scene.data.cells || [];
   return (
     <Group title="Words, formulas and diagrams" count={cellList.length}>
       {cellList.map((cell, index) => <CellCard key={index} scene={scene} cell={cell} index={index} onScene={onScene} entry={entry} limits={limits} />)}
-      {cellList.length < limits.cellCount && (
-        <div className="chips">
-          {CELL_KIND_LIST.map((kind) => (
-            <Button key={kind.key} size="compact-md" variant="default" aria-label={`Add ${kind.label.toLowerCase()}`}
-                    onClick={() => addCell(kind.key)}>+ {kind.label}</Button>
-          ))}
-        </div>
-      )}
+      <Text size="xs" c="dimmed">Add a word, a formula or a diagram with the buttons under the board.</Text>
       <LimitLine count={cellList.length} limit={limits.cellCount} what="words, formulas and diagrams" />
     </Group>
   );
 }
 
-// An arrow's end as a choice of the cells, and of the rows, columns and entries of their formulas' matrices.
+// An arrow's end as a choice of the words, formulas and diagrams, named by what they show, and of the rows, columns and
+// entries of their formulas' matrices.
 function EndSelect({label, ariaLabel, value, ends, onChange}) {
-  const isKnown = ends.cellIdList.includes(value) || ends.placeIdList.includes(value);
+  const isKnown = ends.thingList.some((thing) => thing.value === value) || ends.placeIdList.includes(value);
   const groupList = [
-    {group: "Cells", items: ends.cellIdList},
+    {group: "Words, formulas and diagrams", items: ends.thingList},
     ...(ends.placeIdList.length ? [{group: "Places in a formula's matrix", items: ends.placeIdList}] : []),
     ...(isKnown || value === "" ? [] : [{group: "Not on the board", items: [value]}]),
   ];
@@ -359,8 +337,7 @@ function EndSelect({label, ariaLabel, value, ends, onChange}) {
 function ArrowsGroup({scene, onScene, limits}) {
   const data = scene.data;
   const arrowList = data.arrows || [];
-  const ends = listArrowEnds(data);
-  const focusAdded = useFocusAdded();
+  const ends = listArrowEndChoices(data);
   const pickedKey = useContext(PickedItemContext);
   return (
     <Group title="Arrows" count={arrowList.length}>
@@ -383,21 +360,14 @@ function ArrowsGroup({scene, onScene, limits}) {
           <Disclosure className="cell-more" title="More" isOpen={false}>
             <Text size="xs" c="dimmed">An action names it as {findArrowId(arrow)}</Text>
           </Disclosure>
-          <ItemButtons name={`arrow ${index + 1}`} index={index} count={arrowList.length}
+          <ItemButtons name={`arrow ${index + 1}`} shownName={sayBoardItem(data, {kind: "arrow", id: findArrowId(arrow)})} index={index}
+                       count={arrowList.length}
                        onMove={(direction) => onScene({...scene, data: {...data, arrows: moveItem(arrowList, index, direction)}})}
                        onRemove={() => onScene(removeArrow(scene, index))} />
         </div>
       ))}
-      {arrowList.length < limits.arrowCount && (
-        <Button size="compact-md" variant="default" aria-label="Add arrow" disabled={ends.cellIdList.length < 2}
-                onClick={() => {
-                  const arrow = {from: ends.cellIdList[0], to: ends.cellIdList[1]};
-                  onScene({...scene, data: {...data, arrows: [...arrowList, arrow]}});
-                  focusAdded(`arrow:${findArrowId(arrow)}`);
-                }}>+ Arrow</Button>
-      )}
+      <Text size="xs" c="dimmed">Add an arrow with the button under the board: it starts at the thing picked there.</Text>
       <LimitLine count={arrowList.length} limit={limits.arrowCount} what="arrows" />
-      {ends.cellIdList.length < 2 && <Text size="xs" c="dimmed">An arrow joins two cells: add a second cell first.</Text>}
     </Group>
   );
 }
@@ -406,7 +376,6 @@ function SentencesGroup({scene, onScene, limits}) {
   const data = scene.data;
   const sentenceList = data.sentences || [];
   const partList = data.parts || [];
-  const focusAdded = useFocusAdded();
   const pickedKey = useContext(PickedItemContext);
   const setSentence = (index, patch) => {      // a box left empty removes its setting, except the sentence's own words
     const next = {...sentenceList[index]};
@@ -446,19 +415,12 @@ function SentencesGroup({scene, onScene, limits}) {
                    takenList={sentenceList.filter((_, place) => place !== index).map((other) => other.id)}
                    onRename={(id) => onScene(renameItemId(scene, "sentence", sentence.id, id))} />
           </Disclosure>
-          <ItemButtons name={`sentence ${index + 1}`} index={index} count={sentenceList.length}
+          <ItemButtons name={`sentence ${index + 1}`} shownName={sayBoardItem(data, {kind: "sentence", id: sentence.id})} index={index}
+                       count={sentenceList.length}
                        onMove={(direction) => onScene({...scene, data: {...data, sentences: moveItem(sentenceList, index, direction)}})}
                        onRemove={() => onScene(removeItem(scene, "sentence", sentence.id))} />
         </div>
       ))}
-      {sentenceList.length < limits.sentenceCount && (
-        <Button size="compact-md" variant="default" aria-label="Add sentence"
-                onClick={() => {
-                  const id = makeFreeId(sentenceList.map((entry) => entry.id), "sentence");
-                  onScene({...scene, data: {...data, sentences: [...sentenceList, {id, text: ""}]}});
-                  focusAdded(`sentence:${id}`);
-                }}>+ Sentence</Button>
-      )}
       <LimitLine count={sentenceList.length} limit={limits.sentenceCount} what="sentences" />
     </Group>
   );
@@ -500,12 +462,14 @@ function PickedCard({scene, onScene}) {
   );
 }
 
-export function ChalkboardForm({scene, entry, onChange}) {
+// `frame` is the project's size, which the tool's example is drawn at.
+export function ChalkboardForm({scene, entry, frame, onChange}) {
   const setData = (patch) => onChange({...scene, data: applyPatch(scene.data, patch)});
   const limits = readBoardLimits(entry.dataSchema);
   return (
     <div className="chalkboard-form">
       <PickedCard scene={scene} onScene={onChange} />
+      <ExampleLine scene={scene} onScene={onChange} exampleData={copyExampleData(entry, frame)} />
       <BoardGroup data={scene.data} onData={setData} />
       <LookGroup data={scene.data} onData={setData} schema={entry.dataSchema} />
       <PartsGroup scene={scene} onScene={onChange} limits={limits} />

@@ -250,18 +250,23 @@ describe("the tool fixes", () => {
           scene.animations = scene.animations.map((animation) => ({...animation, events: []}));
         });
         await openTool(folder);
+        if (size.name === "phone") {      // round 4: a thing is added with the row under the board, on the View side of a phone
+          await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
+        }
+        const addRow = page.getByRole("group", {name: "Add to the board", exact: true});
         for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
-          await details.getByRole("button", {name: button, exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
+          await addRow.getByRole("button", {name: button, exact: true}).waitFor({timeout: SEEN_LIMIT_MS});
         }
         const saved = waitForSave(page, (scene) => scene.data.cells.length === cellMax && scene.data.arrows.length === arrowMax
           && scene.data.sentences.length === sentenceMax);
         for (const button of ["Add word", "Add arrow", "Add sentence"]) {
-          await details.getByRole("button", {name: button, exact: true}).click();
+          await addRow.getByRole("button", {name: button, exact: true}).click();
         }
         await saved;
         for (const button of ["Add word", "Add formula", "Add ready-made diagram", "Add drawn diagram", "Add arrow", "Add sentence"]) {
-          assert.equal(await details.getByRole("button", {name: button, exact: true}).count(), 0, `${button} is gone at the limit`);
+          assert.equal(await page.getByRole("button", {name: button, exact: true}).count(), 0, `${button} is gone at the limit`);
         }
+        await showPart("Tool");
         const text = await details.innerText();
         assert.match(text, new RegExp(`A board holds at most ${cellMax} words, formulas and diagrams\\.`));
         assert.match(text, new RegExp(`A board holds at most ${arrowMax} arrows\\.`));

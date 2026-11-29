@@ -2,7 +2,7 @@
 // scaled to the largest the stage allows, with the avatar's circle drawn over it where it will be. No video is rendered
 // for it. Under the stage: the words of the animation, Play and Play all with the time, and the timeline of the whole project.
 import {useEffect, useRef, useState} from "react";
-import {ActionIcon, Button, Text, UnstyledButton} from "@mantine/core";
+import {ActionIcon, Button, Text, TextInput, UnstyledButton} from "@mantine/core";
 import {addBasePath, findBasePath} from "./base_path.js";
 import {ANIMATION_GAP_SECONDS} from "./project_model.js";
 import {sayCheckerSentence, sayFormProblem} from "./form_problem.js";
@@ -91,7 +91,8 @@ function PlayTime({timeline, sceneIndex}) {
 export function LiveView({project, scene, entry, preview, isBuilding, animationIndex, onAnimationIndex, component, onComponent,
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
-                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem, onOpenPicked, isPhone}) {
+                          onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onMovePicked, onPickItem, onOpenPicked, isPhone,
+                          boardAdd, pickedText}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const kitRef = useRef(null);
@@ -511,6 +512,25 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         <div className="stage-pick-buttons">
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
           {pickedMove && <Button size="compact-md" variant="default" onClick={() => onMovePicked(undefined)}>Put it back</Button>}
+        </div>
+      )}
+      {/* on a phone the picked word, formula or sentence is written here, so the board stays in sight while the person types */}
+      {isPhone && pickedText && (
+        <TextInput key={pickedText.key} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
+                   placeholder="Write it here" value={pickedText.value} autoFocus={pickedText.isNew}
+                   onChange={(event) => pickedText.onChange(event.currentTarget.value)} />
+      )}
+      {/* a chalkboard's things are added here, under the board, and the new one is picked on it */}
+      {boardAdd && (
+        <div className="board-add-row" role="group" aria-label="Add to the board">
+          {boardAdd.choiceList.map((choice) => (
+            <Button key={choice.key} size="compact-sm" variant="default" leftSection={<Icon name="plus" />}
+                    aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint}
+                    onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
+          ))}
+          {boardAdd.choiceList.some((choice) => choice.isBlocked) && (
+            <Text size="xs" c="dimmed" className="board-add-hint">{boardAdd.choiceList.find((choice) => choice.isBlocked).hint}</Text>
+          )}
         </div>
       )}
       <div className="scene-nav" role="group" aria-label="Scenes">

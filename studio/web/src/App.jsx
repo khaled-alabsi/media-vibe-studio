@@ -71,6 +71,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
+  const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [animationIndex, setAnimationIndex] = useState(0);
   const [previewDict, setPreviewDict] = useState({});
@@ -425,6 +426,26 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const preview = previewDict[scene.id];
   const sceneEntry = catalogue.templates.find((item) => item.name === scene.template);
   const isExampleScene = Boolean(sceneEntry) && experience.isExampleContent(scene, sceneEntry, project.resolution);
+  // The row under a chalkboard adds a word, a formula, a sentence, a diagram or an arrow: the add can be undone, the new thing
+  // is picked on the board at once, and on a desktop its card gets the cursor; on a phone a box under the board writes it.
+  const addToBoard = (key) => {
+    const added = chalkboard.addBoardThing(scene.data, key, picked);
+    markUndo(added.undoLabel);
+    changeScene({...scene, data: added.data});
+    setPickedItem({...added.item, sceneId: scene.id, isDrawn: true});
+    setAddedKey(`${added.item.kind}:${added.item.id}`);
+    if (!isPhoneLayout()) {
+      openPickedCard(added.item, []);
+    }
+  };
+  const boardAdd = scene.template === "chalkboard" && sceneEntry && scene.data
+    ? {choiceList: chalkboard.listBoardAddChoices(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)), onAdd: addToBoard}
+    : null;
+  const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
+  const pickedText = picked && pickedWords !== null
+    ? {key: picked.key, value: pickedWords, isNew: addedKey === picked.key,
+       onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)})}
+    : null;
   const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
   const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
   return (
@@ -483,7 +504,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => setPickedItem(null)} isPhone={isPhone}
+                    picked={picked} onClearPick={() => setPickedItem(null)} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])}
                     onPickItem={(item) => setPickedItem({...item, sceneId: scene.id, isDrawn: true})}
                     onMovePicked={(move) => { markUndo("Moved on the board"); changeScene({...scene, data: setItemMove(scene.data, picked, move)}); }} />

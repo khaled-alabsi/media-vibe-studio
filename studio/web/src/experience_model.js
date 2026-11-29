@@ -6,10 +6,16 @@ import {
   EMPTY_ANIMATION_SECONDS, MAX_TITLE_CHARS, buildSceneFromTemplate, carryAvatar, completeEvent, copyExampleData, groupExampleEvents,
   listOfferedActions, makeDefaultSceneTitle, makeSceneId,
 } from "./project_model.js";
+import {listExampleThingsLeft} from "./chalkboard_model.js";
 
-// Is the scene's content still the tool's own example, as it was when the scene was made?
+// Is the scene's content still the tool's own example, as it was when the scene was made? A chalkboard is, while any of the
+// example's words, formulas, arrows or sentences stands on it unchanged: one added word leaves "ich, du, wir" in the video.
 export function isExampleContent(scene, entry, resolution) {
-  return JSON.stringify(scene.data) === JSON.stringify(copyExampleData(entry, resolution));
+  const exampleData = copyExampleData(entry, resolution);
+  if (entry.name === "chalkboard") {
+    return listExampleThingsLeft(scene.data || {}, exampleData).length > 0;
+  }
+  return JSON.stringify(scene.data) === JSON.stringify(exampleData);
 }
 
 // Give me the scene with its name changed by the person: it is theirs now, so the video prints it.

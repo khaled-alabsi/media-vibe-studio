@@ -154,7 +154,86 @@ async function swipeStage(page, start, end) {
   }, {start, end});
 }
 
+// Give me the next saved project whose board scene `isWanted(scene)` accepts, as the page sent it to the server.
+async function waitForSavedBoard(page, isWanted) {
+  const response = await page.waitForResponse((answer) => {
+    if (answer.request().method() !== "PUT" || !/\/api\/projects\/[^/]+$/.test(new URL(answer.url()).pathname)) {
+      return false;
+    }
+    const project = JSON.parse(answer.request().postData() || "{}");
+    return isWanted((project.scenes || [])[BOARD_SCENE_INDEX], project);
+  }, {timeout: 20000});
+  return JSON.parse(response.request().postData());
+}
+
 for (const [kindName, options] of SIZE_LIST) {
+  describe(`adding things to the chalkboard (${kindName})`, () => {
+    test("an add under the board picks the new thing, Undo takes back only that add, and the example's leftovers go in one tap (defect)", async () => {
+      // Defect: the "+" buttons sat far down the form and marked no Undo step, so Undo after adding a word took back the whole
+      // chalkboard scene; a new word was not picked, and one added word made the board stop counting as the example.
+      // Fix: a row under the board adds each thing, picks it, and marks "Word added"; the example note stays while example words
+      // stand on the board, and "Remove the example" takes them off.
+      const isPhone = kindName === "phone";
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        await openBoard(page, `Add ${kindName}`, isPhone);
+        const stageLine = page.getByTestId("stage-line");
+        const notice = page.locator(".undo-notice");
+
+        // 1. "Word" under the board: the new word is picked, gets the cursor, and stands after the example's words
+        let saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === "word"));
+        await page.getByRole("button", {name: "Add word", exact: true}).click();
+        let board = (await saved).scenes[BOARD_SCENE_INDEX];
+        assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 3, "the new word stands after the example's orders 1 and 2");
+        assert.match(await stageLine.innerText(), /^Word \(still empty\) picked/, "the new word is picked on the board");
+        assert.match(await notice.innerText(), /^Word added\./);
+        saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.text === "Haus"));
+        const typingBox = page.locator("input:focus, textarea:focus");     // the word's card on a desktop, the box under the board on a phone
+        await typingBox.waitFor({timeout: 10000});
+        await typingBox.fill("Haus");
+        await saved;
+        if (isPhone) {
+          assert.equal(await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View", selected: true}).count(), 1,
+                       "on a phone the board stays in sight while the word is written");
+        }
+        await page.getByText("Example: replace with your own").waitFor({timeout: 10000});
+
+        // 2. "Arrow" under the board starts at the picked word; Undo takes back the arrow alone
+        await showView(page, isPhone);
+        saved = waitForSavedBoard(page, (scene) => scene && (scene.data.arrows || []).some((arrow) => arrow.from === "word"));
+        await page.getByRole("button", {name: "Add arrow", exact: true}).click();
+        board = (await saved).scenes[BOARD_SCENE_INDEX];
+        assert.deepEqual(board.data.arrows.at(-1), {from: "word", to: "ich"});
+        assert.match(await notice.innerText(), /^Arrow added\./);
+        saved = waitForSavedBoard(page, (scene, project) => project.scenes.length === BOARD_SCENE_INDEX + 1
+          && !(scene.data.arrows || []).some((arrow) => arrow.from === "word"));
+        await notice.getByRole("button", {name: "Undo", exact: true}).click();
+        board = (await saved).scenes[BOARD_SCENE_INDEX];
+        assert.equal(board.template, "chalkboard", "Undo keeps the scene");
+        assert.equal(board.data.cells.some((cell) => cell.text === "Haus"), true, "Undo takes back the arrow, not the word before it");
+
+        // 3. "Remove the example" takes the example's words, arrows and sentence off, and the example note goes
+        if (isPhone) {
+          await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
+        }
+        saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.length === 1);
+        await page.getByRole("button", {name: "Remove the example", exact: true}).click();
+        board = (await saved).scenes[BOARD_SCENE_INDEX];
+        assert.deepEqual(board.data.cells.map((cell) => cell.text), ["Haus"]);
+        assert.deepEqual([board.data.arrows || [], board.data.sentences || []], [[], []]);
+        assert.match(await notice.innerText(), /^Example removed\./);
+        await showView(page, isPhone);
+        await page.getByText("Example: replace with your own").waitFor({state: "hidden", timeout: 10000});
+        mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
+        await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `added-${kindName}.png`)});
+      } finally {
+        await context.close();
+      }
+    });
+  });
+
   describe(`what a tap picks on the chalkboard (${kindName})`, () => {
     test("the picked thing is marked on the board and its card is tinted; an empty spot or Escape lets it go", async () => {
       // Defect: after a tap on a word nothing on the board showed what was picked, and the card's tint went the moment the
@@ -240,7 +319,8 @@ for (const [kindName, options] of SIZE_LIST) {
         await openPickedCard(page, isPhone);
         await card.locator("input:focus").waitFor({timeout: 10000});
 
-        // 2. a ready-made diagram added, drawn, then tapped: its card's title holds the cursor
+        // 2. a ready-made diagram added under the board, drawn, then tapped: its card's title holds the cursor
+        await showView(page, isPhone);
         await page.getByRole("button", {name: "Add ready-made diagram", exact: true}).click();
         await showView(page, isPhone);
         await page.waitForFunction(() => {
@@ -441,11 +521,17 @@ for (const [kindName, options] of SIZE_LIST) {
         mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
         await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `picked-${kindName}.png`)});
 
-        // 3. a formula just added holds the cursor at once, so the person types without scrolling to find its card
+        // 3. a formula just added under the board holds the cursor at once: in its card on a desktop, in the box under the
+        // board on a phone, so the person types without scrolling to find it
+        await showView(page, isPhone);
         await page.getByRole("button", {name: "Add formula", exact: true}).click();
-        const newCard = page.locator(".cell-card").last();
-        await newCard.locator("textarea:focus").waitFor({timeout: 10000});
-        assert.match(await newCard.locator(".card-head strong").innerText(), /^Formula/);
+        if (isPhone) {
+          await page.getByRole("textbox", {name: "Write the picked thing", exact: true}).and(page.locator(":focus")).waitFor({timeout: 10000});
+        } else {
+          const newCard = page.locator(".cell-card").last();
+          await newCard.locator("textarea:focus").waitFor({timeout: 10000});
+          assert.match(await newCard.locator(".card-head strong").innerText(), /^Formula/);
+        }
       } finally {
         await context.close();
       }

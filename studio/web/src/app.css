@@ -149,6 +149,12 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-line { padding: 4px 12px; min-height: 1.6em; overflow-wrap: anywhere; }
 .stage-pick-buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 6px; }
 .stage-pick-buttons .mantine-Button-root { min-height: 40px; }   /* a finger's target */
+.stage-text-box { padding: 0 12px 6px; }
+.board-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px 8px; }
+.board-add-hint { flex-basis: 100%; }
+@media (pointer: coarse) {
+  .board-add-row .mantine-Button-root { min-height: 40px; }      /* a finger's target */
+}
 @media (max-width: 820px) {   /* the line and the row under a phone's board keep one height, picked or not, so the board never moves under the finger */
   .stage-line { min-height: calc(3 * 1.55 * var(--mantine-font-size-sm) + 8px); }
   .stage-pick-buttons { min-height: 46px; }

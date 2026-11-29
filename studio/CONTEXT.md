@@ -240,7 +240,15 @@ The page's one `package.json` is the repository's root one. The sources are in `
   drawn diagram's form with its lists of pieces). A cell's card is titled by what the board shows ("Word: Hallo",
   "Formula: x^{2} + 1 = 5", `sayCellName`), and its id ("Name the animations use for it") and its kind ("Holds") sit in
   the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
-  `arrow:<from>-><to>`, `part:<name>`), and a thing just added with a "+" button gets the cursor in its card's first box.
+  `arrow:<from>-><to>`, `part:<name>`). A word, a formula, a sentence, a diagram or an arrow is added with the row of
+  buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` leaves out a kind the board is full
+  of, and the arrow waits for a second thing), never from the form: `addBoardThing` gives the new thing the next order on
+  the board and starts an arrow at the picked thing, App marks the add as one Undo step ("Word added"), picks the new thing,
+  and puts the cursor in its card on a desktop or in the box under the board that writes the picked thing's words on a
+  phone. "+ Part" on an empty list makes two parts. The Undo notice of a remove names what went ("Removed Word: Haus").
+  While things of the tool's example are left on the board the page counts the scene as the example, and "Remove the
+  example" takes them off (`listExampleThingsLeft`, `removeExampleThings`). An arrow's ends and an action's buttons are
+  named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id.
   `chalkboard_model.js` holds what the form's buttons do to a scene as
   plain functions (renaming or removing a cell, a sentence, an arrow or a part also changes the arrows and the animations'
   actions that name it), the ids each action of the chalkboard can name and the limits of the board read from its
@@ -451,7 +459,8 @@ side of the screen.
   `node --test studio/tests/chalkboard_model.test.mjs`. `tests/chalkboard.e2e.test.mjs` (Playwright): every group of the
   form driven in the page at 320, 390, 768 and 1440 px, each step read back from the saved project.
   `tests/chalkboard_tap.e2e.test.mjs` (Playwright, an iPhone 13 with a finger and 1440 px with a mouse): a tap on a word
-  the board drew puts the cursor in that word's card, a formula just added gets the cursor, and a picked word is dragged,
+  the board drew puts the cursor in that word's card, a thing added under the board is picked and can be undone alone, a
+  formula just added gets the cursor, and a picked word is dragged,
   stepped with an arrow key and put back from the "Picked" card. Run:
   `node --test --test-timeout=900000 studio/tests/chalkboard_tap.e2e.test.mjs`. `tests/board_move.test.mjs` (Node's own
   test runner): what a drag or an arrow key writes into the scene. Run: `node --test studio/tests/board_move.test.mjs`.

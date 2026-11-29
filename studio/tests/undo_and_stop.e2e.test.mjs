@@ -292,7 +292,7 @@ describe("undo and stop", () => {
         await removeButton.waitFor({timeout: VIEW_READY_LIMIT_MS});
         await saveAfter(() => removeButton.click());
         assert.notDeepEqual((await readSaved()).scenes[3], before.scenes[3], "the board lost a piece");
-        assert.match(await notice().innerText(), /^Item removed\./);
+        assert.match(await notice().innerText(), /^Removed Word: ich\./, "the notice says what went");
         await saveAfter(() => noticeUndo().click());
         assert.deepEqual((await readSaved()).scenes, before.scenes, "the piece is back");
       });

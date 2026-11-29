@@ -315,3 +315,103 @@ test("a thing picked on the board and then removed or renamed is no longer there
     assert.equal(board.hasBoardItem(data, item), false, `${item.kind} ${item.id}`);
   }
 });
+
+// Round 4, adding things: the row of add buttons under the board, what each add makes, and the example left on a board.
+const LIMITS = board.readBoardLimits(CONTRACT.data_schema || CONTRACT.dataSchema);
+
+test("a new word stands after the things already on the board, so adding it moves none of them defect", () => {
+  // Defect: every new word, formula or diagram got order 1, so the board laid out all its things again and an arrow ran
+  // through the new word. Fix: a new cell takes the order after the highest one in use, up to the board's last.
+  assert.equal(board.buildEmptyCell("text", []).stage, 1);
+  assert.equal(board.buildEmptyCell("text", [{id: "a", text: "a", stage: 1}, {id: "b", text: "b", stage: 2}]).stage, 3);
+  assert.equal(board.buildEmptyCell("math", [{id: "a", text: "a"}]).stage, 2, "a cell with no order counts as order 1");
+  assert.equal(board.buildEmptyCell("chart", [{id: "a", text: "a", stage: board.MAX_STAGE}]).stage, board.MAX_STAGE);
+});
+
+test("each add under the board makes its thing, names it for Undo, and gives it back to be picked", () => {
+  const data = {cells: [{id: "ich", text: "ich", stage: 1}, {id: "du", text: "du", stage: 1}], sentences: [{id: "sentence", text: "x"}]};
+  const word = board.addBoardThing(data, "text", null);
+  assert.deepEqual(word.item, {kind: "cell", id: "word"});
+  assert.deepEqual(word.data.cells[2], {id: "word", text: "", stage: 2});
+  assert.equal(word.undoLabel, "Word added");
+  const sentence = board.addBoardThing(data, "sentence", null);
+  assert.deepEqual(sentence.item, {kind: "sentence", id: "sentence2"});
+  assert.deepEqual(sentence.data.sentences[1], {id: "sentence2", text: ""});
+  assert.equal(sentence.undoLabel, "Sentence added");
+  assert.equal(board.addBoardThing(data, "chart", null).undoLabel, "Ready-made diagram added");
+  assert.deepEqual(data.cells.length, 2, "the data it was given is left as it was");
+});
+
+test("a new arrow starts at the picked word, else at the first, and ends at another one", () => {
+  const data = {cells: [{id: "ich", text: "ich"}, {id: "du", text: "du"}, {id: "wir", text: "wir"}]};
+  const fromPicked = board.addBoardThing(data, "arrow", {kind: "cell", id: "wir"});
+  assert.deepEqual(fromPicked.data.arrows, [{from: "wir", to: "ich"}]);
+  assert.deepEqual(fromPicked.item, {kind: "arrow", id: "wir->ich"});
+  assert.equal(fromPicked.undoLabel, "Arrow added");
+  assert.deepEqual(board.addBoardThing(data, "arrow", null).data.arrows, [{from: "ich", to: "du"}]);
+  assert.deepEqual(board.addBoardThing(data, "arrow", {kind: "sentence", id: "s"}).data.arrows, [{from: "ich", to: "du"}],
+                   "a picked sentence is no end an arrow can take");
+});
+
+test("the row under the board offers each kind until the board is full, and an arrow only with two things to join", () => {
+  const oneWord = {cells: [{id: "a", text: "a"}]};
+  const choiceList = board.listBoardAddChoices(oneWord, LIMITS);
+  assert.deepEqual(choiceList.map((choice) => choice.label), ["Word", "Formula", "Sentence", "Ready-made diagram", "Drawn diagram", "Arrow"]);
+  const arrow = choiceList.find((choice) => choice.key === "arrow");
+  assert.equal(arrow.isBlocked, true);
+  assert.equal(arrow.hint, "An arrow joins two things on the board: add a second one first.");
+  assert.equal(choiceList.filter((choice) => choice.isBlocked).length, 1, "only the arrow waits for a second thing");
+  const full = {cells: Array.from({length: LIMITS.cellCount}, (_, index) => ({id: `w${index}`, text: "w"})),
+                sentences: Array.from({length: LIMITS.sentenceCount}, (_, index) => ({id: `s${index}`, text: "s"}))};
+  assert.deepEqual(board.listBoardAddChoices(full, LIMITS).map((choice) => choice.key), ["arrow"], "a full board offers only what still fits");
+});
+
+test("the first part added makes two parts, since a board with one part has none", () => {
+  assert.deepEqual(board.addPart([]), ["part", "part2"]);
+  assert.deepEqual(board.addPart(["part", "part2"]), ["part", "part2", "part3"]);
+});
+
+test("an arrow's ends and an action's chips are named by what the thing shows, never only by its id", () => {
+  const data = {cells: [{id: "word", text: "Haus"}, {id: "M", math: "\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}"}, {id: "chart", chart: {kind: "bar_chart"}}],
+                sentences: [{id: "sum", text: "ich + du = wir"}], arrows: [{from: "word", to: "M"}], parts: ["part", "part2"]};
+  const ends = board.listArrowEndChoices(data);
+  assert.deepEqual(ends.thingList[0], {value: "word", label: "Word: Haus"});
+  assert.equal(ends.thingList[2].label, "Ready-made diagram");
+  assert.ok(ends.placeIdList.includes("M:row 1"), "the places in a formula's matrix stay offered");
+  const choiceById = new Map(board.listBoardTargetChoices(data).map((choice) => [choice.id, choice]));
+  assert.equal(choiceById.get("word").label, "Word: Haus");
+  assert.equal(choiceById.get("word").title, "word");
+  assert.equal(choiceById.get("sum").label, "Sentence: ich + du = wir");
+  assert.equal(choiceById.get("word->M").label.startsWith("Arrow: Haus to"), true);
+  assert.equal(choiceById.get("part2").label, "Part: part2");
+});
+
+test("the words of a picked word, formula or sentence can be written from under the board, and a diagram's cannot", () => {
+  const data = {cells: [{id: "w", text: "Haus"}, {id: "f", math: "x"}, {id: "c", chart: {kind: "bar_chart"}}], sentences: [{id: "s", text: "Hi"}]};
+  assert.equal(board.readBoardItemText(data, {kind: "cell", id: "w"}), "Haus");
+  assert.equal(board.readBoardItemText(data, {kind: "cell", id: "f"}), "x");
+  assert.equal(board.readBoardItemText(data, {kind: "sentence", id: "s"}), "Hi");
+  assert.equal(board.readBoardItemText(data, {kind: "cell", id: "c"}), null);
+  assert.equal(board.readBoardItemText(data, {kind: "arrow", id: "w->f"}), null);
+  assert.equal(board.setBoardItemText(data, {kind: "cell", id: "f"}, "x^2").cells[1].math, "x^2");
+  assert.equal(board.setBoardItemText(data, {kind: "sentence", id: "s"}, "Hallo").sentences[0].text, "Hallo");
+  assert.equal(data.cells[1].math, "x", "the data it was given is left as it was");
+});
+
+test("a board still holding an example word after one add still shows the example defect", () => {
+  // Defect: one added word made the board count as the person's own, so the "Example" note went away while "ich, du,
+  // wir" still stood on it. Fix: the example's things left unchanged are counted, and one button removes them.
+  const exampleData = CONTRACT.example.data;
+  const data = {...structuredClone(exampleData), cells: [...structuredClone(exampleData.cells), {id: "word", text: "Haus", stage: 3}]};
+  data.cells[0] = {...data.cells[0], text: "ich bin"};                 // a word the person changed is theirs
+  const leftList = board.listExampleThingsLeft(data, exampleData);
+  assert.deepEqual(leftList, [{kind: "cell", id: "du"}, {kind: "cell", id: "wir"}, {kind: "arrow", id: "ich->wir"}, {kind: "arrow", id: "du->wir"},
+                              {kind: "sentence", id: "sum"}]);
+  const scene = {id: "s", template: "chalkboard", data, animations: [{words: "", events: [{action: "write", targets: ["wir", "word"]}]}]};
+  const cleared = board.removeExampleThings(scene, exampleData);
+  assert.deepEqual(cleared.data.cells.map((cell) => cell.id), ["ich", "word"]);
+  assert.deepEqual(cleared.data.arrows || [], []);
+  assert.deepEqual(cleared.data.sentences || [], []);
+  assert.deepEqual(cleared.animations[0].events[0].targets, ["word"], "an action naming a removed example thing no longer names it");
+  assert.deepEqual(board.listExampleThingsLeft({cells: [{id: "word", text: "Haus"}]}, exampleData), []);
+});
