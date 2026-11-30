@@ -29,8 +29,10 @@ let browser;
 let projectsDir;
 
 before(async () => {
-  const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
-  assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
+  if (!process.env.MVS_PAGE_DIR && process.env.MVS_KEEP_BUILT_PAGE !== "1") {     // MVS_PAGE_DIR serves another build of the page
+    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
+    assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
+  }
   projectsDir = mkdtempSync(path.join(tmpdir(), "mvs-chalk-e2e-"));
   const usersFile = path.join(projectsDir, "users.json");
   writeFileSync(usersFile, JSON.stringify({admin: "admin"}));

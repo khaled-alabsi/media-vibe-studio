@@ -1,8 +1,10 @@
 // The two kinds of diagram a chalkboard cell can hold, each with a form of its own: the ready-made diagram (a bar chart, a
 // pie, a network ... each with the numbers it needs) and the drawn one (axes, then points, lines, curves, areas, bars,
 // circles, arcs, angles, words and rings, each in its own step).
-import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
+import {useEffect, useRef} from "react";
+import {Button, Checkbox, NativeSelect, Text, TextInput} from "@mantine/core";
 import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
+import {PAIR_WORD_DICT, addShare, changeShareName, changeShareNumber, isPairedKind, listShareRows, moveShare, removeShare} from "./diagram_pairs.js";
 import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
 import {ChartKindPicker} from "./ChartKindPicker.jsx";
 import {Disclosure} from "./Disclosure.jsx";
@@ -10,7 +12,7 @@ import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {CHALK_SWATCH_COLOURS} from "./theme.js";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
-import {RemoveButton} from "./RemoveButton.jsx";
+import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 
 const PAIR = {type: "array", items: {type: "number"}, minItems: 2, maxItems: 2};          // a point [x, y], a range [from, to]
 const TRIPLE = {type: "array", items: {type: "number"}, minItems: 3, maxItems: 3};
@@ -83,6 +85,73 @@ function EdgesField({label, nameList, value, onChange}) {
   );
 }
 
+// A diagram whose names and numbers go together (a pie's shares, a bar chart's bars): one row for each, its name box, its number
+// box and its buttons side by side, and one "+ Add" for a new row. The project still keeps the names and the numbers as two lists.
+// The rows share three columns (name, number, buttons), the buttons' column as wide as the widest row's buttons, so every box lines up.
+const SHARE_GRID_STYLE = {display: "grid", gridTemplateColumns: "minmax(0, 1fr) 4.5rem max-content", columnGap: 4, rowGap: 6, alignItems: "center"};
+const SHARE_ROW_STYLE = {display: "contents"};
+const SHARE_BUTTONS_STYLE = {display: "flex", justifyContent: "flex-end", gap: 4};
+
+function SharesField({kind, nameList, valueList, maxRows, nameMaxLength, onChange}) {
+  const markUndo = useUndoMark();
+  const word = PAIR_WORD_DICT[kind];
+  const rowList = listShareRows(nameList, valueList);
+  const fieldsetRef = useRef(null);
+  const newRowRef = useRef(-1);
+  const change = (pair) => onChange(pair.names, pair.values);
+  // a new row takes the cursor in its name box, the name selected, so typing replaces it
+  useEffect(() => {
+    const place = newRowRef.current;
+    if (place < 0 || place >= rowList.length) {
+      return;
+    }
+    newRowRef.current = -1;
+    const box = fieldsetRef.current?.querySelector(`[data-share-row="${place}"] input`);
+    if (box) {
+      box.focus();
+      box.select();
+    }
+  });
+  return (
+    <fieldset className="field-list" ref={fieldsetRef}>
+      <legend>{word.many} <Text span size="xs" c="dimmed">{rowList.length}{maxRows ? ` of at most ${maxRows}` : ""}</Text></legend>
+      <div style={SHARE_GRID_STYLE}>
+      {rowList.length > 0 && (
+        <div style={SHARE_ROW_STYLE}>
+          <Text size="xs" c="dimmed">Name</Text>
+          <Text size="xs" c="dimmed">Number</Text>
+          <span />
+        </div>
+      )}
+      {rowList.map((row, index) => (
+        <div key={index} style={SHARE_ROW_STYLE} data-share-row={index}>
+          <TextInput aria-label={`Names ${index + 1}`} name={nameInput(`Names ${index + 1}`)} value={row.name} maxLength={nameMaxLength}
+                     onChange={(event) => change(changeShareName(nameList, valueList, index, event.currentTarget.value))} />
+          <NumberBox ariaLabel={`Numbers ${index + 1}`} value={row.number} step="any"
+                     onChange={(number) => change(changeShareNumber(nameList, valueList, index, number ?? 0))} />
+          <div style={SHARE_BUTTONS_STYLE}>
+            {index > 0 && (
+              <ItemIconButton icon="up" label={`Move ${word.one} ${index + 1} up`}
+                              onClick={() => { markUndo(`Moved ${word.one} ${index + 1} up`); change(moveShare(nameList, valueList, index, -1)); }} />
+            )}
+            {index < rowList.length - 1 && (
+              <ItemIconButton icon="down" label={`Move ${word.one} ${index + 1} down`}
+                              onClick={() => { markUndo(`Moved ${word.one} ${index + 1} down`); change(moveShare(nameList, valueList, index, 1)); }} />
+            )}
+            <RemoveButton label={`Remove ${word.one} ${index + 1}`}
+                          onClick={() => { markUndo(`${word.one.charAt(0).toUpperCase()}${word.one.slice(1)} removed`); change(removeShare(nameList, valueList, index)); }} />
+          </div>
+        </div>
+      ))}
+      </div>
+      {(!maxRows || rowList.length < maxRows) && (
+        <Button size="compact-md" variant="default" aria-label={`Add ${word.one}`}
+                onClick={() => { markUndo(`Added a ${word.one}`); newRowRef.current = rowList.length; change(addShare(nameList, valueList, word.one)); }}>+ Add</Button>
+      )}
+    </fieldset>
+  );
+}
+
 // Whether each end of a number line's interval is left out (a ring), as two boxes.
 function OpenEndsField({label, value, onChange}) {
   const ends = Array.isArray(value) ? value : [false, false];
@@ -126,6 +195,12 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
         let control;
         if (chart.kind === "network" && field === "edges") {
           control = <EdgesField label="edges" nameList={(chart.names || []).map(String)} value={chart.edges} onChange={(next) => changeField("edges", next)} />;
+        } else if (isPairedKind(chart.kind) && field === "values") {      // the numbers stand beside the names, in one row for each
+          return null;
+        } else if (isPairedKind(chart.kind) && field === "names") {
+          control = <SharesField kind={chart.kind} nameList={chart.names || []} valueList={chart.values || []}
+                                 maxRows={chartSchema.properties.names.maxItems} nameMaxLength={chartSchema.properties.names.items.maxLength}
+                                 onChange={(names, values) => onChange({...chart, names, values})} />;
         } else if (field === "open") {
           control = <OpenEndsField label="open" value={chart.open} onChange={(next) => changeField("open", next)} />;
         } else if (field === "colour") {     // the diagram's chalk: the same round swatches as a word's
