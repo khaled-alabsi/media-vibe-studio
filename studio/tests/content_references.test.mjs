@@ -190,6 +190,28 @@ test("a new venn circle never joins a highlight of the other circles", () => {
   assert.deepEqual(changed.animations[2].events[0].targets, ["cats", "dogs"]);
 });
 
+test("a new geometry part joins the last draw that names another part", () => {
+  // Defect: only a show took a new item, so a new part of a geometry scene, drawn by `draw`, was shown nowhere.
+  const geometry = readEntry("geometry");
+  const data = geometry.example.data;
+  const scene = sceneOf(geometry, data, geometry.example.events);
+  const changed = model.changeSceneContent(geometry, scene, {...data, parts: [...data.parts, {id: "side", kind: "segment", points: ["A", "B"]}]});
+  const drawList = changed.animations.flatMap((animation) => animation.events).filter((event) => event.action === "draw");
+  assert.ok(drawList.some((event) => event.targets.includes("side")), JSON.stringify(drawList));
+});
+
+test("a compare left with one point by a removal goes too", () => {
+  // Defect: removing one of two compared points left a compare of one, and the scene went blank.
+  const line = readEntry("number_line");
+  const entry = {...line, actions: {...line.actions, compare: {...line.actions.compare, min_targets: 2}}};
+  const data = line.example.data;
+  const scene = sceneOf(entry, data, line.example.events);
+  const changed = model.changeSceneContent(entry, scene, {...data, points: data.points.filter((point) => point.id !== "b")});
+  const actionList = changed.animations.flatMap((animation) => animation.events.map((event) => event.action));
+  assert.equal(actionList.includes("compare"), false, actionList.join(", "));
+  assert.equal(actionList.includes("show"), true, "an action with no targets of its own stays");
+});
+
 test("a new venn item starts inside the first circle", () => {
   // Defect: a new item started in no circle, and the page's error replaced the picture until one was ticked.
   const venn = readEntry("venn");

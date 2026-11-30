@@ -779,7 +779,12 @@ function followRemovedIds(entry, scene, data) {
   }
   const heldSet = new Set(Object.values(entry.ids || {}).filter(isReadableIdPath).flatMap((idPath) => collectIds(current, idPath).map(String)));
   const isGone = (id) => lostSet.has(String(id)) && !heldSet.has(String(id));
-  return changeEventTargets({...scene, data: current}, (target) => (isGone(target) ? undefined : target));
+  const followed = changeEventTargets({...scene, data: current}, (target) => (isGone(target) ? undefined : target));
+  // an action the removal left with fewer targets than it needs (a compare of two points, now one) goes too
+  const untouchedSet = new Set(scene.animations.flatMap((animation) => animation.events || []));
+  const isTooFew = (event) => !untouchedSet.has(event) && Array.isArray(event.targets)
+    && event.targets.length < (entry.actions?.[event.action]?.min_targets ?? 0);
+  return {...followed, animations: followed.animations.map((animation) => ({...animation, events: (animation.events || []).filter((event) => !isTooFew(event))}))};
 }
 
 // Give me the scene with a changed arrow named in every action by its new ends: an id path `edges[].from->to` names each arrow by the two
@@ -875,7 +880,8 @@ function followAddedIds(entry, scene, oldData) {
             && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
         });
       const namesAll = ({event}) => siblingList.every((id) => event.targets.map(String).includes(id));
-      const namesOne = ({event}) => event.action === "show" && siblingList.some((id) => event.targets.map(String).includes(id));
+      // an action that makes things appear (show, draw, place, enter) takes a new sibling of a thing it names
+      const namesOne = ({event}) => /^(show|draw|place|enter|appear)$/.test(event.action) && siblingList.some((id) => event.targets.map(String).includes(id));
       const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop();
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
