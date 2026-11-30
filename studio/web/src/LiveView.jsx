@@ -708,7 +708,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   };
 
   const avatarBox = placeAvatar(scene.avatar, project.resolution);
-  const firstFinding = preview && !preview.timeline && preview.findings[0];
+  // a chalkboard with no word, formula or diagram is shown as an empty board with a line saying what to do, never as the last
+  // drawing faded under the checker's finding
+  const isBoardEmpty = Boolean(boardAdd) && boardAdd.isEmpty;
+  const firstFinding = preview && !preview.timeline && !isBoardEmpty && preview.findings[0];
   const problemText = firstFinding ? ((entry && sayFormProblem(entry, scene.data, firstFinding, scene.animations)) || sayCheckerSentence(entry, firstFinding)) : "";
   // The tool's page that cannot draw an action's typed target says so in its own words ("object: 'x' in layer_stack ..."): when the form finds
   // that the action names a value the content does not hold, the live view says it by the action and its animation, as the Problems list does.
@@ -723,11 +726,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   // One list with keys, never two places in the markup: the page that holds the drawn scene keeps its place in the document while the next build
   // loads beside it, and a page moved to another place would load again and show nothing.
   const pageFrames = [];
-  if (isOldShown) {
+  if (isOldShown && !isBoardEmpty) {
     pageFrames.push(<iframe key={drawnFrame.reactKey} title="Previous scene page" aria-hidden="true" tabIndex={-1} className="frame-old"
                             src={`media-vibe-studio/renderer_web/templates/${drawnFrame.template}.html`} width={frameWidth} height={frameHeight} />);
   }
-  if (timeline) {
+  if (timeline && !isBoardEmpty) {
     pageFrames.push(<iframe key={reactKey} ref={frameRef} title="Scene page" onLoad={onFrameLoad}
                             className={loadedKey === pageKey ? "frame-page" : "frame-page loading"}
                             src={`media-vibe-studio/renderer_web/templates/${timeline.template}.html`} width={frameWidth} height={frameHeight} />);
@@ -827,9 +830,17 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             </div>
           )}
         </div>
-        {isExample && <p className="example-note">Example: replace with your own</p>}
+        {isExample && (
+          <div className="example-note">
+            <span>Example: replace with your own</span>
+            {boardAdd && boardAdd.onRemoveExample && (
+              <Button size="compact-xs" variant="default" onClick={boardAdd.onRemoveExample}>Remove the example</Button>
+            )}
+          </div>
+        )}
         <div className="frame-notes">
-          {(isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
+          {isBoardEmpty && <p className="frame-note">The board is empty. Add a word, a formula or a diagram with the buttons under the board.</p>}
+          {!isBoardEmpty && (isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
           {firstFinding && <p className="frame-note" role="alert">Cannot show this scene yet: {problemText}</p>}
           {pageProblem && <p className="frame-note" role="alert">{pageProblemText}</p>}
         </div>

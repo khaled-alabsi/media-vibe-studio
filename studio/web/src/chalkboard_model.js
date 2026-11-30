@@ -1085,6 +1085,12 @@ export function listExampleThingsLeft(data, exampleData) {
   ];
 }
 
+// Can the board page draw this board? It draws only a board with at least one word, formula or diagram; an emptied board
+// shows the "add the first word" line on the stage in its place.
+export function canDrawBoard(data) {
+  return (data.cells || []).length > 0;
+}
+
 // Give me the scene without the example's things left on its board (listExampleThingsLeft): the actions naming them lose those targets.
 export function removeExampleThings(scene, exampleData) {
   let next = scene;

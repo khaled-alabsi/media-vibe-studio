@@ -489,6 +489,9 @@ same change that builds it, and each one names the test that covers it. The page
     drawn line is dragged or stepped like a word;
   - each chalk is chosen from round swatches in the board's own colours;
   - a thing added is drawn at once: the stage moves on to the animation that brings it in;
+  - the example note on the stage has a "Remove the example" button, and a board left with no word, formula or diagram
+    shows an empty board and the line "The board is empty. Add a word, a formula or a diagram with the buttons under
+    the board.", never the removed example faded under an error;
   - on a phone one strip under the board holds the animation stepper, the picked thing's buttons and the add buttons,
     the box that writes its words (with the maths keys for a formula), and its chalk, "Written in" and ring, so nothing
     needs the Details tab and the board stays in sight.

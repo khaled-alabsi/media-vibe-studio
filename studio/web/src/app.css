@@ -513,7 +513,12 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .scene-text small.scene-example { color: var(--mantine-color-orange-text, var(--mantine-primary-color-filled)); }
 .example-note { position: absolute; z-index: 2; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 4px 10px;
                 border-radius: var(--mantine-radius-sm); background: var(--mvs-note-bg); color: var(--mvs-note-text);
-                font-size: var(--mantine-font-size-xs); pointer-events: none; }
+                font-size: var(--mantine-font-size-xs); pointer-events: none;
+                display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px;
+                width: max-content; max-width: calc(100% - 16px); text-align: center; }
+.example-note button { pointer-events: auto; }   /* the note lets taps through to the board, its button takes them */
+.stage[data-picking="true"] .example-note button { pointer-events: none; }
+@media (pointer: coarse) { .example-note button { min-height: 40px; } }
 .example-line, .animation-explain { margin-bottom: 8px; }
 .plan-button { margin: 0 12px 12px; }
 .plan-dialog { display: grid; gap: 12px; }

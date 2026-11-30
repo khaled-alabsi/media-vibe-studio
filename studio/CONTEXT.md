@@ -264,7 +264,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   its own", which makes the two and puts the word in the second. A word put somewhere by hand shows "Put it back in its
   row" in place of its row choice. The Undo notice of a remove names what went ("Removed Word: Haus").
   While things of the tool's example are left on the board the page counts the scene as the example, and "Remove the
-  example" takes them off (`listExampleThingsLeft`, `removeExampleThings`). An arrow's ends and an action's buttons are
+  example" takes them off (`listExampleThingsLeft`, `removeExampleThings`), from the form or from the example note on the
+  stage. A board with no word, formula or diagram cannot be drawn (`canDrawBoard`): the live view then shows no earlier
+  drawing and no checker's finding, only the line "The board is empty" and where to add the first thing. An arrow's ends and an action's buttons are
   named by what each thing shows (`listArrowEndChoices`, `listBoardTargetChoices`), never by its id. The board writes a
   thing once, so a chip pressed in a `write` moves the thing out of every other write into this one, and a write left with
   no target goes (`setChalkTargets`); the chips of a write, an arrow and a laser are numbered in the order they play. Every

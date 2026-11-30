@@ -234,7 +234,8 @@ for (const [kindName, options] of SIZE_LIST) {
           await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
         }
         saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.length === 1);
-        await page.getByRole("button", {name: "Remove the example", exact: true}).click();
+        // the form's button; the example note on the stage has its own, pressed in the next case
+        await page.getByRole("complementary", {name: "Scene details"}).getByRole("button", {name: "Remove the example", exact: true}).click();
         board = (await saved).scenes[BOARD_SCENE_INDEX];
         assert.deepEqual(board.data.cells.map((cell) => cell.text), ["Haus"]);
         assert.deepEqual([board.data.arrows || [], board.data.sentences || []], [[], []]);
@@ -243,6 +244,47 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.getByText("Example: replace with your own").waitFor({state: "hidden", timeout: 10000});
         mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
         await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `added-${kindName}.png`)});
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("the example is removed from the stage, and the emptied board shows no faded example and no error (defect)", async () => {
+      // Defect: emptying a new chalkboard took a trip to the Details panel (on a phone a tab and a scroll), and the emptied board
+      // kept the removed example faded on the stage under "Cannot show this scene yet: Words and diagrams needs at least 1 items".
+      // Fix: the example note on the stage has its own "Remove the example" button; an empty board shows no old drawing and says
+      // in plain words to add a word with the buttons under the board; the first word is drawn at once.
+      const isPhone = kindName === "phone";
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        await openBoard(page, `Empty ${kindName}`, isPhone);
+        const frame = page.getByTestId("frame");
+
+        // 1. the stage's own button takes the example off, with no tab change on a phone
+        let saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).length === 0);
+        await page.getByTestId("drop-area").getByRole("button", {name: "Remove the example", exact: true}).click();
+        const board = (await saved).scenes[BOARD_SCENE_INDEX];
+        assert.deepEqual([board.data.arrows || [], board.data.sentences || []], [[], []], "the example's arrows and sentence went too");
+
+        // 2. the empty board: no old drawing, no error, a plain line saying what to do
+        await page.getByText("The board is empty. Add a word, a formula or a diagram with the buttons under the board.").waitFor({timeout: 10000});
+        assert.equal(await page.getByText(/Cannot show this scene yet/).count(), 0, "no error over an empty board");
+        assert.equal(await frame.locator("iframe").count(), 0, "the removed example is not shown faded");
+        assert.equal(await frame.evaluate((element) => element.classList.contains("dimmed")), false, "the stage is not dimmed");
+        mkdirSync(path.join(REPO_ROOT, "temp", "chalkboard-tap"), {recursive: true});
+        await page.screenshot({path: path.join(REPO_ROOT, "temp", "chalkboard-tap", `empty-${kindName}.png`)});
+
+        // 3. the first word is drawn
+        saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).some((cell) => cell.text === "Haus"));
+        await page.getByRole("button", {name: "Add word", exact: true}).click();
+        const typingBox = page.locator("input:focus, textarea:focus");
+        await typingBox.waitFor({timeout: 10000});
+        await typingBox.fill("Haus");
+        await saved;
+        await showView(page, isPhone);
+        assert.equal(await page.getByText("The board is empty.", {exact: false}).count(), 0, "the empty line goes with the first word");
       } finally {
         await context.close();
       }

@@ -331,7 +331,9 @@ test("a gauge of bars with no bars is said in the form's words, and a dial needs
   const gauge = readEntry("gauge");
   const say = (data, detail) => problem.sayFormProblem(gauge, data, {code: "SPEC_SCHEMA", detail});
   assert.equal(say({kind: "bars"}, "gauge: the data: 'bars' is a required property"), "Bars that fill up is needed");
-  assert.equal(say({kind: "bars", bars: []}, "gauge: bars: [] should be non-empty"), "Bars that fill up needs at least 1 items", "an emptied list");
+  assert.equal(say({kind: "bars", bars: []}, "gauge: bars: [] should be non-empty"), "Bars that fill up is empty", "an emptied list");
+  // Defect: an emptied list read "needs at least 1 items". Fix: an empty list "is empty"; one short of one item says "item".
+  assert.equal(say({kind: "bars", bars: [{}]}, "gauge: bars: [{}] is too short"), "", "a list with an item is not told empty");
   assert.equal(say({kind: "dial"}, "gauge: the data: 'bars' is a required property"), "", "a dial lacks no bars");
   assert.equal(say({}, "gauge: the data: 'kind' is a required property"), "Dial or bars is needed", "a key every content needs is still told");
   const barsRule = rules.applyMatchingRules(gauge.dataSchema, {kind: "bars"});

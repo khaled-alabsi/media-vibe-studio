@@ -118,10 +118,14 @@ for (const [kindName, options] of SIZE_LIST) {
         await openBoard(page, `Emptied ${kindName}`, isPhone);
         await showDetails(page, isPhone);
         let saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).length === 0);
-        await page.getByRole("button", {name: "Remove the example", exact: true}).click();
+        await page.getByRole("complementary", {name: "Scene details"}).getByRole("button", {name: "Remove the example", exact: true}).click();
         const emptied = await saved;
         assert.ok(emptied.animations.every((animation) => (animation.events || []).length === 0), "the example's actions went with it");
-        await showView(page, isPhone);
+        // an emptied board draws no page: the stage says it is empty
+        if (isPhone) {
+          await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "View"}).click();
+        }
+        await page.getByText("The board is empty.", {exact: false}).waitFor({timeout: VIEW_READY_LIMIT_MS});
         saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).length === 1);
         await page.getByRole("button", {name: "Add word", exact: true}).click();
         const board = await saved;

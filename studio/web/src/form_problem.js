@@ -81,7 +81,7 @@ function describeFault(schema, value) {
   }
   if (Array.isArray(value)) {
     if (schema.minItems !== undefined && value.length < schema.minItems) {
-      return `needs at least ${schema.minItems} items`;
+      return value.length === 0 ? "is empty" : `needs at least ${schema.minItems} ${schema.minItems === 1 ? "item" : "items"}`;
     }
     if (schema.uniqueItems === true && new Set(value.map((item) => JSON.stringify(item))).size < value.length) {
       return "holds the same value twice";

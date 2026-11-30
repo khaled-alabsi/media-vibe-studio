@@ -531,6 +531,18 @@ test("a board still holding an example word after one add still shows the exampl
   assert.deepEqual(board.listExampleThingsLeft({cells: [{id: "word", text: "Haus"}]}, exampleData), []);
 });
 
+test("a board emptied of its example is one the stage shows as empty, not as a faded example defect", () => {
+  // Defect: after "Remove the example" the stage kept the old example faded under "Words and diagrams needs at least 1
+  // items". Fix: a board with no word, formula or diagram cannot be drawn, and the stage shows an empty board instead.
+  const exampleData = CONTRACT.example.data;
+  const scene = {id: "s", template: "chalkboard", data: structuredClone(exampleData), animations: []};
+  assert.equal(board.canDrawBoard(scene.data), true);
+  const cleared = board.removeExampleThings(scene, exampleData);
+  assert.equal(board.canDrawBoard(cleared.data), false, "the emptied example board");
+  assert.equal(board.canDrawBoard({sentences: [{id: "s", text: "Hallo"}]}), false, "a sentence alone is no word, formula or diagram");
+  assert.equal(board.canDrawBoard({}), false);
+});
+
 test("an arrow drawn from one word to another joins the two the person chose defect", () => {
   // Defect: the only way to an arrow was the Arrow button, which joined the picked word to the first other word of the
   // list ("wir to ich" when "ich to wir" was wanted). Fix: a drag from one word to another joins exactly those two.

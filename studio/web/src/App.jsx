@@ -491,9 +491,18 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPlacingKey("");
     setPickedItem(null);
   };
+  // The example note on the stage takes off what is left of a chalkboard's example, as the form's button does, so a phone
+  // needs no trip to Details for it.
+  const removeExample = () => {
+    markUndo("Example removed");
+    changeScene(chalkboard.removeExampleThings(scene, model.copyExampleData(sceneEntry, project.resolution)));
+    setPlacingKey("");
+    setPickedItem(null);
+  };
   const boardAdd = scene.template === "chalkboard" && sceneEntry && scene.data
     ? {choiceList: chalkboard.listBoardAddChoices(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)), onAdd: addToBoard,
-       onDraw: drawOnBoard, ...chalkboard.sayDrawingRoom(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema))}
+       onDraw: drawOnBoard, ...chalkboard.sayDrawingRoom(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)),
+       isEmpty: !chalkboard.canDrawBoard(scene.data), onRemoveExample: isExampleScene ? removeExample : null}
     : null;
   const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
   const pickedText = picked && pickedWords !== null
