@@ -9,6 +9,7 @@ import {Thumb} from "./Thumb.jsx";
 import {buildSceneFromTemplate, sayToolName, splitShortText} from "./project_model.js";
 import {MOTION_MS} from "./theme.js";
 import {groupTools, listGroupNames, listGroupTools} from "./tool_groups.js";
+import {rankToolMatch} from "./tool_search.js";
 
 const PHONE_QUERY = "(max-width: 820px)";
 const ALL_GROUPS = "All";
@@ -39,12 +40,10 @@ export function ToolPicker({catalogue, current, title, hint, look, onPick, onClo
   const [groupName, setGroupName] = useState(ALL_GROUPS);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const words = search.trim().toLowerCase();
-  // spaces do not count, so "mindmap" finds the mind map and "mind map" still does
-  const squash = (text) => text.replace(/\s+/g, "");
-  // a tool whose name holds the words comes before one whose description only mentions them
-  const nameMatchList = catalogue.templates.filter((entry) => squash(sayToolName(entry.name)).includes(squash(words)));
-  const textMatchList = catalogue.templates.filter((entry) => !nameMatchList.includes(entry)
-    && squash(`${entry.hint} ${entry.useFor}`.toLowerCase()).includes(squash(words)));
+  // a tool whose name holds the words comes before one whose description only mentions them (`tool_search.js`)
+  const rankOf = (entry) => rankToolMatch({name: sayToolName(entry.name), description: `${entry.hint} ${entry.useFor}`}, words);
+  const nameMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 2);
+  const textMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 1);
   const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;
   const groupList = groupTools(matchList);
   // under "All" each tool stands once, at its home use case; a use case's chip shows every tool that serves it
