@@ -241,7 +241,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   };
   const editWords = (animation) => {
     chooseComponent("words");
-    requestFocus({label: `Words of animation ${animation + 1}`});
+    requestFocus({label: `What the voice says in animation ${animation + 1}`});
   };
   // A tap on a page that names its pieces (the chalkboard's words, arrows, sentences) picks the thing the nearest piece belongs to: it stays
   // picked, marked on the stage and in its card, and its card gets the cursor; a tap on empty board clears the pick and stays on the board.
@@ -251,10 +251,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     chooseComponent("tool");
     requestFocus(item.kind === "board" ? {textList} : {item: `${item.kind}:${item.id}`});   // the title is the scene's own Title box
   };
-  const editStageText = (textList, pick, isPiecePage) => {
+  const editStageText = (textList, pick, isPiecePage, fieldPick = null) => {
     setPlacingKey("");
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
-    if (item) {
+    if (fieldPick) {                        // a page that marks its items: the item the tap landed on opens, its text box gets the cursor
+      chooseComponent("tool");
+      requestFocus(fieldPick);
+    } else if (item) {
       setPickedItem({...item, sceneId: scene.id, isDrawn: pick.isDrawn, textList});
       if (!isPhoneLayout()) {
         openPickedCard(item, textList);
@@ -284,6 +287,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       const isFolded = box && stageText.openFoldsAround(box);
       if (box && !isFolded && (stageText.isBoxShown(box) || tries >= FOCUS_TRIES)) {
         stageText.focusBox(box);
+        stageText.markPickedItem(panel, focusRequest.field || "");
       } else if (tries < FOCUS_TRIES) {
         tries += 1;
         frame = requestAnimationFrame(attempt);
@@ -499,10 +503,19 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     setPlacingKey("");
     setPickedItem(null);
   };
+  // A tap inside the axes of a picked drawn diagram adds a point there, as one Undo step; a full diagram stays as it is.
+  const addPointToDiagram = (id, x, y, axes) => {
+    const data = chalkboard.addPlotPoint(scene.data, id, x, y, axes, chalkboard.readBoardLimits(sceneEntry.dataSchema).plotPointCount);
+    if (data === scene.data) {
+      return;
+    }
+    markUndo("Point added");
+    changeScene({...scene, data});
+  };
   const boardAdd = scene.template === "chalkboard" && sceneEntry && scene.data
     ? {choiceList: chalkboard.listBoardAddChoices(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)), onAdd: addToBoard,
        onDraw: drawOnBoard, ...chalkboard.sayDrawingRoom(scene.data, chalkboard.readBoardLimits(sceneEntry.dataSchema)),
-       isEmpty: !chalkboard.canDrawBoard(scene.data), onRemoveExample: isExampleScene ? removeExample : null}
+       isEmpty: !chalkboard.canDrawBoard(scene.data), onRemoveExample: isExampleScene ? removeExample : null, onAddPoint: addPointToDiagram}
     : null;
   const pickedWords = picked && chalkboard.readBoardItemText(scene.data, picked);
   const pickedText = picked && pickedWords !== null
@@ -573,7 +586,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab === "view"}
                     pickSheet={isPhone && picked && boardAdd
-                      ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene} />
+                      ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene}
+                                   limits={chalkboard.readBoardLimits(sceneEntry.dataSchema)} />
                       : null}
                     onPickItem={(item) => { setPlacingKey(""); setPickedItem({...item, sceneId: scene.id, isDrawn: true}); }}
                     isPlacing={Boolean(picked) && placingKey === picked.key}
@@ -746,5 +760,5 @@ export function App() {
   }
   return project
     ? <Editor key={project.folder} catalogue={catalogue} me={me} startProject={project} startTopic={startTopic} startDraft={startDraft} onClose={close} />
-    : <StartScreen user={me.user} onOpen={open} onLogOut={logOut} />;
+    : <StartScreen user={me.user} catalogue={catalogue} onOpen={open} onLogOut={logOut} />;
 }

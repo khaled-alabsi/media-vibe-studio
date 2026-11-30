@@ -139,6 +139,13 @@ export function FieldHint({description, isRed = false}) {
 // `frame` is the picture's size [width, height] (the project's resolution), for a number that must stay inside it (`frame_range`).
 export const ContentContext = createContext({schema: undefined, data: undefined, animationCount: undefined, frame: undefined});
 
+// The place of the field being drawn in the scene's data ("nodes.2.label"; "" for the whole content). Each item and box of the form is marked with
+// it (`data-field-path`), so a tap on a thing a tool's page drew and marked with the same place opens that item and puts the cursor in its text.
+const FieldPathContext = createContext("");
+function joinFieldPath(path, key) {
+  return path === "" ? String(key) : `${path}.${key}`;
+}
+
 // A box that names another part of the content (`choose_from: "nodes[].id"`): a choice of that list's ids, each shown by its
 // text. The value stays the id. A value the list no longer holds stays chosen, marked red, so a change of the list does not
 // change it unseen. A box that may be left empty offers "(none)".
@@ -466,6 +473,7 @@ function GridField({label, schema, value, onChange}) {
 
 function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
+  const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   const idWordByList = useContext(ListIdWordContext);
   const itemList = Array.isArray(value) ? value : [];
@@ -535,10 +543,12 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
         )}</legend>
       {typeof schema.hint === "string" && <FieldHint description={schema.hint} />}
       {itemList.map((item, index) => (
-        <div className="list-item" key={index}>
-          <SchemaField label={`${label} ${index + 1}`} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true}
-                       example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
-                       onChange={(next) => changeItem(index, next)} />
+        <div className="list-item" key={index} data-field-path={joinFieldPath(listPath, index)}>
+          <FieldPathContext.Provider value={joinFieldPath(listPath, index)}>
+            <SchemaField label={`${label} ${index + 1}`} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true}
+                         example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
+                         onChange={(next) => changeItem(index, next)} />
+          </FieldPathContext.Provider>
           {sharedList.filter((shared) => shared.index === index).map((shared) => (
             <Text key="shared" size="xs" c="red">Same place as {nameOfItem(shared.otherIndex)}: change {placeTitleText}</Text>
           ))}
@@ -638,6 +648,7 @@ function findOneOfKeys(schema) {
 
 function ObjectField({label, schema, value, onChange, isTop, example}) {
   const markUndo = useUndoMark();
+  const objectPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
   const record = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const idWordByList = useContext(ListIdWordContext);
@@ -703,10 +714,16 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
                    example={exampleData[key]}
                    isRequired={required.has(key) || oneOfKeyList.includes(key)} onChange={(next, edit) => changeKey(key, next, edit)} />
     );
-    return isOptionalObject ? (
+    const shown = isOptionalObject ? (
       <OptionalField key={key} label={child.title || makeFieldLabel(key)} isSet={record[key] !== undefined}
                      onToggle={(isOn) => changeKey(key, isOn ? buildOptionalObject(key, child) : undefined)}>{field}</OptionalField>
     ) : field;
+    // a slot of no box of its own (`display: contents`) that carries the field's place in the data, for a tap on the live view
+    return (
+      <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}>
+        <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
+      </div>
+    );
   });
   const chooser = oneOfKeyList.length > 0 && (
     <NativeSelect key="one-of" label="holds" aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}

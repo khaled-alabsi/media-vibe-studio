@@ -55,6 +55,21 @@
         kit.registerText(`edge:${edgeId}`, part.labelElement);
       }
     }
+    // each box and arrow is marked with its place in the data, so a tap on it in the studio opens it in the form
+    timeline.data.nodes.forEach((node, index) => {
+      const part = graph.nodeParts.get(node.id);
+      if (part) {
+        kit.markField(part.group, `nodes.${index}`, `nodes.${index}.label`);
+        kit.markField(part.labelElement, `nodes.${index}`, `nodes.${index}.label`);
+      }
+    });
+    (timeline.data.edges || []).forEach((edge, index) => {
+      const part = graph.edgeParts.get(`${edge.from}->${edge.to}`);
+      if (part) {
+        kit.markField(part.group, `edges.${index}`, `edges.${index}.label`);
+        kit.markField(part.labelElement, `edges.${index}`, `edges.${index}.label`);
+      }
+    });
 
     const findPart = (target) => {
       const part = graph.nodeParts.get(target) || graph.edgeParts.get(target);

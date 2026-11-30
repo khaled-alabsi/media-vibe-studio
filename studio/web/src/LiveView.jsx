@@ -11,7 +11,7 @@ import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
-import {findPieceAt, listTextsAt} from "./stage_text.js";
+import {findAxesPointAt, findFieldAt, findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
 import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
         stepPlace, placeAtTap} from "./board_move.js";
@@ -346,6 +346,14 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     const point = readFramePoint(event);
     const isPiecePage = pageDocument.querySelector("[data-piece]") !== null;
+    // a tap inside the axes of the picked drawn diagram adds a point where it lands; a ready-made chart is drawn with axes
+    // too, but its points come from its numbers, so a tap on it picks as on any other thing
+    const isPickedPlot = picked && picked.kind === "cell" && (scene.data.cells || []).some((cell) => cell.id === picked.id && cell.plot);
+    const axesPoint = isPickedPlot && boardAdd ? findAxesPointAt(pageDocument, `cell:${picked.id}`, point.left, point.top) : null;
+    if (axesPoint) {
+      boardAdd.onAddPoint(picked.id, axesPoint.x, axesPoint.y, axesPoint.axes);
+      return;
+    }
     // the thing just added goes where the first tap on an empty spot of the board lands
     const isOnPicked = pickBox && point.left >= pickBox.left && point.left <= pickBox.left + pickBox.width
       && point.top >= pickBox.top && point.top <= pickBox.top + pickBox.height;
@@ -353,7 +361,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       onPlacePicked(placeAtTap(point, mainBoxRef.current || pickBox, frameWidth, frameHeight));
       return;
     }
-    onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage);
+    // a page that marks its items (`data-field`: a flowchart's boxes) says which item of the data the tap landed on
+    onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
+               isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top));
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -401,7 +411,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       [left, width] = width < least ? [left + width / 2 - least / 2, least] : [left, width];
       [top, height] = height < least ? [top + height / 2 - least / 2, least] : [top, height];
     }
-    setPickBox({left, top, width, height, isDrawn: drawnList.length > 0});
+    // a drawn diagram (not a ready-made one) whose axes the page marked takes a point where a tap inside them lands
+    const isPlot = picked.kind === "cell" && (scene.data.cells || []).some((cell) => cell.id === picked.id && cell.plot);
+    const hasAxes = isPlot && elementList.some((element) => element && element.querySelector("[data-axes]"));
+    setPickBox({left, top, width, height, isDrawn: drawnList.length > 0, hasAxes});
   }, [pickKey, loadedKey, pageKey, pickSecond, isPlaying, scene.data, scale, isShown, drawnReactKey]);   // a hidden view measures nothing: shown again, it measures again
 
   // 6c''. The arrow handle beside a picked word, formula or diagram: dragged to another one, it draws an arrow between the
@@ -866,7 +879,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           )
           : picked
           ? (drawNote || (isPlacing ? `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`
-                                    : sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn})
+                                    : sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn, hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
           : (scene.template === "chalkboard" ? "Tap a word, formula, arrow or sentence on the board to change it." : "Tap the drawing to change it.")}
       </Text>

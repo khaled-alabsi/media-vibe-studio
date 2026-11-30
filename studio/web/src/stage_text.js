@@ -25,7 +25,19 @@ export function listTextsAt(pageDocument, x, y) {
   return textList;
 }
 
-const REACH_SCREEN_PX = 22;                 // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
+// Give me the item of the tool's data a tap at (x, y) of its page lands on, as the page marked it ({field: "nodes.2", textField:
+// "nodes.2.label"}), or null when the page marked nothing there. The topmost marked thing under the tap wins.
+export function findFieldAt(pageDocument, x, y) {
+  for (const element of pageDocument.elementsFromPoint(x, y)) {
+    const marked = element.closest("[data-field]");
+    if (marked) {
+      return {field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""};
+    }
+  }
+  return null;
+}
+
+const REACH_SCREEN_PX = 22;                // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide
 const LINE_TOUCH_REACH_SCREEN_PX = 40;      // on a touch screen a line (an arrow, a drawing) is picked from a finger's width away
 export const INSIDE_SCREEN_PX = 6;          // a tap inside a word's or a diagram's box counts as this many screen pixels from its chalk
 const SAMPLE_STEP_PX = 8;                   // a line's chalk is measured at a point every this many page pixels along it
@@ -102,12 +114,43 @@ export function findPieceAt(pageDocument, x, y, scale) {
   return pickNearestPiece(candidateList, scale, Boolean(studioWindow && studioWindow.matchMedia("(pointer: coarse)").matches));
 }
 
-// Give me the box of the form under `root` that a request names: `request.label` is a box's name ("Words of animation 2"); `request.textList`
+// Give me the numbers a point `x`, `y` (frame pixels) stands at inside a drawn diagram's axes area `box` (frame pixels),
+// whose left and right edges are `axes.x` and whose bottom and top edges are `axes.y`; null when it is outside the area.
+export function readAxesNumbers(box, axes, x, y) {
+  if (box.width <= 0 || box.height <= 0 || x < box.left || x > box.left + box.width || y < box.top || y > box.top + box.height) {
+    return null;
+  }
+  return {x: axes.x[0] + (x - box.left) / box.width * (axes.x[1] - axes.x[0]),
+          y: axes.y[1] - (y - box.top) / box.height * (axes.y[1] - axes.y[0])};
+}
+
+// Give me the point a tap at `x`, `y` (frame pixels) makes on the drawn diagram the page drew as the piece `piece`
+// ("cell:<id>"): {x, y, axes} in the diagram's own numbers, or null when the page marked no axes area for it (a 3D
+// diagram, a diagram with no axes) or the tap is outside that area.
+export function findAxesPointAt(pageDocument, piece, x, y) {
+  const group = [...pageDocument.querySelectorAll("[data-piece]")].find((element) => element.getAttribute("data-piece") === piece);
+  const area = group && group.querySelector("[data-axes]");
+  if (!area) {
+    return null;
+  }
+  const bounds = area.getBoundingClientRect();
+  const axes = JSON.parse(area.getAttribute("data-axes"));
+  const numbers = readAxesNumbers({left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height}, axes, x, y);
+  return numbers && {...numbers, axes};
+}
+
+// Give me the box of the form under `root` that a request names: `request.label` is a box's name ("What the voice says in animation 2"); `request.textList`
 // are texts drawn on the stage, and the box is the one whose value is the longest of them (a letter of an animated word is a text too,
 // and a whole word says more). Give null when no box fits.
 export function findFormBox(root, request) {
   if (request.label) {
     return root.querySelector(`[aria-label="${CSS.escape(request.label)}"]`);
+  }
+  if (request.field) {                      // an item of a tool's data a tap picked ("nodes.2"): the box of its text, else its first box
+    const textSlot = request.textField ? root.querySelector(`[data-field-path="${CSS.escape(request.textField)}"]`) : null;
+    const itemSlot = root.querySelector(`[data-field-path="${CSS.escape(request.field)}"]`);
+    const slot = textSlot || itemSlot;
+    return slot ? slot.querySelector(BOX_SELECTOR) || slot.querySelector("select, button") : null;
   }
   if (request.item) {                       // the card of a thing of the scene ("cell:hallo"): the part it marks for the cursor, else its first box
     const card = root.querySelector(`[data-board-item="${CSS.escape(request.item)}"]`);
@@ -122,6 +165,17 @@ export function findFormBox(root, request) {
     }
   }
   return null;
+}
+
+// Tint the item of the form a tap on the live view picked ("nodes.2"), and only that one; an empty field tints none.
+export function markPickedItem(root, field) {
+  for (const item of root.querySelectorAll(".list-item.is-picked-item")) {
+    item.classList.remove("is-picked-item");
+  }
+  const picked = field ? root.querySelector(`.list-item[data-field-path="${CSS.escape(field)}"]`) : null;
+  if (picked) {
+    picked.classList.add("is-picked-item");
+  }
 }
 
 // Is the box drawn on the screen, with a height, rather than inside a folded part?

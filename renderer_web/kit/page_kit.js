@@ -157,6 +157,19 @@
     textRegistry.set(textId, element);
   }
 
+  // Mark a drawn element with the place of its item in the scene's data (`nodes.2`), so a tap on it in the studio's live view
+  // opens that item in the form; `textField` is the place of the text the element shows (`nodes.2.label`), where the cursor
+  // goes. A video never reads the marks.
+  function markField(element, field, textField) {
+    if (!element) {
+      return;
+    }
+    element.setAttribute("data-field", field);
+    if (textField) {
+      element.setAttribute("data-field-text", textField);
+    }
+  }
+
   function findAnimation(timeline, animationIndex) {
     const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
     if (!animation) {
@@ -706,6 +719,7 @@
       return {usedWholeArea, zoom: lastFit ? lastFit.zoom : null, isBesideCircle: lastFit ? lastFit.isBesideCircle : false};
     },
     registerText,
+    markField,
     registerMover,
     setShownShares,
     addLayoutMoment,

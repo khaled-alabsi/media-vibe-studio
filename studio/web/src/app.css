@@ -302,6 +302,9 @@ small { font-size: var(--mantine-font-size-xs); }
 fieldset.field-object, fieldset.field-list { border-left: 2px solid var(--mantine-color-default-border); padding-left: 10px; }
 legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-sm); }
 .list-item { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--mantine-color-default-border); }
+.field-slot { display: contents; }
+/* the item a tap on the live view picked: tinted like a picked chalkboard card */
+.list-item.is-picked-item { background: var(--mantine-primary-color-light); border-radius: 6px; box-shadow: 0 0 0 4px var(--mantine-primary-color-light); }
 .list-item > button { justify-self: end; }
 .row-end { display: flex; justify-content: flex-end; }
 .json-input { font-family: var(--mantine-font-family-monospace); font-size: var(--mantine-font-size-sm); }
@@ -322,6 +325,17 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .event-select { flex: 1; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* a formula's maths keys: each key shows its piece as drawn, in the board's maths font size */
+/* the formula drawn as it is typed: large enough to read a power or an index, scrolled sideways when it is wide */
+.formula-preview { margin-top: 6px; padding: 6px 8px; overflow-x: auto; font-size: 1.3rem; border-radius: var(--mantine-radius-sm);
+                   background: var(--mantine-color-default-hover); color: var(--mantine-color-text); }
+.formula-preview math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+/* what a sentence's ring goes round: the whole sentence or one of its words, each a button */
+.ring-word-choice { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+/* a matrix of the formula as a grid of boxes, one per entry, its row and column buttons under it */
+.matrix-grid { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.matrix-grid-cells { display: grid; gap: 4px; max-width: 100%; }
+.matrix-grid-cells input { text-align: center; }
+.matrix-grid-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
 .formula-keys { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .formula-key { min-width: 40px; font-size: 1.05rem; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
 /* under a phone's board the keys are one row that scrolls sideways, so the board stays in sight */
@@ -477,6 +491,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
   .top-bar .bar-icon-text .mantine-Button-label { font-size: 0; }
   .top-bar .bar-icon-text .mantine-Button-section[data-position="left"] { margin-inline-end: 0; }
   .top-bar .bar-icon-text { min-height: 40px; min-width: 40px; padding-inline: 10px; }
+  /* the colour scheme button stands beside them at the same 40 px, a finger's size */
+  .top-bar .scheme-button { min-height: 40px; min-width: 40px; }
   .project-kind { display: none; }
   .top-bar-end { margin-left: auto; }
   .panel-toggles, .panel-divider, .resize-handle { display: none; }
@@ -541,3 +557,22 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .scene-card.dragging { opacity: 0.5; }
 .scene-card.drop-before { box-shadow: 0 -3px 0 0 var(--mantine-primary-color-filled); }
 .scene-card.drop-after { box-shadow: 0 3px 0 0 var(--mantine-primary-color-filled); }
+/* a ready-made diagram's kind picker: a grid of drawings with their names under them; as many columns as fit, two at 320 px */
+.kind-picker { display: grid; gap: 4px; min-width: 0; }
+.kind-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; min-width: 0; }
+.kind-choice { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+               min-width: 0; min-height: 40px; padding: 6px 4px; text-align: center; cursor: pointer;
+               border: 1px solid var(--mantine-color-default-border); border-radius: var(--mantine-radius-sm);
+               background: var(--mantine-color-body); color: var(--mantine-color-text); }
+.kind-choice:hover { background: var(--mantine-color-default-hover); }
+.kind-choice:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.kind-choice[data-chosen="true"] { border-color: var(--mantine-primary-color-filled); outline: 2px solid var(--mantine-primary-color-filled);
+                                   outline-offset: -2px; background: var(--mantine-primary-color-light); font-weight: 600; }
+.kind-choice[data-chosen="true"]:focus-visible { outline-offset: 2px; }
+.kind-drawing { width: 64px; max-width: 100%; height: 40px; flex: none; }
+.kind-name { font-size: var(--mantine-font-size-xs); line-height: 1.25; overflow-wrap: anywhere; }
+.kind-mark { position: absolute; top: 4px; right: 4px; color: var(--mantine-primary-color-filled); }
+/* the start screen's choice of the first scene's tool: two buttons that make the project at once, at least 40 px tall for a finger */
+.first-scene { display: grid; gap: 6px; }
+.first-scene-choice .mantine-Button-root { min-height: 40px; }
+@media (pointer: coarse) { .first-scene-choice .mantine-Button-root { min-height: 44px; } }
