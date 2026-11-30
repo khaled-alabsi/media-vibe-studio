@@ -43,6 +43,12 @@ def _check_targets(spec: dict,
             elif not lowest <= int(edit.get("line") if edit.get("line") is not None else -1) <= len(source_lines):
                 _refuse(findings, "EDIT_TARGET_UNKNOWN", f"edit {position} ({op}) names line {edit.get('line')}",
                         f"name a line from {lowest} to {len(source_lines)} of the source as sent")
+        elif op == "set_field" and (not edit.get("field") or edit.get("field_content") is None):
+            # a `set_field` without its content emptied the field: the answer then failed as "`title_card` is empty"
+            # and "animation 1 shows nothing", which named neither the edit nor the missing key
+            missing = "`field`" if not edit.get("field") else "`field_content`"
+            _refuse(findings, "EDIT_INVALID", f"edit {position} (set_field) has no {missing}",
+                    "give `field` and the field's whole new content as `field_content`")
 
 
 def _rewrite_source(source: str,

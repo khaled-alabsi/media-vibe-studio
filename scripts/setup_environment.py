@@ -57,6 +57,14 @@ def name_missing_tools() -> list[str]:
 
     system = platform.system()
     missing = [name for name in SYSTEM_TOOLS if shutil.which(name) is None]
+    if "dot" in missing and IS_WINDOWS:
+        # Graphviz's Windows installer does not add its bin folder to the search path; the program finds it there
+        # by itself, so it is named, not counted as missing
+        graphviz_bin = Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Graphviz" / "bin"
+        if (graphviz_bin / "dot.exe").is_file():
+            missing.remove("dot")
+            print(f"Graphviz is installed in {graphviz_bin} but not on the search path; the program finds it there. "
+                  f"Add that folder to your user Path to run `dot` yourself.")
     for name in missing:
         print(f"missing system tool: {name}; install it with: {SYSTEM_TOOLS[name].get(system, SYSTEM_TOOLS[name]['Linux'])}")
 
@@ -104,7 +112,7 @@ def main() -> int:
     if missing:
         print(f"\nset up, except the system tools named above: {', '.join(missing)}")
         return 1
-    print(f"\nset up: run the tests with {VENV_PYTHON.relative_to(REPO_ROOT)} tests/run_tests.py, "
+    print(f"\nset up: run the unit tests with {VENV_PYTHON.relative_to(REPO_ROOT)} tests/run_tests.py, "
           f"the studio with {VENV_PYTHON.relative_to(REPO_ROOT)} studio/server/studio_server.py")
 
     return 0

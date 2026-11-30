@@ -10,7 +10,7 @@ To use Podman or Docker instead of a local install, see [Running in a container]
 ## Install on macOS
 
 Install the system tools with Homebrew. Manim builds against Cairo and Pango,
-and LaTeX is only needed for the `equation` template.
+and LaTeX is only needed for the `equation` and `plot` templates (plot writes its axis numbers with it).
 
 ```bash
 brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
@@ -55,7 +55,7 @@ The setup script already installed the web renderer's libraries and its headless
 
 Linux is not tried yet. On Debian 12 or Ubuntu 24.04, which both ship Python 3.12, install the system tools with apt.
 Take Node.js 20 or newer from nodejs.org when your distribution's is older, and LaTeX is only needed for the
-`equation` template.
+`equation` and `plot` templates.
 
 ```bash
 sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
@@ -88,7 +88,7 @@ winget install -e --id Microsoft.VCRedist.2015+.x64
 Install the system tools with winget. Python and FFmpeg install for your user alone.
 Install Graphviz and Node as an administrator, since they have no per-user installer,
 or unpack Node's zip from nodejs.org into `%LOCALAPPDATA%\Programs` and add that folder
-to your user `Path`. LaTeX (MiKTeX) is only needed for the `equation` template.
+to your user `Path`. LaTeX (MiKTeX) is only needed for the `equation` and `plot` templates.
 
 ```powershell
 winget install -e --id Python.Python.3.12 --scope user
@@ -96,6 +96,9 @@ winget install -e --id Gyan.FFmpeg --scope user
 winget install -e --id Graphviz.Graphviz
 winget install -e --id OpenJS.NodeJS.LTS
 ```
+
+Graphviz's installer does not add its folder to `Path`. The program finds `dot` in
+`C:\Program Files\Graphviz\bin` by itself; add that folder to your user `Path` to run `dot` yourself.
 
 If `ffmpeg` then answers "blocked by your organization's Device Guard policy",
 put the real folder of FFmpeg first in your user `Path`. It is
@@ -191,6 +194,19 @@ The copy names the server on `localhost`, port 8791, for every kind.
 
 ```bash
 cp playbook.local.example.json playbook.local.json
+```
+
+On a computer without a large graphics card, English narration needs only Kokoro, which runs on the processor:
+install its one package instead of the `host` extra, and name Kokoro for English in `playbook.local.json`. The
+server then serves the voices and lists no image model, and a scene picture comes from the libraries and photo search.
+
+```bash
+.venv/bin/pip install kokoro-onnx==0.6.1      # Windows: .venv\Scripts\python.exe -m pip install kokoro-onnx==0.6.1
+```
+
+```json
+{"providers": {"speech": {"url": "http://localhost:8791/v1"}},
+ "narration": {"engines": {"en": "kokoro"}, "voices": {"en": "bf_emma"}}}
 ```
 
 To serve the models to another computer, start the server with `--host 0.0.0.0`

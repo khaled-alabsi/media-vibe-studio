@@ -1,6 +1,7 @@
 """When each event of an animation starts: spread across the animation's speaking time in written order, or where its `at` says."""
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -186,6 +187,10 @@ def test_a_counter_drawn_again_inside_an_animation_is_refused_and_one_moved_in_p
     # Defect: model-written code drew each new "Looks: N" as a new text, so "Looks: 2" and "Looks: 3" stood on each
     # other for 4 s inside an animation, and the scene passed: the overlap check read only the animation's end, where one was
     # left. Fix: each step of an animation notes its texts as it ends (`eventSnapshots`), and the overlap check reads them.
+    if shutil.which("sandbox-exec") is None:
+        # model-written scene code runs only in macOS's sandbox; on Windows and Linux the program refuses it by name
+        harness.check("skipped: custom scene code needs macOS's sandbox-exec", True)
+        return
     drawn_again_dir = _render_custom(code=COUNTER_DRAWN_AGAIN_CODE)
     animation_end = json.loads((drawn_again_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))
     counters = [text["text"] for text in animation_end["snapshots"][-1]["texts"] if text["text"].startswith("Looks")]

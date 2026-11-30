@@ -10,7 +10,8 @@
 
 Tick what you ran and say what you could not run (a platform, a model host).
 
-- [ ] The whole offline suite: `cd media-vibe-studio && ../.venv/bin/python tests/run_tests.py`
+- [ ] The unit tests: `cd media-vibe-studio && ../.venv/bin/python tests/run_tests.py`
+- [ ] For a change to a renderer, a template's drawing or the assembly: the integration tests, `tests/run_tests.py --integration`
 - [ ] The case file for the change: `tests/run_tests.py <case>`
 - [ ] The studio tests, if the studio changed (pytest and `node --test`)
 - [ ] A real run or a rendered scene, if a template, a voice or the assembly changed

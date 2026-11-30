@@ -271,3 +271,34 @@ def test_boxes_with_no_arrow_stand_in_one_column_under_a_diagram_that_loops_or_h
     only_loners = mermaid_parse_utils.parse_mermaid("flowchart TB\n  X[One]\n  Z[Two]")
     harness.check("a diagram of boxes with no arrows at all still lays out",
                   len(diagram_layout_service.compute_graph_layout(only_loners, None, TALL_FRAME)["nodes"]) == 2)
+
+
+def test_dot_is_found_in_graphviz_s_windows_folder_when_it_is_not_on_the_search_path():
+    # `winget install Graphviz.Graphviz` puts dot in "C:\Program Files\Graphviz\bin" and leaves the search path alone:
+    # every diagram scene stopped with "Graphviz `dot` is not installed" on a machine that had it
+    import os
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    folder = Path(tempfile.mkdtemp())
+    (folder / "Graphviz" / "bin").mkdir(parents=True)
+    (folder / "Graphviz" / "bin" / "dot.exe").write_bytes(b"")
+    saved_which = shutil.which
+    saved_env = {name: os.environ.get(name) for name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")}
+    try:
+        shutil.which = lambda name, *args, **kwargs: None
+        for name in saved_env:
+            os.environ.pop(name, None)
+        harness.check("with no dot anywhere, none is found", diagram_layout_service.find_dot() is None)
+        os.environ["PROGRAMFILES"] = str(folder)
+        found = diagram_layout_service.find_dot()
+        harness.check("dot is found in Graphviz's own folder", found == str(folder / "Graphviz" / "bin" / "dot.exe"),
+                      str(found))
+    finally:
+        shutil.which = saved_which
+        for name, value in saved_env.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value

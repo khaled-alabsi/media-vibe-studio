@@ -1,6 +1,6 @@
 {
   "note": [
-    "THE one list of which tools serve which use case. Read by the tool index (`contracts/tool-index.md`, written by `mvs export-schemas`) and by the studio's tool picker (`studio/web/src/tool_groups.js`).",
+    "THE one list of which tools serve which use case. Read by the tool index (`agent-context/base/tool-index.md`, written by `mvs export-schemas`) and by the studio's tool picker (`studio/web/src/tool_groups.js`).",
     "",
     "A use case is a topic a video maker starts from, never a drawing technique. `title` is its short name (the picker's chip), `when` says when a video needs it.",
     "`tools` are the tools whose home is this use case: each tool is the home of exactly one use case, where its line says what it draws and when it fits better than its neighbours, and where the index gives its actions and its link. The picker shows a tool under its home when it lists all tools.",

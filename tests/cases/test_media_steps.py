@@ -280,6 +280,8 @@ class _FakeChatterbox:
 
 
 def test_a_chatterbox_line_cut_mid_word_is_spoken_again_and_never_ends_on_a_click_defect():
+    if not harness.has_model_packages("torch"):
+        return
     # Defect: in a news video Chatterbox stopped "Good night." while the word still sounded at full volume, and three
     # other lines ("Thank you.", "Back to you in the studio.") ended loud too: the owner heard the voice cut off. Fix: a
     # line that ends loud is spoken again, the quietest ending is kept, and every line ends on a short fade.
@@ -307,6 +309,8 @@ def test_a_chatterbox_line_cut_mid_word_is_spoken_again_and_never_ends_on_a_clic
 
 
 def test_a_short_chatterbox_line_that_goes_on_with_made_up_words_is_spoken_again_defect():
+    if not harness.has_model_packages("torch"):
+        return
     # Defect: in a news video Chatterbox spoke "Thank you." as "Thank you, and sad days often end here." (2.9 s), and
     # other tries ran 10 s of words no script had. Fix: a line far longer than its words allow is spoken again, and
     # when every try is too long the shortest is kept.
@@ -342,6 +346,8 @@ def test_a_short_chatterbox_line_that_goes_on_with_made_up_words_is_spoken_again
 
 
 def test_a_chatterbox_line_of_the_right_length_with_words_its_text_lacks_is_spoken_again_defect():
+    if not harness.has_model_packages("torch"):
+        return
     # Defect: in news v3 Chatterbox spoke "Thank you, Kicky." as "Thank you, Kiki. Well, thank you." in 2.6 s and "Good
     # night." as "Goodnight. Day.", both short enough to pass the length check, and the owner would have heard them.
     # Fix: each try is read back with Whisper and spoken again when its words differ; a short line gets six tries.
@@ -583,6 +589,8 @@ def test_a_german_native_in_an_english_video_speaks_with_a_german_voice_defect()
 
 @kokoro_voice.speak_english_with_kokoro()
 def test_a_german_native_s_animation_is_spoken_by_the_german_engine_in_an_english_scene_defect():
+    if not harness.has_model_packages("piper"):
+        return
     # Defect: every animation of a scene was spoken in the video's language, so a German line went to the English engine.
     # Fix: each animation is spoken in its speaker's language, then brought to the scene's rate.
     root = Path(tempfile.mkdtemp())
@@ -672,6 +680,8 @@ def _read_samples(path: Path) -> np.ndarray:
 
 @model_server_fakes.serving_speech_engines()
 def test_a_german_term_and_a_second_voice_at_another_rate_join_the_scene_defect():
+    if not harness.has_model_packages("piper"):
+        return
     # Defect: the German term voice (Kerstin, 16000 Hz) is not recorded at the narrator's rate (Thorsten, 22050 Hz), so
     # every German animation that named a term was refused ("came back at 16000 Hz, not 22050 Hz") and the run stopped; a
     # German character in Kerstin's voice failed the same way. Fix: pieces and animations are resampled to the voice's rate.
@@ -1613,6 +1623,8 @@ def test_a_record_and_a_call_log_with_one_name_are_both_kept_by_the_attempt_defe
 
 
 def test_with_every_asset_on_disk_nothing_is_downloaded():
+    if not harness.has_model_packages("huggingface_hub"):
+        return
     # Defect: this test ran the real model fetch, and on a machine without the image model it downloaded 5.1 GB. Fix:
     # the model step looks only on disk here; a model that would be downloaded is recorded instead.
     missing = asset_fetch_service.list_missing_assets()

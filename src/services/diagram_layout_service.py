@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import subprocess
+from pathlib import Path
 
 from models.visual_errors import DiagramLayoutError
 from models.diagram_graph import DiagramGraphSpec
@@ -131,12 +133,32 @@ def _find_hidden_edge_list(graph: DiagramGraphSpec) -> list[tuple[str, str]]:
     return hidden_edge_list
 
 
+def find_dot() -> str | None:
+    """Give me the path of Graphviz's `dot`: on the search path, else in Graphviz's own Windows folder, which its
+    installer (`winget install Graphviz.Graphviz`) does not add to the search path."""
+
+    on_path = shutil.which("dot")
+    if on_path:
+        return on_path
+    for root_name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+        root = os.environ.get(root_name)
+        if not root:
+            continue
+        for folder in (Path(root) / "Graphviz", Path(root) / "Programs" / "Graphviz"):
+            candidate = folder / "bin" / "dot.exe"
+            if candidate.is_file():
+                return str(candidate)
+
+    return None
+
+
 def _run_dot(source: str) -> dict:
-    if shutil.which("dot") is None:
-        raise DiagramLayoutError("Graphviz `dot` is not installed (macOS: brew install graphviz; Windows: see the "
-                                 "README's Windows install)")
+    dot = find_dot()
+    if dot is None:
+        raise DiagramLayoutError("Graphviz `dot` is not installed (macOS: brew install graphviz; Linux: sudo apt-get "
+                                 "install graphviz; Windows: winget install Graphviz.Graphviz)")
     # dot reads and writes UTF-8; Windows' default code page would garble every label outside ASCII
-    completed = subprocess.run(["dot", "-Tjson"],
+    completed = subprocess.run([dot, "-Tjson"],
                                input=source,
                                capture_output=True,
                                text=True,

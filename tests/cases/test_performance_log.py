@@ -139,6 +139,9 @@ def _load_run_context(model=None,
             output_file=paths.output_root / "video.mp4"))
         phase_file_service.write_phase_file(paths, ENUMERATE, {"schemaVersion": 1, "title": "fixture video",
                                                                "items": [{"slug": slug} for slug in slugs]})
+        # the scene step reads the script's characters, who talk on screen in their own place
+        phase_file_service.write_phase_file(paths, output_contract.PHASE_NUMBERS["script"],
+                                            {"schemaVersion": 1, "characters": [], "scenes": []})
         phase_file_service.write_phase_file(paths, output_contract.PHASE_NUMBERS["narrate"],
                                             {"scenes": [{"slug": slug, "duration": 1.0, "animations": []} for slug in slugs]})
         phase_file_service.write_phase_file(paths, output_contract.PHASE_NUMBERS["direct"],

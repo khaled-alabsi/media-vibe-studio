@@ -68,11 +68,13 @@ def _read_web_examples() -> dict[str, dict]:
 def _render_on_tall_screen(spec: dict,
                            work_dir: Path,
                            avatar_corner: str | None = None,
-                           language: str | None = None) -> Path | str:
+                           language: str | None = None,
+                           with_video: bool = False) -> Path | str:
     """Render `spec` for the tall scene, put its last animation on the tall screen, and give me that screen's still, or
     why it could not be made. With `avatar_corner`, a small avatar stands in that corner, as a studio scene's
     avatar does, and the drawing keeps clear of it. With `language`, the scene is the video's in that language, as the
-    scene build writes it into the timeline."""
+    scene build writes it into the timeline. With `with_video`, a web template makes its video too, for a test that
+    cuts frames inside an animation."""
 
     animation_count = len(spec["animations"])
     animations = [{"index": number, "start": ANIMATION_S * (number - 1), "end": ANIMATION_S * number}
@@ -90,10 +92,19 @@ def _render_on_tall_screen(spec: dict,
             format_name=video_format.SHORTS, kind_name="video", place=place)
     if language:
         timeline["language"] = language
+    # A web template's last keyframe is the still these checks read, taken as its last animation settles: it is
+    # rendered with no video, about five times sooner. Every template made a whole video here for one frame, and this
+    # file's tests took about nine minutes of the suite. The Manim templates still make their video.
+    is_web = spec["template"] in config.WEB_TEMPLATE_NAMES and not with_video
+    if is_web:
+        timeline["layoutOnly"] = True
     (work_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=work_dir / "timeline.json", scene_dir=work_dir)
     if not rendered["ok"]:
         return f"does not render: {(rendered.get('error') or '')[-200:]}"
+    if is_web:
+        last_keyframe = sorted((work_dir / "keyframes").glob("*.png"))[-1]
+        return _put_on_tall_screen(work_dir=work_dir, scene_still=last_keyframe)
 
     return _cut_tall_screen(work_dir=work_dir, second=ANIMATION_S * animation_count - 0.2)
 
@@ -106,7 +117,15 @@ def _cut_tall_screen(work_dir: Path,
     scene_still = work_dir / f"scene-{second:.2f}.png"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{second:.2f}", "-i",
                     str(work_dir / "video.mp4"), "-frames:v", "1", str(scene_still)], check=True)
-    screen_still = work_dir / f"screen-{second:.2f}.png"
+
+    return _put_on_tall_screen(work_dir=work_dir, scene_still=scene_still)
+
+
+def _put_on_tall_screen(work_dir: Path,
+                        scene_still: Path) -> Path:
+    """Put a still of the rendered scene on the tall screen as the assembly does, and give me that screen's still."""
+
+    screen_still = work_dir / f"screen-{scene_still.stem}.png"
     canvas_filter = video_assembly_service.build_tall_canvas_filter(config.settings.video)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(scene_still), "-filter_complex", canvas_filter,
                     "-map", "[base]", "-frames:v", "1", str(screen_still)], check=True)
@@ -429,7 +448,7 @@ def test_a_tall_funnels_leaving_dots_stay_beside_the_band_they_left_defect():
     spec["animations"] = [{"animation": 1, "events": [{"action": "show"}]}, {"animation": 2, "events": [{"action": "pour"}]},
                      {"animation": 3, "events": [{"action": "highlight", "targets": ["cart"]}]}]
     work_dir = Path(tempfile.mkdtemp())
-    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir)
+    screen = _render_on_tall_screen(spec=spec, work_dir=work_dir, with_video=True)
     harness.check("the funnel renders for the tall scene", isinstance(screen, Path), str(screen))
     farthest_column_list = []
     red_pixel_count = 0

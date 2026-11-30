@@ -26,3 +26,16 @@ def codes(report) -> set[str]:
 def reset() -> None:
     PASSED.clear()
     FAILED.clear()
+
+
+def has_model_packages(*module_names: str) -> bool:
+    """Say whether this machine has the model-server packages a test needs (`pip install -e ".[host]"`); when it does
+    not, record one passing check that names them, so the test is skipped on a machine set up only to make videos."""
+
+    import importlib.util
+
+    missing = [name for name in module_names if importlib.util.find_spec(name) is None]
+    if missing:
+        check(f"skipped: needs the model packages {', '.join(missing)} (pip install -e \".[host]\")", True)
+
+    return not missing

@@ -32,7 +32,9 @@ PLAYBOOK_NAME = "mvs"
 PLAYBOOK_ROOT = Path(__file__).resolve().parent.parent
 # Where a finished video, image or animation goes when its command line names no file; git-ignored.
 OUTPUT_DIR = PLAYBOOK_ROOT / "output"
-LOCAL_CONFIG_FILE = PLAYBOOK_ROOT / "playbook.local.json"
+# `MVS_LOCAL_SETTINGS_FILE` names another file in its place: the test runner names one that does not exist, so a
+# machine's own settings (its voice engine, its model servers) never change what the tests expect
+LOCAL_CONFIG_FILE = Path(os.environ.get("MVS_LOCAL_SETTINGS_FILE") or PLAYBOOK_ROOT / "playbook.local.json")
 # The default settings, kept in git and read first: a machine without its local file runs on them rather than on the
 # code's bare defaults.
 DEFAULT_CONFIG_FILE = PLAYBOOK_ROOT / "playbook.default.json"

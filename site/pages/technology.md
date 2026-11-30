@@ -41,7 +41,7 @@ from scratch for that reason.
 | Iris-3B, FLUX.2 klein 4B, Z-Image Turbo (Apache-2.0), SDXS-512 (OpenRAIL++) | The image models that draw what no library holds, on a model server   |
 | SoulX-FlashHead-Lite (license not checked here, read its model card) | The presenter's talking clips, on a model server                           |
 | Inter (SIL Open Font License)                                      | Every text in the picture, loaded from the asset folder without a system install |
-| LaTeX, BasicTeX or MacTeX (LPPL and others)                        | The `equation` template                                                       |
+| LaTeX, BasicTeX or MacTeX (LPPL and others)                        | The `equation` and `plot` templates (plot writes its axis numbers with it)   |
 | Tabler Icons (MIT)                                                 | The 5,203 line icons of the `icon:` pictures                                  |
 | U^2-Net `silueta` weights, as rembg publishes them (Apache-2.0)    | Cutting a photo's subject out of its background on onnxruntime, without rembg itself |
 | Openverse API (no key, each photo keeps its own Creative Commons license) | The `picture` template and the objects of a moving scene, with the author and license shown under the photo |

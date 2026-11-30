@@ -403,6 +403,8 @@ def _write_brightening_clip(entry, path: Path, frame_count: int) -> None:
 
 
 def test_the_anytalker_entry_animates_only_the_turns_with_speech_and_joins_them_in_place():
+    if not harness.has_model_packages("librosa"):
+        return
     entry = _load_anytalker_entry()
     root = Path(tempfile.mkdtemp())
     samples = np.concatenate([_make_silence(entry, 3.0), _make_speech(entry, 2.0), _make_silence(entry, 2.0)])
@@ -430,6 +432,8 @@ def test_the_anytalker_entry_animates_only_the_turns_with_speech_and_joins_them_
 
 
 def test_a_face_that_says_one_word_between_anothers_sentences_costs_one_short_piece_a_speed_defect():
+    if not harness.has_model_packages("librosa"):
+        return
     # Defect: the voice was cut into fixed 3.4 s pieces and every piece with one word in it was animated whole, so in a
     # lesson where the teacher and the native take turns every few seconds most pieces were made for both faces (139
     # pieces, about 10 hours on an 8 GB card). Fix: each turn is one piece as long as the turn, at least about 1 s.
@@ -445,6 +449,8 @@ def test_a_face_that_says_one_word_between_anothers_sentences_costs_one_short_pi
 
 
 def test_several_clips_are_made_in_one_run_of_anytalker_a_speed_defect():
+    if not harness.has_model_packages("librosa"):
+        return
     # Defect: every clip started AnyTalker again, and each start spent about 6 minutes loading and preparing the model,
     # 21 times for one lesson. Fix: `--jobs` makes every clip's pieces, each with its own face, in one run.
     entry = _load_anytalker_entry()
@@ -491,6 +497,8 @@ def test_several_clips_are_made_in_one_run_of_anytalker_a_speed_defect():
 
 
 def test_anytalker_turns_its_frames_into_pictures_in_16_bit_numbers_a_speed_defect():
+    if not harness.has_model_packages("librosa"):
+        return
     # Defect: each 81-frame piece spent about 6 minutes turning its frames into pictures in 32-bit numbers, spilling
     # out of an 8 GB card. Fix: AnyTalker is started with ANYTALKER_HALF_DECODE=1, which takes 9 s.
     entry = _load_anytalker_entry()

@@ -41,17 +41,22 @@ GOOD_CALL = {"response": {"outcome": "completed", "parsed": {"x": 1}, "finishRea
 AMBER = (245, 165, 36)                                        # the icon stroke colour the still draws
 
 
-def _find_repository_root() -> Path:
-    """The repository's root: the folder holding CONTEXT.md, above the playbook."""
+def _find_repository_root() -> Path | None:
+    """The maintainers' repository root: the folder holding CONTEXT.md, above the playbook; None in a checkout of the
+    public repository alone, which has no such folder. The search stops at the drive's root, whose parent is itself:
+    without that stop the whole test run hung on importing this file."""
 
     folder = config.PLAYBOOK_ROOT
     while not (folder / "CONTEXT.md").is_file():
+        if folder.parent == folder:
+            return None
         folder = folder.parent
 
     return folder
 
 
-VERDICTS_FILE = _find_repository_root() / "tasks" / "casting-agent" / "resources" / "verdicts.tsv"
+REPOSITORY_ROOT = _find_repository_root()
+VERDICTS_FILE = (REPOSITORY_ROOT / "tasks" / "casting-agent" / "resources" / "verdicts.tsv") if REPOSITORY_ROOT else None
 
 
 def _write(path: Path, payload) -> None:
@@ -120,6 +125,9 @@ def test_the_owners_bad_icons_all_reach_the_casting_agent_as_pictures():
     # drawn and sent, so a model run on this request can be scored against the owner's marks.
     if not icon_library_service.is_installed():
         harness.check("the icon library is not installed; nothing to draw", True)
+        return
+    if VERDICTS_FILE is None or not VERDICTS_FILE.is_file():
+        harness.check("the owner's verdicts are not in this checkout; nothing to draw", True)
         return
     with VERDICTS_FILE.open(encoding="utf-8") as table:
         bad_rows = [row for row in csv.DictReader(table, delimiter="\t") if row["verdict"] == "bad"]

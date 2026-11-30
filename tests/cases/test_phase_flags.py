@@ -68,7 +68,8 @@ def test_an_output_that_is_not_an_mp4_is_refused_by_name():
 def test_the_run_folder_is_the_output_without_its_suffix():
     args = cli.build_parser().parse_args(["run", "--topic", "queues", "--output", "/tmp/videos/queues.mp4"])
     paths = run_command.resolve_paths(args)
-    harness.check("the run folder", str(paths.output_root).endswith("/videos/queues"), str(paths.output_root))
+    # compared by its parts: on Windows the folder is written C:\tmp\videos\queues, with backslashes
+    harness.check("the run folder", paths.output_root.parts[-2:] == ("videos", "queues"), str(paths.output_root))
 
 
 def test_no_phase_flag_selects_every_phase():

@@ -62,6 +62,8 @@ def _build_run_folder() -> Path:
              {"index": 2, "start": 1.4, "end": SCENE_DURATION_S, "text": "Orders are served as they arrive."}]
     _write_json(output_root / output_contract.TIMING_FILE,
                 {"scenes": [{"slug": SLUG, "duration": SCENE_DURATION_S, "animations": animations}]})
+    # the scene step reads the script too: its characters talk on screen in their own place
+    _write_json(output_root / output_contract.SCRIPT_FILE, answers["script"])
     _write_json(output_root / output_contract.DIRECTION_FILE, answers["direction"])
     _write_json(output_root / output_contract.ITEMS_DIR_NAME / f"{SLUG}.json", answers["visuals"][SLUG])
     paths = RunPaths(repository=output_root, module=output_contract.INPUT_FILE, output_root_override=output_root)

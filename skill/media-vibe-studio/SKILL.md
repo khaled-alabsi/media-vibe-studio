@@ -32,7 +32,8 @@ the parent applies; where this file would contradict it, this file is wrong.
   each get a new one. Without
   subagents, judge the stills yourself after opening every image file.
 - **Give your run its own request folder, so it never waits for another agent's run.** Before you start a run or a
-  `--draft` with the `harness` profile, run `pgrep -fl "profile harness"`. Every skill-mode run reads and writes
+  `--draft` with the `harness` profile, run `pgrep -fl "profile harness"` (Windows PowerShell:
+  `Get-CimInstance Win32_Process | Where-Object CommandLine -like "*profile harness*"`). Every skill-mode run reads and writes
   `.harness/request.md` unless `MVS_HARNESS_DIR` names another folder, so when one runs, start yours with
   `MVS_HARNESS_DIR=$PWD/.harness-<your task>` and give every `mvs answer` the same variable. Never wait for the
   other run to end. **Why:** a draft started beside another session's skill-mode run wrote its planner request over
@@ -80,7 +81,8 @@ clips today).
 
    **Before you start it, read the free memory for the models the run loads by itself later**: the voice in phase 3
    (Chatterbox, about 3.2 GB), the picture model in phase 5 and the presenter's clips in phase 6, all on this machine
-   unless a setting sends them elsewhere. Read `top -l 1 -n 0 | grep PhysMem` (and what another program holds, such
+   unless a setting sends them elsewhere. Read `top -l 1 -n 0 | grep PhysMem` on macOS, `free -h` on Linux, `nvidia-smi` for an NVIDIA card's memory
+   (and what another program holds, such
    as a language model in LM Studio). When the voice does not fit, the run will stop in phase 3: start it only once
    the memory is free, or with the voice set to another machine or a smaller voice; when no presenter machine is on,
    say so to the user before the final version (`--presenter-final`), which needs one; the draft, which is what a
@@ -243,8 +245,8 @@ clips today).
    starts from, each tool's line with its actions and a link to its entry) and the full entries of only the templates
    the planner chose for the scenes, plus `motion`; the scene designer's and the enhancer's only the rules every template
    shares and the entry of the template the director chose. A director that switches a scene to a tool whose entry its
-   request lacks opens that tool's `entry` link in the index (`contracts/web-template-catalogue.md` or
-   `contracts/template-catalogue.md`) and reads the entry before it writes the scene; the CLI's director keeps to the
+   request lacks opens that tool's `entry` link in the index (`agent-context/contracts/web-template-catalogue.md` or
+   `agent-context/contracts/template-catalogue.md`) and reads the entry before it writes the scene; the CLI's director keeps to the
    actions its index line names. The index is written from `agent-context/tool_groups.json` and the contracts by
    `mvs export-schemas`, and the studio's tool picker reads the same JSON file.
    What each worker decides about the pictures, as its instruction teaches it (play each as written):
@@ -387,8 +389,8 @@ clips today).
    A scene can also use a web template (`linked_list`, `hash_table`, `graph_walk`, `map`, `globe`, `atom`, `dialogue`,
    `app_screen` and the rest of the catalogue's "Web templates" part): one kind of picture each, chosen when the scene
    is exactly what its "Use for" line names. To see what each one draws before you choose, open the gallery
-   `docs/pages/templates.md` (stills in `docs/sources/assets/templates/`): every web template's purpose, its actions and a still of it tall and wide (the
-   demo clips are in `output/template-demos/`). Its spec fills `web_data` in the shape its entry shows, its events use only
+   `site/pages/templates.md` (stills in `site/sources/assets/templates/`): every web template's purpose, its actions and a still of it tall and wide (the
+   demo clips, once made with `docs/templates/build_template_gallery.py`, are in `output/template-demos/`). Its spec fills `web_data` in the shape its entry shows, its events use only
    that entry's actions (no `hide`, `focus`, `caption` or `cross_out` unless the entry lists it, as `data_structure`
    lists `cross_out` for the cells a search drops and `count` for a counter of looks, with up to 20 cells), and
    `targets` may hold numbers or `null` where
@@ -696,7 +698,7 @@ clips today).
    scene was blocked ends with phase 6 failed, naming the scene's last findings: there is no text card in its place.
 8. **The lessons.** Report every fault the video showed (each refusal and its cause, each blocked scene, each fault in
    the frames) with the place it began: a worker's instruction, a check, a template, or a tool. The repository's
-   `_usecases/video-faults-to-fixes.md` ("Turn every finished video's faults into fixes before the next video starts") says that these are
+   `_usecases/video-faults-to-fixes.md` (in the maintainers' checkout, not in this public one; "Turn every finished video's faults into fixes before the next video starts") says that these are
    fixed before the next video starts.
 
 ## Step by step with the user

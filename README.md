@@ -76,7 +76,7 @@ then make your own.
 | | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
 | Python | 3.12 | 3.12 | 3.12 |
-| Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` template) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` template) | FFmpeg, Graphviz, Cairo and Pango with their headers, pkg-config, a C compiler, Node.js, TeX Live (only for the `equation` template) |
+| Tools | FFmpeg, Graphviz, Cairo, Pango, pkgconf, Node.js, LaTeX (only for the `equation` and `plot` templates) | FFmpeg, Graphviz, Node.js, MiKTeX (only for the `equation` and `plot` templates) | FFmpeg, Graphviz, Cairo and Pango with their headers, pkg-config, a C compiler, Node.js, TeX Live (only for the `equation` and `plot` templates) |
 | Model host | LM Studio, llama.cpp, Ollama's OpenAI-style URL or a hosted API | the same | the same |
 | Also | | the current Microsoft Visual C++ Redistributable | |
 
@@ -89,7 +89,7 @@ then make your own.
 
 ```bash
 brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
-brew install --cask basictex                  # for the equation template
+brew install --cask basictex                  # for the equation and plot templates
 python3.12 scripts/setup_environment.py       # everything else, in one command
 source .venv/bin/activate
 ```
@@ -106,7 +106,7 @@ distribution's is older):
 ```bash
 sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
     build-essential nodejs npm
-sudo apt-get install texlive-latex-base texlive-latex-extra   # for the equation template
+sudo apt-get install texlive-latex-base texlive-latex-extra   # for the equation and plot templates
 python3.12 scripts/setup_environment.py       # the same one command; it installs Chromium's libraries too
 source .venv/bin/activate
 ```
@@ -148,7 +148,7 @@ to start.
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md): the phases of a run and the main folders.
-- [Installation](site/pages/installation.md), on macOS and Windows.
+- [Installation](site/pages/installation.md), on macOS, Linux and Windows.
 - [Making a video](site/pages/making-a-video.md) and [fixing a video](site/pages/fixing-a-video.md).
 - [Step by step](site/pages/step-by-step.md), [request folders](site/pages/request-folders.md) and
   [settings](site/pages/settings.md).

@@ -89,6 +89,15 @@ def test_a_field_is_set_and_the_spec_still_has_to_parse():
                   broken is None and [f["code"] for f in findings] == ["EDIT_INVALID"], str(findings))
 
 
+def test_a_set_field_with_no_content_is_refused_by_name_and_never_empties_the_field():
+    # an enhancer wrote the content under `value`; the edit emptied `title_card`, and the refusal named only its effects
+    answer = SpecEditRecord.model_validate({"edits": [{"op": "set_field", "field": "header", "value": "Where an order goes"}]})
+    refused, findings = _apply(DIAGRAM, [edit.model_dump() for edit in answer.edits])
+    harness.check("the edit is refused as EDIT_INVALID, naming `field_content`",
+                  refused is None and [f["code"] for f in findings] == ["EDIT_INVALID"]
+                  and "field_content" in findings[0]["detail"], str(findings))
+
+
 def test_a_web_scene_s_data_can_be_set_again():
     web_spec = {"template": "venn", "header": "Pets",
                 "web_data": {"sets": [{"id": "cats", "name": "Cats"}, {"id": "dogs", "name": "Dogs"}], "items": []},

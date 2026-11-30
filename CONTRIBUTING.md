@@ -53,7 +53,8 @@ Every command below runs from the repository root unless it says otherwise.
 
 | What | Command |
 |---|---|
-| The program's whole offline suite (no model host needed) | `.venv/bin/python tests/run_tests.py` |
+| The program's unit tests, every render stopped (minutes; the routine check) | `.venv/bin/python tests/run_tests.py` |
+| The integration tests, with real rendering (about 40 minutes, every core busy; rarely) | `.venv/bin/python tests/run_tests.py --integration` |
 | One case file of the program | `.venv/bin/python tests/run_tests.py media_steps` |
 | The studio's server tests (pytest) | `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests` |
 | One studio server test file | `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests/test_export.py` |
@@ -64,10 +65,16 @@ Every command below runs from the repository root unless it says otherwise.
 Notes:
 
 - On Windows, read `.venv/bin/python` as `.venv\Scripts\python.exe`.
-- Run the case file your change touches first, and the whole suite before you open a pull request. A name given to
+- Run the case file your change touches first, and the unit tests before you open a pull request. A name given to
   `run_tests.py` runs that one case file, and an unknown name exits with code 2.
-- The offline suite drives the whole pipeline with a scripted model: real speech, real renders and real assembly. It
-  needs the downloaded assets (`fetch-assets`), FFmpeg, Graphviz and the Node libraries, but no model host.
+- **Two kinds of test, run apart.** A unit test uses stand-ins for every model, voice and server, and renders nothing:
+  the default run stops a case the moment it starts a real render (the scene renderer, Node and Chromium, FFmpeg) and
+  lists it as an integration case. Write a new test as a unit test with its render faked; write an integration test
+  only for what needs the real picture or video. Run `--integration` rarely: before a release, or after a change to a
+  renderer, a template's drawing or the assembly. It renders hundreds of scenes, took 50 minutes at full processor
+  load on a Windows laptop, and is never the routine check.
+- The integration run drives the whole pipeline with a scripted model: real speech, real renders and real assembly.
+  It needs the downloaded assets (`fetch-assets`), FFmpeg, Graphviz and the Node libraries, but no model host.
 - The studio's Node tests are plain `node --test` files in `studio/tests/`, named `*.test.mjs`. The `*.e2e.test.mjs`
   files drive the page in headless Chromium and take minutes. The studio page is built first with
   `npm run build:studio`, which the pytest run does by itself.

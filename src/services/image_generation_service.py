@@ -97,8 +97,12 @@ def _find_mflux_command(spec: ImageModelSpec) -> Path:
 
 
 def _is_model_installed(spec: ImageModelSpec) -> bool:
-    # host side only: the program's own start needs no model package
-    huggingface_hub = importlib.import_module("huggingface_hub")
+    # host side only: the program's own start needs no model package. A server without huggingface_hub (a voice-only
+    # machine, one set up for skill mode's `least` or `voice`) holds no image model, and still serves its voices
+    try:
+        huggingface_hub = importlib.import_module("huggingface_hub")
+    except ModuleNotFoundError:
+        return False
     not_found_error = importlib.import_module("huggingface_hub.errors").LocalEntryNotFoundError
 
     if spec.runner == "mflux" and not _find_mflux_command(spec=spec).is_file():

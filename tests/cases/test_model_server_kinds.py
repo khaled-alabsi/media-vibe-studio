@@ -719,6 +719,24 @@ def test_every_kind_the_serve_models_command_serves_is_listed_with_its_model():
                   str(handles.picture_model_name_list))
 
 
+def test_a_server_without_huggingface_hub_lists_no_picture_model_and_still_starts():
+    # a voice-only machine (skill mode's `least` or `voice` setup) has no huggingface_hub: `mvs serve-models` stopped
+    # with ModuleNotFoundError before serving its voices
+    hidden = sys.modules.get("huggingface_hub", None)
+    sys.modules["huggingface_hub"] = None                     # makes `import huggingface_hub` raise ModuleNotFoundError
+    try:
+        names = image_generation_service.list_installed_model_names()
+        handles = serve_models_command.build_host_handles(device=CPU)
+    finally:
+        if hidden is None:
+            del sys.modules["huggingface_hub"]
+        else:
+            sys.modules["huggingface_hub"] = hidden
+    harness.check("no picture model is listed", names == frozenset(), str(names))
+    harness.check("the server still serves its voices", handles.speak is not None and handles.picture_model_name_list == [],
+                  str(handles.picture_model_name_list))
+
+
 # ---------------------------------------------------------------- the presenter through fal.ai's queue API
 
 FAL_MODEL_PATH = "/heygen/avatar-6/turbo/image-to-video"

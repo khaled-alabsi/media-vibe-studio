@@ -60,12 +60,15 @@ def build_tall_canvas_filter(video) -> str:
     # ffmpeg refuses a blur wider than a quarter of a strip's colour plane, which a small canvas's strips are
     blur = max(1, min(EDGE_BLUR, min(top, bottom) // 4 - 1))
 
+    # The strips are blurred in 4:4:4 and the screen goes back to 4:2:0 once stacked: blurred 4:2:0 strips of an odd
+    # height (153 and 141 rows on a 360-wide canvas) made ffmpeg 9.1 on Windows crash with a heap corruption
+    # (0xC0000374) and print nothing, and every tall video at that size failed to assemble.
     return (f"[0:v]scale={scene_width}:{scene_height}:force_original_aspect_ratio=decrease,"
-            f"pad={scene_width}:{scene_height}:(ow-iw)/2:(oh-ih)/2,split=3[front][topedge][bottomedge];"
+            f"pad={scene_width}:{scene_height}:(ow-iw)/2:(oh-ih)/2,format=yuv444p,split=3[front][topedge][bottomedge];"
             f"[topedge]crop={scene_width}:{EDGE_ROWS}:0:0,scale={scene_width}:{top},boxblur={blur}:4[topfill];"
             f"[bottomedge]crop={scene_width}:{EDGE_ROWS}:0:{scene_height - EDGE_ROWS},scale={scene_width}:{bottom},"
             f"boxblur={blur}:4[bottomfill];"
-            f"[topfill][front][bottomfill]vstack=inputs=3[base]")
+            f"[topfill][front][bottomfill]vstack=inputs=3,format=yuv420p[base]")
 
 
 def _match_audio_length(path: Path,

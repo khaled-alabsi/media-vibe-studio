@@ -14,6 +14,12 @@ narration, and the scene plans. Each model does one job, and the three together 
 | FLUX.2 klein 4B | Draws the pictures that no library holds, whole scenes included. | 5.48 GB |
 | AnyTalker 1.3B | Makes the presenter's face speak the narration. | 24.67 GB |
 
+AnyTalker's weights are not used by the presenter step yet: the talking clips of a final version come from
+FlashHead-Lite today, which `mvs serve-models` runs and which is set up apart from this wizard (see "The talking
+presenter on an NVIDIA card" in [Installation](~/installation/)). A draft, which is what a new video makes, shows the
+presenter as a still portrait and needs no presenter model, so a setup without the presenter (`voice-pictures` or
+smaller) is enough until you want the final version.
+
 A small base kit comes with every setup that speaks, 0.21 GB in all. It holds Kokoro, which makes
 the reference voice that Chatterbox copies, the fonts, the icon library, the cut-out model, and the
 rivers that the map draws. With it the standard setup downloads 33.56 GB.

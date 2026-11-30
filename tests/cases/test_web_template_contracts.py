@@ -353,9 +353,12 @@ def _render_web_scene(spec: dict,
                       duration: float,
                       resolution: tuple[int, int] = (1920, 1080),
                       presenter_box: dict | None = None,
-                      presenter_face: dict | None = None) -> Path:
+                      presenter_face: dict | None = None,
+                      layout_only: bool = False) -> Path:
     """Compile and render a web scene through the program's own steps, at 1920 x 1080 unless `resolution` says
-    another, beside the presenter's box or her round face when one is given, and give me its folder."""
+    another, beside the presenter's box or her round face when one is given, and give me its folder. With
+    `layout_only`, the render writes the layout report and the keyframes and no video, about five times sooner: for a
+    test that reads no frame of the video."""
 
     timeline, report = timeline_compile_service.compile_timeline(VisualSpec.model_validate(spec),
                                                                  {"slug": "s01-web", "duration": duration,
@@ -367,6 +370,8 @@ def _render_web_scene(spec: dict,
         timeline["presenterBox"] = presenter_box               # as scene_build_service adds it for a presenter's video
     if presenter_face is not None:
         timeline["presenterFace"] = presenter_face             # a tall video's small round face at the top right
+    if layout_only:
+        timeline["layoutOnly"] = True
     scene_dir = Path(tempfile.mkdtemp())
     (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
     rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
@@ -1228,8 +1233,10 @@ def _check_tall_templates(template_list: list[str],
     result_list = []
     for template in template_list:
         spec, animations = _build_example_spec(template=template)
+        # the checks read the keyframes and the layout report only: no video is made. Every web template made a whole
+        # video here, and this one test took about six minutes of the suite
         scene_dir = render_scene(spec=spec, animations=animations, duration=animations[-1]["end"] + 0.6, resolution=(1080, 1920),
-                                 presenter_face=TALL_PRESENTER_FACE)
+                                 presenter_face=TALL_PRESENTER_FACE, layout_only=True)
         result_list.extend(_check_tall_scene(template=template, scene_dir=scene_dir))
 
     return result_list
@@ -1253,7 +1260,8 @@ def test_a_tall_template_whose_render_fails_is_one_failed_check_and_the_others_a
                      animations: list[dict],
                      duration: float,
                      resolution: tuple[int, int],
-                     presenter_face: dict) -> Path:
+                     presenter_face: dict,
+                     layout_only: bool) -> Path:
         scene_dir = Path(tempfile.mkdtemp())                    # an empty folder: the render left nothing
         if spec["template"] == "pie":
             (scene_dir / "keyframes").mkdir()

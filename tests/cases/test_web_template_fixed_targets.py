@@ -29,13 +29,30 @@ def test_a_fixed_targets_list_holds_distinct_names():
     harness.check("each fixed_targets is a list of distinct non-empty names", not wrong_list, str(wrong_list))
 
 
+def _collect_data_ids(value) -> set[str]:
+    """Give me every `id` the example's data defines, at any depth: a shape's or a part's own name."""
+
+    if isinstance(value, dict):
+        own = {value["id"]} if isinstance(value.get("id"), str) else set()
+        return own.union(*(_collect_data_ids(item) for item in value.values()))
+    if isinstance(value, list):
+        return set().union(*(_collect_data_ids(item) for item in value))
+
+    return set()
+
+
 def test_the_example_of_a_contract_names_only_its_fixed_targets():
+    # an action may also take the ids its scene's data defines (transform_plane's `show` takes "part names, or the
+    # names of shapes", and its example shows the shape `fan`): those are no fixed target, and no fault
     contract_dict = web_template_contract_service.load_web_template_contracts()
     outside_list = []
     for template, action_name, name_list in _list_actions_with_fixed_targets():
-        for event in contract_dict[template].example["events"]:
+        example = contract_dict[template].example
+        data_id_set = _collect_data_ids(example.get("data"))
+        for event in example["events"]:
             if event["action"] == action_name:
-                outside_list += [(template, action_name, target) for target in event.get("targets", []) if target not in name_list]
+                outside_list += [(template, action_name, target) for target in event.get("targets", [])
+                                 if target not in name_list and target not in data_id_set]
     harness.check("every target the examples name is one the action lists", not outside_list, str(outside_list))
 
 
