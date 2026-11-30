@@ -29,13 +29,17 @@ export function listTextsAt(pageDocument, x, y) {
 // "nodes.2.label"}), or null when the page marked nothing in reach. The topmost marked thing under the tap wins; with none under
 // it, the marked line or thing nearest the tap within a finger's reach (a curve is a few pixels wide), measured in screen pixels
 // at `scale` screen pixels per page pixel.
+// A thing the page has not shown yet, or hid again, answers a tap only when nothing shown is under or near it: a bubble
+// still to come stands where the bubble on screen is, and the tap meant the one the person sees.
 export function findFieldAt(pageDocument, x, y, scale = 1) {
   const fieldOf = (marked) => ({field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""});
+  let hiddenHit = null;
   for (const element of pageDocument.elementsFromPoint(x, y)) {
     const marked = element.closest("[data-field]");
-    if (marked) {
+    if (marked && isShown(marked)) {
       return fieldOf(marked);
     }
+    hiddenHit = hiddenHit || marked;
   }
   const studioWindow = typeof window === "undefined" ? null : window;
   const isTouch = Boolean(studioWindow && studioWindow.matchMedia("(pointer: coarse)").matches);
@@ -43,7 +47,7 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
   let nearest = null;
   for (const marked of pageDocument.querySelectorAll("[data-field]")) {
     const box = marked.getBoundingClientRect();
-    if ((box.width === 0 && box.height === 0) || measureBoxDistance(box, x, y) > reach) {
+    if ((box.width === 0 && box.height === 0) || measureBoxDistance(box, x, y) > reach || !isShown(marked)) {
       continue;
     }
     const pathList = marked.tagName.toLowerCase() === "path" ? [marked] : [...marked.querySelectorAll("path, line, polyline")];
@@ -52,7 +56,27 @@ export function findFieldAt(pageDocument, x, y, scale = 1) {
       nearest = {marked, distance};
     }
   }
-  return nearest ? fieldOf(nearest.marked) : null;
+  return nearest ? fieldOf(nearest.marked) : hiddenHit ? fieldOf(hiddenHit) : null;
+}
+
+const SHOWN_OPACITY = 0.05;                 // a thing faded below this, with its parents' fading counted, is not seen
+
+// Can the person see the element now: no hidden or undisplayed parent, and its own and its parents' opacity, multiplied,
+// above SHOWN_OPACITY?
+export function isShown(element) {
+  const view = element.ownerDocument && element.ownerDocument.defaultView;
+  if (!view) {
+    return true;
+  }
+  let opacity = 1;
+  for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+    const style = view.getComputedStyle(node);
+    if (style.display === "none" || (node === element && style.visibility === "hidden")) {
+      return false;
+    }
+    opacity *= Number.parseFloat(style.opacity || "1");
+  }
+  return opacity > SHOWN_OPACITY;
 }
 
 const REACH_SCREEN_PX = 22;                // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide

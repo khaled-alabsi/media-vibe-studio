@@ -144,6 +144,9 @@
       nameTag.style.top = `${FLOOR_Y + 14}px`;
       stage.appendChild(nameTag);
       kit.registerText(`name:${character.id}`, nameTag);
+      // marked with its place in the data, so a tap on the figure or its name opens that person in the studio's form
+      kit.markField(holder, `characters.${index}`, `characters.${index}.name`);
+      kit.markField(nameTag, `characters.${index}`, `characters.${index}.name`);
       gsap.set(nameTag, {opacity: 0});
       const frontArm = figure.querySelector(".arm.front");
       const head = figure.querySelector(".head");
@@ -169,6 +172,8 @@
       bubble.style.fontSize = `${isTall ? TALL_BUBBLE_FONT_PX : BUBBLE_FONT_PX}px`;
       stage.appendChild(bubble);
       kit.registerText(`line:${line.id}`, bubble);
+      const lineIndex = data.lines.indexOf(line);
+      kit.markField(bubble, `lines.${lineIndex}`, `lines.${lineIndex}.text`);
       gsap.set(bubble, {opacity: 0, transformOrigin: person.isLeft ? "15% 100%" : "85% 100%"});
       bubbles.set(line.id, bubble);
     }
@@ -194,6 +199,17 @@
     // the scale goes in the figure's own transform (a left figure is the right one mirrored): the feet stay on the floor
     people.forEach((person) => person.figure.setAttribute("transform",
       `scale(${person.isLeft ? figureScale : -figureScale} ${figureScale})`));
+
+    // in the studio, a person dragged across the middle of the frame stands on that side
+    kit.onDrag((field, move) => {
+      const found = /^characters\.(\d+)$/.exec(field);
+      const character = found ? data.characters[Number(found[1])] : null;
+      if (!character) {
+        return null;
+      }
+      const side = move.x < FRAME_W / 2 ? "left" : "right";
+      return side === (character.side === "right" ? "right" : "left") ? null : {[`${field}.side`]: side};
+    });
 
     const findPerson = (characterId) => {
       const person = people.get(characterId);

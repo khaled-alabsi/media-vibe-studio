@@ -138,6 +138,8 @@
         }
       }
       stage.appendChild(row);
+      // marked with its place in the data, so a tap on the row opens that racer in the studio's form
+      kit.markField(row, `items.${index}`, `items.${index}.name`);
       kit.registerText(`item:${item.id}`, row.children[0]);
       if (look.show_values === false) {
         row.children[2].remove();
@@ -209,6 +211,19 @@
     const decimals = look.value_decimals ?? Math.min(2, Math.max(0, ...allValues.map((value) => (String(value).split(".")[1] || "").length)));
     const largest = Math.max(...allValues, 1);
     const format = (value) => `${kit.formatNumber(value, decimals)}${data.unit || ""}`;
+    let shownPeriod = 0;                                // the period whose label the frame shows, set at each seek
+    // in the studio, a bar dragged to the right or left grows or shrinks that racer's value in the period shown now,
+    // by the bar's own scale, rounded to the data's decimals and never below 0
+    kit.onDrag((field, move) => {
+      const found = /^items\.(\d+)$/.exec(field);
+      const item = found ? data.items[Number(found[1])] : null;
+      if (!item || Math.abs(move.dx) < 2) {
+        return null;
+      }
+      const step = 10 ** -decimals;
+      const value = Math.max(0, Math.round((valueOf(shownPeriod, item.id) + move.dx / barMax * largest) / step) * step);
+      return {[`periods.${shownPeriod}.values.${item.id}`]: Number(value.toFixed(decimals))};
+    });
     kit.onSeek((time) => {
       let position = plays.length > 0 ? plays[0].from : 0;
       for (const play of plays) {
@@ -221,6 +236,7 @@
       const low = Math.floor(position);
       const high = Math.min(periods.length - 1, low + 1);
       const share = position - low;
+      shownPeriod = share < 0.5 ? low : high;
       const valueNow = (itemId) => valueOf(low, itemId) * (1 - share) + valueOf(high, itemId) * share;
       const rankNow = (itemId) => ranks[low].get(itemId) * (1 - share) + ranks[high].get(itemId) * share;
       const opacity = container.opacity;
