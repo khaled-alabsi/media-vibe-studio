@@ -8,7 +8,9 @@
   #links { position: absolute; inset: 0; width: var(--frame-w, 1920px); height: var(--frame-h, 1080px); overflow: visible; }
   .task-name { position: absolute; font-size: 28px; font-weight: 600; color: var(--text); text-align: right;
                white-space: nowrap; }
-  .bar { position: absolute; left: 0; top: 0; height: 44px; border-radius: 10px; transform-origin: left center; }
+  /* .bar is the see-through box the studio picks and drags (at least MIN_PICK_PX wide and tall); .bar-fill is the drawn bar inside it */
+  .bar { position: absolute; left: 0; top: 0; }
+  .bar-fill { position: absolute; top: 0; border-radius: 10px; transform-origin: left center; }
   .bar-done { position: absolute; left: 0; top: 0; height: 100%; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
   .tick { position: absolute; font-size: 22px; color: var(--text-muted); text-align: center; width: 60px; }
   .grid-line { position: absolute; width: 2px; background: var(--group-stroke); opacity: 0.35; }
@@ -31,7 +33,8 @@
   //       start counts from 0; a task's bar runs from start to start + length
   // events: show       the rows' names and the day scale appear
   //         grow       targets: task ids; each bar grows from its first day, in order; none grows every bar
-  //         highlight  targets: task ids lit (a critical path); the others dim; the ones lit before go back
+  //         highlight  targets: task ids lit; the others dim; the ones lit before go back. With no targets the page lights
+  //                    the critical path: the longest chain of tasks, from `after` and `length`, start to finish
   //         today      targets: [day] the today line moves to that day (it appears on its first use)
   //         progress   targets: [task id, share from 0 to 1] that share of the bar turns darker: done
   //         delay      targets: [task id, days] the task runs that much longer and every task waiting on it moves later
@@ -49,7 +52,9 @@
   const WIDE_UNIT_LEFT_PX = 120;            // the unit word ("day") starts this far left of the names' right edge
   const TOP = 230;
   const BOTTOM_FROM_BOTTOM_PX = 120;        // the chart ends this far above the frame's bottom edge
-  const MAX_ROW_PX = 110;                   // a task's row is at most this high; a tall frame allows more
+  const MAX_ROW_PX = 260;                   // a task's row is at most this high (three or more rows spread over the whole free height); a tall frame allows more
+  const MIN_PICK_PX = 48;                   // a bar's marked box is at least this wide and tall, so a one-day bar is easy to pick
+  const END_GRIP_PX = 12;                   // a press this close to a bar's right end (a third of a thin bar) changes its length
   // a tall frame's rows spread down the screen, from under the title to above the captions: capped at 170 px, three
   // tasks were a 600 px band in the middle of a 1920 px screen
   const MAX_TALL_ROW_PX = 400;
@@ -152,9 +157,23 @@
 
     // 2. The rows: the task's name on the left, its bar (full length, shrunk to nothing until it grows).
     const indexOf = new Map(tasks.map((task, index) => [task.id, index]));
+    const nameOf = (taskId) => tasks[indexOf.get(taskId)].name;
+    // a bar's see-through box is wider than a thin bar (the drawn bar stands in its middle), so a one-day bar can be picked
+    const pickHeight = Math.max(barPx, MIN_PICK_PX);
+    const pickPadY = (pickHeight - barPx) / 2;
+    const layOutBar = (start, length) => {
+      const barWidth = length * dayWidth;
+      const pickWidth = Math.max(barWidth, MIN_PICK_PX);
+      const sideRoom = (pickWidth - barWidth) / 2;
+      return {x: dayX(start) - sideRoom, pickWidth, fillLeft: sideRoom, barWidth};
+    };
     const rows = tasks.map((task, index) => {
-      if (task.start < 0 || task.start + task.length > span) {
-        throw new Error(`task ${task.id} runs from ${task.start} to ${task.start + task.length}, outside 0 to ${span}`);
+      if (task.start < 0) {
+        throw new Error(`${task.name} starts before day 0. Give it a start of 0 or later.`);
+      }
+      if (task.start + task.length > span) {
+        throw new Error(`${task.name} runs from day ${task.start} to ${task.start + task.length} but the timeline ends at day ${span}. `
+                        + `Make the timeline longer or ${task.name} shorter.`);
       }
       const name = document.createElement("div");
       name.className = "task-name";
@@ -166,18 +185,23 @@
       const bar = document.createElement("div");
       bar.className = "bar";
       kit.markField(bar, `tasks.${index}`);
-      bar.style.height = `${barPx}px`;
-      bar.style.width = `${task.length * dayWidth}px`;
-      bar.style.background = colourOf(index);
-      bar.innerHTML = '<div class="bar-done" style="width:0"></div>';
-      gsap.set(bar, {x: dayX(task.start), y: rowY(index), scaleX: 0});
+      const place = layOutBar(task.start, task.length);
+      bar.style.height = `${pickHeight}px`;
+      bar.style.width = `${place.pickWidth}px`;
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.cssText += `left:${place.fillLeft}px;top:${pickPadY}px;width:${place.barWidth}px;height:${barPx}px;background:${colourOf(index)};`;
+      fill.innerHTML = '<div class="bar-done" style="width:0"></div>';
+      bar.appendChild(fill);
+      gsap.set(bar, {x: place.x, y: rowY(index) - pickPadY});
+      gsap.set(fill, {scaleX: 0});
       stage.appendChild(bar);
       gsap.set(name, {opacity: 0});
-      return {task, name, bar};
+      return {task, name, bar, fill};
     });
     const taskAt = (taskId) => {
       if (!indexOf.has(taskId)) {
-        throw new Error(`event names task ${taskId}; the tasks are ${[...indexOf.keys()].join(", ")}`);
+        throw new Error(`An animation names the task "${taskId}", but the plan has only ${tasks.map((task) => task.name).join(", ")}.`);
       }
       return rows[indexOf.get(taskId)];
     };
@@ -229,6 +253,57 @@
     gsap.set([today, todayLabel], {opacity: 0});
     scaleParts.forEach((part) => gsap.set(part, {opacity: 0}));
 
+    // The critical path: the chain of waiting tasks with the most days in all, as task ids from the first to the last. Each
+    // task's chain is its own length plus the longest chain of the tasks it waits for.
+    const findCriticalPath = () => {
+      const chainOf = new Map();
+      const openIds = [];
+      const findChain = (task) => {
+        if (chainOf.has(task.id)) {
+          return chainOf.get(task.id);
+        }
+        if (openIds.includes(task.id)) {
+          throw new Error(`${[...openIds.slice(openIds.indexOf(task.id)), task.id].map(nameOf).join(" waits for ")}: tasks cannot wait for each other in a circle.`);
+        }
+        openIds.push(task.id);
+        let longestBefore = {days: 0, ids: []};
+        for (const beforeId of task.after || []) {
+          const before = findChain(tasks[indexOf.get(beforeId)]);
+          if (before.days > longestBefore.days) {
+            longestBefore = before;
+          }
+        }
+        openIds.pop();
+        const chain = {days: longestBefore.days + task.length, ids: [...longestBefore.ids, task.id]};
+        chainOf.set(task.id, chain);
+        return chain;
+      };
+      return tasks.map(findChain).reduce((longest, chain) => (chain.days > longest.days ? chain : longest)).ids;
+    };
+
+    // In the studio's live view a bar dragged on the picture changes its task: the body moves `start`, the end of the bar
+    // (its last END_GRIP_PX, or a third of a thin bar, and the room just past it) changes `length`, both in whole days.
+    // A drag that would leave the timeline, or leave the task no days, gives nothing.
+    kit.onDrag((field, move) => {
+      const found = /^tasks\.(\d+)$/.exec(field);
+      const task = found ? tasks[Number(found[1])] : null;
+      if (!task) {
+        return null;
+      }
+      const zoom = kit.readLastFit().zoom || 1;                   // the tall frame's fit draws the page smaller than it is laid out
+      const place = layOutBar(task.start, task.length);
+      const barRight = rows[Number(found[1])].bar.getBoundingClientRect().left + (place.fillLeft + place.barWidth) * zoom;
+      const pressX = move.x - move.dx;
+      const days = move.dx / (dayWidth * zoom);
+      const isEnd = pressX >= barRight - Math.min(END_GRIP_PX, place.barWidth / 3) * zoom;
+      if (isEnd) {
+        const length = Math.round(task.length + days);
+        return length >= 1 && length !== task.length && task.start + length <= span ? {[`${field}.length`]: length} : null;
+      }
+      const start = Math.round(task.start + days);
+      return start >= 0 && start !== task.start && start + task.length <= span ? {[`${field}.start`]: start} : null;
+    });
+
     // 4. The events.
     let isTodayShown = false;
     let isScaleShown = false;
@@ -255,14 +330,15 @@
         growing.forEach((row, order) => {
           const at = start + order * growStep;
           masterTimeline.to(row.name, {opacity: 1, duration: growSeconds / 3}, at);
-          masterTimeline.to(row.bar, {scaleX: 1, duration: growSeconds, ease: "power2.out"}, at);
+          masterTimeline.to(row.fill, {scaleX: 1, duration: growSeconds, ease: "power2.out"}, at);
           (arrowsInto.get(row.task.id) || []).forEach((path) => masterTimeline.to(path, {opacity: 1, duration: growSeconds / 2}, at));
         });
       } else if (event.action === "highlight") {
-        lit = targets.map(taskAt);
+        // no task named: the critical path, worked out from the tasks' `after` and `length`
+        lit = (targets.length > 0 ? targets : findCriticalPath()).map(taskAt);
         const litIds = new Set(lit.map((row) => row.task.id));
         const lightSeconds = kit.readEventSeconds(event, HIGHLIGHT_SECONDS);
-        rows.forEach((row) => masterTimeline.to(row.bar, litIds.has(row.task.id)
+        rows.forEach((row) => masterTimeline.to(row.fill, litIds.has(row.task.id)
           ? {opacity: 1, boxShadow: `0 0 0 4px ${accent}`, duration: lightSeconds}
           : {opacity: 0.3, boxShadow: "none", duration: lightSeconds}, start));
       } else if (event.action === "today") {
@@ -280,7 +356,7 @@
         }
       } else if (event.action === "progress") {
         const [taskId, share] = targets;
-        const done = taskAt(taskId).bar.firstChild;
+        const done = taskAt(taskId).fill.firstChild;
         masterTimeline.to(done, {width: `${Math.max(0, Math.min(1, Number(share))) * 100}%`,
                                   duration: kit.readEventSeconds(event, PROGRESS_SECONDS)}, start);
       } else if (event.action === "delay") {
@@ -303,14 +379,16 @@
         pushedIds.forEach((id) => { placeOf.get(id).start += days; });
         for (const [id, place] of placeOf) {
           if (place.start + place.length > span) {
-            throw new Error(`delaying ${taskId} by ${days} moves ${id} to end at ${place.start + place.length}, past the span ${span}`);
+            throw new Error(`Running ${nameOf(taskId)} ${days} days late moves ${nameOf(id)} to end on day ${place.start + place.length}, `
+                            + `but the timeline ends at day ${span}. Make the timeline longer.`);
           }
         }
         const delaySeconds = kit.readEventSeconds(event, DELAY_SECONDS);
-        masterTimeline.to(late.bar, {width: `${placeOf.get(taskId).length * dayWidth}px`, duration: delaySeconds,
-                                     ease: "power1.inOut"}, start);
-        pushedIds.forEach((id) => masterTimeline.to(taskAt(id).bar, {x: dayX(placeOf.get(id).start), duration: delaySeconds,
-                                                                     ease: "power1.inOut"}, start + delaySeconds / 2));
+        const lateBar = layOutBar(placeOf.get(taskId).start, placeOf.get(taskId).length);
+        masterTimeline.to(late.bar, {x: lateBar.x, width: lateBar.pickWidth, duration: delaySeconds, ease: "power1.inOut"}, start);
+        masterTimeline.to(late.fill, {left: lateBar.fillLeft, width: lateBar.barWidth, duration: delaySeconds, ease: "power1.inOut"}, start);
+        pushedIds.forEach((id) => masterTimeline.to(taskAt(id).bar, {x: layOutBar(placeOf.get(id).start, placeOf.get(id).length).x,
+                                                                     duration: delaySeconds, ease: "power1.inOut"}, start + delaySeconds / 2));
         // the arrows out of the late task and into a moved one are drawn again where their bars now stand
         const movedIds = new Set([taskId, ...pushedIds]);
         arrowList.filter((arrow) => movedIds.has(arrow.beforeId) || movedIds.has(arrow.taskId)).forEach((arrow) => {

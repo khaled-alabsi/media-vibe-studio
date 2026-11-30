@@ -26,7 +26,7 @@
     "grow": {"menu_title": "Grow the bars", "hint": "Each bar grows from its first day, in order, with the arrows into it", "targets": "task ids, or none for every task", "does": "each bar grows from its first day, in order, with the arrows into it; the day scale comes in with the first growth when no `show` brought it",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6},
                               "step": {"title": "Gap between the bars", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
-    "highlight": {"menu_title": "Light some tasks", "hint": "Lights the named bars and dims the others; for a critical path, name every task of the longest chain", "targets": "task ids", "does": "lights the named bars and dims the others. A critical path is every task of the longest chain, start to finish: name each of them (`[\"plan\", \"build\", \"ship\"]`), never only its longest bar, which would tell the viewer that one task is the path",
+    "highlight": {"menu_title": "Light some tasks", "hint": "Lights the named bars and dims the others; name none to light the critical path, the longest chain of tasks", "targets": "task ids, or none for the critical path", "does": "lights the named bars and dims the others. With no task named it lights the critical path, which the page works out from `after` and `length`: every task of the longest chain, start to finish (plan, build, ship in the example). Name tasks only to light some other set",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}},
     "today": {"menu_title": "Show the today line", "targets": "[day]", "target_kinds": [], "target_hint": "The day to put the line on", "target_slots": [{"title": "Day", "number": {"minimum": 0}, "default": 0}], "does": "the today line appears at that day, or moves to it",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 1}}},
@@ -40,8 +40,8 @@
              "tasks": [{"id": "plan", "name": "Plan", "start": 0, "length": 2},
                        {"id": "build", "name": "Build", "start": 2, "length": 5, "after": ["plan"]},
                        {"id": "ship", "name": "Ship", "start": 7, "length": 1, "after": ["build"]}]},
-    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "grow"},
-               {"animation": 3, "action": "today", "targets": [4]}, {"animation": 3, "action": "progress", "targets": ["build", 0.4]},
-               {"animation": 4, "action": "delay", "targets": ["build", 1]}]
+    "events": [{"animation": 1, "action": "show"}, {"animation": 1, "action": "grow"},
+               {"animation": 2, "action": "today", "targets": [4]}, {"animation": 2, "action": "progress", "targets": ["build", 0.4]},
+               {"animation": 3, "action": "highlight"}, {"animation": 4, "action": "delay", "targets": ["build", 1]}]
   }
 }
