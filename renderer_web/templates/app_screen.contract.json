@@ -1,6 +1,6 @@
 {
   "template": "app_screen",
-  "hint": "An app as its user sees it: a browser window or a phone with a form, a button or a chat",
+  "hint": "A login form, sign in screen, website or app in a browser or on a phone, with a button or a chat",
   "use_for": "an app as its user sees it: a browser window or a phone where a form is filled in, a button clicked, a chat or a notice shown",
   "data_schema": {
     "type": "object",
@@ -11,7 +11,7 @@
       "url": {"title": "Address in the browser bar", "type": "string", "maxLength": 50, "shown_for": {"device": ["browser"]}},
       "elements": {
         "title": "Things on the screen",
-        "type": "array", "minItems": 1, "maxItems": 8,
+        "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "text",
         "items": {
           "type": "object", "additionalProperties": false, "required": ["id", "kind", "text"],
           "properties": {
@@ -29,7 +29,7 @@
   },
   "ids": {"element": "elements[].id"},
   "actions": {
-    "show": {"targets": "element ids", "does": "the named elements appear in order",
+    "show": {"ordered_targets": true, "targets": "element ids", "does": "the named elements appear in order",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4},
                               "step": {"title": "Gap between the elements", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5}}},
     "type": {"targets": "one input id", "target_kinds": ["input"], "max_targets": 1, "does": "the pointer moves to the field and its text is typed in (dots when secret)",

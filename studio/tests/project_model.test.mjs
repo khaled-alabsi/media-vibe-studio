@@ -374,7 +374,7 @@ test("the app screen offers click its buttons and type its inputs, each by its t
   assert.deepEqual(model.listActionTargetIds(app, "type", data), ["email"]);
   assert.deepEqual(model.listActionTargetIds(app, "show", data), ["h", "email", "go", "ok"]);
   const choiceList = model.collectTargetChoices(app, data);
-  assert.deepEqual(choiceList.map((choice) => choice.label), ["Welcome back (heading)", "Email (input)", "Sign in (button)", "Signed in (notice)"]);
+  assert.deepEqual(choiceList.map((choice) => choice.label), ["Welcome back (heading)", "sam@example.com (input)", "Sign in (button)", "Signed in (notice)"]);
   assert.deepEqual(choiceList.map((choice) => choice.title), ["h", "email", "go", "ok"], "the tooltip holds the id the action names");
   const longText = "A very long text of a button that would fill the whole line of the panel";
   const [longChoice] = model.collectTargetChoices(app, {device: "phone", elements: [{id: "b", kind: "button", text: longText}]});
@@ -504,8 +504,12 @@ test("a target button shows the text the contract names for its list and keeps t
   assert.deepEqual(emptyName, [["a", undefined], ["b", undefined], ["C", "c"]], "an item with no text keeps its id, one with a text a tooltip");
   assert.deepEqual(labelsOf("funnel", {shape: "funnel", levels: [null, "x", {id: 3, name: "Three"}]}), [["Three", "3"]], "an item that is no record is skipped");
   const app = readEntry("app_screen");
-  assert.deepEqual(model.collectTargetChoices(app, app.example.data).map((choice) => choice.label),
+  const appWithoutShownText = {...app, dataSchema: {...app.dataSchema, properties: {...app.dataSchema.properties,
+    elements: {...app.dataSchema.properties.elements, shown_text: undefined}}}};
+  assert.deepEqual(model.collectTargetChoices(appWithoutShownText, app.example.data).map((choice) => choice.label),
                    ["Welcome back (heading)", "Email (input)", "Sign in (button)", "Signed in (notice)"], "a tool with no shown_text keeps its text and kind");
+  assert.deepEqual(model.collectTargetChoices(app, app.example.data).map((choice) => choice.label),
+                   ["Welcome back (heading)", "sam@example.com (input)", "Sign in (button)", "Signed in (notice)"], "the app screen names a thing by its text");
   const withKind = {...funnel, dataSchema: {...funnel.dataSchema, properties: {...funnel.dataSchema.properties,
     levels: {...funnel.dataSchema.properties.levels, shown_text: "name"}}}};
   assert.equal(model.collectTargetChoices(withKind, {levels: [{id: "a", name: "Top", kind: "big"}]})[0].label, "Top (big)", "the kind in brackets only for an item with one");

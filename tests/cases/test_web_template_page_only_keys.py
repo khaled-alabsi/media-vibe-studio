@@ -823,7 +823,7 @@ def test_needs_data_names_a_part_of_the_data_the_action_plays_and_the_example_ho
 def test_ordered_targets_and_group_titles_name_kinds_of_ids_the_contract_has():
     ordered_list = _find_actions_with(key="ordered_targets")
     harness.check("the isometric's show and send and the sankey's flow and trace play their targets in order", {(template, action_name) for template, action_name, _ in ordered_list}
-                  == {("chalkboard", "write"), ("chalkboard", "arrow"), ("chalkboard", "point"),
+                  == {("app_screen", "show"), ("chalkboard", "write"), ("chalkboard", "arrow"), ("chalkboard", "point"),
                       ("isometric", "show"), ("isometric", "send"), ("sankey", "flow"), ("sankey", "trace"), ("state_machine", "show"), ("terminal", "type"),
                       ("tree", "show"), ("tree", "walk")}, str([(template, action_name) for template, action_name, _ in ordered_list]))
     harness.check("each ordered_targets is true", all(action["ordered_targets"] is True for _, _, action in ordered_list), str(ordered_list))
