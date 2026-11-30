@@ -184,6 +184,8 @@
       path.setAttribute("stroke-opacity", String(strength));
       path.setAttribute("stroke-width", String(Math.max(2, link.width)));
       svg.appendChild(path);
+      // marked with its place in the data, so a tap on the band opens that flow in the studio's form
+      kit.markField(path, `links.${link.index}`, `links.${link.index}.value`);
       const length = path.getTotalLength();
       gsap.set(path, {strokeDasharray: length, strokeDashoffset: length});
       // the amount of the flow at the middle of its band, coming in with the band
@@ -226,6 +228,10 @@
       label.firstChild.textContent = node.name;
       stage.appendChild(label);
       kit.registerText(`node:${node.id}`, label.firstChild);
+      // the box and its name are marked with the box's place in the data: a tap picks it, a drag onto another box adds a flow
+      const nodeIndex = data.nodes.findIndex((candidate) => candidate.id === node.id);
+      kit.markField(rect, `nodes.${nodeIndex}`, `nodes.${nodeIndex}.name`);
+      kit.markField(label, `nodes.${nodeIndex}`, `nodes.${nodeIndex}.name`);
       if (look.show_amounts !== false) {
         label.lastChild.textContent = `${kit.formatNumber(node.value)}${unit}`;
         kit.registerText(`value:${node.id}`, label.lastChild);
@@ -246,6 +252,34 @@
     if (isTall) {
       placeTallLabels(tallLabelList, frame.width);
     }
+    // in the studio, a box dragged onto another box adds a flow between them, as large as the smallest flow there is; never
+    // a second flow between the same two boxes, and never one that would run back into the box it came from
+    kit.onDrag((field, move) => {
+      const found = /^nodes\.(\d+)$/.exec(field);
+      const from = found ? data.nodes[Number(found[1])] : null;
+      const dropped = document.elementsFromPoint(move.x, move.y).map((element) => element.closest("[data-field]"))
+        .map((marked) => (marked ? /^nodes\.(\d+)$/.exec(marked.getAttribute("data-field")) : null)).find(Boolean);
+      const to = dropped ? data.nodes[Number(dropped[1])] : null;
+      if (!from || !to || from.id === to.id || data.links.some((link) => link.from === from.id && link.to === to.id)) {
+        return null;
+      }
+      const reached = new Set([to.id]);
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const link of data.links) {
+          if (reached.has(link.from) && !reached.has(link.to)) {
+            reached.add(link.to);
+            grew = true;
+          }
+        }
+      }
+      if (reached.has(from.id)) {
+        return null;
+      }
+      const amountList = data.links.map((link) => Number(link.value)).filter((amount) => amount > 0);
+      const value = amountList.length > 0 ? Math.min(...amountList) : 10;
+      return {links: [...data.links, {from: from.id, to: to.id, value}]};
+    });
     const nodeAt = (nodeId) => {
       if (!nodes.has(nodeId)) {
         throw new Error(`event names node ${nodeId}; the nodes are ${[...nodes.keys()].join(", ")}`);
