@@ -466,6 +466,12 @@ export function continueSeries(item, itemSchema, siblingList) {
   }
   const continued = {...item};
   for (const [key, field] of Object.entries(itemSchema.properties || {})) {
+    // a value for each of another list's items (a period's value per racer) starts as the last item's, never all 0
+    const lastHeld = siblingList.length > 0 && isRecord(siblingList[siblingList.length - 1]) ? siblingList[siblingList.length - 1][key] : undefined;
+    if (field.keys_from !== undefined && isRecord(lastHeld) && (!isRecord(continued[key]) || Object.keys(continued[key]).length === 0)) {
+      continued[key] = {...lastHeld};
+      continue;
+    }
     if (typeof field.series !== "string") {
       continue;
     }

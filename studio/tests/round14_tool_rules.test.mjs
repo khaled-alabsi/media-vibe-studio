@@ -25,6 +25,16 @@ const racing = readEntry("racing_bars");
 const funnel = readEntry("funnel");
 const gauge = readEntry("gauge");
 
+test("a new period of racing bars starts with the last period's values defect", () => {
+  // Defect: a new period started with every racer at 0, so Play ended with all the bars collapsing.
+  const periodSchema = racing.dataSchema.properties.periods.items;
+  const siblings = [{label: 2000, values: {a: 5, b: 3}}, {label: 2020, values: {a: 4, b: 9}}];
+  const added = rules.continueSeries({label: "", values: {}}, periodSchema, siblings);
+  assert.deepEqual(added.values, {a: 4, b: 9});
+  assert.notEqual(added.values, siblings[1].values, "a copy, so changing the new period leaves the old one");
+  assert.deepEqual(rules.continueSeries({label: "", values: {a: 1}}, periodSchema, siblings).values, {a: 1}, "values already given stay");
+});
+
 test("a new period of racing bars is named after the last one defect", () => {
   // Defect: a new period of a racing bars chart started with an empty name, which the page then marked red.
   // Fix: the name goes on from the periods before it ("2025" after "2024", "Q3" after "Q2", 2040 after 2000 and 2020).
