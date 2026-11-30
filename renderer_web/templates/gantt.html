@@ -159,11 +159,13 @@
       const name = document.createElement("div");
       name.className = "task-name";
       name.textContent = task.name;
+      kit.markField(name, `tasks.${index}`, `tasks.${index}.name`);
       stage.appendChild(name);
       name.style.cssText += `left:${NAME_RIGHT - name.offsetWidth}px;top:${rowY(index) + barPx / 2 - name.offsetHeight / 2}px;`;
       kit.registerText(`task:${task.id}`, name);
       const bar = document.createElement("div");
       bar.className = "bar";
+      kit.markField(bar, `tasks.${index}`);
       bar.style.height = `${barPx}px`;
       bar.style.width = `${task.length * dayWidth}px`;
       bar.style.background = colourOf(index);

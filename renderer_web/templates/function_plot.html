@@ -507,15 +507,24 @@
       return tag;
     };
 
-    for (const curve of curveList) {
+    curveList.forEach((curve, curveIndex) => {
       const dashAttribute = curve.isDashed ? {"stroke-dasharray": `${curve.width * 2.2} ${curve.width * 1.8}`} : {};
+      // the studio picks a curve by where it stands in the data: its line, and its name and formula
       curve.path = makeSvg(drawing, "path", {fill: "none", stroke: curve.colour, "stroke-width": curve.width,
                                              "stroke-linecap": curve.isDashed ? "butt" : "round", "stroke-linejoin": "round",
                                              ...dashAttribute});
+      kit.markField(curve.path, `curves.${curveIndex}`);
       curve.head = makeSvg(drawing, "circle", {r: curve.width * 11 / 6, fill: curve.colour, opacity: 0});
       curve.tag = makeTag(`curve:${curve.id}`, curve.colour);
       curve.tag.setText(curve.label);
       curve.tag.setExtra(` = ${curve.formulaText}`);       // a no-break space: a space at the start of the part is dropped
+      const spec = data.curves[curveIndex];
+      if (spec.label) {
+        kit.markField(curve.tag.name, `curves.${curveIndex}`, `curves.${curveIndex}.label`);
+      }
+      if (spec.formula_text || spec.formula) {              // a piecewise curve has no formula text of its own to show
+        kit.markField(curve.tag.extra, `curves.${curveIndex}`, `curves.${curveIndex}.${spec.formula_text ? "formula_text" : "formula"}`);
+      }
       // the pieces' ends where the curve jumps or stops: a closed end is a filled dot, an open end a ring
       curve.endList = [];
       curve.pieceList.forEach((piece, index) => {
@@ -533,7 +542,7 @@
           }
         }
       });
-    }
+    });
 
     // ---- 4. Placing tags: the best of many spots round a point, away from curves and other tags ----
 

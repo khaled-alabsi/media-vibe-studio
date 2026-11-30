@@ -63,11 +63,12 @@
   const DOT_RADII_PX = {small: 9, normal: 13, large: 20};
   const NODE_RADII_PX = {rounded: 14, pill: 999, square: 0, plain: 0};
 
-  // a node's words: its text, and under it a second smaller line when it has a `note`
+  // a node's words: its text, and under it a second smaller line when it has a `note`; gives the element that holds the
+  // text and the one that holds the note (none without a note)
   function fillLabel(element, text, note) {
     if (!note) {
       element.textContent = text;
-      return;
+      return {textElement: element, noteElement: null};
     }
     element.classList.add("has-note");
     const main = document.createElement("div");
@@ -76,6 +77,8 @@
     small.className = "tree-note";
     small.textContent = note;
     element.append(main, small);
+
+    return {textElement: main, noteElement: small};
   }
 
   function measureLabel(text, fontPx, note) {
@@ -110,7 +113,11 @@
     const levelGapBase = LEVEL_GAP * spacingFactor;
     const siblingGapBase = SIBLING_GAP * spacingFactor;
     const hierarchy = d3.hierarchy(timeline.data.root);
-    hierarchy.each((node) => { node.size = measureLabel(node.data.label, labelFontPx, node.data.note); });
+    // where each node stands in the data (`root`, `root.children.1`): the studio picks a node by this path
+    hierarchy.each((node) => {
+      node.size = measureLabel(node.data.label, labelFontPx, node.data.note);
+      node.dataPath = node.parent ? `${node.parent.dataPath}.children.${node.parent.children.indexOf(node)}` : "root";
+    });
 
     // 1. Lay the tree out for one direction and one gap between levels, and fit it into the content region, never
     // above full size.
@@ -199,7 +206,13 @@
         box.style.borderWidth = "0px";
         box.style.background = "transparent";
       }
-      fillLabel(box, node.data.label, node.data.note);
+      const {textElement, noteElement} = fillLabel(box, node.data.label, node.data.note);
+      // the box is the node; the words (and the note) are marked with the node's place too, each with its own text field
+      kit.markField(box, node.dataPath, noteElement ? undefined : `${node.dataPath}.label`);
+      if (noteElement) {
+        kit.markField(textElement, node.dataPath, `${node.dataPath}.label`);
+        kit.markField(noteElement, node.dataPath, `${node.dataPath}.note`);
+      }
       stage.appendChild(box);
       kit.registerText(`node:${node.data.id}`, box);
       const anchorIn = isRight ? {x: centre.x, y: centre.y} : {x: centre.x, y: centre.y};

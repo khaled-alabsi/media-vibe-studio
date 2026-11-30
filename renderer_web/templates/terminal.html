@@ -186,10 +186,12 @@
 
     // 1. Every line is built now, empty and hidden; its event fills it in.
     const parts = new Map();
-    for (const line of timeline.data.lines) {
+    timeline.data.lines.forEach((line, index) => {
       const row = document.createElement("div");
       row.className = "terminal-line";
+      kit.markField(row, `lines.${index}`);
       const text = document.createElement("span");
+      kit.markField(text, `lines.${index}`, `lines.${index}.text`);
       text.className = line.kind === "command" ? "" : (line.kind === "error" ? "terminal-error" : "terminal-output");
       if (line.kind === "command") {
         const promptElement = document.createElement("span");
@@ -202,7 +204,7 @@
       gsap.set(row, {opacity: 0});
       kit.registerText(`line:${line.id}`, row);
       parts.set(line.id, {line, row, text});
-    }
+    });
 
     const findPart = (lineId) => {
       const part = parts.get(lineId);

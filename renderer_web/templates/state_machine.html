@@ -64,6 +64,19 @@
     for (const [transitionId, part] of graph.edgeParts) {
       kit.registerText(`transition:${transitionId}`, part.labelElement);
     }
+    // the studio picks a thing by where it stands in the data: a state's shape and its name, a move's arrow and its event
+    timeline.data.states.forEach((state, index) => {
+      const part = graph.nodeParts.get(state.id);
+      kit.markField(part.group, `states.${index}`);
+      kit.markField(part.labelElement, `states.${index}`, `states.${index}.label`);
+    });
+    timeline.data.transitions.forEach((transition, index) => {
+      const part = graph.edgeParts.get(`${transition.from}->${transition.to}`);
+      if (part && !part.group.hasAttribute("data-field")) {       // two moves between the same states share one arrow: the first owns it
+        kit.markField(part.group, `transitions.${index}`);
+        kit.markField(part.labelElement, `transitions.${index}`, `transitions.${index}.event`);
+      }
+    });
 
     const findPart = (target) => {
       const part = graph.nodeParts.get(target) || graph.edgeParts.get(target);
