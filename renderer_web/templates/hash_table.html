@@ -251,6 +251,8 @@
       hashBox.style.width = `${Math.max(hashWidth, hashBox.lastChild.scrollWidth + 40)}px`;
       hashBox.lastChild.textContent = ruleText;
     }
+    kit.markField(hashBox.firstChild, "hash_name", "hash_name");
+    kit.markField(hashBox.lastChild, "hash_rule", "hash_rule");
     if (hashBox.firstChild.textContent) {
       kit.registerText("hash", hashBox.firstChild);
     }
@@ -300,13 +302,18 @@
       }
       return entry;
     };
-    for (const [key, bucket] of data.entries || []) {
+    // the path whose second place holds each key's bucket, and the bucket it starts in: a starting key's place in
+    // `entries`, a key a put brings its put step's place in the animations
+    const bucketPathByField = new Map();
+    (data.entries || []).forEach(([key, bucket], index) => {
       const entry = makeEntry(String(key));
+      kit.markField(entry, `entries.${index}`, `entries.${index}.0`);
+      bucketPathByField.set(`entries.${index}`, {path: `entries.${index}.1`, bucket});
       gsap.set(entry, {x: entryX(chains[bucketOf(bucket)].length), y: rowY(bucket, firstCount), opacity: 0});
       chains[bucket].push(entry);
       entryOf.set(String(key), entry);
       entry.dataset.bucket = String(bucket);
-    }
+    });
     if (data.start_shown) {
       gsap.set([hashBox, ...bucketBoxes.slice(0, firstCount), ...entryOf.values()], {opacity: 1});
     }
@@ -384,9 +391,14 @@
     };
     const missingMarks = [];                                 // each missing key's mark and when it shows
 
+    const stepCountByAnimation = new Map();
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets || [];
+      // the step's place in the scene's animations ("animations.0.events.1" is the second step of the first animation)
+      const stepPlace = stepCountByAnimation.get(event.animation) || 0;
+      stepCountByAnimation.set(event.animation, stepPlace + 1);
+      const stepPath = `animations.${event.animation - 1}.events.${stepPlace}`;
       if (event.action === "show") {
         masterTimeline.to(hashBox, {opacity: 1, duration: 0.4}, start);
         bucketBoxes.slice(0, bucketCount).forEach((box, bucket) => masterTimeline.to(box, {opacity: 1, duration: 0.3},
@@ -404,6 +416,8 @@
         }
         runHash(String(key), bucket, start, start + 2.0);
         const entry = makeEntry(String(key));
+        kit.markField(entry, stepPath, `${stepPath}.targets.0`);
+        bucketPathByField.set(stepPath, {path: `${stepPath}.targets.1`, bucket});
         const slot = chains[bucket].length;
         gsap.set(entry, {x: hashX + hashWidth + 10, y: hashCentreY - boxHeight / 2, opacity: 0});   // out of the box's side
         masterTimeline.to(entry, {opacity: 1, duration: 0.1}, start + 1.2);
@@ -557,6 +571,24 @@
           fromX = entryLeft + entryWidth;
         }
       }
+    });
+
+    // A key dropped on the row of another bucket the table starts with moves to that bucket. Once a resize has run the
+    // rows hold the new table's buckets, so a drop then writes nothing.
+    let shownSecond = 0;
+    kit.onSeek((seconds) => { shownSecond = seconds; });
+    const hasResized = () => timeline.events.some((event) => event.action === "resize"
+      && kit.findEventStart(timeline, event) < shownSecond - 1e-6);
+    kit.onDrag((field, move) => {
+      const held = bucketPathByField.get(field);
+      if (!held || hasResized()) {
+        return null;
+      }
+      const bucket = bucketBoxes.slice(0, firstCount).findIndex((box) => {
+        const rect = box.getBoundingClientRect();
+        return move.y >= rect.top && move.y <= rect.bottom && move.x >= rect.left;
+      });
+      return bucket < 0 || bucket === held.bucket ? null : {[held.path]: bucket};
     });
   });
 </script>
