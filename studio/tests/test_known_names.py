@@ -45,3 +45,8 @@ def test_the_lists_the_page_gets_say_which_are_matched_by_case_and_leave_out_a_l
     assert known["rivers"]["isCaseSensitive"] is False and "Saale" in known["rivers"]["names"]
     assert known["objects"]["isCaseSensitive"] is False and "ship" in known["objects"]["names"]
     assert all(entry["names"] for entry in known.values())
+
+
+def test_a_gantts_unit_of_time_is_suggested_from_day_to_year_defect():
+    # Defect: the gantt's "Unit of time" was a bare typing box, and a critic typed "days" and "wk" without knowing what draws.
+    assert known_names_service.load_known_names()["time_units"] == {"names": ["day", "week", "month", "quarter", "year"], "isCaseSensitive": False}

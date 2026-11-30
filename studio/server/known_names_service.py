@@ -12,6 +12,7 @@ import repo_paths
 COUNTRIES_FILE = repo_paths.NODE_MODULES_DIR / "world-atlas" / "countries-50m.json"   # the file the map page draws its land from
 RIVER_FILE_LIST = [repo_paths.D2V_DIR / "assets" / "downloaded" / "geo" / "ne_10m_rivers_lake_centerlines.geojson",
                    repo_paths.D2V_DIR / "assets" / "downloaded" / "geo" / "ne_10m_rivers_europe.geojson"]
+TIME_UNIT_NAMES = ("day", "week", "month", "quarter", "year")   # a gantt's unit of time, offered as suggestions; any other word stays allowed
 OBJECT_DIR_LIST = [repo_paths.D2V_DIR / "assets" / "objects-3d",
                    repo_paths.D2V_DIR / "assets" / "objects-made",
                    repo_paths.D2V_DIR / "assets" / "props"]
@@ -60,6 +61,7 @@ def load_known_names() -> dict:
 
     list_dict = {"countries": {"names": read_country_names(), "isCaseSensitive": True},
                  "rivers": {"names": read_river_names(), "isCaseSensitive": False},
-                 "objects": {"names": read_object_names(), "isCaseSensitive": False}}
+                 "objects": {"names": read_object_names(), "isCaseSensitive": False},
+                 "time_units": {"names": list(TIME_UNIT_NAMES), "isCaseSensitive": False}}
 
     return {name: known for name, known in list_dict.items() if known["names"]}
