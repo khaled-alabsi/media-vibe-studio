@@ -26,10 +26,10 @@
   },
   "ids": {"line": "lines[].id"},
   "actions": {
-    "type": {"targets": "line ids", "ordered_targets": true, "does": "the named lines play in the order named: a command is typed over the animation; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)",
+    "type": {"menu_title": "Type a command and show its answer", "targets": "line ids", "ordered_targets": true, "does": "the named lines play in the order named: a command is typed over the animation; an output or error line appears whole after it; a command types at 18 letters a second and a pause of 0.35 s follows it, an output fades in over 0.25 s and a pause of 0.3 s follows it (the settings How long a line takes and Pause after a line replace those numbers for every line of the event)",
              "event_fields": {"seconds": {"title": "How long a line takes", "type": "number", "minimum": 0.1, "maximum": 5},
                               "step": {"title": "Pause after a line", "type": "number", "minimum": 0, "maximum": 2}}},
-    "highlight": {"targets": "line ids", "does": "marks the named lines with an accent band; the ones marked before go back",
+    "highlight": {"menu_title": "Mark some lines", "targets": "line ids", "does": "marks the named lines with an accent band; the ones marked before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.3}}}
   },
   "example": {

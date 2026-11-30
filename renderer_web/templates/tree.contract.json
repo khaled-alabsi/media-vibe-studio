@@ -7,7 +7,8 @@
     "additionalProperties": false,
     "required": ["root"],
     "properties": {
-      "direction": {"title": "Direction of the tree", "enum": ["down", "right"]},
+      "direction": {"title": "Direction of the tree", "enum": ["down", "right"],
+                    "enum_titles": {"right": "Left to right", "down": "Top to bottom"}},
       "root": {"title": "Top of the tree", "$ref": "#/$defs/node"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the names are long",
@@ -58,10 +59,10 @@
   },
   "ids": {"node": "root..id"},
   "actions": {
-    "show": {"targets": "node ids", "ordered_targets": true, "does": "each node appears with the branch from its parent, in the order named",
+    "show": {"menu_title": "Show the nodes", "targets": "node ids", "ordered_targets": true, "does": "each node appears with the branch from its parent, in the order named",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8}}},
-    "highlight": {"targets": "node ids", "does": "lights the named nodes; the ones lit before go back"},
-    "walk": {"targets": "node ids from the root down", "ordered_targets": true, "path_through": {"tree": "root", "children": "children", "id": "id"},
+    "highlight": {"menu_title": "Light some nodes", "targets": "node ids", "does": "lights the named nodes; the ones lit before go back"},
+    "walk": {"menu_title": "Walk a path down the tree", "targets": "node ids from the root down", "ordered_targets": true, "path_through": {"tree": "root", "children": "children", "id": "id"},
              "does": "a dot runs along the branches, lighting each node it reaches",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.4, "maximum": 10}}}
   },

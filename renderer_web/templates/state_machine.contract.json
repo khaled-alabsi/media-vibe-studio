@@ -7,7 +7,8 @@
     "additionalProperties": false,
     "required": ["states", "transitions"],
     "properties": {
-      "direction": {"title": "Direction of the chart", "enum": ["right", "down"]},
+      "direction": {"title": "Direction of the chart", "enum": ["right", "down"],
+                    "enum_titles": {"right": "Left to right", "down": "Top to bottom"}},
       "states": {
         "title": "States",
         "type": "array", "minItems": 2, "maxItems": 8, "shown_text": "label",
@@ -81,11 +82,11 @@
   },
   "ids": {"state": "states[].id", "transition": "transitions[].from->to"},
   "actions": {
-    "show": {"targets": "state or transition ids", "ordered_targets": true, "target_group_titles": {"state": "States", "transition": "Moves"}, "does": "draws each named part in the order named",
+    "show": {"menu_title": "Show the states and moves", "targets": "state or transition ids", "ordered_targets": true, "target_group_titles": {"state": "States", "transition": "Moves"}, "does": "draws each named part in the order named",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 3, "default": 0.8}}},
-    "enter": {"targets": "one state id", "target_ids": "state", "max_targets": 1, "does": "the thing is now in this state: it lights up, the state before goes back"},
-    "transition": {"targets": "one transition id", "target_ids": "transition", "max_targets": 1, "does": "a dot travels along it, then its target state is entered",
+    "enter": {"menu_title": "Go into a state", "targets": "one state id", "target_ids": "state", "max_targets": 1, "does": "the thing is now in this state: it lights up, the state before goes back"},
+    "transition": {"menu_title": "Follow a move to its state", "targets": "one transition id", "target_ids": "transition", "max_targets": 1, "does": "a dot travels along it, then its target state is entered",
                    "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 10}}}
   },
   "example": {
