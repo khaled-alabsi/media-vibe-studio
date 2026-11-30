@@ -164,6 +164,7 @@
       circle.setAttribute("stroke", colourOf(index));
       circle.setAttribute("stroke-width", "5");
       svg.appendChild(circle);
+      kit.markField(circle, `sets.${index}`);
       gsap.set(circle, {opacity: 0, transformOrigin: "50% 50%"});
 
       const name = document.createElement("div");
@@ -172,6 +173,9 @@
       name.textContent = areSetNamesShown ? set.name : "";
       stage.appendChild(name);
       kit.registerText(`set:${set.id}`, name);
+      if (areSetNamesShown) {
+        kit.markField(name, `sets.${index}`, `sets.${index}.name`);
+      }
       // the name sits outside the circle, away from the picture's centre: above a top circle, below a bottom one,
       // straight over it or leaning to its own side of the picture
       const [nameSide, nameLean] = shape.names[index];
@@ -229,6 +233,8 @@
         element.textContent = item.text;
         stage.appendChild(element);
         kit.registerText(`item:${item.id}`, element);
+        const itemIndex = data.items.indexOf(item);
+        kit.markField(element, `items.${itemIndex}`, `items.${itemIndex}.text`);
         const step = isTall ? TALL_ITEM_STEP_PX : ITEM_STEP_PX;
         const y = cy + (order - (partItems.length - 1) / 2) * step - element.offsetHeight / 2;
         const x = cx - element.offsetWidth / 2;
@@ -236,6 +242,21 @@
         items.set(item.id, {element, x, y});
       });
     }
+
+    // A thing dragged in the studio's live view belongs, where it is dropped, to exactly the circles of that part; a drop
+    // outside every circle, or in the part it is already in, writes nothing, and a circle does not move.
+    kit.onDrag((field, move) => {
+      const match = /^items\.(\d+)$/.exec(field);
+      const item = match ? data.items[Number(match[1])] : null;
+      const toPicture = svg.getScreenCTM();
+      if (!item || !toPicture) {
+        return null;
+      }
+      const point = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
+      const ids = data.sets.filter((_, index) => isInside([point.x, point.y], index)).map((set) => set.id);
+      const isSamePart = ids.length === item.in.length && ids.every((id) => item.in.includes(id));
+      return ids.length === 0 || isSamePart ? null : {[`${field}.in`]: ids};
+    });
 
     // 4. The lit part: a filled shape clipped by every named circle, drawn above the circles.
     const glow = document.createElementNS(SVG_NS, "g");

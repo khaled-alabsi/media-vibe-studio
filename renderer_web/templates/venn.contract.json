@@ -1,7 +1,7 @@
 {
   "template": "venn",
   "hint": "Two or three overlapping sets and the things in each part",
-  "use_for": "two or three overlapping sets (a Venn diagram) and the things in each part: in one set only, in two, in all three; an overlap lit to say what two things share",
+  "use_for": "two or three overlapping sets (a Venn diagram) and the things in each part: in one set only, in two, in all three; an overlap lit to say what two things share; to compare two or three groups and show what they have in common and what only one has",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -14,6 +14,15 @@
                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
                                                   "hint": "Left empty the circles are blue, orange and green in turn",
                                                   "description": "the circle's colour (its line, its fill and its name); give each circle the colour its group has elsewhere in the lesson"}}}},
+      "items": {"title": "Things in the circles", "type": "array", "maxItems": 10, "shown_text": "text",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "in"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "text": {"title": "Name of the thing", "type": "string", "minLength": 1, "maxLength": 18},
+                                         "in": {"title": "Circles it belongs to", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
+                                                "items": {"type": "string", "choose_from": "sets[].id"}},
+                                         "style": {"title": "Colour of the thing", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
+                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
+                                                   "hint": "Left empty it has the usual outline",
+                                                   "description": "the colour of this thing's outline (of its words, in the plain look); mark the one thing the lesson is about"}}}},
       "circle_opacity": {"title": "Strength of the circles' fill", "type": "number", "minimum": 0.05, "maximum": 0.6, "default": 0.18, "hint": "Higher shows each circle's colour more strongly",
                          "description": "how strongly the circles are filled (0.05 almost clear, 0.6 strong); raise it when the circles' colours carry the lesson, lower it to keep the overlap easy to read"},
       "lit_colour": {"title": "Colour of the lit part", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
@@ -29,16 +38,7 @@
                     "description": "pill (the default) draws each thing in a rounded box; plain writes only the words, which crowds less when many things sit in one part"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone",
-                    "description": "the size of the circles' names and of the things in them; `large` for a phone, `small` for long names"},
-      "items": {"title": "Things in the circles", "type": "array", "maxItems": 10, "shown_text": "text",
-                "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "in"],
-                          "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "text": {"title": "Name of the thing", "type": "string", "minLength": 1, "maxLength": 18},
-                                         "in": {"title": "Circles it belongs to", "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
-                                                "items": {"type": "string", "choose_from": "sets[].id"}},
-                                         "style": {"title": "Colour of the thing", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
-                                                   "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
-                                                   "hint": "Left empty it has the usual outline",
-                                                   "description": "the colour of this thing's outline (of its words, in the plain look); mark the one thing the lesson is about"}}}}
+                    "description": "the size of the circles' names and of the things in them; `large` for a phone, `small` for long names"}
     }
   },
   "ids": {"set": "sets[].id", "item": "items[].id"},
