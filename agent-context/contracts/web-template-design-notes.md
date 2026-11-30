@@ -52,6 +52,12 @@
 - A named point where a jump leaves or lands stands beside its dot, on the side the arc does not go to, so its name never sits on the arrow head; a point whose number the line does not write is named with it (`a = -3`).
 - In a tall frame the line stands upright and fills the frame; the arcs open to the left, the notes and the comparison arrow stand on the right. A line too crowded to stand upright is drawn across.
 
+## `request_response`
+
+- With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.
+- Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.
+- A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line.
+
 ## `transform_plane`
 
 - One idea per animation, one event per sentence of the voice, in the order the voice says it. The eigenvector lesson is six animations: show the fan (many arrows of one length), apply the matrix (nearly every arrow turns off its line), eigen (two lines light up and the arrows on them have not turned), eigenvalues (×3 and ×0.5 stand at their tips), equation (A v = λ v), equation numbers (A v1 = 3 v1 and A v2 = 0.5 v2). A step takes at most 3.2 seconds, so give an animation 4 seconds or more.

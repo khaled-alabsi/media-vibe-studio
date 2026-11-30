@@ -112,6 +112,8 @@
       box.innerHTML = `<div class="stage-name"></div>${item.note ? '<div class="stage-note"></div>' : ""}`;
       box.firstChild.textContent = item.name;
       kit.registerText(`stage:${item.id}`, box.firstChild);
+      // marked with its place in the data, so a tap on the box opens that stage in the studio's form
+      kit.markField(box, `stages.${index}`, `stages.${index}.name`);
       if (item.note) {
         box.lastChild.textContent = item.note;
         kit.registerText(`note:${item.id}`, box.lastChild);
@@ -140,6 +142,24 @@
     boxes.forEach((box, index) => {
       const [x, y] = pointAt(index);
       gsap.set(box, {x: x - box.offsetWidth / 2, y: y - box.offsetHeight / 2, opacity: 0});
+    });
+    // in the studio, a stage dropped nearer another stage's place on the ring moves to that place, the stages between
+    // stepping along; the show without named stages then follows the new order clockwise
+    kit.onDrag((field, move) => {
+      const found = /^stages\.(\d+)$/.exec(field);
+      const from = found ? Number(found[1]) : -1;
+      if (from < 0 || from >= count) {
+        return null;
+      }
+      const distanceTo = (index) => Math.hypot(pointAt(index)[0] - move.x, pointAt(index)[1] - move.y);
+      const to = data.stages.reduce((best, _, index) => (distanceTo(index) < distanceTo(best) ? index : best), from);
+      if (to === from) {
+        return null;
+      }
+      const stageList = [...data.stages];
+      const [moved] = stageList.splice(from, 1);
+      stageList.splice(to, 0, moved);
+      return {stages: stageList};
     });
     // a ring point is inside a box when it falls in the box grown by a margin, so arrows start and end clear of it
     const isInsideBox = ([x, y], index, margin) => {

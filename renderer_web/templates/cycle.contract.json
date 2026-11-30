@@ -7,7 +7,7 @@
     "additionalProperties": false,
     "required": ["stages"],
     "properties": {
-      "stages": {"title": "Stages of the cycle", "type": "array", "minItems": 3, "maxItems": 8,
+      "stages": {"title": "Stages of the cycle", "type": "array", "minItems": 3, "maxItems": 8, "shown_text": "name",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                            "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the stage", "type": "string", "minLength": 1, "maxLength": 14},
                                           "note": {"title": "Note under the name", "type": "string", "maxLength": 22}}}},
