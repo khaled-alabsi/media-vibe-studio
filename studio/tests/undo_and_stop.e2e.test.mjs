@@ -253,7 +253,7 @@ describe("undo and stop", () => {
         await selectScene(2);
 
         // an animation
-        await showPart("Words");
+        await showPart("Voice");
         await saveAfter(() => page.getByRole("button", {name: "Remove animation 2"}).click());
         assert.equal((await readSaved()).scenes[1].animations.length, 1);
         await notice().waitFor({timeout: SEEN_LIMIT_MS});

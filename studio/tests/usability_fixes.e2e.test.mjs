@@ -229,8 +229,8 @@ describe("the usability fixes", () => {
         // Defect: the words box was two lines high with no way to see the rest of a sentence of 100 characters.
         // Fix: the box grows with its text, up to six lines.
         await selectScene(2);
-        await showPart("Words");
-        const box = page.getByLabel("Words of animation 1");
+        await showPart("Voice");
+        const box = page.getByLabel("What the voice says in animation 1");
         await box.fill(PHONE_WORDS);
         const fits = await box.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
         assert.ok(fits, "a sentence of 115 characters is shown whole");

@@ -207,12 +207,15 @@ for (const [kindName, options, width] of SIZE_LIST) {
 
         // 5. a ready-made diagram: its kind changes the settings shown
         await addOnBoard("Add ready-made diagram");
-        await choice("Ready-made diagram 1 kind").waitFor();
+        // (round 21) the kind is a grid of small drawings, one button each, in place of a dropdown
+        const kindGrid = page.getByRole("radiogroup", {name: "Ready-made diagram 1 kind"});
+        await kindGrid.waitFor();
         assert.equal(await text("Names 1").count(), 1, "a bar chart lists its names");
-        await choice("Ready-made diagram 1 kind").selectOption("histogram");
+        await kindGrid.getByRole("radio", {name: "Histogram"}).click();
+        await tick("curve").waitFor();
         assert.equal(await text("Names 1").count(), 0, "a histogram has no names");
         assert.equal(await tick("curve").count(), 1, "a histogram can leave its bell curve out");
-        await choice("Ready-made diagram 1 kind").selectOption("network");
+        await kindGrid.getByRole("radio", {name: "Network of dots and lines"}).click();
         await press("Add edges").click();
         await choice("edges 3 from").selectOption("C");
         await choice("edges 3 to").selectOption("A");
@@ -273,7 +276,8 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await pickChalk("Sentence 2 ring chalk", "green");
         await choice("Sentence 2 part").selectOption("plural");
         saved = waitForSave(page, (changed) => changed.data.sentences[1].mark_word === "lernen");
-        await text("Sentence 2 word to ring").fill("lernen");
+        // (defect) the word to ring was typed a second time; now it is one of the sentence's own words, a button
+        await page.getByRole("group", {name: "Sentence 2 word to ring"}).getByRole("button", {name: "lernen", exact: true}).click();
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.data.sentences[1], {id: "sentence", text: "Wir lernen jetzt", colour: "blue", underline: "orange",

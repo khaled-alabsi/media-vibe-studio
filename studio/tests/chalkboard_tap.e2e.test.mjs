@@ -598,6 +598,24 @@ for (const [kindName, options] of SIZE_LIST) {
           const newCard = page.locator(".cell-card").last();
           await newCard.locator("textarea:focus").waitFor({timeout: 10000});
           assert.match(await newCard.locator(".card-head strong").innerText(), /^Formula/);
+          // (defect) the formula's box showed only its LaTeX; it now has the formula drawn under it while it is typed
+          await page.keyboard.type("\\frac{1}{2}");
+          const preview = newCard.locator(".formula-preview");
+          await preview.locator("mfrac").waitFor({timeout: 10000});
+          const drawn = await preview.evaluate((element) => {
+            const fraction = element.querySelector("mfrac").getBoundingClientRect();
+            return {height: fraction.height, text: element.textContent};
+          });
+          assert.equal(drawn.text, "12", "the fraction's top and bottom are drawn, no backslash or brace is shown");
+          assert.ok(drawn.height > 20, `the fraction stands as two rows, ${drawn.height} px tall`);
+          // (defect) a matrix's entries were changed only inside its LaTeX; now each one is a box of a grid
+          await newCard.getByRole("button", {name: /^Add Matrix 2 x 2 to /}).click();
+          const grid = newCard.getByRole("group", {name: /, the matrix$/});
+          await grid.getByRole("textbox", {name: /row 2 column 2$/}).fill("9");
+          await grid.getByRole("button", {name: "+ Column", exact: true}).click();
+          const written = await newCard.locator("textarea").first().inputValue();
+          assert.match(written, /\\begin\{pmatrix\} 1 & 2 & 0 \\\\ 3 & 9 & 0 \\end\{pmatrix\}/, `the formula reads ${written}`);
+          assert.equal(await grid.getByRole("textbox").count(), 6, "the grid shows 2 rows of 3 boxes");
         }
       } finally {
         await context.close();

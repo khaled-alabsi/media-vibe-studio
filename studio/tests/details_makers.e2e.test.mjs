@@ -115,7 +115,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     after(async () => context.close());
 
     test("the model writes the words of each animation, and the owner keeps them", async () => {
-      await showSettings(page, isPhone, "Words");
+      await showSettings(page, isPhone, "Voice");
       await page.getByRole("button", {name: "+ Animation"}).click();
       await openSection(page, "Write with the model");
       await sectionButton(page, "Write with the model").click();
@@ -124,14 +124,14 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       assert.equal(await draft.getByRole("listitem").count(), 2, "one sentence for each of the 2 animations");
       assert.match(await draft.getByRole("listitem").first().textContent(), new RegExp(`^Part 1 of ${projectName}`));
       await draft.getByRole("button", {name: "Use these words"}).click();
-      assert.match(await page.getByLabel("Words of animation 2").inputValue(), new RegExp(`^Part 2 of ${projectName}`));
+      assert.match(await page.getByLabel("What the voice says in animation 2").inputValue(), new RegExp(`^Part 2 of ${projectName}`));
       await draft.waitFor({state: "detached"});
       await page.screenshot({path: path.join(SHOT_DIR, `words-${screenName}.png`)});
     });
 
     test("the voice of an animation is really spoken by Kokoro and played on the page", async () => {
-      await showSettings(page, isPhone, "Words");
-      await page.getByLabel("Words of animation 1").fill("The heart pumps blood around the whole body.");
+      await showSettings(page, isPhone, "Voice");
+      await page.getByLabel("What the voice says in animation 1").fill("The heart pumps blood around the whole body.");
       await page.getByRole("button", {name: "Make the voice of animation 1"}).click();
       const player = page.getByLabel("Voice of animation 1", {exact: true});
       await player.waitFor({timeout: MAKE_LIMIT_MS});
@@ -197,7 +197,7 @@ describe("with no model host that answers", () => {
     const page = await context.newPage();
     try {
       await openNewProject(page, noHostUrl, "No host");
-      await showSettings(page, false, "Words");
+      await showSettings(page, false, "Voice");
       await openSection(page, "Write with the model");
       await sectionButton(page, "Write with the model").click();
       await page.getByRole("alert").filter({hasText: `No language model host answers at ${DEAD_HOST}`}).waitFor();
@@ -206,9 +206,9 @@ describe("with no model host that answers", () => {
       await page.getByLabel("Picture prompt").fill("a heart");
       await sectionButton(page, "Make a picture").click();
       await page.getByRole("alert").filter({hasText: "No picture host is set"}).waitFor();
-      await showSettings(page, false, "Words");
-      await page.getByLabel("Words of animation 1").fill("Still typing works.");
-      assert.equal(await page.getByLabel("Words of animation 1").inputValue(), "Still typing works.");
+      await showSettings(page, false, "Voice");
+      await page.getByLabel("What the voice says in animation 1").fill("Still typing works.");
+      assert.equal(await page.getByLabel("What the voice says in animation 1").inputValue(), "Still typing works.");
     } finally {
       await context.close();
     }
@@ -231,8 +231,8 @@ describe("the actions editor and the content form of the details panel", () => {
       const page = await context.newPage();
       try {
         await openNewProject(page, serverUrl, `Long words ${width}`);
-        await showSettings(page, isPhone, "Words");
-        await page.getByLabel("Words of animation 1").fill("Two matrices of the same size can be added, and the rule fits in one sentence.");
+        await showSettings(page, isPhone, "Voice");
+        await page.getByLabel("What the voice says in animation 1").fill("Two matrices of the same size can be added, and the rule fits in one sentence.");
         await showSettings(page, isPhone, "Tool");
         await page.getByLabel("Action 1 of animation 1", {exact: true}).waitFor();
         const overflowList = await page.evaluate(() => {
@@ -311,7 +311,7 @@ describe("the details panel at the smallest and middle widths", () => {
       const page = await context.newPage();
       try {
         await openNewProject(page, serverUrl, `Width ${width}`);
-        await showSettings(page, isPhone, "Words");
+        await showSettings(page, isPhone, "Voice");
         await openSection(page, "Write with the model");
         await sectionButton(page, "Write with the model").click();
         await page.getByRole("group", {name: "Words the model wrote"}).waitFor();

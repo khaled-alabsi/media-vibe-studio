@@ -187,7 +187,10 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("menuitem", {name: "Fast preview"}).click();
         const previewDialog = page.getByRole("dialog", {name: "Fast preview"});
         await previewDialog.getByRole("button", {name: "Make the preview"}).click();
-        await previewDialog.getByRole("progressbar").waitFor();
+        // the bar's filled part is 0 px wide while the voice is made, which Playwright counts as hidden: wait for the
+        // line under the bar, which shows from the first moment of the job
+        await previewDialog.getByTestId("preview-message").waitFor();
+        assert.equal(await previewDialog.getByRole("progressbar").count(), 1, "the preview shows its progress bar");
         await expectNoSidewaysOverflow(page, "the preview dialog while it works");
         await previewDialog.getByTestId("preview-video").waitFor({timeout: PREVIEW_LIMIT_MS});
         await page.waitForFunction(() => document.querySelector("video").readyState >= 2, null, {timeout: 20000});
@@ -275,8 +278,8 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await showSettings(page, isPhone, "Tool");
       await page.getByLabel("Name of the slice", {exact: true}).first().fill("Search");
       await page.getByRole("group", {name: "Targets"}).nth(1).getByRole("button", {name: "social"}).click();
-      await showSettings(page, isPhone, "Words");
-      await page.getByLabel("Words of animation 2").fill("Search brings more than half of all visits.");
+      await showSettings(page, isPhone, "Voice");
+      await page.getByLabel("What the voice says in animation 2").fill("Search brings more than half of all visits.");
       await page.getByLabel("Mood of animation 2").selectOption("excited");
       await showPanel(page, isPhone, "View");
       const frame = await waitForView(page);
@@ -415,7 +418,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
 
     test("the language, the face and the look for all scenes sit in the Words, Avatar and Scene settings", async () => {
       assert.equal(await page.getByRole("banner").getByRole("combobox").count(), 0, "the top bar holds no settings");
-      await showSettings(page, isPhone, "Words");
+      await showSettings(page, isPhone, "Voice");
       await openSection(page, "Language");
       await page.getByRole("combobox", {name: "Language", exact: true}).selectOption("de");
       await showSettings(page, isPhone, "Avatar");
@@ -427,7 +430,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await saved;
       await page.reload();
       await page.getByRole("button", {name: "All projects"}).waitFor();
-      await showSettings(page, isPhone, "Words");
+      await showSettings(page, isPhone, "Voice");
       await openSection(page, "Language");
       assert.equal(await page.getByRole("combobox", {name: "Language", exact: true}).inputValue(), "de");
       await showSettings(page, isPhone, "Scene");
@@ -451,7 +454,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       assert.equal((await readChosenPart(page)).trim(), "Avatar");
       await showPanel(page, isPhone, "View");
       await page.getByRole("button", {name: "The words of this animation"}).click();
-      assert.equal((await readChosenPart(page)).trim(), "Words");
+      assert.equal((await readChosenPart(page)).trim(), "Voice");
       await showPanel(page, isPhone, "View");
       await page.getByRole("button", {name: /^The drawing/}).click();
       assert.equal((await readChosenPart(page)).trim(), "Tool");
@@ -590,7 +593,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await expectNoSidewaysOverflow(page, "the start screen");
         await createProject(page, `Width ${width}`, "Long");
         await expectNoSidewaysOverflow(page, "the editor");
-        for (const partName of ["Tool", "Words", "Avatar", "Scene"]) {
+        for (const partName of ["Tool", "Voice", "Avatar", "Scene"]) {
           if (isTabbed) {
             await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
           }

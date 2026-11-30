@@ -10,7 +10,7 @@ export function ColorSchemeMenu() {
   return (
     <Menu position="bottom-end" withinPortal transitionProps={{duration: MOTION_MS}}>
       <Menu.Target>
-        <ActionIcon variant="default" size={30} aria-label="Colour scheme">
+        <ActionIcon className="scheme-button" variant="default" size={30} aria-label="Colour scheme">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
             <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />

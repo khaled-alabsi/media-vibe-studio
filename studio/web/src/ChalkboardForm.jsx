@@ -3,15 +3,18 @@
 // the arrows between them, and the sentences. A new word, formula, diagram, arrow or sentence is added with the row under
 // the board (LiveView.jsx), never here. Renaming or removing a cell, a sentence, an arrow or a part also changes the arrows
 // and the animations' actions that name it, so no action is left pointing at nothing.
-import {createContext, useContext, useRef, useState} from "react";
+import {createContext, createElement, useContext, useRef, useState} from "react";
+import {readFormulaTree} from "./formula_mathml.js";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {ChartEditor, PlotEditor} from "./ChalkboardDiagrams.jsx";
-import {FORMULA_PIECE_LIST, MAX_FORMULA_CHARS, insertFormulaPiece} from "./chalk_formula.js";
+import {
+  FORMULA_PIECE_LIST, MAX_FORMULA_CHARS, findMatrices, insertFormulaPiece, readMatrixGrid, resizeMatrixGrid, writeMatrixGrid,
+} from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findAppearingAnimation, findArrowId, findCellKind,
   listAppearances, moveAppearance, moveWritingTo, WRITTEN_KIND_LIST, isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
   renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
-  readItemChalk, setItemChalk,
+  readItemChalk, setItemChalk, listRingWords, findRingAnimation,
 } from "./chalkboard_model.js";
 import {copyExampleData} from "./project_model.js";
 import {isMovableKind, readItemMove, readItemPlace, sayMove, setItemPlace} from "./board_move.js";
@@ -133,8 +136,58 @@ function FormulaBox({ariaLabel, value, onChange}) {
                 label={<span className="field-label-row">Formula
                   <Text span size="xs" c={isTooLong ? "red" : "dimmed"} fw={isTooLong ? 700 : 400}>{length}/{MAX_FORMULA_CHARS}</Text></span>}
                 onChange={(event) => onChange(event.currentTarget.value)} />
+      <FormulaPreview value={value} label={`${ariaLabel} as it is drawn`} />
+      <MatrixGrids ariaLabel={ariaLabel} value={value} onChange={onChange} />
       <FormulaKeys boxRef={boxRef} ariaLabel={ariaLabel} value={value} onChange={onChange} />
     </>
+  );
+}
+
+// Each matrix of the formula as a grid of boxes, one per entry, with a row and a column to add or take off: the
+// person changes an entry without finding it between `&` and `\\` in the LaTeX.
+function MatrixGrids({ariaLabel, value, onChange}) {
+  const markUndo = useUndoMark();
+  const count = findMatrices(value).length;
+  return Array.from({length: count}, (_, matrixIndex) => {
+    const grid = readMatrixGrid(value, matrixIndex);
+    const name = count > 1 ? `matrix ${matrixIndex + 1}` : "the matrix";
+    const write = (next) => onChange(writeMatrixGrid(value, matrixIndex, next));
+    const resize = (change, notice) => { markUndo(notice); write(resizeMatrixGrid(grid, change)); };
+    return (
+      <div key={matrixIndex} className="matrix-grid" role="group" aria-label={`${ariaLabel}, ${name}`}>
+        <Text size="xs" fw={500}>Entries of {name}</Text>
+        <div className="matrix-grid-cells" style={{gridTemplateColumns: `repeat(${grid[0].length}, minmax(3rem, 1fr))`}}>
+          {grid.map((row, rowIndex) => row.map((entry, columnIndex) => (
+            <TextInput key={`${rowIndex}-${columnIndex}`} size="xs" value={entry}
+                       aria-label={`${ariaLabel}, ${name}, row ${rowIndex + 1} column ${columnIndex + 1}`}
+                       onChange={(event) => write(grid.map((cells, at) => (at === rowIndex
+                         ? cells.map((old, place) => (place === columnIndex ? event.currentTarget.value : old)) : cells)))} />
+          )))}
+        </div>
+        <div className="matrix-grid-buttons">
+          <Button size="compact-xs" variant="default" onClick={() => resize("row", `Row added to ${name}`)}>+ Row</Button>
+          <Button size="compact-xs" variant="default" onClick={() => resize("column", `Column added to ${name}`)}>+ Column</Button>
+          <Button size="compact-xs" variant="default" disabled={grid.length < 2}
+                  onClick={() => resize("-row", `Last row of ${name} removed`)}>Remove the last row</Button>
+          <Button size="compact-xs" variant="default" disabled={grid[0].length < 2}
+                  onClick={() => resize("-column", `Last column of ${name} removed`)}>Remove the last column</Button>
+        </div>
+      </div>
+    );
+  });
+}
+
+// The formula drawn as the person types it, in the browser's own maths markup; nothing while the box is empty.
+export function FormulaPreview({value, label}) {
+  if (!String(value || "").trim()) {
+    return null;
+  }
+  const draw = (node, key) => createElement(node.tag, {key}, node.text !== undefined ? node.text : node.children.map(draw));
+  const tree = readFormulaTree(value);
+  return (
+    <div className="formula-preview" role="img" aria-label={label}>
+      {createElement("math", {display: "block"}, tree.children.map(draw))}
+    </div>
   );
 }
 
@@ -466,8 +519,8 @@ function SentencesGroup({scene, onScene, limits}) {
             <ColourControl label="Colour of the line or ring the voice draws" ariaLabel={`Sentence ${index + 1} ring chalk`} value={sentence.mark || ""}
                            optionList={MARK_OPTIONS} swatchDict={CHALK_SWATCH_COLOURS} onChange={(value) => setSentence(index, {mark: value})} />
           </div>
-          <TextBox label="One word to ring instead of the whole sentence" ariaLabel={`Sentence ${index + 1} word to ring`}
-                   value={sentence.mark_word} maxLength={limits.markWordChars} onChange={(word) => setSentence(index, {mark_word: word})} />
+          <RingWordChoice sentence={sentence} ariaLabel={`Sentence ${index + 1} word to ring`} maxChars={limits.markWordChars}
+                          onChange={(word) => { markUndo(word ? `Ring on "${word}"` : "Ring on the whole sentence"); setSentence(index, {mark_word: word}); }} />
           {partList.length > 0 && (
             <NativeSelect label="Part of the board" aria-label={`Sentence ${index + 1} part`} name={`sentence-${index + 1}-part`} value={sentence.part || ""}
                           data={[{value: "", label: `${partList[0]} (the first)`}, ...toOptions(partList)]}
@@ -489,6 +542,46 @@ function SentencesGroup({scene, onScene, limits}) {
       ))}
       <LimitLine count={sentenceList.length} limit={limits.sentenceCount} what="sentences" />
     </Group>
+  );
+}
+
+// What a ring of the sentence goes round: the whole sentence, or one of its own words, each a button, so the word is
+// chosen where it is read and never typed a second time. A word saved that the sentence no longer holds stays a button.
+function RingWordChoice({sentence, ariaLabel, maxChars, onChange}) {
+  const chosen = sentence.mark_word || "";
+  const wordList = listRingWords(sentence.text, maxChars);
+  const shownList = chosen && !wordList.includes(chosen) ? [...wordList, chosen] : wordList;
+  return (
+    <div className="ring-word-choice" role="group" aria-label={ariaLabel}>
+      <Text size="sm" fw={500}>What the ring goes round</Text>
+      <div className="chips">
+        {["", ...shownList].map((word) => (
+          <Button key={word || "whole"} size="compact-sm" variant={chosen === word ? "filled" : "default"} aria-pressed={chosen === word}
+                  onClick={() => { if (chosen !== word) { onChange(word); } }}>
+            {word || "The whole sentence"}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// The ring button of a picked word or sentence: it rings the thing in the animation the stage shows, or, when the thing is
+// written later, in the animation that writes it, and says so.
+function RingButton({scene, item, animationIndex, isFilled, isLong, onScene}) {
+  const markUndo = useUndoMark();
+  const animationList = scene.animations || [];
+  const ringIndex = findRingAnimation(animationList, animationIndex, item.id, "write");
+  const isRinged = isRingedAt(animationList, ringIndex, item.id);
+  const after = ringIndex > animationIndex ? " (after it is written)" : "";
+  return (
+    <Button size="compact-sm" variant={isFilled && isRinged ? "filled" : "default"} aria-pressed={isRinged}
+            onClick={() => {
+              markUndo(isRinged ? "Ring taken away" : `Ring added in animation ${ringIndex + 1}`);
+              onScene({...scene, animations: toggleRingAt(animationList, ringIndex, item.id)});
+            }}>
+      {isRinged ? `Ringed in animation ${ringIndex + 1}${isLong ? ": tap to take it away" : ""}` : `Ring it in animation ${ringIndex + 1}${after}`}
+    </Button>
   );
 }
 
@@ -555,15 +648,7 @@ function PickedCard({scene, animationIndex, onScene}) {
           </Button>
         )}
         {(item.kind === "cell" || item.kind === "sentence") && (scene.animations || []).length > 0 && (
-          <Button size="compact-sm" variant="default" aria-pressed={isRingedAt(scene.animations, animationIndex, item.id)}
-                  onClick={() => {
-                    const isRinged = isRingedAt(scene.animations, animationIndex, item.id);
-                    markUndo(isRinged ? "Ring taken away" : "Ring added");
-                    onScene({...scene, animations: toggleRingAt(scene.animations, animationIndex, item.id)});
-                  }}>
-            {isRingedAt(scene.animations, animationIndex, item.id) ? `Ringed in animation ${animationIndex + 1}: tap to take it away`
-              : `Ring it in animation ${animationIndex + 1}`}
-          </Button>
+          <RingButton scene={scene} item={item} animationIndex={animationIndex} isLong onScene={onScene} />
         )}
         {canRemoveBoardItem(item) && (
           <Button size="compact-sm" variant="default" color="red" leftSection={<Icon name="trash" size={14} />}
@@ -582,7 +667,7 @@ function PickedCard({scene, animationIndex, onScene}) {
 
 // On a phone, the picked thing's few settings under the board, so the board stays in sight while they change: its chalk,
 // the animation that brings it in, its ring in the animation the stage shows, and its line under it. `item` is {kind, id}.
-export function PickSheet({scene, item, animationIndex, onScene}) {
+export function PickSheet({scene, item, animationIndex, onScene, limits}) {
   const markUndo = useUndoMark();
   const name = sayBoardItem(scene.data, item);
   const chalk = readItemChalk(scene.data, item);
@@ -590,7 +675,7 @@ export function PickSheet({scene, item, animationIndex, onScene}) {
   const appearAction = item.kind === "arrow" ? "arrow" : WRITTEN_KIND_LIST.includes(item.kind) ? "write" : null;
   const appearIndex = appearAction ? findAppearingAnimation(animationList, item.id, appearAction) : -1;
   const canRing = (item.kind === "cell" || item.kind === "sentence") && animationList.length > 0;
-  const isRinged = canRing && isRingedAt(animationList, animationIndex, item.id);
+  const sentence = item.kind === "sentence" ? (scene.data.sentences || []).find((each) => each.id === item.id) : null;
   const cell = item.kind === "cell" ? (scene.data.cells || []).find((each) => each.id === item.id) : null;
   const canUnderline = item.kind === "sentence" || Boolean(cell && (typeof cell.text === "string" || typeof cell.math === "string"));
   const moveAppearing = (index) => {
@@ -617,15 +702,7 @@ export function PickSheet({scene, item, animationIndex, onScene}) {
       )}
       {(canRing || canUnderline) && (
         <div className="pick-sheet-row">
-          {canRing && (
-            <Button size="compact-sm" variant={isRinged ? "filled" : "default"} aria-pressed={isRinged}
-                    onClick={() => {
-                      markUndo(isRinged ? "Ring taken away" : "Ring added");
-                      onScene({...scene, animations: toggleRingAt(animationList, animationIndex, item.id)});
-                    }}>
-              {isRinged ? `Ringed in animation ${animationIndex + 1}` : `Ring it in animation ${animationIndex + 1}`}
-            </Button>
-          )}
+          {canRing && <RingButton scene={scene} item={item} animationIndex={animationIndex} isFilled onScene={onScene} />}
           {canUnderline && (
             <Button size="compact-sm" variant={isUnderlined(scene.data, item) ? "filled" : "default"} aria-pressed={isUnderlined(scene.data, item)}
                     onClick={() => {
@@ -636,6 +713,13 @@ export function PickSheet({scene, item, animationIndex, onScene}) {
             </Button>
           )}
         </div>
+      )}
+      {sentence && (
+        <RingWordChoice sentence={sentence} ariaLabel={`Word of ${name} to ring`} maxChars={limits.markWordChars}
+                        onChange={(word) => {
+                          markUndo(word ? `Ring on "${word}"` : "Ring on the whole sentence");
+                          onScene({...scene, data: {...scene.data, sentences: scene.data.sentences.map((each) => (each.id === item.id ? {...each, mark_word: word} : each))}});
+                        }} />
       )}
     </div>
   );

@@ -3,7 +3,8 @@
 // circles, arcs, angles, words and rings, each in its own step).
 import {Button, Checkbox, NativeSelect, Text} from "@mantine/core";
 import {NumberBox, OptionalField, SchemaField, SuggestionContext, buildEmptyValue} from "./SchemaForm.jsx";
-import {CHART_FIELD_DICT, CHART_KIND_NAMES, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
+import {CHART_FIELD_DICT, PLOT_PIECE_LIST, countDiagramSteps, startPieceNear, switchChartKind} from "./chalkboard_model.js";
+import {ChartKindPicker} from "./ChartKindPicker.jsx";
 import {Disclosure} from "./Disclosure.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {CHALK_SWATCH_COLOURS} from "./theme.js";
@@ -114,9 +115,8 @@ export function ChartEditor({label, cellId, chart, chartSchema, onChange}) {
   const stepCount = countDiagramSteps({id: cellId, chart});
   return (
     <div className="diagram-editor">
-      <NativeSelect label="Kind of diagram" aria-label={`${label} kind`} name={nameInput(`${label} kind`)} value={chart.kind}
-                    data={kindList.map((kind) => ({value: kind, label: CHART_KIND_NAMES[kind] || makeLabel(kind)}))}
-                    onChange={(event) => onChange(switchChartKind(chart, event.currentTarget.value))} />
+      <ChartKindPicker label="Kind of diagram" ariaLabel={`${label} kind`} value={chart.kind} kindList={kindList}
+                       onPick={(kind) => onChange(switchChartKind(chart, kind))} />
       <Text size="xs" c="dimmed">
         {stepCount === 1 ? "Drawn in one step." : `Drawn in ${stepCount} steps. To bring them in one by one, pick "step 2" and the later steps in an animation's "Writes".`}
       </Text>

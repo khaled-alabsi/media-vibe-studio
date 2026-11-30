@@ -119,7 +119,11 @@ The page's one `package.json` is the repository's root one. The sources are in `
   top bar's Undo, the notice's Undo and Ctrl+Z or Cmd+Z (not inside a text box, which keeps its own) put the newest
   one back and save it.
 - `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
-  panels; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
+  panels. The start screen's New project card chooses the first scene's tool: "Create project" keeps the server's title
+  card, while "Chalkboard" and "Another tool" (the `ToolPicker`) make the project, swap its title card for the tool's scene
+  with `startWithTool` (`first_scene_model.js`: a chalkboard comes empty with one empty animation and the presenter's
+  circle small, any other tool comes with its example), save it and open it, so the server still makes every project with
+  the title card; `ComponentBar.jsx` is the bar over the live view (`bar_tools.js` chooses its tools); `SchemaForm.jsx` builds a
   tool's content form from its JSON schema. Menus, dialogs, tabs, buttons and inputs are Mantine's own (`Modal`, `Menu`,
   `Tabs`, `NativeSelect`, ...).
 - The stage's parts: `LiveView.jsx` is the stage (the frame on a dark backdrop, two stacked frames so the old picture stays
@@ -134,7 +138,7 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `UserMenu.jsx` is the logged-in user's menu; `time_words.js` says how long ago a project changed. The page's colours for
   the stage come from `theme.js` as `--mvs-stage-*` variables, so no colour code is written outside it.
 - A project-wide setting lives in the details menu of the part it belongs to, beside that part's per-scene setting: the
-  language in Words, the face for all scenes in Avatar, the look for all scenes in Scene.
+  language in Voice, the face for all scenes in Avatar, the look for all scenes in Scene.
 - `section_memory.js` remembers, per scene and in the browser's storage only, which sections of the details a user opened or folded;
   a section with no choice starts as its own default says, and a page with no storage still works.
 - `project_model.js` holds every change of the scenes and animations as plain functions with no page, which the unit tests
@@ -239,14 +243,25 @@ The page's one `package.json` is the repository's root one. The sources are in `
   shows them as "<id> (missing)" and the Scene part lists them under Problems (`tests/target_check.test.mjs`).
 - The chalkboard has its own content form in place of the schema form: `ChalkboardForm.jsx` (the board, the parts, the
   cells, the arrows, the sentences) and `ChalkboardDiagrams.jsx` (a ready-made diagram's form for each of its 15 kinds, a
-  drawn diagram's form with its lists of pieces). A cell's card is titled by what the board shows ("Word: Hallo",
+  drawn diagram's form with its lists of pieces). A ready-made diagram's kind is chosen in `ChartKindPicker.jsx`, a grid of
+  radio buttons, each a small drawing of the kind with its plain name under it (the drawings are data in
+  `chart_kind_drawings.js`, one per kind of the contract, in `currentColor` so they follow the theme); an arrow key moves
+  between the kinds and Space or Enter picks one, because a new kind starts the diagram's numbers again
+  (`switchChartKind`) (`tests/chart_kind_picker.test.mjs`, `tests/chart_kind_picker.e2e.test.mjs`). A cell's card is titled by what the board shows ("Word: Hallo",
   "Formula: x² + 1 = 5", "Pie chart", `sayCellName`): a formula is read from its LaTeX as a person writes it
   (`sayFormula`: `\frac{1}{2}` as `1/2`, a matrix as `(matrix)`), and a place of a matrix or a diagram's later step is
   said with its cell's name ("(matrix), row 1 column 2", "Pie chart, step 2", `sayArrowEnd`) in the arrow menus, the
   action chips, the pick line and the Undo notice, while the stored end keeps its `<id>:entry 1 2` form. A formula's
   box has its maths keys always open under it, and under a phone's board while a formula is picked (`FormulaKeys`):
   each key shows the piece as it is drawn (`a⁄b`, `√x`, `x²`) and, after it is put in, selects the piece's first
-  letter so the next typing replaces it (`insertFormulaPiece`, `chalk_formula.js`). Its id ("Name the animations use
+  letter so the next typing replaces it (`insertFormulaPiece`, `chalk_formula.js`). Under a card's formula box the
+  formula stands drawn as it is typed (`FormulaPreview`): `formula_mathml.js` reads the LaTeX the board draws (fractions,
+  roots, powers and indices, matrices, brackets, Greek letters and signs, words) into the browser's own maths markup
+  (MathML), with no maths library, and a piece it does not know is shown as its letters. A phone's strip has no such
+  preview, since the board above it draws the picked formula. Each matrix the formula holds stands under it as a grid
+  of boxes, one per entry, with "+ Row", "+ Column" and buttons that take the last row or column off, each an Undo step
+  (`readMatrixGrid`, `writeMatrixGrid`, `resizeMatrixGrid` in `chalk_formula.js`); a box's text is written back between
+  the matrix's `&` and `\\`, its brackets kept. Its id ("Name the animations use
   for it") and its kind ("Holds") sit in the card's folded More. Every card of a thing of the board carries `data-board-item` (`cell:<id>`, `sentence:<id>`,
   `arrow:<from>-><to>`, `part:<name>`). A word, a formula, a sentence, a diagram or an arrow is added with the row of
   buttons under the board in the live view ("Add to the board"; `listBoardAddChoices` keeps a kind the board is full of
@@ -472,7 +487,15 @@ A person draws on the board with the Line and Pen buttons of the add row: while 
 (`chalkboard_model.js`) saves it in the data's `drawings` list as points in fractions of the frame (the Line keeps the two
 ends, the Pen at most 40 points of the stroke), on the picked thing's part, as one Undo step, and picks it. The board page
 draws each drawing in chalk through its points (`data-piece="drawing:<id>"`, an arrow head when `arrow` is set), and a
-`write` naming its id writes it like a word. A picked word, formula or sentence has "Underline it" on the Picked card,
+`write` naming its id writes it like a word. A picked drawn diagram with 2D axes takes a point where a tap inside its
+axes lands: the board page lays an empty box over the area between the axes that carries their numbers (`data-axes`),
+`findAxesPointAt` (`stage_text.js`) turns the tap into the diagram's own numbers, and `addPlotPoint` rounds them to a
+half and saves the point as one Undo step, "Point added"; the first point also writes the axes' ranges, so the axes
+stay where they were drawn, and a diagram holding its most points takes no more. A picked word or sentence is ringed by "Ring it in animation N" on the Picked card and in a phone's strip: the
+animation the stage shows, or the one that writes the thing when that comes later, and then the button says "(after it
+is written)" (`findRingAnimation`). What a sentence's ring goes round is chosen from a row of its own words as buttons,
+with "The whole sentence" first (`listRingWords`), on its card and in a phone's strip; it is saved as the sentence's
+`mark_word`. A picked word, formula or sentence has "Underline it" on the Picked card,
 which sets its `underline` chalk; the board draws that line under it, written with it; a card shows its "Line under it"
 chalk only once it has a line. A round handle beside a picked word (right, left, above or below it, the first side that
 covers no other thing, or the one that covers least on a phone's small board: `placeArrowHandle`)
@@ -533,6 +556,11 @@ side of the screen.
   kinds, the chapter's buttons, a renamed phrase, the red line of an action that needs a target, the chalkboard's limits
   and the help lines. Run: `node --test --test-timeout=900000 studio/tests/tool_fixes.e2e.test.mjs`.
   `MVS_KEEP_BUILT_PAGE=1` runs it on the page as last built, without building again.
+- `tests/start_first_tool.test.mjs` (Node's test runner): the first scene a project opens on when the start screen
+  names its tool. `tests/start_first_tool.e2e.test.mjs` (Playwright, 1440 px with a mouse and an iPhone 13 with a finger,
+  its own server): one click or tap on "Chalkboard" opens an empty board, "Another tool" picks a tool, "Create project"
+  still opens the title card, and nothing runs past the side at 320, 390 and 1440 px. Run:
+  `node --test --test-timeout=900000 studio/tests/start_first_tool.e2e.test.mjs`.
 - `tests/theme.test.mjs` (Node's test runner): a changed hue changes the primary colour and the tinted greys, no scale
   holds violet, indigo or purple, text contrast, no colour code outside `theme.js`, and the base path functions. Run:
   `node --test studio/tests/theme.test.mjs`.

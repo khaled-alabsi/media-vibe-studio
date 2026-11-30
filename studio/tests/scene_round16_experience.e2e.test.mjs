@@ -198,11 +198,11 @@ describe("the round 16 experience fixes", () => {
       });
 
       test("an empty animation says it is a pause, and an animation is explained", async () => {
-        await showPart("Words");
+        await showPart("Voice");
         await page.getByText("One animation is one sentence the voice says; the picture changes when the next animation starts.").waitFor({timeout: SEEN_LIMIT_MS});
         await page.getByText(/\(empty: a pause\)/).first().waitFor({timeout: SEEN_LIMIT_MS});
         const pauseCount = await page.getByText(/\(empty: a pause\)/).count();
-        await page.getByLabel("Words of animation 1").fill("The heart has four chambers.");
+        await page.getByLabel("What the voice says in animation 1").fill("The heart has four chambers.");
         assert.equal(await page.getByText(/\(empty: a pause\)/).count(), pauseCount - 1, "an animation with words is no pause");
       });
 
@@ -218,7 +218,7 @@ describe("the round 16 experience fixes", () => {
         assert.ok(rowCount >= 4, `the plan holds ${rowCount} scenes`);
         const toolOfLast = await page.getByLabel(`Tool of planned scene ${rowCount}`).inputValue();
         assert.ok(catalogue.templates.some((entry) => entry.name === toolOfLast), `a tool the model made up becomes one of the studio's (${toolOfLast})`);
-        assert.notEqual(await page.getByLabel("Words of planned scene 1").inputValue(), "");
+        assert.notEqual(await page.getByLabel("What the voice says in planned scene 1").inputValue(), "");
         await page.getByLabel("Title of planned scene 1").fill("Why four chambers");
         await shot("plan");
         await expectNoSidewaysOverflow(page, "the plan dialog");
@@ -279,7 +279,7 @@ describe("the round 16 experience fixes", () => {
         await showPanel("View");
         await waitForHeader(page, "Hearts of glass");
         await page.getByRole("button", {name: "The words of this animation"}).click();
-        await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "Words of animation 1",
+        await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute("aria-label") === "What the voice says in animation 1",
                                    undefined, {timeout: SEEN_LIMIT_MS});
         await showPanel("View");
         await page.waitForFunction(() => document.querySelector("[data-testid=frame]")?.dataset.pageState === "drawn", undefined, {timeout: SEEN_LIMIT_MS});
@@ -391,12 +391,12 @@ describe("the round 16 experience fixes", () => {
             project.scenes = [makeScene(project, "text_card", "First", "s1", {own: true})];
           });
           await openProject(page, folder);
-          await showPart("Words");
+          await showPart("Voice");
           await page.getByRole("toolbar", {name: "Components"}).getByRole("button", {name: "Add flowchart"}).click();
           assert.equal((await readTitles()).length, 2);
-          assert.equal(await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Words"}).getAttribute("aria-selected"), "true",
+          assert.equal(await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Voice"}).getAttribute("aria-selected"), "true",
                        "the Words part stays open for the new scene");
-          await page.getByLabel("Words of animation 1").waitFor({timeout: SEEN_LIMIT_MS});
+          await page.getByLabel("What the voice says in animation 1").waitFor({timeout: SEEN_LIMIT_MS});
         });
 
         test("a scene is dragged to another place, and Alt with an arrow key moves it", async () => {

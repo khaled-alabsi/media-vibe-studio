@@ -50,6 +50,47 @@ export function findMatrices(formula) {
   return matrixList;
 }
 
+// Give me the entries of the formula's matrix number `matrixIndex` (from 0) as rows of texts, every row as long as the
+// longest, so the page can show it as a grid of boxes; null when the formula has no such matrix.
+export function readMatrixGrid(formula, matrixIndex) {
+  const match = [...String(formula || "").matchAll(MATRIX_PATTERN)][matrixIndex];
+  if (!match) {
+    return null;
+  }
+  const rowList = match[1].split("\\\\").map((row) => row.trim()).filter((row) => row !== "").map((row) => row.split("&").map((entry) => entry.trim()));
+  const columnCount = Math.max(1, ...rowList.map((row) => row.length));
+  return rowList.map((row) => [...row, ...Array(columnCount - row.length).fill("")]);
+}
+
+// Give me the formula with its matrix number `matrixIndex` written from `grid` (rows of texts), its brackets kept.
+export function writeMatrixGrid(formula, matrixIndex, grid) {
+  let index = -1;
+  return String(formula || "").replace(MATRIX_PATTERN, (whole, body) => {
+    index += 1;
+    if (index !== matrixIndex) {
+      return whole;
+    }
+    const written = grid.map((row) => row.map((entry) => entry.trim()).join(" & ")).join(" \\\\ ");
+    return whole.replace(body, () => ` ${written} `);
+  });
+}
+
+// Give me the grid with a row or a column added at the end (`"row"`, `"column"`), each new box holding 0, or the last
+// row or column taken off (`"-row"`, `"-column"`); a grid keeps at least one row and one column.
+export function resizeMatrixGrid(grid, change) {
+  const columnCount = grid[0].length;
+  if (change === "row") {
+    return [...grid, Array(columnCount).fill("0")];
+  }
+  if (change === "column") {
+    return grid.map((row) => [...row, "0"]);
+  }
+  if (change === "-row") {
+    return grid.length > 1 ? grid.slice(0, -1) : grid;
+  }
+  return columnCount > 1 ? grid.map((row) => row.slice(0, -1)) : grid;
+}
+
 // Give me the places an arrow's end or the laser dot can name in a formula's matrices, as the board reads them:
 // `row 1`, `column 2`, `entry 1 2` (row, then column), and `matrix 2 row 1` when the formula holds several matrices.
 export function listMatrixPlaces(formula) {

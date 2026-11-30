@@ -128,6 +128,7 @@ export function readBoardLimits(dataSchema) {
     arrowCount: arrows.maxItems,
     sentenceCount: sentences.maxItems,
     drawingCount: drawings.maxItems,
+    plotPointCount: cellProperties.plot.properties.points.maxItems,
   };
 }
 
@@ -904,6 +905,21 @@ export function toggleUnderline(data, item) {
     }
     return {...each, underline: UNDERLINE_CHALK};
   })};
+}
+
+// Give me the words of a sentence a ring can take, as the sentence writes them (`du` and `mit` in `Kommst du mit?`), each
+// once and in their order, none longer than `maxChars`.
+export function listRingWords(text, maxChars) {
+  const wordList = String(text || "").split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter((word) => word !== "" && word.length <= maxChars);
+  return [...new Set(wordList)];
+}
+
+// Give me the animation a ring of the thing `id` goes into while the stage shows the animation at `index`: that one, or
+// the one that writes the thing (`action`, `write` or `arrow`) when it comes later, so the chalk never rings a thing
+// before it is on the board.
+export function findRingAnimation(animationList, index, id, action) {
+  return Math.max(index, findAppearingAnimation(animationList, id, action));
 }
 
 // Does the animation at `index` ring the thing `id` (a `mark` action naming it)?

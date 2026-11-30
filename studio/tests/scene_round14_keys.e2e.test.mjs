@@ -339,7 +339,7 @@ describe("the round 14 fixes", () => {
         // Fix: the language and the model's writing are folded until opened, and what the user opens or folds is remembered for the scene.
         const folder = await makeToolProject(page, `Sections ${size.name}`, "chapter");
         await openProject(page, folder);
-        await showPart("Words");
+        await showPart("Voice");
         const headerOf = (title) => details.locator(".section .disclosure-header", {hasText: new RegExp(`^${title}$`)});
         const isOpen = async (title) => (await headerOf(title).getAttribute("aria-expanded")) === "true";
         assert.equal(await isOpen("Language"), false, "the language starts folded");
@@ -353,7 +353,7 @@ describe("the round 14 fixes", () => {
         await page.getByRole("button", {name: "All projects"}).waitFor();
         await showPart("Tool");
         assert.equal(await isOpen("Content"), false, "the folded content stays folded after a reload");
-        await showPart("Words");
+        await showPart("Voice");
         assert.equal(await isOpen("Language"), true, "and the opened language stays open");
         await shot("sections");
       });

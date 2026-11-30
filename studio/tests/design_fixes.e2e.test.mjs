@@ -136,9 +136,9 @@ for (const size of SIZE_LIST) {
       if (size.name === "phone") {
         await page.getByRole("tablist", {name: "Panels"}).getByRole("tab", {name: "Details"}).click();
       }
-      await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Words"}).click();
+      await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Voice"}).click();
       const titleList = await page.locator(".panel-details .section .disclosure-header").allInnerTexts();
-      assert.deepEqual(titleList, ["Words and voice", "Write with the model", "Language"]);
+      assert.deepEqual(titleList, ["What the voice says", "Write with the model", "Language"]);
     });
 
     test("every Remove button is one square trash button as tall as the input beside it (defect)", async () => {

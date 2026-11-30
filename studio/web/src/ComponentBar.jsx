@@ -56,7 +56,7 @@ export function ComponentBar({catalogue, project, onAdd, onPickTool}) {
   return (
     <div className="component-bar" role="toolbar" aria-label="Components">
       <span className="bar-group-label">In this scene</span>
-      <Chip component={{kind: "words"}} label="Words" icon={<PartIcon part="words" />}
+      <Chip component={{kind: "words"}} label="Voice" icon={<PartIcon part="words" />}
             title="What the voice says in each animation, and its mood" onAdd={onAdd} />
       <Chip component={{kind: "picture"}} label="Picture" icon={<PartIcon part="picture" />}
             title="A picture the picture model draws from your words" onAdd={onAdd} />

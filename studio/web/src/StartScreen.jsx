@@ -1,13 +1,15 @@
-// The first screen: a large card to make a new project (Short or Long, and its name) at the top, then the projects made
-// before as cards with a picture of their first scene, the one changed last first.
+// The first screen: a large card to make a new project (Short or Long, its name, and the tool of its first scene) at the top,
+// then the projects made before as cards with a picture of their first scene, the one changed last first.
 import {useEffect, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
 import * as api from "./api_client.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
+import {CHALKBOARD_TOOL, startWithTool} from "./first_scene_model.js";
 import {InfoButton} from "./InfoButton.jsx";
 import {Logo} from "./Logo.jsx";
 import {Thumb} from "./Thumb.jsx";
 import {sayChangedAgo} from "./time_words.js";
+import {ToolPicker} from "./ToolPicker.jsx";
 import {UserMenu} from "./UserMenu.jsx";
 
 const KIND_LIST = [
@@ -16,26 +18,36 @@ const KIND_LIST = [
 ];
 const SEARCH_FROM_COUNT = 9;     // a search box shows once there are more projects than this
 
-export function StartScreen({user, onOpen, onLogOut}) {
+export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");   // what the video is about: when it is written, the new project opens with a plan of its scenes
   const [kind, setKind] = useState("short");
   const [projectList, setProjectList] = useState([]);
   const [search, setSearch] = useState("");
   const [problem, setProblem] = useState("");
+  const [isPickingTool, setIsPickingTool] = useState(false);   // the tool picker for the first scene is open
 
   useEffect(() => {
     api.listProjects().then(setProjectList).catch((error) => setProblem(error.message));
   }, []);
 
-  // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet
-  const create = async (isDraft) => {
+  // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet.
+  // `entry`: the tool of the first scene (the catalogue's entry); with none the project opens on the title card the server makes.
+  const create = async (isDraft, entry = null) => {
     try {
-      onOpen(await api.createProject(name.trim(), kind), topic.trim(), isDraft);
+      let made = await api.createProject(name.trim(), kind);
+      if (entry) {
+        made = startWithTool(made, entry);
+        await api.saveProject(made);
+      }
+      onOpen(made, topic.trim(), isDraft);
     } catch (error) {
       setProblem(error.message);
     }
   };
+  const chalkboardEntry = catalogue.templates.find((entry) => entry.name === CHALKBOARD_TOOL);
+  const pickerLook = {resolution: catalogue.kinds[kind].resolution, style: catalogue.styles.includes("dark") ? "dark" : catalogue.styles[0],
+                      colours: {}};
 
   const open = async (folder) => {
     try {
@@ -78,6 +90,16 @@ export function StartScreen({user, onOpen, onLogOut}) {
               </div>
             </Radio.Group>
           </div>
+          <div className="first-scene" role="group" aria-label="First scene">
+            <Text size="sm" fw={500}>First scene</Text>
+            <div className="chips first-scene-choice">
+              <Button aria-label="Start with a chalkboard" disabled={!name.trim() || !chalkboardEntry}
+                      onClick={() => create(false, chalkboardEntry)}>Chalkboard</Button>
+              <Button variant="default" aria-label="Start with another tool" disabled={!name.trim()}
+                      onClick={() => setIsPickingTool(true)}>Another tool…</Button>
+            </div>
+            <Text size="sm" c="dimmed">Press one to make the project at once. Create project below starts with a title card.</Text>
+          </div>
           <div className="chips">
             <Button type="submit" disabled={!name.trim()}>{topic.trim() ? "Create and plan the scenes" : "Create project"}</Button>
             <Button variant="default" disabled={!name.trim()} onClick={() => create(true)}
@@ -93,6 +115,10 @@ export function StartScreen({user, onOpen, onLogOut}) {
         {words && shownList.length === 0 && <Text c="dimmed">No project is named like “{search.trim()}”.</Text>}
         {problem && <Stack><Text c="red" role="alert">{problem}</Text></Stack>}
       </div>
+      {isPickingTool && <ToolPicker catalogue={catalogue} current="" look={pickerLook} title="Choose the first scene's tool"
+                                    hint="The project opens on a scene with this tool's example."
+                                    onPick={(entry) => { setIsPickingTool(false); create(false, entry); }}
+                                    onClose={() => setIsPickingTool(false)} />}
     </main>
   );
 }

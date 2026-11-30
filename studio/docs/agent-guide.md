@@ -47,11 +47,11 @@ scene or move; the page keeps the last 30.
   - **Scenes (left).** One card per scene, with its picture, title, tool and length. Click a card to choose the scene. Buttons:
     **+ Scene** (adds a text card after the chosen scene), **Copy**, up and down arrows, **Delete**. A card can be dragged to a
     new place. The total length is under the list.
-  - **Live view (middle).** The chosen scene drawn by the studio, with a bar over it (the components: Words, Picture, Avatar and
+  - **Live view (middle).** The chosen scene drawn by the studio, with a bar over it (the components: Voice, Picture, Avatar and
     the common tools; "All tools" opens the tool picker), the words of the chosen animation under it, the play buttons and the
     timeline of every scene. The scene's avatar can be dragged to a corner.
   - **Details (right).** Tabs: **Tool** (the tool's content form, then "Actions on each animation"; "Change tool" opens the tool
-    picker), **Words** (one box and one mood per animation, **+ Animation**, a button that writes the words with a model, the language),
+    picker), **Voice** (one box and one mood per animation, **+ Animation**, a button that writes the words with a model, the language),
     **Picture** (a picture drawn by the picture model), **Avatar** (None or Circle, size, corner, face), **Scene** (the look).
     A red line at the top lists what d2v refuses in the scene.
 - **Dialogs.** The tool picker (cards with a small picture of each tool; choosing one adds a scene or changes the tool, and
@@ -91,8 +91,8 @@ Rules that save you a round:
 ## Using the page with a browser tool (no WebMCP)
 
 Find controls by role and exact name, never by a loose text search. The names to use: "Project name", "Undo the last change",
-"Make the video" (the Make menu), "Scene 1: <title>" (a scene card), "Words of animation 1", "Mood of animation 1", "Avatar shape",
-"Add Words" (the bar), "Close" (a dialog's close). Type into a box by its exact name, because "Title" and "Scene title" are two
+"Make the video" (the Make menu), "Scene 1: <title>" (a scene card), "What the voice says in animation 1", "Mood of animation 1", "Avatar shape",
+"Add Voice" (the bar), "Close" (a dialog's close). Type into a box by its exact name, because "Title" and "Scene title" are two
 boxes. Open a menu and click its item: Make, then Fast preview. After a click that changes the project, wait for the page to show
 the change; do not sleep, wait for the element you expect.
 

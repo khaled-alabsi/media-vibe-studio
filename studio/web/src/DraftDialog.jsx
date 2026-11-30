@@ -110,8 +110,8 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
                     <Button size="compact-md" variant="subtle" color="red" aria-label={`Take out planned scene ${place + 1}`}
                             onClick={() => setRowList((old) => old.filter((_, index) => index !== place))}>Take out</Button>
                   </div>
-                  <Textarea autosize minRows={2} maxRows={8} label="Words, one sentence on each line"
-                            aria-label={`Words of planned scene ${place + 1}`} name={`planned-scene-${place + 1}-words`} value={row.wordsText}
+                  <Textarea autosize minRows={2} maxRows={8} label="What the voice says, one sentence on each line"
+                            aria-label={`What the voice says in planned scene ${place + 1}`} name={`planned-scene-${place + 1}-words`} value={row.wordsText}
                             onChange={(event) => change(place, {wordsText: event.currentTarget.value})} />
                   {row.content && <Text size="xs" c="dimmed">The model also wrote this card's own content.</Text>}
                 </li>

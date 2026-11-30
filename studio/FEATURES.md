@@ -35,11 +35,21 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What it does:** the start screen opens with New project as the large card on top: a name, what the video is about
   (optional) and a kind. Short is tall (1080 x 1920), up to about 90 s, for phones. Long is wide (1920 x 1080), minutes
-  long, for YouTube and lessons. The project opens with its first scene: a title card with the project's name and the
-  avatar large in a circle.
-- **Involved components:** `web/src/StartScreen.jsx`, `server/project_store.py` (`create_project`,
-  `build_opening_scene`), `server/studio_server.py` (`POST /api/projects`).
-- **Tests:** `tests/test_project_store.py`, `tests/studio_page.e2e.test.mjs` ("makes a Short project").
+  long, for YouTube and lessons. "Create project" opens the project on its first scene, a title card with the project's
+  name and the avatar large in a circle. Under the kind a "First scene" row chooses the first scene's tool instead:
+  "Chalkboard" (offered first, the most used tool) makes the project at once and opens it on an empty board with the
+  "Add word" row under it and the presenter's circle small in the kind's corner, so an empty chalkboard is one click on
+  a desktop and one tap on a phone after the name is typed (it took 6 clicks and 10 taps before); "Another tool..." opens
+  the tool picker, and the tool picked is the first scene with its own example. Both buttons wait for a name, like
+  "Create project", and carry the "What is the video about?" text on to the plan of the scenes the same way.
+- **Involved components:** `web/src/StartScreen.jsx`, `web/src/first_scene_model.js` (`startWithTool`,
+  `buildFirstScene`: the title card the server makes is swapped for the chosen tool's scene, which the page then saves
+  before it opens), `web/src/ToolPicker.jsx`, `server/project_store.py` (`create_project`, `build_opening_scene`),
+  `server/studio_server.py` (`POST /api/projects`).
+- **Tests:** `tests/test_project_store.py`, `tests/studio_page.e2e.test.mjs` ("makes a Short project"),
+  `tests/start_first_tool.test.mjs` (what the first scene holds), `tests/start_first_tool.e2e.test.mjs` (Playwright,
+  1440 px with a mouse and an iPhone 13 with a finger: one press to an empty board, the other tool, the title card
+  still there, no sideways scroll at 320, 390 and 1440 px).
 
 ## Open a project again
 
@@ -71,12 +81,12 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What it does:** the top bar holds only the project's name, its kind as plain text, Share and the colour scheme
   menu. Each setting for all scenes sits in the menu of the part it belongs to: the voice's language (English, German,
-  Turkish) in the Words settings, the face for all scenes in the Avatar settings, the look for all scenes (dark,
+  Turkish) in the Voice settings, the face for all scenes in the Avatar settings, the look for all scenes (dark,
   whiteboard, chalkboard, blueprint) in the Scene settings, each beside the same setting for this scene alone.
 - **Involved components:** `web/src/App.jsx` (the top bar, `onProjectChange`), `web/src/SceneDetails.jsx`
   (`WordsSettings`, `AvatarSettings`, `SceneSettings`), `server/studio_server.py` (`build_catalogue`).
 - **Tests:** `tests/test_studio_server.py`, `tests/studio_page.e2e.test.mjs` ("the language, the face and the look
-  for all scenes sit in the Words, Avatar and Scene settings").
+  for all scenes sit in the Voice, Avatar and Scene settings").
 
 ## Scene list
 
@@ -108,8 +118,8 @@ same change that builds it, and each one names the test that covers it. The page
   after the opening scene (one Undo takes them back). The same dialog is "Draft for me" (its own section, below), which also
   has a button of that name under the scene list of every project. A tool the model made up becomes a text card. (4) The Avatar tab has "Use this face in every
   scene": the chosen scene's face becomes the project's face and no scene keeps a face of its own. (5) A click on the
-  words strip opens Words with the cursor in that animation's box; a click on a text of the stage opens Tool with the cursor
-  in the box that holds that text. (6) Words say "One animation is one sentence the voice says; the picture changes when the
+  words strip opens Voice with the cursor in that animation's box; a click on a text of the stage opens Tool with the cursor
+  in the box that holds that text. (6) Voice says "One animation is one sentence the voice says; the picture changes when the
   next animation starts." and an empty animation says "(empty: a pause)". (7) Every Make dialog starts with "Not finished yet": a
   line for each scene with a studio-given title, the tool's example or animations with no words, each line opening its scene;
   nothing is blocked. (8) The Fast preview dialog also has "Preview scene N only", which makes the preview of the
@@ -442,20 +452,25 @@ same change that builds it, and each one names the test that covers it. The page
     remove, change what it holds, its id, its meaning written small, its frame (none, box, circle), its chalk, the chalk
     of the ring a `mark` draws, its stage (1 to 4) and its part; a formula has a row of maths keys always open (fraction,
     power, index, root, matrices, sum, integral, limit, signs, Greek letters, vector), each showing the piece as it is
-    drawn, put where the cursor stands with its first letter selected, with its length counted against 90; a formula
+    drawn, put where the cursor stands with its first letter selected, with its length counted against 90, and the
+    formula drawn under its box while it is typed (fractions, roots, powers, matrices in the browser's own maths), and
+    each matrix of it as a grid of boxes with rows and columns to add or take off; a formula
     is named in plain maths ("1/2 + √9") and a matrix's places in words ("row 1 column 2");
-  - a ready-made diagram: its kind (all 15: bar chart, histogram, pie chart, line chart, scatter clusters, regression,
-    classes, number line, unit circle, venn, network, triangle, normal curve, vectors, 3D point) and only the settings
+  - a ready-made diagram: its kind, chosen from a grid of small drawings with the kind's plain name under each (all 15: bar
+    chart, histogram, pie chart, line chart, scatter clusters, regression, classes, number line, unit circle, venn,
+    network, triangle, normal curve, vectors, 3D point; each button is at least 40 px tall, the chosen one is ringed and
+    ticked, an arrow key moves from one kind to the next and Space or Enter picks it) and only the settings
     that kind reads, the settings the board works out left out until set, a network's edges picked from its names, and
     the number of steps it is drawn in with the ids an action names them by (`chart:2`, `chart:3`);
   - a drawn diagram: its axes (2d, 3d, number line, none), equal units, the ranges, the axes' names, the ticks, the
     guide lines of 3d, and lists of points, lines and arrows, curves, shaded areas, bars, circles, arcs, angles, words and
     rings round groups of points, each piece with its colour and step, and the names of the points offered where a line
-    or an angle names one;
+    or an angle names one; with the diagram picked on the board, a tap inside its 2D axes adds a point there;
   - the arrows: each end picked from the cells and from the rows, columns and entries of a formula's matrices, its
     chalk, move and remove;
-  - the sentences: its words, chalk, the line under it, the chalk of the second line, the one word to ring, its part,
-    move and remove.
+  - the sentences: its words, chalk, the line under it, the chalk of the second line, the one word to ring (chosen from
+    the sentence's own words as buttons, on its card and under a phone's board), its part, move and remove; "Ring it"
+    goes into the animation that writes the thing when the stage shows an earlier one, and says so.
   Renaming a cell or a sentence renames it in the arrows and in every action that names it; removing one removes its
   arrows and its targets in the actions, and an action left with nothing to name is removed. An action's targets are
   listed by kind: `write` offers the cells, the later steps of a diagram and the sentences; `arrow` and `erase` the
@@ -506,7 +521,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Component bar
 
 - **What it does:** a bar over the live view has two groups. "In this scene" holds the parts a scene is made of, each
-  with its own icon and colour: Words, Picture, Avatar. "New scene" holds "All tools…" and six tools, each with a small
+  with its own icon and colour: Voice, Picture, Avatar. "New scene" holds "All tools…" and six tools, each with a small
   picture of its example: the tools the project's scenes use most come first, then the usual ones (chalkboard, text
   card, pie, flowchart, terminal, map). On a phone the bar is in a sheet (the + button of the View tab). Tap one, or
   drag it onto the scene, to add it: a tool adds a new scene with that tool right after the chosen scene and leaves the chosen scene as it was (the
@@ -521,7 +536,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Settings of the chosen part
 
 - **What it does:** the details panel shows the settings of one part of the scene at a time, chosen by its tabs (Tool,
-  Words, Avatar, Scene) or by tapping that part on the live view: the drawing opens the tool's settings, the avatar its
+  Voice, Avatar, Scene) or by tapping that part on the live view: the drawing opens the tool's settings, the avatar its
   own, the words line under the scene the words. The Scene tab holds the look and, when d2v's checks find any, the
   problems; the tab carries no count. Each part is a section the user opens or folds, and the choice is remembered for the scene in that browser
   (the language and "Write with the model" start folded, the content and the actions on each animation start open). The Avatar tab names each face as
@@ -533,7 +548,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Animations: words, mood and actions
 
 - **What it does:** each animation holds the sentence the voice says and its mood (calm, happy, surprised, sad, angry, warm,
-  excited, serious, curious), in the Words settings, and the actions on screen while it is said, in the Tool settings:
+  excited, serious, curious), in the Voice settings, and the actions on screen while it is said, in the Tool settings:
   chosen from the tool's own actions, each with one line on what it does and the things it acts on as buttons to tick.
   Animations are added and removed. The title of the scene shows its length against the limit of 48 characters. An action
   whose targets are not ids of the content (a cell number, a count, a word, a key and a bucket, `null`) takes them as a
@@ -814,7 +829,7 @@ same change that builds it, and each one names the test that covers it. The page
 
 ## Words written by a model
 
-- **What it does:** in the Words part, "Write with the model" sends the scene's title, tool and content, what each animation
+- **What it does:** in the Voice part, "Write with the model" sends the scene's title, tool and content, what each animation
   shows (its actions and their targets), and the words already written, to a language model, which answers one sentence
   for each animation; it is told the words are spoken, so "3x3" comes back as "three by three". An answer that is a JSON
   list with its braces left off, or a list with a broken escape, is still read as the sentences it holds. "Use these

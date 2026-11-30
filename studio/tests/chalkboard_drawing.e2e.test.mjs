@@ -213,7 +213,7 @@ for (const [kindName, options] of SIZE_LIST) {
         }
         const saving = waitForSavedBoard(page, (scene) => scene && scene.animations.some((animation) => (animation.events || [])
           .some((event) => event.action === "mark" && event.targets.includes("wir"))));
-        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ring it in animation \d+$/}).click();
+        await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ring it in animation \d+( \(after it is written\))?$/}).click();
         await saving;
         await page.getByRole("region", {name: "Picked on the board"}).getByRole("button", {name: /^Ringed in animation \d+: tap to take it away$/}).waitFor({timeout: 10000});
       } finally {
@@ -355,6 +355,45 @@ for (const [kindName, options] of SIZE_LIST) {
           const goTo = await page.getByRole("button", {name: "Go to its card", exact: true}).boundingBox();
           assert.ok(goTo.height >= FINGER_PX - 1, `"Go to its card" is a finger's size: ${JSON.stringify(goTo)}`);
         }
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("a tap inside the axes of a picked drawn diagram adds a point where it lands defect", async () => {
+      // Defect: a tap on a picked drawn diagram only picked it again; a point was added only by typing its two numbers in
+      // the diagram's card. Fix: the board page marks the area between the axes with their numbers, and a tap there adds
+      // a point at the numbers under the finger, as one Undo step "Point added".
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        await openBoard(page, `Plot point ${kindName}`, isPhone);
+        let saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).some((cell) => cell.plot));
+        await page.getByRole("button", {name: "Add drawn diagram", exact: true}).click();
+        const plotId = (await saved).data.cells.find((cell) => cell.plot).id;
+        await showView(page, isPhone);
+        await page.getByTestId("pick-box").waitFor({timeout: 10000});
+        // the screen point where the diagram's numbers are (2, 3)
+        const drawnFrame = page.locator('iframe[title="Scene page"]:not(.loading)');
+        await page.frameLocator('iframe[title="Scene page"]:not(.loading)').locator(`[data-piece="cell:${plotId}"] [data-axes]`)
+          .waitFor({state: "attached", timeout: VIEW_READY_LIMIT_MS});
+        const frameBox = await drawnFrame.boundingBox();
+        const inner = await drawnFrame.evaluate((element, piece) => {
+          const area = element.contentDocument.querySelector(`[data-piece="${piece}"] [data-axes]`);
+          const box = area.getBoundingClientRect();
+          return {width: element.contentWindow.innerWidth, box: {x: box.x, y: box.y, width: box.width, height: box.height},
+                  axes: JSON.parse(area.getAttribute("data-axes"))};
+        }, `cell:${plotId}`);
+        const scale = frameBox.width / inner.width;
+        const share = {x: (2 - inner.axes.x[0]) / (inner.axes.x[1] - inner.axes.x[0]), y: (inner.axes.y[1] - 3) / (inner.axes.y[1] - inner.axes.y[0])};
+        const point = {x: frameBox.x + (inner.box.x + share.x * inner.box.width) * scale, y: frameBox.y + (inner.box.y + share.y * inner.box.height) * scale};
+        saved = waitForSavedBoard(page, (scene) => scene && (scene.data.cells.find((cell) => cell.id === plotId).plot.points || []).length === 1);
+        await tapAt(page, point, isPhone);
+        const plot = (await saved).data.cells.find((cell) => cell.id === plotId).plot;
+        assert.deepEqual(plot.points, [{at: [2, 3]}], "the point stands at the numbers under the tap");
+        assert.deepEqual([plot.x, plot.y], [inner.axes.x, inner.axes.y], "the axes keep the ranges they were drawn with");
+        await page.locator(".undo-notice").getByText(/^Point added\./).waitFor({timeout: 10000});
       } finally {
         await context.close();
       }

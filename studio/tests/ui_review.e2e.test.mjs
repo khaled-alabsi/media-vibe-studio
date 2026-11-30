@@ -149,7 +149,7 @@ for (const size of SIZE_LIST) {
       await page.frameLocator("iframe[title='Scene page']").locator(".d2v-header").waitFor({timeout: VIEW_READY_LIMIT_MS});
       await showPanel("Scenes");
       assert.equal(await page.getByRole("button", {name: "+ Scene"}).count(), 0, "the scene list has no second way to add a scene");
-      for (const part of ["Tool", "Words", "Avatar", "Scene"]) {
+      for (const part of ["Tool", "Voice", "Avatar", "Scene"]) {
         await showPart(part);
         assert.deepEqual(await findNamelessBoxes(page), [], `every box of the ${part} part has a name`);
       }
@@ -310,10 +310,10 @@ for (const size of SIZE_LIST) {
       }
       await showPanel("Scenes");
       await click(page.locator(".scene-card").first());
-      await showPart("Words");
+      await showPart("Voice");
       await page.getByRole("button", {name: "+ Animation"}).click();
       await page.getByRole("button", {name: "Remove animation 2"}).waitFor();
-      const words = page.getByRole("textbox", {name: "Words of animation 2"});
+      const words = page.getByRole("textbox", {name: "What the voice says in animation 2"});
       await words.fill("one two");
       await words.press("Home");
       await words.press("Delete");

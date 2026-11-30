@@ -44,6 +44,34 @@ test("a formula's matrices are counted and every row, column and entry is a plac
   assert.ok(formula.listMatrixPlaces(TWO_MATRICES).includes("matrix 2 column 3"), "a second matrix is named by its number");
 });
 
+test("the word to ring is chosen from the sentence's own words, and a ring waits until its thing is written defect", () => {
+  // Defect: the word to ring was typed a second time into an empty box, and "Ring it in animation 2" rang a sentence the
+  // board writes only in animation 3. Fix: the sentence's words are buttons, and the ring goes into the later of the two.
+  assert.deepEqual(board.listRingWords("Kommst du mit? Ja, du!", 22), ["Kommst", "du", "mit", "Ja"]);
+  assert.deepEqual(board.listRingWords("a verylongwordthatisovertheboardslimit b", 10), ["a", "b"]);
+  assert.deepEqual(board.listRingWords("", 22), []);
+  const animationList = [{events: []}, {events: []}, {events: [{action: "write", targets: ["s"]}]}];
+  assert.equal(board.findRingAnimation(animationList, 1, "s", "write"), 2, "animation 2 shows; the sentence is written in 3");
+  assert.equal(board.findRingAnimation(animationList, 2, "s", "write"), 2);
+  assert.equal(board.findRingAnimation([{events: []}], 0, "s", "write"), 0, "a thing on the board from the start");
+});
+
+test("a matrix is edited as a grid of boxes, not by typing & and \\\\ into its LaTeX defect", () => {
+  // Defect: a matrix's entries could be changed only inside its LaTeX, between `&` and `\\`. Fix: the card shows each
+  // matrix as a grid of boxes with a row and a column to add or take off, written back into the formula.
+  const twoByTwo = "A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix} + x";
+  assert.deepEqual(formula.readMatrixGrid(twoByTwo, 0), [["1", "2"], ["3", "4"]]);
+  assert.equal(formula.readMatrixGrid(twoByTwo, 1), null);
+  assert.equal(formula.writeMatrixGrid(twoByTwo, 0, [["1", "2"], ["3", "$5"]]), "A = \\begin{bmatrix} 1 & 2 \\\\ 3 & $5 \\end{bmatrix} + x",
+               "the brackets and the rest of the formula stay; a $ in an entry is written as it is");
+  const grown = formula.resizeMatrixGrid(formula.resizeMatrixGrid([["1", "2"], ["3", "4"]], "row"), "column");
+  assert.deepEqual(grown, [["1", "2", "0"], ["3", "4", "0"], ["0", "0", "0"]]);
+  assert.deepEqual(formula.resizeMatrixGrid(grown, "-row"), [["1", "2", "0"], ["3", "4", "0"]]);
+  assert.deepEqual(formula.resizeMatrixGrid([["7"]], "-column"), [["7"]], "one box stays");
+  assert.deepEqual(formula.readMatrixGrid("\\begin{pmatrix} 1 & 2 \\\\ 3 \\end{pmatrix}", 0), [["1", "2"], ["3", ""]], "a short row is filled");
+  assert.equal(formula.writeMatrixGrid(TWO_MATRICES, 1, [["9"]]).match(/9/g).length, 1, "only the second matrix changes");
+});
+
 test("every place the page lists for a formula is one the board's own grammar reads", () => {
   const board_pattern = /^(?:matrix\s*(\d+)\s+)?(row|column|entry)\s*(\d+)(?:\s*,?\s*(\d+))?$/i;   // chalkboard.html's PLACE
   for (const place of formula.listMatrixPlaces(TWO_MATRICES)) {
