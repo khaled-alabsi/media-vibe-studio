@@ -114,7 +114,8 @@
   const ROW_OFFSET_Y = -20;                  // the wide row's centre sits this far above the frame's middle
   const ELBOW_RUN_PX = 22;                   // how far a link that wraps to the next line leaves its node before it turns
   const SLIDE_PX = 220;                      // an inserted node comes in, a removed node drops, this far across
-  const POINTER_ROW_PX = 64;                 // wide: each pointer name stands this much higher than the one before
+  const SEEK_TOLERANCE_S = 1e-6;             // a moment this close to an event's start counts as before it
+  const POINTER_ROW_PX = 64;                // wide: each pointer name stands this much higher than the one before
   const POINTER_SIDE_GAP_PX = 24;            // tall: the space between two pointers standing beside one node
   const SVG_NS = "http://www.w3.org/2000/svg";
   // what a teacher's `look` means in numbers (the defaults are what the list always drew)
@@ -217,7 +218,9 @@
     // a point moved `distance` across the list's way (wide: down, tall: to the right)
     const slidAcross = (place, distance) => toPoint(isTallFrame ? place.y : place.x, (isTallFrame ? place.x : place.y) + distance);
     let nodeCount = 0;
-    const makeNode = (value) => {
+    // `dataIndex` is the place of the value in `values` when the node draws a starting value: the studio picks it by that
+    // mark; a node an insert brings is no entry of `values` and stays unmarked
+    const makeNode = (value, dataIndex) => {
       const node = document.createElement("div");
       node.className = "node";
       node.style.width = `${NODE_WIDTH}px`;
@@ -241,6 +244,9 @@
         valuePx = Math.min(valuePx, valueRoomPx / (String(value).length * 0.62));
       }
       valueBox.style.fontSize = `${valuePx}px`;
+      if (dataIndex !== undefined) {
+        kit.markField(node, `values.${dataIndex}`, `values.${dataIndex}`);
+      }
       stage.appendChild(node);
       nodeCount += 1;
       kit.registerText(`node:${nodeCount}`, valueBox);
@@ -248,7 +254,7 @@
     };
 
     // 1. The list as it starts, and the history of its order: the links are drawn from the order at each moment.
-    let order = data.values.map((value) => makeNode(value));
+    let order = data.values.map((value, dataIndex) => makeNode(value, dataIndex));
     // the x each node rests at from each moment on, which sets the side its pointers stand on: a node sliding out or
     // in does not swap them
     const restingX = new Map();
@@ -516,6 +522,37 @@
       }
     };
     kit.onSeek(drawLinks);
+
+    // A node dropped on another node's place moves there in `values`. Once an insert or a removal has run, the drawn
+    // order is no longer the order of `values`, so a drop then writes nothing.
+    let shownSecond = 0;
+    kit.onSeek((seconds) => { shownSecond = seconds; });
+    const hasOrderChanged = () => timeline.events.some((event) => ["insert", "remove"].includes(event.action)
+      && kit.findEventStart(timeline, event) < shownSecond - SEEK_TOLERANCE_S);
+    const findValuePlace = (field) => {
+      const found = /^values\.(\d+)$/.exec(field || "");
+      return found ? Number(found[1]) : null;
+    };
+    const findDropPlace = (move) => {
+      for (const element of document.elementsFromPoint(move.x, move.y)) {
+        const marked = element.closest("[data-field]");
+        const place = marked ? findValuePlace(marked.getAttribute("data-field")) : null;
+        if (place !== null) {
+          return place;
+        }
+      }
+      return null;
+    };
+    kit.onDrag((field, move) => {
+      const from = findValuePlace(field);
+      const to = findDropPlace(move);
+      if (from === null || to === null || to === from || hasOrderChanged()) {
+        return null;
+      }
+      const values = [...data.values];
+      values.splice(to, 0, values.splice(from, 1)[0]);
+      return {values};
+    });
   });
 </script>
 </body>

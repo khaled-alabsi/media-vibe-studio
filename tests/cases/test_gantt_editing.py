@@ -185,3 +185,12 @@ def test_a_press_on_a_thin_bar_tells_its_end_from_its_body_defect():
     harness.check("a press on the left of a one-day bar moves it", found["body"] == {"tasks.1.start": 32}, str(found))
     harness.check("a press at the right end of a one-day bar lengthens it", found["end"] == {"tasks.1.length": 3}, str(found))
     harness.check("a press just past the right end of a one-day bar lengthens it too", found["pastEnd"] == {"tasks.1.length": 3}, str(found))
+
+
+def test_the_unit_of_time_offers_the_usual_units_and_keeps_any_other_defect():
+    # Defect (gantt F13): "Unit of time" was a bare box, so a teacher had to guess what the chart accepts.
+    # Fix: the box suggests day, week, month, quarter and year from the studio's list, and still takes any other word.
+    contract = json.loads((config.WEB_TEMPLATES_DIR / "gantt.contract.json").read_text(encoding="utf-8"))
+    unit = contract["data_schema"]["properties"]["unit"]
+    harness.check("the unit box suggests the studio's time units", unit.get("names_from", {}).get("list") == "time_units", str(unit))
+    harness.check("a unit outside the list stays allowed", unit.get("names_from", {}).get("is_checked") is False and "enum" not in unit, str(unit))

@@ -875,9 +875,9 @@ def test_kind_choices_gives_each_alternative_of_a_one_of_its_title():
 
 def test_names_from_names_a_list_of_names_and_value_prefix_and_start_between_name_parts_of_the_data():
     names_list = _find_fields_with(key="names_from")
-    harness.check("the map's countries, rivers and travelling things name the list they take their names from",
+    harness.check("the map's countries, rivers and travelling things, and the gantt's unit of time, name the list they take their names from",
                   {(template, name, field["names_from"]["list"]) for template, _, name, field in names_list}
-                  == {("map", "country", "countries"), ("map", "name", "rivers"), ("map", "src", "objects")},
+                  == {("map", "country", "countries"), ("map", "name", "rivers"), ("map", "src", "objects"), ("gantt", "unit", "time_units")},
                   str([(template, name) for template, _, name, _ in names_list]))
     wrong_list = [(template, name, field["names_from"]) for template, _, name, field in names_list
                   if not (field.get("type") == "string" and isinstance(field["names_from"].get("is_checked"), bool)
@@ -1119,7 +1119,8 @@ def test_path_through_and_min_targets_name_the_flows_a_path_follows_and_the_boxe
     harness.check("each path_through names a list whose items have the two ends, belongs to an ordered action of one kind of id, and the example's paths follow its flows",
                   not wrong_list, str(wrong_list))
     minimum_list = _find_actions_with(key="min_targets")
-    harness.check("the sankey's trace needs two boxes, and an example event holds at least as many", {(template, action_name) for template, action_name, _ in minimum_list} == {("sankey", "trace")},
+    harness.check("the sankey's trace and the number line's compare need two targets, and an example event holds at least as many",
+                  {(template, action_name) for template, action_name, _ in minimum_list} == {("sankey", "trace"), ("number_line", "compare")},
                   str([(template, action_name) for template, action_name, _ in minimum_list]))
     harness.check("each min_targets is a whole number of 2 or more that no example event falls short of",
                   all(isinstance(action["min_targets"], int) and not isinstance(action["min_targets"], bool) and action["min_targets"] >= 2

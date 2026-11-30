@@ -8,7 +8,7 @@
     "required": ["span", "tasks"],
     "properties": {
       "span": {"title": "Length of the timeline", "type": "integer", "minimum": 3, "maximum": 60},
-      "unit": {"title": "Unit of time", "type": "string", "maxLength": 8},
+      "unit": {"title": "Unit of time", "type": "string", "maxLength": 8, "names_from": {"list": "time_units", "is_checked": false}},
       "tasks": {"title": "Tasks of the plan", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "name",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "start", "length"],
                           "properties": {"id": {"title": "Name to refer to it", "type": "string"}, "name": {"title": "Name of the task", "type": "string", "minLength": 1, "maxLength": 18},

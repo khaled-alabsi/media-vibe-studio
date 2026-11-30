@@ -1181,8 +1181,19 @@
     for (const curve of curveList) {
       curve.state.labelXNow = curve.state.labelX;
     }
+    // each step's place in the scene's animations ("animations.1.events.0" is the first step of the second animation), the
+    // path a tap or a drag on what the step drew names
+    const stepPathByEvent = new Map();
+    const stepCountByAnimation = new Map();
+    for (const event of timeline.events) {
+      const place = stepCountByAnimation.get(event.animation) || 0;
+      stepCountByAnimation.set(event.animation, place + 1);
+      stepPathByEvent.set(event, `animations.${event.animation - 1}.events.${place}`);
+    }
+    const draggedPathByStep = new Map();       // a trace's or a tangent's step path -> the path of the x its point stands at
     const sortedEventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
     for (const event of sortedEventList) {
+      const stepPath = stepPathByEvent.get(event);
       const start = kit.findEventStart(timeline, event);
       const span = animationEnd(event.animation) - start;
       const targets = event.targets || [];
@@ -1213,6 +1224,10 @@
         const xFrom = Number(targets[1]);
         const xTo = event.action === "tangent" ? xFrom : Number(targets[2]);
         const item = event.action === "trace" ? makeTraceDrawing(curve, xFrom) : makeTangentDrawing(curve, xFrom);
+        // the point rests at the step's last x: a trace's or a slide's "to", the tangent's one x
+        const xPath = `${stepPath}.targets.${event.action === "tangent" ? 1 : 2}`;
+        kit.markField(item.dot, stepPath, xPath);
+        draggedPathByStep.set(stepPath, xPath);
         addDrawing(item);
         tweenFrom(item.state, {opacity: 0}, {opacity: 1, duration: 0.3}, start);
         if (xTo !== xFrom) {
@@ -1222,6 +1237,7 @@
       } else if (event.action === "area") {
         const curve = findCurve(targets[0]);
         const item = makeAreaDrawing(curve, Number(targets[1]), Number(targets[2]));
+        kit.markField(item.fill, stepPath, `${stepPath}.targets.1`);
         addDrawing(item);
         tweenFrom(item.state, {opacity: 0}, {opacity: 1, duration: 0.25}, start);
         tweenFrom(item.state, {reveal: 0}, {reveal: 1, duration: kit.readEventSeconds(event, Math.max(0.5, Math.min(2, span * 0.8))),
@@ -1259,6 +1275,23 @@
       }
     }
     drawScene();
+
+    // A trace's or a tangent's point dropped on the plot takes the x under the drop, rounded to about a hundredth of the
+    // shown range (0.1 on a range 6 wide); a drop outside the plot, and a drag of anything else, writes nothing.
+    kit.onDrag((field, move) => {
+      const xPath = draggedPathByStep.get(field);
+      const toPicture = svg.getScreenCTM();
+      if (!xPath || !toPicture) {
+        return null;
+      }
+      const point = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
+      if (point.x < PLOT.left || point.x > PLOT.right || point.y < PLOT.top || point.y > PLOT.bottom) {
+        return null;
+      }
+      const x = view.x0 + (point.x - PLOT.left) / plotWidth * (view.x1 - view.x0);
+      const unit = Math.pow(10, Math.round(Math.log10((view.x1 - view.x0) / 100)));
+      return {[xPath]: Number((Math.round(x / unit) * unit).toFixed(10))};
+    });
   });
 </script>
 </body>

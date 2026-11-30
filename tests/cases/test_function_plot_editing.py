@@ -85,3 +85,47 @@ def test_axis_numbers_at_the_ends_of_the_range_keep_clear_of_the_next_number_def
                    if number["isEnd"] and number["opacity"] > SHOWN_OPACITY and number["gap"] < END_GAP_SHARE * number["width"]]
         harness.check(f"the end numbers of the x axis at {x_range} in a {frame[0]} wide frame keep one number's width from the next number",
                       crowded == [] and len(number_list) >= 3, f"crowded {crowded}, shown {[(number['text'], round(number['gap'])) for number in number_list]}")
+
+
+# animation 1 draws f; animation 2 traces from -2 to 1 (its step 0) and puts a tangent at 2 (its step 1); animation 3 shades 0 to 2
+STEP_DATA = {"x_range": [-3, 3], "y_range": [-4, 8], "curves": [{"id": "f", "formula": "x^2 - 1"}]}
+STEP_EVENTS = [(1, {"action": "draw", "targets": ["f"]}), (2, {"action": "trace", "targets": ["f", -2, 1]}),
+               (2, {"action": "tangent", "targets": ["f", 2]}), (3, {"action": "area", "targets": ["f", 0, 2]})]
+STEP_SCRIPT = """
+  const marked = [...document.querySelectorAll("[data-field^='animations.']")].map((element) => ({field: element.getAttribute("data-field"),
+    textField: element.getAttribute("data-field-text"), tag: element.tagName}));
+  const centreOf = (field) => { const box = document.querySelector(`circle[data-field='${field}']`).getBoundingClientRect();
+                                return {x: box.left + box.width / 2, y: box.top + box.height / 2}; };
+  const trace = centreOf("animations.1.events.0");     // the trace's dot rests at x = 1
+  const tangent = centreOf("animations.1.events.1");   // the tangent's dot at x = 2
+  const perX = tangent.x - trace.x;                    // page pixels for one unit of x
+  const at = (x) => ({dx: 0, dy: 0, x: trace.x + (x - 1) * perX, y: trace.y});
+  return {
+    marked,
+    traceTo: window.D2V.readDrag("animations.1.events.0", at(-0.52)),
+    tangentTo: window.D2V.readDrag("animations.1.events.1", at(2.48)),
+    outside: window.D2V.readDrag("animations.1.events.0", {dx: 0, dy: 0, x: 2, y: 2}),
+    area: window.D2V.readDrag("animations.2.events.0", at(0.5)),
+  };
+"""
+
+
+def test_a_step_s_point_on_the_plot_is_marked_and_moves_by_drag_defect():
+    # Defect (function_plot F1b, F5): the point of a trace, the tangent's point and the area could not be tapped, and their
+    # x was typed into a box far down the form. Fix: each is marked with its step's place in the animations, a tap opens
+    # that step's x box, and the trace's or the tangent's point dragged along the plot takes the x under the drop.
+    for frame in (page_probe.WIDE, page_probe.TALL):
+        (found,) = page_probe.probe([page_probe.make_case("function_plot", STEP_DATA, STEP_EVENTS, STEP_SCRIPT, resolution=frame)])
+        if not found:
+            continue
+        fields = sorted({(entry["field"], entry["textField"]) for entry in found["marked"]})
+        harness.check(f"the trace, the tangent and the area are marked by their step and open its x box, {frame[0]} wide frame",
+                      fields == [("animations.1.events.0", "animations.1.events.0.targets.2"),
+                                 ("animations.1.events.1", "animations.1.events.1.targets.1"),
+                                 ("animations.2.events.0", "animations.2.events.0.targets.1")], str(fields))
+        harness.check(f"the trace's point dropped at about -0.5 ends the trace at -0.5, {frame[0]} wide frame",
+                      found["traceTo"] == {"animations.1.events.0.targets.2": -0.5}, str(found["traceTo"]))
+        harness.check(f"the tangent's point dropped at about 2.5 moves the tangent to 2.5, {frame[0]} wide frame",
+                      found["tangentTo"] == {"animations.1.events.1.targets.1": 2.5}, str(found["tangentTo"]))
+        harness.check(f"a drop outside the plot writes nothing, {frame[0]} wide frame", found["outside"] is None, str(found["outside"]))
+        harness.check(f"the area is not dragged, {frame[0]} wide frame", found["area"] is None, str(found["area"]))
