@@ -94,6 +94,46 @@
     return size;
   }
 
+  const MAX_CHILDREN = 5;                 // the contract's limit of nodes below one node
+
+  // The node a drag ended on, by its place in the data: the topmost marked node under the point that is not the dragged
+  // node itself or one of its own descendants; "" when the drag ended on empty room.
+  function findDropField(field, move) {
+    for (const element of document.elementsFromPoint(move.x, move.y)) {
+      const marked = element.closest("[data-field]");
+      const dropField = marked ? marked.getAttribute("data-field") : "";
+      if (dropField && dropField !== field && !dropField.startsWith(`${field}.`)) {
+        return dropField;
+      }
+    }
+    return "";
+  }
+
+  // The new root after the node at `field` is dropped on the node at `dropField`: it becomes that node's last child, with
+  // its name and its own branch. null when nothing changes: the root, a drop on empty room, a node that already is the
+  // last child of the node it is dropped on, or a node that already has five children.
+  function hangUnder(root, field, dropField) {
+    const placeOf = (path) => (path.match(/\d+/g) || []).map(Number);
+    const from = placeOf(field);
+    const to = placeOf(dropField);
+    if (from.length === 0 || !dropField) {
+      return null;
+    }
+    const tree = structuredClone(root);
+    const itemAt = (place) => place.reduce((item, index) => item.children[index], tree);
+    const moved = itemAt(from);
+    const oldParent = itemAt(from.slice(0, -1));
+    const newParent = itemAt(to);
+    newParent.children = newParent.children || [];
+    const isLast = newParent === oldParent && oldParent.children[oldParent.children.length - 1] === moved;
+    if (isLast || (newParent !== oldParent && newParent.children.length >= MAX_CHILDREN)) {
+      return null;
+    }
+    oldParent.children.splice(oldParent.children.indexOf(moved), 1);
+    newParent.children.push(moved);
+    return {root: tree};
+  }
+
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const frame = kit.frame();
     const isTall = frame.width / frame.height < TALL_RATIO;
@@ -138,13 +178,17 @@
               depth: hierarchy.height, leafCount: hierarchy.leaves().length,
               scale: Math.min(1, CONTENT.width / spanX, CONTENT.height / spanY)};
     };
-    // a wide frame draws the direction the data names; a tall frame draws whichever direction fits it larger (a broad
-    // tree runs rightward down the frame's height, a deep one downward), the data's own when they fit alike
+    // a direction the data names is drawn, in a wide frame and in a tall one; with none named, a wide frame draws
+    // downward and a tall frame draws whichever direction fits it larger (a broad tree runs rightward down the frame's
+    // height, a deep one downward), downward when they fit alike
+    const namedDirection = timeline.data.direction === "right" || timeline.data.direction === "down" ? timeline.data.direction : null;
     const namedIsRight = timeline.data.direction === "right";
     let arranged = arrange(namedIsRight, levelGapBase);
     if (isTall) {
-      const other = arrange(!namedIsRight, levelGapBase);
-      arranged = other.scale > arranged.scale + 0.001 ? other : arrange(namedIsRight, levelGapBase);
+      if (!namedDirection) {
+        const other = arrange(!namedIsRight, levelGapBase);
+        arranged = other.scale > arranged.scale + 0.001 ? other : arranged;
+      }
       // and the levels, and the neighbours in a level, spread apart over the length of the frame the tree leaves free
       const alongContent = arranged.isRight ? CONTENT.width : CONTENT.height;
       const acrossContent = arranged.isRight ? CONTENT.height : CONTENT.width;
@@ -219,6 +263,8 @@
       const anchorOut = isRight ? {x: centre.x + width, y: centre.y} : {x: centre.x, y: centre.y + height};
       parts.set(node.data.id, {node, box, anchorIn, anchorOut, branch: null});
     }
+    // in the studio, a node dragged onto another node hangs under it
+    kit.onDrag((field, move) => hangUnder(timeline.data.root, field, findDropField(field, move)));
     for (const part of parts.values()) {
       if (!part.node.parent) {
         continue;

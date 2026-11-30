@@ -8,7 +8,9 @@
     "required": ["root"],
     "properties": {
       "direction": {"title": "Direction of the tree", "enum": ["down", "right"],
-                    "enum_titles": {"right": "Left to right", "down": "Top to bottom"}},
+                    "enum_titles": {"right": "Left to right", "down": "Top to bottom"},
+                    "hint": "Drawn as you choose; not chosen, a tall video picks what fits",
+                    "description": "the way the tree grows, drawn as named in a wide and in a tall video; when it is left out, a wide video draws it downward and a tall video draws the direction that fits it larger"},
       "root": {"title": "Top of the tree", "$ref": "#/$defs/node"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal",
                     "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "Large for a lesson watched on a phone, small when the names are long",
