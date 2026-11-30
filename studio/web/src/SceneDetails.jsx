@@ -16,6 +16,7 @@ import {isExampleContent, renameScene, useFaceInEveryScene} from "./experience_m
 import {useUndoMark} from "./undo_mark.js";
 import {RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
+import {sayTargetChange} from "./undo_words.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
   MAX_TITLE_CHARS, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
@@ -29,7 +30,7 @@ const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["
                         ["bottom-left", "Bottom left"]];
 const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
 const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
-export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Words"], ["picture", "Picture"], ["avatar", "Avatar"],
+export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
                                ["scene", "Scene"]];
 
 const toOptions = (pairList) => pairList.map(([value, label]) => ({value, label}));
@@ -404,7 +405,9 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
     const addedId = targets.map(String).find((id) => !oldSet.has(id));
     const takenId = [...oldSet].find((id) => !targets.map(String).includes(id));
     const nameOf = (id) => (choiceById.get(id) || {label: id}).label;
-    markUndo(addedId !== undefined ? `${nameOf(addedId)} added to ${where}` : takenId !== undefined ? `${nameOf(takenId)} taken off ${where}` : `Action of ${where} changed`);
+    const actionWords = toActionOptions([events[eventIndex].action], entry.actions)[0].label;
+    markUndo(sayTargetChange({addedName: addedId === undefined ? undefined : nameOf(addedId),
+                              takenName: takenId === undefined ? undefined : nameOf(takenId), actionWords, where}));
     if (entry.name === "chalkboard") {
       onAnimationsChange(setChalkTargets(animationList, animationIndex, eventIndex, targets));
       return;
@@ -478,7 +481,7 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
         )}
       </div>
       <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
-                aria-label={`Words of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
+                aria-label={`What the voice says in animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
                 onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
       <VoiceMaker project={project} scene={scene} animation={animation} animationIndex={animationIndex} />
     </div>
@@ -547,7 +550,7 @@ function WordsSettings({project, scene, moods, animationIndex, onAnimationIndex,
   const markUndo = useUndoMark();
   return (
     <>
-      <Section title="Words and voice">
+      <Section title="What the voice says">
         <Text size="sm" c="dimmed" className="animation-explain">
           One animation is one sentence the voice says; the picture changes when the next animation starts.
         </Text>

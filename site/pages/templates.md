@@ -294,7 +294,7 @@ Actions: `show`, `play`, `highlight`.
 
 ## `request_response`
 
-For: one call to an API: the request card travels from the client to the server, the response card comes back.
+For: messages between two to five parties over time, like a sequence chart (a client, a server, a database): each message is a card that travels from its sender to its receiver, and its answer comes back; with no list of parties, one call to an API between a client and a server.
 
 Actions: `send`, `reply`, `highlight`.
 

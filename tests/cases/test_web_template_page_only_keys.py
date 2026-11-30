@@ -1140,9 +1140,9 @@ def test_the_racing_bars_play_range_is_a_choice_of_the_periods_and_the_periods_a
 
 def test_request_response_actions_take_one_kind_of_id_and_its_four_texts_need_words():
     contract = web_template_contract_service.load_web_template_contracts()["request_response"]
-    harness.check("send and reply take one exchange, a highlight takes cards",
+    harness.check("send and reply take one exchange or message, a highlight takes cards of either",
                   [(contract.actions[name].get("target_ids"), contract.actions[name].get("max_targets")) for name in ("send", "reply", "highlight")]
-                  == [("exchange", 1), ("exchange", 1), ("card", None)], str(contract.actions))
+                  == [(["exchange", "message"], 1), (["exchange", "message"], 1), (["card", "message_card"], None)], str(contract.actions))
     properties = contract.data_schema["properties"]
     text_list = [properties["client"]["properties"]["label"], properties["server"]["properties"]["label"],
                  properties["exchanges"]["items"]["properties"]["request"]["properties"]["method"],

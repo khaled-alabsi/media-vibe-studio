@@ -168,7 +168,8 @@ process at a glance: plan, write, draw, put together; the next scenes take one s
   groups, arrows, and tokens travelling along arrows. Not for steps with yes/no decisions (`flowchart`), named states
   (`state_machine`), branches and merges of code (`git_history`) or stages in a ring (`cycle`).
 - `sequence`: messages exchanged over time between two to five parties: protocols, a handshake. One request card going
-  to a server and its answer coming back: `request_response`.
+  to a server and its answer coming back, or API calls passed on from one party to the next (a browser, an API, a
+  database), each message a card with its answer: `request_response`.
 - `log`: ordered cells in rows: a partitioned log, a buffer, positions and offsets moving along them. Not for an
   array being sorted or searched, a stack or a queue (`data_structure`), or nodes linked by pointers (`linked_list`).
 - `equation`: a formula worked step by step.

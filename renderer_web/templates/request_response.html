@@ -61,6 +61,27 @@
   .status-ok { color: var(--stroke-success); }
   .status-bad { color: var(--cross-out); }
   .message-body { color: var(--text-muted); white-space: pre; }   /* only the JSON keeps its line breaks */
+  /* a scene with a list of parties: a row of boxes with a dashed line down from each, a message on its own row between two lines */
+  .party.seq { gap: 6px; padding: 6px; }
+  .party.seq .party-label { text-align: center; overflow-wrap: anywhere; line-height: 1.1; }
+  .lifeline { position: absolute; width: 0; border-left: 4px dashed var(--edge); opacity: 0.6; }
+  .message-card.seq {
+    min-width: 0;
+    max-width: none;
+    padding: 4px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .message-card.seq .message-head { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .message-card.seq .message-body { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arrow { position: absolute; height: 0; }
+  .arrow .line { position: absolute; left: 0; right: 0; top: -2px; border-top: 4px solid var(--edge); }
+  .arrow.back .line { border-top-style: dashed; }
+  .arrow .head { position: absolute; top: -11px; width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .arrow.right .head { right: 0; border-left: 20px solid var(--edge); }
+  .arrow.left .head { left: 0; border-right: 20px solid var(--edge); }
 </style>
 </head>
 <body>
@@ -72,10 +93,15 @@
   // data: {client: {label: "Browser"}, server: {label: "Shop API"},
   //        exchanges: [{id, request: {method: "POST", path: "/orders", body?: {...}},
   //                         response: {status: 201, text?: "Created", body?: {...}}}]}
-  // events: send      targets: [exchange id]; the request card travels from the client to the server
-  //         reply     targets: [exchange id]; the response card travels back to the client
+  //   or, for messages between up to five parties (a sequence chart, drawn instead of the client and the server):
+  //       {parties: [{id, label, icon?: "laptop" | "phone" | "person" | "server" | "database" | "cloud"}],
+  //        messages: [{id, from: <party id>, to: <party id>, request: {method, path, body?}, response?: {status, text?, body?}}]}
+  //       the messages stand one row under the other in the list's order, each answer in the row after its message
+  // events: send      targets: [exchange or message id]; the request card travels from the client to the server
+  //                   (from the message's sender to its receiver)
+  //         reply     targets: [exchange or message id]; the response card travels back to the client (to the sender)
   //                   (send and reply: seconds?: how long the card travels, 0.8 to 1.8 by the animation's length)
-  //         highlight targets: ["<exchange id>.request" | "<exchange id>.response"]; that card is ringed;
+  //         highlight targets: ["<id>.request" | "<id>.response"]; that card is ringed;
   //                   seconds?: how long it takes (0.3)
   const LAPTOP_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
     stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/>
@@ -83,7 +109,41 @@
   const SERVER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
     stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="8" rx="1.5"/>
     <rect x="4" y="13" width="16" height="8" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg>`;
-  const TALL_RATIO = 1.3;                 // a frame whose width over height is below this is tall
+  const PARTY_ICONS = {
+    laptop: LAPTOP_ICON,
+    server: SERVER_ICON,
+    phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>`,
+    person: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.4 3.4-7 7.5-7s7.5 2.6 7.5 7"/></svg>`,
+    database: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/>
+      <path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>`,
+    cloud: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+      stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/></svg>`,
+  };
+  // A scene with parties (the numbers are those of a 1920 x 1080 frame and its 1080 x 1920 tall twin)
+  const SEQ_WIDE_BOX_MAX_PX = 300;
+  const SEQ_TALL_BOX_MAX_PX = 260;
+  const SEQ_WIDE_BOX_HEIGHT_PX = 190;
+  const SEQ_TALL_BOX_HEIGHT_PX = 170;
+  const SEQ_BOX_GAP_PX = 30;              // between two neighbouring boxes
+  const SEQ_LABEL_MIN_PX = 22;
+  const SEQ_WIDE_LABEL_MAX_PX = 38;
+  const SEQ_TALL_LABEL_MAX_PX = 44;
+  const SEQ_CHAR_WIDTH_SHARE = 0.6;       // a letter is about this share of the font size wide
+  const SEQ_ROW_GAP_PX = 30;              // between the boxes and the first row
+  const SEQ_ROW_MAX_PX = 150;
+  const SEQ_CARD_PAD_PX = 14;             // a row's height less its card's
+  const SEQ_CARD_PADDING_PX = 12;         // a card's own top and bottom padding
+  const SEQ_CARD_SIDE_PX = 14;            // a card's own left and right padding
+  const SEQ_CARD_MIN_PX = 150;
+  const SEQ_CARD_MAX_PX = 560;
+  const SEQ_CARD_MARGIN_PX = 40;         // a card is this much narrower than the nearest two lines it travels between
+  const SEQ_TEXT_MIN_PX = 16;
+  const SEQ_WIDE_TEXT_MAX_PX = 34;
+  const SEQ_TALL_TEXT_MAX_PX = 40;
+  const TALL_RATIO = 1.3;                // a frame whose width over height is below this is tall
   // A wide frame (the numbers are those of a 1920 x 1080 frame; the code takes them from the frame's size): the boxes
   // stand left and right of the wire at 49% of the height, the request rides above the wire, the response below it.
   const WIDE_WIRE_SHARE = 530 / 1080;     // the wire's height as a share of the frame's height
@@ -123,6 +183,198 @@
     if (isTall) {
       stage.classList.add("is-tall");
     }
+    // Plays the scene's events on the cards `drawPair` or `drawParties` built: `cards` maps a message's id to its two cards
+    // (the answer's is null when it has none), where each travels from and to, the arrows drawn behind them, and the two
+    // boxes that flash when a card arrives.
+    function playEvents(cards) {
+      const findCards = (exchangeId) => {
+        const found = cards.get(exchangeId);
+        if (!found) {
+          throw new Error(`event names ${exchangeId}, which the scene does not have as an exchange or a message`);
+        }
+        return found;
+      };
+      const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+      const css = getComputedStyle(document.documentElement);
+      const accent = css.getPropertyValue("--accent").trim();
+      const nodeStroke = css.getPropertyValue("--node-stroke").trim();
+      let ringedList = [];
+      for (const event of timeline.events) {
+        const start = kit.findEventStart(timeline, event);
+        const travelSeconds = kit.readEventSeconds(event, Math.min(1.8, Math.max(0.8, (animationEnd(event.animation) - start) * 0.45)));
+        if (event.action === "send" || event.action === "reply") {
+          const found = findCards(event.targets[0]);
+          const isSend = event.action === "send";
+          const card = isSend ? found.request : found.response;
+          if (!card) {
+            throw new Error(`reply names ${event.targets[0]}, which has no response to send back`);
+          }
+          const from = isSend ? found.requestFrom : found.responseFrom;
+          const to = isSend ? found.requestTo : found.responseTo;
+          const arrow = isSend ? found.requestArrow : found.responseArrow;
+          if (arrow) {
+            masterTimeline.fromTo(arrow, {opacity: 0}, {opacity: 0.8, duration: 0.3}, start);
+          }
+          masterTimeline.fromTo(card, {x: from.x, y: from.y, opacity: 0}, {opacity: 1, duration: 0.3}, start);
+          masterTimeline.to(card, {x: to.x, y: to.y, duration: travelSeconds, ease: "power2.inOut"}, start + 0.3);
+          const receiver = isSend ? found.sendTo : found.replyTo;
+          masterTimeline.to(receiver, {borderColor: accent, duration: 0.2, yoyo: true, repeat: 1},
+                            start + 0.3 + travelSeconds);
+        } else if (event.action === "highlight") {
+          const ringSeconds = kit.readEventSeconds(event, 0.3);
+          for (const card of ringedList) {
+            masterTimeline.to(card, {borderColor: nodeStroke, boxShadow: "0 0 0px rgba(0,0,0,0)",
+                                     duration: ringSeconds}, start);
+          }
+          ringedList = event.targets.map((target) => {
+            const [exchangeId, side] = target.split(".");
+            const found = findCards(exchangeId);
+            if (side !== "request" && side !== "response") {
+              throw new Error(`highlight names ${target}; write <exchange id>.request or <exchange id>.response`);
+            }
+            if (!found[side]) {
+              throw new Error(`highlight names ${target}, which has no ${side} card`);
+            }
+            return found[side];
+          });
+          for (const card of ringedList) {
+            masterTimeline.to(card, {borderColor: accent, boxShadow: `0 0 20px ${accent}`, duration: ringSeconds}, start);
+          }
+        } else {
+          throw new Error(`the request scene has no action ${event.action}; it knows send, reply and highlight`);
+        }
+      }
+    }
+
+    // A scene with a list of parties: the parties stand in a row from left to right, a dashed line runs down from each,
+    // and every message is a row of its own under the one before, in the list's order, with its answer in the row after it.
+    // The card of a message travels from the sender's line to the middle between the two lines and stays there on an arrow.
+    function drawParties() {
+      const partyList = data.parties;
+      const messageList = data.messages;
+      if (!Array.isArray(messageList)) {
+        throw new Error("the scene has parties but no messages");
+      }
+      const spacing = area.width / partyList.length;
+      const lineX = (index) => area.left + spacing * (index + 0.5);
+      const boxWidth = Math.min(isTall ? SEQ_TALL_BOX_MAX_PX : SEQ_WIDE_BOX_MAX_PX, spacing - SEQ_BOX_GAP_PX);
+      const boxHeight = isTall ? SEQ_TALL_BOX_HEIGHT_PX : SEQ_WIDE_BOX_HEIGHT_PX;
+      const longestLabel = Math.max(...partyList.map((party) => party.label.length));
+      const labelSize = Math.max(SEQ_LABEL_MIN_PX, Math.min(isTall ? SEQ_TALL_LABEL_MAX_PX : SEQ_WIDE_LABEL_MAX_PX,
+                                                            (boxWidth - 24) / (longestLabel * SEQ_CHAR_WIDTH_SHARE)));
+      const iconSize = Math.min(boxHeight * 0.42, boxWidth * 0.4);
+      const indexOfParty = new Map(partyList.map((party, index) => [party.id, index]));
+      const boxList = [];
+      const lineList = [];
+      partyList.forEach((party, index) => {
+        const box = document.createElement("div");
+        box.className = "party seq";
+        box.innerHTML = `<div class="party-icon" style="color:var(--node-stroke)">${PARTY_ICONS[party.icon || (index === 0 ? "laptop" : "server")]}</div>
+                         <div class="party-label"></div>`;
+        const label = box.querySelector(".party-label");
+        label.textContent = party.label;
+        label.style.fontSize = `${labelSize}px`;
+        const icon = box.querySelector(".party-icon");
+        icon.style.width = icon.style.height = `${iconSize}px`;
+        Object.assign(box.style, {left: `${lineX(index) - boxWidth / 2}px`, top: `${area.top}px`, width: `${boxWidth}px`,
+                                  height: `${boxHeight}px`});
+        stage.appendChild(box);
+        kit.registerText(`party.${party.id}`, label);
+        kit.markField(box, `parties.${index}`, `parties.${index}.label`);
+        kit.markField(label, `parties.${index}`, `parties.${index}.label`);
+        const line = document.createElement("div");
+        line.className = "lifeline";
+        Object.assign(line.style, {left: `${lineX(index) - 2}px`, top: `${area.top + boxHeight}px`, height: `${area.height - boxHeight}px`});
+        stage.appendChild(line);
+        boxList.push(box);
+        lineList.push(line);
+      });
+      masterTimeline.fromTo([...boxList, ...lineList], {opacity: 0}, {opacity: 1, duration: 0.5, stagger: 0.1}, 0);
+
+      // the rows: a message's card, then its answer's, in the list's order
+      const rowList = [];
+      messageList.forEach((message, index) => {
+        if (!indexOfParty.has(message.from) || !indexOfParty.has(message.to)) {
+          throw new Error(`message ${message.id} goes from ${message.from} to ${message.to}; both must be ids of the scene's parties`);
+        }
+        if (message.from === message.to) {
+          throw new Error(`message ${message.id} goes from ${message.from} to itself; give it another receiver`);
+        }
+        rowList.push({message, index, side: "request"});
+        if (message.response) {
+          rowList.push({message, index, side: "response"});
+        }
+      });
+      const rowTop = area.top + boxHeight + SEQ_ROW_GAP_PX;
+      const rowHeight = Math.min(SEQ_ROW_MAX_PX, (area.top + area.height - rowTop) / rowList.length);
+      const cardHeight = rowHeight - SEQ_CARD_PAD_PX;
+      const nearest = Math.min(...messageList.map((message) => Math.abs(indexOfParty.get(message.from) - indexOfParty.get(message.to)))) * spacing;
+      const cardWidth = Math.max(SEQ_CARD_MIN_PX, Math.min(SEQ_CARD_MAX_PX, nearest - SEQ_CARD_MARGIN_PX));
+      const hasBody = (message, side) => message[side] !== undefined && message[side].body !== undefined;
+      // one text size for every card: the largest the row's height and the card's width allow for the longest top line
+      const headLength = ({message, side}) => (side === "request" ? `${message.request.method} ${message.request.path}`
+                                                                    : `${message.response.status} ${message.response.text || ""}`.trim()).length;
+      const anyBody = rowList.some(({message, side}) => hasBody(message, side));
+      const headSize = Math.max(SEQ_TEXT_MIN_PX, Math.min(isTall ? SEQ_TALL_TEXT_MAX_PX : SEQ_WIDE_TEXT_MAX_PX,
+                                                          (cardHeight - SEQ_CARD_PADDING_PX) / (anyBody ? 2.3 : 1.4),
+                                                          (cardWidth - 2 * SEQ_CARD_SIDE_PX) / (Math.max(...rowList.map(headLength)) * SEQ_CHAR_WIDTH_SHARE)));
+      const cards = new Map();
+      rowList.forEach(({message, index, side}, row) => {
+        const isRequest = side === "request";
+        const sender = indexOfParty.get(isRequest ? message.from : message.to);
+        const receiver = indexOfParty.get(isRequest ? message.to : message.from);
+        const part = message[side];
+        const card = document.createElement("div");
+        card.className = "message-card seq";
+        const isOk = isRequest || part.status < 400;
+        card.innerHTML = `<div class="message-head">${isRequest ? '<span class="method"></span> <span class="path"></span>' : `<span class="${isOk ? "status-ok" : "status-bad"}"></span>`}</div>
+                          <div class="message-body"></div>`;
+        if (isRequest) {
+          card.querySelector(".method").textContent = part.method;
+          card.querySelector(".path").textContent = part.path;
+        } else {
+          card.querySelector(".message-head span").textContent = `${part.status} ${part.text || ""}`.trim();
+        }
+        const withBody = hasBody(message, side);
+        card.querySelector(".message-body").textContent = withBody ? JSON.stringify(part.body) : "";
+        if (!withBody) {
+          card.querySelector(".message-body").remove();
+        }
+        card.style.fontSize = `${headSize * 0.78}px`;
+        card.querySelector(".message-head").style.fontSize = `${headSize}px`;
+        Object.assign(card.style, {width: `${cardWidth}px`, height: `${cardHeight}px`});
+        const rowY = rowTop + row * rowHeight + (rowHeight - cardHeight) / 2;
+        const arrow = document.createElement("div");
+        arrow.className = `arrow ${receiver > sender ? "right" : "left"} ${isRequest ? "forth" : "back"}`;
+        Object.assign(arrow.style, {left: `${Math.min(lineX(sender), lineX(receiver))}px`, top: `${rowY + cardHeight / 2}px`,
+                                    width: `${Math.abs(lineX(receiver) - lineX(sender))}px`});
+        arrow.innerHTML = '<div class="line"></div><div class="head"></div>';
+        stage.append(arrow, card);
+        const middle = (lineX(sender) + lineX(receiver)) / 2 - cardWidth / 2;
+        const start = {x: lineX(sender) - cardWidth / 2, y: rowY};
+        gsap.set(arrow, {opacity: 0});
+        gsap.set(card, {x: start.x, y: start.y, opacity: 0});
+        kit.registerText(`${message.id}.${side}`, card);
+        const textField = isRequest ? "request.path" : (part.text !== undefined ? "response.text" : "response.status");
+        kit.markField(card, `messages.${index}`, `messages.${index}.${textField}`);
+        kit.markField(card.querySelector(".message-head"), `messages.${index}`, `messages.${index}.${textField}`);
+        const found = cards.get(message.id) || {request: null, response: null, requestArrow: null, responseArrow: null,
+                                                sendTo: boxList[indexOfParty.get(message.to)], replyTo: boxList[indexOfParty.get(message.from)]};
+        found[side] = card;
+        found[`${side}Arrow`] = arrow;
+        found[`${side}From`] = start;
+        found[`${side}To`] = {x: middle, y: rowY};
+        cards.set(message.id, found);
+      });
+
+      return cards;
+    }
+
+    if (Array.isArray(data.parties)) {
+      playEvents(drawParties());
+
+      return;
+    }
     const wire = document.createElement("div");
     wire.className = isTall ? "wire down" : "wire across";
     stage.appendChild(wire);
@@ -134,6 +386,9 @@
       party.querySelector(".party-label").textContent = label;
       stage.appendChild(party);
       kit.registerText(kind, party.querySelector(".party-label"));
+      // marked with its place in the data (`client`, `server`), so a tap on it in the studio opens it in the form
+      kit.markField(party, kind, `${kind}.label`);
+      kit.markField(party.querySelector(".party-label"), kind, `${kind}.label`);
       return party;
     };
     const client = buildParty("client", data.client.label, LAPTOP_ICON);
@@ -176,7 +431,7 @@
     //    (the request) or up (the response), the exchanges' cards one under the other.
     const cards = new Map();
     const builtList = [];
-    for (const exchange of data.exchanges) {
+    for (const [exchangeIndex, exchange] of data.exchanges.entries()) {
       const request = document.createElement("div");
       request.className = isTall ? "message-card tall" : "message-card";
       request.innerHTML = `<div class="message-head"><span class="method"></span> <span class="path"></span></div>
@@ -195,6 +450,13 @@
       stage.append(request, response);
       kit.registerText(`${exchange.id}.request`, request);
       kit.registerText(`${exchange.id}.response`, response);
+      // each card, and its top line ("POST /orders", "201 Created"), is marked with its exchange's place in the data and the
+      // words the top line shows: the request's path, the response's status words
+      const responseWords = exchange.response.text !== undefined ? "text" : "status";
+      for (const [card, words] of [[request, "request.path"], [response, `response.${responseWords}`]]) {
+        kit.markField(card, `exchanges.${exchangeIndex}`, `exchanges.${exchangeIndex}.${words}`);
+        kit.markField(card.querySelector(".message-head"), `exchanges.${exchangeIndex}`, `exchanges.${exchangeIndex}.${words}`);
+      }
       if (isTall) {
         request.style.maxWidth = response.style.maxWidth = `${area.width * TALL_CARD_WIDTH_SHARE}px`;
       }
@@ -228,55 +490,11 @@
       }
       gsap.set(request, {x: requestFrom.x, y: requestFrom.y, opacity: 0});
       gsap.set(response, {x: responseFrom.x, y: responseFrom.y, opacity: 0});
-      cards.set(id, {request, response, requestFrom, requestTo, responseFrom, responseTo});
+      cards.set(id, {request, response, requestFrom, requestTo, responseFrom, responseTo, requestArrow: null, responseArrow: null,
+                     sendTo: server, replyTo: client});
     });
 
-    const findCards = (exchangeId) => {
-      const found = cards.get(exchangeId);
-      if (!found) {
-        throw new Error(`event names exchange ${exchangeId}, which the scene does not have`);
-      }
-      return found;
-    };
-    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
-    const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue("--accent").trim();
-    const nodeStroke = css.getPropertyValue("--node-stroke").trim();
-    let ringedList = [];
-    for (const event of timeline.events) {
-      const start = kit.findEventStart(timeline, event);
-      const travelSeconds = kit.readEventSeconds(event, Math.min(1.8, Math.max(0.8, (animationEnd(event.animation) - start) * 0.45)));
-      if (event.action === "send" || event.action === "reply") {
-        const found = findCards(event.targets[0]);
-        const card = event.action === "send" ? found.request : found.response;
-        const from = event.action === "send" ? found.requestFrom : found.responseFrom;
-        const to = event.action === "send" ? found.requestTo : found.responseTo;
-        masterTimeline.fromTo(card, {x: from.x, y: from.y, opacity: 0}, {opacity: 1, duration: 0.3}, start);
-        masterTimeline.to(card, {x: to.x, y: to.y, duration: travelSeconds, ease: "power2.inOut"}, start + 0.3);
-        const receiver = event.action === "send" ? server : client;
-        masterTimeline.to(receiver, {borderColor: accent, duration: 0.2, yoyo: true, repeat: 1},
-                          start + 0.3 + travelSeconds);
-      } else if (event.action === "highlight") {
-        const ringSeconds = kit.readEventSeconds(event, 0.3);
-        for (const card of ringedList) {
-          masterTimeline.to(card, {borderColor: nodeStroke, boxShadow: "0 0 0px rgba(0,0,0,0)",
-                                   duration: ringSeconds}, start);
-        }
-        ringedList = event.targets.map((target) => {
-          const [exchangeId, side] = target.split(".");
-          const found = findCards(exchangeId);
-          if (side !== "request" && side !== "response") {
-            throw new Error(`highlight names ${target}; write <exchange id>.request or <exchange id>.response`);
-          }
-          return found[side];
-        });
-        for (const card of ringedList) {
-          masterTimeline.to(card, {borderColor: accent, boxShadow: `0 0 20px ${accent}`, duration: ringSeconds}, start);
-        }
-      } else {
-        throw new Error(`the request scene has no action ${event.action}; it knows send, reply and highlight`);
-      }
-    }
+    playEvents(cards);
   });
 </script>
 </body>

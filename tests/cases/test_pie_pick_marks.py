@@ -81,6 +81,34 @@ def test_the_marks_follow_the_data_order_when_the_pie_is_drawn_biggest_first():
                       "Search" in words.get("slices.0", "") and "Direct" in words.get("slices.2", ""), str(words))
 
 
+# a drag of `length` page pixels on a slice, away from the pie's middle (a negative length: towards it), as the studio reports it
+# at the drag's end; the middle is read from Social's slice, which is never pulled out here
+DRAG_SCRIPT = """
+  const [cx, cy] = document.querySelector('g[data-field="slices.1"] path').getAttribute("transform").match(/-?[\\d.]+/g).map(Number);
+  const drag = (field, length) => {
+    const box = document.querySelector(`g[data-field="${field}"]`).getBoundingClientRect();
+    const [mx, my] = [box.left + box.width / 2, box.top + box.height / 2];
+    const away = Math.hypot(mx - cx, my - cy);
+    const [dx, dy] = [(mx - cx) / away * length, (my - cy) / away * length];
+    return window.D2V.canDrag() ? window.D2V.readDrag(field, {dx, dy, x: mx + dx, y: my + dy}) : "no drag";
+  };
+  return {socialOut: drag("slices.1", 40), socialIn: drag("slices.1", -40), socialNudged: drag("slices.1", 4), directIn: drag("slices.2", -40)};
+"""
+
+
+def test_a_slice_dragged_away_from_the_middle_is_pulled_out_and_dragged_back_goes_in():
+    # Defect: a slice could be pulled out only by finding a tick box in its card in the form. Fix: in the studio, a slice dragged
+    # out from the pie's middle is pulled out, and one dragged back in returns; a nudge of a few pixels changes nothing.
+    pulled = {"slices": [*PIE["slices"][:2], {**PIE["slices"][2], "pulled_out": True}]}
+    found = probe([make_case("pie", pulled, SHOW, DRAG_SCRIPT, time=5, resolution=WIDE)])[0]
+    if not found:
+        return
+    harness.check("Social dragged out is pulled out", found["socialOut"] == {"slices.1.pulled_out": True}, str(found))
+    harness.check("Social, already in, dragged in changes nothing", found["socialIn"] is None, str(found))
+    harness.check("a nudge of 4 pixels changes nothing", found["socialNudged"] is None, str(found))
+    harness.check("Direct, pulled out, dragged in goes back", found["directIn"] == {"slices.2.pulled_out": False}, str(found))
+
+
 def test_a_slice_written_pulled_out_stands_out_until_a_highlight_sends_it_back():
     pulled = {"slices": [{**PIE["slices"][0], "pulled_out": True}, *PIE["slices"][1:]]}
     plain_list = probe([make_case("pie", PIE, SHOW, PULL_SCRIPT)])
