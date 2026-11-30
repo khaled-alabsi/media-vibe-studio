@@ -149,15 +149,45 @@
     masterTimeline.to(axes.node(), {opacity: 1, duration: 0.5}, 0.2);
     masterTimeline.fromTo([...tickElements, xLabel, yLabel], {opacity: 0}, {opacity: 1, duration: 0.5}, 0.3);
 
-    // 2. One circle per point, hidden until its group is shown.
+    // 2. One circle per point, hidden until its group is shown. The dots, the trend line and the bell curve are cut at the
+    // plot's edge (a dot's width beyond it), so a range narrower than the points leaves them out instead of drawing them
+    // across the frame.
+    svg.append("defs").append("clipPath").attr("id", "plot-edge").append("rect")
+      .attr("x", PLOT.left - dotSize).attr("y", PLOT.top - dotSize)
+      .attr("width", PLOT.right - PLOT.left + 2 * dotSize).attr("height", PLOT.bottom - PLOT.top + 2 * dotSize);
+    const plotArea = svg.append("g").attr("clip-path", "url(#plot-edge)");
     const groups = new Map();
     data.groups.forEach((group, index) => {
       const styleName = group.style || ["primary", "secondary", "success", "warning"][index % 4];
       const colour = kit.resolveColour(styleName, css.getPropertyValue("--stroke-primary").trim());
-      const sortedPoints = [...group.points].sort((first, second) => first[0] - second[0]);
-      const dots = sortedPoints.map((point) => svg.append("circle").attr("cx", x(point[0])).attr("cy", y(point[1]))
-        .attr("r", dotSize).attr("fill", colour).attr("opacity", 0).node());
+      // drawn left to right; each dot keeps the mark of its own place in the group's list, so a tap picks that point
+      const sortedPoints = group.points.map((point, pointIndex) => ({point, pointIndex}))
+        .sort((first, second) => first.point[0] - second.point[0]);
+      const dots = sortedPoints.map(({point, pointIndex}) => {
+        const dot = plotArea.append("circle").attr("cx", x(point[0])).attr("cy", y(point[1]))
+          .attr("r", dotSize).attr("fill", colour).attr("opacity", 0).node();
+        kit.markField(dot, `groups.${index}.points.${pointIndex}`);
+        return dot;
+      });
       groups.set(group.id, {dots, colour, legendEntry: null});
+    });
+
+    // A dot dragged in the studio's live view takes the values under the drop, rounded to a tenth of its axis's tick
+    // step; a drop outside the plot, or a drag of anything but a dot, writes nothing.
+    const roundOnAxis = (value, scale) => {
+      const step = d3.tickStep(...scale.domain(), 6) / 10;
+      return Number((Math.round(value / step) * step).toFixed(Math.max(0, -Math.floor(Math.log10(step)))));
+    };
+    kit.onDrag((field, move) => {
+      const toPicture = svg.node().getScreenCTM();
+      if (!/^groups\.\d+\.points\.\d+$/.test(field) || !toPicture) {
+        return null;
+      }
+      const drop = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
+      if (drop.x < PLOT.left || drop.x > PLOT.right || drop.y < PLOT.top || drop.y > PLOT.bottom) {
+        return null;
+      }
+      return {[field]: [roundOnAxis(x.invert(drop.x), x), roundOnAxis(y.invert(drop.y), y)]};
     });
 
     // 2b. The legend: a dot in each named group's colour and the group's name, above the plot at the right, each entry
@@ -172,6 +202,8 @@
       for (const group of namedGroups) {
         const entry = document.createElement("div");
         entry.className = "legend-entry";
+        const groupIndex = data.groups.indexOf(group);
+        kit.markField(entry, `groups.${groupIndex}`, `groups.${groupIndex}.label`);
         const dot = document.createElement("span");
         dot.className = "legend-dot";
         dot.style.background = groups.get(group.id).colour;
@@ -189,11 +221,12 @@
     const curveColour = kit.resolveColour(look.curve_colour, accent);
     let trendLine = null;
     if (data.trend) {
-      trendLine = svg.append("line").attr("x1", x(data.trend.from[0])).attr("y1", y(data.trend.from[1]))
+      trendLine = plotArea.append("line").attr("x1", x(data.trend.from[0])).attr("y1", y(data.trend.from[1]))
         .attr("x2", x(data.trend.to[0])).attr("y2", y(data.trend.to[1])).attr("stroke", trendColour)
         .attr("stroke-width", lineWidth).attr("stroke-linecap", "round").node();
       const length = Math.hypot(x(data.trend.to[0]) - x(data.trend.from[0]), y(data.trend.to[1]) - y(data.trend.from[1]));
-      gsap.set(trendLine, {strokeDasharray: length, strokeDashoffset: length});
+      // unseen until its animation draws it: a round line cap shows as a dot even with the whole dash pushed off
+      gsap.set(trendLine, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
     }
     let curvePath = null;
     let curveFill = null;
@@ -205,13 +238,13 @@
       if (look.fill_curve === true) {            // a faint fill between the bell and the horizontal axis, coming in as the bell is drawn
         const first = curvePoints[0];
         const last = curvePoints[curvePoints.length - 1];
-        curveFill = svg.append("path").attr("d", `${d3.line()(curvePoints)} L ${last[0]} ${PLOT.bottom} L ${first[0]} ${PLOT.bottom} Z`)
+        curveFill = plotArea.append("path").attr("d", `${d3.line()(curvePoints)} L ${last[0]} ${PLOT.bottom} L ${first[0]} ${PLOT.bottom} Z`)
           .attr("fill", curveColour).attr("fill-opacity", 0.18).attr("stroke", "none").attr("opacity", 0).node();
       }
-      curvePath = svg.append("path").attr("d", d3.line()(curvePoints)).attr("fill", "none").attr("stroke", curveColour)
+      curvePath = plotArea.append("path").attr("d", d3.line()(curvePoints)).attr("fill", "none").attr("stroke", curveColour)
         .attr("stroke-width", lineWidth).node();
       const length = curvePath.getTotalLength();
-      gsap.set(curvePath, {strokeDasharray: length, strokeDashoffset: length});
+      gsap.set(curvePath, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
     }
     const dashedPattern = `${lineWidth * 3} ${lineWidth * 2}`;           // a dashed line is drawn whole, then shows its gaps
 
@@ -244,6 +277,7 @@
           throw new Error(`a ${event.action} event needs data.${event.action}`);
         }
         const drawSeconds = kit.readEventSeconds(event, Math.min(1.5, span * 0.7));
+        masterTimeline.set(line, {opacity: 1}, start);
         masterTimeline.to(line, {strokeDashoffset: 0, duration: drawSeconds, ease: "power1.inOut"}, start);
         if ((look.line_style ?? "solid") === "dashed") {
           masterTimeline.set(line, {strokeDasharray: dashedPattern}, start + drawSeconds);
