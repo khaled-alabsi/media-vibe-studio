@@ -1586,7 +1586,8 @@ def test_a_tall_terminal_fits_its_longest_line_and_its_window_to_its_lines_defec
     # Defect: in a tall video the terminal drew every line at 46 px in a window as tall as the free part of the screen:
     # a line of 28 letters wrapped as "4 voice, pictures, / presenter" and about 40% of the window stood empty. Fix: the
     # text is sized so the longest line fits the window in one row (down to 44 px, longer lines wrap between words),
-    # and the lines are spread down the window instead of standing packed at its top.
+    # and the lines start at the top of the window, as in a real terminal (they were once spread over the window's height,
+    # which moved every line when one was added).
     scene_dir, row_list = _render_tall_terminal([("command", "ls output"),
                                                  ("output", "4 voice, pictures, presenter"),
                                                  ("output", "harness")])
@@ -1601,8 +1602,9 @@ def test_a_tall_terminal_fits_its_longest_line_and_its_window_to_its_lines_defec
                   f"width {width_share:.2f}, height {height_share:.2f}")
     first_top = min(row["box"][1] for row in row_list)
     last_bottom = max(row["box"][3] for row in row_list)
-    harness.check("the lines are spread over the window, not packed at its top",
-                  (last_bottom - first_top) / (TALL_FREE_AREA[3] - TALL_FREE_AREA[1]) >= 0.3,
+    # the window's top edge, its title bar and the text area's padding come to 109 px below the free area's top
+    harness.check("the lines start at the top of the window, one row after another",
+                  first_top - TALL_FREE_AREA[1] < 130 and last_bottom < TALL_FREE_AREA[3],
                   f"{first_top} to {last_bottom}")
     # ten long lines do not fit in one row each: they wrap between words, shrink only as far as the height needs, and
     # every row stays inside the free part of the screen

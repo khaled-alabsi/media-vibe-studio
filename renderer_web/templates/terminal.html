@@ -61,13 +61,14 @@
   }
   /* tall, beside the presenter: the window fills the free part above her (set by the script). The script sizes the text
      so the longest line fits the window without wrapping (a line of 28 characters wrapped at 46 px as "4 voice,
-     pictures, / presenter"), never below 44 px unless the lines would not fit the window's height, and spreads the
-     lines down the window so it does not stand half empty. A line that still does not fit wraps between words, and
+     pictures, / presenter"), never below 44 px unless the lines would not fit the window's height. The lines start at
+     the top of the window, as in a real terminal: spread over the window's height, every line moved when one was added
+     and a tap on a line missed. A line that still does not fit wraps between words, and
      only a word longer than the whole line is broken: breaking anywhere cut "harness" into "har / ness". The sizes
      are in em, so the script's font size scales them. */
   .is-tall .terminal-body { box-sizing: border-box; height: calc(100% - 58px); padding: 24px 28px; font-size: 46px;
                             line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; display: flex;
-                            flex-direction: column; justify-content: space-evenly; }
+                            flex-direction: column; justify-content: flex-start; }
   .is-tall .terminal-line { flex: none; min-height: 1.35em; }
   .is-tall .terminal-title { font-size: 36px; }
   .is-tall .terminal-cursor { width: 0.52em; height: 1.08em; vertical-align: -0.17em; }
@@ -253,19 +254,46 @@
     }
     kit.onSeek((timeSeconds) => {
       let cursorRow = null;
+      let cursorStart = -1;
       for (const typing of typingList) {
         const fullText = typing.part.line.text;
         const share = typing.seconds === 0 ? 1 : (timeSeconds - typing.start) / typing.seconds;
         const letterCount = timeSeconds < typing.start ? 0 : Math.round(Math.min(1, share) * fullText.length);
         typing.part.text.textContent = fullText.slice(0, letterCount);
-        if (timeSeconds >= typing.start && typing.part.line.kind === "command") {
+        // the cursor stands at the end of the command that started last, whatever order the events are listed in
+        if (timeSeconds >= typing.start && typing.part.line.kind === "command" && typing.start >= cursorStart) {
           cursorRow = typing.part.row;
+          cursorStart = typing.start;
         }
       }
       cursor.remove();
       if (cursorRow) {
         cursorRow.appendChild(cursor);
       }
+    });
+
+    // 3. In the studio, a line dragged up or down on the live view goes where the pointer lets go: after the lines whose
+    //    middle is above it. The new `lines` list keeps every line as it is (ids too), so the actions name the same lines.
+    //    A drag that starts on anything else than a line, or lets go where the line stands, changes nothing.
+    kit.onDrag((field, move) => {
+      const found = /^lines\.(\d+)$/.exec(field);
+      const fromIndex = found ? Number(found[1]) : -1;
+      if (fromIndex < 0 || fromIndex >= timeline.data.lines.length) {
+        return null;
+      }
+      const rowList = [...body.querySelectorAll(".terminal-line")];
+      const newIndex = rowList.filter((row, index) => {
+        const box = row.getBoundingClientRect();
+        return index !== fromIndex && box.top + box.height / 2 < move.y;
+      }).length;
+      if (newIndex === fromIndex) {
+        return null;
+      }
+      const lineList = timeline.data.lines.slice();
+      const [movedLine] = lineList.splice(fromIndex, 1);
+      lineList.splice(newIndex, 0, movedLine);
+
+      return {lines: lineList};
     });
   });
 </script>
