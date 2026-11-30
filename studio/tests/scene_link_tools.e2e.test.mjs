@@ -18,6 +18,14 @@ import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// an item's hidden name stands behind its card's closed "More" (the `place`-th card that has one): open it, then type
+const openMore = (panel, place) => ({fill: async (text) => {
+  const more = panel.locator("details.field-more").nth(place);
+  if (!(await more.evaluate((element) => element.open))) {
+    await more.locator("summary").click();
+  }
+  await more.getByLabel("Name to refer to it", {exact: true}).fill(text);
+}});
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-link-tools");
 const READY_LIMIT_MS = 180000;          // the server imports d2v first: 37 s measured on a busy Mac
 const SEEN_LIMIT_MS = 15000;            // a part that is already on the page shows within this
@@ -354,7 +362,7 @@ describe("the round 6 tool fixes", () => {
         await showPart("Tool");
         const saved = waitForSave(page, (scene) => scene.data.nodes[1].id === "decide");
         const previewed = waitForPreview(page, (scene) => scene.data.nodes[1].id === "decide");
-        await details.getByLabel("Name to refer to it", {exact: true}).nth(1).fill("decide");
+        await openMore(details, 1).fill("decide");
         const scene = await saved;
         assert.deepEqual(edgeIds(scene), ["start->decide", "decide->session", "decide->retry", "retry->start"]);
         assert.deepEqual(eventTargets(scene), [[["start", "start->decide", "decide"]],
@@ -367,7 +375,7 @@ describe("the round 6 tool fixes", () => {
         const dialogue = await makeToolProject(page, `Person ${size.name}`, "dialogue");
         await openTool(dialogue);
         const personSaved = waitForSave(page, (changed) => changed.data.characters[0].id === "maria");
-        await details.getByLabel("Name to refer to it", {exact: true}).first().fill("maria");
+        await openMore(details, 0).fill("maria");
         const person = await personSaved;
         assert.deepEqual(person.data.lines.map((line) => line.by), ["maria", "sam"]);
         assert.deepEqual(person.animations[0].events[0].targets, ["maria", "sam"]);
@@ -375,7 +383,7 @@ describe("the round 6 tool fixes", () => {
         const gantt = await makeToolProject(page, `Task ${size.name}`, "gantt");
         await openTool(gantt);
         const taskSaved = waitForSave(page, (changed) => changed.data.tasks[1].id === "make");
-        await details.getByLabel("Name to refer to it", {exact: true}).nth(1).fill("make");
+        await openMore(details, 1).fill("make");
         const task = await taskSaved;
         assert.deepEqual(task.data.tasks.map((item) => item.after), [undefined, ["plan"], ["make"]], "ship now waits for make");
         assert.deepEqual(task.animations[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");

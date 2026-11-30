@@ -43,7 +43,8 @@
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     // the teacher's settings (`text_size`, `look`) read into the kit's own words; a scene that names none draws as before
-    const graphData = {...timeline.data, ...D2VGraph.readLook(timeline.data)};
+    // `holdDirection`: the form offers "left to right", so a tall frame draws it that way when the chart is readable so
+    const graphData = {...timeline.data, ...D2VGraph.readLook(timeline.data), holdDirection: true};
     const layout = await D2VGraph.layoutGraph(graphData);
     const graph = D2VGraph.drawGraph(graphData, layout);
     D2VGraph.hideAll(graph);

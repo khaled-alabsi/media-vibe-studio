@@ -45,9 +45,9 @@
             "value": {"title": "Size of the slice", "type": "number", "exclusiveMinimum": 0},
             "style": {"title": "Colour of the slice", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
                       "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey", "danger": "Red"},
-                      "hint": "Left empty it takes the next colour of the look, by its place in the list, so it changes when the slice moves; choose one to keep the colour with the slice"},
-            "pulled_out": {"title": "Pulled out of the pie", "type": "boolean", "default": false,
-                           "hint": "The slice stands out from the centre from the start, until an animation pulls out another one",
+                      "hint": "Left empty it follows the slice's place; choose one to keep it when moved"},
+            "pulled_out": {"title": "Pulled out of the pie", "type": "boolean",
+                           "hint": "Stands out from the start, until another slice is pulled out",
                            "description": "true when the slice stands pulled out from the centre from the first frame (the first `highlight` sends it back, like any slice pulled out before); left out, the slice sits in the pie until a `highlight` pulls it out"}
           }
         }

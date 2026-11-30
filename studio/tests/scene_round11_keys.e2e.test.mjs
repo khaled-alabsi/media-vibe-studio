@@ -17,6 +17,14 @@ import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// an item's hidden name stands behind its card's closed "More" (the `place`-th card that has one): open it, then type
+const openMore = (panel, place) => ({fill: async (text) => {
+  const more = panel.locator("details.field-more").nth(place);
+  if (!(await more.evaluate((element) => element.open))) {
+    await more.locator("summary").click();
+  }
+  await more.getByLabel("Name to refer to it", {exact: true}).fill(text);
+}});
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "scene-round11-keys");
 const READY_LIMIT_MS = 180000;
 const SEEN_LIMIT_MS = 15000;
@@ -209,7 +217,7 @@ describe("the round 11 tool fixes", () => {
         assert.equal(await details.getByLabel(`Value of each thing ${newItem.name}`, {exact: true}).count(), 2, "and a box for it in each period");
         assert.equal(added.state, "drawn");
         await shot("racing-new-thing");
-        const renamed = await changeAndDraw((scene) => scene.data.items[0].id === "apple", () => details.getByLabel("Name to refer to it", {exact: true}).first().fill("apple"));
+        const renamed = await changeAndDraw((scene) => scene.data.items[0].id === "apple", () => openMore(details, 0).fill("apple"));
         assert.deepEqual(renamed.scene.data.periods.map((period) => period.values.apple), [5, 4], "the numbers follow the new id");
         assert.equal(renamed.scene.data.periods.some((period) => "a" in period.values), false, "and the old key is gone");
         assert.equal(renamed.state, "drawn");
@@ -266,7 +274,7 @@ describe("the round 11 tool fixes", () => {
         const saved = waitForSave(page, (scene) => scene.animations[1].events[1]?.targets?.[0] === "order.request");
         await targetButtons(added).first().click();
         assert.deepEqual((await saved).animations[1].events[1].targets, ["order.request"]);
-        const renamed = await changeAndDraw((scene) => scene.data.exchanges[0].id === "buy", () => details.getByLabel("Name to refer to it", {exact: true}).first().fill("buy"));
+        const renamed = await changeAndDraw((scene) => scene.data.exchanges[0].id === "buy", () => openMore(details, 0).fill("buy"));
         assert.deepEqual(renamed.scene.animations[1].events.map((event) => event.targets), [["buy"], ["buy.request"]], "the send, the reply and the highlight follow");
         assert.equal(renamed.state, "drawn");
         assert.deepEqual(await buttonTexts(eventOf(2, 2)), ["buy.request", "buy.response"]);

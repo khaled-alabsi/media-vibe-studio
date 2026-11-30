@@ -17,6 +17,14 @@ import * as model from "../web/src/project_model.js";
 import {expectNoSidewaysOverflow} from "./page_checks.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// an item's hidden name stands behind its card's closed "More" (the `place`-th card that has one): open it, then type
+const openMore = (panel, place) => ({fill: async (text) => {
+  const more = panel.locator("details.field-more").nth(place);
+  if (!(await more.evaluate((element) => element.open))) {
+    await more.locator("summary").click();
+  }
+  await more.getByLabel("Name to refer to it", {exact: true}).fill(text);
+}});
 const SHOT_DIR = path.join(REPO_ROOT, "temp", "tool-fixes");
 const READY_LIMIT_MS = 180000;          // the server imports d2v first: 37 s measured on a busy Mac
 const SEEN_LIMIT_MS = 15000;            // a part that is already on the page shows within this
@@ -284,7 +292,7 @@ describe("the tool fixes", () => {
         const folder = await makeToolProject(page, `Rename ${size.name}`, "kinetic_text");
         await openTool(folder);
         let saved = waitForSave(page, (scene) => scene.data.phrases[0].id === "intro");
-        await details.getByLabel("Name to refer to it", {exact: true}).first().fill("intro");
+        await openMore(details, 0).fill("intro");
         const scene = await saved;
         assert.deepEqual(scene.animations.map((animation) => animation.events.map((event) => event.targets)), [[["intro"]], [["p2"]]]);
         assert.equal(await details.getByRole("button", {name: /\(missing\)/}).count(), 0, "no red missing chip");

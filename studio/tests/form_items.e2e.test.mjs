@@ -88,10 +88,13 @@ describe("the form's list items", () => {
     await firstItem.waitFor({timeout: SEEN_LIMIT_MS});
     assert.match(await firstItem.locator("legend").first().innerText(), new RegExp(scene.data.nodes[0].label),
                  "the item's heading names it by its words");
-    const boxLabelList = await firstItem.locator("label").allInnerTexts();
+    const boxLabelList = await firstItem.locator("label").allTextContents();     // the text of a box behind a closed More too
     const wordsPlace = boxLabelList.findIndex((text) => text.startsWith("Text in the box"));
     const namePlace = boxLabelList.findIndex((text) => text.startsWith("Name to refer to it"));
     assert.ok(wordsPlace >= 0 && namePlace > wordsPlace, `the words come before the hidden name: ${boxLabelList.join(" | ")}`);
+    assert.equal(await firstItem.getByLabel(/^Name to refer to it/).first().isVisible(), false, "the hidden name waits behind a closed More");
+    await firstItem.locator("details.field-more > summary").first().click();
+    assert.equal(await firstItem.getByLabel(/^Name to refer to it/).first().isVisible(), true, "More opens it");
     await details.getByRole("button", {name: "Add Boxes of the chart", exact: true}).click();
     const newPath = `nodes.${scene.data.nodes.length}`;
     await details.locator(`.list-item[data-field-path="${newPath}"]`).waitFor({timeout: SEEN_LIMIT_MS});
@@ -143,6 +146,17 @@ describe("the form's list items", () => {
     assert.match(await undoneNotice.innerText(), /Undone: .*changed/, "the Undo took back the typing, named by its box");
     assert.equal(await wordsBox.inputValue(), movedWords, "Undo took back the typing and kept the move before it");
     assert.notEqual(movedWords, scene.data.nodes[0].label, "the move is still there");
+    await page.close();
+  });
+
+  test("a full list keeps its Add in sight, greyed, with its limit", async () => {
+    // Defect: the Add of a full list vanished, and nothing said that two people is the most a dialogue holds.
+    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    await openToolProject(page, "Form full list", "dialogue");
+    const fullAdd = page.locator(".panel-details").getByRole("button", {name: "People in the talk: no more can be added", exact: true});
+    await fullAdd.waitFor({timeout: SEEN_LIMIT_MS});
+    assert.equal(await fullAdd.isDisabled(), true);
+    assert.equal((await fullAdd.innerText()).trim(), "+ Add (2 at most)");
     await page.close();
   });
 

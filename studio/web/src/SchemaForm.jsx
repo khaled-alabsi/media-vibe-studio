@@ -600,6 +600,12 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
                   onChange([...itemList, buildNewItem()], {kind: "add", index: itemList.length});
                 }}>+ Add</Button>
       )}
+      {/* a full list keeps its Add in sight, greyed, and says why nothing more can be added */}
+      {!canAdd && (
+        <Button size="compact-md" variant="default" disabled aria-label={`${label}: no more can be added`}>
+          {freeChoiceList !== undefined && freeChoiceList.length === 0 ? "+ Add (every choice is in)" : `+ Add (${schema.maxItems} at most)`}
+        </Button>
+      )}
     </fieldset>
   );
 }
@@ -747,12 +753,16 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
       <OptionalField key={key} label={child.title || makeFieldLabel(key)} isSet={record[key] !== undefined}
                      onToggle={(isOn) => changeKey(key, isOn ? buildOptionalObject(key, child) : undefined)}>{field}</OptionalField>
     ) : field;
-    // a slot of no box of its own (`display: contents`) that carries the field's place in the data, for a tap on the live view
-    return (
+    // a slot of no box of its own (`display: contents`) that carries the field's place in the data, for a tap on the live view;
+    // an item's hidden name stands behind a closed "More" when the item has words of its own to show first
+    const slot = (
       <div className="field-slot" key={key} data-field-path={joinFieldPath(objectPath, key)}>
         <FieldPathContext.Provider value={joinFieldPath(objectPath, key)}>{shown}</FieldPathContext.Provider>
       </div>
     );
+    return key === "id" && shownEntryList.length > 1 ? (
+      <details className="field-more" key={key}><summary>More</summary>{slot}</details>
+    ) : slot;
   });
   const chooser = oneOfKeyList.length > 0 && (
     <NativeSelect key="one-of" label="holds" aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}

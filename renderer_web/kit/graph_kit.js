@@ -114,10 +114,19 @@
       return layoutWideGraph(data, area || contentBox());
     }
     const box = area || contentBox();
-    const tallLayout = await layoutTallGraph(data, TALL_FONTS, box);
+    // a template that offers the direction (`data.holdDirection`) draws "right" in a tall frame too, when the chart is
+    // readable that way; a chart too wide for it falls back to top to bottom below
+    if (data.holdDirection && data.direction === "right") {
+      const sideways = await layoutSidewaysInTallFrame(data, box);
+      if (sideways) {
+        return sideways;
+      }
+    }
+    const downData = {...data, holdDirection: false};
+    const tallLayout = await layoutTallGraph(downData, TALL_FONTS, box);
     const isTooLarge = Math.min(box.width / tallLayout.width, box.height / tallLayout.height) < MIN_SCALE;
 
-    return isTooLarge ? layoutTallGraph(data, WIDE_FONTS, box) : tallLayout;
+    return isTooLarge ? layoutTallGraph(downData, WIDE_FONTS, box) : tallLayout;
   }
 
   // A wide frame draws the graph the way the data says, with the space between layers narrowed step by step while the
@@ -139,6 +148,28 @@
     }
 
     return best;
+  }
+
+  // A graph told left to right in a tall frame: tried with the tall frame's words and with the wide ones, each with the
+  // space between layers narrowed step by step; the layout whose words come out largest on the screen wins, as long as
+  // it is drawn at MIN_SCALE or more. A chain of three short boxes fits at phone-size words; ten boxes do not, and
+  // the answer is null (the caller then draws top to bottom).
+  async function layoutSidewaysInTallFrame(data, box) {
+    const widest = WIDE_LAYER_GAP_PX * (data.spacingFactor || 1);
+    const gapList = [widest, ...WIDE_LAYER_GAP_STEPS_PX.filter((step) => step < widest)];
+    let best = null;
+    for (const fonts of [TALL_FONTS, WIDE_FONTS]) {
+      for (const layerGap of gapList) {
+        const layout = await layoutGraphWithLayerGap(data, layerGap, fonts);
+        const scale = findScale(layout, box);
+        const wordPx = layout.fonts.label * scale;
+        if (scale >= MIN_SCALE && (!best || wordPx > best.wordPx + 0.5)) {
+          best = {layout, wordPx};
+        }
+      }
+    }
+
+    return best ? best.layout : null;
   }
 
   // the scale a layout is drawn at in an area: as large as the area lets it, a small graph larger in a tall frame
@@ -177,7 +208,7 @@
     // a template's `text_size` (`data.textScale`: 0.85, 1 or 1.25) enlarges or shrinks the words; the boxes follow them
     const textScale = data.textScale || 1;
     const fonts = {...baseFonts, label: baseFonts.label * textScale, edgeLabel: baseFonts.edgeLabel * textScale};
-    const direction = data.direction === "right" && !isTallFrame() ? "RIGHT" : "DOWN";
+    const direction = data.direction === "right" && (!isTallFrame() || data.holdDirection) ? "RIGHT" : "DOWN";
     // The scene's data can come from another window (the studio's live view hands it over from the page around this
     // one), and ELK's code does not recognise another window's arrays: it lays nothing out and answers a graph 0 px
     // wide. `Array.from` makes each list in this window.
