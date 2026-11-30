@@ -635,16 +635,18 @@ function drawAddedArrow(animationList, id) {
 
 // Give me the animations with the thing just added (`item`, {kind, id}) written by the first animation that has no action
 // yet, or by a new animation at the end when every one has an action, so it never stands on the board before the first
-// word; a new arrow is drawn once both its ends are written.
-export function writeAddedThing(animationList, item) {
+// word; a new arrow is drawn once both its ends are written. A diagram's later steps (`stepIds`, `chart:2` ...) are written
+// with it, so its labels never stand on the board before the diagram.
+export function writeAddedThing(animationList, item, stepIds = []) {
   if (item.kind === "arrow") {
     return drawAddedArrow(animationList, item.id);
   }
+  const write = {action: "write", targets: [item.id, ...stepIds]};
   const emptyIndex = animationList.findIndex((animation) => (animation.events || []).length === 0);
   if (emptyIndex < 0) {
-    return [...animationList, {words: "", mood: "calm", events: [{action: "write", targets: [item.id]}]}];
+    return [...animationList, {words: "", mood: "calm", events: [write]}];
   }
-  return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [{action: "write", targets: [item.id]}]} : animation));
+  return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [write]} : animation));
 }
 
 // Give me the animations with the targets of action `eventIndex` of the animation at `index` set to `targetList`: a thing
@@ -943,6 +945,26 @@ export function toggleRingAt(animationList, index, id) {
     const markIndex = eventList.findIndex((event) => event.action === "mark");
     return {...animation, events: markIndex < 0 ? [...eventList, {action: "mark", targets: [id]}]
       : eventList.map((event, at) => (at === markIndex ? {...event, targets: [...event.targets, id]} : event))};
+  });
+}
+
+// Give me the animations with the laser pointing at the thing `id` in the animation at `index` (its first `point` action
+// names it after the things it names already, or a new one does), or, when that animation points at it already, no longer
+// pointing at it (a `point` left with no target goes).
+export function toggleLaserAt(animationList, index, id) {
+  const isNamed = (event) => event.action === "point" && (event.targets || []).map(String).includes(String(id));
+  return animationList.map((animation, place) => {
+    if (place !== index) {
+      return animation;
+    }
+    const eventList = animation.events || [];
+    if (eventList.some(isNamed)) {
+      const kept = eventList.map((event) => (event.action === "point" ? {...event, targets: event.targets.filter((target) => String(target) !== String(id))} : event));
+      return {...animation, events: kept.filter((event) => event.action !== "point" || event.targets.length > 0)};
+    }
+    const pointIndex = eventList.findIndex((event) => event.action === "point");
+    return {...animation, events: pointIndex < 0 ? [...eventList, {action: "point", targets: [id]}]
+      : eventList.map((event, at) => (at === pointIndex ? {...event, targets: [...event.targets, id]} : event))};
   });
 }
 

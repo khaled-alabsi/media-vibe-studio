@@ -154,7 +154,9 @@ export function changeSceneTemplate(scene, entry, resolution, project = null) {
   const title = scene.titleIsDefault
     ? makeDefaultSceneTitle(entry, project ? project.scenes.filter((other) => other.id !== scene.id) : [])
     : scene.title;
-  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), animations};
+  // a large face is the opening's: on another tool it would cover the content, so it becomes a small circle in its corner
+  const avatar = scene.avatar && scene.avatar.size === "large" ? {...scene.avatar, size: "small"} : scene.avatar;
+  return {...scene, title, template: entry.name, data: copyExampleData(entry, resolution), animations, ...(avatar ? {avatar} : {})};
 }
 
 // Add a scene after the one at `afterIndex`; give me the project and the new scene's place. The scene is named by its tool, takes the
@@ -864,10 +866,12 @@ function followAddedIds(entry, scene, oldData) {
       if (addedList.length === 0 || siblingList.length === 0) {
         continue;
       }
+      // a light on chosen items (a highlight, a dim) never takes a new item: it shows nothing new
+      const isLightOnly = (action) => /^(highlight|dim|unhighlight|focus)$/.test(action);
       const spotList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
         .filter(({event}) => {
           const maxTargets = entry.actions?.[event.action]?.max_targets;
-          return Array.isArray(event.targets) && !addedList.some((id) => event.targets.map(String).includes(id))
+          return Array.isArray(event.targets) && !isLightOnly(event.action) && !addedList.some((id) => event.targets.map(String).includes(id))
             && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
         });
       const namesAll = ({event}) => siblingList.every((id) => event.targets.map(String).includes(id));
@@ -876,6 +880,20 @@ function followAddedIds(entry, scene, oldData) {
       if (spot) {
         animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
           events: animation.events.map((event, eventPlace) => (eventPlace === spot.eventPlace ? {...event, targets: [...event.targets, ...addedList]} : event))}));
+        continue;
+      }
+      // an action that names one item at a time and names every sibling so (a dialogue's say, one per line): each new item
+      // gets an event of its own right after the last one
+      const soloList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
+        .filter(({event}) => Array.isArray(event.targets) && event.targets.length === 1 && !isLightOnly(event.action)
+                             && siblingList.includes(String(event.targets[0])));
+      const soloAction = [...new Set(soloList.map(({event}) => event.action))]
+        .find((action) => siblingList.every((id) => soloList.some(({event}) => event.action === action && String(event.targets[0]) === id)));
+      const last = soloList.filter(({event}) => event.action === soloAction).pop();
+      if (last) {
+        const addedEvents = addedList.map((id) => ({action: soloAction, targets: [id]}));
+        animationList = animationList.map((animation, animationPlace) => (animationPlace !== last.animationPlace ? animation : {...animation,
+          events: [...animation.events.slice(0, last.eventPlace + 1), ...addedEvents, ...animation.events.slice(last.eventPlace + 1)]}));
       }
     }
   }
@@ -1618,6 +1636,12 @@ export function chooseNewItemIds(item, itemSchema, dataSchema, data, takenList, 
   const usedByPath = {};
   const emptyKeyList = [];
   for (const [key, field] of Object.entries(itemSchema.properties)) {
+    // a list of chosen ids that must hold one (a venn item's circles) starts with the first one, so the page can draw it
+    if (field.type === "array" && field.items?.choose_from && (field.minItems || 0) > 0 && Array.isArray(chosen[key]) && chosen[key].length === 0) {
+      const firstId = listChoicesFrom(dataSchema, data, field.items.choose_from).map((choice) => choice.id)[0];
+      chosen[key] = firstId === undefined ? [] : [firstId];
+      continue;
+    }
     if (!field.choose_from) {
       continue;
     }

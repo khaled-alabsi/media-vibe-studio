@@ -456,6 +456,16 @@ test("a thing added on a board whose animation has no action yet is written by t
   assert.deepEqual(grown[1], {words: "", mood: "calm", events: [{action: "write", targets: ["s"]}]});
 });
 
+test("a ready-made diagram added on the board is written with all its steps, so no label stands there first defect", () => {
+  // Defect (round 21's B1): a new pie was written as `chart` alone, so its steps `chart:2` to `chart:4` (the names, the
+  // shares and the spokes) were named by no action and stood on the board from the first frame, before the pie itself.
+  // Fix: the animation that writes the diagram writes its later steps with it.
+  const written = board.writeAddedThing([{words: "a", events: []}], {kind: "cell", id: "chart"}, ["chart:2", "chart:3", "chart:4"]);
+  assert.deepEqual(written[0].events, [{action: "write", targets: ["chart", "chart:2", "chart:3", "chart:4"]}]);
+  const grown = board.writeAddedThing([{words: "a", events: [{action: "write", targets: ["x"]}]}], {kind: "cell", id: "chart"}, ["chart:2"]);
+  assert.deepEqual(grown[1].events, [{action: "write", targets: ["chart", "chart:2"]}]);
+});
+
 test("a new arrow is drawn by an arrow action once both its ends are written, never from the first frame defect", () => {
   // Defect: an arrow added under the board or with the round handle got no action, so it stood on the board from the
   // first frame, drawn to things written only later. Fix: the animation that writes the later of its two ends draws it.
@@ -669,6 +679,24 @@ test("ring it when the voice says it adds the ring to the animation shown, once 
   assert.deepEqual(both[1].events, [{action: "mark", targets: ["ich", "du"]}], "one mark action rings both");
   assert.deepEqual(board.toggleRingAt(both, 1, "ich")[1].events, [{action: "mark", targets: ["du"]}]);
   assert.deepEqual(animationList[1].events, [], "the animations it was given are left as they were");
+});
+
+test("point at it adds the picked thing to the animation's laser action, once, and takes it away again defect", () => {
+  // Defect: the laser could be set only in the long list of actions under the form (add an action, choose "Points at", tick
+  // the thing among every chip), while the ring had a button on the Picked card. Fix: `toggleLaserAt` adds the thing to the
+  // `point` action of the animation shown, or a new `point` action, and a second press takes it away again.
+  const animationList = [{words: "a", events: [{action: "write", targets: ["pie"]}]}, {words: "b", events: [{action: "write", targets: ["ich"]}]}];
+  const pointed = board.toggleLaserAt(animationList, 1, "pie");
+  assert.deepEqual(pointed[1].events, [{action: "write", targets: ["ich"]}, {action: "point", targets: ["pie"]}]);
+  assert.deepEqual(pointed[0], animationList[0], "the other animations stay as they were");
+  const both = board.toggleLaserAt(pointed, 1, "ich");
+  assert.deepEqual(both[1].events[1], {action: "point", targets: ["pie", "ich"]}, "one point action names both, in the order they were added");
+  assert.deepEqual(board.toggleLaserAt(both, 1, "pie")[1].events[1], {action: "point", targets: ["ich"]}, "a second press takes only that thing away");
+  assert.deepEqual(board.toggleLaserAt(pointed, 1, "pie")[1].events, [{action: "write", targets: ["ich"]}], "a point action left with no target goes");
+  const traced = [{events: [{action: "point", targets: ["pie"], trace: "circle"}]}];
+  assert.deepEqual(board.toggleLaserAt(traced, 0, "ich")[0].events, [{action: "point", targets: ["pie", "ich"], trace: "circle"}], "the laser's own setting stays");
+  assert.deepEqual(board.toggleLaserAt(animationList, 7, "pie"), animationList, "an animation that is not there changes nothing");
+  assert.deepEqual(animationList[1].events, [{action: "write", targets: ["ich"]}], "the animations it was given are left as they were");
 });
 
 test("a thing picked on the board is removed with its arrows and the actions naming it defect", () => {

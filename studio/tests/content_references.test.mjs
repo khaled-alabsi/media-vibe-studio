@@ -170,3 +170,40 @@ test("a new flowchart arrow joins the last show that names an arrow, not the sen
   assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->retry", "retry", "retry->start", "session->start"]);
   assert.deepEqual(changed.animations[2].events[0].targets, ["start->check", "check->session"]);
 });
+
+test("a new line of a dialogue is said right after the last line, in its own say", () => {
+  // Defect: a say names one line, so no action could take a new line, and it was drawn nowhere until wired by hand.
+  const talk = readEntry("dialogue");
+  const data = talk.example.data;
+  const scene = sceneOf(talk, data, talk.example.events);
+  const changed = model.changeSceneContent(talk, scene, {...data, lines: [...data.lines, {id: "b", by: "mia", text: "Then add a server."}]});
+  assert.deepEqual(changed.animations[2].events.map((event) => [event.action, event.targets]), [["say", ["a"]], ["say", ["b"]]]);
+  assert.deepEqual(changed.animations[0].events, scene.animations[0].events, "the enter is left alone");
+});
+
+test("a new venn circle never joins a highlight of the other circles", () => {
+  // Defect: the only action naming both circles was the highlight, so a new circle was lit but never shown.
+  const venn = readEntry("venn");
+  const data = venn.example.data;
+  const scene = sceneOf(venn, data, venn.example.events);
+  const changed = model.changeSceneContent(venn, scene, {...data, sets: [...data.sets, {id: "birds", name: "Birds"}]});
+  assert.deepEqual(changed.animations[2].events[0].targets, ["cats", "dogs"]);
+});
+
+test("a new venn item starts inside the first circle", () => {
+  // Defect: a new item started in no circle, and the page's error replaced the picture until one was ticked.
+  const venn = readEntry("venn");
+  const data = venn.example.data;
+  const itemSchema = venn.dataSchema.properties.items.items;
+  const added = model.chooseNewItemIds({id: "", text: "New", in: []}, itemSchema, venn.dataSchema, data, data.items);
+  assert.deepEqual(added.in, ["cats"]);
+  assert.deepEqual(model.chooseNewItemIds({id: "", text: "New", in: ["dogs"]}, itemSchema, venn.dataSchema, data, data.items).in, ["dogs"], "a chosen circle stays");
+});
+
+test("a new cycle stage is not given a start of its own, which names only one stage", () => {
+  const cycle = readEntry("cycle");
+  const data = cycle.example.data;
+  const scene = sceneOf(cycle, data, [{animation: 1, action: "start", targets: ["plan"]}]);
+  const changed = model.changeSceneContent(cycle, scene, {...data, stages: [...data.stages, {id: "learn", name: "Learn"}]});
+  assert.deepEqual(changed.animations, scene.animations);
+});

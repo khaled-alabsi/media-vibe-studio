@@ -413,8 +413,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       setBuildingId(scene.id);
       const token = checkToken.current;
       const look = scene.style || project.style;
+      // round 21's B4: an older answer that comes back after a newer edit started its own build is dropped, so it never
+      // replaces the newer board or clears the "building" note while the newer build still runs
       try {
         const preview = await api.buildPreview(scene, project.resolution, look, project.styleColours);
+        if (token !== checkToken.current) {
+          return;
+        }
         setPreviewDict((old) => ({...old, [scene.id]: preview}));
         // the scene d2v's compile checks accept is drawn once by d2v, which refuses what its template page cannot show
         setCheckDict((old) => ({...old, [scene.id]: []}));
@@ -424,6 +429,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
             .catch(() => {});
         }
       } catch (error) {
+        if (token !== checkToken.current) {
+          return;
+        }
         setPreviewDict((old) => ({...old, [scene.id]: {timeline: null, timing: null,
                                                        findings: [{code: "STUDIO", detail: error.message}]}}));
       }
@@ -471,7 +479,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const addToBoard = (key) => {
     const added = chalkboard.addBoardThing(scene.data, key, picked);
     markUndo(added.undoLabel);
-    const animationList = chalkboard.writeAddedThing(scene.animations || [], added.item);
+    const addedCell = added.item.kind === "cell" ? (added.data.cells || []).find((cell) => cell.id === added.item.id) : null;
+    const animationList = chalkboard.writeAddedThing(scene.animations || [], added.item,
+                                                     addedCell ? chalkboard.listStepIds(addedCell) : []);
     changeScene({...scene, data: added.data, animations: animationList});
     showAddedThing(animationList, added.item);
     setPickedItem({...added.item, sceneId: scene.id, isDrawn: true});

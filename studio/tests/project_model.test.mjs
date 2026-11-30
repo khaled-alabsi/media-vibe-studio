@@ -100,6 +100,16 @@ test("changing to a tool with fewer animations drops the old tool's empty animat
   assert.deepEqual(kept.animations.map((animation) => [animation.words, animation.events]), [["", [{action: "show"}]], ["Still said.", []]]);
 });
 
+test("changing the tool of a scene with a large face makes the face a small circle in its corner defect", () => {
+  // Defect (round 21's B2): "Change tool" on the opening scene kept its large face, which covered the chalkboard's words
+  // in the video. Fix: the new tool's scene gets the same face as a small circle in the same corner; a small one stays.
+  const opening = {...model.buildSceneFromTemplate(CARD, "scene-1", "One"),
+                   avatar: {shape: "circle", corner: "top-left", size: "large", face: "old-man"}};
+  assert.deepEqual(model.changeSceneTemplate(opening, PIE).avatar, {shape: "circle", corner: "top-left", size: "small", face: "old-man"});
+  const small = {...opening, avatar: {shape: "circle", corner: "top-right", size: "small"}};
+  assert.deepEqual(model.changeSceneTemplate(small, PIE).avatar, small.avatar);
+});
+
 test("the targets an action can name are read from the scene's own data", () => {
   assert.deepEqual(model.collectSceneTargets(PIE, PIE.example.data), [{id: "a", kind: "slice"}, {id: "b", kind: "slice"}]);
   assert.deepEqual(model.collectIds({rows: [{cells: [{id: "x"}, {id: "y"}]}]}, "rows[].cells[].id"), ["x", "y"]);
@@ -239,7 +249,7 @@ test("renaming a list item's id renames it in every animation's action, and a mo
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [{...first, id: "a"}, {...second, id: "b"}]})),
                    [[["p1"]], [["p2"]]], "two ids changed at once are not renames");
   assert.deepEqual(targetsOf(model.changeSceneContent(kinetic, scene, {phrases: [first, second, {id: "p3", text: "x"}]})),
-                   [[["p1"]], [["p2"]]], "a new item renames nothing");
+                   [[["p1"]], [["p2"], ["p3"]]], "a new item renames nothing; it gets a step of its own after the last phrase");
   const pie = readEntry("pie");
   const pieScene = model.buildSceneFromTemplate(pie, "scene-2", "Pie");
   const [search, ...others] = pieScene.data.slices;
@@ -526,7 +536,7 @@ test("a renamed box, person or task follows into every field that is a choice fr
   const plan = model.buildSceneFromTemplate(gantt, "scene-1", "Plan");
   const make = model.changeSceneContent(gantt, plan, {...plan.data, tasks: plan.data.tasks.map((task) => (task.id === "build" ? {...task, id: "make"} : task))});
   assert.deepEqual(make.data.tasks.map((task) => task.after), [undefined, ["plan"], ["make"]], "a plain text in a list of waits follows; a task with none gets none");
-  assert.deepEqual(make.animations[2].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
+  assert.deepEqual(make.animations[1].events.map((event) => event.targets), [[4], ["make", 0.4]], "a typed pair's task follows, its number stays");
   const twoWaits = {...plan.data, tasks: [plan.data.tasks[0], plan.data.tasks[1], {...plan.data.tasks[2], after: ["build", "plan", "build"]}]};
   const again = model.changeSceneContent(gantt, {...plan, data: twoWaits}, {...twoWaits, tasks: twoWaits.tasks.map((task) => (task.id === "plan" ? {...task, id: "design"} : task))});
   assert.deepEqual(again.data.tasks[2].after, ["build", "design", "build"], "each entry that names it follows, the others stay");
