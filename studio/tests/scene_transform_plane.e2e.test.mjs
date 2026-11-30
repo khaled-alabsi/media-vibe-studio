@@ -179,7 +179,7 @@ describe("the transform plane tool in the studio", () => {
         await openProject(page, folder);
         await showPart("Tool");
         await details.locator(".disclosure-header", {hasText: "Actions on each animation"}).waitFor({timeout: SEEN_LIMIT_MS});
-        for (const title of ["Plane or space", "Shapes and arrows drawn on the grid", "Speed of the movements", "Letter of the matrix in the equation",
+        for (const title of ["Plane or space", "Shapes and arrows", "Speed of the movements", "Matrix letter",
                              "Look of the picture"]) {
           await details.getByText(title).first().waitFor({timeout: SEEN_LIMIT_MS}).catch(async (error) => {
             await shot("form-missing-title");

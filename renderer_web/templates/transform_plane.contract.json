@@ -14,14 +14,14 @@
         "description": "`2d` draws the plane, a 2 x 2 matrix and the eigenvector actions; `3d` draws space with a slowly turning camera, a 3 x 3 matrix and a cube; every matrix of the scene has that size. Left out: 2d"
       },
       "range": {
-        "title": "How many units the picture shows from the middle to its edge",
+        "title": "Reach from the middle",
         "type": "number",
         "exclusiveMinimum": 0,
         "hint": "Plane: 4 shows 4 units each way. Space: the half-size. Big matrices need more",
         "description": "left out: 4 in the plane, 3 in space"
       },
       "centre": {
-        "title": "Point of the plane in the middle of the picture",
+        "title": "Middle of the picture",
         "type": "array",
         "minItems": 2,
         "maxItems": 2,
@@ -62,14 +62,14 @@
         "description": "rows of numbers, 2 x 2 or 3 x 3; give the matrix the scene before ended with when a lesson goes on over several scenes"
       },
       "matrix_name": {
-        "title": "Letter of the matrix in the equation",
+        "title": "Matrix letter",
         "type": "string",
         "maxLength": 2,
         "hint": "A v = λ v is written with this letter",
         "description": "left out: A"
       },
       "panel_title": {
-        "title": "Words over the matrix before the first step",
+        "title": "Title over the matrix",
         "type": "string",
         "maxLength": 40,
         "hint": "A short title, e.g. 'The identity: nothing has moved yet'",
@@ -81,7 +81,7 @@
         "additionalProperties": false,
         "description": "where the camera stands in a 3d scene and how it turns; leave it out for the usual view (turn -40, height 28, speed 6)",
         "properties": {
-          "yaw": {"title": "Turn round the vertical axis at the start, degrees", "type": "number"},
+          "yaw": {"title": "Turn at the start, degrees", "type": "number", "hint": "The turn round the vertical axis when the scene begins"},
           "elevation": {"title": "Height above the floor, degrees", "type": "number", "hint": "0 looks along the floor, 90 looks straight down"},
           "speed": {"title": "Slow turn, degrees per second", "type": "number", "hint": "0 keeps the camera still"}
         }
@@ -101,41 +101,43 @@
             "description": "left out: main colour"
           },
           "faint_grid_colour": {
-            "title": "Colour of the faint grid that stays where it was",
+            "title": "Faint grid colour",
+            "hint": "The faint grid that stays where it was",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
             "description": "left out: quiet grey"
           },
           "axis_colour": {
-            "title": "Colour of the two axes that move with the grid",
+            "title": "Axes colour",
+            "hint": "The two axes that move with the grid",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
             "description": "left out: text colour"
           },
           "i_colour": {
-            "title": "Colour of the first arrow and the first column of the matrix",
+            "title": "First arrow colour",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
-            "hint": "The arrow that starts along x, written î",
+            "hint": "Starts along x, written î. Its matrix column has the same colour",
             "description": "left out: green"
           },
           "j_colour": {
-            "title": "Colour of the second arrow and the second column of the matrix",
+            "title": "Second arrow colour",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
-            "hint": "The arrow that starts along y, written ĵ",
+            "hint": "Starts along y, written ĵ. Its matrix column has the same colour",
             "description": "left out: orange"
           },
           "k_colour": {
-            "title": "Colour of the third arrow and the third column (space)",
+            "title": "Third arrow colour",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
-            "hint": "The arrow that starts along z, written k̂",
+            "hint": "Space only. Starts along z, written k̂. Its matrix column has the same colour",
             "description": "left out: red"
           },
           "shape_colour": {
@@ -154,7 +156,8 @@
             "description": "left out: red"
           },
           "highlight_colour": {
-            "title": "Colour of the determinant, the equations and the first eigenvector",
+            "title": "Highlight colour",
+            "hint": "Colours the determinant, the equations and the first eigenvector",
             "type": "string",
             "pattern": "^(primary|secondary|success|warning|danger|accent|muted|text|#[0-9a-fA-F]{6})$",
             "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "danger": "Red", "accent": "Highlight colour", "muted": "Quiet grey", "text": "Text colour"},
@@ -170,11 +173,11 @@
             "description": "left out: the highlight colour and pink"
           },
           "line_width": {
-            "title": "Thickness of the two basis arrows",
+            "title": "Arrow thickness",
             "type": "number",
             "minimum": 3,
             "maximum": 14,
-            "hint": "Thicker for a phone",
+            "hint": "Thickness of the two basis arrows. Thicker for a phone",
             "description": "left out: 6.5"
           },
           "decimals": {
@@ -193,7 +196,7 @@
             "description": "on unless set to false"
           },
           "show_faint_grid": {
-            "title": "Faint grid left where the plane started",
+            "title": "Faint start grid",
             "type": "boolean",
             "default": true,
             "hint": "Shows how far every line moved. Off when eigenvector lines are the point",
@@ -214,16 +217,17 @@
             "description": "on unless set to false"
           },
           "show_labels": {
-            "title": "Names î and ĵ written at the arrows",
+            "title": "Arrow names",
+            "hint": "Writes the names î and ĵ at the arrows",
             "type": "boolean",
             "default": true,
             "description": "on unless set to false"
           },
           "show_ghost": {
-            "title": "Faint copy of each shape where it started",
+            "title": "Faint copy at the start",
             "type": "boolean",
             "default": true,
-            "hint": "Lets the viewer compare before and after",
+            "hint": "Each shape also shows where it started, to compare before and after",
             "description": "on unless set to false"
           },
           "show_determinant": {
@@ -232,7 +236,7 @@
             "hint": "Left off: it shows when a Determinant action says so"
           },
           "colour_columns": {
-            "title": "Matrix columns in the colour of their arrow",
+            "title": "Coloured matrix columns",
             "type": "boolean",
             "default": true,
             "hint": "The viewer sees which column sends which arrow where",
@@ -246,7 +250,7 @@
             "description": "left out: right"
           },
           "number_step": {
-            "title": "Distance between the numbers on the axes",
+            "title": "Spacing of axis numbers",
             "type": "number",
             "exclusiveMinimum": 0,
             "hint": "Left empty: 1, or 2 when the plane shows more than 13 units"
@@ -254,7 +258,7 @@
         }
       },
       "shapes": {
-        "title": "Shapes and arrows drawn on the grid",
+        "title": "Shapes and arrows",
         "type": "array",
         "maxItems": 8,
         "shown_text": "id",
@@ -302,7 +306,7 @@
               "items": {"type": "number"},
               "hint": "[x, y] or [x, y, z]: corner of a polygon or cube, centre of a circle or ball"
             },
-            "radius": {"title": "Radius of a circle, ball or fan", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
+            "radius": {"title": "Radius", "hint": "Of a circle, ball or fan", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
             "size": {"title": "Edge of a cube", "type": "number", "exclusiveMinimum": 0, "description": "left out: 1"},
             "to": {
               "title": "Tip of an arrow",
