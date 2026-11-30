@@ -41,16 +41,21 @@ mistakes.
   text can be read; in a tall frame it can be only about 960 pixels wide and 600 tall, a third of the picture, and
   its text is half the size. A request that asks for a tall video gets one, with the PC screenshot above the phone
   screenshot, each as large as it fits.
-- The length follows the notes: about 15 to 25 seconds for a step, 3 to 6 minutes for a whole review. This is a guide,
+- The length follows the notes: about 15 to 25 seconds for a step. A review of one app is about 3 to 6 minutes; a video
+  that holds several models' apps has no length limit, each model's part as long as its notes need. This is a guide,
   never checked.
+- A benchmark's video holds every model reviewed so far, one part per model in the request's order, and is made again
+  when a model is added. Every model's part has the same shape, so a part added later looks like the ones before it.
 - No agenda scene and no list of the parts to come: the opening names the branches in one sentence, and each branch
   has its own card.
 
 ## Planner
 
 - Plan these parts in order.
-  1. The opening: what the app is and which model built it (or which apps are compared), what it was asked to be, and
-     the verdict in one sentence. The verdict comes first, before any detail.
+  1. The opening: the task the builder was given, at a high level and before any result: what the app had to do, for
+     whom, and what it had to be built with, in two or three sentences from the request. Then which model built it (or
+     which models are compared), and the verdict in one sentence, before any detail. With several models, the task is
+     said once at the start and each model's part opens on that model's verdict.
   2. The verdict card: one `number` scene with the count of branches that work out of all branches (counted from the
      notes' marks, or the headline number the notes give), what it counts, and the build time or the tests passed in its
      note line.
@@ -76,8 +81,10 @@ mistakes.
 
 - Write it as the reviewer speaking to the owner: short sentences, "you" for the viewer, "I" for the reviewer, one fact
   per sentence.
-- The opening says the verdict first: "The app from <model> works, but two branches are broken." Then the branches by
-  name, then the numbers. Never a long welcome before the verdict.
+- The opening says the task first, in plain words a viewer who never read the request follows: "Each model got the
+  same task: build a purchase-request app where a request goes through approvals, budgets, an order and an invoice."
+  Then the verdict: "The app from <model> works, but two branches are broken." Then the branches by name, then the
+  numbers. Never a long welcome before the task.
 - A branch card is said in one sentence: its number, its name and its mark in the notes' word ("Branch two, checkout.
   It is broken.").
 - A step scene says four things, in this order, each from the notes: what the user did, what happened, what worked and
