@@ -1602,6 +1602,22 @@ export function listActionTargetIds(entry, actionName, data, priorEvents = []) {
     .map((choice) => choice.id);
 }
 
+// Give me the name of an item that has no words of its own, from the words of the items its boxes name, in the order of its
+// boxes ("Salary → Rent" for a flow from the box "Salary" to the box "Rent"); an id that names no item is said as it is.
+// Nothing for an item none of whose boxes names another item, or whose such boxes are all empty.
+export function sayItemByChoices(item, itemSchema, dataSchema, data) {
+  if (item === null || typeof item !== "object") {
+    return undefined;
+  }
+  const wordList = Object.entries((itemSchema || {}).properties || {})
+    .filter(([key, fieldSchema]) => fieldSchema && fieldSchema.choose_from !== undefined && ["string", "number"].includes(typeof item[key]) && item[key] !== "")
+    .map(([key, fieldSchema]) => {
+      const found = listChoicesFrom(dataSchema, data, fieldSchema.choose_from).find((choice) => choice.id === String(item[key]));
+      return found ? found.label : String(item[key]);
+    });
+  return wordList.length > 0 ? wordList.join(" → ") : undefined;
+}
+
 // Give me the choices a box that names another item of the content takes, as {id, label}: the ids the list at `idPath`
 // ("nodes[].id") holds, each shown by the text its list's `shown_text` names, or by the id when the item has none; two items
 // with one text are told apart by their ids ("Same (a)", "Same (b)"). None for a path that names no list of the content.

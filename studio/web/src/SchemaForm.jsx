@@ -9,7 +9,7 @@ import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
 import {
   chooseNewItemIdBase, chooseNewItemIds, chooseNewShownText, collectIdFields, fillNewPairText, fillNewPlainText,
-  findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey,
+  findStartBetween, listChoicesFrom, makeFreeId, makeHintLine, sayIdWordOfKey, sayItemByChoices,
 } from "./project_model.js";
 import {
   applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followItemPlace, listItemChoices,
@@ -531,9 +531,12 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
   };
   const sharedList = isRecord(schema.distinct) ? findSharedPlaces(itemList, schema.distinct) : [];
   const shownKey = typeof schema.shown_text === "string" ? schema.shown_text : undefined;
-  const nameOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? String(itemList[index][shownKey]) : `${label} ${index + 1}`);
-  // an item is headed by its words when the list shows its items by a text ("Boxes of the chart: Create session"), else by its place
-  const headingOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? `${label}: ${itemList[index][shownKey]}` : `${label} ${index + 1}`);
+  // an item's words: its own when the list shows its items by a text, else the words of the items it names ("Salary → Rent")
+  const wordsOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? String(itemList[index][shownKey])
+    : sayItemByChoices(itemList[index], itemSchema, contentContext.schema, contentContext.data));
+  const nameOfItem = (index) => wordsOfItem(index) ?? `${label} ${index + 1}`;
+  // an item is headed by its words ("Boxes of the chart: Create session", "Flows between boxes: Salary → Rent"), else by its place
+  const headingOfItem = (index) => (wordsOfItem(index) !== undefined ? `${label}: ${wordsOfItem(index)}` : `${label} ${index + 1}`);
   // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
   const fieldsetRef = useRef(null);
   const newItemPlaceRef = useRef(-1);
