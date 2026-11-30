@@ -180,13 +180,20 @@ def save_project(projects_dir: Path,
         raise StudioRequestError("The page sent another project than the one it saves to, so nothing was saved. Reload the page and try again.")
     if not isinstance(project.get("scenes"), list):
         raise StudioRequestError("The project the page sent has no scenes, so nothing was saved. Reload the page and try again.")
-    saved_project = {**project,
+    # each save counts up the project's `revision`; the page sends the one it last saved or loaded (`baseRevision`): another
+    # count on disk means another window or person saved in between. This save is still kept, and the answer says so, so the
+    # page can warn (two saves in one second share a time, so a count tells them apart)
+    base_revision = project.get("baseRevision")
+    disk_revision = saved.get("revision", 0)
+    changed_elsewhere = base_revision is not None and base_revision != disk_revision
+    saved_project = {**{key: value for key, value in project.items() if key not in ("baseRevision", "changedElsewhere")},
                      "owner": _read_owner(project=saved),
                      "sharedWith": saved.get("sharedWith", []),
+                     "revision": disk_revision + 1,
                      "updatedAt": _read_clock()}
     _write_project(project_file=project_file, project=saved_project)
 
-    return saved_project
+    return {**saved_project, "changedElsewhere": changed_elsewhere}
 
 
 def share_project(projects_dir: Path,

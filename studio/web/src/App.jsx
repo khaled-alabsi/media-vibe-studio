@@ -21,6 +21,7 @@ import {ProjectName} from "./ProjectName.jsx";
 import {DraftDialog} from "./DraftDialog.jsx";
 import * as experience from "./experience_model.js";
 import * as stageText from "./stage_text.js";
+import * as fieldPicking from "./field_pick.js";
 import * as chalkboard from "./chalkboard_model.js";
 import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js";
 import {expandSchemaRefs} from "./schema_rules.js";
@@ -71,6 +72,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isPlanning, setIsPlanning] = useState(startTopic !== "" || startDraft);   // the "Draft for me" dialog
   const [focusRequest, setFocusRequest] = useState(null);           // {label} or {textList} of a box the cursor goes to once it is drawn
   const [pickedItem, setPickedItem] = useState(null);               // the thing tapped on the board: {sceneId, kind, id, isDrawn}
+  const [pickedField, setPickedField] = useState(null);             // on a phone, the item of another tool tapped on its drawing: {sceneId, field, textField}
+  const typedFieldRef = useRef("");                                 // the picked item whose words are being typed under the drawing: one Undo step
   const [placingKey, setPlacingKey] = useState("");                 // the thing just added, which a tap on an empty spot of the board puts there
   const [addedKey, setAddedKey] = useState("");                     // the thing the row under the board added last ("cell:word"): its box gets the cursor
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -99,10 +102,24 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const playRunRef = useRef(0);
   const markedUndo = useRef("");                          // the words a button gave a moment before its change arrives
   const undoRef = useRef(null);
+  const typedBoxRef = useRef(null);                         // the box being typed in: its typing is one Undo step until the cursor leaves it
   const deleteSceneRef = useRef(null);
   const isPhone = Boolean(useMediaQuery(PHONE_QUERY, false, {getInitialValueInEffect: false}));
   const scene = project.scenes[selectedIndex];
 
+  // 1a. Each save sends the save count of the version this window last saved or opened; when another window or person
+  // saved in between, this save is still kept and one line says so (it warns, it never stops the save).
+  const savedRevisionRef = useRef({folder: project.folder, revision: project.revision ?? 0});
+  if (savedRevisionRef.current.folder !== project.folder) {
+    savedRevisionRef.current = {folder: project.folder, revision: project.revision ?? 0};
+  }
+  const saveCounted = async (next) => {
+    const saved = await api.saveProject({...next, baseRevision: savedRevisionRef.current.revision});
+    savedRevisionRef.current = {folder: next.folder, revision: saved && typeof saved.revision === "number" ? saved.revision : savedRevisionRef.current.revision};
+    setSaveProblem(saved && saved.changedElsewhere
+      ? "This project was also changed in another window. This window's version is saved now; reload to see the other changes only if you want them."
+      : "");
+  };
   // 1. Every change is saved after a short pause in typing. A change a button marked for undo first keeps the project as it was.
   const changeProject = (next) => {
     if (markedUndo.current && !model.isSameProject(project, next)) {
@@ -115,8 +132,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       try {
-        await api.saveProject(next);
-        setSaveProblem("");
+        await saveCounted(next);
       } catch (error) {
         setSaveProblem(`Not saved: ${error.message}`);
       }
@@ -125,8 +141,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // the ways to make the video read the saved project, so it is saved at once when one of them starts
   const saveNow = async () => {
     clearTimeout(saveTimer.current);
-    await api.saveProject(project);
-    setSaveProblem("");
+    await saveCounted(project);
   };
   const changeScene = (next) => changeProject(model.replaceScene(project, selectedIndex, next));
   const reportPageProblem = (sceneId, message) => {
@@ -144,9 +159,15 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
 
   // 1b. Undo: a button calls markUndo with its notice's words right before the change it makes (the mark ends with the
   // click, so a change that never comes marks nothing later); Undo puts back the newest project kept, and saves it.
-  const markUndo = (label) => {
+  // A mark made in a capture handler (typing) lasts until the next task: the change it marks arrives in the bubble
+  // handler, and the browser runs queued microtasks between the two.
+  const markUndo = (label, {isUntilNextTask = false} = {}) => {
     markedUndo.current = label;
-    queueMicrotask(() => { markedUndo.current = ""; });
+    if (isUntilNextTask) {
+      setTimeout(() => { if (markedUndo.current === label) markedUndo.current = ""; }, 0);
+    } else {
+      queueMicrotask(() => { markedUndo.current = ""; });
+    }
   };
   const undo = () => {
     const step = undoStepList[undoStepList.length - 1];
@@ -254,7 +275,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const editStageText = (textList, pick, isPiecePage, fieldPick = null) => {
     setPlacingKey("");
     const item = pick && scene && scene.data ? chalkboard.findBoardItemOfPiece(scene.data, pick.piece) : null;
-    if (fieldPick) {                        // a page that marks its items: the item the tap landed on opens, its text box gets the cursor
+    if (fieldPick && isPhoneLayout()) {     // on a phone the drawing stays in sight: the item's words, card and removal go under it
+      setPickedField({...fieldPick, sceneId: scene.id});
+    } else if (fieldPick) {                 // a page that marks its items: the item the tap landed on opens, its text box gets the cursor
       chooseComponent("tool");
       requestFocus(fieldPick);
     } else if (item) {
@@ -287,6 +310,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       const isFolded = box && stageText.openFoldsAround(box);
       if (box && !isFolded && (stageText.isBoxShown(box) || tries >= FOCUS_TRIES)) {
         stageText.focusBox(box);
+        if (focusRequest.field && typeof box.select === "function") {
+          box.select();                                   // a thing tapped on the drawing: typing replaces its words ("Browser", not "BrowserPhone")
+        }
         stageText.markPickedItem(panel, focusRequest.field || "");
       } else if (tries < FOCUS_TRIES) {
         tries += 1;
@@ -523,6 +549,32 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
        isFormula: picked.kind === "cell" && Boolean((scene.data.cells || []).find((cell) => cell.id === picked.id && typeof cell.math === "string")),
        onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)})}
     : null;
+  // on a phone, an item of another tool tapped on its drawing: it counts on its own scene while the scene still holds it
+  const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && fieldPicking.readFieldValue(scene.data, pickedField.field) !== undefined
+    ? pickedField : null;
+  const fieldWords = fieldItem && fieldItem.textField ? fieldPicking.readFieldValue(scene.data, fieldItem.textField) : undefined;
+  const fieldName = typeof fieldWords === "string" && fieldWords.trim() !== "" ? fieldWords : "This item";
+  const fieldText = fieldItem && typeof fieldWords === "string"
+    ? {key: fieldItem.field, value: fieldWords, isNew: false, isFormula: false,
+       onChange: (text) => {
+         if (typedFieldRef.current !== fieldItem.field) {
+           typedFieldRef.current = fieldItem.field;
+           markUndo(`Words of ${fieldName} changed`);
+         }
+         changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, fieldItem.textField, text)));
+       }}
+    : null;
+  const removedFieldData = fieldItem ? fieldPicking.removeFieldItem(scene.data, fieldItem.field) : null;
+  const fieldPick = fieldItem
+    ? {name: fieldName,
+       onOpen: () => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
+       onRemove: removedFieldData ? () => {
+         markUndo(`Removed ${fieldName}`);
+         setPickedField(null);
+         changeScene(model.changeSceneContent(sceneEntry, scene, removedFieldData));
+       } : null,
+       onClear: () => { typedFieldRef.current = ""; setPickedField(null); }}
+    : null;
   const timingList =project.scenes.map((each) => (previewDict[each.id] && previewDict[each.id].timing) || null);
   const barProps = {catalogue, project, onPickTool: () => { setIsAdding(false); setPickMode("add"); }};
   return (
@@ -583,7 +635,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     onOpenAdd={() => setIsAdding(true)} playToken={playToken} isPlayingAll={playToken !== ""} onPlayAll={playAll}
                     onSceneEnded={endScene} onStopPlay={() => setPlayToken("")} watchVideo={watchVideo} onCloseVideo={closeWatch}
                     onEditWords={editWords} onEditText={editStageText} isExample={isExampleScene} onMoveScene={moveSceneTo}
-                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText}
+                    picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
+                    fieldPick={isPhone && !picked ? fieldPick : null}
+                    onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
+                      const words = pick.textField ? fieldPicking.readFieldValue(scene.data, pick.textField) : undefined;
+                      markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
+                      const moved = Object.entries(values).reduce((data, [path, value]) => fieldPicking.writeFieldValue(data, path, value), scene.data);
+                      changeScene(model.changeSceneContent(sceneEntry, scene, moved));
+                    } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab === "view"}
                     pickSheet={isPhone && picked && boardAdd
                       ? <PickSheet scene={scene} item={picked} animationIndex={Math.min(animationIndex, scene.animations.length - 1)} onScene={changeScene}
@@ -604,13 +663,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                       changeScene({...scene, data: rowMatePlaceDict ? keepRowMatesInPlace(placed, picked, rowMatePlaceDict) : placed});
                     }} />
         </div>
-        {/* a menu changed in a card (a diagram's kind, a word's row, its frame) is its own Undo step, named by the menu */}
+        {/* a menu changed in a card (a diagram's kind, a word's row, its frame) is its own Undo step, named by the menu; so is
+            what is typed into one box until the cursor leaves it, so an Undo after a typo takes back the typing, not the change before */}
         <div className="panel panel-details" aria-hidden={isDetailsHidden ? "true" : undefined}
              onChangeCapture={(event) => {
                if (event.target.tagName === "SELECT") {
                  markUndo(`${event.target.getAttribute("aria-label") || "Choice"} changed`);
                }
-             }}>
+             }}
+             onInputCapture={(event) => {
+               const box = event.target;
+               if ((box.tagName === "INPUT" || box.tagName === "TEXTAREA") && typedBoxRef.current !== box) {
+                 typedBoxRef.current = box;
+                 markUndo(`${box.getAttribute("aria-label") || "Text"} changed`, {isUntilNextTask: true});
+               }
+             }}
+             onBlurCapture={() => { typedBoxRef.current = null; }}>
           <PickedItemContext.Provider value={picked ? picked.key : ""}>
           <SceneDetails key={scene.id} project={project} scene={scene} catalogue={catalogue}
                         findings={[...(preview ? preview.findings : []), ...(checkDict[scene.id] || []),

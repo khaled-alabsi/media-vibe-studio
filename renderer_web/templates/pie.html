@@ -38,7 +38,8 @@
 <script>
   // A pie or donut chart: how a whole splits into shares.
   // data: {donut?: true, centre?: {value: "2.1 bn", caption: "people online"},
-  //        slices: [{id, label, value, style?: "primary" | "secondary" | "success" | "warning" | "muted" or #rrggbb}],
+  //        slices: [{id, label, value, style?: "primary" | "secondary" | "success" | "warning" | "muted" or #rrggbb,
+  //                    pulled_out?: true (the slice stands out from the centre from the first frame)}],
   //        hole_size?: 55 (percent of the radius, a donut), unit?: "people", text_size?: "small" | "normal" | "large",
   //        look?: {start_angle?: 0 (degrees, 0 is the top, clockwise), slice_gap?: 4, pull_distance?: 36,
   //                order?: "as_written" | "biggest_first"},
@@ -175,6 +176,7 @@
         label.querySelector(".name").remove();
       }
       stage.appendChild(label);
+      kit.markField(label, `slices.${index}`, `slices.${index}.label`);          // a tap on the label picks the slice in the studio
       return {arc, slice, colour, label};
     });
 
@@ -214,12 +216,17 @@
     // 3. One path per slice; its sweep is drawn from the time alone (kit.onSeek), so any frame renders the same.
     const parts = new Map();
     labelList.forEach(({arc, slice, colour, label}, index) => {
+      // the slice's group carries the mark; a tap on the slice's own area bubbles up to it
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const sliceIndex = data.slices.indexOf(slice);
+      kit.markField(group, `slices.${sliceIndex}`, `slices.${sliceIndex}.label`);
+      svg.appendChild(group);
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("fill", colour);
       path.setAttribute("stroke", background);
       path.setAttribute("stroke-width", String(look.slice_gap ?? 4));            // the line in the background colour between two slices
       path.setAttribute("transform", `translate(${centre.x} ${centre.y})`);
-      svg.appendChild(path);
+      group.appendChild(path);
       const middleAngle = (arc.startAngle + arc.endAngle) / 2;
       if (isTall) {
         label.style.left = `${legendCells[index].x}px`;
@@ -242,7 +249,7 @@
         gsap.set(label, {xPercent: isLeftSide ? -100 : 0, yPercent: -50, opacity: 0});
       }
       kit.registerText(`slice:${slice.id}`, label);
-      parts.set(slice.id, {arc, path, label, middleAngle, sweep: {share: 0}, pull: {distance: 0}});
+      parts.set(slice.id, {arc, path, label, middleAngle, sweep: {share: 0}, pull: {distance: slice.pulled_out ? PULL_PX : 0}});
     });
     if (!isTall && !isInsideLabel) {
       // a label moved off the circle gets a thin line from its slice's edge, so the reader still sees whose it is
@@ -297,7 +304,8 @@
       return part;
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
-    let pulledList = [];
+    // a slice written as pulled out stands out from the first frame; the first highlight sends it back like any pulled before
+    let pulledList = data.slices.filter((slice) => slice.pulled_out).map((slice) => parts.get(slice.id));
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets && event.targets.length > 0 ? event.targets : [...parts.keys()];

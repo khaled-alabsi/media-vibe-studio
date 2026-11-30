@@ -26,15 +26,33 @@ export function listTextsAt(pageDocument, x, y) {
 }
 
 // Give me the item of the tool's data a tap at (x, y) of its page lands on, as the page marked it ({field: "nodes.2", textField:
-// "nodes.2.label"}), or null when the page marked nothing there. The topmost marked thing under the tap wins.
-export function findFieldAt(pageDocument, x, y) {
+// "nodes.2.label"}), or null when the page marked nothing in reach. The topmost marked thing under the tap wins; with none under
+// it, the marked line or thing nearest the tap within a finger's reach (a curve is a few pixels wide), measured in screen pixels
+// at `scale` screen pixels per page pixel.
+export function findFieldAt(pageDocument, x, y, scale = 1) {
+  const fieldOf = (marked) => ({field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""});
   for (const element of pageDocument.elementsFromPoint(x, y)) {
     const marked = element.closest("[data-field]");
     if (marked) {
-      return {field: marked.getAttribute("data-field"), textField: marked.getAttribute("data-field-text") || ""};
+      return fieldOf(marked);
     }
   }
-  return null;
+  const studioWindow = typeof window === "undefined" ? null : window;
+  const isTouch = Boolean(studioWindow && studioWindow.matchMedia("(pointer: coarse)").matches);
+  const reach = (isTouch ? LINE_TOUCH_REACH_SCREEN_PX : REACH_SCREEN_PX) / scale;
+  let nearest = null;
+  for (const marked of pageDocument.querySelectorAll("[data-field]")) {
+    const box = marked.getBoundingClientRect();
+    if ((box.width === 0 && box.height === 0) || measureBoxDistance(box, x, y) > reach) {
+      continue;
+    }
+    const pathList = marked.tagName.toLowerCase() === "path" ? [marked] : [...marked.querySelectorAll("path, line, polyline")];
+    const distance = pathList.length > 0 ? measureChalkDistance(pathList, x, y) : measureBoxDistance(box, x, y);
+    if (distance <= reach && (!nearest || distance < nearest.distance)) {
+      nearest = {marked, distance};
+    }
+  }
+  return nearest ? fieldOf(nearest.marked) : null;
 }
 
 const REACH_SCREEN_PX = 22;                // a tap this many screen pixels from a piece's chalk still picks it: a finger is about 40 px wide

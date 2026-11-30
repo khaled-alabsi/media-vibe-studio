@@ -101,6 +101,24 @@ def test_a_saved_project_opens_again_with_its_changes_and_a_new_time(tmp_path):
     assert not (tmp_path / "edit-me" / "project.json.writing").exists()
 
 
+def test_a_save_over_another_windows_newer_save_says_so_and_still_saves_defect(tmp_path):
+    # Defect: two windows on one project overwrote each other's changes and neither was told.
+    # Fix: the page sends the save count of the version it last saved; a save over a newer one is still kept, and says so.
+    project = project_store.create_project(projects_dir=tmp_path, project_name="Two windows", kind="short", owner=OWNER)
+    base = project.get("revision", 0)
+    first = project_store.save_project(projects_dir=tmp_path, folder_name="two-windows",
+                                       project={**project, "baseRevision": base}, user_name=OWNER)
+    assert first["changedElsewhere"] is False
+    again = project_store.save_project(projects_dir=tmp_path, folder_name="two-windows",
+                                       project={**project, "baseRevision": first["revision"]}, user_name=OWNER)
+    assert again["changedElsewhere"] is False, "the same window saving twice is no other window"
+    second = project_store.save_project(projects_dir=tmp_path, folder_name="two-windows",
+                                        project={**project, "title": "mine", "baseRevision": base}, user_name=OWNER)
+    assert second["changedElsewhere"] is True
+    reopened = project_store.load_project(projects_dir=tmp_path, folder_name="two-windows", user_name=OWNER)
+    assert reopened["title"] == "mine" and "baseRevision" not in reopened and "changedElsewhere" not in reopened
+
+
 def test_a_folder_name_that_leaves_the_projects_folder_is_refused(tmp_path):
     with pytest.raises(StudioRequestError, match="does not know a project by that name"):
         project_store.load_project(projects_dir=tmp_path, folder_name="../secrets", user_name=OWNER)

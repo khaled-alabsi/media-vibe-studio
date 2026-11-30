@@ -320,7 +320,7 @@ clips today).
    `cell_gap`, `cell_corners`, `cell_border`, `decimals`, `frame_colour`, `frame_width`, and the row and column names on or off);
    `sankey` (a colour `style` per box, `flow_colour` from, into or grey, `flow_strength`, `show_flow_values` the amount on each flow,
    and a `look` of `box_width`, `box_gap`, `show_amounts`, `label_backing`, `align` and `sort_boxes`); `pie` (`hole_size`, `unit`, a
-   colour `style` per slice, a `look` of `start_angle`, `slice_gap`, `pull_distance` and `order` biggest first, and `labels` of
+   colour `style` per slice (kept when the slices change place), `pulled_out` per slice (it stands out from the first frame), a `look` of `start_angle`, `slice_gap`, `pull_distance` and `order` biggest first, and `labels` of
    `label_shows` percent, number, name or all, `percent_decimals`, `label_place` inside or outside and `show_leader_lines`);
    `racing_bars` (a colour `style` per item and a `look` of `bar_thickness`, `row_gap`, `show_values`, `value_decimals`,
    `show_period`, `period_size`, `highlight_colour` and `highlight_glow`); `bits` (`number_as` decimal, hexadecimal, octal, signed or

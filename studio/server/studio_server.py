@@ -514,8 +514,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", mimetypes.guess_type(static_file.name)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(len(payload)))
-        # the libraries, fonts and pictures a tool page loads again for every rebuilt view change only with a pull
-        is_library = not static_file.is_relative_to(repo_paths.WEB_DIR) and static_file.suffix != ".html"
+        # the libraries, fonts and pictures a tool page loads again for every rebuilt view change only with a pull; the tool pages'
+        # own code (their kit beside the templates) changes with every update, so a new page never meets an old kit
+        is_own_code = static_file.is_relative_to(repo_paths.WEB_DIR) or static_file.is_relative_to(repo_paths.TEMPLATES_DIR.parent)
+        is_library = not is_own_code and static_file.suffix != ".html"
         self.send_header("Cache-Control", f"max-age={LIBRARY_CACHE_SECONDS}" if is_library else "no-cache")
         self.end_headers()
         self.wfile.write(payload)

@@ -39,10 +39,12 @@ export function ToolPicker({catalogue, current, title, hint, look, onPick, onClo
   const [groupName, setGroupName] = useState(ALL_GROUPS);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const words = search.trim().toLowerCase();
+  // spaces do not count, so "mindmap" finds the mind map and "mind map" still does
+  const squash = (text) => text.replace(/\s+/g, "");
   // a tool whose name holds the words comes before one whose description only mentions them
-  const nameMatchList = catalogue.templates.filter((entry) => sayToolName(entry.name).includes(words));
+  const nameMatchList = catalogue.templates.filter((entry) => squash(sayToolName(entry.name)).includes(squash(words)));
   const textMatchList = catalogue.templates.filter((entry) => !nameMatchList.includes(entry)
-    && `${entry.hint} ${entry.useFor}`.toLowerCase().includes(words));
+    && squash(`${entry.hint} ${entry.useFor}`.toLowerCase()).includes(squash(words)));
   const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;
   const groupList = groupTools(matchList);
   // under "All" each tool stands once, at its home use case; a use case's chip shows every tool that serves it

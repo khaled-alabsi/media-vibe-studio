@@ -219,6 +219,20 @@ def test_the_page_its_libraries_and_the_tool_pages_are_served_and_nothing_outsid
         assert error.value.code == 404, path
 
 
+def test_the_tool_pages_own_scripts_are_asked_for_again_after_an_update_defect(server_url):
+    # Defect: the tool pages' own kit (`page_kit.js`) was kept by the browser for an hour like a library, so after an update a new
+    # tool page met the old kit and drew nothing ("kit.markField is not a function").
+    # Fix: the studio's own page code is checked with the server each time; only libraries and pictures are kept for the hour.
+    caching = {}
+    for path in ("/media-vibe-studio/renderer_web/kit/page_kit.js", "/node_modules/preact/dist/preact.module.js",
+                 "/media-vibe-studio/assets/presenters/young-woman.png"):
+        with urllib.request.urlopen(f"{server_url}{path}") as response:
+            caching[path] = response.headers["Cache-Control"]
+    assert caching["/media-vibe-studio/renderer_web/kit/page_kit.js"] == "no-cache"
+    assert caching["/node_modules/preact/dist/preact.module.js"].startswith("max-age=")
+    assert caching["/media-vibe-studio/assets/presenters/young-woman.png"].startswith("max-age=")
+
+
 def test_every_error_the_server_sends_the_page_is_a_plain_sentence_defect(server_url, admin_cookie):
     # Defect: the page was shown the server's own words for a failure ("no GET /api/..", a missing key's name, a raw exception text).
     # Fix: each failure says what went wrong and what to do, in a sentence with no path, no code name and no exception.

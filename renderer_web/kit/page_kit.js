@@ -170,6 +170,23 @@
     }
   }
 
+  // A page whose marked things may be dragged in the studio's live view gives the handler that turns a drag into data:
+  // handler(field, {dx, dy, x, y}), the move and its end in the page's own pixels, returns the values to write keyed by
+  // dotted path ({"tasks.2.start": 5}) or null when that thing does not move so. The page knows its own scale (days,
+  // degrees), the studio does not. A video never drags.
+  let dragHandler = null;
+  function onDrag(handler) {
+    dragHandler = typeof handler === "function" ? handler : null;
+  }
+  // What the studio calls at a drag's end: the values the page's handler gives, or null when the page lets nothing move.
+  function readDrag(field, move) {
+    if (!dragHandler) {
+      return null;
+    }
+    const values = dragHandler(field, move);
+    return values && typeof values === "object" && Object.keys(values).length > 0 ? values : null;
+  }
+
   function findAnimation(timeline, animationIndex) {
     const animation = timeline.animations.find((candidate) => candidate.index === animationIndex);
     if (!animation) {
@@ -386,6 +403,22 @@
     return null;
   }
 
+  function findClippedChildRect(element, stage) {
+    // the screen box of the clip one of this container's own children is cut to, null when none: a container holding a
+    // clipped group (a corner map's frame round its clipped drawing) reports the whole unclipped drawing's box, and
+    // measured whole it made the kit shrink the scene to fit what the clip cuts away
+    for (const child of element.children) {
+      if (child.hasAttribute("clip-path")) {
+        const clip = findClipRect(child, stage);
+        if (clip) {
+          return clip;
+        }
+      }
+    }
+
+    return null;
+  }
+
   function measureContentBox(stage, header) {
     // every drawn thing (an element with no element inside it: a shape, a word, a picture), as it stands at the
     // scene's end; the title is pinned and left out, and so is a backdrop the size of the frame. A container (a
@@ -405,7 +438,8 @@
         continue;                                   // a clip's or a mask's own shape is never drawn
       }
       const whole = element.getBoundingClientRect();
-      const clip = findClipRect(element, stage);
+      const isWholeFrame = whole.width >= 0.9 * frameWidth && whole.height >= 0.9 * frameHeight;
+      const clip = findClipRect(element, stage) || (isWholeFrame ? null : findClippedChildRect(element, stage));
       const left = clip ? Math.max(whole.left, clip.left) : whole.left;
       const top = clip ? Math.max(whole.top, clip.top) : whole.top;
       const right = clip ? Math.min(whole.right, clip.right) : whole.right;
@@ -720,6 +754,9 @@
     },
     registerText,
     markField,
+    onDrag,
+    readDrag,
+    canDrag() { return dragHandler !== null; },
     registerMover,
     setShownShares,
     addLayoutMoment,

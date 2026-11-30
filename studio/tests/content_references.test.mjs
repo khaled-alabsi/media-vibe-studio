@@ -1,0 +1,172 @@
+// Features: removing an item of a scene's content takes its id out of the actions (and removes what could not exist without it),
+// and a new item is added to the action that shows its siblings, in the same change.
+// Run: node --test studio/tests/content_references.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import * as model from "../web/src/project_model.js";
+
+const TEMPLATES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
+
+function readEntry(name) {
+  const contract = JSON.parse(readFileSync(path.join(TEMPLATES_DIR, `${name}.contract.json`), "utf8"));
+  return {name: contract.template, useFor: contract.use_for, dataSchema: contract.data_schema, ids: contract.ids,
+          actions: contract.actions, example: contract.example};
+}
+
+// Give me a scene whose animations hold the example's events, one animation each by the event's own number.
+function sceneOf(entry, data, events) {
+  const count = Math.max(...events.map((event) => event.animation));
+  const animations = Array.from({length: count}, (_, index) => ({
+    words: "", mood: "calm", events: events.filter((event) => event.animation === index + 1).map(({animation, ...rest}) => rest),
+  }));
+  return {data, animations};
+}
+
+const MAP = readEntry("map");
+const MIND = readEntry("mind_map");
+const MAP_DATA = {
+  places: [{id: "fra", label: "Frankfurt", lon: 8.68, lat: 50.11}, {id: "nyc", label: "New York", lon: -74, lat: 40.71},
+           {id: "par", label: "Paris", lon: 2.35, lat: 48.85}],
+  routes: [{id: "atlantic", from: "fra", to: "nyc"}, {id: "short", from: "fra", to: "par"}],
+};
+const MAP_EVENTS = [
+  {animation: 1, action: "mark", targets: ["fra", "nyc", "par"]},
+  {animation: 2, action: "route", targets: ["atlantic"]},
+  {animation: 3, action: "route", targets: ["short"]},
+];
+const MIND_DATA = MIND.example.data;
+const MIND_EVENTS = [
+  {animation: 1, action: "show", targets: ["web", "html", "css", "js"]},
+  {animation: 2, action: "show", targets: ["tags", "layout", "clicks"]},
+  {animation: 2, action: "highlight", targets: ["js"]},
+];
+
+test("removing a place takes it out of the actions and removes the routes that started or ended there", () => {
+  // Defect: the scene said "Action 1 of animation 1 names nyc, which the content no longer holds". Fix: nyc leaves the targets,
+  // the route that ended at nyc goes with its action, and the other route stays.
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places: MAP_DATA.places.filter((place) => place.id !== "nyc")});
+  assert.deepEqual(changed.data.routes.map((route) => route.id), ["short"]);
+  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "par"]);
+  assert.deepEqual(changed.animations[1].events, []);
+  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+});
+
+test("removing a route takes its action out and leaves the places", () => {
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, routes: [MAP_DATA.routes[1]]});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "nyc", "par"]);
+  assert.deepEqual(changed.animations[1].events, []);
+  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+});
+
+test("removing a branch of the mind map takes it and its smaller branches out of every action", () => {
+  const scene = sceneOf(MIND, MIND_DATA, MIND_EVENTS);
+  const centre = {...MIND_DATA.centre, children: MIND_DATA.centre.children.filter((child) => child.id !== "html")};
+  const changed = model.changeSceneContent(MIND, scene, {centre});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["web", "css", "js"]);
+  assert.deepEqual(changed.animations[1].events.map((event) => event.targets), [["layout", "clicks"], ["js"]]);
+});
+
+test("one removal that leaves an action with no target removes that action", () => {
+  const scene = sceneOf(MIND, MIND_DATA, [{animation: 1, action: "highlight", targets: ["tags"]}]);
+  const centre = {...MIND_DATA.centre, children: MIND_DATA.centre.children.map((child) => (child.id === "html" ? {id: "html", label: "HTML"} : child))};
+  const changed = model.changeSceneContent(MIND, scene, {centre});
+  assert.deepEqual(changed.animations[0].events, []);
+});
+
+test("a new place is added to the action that shows the other places", () => {
+  // Defect: a place added with "+ Add" was never drawn, because no action named it.
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const places = [...MAP_DATA.places, {id: "rom", label: "Rome", lon: 12.5, lat: 41.9}];
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "nyc", "par", "rom"]);
+  assert.deepEqual(changed.animations[1].events[0].targets, ["atlantic"]);
+});
+
+test("a new route is not added to a route action that takes one route only", () => {
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const routes = [...MAP_DATA.routes, {id: "third", from: "nyc", to: "par"}];
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, routes});
+  assert.deepEqual(changed.animations[1].events[0].targets, ["atlantic"]);
+  assert.deepEqual(changed.animations[2].events[0].targets, ["short"]);
+});
+
+test("a new smaller branch is added where its siblings are shown, under the same parent", () => {
+  const scene = sceneOf(MIND, MIND_DATA, MIND_EVENTS);
+  const children = MIND_DATA.centre.children.map((child) => (child.id === "html"
+    ? {...child, children: [...child.children, {id: "forms", label: "forms"}]} : child));
+  const changed = model.changeSceneContent(MIND, scene, {centre: {...MIND_DATA.centre, children}});
+  assert.deepEqual(changed.animations[1].events[0].targets, ["tags", "layout", "clicks", "forms"]);
+  assert.deepEqual(changed.animations[0].events[0].targets, ["web", "html", "css", "js"]);
+});
+
+test("a new main branch is added to the action that shows the other main branches", () => {
+  const scene = sceneOf(MIND, MIND_DATA, MIND_EVENTS);
+  const children = [...MIND_DATA.centre.children, {id: "media", label: "Media"}];
+  const changed = model.changeSceneContent(MIND, scene, {centre: {...MIND_DATA.centre, children}});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["web", "html", "css", "js", "media"]);
+});
+
+test("a new item whose siblings no action names together, and no show names, changes no action", () => {
+  const scene = sceneOf(MIND, MIND_DATA, [{animation: 1, action: "highlight", targets: ["web", "html"]}]);
+  const children = [...MIND_DATA.centre.children, {id: "media", label: "Media"}];
+  const changed = model.changeSceneContent(MIND, scene, {centre: {...MIND_DATA.centre, children}});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["web", "html"]);
+});
+
+test("a rename that makes two ids equal removes no id from the actions", () => {
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const places = MAP_DATA.places.map((place) => (place.id === "nyc" ? {...place, id: "fra"} : place));
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "nyc", "par"]);
+  assert.equal(changed.data.routes.length, 2);
+});
+
+test("a rename is still followed in the actions", () => {
+  const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
+  const places = MAP_DATA.places.map((place) => (place.id === "nyc" ? {...place, id: "ny"} : place));
+  const changed = model.changeSceneContent(MAP, scene, {...MAP_DATA, places});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["fra", "ny", "par"]);
+  assert.equal(changed.data.routes[0].to, "ny");
+});
+
+const FLOW = readEntry("flowchart");
+const FLOW_SCENE = () => sceneOf(FLOW, FLOW.example.data, FLOW.example.events);
+const STATE = readEntry("state_machine");
+
+test("changing where an arrow ends renames the arrow in every action that names it", () => {
+  // Defect: the scene said "Action 1 of animation 4 names check->node" after the arrow's end box was changed.
+  const data = FLOW.example.data;
+  const edges = data.edges.map((edge) => (edge.to === "retry" && edge.from === "check" ? {...edge, to: "start"} : edge));
+  const changed = model.changeSceneContent(FLOW, FLOW_SCENE(), {...data, edges});
+  assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->start", "retry", "retry->start"]);
+  assert.deepEqual(changed.animations[2].events[0].targets, ["start->check", "check->session"]);
+});
+
+test("changing where a move of a state machine starts renames the move in every action", () => {
+  const data = STATE.example.data;
+  const transitions = data.transitions.map((move) => (move.event === "pay" ? {...move, from: "paid", to: "new"} : move));
+  const changed = model.changeSceneContent(STATE, sceneOf(STATE, data, STATE.example.events), {...data, transitions});
+  assert.deepEqual(changed.animations[0].events[0].targets, ["new", "paid->new", "paid", "paid->shipped", "shipped"]);
+  assert.deepEqual(changed.animations[1].events[0].targets, ["paid->new"]);
+});
+
+test("a new flowchart box joins the last show that names one of the other boxes", () => {
+  // Defect: no action held every box together, so the new box was never drawn.
+  const data = FLOW.example.data;
+  const changed = model.changeSceneContent(FLOW, FLOW_SCENE(), {...data, nodes: [...data.nodes, {id: "done", label: "Done"}]});
+  assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->retry", "retry", "retry->start", "done"]);
+  assert.deepEqual(changed.animations[0].events[0].targets, ["start", "start->check", "check"]);
+});
+
+test("a new flowchart arrow joins the last show that names an arrow, not the send", () => {
+  const data = FLOW.example.data;
+  const edges = [...data.edges, {from: "session", to: "start"}];
+  const changed = model.changeSceneContent(FLOW, FLOW_SCENE(), {...data, edges});
+  assert.deepEqual(changed.animations[1].events[0].targets, ["check->session", "session", "check->retry", "retry", "retry->start", "session->start"]);
+  assert.deepEqual(changed.animations[2].events[0].targets, ["start->check", "check->session"]);
+});

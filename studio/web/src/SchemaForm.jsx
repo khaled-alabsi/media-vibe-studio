@@ -1,7 +1,7 @@
 // The content form of a scene: built from the tool's data schema (its contract), one field per value, so every tool
 // gets its own form with no form written by hand. A value that is one of several kinds, a pair of numbers, a list that
 // can be reordered and a map of names each get their own control; a part the form cannot draw is edited as JSON in place.
-import {createContext, useContext, useId, useState} from "react";
+import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
 import {useUndoMark} from "./undo_mark.js";
@@ -114,10 +114,13 @@ export function NumberBox({label, ariaLabel, value, step, min, max, exclusiveMin
   return (
     <TextInput type="number" inputMode="decimal" label={labelNode} aria-label={ariaLabel} name={nameInput(ariaLabel)} value={typed} step={step} min={min} max={max}
                placeholder={placeholder === "" ? undefined : placeholder} error={isOutside ? true : undefined}
+               onFocus={(event) => event.currentTarget.select()}    // a number typed replaces the old one ("-12" then 5.5 is 5.5, not -125.5)
                onChange={(event) => {
                  const text = event.currentTarget.value;
                  setTyped(text);
-                 if (text === "") {
+                 if (text === "" && event.currentTarget.validity.badInput) {
+                   // a number half typed ("5." or "-") reads as empty: the value waits, so a pair does not refill its least number
+                 } else if (text === "") {
                    onChange(undefined);
                  } else if (Number.isFinite(Number(text))) {
                    onChange(Number(text));
@@ -521,6 +524,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
   // `edit` tells what the change was (an item added, removed, moved), for a list that other lists of the content follow (a grid's rows)
   const changeItem = (index, item) => onChange(itemList.map((old, place) => (place === index ? item : old)));
   const moveItem = (index, direction) => {
+    markUndo(`Moved ${nameOfItem(index)} ${direction < 0 ? "up" : "down"}`);   // each move is a step of its own
     const moved = [...itemList];
     [moved[index], moved[index + direction]] = [moved[index + direction], moved[index]];
     onChange(moved, {kind: "move", index, direction});
@@ -528,6 +532,25 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
   const sharedList = isRecord(schema.distinct) ? findSharedPlaces(itemList, schema.distinct) : [];
   const shownKey = typeof schema.shown_text === "string" ? schema.shown_text : undefined;
   const nameOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? String(itemList[index][shownKey]) : `${label} ${index + 1}`);
+  // an item is headed by its words when the list shows its items by a text ("Boxes of the chart: Create session"), else by its place
+  const headingOfItem = (index) => (isRecord(itemList[index]) && shownKey && itemList[index][shownKey] ? `${label}: ${itemList[index][shownKey]}` : `${label} ${index + 1}`);
+  // a new item takes the cursor in its first text box, its words selected, so typing replaces the example's words
+  const fieldsetRef = useRef(null);
+  const newItemPlaceRef = useRef(-1);
+  useEffect(() => {
+    const place = newItemPlaceRef.current;
+    if (place < 0 || place >= itemList.length) {          // no item added, or the added one is not drawn yet
+      return;
+    }
+    newItemPlaceRef.current = -1;
+    const slot = fieldsetRef.current ? fieldsetRef.current.querySelector(`.list-item[data-field-path="${CSS.escape(joinFieldPath(listPath, place))}"]`) : null;
+    const wordsSlot = slot && shownKey ? slot.querySelector(`[data-field-path="${CSS.escape(joinFieldPath(joinFieldPath(listPath, place), shownKey))}"]`) : null;
+    const box = (wordsSlot || slot)?.querySelector("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=number]), textarea");
+    if (box) {
+      box.focus();
+      box.select();
+    }
+  });
   // a list whose items may not lead back (`no_loops`: the sankey's flows): each item that closes a loop says so, by the two boxes it joins
   const loopList = isRecord(schema.no_loops) ? findLoopFlows(itemList, schema.no_loops) : [];
   const endLabelOf = (end, id) => {
@@ -536,7 +559,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
   };
   const placeTitleText = isRecord(schema.distinct) ? schema.distinct.keys.map((key) => ((itemSchema.properties || {})[key] || {}).title || makeFieldLabel(key)).join(" or ") : "";
   return (
-    <fieldset className="field-list">
+    <fieldset className="field-list" ref={fieldsetRef}>
       <legend>{label} <Text span size="xs" c="dimmed">{itemList.length}{schema.maxItems ? ` of at most ${schema.maxItems}` : ""}</Text>
         {schema.minItems !== undefined && itemList.length < schema.minItems && (
           <Text span size="xs" c="red"> needs at least {schema.minItems}</Text>
@@ -545,7 +568,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
       {itemList.map((item, index) => (
         <div className="list-item" key={index} data-field-path={joinFieldPath(listPath, index)}>
           <FieldPathContext.Provider value={joinFieldPath(listPath, index)}>
-            <SchemaField label={`${label} ${index + 1}`} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true}
+            <SchemaField label={headingOfItem(index)} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true}
                          example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
                          onChange={(next) => changeItem(index, next)} />
           </FieldPathContext.Provider>
@@ -571,7 +594,11 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
       ))}
       {canAdd && (
         <Button size="compact-md" variant="default" aria-label={`Add ${label}`}
-                onClick={() => { markUndo(`Added to ${label}`); onChange([...itemList, buildNewItem()], {kind: "add", index: itemList.length}); }}>+ Add</Button>
+                onClick={() => {
+                  markUndo(`Added to ${label}`);
+                  newItemPlaceRef.current = itemList.length;
+                  onChange([...itemList, buildNewItem()], {kind: "add", index: itemList.length});
+                }}>+ Add</Button>
       )}
     </fieldset>
   );
@@ -700,9 +727,11 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     updated[key] = buildEmptyValue(schema.properties[key]);
     onChange(updated);
   };
+  // an item's hidden name (`id`) comes after its other boxes, so the first box a person reaches is the item's words
   const shownEntryList = Object.entries(ruled.properties || {})
     .filter(([key, child]) => (!oneOfKeyList.includes(key) || key === chosenKey) && !picked.hiddenKeySet.has(key)
-                              && isShownForRecord(child, schema, record));
+                              && isShownForRecord(child, schema, record))
+    .sort(([first], [second]) => Number(first === "id") - Number(second === "id"));
   // an object the content may leave out whose parts are required (the table after a resize) is set by a box and starts as the example's
   const buildOptionalObject = (key, child) => (isRecord(exampleData[key]) ? JSON.parse(JSON.stringify(exampleData[key])) : buildEmptyValue(child));
   const fieldList = shownEntryList.map(([key, child]) => {

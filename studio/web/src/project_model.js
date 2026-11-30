@@ -701,14 +701,199 @@ function followCopiedLists(schema, oldData, newData) {
   return followed;
 }
 
+// Give me the id paths of the tool a removed or added item can be told by: the readable ones that name ids by their own values (not a
+// step `:`, which no data holds).
+function listPlainIdPaths(entry) {
+  return Object.values(entry.ids || {}).filter((path) => isReadableIdPath(path) && !path.includes(":"));
+}
+
+// Give me every id path the schema's boxes choose from, at any depth.
+function collectChoicePaths(schema, found = new Set()) {
+  if (Array.isArray(schema)) {
+    schema.forEach((part) => collectChoicePaths(part, found));
+  } else if (isPlainRecord(schema)) {
+    readChoicePaths(schema).forEach((path) => found.add(path));
+    Object.values(schema).forEach((part) => collectChoicePaths(part, found));
+  }
+  return found;
+}
+
+// Give me the ids, by id path, that the old content held and the new one lost: a path counts only when its new content holds fewer
+// ids than the old (an item was removed; a rename that made two ids equal removed nothing).
+function findRemovedIds(entry, oldData, data) {
+  const removedMap = new Map();
+  const pathList = new Set([...listPlainIdPaths(entry), ...[...collectChoicePaths(entry.dataSchema)].filter(isReadableIdPath)]);
+  for (const idPath of pathList) {
+    const [oldList, newList] = [oldData, data].map((content) => collectIds(content, idPath).map(String));
+    const newSet = new Set(newList);
+    const lostList = oldList.filter((id) => !newSet.has(id));
+    if (newList.length < oldList.length && lostList.length > 0) {
+      removedMap.set(idPath, new Set(lostList));
+    }
+  }
+  return removedMap;
+}
+
+// Give me the content without the list items (at any depth, found by the schema) whose box chooses an id of `removedMap`: a route
+// whose end was removed, a plain list's value that names a removed id.
+function dropRemovedChoosers(schema, value, removedMap) {
+  const isRemoved = (field, id) => isIdValue(id) && readChoicePaths(field).some((path) => removedMap.get(path)?.has(String(id)));
+  if (Array.isArray(value) && isPlainRecord(schema?.items)) {
+    const itemSchema = schema.items;
+    const keptList = value.filter((item) => !isRemoved(itemSchema, item)
+      && !(isPlainRecord(item) && Object.entries(itemSchema.properties || {}).some(([key, field]) => isRemoved(field, item[key]))));
+    return keptList.map((item) => dropRemovedChoosers(itemSchema, item, removedMap));
+  }
+  if (isPlainRecord(schema) && isPlainRecord(value)) {
+    const kept = {...value};
+    for (const [key, field] of Object.entries(schema.properties || {})) {
+      if (kept[key] !== undefined) {
+        kept[key] = dropRemovedChoosers(field, kept[key], removedMap);
+      }
+    }
+    return kept;
+  }
+  return value;
+}
+
+// Give me the scene with the ids its old content held and the new one lost taken out of every action's targets (an action left with no
+// target is removed), and the content without the items that chose a lost id (a route whose end is gone, and what chose that route).
+function followRemovedIds(entry, scene, data) {
+  if (scene.data === undefined || scene.data === null) {
+    return {...scene, data};
+  }
+  let current = data;
+  for (let round = 0; round < 8; round += 1) {
+    const removedMap = findRemovedIds(entry, scene.data, current);
+    const next = removedMap.size === 0 ? current : dropRemovedChoosers(entry.dataSchema, current, removedMap);
+    if (JSON.stringify(next) === JSON.stringify(current)) {
+      break;
+    }
+    current = next;
+  }
+  const lostSet = new Set([...findRemovedIds(entry, scene.data, current).values()].flatMap((idSet) => [...idSet]));
+  if (lostSet.size === 0) {
+    return {...scene, data: current};
+  }
+  const heldSet = new Set(Object.values(entry.ids || {}).filter(isReadableIdPath).flatMap((idPath) => collectIds(current, idPath).map(String)));
+  const isGone = (id) => lostSet.has(String(id)) && !heldSet.has(String(id));
+  return changeEventTargets({...scene, data: current}, (target) => (isGone(target) ? undefined : target));
+}
+
+// Give me the scene with a changed arrow named in every action by its new ends: an id path `edges[].from->to` names each arrow by the two
+// boxes it joins, so changing an end of one arrow (the list keeps its length) changes its id, and the actions that named it follow.
+function followChangedArrowIds(entry, scene, data) {
+  const renameMap = new Map();
+  for (const idPath of Object.values(entry.ids || {})) {
+    const named = /^(\w+)\[\]\.(\w+)->(\w+)$/.exec(idPath);
+    const [oldList, newList] = named ? [scene.data, data].map((content) => (content || {})[named[1]]) : [];
+    if (!named || !Array.isArray(oldList) || !Array.isArray(newList) || oldList.length !== newList.length) {
+      continue;
+    }
+    const idOf = (item) => (isPlainRecord(item) && isIdValue(item[named[2]]) && isIdValue(item[named[3]]) ? `${item[named[2]]}->${item[named[3]]}` : undefined);
+    const oldIdList = oldList.map(idOf);
+    oldIdList.forEach((oldId, place) => {
+      const newId = idOf(newList[place]);
+      if (oldId !== undefined && newId !== undefined && newId !== oldId && oldIdList.filter((id) => id === oldId).length === 1) {
+        renameMap.set(oldId, newId);
+      }
+    });
+  }
+  return renameMap.size === 0 ? scene : changeEventTargets(scene, (target) => renameMap.get(String(target)) ?? target);
+}
+
+// Give me the lists of the content that hold the items of an id path, each as {key, itemList}: `places[].id` the one list `places`,
+// `frames[].slots[].id` each frame's `slots`, `centre..id` every list of branches below the centre. `key` is the box that holds the
+// item's id (null for a plain list whose values are the ids).
+function listIdLists(data, idPath) {
+  if (idPath.includes("..")) {
+    const [startPath, key] = idPath.split("..");
+    const found = [];
+    const walk = (value) => {
+      if (Array.isArray(value)) {
+        found.push({key, itemList: value});
+        value.forEach(walk);
+      } else if (isPlainRecord(value)) {
+        Object.values(value).forEach(walk);
+      }
+    };
+    walk(collectValues(data, startPath)[0]);
+    return found;
+  }
+  const partList = idPath.split(".");
+  const key = partList[partList.length - 1].endsWith("[]") ? null : partList.pop();
+  let currentList = [data];
+  let found = [];
+  partList.forEach((part, place) => {
+    const name = part.replace(/\[\]$/, "");
+    const childList = currentList.map((value) => (isPlainRecord(value) ? value[name] : undefined)).filter((child) => child !== undefined);
+    if (!part.endsWith("[]")) {
+      currentList = childList;
+    } else if (place === partList.length - 1) {
+      found = childList.filter(Array.isArray).map((itemList) => ({key, itemList}));
+    } else {
+      currentList = childList.filter(Array.isArray).flat();
+    }
+  });
+  return found;
+}
+
+// Give me the scene with every new item of the content added to the action that shows the item's siblings: the other ids of the same list
+// (under the same parent, for a list inside a list). The first action whose targets hold every sibling and which takes one more target
+// gets the new id; when no action holds them all (a flowchart names its boxes in groups), the latest `show` that names a sibling gets it,
+// so the new item appears at the end. An item with no sibling, or whose siblings no `show` names, changes nothing.
+function followAddedIds(entry, scene, oldData) {
+  let animationList = scene.animations;
+  for (const idPath of listPlainIdPaths(entry).filter((path) => !/\||\{\}/.test(path))) {
+    const [oldList, newList] = [oldData, scene.data].map((content) => collectIds(content, idPath).map(String));
+    if (newList.length <= oldList.length) {
+      continue;
+    }
+    const oldSet = new Set(oldList);
+    for (const {key, itemList} of listIdLists(scene.data, idPath)) {
+      const readId = (item) => {
+        if (key === null || !isPlainRecord(item)) {
+          return key === null ? item : undefined;
+        }
+        const partList = key.split("->").map((name) => item[name]);
+        return partList.every(isIdValue) ? partList.join("->") : undefined;
+      };
+      const idList = itemList.map(readId).filter(isIdValue).map(String);
+      const addedList = idList.filter((id) => !oldSet.has(id));
+      const siblingList = idList.filter((id) => oldSet.has(id));
+      if (addedList.length === 0 || siblingList.length === 0) {
+        continue;
+      }
+      const spotList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
+        .filter(({event}) => {
+          const maxTargets = entry.actions?.[event.action]?.max_targets;
+          return Array.isArray(event.targets) && !addedList.some((id) => event.targets.map(String).includes(id))
+            && !(typeof maxTargets === "number" && event.targets.length + addedList.length > maxTargets);
+        });
+      const namesAll = ({event}) => siblingList.every((id) => event.targets.map(String).includes(id));
+      const namesOne = ({event}) => event.action === "show" && siblingList.some((id) => event.targets.map(String).includes(id));
+      const spot = spotList.find(namesAll) || spotList.filter(namesOne).pop();
+      if (spot) {
+        animationList = animationList.map((animation, animationPlace) => (animationPlace !== spot.animationPlace ? animation : {...animation,
+          events: animation.events.map((event, eventPlace) => (eventPlace === spot.eventPlace ? {...event, targets: [...event.targets, ...addedList]} : event))}));
+      }
+    }
+  }
+  return {...scene, animations: animationList};
+}
+
 // Give me the scene with its content changed to `data`: a list item whose id was renamed is renamed in every box that is a
 // choice from its list and in every action that names it (an arrow by its ends and a card by its suffix too), the maps that follow a list
-// follow its change, and an action the new kind of content lacks is dropped.
+// follow its change, and an action the new kind of content lacks is dropped. An item removed from a list is taken out of every action
+// (an action left with no target is removed) together with the items that chose it (a route cannot lose an end); an item added to a list
+// is added to the action that shows its siblings.
 export function changeSceneContent(entry, scene, changedData) {
   const data = followCopiedLists(entry.dataSchema, scene.data, changedData);
   const renamed = findRenamedId(entry, scene.data, data);
   if (!renamed) {
-    return dropUnofferedEvents(entry, {...scene, data: fitMapKeys(entry.dataSchema, data)});
+    const withoutRemoved = followRemovedIds(entry, followChangedArrowIds(entry, scene, data), data);
+    const withAdded = followAddedIds(entry, withoutRemoved, scene.data);
+    return dropUnofferedEvents(entry, {...withAdded, data: fitMapKeys(entry.dataSchema, withAdded.data)});
   }
   const changed = {...scene, data: fitMapKeys(entry.dataSchema, followRenamedChoice(entry.dataSchema, data, renamed))};
   const renameArrow = findArrowRenamer(entry, renamed);

@@ -654,7 +654,7 @@ test("a renamed branch follows into the commits on it and the actions that name 
   const taken = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", "main", "tidy-up"]});
   assert.deepEqual(taken.data.commits, scene.data.commits, "a name another branch holds is no rename");
   const shorter = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", "search"]});
-  assert.deepEqual(shorter.data.commits, scene.data.commits, "a removed branch is no rename");
+  assert.deepEqual(shorter.data.commits.map((commit) => commit.id), ["c1", "c2", "c4", "c5"], "a removed branch is no rename: the commit on it goes, the others stay");
   const typed = model.changeSceneContent(history, scene, {...scene.data, branches: ["main", 7, "tidy-up"]});
   assert.deepEqual(typed.data.commits, scene.data.commits, "a value that is no text is no rename");
   const withoutList = model.changeSceneContent(history, {...scene, data: {commits: scene.data.commits}}, {commits: scene.data.commits, branches: ["a"]});

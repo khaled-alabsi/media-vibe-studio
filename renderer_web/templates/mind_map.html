@@ -213,6 +213,11 @@
 
       return branchIndex < 0 ? css.getPropertyValue("--accent").trim() : branchColours[branchIndex % branchColours.length];
     };
+    // where an idea stands in the scene's data, list numbers counted from 0
+    const findFieldOf = (node) => (node.parent ? `${findFieldOf(node.parent)}.children.${node.parent.children.indexOf(node)}`
+                                               : "centre");
+    // the ideas in the content's order: the centre, then the branches as the form lists them, then the smaller branches
+    const placeOfId = new Map(hierarchy.descendants().map((node, place) => [node.data.id, place]));
     for (const node of hierarchy.descendants()) {
       const colour = branchColourOf(node);
       const label = document.createElement("div");
@@ -224,6 +229,10 @@
       }
       stage.appendChild(label);
       kit.registerText(`node:${node.data.id}`, label);
+      // marked with its place in the data (`centre`, `centre.children.1`, `centre.children.1.children.0`), so a tap on it
+      // in the studio opens that idea in the form
+      const field = findFieldOf(node);
+      kit.markField(label, field, `${field}.label`);
       gsap.set(label, {opacity: 0, xPercent: -50, yPercent: -50});   // centred on its point, kept when scaled
       parts.set(node.data.id, {node, label, branch: null, colour});
     }
@@ -322,7 +331,10 @@
         const fitSeconds = Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length);
         const growSeconds = kit.readEventSeconds(event, fitSeconds);
         const gapSeconds = kit.readEventStep(event, fitSeconds);
-        event.targets.forEach((nodeId, index) => {
+        // a show names its ideas in any order; they appear in the content's order, so "Move up" in the form also means
+        // "appears earlier" (an id the map does not hold is left in its place and fails below)
+        const orderedTargets = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        orderedTargets.forEach((nodeId, index) => {
           const part = findPart(nodeId);
           const at = start + index * gapSeconds;
           if (part.branch) {
