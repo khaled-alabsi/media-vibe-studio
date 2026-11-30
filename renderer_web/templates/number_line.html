@@ -794,7 +794,10 @@
         return;
       }
       markedPointMap.set(pointId, true);
-      popDot(makeDot(axis, point.at, colour, Boolean(point.open)), start, pointId);
+      const pointField = `points.${pointList.indexOf(point)}`;
+      const pointDot = makeDot(axis, point.at, colour, Boolean(point.open));
+      kit.markField(pointDot.el, pointField, `${pointField}.label`);
+      popDot(pointDot, start, pointId);
       const isLabelled = Boolean(findLabelledTick(axis, point.at));
       // its number is not written on the line (a crowded or tall line skips some), so the name carries it: "a = -3"
       const nameEl = point.label && isLabelled ? record.nameEl : (point.label || !isLabelled ? record.nameNumberEl : null);
@@ -804,6 +807,7 @@
         }
       }
       if (nameEl) {
+        kit.markField(nameEl, pointField, `${pointField}.label`);
         kit.registerText(`point:${pointId}`, nameEl);
         const dotU = axis.x(point.at);
         const ringRoom = comparedPointSet.has(pointId) ? size.dot * (RING_GROWTH - 1) + 8 : 0;   // a compared point's ring is wider than its dot
@@ -821,6 +825,25 @@
       }
       lightTick(axis, point.at, colour, start + 0.3, pointId);
     };
+
+    // A point dragged in the studio's live view takes the number under the drop, snapped to its line's tick step; a drop off
+    // the line's range or on the number it already stands on, and a drag of anything but a point, write nothing.
+    kit.onDrag((field, move) => {
+      const found = /^points\.(\d+)$/.exec(field);
+      const record = found ? pointRecordList[Number(found[1])] : null;
+      const toWorld = world.getScreenCTM();
+      if (!record || !toWorld) {
+        return null;
+      }
+      const {axis, point} = record;
+      const along = new DOMPoint(move.x, move.y).matrixTransform(toWorld.inverse()).x;
+      if (along < axis.tickStart || along > axis.tickEnd) {
+        return null;
+      }
+      const raw = axis.from + (along - axis.tickStart) / (axis.tickEnd - axis.tickStart) * (axis.to - axis.from);
+      const snapped = Math.min(Math.round((axis.from + Math.round((raw - axis.from) / axis.step) * axis.step) * 1e9) / 1e9, axis.to);
+      return Math.abs(snapped - point.at) < FLOAT_EPSILON ? null : {[`${field}.at`]: snapped};
+    });
 
     const arcPath = (axis, record) => {
       const startX = axis.x(record.from);
@@ -845,6 +868,11 @@
                                                 rx: size.bar / 2, fill: colour});
       noteElement(id, band);
       noteElement(id, bar);
+      const intervalField = `intervals.${intervalList.indexOf(interval)}`;
+      for (const element of [band, bar]) {
+        kit.markField(element, intervalField);
+      }
+      kit.markField(record.noteEl, intervalField, `${intervalField}.label`);
       masterTimeline.fromTo(band, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: bandOpacity, duration,
                                                                   ease: "power2.inOut", immediateRender: false}, start);
       masterTimeline.fromTo(bar, {attr: {width: 0}, opacity: 0}, {attr: {width}, opacity: 1, duration, ease: "power2.inOut",
@@ -893,6 +921,7 @@
                                                      fill: colour, "fill-opacity": 0.12, stroke: colour,
                                                      "stroke-width": size.lineWidth * 0.8});
       noteElement(split.id, outline);
+      kit.markField(outline, `splits.${splitList.indexOf(split)}`);
       const duration = fit(0.7, event);
       masterTimeline.to(outline, {opacity: 1, duration: 0.4}, start);
       const dividerList = [];
@@ -1088,6 +1117,7 @@
           const path = makeShape(markGroup, "path", {d: arcPath(axis, record), fill: "none", stroke: colour,
                                                       "stroke-width": size.lineWidth * 0.9, "stroke-linecap": "round"});
           noteElement(jumpId, path);
+          kit.markField(path, `jumps.${jumpList.indexOf(record.jump)}`);
           drawPath(path, begin + 0.2, duration);
           const endX = axis.x(record.to);
           const head = makeShape(topGroup, "polygon", {points: `${endX},${axis.y - size.dot - 1} ${endX - size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85} ${endX + size.headHalf},${axis.y - size.dot - 1 - size.headLength * 0.85}`,
@@ -1096,6 +1126,7 @@
           masterTimeline.to(head, {opacity: 1, duration: HEAD_FADE_SECONDS}, begin + 0.2 + duration * 0.85);
           placeText(record.labelEl, record.labelU, axis.y + record.labelV, -50, -100);
           noteElement(jumpId, record.labelEl);
+          kit.markField(record.labelEl, `jumps.${jumpList.indexOf(record.jump)}`, `jumps.${jumpList.indexOf(record.jump)}.label`);
           reveal([record.labelEl], begin + 0.2 + duration * 0.45, 0.4, {y: 12});
           popDot(makeDot(axis, record.to, colour, false), begin + 0.2 + duration * 0.8, jumpId);
           lightTick(axis, record.to, colour, begin + 0.2 + duration * 0.85, jumpId);
