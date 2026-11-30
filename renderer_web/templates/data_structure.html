@@ -45,6 +45,10 @@
   .pointer-arrow { width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
                    border-top: 22px solid var(--lit-colour, var(--accent)); margin-top: 4px; }
   .end-label { position: absolute; font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
+  /* the word "top" beside a stack's top cell: as high as a cell, its word in the middle of that height */
+  .top-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; white-space: nowrap;
+               font-size: calc(28px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); }
+  .is-tall .top-label { font-size: calc(46px * var(--text-scale, 1)); }
   .counter {
     position: absolute;
     right: 80px;
@@ -76,7 +80,11 @@
   //                      cross_out targets: cell positions ruled out: a red line drawn across each, its number dimmed
   //                                         (the half a binary search drops)
   //                      count     targets: [counter id, value]; the counter shows the new value
-  //        array:        compare   targets: [i, j]; both cells flash
+  // In the studio every cell of the starting `values` is marked with its place there (`values.2`; a cell a swap moved keeps
+  // the mark of the place it started in, a pushed or set cell has none) and every counter with `counters.N`; a cell dragged
+  // onto another cell gives the new order of `values` (and of `cell_colours`, which move with their cells), while no action has
+  // yet moved a cell at the moment shown.
+  //        array:      compare   targets: [i, j]; both cells flash
   //                      swap      targets: [i, j]; the two cells trade places in an arc
   //                      set       targets: [i, value]; the cell's value changes
   //                      point     targets: [name, i]; a named arrow ("low", "mid") moves above cell i;
@@ -122,6 +130,9 @@
   const GAP_SHARES = {tight: 0.04, normal: GAP_SHARE, roomy: 0.25};
   const CELL_SIZE_FACTORS = {small: 0.8, normal: 1, large: 1.2};
   const COUNTER_UNDER_GAP_PX = 28;         // counters placed under the cells start this far below them
+  const TOP_WORD_GAP_PX = 20;              // the word "top" stands this far to the right of a stack's top cell
+  const CELL_MOVING_ACTIONS = ["swap", "set", "pop", "dequeue"];   // after one of these the drawn order is no longer the order of `values`
+  const SEEK_TOLERANCE_S = 1e-6;
   // a background picture of the cell, not an element in it: an element would widen the cell's text box in the layout
   // report. Its band runs across the gradient, so a gradient toward the lower right draws the line from the lower left
   // corner to the upper right one, as Manim's cross_out does; it grows from the lower left as the line is drawn
@@ -247,8 +258,22 @@
       // the teacher's `text_size` enlarges the number as far as its cell holds it
       return Math.floor(Math.min(MAX_FONT_PX * textScale, CELL * 0.4 * textScale, (CELL - CELL_PADDING_PX) / (CHAR_WIDTH_SHARE * charCount)));
     };
+    // where the word "top" stands for the top cell at `position`: to the right of it, as high as the cell
+    const placeOfTopWord = (position) => {
+      const place = placeOf(position);
+      return {x: place.x + CELL + GAP + TOP_WORD_GAP_PX, y: place.y};
+    };
+    let topLabel = null;
+    // the word follows the top once the cell at `time` has come or gone; with no cell left it goes away
+    const moveTopWord = (time) => {
+      if (topLabel) {
+        masterTimeline.to(topLabel, {...placeOfTopWord(Math.max(order.length - 1, 0)), opacity: order.length > 0 ? 1 : 0,
+                                     duration: 0.3}, time);
+      }
+    };
     let cellCount = 0;
-    const makeCell = (value) => {
+    // `dataIndex` is the place of the value in `values` when the cell draws a starting value: the studio picks it by that mark
+    const makeCell = (value, dataIndex) => {
       const cell = document.createElement("div");
       cell.className = "cell";
       cell.style.width = `${CELL}px`;
@@ -256,6 +281,9 @@
       cell.style.borderRadius = (look.corners || "round") === "square" ? "0px" : `${Math.round(CELL / 10)}px`;
       cell.style.fontSize = `${findFontSize(value)}px`;
       cell.textContent = String(value);
+      if (dataIndex !== undefined) {
+        kit.markField(cell, `values.${dataIndex}`, `values.${dataIndex}`);
+      }
       stage.appendChild(cell);
       cellCount += 1;
       kit.registerText(`cell:${cellCount}`, cell);
@@ -263,7 +291,7 @@
     };
 
     // 1. The cells in order; `order` is the structure as it stands at each moment while the events are read.
-    let order = data.values.map((value) => makeCell(value));
+    let order = data.values.map((value, dataIndex) => makeCell(value, dataIndex));
     order.forEach((cell, position) => gsap.set(cell, {...placeOf(position), opacity: 0}));
     // a colour a cell has from the first frame (`cell_colours`), which it goes back to when no event lights it
     const ownColours = new Map();
@@ -296,6 +324,17 @@
         `border-radius:0 0 14px 14px;`;
       stage.appendChild(container);
       masterTimeline.fromTo(container, {opacity: 0}, {opacity: 1, duration: 0.3}, 0.2);
+      // the word "top" beside the top cell, which it follows when a push or a pop changes the top
+      topLabel = document.createElement("div");
+      topLabel.className = "top-label";
+      topLabel.textContent = "top";
+      topLabel.style.height = `${CELL}px`;
+      stage.appendChild(topLabel);
+      kit.registerText("label:top", topLabel);
+      gsap.set(topLabel, {...placeOfTopWord(Math.max(order.length - 1, 0)), opacity: 0});
+      if (order.length > 0) {
+        masterTimeline.fromTo(topLabel, {opacity: 0}, {opacity: 1, duration: 0.3}, 0.3);
+      }
     }
     if (showsEndWords) {
       for (const [text, position] of [[data.front_word ?? "front", 0], [data.back_word ?? "back", maxCells - 1]]) {
@@ -353,6 +392,7 @@
                                       transformOrigin: "center center"});
       }
       stage.appendChild(element);
+      kit.markField(element, `counters.${index}`, `counters.${index}.label`);
       kit.registerText(`counter:${counter.id}`, element);
       gsap.set(element, {opacity: 0});
       counters.set(counter.id, {element, label: counter.label, value: counter.value ?? 0, counts: []});
@@ -483,6 +523,7 @@
         masterTimeline.fromTo(cell, {...from, opacity: 0}, {...place, opacity: 1, duration: 0.6, ease: "power3.out"},
                               start);
         order.push(cell);
+        moveTopWord(start + 0.3);                          // the new cell has dropped most of the way when "top" moves to it
       } else if (event.action === "pop" || event.action === "dequeue") {
         const isPop = event.action === "pop";
         const cell = isPop ? order.pop() : order.shift();
@@ -491,7 +532,9 @@
         }
         const away = isVertical ? {y: `-=${300}`} : {x: `-=${300}`};
         masterTimeline.to(cell, {...away, opacity: 0, duration: 0.6, ease: "power2.in"}, start);
-        if (!isPop) {
+        if (isPop) {
+          moveTopWord(start);
+        } else {
           order.forEach((rest, position) => masterTimeline.to(rest, {...placeOf(position), duration: 0.5,
                                                                      ease: "power2.inOut"}, start + 0.35));
         }
@@ -511,6 +554,49 @@
     }
     drawCounters(0);
     kit.onSeek(drawCounters);
+
+    // In the studio a cell dragged onto another cell's place gives the new order of the starting values: the dragged value
+    // takes the place of the cell it was dropped on and the ones between move over by one. `cell_colours` move with their cells.
+    // It holds only while no action has moved a cell at the moment shown: the drawn order is then not the order of `values`.
+    let shownSecond = 0;
+    kit.onSeek((seconds) => { shownSecond = seconds; });
+    const hasCellMoved = () => timeline.events.some((event) => CELL_MOVING_ACTIONS.includes(event.action)
+      && kit.findEventStart(timeline, event) < shownSecond - SEEK_TOLERANCE_S);
+    const findValuePlace = (field) => {
+      const found = /^values\.(\d+)$/.exec(field || "");
+      return found ? Number(found[1]) : null;
+    };
+    const findDropPlace = (move) => {
+      for (const element of document.elementsFromPoint(move.x, move.y)) {
+        const marked = element.closest("[data-field]");
+        const place = marked ? findValuePlace(marked.getAttribute("data-field")) : null;
+        if (place !== null) {
+          return place;
+        }
+      }
+      return null;
+    };
+    const moveEntry = (list, from, to) => {
+      const moved = [...list];
+      moved.splice(to, 0, moved.splice(from, 1)[0]);
+      return moved;
+    };
+    kit.onDrag((field, move) => {
+      const from = findValuePlace(field);
+      const to = findDropPlace(move);
+      if (from === null || to === null || to === from || hasCellMoved()) {
+        return null;
+      }
+      const written = {values: moveEntry(data.values, from, to)};
+      if (data.cell_colours && data.cell_colours.length > 0) {
+        const colours = moveEntry(data.values.map((_, place) => data.cell_colours[place] || ""), from, to);
+        while (colours.length > 0 && colours[colours.length - 1] === "") {
+          colours.pop();
+        }
+        written.cell_colours = colours;
+      }
+      return written;
+    });
   });
 </script>
 </body>
