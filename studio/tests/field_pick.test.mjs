@@ -3,7 +3,7 @@
 // Run: node --test studio/tests/field_pick.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFieldValue, writeFieldValue, removeFieldItem} from "../web/src/field_pick.js";
+import {readFieldValue, writeFieldValue, removeFieldItem, readScenePath, writeScenePaths} from "../web/src/field_pick.js";
 
 const data = {centre: {label: "Food", children: [{id: "veg", label: "Vegetables", children: [{id: "kale", label: "Kale"}]}, {id: "fruit", label: "Fruit"}]},
               nodes: [{id: "a", label: "Start"}, {id: "b", label: "Stop"}]};
@@ -27,4 +27,18 @@ test("removing the item at a path takes it out of its list; a path that is not a
   assert.equal(data.centre.children.length, 2);
   assert.equal(removeFieldItem(data, "centre"), null, "the centre is no list item");
   assert.equal(removeFieldItem(data, "nodes.9"), null, "an item the list does not hold");
+});
+
+// A point a step of the animations names ("At x" of a function plot's trace) is marked "animations.1.events.0": it is read
+// and written in the scene's animations, never in its data.
+const scene = {data: {curves: [{formula: "x^2"}]}, animations: [{events: [{action: "draw"}]}, {events: [{action: "trace", at_x: 2}]}]};
+
+test("a path that starts with animations reads and writes the scene's animation steps, others its data", () => {
+  assert.equal(readScenePath(scene, "animations.1.events.0.at_x"), 2);
+  assert.equal(readScenePath(scene, "curves.0.formula"), "x^2");
+  const moved = writeScenePaths(scene, {"animations.1.events.0.at_x": 3, "curves.0.formula": "x^3"});
+  assert.equal(moved.animations[1].events[0].at_x, 3);
+  assert.equal(moved.data.curves[0].formula, "x^3");
+  assert.equal(scene.animations[1].events[0].at_x, 2, "the old scene stays as it was");
+  assert.equal(writeScenePaths(scene, {"curves.0.formula": "x"}).animations, scene.animations, "the steps stay the same when only data moves");
 });

@@ -34,6 +34,29 @@ export function writeFieldValue(data, path, value) {
   return changeAt(data, splitPath(path), () => value);
 }
 
+// A path that starts with "animations." ("animations.1.events.0.at_x", a point a step of the animations names) is a place in
+// the scene's animation steps; any other path is a place in the scene's data. No tool's data holds a field of that name.
+const ANIMATION_PATH = /^animations\./;
+
+// Give me the place of the animation a path names ("animations.2.events.0" is 2), or -1 for a path into the data.
+export function readAnimationPlace(path) {
+  const found = /^animations\.(\d+)(\.|$)/.exec(String(path));
+  return found ? Number(found[1]) : -1;
+}
+
+// Give me the value the scene holds at the path: in its animation steps or in its data.
+export function readScenePath(scene, path) {
+  return ANIMATION_PATH.test(path) ? readFieldValue({animations: scene.animations}, path) : readFieldValue(scene.data, path);
+}
+
+// Give me the scene with each value of `valueByPath` ({path: value}) written at its path; the data or the steps no path
+// names stay the same objects.
+export function writeScenePaths(scene, valueByPath) {
+  return Object.entries(valueByPath).reduce((changed, [path, value]) => (ANIMATION_PATH.test(path)
+    ? {...changed, animations: writeFieldValue({animations: changed.animations}, path, value).animations}
+    : {...changed, data: writeFieldValue(changed.data, path, value)}), scene);
+}
+
 // Give me the data without the list item at the path ("centre.children.0"), or null when the path names no item of a list.
 export function removeFieldItem(data, path) {
   const partList = splitPath(path);

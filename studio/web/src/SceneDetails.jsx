@@ -301,7 +301,9 @@ function formatOptionsText(text) {
 // The settings of an action that its contract describes (`event_fields`: the host that raises a hologram, the label under it, where it
 // floats to), each in a box of its own kind: a choice of the hosts of the cast, a text with its length, a choice of words. A setting
 // the action does not require is taken out of the action when its box is emptied. `labelEnd` says whose settings they are.
-function EventFields({fieldList, event, entry, data, animationCount, animationNumber, labelEnd, onChange}) {
+// Each box carries its place in the scene (`fieldPath` "animations.1.events.0", then the setting's key), so a tap on the point a
+// tool's page drew for it ("At x" of a trace) puts the cursor there.
+function EventFields({fieldList, event, entry, data, animationCount, animationNumber, labelEnd, fieldPath, onChange}) {
   if (fieldList.length === 0) {
     return null;
   }
@@ -326,9 +328,11 @@ function EventFields({fieldList, event, entry, data, animationCount, animationNu
                                ...Array.from({length: Math.max(0, animationCount - animationNumber + 1)}, (_, step) => String(animationNumber + step))]}
                         onChange={(change) => changeField(key, schema, change.currentTarget.value === "" ? undefined : Number(change.currentTarget.value))} />
         ) : (
-          <SchemaField key={key} label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`} shownLabel={schema.title || makeFieldLabel(key)}
-                       fieldKey={key} schema={schema.animation_number === true ? {...schema, minimum: animationNumber} : schema} value={event[key]} isRequired={schema.required === true}
-                       onChange={(next) => changeField(key, schema, next)} />
+          <div key={key} className="event-field" data-field-path={`${fieldPath}.${key}`}>
+            <SchemaField label={`${schema.title || makeFieldLabel(key)} of ${labelEnd}`} shownLabel={schema.title || makeFieldLabel(key)}
+                         fieldKey={key} schema={schema.animation_number === true ? {...schema, minimum: animationNumber} : schema} value={event[key]} isRequired={schema.required === true}
+                         onChange={(next) => changeField(key, schema, next)} />
+          </div>
         )))}
       </div>
     </ContentContext.Provider>
@@ -419,7 +423,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
       <div className="animation-head"><strong>Animation {animationIndex + 1}</strong>
         <Text size="sm" c="dimmed" className="animation-words">{animation.words || "(no words yet)"}</Text></div>
       {events.map((event, eventIndex) => (
-        <div className="event" key={eventIndex}>
+        <div className="event" key={eventIndex} data-field-path={`animations.${animationIndex}.events.${eventIndex}`}>
           <div className="event-head">
             <NativeSelect value={event.action} aria-label={`Action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}`}
                           data={toActionOptions(actionNames.includes(event.action) ? actionNames : [event.action, ...actionNames], entry.actions)} className="event-select"
@@ -445,7 +449,7 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                         labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
                         value={event.targets} onChange={(targets) => changeTargets(eventIndex, targets)} />
           <EventFields fieldList={listEventFields(entry, event.action)} event={event} entry={entry} data={data} animationCount={animationCount} animationNumber={animationIndex + 1}
-                       labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`}
+                       labelEnd={`action ${eventIndex + 1} of animation ${animationIndex + 1}`} fieldPath={`animations.${animationIndex}.events.${eventIndex}`}
                        onChange={(next) => { markUndo(`Setting of ${where} changed`); changeEvent(eventIndex, next); }} />
           {entry.name === "chalkboard" && event.action === "point" && (
             <NativeSelect label="Laser" aria-label={`Laser of action ${eventIndex + 1} of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-action-${eventIndex + 1}-laser`}
