@@ -55,3 +55,46 @@ def test_a_show_names_ideas_back_to_front_but_they_appear_in_the_content_order()
         harness.check(f"Fruit, first in the content, is the first to appear, {frame_name} frame",
                       opacity_of.get("Fruit", 0) > 0.5 and opacity_of.get("Water", 1) < 0.1 and opacity_of.get("Vegetables", 1) < 0.1,
                       str(opacity_of))
+
+
+# each drag ends on the middle of another idea's label, as the studio reports it at the drag's end
+DROP_SCRIPT = """
+  const middleOf = (words) => {
+    const box = [...document.querySelectorAll(".mind-label")].find((element) => element.textContent === words).getBoundingClientRect();
+    return {dx: 0, dy: 0, x: box.left + box.width / 2, y: box.top + box.height / 2};
+  };
+  const drop = (field, words) => (window.D2V.canDrag() ? window.D2V.readDrag(field, middleOf(words)) : "no drag");
+  return {
+    appleOnVegetables: drop("centre.children.0.children.0", "Vegetables"),
+    waterOnFruit: drop("centre.children.2", "Fruit"),
+    leekOnFood: drop("centre.children.1.children.0", "Food"),
+    pearOnApple: drop("centre.children.0.children.1", "Apple"),
+    fruitOnVegetables: drop("centre.children.0", "Vegetables"),
+  };
+"""
+
+
+def test_a_label_dragged_onto_another_idea_hangs_under_it():
+    # Defect: an idea could change its branch only by cutting it out of one list in the form and typing it into another.
+    # Fix: a label dragged onto another idea hangs under it, keeping its name, so the scene's steps still show it.
+    for frame_name, found in zip(("wide", "tall"), probe([make_case("mind_map", MAP, SHOW_ALL, DROP_SCRIPT, time=9, resolution=frame)
+                                                          for frame in (WIDE, TALL)])):
+        if not found:
+            continue
+        apple = (found["appleOnVegetables"] or {}).get("centre", {})
+        harness.check(f"Apple dropped on Vegetables hangs under it, after Leek, {frame_name} frame",
+                      [leaf["id"] for leaf in apple.get("children", [{}, {}])[1].get("children", [])] == ["leek", "apple"]
+                      and [leaf["id"] for leaf in apple["children"][0]["children"]] == ["pear"], str(found["appleOnVegetables"]))
+        water = (found["waterOnFruit"] or {}).get("centre", {})
+        harness.check(f"Water dropped on Fruit becomes Fruit's smaller branch with no list of its own, {frame_name} frame",
+                      [branch["id"] for branch in water.get("children", [])] == ["fruit", "veg"]
+                      and water["children"][0]["children"][-1] == {"id": "water", "label": "Water"}, str(found["waterOnFruit"]))
+        leek = (found["leekOnFood"] or {}).get("centre", {})
+        harness.check(f"Leek dropped on the centre becomes a branch with an empty list, {frame_name} frame",
+                      leek.get("children", [{}])[-1:] == [{"id": "leek", "label": "Leek", "children": []}]
+                      and leek["children"][1]["children"] == [], str(found["leekOnFood"]))
+        pear = (found["pearOnApple"] or {}).get("centre", {})
+        harness.check(f"Pear dropped on Apple stands right after it, {frame_name} frame",
+                      [leaf["id"] for leaf in pear.get("children", [{}])[0].get("children", [])] == ["apple", "pear"], str(found["pearOnApple"]))
+        harness.check(f"Fruit, which has smaller branches of its own, cannot hang under Vegetables, {frame_name} frame",
+                      found["fruitOnVegetables"] is None, str(found["fruitOnVegetables"]))

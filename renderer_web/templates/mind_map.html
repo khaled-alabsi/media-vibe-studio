@@ -58,6 +58,49 @@
   const BRANCH_PUSH_PX = 4;               // a first-ring label too close to the centre moves out this far per step
   const BRANCH_SAMPLES = 60;              // points along a branch curve when its shown length is measured
 
+  // The idea a drag ended on, by its place in the data: the topmost marked label under the point that is not the dragged
+  // idea itself or one of its own smaller branches; "" when the drag ended on empty room.
+  function findDropField(field, move) {
+    for (const element of document.elementsFromPoint(move.x, move.y)) {
+      const marked = element.closest("[data-field]");
+      const dropField = marked ? marked.getAttribute("data-field") : "";
+      if (dropField && dropField !== field && !dropField.startsWith(`${field}.`)) {
+        return dropField;
+      }
+    }
+    return "";
+  }
+
+  // The new centre after the idea at `field` is dropped on the idea at `dropField`: onto the centre it becomes a branch
+  // (with an empty list of smaller branches), onto a branch it becomes that branch's last smaller branch, onto a smaller
+  // branch it stands right after it. It keeps its name, so the scene's steps still show it. null when nothing changes,
+  // or when a branch that has smaller branches of its own would sink a level (a mind map holds two).
+  function hangUnder(centre, field, dropField) {
+    const placeOf = (path) => (path.match(/\d+/g) || []).map(Number);
+    const from = placeOf(field);
+    const to = placeOf(dropField);
+    if (from.length === 0 || !dropField) {
+      return null;
+    }
+    const tree = structuredClone(centre);
+    const itemAt = (place) => place.reduce((item, index) => item.children[index], tree);
+    const moved = itemAt(from);
+    const oldParent = itemAt(from.slice(0, -1));
+    const dropped = itemAt(to);
+    const newParent = to.length < 2 ? dropped : itemAt(to.slice(0, -1));
+    if ((newParent === oldParent && to.length < 2) || (newParent !== tree && (moved.children || []).length > 0)) {
+      return null;
+    }
+    oldParent.children.splice(oldParent.children.indexOf(moved), 1);
+    if (newParent === tree) {
+      moved.children = moved.children || [];
+    } else {
+      delete moved.children;
+    }
+    newParent.children.splice(to.length < 2 ? newParent.children.length : newParent.children.indexOf(dropped) + 1, 0, moved);
+    return {centre: tree};
+  }
+
   // The branch from a parent to a child: a curve that leaves the parent level, its control point half way across.
   function buildBranchControl(from, to) {
     return {x: from.x + (to.x - from.x) * 0.5, y: from.y};
@@ -236,6 +279,8 @@
       gsap.set(label, {opacity: 0, xPercent: -50, yPercent: -50});   // centred on its point, kept when scaled
       parts.set(node.data.id, {node, label, branch: null, colour});
     }
+    // in the studio, a label dragged onto another idea hangs under it
+    kit.onDrag((field, move) => hangUnder(timeline.data.centre, field, findDropField(field, move)));
     // 2. Each label's place on its ring: the rings are scaled down across when the frame is too narrow for them, and
     // a tall frame draws them as high and as wide as its free part has room.
     const placeLabels = () => {
