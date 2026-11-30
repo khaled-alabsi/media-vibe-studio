@@ -17,22 +17,24 @@
         "description": "the figure's named points. A free point (`at`) can `move`, a point on a circle (`polar`) can `orbit`, a `midpoint` and a `foot` follow other points",
         "items": {
           "type": "object",
+          "title": "Where is it?",
           "additionalProperties": false,
           "required": ["id"],
+          "anyOf": [{"required": ["at"]}, {"required": ["polar"]}, {"required": ["midpoint"]}, {"required": ["foot"]}],
           "properties": {
-            "id": {"title": "Name of the point", "type": "string", "maxLength": 4, "hint": "A capital letter is written beside the point: A, B, C"},
+            "id": {"title": "Name of the point", "type": "string", "maxLength": 8, "hint": "A capital letter is written beside the point: A, B, C"},
             "label": {"title": "Name written instead", "type": "string", "maxLength": 6, "hint": "Left empty the name above is written"},
             "name": {"title": "Write the name", "type": "boolean", "default": true, "hint": "Turn off for a point that stays unnamed"},
             "label_dir": {"title": "Name's side, in degrees", "type": "number", "hint": "0 is to the right, 90 above; left empty the name stands away from the figure"},
-            "at": {"title": "Free point at", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
+            "at": {"title": "At a place", "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
                    "prefixItems": [{"title": "Across", "type": "number"}, {"title": "Up", "type": "number"}],
                    "hint": "The drawing's own units: 1 is 1 cm when the unit is cm; up is up",
                    "description": "x then y, y pointing up; give the real lengths of the lesson"},
-            "polar": {"title": "Place on a circle", "type": "array", "minItems": 3, "maxItems": 3,
+            "polar": {"title": "On a circle", "type": "array", "minItems": 3, "maxItems": 3,
                       "prefixItems": [{"title": "Centre point", "type": "string", "choose_from": "points[].id"}, {"title": "Radius", "type": "number"}, {"title": "Degrees", "type": "number"}],
                       "hint": "Degrees count from the right, anticlockwise. Only such a point can orbit",
                       "description": "[centre point id, radius, angle in degrees from the right, anticlockwise]"},
-            "midpoint": {"title": "Middle of two points", "type": "array", "minItems": 2, "maxItems": 2,
+            "midpoint": {"title": "Half-way between two points", "type": "array", "minItems": 2, "maxItems": 2,
                          "items": {"type": "string", "choose_from": "points[].id"},
                          "prefixItems": [{"title": "First point", "type": "string", "choose_from": "points[].id"}, {"title": "Second point", "type": "string", "choose_from": "points[].id"}]},
             "foot": {"title": "Foot of a perpendicular", "type": "object", "additionalProperties": false, "required": ["from", "onto"],
@@ -57,11 +59,18 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "kind": {"title": "What it is", "enum": ["segment", "ray", "line", "circle", "arc", "angle", "polygon", "square", "perpendicular", "bisector", "perp_bisector", "equal", "parallel"],
-                     "enum_titles": {"segment": "Segment between two points", "ray": "Ray from a point through another", "line": "Line through two points", "circle": "Circle (centre and radius)",
+                     "enum_titles": {"segment": "Segment between two points", "ray": "Ray from a point through another", "line": "Line through two points", "circle": "Circle",
                                      "arc": "Arc of a circle", "angle": "Angle with its degrees", "polygon": "Triangle or polygon", "square": "Square on a segment",
                                      "perpendicular": "Perpendicular dropped from a point", "bisector": "Angle bisector", "perp_bisector": "Perpendicular bisector of a segment",
                                      "equal": "Equal-length ticks", "parallel": "Parallel marks"},
-                     "description": "segment, ray, line: `from` a point `to` another; circle: `centre` and `radius` (or `through`); arc: round `centre` from one point to another; angle: corner `at`, a point on each side; polygon: corner `points`; square: `on` a segment; perpendicular: `from` a point `onto` a line; bisector: halves the angle `at` a corner; perp_bisector: on a segment's middle; equal, parallel: mark segments `of` the figure"},
+                     "enum_hints": {"segment": "A straight piece from one point to another", "ray": "From the first point through the second, on to the edge",
+                                    "line": "Through both points, on to the edge both ways", "circle": "A centre and a radius, a point on it, or three points on it",
+                                    "arc": "Part of a circle round the centre, from one point to another", "angle": "A corner and a point on each side; it reads its degrees",
+                                    "polygon": "Corner points in order: three make a triangle", "square": "Stands on a side between two points",
+                                    "perpendicular": "Dropped from a point onto the line through two others", "bisector": "Halves the angle at a corner",
+                                    "perp_bisector": "Stands on the middle of a segment at a right angle", "equal": "Ticks that show segments have the same length",
+                                    "parallel": "Arrows that show segments are parallel"},
+                     "description": "segment, ray, line: `from` a point `to` another; circle: `centre` and `radius` (or `through`), or `through_three` for the circle through three points; arc: round `centre` from one point to another; angle: corner `at`, a point on each side; polygon: corner `points`; square: `on` a segment; perpendicular: `from` a point `onto` a line; bisector: halves the angle `at` a corner; perp_bisector: on a segment's middle; equal, parallel: mark segments `of` the figure"},
             "text": {"title": "Text written beside it", "type": "string", "maxLength": 16, "hint": "Shown by Label; with Measure too it reads 'text = value', like a = 3 cm",
                      "shown_for": {"kind": ["segment", "ray", "line", "circle", "arc", "angle", "polygon", "square", "perpendicular", "bisector", "perp_bisector"]}},
             "style": {"title": "Colour", "type": "string", "pattern": "^(accent|primary|secondary|success|warning|muted|danger|#[0-9a-fA-F]{6})$",
@@ -79,6 +88,11 @@
                    "description": "where it ends or a point it passes through; angle, bisector: a point on the other side",
                    "shown_for": {"kind": ["segment", "ray", "line", "arc", "angle", "bisector", "perp_bisector"]}},
             "centre": {"title": "Centre point", "type": "string", "choose_from": "points[].id", "shown_for": {"kind": ["circle", "arc"]}},
+            "through_three": {"title": "Circle through three points", "type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "choose_from": "points[].id"},
+                              "prefixItems": [{"title": "First point on the circle", "type": "string", "choose_from": "points[].id"}, {"title": "Second point on the circle", "type": "string", "choose_from": "points[].id"}, {"title": "Third point on the circle", "type": "string", "choose_from": "points[].id"}],
+                              "hint": "The centre is worked out from them; leave the centre empty",
+                              "description": "three point ids that lie on the circle and not on one line; the circle through them is drawn and the centre is worked out, so `centre`, `radius` and `through` are left out",
+                              "shown_for": {"kind": ["circle"]}},
             "radius": {"title": "Radius", "type": "number", "exclusiveMinimum": 0, "hint": "In the drawing's units. Or choose a point on the circle below",
                        "shown_for": {"kind": ["circle"]}},
             "through": {"title": "A point on the circle", "type": "string", "choose_from": "points[].id", "hint": "Used when the radius is left empty",
@@ -184,6 +198,7 @@
   "ids": {"point": "points[].id", "foot": "parts[].foot", "meets": "parts[].meets", "midpoint": "parts[].midpoint", "part": "parts[].id"},
   "actions": {
     "place": {
+      "menu_title": "Show the points",
       "hint": "Points pop in one after another with a ring and their names",
       "targets": "point ids, or none for every point the scene lists",
       "target_ids": ["point", "foot", "meets", "midpoint"],
@@ -193,6 +208,7 @@
       "does": "each point pops in with a ring and its name; a point also appears by itself when a Draw reaches it. Place the points the sentence names, then draw"
     },
     "draw": {
+      "menu_title": "Draw the parts",
       "hint": "The parts are drawn one after another by a pen, as with a ruler or a compass",
       "targets": "part ids, or none for all, drawn one after another",
       "target_ids": "part",
@@ -203,18 +219,21 @@
       "does": "each part is drawn by a pen as with a ruler or a compass: a line grows from its first point, a circle is swept by a compass arm, an arc or angle sweeps round, a polygon or square goes edge by edge, a perpendicular drops to its right-angle square, ticks and marks pop on their segments. Draw the sides first, then the angles and helper lines the voice names"
     },
     "label": {
+      "menu_title": "Write the names",
       "hint": "The part's text is written beside it, where it touches no line and no other word",
       "targets": "part ids (each needs `text`)",
       "target_ids": "part",
       "does": "the part's `text` is written beside it, where it touches no line and no other word (a name such as a, b, c, α or ∠APB)"
     },
     "measure": {
+      "menu_title": "Write the degrees and lengths",
       "hint": "What the part is worth now is written beside it and follows the figure while a point moves",
       "targets": "part ids: segment, angle, arc, polygon, square, perpendicular, bisector",
       "target_ids": "part",
       "does": "what the part is worth now is written beside it: a length (5 cm), an angle's degrees (60°), an area (25), a bisector's half angle; with the part's `text` too it reads `a = 3 cm`; it follows the figure while a point moves"
     },
     "highlight": {
+      "menu_title": "Light up",
       "hint": "The part turns thick and takes the highlight colour; a point gets a ring",
       "targets": "part or point ids",
       "target_ids": ["part", "point", "foot", "meets", "midpoint"],
@@ -224,12 +243,14 @@
       "does": "the part turns thick and takes the highlight colour; a point gets a ring"
     },
     "unhighlight": {
+      "menu_title": "Stop lighting up",
       "hint": "Back to normal",
       "targets": "part or point ids, or none for everything highlighted",
       "target_ids": ["part", "point", "foot", "meets", "midpoint"],
       "does": "what was highlighted goes back to normal"
     },
     "move": {
+      "menu_title": "Move a point",
       "hint": "A free point glides to a new place and everything tied to it follows",
       "targets": "[point id, x, y]",
       "target_hint": "A free point, then where it goes",
@@ -240,6 +261,7 @@
       "does": "the point glides there; every part tied to it follows, angles, lengths and equations changing as they go. Use it to show that a sum or a ratio does not depend on the figure"
     },
     "orbit": {
+      "menu_title": "Slide a point round its circle",
       "hint": "A point on a circle slides along it and the parts tied to it follow",
       "targets": "[point id, degrees]",
       "target_hint": "A point on a circle, then the angle it goes to",
@@ -250,6 +272,7 @@
       "does": "the point slides along its circle to that angle; the parts tied to it follow. Use it for the inscribed angle, which stays the same wherever the point goes"
     },
     "shade": {
+      "menu_title": "Fill with a tint",
       "hint": "The inside of a triangle, square, circle or angle fills with a tint",
       "targets": "part ids: polygon, square, circle, angle, arc",
       "target_ids": "part",
@@ -259,6 +282,7 @@
       "does": "the inside fades in as a tinted fill"
     },
     "equation": {
+      "menu_title": "Add up the angles",
       "hint": "One line under the figure adds up what the parts measure, live",
       "targets": "[word, word, ...] the words and signs of one line in order; a word that names a part is written as what the part measures",
       "target_kinds": [],
@@ -269,6 +293,7 @@
       }
     },
     "caption": {
+      "menu_title": "Write a sentence",
       "hint": "A sentence appears under the figure",
       "targets": "[text]",
       "target_kinds": [],
@@ -280,17 +305,20 @@
       }
     },
     "clear": {
+      "menu_title": "Take away",
       "hint": "Parts fade out so the next idea has a clean figure",
       "targets": "part or point ids, or none for every part and the line under the figure",
       "target_ids": ["part", "point", "foot", "meets", "midpoint"],
       "does": "those fade out; points stay unless named; a cleared part can be drawn again"
     },
     "show_grid": {
+      "menu_title": "Show the graph paper",
       "hint": "Graph paper fades in",
       "targets": "none",
       "does": "graph paper fades in"
     },
     "hide_grid": {
+      "menu_title": "Hide the graph paper",
       "hint": "Graph paper fades out",
       "targets": "none",
       "does": "graph paper fades out"

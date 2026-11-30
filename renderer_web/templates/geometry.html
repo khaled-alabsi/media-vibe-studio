@@ -174,6 +174,7 @@
 
     // ---- 2. Points and parts, read from the data ----
     const pointSpecList = [...(data.points || [])];
+    const listedPointCount = pointSpecList.length;            // the points after these are made by a part (a foot, a meeting point): nothing in the form to pick
     const partSpecList = data.parts || [];
     const addDerived = (spec) => { if (!pointSpecList.some((known) => known.id === spec.id)) { pointSpecList.push({...spec, isAuto: true}); } };
     for (const spec of partSpecList) {
@@ -212,7 +213,8 @@
       return tag;
     };
 
-    const pointList = pointSpecList.map((spec) => {
+    const HIT_RADIUS = 40;                       // an unseen round area round each point, so a finger hits it (an ellipse, so a page's own count of dots does not take it for one)
+    const pointList = pointSpecList.map((spec, specIndex) => {
       const kindCount = ["at", "polar", "midpoint", "foot", "meet"].filter((key) => spec[key] !== undefined).length;
       if (kindCount !== 1) { fail(`point ${spec.id} needs exactly one of at, polar, midpoint, foot`); }
       const point = {id: spec.id, spec, state: {x: spec.at ? spec.at[0] : 0, y: spec.at ? spec.at[1] : 0,
@@ -222,6 +224,13 @@
       point.dot = makeSvg(pointLayer, "circle", {r: SIZE.point, fill: pointColour, stroke: backgroundColour, "stroke-width": 2.5, opacity: 0});
       point.tag = spec.name === false || !isPointNameShown ? null : makeTag(`point:${spec.id}`, SIZE.name);
       if (point.tag) { point.tag.setText(spec.label || spec.id); }
+      if (specIndex < listedPointCount) {          // a tap on the dot, its name or the area round it picks the point; its name is written in `label`, else `id`
+        const textPath = spec.label ? `points.${specIndex}.label` : `points.${specIndex}.id`;
+        point.hit = makeSvg(pointLayer, "ellipse", {rx: HIT_RADIUS, ry: HIT_RADIUS, fill: "transparent", stroke: "none", "pointer-events": "all"});
+        kit.markField(point.hit, `points.${specIndex}`, textPath);
+        kit.markField(point.dot, `points.${specIndex}`, textPath);
+        if (point.tag) { kit.markField(point.tag.element, `points.${specIndex}`, textPath); }
+      }
       return point;
     });
     const pointById = new Map(pointList.map((point) => [point.id, point]));
@@ -411,15 +420,29 @@
         },
       },
       circle: {
-        points: (spec) => ({[spec.centre]: 0, ...(spec.through ? {[spec.through]: 0} : {})}),
-        radiusOf: (spec) => (spec.radius !== undefined ? spec.radius : length(sub(posOf(spec.through), posOf(spec.centre)))),
+        points: (spec) => (spec.through_three ? Object.fromEntries(spec.through_three.map((id) => [id, 0]))
+                                               : {[spec.centre]: 0, ...(spec.through ? {[spec.through]: 0} : {})}),
+        // the circle's centre and radius: given as a centre and a radius (or a point on it), or worked out from three points on it
+        roundOf(spec) {
+          if (spec.through_three) {
+            const [first, second, third] = spec.through_three.map(posOf);
+            const twice = 2 * (first[0] * (second[1] - third[1]) + second[0] * (third[1] - first[1]) + third[0] * (first[1] - second[1]));
+            if (Math.abs(twice) < 1e-9) { fail(`the circle "${spec.id}" needs three points that do not lie on one line`); }
+            const squared = (point) => point[0] * point[0] + point[1] * point[1];
+            const centre = [(squared(first) * (second[1] - third[1]) + squared(second) * (third[1] - first[1]) + squared(third) * (first[1] - second[1])) / twice,
+                            (squared(first) * (third[0] - second[0]) + squared(second) * (first[0] - third[0]) + squared(third) * (second[0] - first[0])) / twice];
+            return {centre, radius: length(sub(first, centre)), start: Math.atan2(first[1] - centre[1], first[0] - centre[0])};
+          }
+          const centre = posOf(spec.centre);
+          const radius = spec.radius !== undefined ? spec.radius : length(sub(posOf(spec.through), centre));
+          return {centre, radius, start: spec.through ? Math.atan2(posOf(spec.through)[1] - centre[1], posOf(spec.through)[0] - centre[0]) : Math.PI / 2};
+        },
         extent(spec) {
-          const centre = posOf(spec.centre); const radius = KIND.circle.radiusOf(spec);
+          const {centre, radius} = KIND.circle.roundOf(spec);
           return [[centre[0] - radius, centre[1] - radius], [centre[0] + radius, centre[1] + radius]];
         },
         compute(spec, map) {
-          const centre = posOf(spec.centre); const radius = KIND.circle.radiusOf(spec);
-          const start = spec.through ? Math.atan2(posOf(spec.through)[1] - centre[1], posOf(spec.through)[0] - centre[0]) : Math.PI / 2;
+          const {centre, radius, start} = KIND.circle.roundOf(spec);
           const run = arcRun(map, centre, radius, start, TAU);
           const outAngle = radiansOf(45);
           const edge = map.pt([centre[0] + radius * Math.cos(outAngle), centre[1] + radius * Math.sin(outAngle)]);
@@ -645,6 +668,7 @@
                     baseWidth: spec.width !== undefined ? spec.width * BASE.line / WIDE_SIZES.line : (isThin ? SIZE.arc : SIZE.line),
                     state: {reveal: 0, opacity: 1, hl: 0, shade: 0, text: 0, measure: 0}, hasBeenDrawn: false};
       part.group = makeSvg(lineLayer, "g", {opacity: 0});
+      kit.markField(part.group, `parts.${partSpecList.indexOf(spec)}`);
       part.fill = makeSvg(fillLayer, "path", {fill: part.colour, stroke: "none", "fill-opacity": 0});
       part.path = makeSvg(part.group, "path", {fill: "none", stroke: part.colour, "stroke-width": part.baseWidth, "stroke-linecap": "round",
                                                "stroke-linejoin": "round"});
@@ -671,6 +695,35 @@
       if (!found) { fail(`an event names part ${id}, which the scene does not have`); }
       return found;
     };
+    // what each kind of part needs chosen, in the words of the form; a part with one of them empty is a part just added
+    const NEEDED_WORDS = {
+      segment: {from: "first point", to: "second point"}, ray: {from: "first point", to: "second point"}, line: {from: "first point", to: "second point"},
+      circle: {centre: "centre point"}, arc: {centre: "centre point", from: "first point", to: "second point"},
+      angle: {at: "corner point", from: "first point", to: "second point"}, polygon: {points: "corner points"}, square: {on: "side"},
+      perpendicular: {from: "first point", onto: "line"}, bisector: {at: "corner point", from: "first point", to: "second point"},
+      perp_bisector: {from: "first point", to: "second point"}, equal: {of: "segments"}, parallel: {of: "segments"}};
+    const KIND_WORD = {segment: "segment", ray: "ray", line: "line", circle: "circle", arc: "arc", angle: "angle", polygon: "polygon", square: "square",
+                       perpendicular: "perpendicular", bisector: "angle bisector", perp_bisector: "perpendicular bisector", equal: "equal-length ticks", parallel: "parallel marks"};
+    const isChosen = (value) => value !== undefined && value !== null && value !== ""
+      && (!Array.isArray(value) || (value.length > 0 && value.every((item) => item !== undefined && item !== null && item !== "")));
+    for (const part of partList) {           // a part whose point is not chosen yet, or is not in the list, says which part and what
+      const needed = {...NEEDED_WORDS[part.kind]};
+      if (part.kind === "circle" && part.spec.through_three) { delete needed.centre; }
+      for (const [key, word] of Object.entries(needed)) {
+        if (!isChosen(part.spec[key])) { fail(`the ${KIND_WORD[part.kind]} "${part.id}" cannot be drawn yet: its ${word} is not chosen yet`); }
+      }
+      if (part.kind === "circle" && !part.spec.through_three && part.spec.radius === undefined && !isChosen(part.spec.through)) {
+        fail(`the circle "${part.id}" cannot be drawn yet: its radius or a point on it is not chosen yet`);
+      }
+      if (part.kind === "circle" && part.spec.through_three && !isChosen(part.spec.through_three)) { fail(`the circle "${part.id}" cannot be drawn yet: its three points are not chosen yet`); }
+      for (const key of ["from", "to", "centre", "through", "at", "away_from", "points", "on", "onto", "through_three"]) {
+        for (const id of [part.spec[key]].flat()) {
+          if (typeof id === "string" && id !== "" && !pointById.has(id)) {
+            fail(`the ${KIND_WORD[part.kind]} "${part.id}" uses the point "${id}", which is not in the list of points`);
+          }
+        }
+      }
+    }
     for (const part of partList) {           // a bad name fails when the scene loads, with the name
       KIND[part.kind].extent(part.spec);
     }
@@ -737,7 +790,8 @@
       const originY = !isTall ? fitBox.top + (boxHeight - height) / 2
                               : tallPlace.top === null ? fitBox.top + SIZE.padY : tallPlace.top + (tallPlace.height - height) / 2;
       const result = {s: scale, view,
-        pt: ([x, y]) => [originX + (x - view.x0) * scale, originY + (view.y1 - y) * scale]};
+        pt: ([x, y]) => [originX + (x - view.x0) * scale, originY + (view.y1 - y) * scale],
+        plane: ([px, py]) => [view.x0 + (px - originX) / scale, view.y1 - (py - originY) / scale]};     // the other way: a pixel to the plane's own units
       result.figure = {left: originX, top: originY, right: originX + width, bottom: originY + height};
       return result;
     }
@@ -888,6 +942,28 @@
     // ---- 8. Elements the events make live in the state objects below; one draw for the moment the timeline is at ----
     const gridState = {opacity: data.grid ? 1 : 0};
     const grid = {step: data.grid_step || 1};
+
+    // A point dragged in the studio's live view takes the place under the drop: a free point the place snapped to the graph paper's
+    // step, a point on a circle the whole degrees under the drop. A midpoint, a foot, a part, or a drop off the picture writes nothing.
+    kit.onDrag((field, move) => {
+      const found = /^points\.(\d+)$/.exec(field);
+      const toPicture = svg.getScreenCTM();
+      const spec = found && (data.points || [])[Number(found[1])];
+      if (!spec || !toPicture || !map) { return null; }
+      const drop = new DOMPoint(move.x, move.y).matrixTransform(toPicture.inverse());
+      if (drop.x < 0 || drop.x > frame.width || drop.y < 0 || drop.y > frame.height) { return null; }
+      const [x, y] = map.plane([drop.x, drop.y]);
+      if (spec.at) {
+        const snap = (value) => Number((Math.round(value / grid.step) * grid.step).toFixed(6));
+        return {[`points.${found[1]}.at`]: [snap(x), snap(y)]};
+      }
+      if (spec.polar) {
+        const centre = posOf(spec.polar[0]);
+        const degrees = Math.round(Math.atan2(y - centre[1], x - centre[0]) * 180 / Math.PI);
+        return {[`points.${found[1]}.polar.2`]: (degrees + 360) % 360};
+      }
+      return null;
+    });
     function drawGrid() {
       gridPath.setAttribute("opacity", GRID_OPACITY * gridState.opacity);
       if (gridState.opacity <= 0) { return; }
@@ -985,6 +1061,7 @@
         const here = map.pt(posOf(point.id));
         const appear = clamp(state.appear, 0, 1) * state.opacity;
         point.dot.setAttribute("cx", here[0]); point.dot.setAttribute("cy", here[1]);
+        if (point.hit) { point.hit.setAttribute("cx", here[0]); point.hit.setAttribute("cy", here[1]); }
         point.dot.setAttribute("r", SIZE.point * (0.4 + 0.6 * clamp(state.appear, 0, 1)) * (1 + 0.35 * state.hl));
         point.dot.setAttribute("opacity", appear);
         point.dot.setAttribute("fill", mixColour(pointColour, accentColour, state.hl));
