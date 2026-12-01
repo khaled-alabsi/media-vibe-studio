@@ -168,6 +168,9 @@ mistakes.
     and `zoom` on its mark. The next animation: `zoom` with no target (back out) and `play`. Actions in one animation
     start one after another in the order written, so the `pause` always comes first.
   - A point that shows only at the end of the recording needs no pause: the recording holds its last picture.
+  - When the app fills only part of the recording (a form in its top half, a small page in a corner), give that part a
+    mark with no circle and `zoom` onto it in animation 1, after the `play`, so the walk can be read; the later `zoom`
+    onto a point moves on from there.
 - A model card is the `chapter` template: the label its rank (`Rank 2`), the title the model's name (at most 32
   characters), the subtitle its verdict in at most 40 characters.
 - A branch card is the `chapter` template: the label `Branch 2`, the title the branch's name (at most 32 characters),
