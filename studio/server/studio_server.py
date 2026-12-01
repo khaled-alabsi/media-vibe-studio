@@ -243,7 +243,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "voice":
             body = maker_service.make_voice(project_dir=project_dir, text=str(request.get("text", "")),
                                             face=str(request.get("face") or project.get("face") or ""),
-                                            language=language)
+                                            voice=str(project.get("voice") or ""), language=language)
         elif what == "picture":
             body = maker_service.make_picture(settings=self.maker_settings, project_dir=project_dir,
                                               prompt=str(request.get("prompt", "")),

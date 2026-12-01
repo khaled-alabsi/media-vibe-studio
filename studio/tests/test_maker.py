@@ -156,9 +156,9 @@ def test_no_picture_host_set_and_an_empty_prompt_say_what_to_do(settings, tmp_pa
 def test_the_voice_is_asked_of_the_speech_host_in_the_faces_own_voice_and_made_once(tmp_path, speech_host):
     project_dir = tmp_path / "heart"
     first = maker_service.make_voice(project_dir=project_dir, text="The heart pumps blood around the body.",
-                                     face="young-man-finn", language="en")
+                                     face="young-man-finn", voice="", language="en")
     second = maker_service.make_voice(project_dir=project_dir, text="The heart pumps blood around the body.",
-                                      face="young-man-finn", language="en")
+                                      face="young-man-finn", voice="", language="en")
 
     assert first["voice"] == "bm_lewis", "young-man-finn is kept with Kokoro's bm_lewis"
     assert 1.5 < first["seconds"] < 8
@@ -170,6 +170,15 @@ def test_the_voice_is_asked_of_the_speech_host_in_the_faces_own_voice_and_made_o
     assert asked_list[0]["model"] == "kokoro" and asked_list[0]["voice"] == "bm_lewis" and asked_list[0]["input"].startswith("The heart")
 
 
+def test_the_voice_the_project_chose_is_spoken_instead_of_the_faces_own(tmp_path, speech_host):
+    made = maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood around the body.",
+                                    face="young-man-finn", voice="am_eric", language="en")
+
+    assert made["voice"] == "am_eric", "the project's chosen voice wins over the face's bm_lewis"
+    asked_list = [request for request in speech_host.request_list if request["path"].endswith("/audio/speech")]
+    assert asked_list[-1]["voice"] == "am_eric"
+
+
 def test_the_voice_says_which_setting_is_missing_when_no_speech_host_is_named(tmp_path):
     sys.path.insert(0, str(maker_service.repo_paths.D2V_DIR / "src"))
     import config
@@ -177,16 +186,16 @@ def test_the_voice_says_which_setting_is_missing_when_no_speech_host_is_named(tm
     config.settings.providers = config.Settings(**{"providers": {"speech": {"url": ""}}}).providers
     try:
         with pytest.raises(StudioHostError, match="providers.speech.url"):
-            maker_service.make_voice(project_dir=tmp_path, text="The heart", face="", language="en")
+            maker_service.make_voice(project_dir=tmp_path, text="The heart", face="", voice="", language="en")
     finally:
         config.settings.providers = saved_providers
 
 
 def test_the_fast_voice_refuses_what_it_cannot_speak_in_plain_words(tmp_path):
     with pytest.raises(StudioRequestError, match="speaks English only"):
-        maker_service.make_voice(project_dir=tmp_path, text="Das Herz", face="", language="de")
+        maker_service.make_voice(project_dir=tmp_path, text="Das Herz", face="", voice="", language="de")
     with pytest.raises(StudioRequestError, match="no words to speak"):
-        maker_service.make_voice(project_dir=tmp_path, text=" ", face="", language="en")
+        maker_service.make_voice(project_dir=tmp_path, text=" ", face="", voice="", language="en")
 
 
 def test_only_a_file_the_studio_made_is_served(tmp_path):

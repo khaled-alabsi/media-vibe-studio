@@ -64,7 +64,8 @@ class Speaker:
     """Speaks one sentence through the model server of d2v's `providers.speech.url`, which keeps each sentence it spoke
     for the same sentence, voice and speed."""
 
-    def __init__(self, language: str) -> None:
+    def __init__(self, language: str,
+                 voice: str) -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
@@ -72,6 +73,7 @@ class Speaker:
         self.config = config
         self.tts_service = tts_service
         self.language = language
+        self.voice = voice                                    # the project's chosen Kokoro voice, or "" for d2v's narrator
 
     def speak(self, text: str,
               mood: str) -> tuple[np.ndarray, int]:
@@ -80,7 +82,7 @@ class Speaker:
         if self.language != KOKORO_LANGUAGE:
             path = self.tts_service.speak_animation(text=text, language=self.language, mood=mood)
         else:
-            voice = self.config.settings.narration.voices.get(self.language, "af_heart")
+            voice = self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
             path = self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text,
                                                       language=self.language, mood=mood)
         samples, rate = soundfile.read(path, dtype="float32")
@@ -204,7 +206,7 @@ def make_preview(project: dict,
 
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
-    speaker = Speaker(language=language)
+    speaker = Speaker(language=language, voice=project.get("voice") or "")
     track_list, timeline_list = [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):

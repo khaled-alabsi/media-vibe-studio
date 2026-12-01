@@ -269,7 +269,8 @@ def write_run_folder(project: dict,
         output_kind=output_kind.VIDEO, video_format=KINDS_TO_FORMAT[project["kind"]],
         presenter=face_list[0] if face_list else "", is_presenter_given=True,
         presenter_stage=presenter_stage.FINAL if is_talking else presenter_stage.DRAFT))
-    run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, is_talking)
+    run_input_service.write_studio_build(output_root, avatar_look_dict, profile_name, project.get("voice") or "",
+                                         is_talking)
     _write_plan_files(project=project, output_root=output_root, slug_list=slug_list, face_list=face_list,
                       is_followed=False)
 

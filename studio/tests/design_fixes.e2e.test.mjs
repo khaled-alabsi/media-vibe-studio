@@ -138,7 +138,7 @@ for (const size of SIZE_LIST) {
       }
       await page.getByRole("tablist", {name: "Part of the scene"}).getByRole("tab", {name: "Voice"}).click();
       const titleList = await page.locator(".panel-details .section .disclosure-header").allInnerTexts();
-      assert.deepEqual(titleList, ["What the voice says", "Write with the model", "Language"]);
+      assert.deepEqual(titleList, ["What the voice says", "Write with the model", "Language and narrator"]);
     });
 
     test("every Remove button is one square trash button as tall as the input beside it (defect)", async () => {

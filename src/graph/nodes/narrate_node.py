@@ -83,13 +83,15 @@ def narrate_node(state: RunState,
     script_path = phase_file_service.build_phase_file_path(ctx.paths, output_contract.PHASE_NUMBERS["script"])
     script = json_store_utils.read_json(script_path)
     if is_voiced:
-        # the narrator speaks with the voice of the face that will say it on screen: the planner chose the face in phase 1
+        # the narrator speaks with the voice a studio project chose, else the voice of the face that will say it on
+        # screen: the planner chose the face in phase 1
         face = presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input)
-        face_voice = presenter_service.find_face_voice_id(face) if face else ""
+        face_voice = run_input.get("studioVoice") or (presenter_service.find_face_voice_id(face) if face else "")
         try:
             narrator_voice = tts_service.find_narrator_voice(language=run_input["language"], face_voice=face_voice)
             if face_voice and narrator_voice == face_voice:
-                ctx.log.info(f"  the narrator speaks with {face}'s voice, {face_voice}")
+                owner = "the project's chosen" if run_input.get("studioVoice") else f"{face}'s"
+                ctx.log.info(f"  the narrator speaks with {owner} voice, {face_voice}")
             # a character with a face speaks with that face's voice, or the kind of voice its sex says
             timing = narration_service.narrate_script(script=script, language=run_input["language"],
                                                       output_root=ctx.paths.output_root, face_voice=face_voice,

@@ -419,7 +419,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
     test("the language, the face and the look for all scenes sit in the Words, Avatar and Scene settings", async () => {
       assert.equal(await page.getByRole("banner").getByRole("combobox").count(), 0, "the top bar holds no settings");
       await showSettings(page, isPhone, "Voice");
-      await openSection(page, "Language");
+      await openSection(page, "Language and narrator");
       await page.getByRole("combobox", {name: "Language", exact: true}).selectOption("de");
       await showSettings(page, isPhone, "Avatar");
       await page.getByLabel("Face for all scenes").selectOption({index: 0});
@@ -431,7 +431,7 @@ for (const [screenName, options, isPhone] of [["desktop", DESKTOP, false], ["pho
       await page.reload();
       await page.getByRole("button", {name: "All projects"}).waitFor();
       await showSettings(page, isPhone, "Voice");
-      await openSection(page, "Language");
+      await openSection(page, "Language and narrator");
       assert.equal(await page.getByRole("combobox", {name: "Language", exact: true}).inputValue(), "de");
       await showSettings(page, isPhone, "Scene");
       assert.equal(await page.getByRole("radio", {name: "Look: Same as the project (Blueprint)"}).getAttribute("aria-checked"), "true");

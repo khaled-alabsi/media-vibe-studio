@@ -342,9 +342,9 @@ describe("the round 14 fixes", () => {
         await showPart("Voice");
         const headerOf = (title) => details.locator(".section .disclosure-header", {hasText: new RegExp(`^${title}$`)});
         const isOpen = async (title) => (await headerOf(title).getAttribute("aria-expanded")) === "true";
-        assert.equal(await isOpen("Language"), false, "the language starts folded");
-        await headerOf("Language").click();
-        assert.equal(await isOpen("Language"), true);
+        assert.equal(await isOpen("Language and narrator"), false, "the language starts folded");
+        await headerOf("Language and narrator").click();
+        assert.equal(await isOpen("Language and narrator"), true);
         await showPart("Tool");
         assert.equal(await isOpen("Content"), true, "the content starts open");
         await headerOf("Content").click();
@@ -354,7 +354,7 @@ describe("the round 14 fixes", () => {
         await showPart("Tool");
         assert.equal(await isOpen("Content"), false, "the folded content stays folded after a reload");
         await showPart("Voice");
-        assert.equal(await isOpen("Language"), true, "and the opened language stays open");
+        assert.equal(await isOpen("Language and narrator"), true, "and the opened language stays open");
         await shot("sections");
       });
 

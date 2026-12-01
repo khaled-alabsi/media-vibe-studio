@@ -493,16 +493,17 @@ def _keep_picture(project_dir: Path,
 def make_voice(project_dir: Path,
                text: str,
                face: str,
+               voice: str,
                language: str) -> dict:
-    """Give me the animation `text` spoken by Kokoro in the face's own voice, as a WAV in the project's media folder; the
-    same words and voice give the file made before."""
+    """Give me the animation `text` spoken by Kokoro in the project's chosen `voice`, else the face's own voice, as a WAV
+    in the project's media folder; the same words and voice give the file made before."""
 
     text = text.strip()
     if not text:
         raise StudioRequestError("There are no words to speak yet.")
     if language != "en":
         raise StudioRequestError("The fast voice speaks English only. For German or Turkish, make the full video, which has voices for them.")
-    voice = _find_face_voice(face=face)
+    voice = voice or _find_face_voice(face=face)
     file_name = _make_media_name(kind="voice", seed_text=f"{voice}|{text}", extension="wav")
     target = project_dir / MEDIA_DIR_NAME / file_name
     if not target.is_file():
