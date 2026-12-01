@@ -25,6 +25,10 @@ mistakes.
 - A model's app is shown only by its screen recording (`.mp4`): the walk filmed with the mouse, each click and each
   typed value. Never a screenshot, a still frame taken from a recording, or a picture drawn of the app. A step that has
   no recording is said in words on a table (`results_table`: branch, mark, where it failed), never shown.
+- In every recording the part that is very good or very bad is pointed at while the narration says it: circled like
+  with a laser pen, red for a fault and the accent colour for a strength, on the exact place on the screen (a button,
+  a message, a total). A circle the recording already carries (the reviewer circled it with the mouse while filming)
+  counts; without one, the scene draws it. A recording is never shown with its point left for the viewer to find.
 - The request folder gives four things. Learn each before you start.
   - The task every model was given: what the app had to do, for whom, and what it had to be built with.
   - The models, in the request's order, each by its publisher and full name as the notes write it
