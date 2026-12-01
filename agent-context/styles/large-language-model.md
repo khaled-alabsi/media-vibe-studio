@@ -20,8 +20,11 @@ mistakes.
 - The viewer is the owner of the benchmark, who wants to know which model did best and why, without opening any app.
   After the video, the viewer can name the winner and the loser, say each model's verdict in one sentence, and knows
   for each model which branches work, which work partly and which are broken.
-- The presenter (`young-woman` unless the request names another face) is the reviewer, who speaks in the first person
-  ("I gave every model the same task", "I opened the page and pressed the button").
+- The reviewer speaks in the first person ("I gave every model the same task", "I opened the page and pressed the
+  button"), with no face on the screen: no scene has an avatar.
+- A model's app is shown only by its screen recording (`.mp4`): the walk filmed with the mouse, each click and each
+  typed value. Never a screenshot, a still frame taken from a recording, or a picture drawn of the app. A step that has
+  no recording is said in words on a table (`results_table`: branch, mark, where it failed), never shown.
 - The request folder gives four things. Learn each before you start.
   - The task every model was given: what the app had to do, for whom, and what it had to be built with.
   - The models, in the request's order, each by its publisher and full name as the notes write it
