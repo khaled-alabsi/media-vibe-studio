@@ -112,8 +112,9 @@
                                 width: `${width}px`, height: `${free.bottom - free.top}px`});
     table.style.setProperty("--row-height", `${rowHeight}px`);
     table.style.setProperty("--cell-size", `${Math.round(rowHeight * CELL_SIZE_SHARE)}px`);
-    // a value column is never narrower than its longest value; the name column takes what is left
-    table.style.setProperty("--columns", `minmax(min-content, 2fr) repeat(${columnCount - 1}, minmax(max-content, 1fr))`);
+    // a value column is never narrower than its longest value; the name column is as wide as its longest name up to 60% of
+    // the table, and only a longer name breaks: as a share of the spare width it broke "Qwen3.6 IQ3_XXS" while there was room
+    table.style.setProperty("--columns", `fit-content(60%) repeat(${columnCount - 1}, minmax(max-content, 1fr))`);
     stage.appendChild(table);
 
     // a column whose every value is a number is set to the right, its title too

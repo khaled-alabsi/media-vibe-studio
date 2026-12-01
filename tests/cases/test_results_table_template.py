@@ -64,9 +64,18 @@ def test_a_model_name_stays_on_one_line_when_the_words_are_large_defect() -> Non
                      {"id": "beta", "cells": ["Model Beta", "0 of 2", "2"], "flagged": True}],
             "note": "Checks: the tip is in each share; zero people gives a warning"}
 
-    (line_counts,) = _probe([_build_job(data=data, seek=2.9, expression=NAME_LINE_COUNTS)])
+    # five columns: the name column got only its share of the spare width and broke "Qwen3.6 IQ3_XXS" while there was room
+    ranking = {"columns": ["Model", "Works", "Partly", "Broken", "Build time"], "text_size": "large",
+               "rows": [{"id": "haiku", "cells": ["Claude Haiku", "13", "1", "0", "10.7 minutes"]},
+                        {"id": "q2", "cells": ["HotRod Q2", "12", "2", "0", "113.8 minutes"]},
+                        {"id": "xxs", "cells": ["Qwen3.6 IQ3_XXS", "0", "7", "7", "55.1 minutes"], "flagged": True}],
+            "note": "Branches of the app out of 14 that work after the build"}
+
+    line_counts, ranking_line_counts = _probe([_build_job(data=data, seek=2.9, expression=NAME_LINE_COUNTS),
+                                               _build_job(data=ranking, seek=2.9, expression=NAME_LINE_COUNTS)])
 
     assert line_counts == [1, 1], f"each model's name is one line, not {line_counts}"
+    assert ranking_line_counts == [1, 1, 1], f"each model's name is one line in five columns, not {ranking_line_counts}"
 
 
 if __name__ == "__main__":
