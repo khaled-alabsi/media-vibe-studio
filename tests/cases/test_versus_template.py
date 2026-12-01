@@ -33,8 +33,13 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
              "verdicts: [...document.querySelectorAll('.vs-verdict')].map((badge) => Number(getComputedStyle(badge).opacity) > 0.9)}; }")
 
 
-def _build_job(resolution: tuple[int, int], seek: float) -> dict:
-    spec = {"template": "versus", "header": "Benchmarking", "web_data": DATA,
+READ_PANELS = ("() => [...document.querySelectorAll('.vs-panel')].map((panel) => { const rect = panel.getBoundingClientRect(); "
+               "return [Math.round(rect.width), Math.round(rect.height)]; })")
+RECORDING_SHAPE = 1440 / 900                 # the sample recording's own width to height
+
+
+def _build_job(resolution: tuple[int, int], seek: float, data: dict = DATA, expression: str = READ_PAGE) -> dict:
+    spec = {"template": "versus", "header": "Benchmarking", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "show"}]},
                            {"animation": 2, "events": [{"action": "verdict"}]},
                            {"animation": 3, "events": [{"action": "highlight", "targets": ["haiku"]}]}]}
@@ -50,7 +55,7 @@ def _build_job(resolution: tuple[int, int], seek: float) -> dict:
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(config.WEB_TEMPLATES_DIR), "timeline": timeline, "style": style, "seek": seek,
-            "expression": READ_PAGE}
+            "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list:
@@ -81,6 +86,19 @@ def test_the_two_sides_stand_apart_with_the_word_between_them_wide_and_tall() ->
         harness.check(f"{name}: the word between stands between the sides",
                       left[axis + 2] <= middle <= right[axis], str(page))
         harness.check(f"{name}: the stake stands under both sides", page["stake"][1] >= max(left[3], right[3]), str(page))
+
+
+def test_two_recordings_in_a_wide_video_are_large_and_have_no_black_band_defect() -> None:
+    # The defect: each recording's panel filled its side's whole height, so a 1440 x 900 recording in a wide video sat
+    # in a nearly square box with black bands above and below it, and the room for the VS took 16% of the width. A
+    # recording's panel now takes the recording's own shape, and the VS takes 11%.
+    data = {**DATA, "sides": [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]}
+    (panel_list,) = _probe([_build_job(resolution=(1920, 1080), seek=1.9, data=data, expression=READ_PANELS)])
+    for width, height in panel_list:
+        harness.check("a recording's panel has the recording's own shape", abs(width / height - RECORDING_SHAPE) < 0.02,
+                      str(panel_list))
+        # before: 723 of 1920 pixels (37.7%); now 766 (39.9%)
+        harness.check("a recording spans at least 39% of the video's width", width >= 0.39 * 1920, str(panel_list))
 
 
 def test_the_verdicts_come_on_with_verdict_and_only_the_named_side_is_lit() -> None:

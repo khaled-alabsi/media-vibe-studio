@@ -12,6 +12,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: calc(14px * var(--text-scale, 1));
     transition: none;
   }
@@ -125,7 +126,7 @@
   // events: show brings the named parts in (side ids, "between", "stake"; none: all, left to right, then the stake);
   // play and pause run and stop the named sides' recordings (none: every recording); highlight lights one side and
   // dims the other; verdict puts the named sides' badges on (none: both).
-  const GAP_SHARE = 0.16;                    // the room between the two sides, for the word between, as a share of the width
+  const GAP_SHARE = 0.11;                   // the room between the two sides, for the word between, as a share of the width
   const STAKE_HEIGHT_PX = 96;
   const STAKE_GAP_PX = 34;
   const LABEL_ROOM_PX = 150;                 // above or below a panel: the name and the line under it
@@ -286,6 +287,16 @@
     const videoList = sideList.filter((item) => item.video);
     await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
                                                              `the recording ${item.side.src} did not load`)));
+    // A recording's panel takes the recording's own shape, as large as its side's room allows, so no black band
+    // stands above, below or beside the picture.
+    for (const item of videoList) {
+      const shape = item.video.videoWidth / item.video.videoHeight;
+      const room = item.panel.getBoundingClientRect();
+      const size = room.width / shape <= room.height
+        ? {width: room.width, height: room.width / shape}
+        : {width: room.height * shape, height: room.height};
+      Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
+    }
 
     // 1. Parts come in when a show names them; a scene with no show has every part there from its first frame.
     const partOf = (name) => {
