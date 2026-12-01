@@ -274,7 +274,10 @@ writes after you, so the choice is yours and is made now, in the plan.
   leave it out for a one-scene picture or animation, or when the request or its style asks for no roadmap.
 - `scenes`: in order. Each with `id` (`s01-` then a few kebab-case words, numbered in order), `title` (the heading
   the viewer reads, in the language the message names for the video, at most 48 characters, since it stands in the
-  corner of the screen: the intro's title too, which names the moment, never the whole topic; it never counts what the scene will show, "in three steps": the scriptwriter decides how many
+  corner of the screen. It says the scene's point, what the viewer takes away, as a short statement in everyday words
+  ("Two approvals before any order", "Warm air rises and cools"), never a label of what the scene holds ("The approval
+  process", "What it is built with"), and never a name and a colon before a few words ("Model Beta: checkout"); the
+  intro's title too, which says the moment's point, never the whole topic; it never counts what the scene will show, "in three steps": the scriptwriter decides how many
   points come later, and a count it does not keep is wrong on screen), `role` (`intro` first, `agenda` second,
   `summary` last, `body` between), `goal` (one sentence: what the viewer understands after
   it; never a worked result the script will compute, such as "the key goes to slot 4": the scriptwriter chooses the
