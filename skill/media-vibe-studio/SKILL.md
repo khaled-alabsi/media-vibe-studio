@@ -197,12 +197,13 @@ clips today).
    **A video made in a style** (the user names one, or the topic is what a style's "Fits:" line names: `news` for a
    TV news report, `language-lesson` for a lesson that teaches a piece of a foreign language, `software-explainer` for
    how a program, tool or skill works and how to start it, `chalkboard-lesson` for a maths or science idea worked step
-   by step in chalk, `app-review` for a narrated review of an app from the reviewer's PC and phone screenshots and notes;
+   by step in chalk, `app-review` for a narrated review of an app from the reviewer's PC and phone screenshots and notes,
+   `large-language-model` for a benchmark that ranks language models which each built the same app;
    `podcast`, two real people chatting at a table, is paused by
    the owner and never picked) is made from
    `agent-context/styles/<name>.md`: read it whole before the first answer, and play each worker by its part there
    as well as by its instruction. Styles sit in three levels (`agent-context/concepts/README.md`): a **concept**
-   is the general kind of video (`teaching`, `news-report`, `review`, `conversation`) and its file lists its styles; a **style** names its
+   is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `conversation`) and its file lists its styles; a **style** names its
    concept on its `Concept:` line; a **taste** (`agent-context/tastes/<style>/<taste>.md`) is the same style a
    little different (other characters, voices, music or settings) and writes only what it changes. Read the style's
    concept first, then the style, then the taste the request names; where a taste differs from its style, the taste
