@@ -471,8 +471,16 @@ def test_choose_from_names_a_list_of_ids_of_the_data_and_shown_text_a_text_field
                   >= {("flowchart", "nodes"), ("funnel", "levels"), ("gantt", "tasks"), ("dialogue", "characters"), ("dialogue", "lines"),
                       ("graph_walk", "nodes"), ("globe", "places"), ("git_history", "commits"), ("gauge", "bars")},
                   str([(template, name) for template, _, name, _ in shown_list]))
-    bad_list = [(template, name, field["shown_text"]) for template, _, name, field in shown_list
-                if (_resolve_ref(schema=field["items"], contract=contract_dict[template]).get("properties", {}).get(field["shown_text"], {}).get("type") != "string")]
+    def _is_text(template: str, field: dict) -> bool:
+        """A text field of the items ("name"), or a place in a list of texts ("cells[0]", a table row's first cell)."""
+
+        properties = _resolve_ref(schema=field["items"], contract=contract_dict[template]).get("properties", {})
+        place = re.fullmatch(r"(\w+)\[(\d+)\]", field["shown_text"])
+        if place:
+            return properties.get(place.group(1), {}).get("items", {}).get("type") == "string"
+        return properties.get(field["shown_text"], {}).get("type") == "string"
+
+    bad_list = [(template, name, field["shown_text"]) for template, _, name, field in shown_list if not _is_text(template, field)]
     harness.check("the tree's nodes show their words, and a node's children are nodes",
                   {(template, name) for template, _, name, _ in shown_list} >= {("tree", "children"), ("unit_chart", "items"), ("venn", "sets"), ("venn", "items")},
                   str([(template, name) for template, _, name, _ in shown_list]))

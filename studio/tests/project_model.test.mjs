@@ -499,6 +499,8 @@ test("a target button shows the text the contract names for its list and keeps t
   assert.deepEqual(labelsOf("flowchart", flowchart.example.data).slice(0, 4),
                    [["User submits form", "start"], ["Password correct?", "check"], ["Create session", "session"], ["Show error", "retry"]]);
   assert.deepEqual(labelsOf("gantt", readEntry("gantt").example.data), [["Plan", "plan"], ["Build", "build"], ["Ship", "ship"]]);
+  assert.deepEqual(labelsOf("results_table", {columns: ["Page", "What"], rows: [{id: "board", cells: ["Board", "Drag"]}, {id: "form", cells: ["", "x"]}]}),
+                   [["Board", "board"], ["form", undefined]], "a table's row is named by its first cell, an empty one by its id");
   const dialogue = readEntry("dialogue");
   assert.deepEqual(labelsOf("dialogue", dialogue.example.data), [["Mia", "mia"], ["Sam", "sam"], ["Why is the site slow on…", "Why is the site slow on Mondays? (q)"],
                                                                  ["Everyone logs in at…", "Everyone logs in at nine. (a)"]]);

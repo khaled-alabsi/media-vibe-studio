@@ -1475,7 +1475,7 @@ function shortenTargetText(text) {
 function describeItemChoice(item, idKey, shownKey) {
   const id = String(item[idKey]);
   const itemKind = typeof item.kind === "string" ? item.kind : undefined;
-  const shownText = shownKey ? item[shownKey] : item.placeholder || item.text;
+  const shownText = shownKey ? readShownText(item, shownKey) : item.placeholder || item.text;
   const isTextShown = typeof shownText === "string" && shownText !== "" && (Boolean(shownKey) || Boolean(itemKind));
   if (isTextShown) {
     // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly
@@ -1506,6 +1506,13 @@ function collectIdOwners(data, idPath) {
   }
   const cut = idPath.lastIndexOf(".");
   return {ownerList: collectValues(data, idPath.slice(0, cut)).filter(isPlainRecord), idKey: idPath.slice(cut + 1)};
+}
+
+// Give me the text an item shows under its list's `shown_text`: a field ("name"), or a place in a list field ("cells[0]", a
+// table row's first cell, which was shown as its id "board" where the row said "Board").
+function readShownText(item, shownKey) {
+  const place = /^(\w+)\[(\d+)\]$/.exec(shownKey);
+  return place ? (Array.isArray(item[place[1]]) ? item[place[1]][Number(place[2])] : undefined) : item[shownKey];
 }
 
 // Give me the first `shown_text` a schema holds at any depth: the field of a list's items that its buttons show.
