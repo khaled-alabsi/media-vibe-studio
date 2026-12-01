@@ -1,5 +1,6 @@
 """Shared test setup: the page the server serves is built once for the whole pytest run."""
 
+import shutil
 import subprocess
 import sys
 
@@ -13,7 +14,9 @@ from fake_model_host import FakeModelHost
 def built_page():
     """Build the studio's page (`npm run build:studio`), so the server has something to serve at `/`."""
 
-    result = subprocess.run(["npm", "run", "build:studio"], cwd=repo_paths.REPO_ROOT, capture_output=True, text=True)
+    # npm's own file is found by name: on Windows it is `npm.cmd`, which a bare "npm" never starts
+    npm_file = shutil.which("npm") or "npm"
+    result = subprocess.run([npm_file, "run", "build:studio"], cwd=repo_paths.REPO_ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
 
     return repo_paths.PAGE_DIR

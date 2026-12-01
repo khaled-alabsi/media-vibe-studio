@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>results_table</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Results in rows and columns: a ranking, a score card or marks. The first column names each row; a number is set to
+     the right in figures of one width, so a column of counts can be compared by eye. */
+  .results {
+    position: absolute;
+    display: grid;
+    align-content: center;
+    font-size: calc(var(--cell-size) * var(--text-scale, 1));
+    color: var(--text);
+  }
+  .results-row {
+    display: grid;
+    grid-template-columns: var(--columns);
+    align-items: center;
+    min-height: var(--row-height);
+    border-radius: 14px;
+    position: relative;
+  }
+  .results-row.is-body:nth-child(odd) {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .results-head {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.78em;
+    border-bottom: 3px solid var(--edge);
+    border-radius: 0;
+  }
+  .results-cell {
+    padding: 0 28px;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+  .results-cell.is-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .results-cell.is-name {
+    font-weight: 600;
+  }
+  /* a lit row: the accent behind it and a bar at its left edge, so the winner reads before its numbers do */
+  .results-lit {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+    box-shadow: inset 10px 0 0 var(--accent);
+    opacity: 0;
+  }
+  /* a flagged row: a red bar at its left edge and its name in red */
+  .results-row.is-flagged {
+    box-shadow: inset 10px 0 0 var(--cross-out);
+  }
+  .results-row.is-flagged .is-name {
+    color: var(--cross-out);
+  }
+  .results-note {
+    margin-top: 26px;
+    padding: 0 28px;
+    font-size: 0.72em;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {columns: ["Model", "Works", "Partly", "Broken"], rows: [{id, cells: [...], flagged?}], note?, text_size?}.
+  // events: show with no target brings the column titles in and then every row no other show names, one after another;
+  // show with row ids brings those rows in; highlight lights the named rows, and the rows lit before go back. `seconds`
+  // on a show: how long a row takes (0.45 s); `step`: the gap between rows (0.18 s).
+  const MAX_ROW_HEIGHT_PX = 118;
+  const MIN_ROW_HEIGHT_PX = 60;
+  const CELL_SIZE_SHARE = 0.4;               // the words' size as a share of a row's height
+  const MAX_TABLE_WIDTH_PX = 1560;           // a wide table of two columns stretched to the frame's edges read as two islands
+  const WIDTH_PER_COLUMN_PX = 300;
+  const NUMBER_PATTERN = /^[-+]?[\d.,]+\s*(%|minutes?|s|h)?$/;
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const content = kit.contentArea();
+    const free = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : content;
+    const columnCount = data.columns.length;
+
+    // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height
+    const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1));
+    const lineCount = data.rows.length + 1 + (data.note ? 0.8 : 0);
+    const rowHeight = Math.max(MIN_ROW_HEIGHT_PX, Math.min(MAX_ROW_HEIGHT_PX, (free.bottom - free.top) / (lineCount + 0.6)));
+    const table = document.createElement("div");
+    table.className = "results";
+    Object.assign(table.style, {left: `${free.left + (free.right - free.left - width) / 2}px`, top: `${free.top}px`,
+                                width: `${width}px`, height: `${free.bottom - free.top}px`});
+    table.style.setProperty("--row-height", `${rowHeight}px`);
+    table.style.setProperty("--cell-size", `${Math.round(rowHeight * CELL_SIZE_SHARE)}px`);
+    table.style.setProperty("--columns", `2fr repeat(${columnCount - 1}, 1fr)`);
+    stage.appendChild(table);
+
+    // a column whose every value is a number is set to the right, its title too
+    const isNumberColumn = data.columns.map((_, column) => data.rows.every((row) =>
+      row.cells[column] === undefined || row.cells[column] === "" || NUMBER_PATTERN.test(row.cells[column].trim())));
+    const makeCell = (text, column) => {
+      const cell = document.createElement("div");
+      cell.className = "results-cell" + (column === 0 ? " is-name" : "") + (column > 0 && isNumberColumn[column] ? " is-number" : "");
+      cell.textContent = text ?? "";
+      return cell;
+    };
+
+    const head = document.createElement("div");
+    head.className = "results-row results-head";
+    data.columns.forEach((title, column) => head.appendChild(makeCell(title, column)));
+    head.querySelector(".is-name")?.classList.remove("is-name");
+    table.appendChild(head);
+    kit.registerText("columns", head);
+
+    const rowById = new Map();
+    for (const row of data.rows) {
+      const element = document.createElement("div");
+      element.className = "results-row is-body" + (row.flagged ? " is-flagged" : "");
+      const lit = document.createElement("div");
+      lit.className = "results-lit";
+      element.appendChild(lit);
+      data.columns.forEach((_, column) => element.appendChild(makeCell(row.cells[column], column)));
+      table.appendChild(element);
+      kit.registerText(`row:${row.id}`, element);
+      rowById.set(row.id, {element, lit});
+    }
+    let note = null;
+    if (data.note) {
+      note = document.createElement("div");
+      note.className = "results-note";
+      note.textContent = data.note;
+      table.appendChild(note);
+      kit.registerText("note", note);
+      gsap.set(note, {opacity: 0});
+    }
+    gsap.set([head, ...[...rowById.values()].map((found) => found.element)], {opacity: 0});
+
+    const findRow = (id) => {
+      const found = rowById.get(id);
+      if (!found) {
+        throw new Error(`the table has no row ${id}; its rows are ${data.rows.map((row) => row.id).join(", ")}`);
+      }
+      return found;
+    };
+    // rows a show names come in with that show; a show with no target brings in the titles and every other row
+    const namedRowIds = new Set(timeline.events.filter((event) => event.action === "show")
+                                               .flatMap((event) => event.targets ?? []));
+    const bringIn = (elements, start, event) => {
+      const seconds = kit.readEventSeconds(event, 0.45);
+      const gap = kit.readEventStep(event, 0.18);
+      elements.forEach((element, index) => masterTimeline.to(element, {opacity: 1, x: 0, duration: seconds,
+                                                                       startAt: {x: -40}, ease: "power2.out"},
+                                                            start + index * gap));
+    };
+    const firstAnimationIndex = timeline.animations[0].index;
+    let isHeadShown = false;
+    let litRows = [];
+    for (const event of timeline.events) {
+      const eventStart = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      if (event.action === "show") {
+        // the column titles and the note come in with the first show of any kind: a table whose shows all named rows
+        // would otherwise have had no titles over its rows
+        const start = event.animation === firstAnimationIndex ? 0 : eventStart;
+        if (!isHeadShown) {
+          masterTimeline.to(head, {opacity: 1, duration: 0.4}, start);
+          if (note) {
+            masterTimeline.to(note, {opacity: 1, duration: 0.5}, start + 0.4);
+          }
+          isHeadShown = true;
+        }
+        if (targets.length === 0) {
+          const others = data.rows.map((row) => row.id).filter((id) => !namedRowIds.has(id))
+                                  .map((id) => rowById.get(id).element);
+          bringIn(others, start + 0.25, event);
+        } else {
+          bringIn(targets.map((id) => findRow(id).element), eventStart, event);
+        }
+      } else if (event.action === "highlight") {
+        litRows.forEach((found) => masterTimeline.to(found.lit, {opacity: 0, duration: 0.3}, eventStart));
+        litRows = targets.map(findRow);
+        litRows.forEach((found) => masterTimeline.to(found.lit, {opacity: 1, duration: 0.45}, eventStart));
+      } else {
+        throw new Error(`the table has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

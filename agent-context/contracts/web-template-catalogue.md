@@ -978,6 +978,27 @@ Actions:
 {"template":"request_response","header":"Request response","web_data":{"client":{"label":"Browser"},"server":{"label":"Shop API"},"exchanges":[{"id":"order","request":{"method":"POST","path":"/orders","body":{"item":"mug"}},"response":{"status":201,"text":"Created","body":{"id":481}}}]},"animations":[{"animation":1,"events":[{"action":"send","targets":["order"]}]},{"animation":2,"events":[{"action":"reply","targets":["order"]}]}]}
 ```
 
+## `results_table`
+
+Use for: results in rows and columns, up to eight rows and six columns: a ranking of contenders, a score card, the marks of one contender per stage, good and bad points side by side; the rows come in one by one, a row can be lit up (the winner) and a row flagged (a failure).
+
+`web_data` shape:
+
+```json
+{"required":["columns","rows"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","minLength":1,"maxLength":24}},"rows":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","cells"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"cells":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"string","maxLength":48}},"flagged":{"type":"boolean"}}}},"note":{"type":"string","maxLength":110},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- row: rows[].id
+
+Actions:
+- `show` (targets: row ids, or none (the column titles and every row)): with no target the column titles come in and then every row not named by another show, one after another; with row ids those rows come in Event settings, optional: `seconds` (how long a row takes, 0.45 s without it), `step` (gap between rows, 0.18 s without it).
+- `highlight` (targets: row ids): lights the named rows in the accent colour; rows lit before go back
+
+```json
+{"template":"results_table","header":"Results table","web_data":{"columns":["Model","Works","Partly","Broken"],"rows":[{"id":"haiku","cells":["Claude Haiku","13","1","0"]},{"id":"hotrod-q2","cells":["HotRod Q2","12","2","0"]},{"id":"qwen-xxs","cells":["Qwen3.6 IQ3_XXS","0","7","7"],"flagged":true}],"note":"Branches of the app out of 14, after the build"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["haiku"]}]}]}
+```
+
 ## `sankey`
 
 Use for: amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through.

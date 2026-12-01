@@ -1,6 +1,7 @@
 """Features: the details panel's makers (words by a language model, the voice by Kokoro, a picture, a face), against a
 fake model host so no real model is called, and the plain message when no host answers."""
 
+import base64
 import json
 import sys
 import threading
@@ -259,6 +260,26 @@ def test_the_api_writes_words_makes_a_voice_a_picture_and_a_face_and_serves_the_
     assert status == 200 and voice["voice"] == "bf_emma"
     status, content_type, raw = _call(served, voice["url"].removeprefix("api/"))
     assert (status, content_type) == (200, "audio/wav") and raw[:4] == b"RIFF"
+
+
+def test_an_own_screenshot_is_kept_as_it_is_under_its_file_name_and_served_back(served):
+    screenshot = b"\x89PNG\r\n\x1a\n" + bytes(range(256)) * 40
+    body = {"folder": "heart", "name": "haiku-02-small-auto-pc.png", "data": base64.b64encode(screenshot).decode("ascii")}
+
+    status, _, raw = _call(served, "make/own-picture", "POST", body)
+    kept = json.loads(raw)
+    assert status == 200 and kept["prompt"] == "haiku-02-small-auto-pc.png" and kept["file"].startswith("picture-")
+    status, content_type, raw = _call(served, kept["url"].removeprefix("api/"))
+    assert (status, content_type, raw) == (200, "image/png", screenshot)
+
+
+def test_an_own_file_that_is_no_picture_or_no_base64_is_refused_by_its_name(tmp_path):
+    text_base64 = base64.b64encode(b"hello").decode("ascii")
+
+    with pytest.raises(StudioRequestError, match="\"notes.txt\" is not a PNG or JPEG picture"):
+        maker_service.keep_own_picture(project_dir=tmp_path, name="notes.txt", data_base64=text_base64)
+    with pytest.raises(StudioRequestError, match="could not read \"shot.png\""):
+        maker_service.keep_own_picture(project_dir=tmp_path, name="shot.png", data_base64="not base64!")
 
 
 def test_the_makers_are_closed_to_a_user_who_may_not_open_the_project(served):

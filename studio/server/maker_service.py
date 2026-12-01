@@ -91,6 +91,7 @@ JSON_LINE_MARK = re.compile(r'^\s*"|"?,?\s*$')            # the quote opening an
 SENTENCES_KEY = re.compile(r'^"?sentences"?\s*:\s*\[?$')
 PNG_START = b"\x89PNG\r\n\x1a\n"
 JPEG_START = b"\xff\xd8\xff"
+MAX_OWN_PICTURE_BYTES = 15_000_000                        # an uploaded picture: a full-page screenshot is about 2 MB
 VOICE_LOCK = threading.Lock()                             # one voice is asked of the speech host at a time
 
 
@@ -523,6 +524,26 @@ def make_picture(settings: MakerSettings,
     picture_bytes = _request_picture(settings=settings, prompt=prompt, width=width, height=height)
 
     return _keep_picture(project_dir=project_dir, kind="picture", prompt=prompt, picture_bytes=picture_bytes)
+
+
+def keep_own_picture(project_dir: Path,
+                     name: str,
+                     data_base64: str) -> dict:
+    """Give me a picture the owner uploaded (a screenshot, a photo of their own), kept in the project's media folder
+    as it is, under the file name it had on their computer; it is used like a made picture from then on."""
+
+    name = Path(name.strip()).name[:MAX_WORDS_PROMPT_CHARS] or "my picture"
+    try:
+        picture_bytes = base64.b64decode(data_base64, validate=True)
+    except (ValueError, TypeError) as error:
+        raise StudioRequestError(f"The studio could not read \"{name}\". Choose the file again.") from error
+    if len(picture_bytes) > MAX_OWN_PICTURE_BYTES:
+        raise StudioRequestError(f"\"{name}\" is {len(picture_bytes) // 1_000_000} MB; a picture can be at most "
+                                 f"{MAX_OWN_PICTURE_BYTES // 1_000_000} MB.")
+    if not picture_bytes.startswith((PNG_START, JPEG_START)):
+        raise StudioRequestError(f"\"{name}\" is not a PNG or JPEG picture. Choose a .png or .jpg file.")
+
+    return _keep_picture(project_dir=project_dir, kind="picture", prompt=name, picture_bytes=picture_bytes)
 
 
 def make_face(settings: MakerSettings,

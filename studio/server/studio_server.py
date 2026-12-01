@@ -251,6 +251,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "face":
             body = maker_service.make_face(settings=self.maker_settings, project_dir=project_dir,
                                            description=str(request.get("prompt", "")))
+        elif what == "own-picture":
+            body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
+                                                  data_base64=str(request.get("data", "")))
         else:
             raise StudioRequestError("The studio makes words, a plan, a voice, a picture or a face, and nothing else. Pick one of those.")
         self._send_json(status=HTTPStatus.OK, body=body)

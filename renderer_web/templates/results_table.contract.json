@@ -1,0 +1,43 @@
+{
+  "template": "results_table",
+  "hint": "Results in rows and columns: a ranking, a score card or marks, a row lit up or flagged",
+  "use_for": "results in rows and columns, up to eight rows and six columns: a ranking of contenders, a score card, the marks of one contender per stage, good and bad points side by side; the rows come in one by one, a row can be lit up (the winner) and a row flagged (a failure)",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["columns", "rows"],
+    "properties": {
+      "columns": {"title": "Column titles", "type": "array", "minItems": 2, "maxItems": 6,
+                  "items": {"type": "string", "minLength": 1, "maxLength": 24},
+                  "hint": "The first column names each row; the others hold its values"},
+      "rows": {"title": "Rows", "type": "array", "minItems": 1, "maxItems": 8,
+               "items": {"type": "object", "additionalProperties": false, "required": ["id", "cells"],
+                         "properties": {
+                           "id": {"title": "Name the animations use for it", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                           "cells": {"title": "Cells, one per column", "type": "array", "minItems": 1, "maxItems": 6,
+                                     "items": {"type": "string", "maxLength": 48}},
+                           "flagged": {"title": "Flag it as a failure", "type": "boolean", "default": false,
+                                       "hint": "Its first cell gets a red mark: a broken branch, a model with no branch that works"}
+                         }}},
+      "note": {"title": "Line under the table", "type": "string", "maxLength": 110,
+               "hint": "What the numbers count, or where they come from"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"row": "rows[].id"},
+  "actions": {
+    "show": {"targets": "row ids, or none (the column titles and every row)", "target_ids": "row",
+             "does": "with no target the column titles come in and then every row not named by another show, one after another; with row ids those rows come in",
+             "event_fields": {"seconds": {"title": "How long a row takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.45},
+                              "step": {"title": "Gap between rows", "type": "number", "minimum": 0, "maximum": 2, "default": 0.18}}},
+    "highlight": {"targets": "row ids", "target_ids": "row", "does": "lights the named rows in the accent colour; rows lit before go back"}
+  },
+  "example": {
+    "data": {"columns": ["Model", "Works", "Partly", "Broken"],
+             "rows": [{"id": "haiku", "cells": ["Claude Haiku", "13", "1", "0"]},
+                      {"id": "hotrod-q2", "cells": ["HotRod Q2", "12", "2", "0"]},
+                      {"id": "qwen-xxs", "cells": ["Qwen3.6 IQ3_XXS", "0", "7", "7"], "flagged": true}],
+             "note": "Branches of the app out of 14, after the build"},
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "highlight", "targets": ["haiku"]}]
+  }
+}

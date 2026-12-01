@@ -2,7 +2,7 @@
 // fast local voice), a picture, and a presenter's face (a picture model). A host that does not answer is said in
 // plain words beside the button that asked, never in a dialog.
 import {useRef, useState} from "react";
-import {Button, Text, Textarea} from "@mantine/core";
+import {Button, FileButton, Text, Textarea} from "@mantine/core";
 import * as api from "./api_client.js";
 import {applyDraftWords, sayFileName} from "./project_model.js";
 
@@ -48,6 +48,16 @@ function useMaker() {
     }
   };
   return {isWorking, problem, run};
+}
+
+// Give me a file's bytes as base64, without the "data:...;base64," start a data address carries.
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = () => reject(new Error(`The page could not read "${file.name}". Choose the file again.`));
+    reader.readAsDataURL(file);
+  });
 }
 
 function Problem({text}) {
@@ -136,9 +146,33 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
   };
   const toggleInScene = (file) => onChange({...scene, pictures: sceneFiles.includes(file)
     ? sceneFiles.filter((name) => name !== file) : [...sceneFiles, file]});
+  // the owner's own pictures (screenshots of an app, photos): each file is kept as it is and joins this scene, all in one
+  // change; a file that cannot be kept stops the rest and says why
+  const upload = async (fileList) => {
+    if (!fileList.length) {
+      return;
+    }
+    const keptList = await run(async () => {
+      const made = [];
+      for (const file of fileList) {
+        const data = await readFileAsBase64(file);
+        const kept = await api.keepOwnPicture(project.folder, file.name, data);
+        made.push({file: kept.file, prompt: kept.prompt});
+      }
+      return made;
+    });
+    if (keptList) {
+      onProjectChange({...project, pictures: [...pictureList, ...keptList],
+                       scenes: project.scenes.map((old) => (old.id === scene.id
+                         ? {...old, pictures: [...sceneFiles, ...keptList.map((kept) => kept.file)]} : old))});
+    }
+  };
   return (
     <>
       <div className="maker">
+        <FileButton multiple accept="image/png,image/jpeg" onChange={upload}>
+          {(props) => <Button {...props} variant="default" loading={isWorking}>Add your own pictures</Button>}
+        </FileButton>
         <Textarea label="What the picture shows" aria-label="Picture prompt" name="picture-prompt" rows={3} value={prompt}
                   placeholder="A red heart on a wooden table, soft daylight"
                   onChange={(event) => setPrompt(event.currentTarget.value)} />

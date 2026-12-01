@@ -74,6 +74,7 @@ When a video needs it: The video is about figures: how a whole splits, which is 
 - `gauge`: One level on a dial with coloured zones, or progress bars that fill: a load, a speed, a score against a limit. Actions: show, set, highlight. [entry](../contracts/web-template-catalogue.md#gauge)
 - `number`: One number in large type with what it counts, for a figure the narration makes a point of. [entry](../contracts/template-catalogue.md#number)
 - `table`: Facts in rows and columns, up to five rows and four columns: prices, plans or results side by side. [entry](../contracts/template-catalogue.md#table)
+- `results_table`: Results in rows and columns, up to eight rows and six columns: a ranking, a score card or the marks of each stage, the winner's row lit and a failing row flagged in red. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#results_table)
 - `heat_map`: Values on a grid of two categories: a month by city, a weekday by hour.
 - `unit_chart`: '1 in 3' as a grid of dots: a proportion made countable.
 

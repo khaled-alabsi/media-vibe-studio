@@ -88,7 +88,8 @@
         {"tool": "sankey", "line": "Amounts that split and join: where a budget goes, where energy is lost, where users come from; each band as thick as its amount."},
         {"tool": "gauge", "line": "One level on a dial with coloured zones, or progress bars that fill: a load, a speed, a score against a limit."},
         {"tool": "number", "line": "One number in large type with what it counts, for a figure the narration makes a point of."},
-        {"tool": "table", "line": "Facts in rows and columns, up to five rows and four columns: prices, plans or results side by side."}
+        {"tool": "table", "line": "Facts in rows and columns, up to five rows and four columns: prices, plans or results side by side."},
+        {"tool": "results_table", "line": "Results in rows and columns, up to eight rows and six columns: a ranking, a score card or the marks of each stage, the winner's row lit and a failing row flagged in red."}
       ],
       "also": [
         {"tool": "heat_map", "line": "Values on a grid of two categories: a month by city, a weekday by hour."},
