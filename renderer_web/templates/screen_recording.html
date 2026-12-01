@@ -110,6 +110,9 @@
   const LOAD_LIMIT_MS = 20000;
   // the last picture shown is this far before the recording's end: a seek to its very last frames never ended in Chromium
   const LAST_FRAME_MARGIN_S = 0.25;
+  // a seek takes about 0.1 s; in a page the Studio loads beside the shown one, Chromium sometimes never ends the first
+  // seek, though the whole recording is loaded, and asking for the same second again ends it at once
+  const SEEK_STALL_MS = 600;
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -361,7 +364,15 @@
       if (Math.abs(video.currentTime - goal) < 0.001) {
         return undefined;
       }
-      const arrived = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "").catch(() => undefined);
+      const arrived = (async () => {
+        try {
+          await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+        } catch (stalled) {
+          const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+          video.currentTime = goal;
+          await again;
+        }
+      })().catch(() => undefined);
       video.currentTime = goal;
       return arrived;
     });

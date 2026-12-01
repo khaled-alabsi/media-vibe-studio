@@ -181,7 +181,9 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       wasDrawnHiddenRef.current = isHidden;
       await kit.loadScene(addBasePath(timeline, findBasePath(document.baseURI)), shown.style);
       kitRef.current = kit;
-      kit.seek(findAnimationSecond(timing, animationIndex));
+      // a recording answers its seek once its picture of that second is there; the page swaps in only then, so it never
+      // shows the recording's first picture for a moment
+      await kit.seek(findAnimationSecond(timing, animationIndex));
       drawnFrameRef.current = {reactKey, template: timeline.template};
       setIsDrawnHidden(isHidden);
       setDrawnReactKey(reactKey);       // a page made again for a view shown after a hidden drawing keeps its page key

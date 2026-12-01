@@ -20,11 +20,14 @@ let projectsDir;
 let serverUrl;
 
 before(async () => {
-  const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
-  assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
+  if (process.env.MVS_KEEP_BUILT_PAGE !== "1") {
+    // on Windows npm is a .cmd file, which only a shell starts
+    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8", shell: process.platform === "win32"});
+    assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
+  }
   projectsDir = mkdtempSync(path.join(tmpdir(), "mvs-live-pictures-"));
   serverUrl = await new Promise((resolve, reject) => {
-    serverProcess = spawn(path.join(REPO_ROOT, ".venv/bin/python"),
+    serverProcess = spawn(path.join(REPO_ROOT, process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python"),
                           ["studio/server/studio_server.py", "--host", "127.0.0.1", "--port", "0", "--projects-dir", projectsDir],
                           {cwd: REPO_ROOT, stdio: ["ignore", "pipe", "pipe"]});
     const limit = setTimeout(() => reject(new Error("the studio printed no ready line")), READY_LIMIT_MS);
@@ -82,6 +85,56 @@ test("a library picture in a motion scene is drawn in the live view, not left as
   const drawn = await page.evaluate((read) => new Function(`return (${read})()`)().map((image) => image.naturalWidth > 0),
                                     readImages.toString());
   assert.ok(drawn.length >= 1 && drawn.every(Boolean), `every umbrella is drawn: ${drawn}`);
+  await page.close();
+});
+
+test("after a change the live view of a recording never shows the recording's first picture defect", async () => {
+  // Defect: after each change of a recording scene the live view showed the recording's first picture for a moment: the
+  // new page took the old one's place right after asking its video to seek, before the video reached its second.
+  // Fix: the new page takes the old one's place only once its seek has answered.
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await page.goto(serverUrl);
+  await page.getByLabel("User name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.getByRole("button", {name: "Log in"}).click();
+  await page.getByLabel("Project name").fill("Live recording");
+  await page.getByRole("radio", {name: /^Long/}).click();
+  await page.getByRole("button", {name: "Create project"}).click();
+  await page.getByRole("button", {name: "All projects"}).waitFor();
+  await page.getByRole("button", {name: "Change tool"}).click();
+  await page.getByRole("button", {name: /^Tool screen.recording$/}).click();
+  const readShownSecond = () => {
+    const frame = document.querySelector("iframe[title='Scene page']");
+    const video = frame && frame.className === "frame-page" ? frame.contentDocument?.querySelector("video") : null;
+    return video ? video.currentTime : null;
+  };
+  await page.waitForFunction(readShownSecond, null, {timeout: VIEW_READY_LIMIT_MS});
+  await page.locator('[aria-label="Scene 1, animation 3"], [aria-label^="Scene 1, animation 3:"]').click();
+  await page.waitForFunction((read) => new Function(`return (${read})()`)() > 0.5, readShownSecond.toString(), {timeout: VIEW_READY_LIMIT_MS});
+  // every time a new page is first shown, whether its video still moves to its second: a video reports the new second
+  // the moment it is asked, and shows the picture of its old second until `seeking` turns false
+  await page.evaluate(() => {
+    window.firstShownSeconds = [];
+    let seenFrame = document.querySelector("iframe[title='Scene page']");
+    const watch = () => {
+      const frame = document.querySelector("iframe[title='Scene page']");
+      if (frame && frame !== seenFrame && frame.className === "frame-page") {
+        seenFrame = frame;
+        const video = frame.contentDocument?.querySelector("video");
+        window.firstShownSeconds.push(video ? {second: video.currentTime, isSeeking: video.seeking} : null);
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  await page.getByRole("button", {name: "Edit as JSON"}).click();
+  const content = page.getByRole("textbox", {name: "Content as JSON"});
+  await content.fill((await content.inputValue()).replace("Make sits far from the scenes", "Make sits far away"));
+  await content.blur();
+  await page.waitForFunction(() => window.firstShownSeconds.length > 0, null, {timeout: VIEW_READY_LIMIT_MS});
+  const shownSeconds = await page.evaluate(() => window.firstShownSeconds);
+  assert.ok(shownSeconds.every((shown) => shown && shown.second > 0.5 && !shown.isSeeking),
+            `the new page was shown before its recording reached its second: ${JSON.stringify(shownSeconds)}`);
   await page.close();
 });
 
