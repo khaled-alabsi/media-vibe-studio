@@ -70,6 +70,9 @@ mistakes.
 ## Planner
 
 - Plan these parts in order.
+  0. The introduction: one `chapter` scene of one or two sentences that say what the video is about before anything
+     else ("Today I compare two language models on one task: building a whole app."). The program leaves two seconds
+     of silence before its first word, so the video never starts as if cut from a longer one.
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
      task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
      works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task
@@ -100,6 +103,9 @@ mistakes.
   3. What I did next, while the view goes back out and the recording plays on to the next point.
   4. The next point, as in 2.
   A recording with one point has animations 1 and 2 only. At most three points in one scene; a fourth gets its own scene.
+- The picture follows the voice in every scene, so the viewer always sees what is being said. Plan one animation for
+  each sentence that names a part of the picture (a box of the process, a row of a table, a layer, a page), and that
+  animation lights the part it names while it is said. A sentence that names three boxes is three animations.
 - In the good points and the bad points, the design and the usability come first, then speed and correctness, then
   anything else the notes give. At most three points each.
 
@@ -107,6 +113,10 @@ mistakes.
 
 - Write it as the reviewer speaking to the owner: short sentences, "you" for the viewer, "I" for the reviewer, one fact
   per sentence.
+- The introduction says what the video does today, in one or two plain sentences: "Today I compare two language models
+  on one task: building a whole purchase-request app." Never a list of the parts to come.
+- Write one idea per sentence and end it with a full stop: the program speaks each sentence alone and leaves a pause
+  after it, so a sentence joined to the next by "and" or a comma runs on with no pause.
 - The opening says the task first, in plain words a viewer who never read the request follows: "I gave every model the
   same task: build a purchase-request app where a request goes through approvals, budgets, an order and an invoice."
   Then the models, then the result: "Four models took part. <model> did best. <model> did worst." Never a long welcome
@@ -190,9 +200,12 @@ mistakes.
   `Good` and `Bad`, each point under 60 characters), else a `bullets` scene for each side.
 - If the notes give a score that is a number out of a scale, it may be shown as a `gauge`; marks are never turned into
   numbers.
-- Use `highlight` twice in the whole video and nowhere else, each in the second animation of its scene: on the winner's
-  row of the first ranking table, and on the winner's row of the score card. The program lays a clear ding on a
-  `highlight` and at most two in a video, in the order they come.
+- Every animation lights what its words name, the moment they are said: a flowchart's boxes with `highlight` (or
+  `show` when the box first comes in), a table's rows with `highlight`, a layer stack's layers with `highlight`. The
+  part lit before goes back. A picture that stands still while the voice explains three things is the fault the owner
+  named: "what shows where we are talking now".
+- A process is a `flowchart` with `look.boxes: "filled"` (each box a card in its own colour, the bends rounded), boxes
+  of at most 28 characters and arrow words of at most 12; top to bottom for a process of four to eight boxes.
 - No person, no face, no icons and no logo of a model's maker.
 
 ## Scene designer
@@ -227,8 +240,7 @@ mistakes.
   The style uses only these.
   - A soft whoosh on the first animation of every scene (a new scene arrives): the opening, each table, each model
     card, each branch card, each recording scene, the points and the score card.
-  - A clear ding on a `highlight` in a later animation of a scene, at most two in the video: the first ranking table and
-    the score card.
+  - A clear ding on the first two `highlight`s of the video, in a later animation of their scene; no ding after them.
 - A broken branch or a good point has no sound of its own: the program has no failure sound and no success chime to lay
   from a plan. A broken branch is carried by the words, the serious mood, the `flagged` row and the red mark on its
   recording. Never write a request for a sound the program cannot lay.
@@ -237,7 +249,7 @@ mistakes.
 ## Tools
 
 - Every template this style uses is in the catalogue: `screen_recording`, `results_table`, `chapter`, `number`,
-  `compare`, `bullets`, `gauge`. The recordings come from the request's `resources/` folder as `resource:<file name>`;
+  `compare`, `bullets`, `gauge`, `flowchart` and `layer_stack` (the task's process and what it is built with). The recordings come from the request's `resources/` folder as `resource:<file name>`;
   in the Studio, they are added with "Add your own pictures and recordings" in the Picture part.
 - A video is made from the request folder: `mvs run --request <folder> --format landscape --output <video.mp4>`, or in
   the Studio from the Make menu.
