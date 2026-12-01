@@ -209,7 +209,8 @@ mistakes.
 ## Voice
 
 - The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
-  the request names another voice.
+  the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
+  scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.
