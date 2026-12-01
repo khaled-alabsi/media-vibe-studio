@@ -85,6 +85,23 @@
     text-align: center;
     white-space: nowrap;
   }
+  /* a tall video is read on a phone: every word stays at 44 px or more after the scene is fitted beside the presenter
+     (it shrinks by about a tenth), and the stake wraps instead of running off */
+  #stage.vs-tall .vs-name { font-size: calc(64px * var(--text-scale, 1)); }
+  #stage.vs-tall .vs-note { font-size: calc(54px * var(--text-scale, 1)); }
+  #stage.vs-tall .vs-stake { font-size: calc(50px * var(--text-scale, 1)); white-space: normal; }
+  #stage.vs-tall .vs-result {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    flex: none;
+    font-size: calc(48px * var(--text-scale, 1));
+  }
+  #stage.vs-tall .vs-result-sign {
+    width: calc(64px * var(--text-scale, 1));
+    height: calc(64px * var(--text-scale, 1));
+    flex: none;
+  }
   /* the result: a badge on the panel's lower edge, a tick or a cross in a circle and its words */
   .vs-result {
     position: absolute;
@@ -194,8 +211,19 @@
     const stage = document.getElementById("stage");
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const isTall = kit.contentArea().isTall;
+    stage.classList.toggle("vs-tall", isTall);
     const width = content.right - content.left;
-    const stakeRoom = data.stake ? STAKE_HEIGHT_PX + STAKE_GAP_PX : 0;
+    // the stake is laid out first: in a tall video it may wrap, and the sides take the height it leaves
+    let stake = null;
+    if (data.stake) {
+      stake = document.createElement("div");
+      stake.className = "vs-stake";
+      stake.textContent = data.stake;
+      stake.style.maxWidth = `${width}px`;
+      stage.appendChild(stake);
+    }
+    const stakeHeight = stake ? Math.max(STAKE_HEIGHT_PX, stake.offsetHeight) : 0;
+    const stakeRoom = stake ? stakeHeight + STAKE_GAP_PX : 0;
     const height = content.bottom - content.top - stakeRoom;
 
     // the two boxes the sides stand in: side by side in a wide video, one over the other in a tall one, the room
@@ -245,9 +273,13 @@
         result.style.setProperty("--result-colour", isGood ? "var(--accent)" : "var(--cross-out)");
         result.innerHTML = `<span class="vs-result-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
         result.lastChild.textContent = side.result;
-        panel.appendChild(result);
       }
       element.append(name, panel);
+      // the badge sits on the picture's lower edge; in a tall video the picture is too small for it, so it stands under
+      // the picture instead and leaves the whole picture seen
+      if (result) {
+        (isTall ? element : panel).appendChild(result);
+      }
       if (side.note) {
         element.appendChild(note);
       }
@@ -272,15 +304,9 @@
     stage.appendChild(between);
     kit.registerText("between", between);
 
-    let stake = null;
-    if (data.stake) {
-      stake = document.createElement("div");
-      stake.className = "vs-stake";
-      stake.textContent = data.stake;
-      stage.appendChild(stake);
+    if (stake) {
       const stakeWidth = Math.min(width, stake.offsetWidth);
-      Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - STAKE_HEIGHT_PX}px`,
-                                  maxWidth: `${width}px`});
+      Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - stakeHeight}px`});
       kit.registerText("stake", stake);
     }
 
@@ -313,7 +339,7 @@
     if (showList.length) {
       gsap.set([...sideList.map((item) => item.element), between, stake].filter(Boolean), {opacity: 0});
     }
-    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0, xPercent: -50});
+    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0, xPercent: isTall ? 0 : -50});
 
     const sideIdList = sideList.map((item) => item.side.id);
     const recordingIdList = videoList.map((item) => item.side.id);

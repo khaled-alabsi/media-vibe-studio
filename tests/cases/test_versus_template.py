@@ -36,6 +36,10 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
 READ_PANELS = ("() => [...document.querySelectorAll('.vs-panel')].map((panel) => { const rect = panel.getBoundingClientRect(); "
                "return [Math.round(rect.width), Math.round(rect.height)]; })")
 RECORDING_SHAPE = 1440 / 900                 # the sample recording's own width to height
+# each side's picture and badge: their boxes, top and bottom
+READ_BADGES = ("() => [...document.querySelectorAll('.vs-side')].map((side) => { const box = (element) => { "
+               "const rect = element.getBoundingClientRect(); return [Math.round(rect.top), Math.round(rect.bottom)]; }; "
+               "return {panel: box(side.querySelector('.vs-panel')), badge: box(side.querySelector('.vs-result'))}; })")
 
 
 def _build_job(resolution: tuple[int, int], seek: float, data: dict = DATA, expression: str = READ_PAGE) -> dict:
@@ -121,6 +125,22 @@ def test_two_recordings_in_a_wide_video_are_large_and_have_no_black_band_defect(
                       str(panel_list))
         # before: 723 of 1920 pixels (37.7%); now 766 (39.9%)
         harness.check("a recording spans at least 39% of the video's width", width >= 0.39 * 1920, str(panel_list))
+
+
+def test_in_a_tall_video_the_badge_stands_under_the_picture_and_in_a_wide_one_on_it_defect() -> None:
+    # The defect: in a tall video each side's picture is small, and the badge on its lower edge covered the card's
+    # letters and most of the recording, its words broken over three lines. A tall video now puts the badge under the
+    # picture; a wide one keeps it on the picture's lower edge.
+    data = {**DATA, "sides": [DATA["sides"][0], {**DATA["sides"][1], "src": "sample:screen-recording.mp4"}]}
+    tall, wide = _probe([_build_job(resolution=(1080, 1920), seek=3.9, data=data, expression=READ_BADGES),
+                         _build_job(resolution=(1920, 1080), seek=3.9, data=data, expression=READ_BADGES)])
+    for side in tall:
+        harness.check("tall: the badge stands under the picture", side["badge"][0] >= side["panel"][1], str(tall))
+        # one line of 48 px words is about 80 px high with its padding; three lines were 190
+        harness.check("tall: the badge's words stay on one line", side["badge"][1] - side["badge"][0] < 110, str(tall))
+    for side in wide:
+        harness.check("wide: the badge stands on the picture's lower edge",
+                      side["panel"][0] < side["badge"][0] and side["badge"][1] <= side["panel"][1], str(wide))
 
 
 def test_the_results_come_on_with_result_and_only_the_named_side_is_lit() -> None:
