@@ -198,6 +198,7 @@
             "note",
             "nucleus",
             "orbit",
+            "pause",
             "place",
             "play",
             "point",
@@ -453,6 +454,20 @@
           "default": null,
           "description": "optional: when the event starts, as a share of its animation's speaking time, from 0 (the start) to below 1, e.g. 0.6 when its words come at three fifths; without it the animation's events are spread evenly in their order",
           "title": "At"
+        },
+        "jump_to": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "screen_recording `play`: the second of the recording it jumps to before it plays on; left out, it plays on from where the recording stands",
+          "title": "Jump To"
         },
         "until": {
           "anyOf": [

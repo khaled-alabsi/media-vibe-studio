@@ -151,3 +151,26 @@ def test_the_text_size_of_the_flowchart_and_the_state_machine_changes_their_word
         small, normal, large = (answer["labels"][0]["fontSize"] for answer in found)
         harness.check(f"the {name}'s words are smaller, normal and larger", small < normal < large and large / normal > 1.15 and normal / small > 1.1,
                       str([small, normal, large]))
+
+
+BRANCH = {"direction": "down",
+          "nodes": [{"id": "a", "label": "Ask", "shape": "start"}, {"id": "b", "label": "Small?", "shape": "decision"},
+                    {"id": "c", "label": "Approved", "style": "success"}, {"id": "d", "label": "Team lead"}],
+          "edges": [{"from": "a", "to": "b"}, {"from": "b", "to": "c", "label": "yes"}, {"from": "b", "to": "d", "label": "no"}]}
+BRANCH_EVENTS = [(1, {"action": "show", "targets": ["a", "a->b", "b", "b->c", "c", "b->d", "d"]})]
+
+
+def test_filled_boxes_are_coloured_cards_with_rounded_bends_defect():
+    # Defect: the owner saw a benchmark's process chart, outlined boxes on the dark ground joined by sharp-cornered
+    # lines, as "very primitive, very poor". Fix: `look.boxes` filled lays each box's own colour over it and rounds the
+    # arrows' bends; outlined stays as it was.
+    outlined, filled = probe([make_case("flowchart", data, BRANCH_EVENTS, FLOW_SCRIPT)
+                              for data in (BRANCH, {**BRANCH, "look": {"boxes": "filled"}})])
+    if not (outlined and filled):
+        return
+    tints = lambda found: [path for group in found["paths"] for path in group if path["part"] == "tint"]
+    harness.check("an outlined chart has no tint, as before", tints(outlined) == [], str(tints(outlined)))
+    harness.check("a filled chart has one tint per box", len(tints(filled)) == 4, str(tints(filled)))
+    bent = lambda found: [path["d"] for group in found["paths"][:3] for path in group if " Q " in (path["d"] or "")]
+    harness.check("a filled chart's bent arrow is rounded, an outlined one is not", bent(filled) and not bent(outlined),
+                  str([bent(filled), bent(outlined)]))

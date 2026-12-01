@@ -126,6 +126,7 @@
             "sankey",
             "scatter",
             "scene_3d",
+            "screen_recording",
             "state_machine",
             "terminal",
             "text_card",

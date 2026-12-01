@@ -73,7 +73,11 @@
                                           "description": "roomy for a chart of 3 boxes that looks lost in the frame, tight for 8 to 10 boxes; the chart is still shrunk to fit the frame"},
                               "box_size": {"title": "Size of the boxes", "enum": ["small", "normal", "large"], "default": "normal",
                                            "enum_titles": {"small": "Small", "normal": "Normal", "large": "Large"}, "hint": "The room round the words in each box",
-                                           "description": "the least size of a box and the room round its words; large for a chart of few short texts"}}}
+                                           "description": "the least size of a box and the room round its words; large for a chart of few short texts"},
+                              "boxes": {"title": "Boxes", "enum": ["outlined", "filled"], "default": "outlined",
+                                        "enum_titles": {"outlined": "Outlined", "filled": "Filled with their colour"},
+                                        "hint": "Filled: each box a coloured card, the arrows' bends rounded",
+                                        "description": "filled lays each box's own colour over it and rounds the arrows' bends, for a polished chart in a finished video; a lit box takes the lit colour"}}}
     }
   },
   "ids": {"node": "nodes[].id", "edge": "edges[].from->to"},

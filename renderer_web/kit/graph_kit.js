@@ -75,7 +75,30 @@
             dotRadius: DOT_RADII_PX[look.dot_size || "normal"] || 14,
             handDrawn: look.hand_drawn || "follow",
             spacingFactor: SPACING_FACTORS[look.spacing || "normal"] || 1,
-            boxFactor: BOX_FACTORS[look.box_size || "normal"] || 1};
+            boxFactor: BOX_FACTORS[look.box_size || "normal"] || 1,
+            isFilled: (look.boxes || "outlined") === "filled"};
+  }
+
+  // a filled box: its own colour laid over the box at this share, and an arrow's bends rounded by this radius (px at
+  // scale 1); outlined boxes on the dark ground with sharp bends read as "very primitive" to the owner
+  const FILLED_BOX_TINT = 0.24;
+  const FILLED_BEND_RADIUS_PX = 18;
+
+  // Give me an arrow's path with each bend rounded: a quadratic curve through the corner, at most half of either side.
+  function roundBends(scaledPointList, radius) {
+    let pathData = `M ${scaledPointList[0][0]} ${scaledPointList[0][1]}`;
+    for (let index = 1; index < scaledPointList.length - 1; index += 1) {
+      const [before, corner, after] = [scaledPointList[index - 1], scaledPointList[index], scaledPointList[index + 1]];
+      const inLength = Math.hypot(corner[0] - before[0], corner[1] - before[1]);
+      const outLength = Math.hypot(after[0] - corner[0], after[1] - corner[1]);
+      const cut = Math.min(radius, inLength / 2, outLength / 2);
+      const entry = inLength ? [corner[0] - (corner[0] - before[0]) * cut / inLength, corner[1] - (corner[1] - before[1]) * cut / inLength] : corner;
+      const exit = outLength ? [corner[0] + (after[0] - corner[0]) * cut / outLength, corner[1] + (after[1] - corner[1]) * cut / outLength] : corner;
+      pathData += ` L ${entry[0]} ${entry[1]} Q ${corner[0]} ${corner[1]} ${exit[0]} ${exit[1]}`;
+    }
+    const last = scaledPointList[scaledPointList.length - 1];
+
+    return `${pathData} L ${last[0]} ${last[1]}`;
   }
 
   function measureLabel(text, fontPx) {
@@ -322,7 +345,7 @@
     return {x: outlineX, y: point.y};
   }
 
-  function buildEdgePath(section, fit, sourceDiamond, targetDiamond) {
+  function buildEdgePath(section, fit, sourceDiamond, targetDiamond, bendRadius = 0) {
     const pointList = [section.startPoint, ...(section.bendPoints || []), section.endPoint];
     if (sourceDiamond) {
       pointList[0] = snapToDiamond(pointList[0], pointList[1], sourceDiamond);
@@ -333,7 +356,8 @@
     }
     const scaled = pointList.map((point) => [fit.offsetX + point.x * fit.scale, fit.offsetY + point.y * fit.scale]);
 
-    return {pathData: scaled.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`).join(" "),
+    return {pathData: bendRadius > 0 ? roundBends(scaled, bendRadius * fit.scale)
+                                     : scaled.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`).join(" "),
             lastPoint: scaled[scaled.length - 1],
             beforeLastPoint: scaled[scaled.length - 2]};
   }
@@ -351,7 +375,7 @@
   function prepareStrokeDrawing(svgGroup) {
     // every stroke of the part is drawn from nothing to whole as the part appears (a marker drawing it); a dashed
     // arrow fades in instead, as drawing it by its dash offset would make its dashes solid
-    const strokeList = svgGroup.dataset.dashed === "true" ? [] : [...svgGroup.querySelectorAll("path")];
+    const strokeList = svgGroup.dataset.dashed === "true" ? [] : [...svgGroup.querySelectorAll("path:not([data-part='tint'])")];
     for (const stroke of strokeList) {
       const length = stroke.getTotalLength();
       stroke.style.strokeDasharray = `${length}`;
@@ -402,7 +426,7 @@
         group.dataset.dashed = "true";
       }
       const edgePath = buildEdgePath(elkEdge.sections[0], fit, diamondBoxes.get(elkEdge.sources[0]),
-                                     diamondBoxes.get(elkEdge.targets[0]));
+                                     diamondBoxes.get(elkEdge.targets[0]), data.isFilled ? FILLED_BEND_RADIUS_PX : 0);
       drawPath(group, edgePath.pathData, isDrawnOn, edgeColour, "none", lineWidth, Boolean(edgeSpec.dashed));
       if (data.directed !== false) {       // a graph whose data says `directed: false` draws plain lines, no arrow heads
         drawPath(group, buildArrowHeadPath(edgePath.lastPoint, edgePath.beforeLastPoint), isDrawnOn,
@@ -436,6 +460,15 @@
       const strokeColour = window.D2V.resolveColour(node.style || "primary", colour("--node-stroke"));
       drawPath(group, buildShapePath(node.shape || "step", width, height), isDrawnOn, strokeColour,
                colour("--node-fill"), lineWidth);
+      if (data.isFilled) {                  // the box's own colour laid over it, so a step reads as a coloured card
+        const tint = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tint.setAttribute("d", buildShapePath(node.shape || "step", width, height));
+        tint.setAttribute("fill", strokeColour);
+        tint.setAttribute("fill-opacity", String(FILLED_BOX_TINT));
+        tint.setAttribute("stroke", "none");
+        tint.dataset.part = "tint";
+        group.appendChild(tint);
+      }
       if (node.kind === "end") {            // the end of a state machine: a second border inside the first
         const ring = document.createElementNS("http://www.w3.org/2000/svg", "g");
         const gap = END_RING_GAP_PX * fit.scale;
@@ -513,9 +546,14 @@
     // a lit part's colour: the page's own, else the template's `lit_colour`, else the accent
     const accent = highlightColour || (part.look && part.look.litColour) || css.getPropertyValue("--accent").trim();
     const lineWidth = part.look ? part.look.lineWidth : 3;
-    const strokeList = [...part.group.querySelectorAll("path")];
+    const strokeList = [...part.group.querySelectorAll("path:not([data-part='tint'])")];
     const toColour = isOn ? accent : (part.strokeColour || css.getPropertyValue("--edge").trim());
     masterTimeline.to(strokeList, {stroke: toColour, strokeWidth: isOn ? 2 * lineWidth : lineWidth, duration: 0.4}, start);
+    // a filled box's tint takes the lit colour too, so the whole card lights, not only its border
+    const tintList = [...part.group.querySelectorAll("path[data-part='tint']")];
+    if (tintList.length) {
+      masterTimeline.to(tintList, {fill: toColour, duration: 0.4}, start);
+    }
     // a glow as well as the colour: in some looks a part's own colour (warning in blueprint) equals the accent
     const isGlowing = isOn && !(part.look && part.look.isGlowing === false);
     const glow = isGlowing ? `drop-shadow(0px 0px 14px ${accent})` : `drop-shadow(0px 0px 0px ${accent})`;
