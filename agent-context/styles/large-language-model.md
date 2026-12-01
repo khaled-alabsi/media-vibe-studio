@@ -70,9 +70,11 @@ mistakes.
 ## Planner
 
 - Plan these parts in order.
-  1. The opening: the task every model was given, at a high level and before any result, in two or three sentences
-     from the request: what the app had to do, for whom, and what it had to be built with. Then the models by name, and
-     the winner and the loser in one sentence each.
+  1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
+     task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
+     works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task
+     squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
+     sentence each.
   2. The ranking table: one `results_table` scene with every model and its count of branches per mark, the winner's row
      first.
   3. The other numbers the notes give for every model (build time, tests passed, tokens used and the like): one
