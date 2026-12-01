@@ -118,6 +118,16 @@ test("a new item whose siblings no action names together, and no show names, cha
   assert.deepEqual(changed.animations[0].events[0].targets, ["web", "html"]);
 });
 
+test("a new place of a screen recording gets no point or zoom of its own", () => {
+  // Defect: a place added to a recording that points at each of its places in turn got a point of its own right after the
+  // last one, and that point took the arrow away while the words were still about it.
+  const recording = readEntry("screen_recording");
+  const scene = sceneOf(recording, recording.example.data, recording.example.events);
+  const marks = [...recording.example.data.marks, {id: "form", x: 0.1, y: 0.1, width: 0.3, height: 0.3}];
+  const changed = model.changeSceneContent(recording, scene, {...recording.example.data, marks});
+  assert.deepEqual(changed.animations, scene.animations);
+});
+
 test("a rename that makes two ids equal removes no id from the actions", () => {
   const scene = sceneOf(MAP, MAP_DATA, MAP_EVENTS);
   const places = MAP_DATA.places.map((place) => (place.id === "nyc" ? {...place, id: "fra"} : place));

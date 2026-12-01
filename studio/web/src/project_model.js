@@ -884,8 +884,9 @@ function followAddedIds(entry, scene, oldData) {
       if (addedList.length === 0 || siblingList.length === 0) {
         continue;
       }
-      // a light on chosen items (a highlight, a dim) never takes a new item: it shows nothing new
-      const isLightOnly = (action) => /^(highlight|dim|unhighlight|focus)$/.test(action);
+      // an action that picks out items already on the screen (a highlight, a dim, a laser pen's point, a zoom) never takes a
+      // new item: it shows nothing new, and a point added for a new place took the place of the one the words were about
+      const isLightOnly = (action) => /^(highlight|dim|unhighlight|focus|point|zoom)$/.test(action);
       const spotList = animationList.flatMap((animation, animationPlace) => (animation.events || []).map((event, eventPlace) => ({event, animationPlace, eventPlace})))
         .filter(({event}) => {
           const maxTargets = entry.actions?.[event.action]?.max_targets;
