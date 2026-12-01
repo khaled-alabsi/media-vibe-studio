@@ -109,6 +109,14 @@ test("an action moved up or down changes places with its neighbour, and a move p
   assert.equal(model.moveEvent(animation, 2, 1), animation);
 });
 
+test("an action with no target chosen says what it then does, in the contract's words", () => {
+  // Defect: a zoom with no place read "none chosen: all", where it goes back to the whole recording.
+  assert.equal(model.sayNoneMeaning("one mark id, or none (back to the whole recording)"), "back to the whole recording");
+  assert.equal(model.sayNoneMeaning("task ids, or none for the critical path"), "the critical path");
+  assert.equal(model.sayNoneMeaning("slice ids, or none for all"), "all");
+  assert.equal(model.sayNoneMeaning("anything"), "all");
+});
+
 test("no face in any scene takes the face off every scene, and a scene added after it comes without a face", () => {
   // Defect: a video with no presenter had to be made by choosing None on the Avatar tab of each scene, one by one.
   let {project} = model.addScene(buildProject(), PIE, 0);

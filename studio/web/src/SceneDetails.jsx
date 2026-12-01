@@ -78,7 +78,7 @@ const NUMBER_WORDS = {2: "two", 3: "three", 4: "four"};
 // What the line under the target buttons says while none is chosen: an action that needs a target (ids, or numbers the
 // content counts) says so in red; one that takes any number of targets (none means all of them) says so; one that takes
 // typed values says nothing.
-function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0}) {
+function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0, noneMeaning = "all"}) {
   if (isRequired && minTargets > 1 && count < minTargets) {       // a path needs two boxes: one chosen is still short
     return <Text size="xs" c="red">Choose at least {NUMBER_WORDS[minTargets] ?? minTargets}.</Text>;
   }
@@ -88,7 +88,7 @@ function NoTargetLine({need, isRequired, isChosen, minTargets, count = 0}) {
   if (isRequired) {
     return <Text size="xs" c="red">Choose at least one.</Text>;
   }
-  return need === "optional" ? <Text size="xs" c="dimmed">none chosen: all</Text> : null;
+  return need === "optional" ? <Text size="xs" c="dimmed">none chosen: {noneMeaning}</Text> : null;
 }
 
 // What a target button shows: the part's text and kind when the content has them ("Sign in (button)", its id in the
@@ -210,7 +210,7 @@ function SlotPicker({slotList, choiceList, positionLists, value, hint, labelEnd,
 // chosen cells are buttons too, and a choice of a row and a column adds one. An action whose targets are played in order
 // (`rule.isOrdered`) numbers its chosen buttons in that order.
 function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList, positionLists, slotHint, choiceList, cells, brokenStepList = [], labelEnd, value, onChange}) {
-  const {need, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
+  const {need, noneMeaning, hint, maxTargets, minTargets, isAnything, isOfIds, isRequired, isOrdered, startId} = rule;
   if (slotList.length > 0) {
     return <SlotPicker slotList={slotList} choiceList={choiceList} positionLists={positionLists} value={value} hint={slotHint} labelEnd={labelEnd}
                        onChange={onChange} />;
@@ -261,7 +261,7 @@ function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList
             </div>
           ))}
           {(missingIds.length > 0 || cellButtons.length > 0) && <div className="chips">{cellButtons}{missingButtons}</div>}
-          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} />
+          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} noneMeaning={noneMeaning} />
         </div>
       )}
       {hasButtons && !groupList && (
@@ -269,7 +269,7 @@ function TargetPicker({rule, idList, groupList, choiceById, hasNumbers, slotList
           {sectionList[0].idList.map(buttonOf)}
           {cellButtons}
           {missingButtons}
-          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} />
+          <NoTargetLine need={need} isRequired={isRequired} isChosen={chosen.size > 0} minTargets={minTargets} count={chosen.size} noneMeaning={noneMeaning} />
         </div>
       )}
       {hasCellChoice && <CellPicker cells={cells} labelEnd={labelEnd} onAdd={(cellId) => { if (!chosen.has(cellId)) { toggle(cellId); } }} />}

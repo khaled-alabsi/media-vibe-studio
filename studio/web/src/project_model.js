@@ -1031,6 +1031,14 @@ export function describeTargetNeed(targetsText) {
   return /^anything\b/.test(text) || /\bor none\b/.test(text) ? "optional" : "required";
 }
 
+// Give me what an action with no target chosen does, in the contract's own words: "or none for the critical path" gives
+// "the critical path", "or none (back to the whole recording)" gives "back to the whole recording"; without such words, "all".
+// A zoom with no place read "none chosen: all" where it goes back to the whole recording.
+export function sayNoneMeaning(targetsText) {
+  const found = /\bor none (?:for (.+)|\((.+)\))$/.exec(String(targetsText || "").trim());
+  return found ? (found[1] ?? found[2]).trim() : "all";
+}
+
 // Give me a new event of an action: an action that needs a target (one that takes ids, or numbers the content counts:
 // `isNumbered`) starts with the first one the tool offers for it.
 export function buildNewAction(actionName, targetsText, offeredIdList, isNumbered = false) {
@@ -1112,7 +1120,8 @@ export function describeTargetRule(entry, actionName, data) {
   const words = String(action.targets || "").trim();
   const need = describeTargetNeed(words);
   const startId = findPathStartId(entry, actionName, data);
-  return {need, hint: typeof action.target_hint === "string" ? action.target_hint : words, maxTargets: action.max_targets,
+  return {need, ...(need === "optional" ? {noneMeaning: sayNoneMeaning(words)} : {}),
+          hint: typeof action.target_hint === "string" ? action.target_hint : words, maxTargets: action.max_targets,
           isOrdered: action.ordered_targets === true, ...(action.min_targets === undefined ? {} : {minTargets: action.min_targets}),
           ...(startId === undefined ? {} : {startId}),
           isAnything: /^anything\b/.test(words),
