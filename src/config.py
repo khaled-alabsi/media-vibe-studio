@@ -285,14 +285,16 @@ class NarrationSettings(_Overlayable):
                                                             "tr": "female_1"})
     # the voice a new technical term is said in, of the other sex than the narrator's: the owner heard the term in the
     # narrator's own voice and asked for "different voices for this terminology voice, not always the same female"
-    term_voices: dict[str, str] = Field(default_factory=lambda: {"en": "am_michael", "de": "de_DE-kerstin-low",
+    # English men speak in Kokoro's Eric first: the owner's favourite male voice of the fast models ("set this voice as
+    # my favourite male voice for quick model")
+    term_voices: dict[str, str] = Field(default_factory=lambda: {"en": "am_eric", "de": "de_DE-kerstin-low",
                                                                  "tr": "male_1"})
     # the voices a script's characters speak in, besides the narrator's, by language and kind; the owner asked for
     # "Multiple voices". A language with none of a kind gives that character the narrator's voice, with a console note
     character_voices: dict[str, dict[str, list[str]]] = Field(default_factory=lambda: {
         "tr": {"female": ["female_2", "female_3"], "male": ["male_1", "male_2", "male_3"]},
         # af_heart last: Kokoro's narrator, free for a character when Chatterbox narrates in bf_emma
-        "en": {"female": ["af_bella", "bf_emma", "af_heart"], "male": ["am_michael", "bm_george"]},
+        "en": {"female": ["af_bella", "bf_emma", "af_heart"], "male": ["am_eric", "am_michael", "bm_george"]},
         # German: Kerstin (CC0); the other German men's voices are M-AILABS or non-commercial data, so a German man
         # speaks in the narrator's voice
         "de": {"female": ["de_DE-kerstin-low"], "male": []}})
