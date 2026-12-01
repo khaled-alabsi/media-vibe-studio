@@ -100,6 +100,14 @@ def test_a_show_that_names_the_word_between_and_the_stake_is_accepted_defect() -
         VisualSpec.model_validate(spec), {"slug": "s01-versus", "animations": animation_list, "duration": 3 * ANIMATION_S + 0.5},
         (1920, 1080), 15)
     harness.check("the scene is accepted", timeline is not None and report.ok, report.render_summary())
+    # the other side: a name that is neither an id of the data nor one the tool offers is still refused
+    wrong_spec = {**spec, "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["nobody"]}]}]}
+    _, wrong_report = timeline_compile_service.compile_timeline(
+        VisualSpec.model_validate(wrong_spec), {"slug": "s01-versus", "animations": animation_list[:1], "duration": ANIMATION_S + 0.5},
+        (1920, 1080), 15)
+    wrong_detail_list = [finding.detail for finding in wrong_report.findings]
+    harness.check("a show naming an unknown part is refused", any("names nobody" in detail for detail in wrong_detail_list),
+                  str(wrong_detail_list))
 
 
 def test_two_recordings_in_a_wide_video_are_large_and_have_no_black_band_defect() -> None:
