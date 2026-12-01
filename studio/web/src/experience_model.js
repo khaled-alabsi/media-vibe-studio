@@ -71,6 +71,15 @@ export function useFaceInEveryScene(project, face) {
   return {...project, face, scenes};
 }
 
+// No face in any scene: every scene's avatar becomes "none", its size and corner kept for a face put back later.
+// A scene added afterwards copies the scene before it, so it comes without a face too.
+export function takeFaceOffEveryScene(project) {
+  const scenes = project.scenes.map((scene) => (
+    scene.avatar && scene.avatar.shape === "none" ? scene : {...scene, avatar: {...(scene.avatar || {}), shape: "none"}}
+  ));
+  return {...project, scenes};
+}
+
 export const MAX_PLAN_ANIMATIONS = 8;     // the animations of one planned scene that are kept
 
 // Give me the events of a planned scene's animations when the model wrote the scene's own content: for each animation the action it named, if the

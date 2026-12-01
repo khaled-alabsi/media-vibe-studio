@@ -100,6 +100,17 @@ test("one face for every scene sets the project's face and takes the face of eac
   assert.equal(all.scenes[0], project.scenes[0], "a scene with no face of its own is untouched");
 });
 
+test("no face in any scene takes the face off every scene, and a scene added after it comes without a face", () => {
+  // Defect: a video with no presenter had to be made by choosing None on the Avatar tab of each scene, one by one.
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  project = {...project, scenes: project.scenes.map((scene, place) => (place === 1 ? {...scene, avatar: {shape: "circle", size: "small", corner: "top-left"}} : scene))};
+  const none = experience.takeFaceOffEveryScene(project);
+  assert.deepEqual(none.scenes.map((scene) => scene.avatar.shape), ["none", "none"]);
+  assert.equal(none.scenes[1].avatar.corner, "top-left", "the corner is kept for a face put back later");
+  const added = model.addScene(none, CARD, 1).project;
+  assert.equal(added.scenes[2].avatar.shape, "none");
+});
+
 test("a plan builds scenes of the tools it names with its titles and words, and drops a tool the catalogue lacks", () => {
   const project = buildProject();
   const plan = [{tool: "pie_chart", title: "Where visits come from", words: ["First.", "Second."]},

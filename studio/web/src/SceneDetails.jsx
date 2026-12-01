@@ -12,7 +12,7 @@ import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setChalkTarget
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
-import {isExampleContent, renameScene, useFaceInEveryScene} from "./experience_model.js";
+import {isExampleContent, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
 import {RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
@@ -653,12 +653,17 @@ function AvatarSettings({project, scene, catalogue, onChange, onProjectChange}) 
                     data={faceOptions} onChange={(event) => onProjectChange({...project, face: event.currentTarget.value})} />
         <FaceGallery project={project} titles={titles} faceList={catalogue.faces} onChoose={(face) => onProjectChange({...project, face})} />
       </Section>
-      <Section title="One face for every scene">
+      <Section title="Face in every scene">
         <Text size="sm" c="dimmed">Gives this scene's face to every scene, so the whole video has one presenter.</Text>
         <Button size="compact-md" variant="default" mt="xs" onClick={() => {
           markUndo("Face for every scene");
           onProjectChange(useFaceInEveryScene(project, avatar.face || project.face));
         }}>Use this face in every scene</Button>
+        <Text size="sm" c="dimmed" mt="sm">For a video with no presenter: the face goes from every scene, and new scenes come without one.</Text>
+        <Button size="compact-md" variant="default" mt="xs" onClick={() => {
+          markUndo("No face in any scene");
+          onProjectChange(takeFaceOffEveryScene(project));
+        }}>No face in any scene</Button>
       </Section>
       <Section title="Make a face">
         <FaceMaker project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />
