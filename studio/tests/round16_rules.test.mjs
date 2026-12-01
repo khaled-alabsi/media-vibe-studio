@@ -100,6 +100,15 @@ test("one face for every scene sets the project's face and takes the face of eac
   assert.equal(all.scenes[0], project.scenes[0], "a scene with no face of its own is untouched");
 });
 
+test("an action moved up or down changes places with its neighbour, and a move past either end changes nothing", () => {
+  // Defect: the actions of one animation start in their written order, and a pause added after a play could not be put before it.
+  const animation = {words: "x", mood: "calm", events: [{action: "play"}, {action: "zoom"}, {action: "pause"}]};
+  assert.deepEqual(model.moveEvent(animation, 2, -1).events.map((event) => event.action), ["play", "pause", "zoom"]);
+  assert.deepEqual(model.moveEvent(animation, 0, 1).events.map((event) => event.action), ["zoom", "play", "pause"]);
+  assert.equal(model.moveEvent(animation, 0, -1), animation);
+  assert.equal(model.moveEvent(animation, 2, 1), animation);
+});
+
 test("no face in any scene takes the face off every scene, and a scene added after it comes without a face", () => {
   // Defect: a video with no presenter had to be made by choosing None on the Avatar tab of each scene, one by one.
   let {project} = model.addScene(buildProject(), PIE, 0);

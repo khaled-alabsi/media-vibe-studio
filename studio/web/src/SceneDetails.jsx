@@ -14,14 +14,14 @@ import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
-import {RemoveButton} from "./RemoveButton.jsx";
+import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
 import {FaceMaker, PictureMaker, VoiceMaker, WordsMaker, findFaceUrl, listMadeFaceOptions, sayFace} from "./MakerParts.jsx";
 import {
   MAX_TITLE_CHARS, addAnimation, buildNewAction, changeEventAction, changeSceneContent, changeSlotTarget, collectTargetChoices,
   completeEvent, describeTargetRule, estimateAnimationSeconds, findTargetNumberRule, formatTargetText, listActionTargetIds,
-  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
+  listBrokenPathSteps, listEventFields, listIdWordByList, listOfferedActions, moveEvent, listSlotPositionLists, listTargetCells, listTargetGroups, listTargetSlots,
   parseTargetText, readCellTarget, readSlotKind, removeBackticks, removeAnimation, replaceAnimation, sayFileName, sayToolName, splitShortText,
 } from "./project_model.js";
 
@@ -433,6 +433,14 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
                             changeEvent(eventIndex, completeEvent(entry, data, changeEventAction(event, next, targetsTextOf(next), idsFor(next, eventIndex)),
                                                                   event.action, playedBefore(eventIndex)));
                           }} />
+            {eventIndex > 0 && (
+              <ItemIconButton icon="up" label={`Move action ${eventIndex + 1} of animation ${animationIndex + 1} up`}
+                              onClick={() => { markUndo(`Action of ${where} moved`); onChange(moveEvent(animation, eventIndex, -1)); }} />
+            )}
+            {eventIndex < events.length - 1 && (
+              <ItemIconButton icon="down" label={`Move action ${eventIndex + 1} of animation ${animationIndex + 1} down`}
+                              onClick={() => { markUndo(`Action of ${where} moved`); onChange(moveEvent(animation, eventIndex, 1)); }} />
+            )}
             <RemoveButton label={`Remove action ${eventIndex + 1} of animation ${animationIndex + 1}`}
                           onClick={() => {
                             markUndo("Action removed");

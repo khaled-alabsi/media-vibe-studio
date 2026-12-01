@@ -198,7 +198,20 @@ export function moveScene(project, index, direction) {
   return {project: {...project, scenes}, index: target};
 }
 
-export const MAX_UNDO_STEPS = 30;        // how many deletes, tool changes and removes the page keeps to take back; the owner asked for at least the last one
+// Move the action at `index` of an animation one place up (-1) or down (+1). The actions of one animation start one after
+// another in their written order, so this is how a pause is put before the play that follows it.
+export function moveEvent(animation, index, direction) {
+  const target = index + direction;
+  const events = animation.events || [];
+  if (target < 0 || target >= events.length) {
+    return animation;
+  }
+  const moved = [...events];
+  [moved[index], moved[target]] = [moved[target], moved[index]];
+  return {...animation, events: moved};
+}
+
+export const MAX_UNDO_STEPS = 30;       // how many deletes, tool changes and removes the page keeps to take back; the owner asked for at least the last one
 
 // Give me the undo steps with `step` added last; only the newest MAX_UNDO_STEPS stay.
 export function addUndoStep(stepList, step) {
