@@ -5,16 +5,16 @@
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["src", "recording_width", "recording_height"],
+    "required": ["src"],
     "properties": {
       "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
               "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
                                  {"value": "sample:", "title": "The sample recording"}],
               "hint": "An .mp4 of the screen, added in the Picture part"},
-      "recording_width": {"title": "Recording width in pixels", "type": "integer", "minimum": 200, "maximum": 4000, "default": 1440,
-                          "hint": "A PC recording is about 1440 wide, a phone recording about 390"},
-      "recording_height": {"title": "Recording height in pixels", "type": "integer", "minimum": 200, "maximum": 4000, "default": 900,
-                           "hint": "A PC recording is about 900 high, a phone recording about 844"},
+      "recording_width": {"title": "Recording width in pixels", "type": "integer", "minimum": 200, "maximum": 4000,
+                          "hint": "Left empty, the recording's own width"},
+      "recording_height": {"title": "Recording height in pixels", "type": "integer", "minimum": 200, "maximum": 4000,
+                           "hint": "Left empty, the recording's own height"},
       "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
                      "hint": "Skip the part of the walk before what the scene is about"},
       "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1,
@@ -53,7 +53,7 @@
     "clear": {"targets": "none", "does": "the circles, arrows and words go"}
   },
   "example": {
-    "data": {"src": "sample:screen-recording.mp4", "recording_width": 1440, "recording_height": 900, "clip_start": 0, "speed": 1,
+    "data": {"src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1,
              "marks": [{"id": "title-box", "x": 0.74, "y": 0.18, "width": 0.255, "height": 0.09, "shape": "circle", "kind": "strength",
                         "label": "The title counts its letters"},
                        {"id": "make", "x": 0.88, "y": 0.012, "width": 0.083, "height": 0.035, "shape": "arrow", "kind": "fault",

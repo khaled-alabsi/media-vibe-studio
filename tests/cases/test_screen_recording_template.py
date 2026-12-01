@@ -169,6 +169,22 @@ def test_a_circle_round_a_place_at_the_recording_edge_shows_whole_defect() -> No
     assert answer == {"pastFrame": True, "insideWindow": True, "inFrame": False}, answer
 
 
+def test_the_recording_takes_its_own_shape_from_the_file_defect() -> None:
+    # The defect: the width and height of each recording had to be typed by hand; a phone recording left at the PC's
+    # 1440 x 900 was squeezed into a wide box. The page now reads the file's own size; the sample is 1440 x 900.
+    example = _read_example()
+    shape = ("() => { const box = document.querySelector('.rec-frame').getBoundingClientRect(); "
+             "return Math.round(box.width / box.height * 100) / 100; }")
+
+    own, given = _probe([_build_job(data=example["data"], events=[{"animation": 1, "action": "play"}], seek=1.0,
+                                    expression=shape),
+                         _build_job(data={**example["data"], "recording_width": 390, "recording_height": 844},
+                                    events=[{"animation": 1, "action": "play"}], seek=1.0, expression=shape)])
+
+    assert own == 1.6, f"the sample's own shape is 1440 to 900, not {own}"
+    assert abs(given - 390 / 844) < 0.01, "a size the teacher gives is kept"
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],

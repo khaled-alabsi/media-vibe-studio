@@ -1075,7 +1075,7 @@ Use for: a screen recording of an app or a website (a walk filmed with the mouse
 `web_data` shape:
 
 ```json
-{"required":["src","recording_width","recording_height"],"properties":{"src":{"type":"string","minLength":1},"recording_width":{"type":"integer","minimum":200,"maximum":4000},"recording_height":{"type":"integer","minimum":200,"maximum":4000},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"marks":{"type":"array","maxItems":6,"items":{"required":["id","x","y","width","height"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":60}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["src"],"properties":{"src":{"type":"string","minLength":1},"recording_width":{"type":"integer","minimum":200,"maximum":4000},"recording_height":{"type":"integer","minimum":200,"maximum":4000},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"marks":{"type":"array","maxItems":6,"items":{"required":["id","x","y","width","height"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":60}}}},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -1089,7 +1089,7 @@ Actions:
 - `clear` (targets: none): the circles, arrows and words go
 
 ```json
-{"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","recording_width":1440,"recording_height":900,"clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}]},"animations":[{"animation":1,"events":[{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]}]}]}
+{"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}]},"animations":[{"animation":1,"events":[{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]}]}]}
 ```
 
 ## `state_machine`

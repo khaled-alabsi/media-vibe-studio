@@ -79,7 +79,7 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {src, recording_width, recording_height, clip_start?, speed?, marks?: [{id, x, y, width, height, shape?, kind?,
+  // data: {src, recording_width?, recording_height? (left out, the file's own size), clip_start?, speed?, marks?: [{id, x, y, width, height, shape?, kind?,
   // label?}], text_size?}; a mark's x, y, width and height are shares of the recording's width and height; its shape is
   // a circle round it (the start) or an arrow to it; its kind a fault (red) or a strength (the accent colour).
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
@@ -177,20 +177,10 @@
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const markList = data.marks ?? [];
 
-    // the recording in its own shape, as large as the content area allows, centred
-    const freeWidth = content.right - content.left;
-    const freeHeight = content.bottom - content.top;
-    const scale = Math.min(freeWidth / data.recording_width, freeHeight / data.recording_height);
-    const width = Math.round(data.recording_width * scale);
-    const height = Math.round(data.recording_height * scale);
-    const left = Math.round(content.left + (freeWidth - width) / 2);
-    const top = Math.round(content.top + (freeHeight - height) / 2);
     const frame = document.createElement("div");
     frame.className = "rec-frame";
-    Object.assign(frame.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
     const view = document.createElement("div");
     view.className = "rec-view";
-    Object.assign(view.style, {width: `${width}px`, height: `${height}px`});
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
@@ -199,6 +189,21 @@
     view.appendChild(video);
     frame.appendChild(view);
     stage.appendChild(frame);
+    await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
+
+    // the recording in its own shape (read from the file, unless the teacher gave another), as large as the content area
+    // allows, centred
+    const recordingWidth = data.recording_width ?? video.videoWidth;
+    const recordingHeight = data.recording_height ?? video.videoHeight;
+    const freeWidth = content.right - content.left;
+    const freeHeight = content.bottom - content.top;
+    const scale = Math.min(freeWidth / recordingWidth, freeHeight / recordingHeight);
+    const width = Math.round(recordingWidth * scale);
+    const height = Math.round(recordingHeight * scale);
+    const left = Math.round(content.left + (freeWidth - width) / 2);
+    const top = Math.round(content.top + (freeHeight - height) / 2);
+    Object.assign(frame.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
+    Object.assign(view.style, {width: `${width}px`, height: `${height}px`});
     const penWindow = document.createElement("div");
     penWindow.className = "rec-pen-window";
     Object.assign(penWindow.style, {left: `${left - PEN_MARGIN_PX}px`, top: `${top - PEN_MARGIN_PX}px`,
@@ -213,7 +218,6 @@
     penWindow.appendChild(penView);
     stage.appendChild(penWindow);
     const zoomLayers = [view, penView];         // the recording and its pen move in and out together
-    await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
 
     // each mark: its pen line (drawn from nothing), an arrow's head, and its words, which sit outside the zooming view
     const makePen = (pathText, kind) => {
