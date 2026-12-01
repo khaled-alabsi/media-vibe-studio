@@ -275,6 +275,8 @@ stop by its number in the animation that names it.
 # What to return
 
 - `template`, and `header`: the scene's heading, at most 48 characters.
+- `header_line`, only when the heading needs it: a short line under the heading, at most 60 characters, saying what
+  the heading is about (under `Benchmarking`: the models compared). Leave it empty otherwise; only the web tools draw it.
 - The one field your template needs (`title_card`, `bullets`, `diagram_source`, `log`, `equation`, `plot`,
   `picture`, `big_number`, `comparison`, `table`, `code`, `headlines`, `bar_chart`, `milestones` or `custom_code`, and
   `web_data` for every web template); leave the others out. `node_styles` only for a diagram.

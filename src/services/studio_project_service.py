@@ -187,8 +187,8 @@ def _build_scene_spec(scene: dict) -> dict:
     animation's events its actions on that animation."""
 
     animation_list = [{"animation": number, "events": animation.get("events") or []} for number, animation in enumerate(scene["animations"], start=1)]
-    spec = VisualSpec(template=scene["template"], header=find_scene_header(scene=scene), web_data=scene.get("data") or {},
-                      animations=animation_list)
+    spec = VisualSpec(template=scene["template"], header=find_scene_header(scene=scene),
+                      header_line=scene.get("titleLine") or "", web_data=scene.get("data") or {}, animations=animation_list)
 
     return spec.model_dump(mode="json")
 

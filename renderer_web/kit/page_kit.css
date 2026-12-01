@@ -49,6 +49,14 @@ body[data-hand-drawn="true"] #stage svg#backdrop {
   color: var(--header);
 }
 
+/* the line under the title: what the title is about, smaller and quieter */
+.d2v-header-line {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 /* the content region, between the header and the caption strip (theme.py CONTENT_TOP and CONTENT_BOTTOM) */
 .d2v-content {
   position: absolute;

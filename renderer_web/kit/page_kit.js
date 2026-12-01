@@ -5,7 +5,8 @@
 (function () {
   let frameWidth = 1920;                  // the scene's own size: the timeline's `resolution`, 1080 x 1920 for a tall scene
   let frameHeight = 1080;
-  const HEADER_SIZE_PX = 48;              // Inter at 48 px matches the Manim header's measured 27 px per letter
+  const HEADER_LINE_SIZE_PX = 28;         // the line under the title: under the title's 48 px, above the content's 142 px top
+  const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
 
@@ -114,11 +115,20 @@
     document.body.dataset.handDrawn = "true";
   }
 
-  function buildHeader(title) {
+  // The scene's title top left, and the smaller line under it when the scene has one ("Benchmarking", and under it the
+  // models compared); the line stands inside the title's element, so the content's measure leaves both out.
+  function buildHeader(title, titleLine) {
     const header = document.createElement("h1");
     header.className = "d2v-header";
     header.textContent = title;
     header.style.fontSize = `${HEADER_SIZE_PX}px`;
+    if (titleLine) {
+      const line = document.createElement("span");
+      line.className = "d2v-header-line";
+      line.textContent = titleLine;
+      line.style.fontSize = `${HEADER_LINE_SIZE_PX}px`;
+      header.appendChild(line);
+    }
     document.getElementById("stage").appendChild(header);
     if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check
       registerText("header", header);
@@ -652,7 +662,7 @@
     }
     applyStyle(style);
     await document.fonts.ready;
-    buildHeader(timeline.title);
+    buildHeader(timeline.title, timeline.titleLine || "");
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously

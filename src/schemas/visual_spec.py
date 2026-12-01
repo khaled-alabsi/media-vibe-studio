@@ -212,6 +212,9 @@ class VisualSpec(BaseModel):
 
     template: VisualKind
     header: str = Field(description="the scene heading shown top left, at most 48 characters")
+    header_line: str = Field(default="", description="optional: a short line under the heading, at most 60 characters, "
+                                                     "drawn by the web tools: what the heading is about, e.g. under "
+                                                     "`Benchmarking` the models compared")
     diagram_source: str | None = Field(default=None, description="diagram: Mermaid flowchart or stateDiagram-v2; "
                                                                  "sequence: Mermaid sequenceDiagram or PlantUML")
     node_styles: dict[str, NodeStyle] = Field(default_factory=dict, description="diagram: node id -> colour role")

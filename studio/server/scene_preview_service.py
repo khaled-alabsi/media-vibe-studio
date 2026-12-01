@@ -41,7 +41,8 @@ def _build_visual_spec(scene: dict) -> VisualSpec:
 
     header = studio_project_service.find_scene_header(scene=scene)
 
-    return VisualSpec(template=scene["template"], header=header, web_data=scene["data"], animations=animation_event_list)
+    return VisualSpec(template=scene["template"], header=header, header_line=scene.get("titleLine") or "",
+                      web_data=scene["data"], animations=animation_event_list)
 
 
 def _make_paths_servable(value: object,

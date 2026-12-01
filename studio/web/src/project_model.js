@@ -6,6 +6,7 @@ export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timi
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
 export const EMPTY_ANIMATION_SECONDS = 2.0;   // copy of the same file: an animation with no words yet
 export const MAX_TITLE_CHARS = 48;       // d2v's MAX_HEADER_CHARS: a scene's title fits the top-left corner
+export const MAX_TITLE_LINE_CHARS = 60;  // d2v's MAX_HEADER_LINE_CHARS: the smaller line under the title
 
 export function countWords(text) {
   const trimmed = (text || "").trim();

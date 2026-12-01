@@ -1074,6 +1074,12 @@
       "title": "Header",
       "type": "string"
     },
+    "header_line": {
+      "default": "",
+      "description": "optional: a short line under the heading, at most 60 characters, drawn by the web tools: what the heading is about, e.g. under `Benchmarking` the models compared",
+      "title": "Header Line",
+      "type": "string"
+    },
     "diagram_source": {
       "anyOf": [
         {

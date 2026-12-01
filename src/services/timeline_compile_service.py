@@ -27,6 +27,7 @@ MAX_SAY_CHARS = 40                                            # a speech bubble 
 MAX_VALUE_CHARS = 12                                         # a value badge on a box's corner: a number and a word
 MAX_CAPTION_CHARS = 60                                       # a caption is one line in the bottom strip
 MAX_HEADER_CHARS = 48                                         # the scene heading fits the top-left corner
+MAX_HEADER_LINE_CHARS = 60                                    # the smaller line under it fits the same corner
 CUSTOM_ANIMATION_SHARE = 0.9                                  # a custom animation's board motions take 90% of the animation
 
 
@@ -323,7 +324,7 @@ def _build_timeline(spec: VisualSpec,
                     fps: int,
                     template_data: dict,
                     events: list[dict]) -> dict:
-    return {"scene": scene["slug"], "template": spec.template, "title": spec.header,
+    return {"scene": scene["slug"], "template": spec.template, "title": spec.header, "titleLine": spec.header_line,
             "resolution": list(resolution), "fps": fps, "duration": scene["duration"],
             "animations": [{"index": b["index"], "start": b["start"], "end": b["end"]} for b in scene["animations"]],
             "data": template_data, "events": events}
@@ -412,6 +413,9 @@ def compile_timeline(spec: VisualSpec,
         return None, report
     if len(spec.header) > MAX_HEADER_CHARS:
         report.add("LABEL_TOO_LONG", f"the header has {len(spec.header)} characters", fix=f"at most {MAX_HEADER_CHARS}")
+    if len(spec.header_line) > MAX_HEADER_LINE_CHARS:
+        report.add("LABEL_TOO_LONG", f"the line under the header has {len(spec.header_line)} characters",
+                   fix=f"at most {MAX_HEADER_LINE_CHARS}")
     by_animation = _check_animations(spec, animation_count, report)
     if spec.template == "title" and spec.title_card is not None and not spec.title_card.subtitle:
         by_animation = _drop_missing_subtitle(by_animation)
