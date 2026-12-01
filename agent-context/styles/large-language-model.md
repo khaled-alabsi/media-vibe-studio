@@ -74,7 +74,9 @@ mistakes.
      else ("Today I compare two language models on one task: building a whole app."). The program leaves two seconds
      of silence before its first word, so the video never starts as if cut from a longer one. Its card's title is the
      one word "Benchmarking", and the line under it names what is benchmarked: the models ("Claude Haiku and Qwen3.6
-     IQ3_XXS"). The owner's words: "It's very clear and very easy to understand. It's not fancy and not spam."
+     IQ3_XXS"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
+     woman". The title is "Marriage". "Two models build one app" is that bad title. "It's very clear and very easy to
+     understand. It's not fancy and not spam."
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
      task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
      works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task

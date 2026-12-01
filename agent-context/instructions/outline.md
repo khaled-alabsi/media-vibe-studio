@@ -240,9 +240,10 @@ writes after you, so the choice is yours and is made now, in the plan.
 
 # What to return
 
-- `title`: the video's title, in the language the message names for the video: the plain name of what the video does,
-  one or two words ("Benchmarking"); what exactly (which models, which topic) is the line under it, never squeezed into
-  the title. Clear and easy to understand, never fancy and never a sentence.
+- `title`: the video's title, in the language the message names for the video. The owner's rule, in the owner's own words: when
+  you go to a marriage, you don't put the title "A man sleeps with a woman". The title is "Marriage". A video that
+  benchmarks two models is titled "Benchmarking", never "Two models build one app"; under it you name what you are
+  benchmarking: which models. "It's very clear and very easy to understand. It's not fancy and not spam."
 - `audience`: who it is for, in a few words.
 - `presenter`: a face's name from the request's presenter list, the face the request names, or `""` when the request
   says the video has none.
