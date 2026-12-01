@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 import sys
 import threading
+from pathlib import Path, PurePath
 
 import pydantic
 
@@ -29,6 +30,7 @@ PREVIEW_FPS = 30                                          # the live view seeks 
 STYLE_LOCK = threading.Lock()                             # `theme.apply_style` changes the module's colours for everyone
 SCHEMA_FINDING_CODE = "SPEC_SCHEMA"                       # d2v's own code for a scene of the wrong shape
 COLOUR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")         # a colour the page's colour box gives
+SERVED_REPO_FOLDER = "media-vibe-studio"                  # the server hands the repository's files out below /media-vibe-studio/
 
 
 def _build_visual_spec(scene: dict) -> VisualSpec:
@@ -41,12 +43,13 @@ def _build_visual_spec(scene: dict) -> VisualSpec:
 
 
 def _make_paths_servable(value: object) -> object:
-    """A picture d2v found is a file path on this machine; the page asks the studio's server for it by the same path
-    under the repository."""
+    """A picture d2v found is a file path on this machine; the page asks the studio's server for it by its path inside
+    the repository, under `/media-vibe-studio/`, however this machine writes the path (`C:\\...` or `/Users/...`)."""
 
-    root_prefix = f"{repo_paths.REPO_ROOT}/"
-    if isinstance(value, str) and value.startswith(root_prefix):
-        return "/" + value[len(root_prefix):]
+    if isinstance(value, str) and PurePath(value).is_absolute():
+        path = Path(value)
+        if path.is_relative_to(repo_paths.REPO_ROOT):
+            return f"/{SERVED_REPO_FOLDER}/{path.relative_to(repo_paths.REPO_ROOT).as_posix()}"
     if isinstance(value, dict):
         return {key: _make_paths_servable(value=item) for key, item in value.items()}
     if isinstance(value, list):

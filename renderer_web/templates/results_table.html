@@ -7,16 +7,20 @@
 <style>
   /* Results in rows and columns: a ranking, a score card or marks. The first column names each row; a number is set to
      the right in figures of one width, so a column of counts can be compared by eye. */
+  /* the table holds the columns, and every row takes them through a subgrid, so a column is as wide as its longest
+     value in any row */
   .results {
     position: absolute;
     display: grid;
+    grid-template-columns: var(--columns);
     align-content: center;
     font-size: calc(var(--cell-size) * var(--text-scale, 1));
     color: var(--text);
   }
   .results-row {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: var(--columns);
+    grid-template-columns: subgrid;
     align-items: center;
     min-height: var(--row-height);
     border-radius: 14px;
@@ -32,14 +36,16 @@
     border-bottom: 3px solid var(--edge);
     border-radius: 0;
   }
+  /* a name breaks only between its words: broken anywhere, "Backend tests passing" read as "Backen d tests passin g" */
   .results-cell {
     padding: 0 28px;
-    overflow-wrap: anywhere;
     line-height: 1.15;
   }
+  /* a number and its unit stay on one line: "10.7 minutes" broken over two lines read as two values */
   .results-cell.is-number {
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .results-cell.is-name {
     font-weight: 600;
@@ -61,6 +67,7 @@
     color: var(--cross-out);
   }
   .results-note {
+    grid-column: 1 / -1;
     margin-top: 26px;
     padding: 0 28px;
     font-size: 0.72em;
@@ -82,6 +89,7 @@
   const CELL_SIZE_SHARE = 0.4;               // the words' size as a share of a row's height
   const MAX_TABLE_WIDTH_PX = 1560;           // a wide table of two columns stretched to the frame's edges read as two islands
   const WIDTH_PER_COLUMN_PX = 300;
+  const MIN_TABLE_WIDTH_PX = 1100;           // a table of two columns at 900 px squeezed its names into one word a line
   const NUMBER_PATTERN = /^[-+]?[\d.,]+\s*(%|minutes?|s|h)?$/;
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -93,7 +101,8 @@
     const columnCount = data.columns.length;
 
     // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height
-    const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1));
+    const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX,
+                           Math.max(MIN_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1)));
     const lineCount = data.rows.length + 1 + (data.note ? 0.8 : 0);
     const rowHeight = Math.max(MIN_ROW_HEIGHT_PX, Math.min(MAX_ROW_HEIGHT_PX, (free.bottom - free.top) / (lineCount + 0.6)));
     const table = document.createElement("div");
@@ -102,7 +111,8 @@
                                 width: `${width}px`, height: `${free.bottom - free.top}px`});
     table.style.setProperty("--row-height", `${rowHeight}px`);
     table.style.setProperty("--cell-size", `${Math.round(rowHeight * CELL_SIZE_SHARE)}px`);
-    table.style.setProperty("--columns", `2fr repeat(${columnCount - 1}, 1fr)`);
+    // a value column is never narrower than its longest value; the name column takes what is left
+    table.style.setProperty("--columns", `minmax(min-content, 2fr) repeat(${columnCount - 1}, minmax(max-content, 1fr))`);
     stage.appendChild(table);
 
     // a column whose every value is a number is set to the right, its title too

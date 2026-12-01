@@ -4,6 +4,7 @@ import json
 
 import repo_paths
 import scene_preview_service
+import studio_server
 
 TALL = (1080, 1920)                                           # a Short's frame
 
@@ -53,12 +54,20 @@ def test_an_action_the_tool_does_not_have_is_a_problem_of_the_scene():
     assert preview["findings"][0]["code"] == scene_preview_service.SCHEMA_FINDING_CODE
 
 
-def test_a_picture_path_on_this_machine_becomes_a_path_the_page_asks_the_server_for():
-    picture_path = f"{repo_paths.REPO_ROOT}/media-vibe-studio/assets/presenters/young-woman.png"
+def test_a_picture_path_on_this_machine_becomes_a_path_the_page_asks_the_server_for_defect():
+    # The defect: a picture the program found (a scene's photo, the owner's screenshot) was handed to the live view as its
+    # disk path, so the motion tool showed empty frames; the path was cut at the repository written with "/" and mapped
+    # to "/assets/...", a path the server does not serve, and on Windows ("C:\...") it was not cut at all.
+    # The fix: any path inside the repository, written the way this machine writes it, becomes "/media-vibe-studio/...".
+    picture_path = str(repo_paths.REPO_ROOT / "assets" / "presenters" / "young-woman.png")
+    posix_path = (repo_paths.REPO_ROOT / ".cache" / "pictures" / "a.jpg").as_posix()
 
-    servable = scene_preview_service._make_paths_servable(value={"items": [{"src": picture_path}], "n": 1})
+    servable = scene_preview_service._make_paths_servable(value={"items": [{"src": picture_path}, {"src": posix_path}],
+                                                                 "n": 1, "words": "Claude Haiku"})
 
-    assert servable == {"items": [{"src": "/media-vibe-studio/assets/presenters/young-woman.png"}], "n": 1}
+    assert servable == {"items": [{"src": "/media-vibe-studio/assets/presenters/young-woman.png"},
+                                  {"src": "/media-vibe-studio/.cache/pictures/a.jpg"}], "n": 1, "words": "Claude Haiku"}
+    assert studio_server.find_static_file(url_path=servable["items"][0]["src"]) is not None
 
 
 def test_the_live_view_keeps_the_board_clear_of_the_face_where_the_video_shows_it_defect():
