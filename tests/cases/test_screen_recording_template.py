@@ -151,6 +151,24 @@ def test_a_zoom_onto_a_place_with_no_circle_fills_almost_the_frame_defect() -> N
     assert abs(zoom - 0.96 / 0.6) < 0.05, f"the form fills almost the frame's width, zoom {zoom}"
 
 
+def test_a_circle_round_a_place_at_the_recording_edge_shows_whole_defect() -> None:
+    # The defect: the circles were drawn inside the recording's frame, so one round a button at the edge of a phone
+    # recording was cut by the frame. The pen now lies in a layer a little larger than the frame.
+    example = _read_example()
+    edge = {"id": "edge", "x": 0.8, "y": 0.4, "width": 0.19, "height": 0.08, "label": "Runs off the screen"}
+    data = {**example["data"], "marks": [edge]}
+    reach = ("() => { const pen = document.querySelector('.rec-pen').getBoundingClientRect(); "
+             "const frame = document.querySelector('.rec-frame').getBoundingClientRect(); "
+             "const window = document.querySelector('.rec-pen-window').getBoundingClientRect(); "
+             "return {pastFrame: pen.right > frame.right, insideWindow: pen.right <= window.right, "
+             "inFrame: document.querySelector('.rec-pen').closest('.rec-frame') !== null}; }")
+
+    (answer,) = _probe([_build_job(data=data, events=[{"animation": 1, "action": "point", "targets": ["edge"]}],
+                                   seek=2.9, expression=reach)])
+
+    assert answer == {"pastFrame": True, "insideWindow": True, "inFrame": False}, answer
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],

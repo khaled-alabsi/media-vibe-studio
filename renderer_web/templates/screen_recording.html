@@ -29,6 +29,17 @@
     height: 100%;
     display: block;
   }
+  /* the pen's layer lies over the frame and a little past it, and zooms with the recording, so a circle round a place at
+     the recording's edge shows whole: inside the frame, the frame cut it */
+  .rec-pen-window {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .rec-pen-view {
+    position: absolute;
+    transform-origin: 0 0;
+  }
   .rec-marks {
     position: absolute;
     inset: 0;
@@ -74,7 +85,8 @@
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
-  const CIRCLE_PADDING_SHARE = 0.18;         // a circle runs this share of its place's size outside it
+  const PEN_MARGIN_PX = 80;                 // how far past the recording's edge a circle still shows
+  const CIRCLE_PADDING_SHARE = 0.18;        // a circle runs this share of its place's size outside it
   const CIRCLE_POINT_COUNT = 64;
   const ARROW_LENGTH_PX = 190;               // an arrow's length at the recording's size in the frame
   const ARROW_HEAD_PX = 34;
@@ -185,12 +197,22 @@
     video.preload = "auto";
     video.src = toVideoAddress(data.src);
     view.appendChild(video);
+    frame.appendChild(view);
+    stage.appendChild(frame);
+    const penWindow = document.createElement("div");
+    penWindow.className = "rec-pen-window";
+    Object.assign(penWindow.style, {left: `${left - PEN_MARGIN_PX}px`, top: `${top - PEN_MARGIN_PX}px`,
+                                    width: `${width + 2 * PEN_MARGIN_PX}px`, height: `${height + 2 * PEN_MARGIN_PX}px`});
+    const penView = document.createElement("div");
+    penView.className = "rec-pen-view";
+    Object.assign(penView.style, {left: `${PEN_MARGIN_PX}px`, top: `${PEN_MARGIN_PX}px`, width: `${width}px`, height: `${height}px`});
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "rec-marks");
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    view.appendChild(svg);
-    frame.appendChild(view);
-    stage.appendChild(frame);
+    penView.appendChild(svg);
+    penWindow.appendChild(penView);
+    stage.appendChild(penWindow);
+    const zoomLayers = [view, penView];         // the recording and its pen move in and out together
     await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
 
     // each mark: its pen line (drawn from nothing), an arrow's head, and its words, which sit outside the zooming view
@@ -264,7 +286,7 @@
       const shiftY = Math.min(0, Math.max(height - height * zoom, height / 2 - centreY * zoom));
       return {scale: zoom, x: shiftX, y: shiftY};
     };
-    gsap.set(view, {scale: 1, x: 0, y: 0});
+    gsap.set(zoomLayers, {scale: 1, x: 0, y: 0});
 
     const playChangeList = [];
     let pointedList = [];
@@ -300,7 +322,7 @@
         const seconds = kit.readEventSeconds(event, 0.9);
         const zoomed = targets.length ? findMark(targets[0]) : null;
         const goal = zoomed ? zoomOnto(zoomed.mark, pointedList.includes(zoomed)) : {scale: 1, x: 0, y: 0};
-        masterTimeline.to(view, {...goal, duration: seconds, ease: "power2.inOut"}, start);
+        masterTimeline.to(zoomLayers, {...goal, duration: seconds, ease: "power2.inOut"}, start);
       } else {
         throw new Error(`the recording has no action ${event.action}; it knows play, pause, point, clear and zoom`);
       }
