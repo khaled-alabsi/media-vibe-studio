@@ -48,7 +48,7 @@
     "pause": {"targets": "none", "does": "the recording stops on the picture it shows"},
     "point": {"targets": "mark ids", "target_ids": "mark", "does": "draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},
-    "zoom": {"targets": "one mark id, or none (back to the whole recording)", "target_ids": "mark", "does": "the view moves in until the named place fills most of the frame, so its words can be read; with no target it moves back out",
+    "zoom": {"targets": "one mark id, or none (back to the whole recording)", "target_ids": "mark", "does": "the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out",
              "event_fields": {"seconds": {"title": "How long the zoom takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
     "clear": {"targets": "none", "does": "the circles, arrows and words go"}
   },

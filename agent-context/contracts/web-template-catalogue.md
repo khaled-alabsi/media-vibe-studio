@@ -1085,7 +1085,7 @@ Actions:
 - `play` (targets: none): the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture
 - `pause` (targets: none): the recording stops on the picture it shows
 - `point` (targets: mark ids): draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
-- `zoom` (targets: one mark id, or none (back to the whole recording)): the view moves in until the named place fills most of the frame, so its words can be read; with no target it moves back out Event settings, optional: `seconds` (how long the zoom takes, 0.9 s without it).
+- `zoom` (targets: one mark id, or none (back to the whole recording)): the view moves in until the named place fills most of the frame, so its words can be read; a place with no circle or arrow on it (the part of the screen a walk happens in) fills almost all of it; with no target it moves back out Event settings, optional: `seconds` (how long the zoom takes, 0.9 s without it).
 - `clear` (targets: none): the circles, arrows and words go
 
 ```json

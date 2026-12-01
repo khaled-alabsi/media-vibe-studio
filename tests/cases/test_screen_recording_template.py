@@ -136,6 +136,21 @@ def test_a_place_pointed_at_is_circled_with_its_words_on_it_zoomed_onto_and_the_
     assert arrowed["labels"][1] == [1, "Make sits far from the scenes", True]
 
 
+def test_a_zoom_onto_a_place_with_no_circle_fills_almost_the_frame_defect() -> None:
+    # The defect: a zoom onto the part of the screen a walk happens in kept room for a circle that was never drawn, so a
+    # place of 0.6 of the width moved the view in by only 1.2 times.
+    example = _read_example()
+    form = {"id": "form", "x": 0.08, "y": 0.02, "width": 0.6, "height": 0.36}
+    data = {**example["data"], "marks": [*example["data"]["marks"], form]}
+    zoom_level = "() => new DOMMatrix(getComputedStyle(document.querySelector('.rec-view')).transform).a"
+
+    (zoom,) = _probe([_build_job(data=data, events=[{"animation": 1, "action": "play"},
+                                                     {"animation": 1, "action": "zoom", "targets": ["form"]}],
+                                 seek=2.9, expression=zoom_level)])
+
+    assert abs(zoom - 0.96 / 0.6) < 0.05, f"the form fills almost the frame's width, zoom {zoom}"
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],

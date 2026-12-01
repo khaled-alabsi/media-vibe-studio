@@ -79,7 +79,8 @@
   const ARROW_LENGTH_PX = 190;               // an arrow's length at the recording's size in the frame
   const ARROW_HEAD_PX = 34;
   const LABEL_GAP_PX = 16;                   // between a circle or an arrow's tail and its words
-  const ZOOM_FILL_SHARE = 0.72;              // a zoomed place fills this share of the frame's width or height
+  const ZOOM_FILL_SHARE = 0.72;              // a zoomed place fills this share of the frame's width or height, room left for its circle and words
+  const ZOOM_FILL_SHARE_BARE = 0.96;       // a place with no circle on it (the part of the screen a walk happens in) fills almost the frame
   const MAX_ZOOM = 3.2;                      // past this the recording's own pixels show
   const SEEK_LIMIT_MS = 4000;                // a recording that does not reach its second by then shows the picture it has
   const LOAD_LIMIT_MS = 20000;
@@ -252,8 +253,11 @@
     };
 
     // the view's zoom: the place's centre to the frame's centre, never so far that the recording's edge shows
-    const zoomOnto = (mark) => {
-      const zoom = Math.max(1, Math.min(MAX_ZOOM, ZOOM_FILL_SHARE / mark.width, ZOOM_FILL_SHARE / mark.height));
+    // A place pointed at keeps room round it for its circle and words; one with no circle on it fills almost the frame: at
+    // the same share, a zoom onto the half of a recording a form sits in moved the view in by only 1.2 times.
+    const zoomOnto = (mark, isPointed) => {
+      const fillShare = isPointed ? ZOOM_FILL_SHARE : ZOOM_FILL_SHARE_BARE;
+      const zoom = Math.max(1, Math.min(MAX_ZOOM, fillShare / mark.width, fillShare / mark.height));
       const centreX = (mark.x + mark.width / 2) * width;
       const centreY = (mark.y + mark.height / 2) * height;
       const shiftX = Math.min(0, Math.max(width - width * zoom, width / 2 - centreX * zoom));
@@ -294,7 +298,8 @@
         takeMarksAway(start);
       } else if (event.action === "zoom") {
         const seconds = kit.readEventSeconds(event, 0.9);
-        const goal = targets.length ? zoomOnto(findMark(targets[0]).mark) : {scale: 1, x: 0, y: 0};
+        const zoomed = targets.length ? findMark(targets[0]) : null;
+        const goal = zoomed ? zoomOnto(zoomed.mark, pointedList.includes(zoomed)) : {scale: 1, x: 0, y: 0};
         masterTimeline.to(view, {...goal, duration: seconds, ease: "power2.inOut"}, start);
       } else {
         throw new Error(`the recording has no action ${event.action}; it knows play, pause, point, clear and zoom`);
