@@ -18,6 +18,7 @@ const SERVER_READY_LIMIT_MS = 180000;   // the server imports d2v first: 37 s me
 const STEP_LIMIT_MS = 20000;            // one step of the page: a button drawn, a project opened
 const SIZE_LIST = [["phone", devices["iPhone 13"]], ["desktop", {viewport: {width: 1440, height: 900}}]];
 const WIDTH_LIST = [320, 390, 1440];
+const PYTHON_PATH = process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python";
 
 let serverUrl;
 let serverProcess;
@@ -26,14 +27,15 @@ let projectsDir;
 
 before(async () => {
   if (!process.env.MVS_PAGE_DIR && process.env.MVS_KEEP_BUILT_PAGE !== "1") {
-    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8"});
+    // on Windows npm is a .cmd file, which only a shell starts
+    const build = spawnSync("npm", ["run", "build:studio"], {cwd: REPO_ROOT, encoding: "utf8", shell: process.platform === "win32"});
     assert.equal(build.status, 0, `the page did not build: ${build.stdout}${build.stderr}`);
   }
   projectsDir = mkdtempSync(path.join(tmpdir(), "mvs-start-first-tool-e2e-"));
   const usersFile = path.join(projectsDir, "users.json");
   writeFileSync(usersFile, JSON.stringify({admin: "admin"}));
   serverUrl = await new Promise((resolve, reject) => {
-    serverProcess = spawn(path.join(REPO_ROOT, ".venv/bin/python"),
+    serverProcess = spawn(path.join(REPO_ROOT, PYTHON_PATH),
                           ["studio/server/studio_server.py", "--host", "127.0.0.1", "--port", "0", "--projects-dir", projectsDir,
                            "--users-file", usersFile], {cwd: REPO_ROOT, stdio: ["ignore", "pipe", "pipe"]});
     const limit = setTimeout(() => reject(new Error("the studio server printed no ready line")), SERVER_READY_LIMIT_MS);
@@ -168,6 +170,27 @@ for (const [kindName, options] of SIZE_LIST) {
     });
   });
 }
+
+test("a project started with another tool saves its first change with no warning about another window (defect)", async () => {
+  const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+  const page = await context.newPage();
+  page.setDefaultTimeout(STEP_LIMIT_MS);
+  page.on("pageerror", (error) => { throw error; });
+  try {
+    await openStartScreen(page);
+    await page.getByLabel("Project name").fill("One window only");
+    await page.getByRole("button", {name: "Start with another tool"}).click();
+    await page.getByRole("button", {name: "Tool flowchart", exact: true}).click();
+    const nameBox = page.getByRole("textbox", {name: "Scene title", exact: true});
+    await nameBox.waitFor();   // the editor opens after the start screen's own save, so the next save is the editor's
+    const saved = page.waitForResponse((response) => response.request().method() === "PUT" && response.url().includes("/projects/"));
+    await nameBox.fill("Login steps");
+    const answer = await (await saved).json();
+    assert.equal(answer.changedElsewhere, false, "the only window was taken for another one");
+  } finally {
+    await context.close();
+  }
+});
 
 describe("the first-scene choice fits every screen", () => {
   for (const width of WIDTH_LIST) {

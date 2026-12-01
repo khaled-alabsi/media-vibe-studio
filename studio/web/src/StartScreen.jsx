@@ -37,8 +37,11 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
     try {
       let made = await api.createProject(name.trim(), kind);
       if (entry) {
-        made = startWithTool(made, entry);
-        await api.saveProject(made);
+        // the editor counts its saves from the saved copy's count; the copy from before this save made its first save
+        // warn that another window had changed the project
+        const started = startWithTool(made, entry);
+        const saved = await api.saveProject(started);
+        made = {...started, revision: saved.revision};
       }
       onOpen(made, topic.trim(), isDraft);
     } catch (error) {
