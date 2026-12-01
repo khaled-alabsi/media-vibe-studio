@@ -15,6 +15,7 @@ Every video of this concept:
 - Says only what the benchmark's notes say: the marks, the numbers, what was seen. Never invents a result, and never
   turns a mark into a number the notes do not give.
 - Shows each contender's work as it was seen when it was checked (a screenshot, a recording), never a drawing of it.
+- Points at the very good or the very bad part of that work while the words say it, so the viewer never has to find it.
 - Says each contender's good points and bad points, the bad as plainly as the good.
 - Ends on a ranking table of every contender, and says the winner again.
 - Holds every contender checked so far, and is made again when one is added.
@@ -22,4 +23,4 @@ Every video of this concept:
 Styles:
 
 - `large-language-model`: a benchmark of language models that were each given the same app to build, every model's
-  app walked branch by branch with its PC and phone screenshots, ranked in one table.
+  app walked branch by branch in its PC and phone screen recordings, ranked in one table.
