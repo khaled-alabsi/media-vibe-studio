@@ -29,7 +29,10 @@ READ_HEADER = ("() => { const header = document.querySelector('.d2v-header'); co
                "const range = document.createRange(); range.setStart(header.firstChild, 0); range.setEnd(header.firstChild, header.firstChild.length); "
                "const title = range.getBoundingClientRect(); "
                "return {title: header.firstChild.textContent, titleBox: [Math.round(title.top), Math.round(title.bottom)], "
-               "line: line ? line.textContent : null, lineBox: line ? box(line) : null}; }")
+               "line: line ? line.textContent : null, lineBox: line ? box(line) : null, "
+               "contentTop: window.D2V.contentArea().top, "
+               "sidesTop: Math.min(...[...document.querySelectorAll('.vs-side')].map((side) => Math.round(side.getBoundingClientRect().top)))}; }")
+CONTENT_GAP_UNDER_LINE_PX = 32               # page_kit.js: the content starts this far under the line
 
 
 def _compile(header_line: str) -> tuple[dict | None, object]:
@@ -70,12 +73,24 @@ def test_a_line_under_the_title_stands_under_it_and_above_the_content() -> None:
     harness.check("the title keeps its own words", page["title"] == "Benchmarking", str(page))
     harness.check("the line shows its words", page["line"] == LINE_WORDS, str(page))
     harness.check("the line stands under the title", page["lineBox"][0] >= page["titleBox"][1], str(page))
-    harness.check("the line ends above the content", page["lineBox"][1] <= WIDE_CONTENT_TOP_PX, str(page))
+    harness.check("the line ends above the content", page["lineBox"][1] <= page["contentTop"], str(page))
 
 
-def test_a_scene_with_no_line_draws_none() -> None:
+def test_the_content_starts_well_under_the_line_defect() -> None:
+    # The defect: the content started at 142 px whether or not the title had a line under it, so two contender cards
+    # that fill the height put their names 14 px under the line, pressed against it. The content now starts 32 px
+    # under the line.
+    page = _probe_header(header_line=LINE_WORDS)
+    harness.check("the content starts 32 px under the line",
+                  page["contentTop"] >= page["lineBox"][1] + CONTENT_GAP_UNDER_LINE_PX - 1, str(page))
+    harness.check("the contenders stand in the content, under the line",
+                  page["sidesTop"] >= page["lineBox"][1] + CONTENT_GAP_UNDER_LINE_PX - 1, str(page))
+
+
+def test_a_scene_with_no_line_draws_none_and_keeps_its_content_where_it_was() -> None:
     page = _probe_header(header_line="")
     harness.check("no line is drawn", page["line"] is None, str(page))
+    harness.check("the content starts where it always did", page["contentTop"] == WIDE_CONTENT_TOP_PX, str(page))
 
 
 def test_a_line_longer_than_60_characters_is_refused() -> None:

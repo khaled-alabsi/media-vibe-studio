@@ -5,7 +5,9 @@
 (function () {
   let frameWidth = 1920;                  // the scene's own size: the timeline's `resolution`, 1080 x 1920 for a tall scene
   let frameHeight = 1080;
-  const HEADER_LINE_SIZE_PX = 28;         // the line under the title: under the title's 48 px, above the content's 142 px top
+  const HEADER_LINE_SIZE_PX = 28;         // the line under the title: under the title's 48 px
+  const CONTENT_GAP_UNDER_LINE_PX = 32;   // a scene with a line under its title starts its content this far under the line
+  let titleLineContentTop = 0;            // where the content starts because of the line under the title; 0: no line
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
@@ -45,8 +47,8 @@
     // a tall scene with her small round face at the top right starts its content under that face, and under the big
     // faces of the characters who speak in it, whichever reaches lower
     const presenterTop = scenePresenterFace ? scenePresenterFace.contentTop : TALL_CONTENT_TOP_PX;
-    const top = isTall ? Math.max(presenterTop, sceneCharacterFaces ? sceneCharacterFaces.contentTop : 0)
-                       : WIDE_CONTENT_TOP_PX;
+    const top = Math.max(isTall ? Math.max(presenterTop, sceneCharacterFaces ? sceneCharacterFaces.contentTop : 0)
+                                : WIDE_CONTENT_TOP_PX, titleLineContentTop);
     const bottom = frameHeight - (isTall ? TALL_CONTENT_BOTTOM_MARGIN_PX : WIDE_CONTENT_BOTTOM_MARGIN_PX);
 
     return {left: CONTENT_SIDE_PX, right: frameWidth - CONTENT_SIDE_PX, top, bottom,
@@ -662,7 +664,13 @@
     }
     applyStyle(style);
     await document.fonts.ready;
-    buildHeader(timeline.title, timeline.titleLine || "");
+    const header = buildHeader(timeline.title, timeline.titleLine || "");
+    if (timeline.titleLine) {      // the content starts under the line, never against it
+      await document.fonts.ready;    // the title's own weights load only once its words are on the page
+      const line = header.lastChild;                 // its box reaches lower than the title's own box
+      titleLineContentTop = header.offsetTop + line.offsetTop + line.offsetHeight + CONTENT_GAP_UNDER_LINE_PX;
+      document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
+    }
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
