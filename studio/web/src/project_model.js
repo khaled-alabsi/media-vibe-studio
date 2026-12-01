@@ -742,7 +742,11 @@ function findRemovedIds(entry, oldData, data) {
     const [oldList, newList] = [oldData, data].map((content) => collectIds(content, idPath).map(String));
     const newSet = new Set(newList);
     const lostList = oldList.filter((id) => !newSet.has(id));
-    if (newList.length < oldList.length && lostList.length > 0) {
+    // a shorter list lost its missing ids; so did a longer list none of whose ids is left (the tool's example replaced
+    // by the person's own boxes: its actions kept naming "start (missing)"). A list of the same length whose ids all
+    // changed may be renames in progress, so its names stay in the actions
+    const isReplacedByLonger = newList.length > oldList.length && lostList.length === oldList.length;
+    if ((newList.length < oldList.length || isReplacedByLonger) && lostList.length > 0) {
       removedMap.set(idPath, new Set(lostList));
     }
   }

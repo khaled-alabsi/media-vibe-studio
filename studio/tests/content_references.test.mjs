@@ -232,6 +232,25 @@ test("a new venn item starts inside the first circle", () => {
   assert.deepEqual(model.chooseNewItemIds({id: "", text: "New", in: ["dogs"]}, itemSchema, venn.dataSchema, data, data.items).in, ["dogs"], "a chosen circle stays");
 });
 
+test("the example's boxes named in its actions go when the content is replaced by a longer list of other boxes", () => {
+  const flow = readEntry("flowchart");
+  const scene = sceneOf(flow, flow.example.data, flow.example.events);
+  const nodes = ["ask", "small", "auto", "lead", "finance", "director"].map((id) => ({id, label: id}));
+  const edges = [{from: "ask", to: "small"}, {from: "small", to: "auto"}];
+  const changed = model.changeSceneContent(flow, scene, {direction: "down", nodes, edges});
+  const targetList = changed.animations.flatMap((animation) => animation.events || []).flatMap((event) => event.targets || []);
+  assert.deepEqual(targetList.filter((target) => ["start", "check", "session", "retry"].includes(target)), [],
+                   "no action still names a box of the example");
+});
+
+test("a table's example rows named in its actions go when six rows of its own replace three", () => {
+  const table = readEntry("results_table");
+  const scene = sceneOf(table, table.example.data, table.example.events);
+  const rows = ["board", "form", "request", "tasks", "budgets", "settings"].map((id) => ({id, cells: [id, "x"]}));
+  const changed = model.changeSceneContent(table, scene, {columns: ["Page", "What"], rows});
+  assert.deepEqual(changed.animations.flatMap((animation) => animation.events || []).flatMap((event) => event.targets || []), []);
+});
+
 test("a new cycle stage is not given a start of its own, which names only one stage", () => {
   const cycle = readEntry("cycle");
   const data = cycle.example.data;
