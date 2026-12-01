@@ -35,10 +35,12 @@ mistakes.
   - The models, in the request's order, each by its publisher and full name as the notes write it
     (`Qwen3.6-35B-A3B`, never "the Qwen one" or "model two").
   - `resources/` holds every model's recordings in one folder, with no subfolders (the program reads none), named
-    `<model>-<branch>-pc.mp4` and `<model>-<branch>-phone.mp4`, the model's name in lower case as the notes write it.
-    A branch is one named path through the app, in the notes' own word (a task a user does, or a variant such as the
-    normal path and the error path). One recording films one branch from its first screen to its last. A branch may
-    have only one of the two sizes.
+    `<model>-<branch>-<step>-pc.mp4` and `<model>-<branch>-<step>-phone.mp4`, the model's name in lower case as the
+    notes write it (`hotrod-q2-12-board-drag-05-after-forbidden-drop-pc.mp4`). A branch is one named path through the
+    app, in the notes' own word (a task a user does, or a variant such as the normal path and the error path). A step is
+    one screen or action of that branch, and its recording films that step alone, a few seconds long. A PC recording
+    is 1440 x 900, a phone recording 390 x 844. A step may have only one of the two sizes. A `.png` of the same name
+    beside a recording is never shown.
   - The reviewer's notes give, for each model: the verdict, a mark for each branch (`works`, `partly` or `broken`), the
     top good points, the top bad points, and numbers such as the build time, the tests passed or the tokens used. For
     a point seen in a recording, the notes may give the second it shows and the place on the screen; without them, you
@@ -80,11 +82,14 @@ mistakes.
      - The verdict number: one `number` scene with the count of branches that work out of all branches, and the build
        time or the tests passed in its note line.
      - The branches, in the task's order. Each branch has a card (its number, its name and its mark) and then one
-       recording scene for each recording that matters: the PC one, then the phone one.
+       recording scene for each step that matters: the PC one, then the phone one when it matters.
      - The model's top good points and top bad points.
   5. The closing: the ranking table again as the score card, and one sentence that names the winner again.
-- A recording matters when the notes say something about that branch for that model. A broken branch is never left out.
-  A phone recording whose branch looks and works as on the PC may be left out; say so in the PC scene's words.
+- A step's recording matters only when the model failed there or did very well: its note names a fault, a cut-off or
+  wrong screen, or a strength beyond what anyone expects. A step whose note says only that it was right ("Right",
+  "Clear", "works") gets no scene; the normal things are not interesting to show. Every broken or partly branch keeps
+  the step that shows where it failed.
+- The phone recording of a step gets its own scene only when the phone shows a fault or a strength the PC does not.
 - A branch whose mark and walk are the same as the model before it may be one scene that says so; a broken branch
   always gets its own recording scene.
 - Plan each recording scene around its points, one animation per thing the narration says.
