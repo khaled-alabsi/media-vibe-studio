@@ -691,11 +691,14 @@
     seekListeners.push(listener);
   }
 
+  // A listener may answer a promise (a recording moving to its frame): the seek then answers one too, and the runner
+  // awaits it before it takes the frame's picture.
   function seek(timeSeconds) {
     masterTimeline.seek(timeSeconds, false);
-    for (const listener of seekListeners) {
-      listener(timeSeconds);
-    }
+    const waitList = seekListeners.map((listener) => listener(timeSeconds))
+      .filter((answer) => answer && typeof answer.then === "function");
+
+    return waitList.length ? Promise.all(waitList) : undefined;
   }
 
   // A colour a tool's setting names: one of the look's names ("primary", "success", "danger" ...) or a colour of the

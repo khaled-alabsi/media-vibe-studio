@@ -928,8 +928,9 @@ def test_removing_page_only_words_takes_the_new_form_words_and_keeps_a_field_nam
 
 def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_range_names_an_axis():
     prefix_list = _find_fields_with(key="prefix_choices")
-    harness.check("the motion's objects and its thought clouds and the unit chart's things choose the kind of their picture",
-                  sorted((template, name) for template, _, name, _ in prefix_list) == [("motion", "src"), ("motion", "src"), ("unit_chart", "src")], str(prefix_list))
+    harness.check("the motion's objects and its thought clouds, the unit chart's things and the screen recording choose the kind of their picture",
+                  sorted((template, name) for template, _, name, _ in prefix_list)
+                  == [("motion", "src"), ("motion", "src"), ("screen_recording", "src"), ("unit_chart", "src")], str(prefix_list))
     wrong_list = []
     for template, _, name, field in prefix_list:
         kind_list = field["prefix_choices"]

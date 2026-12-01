@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>screen_recording</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A screen recording of an app, played in the scene: a PC recording wide, a phone recording tall, each in its own
+     shape. A place on it is pointed at like with a laser pen (a circle round it or an arrow to it, with its words on
+     the place), and the view can zoom onto that place. */
+  .rec-frame {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #000;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--edge);
+  }
+  /* everything that zooms with the recording: the video and the circles and arrows drawn on it */
+  .rec-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+  }
+  .rec-view video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .rec-marks {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* a laser pen: a bright line with a glow round it */
+  .rec-pen {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
+  }
+  .rec-pen.is-fault { color: var(--cross-out); stroke: var(--cross-out); }
+  .rec-pen.is-strength { color: var(--accent); stroke: var(--accent); }
+  /* the words on a pointed-at place: a dark tag beside the circle or at the arrow's tail, readable on any recording; it
+     keeps its size while the view zooms */
+  .rec-label {
+    position: absolute;
+    max-width: 520px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: calc(30px * var(--text-scale, 1));
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    background: rgba(12, 14, 20, 0.88);
+    border: 3px solid var(--label-colour);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 14px var(--label-colour);
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {src, recording_width, recording_height, clip_start?, speed?, marks?: [{id, x, y, width, height, shape?, kind?,
+  // label?}], text_size?}; a mark's x, y, width and height are shares of the recording's width and height; its shape is
+  // a circle round it (the start) or an arrow to it; its kind a fault (red) or a strength (the accent colour).
+  // events: play plays on from where the recording stands (`at`: jump to that second first) until a pause; pause stops
+  // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
+  // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
+  const CIRCLE_PADDING_SHARE = 0.18;         // a circle runs this share of its place's size outside it
+  const CIRCLE_POINT_COUNT = 64;
+  const ARROW_LENGTH_PX = 190;               // an arrow's length at the recording's size in the frame
+  const ARROW_HEAD_PX = 34;
+  const LABEL_GAP_PX = 16;                   // between a circle or an arrow's tail and its words
+  const ZOOM_FILL_SHARE = 0.72;              // a zoomed place fills this share of the frame's width or height
+  const MAX_ZOOM = 3.2;                      // past this the recording's own pixels show
+  const SEEK_LIMIT_MS = 4000;                // a recording that does not reach its second by then shows the picture it has
+  const LOAD_LIMIT_MS = 20000;
+  const LAST_FRAME_MARGIN_S = 0.05;          // the last picture of a recording is this far before its end
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  // Wait for an element's event once, or fail with `message` after `limitMs`.
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  // The second of the recording at each second of the scene, from the plays and pauses: the recording stands at its
+  // start second until the first play, runs at `speed` while it plays, and stands while it is paused.
+  function buildRecordingClock(changeList, clipStart, speed) {
+    const pieceList = [];                    // {from, at, isPlaying}: from this scene second the recording is at `at`
+    let position = clipStart;
+    let playingSince = null;
+    for (const change of changeList) {
+      if (playingSince !== null) {
+        position += (change.start - playingSince) * speed;
+      }
+      if (change.action === "play") {
+        position = typeof change.at === "number" ? change.at : position;
+        playingSince = change.start;
+      } else {
+        playingSince = null;
+      }
+      pieceList.push({from: change.start, at: position, isPlaying: playingSince !== null});
+    }
+
+    return (sceneSecond) => {
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      if (!piece) {
+        return clipStart;
+      }
+      return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
+    };
+  }
+
+  // A laser-pen loop round a box: a little more than one turn, a little uneven, as a hand draws it.
+  function buildCirclePath(box) {
+    const centreX = box.left + box.width / 2;
+    const centreY = box.top + box.height / 2;
+    const radiusX = box.width / 2 * (1 + CIRCLE_PADDING_SHARE) + 10;
+    const radiusY = box.height / 2 * (1 + CIRCLE_PADDING_SHARE) + 10;
+    const pointList = [];
+    for (let index = 0; index <= CIRCLE_POINT_COUNT; index += 1) {
+      const angle = -2.2 + index / CIRCLE_POINT_COUNT * (Math.PI * 2 + 0.55);
+      const wobble = 1 + 0.035 * Math.sin(angle * 3) + 0.05 * index / CIRCLE_POINT_COUNT;
+      pointList.push(`${(centreX + Math.cos(angle) * radiusX * wobble).toFixed(1)},${(centreY + Math.sin(angle) * radiusY * wobble).toFixed(1)}`);
+    }
+
+    return {line: `M${pointList.join(" L")}`, head: null,
+            tail: {x: centreX, y: box.top + box.height / 2 + radiusY * 1.05}};
+  }
+
+  // An arrow to a box from the side of the recording with more room: its tail out there, its tip on the box's edge.
+  function buildArrowPath(box, width, height) {
+    const centreX = box.left + box.width / 2;
+    const centreY = box.top + box.height / 2;
+    const directionX = centreX > width / 2 ? -1 : 1;
+    const directionY = centreY > height / 2 ? -1 : 1;
+    const tipX = centreX + directionX * box.width / 2;
+    const tipY = centreY + directionY * box.height / 2;
+    const tailX = Math.min(width - 20, Math.max(20, tipX + directionX * ARROW_LENGTH_PX * 0.8));
+    const tailY = Math.min(height - 20, Math.max(20, tipY + directionY * ARROW_LENGTH_PX * 0.6));
+    const angle = Math.atan2(tipY - tailY, tipX - tailX);
+    const headPoint = (turn) => `${(tipX - Math.cos(angle + turn) * ARROW_HEAD_PX).toFixed(1)},${(tipY - Math.sin(angle + turn) * ARROW_HEAD_PX).toFixed(1)}`;
+
+    return {line: `M${tailX.toFixed(1)},${tailY.toFixed(1)} L${tipX.toFixed(1)},${tipY.toFixed(1)}`,
+            head: `M${headPoint(0.45)} L${tipX.toFixed(1)},${tipY.toFixed(1)} L${headPoint(-0.45)}`,
+            tail: {x: tailX, y: tailY}};
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const markList = data.marks ?? [];
+
+    // the recording in its own shape, as large as the content area allows, centred
+    const freeWidth = content.right - content.left;
+    const freeHeight = content.bottom - content.top;
+    const scale = Math.min(freeWidth / data.recording_width, freeHeight / data.recording_height);
+    const width = Math.round(data.recording_width * scale);
+    const height = Math.round(data.recording_height * scale);
+    const left = Math.round(content.left + (freeWidth - width) / 2);
+    const top = Math.round(content.top + (freeHeight - height) / 2);
+    const frame = document.createElement("div");
+    frame.className = "rec-frame";
+    Object.assign(frame.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
+    const view = document.createElement("div");
+    view.className = "rec-view";
+    Object.assign(view.style, {width: `${width}px`, height: `${height}px`});
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = toVideoAddress(data.src);
+    view.appendChild(video);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "rec-marks");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    view.appendChild(svg);
+    frame.appendChild(view);
+    stage.appendChild(frame);
+    await waitForEvent(video, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
+
+    // each mark: its pen line (drawn from nothing), an arrow's head, and its words, which sit outside the zooming view
+    const makePen = (pathText, kind) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", `rec-pen is-${kind}`);
+      path.setAttribute("d", pathText);
+      svg.appendChild(path);
+      return path;
+    };
+    const markById = new Map();
+    for (const mark of markList) {
+      const kind = mark.kind ?? "fault";
+      const box = {left: mark.x * width, top: mark.y * height, width: mark.width * width, height: mark.height * height};
+      const shape = (mark.shape ?? "circle") === "arrow" ? buildArrowPath(box, width, height) : buildCirclePath(box);
+      const line = makePen(shape.line, kind);
+      const length = line.getTotalLength();
+      gsap.set(line, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+      const head = shape.head ? makePen(shape.head, kind) : null;
+      if (head) {
+        gsap.set(head, {opacity: 0});
+      }
+      let label = null;
+      if (mark.label) {
+        label = document.createElement("div");
+        label.className = "rec-label";
+        label.textContent = mark.label;
+        label.style.setProperty("--label-colour", kind === "fault" ? "var(--cross-out)" : "var(--accent)");
+        stage.appendChild(label);
+        kit.registerText(`label:${mark.id}`, label);
+      }
+      markById.set(mark.id, {mark, line, length, head, label, anchor: shape.tail});
+    }
+    const findMark = (id) => {
+      const found = markById.get(id);
+      if (!found) {
+        throw new Error(`the recording has no place ${id}; its places are ${markList.map((mark) => mark.id).join(", ") || "none"}`);
+      }
+      return found;
+    };
+
+    // the words of a mark sit at its circle's foot or its arrow's tail, wherever the zoom has moved that point, kept
+    // inside the frame; above the point when it is low in the frame
+    const placeLabels = () => {
+      const zoom = gsap.getProperty(view, "scaleX");
+      const shiftX = gsap.getProperty(view, "x");
+      const shiftY = gsap.getProperty(view, "y");
+      for (const found of markById.values()) {
+        if (!found.label) {
+          continue;
+        }
+        const pointX = left + shiftX + found.anchor.x * zoom;
+        const pointY = top + shiftY + found.anchor.y * zoom;
+        const labelWidth = found.label.offsetWidth;
+        const labelHeight = found.label.offsetHeight;
+        const isAbove = pointY + LABEL_GAP_PX + labelHeight > top + height;
+        found.label.style.left = `${Math.min(left + width - labelWidth - 12, Math.max(left + 12, pointX - labelWidth / 2))}px`;
+        found.label.style.top = `${isAbove ? pointY - LABEL_GAP_PX - labelHeight : pointY + LABEL_GAP_PX}px`;
+      }
+    };
+
+    // the view's zoom: the place's centre to the frame's centre, never so far that the recording's edge shows
+    const zoomOnto = (mark) => {
+      const zoom = Math.max(1, Math.min(MAX_ZOOM, ZOOM_FILL_SHARE / mark.width, ZOOM_FILL_SHARE / mark.height));
+      const centreX = (mark.x + mark.width / 2) * width;
+      const centreY = (mark.y + mark.height / 2) * height;
+      const shiftX = Math.min(0, Math.max(width - width * zoom, width / 2 - centreX * zoom));
+      const shiftY = Math.min(0, Math.max(height - height * zoom, height / 2 - centreY * zoom));
+      return {scale: zoom, x: shiftX, y: shiftY};
+    };
+    gsap.set(view, {scale: 1, x: 0, y: 0});
+
+    const playChangeList = [];
+    let pointedList = [];
+    const takeMarksAway = (start) => {
+      pointedList.forEach((found) => {
+        [found.line, found.head, found.label].filter(Boolean)
+          .forEach((element) => masterTimeline.to(element, {opacity: 0, duration: 0.3}, start));
+      });
+      pointedList = [];
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      if (event.action === "play" || event.action === "pause") {
+        playChangeList.push({start, action: event.action, at: event.at});
+      } else if (event.action === "point") {
+        takeMarksAway(start);
+        const seconds = kit.readEventSeconds(event, 0.7);
+        pointedList = targets.map(findMark);
+        pointedList.forEach((found) => {
+          masterTimeline.set(found.line, {opacity: 1, strokeDashoffset: found.length}, start);
+          masterTimeline.to(found.line, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
+          if (found.head) {
+            masterTimeline.to(found.head, {opacity: 1, duration: 0.15}, start + seconds * 0.9);
+          }
+          if (found.label) {
+            masterTimeline.fromTo(found.label, {opacity: 0}, {opacity: 1, duration: 0.4, immediateRender: false}, start + seconds * 0.6);
+          }
+        });
+      } else if (event.action === "clear") {
+        takeMarksAway(start);
+      } else if (event.action === "zoom") {
+        const seconds = kit.readEventSeconds(event, 0.9);
+        const goal = targets.length ? zoomOnto(findMark(targets[0]).mark) : {scale: 1, x: 0, y: 0};
+        masterTimeline.to(view, {...goal, duration: seconds, ease: "power2.inOut"}, start);
+      } else {
+        throw new Error(`the recording has no action ${event.action}; it knows play, pause, point, clear and zoom`);
+      }
+    }
+
+    // on each seek the words follow the zoom, and the recording moves to its second; the seek answers once that picture
+    // is there, so a frame of the video always shows the recording's own picture of that moment
+    playChangeList.sort((first, second) => first.start - second.start);
+    const findRecordingSecond = buildRecordingClock(playChangeList, data.clip_start ?? 0, data.speed ?? 1);
+    const lastSecond = Math.max(0, video.duration - LAST_FRAME_MARGIN_S);
+    placeLabels();
+    kit.onSeek((sceneSecond) => {
+      placeLabels();
+      const goal = Math.min(lastSecond, Math.max(0, findRecordingSecond(sceneSecond)));
+      if (Math.abs(video.currentTime - goal) < 0.001) {
+        return undefined;
+      }
+      const arrived = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "").catch(() => undefined);
+      video.currentTime = goal;
+      return arrived;
+    });
+  });
+</script>
+</body>
+</html>

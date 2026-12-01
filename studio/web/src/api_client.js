@@ -54,6 +54,7 @@ export const makePicture = (folder, prompt) => callApi("POST", "make/picture", {
 export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder, prompt});
 // a picture of the owner's own (a screenshot): `data` is the file's bytes in base64, `name` the file's name on their computer
 export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-picture", {folder, name, data});
+export const keepOwnRecording = (folder, name, data) => callApi("POST", "make/own-recording", {folder, name, data});
 
 // The ways to make the video: the export for the agent (A) and the fast preview (B).
 export const exportProject = (folder) => callApi("POST", `projects/${encodeURIComponent(folder)}/export`, {});

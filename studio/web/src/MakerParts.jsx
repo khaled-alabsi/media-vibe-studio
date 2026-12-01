@@ -3,6 +3,7 @@
 // plain words beside the button that asked, never in a dialog.
 import {useRef, useState} from "react";
 import {Button, FileButton, Text, Textarea} from "@mantine/core";
+import {isRecordingFile} from "./own_files.js";
 import * as api from "./api_client.js";
 import {applyDraftWords, sayFileName} from "./project_model.js";
 
@@ -146,8 +147,8 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
   };
   const toggleInScene = (file) => onChange({...scene, pictures: sceneFiles.includes(file)
     ? sceneFiles.filter((name) => name !== file) : [...sceneFiles, file]});
-  // the owner's own pictures (screenshots of an app, photos): each file is kept as it is and joins this scene, all in one
-  // change; a file that cannot be kept stops the rest and says why
+  // the owner's own pictures and screen recordings (a photo, an .mp4 of a walk through an app): each file is kept as it is
+  // and joins this scene, all in one change; a file that cannot be kept stops the rest and says why
   const upload = async (fileList) => {
     if (!fileList.length) {
       return;
@@ -156,7 +157,8 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
       const made = [];
       for (const file of fileList) {
         const data = await readFileAsBase64(file);
-        const kept = await api.keepOwnPicture(project.folder, file.name, data);
+        const keepOwn = isRecordingFile(file.name) ? api.keepOwnRecording : api.keepOwnPicture;
+        const kept = await keepOwn(project.folder, file.name, data);
         made.push({file: kept.file, prompt: kept.prompt});
       }
       return made;
@@ -170,8 +172,8 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
   return (
     <>
       <div className="maker">
-        <FileButton multiple accept="image/png,image/jpeg" onChange={upload}>
-          {(props) => <Button {...props} variant="default" loading={isWorking}>Add your own pictures</Button>}
+        <FileButton multiple accept="image/png,image/jpeg,video/mp4" onChange={upload}>
+          {(props) => <Button {...props} variant="default" loading={isWorking}>Add your own pictures and recordings</Button>}
         </FileButton>
         <Textarea label="What the picture shows" aria-label="Picture prompt" name="picture-prompt" rows={3} value={prompt}
                   placeholder="A red heart on a wooden table, soft daylight"
@@ -191,11 +193,13 @@ export function PictureMaker({project, scene, onChange, onProjectChange}) {
       </div>
       {pictureList.length > 0 && (
         <>
-          <Text size="sm" c="dimmed" mt="sm">To show a picture inside the tool, choose "A picture you made" in a picture box of the tool.</Text>
-          <ul className="made-list" aria-label="Pictures of this project">
+          <Text size="sm" c="dimmed" mt="sm">To show a picture inside the tool, choose "A picture you made" in a picture box of the tool; a recording plays in the Screen recording tool.</Text>
+          <ul className="made-list" aria-label="Pictures and recordings of this project">
             {pictureList.map((picture) => (
               <li key={picture.file}>
-                <img className="made-thumb" src={`api/projects/${project.folder}/media/${picture.file}`} alt={picture.prompt} />
+                {isRecordingFile(picture.file)
+                  ? <video className="made-thumb" src={`api/projects/${project.folder}/media/${picture.file}`} muted preload="metadata" aria-label={picture.prompt} />
+                  : <img className="made-thumb" src={`api/projects/${project.folder}/media/${picture.file}`} alt={picture.prompt} />}
                 <div>
                   <Text size="sm">{picture.prompt}</Text>
                   <Text size="xs" c="dimmed">{picture.file}</Text>

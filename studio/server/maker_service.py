@@ -43,8 +43,8 @@ LANGUAGE_NAMES = {"en": "English", "de": "German", "tr": "Turkish"}   # the lang
 DEFAULT_VOICE = "bf_emma"                                 # d2v's English narrator, a British woman
 PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's own Kokoro voice (`voice_id`)
 MEDIA_DIR_NAME = "media"                                  # a project's made voices, pictures and faces
-MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face)-[0-9a-f]{16}\.(wav|png|jpg)$")
-MEDIA_TYPES = {".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg"}
+MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face|recording)-[0-9a-f]{16}\.(wav|png|jpg|mp4)$")
+MEDIA_TYPES = {".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4"}
 MAX_CONTENT_CHARS = 3000                                  # the scene's content sent to the model, cut after this
 MAX_WORDS_PROMPT_CHARS = 600                              # a picture or face prompt longer than this is cut
 MAX_PICTURE_SIDE = 1024                                   # the picture's long side in pixels; a Mac draws it in 16 to 75 s
@@ -92,6 +92,8 @@ SENTENCES_KEY = re.compile(r'^"?sentences"?\s*:\s*\[?$')
 PNG_START = b"\x89PNG\r\n\x1a\n"
 JPEG_START = b"\xff\xd8\xff"
 MAX_OWN_PICTURE_BYTES = 15_000_000                        # an uploaded picture: a full-page screenshot is about 2 MB
+MAX_OWN_RECORDING_BYTES = 80_000_000                      # an uploaded screen recording: a minute's walk at 1440 x 900 is about 5 MB
+MP4_BOX_TYPE = b"ftyp"                                    # the first box of an MP4 file names its type at bytes 4 to 8
 VOICE_LOCK = threading.Lock()                             # one voice is asked of the speech host at a time
 
 
@@ -546,6 +548,28 @@ def keep_own_picture(project_dir: Path,
     return _keep_picture(project_dir=project_dir, kind="picture", prompt=name, picture_bytes=picture_bytes)
 
 
+def keep_own_recording(project_dir: Path,
+                       name: str,
+                       data_base64: str) -> dict:
+    """Give me a screen recording the owner uploaded (an .mp4 of a walk through an app), kept in the project's media folder
+    as it is, under the file name it had on their computer; a scene's recording tool plays it from then on."""
+
+    name = Path(name.strip()).name[:MAX_WORDS_PROMPT_CHARS] or "my recording"
+    try:
+        recording_bytes = base64.b64decode(data_base64, validate=True)
+    except (ValueError, TypeError) as error:
+        raise StudioRequestError(f"The studio could not read \"{name}\". Choose the file again.") from error
+    if len(recording_bytes) > MAX_OWN_RECORDING_BYTES:
+        raise StudioRequestError(f"\"{name}\" is {len(recording_bytes) // 1_000_000} MB; a recording can be at most "
+                                 f"{MAX_OWN_RECORDING_BYTES // 1_000_000} MB.")
+    if recording_bytes[4:8] != MP4_BOX_TYPE:
+        raise StudioRequestError(f"\"{name}\" is not an MP4 recording. Choose a .mp4 file.")
+    file_name = _make_media_name(kind="recording", seed_text=f"{name}|{time.time_ns()}", extension="mp4")
+    _write_media(project_dir=project_dir, file_name=file_name, content=recording_bytes)
+
+    return {"file": file_name, "prompt": name, "url": f"api/projects/{project_dir.name}/media/{file_name}"}
+
+
 def make_face(settings: MakerSettings,
               project_dir: Path,
               description: str) -> dict:
@@ -561,12 +585,13 @@ def make_face(settings: MakerSettings,
     return _keep_picture(project_dir=project_dir, kind="face", prompt=description, picture_bytes=picture_bytes)
 
 
-def read_media(project_dir: Path,
-               file_name: str) -> tuple[bytes, str]:
-    """Give me a made file's bytes and its media type; only a name this service made is served."""
+def find_media_file(project_dir: Path,
+                    file_name: str) -> Path:
+    """Give me a made or kept file of the project (its media type is `MEDIA_TYPES[file.suffix]`); only a name this
+    service made is served."""
 
     media_file = project_dir / MEDIA_DIR_NAME / file_name
     if not MEDIA_FILE_PATTERN.match(file_name) or not media_file.is_file():
         raise StudioRequestError(f"This project has no made file called \"{file_name}\". Make it again, or pick another one.")
 
-    return media_file.read_bytes(), MEDIA_TYPES[media_file.suffix]
+    return media_file

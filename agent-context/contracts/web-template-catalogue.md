@@ -1068,6 +1068,30 @@ Actions:
 {"template":"scene_3d","header":"Scene 3d","web_data":{"place":"park","light":"day","people":[{"id":"lena","model":"woman-d","name":"Lena","x":2,"z":1,"facing":-30},{"id":"omar","model":"man-a","name":"Omar","x":-8,"z":2,"facing":90}],"objects":[{"id":"bench","model":"bench","x":4,"z":-1,"facing":0}],"moves":[{"who":"lena","animation":1,"do":"wave","facing":-35},{"who":"omar","animation":1,"start":0.2,"do":"walk","to":[-1,1.5]},{"who":"omar","animation":2,"do":"nod-yes","toward":"lena"},{"who":"lena","animation":2,"do":"jump"}],"shots":[{"animation":1,"size":"wide"},{"animation":2,"on":["lena","omar"],"size":"medium","side":"left"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["lena","omar"]}]},{"animation":2,"events":[{"action":"highlight","targets":["lena"]}]}]}
 ```
 
+## `screen_recording`
+
+Use for: a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall.
+
+`web_data` shape:
+
+```json
+{"required":["src","recording_width","recording_height"],"properties":{"src":{"type":"string","minLength":1},"recording_width":{"type":"integer","minimum":200,"maximum":4000},"recording_height":{"type":"integer","minimum":200,"maximum":4000},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4},"marks":{"type":"array","maxItems":6,"items":{"required":["id","x","y","width","height"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":60}}}},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- mark: marks[].id
+
+Actions:
+- `play` (targets: none): the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture
+- `pause` (targets: none): the recording stops on the picture it shows
+- `point` (targets: mark ids): draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `zoom` (targets: one mark id, or none (back to the whole recording)): the view moves in until the named place fills most of the frame, so its words can be read; with no target it moves back out Event settings, optional: `seconds` (how long the zoom takes, 0.9 s without it).
+- `clear` (targets: none): the circles, arrows and words go
+
+```json
+{"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","recording_width":1440,"recording_height":900,"clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}]},"animations":[{"animation":1,"events":[{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]}]}]}
+```
+
 ## `state_machine`
 
 Use for: the states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next; mark the state the machine begins in with `kind` start (a traffic light begins in Red) and a state it ends in with `kind` end, give a state another shape, colour or dash a move that is rare, and set the look of the chart under `look`.

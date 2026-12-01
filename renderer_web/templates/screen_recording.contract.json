@@ -1,0 +1,67 @@
+{
+  "template": "screen_recording",
+  "hint": "A screen recording that plays, points at a place with a circle or an arrow, and zooms in",
+  "use_for": "a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["src", "recording_width", "recording_height"],
+    "properties": {
+      "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
+              "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                 {"value": "sample:", "title": "The sample recording"}],
+              "hint": "An .mp4 of the screen, added in the Picture part"},
+      "recording_width": {"title": "Recording width in pixels", "type": "integer", "minimum": 200, "maximum": 4000, "default": 1440,
+                          "hint": "A PC recording is about 1440 wide, a phone recording about 390"},
+      "recording_height": {"title": "Recording height in pixels", "type": "integer", "minimum": 200, "maximum": 4000, "default": 900,
+                           "hint": "A PC recording is about 900 high, a phone recording about 844"},
+      "clip_start": {"title": "Start second in the recording", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
+                     "hint": "Skip the part of the walk before what the scene is about"},
+      "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1,
+                "hint": "2 plays the walk twice as fast; 0.5 at half speed"},
+      "marks": {"title": "Places to point at", "type": "array", "maxItems": 6,
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "width", "height"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1,
+                                  "hint": "Share of the recording's width: 0 is its left edge, 1 its right"},
+                            "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1,
+                                  "hint": "Share of the recording's height: 0 is its top edge, 1 its bottom"},
+                            "width": {"title": "Width", "type": "number", "minimum": 0.01, "maximum": 1,
+                                      "hint": "Share of the recording's width"},
+                            "height": {"title": "Height", "type": "number", "minimum": 0.01, "maximum": 1,
+                                       "hint": "Share of the recording's height"},
+                            "shape": {"title": "How it is pointed at", "enum": ["circle", "arrow"], "default": "circle",
+                                      "enum_titles": {"circle": "A circle round it", "arrow": "An arrow to it"}},
+                            "kind": {"title": "What it is", "enum": ["fault", "strength"], "default": "fault",
+                                     "enum_titles": {"fault": "A fault (red)", "strength": "A strength (accent colour)"}},
+                            "label": {"title": "Words on the place", "type": "string", "maxLength": 60,
+                                      "hint": "What is pointed at, in a few words: \"No approval step asked\""}
+                          }}},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"mark": "marks[].id"},
+  "actions": {
+    "play": {"targets": "none", "does": "the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture",
+             "event_fields": {"at": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
+    "pause": {"targets": "none", "does": "the recording stops on the picture it shows"},
+    "point": {"targets": "mark ids", "target_ids": "mark", "does": "draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},
+    "zoom": {"targets": "one mark id, or none (back to the whole recording)", "target_ids": "mark", "does": "the view moves in until the named place fills most of the frame, so its words can be read; with no target it moves back out",
+             "event_fields": {"seconds": {"title": "How long the zoom takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.9}}},
+    "clear": {"targets": "none", "does": "the circles, arrows and words go"}
+  },
+  "example": {
+    "data": {"src": "sample:screen-recording.mp4", "recording_width": 1440, "recording_height": 900, "clip_start": 0, "speed": 1,
+             "marks": [{"id": "title-box", "x": 0.74, "y": 0.18, "width": 0.255, "height": 0.09, "shape": "circle", "kind": "strength",
+                        "label": "The title counts its letters"},
+                       {"id": "make", "x": 0.88, "y": 0.012, "width": 0.083, "height": 0.035, "shape": "arrow", "kind": "fault",
+                        "label": "Make sits far from the scenes"}]},
+    "events": [{"animation": 1, "action": "play"},
+               {"animation": 2, "action": "point", "targets": ["title-box"]},
+               {"animation": 2, "action": "zoom", "targets": ["title-box"]},
+               {"animation": 3, "action": "zoom"},
+               {"animation": 3, "action": "point", "targets": ["make"]}]
+  }
+}

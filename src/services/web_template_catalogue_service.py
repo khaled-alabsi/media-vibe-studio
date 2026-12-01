@@ -141,7 +141,8 @@ def _is_word_of_the_studios_form(
     its ids from when it names several (`choose_from` as a list of paths), the range a position's number keeps inside the project's frame (`frame_range`), the two parts a new item
     starts half way between (`start_between`), the list whose ids a map's keys follow (`keys_from`), the two boxes of a flow that
     may not lead back (`no_loops`), how a new item's text or number goes on from the items before it (`series`), the list that
-    gets a copy of every key a list gets (`copies_into`), the list whose items a number is the place of (`index_of`) or the look's named
+    gets a copy of every key a list gets (`copies_into`), the list whose items a number is the place of (`index_of`), the kind of the
+    owner's own files a box lists (`media`: "recording" lists the recordings, else the pictures) or the look's named
     colours a colour box offers, by the words each is shown with (`colour`)? A field that is named like one
     has a schema (a dict) for its value, so it is told apart by the value's kind. The words each choice is shown by
     (`enum_titles`) and the sentence each choice shows when chosen (`enum_hints`) are told apart by the schema they sit in, in
@@ -149,6 +150,8 @@ def _is_word_of_the_studios_form(
 
     if key in ("title", "hint", "shown_text", "kind_field", "less_than", "value_prefix", "keys_from", "series", "copies_into", "index_of"):
         return isinstance(child, str)
+    if key == "media":
+        return child == "recording"
     if key == "choose_from":
         return isinstance(child, str) or (isinstance(child, list) and bool(child) and all(isinstance(path, str) for path in child))
     if key == "only_while_shown":

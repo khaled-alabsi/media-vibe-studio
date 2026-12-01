@@ -254,6 +254,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         elif what == "own-picture":
             body = maker_service.keep_own_picture(project_dir=project_dir, name=str(request.get("name", "")),
                                                   data_base64=str(request.get("data", "")))
+        elif what == "own-recording":
+            body = maker_service.keep_own_recording(project_dir=project_dir, name=str(request.get("name", "")),
+                                                    data_base64=str(request.get("data", "")))
         else:
             raise StudioRequestError("The studio makes words, a plan, a voice, a picture or a face, and nothing else. Pick one of those.")
         self._send_json(status=HTTPStatus.OK, body=body)
@@ -329,9 +332,11 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             return
         if method == "GET" and len(part_list) == 4 and part_list[0] == "projects" and part_list[2] == "media":
             project_store.load_project(projects_dir=self.projects_dir, folder_name=part_list[1], user_name=user_name)
-            payload, content_type = maker_service.read_media(project_dir=self.projects_dir / part_list[1],
-                                                             file_name=part_list[3])
-            self._send_bytes(payload=payload, content_type=content_type)
+            media_file = maker_service.find_media_file(project_dir=self.projects_dir / part_list[1], file_name=part_list[3])
+            if media_file.suffix == ".mp4":                # a recording: the live view moves inside it by ranges
+                self._send_video(video=media_file)
+            else:
+                self._send_bytes(payload=media_file.read_bytes(), content_type=maker_service.MEDIA_TYPES[media_file.suffix])
             return
 
         # 2c. The ways to make the video: the export for the agent (A), the fast preview (B) and the full video (C).
@@ -519,6 +524,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         static_file = find_static_file(url_path=url_path) if method == "GET" else None
         if static_file is None:
             self._send_json(status=HTTPStatus.NOT_FOUND, body={"error": "There is nothing at this address. Open the studio from its own address."})
+            return
+        if static_file.suffix == ".mp4":                  # a sample recording: the live view moves inside it by ranges
+            self._send_video(video=static_file)
             return
         payload = static_file.read_bytes()
         self.send_response(HTTPStatus.OK)

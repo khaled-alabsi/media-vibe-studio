@@ -34,6 +34,7 @@ MAKE_PREFIX = "make:"                                         # `make:salt shake
 SCENE_PREFIX = "scene:"                                       # `scene:kitchen counter`: a place an image model draws whole
 RESOURCE_PREFIX = "resource:"                                 # `resource:logo.png`: the owner's own picture, as it is
 SCREEN_PREFIX = "screen:"                                     # `screen:ad {...}`: an ad, a shop page, a chat or a receipt
+SAMPLE_PREFIX = "sample:"                                     # `sample:screen-recording.mp4`: a file the program ships for a tool's example
 MAKE_MAX_WORDS = 4                                           # a made thing is named in 1 to 4 plain words
 # the last word of a `make:` that names a whole landscape or scene, not one thing: the made picture is cut out of its
 # green screen, and a scene has no single thing to keep ("winding river valley" kept 0% of its picture)
@@ -49,6 +50,7 @@ MADE_OBJECTS_DIR = config.PLAYBOOK_ROOT / "assets" / "objects-made"  # things th
 # whole photos behind a scene that every weather or nature video needs (a clear, a cloudy, a stormy and a night sky),
 # fetched once with their credits: a search for "clear blue sky" brought a garden
 SCENERY_DIR = config.PLAYBOOK_ROOT / "assets" / "sceneries"
+SAMPLES_DIR = config.PLAYBOOK_ROOT / "assets" / "samples"     # a recording a tool's example plays when no owner gave one
 NAME_KEYWORD_WEIGHT = 0.5                                    # a word found only in an object's keywords counts half
 NAME_COLOUR_WEIGHT = 0.3                                     # a colour before a name ("orange book") counts less still
 # everyday names of library things the library files under another name: "box" found the bento lunch box, and the
@@ -526,6 +528,20 @@ def _resolve_resource(name: str,
     return None
 
 
+def _resolve_sample(name: str,
+                    report: ValidationReport) -> str | None:
+    """Give me the program's own sample file `name` (a tool's example recording); a name it does not ship is refused,
+    its fix listing the ones it does."""
+
+    known = sorted(path.name for path in SAMPLES_DIR.iterdir() if path.is_file()) if SAMPLES_DIR.is_dir() else []
+    if name in known:
+        return str(SAMPLES_DIR / name)
+    report.add("SAMPLE_UNKNOWN", f"`{SAMPLE_PREFIX}{name}` names no sample the program ships",
+               fix=f"name one exactly: {', '.join(SAMPLE_PREFIX + item for item in known)}")
+
+    return None
+
+
 def _resolve_screen(words: str,
                     report: ValidationReport,
                     credit_list: list[str],
@@ -564,10 +580,10 @@ def _resolve_screen(words: str,
 
 def is_picture_name(source: str) -> bool:
     """Say whether a `src` names a picture the program makes or the owner gave (`photo:`, `scenery:`, `prop:`,
-    `icon:`, `person:`, `object:`, `sticker:`, `make:`, `resource:`, `screen:`), not a file."""
+    `icon:`, `person:`, `object:`, `sticker:`, `make:`, `resource:`, `screen:`, `sample:`), not a file."""
 
     return source.startswith((PHOTO_PREFIX, SCENERY_PREFIX, SCENE_PREFIX, PROP_PREFIX, ICON_PREFIX, PERSON_PREFIX,
-                              OBJECT_PREFIX, STICKER_PREFIX, MAKE_PREFIX, RESOURCE_PREFIX, SCREEN_PREFIX))
+                              OBJECT_PREFIX, STICKER_PREFIX, MAKE_PREFIX, RESOURCE_PREFIX, SCREEN_PREFIX, SAMPLE_PREFIX))
 
 
 def resolve_look(source: str,
@@ -581,6 +597,8 @@ def resolve_look(source: str,
 
     if source.startswith(RESOURCE_PREFIX):
         return _resolve_resource(name=source[len(RESOURCE_PREFIX):].strip(), resource_dir=resource_dir, report=report)
+    if source.startswith(SAMPLE_PREFIX):
+        return _resolve_sample(name=source[len(SAMPLE_PREFIX):].strip(), report=report)
     if source.startswith(SCREEN_PREFIX):
         return _resolve_screen(words=source[len(SCREEN_PREFIX):].strip(), report=report, credit_list=credit_list,
                                resource_dir=resource_dir, language=language)

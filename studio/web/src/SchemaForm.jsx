@@ -4,6 +4,7 @@
 import {createContext, useContext, useEffect, useId, useRef, useState} from "react";
 import {Button, Checkbox, NativeSelect, Text, Textarea, TextInput} from "@mantine/core";
 import {nameInput} from "./input_name.js";
+import {isRecordingFile} from "./own_files.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {ColourControl, listColourOptions} from "./ColourControl.jsx";
@@ -181,7 +182,10 @@ const MADE_PICTURE_PREFIX = "resource:";
 // remembered by the box, since an empty value says nothing.
 function PrefixedTextField({label, name, schema, value, onChange}) {
   const knownNames = useContext(KnownNamesContext);
-  const madePictures = useContext(MadePictureContext);
+  const allMade = useContext(MadePictureContext);
+  // a recording box (`media: "recording"`) lists the project's recordings, a picture box its pictures
+  const isRecordingBox = schema.media === "recording";
+  const madePictures = {...allMade, pictureList: allMade.pictureList.filter((picture) => isRecordingFile(picture.file) === isRecordingBox)};
   const text = typeof value === "string" ? value : "";
   // the kind "a picture you made" is offered only once the project has a picture (or the box already holds one)
   const kindList = schema.prefix_choices.filter((kind) => kind.value !== MADE_PICTURE_PREFIX || madePictures.pictureList.length > 0 || text.startsWith(MADE_PICTURE_PREFIX));
@@ -201,7 +205,7 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
   };
   const isMade = prefix === MADE_PICTURE_PREFIX;
   const madeOne = isMade ? madePictures.pictureList.find((picture) => picture.file === words) : undefined;
-  const madeOptionList = [{value: "", label: "Choose a picture"}, ...(words !== "" && madeOne === undefined ? [{value: words, label: `${words} (not in this project)`}] : []),
+  const madeOptionList = [{value: "", label: isRecordingBox ? "Choose a recording" : "Choose a picture"}, ...(words !== "" && madeOne === undefined ? [{value: words, label: `${words} (not in this project)`}] : []),
                           ...madePictures.pictureList.map((picture) => ({value: picture.file, label: picture.prompt || picture.file}))];
   return (
     <fieldset className="field-union">
@@ -211,7 +215,9 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
         <div className="made-picture-choice">
           <NativeSelect label={name} aria-label={label} name={nameInput(label)} value={words} data={madeOptionList} error={words !== "" && madeOne === undefined ? true : undefined}
                         onChange={(event) => onChange(event.currentTarget.value === "" ? "" : `${prefix}${event.currentTarget.value}`)} />
-          {madeOne && <img className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} alt={madeOne.prompt || madeOne.file} />}
+          {madeOne && (isRecordingBox
+            ? <video className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} muted preload="metadata" aria-label={madeOne.prompt || madeOne.file} />
+            : <img className="made-thumb" src={`api/projects/${madePictures.folder}/media/${madeOne.file}`} alt={madeOne.prompt || madeOne.file} />)}
         </div>
       ) : (
         <TextInput label={name} aria-label={label} name={nameInput(label)} value={words} list={nameList === undefined ? undefined : listId}

@@ -11,6 +11,7 @@ import urllib.request
 import pytest
 
 import maker_service
+import repo_paths
 import studio_server
 from fake_model_host import FakeModelHost
 from studio_errors import StudioHostError, StudioRequestError
@@ -194,10 +195,11 @@ def test_only_a_file_the_studio_made_is_served(tmp_path):
     (media_dir / "picture-0123456789abcdef.png").write_bytes(b"png")
     (tmp_path / "project.json").write_text("{}", encoding="utf-8")
 
-    assert maker_service.read_media(project_dir=tmp_path, file_name="picture-0123456789abcdef.png") == (b"png", "image/png")
+    assert maker_service.find_media_file(project_dir=tmp_path, file_name="picture-0123456789abcdef.png") == \
+        media_dir / "picture-0123456789abcdef.png"
     for name in ("../project.json", "project.json", "picture-0123456789abcdef.gif", "picture-missing.png"):
         with pytest.raises(StudioRequestError):
-            maker_service.read_media(project_dir=tmp_path, file_name=name)
+            maker_service.find_media_file(project_dir=tmp_path, file_name=name)
 
 
 # ---- through the server's API --------------------------------------------------------------------------------------
@@ -214,7 +216,7 @@ def _serve(tmp_path, settings):
     return server
 
 
-def _call(server, path, method="GET", body=None, user="admin"):
+def _call(server, path, method="GET", body=None, user="admin", headers=None):
     base = f"http://127.0.0.1:{server.server_address[1]}"
     login = urllib.request.Request(f"{base}/api/login", method="POST", headers={"Content-Type": "application/json"},
                                    data=json.dumps({"user": user, "password": USERS[user]}).encode("utf-8"))
@@ -222,7 +224,7 @@ def _call(server, path, method="GET", body=None, user="admin"):
         cookie = response.headers["Set-Cookie"].split(";")[0]
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(f"{base}/api/{path}", data=data, method=method,
-                                     headers={"Content-Type": "application/json", "Cookie": cookie})
+                                     headers={"Content-Type": "application/json", "Cookie": cookie, **(headers or {})})
     try:
         with urllib.request.urlopen(request) as response:
             raw = response.read()
@@ -271,6 +273,25 @@ def test_an_own_screenshot_is_kept_as_it_is_under_its_file_name_and_served_back(
     assert status == 200 and kept["prompt"] == "haiku-02-small-auto-pc.png" and kept["file"].startswith("picture-")
     status, content_type, raw = _call(served, kept["url"].removeprefix("api/"))
     assert (status, content_type, raw) == (200, "image/png", screenshot)
+
+
+def test_an_own_screen_recording_is_kept_and_served_back_in_the_part_the_player_asks_for(served):
+    recording = (repo_paths.REPO_ROOT / "assets" / "samples" / "screen-recording.mp4").read_bytes()
+    body = {"folder": "heart", "name": "walk-haiku-pc.mp4", "data": base64.b64encode(recording).decode("ascii")}
+
+    status, _, raw = _call(served, "make/own-recording", "POST", body)
+    kept = json.loads(raw)
+    assert status == 200 and kept["prompt"] == "walk-haiku-pc.mp4" and kept["file"].startswith("recording-")
+    status, content_type, raw = _call(served, kept["url"].removeprefix("api/"))
+    assert (status, content_type, raw) == (200, "video/mp4", recording)
+    status, _, raw = _call(served, kept["url"].removeprefix("api/"), headers={"Range": "bytes=100-199"})
+    assert (status, raw) == (206, recording[100:200]), "a player moves inside a recording by asking for one part of it"
+
+
+def test_an_own_file_that_is_no_recording_is_refused_by_its_name(tmp_path):
+    with pytest.raises(StudioRequestError, match="\"shot.png\" is not an MP4 recording"):
+        maker_service.keep_own_recording(project_dir=tmp_path, name="shot.png",
+                                         data_base64=base64.b64encode(b"\x89PNG\r\n\x1a\n").decode("ascii"))
 
 
 def test_an_own_file_that_is_no_picture_or_no_base64_is_refused_by_its_name(tmp_path):
