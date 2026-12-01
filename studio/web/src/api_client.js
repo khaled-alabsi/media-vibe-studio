@@ -27,7 +27,8 @@ export const listProjects = () => callApi("GET", "projects");
 export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});
 export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens
 export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
-export const buildPreview = (scene, resolution, style, colours) => callApi("POST", "preview", {scene, resolution, style, colours});
+// `folder` is the scene's project, so a picture the project keeps (made or uploaded) is drawn in the scene
+export const buildPreview = (scene, resolution, style, colours, folder) => callApi("POST", "preview", {scene, resolution, style, colours, folder});
 // The small pictures of scenes: each item is {scene, resolution, style, colours}; the answer has one {key} or {error} each
 export const makeThumbnails = (items) => callApi("POST", "thumbnails", {items});
 // What d2v refuses only once it draws the scene: the page errors of the template and the layout check

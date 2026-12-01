@@ -206,12 +206,14 @@ def make_preview(project: dict,
     report("voice", 0, total, "Speaking the scenes")
     speaker = Speaker(language=language)
     track_list, timeline_list = [], []
+    picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):
         track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps())
         style_name = scene.get("style") or project.get("style") or "dark"
         timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
                                                                               resolution=resolution,
-                                                                              style_name=style_name, fps=TIMELINE_FPS)
+                                                                              style_name=style_name, fps=TIMELINE_FPS,
+                                                                              picture_dir=picture_dir)
         if timeline is None:
             reason = "; ".join(finding.get("detail", "") for finding in finding_list)
             raise StudioRequestError(f"Scene {number} \"{scene['title']}\" cannot be drawn yet: {reason}. Change the scene and try again.")

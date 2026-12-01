@@ -2,7 +2,8 @@
 // the prefix. Every address the page writes is relative to the page, so it follows the base path by itself; only the
 // file paths d2v puts in a scene's timeline start with a slash, and these functions put the base path in front of them.
 
-const ROOT_FOLDER_LIST = ["/media-vibe-studio/", "/node_modules/"];   // the folders the studio server hands out below its root
+// the folders the studio server hands out below its root; /api/ for a picture the project keeps
+const ROOT_FOLDER_LIST = ["/media-vibe-studio/", "/node_modules/", "/api/"];
 
 // Give me the page's base path from the page's own address: "" at the root, "/mac/vibe-studio" under a prefix.
 export function findBasePath(pageUri) {

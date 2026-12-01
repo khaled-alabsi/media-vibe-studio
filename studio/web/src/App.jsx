@@ -416,7 +416,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       // round 21's B4: an older answer that comes back after a newer edit started its own build is dropped, so it never
       // replaces the newer board or clears the "building" note while the newer build still runs
       try {
-        const preview = await api.buildPreview(scene, project.resolution, look, project.styleColours);
+        const preview = await api.buildPreview(scene, project.resolution, look, project.styleColours, project.folder);
         if (token !== checkToken.current) {
           return;
         }

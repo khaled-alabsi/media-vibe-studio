@@ -20,6 +20,7 @@ sys.path.insert(0, str(repo_paths.D2V_DIR / "renderer"))
 import event_timing  # noqa: E402  d2v's renderer: each event's start second
 import theme  # noqa: E402  d2v's renderer: the looks' colours
 from models import output_kind, video_format  # noqa: E402
+from models.scene_plan_request import ScenePlanRequest  # noqa: E402
 from schemas.visual_spec import VisualSpec  # noqa: E402
 from services import avatar_look_service  # noqa: E402  where a studio scene's avatar stands
 from services import presenter_place_service  # noqa: E402  where d2v's own presenter stands
@@ -31,6 +32,7 @@ STYLE_LOCK = threading.Lock()                             # `theme.apply_style` 
 SCHEMA_FINDING_CODE = "SPEC_SCHEMA"                       # d2v's own code for a scene of the wrong shape
 COLOUR_PATTERN = re.compile(r"^#[0-9a-fA-F]{6}$")         # a colour the page's colour box gives
 SERVED_REPO_FOLDER = "media-vibe-studio"                  # the server hands the repository's files out below /media-vibe-studio/
+MEDIA_DIR_NAME = "media"                                  # a project's kept pictures, made or uploaded: `resource:<file>`
 
 
 def _build_visual_spec(scene: dict) -> VisualSpec:
@@ -42,18 +44,22 @@ def _build_visual_spec(scene: dict) -> VisualSpec:
     return VisualSpec(template=scene["template"], header=header, web_data=scene["data"], animations=animation_event_list)
 
 
-def _make_paths_servable(value: object) -> object:
+def _make_paths_servable(value: object,
+                         project_dir: Path | None = None) -> object:
     """A picture d2v found is a file path on this machine; the page asks the studio's server for it by its path inside
-    the repository, under `/media-vibe-studio/`, however this machine writes the path (`C:\\...` or `/Users/...`)."""
+    the repository, under `/media-vibe-studio/`, however this machine writes the path (`C:\\...` or `/Users/...`). A
+    picture the project keeps (made or uploaded) is asked for by the project's own media address."""
 
     if isinstance(value, str) and PurePath(value).is_absolute():
         path = Path(value)
+        if project_dir is not None and path.parent == project_dir / MEDIA_DIR_NAME:
+            return f"/api/projects/{project_dir.name}/{MEDIA_DIR_NAME}/{path.name}"
         if path.is_relative_to(repo_paths.REPO_ROOT):
             return f"/{SERVED_REPO_FOLDER}/{path.relative_to(repo_paths.REPO_ROOT).as_posix()}"
     if isinstance(value, dict):
-        return {key: _make_paths_servable(value=item) for key, item in value.items()}
+        return {key: _make_paths_servable(value=item, project_dir=project_dir) for key, item in value.items()}
     if isinstance(value, list):
-        return [_make_paths_servable(value=item) for item in value]
+        return [_make_paths_servable(value=item, project_dir=project_dir) for item in value]
 
     return value
 
@@ -126,22 +132,25 @@ def find_face_place(scene: dict,
 def build_scene_preview(scene: dict,
                         resolution: tuple[int, int],
                         style_name: str,
-                        colours: dict | None = None) -> dict:
+                        colours: dict | None = None,
+                        project_dir: Path | None = None) -> dict:
     """Give me what the live view needs to show one scene: the page's timeline and colours, the animations' timing, and
-    every problem d2v's checks found. `colours` changes the look's own colours ({"accent": "#rrggbb"})."""
+    every problem d2v's checks found. `colours` changes the look's own colours ({"accent": "#rrggbb"}); `project_dir`
+    is the scene's project, whose kept pictures a `resource:` name draws."""
 
     # 1. Each animation's start and end, from its words at the voice's pace.
     timing = estimate_timing(scene=scene)
 
     # 2. d2v's checks and the page's timeline, with each event's start second.
+    picture_dir = project_dir / MEDIA_DIR_NAME if project_dir is not None else None
     timeline, finding_list = compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
-                                                    style_name=style_name, fps=PREVIEW_FPS)
+                                                    style_name=style_name, fps=PREVIEW_FPS, picture_dir=picture_dir)
     if timeline is None:
         return {"timeline": None, "style": None, "timing": timing, "findings": finding_list}
 
     # 3. The part of the picture the scene's face stands over, as the video's build gives it, so the board keeps clear of it.
     timeline.update(find_face_place(scene=scene, resolution=resolution))
-    servable_timeline = _make_paths_servable(value=timeline)
+    servable_timeline = _make_paths_servable(value=timeline, project_dir=project_dir)
 
     return {"timeline": servable_timeline, "style": _build_style(style_name=style_name, colours=colours or {}),
             "timing": timing, "findings": finding_list}
@@ -151,10 +160,11 @@ def compile_scene_timeline(scene: dict,
                            timing: dict,
                            resolution: tuple[int, int],
                            style_name: str,
-                           fps: int) -> tuple[dict | None, list[dict]]:
+                           fps: int,
+                           picture_dir: Path | None = None) -> tuple[dict | None, list[dict]]:
     """Give me d2v's timeline of one scene at the given animation timing, its every event placed at its start second, and
     every problem d2v's checks found; the timeline is None when a check refuses the scene. A scene of the wrong shape is
-    a finding, never a crash."""
+    a finding, never a crash. `picture_dir` holds the project's kept pictures a `resource:` name draws; None for none."""
 
     try:
         spec = _build_visual_spec(scene=scene)
@@ -162,8 +172,12 @@ def compile_scene_timeline(scene: dict,
         finding_list = [{"code": SCHEMA_FINDING_CODE, "detail": f"{'.'.join(str(part) for part in item['loc'])}: "
                                                                  f"{item['msg']}"} for item in error.errors()]
         return None, finding_list
+    # the plan carries only the pictures' folder: a studio scene has no director's plan to check it against
+    plan = None
+    if picture_dir is not None:
+        plan = ScenePlanRequest(template=spec.template, cast_dict={}, on_screen_dict={}, resource_dir=picture_dir)
     timeline, report = timeline_compile_service.compile_timeline(spec=spec, scene=timing, resolution=resolution,
-                                                                 fps=fps)
+                                                                 fps=fps, plan=plan)
     finding_list = report.as_dict()["findings"]
     if timeline is None:
         return None, finding_list

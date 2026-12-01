@@ -198,7 +198,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const chosen = editor.project.scenes[index];
         const look = chosen.style || editor.project.style;
         // d2v's compile checks come first, as in the live view: a scene they refuse has nothing to draw, so the drawing check would say nothing
-        const preview = await api.buildPreview(chosen, editor.project.resolution, look, editor.project.styleColours);
+        const preview = await api.buildPreview(chosen, editor.project.resolution, look, editor.project.styleColours,
+                                               editor.project.folder);
         if (!preview.timeline) {
           return {scene, findings: preview.findings};
         }

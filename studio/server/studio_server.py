@@ -356,10 +356,17 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if method == "POST" and part_list == ["preview"]:
             request = self._read_json()
             resolution = tuple(request.get("resolution") or project_store.KIND_SETTINGS["short"]["resolution"])
+            # the scene's project, so a picture it keeps (made or uploaded) is drawn; the user must be allowed to open it
+            folder_name = str(request.get("folder") or "")
+            project_dir = None
+            if folder_name:
+                project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+                project_dir = self.projects_dir / folder_name
             preview = scene_preview_service.build_scene_preview(scene=request["scene"],
                                                                 resolution=resolution,
                                                                 style_name=str(request.get("style") or "dark"),
-                                                                colours=request.get("colours") or {})
+                                                                colours=request.get("colours") or {},
+                                                                project_dir=project_dir)
             self._send_json(status=HTTPStatus.OK, body=preview)
             return
 

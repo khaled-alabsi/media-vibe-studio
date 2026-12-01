@@ -70,6 +70,27 @@ def test_a_picture_path_on_this_machine_becomes_a_path_the_page_asks_the_server_
     assert studio_server.find_static_file(url_path=servable["items"][0]["src"]) is not None
 
 
+def test_a_picture_the_project_keeps_is_drawn_in_the_live_view_by_its_media_address_defect(tmp_path):
+    # The defect: a screenshot uploaded to the project and named `resource:<file>` in a motion scene was refused in the
+    # live view ("names no picture the owner gave for this video"): the live view never told d2v the project's pictures.
+    # The fix: the live view compiles with the project's media folder and hands the picture out by its media address.
+    project_dir = tmp_path / "benchmark"
+    (project_dir / "media").mkdir(parents=True)
+    (project_dir / "media" / "picture-0123456789abcdef.png").write_bytes(
+        (repo_paths.REPO_ROOT / "assets" / "presenters" / "young-woman.png").read_bytes())
+    scene = {"id": "scene-1", "title": "A step of the app", "template": "motion",
+             "data": {"look": "clean", "objects": [{"id": "pc", "src": "resource:picture-0123456789abcdef.png",
+                                                    "width": 1100, "height": 688, "x": 700, "y": 560, "faces": "none"}]},
+             "animations": [{"words": "I opened the page on the PC.", "mood": "calm",
+                             "events": [{"action": "show", "targets": ["pc"]}]}]}
+
+    preview = scene_preview_service.build_scene_preview(scene=scene, resolution=(1920, 1080), style_name="dark",
+                                                        project_dir=project_dir)
+
+    assert preview["findings"] == []
+    assert preview["timeline"]["data"]["objects"][0]["src"] == "/api/projects/benchmark/media/picture-0123456789abcdef.png"
+
+
 def test_the_live_view_keeps_the_board_clear_of_the_face_where_the_video_shows_it_defect():
     # Defect: the live view's timeline had no presenterBox, so the board laid words out over the whole frame and a new
     # word landed on the face; the video's build gives the page that box, so the video kept clear of it.
