@@ -379,6 +379,7 @@ test("the app screen offers click its buttons and type its inputs, each by its t
   const longText = "A very long text of a button that would fill the whole line of the panel";
   const [longChoice] = model.collectTargetChoices(app, {device: "phone", elements: [{id: "b", kind: "button", text: longText}]});
   assert.ok(longChoice.label.length <= model.TARGET_LABEL_CHARS + " (button)".length + 1 && longChoice.label.includes("…"), longChoice.label);
+  assert.equal(longChoice.title, `${longText} (b)`, "a cut button's tooltip holds its whole text, then its id");
   const physicsBodies = readEntry("physics");
   assert.deepEqual(model.collectTargetChoices(physicsBodies, physicsBodies.example.data).map((choice) => choice.label), ["ball", "box", "bob"],
                    "a list whose items have no kind and text keeps its ids as they are");
@@ -499,7 +500,8 @@ test("a target button shows the text the contract names for its list and keeps t
                    [["User submits form", "start"], ["Password correct?", "check"], ["Create session", "session"], ["Show error", "retry"]]);
   assert.deepEqual(labelsOf("gantt", readEntry("gantt").example.data), [["Plan", "plan"], ["Build", "build"], ["Ship", "ship"]]);
   const dialogue = readEntry("dialogue");
-  assert.deepEqual(labelsOf("dialogue", dialogue.example.data), [["Mia", "mia"], ["Sam", "sam"], ["Why is the site slow on…", "q"], ["Everyone logs in at…", "a"]]);
+  assert.deepEqual(labelsOf("dialogue", dialogue.example.data), [["Mia", "mia"], ["Sam", "sam"], ["Why is the site slow on…", "Why is the site slow on Mondays? (q)"],
+                                                                 ["Everyone logs in at…", "Everyone logs in at nine. (a)"]]);
   const emptyName = labelsOf("funnel", {shape: "funnel", levels: [{id: "a", name: ""}, {id: "b"}, {id: "c", name: "C"}]});
   assert.deepEqual(emptyName, [["a", undefined], ["b", undefined], ["C", "c"]], "an item with no text keeps its id, one with a text a tooltip");
   assert.deepEqual(labelsOf("funnel", {shape: "funnel", levels: [null, "x", {id: 3, name: "Three"}]}), [["Three", "3"]], "an item that is no record is skipped");

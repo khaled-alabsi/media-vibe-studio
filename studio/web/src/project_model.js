@@ -1478,7 +1478,9 @@ function describeItemChoice(item, idKey, shownKey) {
   const shownText = shownKey ? item[shownKey] : item.placeholder || item.text;
   const isTextShown = typeof shownText === "string" && shownText !== "" && (Boolean(shownKey) || Boolean(itemKind));
   if (isTextShown) {
-    return {id, itemKind, label: itemKind ? `${shortenTargetText(shownText)} (${itemKind})` : shortenTargetText(shownText), title: id};
+    // a cut text keeps its whole words in the tooltip: "Delivered, in parts or…" and its id alone told two buttons apart badly
+    const title = shownText.length > TARGET_LABEL_CHARS ? `${shownText} (${id})` : id;
+    return {id, itemKind, label: itemKind ? `${shortenTargetText(shownText)} (${itemKind})` : shortenTargetText(shownText), title};
   }
   return {id, itemKind, label: id, title: undefined};
 }
