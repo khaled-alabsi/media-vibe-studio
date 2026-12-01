@@ -94,15 +94,16 @@
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
-    kit.applyTextScale(data.text_size ?? "normal");
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");
     const content = kit.contentArea();
     const free = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : content;
     const columnCount = data.columns.length;
 
-    // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height
-    const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX,
-                           Math.max(MIN_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1)));
+    // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height.
+    // The width grows with the words: at large words a table of normal width broke "Model Alpha" over two lines.
+    const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX * textScale,
+                           Math.max(MIN_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1)) * textScale);
     const lineCount = data.rows.length + 1 + (data.note ? 0.8 : 0);
     const rowHeight = Math.max(MIN_ROW_HEIGHT_PX, Math.min(MAX_ROW_HEIGHT_PX, (free.bottom - free.top) / (lineCount + 0.6)));
     const table = document.createElement("div");
