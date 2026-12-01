@@ -185,6 +185,22 @@ def test_the_recording_takes_its_own_shape_from_the_file_defect() -> None:
     assert abs(given - 390 / 844) < 0.01, "a size the teacher gives is kept"
 
 
+def test_a_recording_filling_the_whole_video_has_no_frame_round_it_and_its_title_on_it() -> None:
+    # The owner: show the recording without the background frame. In a frame under the title it filled about half the
+    # video's width; filling the whole video, the 1440 x 900 sample reaches the video's top and bottom.
+    example = _read_example()
+    reach = ("() => { const box = document.querySelector('.rec-frame').getBoundingClientRect(); "
+             "const stage = document.getElementById('stage').getBoundingClientRect(); "
+             "const header = document.querySelector('.d2v-header'); "
+             "return {top: Math.round(box.top - stage.top), bottom: Math.round(stage.bottom - box.bottom), "
+             "headerOnTop: Number(getComputedStyle(header).zIndex) > 0}; }")
+
+    (answer,) = _probe([_build_job(data={**example["data"], "layout": "full"}, events=[{"animation": 1, "action": "play"}],
+                                   seek=1.0, expression=reach)])
+
+    assert answer == {"top": 0, "bottom": 0, "headerOnTop": True}, answer
+
+
 def test_a_place_the_recording_does_not_have_is_refused_by_name() -> None:
     animation_spec_list = [{"animation": 1, "events": [{"action": "point", "targets": ["nowhere"]}]}]
     spec = {"template": "screen_recording", "header": "A walk", "web_data": _read_example()["data"],
