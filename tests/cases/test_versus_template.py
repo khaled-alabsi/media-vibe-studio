@@ -19,9 +19,9 @@ import theme  # noqa: E402  the looks' colours
 
 PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
 ANIMATION_S = 2.0
-DATA = {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "verdict": "Every page works"},
-                  {"id": "qwen", "name": "Qwen3.6 IQ3_XXS", "note": "On my PC", "verdict": "Submit does nothing",
-                   "verdict_kind": "bad"}],
+DATA = {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "result": "Every page works"},
+                  {"id": "qwen", "name": "Qwen3.6 IQ3_XXS", "note": "On my PC", "result": "Submit does nothing",
+                   "result_kind": "bad"}],
         "stake": "Build a purchase-request app"}
 # what the page shows: each side's box, the word between and the stake, which side is lit, which badges are seen
 READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
@@ -30,7 +30,7 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
              "return {sides: sides.map(box), between: box(document.querySelector('.vs-between')), "
              "stake: box(document.querySelector('.vs-stake')), "
              "lit: sides.filter((side) => side.classList.contains('is-lit')).map((side) => side.dataset.side), "
-             "verdicts: [...document.querySelectorAll('.vs-verdict')].map((badge) => Number(getComputedStyle(badge).opacity) > 0.9)}; }")
+             "results: [...document.querySelectorAll('.vs-result')].map((badge) => Number(getComputedStyle(badge).opacity) > 0.9)}; }")
 
 
 READ_PANELS = ("() => [...document.querySelectorAll('.vs-panel')].map((panel) => { const rect = panel.getBoundingClientRect(); "
@@ -41,7 +41,7 @@ RECORDING_SHAPE = 1440 / 900                 # the sample recording's own width 
 def _build_job(resolution: tuple[int, int], seek: float, data: dict = DATA, expression: str = READ_PAGE) -> dict:
     spec = {"template": "versus", "header": "Benchmarking", "web_data": data,
             "animations": [{"animation": 1, "events": [{"action": "show"}]},
-                           {"animation": 2, "events": [{"action": "verdict"}]},
+                           {"animation": 2, "events": [{"action": "result"}]},
                            {"animation": 3, "events": [{"action": "highlight", "targets": ["haiku"]}]}]}
     animation_list = [{"index": index, "start": (index - 1) * ANIMATION_S, "end": index * ANIMATION_S} for index in (1, 2, 3)]
     timeline, report = timeline_compile_service.compile_timeline(
@@ -123,11 +123,11 @@ def test_two_recordings_in_a_wide_video_are_large_and_have_no_black_band_defect(
         harness.check("a recording spans at least 39% of the video's width", width >= 0.39 * 1920, str(panel_list))
 
 
-def test_the_verdicts_come_on_with_verdict_and_only_the_named_side_is_lit() -> None:
-    before, verdict, lit = _probe([_build_job(resolution=(1920, 1080), seek=1.9),
+def test_the_results_come_on_with_result_and_only_the_named_side_is_lit() -> None:
+    before, result, lit = _probe([_build_job(resolution=(1920, 1080), seek=1.9),
                                    _build_job(resolution=(1920, 1080), seek=3.9),
                                    _build_job(resolution=(1920, 1080), seek=5.9)])
-    harness.check("no badge shows before the verdict", before["verdicts"] == [False, False], str(before))
-    harness.check("both badges show after the verdict", verdict["verdicts"] == [True, True], str(verdict))
-    harness.check("no side is lit before the highlight", verdict["lit"] == [], str(verdict))
+    harness.check("no badge shows before the result", before["results"] == [False, False], str(before))
+    harness.check("both badges show after the result", result["results"] == [True, True], str(result))
+    harness.check("no side is lit before the highlight", result["lit"] == [], str(result))
     harness.check("only Claude Haiku is lit after the highlight", lit["lit"] == ["haiku"], str(lit))

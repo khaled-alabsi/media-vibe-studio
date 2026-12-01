@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   /* Two contenders face to face: each side a card (its name in big type) or a playing recording, a round VS between
-     them, the stake both face under them; the winner is lit and the other dims, and each side gets a verdict badge. */
+     them, the stake both face under them; the winner is lit and the other dims, and each side gets a result badge. */
   .vs-side {
     position: absolute;
     display: flex;
@@ -85,8 +85,8 @@
     text-align: center;
     white-space: nowrap;
   }
-  /* the verdict: a badge on the panel's lower edge, a tick or a cross in a circle and its words */
-  .vs-verdict {
+  /* the result: a badge on the panel's lower edge, a tick or a cross in a circle and its words */
+  .vs-result {
     position: absolute;
     left: 50%;
     bottom: 22px;
@@ -100,10 +100,10 @@
     white-space: nowrap;
     color: #fff;
     background: rgba(12, 14, 20, 0.9);
-    border: 4px solid var(--verdict-colour);
-    box-shadow: 0 0 22px var(--verdict-colour);
+    border: 4px solid var(--result-colour);
+    box-shadow: 0 0 22px var(--result-colour);
   }
-  .vs-verdict-sign {
+  .vs-result-sign {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -112,7 +112,7 @@
     border-radius: 50%;
     font-size: calc(34px * var(--text-scale, 1));
     color: #fff;
-    background: var(--verdict-colour);
+    background: var(--result-colour);
   }
 </style>
 </head>
@@ -121,11 +121,11 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {sides: [{id, name, note?, src?, clip_start?, speed?, verdict?, verdict_kind?}, {...}], between?, stake?,
+  // data: {sides: [{id, name, note?, src?, clip_start?, speed?, result?, result_kind?}, {...}], between?, stake?,
   // text_size?}; a side with `src` shows its recording, one without a card with the contender's first letters.
   // events: show brings the named parts in (side ids, "between", "stake"; none: all, left to right, then the stake);
   // play and pause run and stop the named sides' recordings (none: every recording); highlight lights one side and
-  // dims the other; verdict puts the named sides' badges on (none: both).
+  // dims the other; result puts the named sides' badges on (none: both).
   const GAP_SHARE = 0.11;                   // the room between the two sides, for the word between, as a share of the width
   const STAKE_HEIGHT_PX = 96;
   const STAKE_GAP_PX = 34;
@@ -237,15 +237,15 @@
         mark.textContent = findInitials(side.name);
         panel.appendChild(mark);
       }
-      let verdict = null;
-      if (side.verdict) {
-        verdict = document.createElement("div");
-        verdict.className = "vs-verdict";
-        const isGood = (side.verdict_kind ?? "good") === "good";
-        verdict.style.setProperty("--verdict-colour", isGood ? "var(--accent)" : "var(--cross-out)");
-        verdict.innerHTML = `<span class="vs-verdict-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
-        verdict.lastChild.textContent = side.verdict;
-        panel.appendChild(verdict);
+      let result = null;
+      if (side.result) {
+        result = document.createElement("div");
+        result.className = "vs-result";
+        const isGood = (side.result_kind ?? "good") === "good";
+        result.style.setProperty("--result-colour", isGood ? "var(--accent)" : "var(--cross-out)");
+        result.innerHTML = `<span class="vs-result-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
+        result.lastChild.textContent = side.result;
+        panel.appendChild(result);
       }
       element.append(name, panel);
       if (side.note) {
@@ -257,7 +257,7 @@
         kit.registerText(`${side.id}-note`, note);
       }
 
-      return {side, element, panel, video, verdict};
+      return {side, element, panel, video, result};
     });
 
     const between = document.createElement("div");
@@ -313,7 +313,7 @@
     if (showList.length) {
       gsap.set([...sideList.map((item) => item.element), between, stake].filter(Boolean), {opacity: 0});
     }
-    gsap.set(sideList.map((item) => item.verdict).filter(Boolean), {opacity: 0, xPercent: -50});
+    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0, xPercent: -50});
 
     const sideIdList = sideList.map((item) => item.side.id);
     const recordingIdList = videoList.map((item) => item.side.id);
@@ -343,16 +343,16 @@
           masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
                                            ease: "power2.out"}, start);
         }
-      } else if (event.action === "verdict") {
+      } else if (event.action === "result") {
         (targets.length ? targets : sideIdList).forEach((id, index) => {
           const item = sideList.find((candidate) => candidate.side.id === id);
-          if (item && item.verdict) {
-            masterTimeline.to(item.verdict, {opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)",
+          if (item && item.result) {
+            masterTimeline.to(item.result, {opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)",
                                              startAt: {y: 30, scale: 0.6}}, start + index * 0.35);
           }
         });
       } else {
-        throw new Error(`versus has no action ${event.action}; it knows show, play, pause, highlight and verdict`);
+        throw new Error(`versus has no action ${event.action}; it knows show, play, pause, highlight and result`);
       }
     }
 

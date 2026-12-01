@@ -1,7 +1,7 @@
 {
   "template": "versus",
   "hint": "Two contenders face to face: two cards or two recordings side by side, a VS between them",
-  "use_for": "two contenders set against each other: two models, two products, two teams, two ways of doing a thing; each side is a card with its name and a line, or a screen recording that plays; a VS stands between them and the stake (the task both were given) under them; a side can be lit (the winner, the other one dims) and each side gets its verdict badge, a tick or a cross with a few words",
+  "use_for": "two contenders set against each other: two models, two products, two teams, two ways of doing a thing; each side is a card with its name and a line, or a screen recording that plays; a VS stands between them and the stake (the task both were given) under them; a side can be lit (the winner, the other one dims) and each side gets its result badge, a tick or a cross with a few words",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -21,9 +21,9 @@
                                     "hint": "Left empty, the side is a card with the name in big type"},
                             "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "default": 0},
                             "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},
-                            "verdict": {"title": "Verdict words", "type": "string", "maxLength": 24,
+                            "result": {"title": "Result words", "type": "string", "maxLength": 24,
                                         "hint": "A few words on the badge: Every page works"},
-                            "verdict_kind": {"title": "Verdict", "enum": ["good", "bad"], "default": "good",
+                            "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
                                              "hint": "Good draws a tick in the accent colour, bad a red cross"}
                           }}},
       "between": {"title": "Word between the sides", "type": "string", "minLength": 1, "maxLength": 8,
@@ -45,15 +45,15 @@
               "does": "stops the named sides' recordings on the picture they show"},
     "highlight": {"targets": "one side id", "target_ids": "side",
                   "does": "lights the named side in the accent colour and dims the other; a side lit before goes back"},
-    "verdict": {"targets": "side ids; none for both", "target_ids": "side",
-                "does": "puts each named side's verdict badge on it: a tick for good, a cross for bad, with its words"}
+    "result": {"targets": "side ids; none for both", "target_ids": "side",
+                "does": "puts each named side's result badge on it: a tick for good, a cross for bad, with its words"}
   },
   "example": {
-    "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "verdict": "Every page works", "verdict_kind": "good"},
+    "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "result": "Every page works", "result_kind": "good"},
                        {"id": "qwen", "name": "Qwen3.6 IQ3_XXS", "note": "On my PC", "src": "sample:screen-recording.mp4",
-                        "verdict": "Submit does nothing", "verdict_kind": "bad"}],
+                        "result": "Submit does nothing", "result_kind": "bad"}],
              "stake": "Build a purchase-request app"},
     "events": [{"animation": 1, "action": "show"}, {"animation": 1, "action": "play", "targets": ["qwen"]},
-               {"animation": 2, "action": "verdict"}, {"animation": 3, "action": "highlight", "targets": ["haiku"]}]
+               {"animation": 2, "action": "result"}, {"animation": 3, "action": "highlight", "targets": ["haiku"]}]
   }
 }

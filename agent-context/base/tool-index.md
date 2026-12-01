@@ -181,7 +181,7 @@ When a video needs it: The video explains a concept by how its parts relate: wha
 - `venn`: Two or three overlapping sets and the things in each part; the overlap lit to say what they share. Actions: show, place, highlight. [entry](../contracts/web-template-catalogue.md#venn)
 - `matrix`: A 2 x 2 method grid (urgent and important, effort and value, risk and impact) with items placed by their two scores. Not a matrix of numbers: that is written on `chalkboard`. Actions: show, place, move, highlight. [entry](../contracts/web-template-catalogue.md#matrix)
 - `compare`: Two things side by side in two panels, up to three points each, a losing point crossed out. [entry](../contracts/template-catalogue.md#compare)
-- `versus`: Two contenders face to face, each a card or a playing screen recording, a VS between them and the stake under them; the winner lit and each side's verdict a tick or a cross. For a face-off at a video's start or its result. Actions: show, play, pause, highlight, verdict. [entry](../contracts/web-template-catalogue.md#versus)
+- `versus`: Two contenders face to face, each a card or a playing screen recording, a VS between them and the stake under them; the winner lit and each side's result a tick or a cross. For a face-off at a video's start or its result. Actions: show, play, pause, highlight, result. [entry](../contracts/web-template-catalogue.md#versus)
 - `table`: Several things against several attributes in rows and columns.
 - `layer_stack`: Layers on one another: a stack of concepts, the layers of the Earth.
 - `text_card`: A definition, a myth and its correction, or a quiz question revealed.
