@@ -36,7 +36,20 @@ def _make_key(timeline: dict,
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:KEY_PATTERN_CHARS]
 
 
-def _build_job(item: dict) -> tuple[str, dict | None, str]:
+def _find_picture_dir(item: dict,
+                      projects_dir: Path) -> Path | None:
+    """The folder of the pictures the item's project keeps, which a `resource:` name in its scene draws; None when the
+    item names no project. A name that is not one folder's name is no project."""
+
+    folder_name = str(item.get("folder") or "")
+    if not folder_name or Path(folder_name).name != folder_name:
+        return None
+
+    return projects_dir.resolve() / folder_name / scene_preview_service.MEDIA_DIR_NAME
+
+
+def _build_job(item: dict,
+               projects_dir: Path) -> tuple[str, dict | None, str]:
     """Give me one scene's picture name and the job that draws it (None when the scene cannot be drawn yet) with the
     reason it cannot."""
 
@@ -44,9 +57,9 @@ def _build_job(item: dict) -> tuple[str, dict | None, str]:
     resolution = [int(side) for side in item["resolution"]]
     style = scene_preview_service.find_style(style_name=str(item.get("style") or "dark"), colours=item.get("colours") or {})
     timing = scene_preview_service.estimate_timing(scene=scene)
-    timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
-                                                                           resolution=(resolution[0], resolution[1]),
-                                                                           style_name=style["NAME"], fps=FPS)
+    timeline, finding_list = scene_preview_service.compile_scene_timeline(
+        scene=scene, timing=timing, resolution=(resolution[0], resolution[1]), style_name=style["NAME"], fps=FPS,
+        picture_dir=_find_picture_dir(item=item, projects_dir=projects_dir))
     if timeline is None:
         return "", None, finding_list[0]["detail"] if finding_list else "the scene cannot be drawn yet"
     first_animation_end = timing["animations"][0]["end"] if timing["animations"] else 0.0
@@ -78,7 +91,7 @@ def _draw_stills(job_list: list[dict],
 
 def make_thumbnails(item_list: list[dict],
                     projects_dir: Path) -> list[dict]:
-    """Give me, for each item {scene, resolution, style, colours}, {"key": the picture's name} once its file exists, or
+    """Give me, for each item {scene, resolution, style, colours, folder?}, {"key": the picture's name} once its file exists, or
     {"error": why it cannot be drawn}. A picture already made is not drawn again."""
 
     thumbnail_dir = projects_dir.resolve() / THUMBNAIL_DIR_NAME     # the drawing program runs from the repository's root
@@ -87,7 +100,7 @@ def make_thumbnails(item_list: list[dict],
     job_index_dict: dict[str, list[int]] = {}
     for index, item in enumerate(item_list):
         try:
-            key, job, reason = _build_job(item=item)
+            key, job, reason = _build_job(item=item, projects_dir=projects_dir)
         except (KeyError, TypeError, ValueError, StudioRequestError) as error:    # one scene that cannot be built never sinks the others' pictures
             detail = f"it holds no {error}" if isinstance(error, KeyError) else str(error)
             key, job, reason = "", None, f"the scene cannot be drawn: {detail}"

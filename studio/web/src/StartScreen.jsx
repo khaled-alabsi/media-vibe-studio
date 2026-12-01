@@ -138,7 +138,7 @@ function ProjectSection({title, summaryList, onOpen}) {
                 {summary.firstScene && (
                   <Thumb className="project-thumb" label={`First scene of ${summary.name}`}
                          item={{scene: summary.firstScene, resolution: summary.resolution, style: summary.firstScene.style || summary.style,
-                                colours: summary.styleColours}} />
+                                colours: summary.styleColours, folder: summary.folder}} />
                 )}
               </span>
               <Text fw={600} className="project-tile-name">{summary.name}</Text>

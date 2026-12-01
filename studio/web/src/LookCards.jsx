@@ -33,7 +33,7 @@ export function LookCards({project, scene, catalogue, onChange, onProjectChange}
                           className={chosen === card.value ? "look-card chosen" : "look-card"}
                           onClick={() => onChange({...scene, style: card.value || undefined})}>
             <Thumb className="look-thumb" label={`This scene in the look ${card.label}`}
-                   item={{scene, resolution: project.resolution, style: card.look, colours}} />
+                   item={{scene, resolution: project.resolution, style: card.look, colours, folder: project.folder}} />
             <Text size="sm" fw={600}>{card.label}</Text>
           </UnstyledButton>
         ))}

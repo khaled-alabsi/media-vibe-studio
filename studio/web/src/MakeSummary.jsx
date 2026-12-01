@@ -39,7 +39,7 @@ export function MakeSummary({project, way}) {
           return (
             <li key={scene.id} className={hasFace ? "has-face" : ""}>
               <Thumb className="make-thumb" label={`Scene ${index + 1}${hasFace ? ", with a face" : ""}`}
-                     item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />
+                     item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}, folder: project.folder}} />
               {hasFace && (
                 <svg className="face-mark" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="Has a face">
                   <circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" strokeWidth="2.5" />

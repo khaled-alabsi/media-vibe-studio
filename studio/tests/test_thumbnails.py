@@ -88,6 +88,30 @@ def test_a_scene_that_makes_the_builder_raise_gives_its_reason_and_never_sinks_t
     assert "key" in answer_list[2]
 
 
+def test_a_picture_the_project_keeps_is_drawn_in_its_scene_picture_defect(tmp_path):
+    # The defect: a scene showing an uploaded screenshot (`resource:<file>`) had an empty picture in the scene list: the
+    # thumbnails never told d2v the project's pictures, so d2v refused the name.
+    # The fix: the item names its project, and the scene is compiled with the project's media folder.
+    from PIL import Image
+
+    media_dir = tmp_path / "benchmark" / "media"
+    media_dir.mkdir(parents=True)
+    Image.new("RGB", (1100, 688), (230, 20, 20)).save(media_dir / "picture-0123456789abcdef.png")
+    scene = {"id": "scene-1", "title": "A step of the app", "template": "motion",
+             "data": {"look": "clean", "objects": [{"id": "pc", "src": "resource:picture-0123456789abcdef.png",
+                                                    "width": 1100, "height": 688, "x": 960, "y": 560, "faces": "none"}]},
+             "animations": [{"words": "I opened the page on the PC.", "mood": "calm",
+                             "events": [{"action": "show", "targets": ["pc"]}]}]}
+
+    answer = thumbnail_service.make_thumbnails(item_list=[{"scene": scene, "resolution": [1920, 1080], "style": "dark",
+                                                           "folder": "benchmark"}], projects_dir=tmp_path)[0]
+
+    assert "key" in answer, answer
+    picture = Image.open(tmp_path / thumbnail_service.THUMBNAIL_DIR_NAME / f"{answer['key']}.jpg").convert("RGB")
+    red, green, blue = picture.getpixel((picture.width // 2, int(picture.height * 560 / 1080)))
+    assert red > 180 and green < 90 and blue < 90, "the kept picture shows in the middle of the scene's picture"
+
+
 def test_a_picture_name_that_is_not_ours_is_refused(tmp_path):
     with pytest.raises(thumbnail_service.StudioRequestError):
         thumbnail_service.read_thumbnail(key="../../etc/passwd", projects_dir=tmp_path)

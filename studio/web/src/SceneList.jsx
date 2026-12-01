@@ -86,7 +86,7 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onD
                             onDragEnd={endDrag} onKeyDown={(event) => keyOnCard(event, index)}>
               <Text className="scene-number" c="dimmed" size="sm">{index + 1}</Text>
               <Thumb className="scene-thumb" label={`Picture of scene ${index + 1}`}
-                     item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}} />
+                     item={{scene, resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}, folder: project.folder}} />
               <span className="scene-text">
                 <strong>{scene.title || "(no title)"}</strong>
                 <small>{sayToolName(scene.template)} · {formatSeconds(estimateSceneSeconds(scene))}</small>
