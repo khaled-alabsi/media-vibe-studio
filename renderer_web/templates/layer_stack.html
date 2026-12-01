@@ -20,8 +20,10 @@
     flex-direction: column;
     justify-content: center;
   }
-  .layer-name { font-size: 32px; font-weight: 700; color: var(--text); white-space: nowrap; }
-  .layer-note { font-size: 22px; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+  /* the wide frame's note was 22 px, too small to read in a video when the note holds the layer's point (the tools of
+     a software stack); 30 px under a 36 px name still fits the shortest layer of seven */
+  .layer-name { font-size: 36px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .layer-note { font-size: 30px; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
   .stack-label { position: absolute; font-size: 30px; font-weight: 700; color: var(--text-muted); text-align: center; }
   .packet { position: absolute; top: 0; display: flex; height: 52px; }
   .chip { height: 52px; width: 0; overflow: hidden; border-radius: 6px 0 0 6px; margin-right: 0; }
