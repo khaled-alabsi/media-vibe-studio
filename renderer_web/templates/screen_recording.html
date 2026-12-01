@@ -71,7 +71,7 @@
   // data: {src, recording_width, recording_height, clip_start?, speed?, marks?: [{id, x, y, width, height, shape?, kind?,
   // label?}], text_size?}; a mark's x, y, width and height are shares of the recording's width and height; its shape is
   // a circle round it (the start) or an arrow to it; its kind a fault (red) or a strength (the accent colour).
-  // events: play plays on from where the recording stands (`at`: jump to that second first) until a pause; pause stops
+  // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
   const CIRCLE_PADDING_SHARE = 0.18;         // a circle runs this share of its place's size outside it
@@ -83,7 +83,8 @@
   const MAX_ZOOM = 3.2;                      // past this the recording's own pixels show
   const SEEK_LIMIT_MS = 4000;                // a recording that does not reach its second by then shows the picture it has
   const LOAD_LIMIT_MS = 20000;
-  const LAST_FRAME_MARGIN_S = 0.05;          // the last picture of a recording is this far before its end
+  // the last picture shown is this far before the recording's end: a seek to its very last frames never ended in Chromium
+  const LAST_FRAME_MARGIN_S = 0.25;
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -104,7 +105,7 @@
         position += (change.start - playingSince) * speed;
       }
       if (change.action === "play") {
-        position = typeof change.at === "number" ? change.at : position;
+        position = typeof change.jumpTo === "number" ? change.jumpTo : position;
         playingSince = change.start;
       } else {
         playingSince = null;
@@ -274,7 +275,7 @@
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets ?? [];
       if (event.action === "play" || event.action === "pause") {
-        playChangeList.push({start, action: event.action, at: event.at});
+        playChangeList.push({start, action: event.action, jumpTo: event.jump_to});
       } else if (event.action === "point") {
         takeMarksAway(start);
         const seconds = kit.readEventSeconds(event, 0.7);

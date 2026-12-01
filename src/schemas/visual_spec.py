@@ -47,6 +47,9 @@ class SpecEvent(BaseModel):
                                                        "speaking time, from 0 (the start) to below 1, e.g. 0.6 when "
                                                        "its words come at three fifths; without it the animation's events "
                                                        "are spread evenly in their order")
+    jump_to: float | None = Field(default=None, ge=0,
+                                  description="screen_recording `play`: the second of the recording it jumps to before it "
+                                              "plays on; left out, it plays on from where the recording stands")
     until: int | None = Field(default=None, ge=1,
                               description="chalkboard `mark`: the number of the animation at whose end the chalk wipes the "
                                           "ring or the second line off; left out, it stays until the scene ends "

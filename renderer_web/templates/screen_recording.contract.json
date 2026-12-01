@@ -44,7 +44,7 @@
   "ids": {"mark": "marks[].id"},
   "actions": {
     "play": {"targets": "none", "does": "the recording plays on from where it stands (the first play from the scene's start second) until a pause or the scene's end; at its end it stays on its last picture",
-             "event_fields": {"at": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
+             "event_fields": {"jump_to": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
     "pause": {"targets": "none", "does": "the recording stops on the picture it shows"},
     "point": {"targets": "mark ids", "target_ids": "mark", "does": "draws each named place's laser-pen circle or arrow, then its words on the place; the places pointed at before go",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},

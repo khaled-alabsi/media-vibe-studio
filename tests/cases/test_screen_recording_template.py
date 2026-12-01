@@ -91,6 +91,24 @@ def test_the_recording_shows_the_second_the_scene_has_reached_and_stands_still_o
     assert abs(from_later - 2.0) < 0.1, "a scene that starts on second 1 at half speed is on second 2 after 2 seconds"
 
 
+def test_a_play_can_jump_to_a_second_and_a_scene_longer_than_its_recording_holds_a_late_picture_defect() -> None:
+    # The defect: a scene longer than its recording sent the video to 0.05 s before its end; Chromium never finished that
+    # seek, so the page kept the recording's first picture. The fix holds a picture 0.25 s before the end. A jump to a
+    # second is `jump_to`, since `at` already says where in its animation an event starts.
+    example = _read_example()
+    jumped_events = [{"animation": 1, "action": "play"}, {"animation": 2, "action": "play", "jump_to": 1.0}]
+
+    jumped, held = _probe([
+        _build_job(data=example["data"], events=jumped_events, seek=4.0, expression=VIDEO_SECOND),
+        _build_job(data=example["data"], events=[{"animation": 1, "action": "play"},
+                                                 {"animation": 2, "action": "point", "targets": ["title-box"]},
+                                                 {"animation": 3, "action": "clear"}], seek=8.9, expression=VIDEO_SECOND),
+    ])
+
+    assert abs(jumped - 2.0) < 0.1, f"the second play jumps to second 1 and has played 1 second since, not {jumped}"
+    assert 6.0 < held < 6.6, "the 6.7 s recording holds a picture near its end"
+
+
 def test_a_place_pointed_at_is_circled_with_its_words_on_it_zoomed_onto_and_the_next_gets_an_arrow() -> None:
     example = _read_example()
     expression = ("() => { const pens = [...document.querySelectorAll('.rec-pen')]; "
