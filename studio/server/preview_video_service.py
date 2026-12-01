@@ -39,6 +39,7 @@ TIMELINE_FPS = 30                                         # the rate d2v compile
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
+HUSH_AMPLITUDE = 2.0 / 32768                              # 2 steps of a 16-bit sample: 84 dB under full scale, unheard
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest preview job's state
@@ -96,19 +97,26 @@ class Speaker:
 
         return narration.animation_gap_s, narration.question_gap_s, narration.tail_s
 
+    def read_lead_in(self) -> float:
+        """The silence before the video's first word, as d2v's own narration keeps it."""
+
+        return self.config.settings.narration.lead_in_s
+
 
 def speak_scene(scene: dict,
                 speak,
-                gap_seconds: tuple[float, float, float]) -> tuple[np.ndarray, dict]:
+                gap_seconds: tuple[float, float, float],
+                lead_in: float = 0.0) -> tuple[np.ndarray, dict]:
     """Give me a scene's whole voice track and its timing: every animation's start and end second, measured from the
     sound. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
-    the live view gives it. The track is at OUTPUT_SAMPLE_RATE."""
+    the live view gives it; `lead_in` seconds of silence come before the first animation (the video's first scene). The
+    track is at OUTPUT_SAMPLE_RATE."""
 
     animation_gap, question_gap, tail = gap_seconds
     piece_list: list[np.ndarray] = []
     animation_list = []
     cursor = 0.0
-    pause = 0.0
+    pause = lead_in
     for index, animation in enumerate(scene["animations"], start=1):
         words = (animation.get("words") or "").strip()
         if pause:
@@ -177,11 +185,16 @@ def _join(clip_list: list[Path],
     list_file = work_dir / "clips.txt"
     list_file.write_text("".join(f"file '{clip.resolve()}'\n" for clip in clip_list), encoding="utf-8")
     voice_path = work_dir / "voice.wav"
-    soundfile.write(voice_path, track, OUTPUT_SAMPLE_RATE, subtype="PCM_16")
+    # a noise far under hearing over the whole voice: FFmpeg's AAC encoder stopped for ever on the 2 s of exact zeros the
+    # lead-in opens with (the same voice from 2.2 s on encoded at once)
+    hush = np.random.default_rng(0).uniform(-1.0, 1.0, len(track)).astype(np.float32) * HUSH_AMPLITUDE
+    soundfile.write(voice_path, track + hush, OUTPUT_SAMPLE_RATE, subtype="PCM_16")
     partial = video_path.with_suffix(".partial.mp4")
-    completed = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(list_file),
-                                "-i", str(voice_path), "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-movflags",
-                                "+faststart", str(partial)], capture_output=True, text=True)
+    # no input for FFmpeg: started from a terminal it read the terminal for its keys and waited there for ever
+    completed = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i",
+                                str(list_file), "-i", str(voice_path), "-c:v", "copy", "-c:a", "aac", "-b:a", "96k",
+                                "-movflags", "+faststart", str(partial)], capture_output=True, text=True,
+                               stdin=subprocess.DEVNULL)
     if completed.returncode != 0:
         raise StudioRequestError(f"The scenes' clips could not be joined into one video. Try again. The video program said: {completed.stderr.strip()[-300:]}")
     partial.replace(video_path)
@@ -210,7 +223,8 @@ def make_preview(project: dict,
     track_list, timeline_list = [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):
-        track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps())
+        track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps(),
+                                    lead_in=speaker.read_lead_in() if number == 1 else 0.0)
         style_name = scene.get("style") or project.get("style") or "dark"
         timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
                                                                               resolution=resolution,

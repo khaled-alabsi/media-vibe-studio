@@ -311,14 +311,18 @@ class NarrationSettings(_Overlayable):
     ming: MingSettings = Field(default_factory=MingSettings)
     # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
     # tell which part he was in, a question ran into its answer, and the video "started too quickly"
-    animation_gap_s: float = 0.6                                   # silence between two animations of one scene
+    # at 0.6 s between animations and 1.3 s between scenes, with an animation's sentences read as one text (0.16 to
+    # 0.5 s between them), the owner heard a benchmark video as "one sentence": no pause between sentences or between
+    # the parts it explained
+    animation_gap_s: float = 0.9                                   # silence between two animations of one scene
+    sentence_gap_s: float = 0.45                              # silence between two sentences of one animation
     question_gap_s: float = 1.1                               # silence after an animation that ends on a question
     # an animation said again (`repeat`): the pause between the two sayings, long enough for a learner to say it along
     repeat_gap_s: float = 1.5
     # a line spoken in another language than the video's (a native in a language lesson) is raised by this much, held
     # under clipping: the owner heard the natives' German lines too quiet beside the teacher
     foreign_line_gain_db: float = 4.0
-    tail_s: float = 1.3                                       # silence after a scene's last animation, between two parts
+    tail_s: float = 1.8                                       # silence after a scene's last animation, between two parts
     # silence before the video's first word: at 1 s the owner still heard the video start "too quickly"
     lead_in_s: float = 2.0
     # Speaking pace in characters per second, steadier than words across short and long words. Measured after edge

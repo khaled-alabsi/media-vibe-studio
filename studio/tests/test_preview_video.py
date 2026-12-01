@@ -40,6 +40,17 @@ def test_each_animations_time_comes_from_its_sound_with_the_pauses_between():
     assert timing["duration"] == 12.25 and len(track) == 12.25 * RATE        # the empty animation holds 2 s, then the tail
 
 
+def test_the_first_scene_starts_with_the_lead_in_silence_defect():
+    # Defect: the preview's first word came at its first frame, and the owner heard the video "as if cut from a longer
+    # video"; the full video already waited `narration.lead_in_s`. Fix: the preview's first scene waits it too.
+    scene = {"id": "s", "animations": [{"words": "One two."}, {"words": "Three."}]}
+
+    track, timing = preview_video_service.speak_scene(scene=scene, speak=_fake_speak, gap_seconds=GAPS, lead_in=2.0)
+
+    assert [(animation["start"], animation["end"]) for animation in timing["animations"]] == [(2.0, 4.0), (4.5, 5.5)]
+    assert not track[:int(2.0 * RATE)].any() and timing["duration"] == 5.75
+
+
 def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
     def piper_like(text, mood):
         return np.full(22050, 0.1, dtype=np.float32), 22050                 # one second at 22.05 kHz
@@ -56,11 +67,12 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
     project["scenes"][1]["title"] = "x" * 60
 
     class FakeSpeaker:
-        def __init__(self, language):
+        def __init__(self, language, voice):
             pass
 
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
+        read_lead_in = staticmethod(lambda: 0.0)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
 
@@ -75,11 +87,12 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     drawn_list = []
 
     class FakeSpeaker:
-        def __init__(self, language):
+        def __init__(self, language, voice):
             pass
 
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
+        read_lead_in = staticmethod(lambda: 0.0)
 
     def fake_render(timeline, style, clip_path, work_dir):
         drawn_list.append(timeline["scene"])
@@ -105,11 +118,12 @@ def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_
     project = _make_two_scene_project(projects_dir=tmp_path)
 
     class FakeSpeaker:
-        def __init__(self, language):
+        def __init__(self, language, voice):
             pass
 
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
+        read_lead_in = staticmethod(lambda: 0.0)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
     preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
@@ -134,11 +148,12 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
     drawn_list = []
 
     class FakeSpeaker:
-        def __init__(self, language):
+        def __init__(self, language, voice):
             pass
 
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
+        read_lead_in = staticmethod(lambda: 0.0)
 
     def fake_render(timeline, style, clip_path, work_dir):
         drawn_list.append(timeline["scene"])

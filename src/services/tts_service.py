@@ -8,6 +8,7 @@ import importlib
 import io
 import json
 import logging
+import re
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -453,9 +454,46 @@ def _speak_through_speech_server(engine: str,
     speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
     if not speech_endpoint_list:
         raise NarrationUnavailable(model_endpoint_client.describe_missing_url(kind="speech"))
-    request = _build_speech_request(engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=text)
+    sentence_list = split_sentences(text)
+    path_list = [_speak_animation_through_server(endpoint=speech_endpoint_list[0], request=_build_speech_request(
+        engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=sentence)) for sentence in sentence_list]
 
-    return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
+    return path_list[0] if len(path_list) == 1 else _join_sentences(path_list=path_list)
+
+
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9ÄÖÜÇŞİĞ\"“(])")   # a stop, a space, then a capital or a number
+
+
+def split_sentences(text: str) -> list[str]:
+    """Give me `text` cut into its sentences: at a full stop, a question or an exclamation mark followed by a space and a
+    capital or a number ("3.5" and "e.g. this" stay whole); a text of one sentence comes back alone."""
+
+    return [sentence for sentence in SENTENCE_END.split(text.strip()) if sentence] or [text]
+
+
+def _join_sentences(path_list: list[Path]) -> Path:
+    """Give me one WAV of the sentences' WAVs in order with `narration.sentence_gap_s` of silence between two: a voice that
+    reads them as one text leaves a pause a listener does not hear; made once per distinct list and gap."""
+
+    gap_s = config.settings.narration.sentence_gap_s
+    key = hashlib.sha256(f"{gap_s}|{'|'.join(path.name for path in path_list)}".encode("utf-8")).hexdigest()[:24]
+    target = CACHE_DIR / f"joined-{key}.wav"
+    if target.is_file():
+        return target
+    piece_list, rate = [], None
+    for path in path_list:
+        samples, piece_rate = soundfile.read(path, dtype="float32")
+        if rate is not None and piece_rate != rate:
+            raise NarrationUnavailable(f"the sentences came back at {rate} and {piece_rate} Hz; one voice gives one rate")
+        rate = piece_rate
+        if piece_list:
+            piece_list.append(np.zeros(int(round(gap_s * rate)), dtype=np.float32))
+        piece_list.append(samples if samples.ndim == 1 else samples.mean(axis=1))
+    partial = target.with_suffix(".partial.wav")
+    soundfile.write(partial, np.concatenate(piece_list), rate)
+    partial.replace(target)
+
+    return target
 
 
 def speak_with_engine(engine: str,
