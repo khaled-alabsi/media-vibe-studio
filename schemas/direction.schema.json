@@ -133,7 +133,8 @@
             "transform_plane",
             "tree",
             "unit_chart",
-            "venn"
+            "venn",
+            "versus"
           ],
           "title": "Template",
           "type": "string"

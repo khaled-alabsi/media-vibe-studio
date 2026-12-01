@@ -227,7 +227,8 @@
         {"tool": "tree", "line": "Anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree."},
         {"tool": "venn", "line": "Two or three overlapping sets and the things in each part; the overlap lit to say what they share."},
         {"tool": "matrix", "line": "A 2 x 2 method grid (urgent and important, effort and value, risk and impact) with items placed by their two scores. Not a matrix of numbers: that is written on `chalkboard`."},
-        {"tool": "compare", "line": "Two things side by side in two panels, up to three points each, a losing point crossed out."}
+        {"tool": "compare", "line": "Two things side by side in two panels, up to three points each, a losing point crossed out."},
+        {"tool": "versus", "line": "Two contenders face to face, each a card or a playing screen recording, a VS between them and the stake under them; the winner lit and each side's verdict a tick or a cross. For a face-off at a video's start or its result."}
       ],
       "also": [
         {"tool": "table", "line": "Several things against several attributes in rows and columns."},

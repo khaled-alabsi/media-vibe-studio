@@ -1279,3 +1279,27 @@ Actions:
 ```json
 {"template":"venn","header":"Venn","web_data":{"sets":[{"id":"cats","name":"Cats"},{"id":"dogs","name":"Dogs"}],"items":[{"id":"purr","text":"Purr","in":["cats"]},{"id":"bark","text":"Bark","in":["dogs"]},{"id":"pets","text":"Kept as pets","in":["cats","dogs"]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"place"}]},{"animation":3,"events":[{"action":"highlight","targets":["cats","dogs"]}]}]}
 ```
+
+## `versus`
+
+Use for: two contenders set against each other: two models, two products, two teams, two ways of doing a thing; each side is a card with its name and a line, or a screen recording that plays; a VS stands between them and the stake (the task both were given) under them; a side can be lit (the winner, the other one dims) and each side gets its verdict badge, a tick or a cross with a few words.
+
+`web_data` shape:
+
+```json
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":48},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"verdict":{"type":"string","maxLength":24},"verdict_kind":{"enum":["good","bad"]}}}},"between":{"type":"string","minLength":1,"maxLength":8},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- side: sides[].id
+
+Actions:
+- `show` (targets: side ids, between, stake; none for all of them): brings the named parts in, one after another in the order named; with no target the left side, the word between, the right side and the stake; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.25 s without it).
+- `play` (targets: side ids; none for every side with a recording): plays the named sides' recordings on from where they stand, until a pause
+- `pause` (targets: side ids; none for every side with a recording): stops the named sides' recordings on the picture they show
+- `highlight` (targets: one side id): lights the named side in the accent colour and dims the other; a side lit before goes back
+- `verdict` (targets: side ids; none for both): puts each named side's verdict badge on it: a tick for good, a cross for bad, with its words
+
+```json
+{"template":"versus","header":"Versus","web_data":{"sides":[{"id":"haiku","name":"Claude Haiku","note":"In the cloud","verdict":"Every page works","verdict_kind":"good"},{"id":"qwen","name":"Qwen3.6 IQ3_XXS","note":"On my PC","src":"sample:screen-recording.mp4","verdict":"Submit does nothing","verdict_kind":"bad"}],"stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"},{"action":"play","targets":["qwen"]}]},{"animation":2,"events":[{"action":"verdict"}]},{"animation":3,"events":[{"action":"highlight","targets":["haiku"]}]}]}
+```

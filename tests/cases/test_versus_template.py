@@ -1,0 +1,93 @@
+"""The versus tool: two contenders face to face. Each case builds the scene a form would save, opens the tool's page in
+a browser through the page probe (`support/web_page_probe.mjs`), seeks to a second and reads what the page shows."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from support import harness
+
+import config
+from schemas.visual_spec import VisualSpec
+from services import timeline_compile_service
+
+sys.path.insert(0, str(config.PLAYBOOK_ROOT / "renderer"))
+import event_timing  # noqa: E402  the renderer's own placing of each event's start second
+import theme  # noqa: E402  the looks' colours
+
+PROBE = Path(__file__).resolve().parent.parent / "support" / "web_page_probe.mjs"
+ANIMATION_S = 2.0
+DATA = {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "verdict": "Every page works"},
+                  {"id": "qwen", "name": "Qwen3.6 IQ3_XXS", "note": "On my PC", "verdict": "Submit does nothing",
+                   "verdict_kind": "bad"}],
+        "stake": "Build a purchase-request app"}
+# what the page shows: each side's box, the word between and the stake, which side is lit, which badges are seen
+READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundingClientRect(); "
+             "return [Math.round(rect.left), Math.round(rect.top), Math.round(rect.right), Math.round(rect.bottom)]; }; "
+             "const sides = [...document.querySelectorAll('.vs-side')]; "
+             "return {sides: sides.map(box), between: box(document.querySelector('.vs-between')), "
+             "stake: box(document.querySelector('.vs-stake')), "
+             "lit: sides.filter((side) => side.classList.contains('is-lit')).map((side) => side.dataset.side), "
+             "verdicts: [...document.querySelectorAll('.vs-verdict')].map((badge) => Number(getComputedStyle(badge).opacity) > 0.9)}; }")
+
+
+def _build_job(resolution: tuple[int, int], seek: float) -> dict:
+    spec = {"template": "versus", "header": "Benchmarking", "web_data": DATA,
+            "animations": [{"animation": 1, "events": [{"action": "show"}]},
+                           {"animation": 2, "events": [{"action": "verdict"}]},
+                           {"animation": 3, "events": [{"action": "highlight", "targets": ["haiku"]}]}]}
+    animation_list = [{"index": index, "start": (index - 1) * ANIMATION_S, "end": index * ANIMATION_S} for index in (1, 2, 3)]
+    timeline, report = timeline_compile_service.compile_timeline(
+        VisualSpec.model_validate(spec), {"slug": "s01-versus", "animations": animation_list, "duration": 3 * ANIMATION_S + 0.5},
+        resolution, 15)
+    assert timeline is not None and report.ok, report.render_summary()
+    timeline = event_timing.place_event_starts(timeline=timeline)
+    theme.apply_style("dark")
+    style = dict(theme.STYLES["dark"])
+    style["NAME"] = "dark"
+    style["HEADER"] = theme.find_header_colour()
+
+    return {"templatesDir": str(config.WEB_TEMPLATES_DIR), "timeline": timeline, "style": style, "seek": seek,
+            "expression": READ_PAGE}
+
+
+def _probe(job_list: list[dict]) -> list:
+    with tempfile.TemporaryDirectory() as folder:
+        jobs_path = Path(folder) / "jobs.json"
+        output_path = Path(folder) / "results.json"
+        jobs_path.write_text(json.dumps(job_list), encoding="utf-8")
+        run = subprocess.run(["node", str(PROBE), "--jobs", str(jobs_path), "--output", str(output_path)],
+                             capture_output=True, text=True, timeout=300, cwd=str(config.PLAYBOOK_ROOT))
+        assert run.returncode == 0, run.stderr[-600:]
+        answer_list = json.loads(output_path.read_text(encoding="utf-8"))
+    for answer in answer_list:
+        assert "error" not in answer, answer["error"]
+
+    return [answer["value"] for answer in answer_list]
+
+
+def _is_apart(first: list[int], second: list[int]) -> bool:
+    return first[2] <= second[0] or second[2] <= first[0] or first[3] <= second[1] or second[3] <= first[1]
+
+
+def test_the_two_sides_stand_apart_with_the_word_between_them_wide_and_tall() -> None:
+    wide, tall = _probe([_build_job(resolution=(1920, 1080), seek=1.9), _build_job(resolution=(1080, 1920), seek=1.9)])
+    for name, page, axis in (("wide", wide, 0), ("tall", tall, 1)):
+        left, right = page["sides"]
+        harness.check(f"{name}: the two sides do not overlap", _is_apart(left, right), str(page))
+        middle = (page["between"][axis] + page["between"][axis + 2]) / 2
+        harness.check(f"{name}: the word between stands between the sides",
+                      left[axis + 2] <= middle <= right[axis], str(page))
+        harness.check(f"{name}: the stake stands under both sides", page["stake"][1] >= max(left[3], right[3]), str(page))
+
+
+def test_the_verdicts_come_on_with_verdict_and_only_the_named_side_is_lit() -> None:
+    before, verdict, lit = _probe([_build_job(resolution=(1920, 1080), seek=1.9),
+                                   _build_job(resolution=(1920, 1080), seek=3.9),
+                                   _build_job(resolution=(1920, 1080), seek=5.9)])
+    harness.check("no badge shows before the verdict", before["verdicts"] == [False, False], str(before))
+    harness.check("both badges show after the verdict", verdict["verdicts"] == [True, True], str(verdict))
+    harness.check("no side is lit before the highlight", verdict["lit"] == [], str(verdict))
+    harness.check("only Claude Haiku is lit after the highlight", lit["lit"] == ["haiku"], str(lit))

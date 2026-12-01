@@ -632,6 +632,7 @@
             "undo",
             "unhighlight",
             "up",
+            "verdict",
             "visit",
             "walk",
             "wave",
@@ -1062,7 +1063,8 @@
         "transform_plane",
         "tree",
         "unit_chart",
-        "venn"
+        "venn",
+        "versus"
       ],
       "title": "Template",
       "type": "string"

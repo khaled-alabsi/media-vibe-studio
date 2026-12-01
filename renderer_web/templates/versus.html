@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>versus</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Two contenders face to face: each side a card (its name in big type) or a playing recording, a round VS between
+     them, the stake both face under them; the winner is lit and the other dims, and each side gets a verdict badge. */
+  .vs-side {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(14px * var(--text-scale, 1));
+    transition: none;
+  }
+  .vs-name {
+    font-size: calc(54px * var(--text-scale, 1));
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    text-align: center;
+  }
+  .vs-note {
+    font-size: calc(30px * var(--text-scale, 1));
+    color: var(--text-muted);
+    text-align: center;
+  }
+  /* the side's panel: a card of the side's own tint, or the recording on black, both with a rounded edge that lights */
+  .vs-panel {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 5px solid var(--edge);
+    background: color-mix(in srgb, var(--side-colour) 16%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vs-panel.is-recording { background: #000; }
+  .vs-panel video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  /* a card side shows the contender's first letters large, in its colour */
+  .vs-mark {
+    font-size: calc(150px * var(--text-scale, 1));
+    font-weight: 800;
+    color: var(--side-colour);
+    letter-spacing: 4px;
+  }
+  .vs-side.is-lit .vs-panel {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent), 0 0 46px var(--accent);
+  }
+  .vs-between {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: calc(56px * var(--text-scale, 1));
+    color: var(--background, #111);
+    background: var(--accent);
+    box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .vs-stake {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 16px 34px;
+    border-radius: 18px;
+    border: 3px solid var(--edge);
+    font-size: calc(36px * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* the verdict: a badge on the panel's lower edge, a tick or a cross in a circle and its words */
+  .vs-verdict {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 26px 10px 12px;
+    border-radius: 40px;
+    font-size: calc(32px * var(--text-scale, 1));
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    background: rgba(12, 14, 20, 0.9);
+    border: 4px solid var(--verdict-colour);
+    box-shadow: 0 0 22px var(--verdict-colour);
+  }
+  .vs-verdict-sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(52px * var(--text-scale, 1));
+    height: calc(52px * var(--text-scale, 1));
+    border-radius: 50%;
+    font-size: calc(34px * var(--text-scale, 1));
+    color: #fff;
+    background: var(--verdict-colour);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {sides: [{id, name, note?, src?, clip_start?, speed?, verdict?, verdict_kind?}, {...}], between?, stake?,
+  // text_size?}; a side with `src` shows its recording, one without a card with the contender's first letters.
+  // events: show brings the named parts in (side ids, "between", "stake"; none: all, left to right, then the stake);
+  // play and pause run and stop the named sides' recordings (none: every recording); highlight lights one side and
+  // dims the other; verdict puts the named sides' badges on (none: both).
+  const GAP_SHARE = 0.16;                    // the room between the two sides, for the word between, as a share of the width
+  const STAKE_HEIGHT_PX = 96;
+  const STAKE_GAP_PX = 34;
+  const LABEL_ROOM_PX = 150;                 // above or below a panel: the name and the line under it
+  const DIMMED_OPACITY = 0.38;
+  const SEEK_LIMIT_MS = 4000;
+  const SEEK_STALL_MS = 600;                 // a first seek Chromium leaves stalled is asked again after this (see screen_recording)
+  const LOAD_LIMIT_MS = 20000;
+  const LAST_FRAME_MARGIN_S = 0.25;
+  const SIDE_COLOURS = ["var(--primary)", "var(--secondary)"];
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  // the first letters of a name for a card side: "Claude Haiku" gives "CH", "Qwen3.6 IQ3_XXS" gives "QI"
+  const findInitials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+
+  // The second of a recording at each second of the scene: it stands at its start second until a play, runs at its
+  // speed while it plays, and stands while it is paused.
+  function buildRecordingClock(changeList, clipStart, speed) {
+    const pieceList = [];
+    let position = clipStart;
+    let playingSince = null;
+    for (const change of changeList) {
+      if (playingSince !== null) {
+        position += (change.start - playingSince) * speed;
+      }
+      playingSince = change.action === "play" ? change.start : null;
+      pieceList.push({from: change.start, at: position, isPlaying: playingSince !== null});
+    }
+
+    return (sceneSecond) => {
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      if (!piece) {
+        return clipStart;
+      }
+      return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
+    };
+  }
+
+  // Move a video to its second; the answer comes once its picture of that second is there.
+  function seekVideo(video, goal) {
+    if (Math.abs(video.currentTime - goal) < 0.001) {
+      return undefined;
+    }
+    const arrived = (async () => {
+      try {
+        await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+      } catch (stalled) {
+        const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+        video.currentTime = goal;
+        await again;
+      }
+    })().catch(() => undefined);
+    video.currentTime = goal;
+    return arrived;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const isTall = kit.contentArea().isTall;
+    const width = content.right - content.left;
+    const stakeRoom = data.stake ? STAKE_HEIGHT_PX + STAKE_GAP_PX : 0;
+    const height = content.bottom - content.top - stakeRoom;
+
+    // the two boxes the sides stand in: side by side in a wide video, one over the other in a tall one, the room
+    // between them kept for the word between
+    const gap = (isTall ? height : width) * GAP_SHARE;
+    const boxList = isTall
+      ? [0, 1].map((index) => ({left: content.left, top: content.top + index * ((height + gap) / 2), width,
+                                height: (height - gap) / 2}))
+      : [0, 1].map((index) => ({left: content.left + index * ((width + gap) / 2), top: content.top,
+                                width: (width - gap) / 2, height}));
+
+    const sideList = data.sides.map((side, index) => {
+      const element = document.createElement("div");
+      element.className = "vs-side";
+      element.dataset.side = side.id;
+      element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
+      const box = boxList[index];
+      Object.assign(element.style, {left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`});
+      const name = document.createElement("div");
+      name.className = "vs-name";
+      name.textContent = side.name;
+      const note = document.createElement("div");
+      note.className = "vs-note";
+      note.textContent = side.note || "";
+      const panel = document.createElement("div");
+      panel.className = "vs-panel";
+      let video = null;
+      if (side.src) {
+        panel.classList.add("is-recording");
+        video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = toVideoAddress(side.src);
+        panel.appendChild(video);
+      } else {
+        const mark = document.createElement("div");
+        mark.className = "vs-mark";
+        mark.textContent = findInitials(side.name);
+        panel.appendChild(mark);
+      }
+      let verdict = null;
+      if (side.verdict) {
+        verdict = document.createElement("div");
+        verdict.className = "vs-verdict";
+        const isGood = (side.verdict_kind ?? "good") === "good";
+        verdict.style.setProperty("--verdict-colour", isGood ? "var(--accent)" : "var(--cross-out)");
+        verdict.innerHTML = `<span class="vs-verdict-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
+        verdict.lastChild.textContent = side.verdict;
+        panel.appendChild(verdict);
+      }
+      element.append(name, panel);
+      if (side.note) {
+        element.appendChild(note);
+      }
+      stage.appendChild(element);
+      kit.registerText(`${side.id}-name`, name);
+      if (side.note) {
+        kit.registerText(`${side.id}-note`, note);
+      }
+
+      return {side, element, panel, video, verdict};
+    });
+
+    const between = document.createElement("div");
+    between.className = "vs-between";
+    between.textContent = data.between ?? "VS";
+    const betweenSize = Math.min(gap * 0.9, 170);
+    const betweenCentre = isTall
+      ? {x: content.left + width / 2, y: boxList[0].top + boxList[0].height + gap / 2}
+      : {x: boxList[0].left + boxList[0].width + gap / 2, y: content.top + height / 2};
+    Object.assign(between.style, {left: `${betweenCentre.x - betweenSize / 2}px`, top: `${betweenCentre.y - betweenSize / 2}px`,
+                                  width: `${betweenSize}px`, height: `${betweenSize}px`});
+    stage.appendChild(between);
+    kit.registerText("between", between);
+
+    let stake = null;
+    if (data.stake) {
+      stake = document.createElement("div");
+      stake.className = "vs-stake";
+      stake.textContent = data.stake;
+      stage.appendChild(stake);
+      const stakeWidth = Math.min(width, stake.offsetWidth);
+      Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - STAKE_HEIGHT_PX}px`,
+                                  maxWidth: `${width}px`});
+      kit.registerText("stake", stake);
+    }
+
+    const videoList = sideList.filter((item) => item.video);
+    await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
+                                                             `the recording ${item.side.src} did not load`)));
+
+    // 1. Parts come in when a show names them; a scene with no show has every part there from its first frame.
+    const partOf = (name) => {
+      if (name === "between") {
+        return between;
+      }
+      if (name === "stake") {
+        return stake;
+      }
+      const found = sideList.find((item) => item.side.id === name);
+      return found ? found.element : null;
+    };
+    const showList = timeline.events.filter((event) => event.action === "show");
+    if (showList.length) {
+      gsap.set([...sideList.map((item) => item.element), between, stake].filter(Boolean), {opacity: 0});
+    }
+    gsap.set(sideList.map((item) => item.verdict).filter(Boolean), {opacity: 0, xPercent: -50});
+
+    const sideIdList = sideList.map((item) => item.side.id);
+    const recordingIdList = videoList.map((item) => item.side.id);
+    const changeDict = Object.fromEntries(recordingIdList.map((id) => [id, []]));
+    const highlightList = [];                // {start, targets}: the lit side's edge follows the last one before a second
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      if (event.action === "show") {
+        const nameList = targets.length ? targets : [sideIdList[0], "between", sideIdList[1], "stake"];
+        const step = kit.readEventStep(event, 0.25);
+        nameList.map(partOf).filter(Boolean).forEach((element, index) => {
+          const isBetween = element === between;
+          masterTimeline.to(element, {opacity: 1, scale: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), ease: "back.out(1.6)",
+                                      startAt: isBetween ? {scale: 0.3} : {y: 40}}, start + index * step);
+        });
+      } else if (event.action === "play" || event.action === "pause") {
+        for (const id of targets.length ? targets : recordingIdList) {
+          if (changeDict[id]) {
+            changeDict[id].push({start, action: event.action});
+          }
+        }
+      } else if (event.action === "highlight") {
+        highlightList.push({start, targets});
+        for (const item of sideList) {
+          const isLit = targets.includes(item.side.id);
+          masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
+                                           ease: "power2.out"}, start);
+        }
+      } else if (event.action === "verdict") {
+        (targets.length ? targets : sideIdList).forEach((id, index) => {
+          const item = sideList.find((candidate) => candidate.side.id === id);
+          if (item && item.verdict) {
+            masterTimeline.to(item.verdict, {opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)",
+                                             startAt: {y: 30, scale: 0.6}}, start + index * 0.35);
+          }
+        });
+      } else {
+        throw new Error(`versus has no action ${event.action}; it knows show, play, pause, highlight and verdict`);
+      }
+    }
+
+    // 2. On each seek every recording moves to its own second; the seek answers once their pictures are there.
+    const clockList = videoList.map((item) => {
+      const changeList = changeDict[item.side.id].sort((first, second) => first.start - second.start);
+      const findSecond = buildRecordingClock(changeList, item.side.clip_start ?? 0, item.side.speed ?? 1);
+      const lastSecond = Math.max(0, item.video.duration - LAST_FRAME_MARGIN_S);
+      return (sceneSecond) => seekVideo(item.video, Math.min(lastSecond, Math.max(0, findSecond(sceneSecond))));
+    });
+    kit.onSeek((sceneSecond) => {
+      const lit = highlightList.filter((highlight) => highlight.start <= sceneSecond).at(-1);
+      for (const item of sideList) {
+        item.element.classList.toggle("is-lit", Boolean(lit) && lit.targets.includes(item.side.id));
+      }
+      const waitList = clockList.map((seek) => seek(sceneSecond)).filter(Boolean);
+      return waitList.length ? Promise.all(waitList) : undefined;
+    });
+  });
+</script>
+</body>
+</html>

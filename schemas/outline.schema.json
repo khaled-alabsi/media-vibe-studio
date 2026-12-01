@@ -177,7 +177,8 @@
             "transform_plane",
             "tree",
             "unit_chart",
-            "venn"
+            "venn",
+            "versus"
           ],
           "title": "Visual Kind",
           "type": "string"
