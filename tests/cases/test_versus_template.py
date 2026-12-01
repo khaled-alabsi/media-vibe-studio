@@ -88,6 +88,20 @@ def test_the_two_sides_stand_apart_with_the_word_between_them_wide_and_tall() ->
         harness.check(f"{name}: the stake stands under both sides", page["stake"][1] >= max(left[3], right[3]), str(page))
 
 
+def test_a_show_that_names_the_word_between_and_the_stake_is_accepted_defect() -> None:
+    # The defect: the page offers `between` and `stake` as targets of show, and the scene check then refused the scene
+    # ("versus: `show` names between"): it knew only the ids of the scene's data, not the names the tool offers itself.
+    spec = {"template": "versus", "header": "Benchmarking", "web_data": DATA,
+            "animations": [{"animation": 1, "events": [{"action": "show", "targets": ["haiku"]}]},
+                           {"animation": 2, "events": [{"action": "show", "targets": ["between", "qwen"]}]},
+                           {"animation": 3, "events": [{"action": "show", "targets": ["stake"]}]}]}
+    animation_list = [{"index": index, "start": (index - 1) * ANIMATION_S, "end": index * ANIMATION_S} for index in (1, 2, 3)]
+    timeline, report = timeline_compile_service.compile_timeline(
+        VisualSpec.model_validate(spec), {"slug": "s01-versus", "animations": animation_list, "duration": 3 * ANIMATION_S + 0.5},
+        (1920, 1080), 15)
+    harness.check("the scene is accepted", timeline is not None and report.ok, report.render_summary())
+
+
 def test_two_recordings_in_a_wide_video_are_large_and_have_no_black_band_defect() -> None:
     # The defect: each recording's panel filled its side's whole height, so a 1440 x 900 recording in a wide video sat
     # in a nearly square box with black bands above and below it, and the room for the VS took 16% of the width. A

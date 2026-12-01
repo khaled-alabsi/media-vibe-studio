@@ -427,8 +427,10 @@ def check_scene(template: str,
             continue
         # an action that takes a place in a cell (`A:entry 1 2`, the chalkboard's laser) is checked by its cell's id
         takes_place = "place" in target_text
+        # the names an action always offers beside the data's ids (versus's `between` and `stake`) are known too
+        fixed_name_set = set(contract.actions[action].get("fixed_targets", []))
         unknown_list = [str(target) for target in event.get("targets", [])
-                        if isinstance(target, str) and target not in known_id_set
+                        if isinstance(target, str) and target not in known_id_set and target not in fixed_name_set
                         and not (takes_place and target.split(":", 1)[0] in known_id_set)]
         if unknown_list:
             report.add("EVENT_TARGET_UNKNOWN", f"{template}: `{action}` names {', '.join(unknown_list)}",
