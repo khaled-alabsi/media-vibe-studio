@@ -71,10 +71,6 @@ or loses it with no new title being written. A board wider than the screen has p
 and a scene that teaches on the next part opens with the camera gliding there: its first still may show the last
 part shifted sideways, words running off the screen's edge. That is the glide, not a cut-off word and not a `jump`.
 
-**The opening title names the topic by the field's own term** ("Matrix operations"). A title in words of its own that
-hide the topic ("Numbers in brackets" for matrices) is `other`, `major`, at the first cut, `scene_to_redo` the intro:
-a viewer who reads only the title does not know what the video teaches.
-
 An issue is `major` only when a viewer would lose the thread or sees a picture that cannot be real; otherwise `minor`. These are never issues: a new scene
 starting from an empty picture, a different layout for a different idea, a title card after a summary.
 

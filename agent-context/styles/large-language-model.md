@@ -73,9 +73,8 @@ mistakes.
   0. The introduction: one `chapter` scene of one or two sentences that say what the video is about before anything
      else ("Today I compare two language models on one task: building a whole app."). The program leaves two seconds
      of silence before its first word, so the video never starts as if cut from a longer one. Its card's title is the
-     question the video answers, as a viewer would ask it ("Can a model on my PC build a working app?"), or the contest
-     by its real names ("Claude Haiku against Qwen3.6 on my PC"). Never the spoken sentence squeezed into a headline
-     with counts ("Two models build one app"): it says nothing a viewer wants to know.
+     one word "Benchmarking", and the line under it names what is benchmarked: the models ("Claude Haiku and Qwen3.6
+     IQ3_XXS"). The owner's words: "It's very clear and very easy to understand. It's not fancy and not spam."
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
      task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
      works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task
@@ -217,14 +216,6 @@ mistakes.
   the marks, their labels and the zoom.
 - One mark is shown at a time: the next `point` takes the one before away.
 - A label sits on the recording, never over the place it names; keep it to a few words a viewer reads in two seconds.
-- A scene's title says what the viewer takes away from it, as a short statement in everyday words: "Qwen's Submit
-  button does nothing", "Haiku's app works on every page", "Two approvals before any order". Never a label of what the
-  scene holds ("Claude Haiku: the build in numbers", "What it is built with", "The pages a user works in"), and never
-  the model's name and a colon before a few words. A recording scene's statement names the model in its own words
-  ("Qwen's ..."), so a viewer who joins mid-video knows whose app is on the screen.
-- A title never repeats what its card already shows: a model card's scene title is not "Rank 1: Claude Haiku" when the
-  card's label says "Rank 1" and its title "Claude Haiku"; the card's three lines each say something new (the rank, the
-  model, the verdict).
 - A model card and a branch card show the verdict and the mark in the notes' words, large enough to read from across a
   room.
 
@@ -269,9 +260,7 @@ mistakes.
   the screen), the circle or arrow sits on it, the label is readable and inside the recording, and the zoom makes the
   thing's text readable at full size.
 - Look at one frame of every recording scene's first animation: the recording plays, it is not squeezed or cut off,
-  and the title states what the scene shows about the right model.
-- Read every scene title alone: it says a point the viewer takes away, not a label of the scene's contents, and no title
-  repeats its card's lines.
+  and it is the right model's recording.
 - Check that the recording on the screen belongs to the model the narration is speaking about at that moment, that it
   is the branch being spoken about, and that the PC or phone the words name is the one shown.
 - Check that every model's part has the same shape, in the ranking's order, and that each model card shows the rank and

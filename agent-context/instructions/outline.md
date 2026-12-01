@@ -240,10 +240,9 @@ writes after you, so the choice is yours and is made now, in the plan.
 
 # What to return
 
-- `title`: the video's title, plain words, in the language the message names for the video. It names the topic by the
-  field's own term, the name a viewer would search for ("Matrix operations", "Adding fractions"), never a term you made
-  up, a riddle or a description that hides it ("Numbers in brackets" for matrices): a viewer who reads only the title
-  knows what the video teaches.
+- `title`: the video's title, in the language the message names for the video: the plain name of what the video does,
+  one or two words ("Benchmarking"); what exactly (which models, which topic) is the line under it, never squeezed into
+  the title. Clear and easy to understand, never fancy and never a sentence.
 - `audience`: who it is for, in a few words.
 - `presenter`: a face's name from the request's presenter list, the face the request names, or `""` when the request
   says the video has none.
@@ -274,11 +273,7 @@ writes after you, so the choice is yours and is made now, in the plan.
   leave it out for a one-scene picture or animation, or when the request or its style asks for no roadmap.
 - `scenes`: in order. Each with `id` (`s01-` then a few kebab-case words, numbered in order), `title` (the heading
   the viewer reads, in the language the message names for the video, at most 48 characters, since it stands in the
-  corner of the screen. It says the scene's point, what the viewer takes away, as a short statement in everyday words
-  ("Two approvals before any order", "Warm air rises and cools"), never a label of what the scene holds ("The approval
-  process", "What it is built with"), and never a name and a colon before a few words ("Model Beta: checkout"); the
-  intro's title too, which says the moment's point, never the whole topic; it never counts what the scene will show, "in three steps": the scriptwriter decides how many
-  points come later, and a count it does not keep is wrong on screen), `role` (`intro` first, `agenda` second,
+  corner of the screen), `role` (`intro` first, `agenda` second,
   `summary` last, `body` between), `goal` (one sentence: what the viewer understands after
   it; never a worked result the script will compute, such as "the key goes to slot 4": the scriptwriter chooses the
   example's numbers, and a goal that fixes them first can contradict the narration; the one exception is a scene that
