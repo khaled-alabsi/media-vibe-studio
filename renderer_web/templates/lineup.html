@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lineup</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Three to five contenders in a row: each a column with its name, its picture (a playing recording or a card of its
+     first letters), a row of pips, one for each thing tried, and its result; at the end a rank medal sits on each. */
+  .ln-side {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: calc(12px * var(--text-scale, 1));
+  }
+  .ln-glow {
+    position: absolute;
+    inset: -8% -12%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 26%, transparent) 0%, transparent 70%);
+  }
+  .ln-name, .ln-note, .ln-panel, .ln-pips, .ln-result { position: relative; }
+  .ln-name {
+    font-size: var(--ln-name-size, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    text-align: center;
+  }
+  .ln-note {
+    font-size: var(--ln-note-size, 28px);
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .ln-panel {
+    box-sizing: border-box;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 5px solid var(--edge);
+    background: color-mix(in srgb, var(--side-colour) 16%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ln-panel.is-recording { background: #000; }
+  .ln-panel video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .ln-mark {
+    font-size: calc(120px * var(--text-scale, 1));
+    font-weight: 800;
+    color: var(--side-colour);
+    letter-spacing: 4px;
+  }
+  .ln-side.is-lit .ln-panel {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent), 0 0 46px var(--accent);
+  }
+  .ln-pips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+  .ln-pip {
+    flex: 0 0 auto;
+    width: calc(var(--ln-pip-size, 26px) * var(--text-scale, 1));
+    height: calc(var(--ln-pip-size, 26px) * var(--text-scale, 1) * 0.7);
+    border-radius: 6px;
+    border: 3px solid color-mix(in srgb, var(--result-colour) 45%, transparent);
+    box-sizing: border-box;
+  }
+  .ln-pip.is-on {
+    background: var(--result-colour);
+    border-color: var(--result-colour);
+    box-shadow: 0 0 12px var(--result-colour);
+  }
+  .ln-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 22px 8px 10px;
+    border-radius: 40px;
+    font-size: var(--ln-result-size, 28px);
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    background: rgba(12, 14, 20, 0.9);
+    border: 4px solid var(--result-colour);
+    box-shadow: 0 0 20px var(--result-colour);
+    opacity: 0;
+  }
+  .ln-result-sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    background: var(--result-colour);
+  }
+  /* the medal: a big number on the picture's corner, the first one in the accent colour */
+  .ln-rank {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: calc(78px * var(--text-scale, 1));
+    height: calc(78px * var(--text-scale, 1));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(48px * var(--text-scale, 1));
+    font-weight: 800;
+    color: var(--text);
+    background: rgba(12, 14, 20, 0.92);
+    border: 5px solid var(--edge);
+    opacity: 0;
+  }
+  .ln-rank.is-first {
+    color: var(--background, #111);
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 34px var(--accent);
+  }
+  .ln-stake {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 14px 32px;
+    border-radius: 18px;
+    border: 3px solid var(--edge);
+    font-size: calc(34px * var(--text-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {sides: [3 to 5 of {id, name, note?, src?, clip_start?, speed?, score?, score_of?, result?, result_kind?}],
+  // stake?, text_size?}; a side with `src` shows its recording, one without a card with the contender's first letters.
+  // events: show brings the named sides in (none: all, left to right, then the stake); play and pause run and stop the
+  // recordings; highlight lights the named sides and dims the others; result lights each side's pips up to its score and
+  // puts its badge on; rank puts a medal on every side by its score, the last place first.
+  const GAP_SHARE = 0.025;                   // the room between two columns, as a share of the width
+  const STAKE_HEIGHT_PX = 88;
+  const STAKE_GAP_PX = 28;
+  const DIMMED_OPACITY = 0.38;
+  const SEEK_LIMIT_MS = 4000;
+  const SEEK_STALL_MS = 600;
+  const LOAD_LIMIT_MS = 20000;
+  const LAST_FRAME_MARGIN_S = 0.25;
+  const SIDE_COLOURS = ["var(--primary)", "var(--secondary)", "var(--accent)", "var(--cross-out)", "var(--text-muted)"];
+  // the words get smaller as more sides share the width
+  const SIZE_BY_COUNT = {3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
+                         5: {name: 34, note: 24, result: 21, pip: 18}};
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  const findInitials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+
+  // The second of a recording at each second of the scene: it stands at its start second until a play, runs at its
+  // speed while it plays, and stands while it is paused.
+  function buildRecordingClock(changeList, clipStart, speed) {
+    const pieceList = [];
+    let position = clipStart;
+    let playingSince = null;
+    for (const change of changeList) {
+      if (playingSince !== null) {
+        position += (change.start - playingSince) * speed;
+      }
+      playingSince = change.action === "play" ? change.start : null;
+      pieceList.push({from: change.start, at: position, isPlaying: playingSince !== null});
+    }
+
+    return (sceneSecond) => {
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      if (!piece) {
+        return clipStart;
+      }
+      return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
+    };
+  }
+
+  // Move a video to its second; the answer comes once its picture of that second is there.
+  function seekVideo(video, goal) {
+    if (Math.abs(video.currentTime - goal) < 0.001) {
+      return undefined;
+    }
+    const arrived = (async () => {
+      try {
+        await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+      } catch (stalled) {
+        const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+        video.currentTime = goal;
+        await again;
+      }
+    })().catch(() => undefined);
+    video.currentTime = goal;
+    return arrived;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
+    const count = data.sides.length;
+    const sizes = SIZE_BY_COUNT[count];
+    stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
+    stage.style.setProperty("--ln-note-size", `${sizes.note}px`);
+    stage.style.setProperty("--ln-result-size", `${sizes.result}px`);
+    stage.style.setProperty("--ln-pip-size", `${sizes.pip}px`);
+    const width = content.right - content.left;
+    let stake = null;
+    if (data.stake) {
+      stake = document.createElement("div");
+      stake.className = "ln-stake";
+      stake.textContent = data.stake;
+      stake.style.maxWidth = `${width}px`;
+      stage.appendChild(stake);
+    }
+    const stakeHeight = stake ? Math.max(STAKE_HEIGHT_PX, stake.offsetHeight) : 0;
+    const height = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0);
+    const gap = width * GAP_SHARE;
+    const columnWidth = (width - gap * (count - 1)) / count;
+
+    // the rank of each side by its score, the best first; sides with the same score share a rank
+    const scoreList = data.sides.map((side) => side.score ?? 0);
+    const rankOf = (index) => 1 + scoreList.filter((score) => score > scoreList[index]).length;
+
+    const sideList = data.sides.map((side, index) => {
+      const element = document.createElement("div");
+      element.className = "ln-side";
+      element.dataset.side = side.id;
+      element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
+      Object.assign(element.style, {left: `${content.left + index * (columnWidth + gap)}px`, top: `${content.top}px`,
+                                    width: `${columnWidth}px`, height: `${height}px`});
+      const resultColour = (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)";
+      const glow = document.createElement("div");
+      glow.className = "ln-glow";
+      const name = document.createElement("div");
+      name.className = "ln-name";
+      name.textContent = side.name;
+      const panel = document.createElement("div");
+      panel.className = "ln-panel";
+      let video = null;
+      if (side.src) {
+        panel.classList.add("is-recording");
+        video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = toVideoAddress(side.src);
+        panel.appendChild(video);
+      } else {
+        const mark = document.createElement("div");
+        mark.className = "ln-mark";
+        mark.textContent = findInitials(side.name);
+        panel.appendChild(mark);
+      }
+      const rank = document.createElement("div");
+      rank.className = "ln-rank";
+      rank.textContent = String(rankOf(index));
+      if (rankOf(index) === 1) {
+        rank.classList.add("is-first");
+      }
+      panel.appendChild(rank);
+      element.append(glow, name, panel);
+
+      const pipList = [];
+      if (side.score_of) {
+        const pips = document.createElement("div");
+        pips.className = "ln-pips";
+        pips.style.setProperty("--result-colour", resultColour);
+        for (let number = 0; number < side.score_of; number += 1) {
+          const pip = document.createElement("span");
+          pip.className = "ln-pip";
+          pips.appendChild(pip);
+          pipList.push(pip);
+        }
+        element.appendChild(pips);
+      }
+      let result = null;
+      if (side.result) {
+        result = document.createElement("div");
+        result.className = "ln-result";
+        result.style.setProperty("--result-colour", resultColour);
+        result.innerHTML = `<span class="ln-result-sign">${(side.result_kind ?? "good") === "good" ? "&#10003;" : "&#10007;"}</span><span></span>`;
+        result.lastChild.textContent = side.result;
+        element.appendChild(result);
+      }
+      if (side.note) {
+        const note = document.createElement("div");
+        note.className = "ln-note";
+        note.textContent = side.note;
+        element.appendChild(note);
+        kit.registerText(`${side.id}-note`, note);
+      }
+      stage.appendChild(element);
+      kit.registerText(`${side.id}-name`, name);
+
+      return {side, index, element, panel, video, result, pipList, rank};
+    });
+
+    if (stake) {
+      const stakeWidth = Math.min(width, stake.offsetWidth);
+      Object.assign(stake.style, {left: `${content.left + (width - stakeWidth) / 2}px`, top: `${content.bottom - stakeHeight}px`});
+      kit.registerText("stake", stake);
+    }
+
+    const videoList = sideList.filter((item) => item.video);
+    await Promise.all(videoList.map((item) => waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS,
+                                                             `the recording ${item.side.src} did not load`)));
+    // A recording's panel takes the recording's own shape, as large as its column's room allows.
+    for (const item of videoList) {
+      const shape = item.video.videoWidth / item.video.videoHeight;
+      const room = item.panel.getBoundingClientRect();
+      const size = room.width / shape <= room.height
+        ? {width: room.width, height: room.width / shape}
+        : {width: room.height * shape, height: room.height};
+      Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
+    }
+
+    const partOf = (name) => (name === "stake" ? stake : sideList.find((item) => item.side.id === name)?.element ?? null);
+    const showList = timeline.events.filter((event) => event.action === "show");
+    if (showList.length) {
+      gsap.set([...sideList.map((item) => item.element), stake].filter(Boolean), {opacity: 0});
+    }
+    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0});
+
+    const sideIdList = sideList.map((item) => item.side.id);
+    const recordingIdList = videoList.map((item) => item.side.id);
+    const changeDict = Object.fromEntries(recordingIdList.map((id) => [id, []]));
+    const highlightList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      if (event.action === "show") {
+        const nameList = targets.length ? targets : [...sideIdList, "stake"];
+        const step = kit.readEventStep(event, 0.2);
+        nameList.map(partOf).filter(Boolean).forEach((element, order) => {
+          masterTimeline.to(element, {opacity: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), ease: "back.out(1.6)",
+                                      startAt: {y: 50}}, start + order * step);
+        });
+      } else if (event.action === "play" || event.action === "pause") {
+        for (const id of targets.length ? targets : recordingIdList) {
+          if (changeDict[id]) {
+            changeDict[id].push({start, action: event.action});
+          }
+        }
+      } else if (event.action === "highlight") {
+        highlightList.push({start, targets});
+        for (const item of sideList) {
+          const isLit = targets.includes(item.side.id);
+          masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
+                                           ease: "power2.out"}, start);
+        }
+      } else if (event.action === "result") {
+        (targets.length ? targets : sideIdList).forEach((id, order) => {
+          const item = sideList.find((candidate) => candidate.side.id === id);
+          if (!item) {
+            return;
+          }
+          const begin = start + order * 0.3;
+          const score = item.side.score ?? 0;
+          item.pipList.forEach((pip, number) => {
+            if (number < score) {
+              masterTimeline.set(pip, {className: "ln-pip is-on"}, begin + number * 0.1);
+            }
+          });
+          if (item.result) {
+            const after = begin + item.pipList.length * 0.1 + 0.2;
+            masterTimeline.to(item.result, {opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)",
+                                             startAt: {y: 24, scale: 0.7}}, after);
+          }
+        });
+      } else if (event.action === "rank") {
+        // the last place first, the winner last
+        [...sideList].sort((first, second) => rankOf(second.index) - rankOf(first.index)).forEach((item, order) => {
+          masterTimeline.to(item.rank, {opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.4)", startAt: {scale: 0.2}},
+                            start + order * 0.45);
+        });
+      } else {
+        throw new Error(`lineup has no action ${event.action}; it knows show, play, pause, highlight, result and rank`);
+      }
+    }
+
+    const clockList = videoList.map((item) => {
+      const changeList = changeDict[item.side.id].sort((first, second) => first.start - second.start);
+      const findSecond = buildRecordingClock(changeList, item.side.clip_start ?? 0, item.side.speed ?? 1);
+      const lastSecond = Math.max(0, item.video.duration - LAST_FRAME_MARGIN_S);
+      return (sceneSecond) => seekVideo(item.video, Math.min(lastSecond, Math.max(0, findSecond(sceneSecond))));
+    });
+    kit.onSeek((sceneSecond) => {
+      const lit = highlightList.filter((highlight) => highlight.start <= sceneSecond).at(-1);
+      for (const item of sideList) {
+        item.element.classList.toggle("is-lit", Boolean(lit) && lit.targets.includes(item.side.id));
+      }
+      const waitList = clockList.map((seek) => seek(sceneSecond)).filter(Boolean);
+      return waitList.length ? Promise.all(waitList) : undefined;
+    });
+  });
+</script>
+</body>
+</html>

@@ -208,6 +208,7 @@
             "project",
             "push",
             "put",
+            "rank",
             "recover",
             "release",
             "remove",

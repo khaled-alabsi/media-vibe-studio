@@ -24,10 +24,16 @@
                             "result": {"title": "Result words", "type": "string", "maxLength": 24,
                                         "hint": "A few words on the badge: Every page works"},
                             "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
-                                             "hint": "Good draws a tick in the accent colour, bad a red cross"}
+                                             "hint": "Good draws a tick in the accent colour, bad a red cross"},
+                            "score_of": {"title": "Pips under the picture", "type": "integer", "minimum": 1, "maximum": 30,
+                                          "hint": "How many things were tried: one pip each, shown in a wide video"},
+                            "score": {"title": "Pips that light", "type": "integer", "minimum": 0, "maximum": 30,
+                                       "hint": "How many worked: they light one by one when the result comes"}
                           }}},
       "between": {"title": "Word between the sides", "type": "string", "minLength": 1, "maxLength": 8,
                   "hint": "VS when left empty"},
+      "crown": {"title": "Word on the lit side", "type": "string", "minLength": 1, "maxLength": 12,
+                "hint": "Winner when left empty"},
       "stake": {"title": "Line under both sides", "type": "string", "maxLength": 60,
                 "hint": "What both sides face: the task they were given"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
@@ -44,9 +50,9 @@
     "pause": {"targets": "side ids; none for every side with a recording", "target_ids": "side",
               "does": "stops the named sides' recordings on the picture they show"},
     "highlight": {"targets": "one side id", "target_ids": "side",
-                  "does": "lights the named side in the accent colour and dims the other; a side lit before goes back"},
+                  "does": "lights the named side in the accent colour, puts the winner ribbon on it and dims the other; a side lit before goes back"},
     "result": {"targets": "side ids; none for both", "target_ids": "side",
-                "does": "puts each named side's result badge on it: a tick for good, a cross for bad, with its words"}
+                "does": "puts each named side's result badge on it: a tick for good, a cross for bad, with its words; a side with pips lights them one by one up to its score"}
   },
   "example": {
     "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "result": "Every page works", "result_kind": "good"},

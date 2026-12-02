@@ -687,6 +687,31 @@ Actions:
 {"template":"layer_stack","header":"Layer stack","web_data":{"layers":[{"id":"app","name":"Application","note":"HTTP: GET /home"},{"id":"transport","name":"Transport","note":"TCP: port 443"},{"id":"internet","name":"Internet","note":"IP: 10.0.0.7"},{"id":"link","name":"Link","note":"Ethernet frame"}],"labels":["Phone"]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"down","targets":["GET /home","transport"]}]},{"animation":3,"events":[{"action":"down","targets":["GET /home","internet"]}]},{"animation":4,"events":[{"action":"down","targets":["GET /home"]}]}]}
 ```
 
+## `lineup`
+
+Use for: three to five contenders set against each other at once: several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders use versus.
+
+`web_data` shape:
+
+```json
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":3,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- side: sides[].id
+
+Actions:
+- `show` (targets: side ids, stake; none for all of them): brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.2 s without it).
+- `play` (targets: side ids; none for every side with a recording): plays the named sides' recordings on from where they stand, until a pause
+- `pause` (targets: side ids; none for every side with a recording): stops the named sides' recordings on the picture they show
+- `highlight` (targets: side ids): lights the named sides in the accent colour and dims the others; a side lit before goes back
+- `result` (targets: side ids; none for all): lights each named side's pips one by one up to its score, then puts its result badge on
+- `rank` (targets: none): puts a medal with its place on every side by its score: the last place first, the winner last
+
+```json
+{"template":"lineup","header":"Lineup","web_data":{"sides":[{"id":"haiku","name":"Claude Haiku","note":"In the cloud","score_of":14,"score":13,"result":"13 of 14 work","result_kind":"good"},{"id":"qwen","name":"Qwen3.6 IQ3_XXS","note":"On my PC","score_of":14,"score":6,"result":"6 of 14 work","result_kind":"bad"},{"id":"gemma","name":"Gemma 4","note":"On my PC","score_of":14,"score":0,"result":"0 of 14 work","result_kind":"bad"}],"stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"rank"},{"action":"highlight","targets":["haiku"]}]}]}
+```
+
 ## `linked_list`
 
 Use for: a linked list and how it changes: walking it node by node, inserting or removing a node and re-linking its neighbours, a head or current pointer; `kind` draws a singly linked list (every node points on), a doubly linked list (every node also points back) or a circular list (the last node points to the first), `end_marker_text` changes the word after the last node for a video in another language, and `look` sets the size of the nodes, the width and dashes of the arrows and a colour for each pointer's name (give head and current different colours so two pointers on one node can be told apart).
@@ -1287,7 +1312,7 @@ Use for: two contenders set against each other: two models, two products, two te
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":48},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"between":{"type":"string","minLength":1,"maxLength":8},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":32},"note":{"type":"string","maxLength":48},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30}}}},"between":{"type":"string","minLength":1,"maxLength":8},"crown":{"type":"string","minLength":1,"maxLength":12},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -1297,8 +1322,8 @@ Actions:
 - `show` (targets: side ids, between, stake; none for all of them): brings the named parts in, one after another in the order named; with no target the left side, the word between, the right side and the stake; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.25 s without it).
 - `play` (targets: side ids; none for every side with a recording): plays the named sides' recordings on from where they stand, until a pause
 - `pause` (targets: side ids; none for every side with a recording): stops the named sides' recordings on the picture they show
-- `highlight` (targets: one side id): lights the named side in the accent colour and dims the other; a side lit before goes back
-- `result` (targets: side ids; none for both): puts each named side's result badge on it: a tick for good, a cross for bad, with its words
+- `highlight` (targets: one side id): lights the named side in the accent colour, puts the winner ribbon on it and dims the other; a side lit before goes back
+- `result` (targets: side ids; none for both): puts each named side's result badge on it: a tick for good, a cross for bad, with its words; a side with pips lights them one by one up to its score
 
 ```json
 {"template":"versus","header":"Versus","web_data":{"sides":[{"id":"haiku","name":"Claude Haiku","note":"In the cloud","result":"Every page works","result_kind":"good"},{"id":"qwen","name":"Qwen3.6 IQ3_XXS","note":"On my PC","src":"sample:screen-recording.mp4","result":"Submit does nothing","result_kind":"bad"}],"stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"},{"action":"play","targets":["qwen"]}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"highlight","targets":["haiku"]}]}]}

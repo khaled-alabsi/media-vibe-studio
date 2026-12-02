@@ -16,6 +16,52 @@
     gap: calc(14px * var(--text-scale, 1));
     transition: none;
   }
+  /* a wash of the side's own colour behind it, so the two sides read as two camps before a word is read */
+  .vs-glow {
+    position: absolute;
+    inset: -14% -10%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 30%, transparent) 0%, transparent 68%);
+  }
+  /* one pip per branch of the process: a lit pip is a branch that works, an empty one a branch that does not */
+  .vs-pips {
+    position: relative;
+    display: flex;
+    align-self: center;
+    gap: 6px;
+  }
+  .vs-pip {
+    flex: 1 1 0;
+    max-width: 38px;
+    height: calc(20px * var(--text-scale, 1));
+    border-radius: 7px;
+    border: 3px solid color-mix(in srgb, var(--result-colour) 45%, transparent);
+    background: transparent;
+    box-sizing: border-box;
+  }
+  .vs-pip.is-on {
+    background: var(--result-colour);
+    border-color: var(--result-colour);
+    box-shadow: 0 0 14px var(--result-colour);
+  }
+  /* the ribbon the lit side wears */
+  .vs-crown {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 8px 22px;
+    border-radius: 12px;
+    font-size: calc(30px * var(--text-scale, 1));
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--background, #111);
+    background: var(--accent);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 70%, transparent);
+    opacity: 0;
+  }
+  .vs-name, .vs-note { position: relative; }
   .vs-name {
     font-size: calc(54px * var(--text-scale, 1));
     font-weight: 700;
@@ -90,6 +136,7 @@
   #stage.vs-tall .vs-name { font-size: calc(64px * var(--text-scale, 1)); }
   #stage.vs-tall .vs-note { font-size: calc(54px * var(--text-scale, 1)); }
   #stage.vs-tall .vs-stake { font-size: calc(50px * var(--text-scale, 1)); white-space: normal; }
+  #stage.vs-tall .vs-crown { font-size: calc(46px * var(--text-scale, 1)); letter-spacing: 2px; }
   #stage.vs-tall .vs-result {
     position: relative;
     left: auto;
@@ -274,7 +321,31 @@
         result.innerHTML = `<span class="vs-result-sign">${isGood ? "&#10003;" : "&#10007;"}</span><span></span>`;
         result.lastChild.textContent = side.result;
       }
+      const glow = document.createElement("div");
+      glow.className = "vs-glow";
+      element.prepend(glow);
+      // the pips of the score, wide videos only (a tall video has no room for them)
+      let pips = null;
+      const pipList = [];
+      if (!isTall && side.score_of) {
+        pips = document.createElement("div");
+        pips.className = "vs-pips";
+        pips.style.setProperty("--result-colour", (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)");
+        for (let count = 0; count < side.score_of; count += 1) {
+          const pip = document.createElement("span");
+          pip.className = "vs-pip";
+          pips.appendChild(pip);
+          pipList.push(pip);
+        }
+      }
+      const crown = document.createElement("div");
+      crown.className = "vs-crown";
+      crown.textContent = data.crown ?? "Winner";
+      panel.appendChild(crown);
       element.append(name, panel);
+      if (pips) {
+        element.appendChild(pips);
+      }
       // the badge sits on the picture's lower edge; in a tall video the picture is too small for it, so it stands under
       // the picture instead and leaves the whole picture seen
       if (result) {
@@ -289,7 +360,7 @@
         kit.registerText(`${side.id}-note`, note);
       }
 
-      return {side, element, panel, video, result};
+      return {side, element, panel, video, result, pips, pipList, crown};
     });
 
     const between = document.createElement("div");
@@ -323,6 +394,11 @@
         : {width: room.height * shape, height: room.height};
       Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
     }
+    for (const item of sideList) {
+      if (item.pips) {
+        item.pips.style.width = `${item.panel.getBoundingClientRect().width}px`;
+      }
+    }
 
     // 1. Parts come in when a show names them; a scene with no show has every part there from its first frame.
     const partOf = (name) => {
@@ -353,8 +429,16 @@
         const step = kit.readEventStep(event, 0.25);
         nameList.map(partOf).filter(Boolean).forEach((element, index) => {
           const isBetween = element === between;
-          masterTimeline.to(element, {opacity: 1, scale: 1, y: 0, duration: kit.readEventSeconds(event, 0.6), ease: "back.out(1.6)",
-                                      startAt: isBetween ? {scale: 0.3} : {y: 40}}, start + index * step);
+          const sideIndex = sideList.findIndex((item) => item.element === element);
+          // in a wide video each side slides in from its own edge; the word between pops in
+          let startAt = {y: 40};
+          if (isBetween) {
+            startAt = {scale: 0.3, rotation: -90};
+          } else if (sideIndex >= 0 && !isTall) {
+            startAt = {x: sideIndex === 0 ? -220 : 220};
+          }
+          masterTimeline.to(element, {opacity: 1, scale: 1, y: 0, x: 0, rotation: 0, duration: kit.readEventSeconds(event, 0.6),
+                                      ease: "back.out(1.6)", startAt}, start + index * step);
         });
       } else if (event.action === "play" || event.action === "pause") {
         for (const id of targets.length ? targets : recordingIdList) {
@@ -368,13 +452,25 @@
           const isLit = targets.includes(item.side.id);
           masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
                                            ease: "power2.out"}, start);
+          masterTimeline.to(item.crown, {opacity: isLit ? 1 : 0, x: 0, duration: 0.4, ease: "back.out(2)",
+                                         startAt: {x: -40}}, start + 0.2);
         }
+        masterTimeline.to(between, {scale: 0.75, duration: 0.4, ease: "power2.out"}, start);
       } else if (event.action === "result") {
         (targets.length ? targets : sideIdList).forEach((id, index) => {
           const item = sideList.find((candidate) => candidate.side.id === id);
           if (item && item.result) {
             masterTimeline.to(item.result, {opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)",
                                              startAt: {y: 30, scale: 0.6}}, start + index * 0.35);
+          }
+          // the pips fill one by one up to the score, so the number is seen as it is counted
+          if (item && item.pipList.length) {
+            const score = item.side.score ?? 0;
+            item.pipList.forEach((pip, number) => {
+              if (number < score) {
+                masterTimeline.set(pip, {className: "vs-pip is-on"}, start + index * 0.35 + 0.4 + number * 0.12);
+              }
+            });
           }
         });
       } else {

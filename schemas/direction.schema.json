@@ -111,6 +111,7 @@
             "isometric",
             "kinetic_text",
             "layer_stack",
+            "lineup",
             "linked_list",
             "map",
             "matrix",

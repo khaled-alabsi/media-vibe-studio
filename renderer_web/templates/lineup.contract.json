@@ -1,0 +1,65 @@
+{
+  "template": "lineup",
+  "hint": "Three to five contenders in a row, with score pips and a rank",
+  "use_for": "three to five contenders set against each other at once: several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders use versus",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["sides"],
+    "properties": {
+      "sides": {"title": "The contenders", "type": "array", "minItems": 3, "maxItems": 5, "shown_text": "name",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 24,
+                                     "hint": "The contender: a model, a product, a team"},
+                            "note": {"title": "Line under the name", "type": "string", "maxLength": 32,
+                                     "hint": "Where it runs or what it is: in the cloud, on my PC"},
+                            "src": {"title": "Recording on this side", "type": "string", "media": "recording",
+                                    "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                                       {"value": "sample:", "title": "The sample recording"}],
+                                    "hint": "Left empty, the side is a card with the first letters of its name"},
+                            "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "default": 0},
+                            "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1},
+                            "score_of": {"title": "Pips under the picture", "type": "integer", "minimum": 1, "maximum": 30,
+                                          "hint": "How many things were tried: one pip each"},
+                            "score": {"title": "Pips that light", "type": "integer", "minimum": 0, "maximum": 30,
+                                       "hint": "How many worked: they light at the result and decide the rank"},
+                            "result": {"title": "Result words", "type": "string", "maxLength": 24,
+                                        "hint": "A few words on the badge: 13 of 14 work"},
+                            "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
+                                             "hint": "Good draws a tick in the accent colour, bad a red cross"}
+                          }}},
+      "stake": {"title": "Line under all sides", "type": "string", "maxLength": 60,
+                "hint": "What all of them faced: the task they were given"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"side": "sides[].id"},
+  "actions": {
+    "show": {"targets": "side ids, stake; none for all of them", "target_ids": "side", "fixed_targets": ["stake"],
+             "does": "brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.6},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.2}}},
+    "play": {"targets": "side ids; none for every side with a recording", "target_ids": "side",
+             "does": "plays the named sides' recordings on from where they stand, until a pause"},
+    "pause": {"targets": "side ids; none for every side with a recording", "target_ids": "side",
+              "does": "stops the named sides' recordings on the picture they show"},
+    "highlight": {"targets": "side ids", "target_ids": "side",
+                  "does": "lights the named sides in the accent colour and dims the others; a side lit before goes back"},
+    "result": {"targets": "side ids; none for all", "target_ids": "side",
+                "does": "lights each named side's pips one by one up to its score, then puts its result badge on"},
+    "rank": {"targets": "none", "does": "puts a medal with its place on every side by its score: the last place first, the winner last"}
+  },
+  "example": {
+    "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "score_of": 14, "score": 13,
+                        "result": "13 of 14 work", "result_kind": "good"},
+                       {"id": "qwen", "name": "Qwen3.6 IQ3_XXS", "note": "On my PC", "score_of": 14, "score": 6,
+                        "result": "6 of 14 work", "result_kind": "bad"},
+                       {"id": "gemma", "name": "Gemma 4", "note": "On my PC", "score_of": 14, "score": 0,
+                        "result": "0 of 14 work", "result_kind": "bad"}],
+             "stake": "Build a purchase-request app"},
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "result"},
+               {"animation": 3, "action": "rank"}, {"animation": 3, "action": "highlight", "targets": ["haiku"]}]
+  }
+}
