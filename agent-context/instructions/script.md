@@ -167,6 +167,11 @@ You have no tools. Everything you need is in the message.
   Milo is told by them: name two characters, id `ada`, name Ada, voice `female` (the host, who explains), and id
   `milo`, name Milo, voice `male` (the curious learner, who asks, doubts and sums up), with these ids exactly, and give
   every animation to one of them, turn by turn, as a conversation: Milo's question, Ada's answer, Milo's doubt. Each cue says what the speaker's hologram shows ("Ada's hologram shows the rocket lifting off").
+  A request for robot hosts, or one about AI, robots or computers told by hosts, or a playful one that asks for
+  something funny, is told by the robots instead: id `byte`, name Byte, voice `male` (the proud show-off, who explains
+  and is sure he is right), and id `bit`, name Bit, voice `female` (the small cheeky one, who asks the simple question
+  and is often right). A cue may make them dance ("Bit and Byte break into a robot dance") at a funny moment, a
+  celebration or the ending.
 - **Reveal the video's one hard term at the end of its sentence, with the echo voice.** The echo is a funny, dramatic
   voice: it makes a term people fear stick in the mind, so it is for the one term in the whole video that sounds
   frightening or complex (a long mathematical or technical name, a method or protocol of several steps: "standard

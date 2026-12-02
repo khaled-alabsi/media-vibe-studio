@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from support import harness
+from support import page_probe
 
 import config
 from models.scene_plan_request import ScenePlanRequest
@@ -173,6 +174,69 @@ def test_a_hosts_scene_names_an_unknown_host_or_show_by_name():
     _, report = _compile_hosts(spec=no_subject, speaker_list=["ada", "ada", "ada"])
     harness.check("a close shot that frames no one is refused", harness.codes(report) == {"EVENT_TARGET_UNKNOWN"},
                   report.findings)
+
+
+def test_the_robot_hosts_dance_and_hold_holograms_and_a_too_fast_beat_is_refused():
+    data = {"cast": ["bit", "byte"],
+            "steps": [{"animation": 1, "who": "bit", "move": "dance", "feeling": "happy", "look": "byte"},
+                      {"animation": 2, "who": "byte", "move": "robot-dance", "feeling": "surprised", "look": "camera"}],
+            "shots": [{"animation": 3, "size": "close", "on": "byte"}],
+            "dance_beat_seconds": 0.59}
+    events = [{"animation": 1, "action": "show"},
+              {"animation": 2, "action": "hologram", "targets": ["earth"], "from": "bit", "text": "Home"},
+              {"animation": 3, "action": "hologram_move", "to": "byte"}]
+    timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=events),
+                                      speaker_list=["bit", "byte", "narrator"])
+    harness.check("the robots compile with both dances, a hologram moved to Byte and a close shot on him", report.ok,
+                  [finding.as_dict() for finding in report.findings])
+    harness.check("each robot speaks its own animation",
+                  [(voice["animation"], voice["who"]) for voice in timeline["data"]["voice"]] == [(1, "bit"), (2, "byte")],
+                  str(timeline["data"]["voice"]))
+    harness.check("the dance's beat reaches the page", timeline["data"]["dance_beat_seconds"] == 0.59,
+                  str(timeline["data"].get("dance_beat_seconds")))
+    too_fast = copy.deepcopy(data)
+    too_fast["dance_beat_seconds"] = 0.1
+    _, report = _compile_hosts(spec=_build_hosts_spec(data=too_fast, events=events),
+                               speaker_list=["bit", "byte", "narrator"])
+    detail_text = " ".join(finding.detail for finding in report.findings)
+    harness.check("a beat faster than the arms can snap is refused, naming the setting",
+                  harness.codes(report) == {"SPEC_SCHEMA"} and "dance_beat_seconds" in detail_text, report.findings)
+
+
+def test_a_robot_dancers_hands_stay_clear_of_its_head_in_every_robot_pose_defect():
+    # Defect: in the robot dance's "goalpost" and "hands up" poses the robots' hands landed on their big heads, so they
+    # looked as if they held their heads. Fix: those poses hold the upper arm out and a little down and lean the forearm
+    # out, and pointing ahead goes out to the side, past the screen.
+    data = {"cast": ["bit", "byte"], "dance_beat_seconds": 0.5,
+            "steps": [{"animation": 1, "who": who, "move": "robot-dance", "look": "camera"} for who in ("bit", "byte")]}
+    # each beat from 2 to 9 is one of the eight poses; the hand is measured in the head's own units, 0.25 units of room
+    script = """
+      const kit = window.D2V_HOSTS_KIT;
+      const touchList = [];
+      for (const [hostId, character] of Object.entries(window.D2V_HOSTS)) {
+        for (let beat = 2; beat < 10; beat += 1) {
+          const time = beat * 0.5 + 0.3;
+          kit.poseBody(character, time);
+          character.holder.updateMatrixWorld(true);
+          const saved = kit.poseGroove(character, time);
+          character.holder.updateMatrixWorld(true);
+          const shape = character.head.shape;
+          for (const side of [1, -1]) {
+            const hand = character.head.group.worldToLocal(kit.findHandPoint(character, side));
+            if (Math.abs(hand.x) < shape.width / 2 + 0.25 && Math.abs(hand.y) < shape.height / 2 + 0.25
+                && Math.abs(hand.z) < shape.depth / 2 + 0.25) {
+              touchList.push(`${hostId} pose ${beat % 8} ${side > 0 ? "left" : "right"} hand`);
+            }
+          }
+          kit.lowerHand([...saved].reverse());
+        }
+      }
+      return touchList;"""
+    case = page_probe.make_case(template="hosts", data=data, event_list=[(1, {"action": "show"})], script=script,
+                                time=4.0, resolution=page_probe.TALL)
+    [touch_list] = page_probe.probe([case])
+    harness.check("no hand of either robot is inside its head in any of the eight poses", touch_list == [],
+                  str(touch_list))
 
 
 def test_the_speaking_hosts_mouth_follows_the_loudness_of_its_voice():

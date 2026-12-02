@@ -32,7 +32,7 @@
 <script type="module">
   // The video's two hosts, Ada and Milo, in a dark studio with glowing rings and drifting lights.
   // data: {cast: ["ada", "milo"], steps?: [{animation, who, start?, feeling?, move?, look?, head?}],
-  //        shots?: [{animation, start?, size: "two-shot" | "medium" | "close", on?}],
+  //        shots?: [{animation, start?, size: "two-shot" | "medium" | "close", on?}], dance_beat_seconds?,
   //        voice: [{animation, who, start, end, rate, values}]   (written by the compile step from the animations' audio)}
   // events: show (the studio lights come up), hologram (targets [show], from, text?), hologram_move (to),
   //         hologram_off; each carries `seconds` (how long it takes): the lights' rise, the picture opening (and the
@@ -620,7 +620,7 @@
       const talk = ownVoiceList.filter((entry) => entry.values.length === 0)
                                .map((entry) => ({from: entry.start, to: entry.end, rate: SYLLABLE_RATE}));
       characterKit.setPerformance(character, {at: [character.place.x, 0], facing: character.place.facing, moves, faces,
-                                              look, head, voice, talk}, sceneEnd);
+                                              look, head, voice, talk, beat: data.dance_beat_seconds}, sceneEnd);
     }
     const resolveTarget = (target, eyeDict) => (target === "camera" ? camera.position.clone() : eyeDict[target].clone());
 
@@ -878,6 +878,8 @@
       const savedList = [];
       const handDict = {};
       for (const [hostId, character] of Object.entries(hostDict)) {
+        // a dance's arms (the robot pop) first, then a hand raised for a hologram on top of them
+        savedList.push(characterKit.poseGroove(character, time));
         const weight = findHandWeight(hostId, time);
         savedList.push(characterKit.raiseHand(character, character.handSide, weight));
         handDict[hostId] = characterKit.findHandPoint(character, character.handSide);
@@ -885,10 +887,12 @@
       placeHologram(time, handDict);
       scene.updateMatrixWorld(true);
       renderer.render(scene, camera);
-      savedList.forEach(characterKit.lowerHand);
+      // put back in the reverse order, so each bone ends as the clip set it
+      savedList.reverse().forEach((saved) => characterKit.lowerHand(saved && [...saved].reverse()));
     });
     masterTimeline.set({}, {}, sceneEnd);
     window.D2V_HOSTS = hostDict;                              // read by tests and probes, never by the page
+    window.D2V_HOSTS_KIT = characterKit;                      // lets a probe pose a host at a time and measure it
   });
 </script>
 </body>

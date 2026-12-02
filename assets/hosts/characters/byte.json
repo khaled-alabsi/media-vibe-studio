@@ -1,0 +1,34 @@
+{
+  "name": "Byte",
+  "role": "robot co-host, the proud show-off",
+  "personality": "The proud show-off robot: sure it is the smartest machine in the room, loves to dance and to explain, and is easily surprised when the small one is right.",
+  "seed": 23,
+  "signature": "a tall silver robot with an orange chest, a wide boxy head with an amber screen face and two wobbling antennas; tall beside small Bit",
+  "body": {
+    "about": "the CC0 Quaternius man of the hosts, read in place and finished as metal; his painted head is hidden and a robot head is built in code",
+    "file": "models/people/man-casual.gltf",
+    "height": 1.78,
+    "hide": ["Casual2_Head"],
+    "finish": {"metalness": 0.55, "roughness": 0.36},
+    "colours": {"LightBrown": "#ff7a2f", "LightBlue": "#3a4252", "Red_Dark": "#1f232b", "White": "#e3e9ee",
+                "Skin_Darker": "#9aa6b1", "Hair": "#3a4252", "Eyebrows": "#3a4252"}
+  },
+  "look": {
+    "kind": "robot",
+    "skin": "#c4ced6",
+    "metal": "#cfd8df",
+    "trim": "#2f3642",
+    "head_metres": 0.19,
+    "head_offset": [0, 0.16, 0.02],
+    "neck_radius": 0.042,
+    "neck_length": 0.24,
+    "neck_top": 0.07,
+    "neck_forward": 0.0,
+    "robot_head": {"width": 2.6, "height": 1.8, "depth": 1.9, "corner": 0.34},
+    "screen": {"colour": "#ffc94a", "glass_top": "#1d1408", "glass_bottom": "#070402", "blush_rgb": "255, 112, 90"},
+    "antenna": {"count": 2, "height": 0.62, "ball_radius": 0.14, "ball_colour": "#ff5a36"}
+  },
+  "expressions": ["neutral", "happy", "sad", "surprised", "thinking", "doubtful", "angry"],
+  "talk": "a talking mouth on its screen: the mouth line opens into a row of glowing sound bars that move with the syllables or the real voice",
+  "eyes_and_head": ["blink", "look at a target (camera, the other character, a point)", "nod", "shake", "tilt"]
+}

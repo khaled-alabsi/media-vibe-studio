@@ -88,9 +88,10 @@ You have no tools. Everything you need is in the message.
   street, park or beach (two friends meet by a bench, a runner jogs past a parked van), with cars driving past;
   never for a system, numbers, a feeling or a conversation. `physics`: things that fall, roll and collide.
   `dialogue`: two people talking in bubbles, good for a question the viewer would ask. `hosts`: the video's own two
-  hosts, Ada and Milo, explaining to each other in a studio, a glowing hologram in a hand showing the point (a rocket
-  launch, refuelling in orbit, the planets lining up, a ship's trip to Mars, a landing); plan it for every scene of a
-  video the request asks to be told by hosts, presenters or Ada and Milo. `conveyor`, `racing_bars`,
+  hosts, Ada and Milo, or the robot hosts Bit and Byte (for AI, robots, computers or a funny video), explaining to each
+  other in a studio, a glowing hologram in a hand showing the point (a rocket launch, refuelling in orbit, the planets
+  lining up, a ship's trip to Mars, a landing), and dancing for a funny moment or an ending; plan it for every scene of
+  a video the request asks to be told by hosts, presenters, robots, Ada and Milo or Bit and Byte. `conveyor`, `racing_bars`,
   `unit_chart`, `cycle`, `funnel`, `sankey`, `clock`: amounts and flows that move.
 - **Lively, and never a joke.** Plan the video like a clear, friendly guide would tell it: moving pictures, surprising
   facts staged as a reveal, a question the viewer would ask. No scene is planned for a joke or a gag.

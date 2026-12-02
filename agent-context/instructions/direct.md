@@ -52,8 +52,9 @@ You have no tools. Everything you need is in the message.
   corner. The drawing keeps that place free, so plan the shots for the part of the screen that is left, put no person
   in a shot for that character, and name the speaker only as the face that talks. A scene with such a character in it
   is not a `hosts` scene and not a title: those two show no character faces.
-- **The video's hosts, Ada and Milo, are drawn by the `hosts` template.** When the script's characters are `ada` and
-  `milo`, their cast entries' `stands_for` is `host:ada` and `host:milo` (built in, nothing to search or draw), and
+- **The video's hosts, Ada and Milo or the robots Bit and Byte, are drawn by the `hosts` template.** When the script's
+  characters are `ada` and `milo`, their cast entries' `stands_for` is `host:ada` and `host:milo`; when they are `bit`
+  and `byte`, it is `host:bit` and `host:byte` (built in, nothing to search or draw), and
   every scene they speak in is a `hosts` scene: they stand in the studio, the speaker's mouth moves with the voice,
   and a hologram in a hand shows what the animation explains. A scene that needs a picture the holograms do not have (a
   chart, a table) may still use another template, with the hosts' voices over it.

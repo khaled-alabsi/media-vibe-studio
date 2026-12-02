@@ -163,8 +163,12 @@ guesses: an id you name must exist, an action must belong to the template.
   small gesture, `medium` for two people, `wide` when cars or a crowd move.
 - **A `hosts` scene is a conversation filmed in a studio.** The speaker of each animation moves the mouth by itself; you give
   the faces and the cuts. Give each host a `feeling` where the animation's mood or words change it (Milo `thinking` or
-  `doubtful` when he asks or doubts, `surprised` at a big number, `happy` when it clicks; Ada `happy` when she answers),
-  `look` `camera` when a host speaks to the viewer, and a `head` `nod` when one agrees. Open a `hologram` from the
+  `doubtful` when he asks or doubts, `surprised` at a big number, `happy` when it clicks; Ada `happy` when she answers;
+  the robots the same way, their screens show each feeling), `look` `camera` when a host speaks to the viewer, and a
+  `head` `nod` when one agrees. When a cue makes the hosts dance, give both the `move` `dance` or `robot-dance` (the
+  arms snapping between stiff robot poses, funniest on Bit and Byte) with `feeling` `happy`, from that animation until
+  a later step gives another move; a dance is for a funny moment, a celebration or the ending, never while a host
+  explains. Open a `hologram` from the
   speaker's hand when the words describe a thing or a step the shows cover, with a 1 to 4 word `text`, and close it
   with `hologram_off` or the next `hologram`; `hologram_move` to `middle` when both hosts look at it. Cut between a
   `two-shot` for the exchange, a `medium` on the host who holds a hologram, and a `close` for a strong reaction. Frame

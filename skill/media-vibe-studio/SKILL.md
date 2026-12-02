@@ -451,10 +451,13 @@ clips today).
    street, park or beach: each person's `moves` name a move per animation (walk, run, wave, jump, nod; a car `drive`s), its
    `shots` say whom the camera frames, how close and from which side; its models and moves are only those its entry
    lists (no laugh, cry, dance or talk), and an unknown name is refused. A `hosts` scene is the video's own two hosts,
-   Ada (`ada`, female voice) and Milo (`milo`, male voice), in a dark studio: a request for hosts, presenters or Ada and
-   Milo makes the scriptwriter name exactly those two characters and give them every animation, the director cast them as
-   `host:ada` and `host:milo` (casting skips them) in `hosts` scenes, and the scene designer give feelings, looks, head
-   nods, shots (`two-shot`, `medium`, `close`) and `hologram` events (one show of the entry's list, `from` a host, a
+   Ada (`ada`, female voice) and Milo (`milo`, male voice), or the robots Bit (`bit`, female voice, small and cheeky)
+   and Byte (`byte`, male voice, tall and proud) with glowing screen faces and wobbling antennas, in a dark studio: a
+   request for hosts, presenters or Ada and Milo makes the scriptwriter name exactly those two characters and give them
+   every animation (a request for robot hosts, or one about AI, robots or computers told by hosts, or a funny one, the
+   robots instead), the director cast them as `host:ada` and `host:milo` (or `host:bit` and `host:byte`; casting skips
+   them) in `hosts` scenes, and the scene designer give feelings, looks, head nods, body moves (`dance` and
+   `robot-dance` for a funny moment, a celebration or the ending), shots (`two-shot`, `medium`, `close`) and `hologram` events (one show of the entry's list, `from` a host, a
    short `text`), `hologram_move` and `hologram_off`; the speaker's mouth follows the animation's real voice, and an unknown
    host or show is refused by name. A `motion` scene's objects name their look as
    `photo:<2 to 4 plain words>` (d2v searches the photo, cuts its subject out and credits it on screen),

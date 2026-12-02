@@ -8,6 +8,7 @@ import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
 import * as faceKit from "./face_kit.mjs";
+import * as robotKit from "./robot_kit.mjs";
 
 const CLIP_FADE_SECONDS = 0.35;        // two body moves blend over this long
 const REST_POSE_WEIGHT = 0.001;        // the rest pose shows only where no move covers a bone
@@ -98,7 +99,8 @@ function findMoveClipList(moveName, gltf, shared, model) {
                                         clip.tracks.filter((track) => !dropSet.has(track.name.split(".")[0])
                                                                       && !dropSet.has(track.name))
                                                    .map((track) => track.clone()));
-  const layerList = [{clip: upper, isLooping: animation.loop}];
+  // a move with a groove has its arms posed in code on top of its clip (poseGroove)
+  const layerList = [{clip: upper, isLooping: animation.loop, groove: animation.groove ?? null}];
   if (animation.calm_legs) {
     const idle = THREE.AnimationClip.findByName(gltf.animations, calmLegs.from_clip);
     const legBoneSet = new Set(calmLegs.drop_bones);
@@ -165,14 +167,15 @@ function mergeByPosition(geometry) {
   return merged;
 }
 
-function recolourBody(model, colourDict) {
+function recolourBody(model, colourDict, finish) {
+  // finish: how the body's surface takes the light; cloth by default, metal for a robot
   model.traverse((part) => {
     if (!part.isMesh) {
       return;
     }
     const recolour = (material) => {
-      const copy = new THREE.MeshStandardMaterial({color: material.color, roughness: 0.85, metalness: 0,
-                                                   name: material.name});
+      const copy = new THREE.MeshStandardMaterial({color: material.color, roughness: finish.roughness,
+                                                   metalness: finish.metalness, name: material.name});
       if (colourDict[material.name]) {
         copy.color = new THREE.Color(colourDict[material.name]);
       }
@@ -249,7 +252,9 @@ export async function buildCharacter(description, shared) {
       part.visible = false;
     }
   });
-  recolourBody(model, {...description.body.colours, Skin: description.look.skin});
+  const isRobot = description.look.kind === "robot";
+  recolourBody(model, {...description.body.colours, Skin: description.look.skin},
+               description.body.finish ?? {roughness: 0.85, metalness: 0});
   smoothBodyShading(model);
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
@@ -264,7 +269,7 @@ export async function buildCharacter(description, shared) {
   // 2. The head: built in head units, scaled to metres, hung on the head bone through a pivot that turns it.
   const headBone = model.getObjectByName("Head");
   const neckBone = model.getObjectByName("Neck");
-  const head = faceKit.buildHead(description.look);
+  const head = isRobot ? robotKit.buildRobotHead(description.look) : faceKit.buildHead(description.look);
   const headScale = description.look.head_metres;
   head.group.scale.setScalar(headScale);
   const pivot = new THREE.Group();
@@ -272,8 +277,11 @@ export async function buildCharacter(description, shared) {
   const restPivotQuaternion = pivot.quaternion.clone();
   head.group.position.set(...description.look.head_offset);
   pivot.add(head.group);
-  const neckMaterial = new THREE.MeshPhysicalMaterial({color: description.look.skin, roughness: 0.58, sheen: 0.5,
-                                                       sheenRoughness: 0.6, sheenColor: new THREE.Color("#ff9a7a")});
+  // a robot's neck is a metal pole; a person's has the skin's warm sheen
+  const neckMaterial = isRobot
+    ? new THREE.MeshStandardMaterial({color: description.look.trim, metalness: 0.7, roughness: 0.35})
+    : new THREE.MeshPhysicalMaterial({color: description.look.skin, roughness: 0.58, sheen: 0.5, sheenRoughness: 0.6,
+                                      sheenColor: new THREE.Color("#ff9a7a")});
   const neckLength = description.look.neck_length;
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(description.look.neck_radius,
                                                          description.look.neck_radius * 1.12, neckLength, 32),
@@ -285,7 +293,9 @@ export async function buildCharacter(description, shared) {
   neck.position.set(0, -neckLength / 2 + description.look.neck_top, description.look.neck_forward);
   neckHolder.add(neck);
   const collar = description.body.collar;
-  neckHolder.add(buildCollar(collar, findShownMaterial(model, collar.material)));
+  if (collar) {
+    neckHolder.add(buildCollar(collar, findShownMaterial(model, collar.material)));
+  }
 
   // 3. The moves' mixer, with an always-on rest pose at a tiny weight (step 3: a bone no move covers stays at rest).
   const restTrackList = [];
@@ -322,7 +332,7 @@ export function setPerformance(character, performance, duration) {
       const action = mixer.clipAction(layer.clip);
       action.play();
       return {action, start: step.from, end, duration: layer.clip.duration, isLooping: layer.isLooping,
-              offset: step.offset ?? 0};
+              offset: step.offset ?? 0, groove: layer.groove ?? null};
     });
   }).flat();
   const random = faceKit.makeRandom(performance.seed ?? character.description.seed);
@@ -336,11 +346,15 @@ export function setPerformance(character, performance, duration) {
   character.holder.rotation.y = THREE.MathUtils.degToRad(performance.facing ?? 0);
 }
 
+function calculateSegmentWeight(segment, time) {
+  const fadeIn = segment.start === 0 ? 1 : smoothStep((time - segment.start) / CLIP_FADE_SECONDS);
+  const fadeOut = 1 - smoothStep((time - segment.end) / CLIP_FADE_SECONDS);
+  return time < segment.start ? 0 : fadeIn * fadeOut;
+}
+
 export function poseBody(character, time) {
   for (const segment of character.segmentList) {
-    const fadeIn = segment.start === 0 ? 1 : smoothStep((time - segment.start) / CLIP_FADE_SECONDS);
-    const fadeOut = 1 - smoothStep((time - segment.end) / CLIP_FADE_SECONDS);
-    const weight = time < segment.start ? 0 : fadeIn * fadeOut;
+    const weight = calculateSegmentWeight(segment, time);
     const localTime = Math.max(0, time - segment.start) + segment.offset;
     segment.action.enabled = weight > 0;
     segment.action.setEffectiveWeight(weight);
@@ -485,7 +499,9 @@ export function poseFace(character, time, resolveTarget, overrideFace) {
   const performance = character.performance;
   const seed = performance.seed ?? character.description.seed;
 
-  // 1. The face: the feeling, a talking mouth on top, and the blink.
+  // 1. The face: the feeling, a talking mouth on top, and the blink. A robot's head also moves its antenna and lights
+  //    with the time.
+  character.head.setTime?.(time);
   const face = overrideFace ? {...overrideFace} : calculateFace(performance, time);
   const talk = overrideFace ? null : calculateTalk(performance, time, seed);
   if (talk) {
@@ -581,6 +597,68 @@ export function lowerHand(saved) {
   for (const {bone, quaternion} of saved || []) {
     bone.quaternion.copy(quaternion);
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 5. A groove: arms posed in code on top of a move's clip
+
+// "robot-pop": the classic robot dance, the arms snapping from one stiff pose to the next on every beat. Each pose
+// gives the upper arm's and the forearm's direction for the left and the right arm, in the arm's own frame: +x out
+// to its side, +y up, +z ahead. Every dancer counts the beats from the scene's start, so two robots pop together; a
+// performance's `beat` (seconds) matches the pops to the music, 120 beats a minute when it gives none.
+const ROBOT_POP_BEAT_SECONDS = 0.5;
+const ROBOT_POP_SNAP_SECONDS = 0.09;
+const DOWN_BENT = {upper: [0.2, -0.95, 0.1], fore: [0.05, 0, 1]};       // elbow at the waist, forearm forward
+// upper arm out and a little down, forearm up and leaning out, so the hand stays clear of a big robot head
+const GOALPOST = {upper: [1, -0.2, 0.05], fore: [0.3, 1, 0]};
+const ARM_OUT = {upper: [1, 0, 0], fore: [1, 0, 0]};                    // the whole arm straight out
+const ARM_OUT_HAND_DOWN = {upper: [1, 0, 0], fore: [0, -1, 0]};         // upper arm out, forearm hanging down
+const POINT_AHEAD = {upper: [0.5, 0.2, 0.85], fore: [0.55, 0.3, 0.8]};  // the whole arm pointing ahead, out and up
+const HANDS_UP = {upper: [0.9, 0.45, 0], fore: [0.6, 1, 0]};            // both hands in the air in a wide V, clear of the head
+const ROBOT_POP_POSE_LIST = [
+  {left: DOWN_BENT, right: DOWN_BENT},
+  {left: GOALPOST, right: DOWN_BENT},
+  {left: GOALPOST, right: GOALPOST},
+  {left: ARM_OUT, right: ARM_OUT},
+  {left: POINT_AHEAD, right: GOALPOST},
+  {left: ARM_OUT_HAND_DOWN, right: GOALPOST},
+  {left: GOALPOST, right: ARM_OUT_HAND_DOWN},
+  {left: HANDS_UP, right: HANDS_UP},
+];
+
+function blendDirection(from, to, share) {
+  return from.map((value, index) => value + (to[index] - value) * share);
+}
+
+export function poseGroove(character, time) {
+  // Poses the arms of every groove move that shows at this time, as far as the move shows, and gives back what the
+  // clip had set, for `lowerHand` after the frame is drawn. The body must be posed and its matrices updated.
+  const savedList = [];
+  const bodyQuaternion = character.holder.getWorldQuaternion(new THREE.Quaternion());
+  for (const segment of character.segmentList) {
+    const weight = segment.groove ? calculateSegmentWeight(segment, time) : 0;
+    if (weight <= 0) {
+      continue;
+    }
+    const beatSeconds = character.performance.beat ?? ROBOT_POP_BEAT_SECONDS;
+    const beat = Math.floor(time / beatSeconds);
+    const sinceBeat = time - beat * beatSeconds;
+    const count = ROBOT_POP_POSE_LIST.length;
+    const pose = ROBOT_POP_POSE_LIST[((beat % count) + count) % count];
+    const previousPose = ROBOT_POP_POSE_LIST[(((beat - 1) % count) + count) % count];
+    const share = smoothStep(sinceBeat / ROBOT_POP_SNAP_SECONDS);
+    for (const side of [1, -1]) {
+      const [upper, lower, wrist] = findArmBoneList(character, side);
+      savedList.push(...[upper, lower].map((bone) => ({bone, quaternion: bone.quaternion.clone()})));
+      const arm = side > 0 ? pose.left : pose.right;
+      const previousArm = side > 0 ? previousPose.left : previousPose.right;
+      const upperDirection = blendDirection(previousArm.upper, arm.upper, share);
+      const foreDirection = blendDirection(previousArm.fore, arm.fore, share);
+      aimBone(upper, lower, [side * upperDirection[0], upperDirection[1], upperDirection[2]], bodyQuaternion, weight);
+      aimBone(lower, wrist, [side * foreDirection[0], foreDirection[1], foreDirection[2]], bodyQuaternion, weight);
+    }
+  }
+  return savedList;
 }
 
 export function findHandPoint(character, side) {
