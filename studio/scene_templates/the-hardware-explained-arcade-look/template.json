@@ -1,0 +1,129 @@
+{
+ "name": "The hardware explained, arcade look",
+ "hint": "The PC and its parts as cards, one sentence each",
+ "hot": 0,
+ "scene": {
+  "title": "The hardware",
+  "template": "breakdown",
+  "data": {
+   "whole": {
+    "id": "pc",
+    "title": "My PC",
+    "icon": "🖥",
+    "note": "runs Qwen3.6 at home"
+   },
+   "parts": [
+    {
+     "id": "gpu",
+     "title": "Graphics card",
+     "icon": "🎮",
+     "note": "8 GB of memory",
+     "points": [
+      "RTX 3070 Ti",
+      "does the thinking"
+     ]
+    },
+    {
+     "id": "ram",
+     "title": "Main memory",
+     "icon": "🧩",
+     "note": "16 GB",
+     "points": [
+      "holds most of the model"
+     ]
+    },
+    {
+     "id": "model",
+     "title": "The model",
+     "icon": "📦",
+     "note": "35 billion parameters",
+     "points": [
+      "a 13 GB file"
+     ]
+    },
+    {
+     "id": "cloud",
+     "title": "Claude Haiku",
+     "icon": "☁",
+     "note": "not on my PC",
+     "points": [
+      "runs in the cloud"
+     ]
+    }
+   ],
+   "arcade": true
+  },
+  "animations": [
+   {
+    "words": "Now the hardware. This is my PC, and it runs Qwen3.6 at home.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "pc"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "It has a graphics card with 8 gigabytes of memory, an RTX 3070 Ti.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "gpu"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And 16 gigabytes of main memory.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "ram"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "The model is a 13 gigabyte file with 35 billion parameters, too big for the card alone, so most of it sits in main memory.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "model"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Claude Haiku is different: it runs in the cloud, not on my PC.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "cloud"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Where the models run",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

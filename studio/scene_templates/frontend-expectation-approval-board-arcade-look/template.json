@@ -1,0 +1,141 @@
+{
+ "name": "Frontend expectation, approval board, arcade look",
+ "hint": "What the frontend must do, shown as a board with a dragged card",
+ "hot": 0,
+ "scene": {
+  "title": "The frontend",
+  "template": "board_mock",
+  "data": {
+   "arcade": true,
+   "columns": [
+    {
+     "id": "todo",
+     "title": "To approve",
+     "colour": "warning",
+     "cards": [
+      {
+       "id": "r1",
+       "title": "Laptop",
+       "note": "1,800 euros"
+      },
+      {
+       "id": "r2",
+       "title": "Office chairs",
+       "note": "600 euros"
+      },
+      {
+       "id": "r3",
+       "title": "Paper",
+       "note": "90 euros"
+      }
+     ]
+    },
+    {
+     "id": "ok",
+     "title": "Approved",
+     "colour": "success",
+     "cards": []
+    },
+    {
+     "id": "no",
+     "title": "Rejected",
+     "colour": "danger",
+     "cards": []
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Now, what we expect from the frontend: an approval board, with one column for each state: to approve, approved and rejected.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "todo",
+       "ok",
+       "no"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Every request waits there as a card in the first column.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "r1",
+       "r2",
+       "r3"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "We expect a manager to approve a request by dragging its card into the approved column.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "drag",
+      "targets": [
+       "r1",
+       "ok"
+      ]
+     },
+     {
+      "action": "note",
+      "targets": [
+       "ok"
+      ],
+      "text": "Expected: drag to approve"
+     }
+    ]
+   },
+   {
+    "words": "And to reject it by dragging the card into the rejected column.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "drag",
+      "targets": [
+       "r2",
+       "no"
+      ]
+     },
+     {
+      "action": "note",
+      "targets": [
+       "no"
+      ],
+      "text": "Expected: drag to reject"
+     }
+    ]
+   },
+   {
+    "words": "The board must update at once: the cards left behind move up.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "note",
+      "targets": [
+       "todo"
+      ],
+      "text": "Expected: the cards move up"
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "What we expect on screen",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}
