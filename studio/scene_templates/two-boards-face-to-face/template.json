@@ -1,6 +1,6 @@
 {
  "name": "Two boards face to face",
- "hint": "Both apps' boards side by side with a tick or a cross, the better one lit",
+ "hint": "Both apps' boards side by side, a comic burst between them, scores counting up, the better one lit",
  "hot": 10,
  "scene": {
   "title": "Benchmarking",
@@ -28,7 +28,8 @@
      "score": 0
     }
    ],
-   "stake": "Build a purchase-request app"
+   "stake": "Build a purchase-request app",
+   "big_score": true
   },
   "animations": [
    {
@@ -78,7 +79,8 @@
    "recording-d51f3b06a0e3631c.mp4",
    "recording-63d52b009a00593c.mp4"
   ],
-  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS",
+  "style": "whiteboard"
  },
  "pictures": [
   {
@@ -89,5 +91,6 @@
    "file": "recording-63d52b009a00593c.mp4",
    "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
   }
- ]
+ ],
+ "accent": "#0d664a"
 }
