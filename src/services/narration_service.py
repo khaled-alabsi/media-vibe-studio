@@ -126,6 +126,19 @@ def _apply_gain_and_repeat(samples: np.ndarray,
     return np.concatenate(joined)
 
 
+def _find_speech_span(samples: np.ndarray, rate: int) -> tuple[float, float]:
+    """Give me the second the first word begins and the second the last one ends, in one animation's samples."""
+
+    if not len(samples):
+        return 0.0, 0.0
+    loud = np.abs(samples) > max(0.01, 0.06 * float(np.max(np.abs(samples))))
+    if not loud.any():
+        return 0.0, len(samples) / rate
+    positions = np.flatnonzero(loud)
+
+    return positions[0] / rate, positions[-1] / rate
+
+
 def narrate_scene(scene: dict,
                   language: str,
                   output_root: Path,
@@ -179,7 +192,11 @@ def narrate_scene(scene: dict,
             cursor += gap_s
         gap_s = narration.question_gap_s if animation["text"].rstrip().endswith("?") else narration.animation_gap_s
         seconds = len(samples) / rate
+        # where the first word is heard and where the last word ends, so a bubble, a camera move or a mouth can land with
+        # the voice, not with the quiet around it
+        speech_from, speech_to = _find_speech_span(samples=samples, rate=rate) if animation["text"].strip() else (0.0, seconds)
         timed_animations.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+                            "speechStart": round(cursor + speech_from, 3), "speechEnd": round(cursor + speech_to, 3),
                             "seconds": round(seconds, 3), "words": len(animation["text"].split()),
                             "text": animation["text"], "cue": animation["cue"], "speaker": speaker,
                             "audio": animation_path.relative_to(output_root).as_posix()})
