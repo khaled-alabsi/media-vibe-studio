@@ -106,6 +106,7 @@
   const LINE_DROP_PX = 70;                  // the vertical run of a line, under the whole and above a part
   const PART_MAX_WIDTH_PX = 400;
   const PART_MIN_WIDTH_PX = 250;
+  const DEFAULT_CAMERA_ZOOM = 1.5;          // the camera zooms in this far on each card; camera_zoom 1 or less leaves the picture still
   const PART_COLOURS = ["success", "primary", "warning", "secondary", "muted"];
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -209,6 +210,23 @@
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const accent = css.getPropertyValue("--accent").trim();
+    // the camera: zooms in on each card as it comes, moves on to the next, zooms out at the end (camera_zoom 0 = still)
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
+                                  right: parseFloat(card.style.left) + parseFloat(card.style.width),
+                                  bottom: parseFloat(card.style.top) + parseFloat(card.style.height)});
+    const allBoxes = [wholeCard, ...partCards].map(boxOfCard);
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {
+      left: Math.min(...allBoxes.map((box) => box.left)) - 20, top: Math.min(...allBoxes.map((box) => box.top)) - 20,
+      right: Math.max(...allBoxes.map((box) => box.right)) + 20, bottom: Math.max(...allBoxes.map((box) => box.bottom)) + 20,
+    }, cameraZoom) : null;
+    let lastFocusStart = -1;
+    const lookAt = (cards, at) => {
+      if (camera && at > lastFocusStart + 0.05) {
+        camera.focus(cards.map(boxOfCard), at);
+        lastFocusStart = at;
+      }
+    };
     let litList = [];
     const light = (entry, at, isOn, seconds) => {
       masterTimeline.to(entry.card, {boxShadow: isOn ? `0 0 26px ${accent}` : (isArcade ? "8px 8px 0 #000" : "0 0 0 rgba(0,0,0,0)"),
@@ -225,6 +243,7 @@
         ordered.forEach((id, index) => {
           const entry = findEntry(id);
           const at = start + index * gapSeconds;
+          lookAt([entry.card], at);
           if (entry.line) {
             masterTimeline.to(entry.line, {strokeDashoffset: 0, duration: growSeconds * 0.6, ease: "power2.out"}, at);
           }
@@ -236,10 +255,14 @@
         const lightSeconds = kit.readEventSeconds(event, 0.4);
         litList.forEach((entry) => light(entry, start, false, lightSeconds));
         litList = event.targets.map(findEntry);
+        lookAt(litList.map((entry) => entry.card), start);
         litList.forEach((entry) => light(entry, start, true, lightSeconds));
       } else {
         throw new Error(`the breakdown has no action ${event.action}; it knows show and highlight`);
       }
+    }
+    if (camera) {
+      camera.finish(timeline.duration);
     }
   });
 </script>
