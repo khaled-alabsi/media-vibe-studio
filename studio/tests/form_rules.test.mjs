@@ -347,3 +347,16 @@ test("a gauge of bars with no bars is said in the form's words, and a dial needs
   assert.deepEqual([rules.isShownForRecord(barList, gauge.dataSchema, {kind: "dial"}), rules.isShownForRecord(barList, gauge.dataSchema, {kind: "bars"})], [false, true]);
   assert.equal(rules.isShownForRecord(zones, gauge.dataSchema, {}), true, "no kind yet: the first choice, a dial");
 });
+
+test("a name the content keeps that its tool no longer has is found, in an object that allows no other names (defect)", () => {
+  // Defect: after a tool renamed a field, a scene that kept the old name was refused, and the form showed nothing to take it out.
+  const schema = {type: "object", additionalProperties: false, properties: {name: {type: "string"}, result: {type: "string"}}};
+  assert.deepEqual(rules.findStrayKeys(schema, {name: "A", verdict: "old", verdict_kind: "good", result: "new"}), ["verdict", "verdict_kind"]);
+  assert.deepEqual(rules.findStrayKeys(schema, {name: "A"}), []);
+});
+
+test("an object that allows other names, or that is not an object, has no stray names", () => {
+  assert.deepEqual(rules.findStrayKeys({type: "object", properties: {a: {}}}, {a: 1, b: 2}), []);
+  assert.deepEqual(rules.findStrayKeys({type: "object", additionalProperties: {type: "string"}}, {b: "x"}), []);
+  assert.deepEqual(rules.findStrayKeys({type: "object", additionalProperties: false, properties: {a: {}}}, "text"), []);
+});

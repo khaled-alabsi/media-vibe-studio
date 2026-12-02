@@ -300,6 +300,8 @@ small { font-size: var(--mantine-font-size-xs); }
 .more-settings .mantine-Accordion-content { margin: 4px 0 8px; }
 .field-object, .field-list { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset.field-object, fieldset.field-list { border-left: 2px solid var(--mantine-color-default-border); padding-left: 10px; }
+/* a value the tool does not have any more: its notice and the button that takes it out, side by side while there is room */
+.field-stray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-sm); }
 .list-item { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--mantine-color-default-border); }
 .field-slot { display: contents; }

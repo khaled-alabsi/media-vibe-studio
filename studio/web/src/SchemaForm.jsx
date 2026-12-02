@@ -14,7 +14,7 @@ import {
 } from "./project_model.js";
 import {
   applyMatchingRules, continueSeries, describeNumberRange, fillNewShownName, fillRequiredText, findFreePlace, findLoopFlows, findSharedPlaces, fitListsToRules, followGridEdit, followItemPlace, listItemChoices,
-  followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
+  findStrayKeys, followShownBoxes, isNumberOrTextSchema, isNumberOutside, isOverFit, isPairSchema, isRecord, isShownForRecord, isTextOutsideSchema, pickFieldsForValue,
   listFreeChoices, readDefaultOf, readHintOf, readJsonBoxText, readKnownNames, readNumberOrText, resolveNumberLimits,
 } from "./schema_rules.js";
 import {makeFieldLabel} from "./form_problem.js";
@@ -778,10 +778,17 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
                   data={oneOfKeyList.map((key) => ({value: key, label: schema.properties[key].title || makeFieldLabel(key)}))}
                   onChange={(event) => chooseKey(event.currentTarget.value)} />
   );
+  // a value the tool does not have any more would make the scene refused; it is listed here so a person can take it out
+  const strayList = findStrayKeys(schema, record).map((key) => (
+    <div className="field-stray" key={`stray-${key}`}>
+      <Text size="sm" c="dimmed">The tool no longer has “{key}”; the scene is refused while it stays.</Text>
+      <Button size="compact-sm" variant="default" aria-label={`Take out ${key}`} onClick={() => changeKey(key, undefined)}>Take it out</Button>
+    </div>
+  ));
   if (isTop) {
-    return <div className="field-object">{chooser}{fieldList}</div>;
+    return <div className="field-object">{chooser}{fieldList}{strayList}</div>;
   }
-  return <fieldset className="field-object"><legend>{label}</legend>{chooser}{fieldList}</fieldset>;
+  return <fieldset className="field-object"><legend>{label}</legend>{chooser}{fieldList}{strayList}</fieldset>;
 }
 
 // What a value of one JSON type is called when a field may hold several kinds.

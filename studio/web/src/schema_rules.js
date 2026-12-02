@@ -324,6 +324,15 @@ export function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// Give me the names a record holds that its schema does not have any more (a tool lost a field between versions, and the
+// content kept it): only for an object that allows no others, since a map or a free object holds names the schema never lists.
+export function findStrayKeys(schema, record) {
+  if (!isRecord(schema) || schema.additionalProperties !== false || !isRecord(schema.properties) || !isRecord(record)) {
+    return [];
+  }
+  return Object.keys(record).filter((key) => !Object.hasOwn(schema.properties, key));
+}
+
 // Give me what a typed JSON box holds: `{value}` for a text that is JSON, `{isLeftOut: true}` for an empty text in a box that may be left out
 // (an optional "Data sent with it"), and `{problem}` for an empty text in a required box ("needs a value") or a text that is no JSON yet.
 export function readJsonBoxText(text, isRequired) {
