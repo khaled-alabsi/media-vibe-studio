@@ -1,7 +1,7 @@
 {
  "name": "The hardware as a memory stack, arcade look",
  "hint": "The local machine as a stack of memory chips that the model file fills in turn, in the arcade look",
- "hot": 0,
+ "hot": 20,
  "scene": {
   "title": "The hardware",
   "template": "hardware_stack",
