@@ -103,6 +103,18 @@ def test_a_slideshow_gives_the_picture_most_of_the_screen_with_recordings() -> N
     harness.check("a slideshow has no task line under the picture", page["stake"] == 0, str(page))
 
 
+def test_the_overview_puts_every_side_of_a_slideshow_in_a_small_square_of_one_screen() -> None:
+    data = {**DATA, "layout": "slideshow"}
+    events = [[{"action": "show"}], [{"action": "result"}], [{"action": "overview"}]]
+    expression = ("() => ({sides: [...document.querySelectorAll('.ln-side')].map((side) => { const rect = side.getBoundingClientRect(); "
+                  "return [Math.round(rect.left), Math.round(rect.top), Math.round(rect.right), Math.round(rect.bottom)]; }), "
+                  "labels: [...document.querySelectorAll('.ln-over-label')].map((label) => Number(getComputedStyle(label).opacity))})")
+    (page,) = _probe([_build_job(seek=11.4, data=data, events=events, expression=expression)])
+    side_list = page["sides"]
+    harness.check("every side is smaller than half the screen's width", all(side[2] - side[0] < 960 for side in side_list), str(page))
+    harness.check("every side has its name under its square", all(opacity > 0.9 for opacity in page["labels"]), str(page))
+
+
 def test_the_sides_stand_in_a_row_apart_and_their_pictures_are_equally_tall() -> None:
     (page,) = _probe([_build_job(seek=3.9)])
     side_list = page["sides"]

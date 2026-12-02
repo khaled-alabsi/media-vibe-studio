@@ -580,6 +580,13 @@ class StudioServer(ThreadingHTTPServer):
     daemon_threads = True                                   # a stuck request never keeps the server from stopping
 
 
+def list_music_tracks() -> list[dict]:
+    """Give me the sound library's music tracks as {id, title, mood}, for the page's music choice."""
+
+    sound_list = json.loads((repo_paths.D2V_DIR / "assets" / "sound" / "index.json").read_text(encoding="utf-8"))["sounds"]
+    return [{"id": sound["id"], "title": sound["title"], "mood": sound["mood"]} for sound in sound_list if sound["kind"] == "music"]
+
+
 def build_catalogue() -> dict:
     """Give me what the page offers: the tools, the looks, the voice's moods, the avatar faces and the names a map's boxes know."""
 
@@ -590,6 +597,7 @@ def build_catalogue() -> dict:
             "moods": load_mood_names(),
             "faces": list_face_names(),
             "faceTitles": load_face_titles(),
+            "music": list_music_tracks(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}
 

@@ -706,6 +706,7 @@ Actions:
 - `pause` (targets: side ids; none for every side with a recording): stops the named sides' recordings on the picture they show
 - `highlight` (targets: side ids): lights the named sides in the accent colour and dims the others; a side lit before goes back
 - `result` (targets: side ids; none for all): lights each named side's pips one by one up to its score, then puts its result badge on
+- `overview` (targets: none): at the end of a parade or slideshow, every side shrinks into a small square of one screen with its name under it, up to 3 in a row; a row layout already shows all sides, so it does nothing there
 - `rank` (targets: none): puts a medal with its place on every side that has a score, by that score: the last place first, the winner last; in a parade the place stands in each side's name chip at the bottom
 
 ```json

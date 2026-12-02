@@ -48,6 +48,10 @@ mistakes.
     by the count of branches that work, then by the count that work partly.
 - Every model is checked on the same branches, named the same way: the branch list comes from the task, not from one
   model's app. A branch a model did not build at all is `broken` for that model, as the notes say.
+- The viewer does not know the task's process until a scene explains it, so every word the viewer hears or reads before
+  that scene (the opening, the title cards, the badges) says "requirements" or "features", never "branches": "13 of 14
+  requirements work". "Branch" is the word of the notes and of the process scene, and is said only once the process
+  has been explained.
 - The same words are used from the first scene to the last: the model's name, the branch's name and the three marks,
   exactly as the notes write them. A branch the notes call `checkout` is never `payment` later.
 - Every claim comes from the notes. A feature, a number, a mark, a rank or a cause that the notes do not give is never
@@ -221,7 +225,7 @@ mistakes.
 - A model card and a branch card show the verdict and the mark in the notes' words, large enough to read from across a
   room.
 - A badge, label or caption on a recording says what the notes say about that app, with the notes' own number ("13 of
-  14 branches work"), never what its file name suggests. Before you write one, look at the recording's last picture:
+  14 requirements work"), never what its file name suggests. Before you write one, look at the recording's last picture:
   the recording of an app opened for the first time shows an empty board for every model, so no badge on it says the
   board is full or empty.
 

@@ -578,7 +578,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
   );
 }
 
-function WordsSettings({project, scene, moods, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
+function WordsSettings({project, scene, moods, music, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
   const markUndo = useUndoMark();
   return (
     <>
@@ -609,6 +609,9 @@ function WordsSettings({project, scene, moods, animationIndex, onAnimationIndex,
           <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={project.voice || ""}
                         data={toOptions(ENGLISH_VOICES)} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value})} />
         )}
+        <NativeSelect label="Music under the voice, for all scenes" aria-label="Music" name="music" value={project.music || ""}
+                      data={[{value: "", label: "No music"}, ...(music || []).map((track) => ({value: track.id, label: `${track.title}: ${track.mood.split(";")[0]}`}))]}
+                      onChange={(event) => onProjectChange({...project, music: event.currentTarget.value})} />
       </Section>
     </>
   );
@@ -745,7 +748,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
                               madePictures={{folder: project.folder, pictureList: project.pictures || []}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
                               onChange={onChange} onPickTool={onPickTool} />,
-    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} animationIndex={animationIndex}
+    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} music={catalogue.music} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
     picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}

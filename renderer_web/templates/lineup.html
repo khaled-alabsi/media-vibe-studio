@@ -38,6 +38,16 @@
   #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
   #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   #stage.ln-parade .ln-note { display: none; }
+  .ln-over-label {
+    position: absolute;
+    text-align: center;
+    font-size: calc(36px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   #stage.ln-slideshow .ln-chips { gap: 14px; }
   #stage.ln-slideshow .ln-chip { width: 18px; height: 18px; padding: 0; border-width: 3px; border-radius: 50%; }
   #stage.ln-slideshow .ln-chip span { display: none; }
@@ -219,7 +229,10 @@
   // the words get smaller as more sides share the width
   const PARADE_SIZES = {name: 60, note: 32, result: 34, pip: 36};
   const DOTS_ROOM_PX = 44;                   // the row of small dots under a slideshow
-  const CHIP_ROOM_PX = 84;                  // the row of name chips under a parade
+  const OVERVIEW_GAP_PX = 28;               // the space between the small squares of the overview
+  const OVERVIEW_LABEL_PX = 56;             // the room for a name under a small square
+  const OVERVIEW_SECONDS = 1.1;             // how long the sides take to shrink into their squares
+  const CHIP_ROOM_PX = 84;                 // the row of name chips under a parade
   const SLIDE_SECONDS = 0.8;
   const CHIP_DIMMED_OPACITY = 0.45;
   const SIZE_BY_COUNT = {2: {name: 56, note: 32, result: 32, pip: 30}, 3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
@@ -423,8 +436,14 @@
       }
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
+      // the name under this side's small square in the overview at the end of a parade
+      const overviewLabel = document.createElement("div");
+      overviewLabel.className = "ln-over-label";
+      overviewLabel.textContent = side.name;
+      stage.appendChild(overviewLabel);
+      gsap.set(overviewLabel, {opacity: 0});
 
-      return {side, index, element, panel, video, result, pipList, rank, scoreNumber};
+      return {side, index, element, panel, video, result, pipList, rank, scoreNumber, overviewLabel};
     });
 
     if (stake) {
@@ -574,6 +593,38 @@
                             start + order * 0.45);
           masterTimeline.to(entry.chip, {opacity: 1, duration: 0.4}, start + order * 0.45);
         });
+      } else if (event.action === "overview" && isParade) {
+        // every side shrinks into a small square of one grid, with its name under it: up to 3 in one row, else 3 and 2
+        const columns = Math.min(count, 3);
+        const rows = Math.ceil(count / columns);
+        const regionHeight = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0);
+        const cellWidth = (width - OVERVIEW_GAP_PX * (columns - 1)) / columns;
+        const cellHeight = (regionHeight - OVERVIEW_GAP_PX * (rows - 1)) / rows - OVERVIEW_LABEL_PX;
+        const scale = Math.min(cellWidth / columnWidth, cellHeight / height);
+        const seconds = kit.readEventSeconds(event, OVERVIEW_SECONDS);
+        masterTimeline.to(chipList.map((entry) => entry.chip), {opacity: 0, duration: 0.4}, start);
+        sideList.forEach((item, order) => {
+          const row = Math.floor(order / columns);
+          const inRow = order - row * columns;
+          const rowCount = Math.min(columns, count - row * columns);
+          const rowLeft = content.left + (width - (rowCount * cellWidth + (rowCount - 1) * OVERVIEW_GAP_PX)) / 2;
+          const cellLeft = rowLeft + inRow * (cellWidth + OVERVIEW_GAP_PX);
+          const cellTop = content.top + row * (cellHeight + OVERVIEW_LABEL_PX + OVERVIEW_GAP_PX);
+          const x = cellLeft + (cellWidth - columnWidth * scale) / 2 - content.left;
+          const y = cellTop + (cellHeight - height * scale) / 2 - content.top;
+          masterTimeline.to(item.element, {opacity: 1, x, y, scale, duration: seconds, ease: "power3.inOut",
+                                           transformOrigin: "0 0"}, start + order * 0.12);
+          if (item.result) {
+            masterTimeline.to(item.result, {opacity: 0, duration: 0.3}, start);
+          }
+          const label = item.overviewLabel;
+          Object.assign(label.style, {left: `${cellLeft}px`, width: `${cellWidth}px`, top: `${cellTop + cellHeight + 6}px`});
+          masterTimeline.to(label, {opacity: 1, duration: 0.5}, start + seconds * 0.6 + order * 0.12);
+          masterTimeline.to(item.element.querySelector(".ln-name"), {opacity: 0, duration: 0.3}, start);
+        });
+        currentSide = null;
+      } else if (event.action === "overview") {
+        // a row already shows every side at once
       } else if (event.action === "rank") {
         // the last place first, the winner last
         sideList.filter((item) => item.side.score !== undefined)
@@ -582,7 +633,7 @@
                             start + order * 0.45);
         });
       } else {
-        throw new Error(`lineup has no action ${event.action}; it knows show, play, pause, highlight, result and rank`);
+        throw new Error(`lineup has no action ${event.action}; it knows show, play, pause, highlight, result, rank and overview`);
       }
     }
 
