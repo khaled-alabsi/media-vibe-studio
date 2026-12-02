@@ -105,6 +105,8 @@ mistakes.
      Words and picture move together: every sentence the voice says is its own animation, and the card or path it
      names appears in that animation, never a whole process drawn during one long sentence (a viewer could not tell
      what the voice said from what the picture showed).
+     Icons on the cards are full-colour emoji; a plain symbol (a gear, a file cabinet, a check mark) draws as an empty
+     or grey box, so a frame of every scene is looked at before it is sent.
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
      does not know why the process matters. The hardware comes after the task: one scene says what the machine is
      (its graphics card, its memory, the size of the model against them) and one shows the measured reading and writing
