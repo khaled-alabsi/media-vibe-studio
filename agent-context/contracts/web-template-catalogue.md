@@ -689,12 +689,12 @@ Actions:
 
 ## `lineup`
 
-Use for: three to five contenders set against each other at once: several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders use versus.
+Use for: two to five contenders set against each other at once, side by side or one after another full screen (parade, slideshow): several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders facing each other with a VS between them use versus.
 
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":3,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:

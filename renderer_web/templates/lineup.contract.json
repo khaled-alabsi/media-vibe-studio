@@ -1,13 +1,13 @@
 {
   "template": "lineup",
-  "hint": "Three to five contenders in a row, with score pips and a rank",
-  "use_for": "three to five contenders set against each other at once: several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders use versus",
+  "hint": "Two to five contenders in a row or one at a time, with score pips and a rank",
+  "use_for": "two to five contenders set against each other at once, side by side or one after another full screen (parade, slideshow): several models given one task, several products, several teams; each is a column with its name, a card or a screen recording that plays, a row of pips (one for every thing tried, lit for every one that worked), its result badge and, at the end, a rank medal by its score; the task they were all given stands under them. For two contenders facing each other with a VS between them use versus",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
     "required": ["sides"],
     "properties": {
-      "sides": {"title": "The contenders", "type": "array", "minItems": 3, "maxItems": 5, "shown_text": "name",
+      "sides": {"title": "The contenders", "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "name",
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
                           "properties": {
                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
