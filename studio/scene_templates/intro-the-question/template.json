@@ -1,0 +1,54 @@
+{
+ "name": "The question in big words",
+ "hint": "The video's question in big words, the key words large",
+ "hot": 5,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "kinetic_text",
+  "data": {
+   "phrases": [
+    {
+     "id": "p1",
+     "text": "Can a model on **my own PC** build a real app?"
+    },
+    {
+     "id": "p2",
+     "text": "Or do you still need **the cloud**?"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Benchmarking. Can a model that runs on my own PC build a real app?",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p1"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Or do you still need the cloud? Today Qwen3.6 IQ3_XXS on my PC faces Claude Haiku in the cloud.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p2"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+ },
+ "pictures": []
+}

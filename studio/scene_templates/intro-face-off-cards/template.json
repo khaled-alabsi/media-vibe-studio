@@ -1,0 +1,70 @@
+{
+ "name": "Face-off cards",
+ "hint": "The two contenders as cards that come in one by one, then the task",
+ "hot": 5,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "versus",
+  "data": {
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "A small model in the cloud"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my own PC"
+    }
+   ],
+   "stake": "Build a purchase-request app"
+  },
+  "animations": [
+   {
+    "words": "Benchmarking. On the left: Claude Haiku, a small model in the cloud.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "On the right: Qwen3.6 IQ3_XXS, running on my own PC.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "between",
+       "qwen"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Both get the same task: build a purchase-request app. Which one builds it better?",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "stake"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+ },
+ "pictures": []
+}

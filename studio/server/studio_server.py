@@ -33,6 +33,7 @@ import project_store
 import repo_paths
 import scene_check_service
 import scene_preview_service
+import scene_template_service
 import template_catalogue_service
 import thumbnail_service
 import transcription_service
@@ -285,6 +286,19 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         # 1. The tools, styles, moods and faces the page offers.
         if method == "GET" and part_list == ["templates"]:
             self._send_json(status=HTTPStatus.OK, body=self.catalogue)
+            return
+
+        # 1b. The ready-made scenes (hottest first), and one put into a project: its files are copied into the project's media.
+        if method == "GET" and part_list == ["scene-templates"]:
+            self._send_json(status=HTTPStatus.OK, body=scene_template_service.list_scene_templates())
+            return
+        if method == "POST" and part_list == ["scene-templates", "use"]:
+            request = self._read_json()
+            folder_name = str(request.get("folder") or "")
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=scene_template_service.use_scene_template(
+                projects_dir=self.projects_dir, project_folder=folder_name, template_folder=str(request.get("template") or ""),
+                scene_id=str(request.get("sceneId") or "")))
             return
 
         # 2. The projects: the user's list, a new one, one project read or saved whole, who it is shared with.

@@ -1,0 +1,89 @@
+{
+ "name": "Two boards face to face",
+ "hint": "Both apps' boards side by side with a tick or a cross, the better one lit",
+ "hot": 10,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "versus",
+  "data": {
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "result": "The board shows requests",
+     "result_kind": "good"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my PC",
+     "src": "resource:recording-63d52b009a00593c.mp4",
+     "result": "The board stays empty",
+     "result_kind": "bad"
+    }
+   ],
+   "stake": "Build a purchase-request app"
+  },
+  "animations": [
+   {
+    "words": "Benchmarking. Two models got the same task: build a purchase-request app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "qwen",
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Claude Haiku runs in the cloud. Its board shows the requests. Qwen3.6 IQ3_XXS runs on my PC. Its board stays empty.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "result"
+     }
+    ]
+   },
+   {
+    "words": "Haiku wins the first look. Does it win every step? Let's go through them one by one.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "highlight",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "bottom-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-d51f3b06a0e3631c.mp4",
+   "recording-63d52b009a00593c.mp4"
+  ],
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+ },
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  }
+ ]
+}

@@ -13,6 +13,7 @@ from pathlib import Path
 import preview_video_service
 import repo_paths
 import scene_preview_service
+import scene_template_service
 from studio_errors import StudioRequestError
 
 THUMBNAIL_DIR_NAME = ".thumbnails"                        # under the projects folder: no project's folder, so no project list sees it
@@ -41,6 +42,9 @@ def _find_picture_dir(item: dict,
     """The folder of the pictures the item's project keeps, which a `resource:` name in its scene draws; None when the
     item names no project. A name that is not one folder's name is no project."""
 
+    template_name = str(item.get("sceneTemplate") or "")        # a ready-made scene keeps its files in its own folder
+    if template_name and Path(template_name).name == template_name:
+        return scene_template_service.TEMPLATES_FOLDER / template_name
     folder_name = str(item.get("folder") or "")
     if not folder_name or Path(folder_name).name != folder_name:
         return None

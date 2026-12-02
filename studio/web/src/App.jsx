@@ -90,7 +90,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isSharing, setIsSharing] = useState(false);
   const [isAdding, setIsAdding] = useState(false);        // on a phone: the sheet with the component bar
   const [undoStepList, setUndoStepList] = useState([]);   // the project as it was before each delete, tool change and remove, the newest last
-  const [notice, setNotice] = useState(null);             // {label} of the last such change, shown with its Undo button for a while
+  const [readyScenes, setReadyScenes] = useState([]);     // the ready-made scenes, hottest first, read when the picker opens for a new scene
+  const [pickError, setPickError] = useState("");          // why a ready-made scene could not be added
+  const [notice, setNotice] = useState(null);            // {label} of the last such change, shown with its Undo button for a while
   const [panels, setPanels] = useState(readStoredPanels);
   const [isStageOnly, setIsStageOnly] = useState(false);  // both side panels hidden, the stage as large as the window allows
   const [isResizing, setIsResizing] = useState(false);
@@ -216,6 +218,13 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+  useEffect(() => {      // the picker for a new scene lists the ready-made scenes; a studio that cannot give them shows the tools alone
+    if (pickMode !== "add") {
+      return;
+    }
+    setPickError("");
+    api.listSceneTemplates().then(setReadyScenes).catch(() => setReadyScenes([]));
+  }, [pickMode]);
   useEffect(() => {      // the notice goes after a while; the top bar's Undo stays
     if (!notice) {
       return undefined;
@@ -252,6 +261,18 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     applyListChange(model.addScene(project, entry, selectedIndex));
     setPickMode("");
     chooseComponent(component === "scene" ? "tool" : component);
+  };
+  // a ready-made scene is a new scene after the chosen one too: the studio copies its recordings into the project first
+  const addReadyScene = async (template) => {
+    try {
+      const made = await api.useSceneTemplate(project.folder, template.folder, model.makeSceneId(project));
+      markUndo("Scene added");
+      applyListChange(model.addReadyScene(project, made.scene, made.pictures, selectedIndex));
+      setPickMode("");
+      chooseComponent(component === "scene" ? "tool" : component);
+    } catch (error) {
+      setPickError(error.message);
+    }
   };
   // A click on the words strip puts the cursor in that animation's words box; a click on a text of the stage, in the box that holds the text.
   // The details panel is shown first (a folded one opens), and the box is looked for as soon as it is drawn.
@@ -725,8 +746,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
       {pickMode && <ToolPicker catalogue={catalogue} current={pickMode === "change" ? scene.template : ""}
                                look={{resolution: project.resolution, style: scene.style || project.style, colours: project.styleColours || {}}}
                                title={pickMode === "add" ? "Add a scene with this tool" : "Change this scene's tool"}
-                               hint={pickMode === "add" ? `It comes after scene ${selectedIndex + 1}; this scene stays as it is.`
-                                 : "The content is replaced by the tool's example; the words stay."}
+                               hint={pickError || (pickMode === "add" ? `It comes after scene ${selectedIndex + 1}; this scene stays as it is.`
+                                 : "The content is replaced by the tool's example; the words stay.")}
+                               readyScenes={pickMode === "add" ? readyScenes : []} onPickReady={addReadyScene}
                                onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
       {isPlanning && <DraftDialog project={project} catalogue={catalogue} initialTopic={startTopic} isAutoDraft={startTopic !== "" && !startDraft}
                                   sceneIndex={selectedIndex} onUse={buildPlannedScenes} onClose={() => setIsPlanning(false)} />}

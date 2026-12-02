@@ -34,8 +34,24 @@ function ToolCard({entry, isCurrent, look, onPick}) {
   );
 }
 
+// a ready-made scene: its own picture, its name and what it is for
+function ReadySceneCard({template, look, onPick}) {
+  const item = {scene: {...template.scene, id: "example"}, resolution: look.resolution, style: look.style, colours: look.colours,
+                sceneTemplate: template.folder};
+  return (
+    <li>
+      <UnstyledButton className="tool-row" aria-label={`Ready-made scene ${template.name}`} onClick={() => onPick(template)}>
+        <Thumb item={item} className="tool-thumb" label={`Picture of ${template.name}`} />
+        <strong>{template.name}</strong>
+        <small>{template.hint}</small>
+      </UnstyledButton>
+    </li>
+  );
+}
+
 // `look` is {resolution, style, colours} of the project: the examples are drawn the way the project's scenes are.
-export function ToolPicker({catalogue, current, title, hint, look, onPick, onClose}) {
+// `readyScenes` (a new scene only) are the ready-made scenes, already in the order they are offered in.
+export function ToolPicker({catalogue, current, title, hint, look, readyScenes = [], onPickReady, onPick, onClose}) {
   const [search, setSearch] = useState("");
   const [groupName, setGroupName] = useState(ALL_GROUPS);
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -45,6 +61,7 @@ export function ToolPicker({catalogue, current, title, hint, look, onPick, onClo
   const nameMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 2);
   const textMatchList = catalogue.templates.filter((entry) => rankOf(entry) === 1);
   const matchList = words ? [...nameMatchList, ...textMatchList] : catalogue.templates;
+  const readyList = words ? readyScenes.filter((template) => `${template.name} ${template.hint}`.toLowerCase().includes(words)) : readyScenes;
   const groupList = groupTools(matchList);
   // under "All" each tool stands once, at its home use case; a use case's chip shows every tool that serves it
   const shownGroupList = groupName === ALL_GROUPS ? groupList : [listGroupTools(matchList, groupName)].filter((group) => group.entries.length > 0);
@@ -66,6 +83,12 @@ export function ToolPicker({catalogue, current, title, hint, look, onPick, onClo
         ))}
       </div>
       <div className="tool-sections">
+        {readyList.length > 0 && (
+          <section aria-label="Ready-made scenes">
+            <Text className="tool-group-title" fw={600} size="sm" c="dimmed">Ready-made scenes</Text>
+            <ul className="tool-list">{readyList.map((template) => <ReadySceneCard key={template.folder} template={template} look={look} onPick={onPickReady} />)}</ul>
+          </section>
+        )}
         {isFlat ? <ul className="tool-list">{flatList.map(cardOf)}</ul> : shownGroupList.map((group) => (
           <section key={group.name} aria-label={group.name}>
             <Text className="tool-group-title" fw={600} size="sm" c="dimmed">{group.name}</Text>            <ul className="tool-list">{group.entries.map(cardOf)}</ul>

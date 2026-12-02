@@ -23,6 +23,9 @@ export const whoAmI = () => callApi("GET", "me");
 export const shareProject = (folder, sharedWith) => callApi("PUT", `projects/${encodeURIComponent(folder)}/sharing`, {sharedWith});
 
 export const loadCatalogue = () => callApi("GET", "templates");
+// the ready-made scenes, the hottest first; using one copies its recordings into the project and gives the scene
+export const listSceneTemplates = () => callApi("GET", "scene-templates");
+export const useSceneTemplate = (folder, template, sceneId) => callApi("POST", "scene-templates/use", {folder, template, sceneId});
 export const listProjects = () => callApi("GET", "projects");
 export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});
 export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens

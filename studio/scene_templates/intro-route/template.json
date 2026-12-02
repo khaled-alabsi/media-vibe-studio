@@ -1,0 +1,71 @@
+{
+ "name": "The route of the video",
+ "hint": "The video's steps as a route: the task, step by step, the score",
+ "hot": 5,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "agenda",
+  "data": {
+   "look": "metro",
+   "stops": [
+    {
+     "label": "The task"
+    },
+    {
+     "label": "Step by step"
+    },
+    {
+     "label": "The score"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Benchmarking. Claude Haiku against Qwen3.6 IQ3_XXS, on one task: a purchase-request app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "light",
+      "targets": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "words": "First the task, then both apps step by step, with every page that works and every page that breaks.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "light",
+      "targets": [
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "words": "At the end, the score: which model you can trust with a real app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "light",
+      "targets": [
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+ },
+ "pictures": []
+}

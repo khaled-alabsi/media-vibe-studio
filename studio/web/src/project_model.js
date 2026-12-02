@@ -171,6 +171,17 @@ export function addScene(project, entry, afterIndex) {
   return {project: {...project, scenes}, index: afterIndex + 1};
 }
 
+// Add a ready-made scene (with the pictures and recordings it keeps) right after the scene at `afterIndex`; give me the
+// project and the new scene's place. A file the project holds already is not listed twice.
+export function addReadyScene(project, scene, pictures, afterIndex) {
+  const held = new Set((project.pictures || []).map((picture) => picture.file));
+  const scenes = [...project.scenes];
+  scenes.splice(afterIndex + 1, 0, {...scene, avatar: carryAvatar(project.scenes[afterIndex])});
+
+  return {project: {...project, scenes, pictures: [...(project.pictures || []), ...pictures.filter((picture) => !held.has(picture.file))]},
+          index: afterIndex + 1};
+}
+
 // Add a copy of the scene at `index` right after it; give me the project and the copy's place.
 export function duplicateScene(project, index) {
   const copy = {...deepCopy(project.scenes[index]), id: makeSceneId(project)};
