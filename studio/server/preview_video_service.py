@@ -202,6 +202,7 @@ def _join(clip_list: list[Path],
                                                        level_db=music_bed_service.find_music_level(music),
                                                        settle_db=music_bed_service.find_music_settle(music),
                                                        voice_effect=voice_effect,
+                                                       settle_seconds=music_bed_service.find_music_settle_seconds(music),
                                                        output_file=work_dir / "voice-music.wav")
     elif voice_effect:
         from services import music_bed_service

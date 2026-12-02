@@ -98,13 +98,23 @@ def find_music_settle(track_id: str) -> float:
     return float(entry.get("settle_db", 0.0))
 
 
+def find_music_settle_seconds(track_id: str) -> float:
+    """Give me over how many seconds the track `track_id` fades down to its settled level (the index's `settle_fade_s`),
+    or SETTLE_FADE_S for a track that gives none."""
+
+    sound_list = json.loads(INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    entry = next((sound for sound in sound_list if sound["id"] == track_id), {})
+    return float(entry.get("settle_fade_s", SETTLE_FADE_S))
+
+
 def build_music_mix(narration_file: Path,
                     track_file: Path,
                     seconds: float,
                     output_file: Path,
                     level_db: float = MUSIC_UNDER_SPEECH_DB,
                     settle_db: float = 0.0,
-                    voice_effect: str = "") -> Path:
+                    voice_effect: str = "",
+                    settle_seconds: float = SETTLE_FADE_S) -> Path:
     """Give me the narration with the track under it, `seconds` long: the track loops, sits `level_db` below the
     voice, is pushed further down while a word is spoken, and fades in and out. A `settle_db` below 0 lets it start at
     `level_db` for SETTLE_AFTER_S seconds, then fade down over SETTLE_FADE_S seconds by that many dB and stay there.
@@ -114,8 +124,8 @@ def build_music_mix(narration_file: Path,
     fade_out_start = max(0.0, seconds - FADE_OUT_S)
     settle_gain = 10 ** (settle_db / 20)
     settle_filter = ("" if not settle_db else
-                     f"volume='if(lt(t,{SETTLE_AFTER_S}),1,if(lt(t,{SETTLE_AFTER_S + SETTLE_FADE_S}),"
-                     f"1-(1-{settle_gain:.4f})*(t-{SETTLE_AFTER_S})/{SETTLE_FADE_S},{settle_gain:.4f}))':eval=frame,")
+                     f"volume='if(lt(t,{SETTLE_AFTER_S}),1,if(lt(t,{SETTLE_AFTER_S + settle_seconds}),"
+                     f"1-(1-{settle_gain:.4f})*(t-{SETTLE_AFTER_S})/{settle_seconds},{settle_gain:.4f}))':eval=frame,")
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
              f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
              f"volume={level_db}dB,{settle_filter}afade=t=in:d={FADE_IN_S},"

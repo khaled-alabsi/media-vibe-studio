@@ -332,6 +332,7 @@ def assemble_video(scene_clips: list[dict],
                                                                level_db=music_bed_service.find_music_level(music_track),
                                                                settle_db=music_bed_service.find_music_settle(music_track),
                                                                voice_effect=voice_effect,
+                                                               settle_seconds=music_bed_service.find_music_settle_seconds(music_track),
                                                                output_file=work_dir / "narration-music.wav")
         elif voice_effect:
             narration_file = music_bed_service.apply_voice_effect(narration_file=narration_file, effect_id=voice_effect,
