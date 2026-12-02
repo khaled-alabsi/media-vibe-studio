@@ -152,6 +152,7 @@
             "git_history",
             "globe",
             "graph_walk",
+            "hardware_stack",
             "hash_table",
             "heat_map",
             "hosts",

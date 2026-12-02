@@ -608,6 +608,29 @@ Actions:
 {"template":"graph_walk","header":"Graph walk","web_data":{"frontier":"queue","nodes":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}],"edges":[{"from":"a","to":"b"},{"from":"a","to":"c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"visit","targets":["a"]},{"action":"frontier","targets":["b","c"]}]},{"animation":3,"events":[{"action":"explore","targets":["a->b"]}]}]}
 ```
 
+## `hardware_stack`
+
+Use for: what a machine holds and how a big file fits it: memory blocks stacked top to bottom (a graphics card's memory, then the main memory), each a chip with one cell per gigabyte, and a file that fills the cells from the first block into the next when it is too big for the first. For explaining the hardware a model runs on, never a model that runs elsewhere. Set `arcade` for the 8-bit look, wide video only.
+
+`web_data` shape:
+
+```json
+{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":32},"note":{"type":"string","maxLength":40}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":48}}},"arcade":{"type":"boolean"}}}
+```
+
+Ids:
+- block: blocks[].id
+- file: file.id
+
+Actions:
+- `show` (targets: block ids): the named blocks come in, their cells one after the other Event settings, optional: `seconds` (how long a block takes, 0.8 s without it), `step` (gap between the blocks, 0.5 s without it).
+- `fill` (targets: the file id): the file's name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte Event settings, optional: `seconds` (how long the filling takes, 2.5 s without it).
+- `highlight` (targets: block ids): rings the named blocks; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"hardware_stack","header":"Hardware stack","web_data":{"blocks":[{"id":"gpu","title":"Graphics card","icon":"🎮","gb":8,"note":"RTX 3070 Ti"},{"id":"ram","title":"Main memory","icon":"🧩","gb":16}],"file":{"id":"model","title":"The model, 13 GB","gb":13}},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","ram"]}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]}]}
+```
+
 ## `hash_table`
 
 Use for: how a hash table stores and finds keys: a hash function sends a key to a bucket (an arrow shows which), keys in one bucket form a chain (a collision), a lookup reads the chain to its key or to its end (a missing key), and a full table grows (a resize moves the keys); a scene that goes on from the last one starts with its keys already in place (`start_shown`); `hash_name` renames the function's box for a video in another language, and `look` sets the colours of a found and a missing key and the arrows and turns the bucket numbers, the chain links and the rule on or off.

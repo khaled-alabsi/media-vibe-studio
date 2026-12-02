@@ -177,6 +177,7 @@ When a video needs it: The video tells what people do or say: a small story, a c
 When a video needs it: The video explains a concept by how its parts relate: what belongs to what, what is the same or different, what sits on top of what, how two options compare.
 
 - `mind_map`: One idea in the centre with its parts around it and each part's own ideas beyond. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#mind_map)
+- `hardware_stack`: A machine's memory drawn as a stack of chips, a cell per gigabyte, and a model file that fills the graphics card first and spills into the main memory; an arcade look. Actions: show, fill, highlight. [entry](../contracts/web-template-catalogue.md#hardware_stack)
 - `bar_panels`: Side-by-side bar panels, one per measure (such as reading and writing speed), a bar per case growing to its number; an arcade look for retro videos. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#bar_panels)
 - `board_mock`: A board of columns and cards where a pointer drags a card to another column and a note tag points at a part; for what a screen is expected to do, an arcade look for retro videos. Actions: show, drag, note. [entry](../contracts/web-template-catalogue.md#board_mock)
 - `process_path`: A business process as big icon cards along a path, with the side paths (a rejection, a request sent back) hanging under their step; an arcade look for retro videos. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#process_path)

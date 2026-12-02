@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hardware_stack</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Memory blocks stacked top to bottom; each is a chip with one cell per gigabyte. */
+  .hs-block {
+    position: absolute;
+    box-sizing: border-box;
+    border: 5px solid var(--block-colour);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--block-colour) 8%, var(--background));
+  }
+  .hs-head { position: absolute; left: 22px; top: 12px; display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+  .hs-icon { font-size: 44px; line-height: 1; }
+  .hs-title { font-size: 34px; font-weight: 700; color: var(--text); }
+  .hs-note { font-size: 24px; color: var(--text-muted); }
+  .hs-size { position: absolute; right: 22px; top: 12px; font-size: 38px; font-weight: 700; color: var(--block-colour); }
+  .hs-cell {
+    position: absolute;
+    box-sizing: border-box;
+    border: 3px solid var(--block-colour);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--block-colour) 14%, var(--background));
+  }
+  .hs-fill { position: absolute; box-sizing: border-box; border: 3px solid var(--text); border-radius: 6px; background: var(--accent); }
+  .hs-pins { position: absolute; background: repeating-linear-gradient(90deg, var(--block-colour) 0 10px, transparent 10px 22px); height: 12px; }
+  .hs-tag {
+    position: absolute; padding: 8px 18px; font-size: 30px; font-weight: 700; color: #fff; background: var(--accent);
+    border-radius: 10px; box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3); white-space: nowrap;
+  }
+  .hs-bus { position: absolute; width: 10px; background: var(--text-muted); }
+  .hs-ring { position: absolute; box-sizing: border-box; border: 5px solid var(--accent); border-radius: 22px; opacity: 0; pointer-events: none; }
+  /* the arcade look (wide videos) */
+  @font-face { font-family: "Press Start 2P", src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
+    font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
+  }
+  #stage.hs-arcade .hs-block { border-radius: 0; border-color: #000; box-shadow: 8px 8px 0 #000; }
+  #stage.hs-arcade .hs-title { font-size: 20px; }
+  #stage.hs-arcade .hs-note { font-size: 12px; }
+  #stage.hs-arcade .hs-size { font-size: 24px; color: var(--text); }
+  #stage.hs-arcade .hs-cell { border-radius: 0; border-color: #000; border-width: 4px; }
+  #stage.hs-arcade .hs-fill { border-radius: 0; border-color: #000; border-width: 4px; }
+  #stage.hs-arcade .hs-tag { font-size: 16px; border-radius: 0; border: 4px solid #000; }
+  #stage.hs-arcade .hs-ring { border-radius: 0; }
+  #stage.hs-arcade::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {blocks: [{id, title, icon?, gb, note?}], file?: {id, title, gb}, arcade?}
+  // events: show      targets: block ids; each block comes in with its cells one after the other; seconds? (0.8), step? (0.5)
+  //         fill      targets: [the file id]; the file's tag comes in and its cells fill the first block, then the next (a cell
+  //                   for each gigabyte); seconds? (2.5)
+  //         highlight targets: block ids ringed; the ones ringed before go back; seconds? (0.4)
+  // Wide video only. One row of cells per block, every cell the same size, so a block twice as big is twice as wide.
+  const CELL_GAP_PX = 8;
+  const HEAD_HEIGHT_PX = 70;
+  const BLOCK_PAD_PX = 22;
+  const BLOCK_GAP_PX = 60;
+  const CELL_HEIGHT_PX = 70;
+  const BLOCK_COLOURS = ["success", "primary", "warning"];
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const {blocks, file} = timeline.data;
+    const isArcade = Boolean(timeline.data.arcade);
+    const stage = document.getElementById("stage");
+    stage.classList.toggle("hs-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
+    const area = kit.contentArea();
+    const accent = css.getPropertyValue("--accent").trim();
+    const biggest = Math.max(...blocks.map((block) => block.gb));
+    const cellWidth = Math.min(96, (area.width - 2 * BLOCK_PAD_PX - 10 - CELL_GAP_PX * (biggest - 1)) / biggest);
+    const blockHeight = HEAD_HEIGHT_PX + CELL_HEIGHT_PX + 2 * BLOCK_PAD_PX - 8;
+    const stackHeight = blocks.length * blockHeight + (blocks.length - 1) * BLOCK_GAP_PX + (file ? 110 : 0);
+    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+    const left = area.left + (area.width - ((cellWidth + CELL_GAP_PX) * biggest - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10)) / 2;
+
+    const entryOf = new Map();
+    const cellList = [];                                    // every cell of every block, in order, for the file to fill
+    blocks.forEach((block, index) => {
+      const colour = css.getPropertyValue(`--stroke-${BLOCK_COLOURS[index % BLOCK_COLOURS.length]}`).trim() || accent;
+      const width = (cellWidth + CELL_GAP_PX) * block.gb - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
+      const y = top + index * (blockHeight + BLOCK_GAP_PX);
+      const element = document.createElement("div");
+      element.className = "hs-block";
+      element.style.setProperty("--block-colour", colour);
+      Object.assign(element.style, {left: `${left}px`, top: `${y}px`, width: `${width}px`, height: `${blockHeight}px`});
+      element.innerHTML = `<div class="hs-head"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
+                           <div class="hs-size"></div>`;
+      element.querySelector(".hs-icon").textContent = block.icon || "";
+      element.querySelector(".hs-title").textContent = block.title;
+      element.querySelector(".hs-note").textContent = block.note || "";
+      element.querySelector(".hs-size").textContent = `${block.gb} GB`;
+      kit.registerText(`block:${block.id}`, element.querySelector(".hs-title"));
+      kit.markField(element, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.title`);
+      stage.appendChild(element);
+      gsap.set(element, {opacity: 0});
+      const cells = [];
+      for (let cellIndex = 0; cellIndex < block.gb; cellIndex += 1) {
+        const cell = document.createElement("div");
+        cell.className = "hs-cell";
+        cell.style.setProperty("--block-colour", colour);
+        Object.assign(cell.style, {left: `${left + BLOCK_PAD_PX + cellIndex * (cellWidth + CELL_GAP_PX)}px`,
+                                   top: `${y + HEAD_HEIGHT_PX + BLOCK_PAD_PX - 14}px`, width: `${cellWidth}px`, height: `${CELL_HEIGHT_PX}px`});
+        stage.appendChild(cell);
+        gsap.set(cell, {opacity: 0});
+        cells.push(cell);
+      }
+      const ring = document.createElement("div");
+      ring.className = "hs-ring";
+      Object.assign(ring.style, {left: `${left - 8}px`, top: `${y - 8}px`, width: `${width + 16}px`, height: `${blockHeight + 16}px`});
+      stage.appendChild(ring);
+      let bus = null;
+      if (index > 0) {
+        bus = document.createElement("div");
+        bus.className = "hs-bus";
+        Object.assign(bus.style, {left: `${left + 60}px`, top: `${y - BLOCK_GAP_PX + 6}px`, height: `${BLOCK_GAP_PX - 12}px`});
+        stage.appendChild(bus);
+        gsap.set(bus, {opacity: 0});
+      }
+      entryOf.set(block.id, {element, cells, ring, bus, colour});
+      cells.forEach((cell, cellIndex) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top)}));
+    });
+
+    let fillList = [];
+    let tag = null;
+    if (file) {
+      const filledCount = Math.min(file.gb, cellList.length);
+      for (let index = 0; index < filledCount; index += 1) {
+        const slot = cellList[index];
+        const fill = document.createElement("div");
+        fill.className = "hs-fill";
+        Object.assign(fill.style, {left: `${slot.left}px`, top: `${slot.top}px`, width: `${cellWidth}px`, height: `${CELL_HEIGHT_PX}px`});
+        stage.appendChild(fill);
+        gsap.set(fill, {opacity: 0, scale: 0.5});
+        fillList.push(fill);
+      }
+      tag = document.createElement("div");
+      tag.className = "hs-tag";
+      tag.textContent = file.title;
+      Object.assign(tag.style, {left: `${left}px`, top: `${top + blocks.length * (blockHeight + BLOCK_GAP_PX) - BLOCK_GAP_PX + 36}px`});
+      kit.registerText(`file:${file.id}`, tag);
+      stage.appendChild(tag);
+      gsap.set(tag, {opacity: 0});
+    }
+
+    const findBlock = (id) => {
+      const entry = entryOf.get(id);
+      if (!entry) {
+        throw new Error(`event names ${id}, which is not a memory block`);
+      }
+      return entry;
+    };
+    const placeOfId = new Map(blocks.map((block, place) => [block.id, place]));
+    let litList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const seconds = kit.readEventSeconds(event, 0.8);
+        const gap = kit.readEventStep(event, 0.5);
+        const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        ordered.forEach((id, index) => {
+          const entry = findBlock(id);
+          const at = start + index * (seconds + gap);
+          if (entry.bus) {
+            masterTimeline.to(entry.bus, {opacity: 1, duration: 0.2}, at);
+          }
+          masterTimeline.to(entry.element, {opacity: 1, duration: 0.3}, at);
+          entry.cells.forEach((cell, cellIndex) => masterTimeline.to(cell, {opacity: 1, duration: 0.05}, at + 0.15 + (seconds - 0.2) * cellIndex / entry.cells.length));
+        });
+      } else if (event.action === "fill") {
+        if (!file || event.targets[0] !== file.id) {
+          throw new Error("fill names the file of the stack; the stack has none or another id");
+        }
+        const seconds = kit.readEventSeconds(event, 2.5);
+        masterTimeline.to(tag, {opacity: 1, duration: 0.3}, start);
+        fillList.forEach((fill, index) => masterTimeline.to(fill, {opacity: 1, scale: 1, duration: 0.12,
+          ease: isArcade ? "steps(3)" : "back.out(2)"}, start + 0.3 + (seconds - 0.3) * index / fillList.length));
+      } else if (event.action === "highlight") {
+        const seconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 0, duration: seconds}, start));
+        litList = event.targets;
+        litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 1, duration: seconds}, start));
+      } else {
+        throw new Error(`the hardware stack has no action ${event.action}; it knows show, fill and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

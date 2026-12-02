@@ -1,0 +1,54 @@
+{
+  "template": "hardware_stack",
+  "hint": "A stack of memory blocks drawn as chips with one cell per gigabyte, a file filling them",
+  "use_for": "what a machine holds and how a big file fits it: memory blocks stacked top to bottom (a graphics card's memory, then the main memory), each a chip with one cell per gigabyte, and a file that fills the cells from the first block into the next when it is too big for the first. For explaining the hardware a model runs on, never a model that runs elsewhere. Set `arcade` for the 8-bit look, wide video only",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["blocks"],
+    "properties": {
+      "blocks": {
+        "title": "Memory blocks, the fastest first",
+        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title", "gb"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a game pad or a puzzle piece"},
+            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 32},
+            "note": {"title": "Line next to the name", "type": "string", "maxLength": 40}
+          }
+        }
+      },
+      "file": {
+        "title": "The file that fills the blocks",
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "gb"],
+        "properties": {
+          "id": {"title": "Name to refer to it", "type": "string"},
+          "title": {"title": "Name of the file", "type": "string", "minLength": 1, "maxLength": 28},
+          "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 48}
+        }
+      },
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square cells and hard shadows, wide video"}
+    }
+  },
+  "ids": {"block": "blocks[].id", "file": "file.id"},
+  "actions": {
+    "show": {"targets": "block ids", "does": "the named blocks come in, their cells one after the other",
+             "event_fields": {"seconds": {"title": "How long a block takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the blocks", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5}}},
+    "fill": {"targets": "the file id", "max_targets": 1,
+             "does": "the file's name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte",
+             "event_fields": {"seconds": {"title": "How long the filling takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5}}},
+    "highlight": {"targets": "block ids", "does": "rings the named blocks; the ones ringed before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"blocks": [{"id": "gpu", "title": "Graphics card", "icon": "🎮", "gb": 8, "note": "RTX 3070 Ti"},
+                        {"id": "ram", "title": "Main memory", "icon": "🧩", "gb": 16}],
+             "file": {"id": "model", "title": "The model, 13 GB", "gb": 13}},
+    "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram"]}, {"animation": 2, "action": "fill", "targets": ["model"]}]
+  }
+}
