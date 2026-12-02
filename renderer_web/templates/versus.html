@@ -127,6 +127,26 @@
     background: var(--accent);
     box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 60%, transparent);
   }
+  /* the comic burst: a spiky star in the text colour with a smaller one in the accent colour on it, and the word slanted across it */
+  .vs-between.is-burst {
+    border-radius: 0;
+    background: var(--text);
+    box-shadow: none;
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 70%, transparent));
+  }
+  .vs-between.is-burst .vs-burst-fill {
+    position: absolute;
+    inset: 7%;
+    background: var(--accent);
+  }
+  .vs-between.is-burst .vs-between-word {
+    position: relative;
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--background, #111);
+    transform: rotate(-9deg) skewX(-8deg);
+  }
   .vs-stake {
     position: absolute;
     box-sizing: border-box;
@@ -384,15 +404,34 @@
 
     const between = document.createElement("div");
     between.className = "vs-between";
-    between.textContent = data.between ?? "VS";
-    const betweenSize = Math.min(gap * 0.9, 170);
+    const isBurst = (data.between_look ?? "burst") === "burst";
+    const word = document.createElement("span");
+    word.className = "vs-between-word";
+    word.textContent = data.between ?? "VS";
+    if (isBurst) {
+      // a star of 14 spikes: points alternate between the edge and a little inside it
+      const spikes = 14;
+      const points = Array.from({length: spikes * 2}, (_, index) => {
+        const radius = index % 2 === 0 ? 50 : 33;
+        const angle = (Math.PI * index) / spikes;
+        return `${(50 + radius * Math.cos(angle)).toFixed(1)}% ${(50 + radius * Math.sin(angle)).toFixed(1)}%`;
+      }).join(", ");
+      between.classList.add("is-burst");
+      between.style.clipPath = `polygon(${points})`;
+      const fill = document.createElement("span");
+      fill.className = "vs-burst-fill";
+      fill.style.clipPath = `polygon(${points})`;
+      between.appendChild(fill);
+    }
+    between.appendChild(word);
+    const betweenSize = Math.min(gap * (isBurst ? 1.15 : 0.9), isBurst ? 210 : 170);
     const betweenCentre = isTall
       ? {x: content.left + width / 2, y: boxList[0].top + boxList[0].height + gap / 2}
       : {x: boxList[0].left + boxList[0].width + gap / 2, y: content.top + height / 2};
     Object.assign(between.style, {left: `${betweenCentre.x - betweenSize / 2}px`, top: `${betweenCentre.y - betweenSize / 2}px`,
                                   width: `${betweenSize}px`, height: `${betweenSize}px`});
     stage.appendChild(between);
-    kit.registerText("between", between);
+    kit.registerText("between", word);
 
     if (stake) {
       const stakeWidth = Math.min(width, stake.offsetWidth);
@@ -452,12 +491,13 @@
           // in a wide video each side slides in from its own edge; the word between pops in
           let startAt = {y: 40};
           if (isBetween) {
-            startAt = {scale: 0.3, rotation: -90};
+            // the burst slams in big and tilted and settles; the round one pops in small
+            startAt = isBurst ? {scale: 3, rotation: -25} : {scale: 0.3, rotation: -90};
           } else if (sideIndex >= 0 && !isTall) {
             startAt = {x: sideIndex === 0 ? -220 : 220};
           }
           masterTimeline.to(element, {opacity: 1, scale: 1, y: 0, x: 0, rotation: 0, duration: kit.readEventSeconds(event, 0.6),
-                                      ease: "back.out(1.6)", startAt}, start + index * step);
+                                      ease: isBetween && isBurst ? "back.out(2.6)" : "back.out(1.6)", startAt}, start + index * step);
         });
       } else if (event.action === "play" || event.action === "pause") {
         for (const id of targets.length ? targets : recordingIdList) {

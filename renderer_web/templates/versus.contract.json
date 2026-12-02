@@ -34,6 +34,8 @@
                   "hint": "VS when left empty"},
       "crown": {"title": "Word on the lit side", "type": "string", "minLength": 1, "maxLength": 12,
                 "hint": "Winner when left empty"},
+      "between_look": {"title": "Look of the word between", "enum": ["burst", "circle"], "default": "burst",
+                       "hint": "Burst: a comic star that slams in. Circle: a round badge"},
       "big_score": {"title": "Big score number", "type": "boolean",
                     "hint": "A large number under each picture that counts up to its score, in a wide video"},
       "stake": {"title": "Line under both sides", "type": "string", "maxLength": 60,
