@@ -355,6 +355,10 @@ mistakes.
 - **The use-case scene has cyberpunk characters**, not plain flat people: the dialogue tool's `look` is `hacker` (a hooded
   figure with a glowing visor) or `android` (a metal figure with glowing eyes), glowing in the character's shirt colour
   (Nyx, the employee, and Unit 7, the manager).
+- **The use-case scene's explaining text names each place with who asks and who approves**, one place per sentence, spoken
+  as its badge appears: "In a company, an employee asks for a laptop and the manager approves." The talk that follows
+  takes one of them (the company) and runs question, answer, follow-up, follow-up answer, so a viewer learns what the
+  process does for that person (the owner: "also work on the dialogue and the use cases explaining text").
 - **No sentence says a model is "one of the local models"** or compares it with other local models: the video says
   nothing about local models we did not test.
 - **The camera follows a process or diagram.** When a step of a process or diagram is shown, the picture zooms in on it;
