@@ -25,6 +25,14 @@
     background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 30%, transparent) 0%, transparent 68%);
   }
   /* one pip per branch of the process: a lit pip is a branch that works, an empty one a branch that does not */
+  .vs-score {
+    position: relative;
+    font-size: calc(64px * var(--text-scale, 1));
+    font-weight: 800;
+    line-height: 1;
+    color: var(--result-colour);
+    font-variant-numeric: tabular-nums;
+  }
   .vs-pips {
     position: relative;
     display: flex;
@@ -344,6 +352,16 @@
       crown.textContent = data.crown ?? "Winner";
       panel.appendChild(crown);
       element.append(name, panel);
+      // the big score: a number that counts up to the score beside the total, wide videos only, when the data asks for it
+      let scoreNumber = null;
+      if (!isTall && data.big_score && side.score_of) {
+        scoreNumber = document.createElement("div");
+        scoreNumber.className = "vs-score";
+        scoreNumber.style.setProperty("--result-colour", (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)");
+        scoreNumber.textContent = `0 / ${side.score_of}`;
+        element.appendChild(scoreNumber);
+        kit.registerText(`${side.id}-score`, scoreNumber);
+      }
       if (pips) {
         element.appendChild(pips);
       }
@@ -361,7 +379,7 @@
         kit.registerText(`${side.id}-note`, note);
       }
 
-      return {side, element, panel, video, result, pips, pipList, crown};
+      return {side, element, panel, video, result, pips, pipList, crown, scoreNumber};
     });
 
     const between = document.createElement("div");
@@ -469,6 +487,12 @@
           // the pips fill one by one up to the score, so the number is seen as it is counted
           if (item && item.pipList.length) {
             const score = item.side.score ?? 0;
+            if (item.scoreNumber) {
+              const counter = {value: 0};
+              masterTimeline.to(counter, {value: score, duration: Math.max(0.3, score * 0.12), ease: "none",
+                                          onUpdate: () => { item.scoreNumber.textContent = `${Math.round(counter.value)} / ${item.side.score_of}`; }},
+                                start + index * 0.35 + 0.4);
+            }
             item.pipList.forEach((pip, number) => {
               if (number < score) {
                 masterTimeline.set(pip, {className: "vs-pip is-on"}, start + index * 0.35 + 0.4 + number * 0.12);

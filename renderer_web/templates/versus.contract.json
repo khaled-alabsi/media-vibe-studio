@@ -34,6 +34,8 @@
                   "hint": "VS when left empty"},
       "crown": {"title": "Word on the lit side", "type": "string", "minLength": 1, "maxLength": 12,
                 "hint": "Winner when left empty"},
+      "big_score": {"title": "Big score number", "type": "boolean",
+                    "hint": "A large number under each picture that counts up to its score, in a wide video"},
       "stake": {"title": "Line under both sides", "type": "string", "maxLength": 60,
                 "hint": "What both sides face: the task they were given"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
