@@ -1,9 +1,9 @@
 {
  "name": "Several models in a row",
- "hint": "Three to five models side by side with a pip for every branch, a result badge and a rank medal",
+ "hint": "Three to five models side by side with a pip for every requirement, a result badge and a rank medal",
  "hot": 5,
  "scene": {
-  "title": "Benchmarking",
+  "title": "Lineup",
   "template": "lineup",
   "data": {
    "sides": [
@@ -11,20 +11,20 @@
      "id": "haiku",
      "name": "Claude Haiku",
      "note": "In the cloud",
-     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "src": "resource:recording-8c8c2a20ca88db6b.mp4",
      "score_of": 14,
      "score": 13,
-     "result": "13 of 14 branches work",
+     "result": "13/14 requirements work",
      "result_kind": "good"
     },
     {
      "id": "qwen",
      "name": "Qwen3.6 IQ3_XXS",
      "note": "On my PC",
-     "src": "resource:recording-63d52b009a00593c.mp4",
+     "src": "resource:recording-6604b7ee211b3160.mp4",
      "score_of": 14,
      "score": 0,
-     "result": "0 of 14 branches work",
+     "result": "0/14 requirements work",
      "result_kind": "bad"
     },
     {
@@ -50,7 +50,7 @@
     ]
    },
    {
-    "words": "Claude Haiku in the cloud: 13 of the 14 branches work. Qwen3.6 on my own PC: none of them.",
+    "words": "Claude Haiku in the cloud: 13 of the 14 requirements work. Qwen3.6 on my own PC: none of them.",
     "mood": "calm",
     "events": [
      {
@@ -80,19 +80,20 @@
    "size": "small"
   },
   "pictures": [
-   "recording-d51f3b06a0e3631c.mp4",
-   "recording-63d52b009a00593c.mp4"
+   "recording-8c8c2a20ca88db6b.mp4",
+   "recording-6604b7ee211b3160.mp4"
   ],
-  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+  "style": "whiteboard"
  },
  "pictures": [
   {
-   "file": "recording-d51f3b06a0e3631c.mp4",
-   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+   "file": "recording-8c8c2a20ca88db6b.mp4",
+   "prompt": "recording-d51f3b06a0e3631c.mp4"
   },
   {
-   "file": "recording-63d52b009a00593c.mp4",
-   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+   "file": "recording-6604b7ee211b3160.mp4",
+   "prompt": "recording-63d52b009a00593c.mp4"
   }
- ]
+ ],
+ "accent": "#0d664a"
 }

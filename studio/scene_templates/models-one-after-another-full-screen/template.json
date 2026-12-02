@@ -15,7 +15,7 @@
      "src": "resource:recording-d51f3b06a0e3631c.mp4",
      "score_of": 14,
      "score": 13,
-     "result": "13 of 14 branches work",
+     "result": "13/14 requirements work",
      "result_kind": "good"
     },
     {
@@ -25,7 +25,7 @@
      "src": "resource:recording-63d52b009a00593c.mp4",
      "score_of": 14,
      "score": 0,
-     "result": "0 of 14 branches work",
+     "result": "0/14 requirements work",
      "result_kind": "bad"
     },
     {
@@ -43,7 +43,7 @@
   },
   "animations": [
    {
-    "words": "First, Claude Haiku in the cloud. Thirteen of the fourteen branches work.",
+    "words": "First, Claude Haiku in the cloud. Thirteen of the fourteen requirements work.",
     "mood": "calm",
     "events": [
      {
@@ -64,7 +64,7 @@
     ]
    },
    {
-    "words": "Next, Qwen3.6 on my own PC. None of the branches work.",
+    "words": "Next, Qwen3.6 on my own PC. None of the requirements work.",
     "mood": "calm",
     "events": [
      {
@@ -117,14 +117,15 @@
   ],
   "avatar": {
    "shape": "none",
-   "corner": "bottom-right",
+   "corner": "top-right",
    "size": "small"
   },
   "pictures": [
    "recording-d51f3b06a0e3631c.mp4",
    "recording-63d52b009a00593c.mp4"
   ],
-  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS",
+  "style": "whiteboard"
  },
  "pictures": [
   {
@@ -135,5 +136,6 @@
    "file": "recording-63d52b009a00593c.mp4",
    "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
   }
- ]
+ ],
+ "accent": "#0d664a"
 }
