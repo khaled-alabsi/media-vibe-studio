@@ -40,6 +40,8 @@
   // People talking: one or two flat figures standing on the floor, speech or thought bubbles above them.
   // data: {characters: [{id, name, side: "left" | "right", shirt?: style name, hair?: "short" | "long" | "none"}],
   //        lines: [{id, by: character id, text, kind?: "say" | "think"}]}
+  // a character's `look` is "person" (the default), "hacker" (a hooded figure with a glowing visor) or "android" (a metal body
+  // with glowing eyes); the cyberpunk looks glow in the character's shirt colour
   // events: enter  targets: character ids; each walks in from its side
   //         say    targets: [line id]; the speaker's bubble pops up and bobs with the animation; the bubble before goes
   //         wave   targets: [character id]; the figure waves      point: [character id]; it points to the middle
@@ -70,6 +72,40 @@
   const NOD_SECONDS = 0.72;                // four nods of 0.18
   const SKIN_TONES = ["#f2c7a5", "#c68863", "#8d5a3b", "#e0ac83"];
 
+  // The cyberpunk looks keep the person's parts (two arms, a head) so wave, point and nod work the same.
+  // hacker: a dark hoodie with the hood up and a glowing visor; android: a metal body, a square head and glowing eyes.
+  function buildCyberFigure(look, glow) {
+    const dark = "#111827";
+    const legs = `<rect x="-48" y="-150" width="38" height="150" rx="10" fill="#1f2937"/><rect x="10" y="-150" width="38" height="150" rx="10" fill="#1f2937"/>
+      <rect x="-52" y="-24" width="46" height="24" rx="6" fill="${glow}"/><rect x="6" y="-24" width="46" height="24" rx="6" fill="${glow}"/>`;
+    if (look === "hacker") {
+      return `${legs}
+      <path d="M-84 -150 L-74 -306 Q0 -338 74 -306 L84 -150 Z" fill="${dark}"/>
+      <path d="M-84 -150 L84 -150 L84 -138 L-84 -138 Z" fill="${glow}"/>
+      <path d="M-40 -300 L0 -230 L40 -300" stroke="${glow}" stroke-width="5" fill="none"/>
+      <g class="arm back" transform="translate(-66 -292)"><rect x="-15" y="0" width="30" height="140" rx="14" fill="${dark}"/>
+        <rect x="-15" y="120" width="30" height="8" fill="${glow}"/><circle cx="0" cy="148" r="16" fill="#c68863"/></g>
+      <g class="arm front" transform="translate(66 -292)"><rect x="-15" y="0" width="30" height="140" rx="14" fill="${dark}"/>
+        <rect x="-15" y="120" width="30" height="8" fill="${glow}"/><circle cx="0" cy="148" r="16" fill="#c68863"/></g>
+      <g class="head"><path d="M-78 -330 Q-84 -470 0 -482 Q84 -470 78 -330 Q40 -318 0 -322 Q-40 -318 -78 -330 Z" fill="${dark}"/>
+        <path d="M-52 -352 Q0 -334 52 -352 L52 -420 Q0 -440 -52 -420 Z" fill="#05070d"/>
+        <rect x="-44" y="-408" width="88" height="20" rx="6" fill="${glow}"/><rect x="-44" y="-408" width="88" height="20" rx="6" fill="#ffffff" opacity="0.35"/></g>`;
+    }
+    return `${legs}
+      <rect x="-82" y="-312" width="164" height="166" rx="18" fill="#9aa4b2" stroke="#4b5563" stroke-width="6"/>
+      <rect x="-50" y="-280" width="100" height="56" rx="8" fill="${dark}"/><rect x="-36" y="-266" width="72" height="8" fill="${glow}"/>
+      <rect x="-36" y="-248" width="48" height="8" fill="${glow}" opacity="0.6"/>
+      <g class="arm back" transform="translate(-68 -292)"><rect x="-15" y="0" width="30" height="140" rx="8" fill="#9aa4b2" stroke="#4b5563" stroke-width="5"/>
+        <rect x="-19" y="60" width="38" height="12" fill="${glow}"/><rect x="-20" y="130" width="40" height="30" rx="6" fill="#4b5563"/></g>
+      <g class="arm front" transform="translate(68 -292)"><rect x="-15" y="0" width="30" height="140" rx="8" fill="#9aa4b2" stroke="#4b5563" stroke-width="5"/>
+        <rect x="-19" y="60" width="38" height="12" fill="${glow}"/><rect x="-20" y="130" width="40" height="30" rx="6" fill="#4b5563"/></g>
+      <g class="head"><rect x="-14" y="-340" width="28" height="30" fill="#4b5563"/>
+        <rect x="-66" y="-452" width="132" height="116" rx="20" fill="#9aa4b2" stroke="#4b5563" stroke-width="6"/>
+        <rect x="-48" y="-420" width="96" height="40" rx="10" fill="${dark}"/>
+        <rect x="-34" y="-408" width="22" height="16" rx="4" fill="${glow}"/><rect x="12" y="-408" width="22" height="16" rx="4" fill="${glow}"/>
+        <rect x="-3" y="-482" width="6" height="32" fill="#4b5563"/><circle cx="0" cy="-488" r="10" fill="${glow}"/></g>`;
+  }
+
   function buildFigure(character, index, css, kit) {
     // a figure 520 px tall, drawn facing the middle of the frame: legs, body, two arms on shoulder joints, head
     const shirt = kit.resolveColour(character.shirt,
@@ -83,6 +119,10 @@
     const hairShape = hair === "none" ? ""
       : `<path d="M-60 -400 Q0 -490 60 -400 Q40 -430 0 -432 Q-40 -430 -60 -400 Z" fill="${ink}"/>`;
     const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    if (character.look === "hacker" || character.look === "android") {
+      group.innerHTML = buildCyberFigure(character.look, shirt);
+      return group;
+    }
     group.innerHTML = `
       <rect x="-48" y="-150" width="38" height="150" rx="16" fill="${ink}"/>
       <rect x="10" y="-150" width="38" height="150" rx="16" fill="${ink}"/>

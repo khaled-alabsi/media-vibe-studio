@@ -284,9 +284,9 @@ mistakes.
 - The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
   the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
   scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
-- A retro opening gives the voice the android sound (the owner's choice among four): the Studio's Voice part, "Sound
-  of the voice, for all scenes" (`voiceEffect: "android"` in the project), a lower voice with a robot ring and a small
-  echo, the same length as the natural voice, in the preview and in the full video. The narrator is Kokoro's Puck.
+- A retro opening gives the voice the neon-radio sound (the owner's choice, V3: narrow band, lost bits, light chorus):
+  the Studio's Voice part, "Sound of the voice, for all scenes" (`voiceEffect: "neon-radio"` in the project), the same
+  length as the natural voice, in the preview and in the full video. The narrator is Kokoro's Puck.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.
@@ -346,3 +346,18 @@ mistakes.
   two dings fall on the winner's rows, and every model's name is said the same way each time.
 - Check that the video opens on the task and the ranking, that every model has good and bad points, and that it ends on
   the score card and the winner named again.
+
+## The owner's fourth round of feedback (recorded in his words in the task)
+
+- **The word is "requirement", never "branch".** The owner: "there is nothing called branches, it's a requirement. I said
+  that before." Every scene, card, title, note and spoken word says requirements (also "side path" for the process
+  scene's own side paths); the word "branch" is not used anywhere in the video.
+- **The use-case scene has cyberpunk characters**, not plain flat people: the dialogue tool's `look` is `hacker` (a hooded
+  figure with a glowing visor) or `android` (a metal figure with glowing eyes), glowing in the character's shirt colour
+  (Nyx, the employee, and Unit 7, the manager).
+- **No sentence says a model is "one of the local models"** or compares it with other local models: the video says
+  nothing about local models we did not test.
+- **The camera follows a process or diagram.** When a step of a process or diagram is shown, the picture zooms in on it;
+  when the next block comes in, the camera moves to that block while staying zoomed on the current path; at the end it
+  zooms out to show the whole picture and holds a moment before the next scene. The same for recordings (zoom on the
+  part being talked about, then out).
