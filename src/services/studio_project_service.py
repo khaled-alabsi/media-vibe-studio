@@ -153,8 +153,12 @@ def _build_direction(project: dict,
             direction["style"] = scene["style"]             # this scene's own look, over the project's
         scene_list.append(direction)
 
-    return {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
-            "cast": [], "scenes": scene_list}
+    direction = {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
+                 "cast": [], "scenes": scene_list}
+    if project.get("voiceEffect"):
+        direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
+
+    return direction
 
 
 def _build_avatar_look(project: dict,

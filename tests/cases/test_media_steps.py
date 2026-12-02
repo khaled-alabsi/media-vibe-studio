@@ -508,6 +508,30 @@ def test_slowed_speech_lasts_longer_by_the_speed_and_keeps_its_pitch():
     harness.check("the pitch stays 220 Hz", abs(peak_hz - 220) < 3, f"{peak_hz:.1f} Hz")
 
 
+def test_the_cyberpunk_voice_effect_changes_the_voice_and_keeps_its_length_and_an_unknown_one_is_refused():
+    rate = 24000
+    folder = Path(tempfile.mkdtemp())
+    voice = (0.3 * np.sin(2 * np.pi * 200 * np.arange(rate * 3) / rate)).astype(np.float32)
+    soundfile.write(folder / "narration.wav", voice, rate)
+    treated = music_bed_service.apply_voice_effect(narration_file=folder / "narration.wav", effect_id="cyberpunk",
+                                                   output_file=folder / "treated.wav")
+    samples, treated_rate = soundfile.read(treated, dtype="float32")
+    harness.check("the treated voice is as long as the voice", abs(len(samples) / treated_rate - 3.0) < 0.3,
+                  f"{len(samples) / treated_rate:.2f} s")
+    harness.check("the voice sounds different", len(samples) > 0 and float(np.sqrt(np.mean((samples[:len(voice)] - voice[:len(samples)]) ** 2))) > 0.02, "")
+    mixed = music_bed_service.build_music_mix(narration_file=folder / "narration.wav",
+                                              track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
+                                              seconds=3.0, output_file=folder / "mixed.wav", voice_effect="cyberpunk")
+    heard, heard_rate = soundfile.read(mixed, dtype="float32")
+    harness.check("the treated voice with music is as long as the video", abs(len(heard) / heard_rate - 3.0) < 0.05,
+                  f"{len(heard) / heard_rate:.2f} s")
+    try:
+        music_bed_service.find_voice_filters("robot")
+        harness.check("an unknown effect is refused", False, "filters were given")
+    except music_bed_service.VoiceEffectUnknown as refused:
+        harness.check("an unknown effect is refused naming the effects", "cyberpunk" in str(refused), str(refused))
+
+
 def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
     rate = 24000
     folder = Path(tempfile.mkdtemp())

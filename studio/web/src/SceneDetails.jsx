@@ -578,7 +578,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
   );
 }
 
-function WordsSettings({project, scene, moods, music, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
+function WordsSettings({project, scene, moods, music, voiceEffects, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
   const markUndo = useUndoMark();
   return (
     <>
@@ -612,6 +612,9 @@ function WordsSettings({project, scene, moods, music, animationIndex, onAnimatio
         <NativeSelect label="Music under the voice, for all scenes" aria-label="Music" name="music" value={project.music || ""}
                       data={[{value: "", label: "No music"}, ...(music || []).map((track) => ({value: track.id, label: `${track.title}: ${track.mood.split(";")[0]}`}))]}
                       onChange={(event) => onProjectChange({...project, music: event.currentTarget.value})} />
+        <NativeSelect label="Sound of the voice, for all scenes" aria-label="Voice effect" name="voice-effect" value={project.voiceEffect || ""}
+                      data={[{value: "", label: "Natural voice"}, ...(voiceEffects || []).map((effect) => ({value: effect.id, label: effect.title}))]}
+                      onChange={(event) => onProjectChange({...project, voiceEffect: event.currentTarget.value})} />
       </Section>
     </>
   );
@@ -748,7 +751,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
                               madePictures={{folder: project.folder, pictureList: project.pictures || []}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
                               onChange={onChange} onPickTool={onPickTool} />,
-    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} music={catalogue.music} animationIndex={animationIndex}
+    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
     picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}

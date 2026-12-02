@@ -39,6 +39,7 @@ import thumbnail_service
 import transcription_service
 import user_store
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
+from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
@@ -599,6 +600,7 @@ def build_catalogue() -> dict:
             "faces": list_face_names(),
             "faceTitles": load_face_titles(),
             "music": list_music_tracks(),
+            "voiceEffects": music_bed_service.list_voice_effects(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}
 

@@ -179,9 +179,11 @@ def _join(clip_list: list[Path],
           track: np.ndarray,
           video_path: Path,
           work_dir: Path,
-          music: str = "") -> None:
+          music: str = "",
+          voice_effect: str = "") -> None:
     """Join the clips end to end and put the voice under them, without drawing anything again; `music` is the id of a
-    sound-library track laid quietly under the voice, or empty for none."""
+    sound-library track laid quietly under the voice, or empty for none; `voice_effect` is the id of a treatment the
+    voice gets, or empty for none."""
 
     work_dir.mkdir(parents=True, exist_ok=True)               # no scene was drawn when every clip came from the cache
     list_file = work_dir / "clips.txt"
@@ -199,7 +201,12 @@ def _join(clip_list: list[Path],
                                                        seconds=len(track) / OUTPUT_SAMPLE_RATE,
                                                        level_db=music_bed_service.find_music_level(music),
                                                        settle_db=music_bed_service.find_music_settle(music),
+                                                       voice_effect=voice_effect,
                                                        output_file=work_dir / "voice-music.wav")
+    elif voice_effect:
+        from services import music_bed_service
+        voice_path = music_bed_service.apply_voice_effect(narration_file=voice_path, effect_id=voice_effect,
+                                                          output_file=work_dir / "voice-effect.wav")
     partial = video_path.with_suffix(".partial.mp4")
     # no input for FFmpeg: started from a terminal it read the terminal for its keys and waited there for ever
     completed = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i",
@@ -279,7 +286,7 @@ def make_preview(project: dict,
     report("join", 0, 1, "Joining the video")
     video_path = preview_dir / VIDEO_FILE_NAME
     _join(clip_list=clip_path_list, track=np.concatenate(track_list), video_path=video_path, work_dir=work_dir,
-          music=str(project.get("music") or ""))
+          music=str(project.get("music") or ""), voice_effect=str(project.get("voiceEffect") or ""))
     shutil.rmtree(work_dir, ignore_errors=True)
     video_seconds = round(sum(len(track) for track in track_list) / OUTPUT_SAMPLE_RATE, 2)
     work_seconds = round(time.monotonic() - started, 2)

@@ -25,6 +25,49 @@ class MusicTrackUnknown(ValueError):
     """The music setting names a track the library does not hold; the message lists the ones it does."""
 
 
+# Sound treatments of the narration, by id: a title for the page and the FFmpeg filters that make it. "cyberpunk" is a thin,
+# slightly metallic voice with a short chorus, a grit of lost bits and a small echo, like a voice over a city's loudspeakers.
+VOICE_EFFECTS = {
+    "cyberpunk": {"title": "Cyberpunk: metallic, gritty, with a short echo",
+                  "filters": ("highpass=f=160,lowpass=f=7200,tremolo=f=38:d=0.16,"
+                              "chorus=0.6:0.9:42|58:0.4|0.3:0.25|0.4:2|1.3,"
+                              "acrusher=bits=11:mode=log:aa=1:mix=0.35,aecho=0.8:0.55:38|90:0.3|0.2,volume=1.15")},
+}
+
+
+class VoiceEffectUnknown(ValueError):
+    """The effect setting names a treatment this program does not know; the message lists the ones it does."""
+
+
+def list_voice_effects() -> list[dict]:
+    """Give me the voice treatments as {id, title}, for the page's choice."""
+
+    return [{"id": effect_id, "title": effect["title"]} for effect_id, effect in VOICE_EFFECTS.items()]
+
+
+def find_voice_filters(effect_id: str) -> str:
+    """Give me the FFmpeg filters of the voice treatment `effect_id`, or say which ids exist."""
+
+    if effect_id not in VOICE_EFFECTS:
+        raise VoiceEffectUnknown(f"no voice effect {effect_id!r}; its effects: {', '.join(sorted(VOICE_EFFECTS))}")
+
+    return VOICE_EFFECTS[effect_id]["filters"]
+
+
+def apply_voice_effect(narration_file: Path,
+                       effect_id: str,
+                       output_file: Path) -> Path:
+    """Give me the narration with the voice treatment `effect_id` on it, written to `output_file`."""
+
+    completed = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(narration_file), "-af",
+                                find_voice_filters(effect_id), str(output_file)], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=FFMPEG_TIMEOUT_S)
+    if completed.returncode != 0:
+        raise RuntimeError(f"ffmpeg could not put the voice effect on the narration: {completed.stderr.strip()[:600]}")
+
+    return output_file
+
+
 def find_music_track(track_id: str) -> Path:
     """Give me the file of the library's music track `track_id`, or say which ids exist."""
 
@@ -60,17 +103,20 @@ def build_music_mix(narration_file: Path,
                     seconds: float,
                     output_file: Path,
                     level_db: float = MUSIC_UNDER_SPEECH_DB,
-                    settle_db: float = 0.0) -> Path:
+                    settle_db: float = 0.0,
+                    voice_effect: str = "") -> Path:
     """Give me the narration with the track under it, `seconds` long: the track loops, sits `level_db` below the
     voice, is pushed further down while a word is spoken, and fades in and out. A `settle_db` below 0 lets it start at
-    `level_db` for SETTLE_AFTER_S seconds, then fade down over SETTLE_FADE_S seconds by that many dB and stay there."""
+    `level_db` for SETTLE_AFTER_S seconds, then fade down over SETTLE_FADE_S seconds by that many dB and stay there.
+    A `voice_effect` (an id of VOICE_EFFECTS) puts its treatment on the voice only, before the track goes under it."""
 
+    voice_filters = f"{find_voice_filters(voice_effect)}," if voice_effect else ""
     fade_out_start = max(0.0, seconds - FADE_OUT_S)
     settle_gain = 10 ** (settle_db / 20)
     settle_filter = ("" if not settle_db else
                      f"volume='if(lt(t,{SETTLE_AFTER_S}),1,if(lt(t,{SETTLE_AFTER_S + SETTLE_FADE_S}),"
                      f"1-(1-{settle_gain:.4f})*(t-{SETTLE_AFTER_S})/{SETTLE_FADE_S},{settle_gain:.4f}))':eval=frame,")
-    graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,asplit=2[voice][key];"
+    graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
              f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
              f"volume={level_db}dB,{settle_filter}afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"

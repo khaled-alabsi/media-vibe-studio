@@ -324,13 +324,18 @@ def assemble_video(scene_clips: list[dict],
         direction_file = output_root / output_contract.DIRECTION_FILE
         direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
         music_track = direction["music"] if "music" in direction else video.music_track
+        voice_effect = str(direction.get("voiceEffect") or "")       # a treatment on the voice, set in the Studio's Voice tab
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
             narration_file = music_bed_service.build_music_mix(narration_file=narration_file, track_file=track_file,
                                                                seconds=offset,
                                                                level_db=music_bed_service.find_music_level(music_track),
                                                                settle_db=music_bed_service.find_music_settle(music_track),
+                                                               voice_effect=voice_effect,
                                                                output_file=work_dir / "narration-music.wav")
+        elif voice_effect:
+            narration_file = music_bed_service.apply_voice_effect(narration_file=narration_file, effect_id=voice_effect,
+                                                                  output_file=work_dir / "narration-effect.wav")
         audio_options = ["-map", f"{len(input_files)}:a", "-c:a", "aac", "-b:a", "160k", "-ar", str(video.audio_rate)]
         input_files.append(narration_file)
     subtitle_options = ["-map", f"{len(input_files)}:s", "-c:s", "mov_text", "-metadata:s:s:0",
