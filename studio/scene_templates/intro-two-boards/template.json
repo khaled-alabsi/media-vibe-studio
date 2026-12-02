@@ -28,7 +28,7 @@
   },
   "animations": [
    {
-    "words": "Benchmarking. Two models got the same task: build a purchase-request app.",
+    "words": "One task, one prompt, two models. Only one of them built an app that works.",
     "mood": "calm",
     "events": [
      {
@@ -44,7 +44,7 @@
     ]
    },
    {
-    "words": "Claude Haiku runs in the cloud. Its board shows the requests. Qwen3.6 IQ3_XXS runs on my PC. Its board stays empty.",
+    "words": "Claude Haiku, in the cloud: its board fills with requests. Qwen3.6 on my own PC: its board stays empty.",
     "mood": "calm",
     "events": [
      {
@@ -53,7 +53,7 @@
     ]
    },
    {
-    "words": "Haiku wins the first look. Does it win every step? Let's go through them one by one.",
+    "words": "But does Haiku win every step? Let's find out.",
     "mood": "calm",
     "events": [
      {
