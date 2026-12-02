@@ -220,6 +220,10 @@ mistakes.
 - A label sits on the recording, never over the place it names; keep it to a few words a viewer reads in two seconds.
 - A model card and a branch card show the verdict and the mark in the notes' words, large enough to read from across a
   room.
+- A badge, label or caption on a recording says what the notes say about that app, with the notes' own number ("13 of
+  14 branches work"), never what its file name suggests. Before you write one, look at the recording's last picture:
+  the recording of an app opened for the first time shows an empty board for every model, so no badge on it says the
+  board is full or empty.
 
 ## Voice
 
