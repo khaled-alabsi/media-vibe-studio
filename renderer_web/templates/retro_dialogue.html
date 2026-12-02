@@ -53,6 +53,7 @@
   // events: enter  targets: character ids; the framed portraits pop in; seconds? (0.6), step? (0.3)
   //         badge  targets: badge ids; the use-case badges above the portraits pop in one by one; seconds? (0.5), step? (0.4)
   //         light  targets: [badge id]; that badge is lit, the others dim
+  //         clear  targets: badge ids; those badges fade out and move up, so only the people stay; seconds? (0.6)
   //         say    targets: [line id]; the speaker steps out of the frame and its mouth moves for as long as the line is spoken,
   //                the words are typed in the box under it; the other portrait dims
   // Wide video only, always in the arcade look.
@@ -214,6 +215,14 @@
           throw new Error(`event names ${event.targets[0]}, which is not a badge of the scene`);
         }
         badges.forEach((element) => masterTimeline.to(element, {opacity: element === target ? 1 : 0.4, scale: element === target ? 1.1 : 1, duration: 0.3}, start));
+      } else if (event.action === "clear") {
+        const seconds = kit.readEventSeconds(event, 0.6);
+        event.targets.forEach((id) => {
+          if (!badges.has(id)) {
+            throw new Error(`event names ${id}, which is not a badge of the scene`);
+          }
+          masterTimeline.to(badges.get(id), {opacity: 0, y: -30, duration: seconds, ease: "steps(5)"}, start);
+        });
       } else if (event.action === "say") {
         const line = data.lines.find((one) => one.id === event.targets[0]);
         if (!line) {

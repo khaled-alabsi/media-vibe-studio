@@ -190,6 +190,20 @@
         }
       }
     },
+    "clear": {
+      "targets": "badge ids",
+      "target_ids": "badge",
+      "does": "the use-case badges fade out, so only the two people stay on the screen",
+      "event_fields": {
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.6
+        }
+      }
+    },
     "light": {
       "targets": "one badge id",
       "target_ids": "badge",

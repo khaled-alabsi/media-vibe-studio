@@ -1159,6 +1159,7 @@ Actions:
 - `enter` (targets: character ids): the framed portraits pop in Event settings, optional: `seconds` (how long it takes, 0.6 s without it), `step` (gap between the people, 0.3 s without it).
 - `say` (targets: one line id): the speaker steps out of its frame, its mouth moves and the words are typed in the box
 - `badge` (targets: badge ids): the use-case badges pop in one by one Event settings, optional: `seconds` (how long one takes, 0.5 s without it), `step` (gap between the badges, 0.4 s without it).
+- `clear` (targets: badge ids): the use-case badges fade out, so only the two people stay on the screen Event settings, optional: `seconds` (how long it takes, 0.6 s without it).
 - `light` (targets: one badge id): lights that badge and dims the others
 
 ```json
