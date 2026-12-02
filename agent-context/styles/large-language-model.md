@@ -296,6 +296,9 @@ mistakes.
 - The background music fades out gradually: it opens clearly heard and sinks slowly, over about 30 seconds, down to a
   limit about 20 dB under that, where it stays; a track whose fade is short (9 dB) still sounded loud to the owner. A
   new music or voice sound is first sent to the owner as options and chosen by them before a video is remade.
+- A model is introduced with its full name and version ("Qwen3.8-Flash-Next in its IQ3_S build", never a nickname),
+  and a serving engine is introduced as what it is: HotRod is "a fork of Strata", the engine the model runs on, not
+  the model. The short name is used only after that introduction.
 - Every point of feedback the owner gives is written into this file and the task's file the same day, so they never
   repeat it.
 - The music is chosen once for the whole video in the Studio (Voice part, "Music under the voice") or as the director's
