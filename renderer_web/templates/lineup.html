@@ -80,6 +80,14 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 4px var(--accent), 0 0 46px var(--accent);
   }
+  .ln-score {
+    position: relative;
+    font-size: calc(var(--ln-name-size, 48px) * 1.3 * var(--text-scale, 1));
+    font-weight: 800;
+    line-height: 1;
+    color: var(--result-colour);
+    font-variant-numeric: tabular-nums;
+  }
   .ln-pips {
     display: flex;
     flex-wrap: wrap;
@@ -351,6 +359,7 @@
       }
 
       const pipList = [];
+      let scoreNumber = null;
       // a side with no pips or no result keeps their room unseen, so every column's picture has the same height
       {
         const pips = document.createElement("div");
@@ -366,6 +375,19 @@
           if (side.score_of) {
             pipList.push(pip);
           }
+        }
+        // the big score: a number that counts up beside the total, when the data asks for it
+        if (data.big_score) {
+          scoreNumber = document.createElement("div");
+          scoreNumber.className = "ln-score";
+          scoreNumber.style.setProperty("--result-colour", resultColour);
+          scoreNumber.textContent = `0 / ${side.score_of ?? 0}`;
+          if (!side.score_of) {
+            scoreNumber.style.visibility = "hidden";          // keeps the line's room so the columns line up
+          } else {
+            kit.registerText(`${side.id}-score`, scoreNumber);
+          }
+          lowerBox.appendChild(scoreNumber);
         }
         lowerBox.appendChild(pips);
       }
@@ -394,7 +416,7 @@
       stage.appendChild(element);
       kit.registerText(`${side.id}-name`, name);
 
-      return {side, index, element, panel, video, result, pipList, rank};
+      return {side, index, element, panel, video, result, pipList, rank, scoreNumber};
     });
 
     if (stake) {
@@ -517,6 +539,12 @@
           }
           const begin = start + order * 0.3;
           const score = item.side.score ?? 0;
+          if (item.scoreNumber) {
+            const counter = {value: 0};
+            masterTimeline.to(counter, {value: score, duration: Math.max(0.3, score * 0.1), ease: "none",
+                                        onUpdate: () => { item.scoreNumber.textContent = `${Math.round(counter.value)} / ${item.side.score_of}`; }},
+                              begin);
+          }
           item.pipList.forEach((pip, number) => {
             if (number < score) {
               masterTimeline.set(pip, {className: "ln-pip is-on"}, begin + number * 0.1);

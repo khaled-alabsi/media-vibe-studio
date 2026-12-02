@@ -30,6 +30,8 @@
                             "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
                                              "hint": "Good draws a tick in the accent colour, bad a red cross"}
                           }}},
+      "big_score": {"title": "Big score number", "type": "boolean",
+                    "hint": "A large number under each picture that counts up to its score"},
       "layout": {"title": "How the sides come", "enum": ["row", "parade"], "default": "row",
                  "hint": "Row: side by side. Parade: one full screen at a time, sliding in"},
       "stake": {"title": "Line under all sides", "type": "string", "maxLength": 60,
