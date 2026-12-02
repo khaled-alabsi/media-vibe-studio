@@ -1,0 +1,106 @@
+{
+ "name": "Two models as a full screen slideshow",
+ "hint": "Each model full screen in turn with a counting score, then the ranking",
+ "hot": 0,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "lineup",
+  "data": {
+   "layout": "slideshow",
+   "big_score": true,
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "score_of": 14,
+     "score": 13,
+     "result": "13 of 14 branches work",
+     "result_kind": "good"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my PC",
+     "src": "resource:recording-63d52b009a00593c.mp4",
+     "score_of": 14,
+     "score": 0,
+     "result": "0 of 14 branches work",
+     "result_kind": "bad"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "First, Claude Haiku in the cloud. Thirteen of the fourteen branches work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "haiku"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then Qwen3.6 on my own PC. None of the branches work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "qwen"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "The ranking: Claude Haiku is first, Qwen3.6 second.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "rank"
+     },
+     {
+      "action": "highlight",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a"
+}
