@@ -28,6 +28,12 @@ class MusicTrackUnknown(ValueError):
 # Sound treatments of the narration, by id: a title for the page and the FFmpeg filters that make it. "cyberpunk" is a thin,
 # slightly metallic voice with a short chorus, a grit of lost bits and a small echo, like a voice over a city's loudspeakers.
 VOICE_EFFECTS = {
+    "neon-radio": {"title": "Neon radio: narrow band, lost bits, light chorus",
+                   "filters": ("highpass=f=500,lowpass=f=3800,acrusher=bits=8:mode=lin:aa=1:mix=0.6,"
+                               "chorus=0.5:0.9:30:0.3:0.3:2,volume=1.6")},
+    "hacker-terminal": {"title": "Hacker terminal: hard robot flutter, dry",
+                        "filters": ("highpass=f=200,lowpass=f=6000,tremolo=f=120:d=0.55,"
+                                    "acrusher=bits=9:mode=log:aa=0:mix=0.4,volume=1.3")},
     "android": {"title": "Android: lower, robot ring, small echo",
                 "filters": ("aresample=24000,asetrate=22080,aresample=24000,atempo=1.0870,tremolo=f=75:d=0.45,highpass=f=120,lowpass=f=6500,"
                             "aecho=0.8:0.6:25|60:0.35|0.2,volume=1.2")},
