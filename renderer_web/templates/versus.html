@@ -258,6 +258,15 @@
                              background: color-mix(in srgb, var(--result-colour) 14%, transparent); }
   #stage.vs-arcade .vs-pip.is-on { box-shadow: none; border-color: #000; background: var(--result-colour); }
   #stage.vs-arcade .vs-glow { display: none; }
+  #stage.vs-arcade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg,
+      color-mix(in srgb, var(--arcade-left) 26%, transparent) 0, color-mix(in srgb, var(--arcade-left) 26%, transparent) 49.2%,
+      #000 49.2%, #000 50.4%,
+      color-mix(in srgb, var(--arcade-right) 26%, transparent) 50.4%, color-mix(in srgb, var(--arcade-right) 26%, transparent) 100%);
+  }
   #stage.vs-arcade::after {
     content: "";
     position: absolute;
@@ -350,6 +359,9 @@
     stage.classList.toggle("vs-arcade", isArcade);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
+      // the screen splits in two coloured halves along a slanted seam, one half for each contender
+      stage.style.setProperty("--arcade-left", "var(--stroke-success)");
+      stage.style.setProperty("--arcade-right", "var(--stroke-warning)");
     }
     const width = content.right - content.left;
     // the stake is laid out first: in a tall video it may wrap, and the sides take the height it leaves
