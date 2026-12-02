@@ -1,0 +1,98 @@
+{
+ "name": "The last frontend parts as cards, arcade look",
+ "hint": "My tasks, budgets and settings of a frontend as cards, in the arcade look",
+ "hot": 0,
+ "scene": {
+  "title": "The frontend, the rest",
+  "template": "breakdown",
+  "data": {
+   "arcade": true,
+   "whole": {
+    "id": "be",
+    "title": "The frontend",
+    "icon": "💻",
+    "note": "and the last three parts"
+   },
+   "parts": [
+    {
+     "id": "store",
+     "title": "My tasks",
+     "icon": "✅",
+     "note": "the requests waiting for me"
+    },
+    {
+     "id": "rules",
+     "title": "Budgets",
+     "icon": "💰",
+     "note": "what each department can spend"
+    },
+    {
+     "id": "flow",
+     "title": "Settings",
+     "icon": "🔧",
+     "note": "thresholds and approved suppliers"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "The last three parts of the frontend.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "be"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Fifth, my tasks: the requests waiting for me, with filters, and I can approve several small ones together.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "store"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Sixth, budgets: what each department may spend, what is reserved and what is spent, as numbers and as a bar.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "rules"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And seventh, settings: the approval thresholds, the escalation days and the list of approved suppliers.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "flow"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "What we expect on screen",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

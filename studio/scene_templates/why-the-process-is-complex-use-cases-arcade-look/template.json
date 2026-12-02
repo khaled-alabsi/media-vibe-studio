@@ -1,0 +1,133 @@
+{
+ "name": "Why the process is complex, use cases, arcade look",
+ "hint": "An introduction to a business process: which organizations have it, shown as cards, in the arcade lo",
+ "hot": 0,
+ "scene": {
+  "title": "Why the process is complex",
+  "template": "breakdown",
+  "data": {
+   "whole": {
+    "id": "request",
+    "title": "A purchase request",
+    "icon": "🛒",
+    "note": "asked, approved, ordered, paid"
+   },
+   "parts": [
+    {
+     "id": "company",
+     "title": "A company",
+     "icon": "💼",
+     "note": "an employee needs a new laptop"
+    },
+    {
+     "id": "hospital",
+     "title": "A hospital",
+     "icon": "💊",
+     "note": "a ward needs medical supplies"
+    },
+    {
+     "id": "university",
+     "title": "A university",
+     "icon": "🎓",
+     "note": "a lab needs new equipment"
+    },
+    {
+     "id": "office",
+     "title": "A city office",
+     "icon": "🏢",
+     "note": "a department needs furniture"
+    }
+   ],
+   "arcade": true
+  },
+  "animations": [
+   {
+    "words": "Before the process itself: why is it complex? Because it is a real business process, the kind every organization has.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "request"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Imagine you are an employee in a company, and you need a new laptop.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "company"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "You cannot just buy it: your manager must approve it, and a big amount needs more approvals.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "highlight",
+      "targets": [
+       "company"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "The same happens in a hospital, when a ward orders medical supplies.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "hospital"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "In a university, when a lab asks for new equipment.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "university"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And in a city office, when a department needs furniture.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "office"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Different places, one pattern: a request, approvals, an order, a delivery and an invoice. Let's follow it.",
+    "mood": "calm",
+    "events": []
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "A process every organization knows",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

@@ -1,0 +1,116 @@
+{
+ "name": "The frontend parts as cards, arcade look",
+ "hint": "The first four parts of a frontend as cards with icons, in the arcade look",
+ "hot": 0,
+ "scene": {
+  "title": "The frontend, the parts",
+  "template": "breakdown",
+  "data": {
+   "arcade": true,
+   "whole": {
+    "id": "be",
+    "title": "The frontend",
+    "icon": "💻",
+    "note": "what the person using the app sees"
+   },
+   "parts": [
+    {
+     "id": "store",
+     "title": "Choose a user",
+     "icon": "👤",
+     "note": "no password: you pick who you are"
+    },
+    {
+     "id": "rules",
+     "title": "The board",
+     "icon": "📋",
+     "note": "a card for each request"
+    },
+    {
+     "id": "flow",
+     "title": "New request",
+     "icon": "📝",
+     "note": "a form of five steps"
+    },
+    {
+     "id": "tests",
+     "title": "Request page",
+     "icon": "📄",
+     "note": "history, comments, approve button"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Now the frontend: everything the person using the app sees, in seven parts. The first four are these.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "be"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "First, choose a user: there are no passwords, you pick who you are.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "store"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Second, the board: a card for each request.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "rules"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Third, a form to make a new request, in five steps.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "flow"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And fourth, the request page: its history, its comments and the approve button.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "tests"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "What we expect on screen",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}
