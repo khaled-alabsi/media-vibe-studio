@@ -38,6 +38,9 @@
   #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
   #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   #stage.ln-parade .ln-note { display: none; }
+  #stage.ln-slideshow .ln-chips { gap: 14px; }
+  #stage.ln-slideshow .ln-chip { width: 18px; height: 18px; padding: 0; border-width: 3px; border-radius: 50%; }
+  #stage.ln-slideshow .ln-chip span { display: none; }
   .ln-name-note { font-size: 0.55em; font-weight: 500; color: var(--text-muted); margin-left: 0.4em; align-self: center; }
   .ln-overlay {
     position: absolute;
@@ -215,7 +218,8 @@
   const SIDE_COLOURS = ["var(--primary)", "var(--secondary)", "var(--accent)", "var(--cross-out)", "var(--text-muted)"];
   // the words get smaller as more sides share the width
   const PARADE_SIZES = {name: 60, note: 32, result: 34, pip: 36};
-  const CHIP_ROOM_PX = 84;                   // the row of name chips under a parade
+  const DOTS_ROOM_PX = 44;                   // the row of small dots under a slideshow
+  const CHIP_ROOM_PX = 84;                  // the row of name chips under a parade
   const SLIDE_SECONDS = 0.8;
   const CHIP_DIMMED_OPACITY = 0.45;
   const SIZE_BY_COUNT = {3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
@@ -278,8 +282,12 @@
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const count = data.sides.length;
     // "parade": each side takes the whole room in turn and slides across; "row": all sides stand side by side
-    const isParade = (data.layout ?? "row") === "parade";
+    // "slideshow" is a parade with the picture as large as the room allows: no task line, no name chips, a row of
+    // small dots for who is on, and the rank as a medal on the picture
+    const isSlideshow = (data.layout ?? "row") === "slideshow";
+    const isParade = isSlideshow || (data.layout ?? "row") === "parade";
     stage.classList.toggle("ln-parade", isParade);
+    stage.classList.toggle("ln-slideshow", isSlideshow);
     const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
     stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
     stage.style.setProperty("--ln-note-size", `${sizes.note}px`);
@@ -287,7 +295,7 @@
     stage.style.setProperty("--ln-pip-size", `${sizes.pip}px`);
     const width = content.right - content.left;
     let stake = null;
-    if (data.stake) {
+    if (data.stake && !isSlideshow) {
       stake = document.createElement("div");
       stake.className = "ln-stake";
       stake.textContent = data.stake;
@@ -295,7 +303,7 @@
       stage.appendChild(stake);
     }
     const stakeHeight = stake ? Math.max(STAKE_HEIGHT_PX, stake.offsetHeight) : 0;
-    const chipRoom = isParade ? CHIP_ROOM_PX : 0;
+    const chipRoom = isSlideshow ? DOTS_ROOM_PX : (isParade ? CHIP_ROOM_PX : 0);
     const height = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0) - chipRoom;
     const gap = isParade ? 0 : width * GAP_SHARE;
     const columnWidth = isParade ? width : (width - gap * (count - 1)) / count;
@@ -465,7 +473,9 @@
         chip.append(place, label);
         chipRow.appendChild(chip);
         chipList.push({chip, place, item});
-        kit.registerText(`${item.side.id}-chip`, label);
+        if (!isSlideshow) {
+          kit.registerText(`${item.side.id}-chip`, label);
+        }
       }
       stage.appendChild(chipRow);
       gsap.set(chipList.map((entry) => entry.chip), {opacity: CHIP_DIMMED_OPACITY});
@@ -556,7 +566,7 @@
                                              startAt: {y: 24, scale: 0.7}}, after);
           }
         });
-      } else if (event.action === "rank" && isParade) {
+      } else if (event.action === "rank" && isParade && !isSlideshow) {
         // each chip shows its place, the last place first, the winner last
         chipList.filter((entry) => entry.item.side.score !== undefined)
           .sort((first, second) => rankOf(second.item.index) - rankOf(first.item.index)).forEach((entry, order) => {

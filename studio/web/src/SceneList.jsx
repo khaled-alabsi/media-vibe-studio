@@ -11,7 +11,7 @@ import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds, sayToolName
 
 const NEW_SCENE_MS = 400;     // a scene is "new" for this long: its card fades in (app.css) once
 
-export function SceneList({project, selectedIndex, entryList = [], onSelect, onDuplicate, onDelete, onMove, onMoveTo = () => {}}) {
+export function SceneList({project, selectedIndex, entryList = [], onSelect, onDuplicate, onSaveReady = () => {}, onDelete, onMove, onMoveTo = () => {}}) {
   const lastIndex = project.scenes.length - 1;
   const firstSeenRef = useRef(null);   // when the list first showed each scene (0 for the scenes it opened with): a scene that appears later fades in
   if (firstSeenRef.current === null) {
@@ -98,6 +98,7 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onD
       </ol>
       <div className="scene-actions">
         <Button size="compact-sm" variant="default" leftSection={<Icon name="copy" />} onClick={onDuplicate}>Copy</Button>
+        <Button size="compact-sm" variant="default" leftSection={<Icon name="draft" />} onClick={onSaveReady}>Save as ready-made</Button>
         <ActionIcon variant="default" size="md" aria-label="Move scene up" disabled={selectedIndex === 0}
                     onClick={() => onMove(-1)}><Icon name="up" /></ActionIcon>
         <ActionIcon variant="default" size="md" aria-label="Move scene down" disabled={selectedIndex === lastIndex}

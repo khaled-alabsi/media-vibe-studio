@@ -27,6 +27,7 @@ import {isMovableKind, keepRowMatesInPlace, setItemPlace} from "./board_move.js"
 import {expandSchemaRefs} from "./schema_rules.js";
 import {SceneDetails} from "./SceneDetails.jsx";
 import {SceneList} from "./SceneList.jsx";
+import {SaveSceneDialog} from "./SaveSceneDialog.jsx";
 import {ShareDialog} from "./ShareDialog.jsx";
 import {StartScreen} from "./StartScreen.jsx";
 import {setThumbnailsAvailable} from "./thumbnail_client.js";
@@ -90,7 +91,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const [isSharing, setIsSharing] = useState(false);
   const [isAdding, setIsAdding] = useState(false);        // on a phone: the sheet with the component bar
   const [undoStepList, setUndoStepList] = useState([]);   // the project as it was before each delete, tool change and remove, the newest last
-  const [readyScenes, setReadyScenes] = useState([]);     // the ready-made scenes, hottest first, read when the picker opens for a new scene
+  const [isSavingScene, setIsSavingScene] = useState(false);   // the "Save as a ready-made scene" dialog is open
+  const [readyScenes, setReadyScenes] = useState([]);    // the ready-made scenes, hottest first, read when the picker opens for a new scene
   const [pickError, setPickError] = useState("");          // why a ready-made scene could not be added
   const [notice, setNotice] = useState(null);            // {label} of the last such change, shown with its Undo button for a while
   const [panels, setPanels] = useState(readStoredPanels);
@@ -267,12 +269,21 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     try {
       const made = await api.useSceneTemplate(project.folder, template.folder, model.makeSceneId(project));
       markUndo("Scene added");
-      applyListChange(model.addReadyScene(project, made.scene, made.pictures, selectedIndex));
+      applyListChange(model.addReadyScene(project, made.scene, made.pictures, selectedIndex, made.accent));
       setPickMode("");
       chooseComponent(component === "scene" ? "tool" : component);
     } catch (error) {
       setPickError(error.message);
     }
+  };
+  // the chosen scene kept as a ready-made scene, with the look it is drawn in, the project's accent and the recordings it uses
+  const saveSceneAsTemplate = async (name, hint) => {
+    const scene = project.scenes[selectedIndex];
+    const used = new Set(scene.pictures || []);
+    await api.saveSceneTemplate(project.folder, scene, name, hint, scene.style || project.style,
+                                (project.styleColours && project.styleColours.accent) || "",
+                                (project.pictures || []).filter((picture) => used.has(picture.file)));
+    setIsSavingScene(false);
   };
   // A click on the words strip puts the cursor in that animation's words box; a click on a text of the stage, in the box that holds the text.
   // The details panel is shown first (a folded one opens), and the box is looked for as soon as it is drawn.
@@ -650,6 +661,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
           <SceneList project={project} selectedIndex={selectedIndex} entryList={catalogue.templates}
                      onSelect={(index) => { select(index); setPhoneTab("view"); }}
                      onDuplicate={() => { markUndo("Scene copied"); applyListChange(model.duplicateScene(project, selectedIndex)); }}
+                     onSaveReady={() => setIsSavingScene(true)}
                      onDelete={() => deleteSceneAt(selectedIndex)}
                      onMove={(direction) => { markUndo("Scene moved"); applyListChange(model.moveScene(project, selectedIndex, direction)); }}
                      onMoveTo={moveSceneTo} />
@@ -750,6 +762,8 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                                  : "The content is replaced by the tool's example; the words stay.")}
                                readyScenes={pickMode === "add" ? readyScenes : []} onPickReady={addReadyScene}
                                onPick={pickMode === "add" ? addToolScene : changeTool} onClose={() => setPickMode("")} />}
+      {isSavingScene && <SaveSceneDialog sceneTitle={project.scenes[selectedIndex].title} onSave={saveSceneAsTemplate}
+                                         onClose={() => setIsSavingScene(false)} />}
       {isPlanning && <DraftDialog project={project} catalogue={catalogue} initialTopic={startTopic} isAutoDraft={startTopic !== "" && !startDraft}
                                   sceneIndex={selectedIndex} onUse={buildPlannedScenes} onClose={() => setIsPlanning(false)} />}
       {isSharing && <ShareDialog project={project} otherUsers={me.otherUsers}

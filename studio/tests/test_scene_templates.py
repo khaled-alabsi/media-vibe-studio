@@ -63,6 +63,41 @@ def test_using_a_scene_copies_its_recordings_into_the_project_and_gives_the_scen
     assert made["pictures"] == [{"file": "recording-a.mp4", "prompt": "recording-a.mp4"}]
 
 
+def test_a_saved_scene_comes_back_with_its_look_accent_and_recordings_and_starts_at_hot_zero(templates, tmp_path):
+    projects = tmp_path / "projects"
+    (projects / "mine" / "media").mkdir(parents=True)
+    (projects / "mine" / "media" / "recording-a.mp4").write_bytes(b"recording")
+    scene = {**SCENE, "id": "scene-3", "titleIsDefault": True}
+
+    saved = scene_template_service.save_scene_as_template(
+        projects_dir=projects, project_folder="mine", scene=scene, name="Light two boards", hint="Two boards in the light look",
+        style="whiteboard", accent="#201a8a", picture_list=[{"file": "recording-a.mp4", "prompt": "haiku.mp4"}])
+
+    assert saved == {"folder": "light-two-boards"}
+    stored = json.loads((templates / "light-two-boards" / "template.json").read_text(encoding="utf-8"))
+    assert stored["hot"] == 0 and stored["accent"] == "#201a8a"
+    assert stored["scene"]["style"] == "whiteboard" and "id" not in stored["scene"] and "titleIsDefault" not in stored["scene"]
+    assert (templates / "light-two-boards" / "recording-a.mp4").read_bytes() == b"recording"
+    (entry,) = scene_template_service.list_scene_templates()
+    assert entry["accent"] == "#201a8a" and entry["name"] == "Light two boards"
+    made = scene_template_service.use_scene_template(projects_dir=projects, project_folder="mine",
+                                                     template_folder="light-two-boards", scene_id="scene-9")
+    assert made["accent"] == "#201a8a" and made["scene"]["style"] == "whiteboard"
+
+
+def test_saving_under_a_name_already_taken_keeps_both_and_an_empty_name_is_refused(templates, tmp_path):
+    projects = tmp_path / "projects"
+    (projects / "mine" / "media").mkdir(parents=True)
+    arguments = dict(projects_dir=projects, project_folder="mine", scene=SCENE, hint="", style="dark", accent="", picture_list=[])
+
+    first = scene_template_service.save_scene_as_template(name="Boards", **arguments)
+    second = scene_template_service.save_scene_as_template(name="Boards", **arguments)
+
+    assert first["folder"] == "boards" and second["folder"] == "boards-2"
+    with pytest.raises(StudioRequestError, match="name"):
+        scene_template_service.save_scene_as_template(name="  ", **arguments)
+
+
 def test_a_scene_nobody_made_is_refused_with_a_way_on(templates, tmp_path):
     with pytest.raises(StudioRequestError, match="Reload the page"):
         scene_template_service.use_scene_template(projects_dir=tmp_path, project_folder="mine", template_folder="nothing",

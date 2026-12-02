@@ -301,6 +301,16 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 scene_id=str(request.get("sceneId") or "")))
             return
 
+        if method == "POST" and part_list == ["scene-templates", "save"]:
+            request = self._read_json()
+            folder_name = str(request.get("folder") or "")
+            project_store.load_project(projects_dir=self.projects_dir, folder_name=folder_name, user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=scene_template_service.save_scene_as_template(
+                projects_dir=self.projects_dir, project_folder=folder_name, scene=dict(request.get("scene") or {}),
+                name=str(request.get("name") or ""), hint=str(request.get("hint") or ""), style=str(request.get("style") or ""),
+                accent=str(request.get("accent") or ""), picture_list=list(request.get("pictures") or [])))
+            return
+
         # 2. The projects: the user's list, a new one, one project read or saved whole, who it is shared with.
         if part_list == ["projects"] and method == "GET":
             summary_list = project_store.list_projects(projects_dir=self.projects_dir, user_name=user_name)

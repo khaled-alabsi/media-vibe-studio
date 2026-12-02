@@ -17,6 +17,14 @@ test("the scene comes in after the chosen one, and its recordings are listed in 
   assert.deepEqual(added.project.pictures, pictures);
 });
 
+test("a ready-made scene's accent goes to a project with none and never replaces a colour the person chose", () => {
+  const plain = {scenes: [scene("scene-1")], pictures: []};
+  assert.equal(addReadyScene(plain, made, pictures, 0, "#201a8a").project.styleColours.accent, "#201a8a");
+  const chosen = {scenes: [scene("scene-1")], pictures: [], styleColours: {accent: "#0d664a"}};
+  assert.equal(addReadyScene(chosen, made, pictures, 0, "#201a8a").project.styleColours.accent, "#0d664a");
+  assert.equal("styleColours" in addReadyScene(plain, made, pictures, 0).project, false);
+});
+
 test("a recording the project holds already is not listed twice, and a project with no list gets one", () => {
   const holding = {scenes: [scene("scene-1")], pictures: pictures};
   assert.equal(addReadyScene(holding, made, pictures, 0).project.pictures.length, 1);

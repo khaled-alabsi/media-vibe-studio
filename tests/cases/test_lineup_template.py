@@ -90,6 +90,19 @@ def test_a_parade_shows_one_side_at_a_time_full_width_and_the_chips_follow() -> 
                   third["places"] == ["1", "2", ""], str(third))
 
 
+def test_a_slideshow_gives_the_picture_most_of_the_screen_with_recordings() -> None:
+    side_list = [{**side, "src": "sample:screen-recording.mp4"} if index < 2 else side for index, side in enumerate(DATA["sides"])]
+    data = {**DATA, "sides": side_list, "layout": "slideshow"}
+    events = [[{"action": "show"}], [{"action": "result"}], [{"action": "rank"}]]
+    expression = ("() => ({panels: [...document.querySelectorAll('.ln-panel')].map((panel) => { const rect = panel.getBoundingClientRect(); "
+                  "return [Math.round(rect.width), Math.round(rect.height)]; }), stake: document.querySelectorAll('.ln-stake').length})")
+    (page,) = _probe([_build_job(seek=3.9, data=data, events=events, expression=expression)])
+    width, height = page["panels"][0]
+    harness.check("a recording's picture is more than 1100 pixels wide and 700 high (a parade's is about 800 by 500)",
+                  width > 1100 and height > 700, str(page))
+    harness.check("a slideshow has no task line under the picture", page["stake"] == 0, str(page))
+
+
 def test_the_sides_stand_in_a_row_apart_and_their_pictures_are_equally_tall() -> None:
     (page,) = _probe([_build_job(seek=3.9)])
     side_list = page["sides"]
