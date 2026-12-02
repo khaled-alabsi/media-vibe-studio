@@ -1,6 +1,6 @@
 {
  "name": "Two boards face to face",
- "hint": "Both apps' boards side by side, a comic burst between them, scores counting up, the better one lit",
+ "hint": "Both apps' boards side by side, a comic burst between, scores counting up, place numbers",
  "hot": 10,
  "scene": {
   "title": "Benchmarking",
@@ -29,7 +29,8 @@
     }
    ],
    "stake": "Build a purchase-request app",
-   "big_score": true
+   "big_score": true,
+   "rank_medals": true
   },
   "animations": [
    {
