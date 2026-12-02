@@ -1,0 +1,192 @@
+{
+ "name": "The process with its branches, arcade look",
+ "hint": "A process as icon cards along a path, side paths under their step, one sentence each",
+ "hot": 0,
+ "scene": {
+  "title": "The process",
+  "template": "process_path",
+  "data": {
+   "arcade": true,
+   "steps": [
+    {
+     "id": "ask",
+     "title": "Request",
+     "icon": "🛒",
+     "note": "a person asks"
+    },
+    {
+     "id": "check",
+     "title": "Amount",
+     "icon": "💶",
+     "note": "under 1,000?"
+    },
+    {
+     "id": "approve",
+     "title": "Approval",
+     "icon": "✅",
+     "note": "who must agree"
+    },
+    {
+     "id": "order",
+     "title": "Order",
+     "icon": "📦",
+     "note": "to the supplier"
+    },
+    {
+     "id": "deliver",
+     "title": "Delivery",
+     "icon": "🚚",
+     "note": "goods arrive"
+    },
+    {
+     "id": "pay",
+     "title": "Invoice",
+     "icon": "🧾",
+     "note": "paid"
+    }
+   ],
+   "branches": [
+    {
+     "id": "auto",
+     "from": "check",
+     "title": "Approved at once",
+     "icon": "⚡",
+     "label": "yes",
+     "kind": "good"
+    },
+    {
+     "id": "reject",
+     "from": "approve",
+     "title": "Rejected",
+     "icon": "❌",
+     "label": "reject",
+     "kind": "bad"
+    },
+    {
+     "id": "back",
+     "from": "approve",
+     "title": "Sent back",
+     "icon": "↩",
+     "label": "changes",
+     "kind": "warning"
+    },
+    {
+     "id": "partial",
+     "from": "deliver",
+     "title": "Partial delivery",
+     "icon": "📉",
+     "label": "part",
+     "kind": "warning"
+    },
+    {
+     "id": "dispute",
+     "from": "pay",
+     "title": "Invoice disputed",
+     "icon": "⚠",
+     "label": "dispute",
+     "kind": "warning"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "A person makes a request: they ask to buy something.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "ask"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "First comes the amount. Under 1,000, the request is approved at once.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "check",
+       "auto"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Above that, it needs approval.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "approve"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Approval can reject the request, or send it back for changes.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "reject",
+       "back"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Once approved, the request is ordered from the supplier.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "order"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then the goods are delivered, though a delivery can be partial.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "deliver",
+       "partial"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Last, the invoice is paid, unless it is disputed. Every side path is a branch, and the app has 14 of them.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "pay",
+       "dispute"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Every side path is a branch",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}
