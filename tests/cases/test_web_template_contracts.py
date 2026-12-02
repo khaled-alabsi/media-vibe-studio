@@ -1181,6 +1181,7 @@ def test_every_agenda_look_fills_a_tall_frame_with_its_own_picture_and_names_a_p
 
 TALL_MIN_WORD_PX = 44                                         # the smallest words a phone reads, as drawn on the screen
 WORKER_DRAWN_TEMPLATES = {"motion"}                           # laid out by a worker for the frame it is told
+WIDE_ONLY_TEMPLATES = {"screen_recording"}                    # a wide recording fills about a third of a tall frame's height; a tall run does not offer it
 BOARD_TITLE_TEMPLATES = {"chalkboard"}                        # hide the kit's title row and write the title themselves
 
 
@@ -1247,7 +1248,8 @@ def test_every_web_template_fills_a_tall_frame_beside_the_presenter_with_words_a
     # whole frame and shrunk into the part above her: the map's leaves stood 18 px high, the conveyor's belt and
     # stations filled 170 px of the screen's width, and its queue climbed into the title. Fix: each template lays its
     # picture out in the free part beside the presenter, with words of 44 px and more on the screen.
-    template_list = sorted(set(web_template_contract_service.load_web_template_contracts()) - WORKER_DRAWN_TEMPLATES)
+    template_list = sorted(set(web_template_contract_service.load_web_template_contracts()) - WORKER_DRAWN_TEMPLATES
+                           - WIDE_ONLY_TEMPLATES)
     for name, passed, detail in _check_tall_templates(template_list=template_list, render_scene=_render_web_scene):
         harness.check(name, passed, detail)
 

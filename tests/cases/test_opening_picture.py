@@ -353,7 +353,12 @@ def test_a_tall_run_offers_only_the_templates_that_draw_whole_in_the_tall_frame(
     harness.check("a wide run offers every template", "hash_table" in wide and "picture" in wide and "motion" in wide,
                   str(wide))
     # every template now draws for the tall frame: picture, hosts and custom were the last three
-    harness.check("a tall run offers every template a wide run offers", set(tall) == set(wide), str(set(wide) - set(tall)))
+    # the one exception is a decision: a wide screen recording fills only about a third of a tall frame's height, however
+    # it is laid out, so a tall run does not offer the recording tool (a phone recording is the tall video's own picture)
+    wide_only = {"screen_recording"}
+    harness.check("a tall run offers every template a wide run offers but the screen recording",
+                  set(tall) == set(wide) - wide_only, str(set(wide) - set(tall) - wide_only))
+    harness.check("a tall run does not offer the screen recording", "screen_recording" not in tall, str(tall))
 
 
 def test_the_designer_is_told_the_videos_language_in_words_that_fit_it_defect():
