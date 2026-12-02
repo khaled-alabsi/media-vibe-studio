@@ -1,0 +1,161 @@
+{
+ "name": "Models full screen, then all together",
+ "hint": "Each model fills the whole screen in turn, then all of them as small squares",
+ "hot": 0,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "lineup",
+  "data": {
+   "layout": "fullscreen",
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "score_of": 14,
+     "score": 13,
+     "result": "13/14 requirements work",
+     "result_kind": "good"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my PC",
+     "src": "resource:recording-63d52b009a00593c.mp4",
+     "score_of": 14,
+     "score": 0,
+     "result": "0/14 requirements work",
+     "result_kind": "bad"
+    },
+    {
+     "id": "third",
+     "name": "The third model",
+     "note": "Add its numbers",
+     "src": "resource:recording-6604b7ee211b3160.mp4"
+    },
+    {
+     "id": "fourth",
+     "name": "The fourth model",
+     "note": "Add its numbers",
+     "src": "resource:recording-8c8c2a20ca88db6b.mp4"
+    }
+   ],
+   "stake": "Build a purchase-request app"
+  },
+  "animations": [
+   {
+    "words": "First, Claude Haiku in the cloud. Thirteen of the fourteen requirements work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "haiku"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Next, Qwen3.6 on my own PC. None of the requirements work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "qwen"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then the third model takes the screen the same way.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "third"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "third"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And the fourth. Then all four come together on one screen, each with its place.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "fourth"
+      ]
+     },
+     {
+      "action": "overview"
+     },
+     {
+      "action": "show",
+      "targets": [
+       "stake"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "fourth"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-d51f3b06a0e3631c.mp4",
+   "recording-63d52b009a00593c.mp4"
+  ],
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS",
+  "style": "whiteboard"
+ },
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  }
+ ],
+ "accent": "#0d664a"
+}
