@@ -13,7 +13,9 @@
      "note": "In the cloud",
      "src": "resource:recording-d51f3b06a0e3631c.mp4",
      "result": "13 of 14 branches work",
-     "result_kind": "good"
+     "result_kind": "good",
+     "score_of": 14,
+     "score": 13
     },
     {
      "id": "qwen",
@@ -21,14 +23,16 @@
      "note": "On my PC",
      "src": "resource:recording-63d52b009a00593c.mp4",
      "result": "0 of 14 branches work",
-     "result_kind": "bad"
+     "result_kind": "bad",
+     "score_of": 14,
+     "score": 0
     }
    ],
    "stake": "Build a purchase-request app"
   },
   "animations": [
    {
-    "words": "One task, one prompt, two models. Here is each app, opened for the first time.",
+    "words": "Benchmarking: Claude Haiku against Qwen3.6 IQ3_XXS. Today I compare two language models on one task: building a purchase-request app.",
     "mood": "calm",
     "events": [
      {

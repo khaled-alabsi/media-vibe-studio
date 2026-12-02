@@ -37,14 +37,15 @@
   },
   "animations": [
    {
-    "words": "Three models, one task. Here they stand in a row.",
+    "words": "Three models get the same task: building a purchase-request app. Here they are side by side.",
     "mood": "calm",
     "events": [
      {
       "action": "show"
      },
      {
-      "action": "play"
+      "action": "play",
+      "targets": []
      }
     ]
    },
@@ -58,7 +59,7 @@
     ]
    },
    {
-    "words": "Each model gets its place. The next one in the line is yours to add.",
+    "words": "The ranking: Claude Haiku is first, Qwen3.6 on my PC is second.",
     "mood": "calm",
     "events": [
      {
