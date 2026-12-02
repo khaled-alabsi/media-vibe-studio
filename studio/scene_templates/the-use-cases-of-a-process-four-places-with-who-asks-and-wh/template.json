@@ -1,0 +1,129 @@
+{
+ "name": "The use cases of a process, four places with who asks and wh",
+ "hint": "Four cards, one per place (company, hospital, university, city office), each saying who asks and who",
+ "hot": 0,
+ "scene": {
+  "title": "Where a process like this is needed",
+  "template": "breakdown",
+  "data": {
+   "whole": {
+    "id": "test",
+    "title": "A process like this",
+    "icon": "🔀",
+    "note": "someone asks, someone approves"
+   },
+   "parts": [
+    {
+     "id": "process",
+     "title": "Company",
+     "icon": "🏢",
+     "note": "an employee asks for a laptop",
+     "points": [
+      "the manager approves"
+     ]
+    },
+    {
+     "id": "reason",
+     "title": "Hospital",
+     "icon": "🏥",
+     "note": "a nurse asks for a medicine",
+     "points": [
+      "a doctor approves"
+     ]
+    },
+    {
+     "id": "api",
+     "title": "University",
+     "icon": "🎓",
+     "note": "a student asks for an exam retake",
+     "points": [
+      "a professor decides"
+     ]
+    },
+    {
+     "id": "ui",
+     "title": "City office",
+     "icon": "🏛",
+     "note": "a citizen asks for a permit",
+     "points": [
+      "a clerk checks it"
+     ]
+    }
+   ],
+   "arcade": true,
+   "level_numbers": false
+  },
+  "animations": [
+   {
+    "words": "A process like this is not only for software. It lives wherever someone asks and someone else must approve.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "test"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "In a company, an employee asks for a laptop and the manager approves.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "process"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "In a hospital, a nurse asks for a medicine and a doctor approves.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "reason"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "At a university, a student asks for an exam retake and a professor decides.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "api"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "In a city office, a citizen asks for a permit and a clerk checks it.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "ui"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Who asks and who approves",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "cyberpunk-synthwave-loop"
+}

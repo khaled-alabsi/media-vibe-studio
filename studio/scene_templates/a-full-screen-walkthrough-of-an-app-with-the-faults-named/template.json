@@ -1,0 +1,120 @@
+{
+ "name": "A full-screen walkthrough of an app with the faults named",
+ "hint": "A recording of an app played full screen while the narrator walks through it, saying each good part",
+ "hot": 0,
+ "scene": {
+  "title": "Claude Haiku 5.5: the happy path",
+  "template": "screen_recording",
+  "data": {
+   "src": "resource:recording-37cf60f244f45638.mp4",
+   "layout": "full",
+   "clip_start": 0,
+   "speed": 1,
+   "recording_width": 1440,
+   "recording_height": 900
+  },
+  "animations": [
+   {
+    "words": "Now the app of Claude Haiku 5.5, walked through from the first click. It opens on the page where you choose who you are. We sign in as Anna Weber, a requester in Marketing.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "play"
+     }
+    ]
+   },
+   {
+    "words": "Anna opens New request. The form has five steps in a row of numbered buttons: Basics, Line items, Supplier, Quotes and Summary. The current step is filled in, so she always sees where she is.",
+    "mood": "calm",
+    "events": []
+   },
+   {
+    "words": "Step one: a title, the department, the category and the date the goods are needed. Then Next.",
+    "mood": "calm",
+    "events": []
+   },
+   {
+    "words": "Step two, line items: printer paper, 100 pieces at 6 each. The total updates as she types: 600, below the 1,000 limit for automatic approval.",
+    "mood": "calm",
+    "events": []
+   },
+   {
+    "words": "Step three: she types the supplier's name and picks Büroland Hansen from the approved list.",
+    "mood": "calm",
+    "events": []
+   },
+   {
+    "words": "The summary repeats everything she typed, then shows the approval route. One fault: the line Draft saved as request 1 still sits under the Submit button, although the request is about to be sent.",
+    "mood": "calm",
+    "events": []
+   },
+   {
+    "words": "She submits. The request page says Approved at once, with 600 reserved, and the history lists created, submitted and approved automatically. On the board, the card sits in the Approved column and says who it waits for.",
+    "mood": "calm",
+    "events": []
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-37cf60f244f45638.mp4",
+   "recording-daa7bf7c20bf1f61.mp4",
+   "recording-a446f6ac4640965d.mp4",
+   "recording-09b5b2d2f6b04070.mp4",
+   "recording-35ac23fee636f614.mp4",
+   "recording-c2a4b783664d0b56.mp4",
+   "recording-c0fe04b4334df95e.mp4",
+   "recording-697b17e54608ac1b.mp4",
+   "recording-754a6ec8327d0e09.mp4",
+   "recording-803dbd2374e012dc.mp4"
+  ],
+  "style": "dark"
+ },
+ "pictures": [
+  {
+   "file": "recording-37cf60f244f45638.mp4",
+   "prompt": "haiku-02-small-auto.mp4"
+  },
+  {
+   "file": "recording-daa7bf7c20bf1f61.mp4",
+   "prompt": "haiku-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-a446f6ac4640965d.mp4",
+   "prompt": "haiku-07-big-three-quotes.mp4"
+  },
+  {
+   "file": "recording-09b5b2d2f6b04070.mp4",
+   "prompt": "haiku-12-board-drag.mp4"
+  },
+  {
+   "file": "recording-35ac23fee636f614.mp4",
+   "prompt": "haiku-14-budgets-settings.mp4"
+  },
+  {
+   "file": "recording-c2a4b783664d0b56.mp4",
+   "prompt": "qwen-02-small-auto.mp4"
+  },
+  {
+   "file": "recording-c0fe04b4334df95e.mp4",
+   "prompt": "qwen-03-form-steps.mp4"
+  },
+  {
+   "file": "recording-697b17e54608ac1b.mp4",
+   "prompt": "qwen-07-big-three-quotes.mp4"
+  },
+  {
+   "file": "recording-754a6ec8327d0e09.mp4",
+   "prompt": "qwen-12-board-drag.mp4"
+  },
+  {
+   "file": "recording-803dbd2374e012dc.mp4",
+   "prompt": "qwen-14-budgets-settings.mp4"
+  }
+ ],
+ "accent": "#0d664a",
+ "music": "cyberpunk-synthwave-loop"
+}
