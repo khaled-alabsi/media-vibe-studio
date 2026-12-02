@@ -416,3 +416,4 @@ mistakes.
 - A recording's black start is cut with a start second of 1.5 (F34).
 - Each walkthrough's play speed is set so the film shows what the voice says at that second; a film that runs ahead of the voice gets a speed below 1 (F36).
 - Before a video goes to the owner: `scripts/audit_feedback.py` and `scripts/audit_video_frames.py` pass, then the critic agent reads the rendered video.
+- A video is sent to the owner only after: both audit scripts pass on the rendered run, and a critic agent's pass over that same render has no open finding. A video sent with a critic finding still open breaks the owner's order.
