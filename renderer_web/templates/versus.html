@@ -456,7 +456,9 @@
           masterTimeline.to(item.crown, {opacity: isLit ? 1 : 0, x: 0, duration: 0.4, ease: "back.out(2)",
                                          startAt: {x: -40}}, start + 0.2);
         }
-        masterTimeline.to(between, {scale: 0.75, duration: 0.4, ease: "power2.out"}, start);
+        if (!isTall) {
+          masterTimeline.to(between, {scale: 0.75, duration: 0.4, ease: "power2.out"}, start);   // a tall video keeps its words large
+        }
       } else if (event.action === "result") {
         (targets.length ? targets : sideIdList).forEach((id, index) => {
           const item = sideList.find((candidate) => candidate.side.id === id);

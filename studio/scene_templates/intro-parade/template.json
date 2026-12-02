@@ -1,0 +1,139 @@
+{
+ "name": "Models one after another, full screen",
+ "hint": "Four or five models, each full screen in turn, sliding in from the right, then the ranking",
+ "hot": 5,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "lineup",
+  "data": {
+   "layout": "parade",
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "score_of": 14,
+     "score": 13,
+     "result": "13 of 14 branches work",
+     "result_kind": "good"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my PC",
+     "src": "resource:recording-63d52b009a00593c.mp4",
+     "score_of": 14,
+     "score": 0,
+     "result": "0 of 14 branches work",
+     "result_kind": "bad"
+    },
+    {
+     "id": "third",
+     "name": "The third model",
+     "note": "Add its numbers"
+    },
+    {
+     "id": "fourth",
+     "name": "The fourth model",
+     "note": "Add its numbers"
+    }
+   ],
+   "stake": "Build a purchase-request app"
+  },
+  "animations": [
+   {
+    "words": "First, Claude Haiku in the cloud. Thirteen of the fourteen branches work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "haiku"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Next, Qwen3.6 on my own PC. None of the branches work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "qwen"
+      ]
+     },
+     {
+      "action": "result",
+      "targets": [
+       "qwen"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then the third model takes the screen the same way.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "third"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And the fourth. When they have all been through it, each one gets its place.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "fourth"
+      ]
+     },
+     {
+      "action": "rank"
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "bottom-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-d51f3b06a0e3631c.mp4",
+   "recording-63d52b009a00593c.mp4"
+  ],
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS"
+ },
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  }
+ ]
+}

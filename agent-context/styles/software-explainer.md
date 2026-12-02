@@ -33,7 +33,7 @@ mistakes.
 
 ## Planner
 
-- Plan these parts in order: a hook from the viewer's work ("You have a topic and need a video by tonight."), what the
+- Plan these parts in order: what the video is about in plain words ("This video shows how to make a video from a topic."), what the
   software is in one sentence, the big picture (its main parts and how they connect, one scene), how one job flows
   through it (one to three scenes, in the order the software does them), what it uses (models, files, machines, one
   scene), how to start it (the first command and what it prints, one scene), and a short closing summary that names

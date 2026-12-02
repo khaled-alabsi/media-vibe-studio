@@ -34,6 +34,9 @@
     justify-content: center;
     min-height: 2.2em;
   }
+  /* a parade gives the picture the room: one line for the name, no spare line height */
+  #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
+  #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   .ln-note {
     font-size: var(--ln-note-size, 28px);
     color: var(--text-muted);
@@ -254,7 +257,8 @@
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const count = data.sides.length;
     // "parade": each side takes the whole room in turn and slides across; "row": all sides stand side by side
-    const isParade = data.layout === "parade";
+    const isParade = (data.layout ?? "row") === "parade";
+    stage.classList.toggle("ln-parade", isParade);
     const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
     stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
     stage.style.setProperty("--ln-note-size", `${sizes.note}px`);

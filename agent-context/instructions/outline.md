@@ -240,6 +240,10 @@ writes after you, so the choice is yours and is made now, in the plan.
 
 # What to return
 
+- **Plan no teaser, in any part of any video.** The owner's rule: you cannot make a teaser, so you never try. A
+  teaser is a part or a line made to catch the viewer before anything is said (a catchy question, a promise, a
+  cliffhanger, a slogan, a clever count of the parts). The opening part says what the video is, in plain words: its
+  title, what it is about, and who or what it compares or teaches.
 - `title`: the video's title, in the language the message names for the video. The owner's rule, in the owner's own words: when
   you go to a marriage, you don't put the title "A man sleeps with a woman". The title is "Marriage". A video that
   benchmarks two models is titled "Benchmarking", never "Two models build one app"; under it you name what you are
