@@ -16,8 +16,9 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
             "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a game pad or a puzzle piece"},
-            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 32},
-            "note": {"title": "Line next to the name", "type": "string", "maxLength": 40}
+            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 200},
+            "note": {"title": "Line next to the name", "type": "string", "maxLength": 40},
+            "hide_size": {"title": "Hide the size", "type": "boolean", "hint": "No number shown; the cells alone show the room"}
           }
         }
       },
@@ -27,9 +28,11 @@
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},
           "title": {"title": "Name of the file", "type": "string", "minLength": 1, "maxLength": 28},
-          "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 48}
+          "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 200}
         }
       },
+      "unit_gb": {"title": "Gigabytes in one cell", "type": "integer", "minimum": 1, "maximum": 16,
+                  "hint": "1 for small sizes; 4 or more when a file is far bigger than the blocks"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square cells and hard shadows, wide video"}
     }

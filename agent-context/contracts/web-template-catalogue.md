@@ -615,7 +615,7 @@ Use for: what a machine holds and how a big file fits it: memory blocks stacked 
 `web_data` shape:
 
 ```json
-{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":32},"note":{"type":"string","maxLength":40}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":48}}},"arcade":{"type":"boolean"}}}
+{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":200},"note":{"type":"string","maxLength":40},"hide_size":{"type":"boolean"}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":200}}},"unit_gb":{"type":"integer","minimum":1,"maximum":16},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:

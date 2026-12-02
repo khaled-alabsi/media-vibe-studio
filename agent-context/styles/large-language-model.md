@@ -77,22 +77,26 @@ mistakes.
   0. The introduction: one `chapter` scene of one or two sentences that say what the video is about before anything
      else ("Today I compare two language models on one task: building a whole app."). The program leaves two seconds
      of silence before its first word, so the video never starts as if cut from a longer one. Its card's title is the
-     one word "Benchmarking", and the line under it names what is benchmarked: the models ("Claude Haiku and Qwen3.6
-     IQ3_XXS"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
+     one word "Benchmarking", and the line under it names what is benchmarked: the models ("Claude Haiku and HotRod
+     IQ3_S"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
      woman". The title is "Marriage". "Two models build one app" is that bad title. "It's very clear and very easy to
      understand. It's not fancy and not spam."
      The introduction's picture is a `versus` scene (two models) or a `lineup` scene (three to five), never a teaser:
      the card says what the video is, the models are named, the score is never given away before it is earned.
      Two models: `versus` with their real recordings, the comic burst between them (the default), pips that count up
      to each score, a place number on each board (`rank_medals`) and the winner lit. For a fighting-game feel,
-     `arcade` gives 8-bit letters, square boards, health bars and a slanted split screen; then the words fit a fight
-     ("Round one. Claude Haiku against Qwen3.6, the task: build a purchase-request app. Fight!", "K.O."), the music
-     is the library's `arcade-8-bit-loop` and `crown` says "K.O.". Three to five models: `lineup`. For four or five,
+     `arcade` gives 8-bit letters, square boards, health bars and a slanted split screen; the music is the library's
+     `arcade-8-bit-loop`. The words are plain, never fight words ("round one", "round two", "Fight!", "K.O." looked
+     silly to the owner), and no crown is lit when the first build ties or trails: the words say who is ahead and then
+     what comes next. The model set against Claude Haiku is the best local model (today HotRod IQ3_S), chosen from the
+     benchmark results, never a weaker one. Three to five models: `lineup`. For four or five,
      `fullscreen` shows each model's recording edge to edge in turn (full screen means no title and no margin, the
      name small in a corner), and the `overview` step ends it with every model as a small square on one screen. Each
      model needs its own recording; a card is never shown where a recording is meant.
-  1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
-     task needs, in this order: what the test is for (it tests process complexity, many branches in one process, to
+  1. The opening: first the benchmark's setup, one scene before the task (a `process_path` in the `arcade` look: every
+     model gets the same task, builds the whole app, is checked requirement by requirement, and may be given up to two
+     follow-up repair calls, then the score), then the task every model was given, before any result, explained in
+     scenes of its own, as many as the task needs, in this order: what the test is for (it tests process complexity, many branches in one process, to
      test the model's reasoning and its understanding of a business, and at the same time its design of an API and of
      a user interface; one scene, said in those plain words, drawn with the `breakdown` tool: the test on top, a card
      for each part with its own icon, never a `mind_map` of bare labels, which showed neither how the task splits nor
@@ -112,8 +116,11 @@ mistakes.
      card into another column, a note tag saying what is expected), never as a row of cards listing the pages; the
      backend's expectations are cards (`breakdown`), because it has no screen.
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
-     does not know why the process matters. The hardware comes after the task: one scene says what the machine is
-     (its graphics card, its memory, the size of the model against them) and one shows the measured reading and writing
+     does not know why the process matters. The hardware comes after the task: one scene says what the machine is,
+     drawn with the `hardware_stack` tool as a stack of the local machine's memory (its graphics card, its main memory
+     and its disk, a cell for each few gigabytes) that the model's file fills in turn; the cloud model is never in
+     that picture, because it does not run on the machine, and the sizes come from the machine's records. One scene
+     shows the measured reading and writing
      speed for each context size, from the benchmark records, never a guess. One idea per scene; never the whole task
      squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
      sentence each.
@@ -265,6 +272,9 @@ mistakes.
 - The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
   the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
   scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
+- A retro opening gives the voice the cyberpunk sound: the Studio's Voice part, "Sound of the voice, for all scenes"
+  (`voiceEffect: "cyberpunk"` in the project), a thin metallic voice with a grit and a short echo, in the preview and
+  in the full video.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.
