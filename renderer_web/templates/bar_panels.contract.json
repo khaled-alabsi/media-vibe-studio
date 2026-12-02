@@ -1,0 +1,56 @@
+{
+  "template": "bar_panels",
+  "hint": "Side-by-side bar panels, one per measure, one bar for each case that grows with its number",
+  "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading in one panel and writing in the other: a panel per measure with its title and unit, a bar for each case in each panel, grown to its number, every panel on its own scale. Set `arcade` for the 8-bit look, wide video only",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["series", "cases"],
+    "properties": {
+      "series": {
+        "title": "The measures, one panel each",
+        "type": "array", "minItems": 2, "maxItems": 3, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the measure", "type": "string", "minLength": 1, "maxLength": 16},
+            "unit": {"title": "Unit under the name", "type": "string", "maxLength": 28},
+            "colour": {"title": "Colour of the bars", "enum": ["primary", "success", "warning", "secondary"],
+                       "enum_titles": {"primary": "Main colour", "success": "Green", "warning": "Orange", "secondary": "Second colour"}}
+          }
+        }
+      },
+      "cases": {
+        "title": "The cases, one bar each in every panel",
+        "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title", "values"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the case", "type": "string", "minLength": 1, "maxLength": 16},
+            "values": {"title": "Numbers, one per measure", "type": "array", "minItems": 2, "maxItems": 3,
+                       "items": {"type": "number", "minimum": 0}}
+          }
+        }
+      },
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square bars and hard shadows, wide video"}
+    }
+  },
+  "ids": {"case": "cases[].id"},
+  "actions": {
+    "show": {"targets": "case ids", "does": "the named cases' bars grow in every panel, their numbers counting up; the first show also brings the panels in",
+             "event_fields": {"seconds": {"title": "How long a bar takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.9},
+                              "step": {"title": "Gap between the cases", "type": "number", "minimum": 0, "maximum": 2, "default": 0.4}}},
+    "highlight": {"targets": "case ids", "does": "rings the named cases' bars; the ones ringed before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "colour": "success"},
+                        {"id": "write", "title": "Writing", "unit": "tokens a second", "colour": "warning"}],
+             "cases": [{"id": "p3", "title": "3 pages", "values": [167, 31]}, {"id": "p11", "title": "11 pages", "values": [642, 31]},
+                       {"id": "p29", "title": "29 pages", "values": [934, 34]}]},
+    "events": [{"animation": 1, "action": "show", "targets": ["p3", "p11", "p29"]}, {"animation": 2, "action": "highlight", "targets": ["p29"]}]
+  }
+}

@@ -80,6 +80,27 @@ Actions:
 {"template":"atom","header":"Atom","web_data":{"symbol":"Na","name":"Sodium","protons":11,"neutrons":12,"shells":[2,8,1]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":[3]}]},{"animation":3,"events":[{"action":"remove","targets":[3]}]}]}
 ```
 
+## `bar_panels`
+
+Use for: one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading in one panel and writing in the other: a panel per measure with its title and unit, a bar for each case in each panel, grown to its number, every panel on its own scale. Set `arcade` for the 8-bit look, wide video only.
+
+`web_data` shape:
+
+```json
+{"required":["series","cases"],"properties":{"series":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"unit":{"type":"string","maxLength":28},"colour":{"enum":["primary","success","warning","secondary"]}}}},"cases":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","title","values"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"values":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":0}}}}},"arcade":{"type":"boolean"}}}
+```
+
+Ids:
+- case: cases[].id
+
+Actions:
+- `show` (targets: case ids): the named cases' bars grow in every panel, their numbers counting up; the first show also brings the panels in Event settings, optional: `seconds` (how long a bar takes, 0.9 s without it), `step` (gap between the cases, 0.4 s without it).
+- `highlight` (targets: case ids): rings the named cases' bars; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"bar_panels","header":"Bar panels","web_data":{"series":[{"id":"read","title":"Reading","unit":"tokens a second","colour":"success"},{"id":"write","title":"Writing","unit":"tokens a second","colour":"warning"}],"cases":[{"id":"p3","title":"3 pages","values":[167,31]},{"id":"p11","title":"11 pages","values":[642,31]},{"id":"p29","title":"29 pages","values":[934,34]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["p3","p11","p29"]}]},{"animation":2,"events":[{"action":"highlight","targets":["p29"]}]}]}
+```
+
 ## `bits`
 
 Use for: binary numbers and bits: a byte as a row of 0 and 1 cells with their place values and the number they make, bits flipped or set, a left or right shift.

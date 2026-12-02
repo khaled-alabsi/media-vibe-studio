@@ -224,6 +224,7 @@
       "when": "The video explains a concept by how its parts relate: what belongs to what, what is the same or different, what sits on top of what, how two options compare.",
       "tools": [
         {"tool": "mind_map", "line": "One idea in the centre with its parts around it and each part's own ideas beyond."},
+        {"tool": "bar_panels", "line": "Side-by-side bar panels, one per measure (such as reading and writing speed), a bar per case growing to its number; an arcade look for retro videos."},
         {"tool": "board_mock", "line": "A board of columns and cards where a pointer drags a card to another column and a note tag points at a part; for what a screen is expected to do, an arcade look for retro videos."},
         {"tool": "process_path", "line": "A business process as big icon cards along a path, with the side paths (a rejection, a request sent back) hanging under their step; an arcade look for retro videos."},
         {"tool": "breakdown", "line": "One whole split into two to five parts, each a card with an icon, a note and up to three small points; an arcade look for retro videos."},

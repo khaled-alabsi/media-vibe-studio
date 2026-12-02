@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bar_panels</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .bp-panel {
+    position: absolute;
+    box-sizing: border-box;
+    border: 5px solid var(--panel-colour);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--panel-colour) 7%, var(--background));
+  }
+  .bp-head { padding: 14px 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
+  .bp-title { font-size: 38px; font-weight: 700; line-height: 1.1; }
+  .bp-unit { margin-top: 4px; font-size: 24px; opacity: 0.92; }
+  .bp-label { position: absolute; font-size: 32px; font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
+  .bp-bar { position: absolute; box-sizing: border-box; border-radius: 10px; background: var(--panel-colour); transform-origin: left center; }
+  .bp-value { position: absolute; font-size: 34px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .bp-ring { position: absolute; box-sizing: border-box; border: 4px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
+  /* the arcade look (wide videos) */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.bp-arcade .bp-title, #stage.bp-arcade .bp-unit, #stage.bp-arcade .bp-label, #stage.bp-arcade .bp-value {
+    font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
+  }
+  #stage.bp-arcade .bp-panel { border-radius: 0; border-color: #000; box-shadow: 8px 8px 0 #000; }
+  #stage.bp-arcade .bp-head { border-radius: 0; border-bottom: 5px solid #000; }
+  #stage.bp-arcade .bp-title { font-size: 22px; line-height: 1.3; }
+  #stage.bp-arcade .bp-unit { font-size: 12px; line-height: 1.5; }
+  #stage.bp-arcade .bp-label { font-size: 18px; }
+  #stage.bp-arcade .bp-value { font-size: 20px; }
+  #stage.bp-arcade .bp-bar { border-radius: 0; border: 4px solid #000; box-shadow: 4px 4px 0 #000; }
+  #stage.bp-arcade .bp-ring { border-radius: 0; }
+  #stage.bp-arcade::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {series: [{id, title, unit?, colour?}], cases: [{id, title, values: [number per series]}], arcade?}
+  // events: show      targets: case ids; their bars grow in every panel and their numbers count up; the first show brings the
+  //                   panels in; seconds? (0.9), step? (0.4)
+  //         highlight targets: case ids ringed in every panel; the ones ringed before go back; seconds? (0.4)
+  // Wide video only: one panel per measure side by side, the cases as rows shared by the panels, every panel on its own scale.
+  const PANEL_GAP_PX = 40;
+  const HEAD_HEIGHT_PX = 100;
+  const ROW_HEIGHT_PX = 96;
+  const LABEL_WIDTH_PX = 190;               // the case names, left of the first panel's bars
+  const VALUE_ROOM_PX = 150;                // the number after a bar's end
+  const BAR_HEIGHT_PX = 56;
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const {series, cases} = timeline.data;
+    const isArcade = Boolean(timeline.data.arcade);
+    const stage = document.getElementById("stage");
+    stage.classList.toggle("bp-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
+    const area = kit.contentArea();
+    const accent = css.getPropertyValue("--accent").trim();
+    const colourOf = (name) => css.getPropertyValue(`--stroke-${name || "primary"}`).trim() || accent;
+    const panelWidth = (area.width - PANEL_GAP_PX * (series.length - 1)) / series.length;
+    const panelHeight = Math.min(area.height, HEAD_HEIGHT_PX + cases.length * ROW_HEIGHT_PX + 30);
+    const top = area.top + (area.height - panelHeight) / 2;
+    const panelList = [];
+    const rowOf = new Map(cases.map((item) => [item.id, {bars: [], values: [], rings: []}]));
+
+    series.forEach((measure, seriesIndex) => {
+      const left = area.left + seriesIndex * (panelWidth + PANEL_GAP_PX);
+      const colour = colourOf(measure.colour);
+      const panel = document.createElement("div");
+      panel.className = "bp-panel";
+      panel.style.setProperty("--panel-colour", colour);
+      Object.assign(panel.style, {left: `${left}px`, top: `${top}px`, width: `${panelWidth}px`, height: `${panelHeight}px`});
+      panel.innerHTML = `<div class="bp-head"><div class="bp-title"></div>${measure.unit ? '<div class="bp-unit"></div>' : ""}</div>`;
+      panel.querySelector(".bp-title").textContent = measure.title;
+      if (measure.unit) {
+        panel.querySelector(".bp-unit").textContent = measure.unit;
+      }
+      kit.registerText(`panel:${measure.id}`, panel.querySelector(".bp-title"));
+      kit.markField(panel, `series.${seriesIndex}`, `series.${seriesIndex}.title`);
+      stage.appendChild(panel);
+      gsap.set(panel, {opacity: 0});
+      panelList.push(panel);
+      const maxValue = Math.max(...cases.map((item) => item.values[seriesIndex] || 0), 1);
+      const labelRoom = seriesIndex === 0 ? LABEL_WIDTH_PX : 0;
+      const barRoom = panelWidth - 2 * 24 - labelRoom - VALUE_ROOM_PX;
+      cases.forEach((item, caseIndex) => {
+        const y = top + HEAD_HEIGHT_PX + 14 + caseIndex * ROW_HEIGHT_PX;
+        const entry = rowOf.get(item.id);
+        if (seriesIndex === 0) {
+          const label = document.createElement("div");
+          label.className = "bp-label";
+          label.textContent = item.title;
+          Object.assign(label.style, {left: `${left + 24}px`, width: `${LABEL_WIDTH_PX - 16}px`, top: `${y + 12}px`});
+          kit.registerText(`label:${item.id}`, label);
+          kit.markField(label, `cases.${caseIndex}`, `cases.${caseIndex}.title`);
+          stage.appendChild(label);
+          gsap.set(label, {opacity: 0});
+          entry.label = label;
+        }
+        const value = item.values[seriesIndex] || 0;
+        const length = Math.max(8, barRoom * value / maxValue);
+        const barLeft = left + 24 + labelRoom;
+        const bar = document.createElement("div");
+        bar.className = "bp-bar";
+        bar.style.setProperty("--panel-colour", colour);
+        Object.assign(bar.style, {left: `${barLeft}px`, top: `${y + 4}px`, width: `${length}px`, height: `${BAR_HEIGHT_PX}px`});
+        stage.appendChild(bar);
+        gsap.set(bar, {opacity: 0, scaleX: 0});
+        const number = document.createElement("div");
+        number.className = "bp-value";
+        Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${y + 12}px`});
+        number.textContent = "0";
+        kit.registerText(`value:${item.id}:${measure.id}`, number);
+        stage.appendChild(number);
+        gsap.set(number, {opacity: 0});
+        const ring = document.createElement("div");
+        ring.className = "bp-ring";
+        Object.assign(ring.style, {left: `${left + 12}px`, top: `${y - 4}px`, width: `${panelWidth - 24}px`, height: `${BAR_HEIGHT_PX + 16}px`});
+        stage.appendChild(ring);
+        entry.bars.push(bar);
+        entry.values.push({element: number, value});
+        entry.rings.push(ring);
+      });
+    });
+
+    const findEntry = (id) => {
+      const entry = rowOf.get(id);
+      if (!entry) {
+        throw new Error(`event names ${id}, which is not a case of the panels`);
+      }
+      return entry;
+    };
+    let isPanelsShown = false;
+    let litList = [];
+    const placeOfId = new Map(cases.map((item, place) => [item.id, place]));
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        if (!isPanelsShown) {
+          masterTimeline.to(panelList, {opacity: 1, duration: 0.4}, start);
+          isPanelsShown = true;
+        }
+        const seconds = kit.readEventSeconds(event, 0.9);
+        const gap = kit.readEventStep(event, 0.4);
+        const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        ordered.forEach((id, index) => {
+          const entry = findEntry(id);
+          const at = start + 0.2 + index * gap;
+          if (entry.label) {
+            masterTimeline.to(entry.label, {opacity: 1, duration: 0.3}, at);
+          }
+          entry.bars.forEach((bar) => masterTimeline.to(bar, {opacity: 1, scaleX: 1, duration: seconds, ease: isArcade ? "steps(10)" : "power2.out"}, at));
+          entry.values.forEach((item) => {
+            const counter = {n: 0};
+            masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at);
+            masterTimeline.to(counter, {n: item.value, duration: seconds, ease: "power2.out",
+                                        onUpdate: () => { item.element.textContent = Math.round(counter.n).toLocaleString("en-US"); }}, at);
+          });
+        });
+      } else if (event.action === "highlight") {
+        const seconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((id) => findEntry(id).rings.forEach((ring) => masterTimeline.to(ring, {opacity: 0, duration: seconds}, start)));
+        litList = event.targets;
+        litList.forEach((id) => findEntry(id).rings.forEach((ring) => masterTimeline.to(ring, {opacity: 1, duration: seconds}, start)));
+      } else {
+        throw new Error(`the bar panels have no action ${event.action}; they know show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>
