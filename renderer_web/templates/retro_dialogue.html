@@ -15,6 +15,10 @@
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 3px, transparent 3px, transparent 6px);
   }
+  .rd-call { border-color: #0ff; box-shadow: 0 0 0 3px #000, 0 0 28px color-mix(in srgb, var(--who-colour) 70%, transparent); background: #060a14; }
+  .rd-call::after { content: "CALL LIVE"; position: absolute; left: 14px; top: 10px; font: 14px "Press Start 2P", monospace; color: #7CFFB2; }
+  .rd-novel { border: none; box-shadow: none; background: none; }
+  .rd-novel::before { display: none; }
   .rd-bust { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
   .rd-name {
     position: absolute; left: -8px; bottom: -8px; padding: 8px 14px; font: 18px "Press Start 2P", monospace; text-transform: uppercase;
@@ -28,6 +32,11 @@
     position: absolute; left: 24px; top: -30px; padding: 8px 16px; font: 20px "Press Start 2P", monospace; text-transform: uppercase;
     color: #fff; border: 6px solid #000;
   }
+  .rd-badge {
+    position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 18px; height: 84px; border: 6px solid #000; box-shadow: 6px 6px 0 #000;
+    background: var(--background); font: 18px "Press Start 2P", monospace; text-transform: uppercase; color: var(--text);
+  }
+  .rd-badge .rd-badge-icon { font-size: 40px; line-height: 1; }
   .rd-more { position: absolute; right: 30px; bottom: 18px; font: 24px "Press Start 2P", monospace; color: #7CFFB2; }
   #stage::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -42,6 +51,8 @@
 <script>
   // data: {characters: [{id, name, look?: "hacker" | "android" | "person", shirt?: colour}] (two), lines: [{id, by, text}]}
   // events: enter  targets: character ids; the framed portraits pop in; seconds? (0.6), step? (0.3)
+  //         badge  targets: badge ids; the use-case badges above the portraits pop in one by one; seconds? (0.5), step? (0.4)
+  //         light  targets: [badge id]; that badge is lit, the others dim
   //         say    targets: [line id]; the speaker steps out of the frame and its mouth moves for as long as the line is spoken,
   //                the words are typed in the box under it; the other portrait dims
   // Wide video only, always in the arcade look.
@@ -83,9 +94,15 @@
     const frame = kit.frame();
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (character, index) => kit.resolveColour(character.shirt, css.getPropertyValue(`--stroke-${PERSON_COLOURS[index % 2]}`).trim() || accent);
-    const frameTop = Math.max(area.top + 20, FRAME_TOP_PX);
+    // layout "frames": two framed portraits over a box; "call": two big call windows, the words under the speaker's window;
+    // "novel": two big characters at the sides, the speaker steps forward, the box under them
+    const layout = data.layout || "frames";
+    const frameSize = layout === "frames" ? FRAME_SIZE_PX : layout === "call" ? 520 : 560;
+    const hasBadges = Boolean(data.badges && data.badges.length);
+    const frameTop = layout === "frames" ? Math.max(area.top + 20, hasBadges ? FRAME_TOP_PX + 50 : FRAME_TOP_PX) : Math.max(area.top + 10, layout === "call" ? 190 : 160);
     const boxTop = frame.height - BOX_HEIGHT_PX - BOX_BOTTOM_MARGIN_PX;
-    const frameLeftOf = (index) => (index === 0 ? frame.width * 0.2 : frame.width * 0.8 - FRAME_SIZE_PX);
+    const frameLeftOf = (index) => (layout === "frames" ? (index === 0 ? frame.width * 0.2 : frame.width * 0.8 - frameSize)
+                                    : (index === 0 ? frame.width * 0.1 : frame.width * 0.9 - frameSize));
 
     const people = new Map();
     data.characters.forEach((character, index) => {
@@ -93,11 +110,12 @@
       const element = document.createElement("div");
       element.className = "rd-frame";
       element.style.setProperty("--who-colour", colour);
-      Object.assign(element.style, {left: `${frameLeftOf(index)}px`, top: `${frameTop}px`, width: `${FRAME_SIZE_PX}px`, height: `${FRAME_SIZE_PX}px`});
+      Object.assign(element.style, {left: `${frameLeftOf(index)}px`, top: `${frameTop}px`, width: `${frameSize}px`, height: `${frameSize}px`});
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "rd-bust");
       svg.setAttribute("viewBox", "0 0 200 200");
       svg.style.overflow = "visible";
+      element.classList.add(`rd-${layout}`);
       const bust = document.createElementNS("http://www.w3.org/2000/svg", "g");
       bust.innerHTML = bustSvg(character.look || "person", colour);
       svg.appendChild(bust);
@@ -113,6 +131,23 @@
       people.set(character.id, {character, index, element, bust, colour, mouth: bust.querySelector(".mouth")});
     });
 
+    // the use-case badges: a row above the portraits, brought in one by one and one of them lit
+    const badges = new Map();
+    (data.badges || []).forEach((badge, index) => {
+      const count = data.badges.length;
+      const width = Math.min(380, (frame.width * 0.84 - 30 * (count - 1)) / count);
+      const element = document.createElement("div");
+      element.className = "rd-badge";
+      element.innerHTML = '<span class="rd-badge-icon"></span><span class="rd-badge-title"></span>';
+      element.querySelector(".rd-badge-icon").textContent = badge.icon || "";
+      element.querySelector(".rd-badge-title").textContent = badge.title;
+      kit.registerText(`badge:${badge.id}`, element.querySelector(".rd-badge-title"));
+      kit.markField(element, `badges.${index}`, `badges.${index}.title`);
+      Object.assign(element.style, {left: `${frame.width * 0.08 + index * (width + 30)}px`, top: `${Math.max(area.top + 10, 170)}px`, width: `${width}px`});
+      stage.appendChild(element);
+      gsap.set(element, {opacity: 0, scale: 0.6});
+      badges.set(badge.id, element);
+    });
     const box = document.createElement("div");
     box.className = "rd-box";
     Object.assign(box.style, {left: `${frame.width * 0.08}px`, top: `${boxTop}px`, width: `${frame.width * 0.84}px`, height: `${BOX_HEIGHT_PX}px`});
@@ -164,6 +199,21 @@
           masterTimeline.to(findPerson(id).element, {opacity: 1, scale: 1, duration: seconds, ease: "steps(6)"}, start + index * gap);
         });
         masterTimeline.to(box, {opacity: 1, duration: 0.3}, start + seconds);
+      } else if (event.action === "badge") {
+        const seconds = kit.readEventSeconds(event, 0.5);
+        const gap = kit.readEventStep(event, 0.4);
+        event.targets.forEach((id, index) => {
+          if (!badges.has(id)) {
+            throw new Error(`event names ${id}, which is not a badge of the scene`);
+          }
+          masterTimeline.to(badges.get(id), {opacity: 1, scale: 1, duration: seconds, ease: "steps(5)"}, start + index * gap);
+        });
+      } else if (event.action === "light") {
+        const target = badges.get(event.targets[0]);
+        if (!target) {
+          throw new Error(`event names ${event.targets[0]}, which is not a badge of the scene`);
+        }
+        badges.forEach((element) => masterTimeline.to(element, {opacity: element === target ? 1 : 0.4, scale: element === target ? 1.1 : 1, duration: 0.3}, start));
       } else if (event.action === "say") {
         const line = data.lines.find((one) => one.id === event.targets[0]);
         if (!line) {
@@ -175,10 +225,17 @@
         // the speaker steps out of the frame and the other one dims; the previous speaker steps back in
         if (speakingNow && speakingNow !== speaker) {
           masterTimeline.to(speakingNow.bust, {y: 0, scale: 1, duration: 0.2, svgOrigin: "100 200"}, start);
+          masterTimeline.to(speakingNow.element, {scale: 1, duration: 0.2}, start);
           masterTimeline.to(speakingNow.element, {opacity: 0.55, duration: 0.2}, start);
         }
         masterTimeline.to(speaker.element, {opacity: 1, duration: 0.2}, start);
-        masterTimeline.to(speaker.bust, {y: -50, scale: 1.25, duration: 0.25, ease: "back.out(2)", svgOrigin: "100 200"}, start);
+        if (layout === "frames") {
+          masterTimeline.to(speaker.bust, {y: -50, scale: 1.25, duration: 0.25, ease: "back.out(2)", svgOrigin: "100 200"}, start);
+        } else if (layout === "novel") {
+          masterTimeline.to(speaker.element, {scale: 1.12, duration: 0.25, ease: "back.out(2)", transformOrigin: "50% 100%"}, start);
+        } else {
+          masterTimeline.to(speaker.bust, {y: -8, scale: 1.06, duration: 0.2, svgOrigin: "100 200"}, start);
+        }
         speakingNow = speaker;
         if (speaker.mouth) {
           const flaps = Math.max(1, Math.round(spoken / MOUTH_FLAP_SECONDS / 2) * 2 - 1);

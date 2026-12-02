@@ -1,0 +1,161 @@
+{
+ "name": "A retro game talk, framed portraits, the speaker steps out",
+ "hint": "Two characters talking as in a retro game: framed cyberpunk portraits, the speaker steps out of the",
+ "hot": 0,
+ "scene": {
+  "title": "Use cases of the process, draft 2",
+  "template": "retro_dialogue",
+  "data": {
+   "characters": [
+    {
+     "id": "mia",
+     "name": "Nyx",
+     "look": "hacker",
+     "shirt": "#d6139f"
+    },
+    {
+     "id": "sam",
+     "name": "Unit 7",
+     "look": "android",
+     "shirt": "#0aa5c2"
+    }
+   ],
+   "lines": [
+    {
+     "id": "q",
+     "by": "mia",
+     "text": "Unit 7, I need a new laptop. 1,800 dollars."
+    },
+    {
+     "id": "a",
+     "by": "sam",
+     "text": "Bold. I cannot approve that alone."
+    },
+    {
+     "id": "l3",
+     "by": "mia",
+     "text": "Why not? It is for my work."
+    },
+    {
+     "id": "l4",
+     "by": "sam",
+     "text": "Rules. Above 1,000 dollars, finance must say yes."
+    },
+    {
+     "id": "l5",
+     "by": "mia",
+     "text": "And if finance says no?"
+    },
+    {
+     "id": "l6",
+     "by": "sam",
+     "text": "Then you wait, or change the request. That is the process."
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Use cases: where does a process like this live? In a company, a hospital, a university, a city office. Let us take the company: an employee, Nyx, needs a new laptop and asks the manager, Unit 7.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "enter",
+      "targets": [
+       "mia",
+       "sam"
+      ]
+     }
+    ],
+    "speaker": "narrator"
+   },
+   {
+    "words": "Unit 7, I need a new laptop. 1,800 dollars.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "q"
+      ]
+     }
+    ],
+    "speaker": "woman"
+   },
+   {
+    "words": "Bold. I cannot approve that alone.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "a"
+      ]
+     }
+    ],
+    "speaker": "man"
+   },
+   {
+    "words": "Why not? It is for my work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "l3"
+      ]
+     }
+    ],
+    "speaker": "woman"
+   },
+   {
+    "words": "Rules. Above 1,000 dollars, finance must say yes.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "l4"
+      ]
+     }
+    ],
+    "speaker": "man"
+   },
+   {
+    "words": "And if finance says no?",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "l5"
+      ]
+     }
+    ],
+    "speaker": "woman"
+   },
+   {
+    "words": "Then you wait, or change the request. That is the process.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "l6"
+      ]
+     }
+    ],
+    "speaker": "man"
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "style": "whiteboard",
+  "titleLine": "Example: a company"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "cyberpunk-synthwave-loop"
+}

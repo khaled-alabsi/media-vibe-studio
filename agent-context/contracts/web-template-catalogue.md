@@ -1147,16 +1147,19 @@ Use for: two people talking in the look of a retro game's dialogue screen: each 
 `web_data` shape:
 
 ```json
-{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"look":{"enum":["person","hacker","android"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"}}}},"lines":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":80}}}}}}
+{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"look":{"enum":["person","hacker","android"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"}}}},"lines":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":80}}}},"layout":{"enum":["frames","call","novel"]},"badges":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","maxLength":16},"icon":{"type":"string","maxLength":4}}}}}}
 ```
 
 Ids:
 - character: characters[].id
 - line: lines[].id
+- badge: badges[].id
 
 Actions:
 - `enter` (targets: character ids): the framed portraits pop in Event settings, optional: `seconds` (how long it takes, 0.6 s without it), `step` (gap between the people, 0.3 s without it).
 - `say` (targets: one line id): the speaker steps out of its frame, its mouth moves and the words are typed in the box
+- `badge` (targets: badge ids): the use-case badges pop in one by one Event settings, optional: `seconds` (how long one takes, 0.5 s without it), `step` (gap between the badges, 0.4 s without it).
+- `light` (targets: one badge id): lights that badge and dims the others
 
 ```json
 {"template":"retro_dialogue","header":"Retro dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","look":"hacker"},{"id":"sam","name":"Sam","look":"android"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
