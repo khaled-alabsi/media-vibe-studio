@@ -1,0 +1,96 @@
+{
+ "name": "Two boards, light look, blue accent",
+ "hint": "Both boards with a counting pip row in the light look and a deep blue accent",
+ "hot": 0,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "versus",
+  "data": {
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "result": "13 of 14 branches work",
+     "result_kind": "good",
+     "score_of": 14,
+     "score": 13
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.6 IQ3_XXS",
+     "note": "On my PC",
+     "src": "resource:recording-63d52b009a00593c.mp4",
+     "result": "0 of 14 branches work",
+     "result_kind": "bad",
+     "score_of": 14,
+     "score": 0
+    }
+   ],
+   "stake": "Build a purchase-request app",
+   "big_score": false
+  },
+  "animations": [
+   {
+    "words": "Benchmarking: Claude Haiku against Qwen3.6 IQ3_XXS. Today I compare two language models on one task: building a purchase-request app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "qwen",
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Claude Haiku, in the cloud: 13 of the 14 branches of the process work. Qwen3.6 on my own PC: none of them. 0 of 14.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "result"
+     }
+    ]
+   },
+   {
+    "words": "Haiku wins this round. But where exactly does Qwen break? Let's go through it step by step.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "highlight",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "bottom-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-d51f3b06a0e3631c.mp4",
+   "recording-63d52b009a00593c.mp4"
+  ],
+  "titleLine": "Claude Haiku and Qwen3.6 IQ3_XXS",
+  "style": "whiteboard"
+ },
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  }
+ ],
+ "accent": "#201a8a"
+}
