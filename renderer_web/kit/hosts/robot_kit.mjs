@@ -234,6 +234,9 @@ function buildAntenna(antenna, metalMaterial, topY, xOffset) {
   return {pivot, ballMaterial};
 }
 
+// how far a speaker ear reaches out past the side of the head, in head units (its gap, half its disc, its ring)
+const EAR_REACH = 0.06 + 0.08 + 0.13;
+
 function buildEarLight(side, head, metalMaterial, accentMaterial) {
   // a round speaker on each side of the head, with a glowing ring
   const group = new THREE.Group();
@@ -341,5 +344,6 @@ export function buildRobotHead(look) {
     accentMaterial.emissiveIntensity = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(time * 4.4));
   }
 
-  return {group, setFace, setTime, eyeCentreList, shape: head};
+  // the box a hand must stay out of reaches past the speaker ears on both sides
+  return {group, setFace, setTime, eyeCentreList, shape: {...head, width: head.width + 2 * EAR_REACH}};
 }

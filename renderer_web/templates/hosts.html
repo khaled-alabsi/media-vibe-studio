@@ -571,7 +571,9 @@
       const description = await characterKit.loadDescription(shared, hostId);
       const character = await characterKit.buildCharacter(description, shared);
       const side = castList.length === 1 ? 0 : (index === 0 ? -1 : 1);
-      character.place = {x: side * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES};
+      // a robot's flat screen face is unreadable from the side, so it stands turned less toward its partner
+      const turnShare = description.look.stand_turn_share ?? 1;
+      character.place = {x: side * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES * turnShare};
       character.handSide = side < 0 ? 1 : -1;             // the hand toward the partner (the right one when alone)
       character.partnerSide = side < 0 ? 1 : -1;
       scene.add(character.holder);
@@ -882,6 +884,8 @@
         savedList.push(characterKit.poseGroove(character, time));
         const weight = findHandWeight(hostId, time);
         savedList.push(characterKit.raiseHand(character, character.handSide, weight));
+        // last, any hand the move put into a big robot head swings out beside it
+        savedList.push(characterKit.keepHandsClearOfHead(character));
         handDict[hostId] = characterKit.findHandPoint(character, character.handSide);
       }
       placeHologram(time, handDict);

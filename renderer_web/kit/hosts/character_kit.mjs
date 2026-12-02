@@ -534,7 +534,10 @@ export function poseFace(character, time, resolveTarget, overrideFace) {
   const sway = overrideFace ? 0 : 1;
   const pitch = lookPitch * 0.45 + face.headPitch + headMove.pitch + sway * 0.018 * Math.sin(time * 0.9 + seed)
                 + (talk ? 0.02 * talk.stress : 0);
-  const yaw = lookYaw * 0.6 + face.headYaw + headMove.yaw + sway * 0.025 * Math.sin(time * 0.53 + seed * 2);
+  // a robot's face is a flat screen that cannot be read from the side, so it turns its head less and its screen eyes
+  // do more of the looking
+  const headTurnShare = character.description.look.head_turn_share ?? 0.6;
+  const yaw = lookYaw * headTurnShare + face.headYaw + headMove.yaw + sway * 0.025 * Math.sin(time * 0.53 + seed * 2);
   const roll = face.headTilt + headMove.roll + sway * 0.015 * Math.sin(time * 0.71 + seed * 3);
   const headWorldQuaternion = frameQuaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw,
                                                                                                          roll, "YXZ")));
@@ -610,24 +613,64 @@ const ROBOT_POP_BEAT_SECONDS = 0.5;
 const ROBOT_POP_SNAP_SECONDS = 0.09;
 const DOWN_BENT = {upper: [0.2, -0.95, 0.1], fore: [0.05, 0, 1]};       // elbow at the waist, forearm forward
 // upper arm out and a little down, forearm up and leaning out, so the hand stays clear of a big robot head
-const GOALPOST = {upper: [1, -0.2, 0.05], fore: [0.3, 1, 0]};
-const ARM_OUT = {upper: [1, 0, 0], fore: [1, 0, 0]};                    // the whole arm straight out
+const GOALPOST = {upper: [1, -0.3, 0.05], fore: [0.65, 1, 0]};
+// both arms stiff ahead at chest height, the robot's march (arms straight out to the sides read as a frozen T-pose)
+const ARMS_AHEAD = {upper: [0.15, -0.05, 1], fore: [0.1, 0, 1]};
 const ARM_OUT_HAND_DOWN = {upper: [1, 0, 0], fore: [0, -1, 0]};         // upper arm out, forearm hanging down
 const POINT_AHEAD = {upper: [0.5, 0.2, 0.85], fore: [0.55, 0.3, 0.8]};  // the whole arm pointing ahead, out and up
 const HANDS_UP = {upper: [0.9, 0.45, 0], fore: [0.6, 1, 0]};            // both hands in the air in a wide V, clear of the head
 const ROBOT_POP_POSE_LIST = [
   {left: DOWN_BENT, right: DOWN_BENT},
-  {left: GOALPOST, right: DOWN_BENT},
   {left: GOALPOST, right: GOALPOST},
-  {left: ARM_OUT, right: ARM_OUT},
-  {left: POINT_AHEAD, right: GOALPOST},
-  {left: ARM_OUT_HAND_DOWN, right: GOALPOST},
-  {left: GOALPOST, right: ARM_OUT_HAND_DOWN},
+  {left: ARMS_AHEAD, right: ARMS_AHEAD},
   {left: HANDS_UP, right: HANDS_UP},
+  {left: GOALPOST, right: DOWN_BENT},
+  {left: DOWN_BENT, right: GOALPOST},
+  {left: ARM_OUT_HAND_DOWN, right: ARM_OUT_HAND_DOWN},
+  {left: POINT_AHEAD, right: DOWN_BENT},
 ];
 
 function blendDirection(from, to, share) {
   return from.map((value, index) => value + (to[index] - value) * share);
+}
+
+// "big-head-wave": the library's wave lifts the hand beside a person's small head, which on a robot is inside its big
+// head or against its speaker ear. On a head that knows its box (a robot's), the waving arm, the one the clip raises
+// higher, is held up and wide instead, and its forearm swings side to side above the ear. Other heads keep the clip.
+const BIG_HEAD_WAVE_UPPER = [0.9, 0.45, 0.15];
+const BIG_HEAD_WAVE_FORE = [0.5, 1, 0.1];
+const BIG_HEAD_WAVE_SWING = 0.3;             // how far the forearm leans out and back, as a share of its up
+const BIG_HEAD_WAVE_RATE = 1.8;              // swings a second
+
+function poseBigHeadWave(character, time, bodyQuaternion, weight) {
+  if (!character.head.shape) {
+    return [];
+  }
+  // beside a partner the arm away from it waves, so the wave goes to the camera and never reaches the partner, and
+  // the other arm hangs at the side; alone, the arm the clip raises higher waves
+  let side;
+  if (character.partnerSide) {
+    side = -character.partnerSide;
+  } else {
+    const [leftWrist, rightWrist] = [1, -1].map((armSide) => findArmBoneList(character, armSide)[2]);
+    side = leftWrist.getWorldPosition(new THREE.Vector3()).y >= rightWrist.getWorldPosition(new THREE.Vector3()).y
+      ? 1 : -1;
+  }
+  const savedList = [];
+  if (character.partnerSide) {
+    const [restUpper, restLower, restWrist] = findArmBoneList(character, -side);
+    savedList.push(...[restUpper, restLower].map((bone) => ({bone, quaternion: bone.quaternion.clone()})));
+    aimBone(restUpper, restLower, [-side * 0.15, -1, 0.05], bodyQuaternion, weight);
+    aimBone(restLower, restWrist, [-side * 0.1, -1, 0.15], bodyQuaternion, weight);
+  }
+  const [upper, lower, wrist] = findArmBoneList(character, side);
+  savedList.push(...[upper, lower].map((bone) => ({bone, quaternion: bone.quaternion.clone()})));
+  const swing = BIG_HEAD_WAVE_SWING * Math.sin(time * Math.PI * 2 * BIG_HEAD_WAVE_RATE);
+  aimBone(upper, lower, [side * BIG_HEAD_WAVE_UPPER[0], BIG_HEAD_WAVE_UPPER[1], BIG_HEAD_WAVE_UPPER[2]], bodyQuaternion,
+          weight);
+  aimBone(lower, wrist, [side * (BIG_HEAD_WAVE_FORE[0] + swing), BIG_HEAD_WAVE_FORE[1], BIG_HEAD_WAVE_FORE[2]],
+          bodyQuaternion, weight);
+  return savedList;
 }
 
 export function poseGroove(character, time) {
@@ -638,6 +681,10 @@ export function poseGroove(character, time) {
   for (const segment of character.segmentList) {
     const weight = segment.groove ? calculateSegmentWeight(segment, time) : 0;
     if (weight <= 0) {
+      continue;
+    }
+    if (segment.groove === "big-head-wave") {
+      savedList.push(...poseBigHeadWave(character, time, bodyQuaternion, weight));
       continue;
     }
     const beatSeconds = character.performance.beat ?? ROBOT_POP_BEAT_SECONDS;
@@ -656,6 +703,49 @@ export function poseGroove(character, time) {
       const foreDirection = blendDirection(previousArm.fore, arm.fore, share);
       aimBone(upper, lower, [side * upperDirection[0], upperDirection[1], upperDirection[2]], bodyQuaternion, weight);
       aimBone(lower, wrist, [side * foreDirection[0], foreDirection[1], foreDirection[2]], bodyQuaternion, weight);
+    }
+  }
+  return savedList;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6. Hands kept out of a big head
+
+// A move made for a person's small head (a wave, a dance clip) puts the hand where a big robot head is. A hand closer
+// to the head's box than this, in the head's own units, swings its whole arm out beside the head, a step at a time.
+const HAND_HEAD_ROOM = 0.35;                 // the hand point is the palm's middle, so the fingers need this room
+const HAND_CLEAR_STEP_RADIANS = 0.1;
+const HAND_CLEAR_STEP_LIMIT = 6;             // at most this far, so an arm never ends straight out like a T-pose
+
+export function isHandInHead(character, side) {
+  const shape = character.head.shape;
+  const hand = character.head.group.worldToLocal(findHandPoint(character, side));
+  return Math.abs(hand.x) < shape.width / 2 + HAND_HEAD_ROOM && Math.abs(hand.y) < shape.height / 2 + HAND_HEAD_ROOM
+         && Math.abs(hand.z) < shape.depth / 2 + HAND_HEAD_ROOM;
+}
+
+export function keepHandsClearOfHead(character) {
+  // Swings each arm whose hand is in the head out to its side, around the body's forward line, until the hand is
+  // clear, and gives back what the move had set, for `lowerHand` after the frame is drawn. Only a head that knows its
+  // box (a robot's) is checked. The body must be posed and its matrices updated.
+  const savedList = [];
+  if (!character.head.shape) {
+    return savedList;
+  }
+  const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(character.holder.getWorldQuaternion(new THREE.Quaternion()));
+  for (const side of [1, -1]) {
+    const [upper] = findArmBoneList(character, side);
+    const before = upper.quaternion.clone();
+    for (let step = 0; step < HAND_CLEAR_STEP_LIMIT && isHandInHead(character, side); step += 1) {
+      const parentQuaternion = upper.parent.getWorldQuaternion(new THREE.Quaternion());
+      const worldQuaternion = parentQuaternion.clone().multiply(upper.quaternion);
+      // the left arm (+x) turns from up toward its left side, the right arm toward its right
+      const turn = new THREE.Quaternion().setFromAxisAngle(forward, -side * HAND_CLEAR_STEP_RADIANS);
+      upper.quaternion.copy(parentQuaternion.invert().multiply(turn.multiply(worldQuaternion)));
+      upper.updateMatrixWorld(true);
+    }
+    if (!upper.quaternion.equals(before)) {
+      savedList.push({bone: upper, quaternion: before});
     }
   }
   return savedList;

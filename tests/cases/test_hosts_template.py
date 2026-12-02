@@ -239,6 +239,105 @@ def test_a_robot_dancers_hands_stay_clear_of_its_head_in_every_robot_pose_defect
                   str(touch_list))
 
 
+def test_a_robots_waving_and_dancing_hands_swing_out_beside_its_big_head_defect():
+    # Defect: the library's wave and dance moves are made for a person's small head; on the robots the raised hand went
+    # into the big screen head, so the goodbye wave looked like a robot holding its head. Fix: a robot waves its own
+    # way (the "big-head-wave" groove: the arm up and wide, the forearm swinging above the ear), and after every move
+    # an arm whose hand is still in the head swings out to its side. A swing that went too far had turned the wave
+    # into an arm held straight out, so the waving hand must also stay above the shoulder. The probe counts the
+    # touches with the clip alone too, so it shows the moves really reach the head.
+    data = {"cast": ["bit", "byte"],
+            "steps": [{"animation": 1, "who": "bit", "move": "wave", "look": "camera"},
+                      {"animation": 1, "who": "byte", "move": "wave", "look": "camera"},
+                      {"animation": 2, "who": "bit", "move": "dance", "look": "camera"},
+                      {"animation": 2, "who": "byte", "move": "dance", "look": "camera"}]}
+    script = """
+      const kit = window.D2V_HOSTS_KIT;
+      const result = {before: [], after: [], low: [], toward: []};
+      for (const [hostId, character] of Object.entries(window.D2V_HOSTS)) {
+        for (let time = 0.5; time < 8; time += 0.2) {
+          kit.poseBody(character, time);
+          character.holder.updateMatrixWorld(true);
+          for (const side of [1, -1]) {
+            if (kit.isHandInHead(character, side)) { result.before.push(`${hostId} ${time.toFixed(1)} s`); }
+          }
+          const saved = [...kit.poseGroove(character, time), ...kit.keepHandsClearOfHead(character)];
+          character.holder.updateMatrixWorld(true);
+          for (const side of [1, -1]) {
+            if (kit.isHandInHead(character, side)) { result.after.push(`${hostId} ${time.toFixed(1)} s`); }
+          }
+          if (time > 0.6 && time < 2.9) {
+            // while waving (animation 1 ends at 3 s, then the dance takes over), the higher hand is above its shoulder
+            const heightList = [1, -1].map((side) => {
+              const hand = kit.findHandPoint(character, side);
+              const shoulderBone = character.model.getObjectByName(side > 0 ? "UpperArmL" : "UpperArmR");
+              return hand.y - shoulderBone.getWorldPosition(hand.clone()).y;
+            });
+            if (Math.max(...heightList) < 0.15) { result.low.push(`${hostId} ${time.toFixed(1)} s`); }
+            // and it is the hand on the side away from the partner, so the wave goes to the camera
+            const higherSide = heightList[0] >= heightList[1] ? 1 : -1;
+            const handX = kit.findHandPoint(character, higherSide).x;
+            const middleX = character.holder.position.x;
+            if (Math.sign(handX - middleX) !== Math.sign(middleX)) { result.toward.push(`${hostId} ${time.toFixed(1)} s`); }
+          }
+          kit.lowerHand([...saved].reverse());
+        }
+      }
+      return result;"""
+    case = page_probe.make_case(template="hosts", data=data, event_list=[(1, {"action": "show"})], script=script,
+                                time=4.0, resolution=page_probe.TALL)
+    [result] = page_probe.probe([case])
+    harness.check("the wave or the dance puts a robot's hand in its head when nothing moves it out",
+                  len(result["before"]) > 0, str(result["before"]))
+    harness.check("with the robot wave and the swing out, no hand of either robot is in its head",
+                  result["after"] == [], str(result["after"]))
+    harness.check("a waving robot's hand stays well above its shoulder, never straight out", result["low"] == [],
+                  str(result["low"]))
+    harness.check("a robot waves with the hand away from its partner, never toward it", result["toward"] == [],
+                  str(result["toward"]))
+
+
+def test_a_robot_looking_at_its_partner_keeps_its_screen_face_to_the_camera_defect():
+    # Defect: a robot that looked at its partner turned its head like a person, so far that its flat screen face showed
+    # only its side and the feeling could not be read. Fix: a robot turns its head a quarter of the way
+    # (`head_turn_share`), its screen eyes do the rest, and it stands turned less toward its partner
+    # (`stand_turn_share`). The probe measures the old head share too.
+    data = {"cast": ["bit", "byte"],
+            "steps": [{"animation": 1, "who": "bit", "look": "byte"}, {"animation": 1, "who": "byte", "look": "bit"}]}
+    script = """
+      const kit = window.D2V_HOSTS_KIT;
+      const result = {};
+      for (const share of [0.6, null]) {
+        for (const [hostId, character] of Object.entries(window.D2V_HOSTS)) {
+          const look = character.description.look;
+          const kept = look.head_turn_share;
+          if (share !== null) { look.head_turn_share = share; }
+          const eyes = {};
+          for (const [otherId, other] of Object.entries(window.D2V_HOSTS)) {
+            kit.poseBody(other, 3);
+            other.holder.updateMatrixWorld(true);
+            eyes[otherId] = kit.calculateEyeMidpoint(other);
+          }
+          const camera = eyes[hostId].clone().set(0, 1.5, 3);
+          kit.poseFace(character, 3, (target) => (eyes[target] ?? camera).clone(), null);
+          character.holder.updateMatrixWorld(true);
+          const forward = character.head.group.getWorldDirection(camera.clone());
+          const degrees = Math.round(Math.atan2(forward.x, forward.z) * 180 / Math.PI);
+          result[`${hostId} ${share === null ? "now" : "old"}`] = Math.abs(degrees);
+          look.head_turn_share = kept;
+        }
+      }
+      return result;"""
+    case = page_probe.make_case(template="hosts", data=data, event_list=[(1, {"action": "show"})], script=script,
+                                time=3.0, resolution=page_probe.TALL)
+    [result] = page_probe.probe([case])
+    harness.check("with a person's head turn, a robot's screen turns more than 40 degrees from the camera",
+                  max(result["bit old"], result["byte old"]) > 40, str(result))
+    harness.check("a robot's screen now stays within 35 degrees of the camera", max(result["bit now"],
+                                                                                    result["byte now"]) <= 35,
+                  str(result))
+
+
 def test_the_speaking_hosts_mouth_follows_the_loudness_of_its_voice():
     run_dir = Path(tempfile.mkdtemp())
     (run_dir / "03_audio").mkdir()

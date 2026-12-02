@@ -15,6 +15,8 @@
   },
   "look": {
     "kind": "robot",
+    "head_turn_share": 0.25,
+    "stand_turn_share": 0.4,
     "skin": "#dfe6eb",
     "metal": "#eef2f5",
     "trim": "#2a303a",
