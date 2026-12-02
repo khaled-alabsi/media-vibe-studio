@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image
 
-BAR_LINE_Y = 65             # the accent line sits at the bottom of the 64 px bar (3 px thick)
+BAR_LINE_Y = 62             # the accent line is the bottom 3 px of the 64 px bar
 COLOUR_TOLERANCE = 40
 BRIGHT_MIN = 40
 

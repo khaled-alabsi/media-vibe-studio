@@ -27,20 +27,33 @@
   body[data-layout="full"] #stage {
     background: #fff;
   }
-  body[data-layout="full"] .d2v-header {
-    z-index: 3;
+  /* the bar itself is drawn by the stage, white with the accent line under it; the title is a box inside it, so no text box
+     touches the frame's edge */
+  body[data-layout="full"] #stage::before {
+    content: "";
+    position: absolute;
     left: 0;
     top: 0;
+    width: 100%;
+    height: 64px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 3px solid var(--accent);
+    z-index: 2;
+  }
+  body[data-layout="full"] .d2v-header {
+    z-index: 3;
+    left: 14px;
+    top: 10px;
+    width: calc(100% - 28px);
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 8px;
     font-size: 38px !important;     /* the kit sets the title's size inline, as a free title's */
     line-height: 1.1;
     white-space: nowrap;
-    padding: 0 22px;
     color: #111;
-    background: #fff;
-    border-bottom: 3px solid var(--accent);
-    width: 100%;
-    box-sizing: border-box;
-    height: 64px;
+    background: transparent;
     display: flex;
     align-items: center;
   }

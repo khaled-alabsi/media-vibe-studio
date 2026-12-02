@@ -206,6 +206,9 @@ def _end_programs(process_group: int,
                   signal_number: int) -> None:
     """Send the signal to every program of the build's group (the build, FFmpeg, the browser, ssh)."""
 
+    if not hasattr(os, "killpg"):      # Windows has no process groups: end the build and every program it started
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process_group)], check=False, capture_output=True)
+        return
     try:
         os.killpg(process_group, signal_number)
     except ProcessLookupError:          # every program of the group has already ended
