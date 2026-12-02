@@ -69,6 +69,10 @@ ASSET_FILES = (
               "extras/ttf/Inter-SemiBold.ttf"),
     AssetFileSpec("fonts/Inter-Bold.ttf", INTER_ZIP, "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
               "extras/ttf/Inter-Bold.ttf"),
+    # the arcade look's pixel letters: Press Start 2P (OFL-1.1), used by the versus tool's arcade look
+    AssetFileSpec("fonts/PressStart2P-Regular.ttf",
+                  "https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf",
+                  "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d"),
     # the map's rivers: Natural Earth 1:10m (public domain), the world's large rivers and Europe's smaller ones, 10 MB
     AssetFileSpec("geo/ne_10m_rivers_lake_centerlines.geojson",
                   f"{NATURAL_EARTH}/ne_10m_rivers_lake_centerlines.geojson",

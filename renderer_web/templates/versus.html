@@ -230,6 +230,41 @@
     color: #fff;
     background: var(--result-colour);
   }
+  /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows, health bars and faint scanlines */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.vs-arcade .vs-name, #stage.vs-arcade .vs-note, #stage.vs-arcade .vs-score, #stage.vs-arcade .vs-crown,
+  #stage.vs-arcade .vs-result, #stage.vs-arcade .vs-stake, #stage.vs-arcade .vs-medal,
+  #stage.vs-arcade .vs-between-word, #stage.vs-arcade .vs-mark {
+    font-family: "Press Start 2P", monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    font-style: normal;
+  }
+  #stage.vs-arcade .vs-name { font-size: calc(30px * var(--text-scale, 1)); text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3); }
+  #stage.vs-arcade .vs-note { font-size: calc(16px * var(--text-scale, 1)); }
+  #stage.vs-arcade .vs-score { font-size: calc(44px * var(--text-scale, 1)); text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3); }
+  #stage.vs-arcade .vs-crown { font-size: calc(18px * var(--text-scale, 1)); padding: 10px 14px; border-radius: 0;
+                               box-shadow: 4px 4px 0 #000; letter-spacing: 0; }
+  #stage.vs-arcade .vs-result { font-size: calc(17px * var(--text-scale, 1)); border-radius: 0; box-shadow: 5px 5px 0 #000;
+                                background: #000; }
+  #stage.vs-arcade .vs-result-sign { border-radius: 0; }
+  #stage.vs-arcade .vs-stake { font-size: calc(20px * var(--text-scale, 1)); border-radius: 0; border-width: 5px;
+                               box-shadow: 6px 6px 0 #000; }
+  #stage.vs-arcade .vs-medal { font-size: calc(40px * var(--text-scale, 1)); border-radius: 0; box-shadow: 5px 5px 0 #000; }
+  #stage.vs-arcade .vs-between-word { font-size: calc(46px * var(--text-scale, 1)); text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4); }
+  #stage.vs-arcade .vs-panel { border-radius: 0; border-width: 8px; box-shadow: 10px 10px 0 #000; }
+  #stage.vs-arcade .vs-pip { border-radius: 0; height: calc(24px * var(--text-scale, 1)); border-color: #000; border-width: 4px;
+                             background: color-mix(in srgb, var(--result-colour) 14%, transparent); }
+  #stage.vs-arcade .vs-pip.is-on { box-shadow: none; border-color: #000; background: var(--result-colour); }
+  #stage.vs-arcade .vs-glow { display: none; }
+  #stage.vs-arcade::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 2px, transparent 2px, transparent 4px);
+  }
 </style>
 </head>
 <body>
@@ -311,6 +346,11 @@
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const isTall = kit.contentArea().isTall;
     stage.classList.toggle("vs-tall", isTall);
+    const isArcade = Boolean(data.arcade) && !isTall;
+    stage.classList.toggle("vs-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
     const width = content.right - content.left;
     // the stake is laid out first: in a tall video it may wrap, and the sides take the height it leaves
     let stake = null;
@@ -532,7 +572,8 @@
             startAt = {x: sideIndex === 0 ? -220 : 220};
           }
           masterTimeline.to(element, {opacity: 1, scale: 1, y: 0, x: 0, rotation: 0, duration: kit.readEventSeconds(event, 0.6),
-                                      ease: isBetween && isBurst ? "back.out(2.6)" : "back.out(1.6)", startAt}, start + index * step);
+                                      ease: isArcade && !isBetween ? "steps(6)" : (isBetween && isBurst ? "back.out(2.6)" : "back.out(1.6)"),
+                                      startAt}, start + index * step);
         });
       } else if (event.action === "play" || event.action === "pause") {
         for (const id of targets.length ? targets : recordingIdList) {

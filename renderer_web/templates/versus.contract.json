@@ -36,6 +36,8 @@
                 "hint": "Winner when left empty"},
       "between_look": {"title": "Look of the word between", "enum": ["burst", "circle"], "default": "burst",
                        "hint": "Burst: a comic star that slams in. Circle: a round badge"},
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square corners and health bars, like a fighting game, wide video"},
       "rank_medals": {"title": "Place medals", "type": "boolean",
                       "hint": "A big 1 and 2 on the pictures by score at the highlight, wide video"},
       "big_score": {"title": "Big score number", "type": "boolean",
