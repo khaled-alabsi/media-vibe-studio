@@ -96,10 +96,14 @@ mistakes.
      test the model's reasoning and its understanding of a business, and at the same time its design of an API and of
      a user interface; one scene, said in those plain words, drawn with the `breakdown` tool: the test on top, a card
      for each part with its own icon, never a `mind_map` of bare labels, which showed neither how the task splits nor
-     anything to look at; in a retro opening the same scene uses `breakdown` with `arcade` on), what the app had to do and for whom, its process and its
-     branches (a `flowchart`), the pages a user works in, what it had to be built with, and how each app was checked.
-     The task is never one flowchart scene alone: a viewer who has not been told what is tested does not know why the
-     process matters. One idea per scene; never the whole task
+     anything to look at; the owner chose the `arcade` look for it, and a retro opening keeps that look for the task
+     scenes that follow), then the process and its branches (a `flowchart`), then what the back end is expected to do,
+     then what the front end is expected to do (each its own scene, the same split-into-parts look with an icon on
+     every part), then the pages a user works in, what it had to be built with, and how each app was checked.
+     The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
+     does not know why the process matters. The hardware comes after the task: one scene says what the machine is
+     (its graphics card, its memory, the size of the model against them) and one shows the measured reading and writing
+     speed for each context size, from the benchmark records, never a guess. One idea per scene; never the whole task
      squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
      sentence each.
   2. The ranking table: one `results_table` scene with every model and its count of branches per mark, the winner's row
