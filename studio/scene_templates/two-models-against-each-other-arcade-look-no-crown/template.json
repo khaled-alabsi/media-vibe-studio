@@ -1,0 +1,104 @@
+{
+ "name": "Two models against each other, arcade look, no crown",
+ "hint": "A split screen of two models with requirement counts, in the arcade look",
+ "hot": 0,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "versus",
+  "data": {
+   "sides": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku",
+     "note": "In the cloud",
+     "src": "resource:recording-d51f3b06a0e3631c.mp4",
+     "result": "13/14 requirements work",
+     "result_kind": "good",
+     "score_of": 14,
+     "score": 13
+    },
+    {
+     "id": "hotrod",
+     "name": "HotRod IQ3_S",
+     "note": "On my PC",
+     "src": "resource:recording-2bfe7824450737b2.mp4",
+     "result": "12/14 requirements work",
+     "result_kind": "good",
+     "score_of": 14,
+     "score": 12
+    }
+   ],
+   "stake": "Build a purchase-request app",
+   "big_score": true,
+   "rank_medals": true,
+   "arcade": true
+  },
+  "animations": [
+   {
+    "words": "Benchmarking: Claude Haiku against HotRod IQ3_S. One task: build a purchase-request app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show"
+     },
+     {
+      "action": "play",
+      "targets": [
+       "hotrod",
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "On the first build, Claude Haiku meets 13 of the 14 requirements. HotRod, on my own PC, meets 12.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "result"
+     }
+    ]
+   },
+   {
+    "words": "Claude Haiku is slightly ahead. But where exactly does HotRod fall short? Let's see.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "highlight",
+      "targets": [
+       "haiku"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "pictures": [
+   "recording-d51f3b06a0e3631c.mp4",
+   "recording-63d52b009a00593c.mp4",
+   "recording-2bfe7824450737b2.mp4"
+  ],
+  "titleLine": "Claude Haiku and HotRod IQ3_S",
+  "style": "whiteboard"
+ },
+ "pictures": [
+  {
+   "file": "recording-d51f3b06a0e3631c.mp4",
+   "prompt": "haiku-01-start-02-board-anna-pc.mp4"
+  },
+  {
+   "file": "recording-63d52b009a00593c.mp4",
+   "prompt": "qwen36-xxs-01-start-02-board-empty-pc.mp4"
+  },
+  {
+   "file": "recording-2bfe7824450737b2.mp4",
+   "prompt": "hotrod-iq3s-01-start-02-board-pc.mp4"
+  }
+ ],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

@@ -1,0 +1,120 @@
+{
+ "name": "Model speed bars for HotRod, arcade look",
+ "hint": "Reading and writing speed bars for four prompt sizes, in the arcade look",
+ "hot": 0,
+ "scene": {
+  "title": "The speed",
+  "template": "bar_panels",
+  "data": {
+   "arcade": true,
+   "series": [
+    {
+     "id": "read",
+     "title": "Reading",
+     "unit": "tokens a second",
+     "colour": "success"
+    },
+    {
+     "id": "write",
+     "title": "Writing",
+     "unit": "tokens a second",
+     "colour": "warning"
+    }
+   ],
+   "cases": [
+    {
+     "id": "p3",
+     "title": "1 page",
+     "values": [
+      264,
+      30
+     ]
+    },
+    {
+     "id": "p11",
+     "title": "11 pages",
+     "values": [
+      889,
+      38
+     ]
+    },
+    {
+     "id": "p29",
+     "title": "32 pages",
+     "values": [
+      954,
+      34
+     ]
+    },
+    {
+     "id": "p176",
+     "title": "333 pages",
+     "values": [
+      1093,
+      28
+     ]
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Now the speed of HotRod on my PC. Reading is how fast it takes in your text, writing is how fast it answers. A short prompt, about 1 page: 264 a second reading, 30 writing.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "p3"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "With 11 pages it reads much faster, 889 a second, and writes 38.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "p11"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "With 32 pages it reads 954 a second and writes 34.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "p29"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And with 333 pages, the longest I tested, it reads 1,093 a second and still writes 28.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "p176"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "How fast HotRod runs on my PC",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

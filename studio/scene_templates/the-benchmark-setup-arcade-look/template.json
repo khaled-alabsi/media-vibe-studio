@@ -1,0 +1,134 @@
+{
+ "name": "The benchmark setup, arcade look",
+ "hint": "Every model gets the same task, is checked, and may get two repair calls, shown step by step in the",
+ "hot": 0,
+ "scene": {
+  "title": "The setup",
+  "template": "process_path",
+  "data": {
+   "arcade": true,
+   "steps": [
+    {
+     "id": "task",
+     "title": "The task",
+     "icon": "📝",
+     "note": "the same for all"
+    },
+    {
+     "id": "build",
+     "title": "Build",
+     "icon": "🛠️",
+     "note": "the whole app"
+    },
+    {
+     "id": "check",
+     "title": "Check",
+     "icon": "🔍",
+     "note": "every requirement"
+    },
+    {
+     "id": "fix1",
+     "title": "Repair, call 1",
+     "icon": "🔧",
+     "note": "follow-up call"
+    },
+    {
+     "id": "fix2",
+     "title": "Repair, call 2",
+     "icon": "🔩",
+     "note": "the last follow-up"
+    },
+    {
+     "id": "score",
+     "title": "Score",
+     "icon": "🏁",
+     "note": "requirements that work"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "The setup. Every model gets the same task.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "task"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "It builds the whole app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "build"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then I check every requirement of the app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "check"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "If something is wrong, the model gets a follow-up call to repair it.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "fix1"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And at most one more follow-up call.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "fix2"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Then comes the final score: how many requirements work.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "score"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "How every model is tested",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

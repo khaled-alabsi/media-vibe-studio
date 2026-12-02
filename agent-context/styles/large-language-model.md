@@ -101,7 +101,11 @@ mistakes.
      a user interface; one scene, said in those plain words, drawn with the `breakdown` tool: the test on top, a card
      for each part with its own icon, never a `mind_map` of bare labels, which showed neither how the task splits nor
      anything to look at; the owner chose the `arcade` look for it, and a retro opening keeps that look for the task
-     scenes that follow), then the process and its branches (a `process_path`: icon cards along the main path, the
+     scenes that follow), then an introduction to the process, never the process cold: one scene (`breakdown`, arcade)
+     saying why it is complex because it is a real business process, in which kinds of organization such a process
+     lives (a company, a hospital, a university, a city office, each its own card and sentence) and one example told
+     to the viewer ("Imagine you are an employee in a company and you need a new laptop; your manager must approve
+     it"), then the process and its branches (a `process_path`: icon cards along the main path, the
      side paths under their step with a word on the arrow, `arcade` on in a retro opening; a plain `flowchart` looked
      small, grey and low quality to the owner; ready-made "The process with its branches, arcade look"), then what the back end is expected to do,
      then what the front end is expected to do (each its own scene, the same split-into-parts look with an icon on
@@ -114,7 +118,12 @@ mistakes.
      "Frontend" and "backend" are written as one word in titles, cards and spoken words. The expectations of the
      frontend are shown as a mock-up of its screens (the `board_mock` tool: columns of cards, a pointer dragging a
      card into another column, a note tag saying what is expected), never as a row of cards listing the pages; the
-     backend's expectations are cards (`breakdown`), because it has no screen.
+     backend's expectations are cards (`breakdown`), because it has no screen. One drag is not the frontend's whole
+     expectation: the frontend is explained over several scenes or sentences, one expected part of the screen each
+     (the board and its columns, a card showing what a request is, the approval by dragging, the rejection, the
+     screen updating at once, the other pages a user works in). A column is named for what it holds, never for a
+     verb: "Waiting for approval", "Approved", "Rejected", and the voice says what each means ("Requests waiting for
+     a manager's approval"), never "to approve the approved".
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
      does not know why the process matters. The hardware comes after the task: one scene says what the machine is,
      drawn with the `hardware_stack` tool as a stack of the local machine's memory (its graphics card, its main memory
@@ -284,6 +293,11 @@ mistakes.
 
 ## Assembly
 
+- The background music fades out gradually: it opens clearly heard and sinks slowly, over about 30 seconds, down to a
+  limit about 20 dB under that, where it stays; a track whose fade is short (9 dB) still sounded loud to the owner. A
+  new music or voice sound is first sent to the owner as options and chosen by them before a video is remade.
+- Every point of feedback the owner gives is written into this file and the task's file the same day, so they never
+  repeat it.
 - The music is chosen once for the whole video in the Studio (Voice part, "Music under the voice") or as the director's
   `music`. A track may carry its own level and a slow fade down after its opening (`under_speech_db`, `settle_db` in
   the sound library's index): it starts clearly heard, then settles lower and stays a little noticeable. A better

@@ -1,0 +1,112 @@
+{
+ "name": "The hardware as a memory stack, arcade look",
+ "hint": "The local machine as a stack of memory chips that the model file fills in turn, in the arcade look",
+ "hot": 0,
+ "scene": {
+  "title": "The hardware",
+  "template": "hardware_stack",
+  "data": {
+   "arcade": true,
+   "unit_gb": 4,
+   "blocks": [
+    {
+     "id": "gpu",
+     "title": "Graphics card",
+     "icon": "🎮",
+     "gb": 16,
+     "note": "RTX 5060 Ti"
+    },
+    {
+     "id": "ram",
+     "title": "Main memory",
+     "icon": "🧩",
+     "gb": 24
+    },
+    {
+     "id": "ssd",
+     "title": "Disk (SSD)",
+     "icon": "💾",
+     "gb": 38,
+     "hide_size": true
+    }
+   ],
+   "file": {
+    "id": "model",
+    "title": "The model: 78 GB",
+    "gb": 78
+   }
+  },
+  "animations": [
+   {
+    "words": "HotRod, the model I benchmark, runs on my own PC. First, its graphics card: an RTX 5060 Ti with 16 gigabytes of fast memory.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "gpu"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Second, the main memory: about 24 gigabytes, bigger but slower.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "ram"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Third, the disk, an SSD: the slowest of the three.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "ssd"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "The model is a 78 gigabyte file, so it fills the graphics card first, then the main memory, and the rest stays on the disk.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "fill",
+      "targets": [
+       "model"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "What the model needs from the disk is read when it is called, which is why it writes slower than a model that fits on the card.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "highlight",
+      "targets": [
+       "ssd"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "style": "whiteboard",
+  "titleLine": "Where HotRod runs"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}
