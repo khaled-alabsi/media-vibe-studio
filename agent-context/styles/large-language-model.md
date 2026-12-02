@@ -86,7 +86,7 @@ mistakes.
      Two models: `versus` with their real recordings, the comic burst between them (the default), pips that count up
      to each score, a place number on each board (`rank_medals`) and the winner lit. For a fighting-game feel,
      `arcade` gives 8-bit letters, square boards, health bars and a slanted split screen; the music is the library's
-     `arcade-8-bit-loop`. The words are plain, never fight words ("round one", "round two", "Fight!", "K.O." looked
+     `cyberpunk-synthwave-loop` (the owner chose it over the 8-bit loop). The words are plain, never fight words ("round one", "round two", "Fight!", "K.O." looked
      silly to the owner), and no crown is lit when the first build ties or trails: the words say who is ahead and then
      what comes next. The model set against Claude Haiku is the best local model (today HotRod IQ3_S), chosen from the
      benchmark results, never a weaker one. Three to five models: `lineup`. For four or five,
@@ -281,9 +281,9 @@ mistakes.
 - The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
   the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
   scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
-- A retro opening gives the voice the cyberpunk sound: the Studio's Voice part, "Sound of the voice, for all scenes"
-  (`voiceEffect: "cyberpunk"` in the project), a thin metallic voice with a grit and a short echo, in the preview and
-  in the full video.
+- A retro opening gives the voice the android sound (the owner's choice among four): the Studio's Voice part, "Sound
+  of the voice, for all scenes" (`voiceEffect: "android"` in the project), a lower voice with a robot ring and a small
+  echo, the same length as the natural voice, in the preview and in the full video. The narrator is Kokoro's Puck.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.

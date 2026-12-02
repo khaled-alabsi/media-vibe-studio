@@ -28,6 +28,9 @@ class MusicTrackUnknown(ValueError):
 # Sound treatments of the narration, by id: a title for the page and the FFmpeg filters that make it. "cyberpunk" is a thin,
 # slightly metallic voice with a short chorus, a grit of lost bits and a small echo, like a voice over a city's loudspeakers.
 VOICE_EFFECTS = {
+    "android": {"title": "Android: lower, robot ring, small echo",
+                "filters": ("aresample=24000,asetrate=22080,aresample=24000,atempo=1.0870,tremolo=f=75:d=0.45,highpass=f=120,lowpass=f=6500,"
+                            "aecho=0.8:0.6:25|60:0.35|0.2,volume=1.2")},
     "cyberpunk": {"title": "Cyberpunk: metallic, gritty, with a short echo",
                   "filters": ("highpass=f=160,lowpass=f=7200,tremolo=f=38:d=0.16,"
                               "chorus=0.6:0.9:42|58:0.4|0.3:0.25|0.4:2|1.3,"

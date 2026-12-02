@@ -519,6 +519,11 @@ def test_the_cyberpunk_voice_effect_changes_the_voice_and_keeps_its_length_and_a
     harness.check("the treated voice is as long as the voice", abs(len(samples) / treated_rate - 3.0) < 0.3,
                   f"{len(samples) / treated_rate:.2f} s")
     harness.check("the voice sounds different", len(samples) > 0 and float(np.sqrt(np.mean((samples[:len(voice)] - voice[:len(samples)]) ** 2))) > 0.02, "")
+    lowered = music_bed_service.apply_voice_effect(narration_file=folder / "narration.wav", effect_id="android",
+                                                   output_file=folder / "android.wav")
+    low_samples, low_rate = soundfile.read(lowered, dtype="float32")
+    harness.check("the android voice keeps the voice's length though it is lowered", abs(len(low_samples) / low_rate - 3.0) < 0.15,
+                  f"{len(low_samples) / low_rate:.2f} s")
     mixed = music_bed_service.build_music_mix(narration_file=folder / "narration.wav",
                                               track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
                                               seconds=3.0, output_file=folder / "mixed.wav", voice_effect="cyberpunk")
