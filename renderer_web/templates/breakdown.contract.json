@@ -36,7 +36,10 @@
                       "hint": "How far the camera zooms in on each card; 1 or less keeps the picture still",
                       "description": "the camera zooms in on each card as it comes, moves to the next while staying zoomed, and zooms out at the end to hold the whole picture a moment; 1.5 when left out"},
       "arcade": {"title": "Arcade look", "type": "boolean",
-                 "hint": "8-bit letters, square corners and a level number on each part, wide video"}
+                 "hint": "8-bit letters, square corners and a level number on each part, wide video"},
+      "level_numbers": {"title": "Level number on each part", "type": "boolean",
+                        "hint": "Turn off when the parts are not steps or levels, such as places or kinds",
+                        "description": "shown when left out; false hides the level number of the arcade look"}
     }
   },
   "ids": {"whole": "whole.id", "part": "parts[].id"},

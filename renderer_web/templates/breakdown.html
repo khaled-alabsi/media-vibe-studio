@@ -130,7 +130,7 @@
       const card = document.createElement("div");
       card.className = index < 0 ? "bd-card whole" : "bd-card";
       const icon = item.icon ? `<div class="bd-icon"></div>` : "";
-      const level = index < 0 ? "" : `<div class="bd-level">LEVEL ${index + 1}</div>`;
+      const level = index < 0 || timeline.data.level_numbers === false ? "" : `<div class="bd-level">LEVEL ${index + 1}</div>`;
       card.innerHTML = index < 0
         ? `${icon}<div><div class="bd-title"></div><div class="bd-note"></div></div>`
         : `${level}${icon}<div class="bd-title"></div><div class="bd-note"></div><ul class="bd-points"></ul>`;
