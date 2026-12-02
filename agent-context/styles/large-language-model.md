@@ -100,6 +100,9 @@ mistakes.
      scenes that follow), then the process and its branches (a `flowchart`), then what the back end is expected to do,
      then what the front end is expected to do (each its own scene, the same split-into-parts look with an icon on
      every part), then the pages a user works in, what it had to be built with, and how each app was checked.
+     Words and picture move together: every sentence the voice says is its own animation, and the card or path it
+     names appears in that animation, never a whole process drawn during one long sentence (a viewer could not tell
+     what the voice said from what the picture showed).
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
      does not know why the process matters. The hardware comes after the task: one scene says what the machine is
      (its graphics card, its memory, the size of the model against them) and one shows the measured reading and writing
