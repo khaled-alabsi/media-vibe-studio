@@ -92,8 +92,12 @@ mistakes.
      name small in a corner), and the `overview` step ends it with every model as a small square on one screen. Each
      model needs its own recording; a card is never shown where a recording is meant.
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
-     task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
-     works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task
+     task needs, in this order: what the test is for (it tests process complexity, many branches in one process, to
+     test the model's reasoning and its understanding of a business, and at the same time its design of an API and of
+     a user interface; one scene, said in those plain words), what the app had to do and for whom, its process and its
+     branches (a `flowchart`), the pages a user works in, what it had to be built with, and how each app was checked.
+     The task is never one flowchart scene alone: a viewer who has not been told what is tested does not know why the
+     process matters. One idea per scene; never the whole task
      squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
      sentence each.
   2. The ranking table: one `results_table` scene with every model and its count of branches per mark, the winner's row
