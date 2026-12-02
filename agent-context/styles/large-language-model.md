@@ -226,7 +226,10 @@ mistakes.
   app the reviewer never saw), and never name a file the request does not list.
 - A recording scene is one `screen_recording` scene.
   - `layout: "full"`: the recording fills the whole video with no frame round it, and the scene's title is a small tag
-    on it. Never a recording in a frame on a dark background.
+    on it (leave the line under the title empty, it would lie over the recording). Never a recording in a frame, on
+    any background: "full screen recording" is the owner's standing word, and the recording scene of every model, of
+    every part and of every look is set to `layout: "full"` in the same edit that gives it its recording, before its
+    first preview. A tall phone film is full screen too. The default `framed` is never kept.
   - Each point is a mark: its `x`, `y`, `width` and `height` as shares of the recording (0 to 1), boxing only the thing
     pointed at (the total, not the whole card); `kind` `fault` or `strength`; `shape` `circle`, or `arrow` for a small
     thing beside others (a short message under a field); and a `label` of at most 60 characters.
