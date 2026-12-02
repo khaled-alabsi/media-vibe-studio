@@ -354,6 +354,14 @@
         : {width: room.height * shape, height: room.height};
       Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
     }
+    // a card beside recordings takes the size of the smallest recording, so every column's picture, pips and badge line up
+    if (videoList.length) {
+      const sizeList = videoList.map((item) => item.panel.getBoundingClientRect());
+      const smallest = sizeList.reduce((first, second) => (first.height <= second.height ? first : second));
+      for (const item of sideList.filter((candidate) => !candidate.video)) {
+        Object.assign(item.panel.style, {flex: "none", width: `${smallest.width}px`, height: `${smallest.height}px`});
+      }
+    }
 
     const partOf = (name) => (name === "stake" ? stake : sideList.find((item) => item.side.id === name)?.element ?? null);
     const showList = timeline.events.filter((event) => event.action === "show");

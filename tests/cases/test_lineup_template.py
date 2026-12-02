@@ -82,6 +82,17 @@ def test_the_sides_stand_in_a_row_apart_and_their_pictures_are_equally_tall() ->
     harness.check("the stake stands under every side", page["stake"][1] >= max(side[3] for side in side_list), str(page))
 
 
+def test_a_card_beside_two_recordings_takes_the_recordings_size_defect() -> None:
+    # The defect: a recording's picture took its own shape and a card filled the column's whole height, so the card
+    # stood taller and the pips and the badges of the columns did not line up.
+    side_list = [{**side, "src": "sample:screen-recording.mp4"} if index < 2 else side for index, side in enumerate(DATA["sides"])]
+    (page,) = _probe([_build_job(seek=3.9, data={**DATA, "sides": side_list})])
+    width_list = [panel[2] - panel[0] for panel in page["panels"]]
+    height_list = [panel[3] - panel[1] for panel in page["panels"]]
+    harness.check("the two recordings and the card have the same size, to a pixel of rounding",
+                  max(width_list) - min(width_list) <= 1 and max(height_list) - min(height_list) <= 1, str(page["panels"]))
+
+
 def test_the_pips_light_up_to_each_score_and_the_medals_follow_the_scores() -> None:
     before, after_result, after_rank = _probe([_build_job(seek=3.9), _build_job(seek=7.9), _build_job(seek=11.9)])
     harness.check("before the result no pip is lit", before["pips"] == [0, 0, 0], str(before))
