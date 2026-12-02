@@ -38,6 +38,16 @@
   #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
   #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
   #stage.ln-parade .ln-note { display: none; }
+  /* fullscreen: the recording fills the whole frame over the title, the name sits small in the top left corner */
+  #stage.ln-full .ln-side { z-index: 3; background: #000; }
+  #stage.ln-full .ln-glow { display: none; }
+  #stage.ln-full .ln-panel { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0;
+                             border-radius: 0; background: #000; box-shadow: none; }
+  #stage.ln-full .ln-name { position: absolute; left: 36px; top: 30px; z-index: 4; min-height: 0; padding: 10px 26px; border-radius: 14px;
+                            font-size: calc(40px * var(--text-scale, 1)); color: #fff; background: rgba(12, 14, 20, 0.72); }
+  #stage.ln-full .ln-panel video { object-fit: cover; }
+  #stage.ln-full .ln-chips { display: none; }
+  #stage.ln-full .ln-over-label { z-index: 5; }
   .ln-over-label {
     position: absolute;
     text-align: center;
@@ -297,8 +307,11 @@
     // "parade": each side takes the whole room in turn and slides across; "row": all sides stand side by side
     // "slideshow" is a parade with the picture as large as the room allows: no task line, no name chips, a row of
     // small dots for who is on, and the rank as a medal on the picture
-    const isSlideshow = (data.layout ?? "row") === "slideshow";
+    // "fullscreen" is a slideshow whose recording fills the whole frame, title and margins gone, the name small on it
+    const isFull = (data.layout ?? "row") === "fullscreen";
+    const isSlideshow = isFull || (data.layout ?? "row") === "slideshow";
     const isParade = isSlideshow || (data.layout ?? "row") === "parade";
+    stage.classList.toggle("ln-full", isFull);
     stage.classList.toggle("ln-parade", isParade);
     stage.classList.toggle("ln-slideshow", isSlideshow);
     const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
@@ -317,9 +330,13 @@
     }
     const stakeHeight = stake ? Math.max(STAKE_HEIGHT_PX, stake.offsetHeight) : 0;
     const chipRoom = isSlideshow ? DOTS_ROOM_PX : (isParade ? CHIP_ROOM_PX : 0);
-    const height = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0) - chipRoom;
+    const frameWidth = stage.clientWidth;
+    const frameHeight = stage.clientHeight;
+    const originLeft = isFull ? 0 : content.left;          // where a side's box starts; a fullscreen side starts at the frame's corner
+    const originTop = isFull ? 0 : content.top;
+    const height = isFull ? frameHeight : content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0) - chipRoom;
     const gap = isParade ? 0 : width * GAP_SHARE;
-    const columnWidth = isParade ? width : (width - gap * (count - 1)) / count;
+    const columnWidth = isFull ? frameWidth : (isParade ? width : (width - gap * (count - 1)) / count);
 
     // the rank of each side by its score, the best first; sides with the same score share a rank
     // (a side with no score gets no medal)
@@ -331,7 +348,7 @@
       element.className = "ln-side";
       element.dataset.side = side.id;
       element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
-      Object.assign(element.style, {left: `${content.left + (isParade ? 0 : index * (columnWidth + gap))}px`, top: `${content.top}px`,
+      Object.assign(element.style, {left: `${isFull ? 0 : content.left + (isParade ? 0 : index * (columnWidth + gap))}px`, top: `${originTop}px`,
                                     width: `${columnWidth}px`, height: `${height}px`});
       const resultColour = (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)";
       const glow = document.createElement("div");
@@ -610,8 +627,8 @@
           const rowLeft = content.left + (width - (rowCount * cellWidth + (rowCount - 1) * OVERVIEW_GAP_PX)) / 2;
           const cellLeft = rowLeft + inRow * (cellWidth + OVERVIEW_GAP_PX);
           const cellTop = content.top + row * (cellHeight + OVERVIEW_LABEL_PX + OVERVIEW_GAP_PX);
-          const x = cellLeft + (cellWidth - columnWidth * scale) / 2 - content.left;
-          const y = cellTop + (cellHeight - height * scale) / 2 - content.top;
+          const x = cellLeft + (cellWidth - columnWidth * scale) / 2 - originLeft;
+          const y = cellTop + (cellHeight - height * scale) / 2 - originTop;
           masterTimeline.to(item.element, {opacity: 1, x, y, scale, duration: seconds, ease: "power3.inOut",
                                            transformOrigin: "0 0"}, start + order * 0.12);
           if (item.result) {

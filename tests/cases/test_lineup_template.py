@@ -103,6 +103,16 @@ def test_a_slideshow_gives_the_picture_most_of_the_screen_with_recordings() -> N
     harness.check("a slideshow has no task line under the picture", page["stake"] == 0, str(page))
 
 
+def test_a_fullscreen_recording_fills_the_whole_frame() -> None:
+    side_list = [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]
+    data = {**DATA, "sides": side_list, "layout": "fullscreen"}
+    expression = ("() => { const rect = document.querySelector('.ln-panel').getBoundingClientRect(); "
+                  "return {panel: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.right), Math.round(rect.bottom)]}; }")
+    (page,) = _probe([_build_job(seek=3.9, data=data, expression=expression)])
+    left, top, right, bottom = page["panel"]
+    harness.check("the first recording covers the whole 1920 by 1080 frame", (left, top, right, bottom) == (0, 0, 1920, 1080), str(page))
+
+
 def test_the_overview_puts_every_side_of_a_slideshow_in_a_small_square_of_one_screen() -> None:
     data = {**DATA, "layout": "slideshow"}
     events = [[{"action": "show"}], [{"action": "result"}], [{"action": "overview"}]]
