@@ -1,0 +1,133 @@
+{
+ "name": "Expectations of the back end, arcade look",
+ "hint": "What the back end must do: four cards, one sentence each",
+ "hot": 0,
+ "scene": {
+  "title": "The back end",
+  "template": "breakdown",
+  "data": {
+   "arcade": true,
+   "whole": {
+    "id": "be",
+    "title": "The back end",
+    "icon": "🔧",
+    "note": "built with FastAPI and SQLite"
+   },
+   "parts": [
+    {
+     "id": "store",
+     "title": "Store",
+     "icon": "💾",
+     "note": "requests and people",
+     "points": [
+      "every request",
+      "who did what"
+     ]
+    },
+    {
+     "id": "rules",
+     "title": "Rules",
+     "icon": "📜",
+     "note": "who must approve",
+     "points": [
+      "by amount",
+      "by category",
+      "by supplier"
+     ]
+    },
+    {
+     "id": "flow",
+     "title": "Process",
+     "icon": "🔀",
+     "note": "every step and branch",
+     "points": [
+      "approve or reject",
+      "order and deliver",
+      "invoice and pay"
+     ]
+    },
+    {
+     "id": "tests",
+     "title": "Tests",
+     "icon": "🧪",
+     "note": "proof it works",
+     "points": [
+      "tests with pytest"
+     ]
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Next, what the app must do behind the scenes: the back end, built with FastAPI and SQLite.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "be"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "First, it stores every request, and who did what.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "store"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Second, it knows the rules: who must approve, by amount, category and supplier.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "rules"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Third, it runs the whole process, from approval to payment, with every branch.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "flow"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And fourth, it comes with tests, written with pytest, to prove it works.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "tests"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "What the app must do behind the scenes",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}

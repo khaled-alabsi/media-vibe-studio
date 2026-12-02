@@ -1,0 +1,61 @@
+{
+  "template": "board_mock",
+  "hint": "A board of columns and cards where a card is dragged to another column, with notes",
+  "use_for": "a board page as its user would see it (columns of cards, such as a request board with To approve, Approved and Rejected), to say what a screen is expected to do: cards drop in, a pointer drags a card from one column to another and the cards below close the gap, and a note tag points at a card or a column. For explaining a front end's expectations. Set `arcade` for the 8-bit look, wide video only",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["columns"],
+    "properties": {
+      "columns": {
+        "title": "Columns of the board",
+        "type": "array", "minItems": 2, "maxItems": 4, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the column", "type": "string", "minLength": 1, "maxLength": 20},
+            "colour": {"title": "Colour of the column", "enum": ["primary", "success", "warning", "danger"],
+                       "enum_titles": {"primary": "Main colour", "success": "Green", "warning": "Orange", "danger": "Red"}},
+            "cards": {
+              "title": "Cards in the column",
+              "type": "array", "maxItems": 4, "shown_text": "title",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "title"],
+                "properties": {
+                  "id": {"title": "Name to refer to it", "type": "string"},
+                  "title": {"title": "Text of the card", "type": "string", "minLength": 1, "maxLength": 26},
+                  "note": {"title": "Small line on the card", "type": "string", "maxLength": 30}
+                }
+              }
+            }
+          }
+        }
+      },
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square corners and hard shadows, wide video"}
+    }
+  },
+  "ids": {"column": "columns[].id", "card": "columns[].cards[].id"},
+  "actions": {
+    "show": {"targets": "column ids and card ids", "does": "the named columns and cards come in, a column's own cards after it",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.5},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
+    "drag": {"targets": "a card id, then the column id it is dropped into", "ordered_targets": true, "max_targets": 2,
+             "does": "a pointer picks up the card, carries it to the column and drops it there; the cards left behind close the gap",
+             "event_fields": {"seconds": {"title": "How long the move takes", "type": "number", "minimum": 0.2, "maximum": 6, "default": 1.6}}},
+    "note": {"targets": "a card id or a column id", "max_targets": 1,
+             "does": "a tag with the given words points at the card or the column; the tag before goes",
+             "event_fields": {"text": {"title": "Words on the tag", "type": "string", "maxLength": 40, "required": true},
+                              "seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"columns": [{"id": "todo", "title": "To approve", "colour": "warning",
+                          "cards": [{"id": "r1", "title": "Laptop", "note": "1,800 euros"}, {"id": "r2", "title": "Chairs", "note": "600 euros"}]},
+                         {"id": "ok", "title": "Approved", "colour": "success", "cards": []},
+                         {"id": "no", "title": "Rejected", "colour": "danger", "cards": []}]},
+    "events": [{"animation": 1, "action": "show", "targets": ["todo", "ok", "no"]},
+               {"animation": 2, "action": "drag", "targets": ["r1", "ok"]},
+               {"animation": 2, "action": "note", "targets": ["ok"], "text": "a manager decides by dragging"}]
+  }
+}

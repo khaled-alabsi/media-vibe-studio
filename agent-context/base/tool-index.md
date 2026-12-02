@@ -177,6 +177,7 @@ When a video needs it: The video tells what people do or say: a small story, a c
 When a video needs it: The video explains a concept by how its parts relate: what belongs to what, what is the same or different, what sits on top of what, how two options compare.
 
 - `mind_map`: One idea in the centre with its parts around it and each part's own ideas beyond. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#mind_map)
+- `board_mock`: A board of columns and cards where a pointer drags a card to another column and a note tag points at a part; for what a screen is expected to do, an arcade look for retro videos. Actions: show, drag, note. [entry](../contracts/web-template-catalogue.md#board_mock)
 - `process_path`: A business process as big icon cards along a path, with the side paths (a rejection, a request sent back) hanging under their step; an arcade look for retro videos. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#process_path)
 - `breakdown`: One whole split into two to five parts, each a card with an icon, a note and up to three small points; an arcade look for retro videos. Actions: show, highlight. [entry](../contracts/web-template-catalogue.md#breakdown)
 - `tree`: Anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree. Actions: show, highlight, walk. [entry](../contracts/web-template-catalogue.md#tree)

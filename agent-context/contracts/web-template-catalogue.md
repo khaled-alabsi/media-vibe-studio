@@ -108,6 +108,29 @@ Actions:
 {"template":"bits","header":"Bits","web_data":{"bits":"00101101","label":"a byte"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"flip","targets":[1]}]},{"animation":3,"events":[{"action":"shift","targets":["left",1]}]}]}
 ```
 
+## `board_mock`
+
+Use for: a board page as its user would see it (columns of cards, such as a request board with To approve, Approved and Rejected), to say what a screen is expected to do: cards drop in, a pointer drags a card from one column to another and the cards below close the gap, and a note tag points at a card or a column. For explaining a front end's expectations. Set `arcade` for the 8-bit look, wide video only.
+
+`web_data` shape:
+
+```json
+{"required":["columns"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"colour":{"enum":["primary","success","warning","danger"]},"cards":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":30}}}}}}},"arcade":{"type":"boolean"}}}
+```
+
+Ids:
+- column: columns[].id
+- card: columns[].cards[].id
+
+Actions:
+- `show` (targets: column ids and card ids): the named columns and cards come in, a column's own cards after it Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.3 s without it).
+- `drag` (targets: a card id, then the column id it is dropped into): a pointer picks up the card, carries it to the column and drops it there; the cards left behind close the gap Event settings, optional: `seconds` (how long the move takes, 1.6 s without it).
+- `note` (targets: a card id or a column id): a tag with the given words points at the card or the column; the tag before goes Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"board_mock","header":"Board mock","web_data":{"columns":[{"id":"todo","title":"To approve","colour":"warning","cards":[{"id":"r1","title":"Laptop","note":"1,800 euros"},{"id":"r2","title":"Chairs","note":"600 euros"}]},{"id":"ok","title":"Approved","colour":"success","cards":[]},{"id":"no","title":"Rejected","colour":"danger","cards":[]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["todo","ok","no"]}]},{"animation":2,"events":[{"action":"drag","targets":["r1","ok"]},{"action":"note","targets":["ok"],"text":"a manager decides by dragging"}]}]}
+```
+
 ## `breakdown`
 
 Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.

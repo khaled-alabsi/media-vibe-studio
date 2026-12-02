@@ -107,6 +107,10 @@ mistakes.
      what the voice said from what the picture showed).
      Icons on the cards are full-colour emoji; a plain symbol (a gear, a file cabinet, a check mark) draws as an empty
      or grey box, so a frame of every scene is looked at before it is sent.
+     "Frontend" and "backend" are written as one word in titles, cards and spoken words. The expectations of the
+     frontend are shown as a mock-up of its screens (the `board_mock` tool: columns of cards, a pointer dragging a
+     card into another column, a note tag saying what is expected), never as a row of cards listing the pages; the
+     backend's expectations are cards (`breakdown`), because it has no screen.
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
      does not know why the process matters. The hardware comes after the task: one scene says what the machine is
      (its graphics card, its memory, the size of the model against them) and one shows the measured reading and writing
