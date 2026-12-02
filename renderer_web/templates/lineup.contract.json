@@ -49,7 +49,7 @@
                   "does": "lights the named sides in the accent colour and dims the others; a side lit before goes back"},
     "result": {"targets": "side ids; none for all", "target_ids": "side",
                 "does": "lights each named side's pips one by one up to its score, then puts its result badge on"},
-    "rank": {"targets": "none", "does": "puts a medal with its place on every side by its score: the last place first, the winner last"}
+    "rank": {"targets": "none", "does": "puts a medal with its place on every side that has a score, by that score: the last place first, the winner last"}
   },
   "example": {
     "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "score_of": 14, "score": 13,

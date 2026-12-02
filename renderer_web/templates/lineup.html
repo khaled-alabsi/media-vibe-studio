@@ -29,6 +29,10 @@
     line-height: 1.1;
     color: var(--text);
     text-align: center;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 2.2em;
   }
   .ln-note {
     font-size: var(--ln-note-size, 28px);
@@ -240,8 +244,9 @@
     const columnWidth = (width - gap * (count - 1)) / count;
 
     // the rank of each side by its score, the best first; sides with the same score share a rank
-    const scoreList = data.sides.map((side) => side.score ?? 0);
-    const rankOf = (index) => 1 + scoreList.filter((score) => score > scoreList[index]).length;
+    // (a side with no score gets no medal)
+    const scoreList = data.sides.map((side) => side.score);
+    const rankOf = (index) => 1 + scoreList.filter((score) => score !== undefined && score > scoreList[index]).length;
 
     const sideList = data.sides.map((side, index) => {
       const element = document.createElement("div");
@@ -279,30 +284,44 @@
       if (rankOf(index) === 1) {
         rank.classList.add("is-first");
       }
-      panel.appendChild(rank);
+      if (side.score !== undefined) {
+        panel.appendChild(rank);
+      }
       element.append(glow, name, panel);
 
       const pipList = [];
-      if (side.score_of) {
+      // a side with no pips or no result keeps their room unseen, so every column's picture has the same height
+      {
         const pips = document.createElement("div");
         pips.className = "ln-pips";
         pips.style.setProperty("--result-colour", resultColour);
-        for (let number = 0; number < side.score_of; number += 1) {
+        if (!side.score_of) {
+          pips.style.visibility = "hidden";
+        }
+        for (let number = 0; number < (side.score_of ?? 1); number += 1) {
           const pip = document.createElement("span");
           pip.className = "ln-pip";
           pips.appendChild(pip);
-          pipList.push(pip);
+          if (side.score_of) {
+            pipList.push(pip);
+          }
         }
         element.appendChild(pips);
       }
       let result = null;
-      if (side.result) {
-        result = document.createElement("div");
-        result.className = "ln-result";
-        result.style.setProperty("--result-colour", resultColour);
-        result.innerHTML = `<span class="ln-result-sign">${(side.result_kind ?? "good") === "good" ? "&#10003;" : "&#10007;"}</span><span></span>`;
-        result.lastChild.textContent = side.result;
-        element.appendChild(result);
+      {
+        const wordsOfResult = side.result ?? "";
+        const resultBox = document.createElement("div");
+        resultBox.className = "ln-result";
+        resultBox.style.setProperty("--result-colour", resultColour);
+        resultBox.innerHTML = `<span class="ln-result-sign">${(side.result_kind ?? "good") === "good" ? "&#10003;" : "&#10007;"}</span><span></span>`;
+        resultBox.lastChild.textContent = wordsOfResult || "-";
+        element.appendChild(resultBox);
+        if (side.result) {
+          result = resultBox;
+        } else {
+          resultBox.style.visibility = "hidden";
+        }
       }
       if (side.note) {
         const note = document.createElement("div");
@@ -391,7 +410,8 @@
         });
       } else if (event.action === "rank") {
         // the last place first, the winner last
-        [...sideList].sort((first, second) => rankOf(second.index) - rankOf(first.index)).forEach((item, order) => {
+        sideList.filter((item) => item.side.score !== undefined)
+          .sort((first, second) => rankOf(second.index) - rankOf(first.index)).forEach((item, order) => {
           masterTimeline.to(item.rank, {opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.4)", startAt: {scale: 0.2}},
                             start + order * 0.45);
         });
