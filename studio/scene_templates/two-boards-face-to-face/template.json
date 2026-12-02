@@ -1,6 +1,6 @@
 {
  "name": "Two boards face to face",
- "hint": "Both apps' boards side by side, a comic burst between, scores counting up, place numbers",
+ "hint": "Both apps boards side by side, comic burst, counting scores, place numbers",
  "hot": 10,
  "scene": {
   "title": "Benchmarking",
@@ -12,7 +12,7 @@
      "name": "Claude Haiku",
      "note": "In the cloud",
      "src": "resource:recording-d51f3b06a0e3631c.mp4",
-     "result": "13 of 14 branches work",
+     "result": "13/14 requirements work",
      "result_kind": "good",
      "score_of": 14,
      "score": 13
@@ -22,7 +22,7 @@
      "name": "Qwen3.6 IQ3_XXS",
      "note": "On my PC",
      "src": "resource:recording-63d52b009a00593c.mp4",
-     "result": "0 of 14 branches work",
+     "result": "0/14 requirements work",
      "result_kind": "bad",
      "score_of": 14,
      "score": 0
@@ -50,7 +50,7 @@
     ]
    },
    {
-    "words": "Claude Haiku, in the cloud: 13 of the 14 branches of the process work. Qwen3.6 on my own PC: none of them. 0 of 14.",
+    "words": "Claude Haiku, in the cloud: 13 of the 14 requirements work. Qwen3.6 on my own PC: none of them. 0 of 14.",
     "mood": "calm",
     "events": [
      {
@@ -73,7 +73,7 @@
   ],
   "avatar": {
    "shape": "none",
-   "corner": "bottom-right",
+   "corner": "top-right",
    "size": "small"
   },
   "pictures": [
