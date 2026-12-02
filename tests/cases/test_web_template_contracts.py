@@ -1362,8 +1362,9 @@ def test_a_hash_table_points_at_its_bucket_finds_no_key_grows_and_goes_on_from_t
     last_frame = _read_frame(scene_dir=went_on_dir, second=9.4)
     lit = {bucket: _count_pixels_in(pixels=last_frame, box=went_on_boxes[f"bucket:{bucket}"], colour=ACCENT_RGB)
            for bucket in (3, 6, 0)}
-    harness.check("lighting buckets 3 and 6 lights both, though keys were put in them after", lit[3] > 150
-                  and lit[6] > 150 and lit[0] < 20, str(lit))
+    # a lit bucket shows 98 to 126 accent pixels here (Windows fonts) and more elsewhere; an unlit one shows none: 60 sits between
+    harness.check("lighting buckets 3 and 6 lights both, though keys were put in them after", lit[3] > 60
+                  and lit[6] > 60 and lit[0] < 20, str(lit))
     left = went_on_boxes["hash-rule"][0]                      # the hash function's words, the table's left side
     right = max(box[2] for name, box in went_on_boxes.items() if name.startswith("entry:"))
     harness.check("the table spreads across the frame's width", right - left > 1500, f"{left:.0f} to {right:.0f} px")
