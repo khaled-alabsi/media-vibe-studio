@@ -367,3 +367,9 @@ mistakes.
   Woman or Man); the words of a talk are exactly the words in the bubble, so the sound and the picture match.
 - **Process scenes carry the camera** (`camera_zoom`, 1.5 by default): zoom in on each step, move to the next block while
   zoomed, zoom out at the end and hold the whole picture a moment.
+- **The closing scene is a score screen, not a title card**: the `score_screen` tool (arcade look): the two models as
+  columns, rows for the first build, the build after repairs, the faults fixed and the time, a BEST tag on the better value of
+  each row and a banner typed under them with the one-line result. A plain chapter card is "too primitive".
+- **A name the voice mispronounces is written as it must be said** in the words only (the card "RTX 5060 Ti" is said
+  "RTX 5060 T I"); the screen keeps the real name.
+- **The follow-up calls are said to be only for repair**: the model is told the faults found and nothing else.

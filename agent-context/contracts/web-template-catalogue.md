@@ -1209,6 +1209,29 @@ Actions:
 {"template":"scene_3d","header":"Scene 3d","web_data":{"place":"park","light":"day","people":[{"id":"lena","model":"woman-d","name":"Lena","x":2,"z":1,"facing":-30},{"id":"omar","model":"man-a","name":"Omar","x":-8,"z":2,"facing":90}],"objects":[{"id":"bench","model":"bench","x":4,"z":-1,"facing":0}],"moves":[{"who":"lena","animation":1,"do":"wave","facing":-35},{"who":"omar","animation":1,"start":0.2,"do":"walk","to":[-1,1.5]},{"who":"omar","animation":2,"do":"nod-yes","toward":"lena"},{"who":"lena","animation":2,"do":"jump"}],"shots":[{"animation":1,"size":"wide"},{"animation":2,"on":["lena","omar"],"size":"medium","side":"left"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["lena","omar"]}]},{"animation":2,"events":[{"action":"highlight","targets":["lena"]}]}]}
 ```
 
+## `score_screen`
+
+Use for: the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide video only, drawn in the 8-bit arcade look.
+
+`web_data` shape:
+
+```json
+{"required":["players","rows"],"properties":{"players":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":34}}}},"rows":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","label","values"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"values":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":14},"fill":{"type":"number","minimum":0,"maximum":1},"best":{"type":"boolean"}}}}}}},"banner":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":90}}}}}
+```
+
+Ids:
+- player: players[].id
+- row: rows[].id
+- banner: banner.id
+
+Actions:
+- `show` (targets: player ids, row ids and the banner's id): the players come in, then each row with its bars filling, then the banner types Event settings, optional: `seconds` (how long one row takes, 0.9 s without it), `step` (gap between the rows, 0.5 s without it).
+- `highlight` (targets: row ids): rings the named rows; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"score_screen","header":"Score screen","web_data":{"players":[{"id":"a","name":"Model A"},{"id":"b","name":"Model B"}],"rows":[{"id":"score","label":"Score","values":[{"text":"14 / 14","fill":1},{"text":"12 / 14","fill":0.86}]}],"banner":{"id":"result","text":"Model A wins on score."}},"animations":[{"animation":1,"events":[{"action":"show","targets":["a","b","score","result"]}]}]}
+```
+
 ## `screen_recording`
 
 Use for: a screen recording of an app or a website (a walk filmed with the mouse) played in the scene: it plays and stops on the narration, a place on the screen is pointed at like with a laser pen, a circle round it or an arrow to it (red for a fault, the accent colour for a strength), with a few words on the place saying what it is, and the view zooms onto a place so its words can be read; one recording a scene, a PC one wide or a phone one tall.

@@ -1,0 +1,215 @@
+{
+  "template": "score_screen",
+  "hint": "An arcade final-score screen: two players, a row of scores each, a closing banner",
+  "use_for": "the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide video only, drawn in the 8-bit arcade look",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "players",
+      "rows"
+    ],
+    "properties": {
+      "players": {
+        "title": "The two contenders",
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "shown_text": "name",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name to refer to it",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name of the contender",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 26
+            },
+            "note": {
+              "title": "Line under the name",
+              "type": "string",
+              "maxLength": 34
+            }
+          }
+        }
+      },
+      "rows": {
+        "title": "Rows of the score screen",
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "shown_text": "label",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "values"
+          ],
+          "properties": {
+            "id": {
+              "title": "Name to refer to it",
+              "type": "string"
+            },
+            "label": {
+              "title": "What the row measures",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "values": {
+              "title": "The value of each contender, in the players' order",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "title": "The value as shown",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 14
+                  },
+                  "fill": {
+                    "title": "How full the bar is",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "hint": "0 to 1; left out, no bar"
+                  },
+                  "best": {
+                    "title": "The better value of the row",
+                    "type": "boolean",
+                    "hint": "Marks the value with a BEST tag"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "banner": {
+        "title": "The closing line",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "title": "Name to refer to it",
+            "type": "string"
+          },
+          "text": {
+            "title": "The line typed under the rows",
+            "type": "string",
+            "maxLength": 90
+          }
+        },
+        "shown_text": "text"
+      }
+    }
+  },
+  "ids": {
+    "player": "players[].id",
+    "row": "rows[].id",
+    "banner": "banner.id"
+  },
+  "actions": {
+    "show": {
+      "targets": "player ids, row ids and the banner's id",
+      "does": "the players come in, then each row with its bars filling, then the banner types",
+      "event_fields": {
+        "seconds": {
+          "title": "How long one row takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.9
+        },
+        "step": {
+          "title": "Gap between the rows",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 0.5
+        }
+      }
+    },
+    "highlight": {
+      "targets": "row ids",
+      "does": "rings the named rows; the ones ringed before go back",
+      "event_fields": {
+        "seconds": {
+          "title": "How long it takes",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 0.4
+        }
+      }
+    }
+  },
+  "example": {
+    "data": {
+      "players": [
+        {
+          "id": "a",
+          "name": "Model A"
+        },
+        {
+          "id": "b",
+          "name": "Model B"
+        }
+      ],
+      "rows": [
+        {
+          "id": "score",
+          "label": "Score",
+          "values": [
+            {
+              "text": "14 / 14",
+              "fill": 1
+            },
+            {
+              "text": "12 / 14",
+              "fill": 0.86
+            }
+          ]
+        }
+      ],
+      "banner": {
+        "id": "result",
+        "text": "Model A wins on score."
+      }
+    },
+    "events": [
+      {
+        "animation": 1,
+        "action": "show",
+        "targets": [
+          "a",
+          "b",
+          "score",
+          "result"
+        ]
+      }
+    ]
+  }
+}

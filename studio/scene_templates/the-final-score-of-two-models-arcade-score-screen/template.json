@@ -1,0 +1,174 @@
+{
+ "name": "The final score of two models, arcade score screen",
+ "hint": "The closing summary of a comparison: two contenders, rows of scores with bars, a BEST tag and a type",
+ "hot": 0,
+ "scene": {
+  "title": "The final score",
+  "template": "score_screen",
+  "data": {
+   "players": [
+    {
+     "id": "haiku",
+     "name": "Claude Haiku 5.5",
+     "note": "In the cloud"
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen3.8-Flash-Next",
+     "note": "IQ3_S on HotRod, my PC"
+    }
+   ],
+   "rows": [
+    {
+     "id": "first",
+     "label": "First build",
+     "values": [
+      {
+       "text": "13 / 14",
+       "fill": 0.93,
+       "best": true
+      },
+      {
+       "text": "12 / 14",
+       "fill": 0.86
+      }
+     ]
+    },
+    {
+     "id": "final",
+     "label": "After repairs",
+     "values": [
+      {
+       "text": "14 / 14",
+       "fill": 1,
+       "best": true
+      },
+      {
+       "text": "14 / 14",
+       "fill": 1,
+       "best": true
+      }
+     ]
+    },
+    {
+     "id": "fixed",
+     "label": "Faults fixed",
+     "values": [
+      {
+       "text": "7 of 11",
+       "fill": 0.64
+      },
+      {
+       "text": "16 of 17",
+       "fill": 0.94,
+       "best": true
+      }
+     ]
+    },
+    {
+     "id": "time",
+     "label": "Time",
+     "values": [
+      {
+       "text": "19 min",
+       "fill": 0.07,
+       "best": true
+      },
+      {
+       "text": "4 h 21 min",
+       "fill": 1
+      }
+     ]
+    }
+   ],
+   "banner": {
+    "id": "result",
+    "text": "Both reach 14 of 14. Haiku is far faster, Qwen fixes more."
+   }
+  },
+  "animations": [
+   {
+    "words": "In short, here is the final score of both models.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "qwen",
+       "haiku"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "On the first build, Claude Haiku 5.5 met 13 requirements of 14, and Qwen 3.8 Flash Next 12.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "first"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "After the repairs, both reach 14 of 14.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "final"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Qwen 3.8 Flash Next fixed 16 of its 17 faults, Claude Haiku 5.5 7 of its 11.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "fixed"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "But Claude Haiku 5.5 needed 19 minutes, and Qwen 3.8 Flash Next 4 hours 21 minutes, on my own PC.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "time"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Both finish the task: Haiku is far faster, and Qwen fixes more of what it is told.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "result"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "cyberpunk-synthwave-loop"
+}

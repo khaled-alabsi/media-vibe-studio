@@ -132,6 +132,7 @@
             "sankey",
             "scatter",
             "scene_3d",
+            "score_screen",
             "screen_recording",
             "state_machine",
             "terminal",

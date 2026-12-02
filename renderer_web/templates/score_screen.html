@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>score_screen</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* The final-score screen of an arcade: two players, rows of scores with bars, a tag on the better value, a typed banner. */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  .ss-box {
+    position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; border: 6px solid #000; box-shadow: 8px 8px 0 #000; color: var(--text);
+    font-family: "Press Start 2P", monospace; text-transform: uppercase; letter-spacing: 0;
+    background: color-mix(in srgb, var(--part-colour, var(--accent)) 12%, var(--background));
+  }
+  .ss-player-name { font-size: 26px; line-height: 1.3; }
+  .ss-player-note { margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+  .ss-label { font-size: 18px; line-height: 1.4; background: var(--text); color: var(--background); }
+  .ss-value { font-size: 36px; line-height: 1.1; margin-bottom: 30px; }
+  .ss-bar { position: absolute; left: 24px; right: 24px; bottom: 14px; height: 18px; display: flex; gap: 4px; }
+  .ss-seg { flex: 1; border: 3px solid #000; background: var(--background); }
+  .ss-seg.on { background: var(--part-colour, var(--accent)); }
+  .ss-best {
+    position: absolute; right: -6px; top: -22px; padding: 6px 10px; font-size: 14px; color: #fff; background: var(--stroke-success, var(--accent));
+    border: 4px solid #000; box-shadow: 3px 3px 0 #000;
+  }
+  .ss-ring { position: absolute; box-sizing: border-box; border: 6px solid var(--accent); opacity: 0; pointer-events: none; }
+  .ss-banner {
+    position: absolute; box-sizing: border-box; padding: 0 28px; display: flex; align-items: center; background: #0b1220; color: #7CFFB2;
+    border: 6px solid #000; box-shadow: 8px 8px 0 #000; font-family: "Press Start 2P", monospace; font-size: 22px; line-height: 1.5; text-transform: uppercase;
+  }
+  #stage::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, fill?, best?}, {text, fill?, best?}]}], banner?: {id, text}}
+  // events: show       targets: player ids, row ids and the banner's id; players pop in, each row pops in and its bar fills, the banner is typed;
+  //                    seconds? (0.9) how long one row takes, step? (0.5) the gap between two rows
+  //         highlight  targets: row ids ringed; the ones ringed before go back; seconds? (0.4)
+  // Wide video only, always in the arcade look.
+  const LABEL_WIDTH_PX = 330;
+  const COLUMN_GAP_PX = 30;
+  const HEADER_HEIGHT_PX = 150;
+  const BANNER_HEIGHT_PX = 100;
+  const SECTION_GAP_PX = 36;
+  const ROW_MAX_HEIGHT_PX = 150;
+  const ROW_MIN_HEIGHT_PX = 110;           // under this the value and its bar would touch
+  const SEGMENT_COUNT = 10;
+  const TYPE_SECONDS_PER_LETTER = 0.04;
+  const PLAYER_COLOURS = ["success", "warning"];
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const {players, rows} = timeline.data;
+    const bannerData = timeline.data.banner || null;
+    const banner = bannerData ? bannerData.text : "";
+    const stage = document.getElementById("stage");
+    await document.fonts.load('16px "Press Start 2P"');
+    const area = kit.contentArea();
+    const accent = css.getPropertyValue("--accent").trim();
+    const colourOf = (index) => css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
+    const columnWidth = (area.width - LABEL_WIDTH_PX - 2 * COLUMN_GAP_PX) / 2;
+    const rowHeight = Math.max(ROW_MIN_HEIGHT_PX, Math.min(ROW_MAX_HEIGHT_PX, (area.height - HEADER_HEIGHT_PX - (banner ? BANNER_HEIGHT_PX + SECTION_GAP_PX : 0)
+                                                    - SECTION_GAP_PX * rows.length) / rows.length));
+    const stackHeight = HEADER_HEIGHT_PX + SECTION_GAP_PX + rows.length * (rowHeight + SECTION_GAP_PX) + (banner ? BANNER_HEIGHT_PX : -SECTION_GAP_PX);
+    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+    const columnLeft = (index) => area.left + LABEL_WIDTH_PX + COLUMN_GAP_PX + index * (columnWidth + COLUMN_GAP_PX);
+
+    const place = (element, left, topPx, width, height) => {
+      Object.assign(element.style, {left: `${left}px`, top: `${topPx}px`, width: `${width}px`, height: `${height}px`});
+      stage.appendChild(element);
+      gsap.set(element, {opacity: 0, transformOrigin: "50% 50%"});
+    };
+    const entryOf = new Map();
+    const placeOfId = new Map();
+
+    players.forEach((player, index) => {
+      const card = document.createElement("div");
+      card.className = "ss-box";
+      card.style.setProperty("--part-colour", colourOf(index));
+      card.innerHTML = `<div class="ss-player-name"></div>${player.note ? '<div class="ss-player-note"></div>' : ""}`;
+      card.querySelector(".ss-player-name").textContent = player.name;
+      if (player.note) {
+        card.querySelector(".ss-player-note").textContent = player.note;
+      }
+      kit.registerText(`player:${player.id}`, card.querySelector(".ss-player-name"));
+      kit.markField(card, `players.${index}`, `players.${index}.name`);
+      place(card, columnLeft(index), top, columnWidth, HEADER_HEIGHT_PX);
+      entryOf.set(player.id, {kind: "player", elements: [card]});
+      placeOfId.set(player.id, index);
+    });
+
+    rows.forEach((row, rowIndex) => {
+      const y = top + HEADER_HEIGHT_PX + SECTION_GAP_PX + rowIndex * (rowHeight + SECTION_GAP_PX);
+      const label = document.createElement("div");
+      label.className = "ss-box ss-label";
+      label.textContent = row.label;
+      kit.registerText(`row:${row.id}`, label);
+      kit.markField(label, `rows.${rowIndex}`, `rows.${rowIndex}.label`);
+      place(label, area.left, y, LABEL_WIDTH_PX, rowHeight);
+      const elements = [label];
+      const segmentLists = [];
+      row.values.forEach((value, index) => {
+        const cell = document.createElement("div");
+        cell.className = "ss-box";
+        cell.style.setProperty("--part-colour", colourOf(index));
+        cell.innerHTML = `<div class="ss-value"></div>`;
+        cell.querySelector(".ss-value").textContent = value.text;
+        kit.registerText(`value:${row.id}:${index}`, cell.querySelector(".ss-value"));
+        place(cell, columnLeft(index), y, columnWidth, rowHeight);
+        const segments = [];
+        if (typeof value.fill === "number") {
+          const bar = document.createElement("div");
+          bar.className = "ss-bar";
+          const lit = Math.round(Math.min(1, Math.max(0, value.fill)) * SEGMENT_COUNT);
+          for (let segment = 0; segment < SEGMENT_COUNT; segment += 1) {
+            const element = document.createElement("div");
+            element.className = "ss-seg";
+            bar.appendChild(element);
+            if (segment < lit) {
+              segments.push(element);
+            }
+          }
+          cell.appendChild(bar);
+        }
+        if (value.best) {
+          const tag = document.createElement("div");
+          tag.className = "ss-best";
+          tag.textContent = "BEST";
+          cell.appendChild(tag);
+        }
+        segmentLists.push(segments);
+        elements.push(cell);
+      });
+      const ring = document.createElement("div");
+      ring.className = "ss-ring";
+      Object.assign(ring.style, {left: `${area.left - 12}px`, top: `${y - 12}px`, width: `${area.width + 24}px`, height: `${rowHeight + 24}px`});
+      stage.appendChild(ring);
+      entryOf.set(row.id, {kind: "row", elements, segmentLists, ring});
+      placeOfId.set(row.id, players.length + rowIndex);
+    });
+
+    let bannerText = null;
+    if (banner) {
+      const bannerElement = document.createElement("div");
+      bannerElement.className = "ss-banner";
+      bannerText = document.createElement("span");
+      bannerElement.appendChild(bannerText);
+      kit.registerText("banner", bannerElement);
+      kit.markField(bannerElement, "banner", "banner.text");
+      place(bannerElement, area.left, top + stackHeight - BANNER_HEIGHT_PX, area.width, BANNER_HEIGHT_PX);
+      entryOf.set(bannerData.id, {kind: "banner", elements: [bannerElement]});
+      placeOfId.set(bannerData.id, 100);
+    }
+    const findEntry = (id) => {
+      const entry = entryOf.get(id);
+      if (!entry) {
+        throw new Error(`event names ${id}, which is not a player, a row or the banner of the score screen`);
+      }
+      return entry;
+    };
+    // the banner's letters appear one after the other with the timeline, so a seek to any time draws the right letters
+    let typedAt = null;
+    if (bannerText) {
+      bannerText.textContent = banner;
+      kit.onSeek((time) => {
+        const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / TYPE_SECONDS_PER_LETTER)));
+        bannerText.textContent = letters >= banner.length ? banner : `${banner.slice(0, letters)}▌`;
+      });
+    }
+    let litList = [];
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const rowSeconds = kit.readEventSeconds(event, 0.9);
+        const gapSeconds = kit.readEventStep(event, 0.5);
+        const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        ordered.forEach((id, index) => {
+          const entry = findEntry(id);
+          const at = start + index * (rowSeconds * 0.5 + gapSeconds);
+          if (entry.kind === "banner") {
+            masterTimeline.to(entry.elements, {opacity: 1, duration: 0.1}, at);
+            typedAt = at;
+            return;
+          }
+          entry.elements.forEach((element, elementIndex) => {
+            masterTimeline.fromTo(element, {opacity: 0, scale: 0.7}, {opacity: 1, scale: 1, duration: rowSeconds * 0.4, ease: "steps(5)"},
+                                  at + elementIndex * 0.12);
+          });
+          (entry.segmentLists || []).forEach((segments, valueIndex) => segments.forEach((segment, segmentIndex) => {
+            masterTimeline.set(segment, {backgroundColor: colourOf(valueIndex)}, at + rowSeconds * 0.4 + segmentIndex * (rowSeconds * 0.5 / SEGMENT_COUNT));
+          }));
+        });
+      } else if (event.action === "highlight") {
+        const seconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((id) => masterTimeline.to(findEntry(id).ring, {opacity: 0, duration: seconds}, start));
+        litList = event.targets.filter((id) => findEntry(id).kind === "row");
+        litList.forEach((id) => masterTimeline.to(findEntry(id).ring, {opacity: 1, duration: seconds}, start));
+      } else {
+        throw new Error(`the score screen has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>
