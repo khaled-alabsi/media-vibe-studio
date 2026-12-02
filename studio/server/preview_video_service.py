@@ -193,10 +193,11 @@ def _join(clip_list: list[Path],
     soundfile.write(voice_path, track + hush, OUTPUT_SAMPLE_RATE, subtype="PCM_16")
     if music:
         # the project's music track from the sound library, laid under the voice the way the full video lays it
-        import music_bed_service
+        from services import music_bed_service
         voice_path = music_bed_service.build_music_mix(narration_file=voice_path,
                                                        track_file=music_bed_service.find_music_track(music),
                                                        seconds=len(track) / OUTPUT_SAMPLE_RATE,
+                                                       level_db=music_bed_service.find_music_level(music),
                                                        output_file=work_dir / "voice-music.wav")
     partial = video_path.with_suffix(".partial.mp4")
     # no input for FFmpeg: started from a terminal it read the terminal for its keys and waited there for ever

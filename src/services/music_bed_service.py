@@ -35,17 +35,27 @@ def find_music_track(track_id: str) -> Path:
     return SOUND_DIR / music_by_id[track_id]["file"]
 
 
+def find_music_level(track_id: str) -> float:
+    """Give me how many dB the library's track `track_id` sits below the voice: its own `under_speech_db` when the index
+    gives one (an 8-bit tune is meant to be heard), else MUSIC_UNDER_SPEECH_DB."""
+
+    sound_list = json.loads(INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    entry = next((sound for sound in sound_list if sound["id"] == track_id), {})
+    return float(entry.get("under_speech_db", MUSIC_UNDER_SPEECH_DB))
+
+
 def build_music_mix(narration_file: Path,
                     track_file: Path,
                     seconds: float,
-                    output_file: Path) -> Path:
-    """Give me the narration with the track under it, `seconds` long: the track loops, sits MUSIC_UNDER_SPEECH_DB
-    below the voice, is pushed further down while a word is spoken, and fades in and out."""
+                    output_file: Path,
+                    level_db: float = MUSIC_UNDER_SPEECH_DB) -> Path:
+    """Give me the narration with the track under it, `seconds` long: the track loops, sits `level_db` below the
+    voice, is pushed further down while a word is spoken, and fades in and out."""
 
     fade_out_start = max(0.0, seconds - FADE_OUT_S)
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,asplit=2[voice][key];"
              f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
-             f"volume={MUSIC_UNDER_SPEECH_DB}dB,afade=t=in:d={FADE_IN_S},"
+             f"volume={level_db}dB,afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")

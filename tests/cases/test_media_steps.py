@@ -528,6 +528,9 @@ def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
     except music_bed_service.MusicTrackUnknown as refused:
         harness.check("an unknown track is refused naming the tracks", "calm-ambient-pad-loop" in str(refused),
                       str(refused))
+    harness.check("the 8-bit tune sits louder under the voice than the standard level, which a track without its own keeps",
+                  music_bed_service.find_music_level("arcade-8-bit-loop") > music_bed_service.find_music_level("calm-ambient-pad-loop")
+                  == music_bed_service.MUSIC_UNDER_SPEECH_DB, "")
 
 
 def test_effects_mark_what_the_viewer_sees_at_most_one_per_animation():
