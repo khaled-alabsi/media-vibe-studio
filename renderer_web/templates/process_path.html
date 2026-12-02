@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>process_path</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A process: big cards along a path, side paths hanging under their step. */
+  .pp-card {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 18px 14px;
+    background: var(--node-fill);
+    border: 5px solid var(--part-colour, var(--accent));
+    border-radius: 26px;
+    color: var(--text);
+  }
+  .pp-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    font-size: 58px;
+    line-height: 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--part-colour, var(--accent)) 16%, var(--background));
+    border: 4px solid var(--part-colour, var(--accent));
+  }
+  .pp-card.is-branch .pp-icon { width: 80px; height: 80px; font-size: 46px; }
+  .pp-title { margin-top: 12px; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .pp-card.is-branch .pp-title { font-size: 30px; }
+  .pp-note { margin-top: 6px; font-size: 25px; line-height: 1.2; color: var(--text-muted); }
+  .pp-label {
+    position: absolute;
+    padding: 4px 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--part-colour, var(--accent));
+    border-radius: 999px;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+  /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.pp-arcade .pp-title, #stage.pp-arcade .pp-note, #stage.pp-arcade .pp-label {
+    font-family: "Press Start 2P", monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+  #stage.pp-arcade .pp-card { border-radius: 0; border-color: #000; border-width: 6px; box-shadow: 8px 8px 0 #000;
+                              background: color-mix(in srgb, var(--part-colour, var(--accent)) 12%, var(--background)); }
+  #stage.pp-arcade .pp-icon { border-radius: 0; border: 5px solid #000; box-shadow: 4px 4px 0 #000; background: var(--background); }
+  #stage.pp-arcade .pp-title { font-size: 20px; line-height: 1.35; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25); }
+  #stage.pp-arcade .pp-card.is-branch .pp-title { font-size: 16px; }
+  #stage.pp-arcade .pp-note { font-size: 13px; line-height: 1.5; }
+  #stage.pp-arcade .pp-label { font-size: 14px; border-radius: 0; border: 4px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 10px; }
+  #stage.pp-arcade::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {steps: [{id, title, icon?, note?}], branches?: [{id, from, title, icon?, label?, kind?}], arcade?}
+  // events: show      targets: step ids and branch ids; a step comes in after the arrow that leads to it, a branch's arrow grows
+  //                   down from its step and its card comes in; seconds? (0.8), step? (0.8)
+  //         highlight targets: ids ringed as the current ones; the ones ringed before go back; seconds? (0.4)
+  // Wide video only: the steps stand in one row, each branch under its step; two branches of one step stand side by side.
+  const STEP_WIDTH_PX = 270;
+  const STEP_HEIGHT_PX = 250;
+  const BRANCH_WIDTH_PX = 250;
+  const BRANCH_HEIGHT_PX = 200;
+  const ARROW_MIN_PX = 56;                  // the arrow between two steps is at least this long
+  const BRANCH_GAP_PX = 24;                 // between two branch cards
+  const DROP_PX = 120;                      // the arrow from a step down to its branch card
+  const KIND_COLOUR = {good: "success", warning: "warning", bad: "danger"};
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const {steps, branches = []} = timeline.data;
+    const isArcade = Boolean(timeline.data.arcade);
+    const stage = document.getElementById("stage");
+    stage.classList.toggle("pp-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
+    const area = kit.contentArea();
+    const frame = kit.frame();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const lineColour = isArcade ? "#000" : css.getPropertyValue("--accent").trim();
+    const accent = css.getPropertyValue("--accent").trim();
+
+    const buildCard = (item, field, isBranch, colour) => {
+      const card = document.createElement("div");
+      card.className = isBranch ? "pp-card is-branch" : "pp-card";
+      card.innerHTML = `${item.icon ? '<div class="pp-icon"></div>' : ""}<div class="pp-title"></div>${item.note ? '<div class="pp-note"></div>' : ""}`;
+      if (item.icon) {
+        card.querySelector(".pp-icon").textContent = item.icon;
+      }
+      card.querySelector(".pp-title").textContent = item.title;
+      if (item.note) {
+        card.querySelector(".pp-note").textContent = item.note;
+      }
+      card.style.setProperty("--part-colour", colour);
+      kit.registerText(`card:${item.id}`, card.querySelector(".pp-title"));
+      kit.markField(card, field, `${field}.title`);
+      stage.appendChild(card);
+      gsap.set(card, {opacity: 0, transformOrigin: "50% 50%"});
+
+      return card;
+    };
+    const makePath = (d, colour, width, withHead) => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", colour);
+      path.setAttribute("stroke-width", String(width));
+      path.setAttribute("stroke-linecap", isArcade ? "square" : "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+      const length = path.getTotalLength();
+      path.style.strokeDasharray = `${length}`;
+      path.style.strokeDashoffset = `${length}`;
+
+      return path;
+    };
+    const makeHead = (x, y, direction, colour) => {
+      const size = 16;
+      const head = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      const points = direction === "right" ? [[x, y], [x - size * 1.4, y - size], [x - size * 1.4, y + size]]
+                                           : [[x, y], [x - size, y - size * 1.4], [x + size, y - size * 1.4]];
+      head.setAttribute("points", points.map((point) => point.join(",")).join(" "));
+      head.setAttribute("fill", colour);
+      svg.appendChild(head);
+      gsap.set(head, {opacity: 0});
+
+      return head;
+    };
+
+    // the main row: the cards as wide as they may be, the arrows between them as long as the room left allows
+    const stepCount = steps.length;
+    const stepWidth = Math.min(STEP_WIDTH_PX, (area.width - ARROW_MIN_PX * (stepCount - 1)) / stepCount);
+    const arrowLength = Math.min(120, (area.width - stepWidth * stepCount) / (stepCount - 1));
+    const rowWidth = stepWidth * stepCount + arrowLength * (stepCount - 1);
+    const rowLeft = area.left + (area.width - rowWidth) / 2;
+    const hasBranches = branches.length > 0;
+    const stackHeight = STEP_HEIGHT_PX + (hasBranches ? DROP_PX + BRANCH_HEIGHT_PX : 0);
+    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+    const stepCards = steps.map((step, index) => {
+      const card = buildCard(step, `steps.${index}`, false, accent);
+      card.style.width = `${stepWidth}px`;
+      card.style.height = `${STEP_HEIGHT_PX}px`;
+      card.style.left = `${rowLeft + index * (stepWidth + arrowLength)}px`;
+      card.style.top = `${top}px`;
+
+      return card;
+    });
+    const centreOfStep = (index) => rowLeft + index * (stepWidth + arrowLength) + stepWidth / 2;
+    const arrowList = steps.slice(1).map((step, index) => {
+      const fromX = rowLeft + index * (stepWidth + arrowLength) + stepWidth + 4;
+      const toX = rowLeft + (index + 1) * (stepWidth + arrowLength) - 4;
+      const y = top + STEP_HEIGHT_PX / 2;
+      const path = makePath(`M ${fromX} ${y} L ${toX - 12} ${y}`, lineColour, isArcade ? 8 : 7, true);
+      const head = makeHead(toX, y, "right", lineColour);
+
+      return {path, head};
+    });
+
+    // the branches: each centred under its step; two under one step stand side by side, and a crowded row is pushed apart
+    const slotList = branches.map((branch) => {
+      const stepIndex = steps.findIndex((step) => step.id === branch.from);
+      if (stepIndex < 0) {
+        throw new Error(`branch ${branch.id} leaves from ${branch.from}, which is not a step of the process`);
+      }
+      return {branch, stepIndex, x: centreOfStep(stepIndex)};
+    }).sort((a, b) => a.stepIndex - b.stepIndex);
+    for (const slot of slotList) {
+      const sameStep = slotList.filter((other) => other.stepIndex === slot.stepIndex);
+      const place = sameStep.indexOf(slot);
+      slot.x = centreOfStep(slot.stepIndex) + (place - (sameStep.length - 1) / 2) * (BRANCH_WIDTH_PX + BRANCH_GAP_PX);
+    }
+    const minStep = BRANCH_WIDTH_PX + BRANCH_GAP_PX;
+    for (let round = 0; round < 8; round += 1) {
+      for (let index = 1; index < slotList.length; index += 1) {
+        const overlap = slotList[index - 1].x + minStep - slotList[index].x;
+        if (overlap > 0) {
+          slotList[index - 1].x -= overlap / 2;
+          slotList[index].x += overlap / 2;
+        }
+      }
+    }
+    if (slotList.length > 0) {
+      const low = Math.min(...slotList.map((slot) => slot.x)) - BRANCH_WIDTH_PX / 2;
+      const high = Math.max(...slotList.map((slot) => slot.x)) + BRANCH_WIDTH_PX / 2;
+      const shift = low < area.left ? area.left - low : (high > area.right ? area.right - high : 0);
+      slotList.forEach((slot) => { slot.x += shift; });
+    }
+    const branchTop = top + STEP_HEIGHT_PX + DROP_PX;
+    const branchEntryOf = new Map();
+    for (const slot of slotList) {
+      const index = branches.indexOf(slot.branch);
+      const kindName = KIND_COLOUR[slot.branch.kind] || "muted";
+      const colour = (css.getPropertyValue(`--stroke-${kindName}`).trim()
+                      || (kindName === "danger" ? css.getPropertyValue("--cross-out").trim() : "")) || accent;
+      const card = buildCard(slot.branch, `branches.${index}`, true, colour);
+      card.style.width = `${BRANCH_WIDTH_PX}px`;
+      card.style.height = `${BRANCH_HEIGHT_PX}px`;
+      card.style.left = `${slot.x - BRANCH_WIDTH_PX / 2}px`;
+      card.style.top = `${branchTop}px`;
+      const fromX = centreOfStep(slot.stepIndex);
+      const fromY = top + STEP_HEIGHT_PX + 4;
+      const midY = fromY + (DROP_PX - 8) / 2;
+      const path = makePath(`M ${fromX} ${fromY} L ${fromX} ${midY} L ${slot.x} ${midY} L ${slot.x} ${branchTop - 16}`,
+                            isArcade ? "#000" : colour, isArcade ? 8 : 6, true);
+      const head = makeHead(slot.x, branchTop - 4, "down", isArcade ? "#000" : colour);
+      let label = null;
+      if (slot.branch.label) {
+        label = document.createElement("div");
+        label.className = "pp-label";
+        label.style.setProperty("--part-colour", colour);
+        label.textContent = slot.branch.label;
+        label.style.left = `${slot.x}px`;
+        label.style.top = `${midY}px`;
+        stage.appendChild(label);
+        kit.registerText(`label:${slot.branch.id}`, label);
+        gsap.set(label, {opacity: 0});
+      }
+      branchEntryOf.set(slot.branch.id, {card, path, head, label});
+    }
+
+    const entryOf = new Map();
+    steps.forEach((step, index) => entryOf.set(step.id, {card: stepCards[index], path: index > 0 ? arrowList[index - 1].path : null,
+                                                          head: index > 0 ? arrowList[index - 1].head : null, label: null}));
+    for (const [id, entry] of branchEntryOf) {
+      entryOf.set(id, entry);
+    }
+    const placeOfId = new Map([...steps.map((step) => step.id), ...branches.map((branch) => branch.id)].map((id, place) => [id, place]));
+    const findEntry = (id) => {
+      const entry = entryOf.get(id);
+      if (!entry) {
+        throw new Error(`event names ${id}, which is not a step or a branch of the process`);
+      }
+      return entry;
+    };
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+    let litList = [];
+    const light = (entry, at, isOn, seconds) => {
+      masterTimeline.to(entry.card, {boxShadow: isOn ? `0 0 26px ${accent}` : (isArcade ? "8px 8px 0 #000" : "0 0 0 rgba(0,0,0,0)"),
+                                     scale: isOn ? 1.06 : 1, duration: seconds}, at);
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const fitSeconds = Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length);
+        const growSeconds = kit.readEventSeconds(event, fitSeconds);
+        const gapSeconds = kit.readEventStep(event, fitSeconds);
+        const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        ordered.forEach((id, index) => {
+          const entry = findEntry(id);
+          const at = start + index * gapSeconds;
+          let cardAt = at;
+          if (entry.path) {
+            masterTimeline.to(entry.path, {strokeDashoffset: 0, duration: growSeconds * 0.5, ease: "power2.out"}, at);
+            masterTimeline.to(entry.head, {opacity: 1, duration: 0.1}, at + growSeconds * 0.45);
+            cardAt = at + growSeconds * 0.45;
+          }
+          if (entry.label) {
+            masterTimeline.to(entry.label, {opacity: 1, duration: 0.2}, at + growSeconds * 0.25);
+          }
+          masterTimeline.fromTo(entry.card, {opacity: 0, scale: 0.75},
+                                {opacity: 1, scale: 1, duration: growSeconds * 0.5, ease: isArcade ? "steps(6)" : "back.out(1.6)"}, cardAt);
+        });
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((entry) => light(entry, start, false, lightSeconds));
+        litList = event.targets.map(findEntry);
+        litList.forEach((entry) => light(entry, start, true, lightSeconds));
+      } else {
+        throw new Error(`the process path has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

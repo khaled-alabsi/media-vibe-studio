@@ -1,0 +1,61 @@
+{
+  "template": "process_path",
+  "hint": "A process as big icon cards along a path, with its branches hanging under their step",
+  "use_for": "a process with branches: the main path across the screen as big cards with an icon each, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["steps"],
+    "properties": {
+      "steps": {
+        "title": "Steps of the main path",
+        "type": "array", "minItems": 3, "maxItems": 6, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the step", "type": "string", "minLength": 1, "maxLength": 18},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a cart or a tick"},
+            "note": {"title": "Line under the name", "type": "string", "maxLength": 30}
+          }
+        }
+      },
+      "branches": {
+        "title": "Side paths under the steps",
+        "type": "array", "maxItems": 5, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "from", "title"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "from": {"title": "Leaves from the step", "type": "string", "choose_from": "steps[].id"},
+            "title": {"title": "Name of the side path", "type": "string", "minLength": 1, "maxLength": 20},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a cross or an arrow back"},
+            "label": {"title": "Word on the arrow", "type": "string", "maxLength": 14},
+            "kind": {"title": "Colour of the side path", "enum": ["good", "warning", "bad"],
+                     "enum_titles": {"good": "Green: it goes well", "warning": "Orange: it goes back or waits", "bad": "Red: it fails"}}
+          }
+        }
+      },
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square corners and hard shadows, wide video"}
+    }
+  },
+  "ids": {"step": "steps[].id", "branch": "branches[].id"},
+  "actions": {
+    "show": {"targets": "step ids and branch ids", "does": "each step comes in after the arrow that leads to it; a branch's arrow grows down from its step, then its card comes in",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.8}}},
+    "highlight": {"targets": "step ids and branch ids", "does": "rings the named parts; the ones ringed before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"steps": [{"id": "ask", "title": "Request", "icon": "🛒", "note": "a person asks to buy"},
+                       {"id": "approve", "title": "Approval", "icon": "✅", "note": "by amount"},
+                       {"id": "order", "title": "Order", "icon": "📦"},
+                       {"id": "paid", "title": "Paid", "icon": "💶"}],
+             "branches": [{"id": "reject", "from": "approve", "title": "Rejected", "icon": "❌", "label": "no", "kind": "bad"},
+                          {"id": "back", "from": "approve", "title": "Sent back", "icon": "↩", "label": "changes", "kind": "warning"}]},
+    "events": [{"animation": 1, "action": "show", "targets": ["ask", "approve", "order", "paid"]},
+               {"animation": 2, "action": "show", "targets": ["reject", "back"]}]
+  }
+}

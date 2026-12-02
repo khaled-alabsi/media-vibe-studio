@@ -973,6 +973,28 @@ Actions:
 {"template":"pie","header":"Pie","web_data":{"donut":true,"centre":{"value":"48,000","caption":"visits a month"},"slices":[{"id":"search","label":"Search","value":52},{"id":"social","label":"Social","value":21},{"id":"direct","label":"Direct","value":27}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["search"]}]}]}
 ```
 
+## `process_path`
+
+Use for: a process with branches: the main path across the screen as big cards with an icon each, and under any step the side paths that leave it (a rejection, a request sent back, a dispute), each with a word on its arrow and a colour for good, warning or bad. For explaining a business process to a viewer, where a plain flowchart would look small and grey. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows), wide video only.
+
+`web_data` shape:
+
+```json
+{"required":["steps"],"properties":{"steps":{"type":"array","minItems":3,"maxItems":6,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":18},"icon":{"type":"string","maxLength":4},"note":{"type":"string","maxLength":30}}}},"branches":{"type":"array","maxItems":5,"items":{"required":["id","from","title"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"icon":{"type":"string","maxLength":4},"label":{"type":"string","maxLength":14},"kind":{"enum":["good","warning","bad"]}}}},"arcade":{"type":"boolean"}}}
+```
+
+Ids:
+- step: steps[].id
+- branch: branches[].id
+
+Actions:
+- `show` (targets: step ids and branch ids): each step comes in after the arrow that leads to it; a branch's arrow grows down from its step, then its card comes in Event settings, optional: `seconds` (how long a part takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
+- `highlight` (targets: step ids and branch ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"process_path","header":"Process path","web_data":{"steps":[{"id":"ask","title":"Request","icon":"🛒","note":"a person asks to buy"},{"id":"approve","title":"Approval","icon":"✅","note":"by amount"},{"id":"order","title":"Order","icon":"📦"},{"id":"paid","title":"Paid","icon":"💶"}],"branches":[{"id":"reject","from":"approve","title":"Rejected","icon":"❌","label":"no","kind":"bad"},{"id":"back","from":"approve","title":"Sent back","icon":"↩","label":"changes","kind":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["ask","approve","order","paid"]}]},{"animation":2,"events":[{"action":"show","targets":["reject","back"]}]}]}
+```
+
 ## `racing_bars`
 
 Use for: a ranking that changes over time (racing bars): one bar per item, largest first; the periods (years) run by, bars grow and shrink and overtake one another, the period's name large in the corner; all periods share one bar scale, and a value that falls is seen falling, and values keep the decimals the data gives (at most two).
