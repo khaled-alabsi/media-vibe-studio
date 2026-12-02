@@ -739,6 +739,47 @@ function buildRoundGlasses(shape, glasses) {
   return group;
 }
 
+function buildMohawk(shape, hair) {
+  // A punk mohawk: a row of glowing spikes standing out of the skull along its middle, from the hairline to the back
+  // of the head, the sides shaved. hair: {colour, count, height, width, glow}.
+  const material = new THREE.MeshStandardMaterial({color: hair.colour, emissive: hair.colour,
+                                                   emissiveIntensity: hair.glow ?? 0.5, roughness: 0.5,
+                                                   flatShading: true});
+  const group = new THREE.Group();
+  const up = new THREE.Vector3(0, 1, 0);
+  const skullTop = calculateSkullPoint(up.clone(), shape);
+  for (let index = 0; index < hair.count; index += 1) {
+    const share = index / (hair.count - 1);
+    const angle = 0.55 - share * 2.2;                     // from just above the forehead over the top to the nape
+    const direction = new THREE.Vector3(0, Math.cos(angle), Math.sin(angle)).normalize();
+    // the spikes stand on a ball as high as the skull's top, sunk a little so none floats off the head
+    const root = direction.clone().multiplyScalar(skullTop.length() * 0.92);
+    const height = hair.height * (0.7 + 0.3 * Math.sin(share * Math.PI));
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(hair.width, height, 4), material);
+    spike.scale.x = 0.55;                                 // thinner from side to side than front to back
+    spike.quaternion.setFromUnitVectors(up, direction);
+    spike.position.copy(root).addScaledVector(direction, height * 0.45);
+    group.add(spike);
+  }
+  return group;
+}
+
+function buildVisor(shape, visor) {
+  // A cyberpunk visor: a curved band of glowing tinted glass across the eyes, ear to ear, the eyes faint behind it.
+  // visor: {colour, height, gap, opacity}
+  const frontZ = calculateHeadSurfacePoint(0, shape.eye_y, shape).z;
+  const radius = frontZ + visor.gap;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, visor.height, 48, 1, true,
+                                                         -Math.PI * 0.42, Math.PI * 0.84),
+                              new THREE.MeshStandardMaterial({color: visor.colour, emissive: visor.colour,
+                                                              emissiveIntensity: 0.7, transparent: true,
+                                                              opacity: visor.opacity, roughness: 0.15,
+                                                              metalness: 0.3, side: THREE.DoubleSide,
+                                                              depthWrite: false}));
+  band.position.y = shape.eye_y + 0.01;
+  return band;
+}
+
 function buildPencil(pencil) {
   // A yellow pencil tucked behind the ear: a six-sided body, a sharpened wooden tip, a metal band and an eraser.
   const group = new THREE.Group();
@@ -771,8 +812,9 @@ export function buildHead(look) {
   // Builds the head in head units and returns it with a function that sets its face from face numbers.
   const shape = look.head;
   // a warm sheen at grazing angles stands in for light passing through skin, so the face is not plastic
+  // `skin_finish` gives an android a chrome face instead: its roughness, metalness and sheen replace the skin's
   const skinOptions = {color: look.skin, roughness: 0.58, metalness: 0, sheen: 0.5, sheenRoughness: 0.6,
-                       sheenColor: new THREE.Color("#ff9a7a")};
+                       sheenColor: new THREE.Color("#ff9a7a"), ...(look.skin_finish ?? {})};
   const skinMaterial = new THREE.MeshPhysicalMaterial(skinOptions);
   const group = new THREE.Group();
 
@@ -798,15 +840,17 @@ export function buildHead(look) {
   eyeList.forEach((eye) => group.add(eye.holder));
   group.add(buildEar(1, shape, skinMaterial), buildEar(-1, shape, skinMaterial));
   const isBob = look.hair.style === "bob";
-  const hairGeometry = isBob ? buildBobHair(shape, look.hair) : buildCurlyHair(shape, look.hair);
-  const hair = new THREE.Mesh(hairGeometry, new THREE.MeshStandardMaterial({color: "#ffffff", vertexColors: true,
-                                                                            map: isBob ? buildStrandTexture(look.hair.seed)
-                                                                                       : null,
-                                                                            roughness: look.hair.roughness,
-                                                                            side: THREE.DoubleSide}));
+  const hair = look.hair.style === "mohawk" ? buildMohawk(shape, look.hair)
+    : new THREE.Mesh(isBob ? buildBobHair(shape, look.hair) : buildCurlyHair(shape, look.hair),
+                     new THREE.MeshStandardMaterial({color: "#ffffff", vertexColors: true,
+                                                     map: isBob ? buildStrandTexture(look.hair.seed) : null,
+                                                     roughness: look.hair.roughness, side: THREE.DoubleSide}));
   group.add(hair);
   if (look.accessory?.kind === "round-glasses") {
     group.add(buildRoundGlasses(shape, look.accessory));
+  }
+  if (look.accessory?.kind === "visor") {
+    group.add(buildVisor(shape, look.accessory));
   }
   if (look.hair.bun) {
     // a round bun on top, wrapped in the same strands

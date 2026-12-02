@@ -6,6 +6,36 @@
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
   #scene3d { position: absolute; left: 0; top: 0; }
+  /* the synthwave look: old-screen scan lines, a soft colour fringe and a dark edge over the whole picture */
+  .look-synthwave::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 2px, transparent 2px, transparent 4px),
+      radial-gradient(ellipse at center, transparent 55%, rgba(10, 0, 20, 0.65) 100%);
+  }
+  /* the arcade look: an old game's score bar, stage name and blinking INSERT COIN, in blocky type with hard shadows */
+  .arcade-hud { position: absolute; inset: 0; pointer-events: none; z-index: 6; color: #fff;
+                font-family: "Courier New", monospace; font-weight: 900; text-transform: uppercase; }
+  .arcade-hud > div, .arcade-top span { text-shadow: 5px 5px 0 #000, -2px -2px 0 #000; letter-spacing: 6px; }
+  .arcade-top { display: flex; justify-content: space-between; padding: 60px 50px 0; font-size: 46px; }
+  .arcade-player { color: #ff5cf4; }
+  .arcade-score { color: #fff; }
+  .arcade-high { color: #5ff4ff; }
+  .arcade-stage { position: absolute; top: 34%; width: 100%; text-align: center; font-size: 64px; color: #ffe066; }
+  .arcade-coin { position: absolute; bottom: 80px; width: 100%; text-align: center; font-size: 54px; color: #ffe066; }
+  /* the comic look: a thick black panel border, and a sound-word bubble in fat outlined letters */
+  .look-comic::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+                       border: 22px solid #111; box-shadow: inset 0 0 0 8px #fff; }
+  .look-comic #scene3d { filter: drop-shadow(4px 0 0 #111) drop-shadow(-4px 0 0 #111) drop-shadow(0 4px 0 #111)
+                                 drop-shadow(0 -4px 0 #111) drop-shadow(9px 9px 0 rgba(17, 17, 17, 0.35)); }
+  .comic-bubble { position: absolute; z-index: 6; pointer-events: none; padding: 18px 40px; border: 8px solid #111;
+                  border-radius: 40% 46% 42% 50%; background: #fff; color: #ff2d55; font: 900 120px "Impact", "Arial Black", sans-serif;
+                  -webkit-text-stroke: 5px #111; text-shadow: 8px 8px 0 #111; transform-origin: center; white-space: nowrap; }
+  .look-arcade::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0px, rgba(0, 0, 0, 0.25) 3px, transparent 3px, transparent 6px);
+  }
+  .look-synthwave #scene3d { filter: saturate(1.25) contrast(1.08) drop-shadow(2px 0 0 rgba(255, 0, 90, 0.35)) drop-shadow(-2px 0 0 rgba(0, 230, 255, 0.35)); }
   /* the studio is dark whatever the video's look, so the title stands on a dark card in light type */
   .d2v-header { background: rgba(8, 16, 30, 0.72); color: #e6f3ff; padding: 4px 22px; border-radius: 14px; }
   .part-label {
@@ -157,6 +187,322 @@
 
     return updateStudio;
   }
+
+  // 1b. The synthwave stage: a neon night sky with a striped sun, a glowing grid floor rolling toward the camera,
+  //     magenta and cyan lights; the page lays old-screen scan lines over the picture (.look-synthwave).
+
+  const SYNTHWAVE_GRID_CELL_METRES = 0.8;
+  const SYNTHWAVE_GRID_SPEED = 1.2;        // metres a second the grid rolls toward the camera
+
+  function buildSynthwaveStudio(scene, aspect) {
+    // the sky is drawn at the frame's own shape, so a tall frame does not squash the sun
+    const H = 1024, W = Math.round(1024 * aspect);
+    const backdropCanvas = document.createElement("canvas");
+    backdropCanvas.width = W;
+    backdropCanvas.height = H;
+    const context = backdropCanvas.getContext("2d");
+    const sky = context.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#07021a");
+    sky.addColorStop(0.3, "#2a0845");
+    sky.addColorStop(0.5, "#a01a6e");
+    sky.addColorStop(0.56, "#ff3d8b");
+    sky.addColorStop(0.7, "#12031f");
+    sky.addColorStop(1, "#05010c");
+    context.fillStyle = sky;
+    context.fillRect(0, 0, W, H);
+    const random = makeRandom(31);
+    for (let index = 0; index < 220; index++) {
+      context.fillStyle = `rgba(255, 255, 255, ${0.3 + random() * 0.7})`;
+      context.fillRect(random() * W, random() * H * 0.45, random() < 0.1 ? 3 : 2, random() < 0.1 ? 3 : 2);
+    }
+    // the sun: yellow to pink, its lower half cut by stripes that widen toward the horizon
+    const sunRadius = Math.min(W, H) * 0.3, sunX = W / 2, sunY = H * 0.42;
+    const sun = context.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
+    sun.addColorStop(0, "#fff36b");
+    sun.addColorStop(0.5, "#ff9a3d");
+    sun.addColorStop(1, "#ff2e88");
+    context.save();
+    context.shadowColor = "#ff4fa0";
+    context.shadowBlur = 60;
+    context.beginPath();
+    context.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+    context.fillStyle = sun;
+    context.fill();
+    context.restore();
+    context.globalCompositeOperation = "destination-out";
+    const stripeStep = sunRadius / 7;
+    for (let stripe = 0; stripe < 7; stripe++) {
+      const top = sunY + stripeStep * 0.3 + stripe * stripeStep;
+      context.fillRect(sunX - sunRadius, top, sunRadius * 2, stripeStep * (0.15 + stripe * 0.08));
+    }
+    context.globalCompositeOperation = "source-over";
+    // a dark mountain line in front of the sun's foot
+    context.fillStyle = "#14051f";
+    context.beginPath();
+    context.moveTo(0, H);
+    for (let x = 0; x <= W; x += 24) context.lineTo(x, sunY + sunRadius * 0.75 - Math.abs(Math.sin(x * 0.013)) * sunRadius * 0.35 - random() * 14);
+    context.lineTo(W, H);
+    context.fill();
+    const backdrop = new THREE.CanvasTexture(backdropCanvas);
+    backdrop.colorSpace = THREE.SRGBColorSpace;
+    scene.background = backdrop;
+    scene.fog = new THREE.Fog("#2a0638", 6, 26);
+
+    // the floor: a glowing grid drawn once into a tile, repeated, and rolled toward the camera; a shadow layer over it
+    const tileCanvas = document.createElement("canvas");
+    tileCanvas.width = tileCanvas.height = 128;
+    const tile = tileCanvas.getContext("2d");
+    tile.fillStyle = "#0a0214";
+    tile.fillRect(0, 0, 128, 128);
+    tile.shadowColor = "#ff3df0";
+    tile.shadowBlur = 10;
+    tile.strokeStyle = "#ff5cf4";
+    tile.lineWidth = 5;
+    tile.strokeRect(0, 0, 128, 128);
+    const gridTexture = new THREE.CanvasTexture(tileCanvas);
+    gridTexture.colorSpace = THREE.SRGBColorSpace;
+    gridTexture.wrapS = gridTexture.wrapT = THREE.RepeatWrapping;
+    gridTexture.anisotropy = 8;
+    const floorSize = 60;
+    gridTexture.repeat.set(floorSize / SYNTHWAVE_GRID_CELL_METRES, floorSize / SYNTHWAVE_GRID_CELL_METRES);
+    const gridMaterial = new THREE.MeshBasicMaterial({map: gridTexture});
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize), gridMaterial);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(floorSize, floorSize),
+                                       new THREE.ShadowMaterial({opacity: 0.55}));
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.position.y = 0.002;
+    shadowFloor.receiveShadow = true;
+    scene.add(shadowFloor);
+    const ringMaterial = new THREE.MeshBasicMaterial({color: "#2de2ff", transparent: true, opacity: 0.85,
+                                                      blending: THREE.AdditiveBlending, depthWrite: false});
+    const floorRing = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.05, 96), ringMaterial);
+    floorRing.rotation.x = -Math.PI / 2;
+    floorRing.position.y = 0.006;
+    scene.add(floorRing);
+
+    function updateStudio(time, lightShare) {
+      gridTexture.offset.y = -(time * SYNTHWAVE_GRID_SPEED / SYNTHWAVE_GRID_CELL_METRES) % 1;
+      gridMaterial.color.setScalar(0.35 + 0.65 * lightShare);
+      ringMaterial.opacity = (0.6 + 0.25 * Math.sin(time * 4)) * lightShare;
+    }
+
+    return updateStudio;
+  }
+
+  // 1c. The arcade stage: the picture drawn small and blown up into big pixels, a pixel city at night behind a
+  //     checkered floor, and an old arcade game's score bar, stage name and blinking INSERT COIN over it.
+
+  const ARCADE_PIXEL_SIZE = 6;             // one drawn pixel becomes this many frame pixels
+  const ARCADE_POINTS_A_SECOND = 1370;
+
+  function drawPixelCity(W, H, random) {
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const context = canvas.getContext("2d");
+    const bandList = ["#0b0630", "#160a45", "#2a0f5c", "#4a1670", "#7a1f7a"];
+    bandList.forEach((colour, index) => {                       // a sky in hard colour bands, no smooth gradient
+      context.fillStyle = colour;
+      context.fillRect(0, Math.round(index * H * 0.12), W, Math.ceil(H * 0.12) + 1);
+    });
+    context.fillStyle = "#7a1f7a";
+    context.fillRect(0, Math.round(H * 0.6), W, H);
+    for (let index = 0; index < 90; index++) {
+      context.fillStyle = random() < 0.5 ? "#ffffff" : "#8ff7ff";
+      context.fillRect(Math.floor(random() * W), Math.floor(random() * H * 0.4), 1, 1);
+    }
+    const moonX = Math.round(W * 0.72), moonY = Math.round(H * 0.16), moonRadius = Math.round(Math.min(W, H) * 0.09);
+    for (let y = -moonRadius; y <= moonRadius; y++) {
+      for (let x = -moonRadius; x <= moonRadius; x++) {
+        if (x * x + y * y > moonRadius * moonRadius) continue;
+        context.fillStyle = (x + 3) * (x + 3) + (y - 2) * (y - 2) < 6 ? "#f2d96b" : "#fff3a8";
+        context.fillRect(moonX + x, moonY + y, 1, 1);
+      }
+    }
+    const windowColourList = ["#ffe066", "#5ff4ff", "#ff5cf4", "#ffe066"];
+    for (const [layer, shade, baseShare] of [[0, "#1a0d3d", 0.4], [1, "#0d0626", 0.5]]) {
+      let x = 0;
+      while (x < W) {
+        const width = 6 + Math.floor(random() * 10);
+        const top = Math.round(H * (baseShare - random() * 0.18));
+        context.fillStyle = shade;
+        context.fillRect(x, top, width, H - top);
+        if (layer === 1) {
+          for (let wy = top + 2; wy < H * 0.62; wy += 3) {
+            for (let wx = x + 1; wx < x + width - 1; wx += 2) {
+              if (random() < 0.35) {
+                context.fillStyle = windowColourList[Math.floor(random() * windowColourList.length)];
+                context.fillRect(wx, wy, 1, 1);
+              }
+            }
+          }
+        }
+        x += width + (layer === 0 ? 0 : 1);
+      }
+    }
+    return canvas;
+  }
+
+  function buildArcadeStudio(scene, aspect) {
+    const random = makeRandom(57);
+    const H = 160, W = Math.round(160 * aspect);           // the sky is pixel art at about the picture's own pixel size
+    const backdrop = new THREE.CanvasTexture(drawPixelCity(W, H, random));
+    backdrop.colorSpace = THREE.SRGBColorSpace;
+    backdrop.magFilter = backdrop.minFilter = THREE.NearestFilter;
+    backdrop.generateMipmaps = false;
+    scene.background = backdrop;
+
+    const tileCanvas = document.createElement("canvas");
+    tileCanvas.width = tileCanvas.height = 2;
+    const tile = tileCanvas.getContext("2d");
+    tile.fillStyle = "#2b0f4f";
+    tile.fillRect(0, 0, 2, 2);
+    tile.fillStyle = "#ff3df0";
+    tile.fillRect(0, 0, 1, 1);
+    tile.fillRect(1, 1, 1, 1);
+    const checker = new THREE.CanvasTexture(tileCanvas);
+    checker.colorSpace = THREE.SRGBColorSpace;
+    checker.magFilter = THREE.NearestFilter;
+    checker.minFilter = THREE.NearestFilter;
+    checker.generateMipmaps = false;
+    checker.wrapS = checker.wrapT = THREE.RepeatWrapping;
+    checker.repeat.set(12, 12);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16),
+                                 new THREE.MeshStandardMaterial({map: checker, roughness: 0.7, metalness: 0.0}));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    scene.fog = new THREE.Fog("#4a1670", 7, 14);
+
+    const stage = document.getElementById("stage");
+    const hud = document.createElement("div");
+    hud.className = "arcade-hud";
+    hud.innerHTML = `<div class="arcade-top"><span class="arcade-player">1UP <b class="arcade-score">000000</b></span>`
+                    + `<span class="arcade-high">HI 987650</span></div>`
+                    + `<div class="arcade-stage">STAGE 1 · ROBO DANCE</div>`
+                    + `<div class="arcade-coin">INSERT COIN</div>`;
+    stage.appendChild(hud);
+    const scoreElement = hud.querySelector(".arcade-score");
+    const coinElement = hud.querySelector(".arcade-coin");
+    const stageElement = hud.querySelector(".arcade-stage");
+
+    function updateStudio(time, lightShare) {
+      const score = Math.floor(time * ARCADE_POINTS_A_SECOND / 10) * 10;
+      scoreElement.textContent = String(score).padStart(6, "0");
+      coinElement.style.visibility = Math.floor(time * 2) % 2 === 0 ? "visible" : "hidden";
+      stageElement.style.visibility = time < 3 ? "visible" : "hidden";
+      floor.material.color.setScalar(0.4 + 0.6 * lightShare);
+    }
+
+    return updateStudio;
+  }
+
+  // 1d. The comic stage: a halftone action burst behind the hosts, a flat floor, hosts in flat cartoon shading with
+  //     ink outlines (makeToon and the OutlineEffect), and POW / ZAP / BOOM bubbles popping on the dance's beats.
+
+  const COMIC_WORD_LIST = ["POW!", "ZAP!", "BOOM!", "WHAM!", "BZZT!", "KAPOW!"];
+  const COMIC_BUBBLE_EVERY_BEATS = 8;
+  const COMIC_BUBBLE_BEATS = 2;
+
+  function makeToon(holder) {
+    const gradientCanvas = document.createElement("canvas");
+    gradientCanvas.width = 3;
+    gradientCanvas.height = 1;
+    const gradient = gradientCanvas.getContext("2d");
+    ["#555", "#aaa", "#fff"].forEach((colour, index) => {
+      gradient.fillStyle = colour;
+      gradient.fillRect(index, 0, 1, 1);
+    });
+    const gradientMap = new THREE.CanvasTexture(gradientCanvas);
+    gradientMap.magFilter = gradientMap.minFilter = THREE.NearestFilter;
+    gradientMap.generateMipmaps = false;
+    holder.traverse((part) => {
+      if (!part.isMesh) return;
+      const swap = (material) => {
+        if (!material.isMeshStandardMaterial) return material;      // a screen face (basic material) keeps its glow
+        return new THREE.MeshToonMaterial({color: material.color, map: material.map, gradientMap,
+                                           emissive: material.emissive, emissiveMap: material.emissiveMap,
+                                           emissiveIntensity: material.emissiveIntensity, transparent: material.transparent,
+                                           opacity: material.opacity, side: material.side,
+                                           alphaTest: material.alphaTest});
+      };
+      part.material = Array.isArray(part.material) ? part.material.map(swap) : swap(part.material);
+    });
+  }
+
+  function buildComicStudio(scene, aspect, beatSeconds) {
+    const H = 1024, W = Math.round(1024 * aspect);
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#ffd23f";
+    context.fillRect(0, 0, W, H);
+    const centerX = W / 2, centerY = H * 0.42, reach = Math.hypot(W, H);
+    for (let ray = 0; ray < 28; ray++) {                         // red action rays out of the middle
+      if (ray % 2) continue;
+      const from = ray / 28 * Math.PI * 2, to = (ray + 1) / 28 * Math.PI * 2;
+      context.fillStyle = "#ff4b3e";
+      context.beginPath();
+      context.moveTo(centerX, centerY);
+      context.lineTo(centerX + Math.cos(from) * reach, centerY + Math.sin(from) * reach);
+      context.lineTo(centerX + Math.cos(to) * reach, centerY + Math.sin(to) * reach);
+      context.fill();
+    }
+    const dotStep = 22;                                          // halftone dots, bigger toward the edges
+    context.fillStyle = "rgba(120, 0, 40, 0.35)";
+    for (let y = 0; y < H; y += dotStep) {
+      for (let x = (y / dotStep) % 2 ? dotStep / 2 : 0; x < W; x += dotStep) {
+        const radius = Math.min(dotStep * 0.45, Math.hypot(x - centerX, y - centerY) / reach * dotStep * 1.1);
+        context.beginPath();
+        context.arc(x, y, radius, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+    // the burst is the page's own background, so the page can trace ink lines round the see-through 3D picture
+    const stage = document.getElementById("stage");
+    stage.style.background = `url(${canvas.toDataURL()}) center / 100% 100%`;
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64), new THREE.MeshToonMaterial({color: "#2e86de"}));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const bubble = document.createElement("div");
+    bubble.className = "comic-bubble";
+    stage.appendChild(bubble);
+
+    function updateStudio(time, lightShare) {
+      const beat = time / beatSeconds;
+      const round = Math.floor(beat / COMIC_BUBBLE_EVERY_BEATS);
+      const into = beat - round * COMIC_BUBBLE_EVERY_BEATS;
+      const isShown = round > 0 && into < COMIC_BUBBLE_BEATS;
+      bubble.style.visibility = isShown ? "visible" : "hidden";
+      if (!isShown) return;
+      bubble.textContent = COMIC_WORD_LIST[round % COMIC_WORD_LIST.length];
+      const pop = Math.min(1, into / 0.25);
+      const scale = pop < 1 ? 0.3 + 0.9 * pop : 1.2 - 0.2 * Math.min(1, (into - 0.25) / 0.5);
+      const onLeft = round % 2 === 0;
+      bubble.style.left = onLeft ? "8%" : "auto";
+      bubble.style.right = onLeft ? "auto" : "8%";
+      bubble.style.top = round % 3 === 0 ? "6%" : "13%";        // above the hosts' heads in a two-shot
+      bubble.style.transform = `rotate(${onLeft ? -12 : 10}deg) scale(${scale})`;
+    }
+
+    return updateStudio;
+  }
+
+  // Each look's stage builder and the colours it gives the studio's lights.
+  const STUDIO_LOOK_DICT = {
+    studio: {build: buildStudio},
+    comic: {build: buildComicStudio, toon: true, hemisphere: ["#ffffff", "#ffd23f", 1.2], rimIntensity: 0.8},
+    arcade: {build: buildArcadeStudio, pixelSize: ARCADE_PIXEL_SIZE, hemisphere: ["#ffffff", "#7a1f7a", 1.1],
+             fill: "#5ff4ff", rim: "#ff5cf4", rimIntensity: 2.6},
+    synthwave: {build: buildSynthwaveStudio, hemisphere: ["#c9b6ff", "#5a2a6a", 0.8], fill: "#2de2ff",
+                rim: "#ff3df0", rimIntensity: 3.2, key: "#ffd9f0"},
+  };
 
   // ---------------------------------------------------------------------------------------------------------------
   // 2. Hologram shows: each built in a unit sphere (base at y -1), drawn in glowing translucent lines and faces
@@ -532,7 +878,8 @@
     // 1. Renderer, lights, studio. The picture is the frame's own size.
     const {width: WIDTH, height: HEIGHT} = kit.frame();
     const canvas = document.getElementById("scene3d");
-    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
+    // see-through where nothing is drawn: a look may paint its backdrop on the page behind the 3D picture
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, preserveDrawingBuffer: true});
     renderer.setPixelRatio(1);
     renderer.setSize(WIDTH, HEIGHT, false);
     renderer.shadowMap.enabled = true;
@@ -560,7 +907,23 @@
     const front = new THREE.DirectionalLight("#ffe6d6", 0.9);
     front.position.set(0, 0.6, 4);
     scene.add(hemisphere, key, key.target, fill, rim, front);
-    const updateStudio = buildStudio(scene);
+    const lookName = data.studio_look ?? "studio";
+    const look = STUDIO_LOOK_DICT[lookName];
+    if (look.hemisphere) {
+      hemisphere.color.set(look.hemisphere[0]);
+      hemisphere.groundColor.set(look.hemisphere[1]);
+      hemisphere.intensity = look.hemisphere[2];
+    }
+    if (look.fill) fill.color.set(look.fill);
+    if (look.rim) rim.color.set(look.rim);
+    if (look.rimIntensity) rim.intensity = look.rimIntensity;
+    if (look.key) key.color.set(look.key);
+    document.getElementById("stage").classList.add(`look-${lookName}`);
+    if (look.pixelSize) {                     // drawn small, then shown at the frame's size in hard square pixels
+      renderer.setSize(Math.round(WIDTH / look.pixelSize), Math.round(HEIGHT / look.pixelSize), false);
+      Object.assign(canvas.style, {width: `${WIDTH}px`, height: `${HEIGHT}px`, imageRendering: "pixelated"});
+    }
+    const updateStudio = look.build(scene, WIDTH / HEIGHT, data.dance_beat_seconds ?? 0.5);
     const camera = new THREE.PerspectiveCamera(30, WIDTH / HEIGHT, 0.05, 80);
 
     // 2. The hosts, placed left to right in the cast's order, each turned a little toward the other.
@@ -570,14 +933,17 @@
     for (const [index, hostId] of castList.entries()) {
       const description = await characterKit.loadDescription(shared, hostId);
       const character = await characterKit.buildCharacter(description, shared);
-      const side = castList.length === 1 ? 0 : (index === 0 ? -1 : 1);
+      // -1 the left end, 1 the right end, 0 the middle; hosts stand a fixed gap apart, so a third widens the row
+      const side = castList.length === 1 ? 0 : -1 + 2 * index / (castList.length - 1);
+      const offset = index - (castList.length - 1) / 2;
       // a robot's flat screen face is unreadable from the side, so it stands turned less toward its partner
       const turnShare = description.look.stand_turn_share ?? 1;
-      character.place = {x: side * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES * turnShare};
+      character.place = {x: offset * 2 * HOST_SPACING_METRES, facing: -side * HOST_TURN_DEGREES * turnShare};
       character.handSide = side < 0 ? 1 : -1;             // the hand toward the partner (the right one when alone)
       character.partnerSide = side < 0 ? 1 : -1;
       scene.add(character.holder);
       hostDict[hostId] = character;
+      if (look.toon) makeToon(character.holder);
     }
 
     // 3. Each host's performance: moves, feelings, looks, head moves, and the voice from the animations it speaks.
@@ -733,7 +1099,9 @@
         const eyeList = Object.values(hostDict).map((character) => eyeAtRest(character, measureTime));
         const middle = eyeList.reduce((sum, eye) => sum.add(eye), new THREE.Vector3()).multiplyScalar(1 / eyeList.length);
         shot.lookAt = middle.clone().add(new THREE.Vector3(0, -framing.drop, 0));
-        shot.position = shot.lookAt.clone().add(new THREE.Vector3(0, framing.rise, framing.distance));
+        // a row of three is half as wide again as a pair, so the camera stands back to keep both ends in the frame
+        const rowShare = Math.max(1, (castList.length - 1) * 0.75);
+        shot.position = shot.lookAt.clone().add(new THREE.Vector3(0, framing.rise, framing.distance * rowShare));
       } else {
         const character = hostDict[shot.on];
         const eyes = eyeAtRest(character, measureTime);

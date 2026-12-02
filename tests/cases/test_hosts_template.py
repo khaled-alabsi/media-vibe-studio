@@ -203,6 +203,69 @@ def test_the_robot_hosts_dance_and_hold_holograms_and_a_too_fast_beat_is_refused
                   harness.codes(report) == {"SPEC_SCHEMA"} and "dance_beat_seconds" in detail_text, report.findings)
 
 
+def test_every_studio_look_reaches_the_page_and_an_unknown_look_is_refused():
+    contract = web_template_contract_service.load_web_template_contracts()["hosts"]
+    look_list = contract.data_schema["properties"]["studio_look"]["enum"]
+    harness.check("the looks offered are the studio, synthwave, arcade and comic",
+                  look_list == ["studio", "synthwave", "arcade", "comic"], str(look_list))
+    for look in look_list:
+        data = {"cast": ["bit", "byte"], "studio_look": look}
+        timeline, report = _compile_hosts(spec=_build_hosts_spec(data=data, events=[{"animation": 1, "action": "show"}]),
+                                          speaker_list=["bit", "byte", "narrator"])
+        harness.check(f"{look}: compiles and reaches the page", report.ok and timeline["data"]["studio_look"] == look,
+                      [finding.as_dict() for finding in report.findings])
+    unknown = {"cast": ["bit", "byte"], "studio_look": "vaporwave"}
+    _, report = _compile_hosts(spec=_build_hosts_spec(data=unknown, events=[{"animation": 1, "action": "show"}]),
+                               speaker_list=["bit", "byte", "narrator"])
+    detail_text = " ".join(finding.detail for finding in report.findings)
+    harness.check("a look the page does not have is refused, naming the setting",
+                  harness.codes(report) == {"SPEC_SCHEMA"} and "studio_look" in detail_text, report.findings)
+
+
+def test_three_hosts_compile_and_a_fourth_is_refused():
+    three = {"cast": ["vex", "pixel", "nova"], "studio_look": "synthwave"}
+    timeline, report = _compile_hosts(spec=_build_hosts_spec(data=three, events=[{"animation": 1, "action": "show"}]),
+                                      speaker_list=["vex", "pixel", "nova", "narrator"])
+    harness.check("a cast of three compiles and reaches the page in its order",
+                  report.ok and timeline["data"]["cast"] == ["vex", "pixel", "nova"],
+                  [finding.as_dict() for finding in report.findings])
+    four = {"cast": ["vex", "pixel", "nova", "bit"]}
+    _, report = _compile_hosts(spec=_build_hosts_spec(data=four, events=[{"animation": 1, "action": "show"}]),
+                               speaker_list=["vex", "pixel", "nova", "bit", "narrator"])
+    detail_text = " ".join(finding.detail for finding in report.findings)
+    harness.check("a cast of four is refused, naming the cast",
+                  harness.codes(report) == {"SPEC_SCHEMA"} and "cast" in detail_text, report.findings)
+
+
+def test_each_studio_look_builds_its_stage_with_both_robots_on_it():
+    # The comic look first hid both robots and the floor (an outline effect drew nothing); the page now checks that each
+    # look's stage carries its class, both robots are built, comic robots are in flat cartoon materials and the arcade
+    # picture is drawn at a sixth of the frame's size.
+    script = """
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("scene3d");
+      const kinds = new Set();
+      for (const character of Object.values(window.D2V_HOSTS)) {
+        character.holder.traverse((part) => { if (part.isMesh && part.visible) kinds.add(part.material.type); });
+      }
+      return {look: [...stage.classList].find((name) => name.startsWith("look-")),
+              hosts: Object.keys(window.D2V_HOSTS).length, toon: kinds.has("MeshToonMaterial"),
+              drawnWidth: canvas.width, shownWidth: canvas.getBoundingClientRect().width};"""
+    case_list = [page_probe.make_case(template="hosts", data={"cast": ["bit", "byte"], "studio_look": look},
+                                      event_list=[(1, {"action": "show"})], script=script, time=3.0,
+                                      resolution=page_probe.TALL)
+                 for look in ["studio", "synthwave", "arcade", "comic"]]
+    result_list = page_probe.probe(case_list)
+    for look, result in zip(["studio", "synthwave", "arcade", "comic"], result_list):
+        harness.check(f"{look}: the stage carries its look and both robots", result["look"] == f"look-{look}"
+                      and result["hosts"] == 2, str(result))
+        harness.check(f"{look}: cartoon materials only in the comic look", result["toon"] == (look == "comic"),
+                      str(result))
+        expected_width = round(result["shownWidth"] / 6) if look == "arcade" else result["shownWidth"]
+        harness.check(f"{look}: drawn at {'a sixth of' if look == 'arcade' else ''} the frame's width",
+                      result["drawnWidth"] == expected_width, str(result))
+
+
 def test_a_robot_dancers_hands_stay_clear_of_its_head_in_every_robot_pose_defect():
     # Defect: in the robot dance's "goalpost" and "hands up" poses the robots' hands landed on their big heads, so they
     # looked as if they held their heads. Fix: those poses hold the upper arm out and a little down and lean the forearm

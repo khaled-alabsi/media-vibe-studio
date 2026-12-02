@@ -1,9 +1,10 @@
 {
-  "about": "Every name a `hosts` scene may use. The characters are two signature human hosts (ada, milo) and two robot hosts (bit, byte); every body is a CC0 Quaternius Ultimate Modular person (a robot's finished as metal), their moves CC0 Quaternius Universal Animation Library moves baked onto that skeleton. The human heads, faces, hair and accessories are built in code by renderer_web/kit/hosts/face_kit.mjs, the robot heads with their screen faces by renderer_web/kit/hosts/robot_kit.mjs.",
+  "about": "Every name a `hosts` scene may use. The characters are two signature human hosts (ada, milo), two robot hosts (bit, byte) and three cyberpunk-retro hosts (vex, a punk with a glowing mohawk and visor; nova, a silver comic android with a crest and a cape; pixel, an 80s arcade gamer with a blue bob and yellow goggles); every body is a CC0 Quaternius Ultimate Modular person (a robot's finished as metal), their moves CC0 Quaternius Universal Animation Library moves baked onto that skeleton. The human heads, faces, hair and accessories are built in code by renderer_web/kit/hosts/face_kit.mjs, the robot heads with their screen faces by renderer_web/kit/hosts/robot_kit.mjs.",
   "sources": [{"folder": "models/people", "what": "Quaternius Ultimate Modular Women (Casual) and Men (Casual_2)", "licence": "CC0 1.0"},
               {"folder": "moves", "what": "Quaternius Universal Animation Library 1 and 2, 22 moves baked onto the bodies' skeleton", "licence": "CC0 1.0"}],
   "characters": {"ada": "characters/ada.json", "milo": "characters/milo.json", "bit": "characters/bit.json",
-                 "byte": "characters/byte.json"},
+                 "byte": "characters/byte.json", "vex": "characters/vex.json", "nova": "characters/nova.json",
+                 "pixel": "characters/pixel.json"},
   "head_bone": "Head",
   "moves_files": ["moves/ual-moves-on-modular.json"],
   "calm_legs": {

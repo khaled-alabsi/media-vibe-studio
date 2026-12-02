@@ -167,8 +167,9 @@ function mergeByPosition(geometry) {
   return merged;
 }
 
-function recolourBody(model, colourDict, finish) {
+function recolourBody(model, colourDict, finish, glowDict = {}) {
   // finish: how the body's surface takes the light; cloth by default, metal for a robot
+  // glowDict: the materials that glow by themselves (neon trims of a cyberpunk outfit), by name, with their colour
   model.traverse((part) => {
     if (!part.isMesh) {
       return;
@@ -178,6 +179,11 @@ function recolourBody(model, colourDict, finish) {
                                                    metalness: finish.metalness, name: material.name});
       if (colourDict[material.name]) {
         copy.color = new THREE.Color(colourDict[material.name]);
+      }
+      if (glowDict[material.name]) {
+        copy.color = new THREE.Color(glowDict[material.name]);
+        copy.emissive = new THREE.Color(glowDict[material.name]);
+        copy.emissiveIntensity = 0.85;
       }
       return copy;
     };
@@ -229,6 +235,81 @@ function buildCollar(collar, shirtMaterial) {
   return group;
 }
 
+const CAPE_COLUMN_COUNT = 12;
+const CAPE_ROW_COUNT = 16;
+
+function buildCape(cape) {
+  // A comic hero's cape: a cloth that starts across the shoulders behind the neck and hangs to the knees, widening
+  // as it falls. Built in metres with the character facing +z, so the cloth lies behind the back at -z. Its outside
+  // and its lining are two meshes, so each side shows its own colour.
+  const geometry = new THREE.PlaneGeometry(1, 1, CAPE_COLUMN_COUNT, CAPE_ROW_COUNT);
+  const position = geometry.attributes.position;
+  for (let index = 0; index < position.count; index += 1) {
+    const across = position.getX(index);
+    const down = 0.5 - position.getY(index);
+    const width = cape.width_top + (cape.width_bottom - cape.width_top) * down;
+    position.setXYZ(index, across * width, cape.top - down * cape.length, -cape.back);
+  }
+  geometry.computeVertexNormals();
+  const outside = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+    color: cape.colour, roughness: 0.55, metalness: 0.1, side: THREE.BackSide}));
+  const lining = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+    color: cape.lining, roughness: 0.7, side: THREE.FrontSide,
+    emissive: new THREE.Color(cape.lining), emissiveIntensity: cape.lining_glow ?? 0}));
+  const group = new THREE.Group();
+  group.add(outside, lining);
+  group.traverse((part) => {
+    part.castShadow = true;
+    part.receiveShadow = true;
+    part.frustumCulled = false;
+  });
+  return {group, geometry, restArray: Float32Array.from(position.array), cape};
+}
+
+function swingCape(capeState, time) {
+  // The cloth flares out behind as it falls, and a wave runs down it, so it swings with the dance.
+  const {geometry, restArray, cape} = capeState;
+  const position = geometry.attributes.position;
+  for (let index = 0; index < position.count; index += 1) {
+    const restY = restArray[index * 3 + 1];
+    const down = (cape.top - restY) / cape.length;
+    const bend = down * down;
+    const wave = Math.sin(time * cape.sway_speed - down * 2.6);
+    position.setX(index, restArray[index * 3] * (1 + 0.06 * wave * down));
+    position.setZ(index, restArray[index * 3 + 2] - bend * (cape.flare + cape.sway * wave));
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
+function addLightBands(model, bandList) {
+  // Neon strips of a cyberpunk outfit: glowing rings round a limb or the waist. Each ring sits on a bone, part of the
+  // way towards the bone it points at, turned across that direction, so it moves with the body.
+  const yAxis = new THREE.Vector3(0, 1, 0);
+  for (const band of bandList) {
+    const bone = model.getObjectByName(band.bone);
+    const towardBone = model.getObjectByName(band.toward);
+    if (!bone || !towardBone) {
+      throw new Error(`a light band names a bone the body does not have: ${bone ? band.toward : band.bone} `
+                      + "(bone names are written without the dot, as UpperArmL)");
+    }
+    const start = bone.getWorldPosition(new THREE.Vector3());
+    const end = towardBone.getWorldPosition(new THREE.Vector3());
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(band.radius, band.thickness ?? 0.008, 10, 48),
+      new THREE.MeshStandardMaterial({color: band.colour, emissive: new THREE.Color(band.colour),
+                                      emissiveIntensity: band.glow ?? 1.2, roughness: 0.4}));
+    ring.rotation.x = Math.PI / 2;
+    ring.scale.set(band.squash?.[0] ?? 1, band.squash?.[1] ?? 1, 1);
+    const holder = new THREE.Group();
+    holder.add(ring);
+    holder.position.lerpVectors(start, end, band.along);
+    holder.quaternion.setFromUnitVectors(yAxis, end.clone().sub(start).normalize());
+    holder.updateMatrixWorld(true);
+    bone.attach(holder);
+  }
+}
+
 function attachAtWorld(bone, object, worldPosition) {
   // places an object at a world point with world-aligned axes, then hangs it on a bone, keeping where it is
   object.position.copy(worldPosition);
@@ -254,7 +335,7 @@ export async function buildCharacter(description, shared) {
   });
   const isRobot = description.look.kind === "robot";
   recolourBody(model, {...description.body.colours, Skin: description.look.skin},
-               description.body.finish ?? {roughness: 0.85, metalness: 0});
+               description.body.finish ?? {roughness: 0.85, metalness: 0}, description.body.glow);
   smoothBodyShading(model);
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
@@ -281,7 +362,7 @@ export async function buildCharacter(description, shared) {
   const neckMaterial = isRobot
     ? new THREE.MeshStandardMaterial({color: description.look.trim, metalness: 0.7, roughness: 0.35})
     : new THREE.MeshPhysicalMaterial({color: description.look.skin, roughness: 0.58, sheen: 0.5, sheenRoughness: 0.6,
-                                      sheenColor: new THREE.Color("#ff9a7a")});
+                                      sheenColor: new THREE.Color("#ff9a7a"), ...(description.look.skin_finish ?? {})});
   const neckLength = description.look.neck_length;
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(description.look.neck_radius,
                                                          description.look.neck_radius * 1.12, neckLength, 32),
@@ -295,6 +376,15 @@ export async function buildCharacter(description, shared) {
   const collar = description.body.collar;
   if (collar) {
     neckHolder.add(buildCollar(collar, findShownMaterial(model, collar.material)));
+  }
+  if (description.body.light_bands) {
+    addLightBands(model, description.body.light_bands);
+  }
+  let capeState = null;
+  if (description.body.cape) {
+    capeState = buildCape(description.body.cape);
+    const chestBone = model.getObjectByName("Chest");
+    attachAtWorld(chestBone, capeState.group, chestBone.getWorldPosition(new THREE.Vector3()));
   }
 
   // 3. The moves' mixer, with an always-on rest pose at a tiny weight (step 3: a bone no move covers stays at rest).
@@ -311,7 +401,7 @@ export async function buildCharacter(description, shared) {
   restAction.play();
   restAction.setEffectiveWeight(REST_POSE_WEIGHT);
 
-  return {description, holder, model, head, pivot, restPivotQuaternion, headBone, mixer, gltf, shared,
+  return {description, holder, model, head, pivot, restPivotQuaternion, headBone, mixer, gltf, shared, capeState,
           segmentList: [], performance: null, blinkTimeList: []};
 }
 
@@ -361,6 +451,9 @@ export function poseBody(character, time) {
     segment.action.time = segment.isLooping ? localTime % segment.duration : Math.min(localTime, segment.duration - 0.001);
   }
   character.mixer.update(0);
+  if (character.capeState) {
+    swingCape(character.capeState, time);
+  }
 }
 
 function calculateFace(performance, time) {
