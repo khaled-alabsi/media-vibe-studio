@@ -30,7 +30,20 @@ def read_all_words(project: dict) -> str:
 def read_scene_text(scene: dict) -> str:
     """Every string the scene shows or says: its title, its data and its words."""
 
-    return " ".join([scene.get("title", ""), json.dumps(scene.get("data", {}), ensure_ascii=False), read_words(scene)])
+    return " ".join([scene.get("title", ""), " ".join(read_strings(scene.get("data", {}))), read_words(scene)])
+
+
+def read_strings(value: object) -> list[str]:
+    """Every text value inside a scene's data (never the field names, which are the program's words)."""
+
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in read_strings(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in read_strings(item)]
+
+    return []
 
 
 def check_f02_f18(project: dict) -> tuple[bool, str]:

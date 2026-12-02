@@ -366,8 +366,19 @@ mistakes.
   settings. One `screen_recording` scene per film, `layout: full`, speed 1, narration in 4 to 8 sentences that follow the
   film's own order (sign in, click, result) and say each fault where the film circles it. The same five films for both
   models, so a viewer compares them. When a film is missing, run the model's app and record it.
-- **"Faults fixed" is explained once with an example**: a fault is a requirement the check found broken (a card that
-  stays in the wrong column); fixed means the model repaired it after being told, so more fixed is better.
+- **"Faults fixed" is explained with an example at its first use, in the scene that first shows it (the results), and
+  again where the score screen shows it**: a fault is a requirement the check found broken (a card that stays in the wrong
+  column); fixed means the model repaired it after being told, so more fixed is better. Never say "fixes more of what it
+  is told" without that example (the owner: "when you say 'fix more than it's asked', I told you to explain what that
+  means, you need to add an example").
+- **A walkthrough scene zooms in on the part the narrator talks about** (the recording tool's `zoom` action on a mark),
+  then zooms out; the owner: "didn't I always ask for a zoom in?" And its background is white, never dark or grey:
+  "the background colour of the walkthrough is so contrast, make it white". The model's name is in a slim bar above
+  the recording, never a tag over it: "the text is covering the walkthrough browser, position it somewhere it doesn't
+  block any view, or put it in a bar".
+- **Every round ends with a critic agent over the rendered video** that reads this style and the task's feedback and
+  lists what the video breaks; the findings are fixed before the video goes to the owner, and the next round starts by
+  itself (the owner: "you are not allowed to stop the enhancement loop until I tell you that enough").
 - **No sentence says a model is "one of the local models"** or compares it with other local models: the video says
   nothing about local models we did not test.
 - **The camera follows a process or diagram.** When a step of a process or diagram is shown, the picture zooms in on it;

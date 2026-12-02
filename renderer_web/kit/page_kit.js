@@ -245,10 +245,17 @@
         continue;
       }
       const box = measureTextBox(element);
+      // a camera's view hides what it zoomed past the title: that part is not on the screen, so it is not measured
+      const clipped = element.closest("[data-clip-top]");
+      const clipTop = clipped ? Number(clipped.dataset.clipTop) : -Infinity;
+      if (box.bottom <= clipTop) {
+        continue;
+      }
+      const top = Math.max(box.top, clipTop);
       const lineHeightPx = measureSmallestFontSize(element) * 1.2;
       textList.push({id: textId,
                      text: element.textContent.trim(),
-                     box: [round1(box.left), round1(box.top), round1(box.right), round1(box.bottom)],
+                     box: [round1(box.left), round1(top), round1(box.right), round1(box.bottom)],
                      lineHeightPx: round1(lineHeightPx),
                      screenLineHeightPx: round1(lineHeightPx * measureScreenScale(element))});
     }
@@ -773,6 +780,7 @@
     const view = document.createElement("div");
     view.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;";
     view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px 0 0 0)`;
+    view.dataset.clipTop = String(Math.max(0, area.top - 8));     // the layout measure leaves out what this clip hides
     const inner = document.createElement("div");
     inner.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;";
     for (const child of [...stage.children]) {
