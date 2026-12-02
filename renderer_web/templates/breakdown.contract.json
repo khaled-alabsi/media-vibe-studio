@@ -1,0 +1,55 @@
+{
+  "template": "breakdown",
+  "hint": "One whole split into its parts, each part a card with an icon",
+  "use_for": "one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["whole", "parts"],
+    "properties": {
+      "whole": {
+        "title": "The whole that is split",
+        "type": "object", "additionalProperties": false, "required": ["id", "title"],
+        "properties": {
+          "id": {"title": "Name to refer to it", "type": "string"},
+          "title": {"title": "Name of the whole", "type": "string", "minLength": 1, "maxLength": 28},
+          "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a target or a gear"},
+          "note": {"title": "Line under the name", "type": "string", "maxLength": 60}
+        }
+      },
+      "parts": {
+        "title": "The parts",
+        "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "title",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 22},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a brain or a window"},
+            "note": {"title": "Line under the name", "type": "string", "maxLength": 48},
+            "points": {"title": "Small points", "type": "array", "maxItems": 3,
+                       "items": {"type": "string", "minLength": 1, "maxLength": 30}}
+          }
+        }
+      },
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square corners and a level number on each part, wide video"}
+    }
+  },
+  "ids": {"whole": "whole.id", "part": "parts[].id"},
+  "actions": {
+    "show": {"targets": "the whole's id and the parts' ids", "does": "the whole pops in; each part's line grows down from it, then its card pops in with its icon and points",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.8}}},
+    "highlight": {"targets": "part ids", "does": "rings the named parts; the ones ringed before go back",
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+  },
+  "example": {
+    "data": {"whole": {"id": "app", "title": "Build an app", "icon": "🛒", "note": "a purchase-request app"},
+             "parts": [{"id": "process", "title": "The process", "icon": "🔀", "note": "many branches", "points": ["amount", "category"]},
+                       {"id": "api", "title": "The API", "icon": "🔌", "note": "the back end"},
+                       {"id": "ui", "title": "The UI", "icon": "🖥", "note": "the pages"}]},
+    "events": [{"animation": 1, "action": "show", "targets": ["app", "process", "api", "ui"]},
+               {"animation": 2, "action": "highlight", "targets": ["process"]}]
+  }
+}

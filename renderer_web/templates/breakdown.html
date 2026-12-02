@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>breakdown</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* One whole on top, a card for each of its parts below, a line from the whole to every part. */
+  .bd-card {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 22px 20px;
+    background: var(--node-fill);
+    border: 4px solid var(--part-colour, var(--node-stroke));
+    border-radius: 28px;
+    color: var(--text);
+  }
+  .bd-card.whole {
+    flex-direction: row;
+    justify-content: center;
+    gap: 26px;
+    text-align: left;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--background);
+  }
+  .bd-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    font-size: 64px;
+    line-height: 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--part-colour, var(--accent)) 16%, var(--background));
+    border: 4px solid var(--part-colour, var(--accent));
+  }
+  .bd-card.whole .bd-icon { width: 120px; height: 120px; font-size: 70px; background: var(--background); border-color: var(--background); }
+  .bd-title { margin-top: 14px; font-size: 40px; font-weight: 700; line-height: 1.1; }
+  .bd-card.whole .bd-title { margin-top: 0; font-size: 48px; }
+  .bd-note { margin-top: 8px; font-size: 28px; line-height: 1.2; color: var(--text-muted); }
+  .bd-card.whole .bd-note { color: var(--background); opacity: 0.9; }
+  .bd-level {
+    display: none;
+    margin-bottom: 12px;
+    padding: 6px 10px;
+    color: #fff;
+    background: var(--part-colour, var(--accent));
+  }
+  .bd-points { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .bd-point {
+    padding: 6px 14px;
+    font-size: 26px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--part-colour, var(--accent)) 14%, var(--background));
+    border: 2px solid var(--part-colour, var(--accent));
+  }
+  /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows, a level number on each part */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.bd-arcade .bd-title, #stage.bd-arcade .bd-note, #stage.bd-arcade .bd-point, #stage.bd-arcade .bd-level {
+    font-family: "Press Start 2P", monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+  #stage.bd-arcade .bd-card { border-radius: 0; border-width: 6px; border-color: #000; box-shadow: 8px 8px 0 #000;
+                              background: color-mix(in srgb, var(--part-colour, var(--accent)) 10%, var(--background)); }
+  #stage.bd-arcade .bd-card.whole { background: var(--accent); }
+  #stage.bd-arcade .bd-icon { border-radius: 0; border: 5px solid #000; box-shadow: 4px 4px 0 #000;
+                              background: var(--background); }
+  #stage.bd-arcade .bd-title { font-size: 24px; line-height: 1.35; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25); }
+  #stage.bd-arcade .bd-card.whole .bd-title { font-size: 30px; }
+  #stage.bd-arcade .bd-note { font-size: 15px; line-height: 1.5; }
+  #stage.bd-arcade .bd-level { display: block; font-size: 15px; box-shadow: 3px 3px 0 #000; }
+  #stage.bd-arcade .bd-point { font-size: 13px; line-height: 1.5; border-radius: 0; border: 3px solid #000; background: #fff;
+                               color: #000; }
+  #stage.bd-arcade::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {whole: {id, title, icon?, note?}, parts: [{id, title, icon?, note?, points?: [text]}], arcade?}
+  // events: show      targets: the whole's id and part ids; the whole pops in, each part's line grows down from it, then its
+  //                   card pops in; seconds?: how long one part takes (0.8), step?: the gap between two parts (0.8)
+  //         highlight targets: part ids ringed as the current ones; the ones ringed before go back; seconds? (0.4)
+  // Wide video only: the whole is centred at the top of the content region, the parts stand in one row under it.
+  const WHOLE_WIDTH_PX = 760;
+  const WHOLE_HEIGHT_PX = 168;
+  const ROW_GAP_PX = 28;                    // between two part cards
+  const LINE_DROP_PX = 70;                  // the vertical run of a line, under the whole and above a part
+  const PART_MAX_WIDTH_PX = 400;
+  const PART_MIN_WIDTH_PX = 250;
+  const PART_COLOURS = ["success", "primary", "warning", "secondary", "muted"];
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const css = getComputedStyle(document.documentElement);
+    const {whole, parts} = timeline.data;
+    const isArcade = Boolean(timeline.data.arcade);
+    const stage = document.getElementById("stage");
+    stage.classList.toggle("bd-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
+    const area = kit.contentArea();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const frame = kit.frame();
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+
+    const buildCard = (item, field, index) => {
+      const card = document.createElement("div");
+      card.className = index < 0 ? "bd-card whole" : "bd-card";
+      const icon = item.icon ? `<div class="bd-icon"></div>` : "";
+      const level = index < 0 ? "" : `<div class="bd-level">LEVEL ${index + 1}</div>`;
+      card.innerHTML = index < 0
+        ? `${icon}<div><div class="bd-title"></div><div class="bd-note"></div></div>`
+        : `${level}${icon}<div class="bd-title"></div><div class="bd-note"></div><ul class="bd-points"></ul>`;
+      if (item.icon) {
+        card.querySelector(".bd-icon").textContent = item.icon;
+      }
+      card.querySelector(".bd-title").textContent = item.title;
+      card.querySelector(".bd-note").textContent = item.note || "";
+      if (!item.note) {
+        card.querySelector(".bd-note").remove();
+      }
+      const list = card.querySelector(".bd-points");
+      if (list) {
+        for (const text of item.points || []) {
+          const point = document.createElement("li");
+          point.className = "bd-point";
+          point.textContent = text;
+          list.appendChild(point);
+        }
+      }
+      if (index >= 0) {
+        card.style.setProperty("--part-colour", css.getPropertyValue(`--stroke-${PART_COLOURS[index % PART_COLOURS.length]}`).trim());
+      }
+      kit.registerText(`card:${item.id}`, card.querySelector(".bd-title"));
+      kit.markField(card, field, `${field}.title`);
+      stage.appendChild(card);
+      gsap.set(card, {opacity: 0, transformOrigin: "50% 50%"});
+
+      return card;
+    };
+
+    const wholeCard = buildCard(whole, "whole", -1);
+    const partCards = parts.map((part, index) => buildCard(part, `parts.${index}`, index));
+
+    // the sizes: every part as wide as the row allows, the cards as high as the tallest one needs
+    const partWidth = Math.max(PART_MIN_WIDTH_PX, Math.min(PART_MAX_WIDTH_PX,
+      (area.width - ROW_GAP_PX * (parts.length - 1)) / parts.length));
+    partCards.forEach((card) => { card.style.width = `${partWidth}px`; });
+    const partHeight = Math.max(...partCards.map((card) => card.offsetHeight));
+    const rowWidth = partWidth * parts.length + ROW_GAP_PX * (parts.length - 1);
+    const rowLeft = area.left + (area.width - rowWidth) / 2;
+    const stackHeight = WHOLE_HEIGHT_PX + LINE_DROP_PX * 2 + partHeight;
+    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+    Object.assign(wholeCard.style, {width: `${WHOLE_WIDTH_PX}px`, height: `${WHOLE_HEIGHT_PX}px`,
+                                    left: `${area.left + (area.width - WHOLE_WIDTH_PX) / 2}px`, top: `${top}px`});
+    const wholeBottom = {x: area.left + area.width / 2, y: top + WHOLE_HEIGHT_PX};
+    const partTop = top + WHOLE_HEIGHT_PX + LINE_DROP_PX * 2;
+    const lineList = partCards.map((card, index) => {
+      const left = rowLeft + index * (partWidth + ROW_GAP_PX);
+      Object.assign(card.style, {left: `${left}px`, top: `${partTop}px`, height: `${partHeight}px`});
+      const x = left + partWidth / 2;
+      const middleY = wholeBottom.y + LINE_DROP_PX;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", `M ${wholeBottom.x} ${wholeBottom.y} L ${wholeBottom.x} ${middleY} L ${x} ${middleY} L ${x} ${partTop}`);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", isArcade ? "#000" : css.getPropertyValue("--accent").trim());
+      line.setAttribute("stroke-width", isArcade ? "8" : "7");
+      line.setAttribute("stroke-linecap", isArcade ? "square" : "round");
+      line.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(line);
+      const length = line.getTotalLength();
+      line.style.strokeDasharray = `${length}`;
+      line.style.strokeDashoffset = `${length}`;
+
+      return line;
+    });
+
+    const cardOf = new Map([[whole.id, {card: wholeCard, line: null}]]);
+    parts.forEach((part, index) => cardOf.set(part.id, {card: partCards[index], line: lineList[index]}));
+    const placeOfId = new Map([[whole.id, 0], ...parts.map((part, index) => [part.id, index + 1])]);
+    const findEntry = (id) => {
+      const entry = cardOf.get(id);
+      if (!entry) {
+        throw new Error(`event names ${id}, which is not the whole or a part of the breakdown`);
+      }
+      return entry;
+    };
+    const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+    const accent = css.getPropertyValue("--accent").trim();
+    let litList = [];
+    const light = (entry, at, isOn, seconds) => {
+      masterTimeline.to(entry.card, {boxShadow: isOn ? `0 0 26px ${accent}` : (isArcade ? "8px 8px 0 #000" : "0 0 0 rgba(0,0,0,0)"),
+                                     scale: isOn ? 1.05 : 1, duration: seconds}, at);
+    };
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const fitSeconds = Math.min(kit.DEFAULT_EVENT_SECONDS, (animationEnd(event.animation) - start) / event.targets.length);
+        const growSeconds = kit.readEventSeconds(event, fitSeconds);
+        const gapSeconds = kit.readEventStep(event, fitSeconds);
+        // the parts come in the order of the content, whatever order the event names them
+        const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        ordered.forEach((id, index) => {
+          const entry = findEntry(id);
+          const at = start + index * gapSeconds;
+          if (entry.line) {
+            masterTimeline.to(entry.line, {strokeDashoffset: 0, duration: growSeconds * 0.6, ease: "power2.out"}, at);
+          }
+          masterTimeline.fromTo(entry.card, {opacity: 0, scale: 0.75},
+                                {opacity: 1, scale: 1, duration: growSeconds * 0.5, ease: isArcade ? "steps(6)" : "back.out(1.6)"},
+                                at + (entry.line ? growSeconds * 0.5 : 0));
+        });
+      } else if (event.action === "highlight") {
+        const lightSeconds = kit.readEventSeconds(event, 0.4);
+        litList.forEach((entry) => light(entry, start, false, lightSeconds));
+        litList = event.targets.map(findEntry);
+        litList.forEach((entry) => light(entry, start, true, lightSeconds));
+      } else {
+        throw new Error(`the breakdown has no action ${event.action}; it knows show and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>

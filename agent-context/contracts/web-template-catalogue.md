@@ -108,6 +108,28 @@ Actions:
 {"template":"bits","header":"Bits","web_data":{"bits":"00101101","label":"a byte"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"flip","targets":[1]}]},{"animation":3,"events":[{"action":"shift","targets":["left",1]}]}]}
 ```
 
+## `breakdown`
+
+Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.
+
+`web_data` shape:
+
+```json
+{"required":["whole","parts"],"properties":{"whole":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"icon":{"type":"string","maxLength":4},"note":{"type":"string","maxLength":60}}},"parts":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":22},"icon":{"type":"string","maxLength":4},"note":{"type":"string","maxLength":48},"points":{"type":"array","maxItems":3,"items":{"type":"string","minLength":1,"maxLength":30}}}}},"arcade":{"type":"boolean"}}}
+```
+
+Ids:
+- whole: whole.id
+- part: parts[].id
+
+Actions:
+- `show` (targets: the whole's id and the parts' ids): the whole pops in; each part's line grows down from it, then its card pops in with its icon and points Event settings, optional: `seconds` (how long a part takes, 0.8 s without it), `step` (gap between the parts, 0.8 s without it).
+- `highlight` (targets: part ids): rings the named parts; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+
+```json
+{"template":"breakdown","header":"Breakdown","web_data":{"whole":{"id":"app","title":"Build an app","icon":"🛒","note":"a purchase-request app"},"parts":[{"id":"process","title":"The process","icon":"🔀","note":"many branches","points":["amount","category"]},{"id":"api","title":"The API","icon":"🔌","note":"the back end"},{"id":"ui","title":"The UI","icon":"🖥","note":"the pages"}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["app","process","api","ui"]}]},{"animation":2,"events":[{"action":"highlight","targets":["process"]}]}]}
+```
+
 ## `chalkboard`
 
 Use for: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene, so what earlier scenes wrote is already on it and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.

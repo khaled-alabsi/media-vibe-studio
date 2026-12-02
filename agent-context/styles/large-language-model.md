@@ -94,7 +94,9 @@ mistakes.
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
      task needs, in this order: what the test is for (it tests process complexity, many branches in one process, to
      test the model's reasoning and its understanding of a business, and at the same time its design of an API and of
-     a user interface; one scene, said in those plain words), what the app had to do and for whom, its process and its
+     a user interface; one scene, said in those plain words, drawn with the `breakdown` tool: the test on top, a card
+     for each part with its own icon, never a `mind_map` of bare labels, which showed neither how the task splits nor
+     anything to look at; in a retro opening the same scene uses `breakdown` with `arcade` on), what the app had to do and for whom, its process and its
      branches (a `flowchart`), the pages a user works in, what it had to be built with, and how each app was checked.
      The task is never one flowchart scene alone: a viewer who has not been told what is tested does not know why the
      process matters. One idea per scene; never the whole task
