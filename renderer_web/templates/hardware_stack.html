@@ -67,6 +67,7 @@
   const HEAD_HEIGHT_PX = 70;
   const BLOCK_PAD_PX = 22;
   const BLOCK_GAP_PX = 60;
+  const DEFAULT_CAMERA_ZOOM = 1.3;          // the camera zooms in this far on a memory block; camera_zoom 1 or less leaves the picture still
   const BLOCK_COLOURS = ["success", "primary", "warning"];
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -168,6 +169,23 @@
       return entry;
     };
     const placeOfId = new Map(blocks.map((block, place) => [block.id, place]));
+    // the camera: zooms in on each memory block as it comes, and zooms out to the whole stack for the file and at the end
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const boxOfElement = (element) => ({left: parseFloat(element.style.left), top: parseFloat(element.style.top),
+                                        right: parseFloat(element.style.left) + parseFloat(element.style.width),
+                                        bottom: parseFloat(element.style.top) + parseFloat(element.style.height)});
+    const blockBoxes = [...entryOf.values()].map((entry) => boxOfElement(entry.element));
+    const stackBox = {left: Math.min(...blockBoxes.map((box) => box.left)) - 20, top: Math.min(...blockBoxes.map((box) => box.top)) - 20,
+                      right: Math.max(...blockBoxes.map((box) => box.right)) + 20,
+                      bottom: Math.max(...blockBoxes.map((box) => box.bottom)) + (file ? 130 : 20)};
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, stackBox, cameraZoom) : null;
+    let lastFocusStart = -1;
+    const lookAt = (boxList, at) => {
+      if (camera && at > lastFocusStart + 0.05) {
+        camera.focus(boxList, at);
+        lastFocusStart = at;
+      }
+    };
     let litList = [];
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
@@ -175,6 +193,7 @@
         const seconds = kit.readEventSeconds(event, 0.8);
         const gap = kit.readEventStep(event, 0.5);
         const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        lookAt([boxOfElement(findBlock(ordered[0]).element)], start);
         ordered.forEach((id, index) => {
           const entry = findBlock(id);
           const at = start + index * (seconds + gap);
@@ -189,6 +208,7 @@
           throw new Error("fill names the file of the stack; the stack has none or another id");
         }
         const seconds = kit.readEventSeconds(event, 2.5);
+        lookAt([stackBox], start);
         masterTimeline.to(tag, {opacity: 1, duration: 0.3}, start);
         fillList.forEach((fill, index) => masterTimeline.to(fill, {opacity: 1, scale: 1, duration: 0.12,
           ease: isArcade ? "steps(3)" : "back.out(2)"}, start + 0.3 + (seconds - 0.3) * index / fillList.length));
@@ -196,10 +216,14 @@
         const seconds = kit.readEventSeconds(event, 0.4);
         litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 0, duration: seconds}, start));
         litList = event.targets;
+        lookAt(litList.map((id) => boxOfElement(findBlock(id).element)), start);
         litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 1, duration: seconds}, start));
       } else {
         throw new Error(`the hardware stack has no action ${event.action}; it knows show, fill and highlight`);
       }
+    }
+    if (camera) {
+      camera.finish(timeline.duration);
     }
   });
 </script>

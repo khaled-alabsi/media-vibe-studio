@@ -32,6 +32,9 @@
           }
         }
       },
+      "camera_zoom": {"title": "Camera zoom on each step", "type": "number", "minimum": 0, "maximum": 2.5,
+                      "hint": "How far the camera zooms in on the columns of each step; 1 or less keeps the picture still",
+                      "description": "the camera zooms in on the columns each step is about, moves to the next while staying zoomed, and zooms out at the end to hold the whole board a moment; 1.5 when left out"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square corners and hard shadows, wide video"}
     }

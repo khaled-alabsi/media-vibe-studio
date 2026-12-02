@@ -799,6 +799,7 @@
     };
 
     return {
+      layer: inner,                       // parts a template adds after the camera was made go in here, to move with it
       // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows
       focus(boxList, at) {
         const box = {left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),

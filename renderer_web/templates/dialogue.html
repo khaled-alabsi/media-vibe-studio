@@ -70,6 +70,7 @@
   const WAVE_SECONDS = 1.65;               // the whole wave: arm up 0.3, four swings of 0.25, arm down 0.3
   const POINT_SECONDS = 0.4;
   const NOD_SECONDS = 0.72;                // four nods of 0.18
+  const DEFAULT_CAMERA_ZOOM = 1.8;         // the camera zooms in this far on whoever speaks; camera_zoom 1 or less leaves the picture still
   const SKIN_TONES = ["#f2c7a5", "#c68863", "#8d5a3b", "#e0ac83"];
 
   // The cyberpunk looks keep the person's parts (two arms, a head) so wave, point and nod work the same.
@@ -258,6 +259,14 @@
       }
       return person;
     };
+    // the camera: moves to whoever speaks and zooms in on them, and zooms out at the end (camera_zoom 0 = still)
+    const cameraZoom = typeof data.camera_zoom === "number" ? data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {left: 0, top: contentTop, right: FRAME_W, bottom: FLOOR_Y + 90},
+                                                     cameraZoom) : null;
+    const boxOfSpeaker = (person, bubble) => {
+      const top = parseFloat(bubble.style.top) - 20;
+      return {left: person.standX - 330, right: person.standX + 330, top, bottom: FLOOR_Y - 150};
+    };
     let shownBubble = null;
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
@@ -288,6 +297,9 @@
         // every line is acted: the speaker's head bobs and the front arm gestures while talking, and the other person nods
         // once as a listener, so nobody stands still while the words are said
         const speaker = people.get(data.lines.find((line) => line.id === event.targets[0]).by);
+        if (camera) {
+          camera.focus([boxOfSpeaker(speaker, bubble)], start);
+        }
         const talkStart = start + 0.3;
         masterTimeline.to(speaker.head, {rotation: -5, duration: 0.25, yoyo: true, repeat: 19, ease: "sine.inOut"}, talkStart);
         masterTimeline.to(speaker.frontArm, {rotation: -55, duration: 0.6, yoyo: true, repeat: 7, ease: "sine.inOut"}, talkStart);
@@ -314,6 +326,9 @@
       } else {
         throw new Error(`the dialogue has no action ${event.action}; it knows enter, say, wave, point and nod`);
       }
+    }
+    if (camera) {
+      camera.finish(timeline.duration);
     }
   });
 </script>

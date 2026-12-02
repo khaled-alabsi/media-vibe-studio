@@ -33,6 +33,9 @@
       },
       "unit_gb": {"title": "Gigabytes in one cell", "type": "integer", "minimum": 1, "maximum": 16,
                   "hint": "1 for small sizes; 4 or more when a file is far bigger than the blocks"},
+      "camera_zoom": {"title": "Camera zoom on each block", "type": "number", "minimum": 0, "maximum": 2.5,
+                      "hint": "How far the camera zooms in on each memory block; 1 or less keeps the picture still",
+                      "description": "the camera zooms in on each memory block as it comes, shows the whole stack for the file, and zooms out at the end; 1.3 when left out"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square cells and hard shadows, wide video"}
     }

@@ -81,6 +81,8 @@
   const CARD_GAP_PX = 16;
   const CARD_INSET_PX = 20;
   const SLOT_COUNT = 4;
+  const NOTE_ROOM_PX = 70;                 // under the columns, where a note stands
+  const DEFAULT_CAMERA_ZOOM = 1.5;         // the camera zooms in this far on the columns of an event; camera_zoom 1 or less leaves it still
   const COLOUR_NAMES = {primary: "primary", success: "success", warning: "warning", danger: "danger"};
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -172,10 +174,27 @@
     };
     // the board's state as the events move cards, so each drag knows where the card is and where the others stand
     const holdingNow = new Map(columns.map((column, index) => [column.id, [...holdings[index]]]));
+    // the camera: zooms in on the columns an event is about, moves on to the next, zooms out at the end (camera_zoom 0 = still)
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const boxOfColumn = (columnId) => {
+      const column = columnOf.get(columnId);
+      return {left: column.left, top, right: column.left + columnWidth, bottom: top + columnHeight + NOTE_ROOM_PX};
+    };
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {left: area.left - 20, top: top - 20, right: area.right + 20,
+                                                                     bottom: top + columnHeight + NOTE_ROOM_PX + 20}, cameraZoom) : null;
+    const layer = camera ? camera.layer : stage;
+    let lastFocusStart = -1;
+    const lookAt = (columnIds, at) => {
+      if (camera && at > lastFocusStart + 0.05) {
+        camera.focus(columnIds.map(boxOfColumn), at);
+        lastFocusStart = at;
+      }
+    };
     const ordered = [...timeline.events].sort((a, b) => kit.findEventStart(timeline, a) - kit.findEventStart(timeline, b));
     for (const event of ordered) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
+        lookAt([...new Set(event.targets.map((id) => (columnOf.has(id) ? id : findCard(id).columnId)))], start);
         const gap = kit.readEventStep(event, 0.3);
         const seconds = kit.readEventSeconds(event, 0.5);
         let index = 0;
@@ -194,6 +213,7 @@
         const toColumn = findColumn(event.targets[1]);
         const toId = event.targets[1];
         const fromId = card.columnId;
+        lookAt([fromId, toId], start);
         const seconds = kit.readEventSeconds(event, 1.6);
         const fromList = holdingNow.get(fromId);
         const fromSlot = fromList.indexOf(event.targets[0]);
@@ -231,7 +251,8 @@
         const element = document.createElement("div");
         element.className = "bm-note";
         element.textContent = event.text;
-        stage.appendChild(element);
+        layer.appendChild(element);
+        lookAt([columnOf.has(target) ? target : holdingNowColumn(findCard(target), holdingNow)], start);
         kit.registerText(`note:${start}`, element);
         let place;
         if (holder) {
@@ -252,6 +273,9 @@
       } else {
         throw new Error(`the board has no action ${event.action}; it knows show, drag and note`);
       }
+    }
+    if (camera) {
+      camera.finish(timeline.duration);
     }
     function holdingNowColumn(card, holdingMap) {
       return card.columnId;

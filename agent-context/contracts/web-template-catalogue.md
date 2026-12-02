@@ -136,7 +136,7 @@ Use for: a board page as its user would see it (columns of cards, such as a requ
 `web_data` shape:
 
 ```json
-{"required":["columns"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"colour":{"enum":["primary","success","warning","danger"]},"cards":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":30}}}}}}},"arcade":{"type":"boolean"}}}
+{"required":["columns"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"colour":{"enum":["primary","success","warning","danger"]},"cards":{"type":"array","maxItems":4,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":30}}}}}}},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on the columns each step is about, moves to the next while staying zoomed, and zooms out at the end to hold the whole board a moment; 1.5 when left out"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:
@@ -337,7 +337,7 @@ Use for: people talking: one or two flat figures with speech or thought bubbles,
 `web_data` shape:
 
 ```json
-{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":1,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"side":{"enum":["left","right"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$","description":"the person's shirt: a colour of the look or #rrggbb; left out, the first person wears the main colour and the second the second colour"},"hair":{"enum":["short","long","none"]},"look":{"enum":["person","hacker","android"],"description":"person is the plain figure; hacker is a hooded figure with a glowing visor; android is a metal figure with glowing eyes; the cyberpunk looks glow in the shirt colour"}}}},"lines":{"type":"array","maxItems":6,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":70},"kind":{"enum":["say","think"]}}}}}}
+{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":1,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"side":{"enum":["left","right"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$","description":"the person's shirt: a colour of the look or #rrggbb; left out, the first person wears the main colour and the second the second colour"},"hair":{"enum":["short","long","none"]},"look":{"enum":["person","hacker","android"],"description":"person is the plain figure; hacker is a hooded figure with a glowing visor; android is a metal figure with glowing eyes; the cyberpunk looks glow in the shirt colour"}}}},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera moves to whoever speaks and zooms in on them, and zooms out at the end to hold both people a moment; 1.8 when left out"},"lines":{"type":"array","maxItems":6,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":70},"kind":{"enum":["say","think"]}}}}}}
 ```
 
 Ids:
@@ -615,7 +615,7 @@ Use for: what a machine holds and how a big file fits it: memory blocks stacked 
 `web_data` shape:
 
 ```json
-{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":200},"note":{"type":"string","maxLength":40},"hide_size":{"type":"boolean"}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":200}}},"unit_gb":{"type":"integer","minimum":1,"maximum":16},"arcade":{"type":"boolean"}}}
+{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":200},"note":{"type":"string","maxLength":40},"hide_size":{"type":"boolean"}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":200}}},"unit_gb":{"type":"integer","minimum":1,"maximum":16},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on each memory block as it comes, shows the whole stack for the file, and zooms out at the end; 1.3 when left out"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:
