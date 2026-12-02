@@ -694,19 +694,19 @@ Use for: three to five contenders set against each other at once: several models
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":3,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":3,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"layout":{"enum":["row","parade"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
 - side: sides[].id
 
 Actions:
-- `show` (targets: side ids, stake; none for all of them): brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.2 s without it).
+- `show` (targets: side ids, stake; none for all of them): brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame. In a parade the named side slides in from the right while the one on show slides out to the left; the first side is on show from the start Event settings, optional: `seconds` (how long a part takes, 0.6 s without it), `step` (gap between the parts, 0.2 s without it).
 - `play` (targets: side ids; none for every side with a recording): plays the named sides' recordings on from where they stand, until a pause
 - `pause` (targets: side ids; none for every side with a recording): stops the named sides' recordings on the picture they show
 - `highlight` (targets: side ids): lights the named sides in the accent colour and dims the others; a side lit before goes back
 - `result` (targets: side ids; none for all): lights each named side's pips one by one up to its score, then puts its result badge on
-- `rank` (targets: none): puts a medal with its place on every side by its score: the last place first, the winner last
+- `rank` (targets: none): puts a medal with its place on every side that has a score, by that score: the last place first, the winner last; in a parade the place stands in each side's name chip at the bottom
 
 ```json
 {"template":"lineup","header":"Lineup","web_data":{"sides":[{"id":"haiku","name":"Claude Haiku","note":"In the cloud","score_of":14,"score":13,"result":"13 of 14 work","result_kind":"good"},{"id":"qwen","name":"Qwen3.6 IQ3_XXS","note":"On my PC","score_of":14,"score":6,"result":"6 of 14 work","result_kind":"bad"},{"id":"gemma","name":"Gemma 4","note":"On my PC","score_of":14,"score":0,"result":"0 of 14 work","result_kind":"bad"}],"stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"rank"},{"action":"highlight","targets":["haiku"]}]}]}

@@ -131,6 +131,31 @@
     border-color: var(--accent);
     box-shadow: 0 0 34px var(--accent);
   }
+  /* a parade's row of name chips, one for each side */
+  .ln-chips {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .ln-chip {
+    display: flex;
+    align-items: center;
+    padding: 8px 26px;
+    border-radius: 40px;
+    border: 4px solid var(--side-colour);
+    font-size: calc(30px * var(--text-scale, 1));
+    font-weight: 700;
+    color: var(--text);
+    background: rgba(12, 14, 20, 0.6);
+    white-space: nowrap;
+  }
+  .ln-chip-place {
+    overflow: hidden;
+    color: var(--accent);
+    font-weight: 800;
+  }
   .ln-stake {
     position: absolute;
     box-sizing: border-box;
@@ -165,6 +190,10 @@
   const LAST_FRAME_MARGIN_S = 0.25;
   const SIDE_COLOURS = ["var(--primary)", "var(--secondary)", "var(--accent)", "var(--cross-out)", "var(--text-muted)"];
   // the words get smaller as more sides share the width
+  const PARADE_SIZES = {name: 60, note: 32, result: 34, pip: 36};
+  const CHIP_ROOM_PX = 84;                   // the row of name chips under a parade
+  const SLIDE_SECONDS = 0.8;
+  const CHIP_DIMMED_OPACITY = 0.45;
   const SIZE_BY_COUNT = {3: {name: 48, note: 28, result: 28, pip: 26}, 4: {name: 40, note: 26, result: 24, pip: 22},
                          5: {name: 34, note: 24, result: 21, pip: 18}};
 
@@ -224,7 +253,9 @@
     const stage = document.getElementById("stage");
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const count = data.sides.length;
-    const sizes = SIZE_BY_COUNT[count];
+    // "parade": each side takes the whole room in turn and slides across; "row": all sides stand side by side
+    const isParade = data.layout === "parade";
+    const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];
     stage.style.setProperty("--ln-name-size", `${sizes.name}px`);
     stage.style.setProperty("--ln-note-size", `${sizes.note}px`);
     stage.style.setProperty("--ln-result-size", `${sizes.result}px`);
@@ -239,9 +270,10 @@
       stage.appendChild(stake);
     }
     const stakeHeight = stake ? Math.max(STAKE_HEIGHT_PX, stake.offsetHeight) : 0;
-    const height = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0);
-    const gap = width * GAP_SHARE;
-    const columnWidth = (width - gap * (count - 1)) / count;
+    const chipRoom = isParade ? CHIP_ROOM_PX : 0;
+    const height = content.bottom - content.top - (stake ? stakeHeight + STAKE_GAP_PX : 0) - chipRoom;
+    const gap = isParade ? 0 : width * GAP_SHARE;
+    const columnWidth = isParade ? width : (width - gap * (count - 1)) / count;
 
     // the rank of each side by its score, the best first; sides with the same score share a rank
     // (a side with no score gets no medal)
@@ -253,7 +285,7 @@
       element.className = "ln-side";
       element.dataset.side = side.id;
       element.style.setProperty("--side-colour", SIDE_COLOURS[index]);
-      Object.assign(element.style, {left: `${content.left + index * (columnWidth + gap)}px`, top: `${content.top}px`,
+      Object.assign(element.style, {left: `${content.left + (isParade ? 0 : index * (columnWidth + gap))}px`, top: `${content.top}px`,
                                     width: `${columnWidth}px`, height: `${height}px`});
       const resultColour = (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)";
       const glow = document.createElement("div");
@@ -363,11 +395,41 @@
       }
     }
 
+    // a parade has a row of name chips under the sides: the side on show has its chip lit, and a rank puts its place on each
+    const chipList = [];
+    if (isParade) {
+      const chipRow = document.createElement("div");
+      chipRow.className = "ln-chips";
+      Object.assign(chipRow.style, {left: `${content.left}px`, width: `${width}px`, top: `${content.top + height + 12}px`,
+                                    height: `${CHIP_ROOM_PX - 24}px`});
+      for (const item of sideList) {
+        const chip = document.createElement("div");
+        chip.className = "ln-chip";
+        chip.style.setProperty("--side-colour", SIDE_COLOURS[item.index]);
+        const place = document.createElement("span");
+        place.className = "ln-chip-place";
+        place.textContent = item.side.score !== undefined ? String(rankOf(item.index)) : "";
+        const label = document.createElement("span");
+        label.textContent = item.side.name;
+        chip.append(place, label);
+        chipRow.appendChild(chip);
+        chipList.push({chip, place, item});
+        kit.registerText(`${item.side.id}-chip`, label);
+      }
+      stage.appendChild(chipRow);
+      gsap.set(chipList.map((entry) => entry.chip), {opacity: CHIP_DIMMED_OPACITY});
+      gsap.set(chipList.map((entry) => entry.place), {opacity: 0, width: 0});
+    }
     const partOf = (name) => (name === "stake" ? stake : sideList.find((item) => item.side.id === name)?.element ?? null);
     const showList = timeline.events.filter((event) => event.action === "show");
-    if (showList.length) {
+    if (isParade) {
+      // the first side is on show from the start; the others wait until a show names them
+      gsap.set(sideList.slice(1).map((item) => item.element), {opacity: 0});
+      gsap.set(chipList[0].chip, {opacity: 1});
+    } else if (showList.length) {
       gsap.set([...sideList.map((item) => item.element), stake].filter(Boolean), {opacity: 0});
     }
+    let currentSide = isParade ? sideList[0] : null;
     gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0});
 
     const sideIdList = sideList.map((item) => item.side.id);
@@ -377,7 +439,28 @@
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets ?? [];
-      if (event.action === "show") {
+      if (event.action === "show" && isParade) {
+        // the named side slides in from the right while the side on show slides out to the left
+        const nameList = targets.length ? targets : [sideIdList[0], "stake"];
+        for (const name of nameList) {
+          const item = sideList.find((candidate) => candidate.side.id === name);
+          if (!item) {
+            continue;
+          }
+          if (item === currentSide) {
+            continue;
+          }
+          const seconds = kit.readEventSeconds(event, SLIDE_SECONDS);
+          if (currentSide) {
+            masterTimeline.to(currentSide.element, {opacity: 0, x: -width * 0.5, duration: seconds, ease: "power3.in"}, start);
+            masterTimeline.to(chipList[currentSide.index].chip, {opacity: CHIP_DIMMED_OPACITY, scale: 1, duration: 0.4}, start);
+          }
+          masterTimeline.to(item.element, {opacity: 1, x: 0, duration: seconds, ease: "power3.out",
+                                           startAt: {x: width * 0.5, opacity: 0}}, start + seconds * 0.35);
+          masterTimeline.to(chipList[item.index].chip, {opacity: 1, scale: 1.08, duration: 0.4}, start + seconds * 0.35);
+          currentSide = item;
+        }
+      } else if (event.action === "show") {
         const nameList = targets.length ? targets : [...sideIdList, "stake"];
         const step = kit.readEventStep(event, 0.2);
         nameList.map(partOf).filter(Boolean).forEach((element, order) => {
@@ -392,7 +475,7 @@
         }
       } else if (event.action === "highlight") {
         highlightList.push({start, targets});
-        for (const item of sideList) {
+        for (const item of isParade ? [] : sideList) {
           const isLit = targets.includes(item.side.id);
           masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
                                            ease: "power2.out"}, start);
@@ -415,6 +498,14 @@
             masterTimeline.to(item.result, {opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)",
                                              startAt: {y: 24, scale: 0.7}}, after);
           }
+        });
+      } else if (event.action === "rank" && isParade) {
+        // each chip shows its place, the last place first, the winner last
+        chipList.filter((entry) => entry.item.side.score !== undefined)
+          .sort((first, second) => rankOf(second.item.index) - rankOf(first.item.index)).forEach((entry, order) => {
+          masterTimeline.to(entry.place, {opacity: 1, width: "auto", marginRight: 12, duration: 0.5, ease: "back.out(2)"},
+                            start + order * 0.45);
+          masterTimeline.to(entry.chip, {opacity: 1, duration: 0.4}, start + order * 0.45);
         });
       } else if (event.action === "rank") {
         // the last place first, the winner last

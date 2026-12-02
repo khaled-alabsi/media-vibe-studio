@@ -36,11 +36,10 @@ READ_PAGE = ("() => { const box = (element) => { const rect = element.getBoundin
              "stake: box(document.querySelector('.ln-stake'))}; }")
 
 
-def _build_job(seek: float, data: dict = DATA) -> dict:
+def _build_job(seek: float, data: dict = DATA, events: list | None = None, expression: str = READ_PAGE) -> dict:
+    event_list = events or [[{"action": "show"}], [{"action": "result"}], [{"action": "rank"}]]
     spec = {"template": "lineup", "header": "Benchmarking", "web_data": data,
-            "animations": [{"animation": 1, "events": [{"action": "show"}]},
-                           {"animation": 2, "events": [{"action": "result"}]},
-                           {"animation": 3, "events": [{"action": "rank"}]}]}
+            "animations": [{"animation": index + 1, "events": event_list[index]} for index in range(3)]}
     animation_list = [{"index": index, "start": (index - 1) * ANIMATION_S, "end": index * ANIMATION_S} for index in (1, 2, 3)]
     timeline, report = timeline_compile_service.compile_timeline(
         VisualSpec.model_validate(spec), {"slug": "s01-lineup", "animations": animation_list, "duration": 3 * ANIMATION_S + 0.5},
@@ -53,7 +52,7 @@ def _build_job(seek: float, data: dict = DATA) -> dict:
     style["HEADER"] = theme.find_header_colour()
 
     return {"templatesDir": str(config.WEB_TEMPLATES_DIR), "timeline": timeline, "style": style, "seek": seek,
-            "expression": READ_PAGE}
+            "expression": expression}
 
 
 def _probe(job_list: list[dict]) -> list:
@@ -69,6 +68,26 @@ def _probe(job_list: list[dict]) -> list:
         assert "error" not in answer, answer["error"]
 
     return [answer["value"] for answer in answer_list]
+
+
+READ_PARADE = ("() => ({sides: [...document.querySelectorAll('.ln-side')].map((side) => Number(getComputedStyle(side).opacity).toFixed(1)), "
+               "chips: [...document.querySelectorAll('.ln-chip')].map((chip) => Number(getComputedStyle(chip).opacity).toFixed(1)), "
+               "places: [...document.querySelectorAll('.ln-chip-place')].map((place) => place.textContent), "
+               "widths: [...document.querySelectorAll('.ln-side')].map((side) => Math.round(side.getBoundingClientRect().width))})")
+
+
+def test_a_parade_shows_one_side_at_a_time_full_width_and_the_chips_follow() -> None:
+    data = {**DATA, "layout": "parade"}
+    events = [[{"action": "show"}], [{"action": "show", "targets": ["qwen"]}], [{"action": "rank"}]]
+    first, second, third = _probe([_build_job(seek=3.9, data=data, events=events, expression=READ_PARADE),
+                                   _build_job(seek=7.9, data=data, events=events, expression=READ_PARADE),
+                                   _build_job(seek=11.9, data=data, events=events, expression=READ_PARADE)])
+    harness.check("at the start only the first side is on show", first["sides"] == ["1.0", "0.0", "0.0"], str(first))
+    harness.check("each side takes more than half of the video's width", min(first["widths"]) > 1000, str(first))
+    harness.check("after the show of the second side only it is on show, and its chip is lit",
+                  second["sides"] == ["0.0", "1.0", "0.0"] and second["chips"][1] == "1.0" and second["chips"][0] != "1.0", str(second))
+    harness.check("after the rank the chips of the scored sides hold their places",
+                  third["places"] == ["1", "2", ""], str(third))
 
 
 def test_the_sides_stand_in_a_row_apart_and_their_pictures_are_equally_tall() -> None:

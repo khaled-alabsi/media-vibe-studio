@@ -30,6 +30,8 @@
                             "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
                                              "hint": "Good draws a tick in the accent colour, bad a red cross"}
                           }}},
+      "layout": {"title": "How the sides come", "enum": ["row", "parade"], "default": "row",
+                 "hint": "Row: side by side. Parade: one full screen at a time, sliding in"},
       "stake": {"title": "Line under all sides", "type": "string", "maxLength": 60,
                 "hint": "What all of them faced: the task they were given"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
@@ -38,7 +40,7 @@
   "ids": {"side": "sides[].id"},
   "actions": {
     "show": {"targets": "side ids, stake; none for all of them", "target_ids": "side", "fixed_targets": ["stake"],
-             "does": "brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame",
+             "does": "brings the named parts in, one after another in the order named; with no target the sides from left to right, then the stake; a scene with no show has every part there from its first frame. In a parade the named side slides in from the right while the one on show slides out to the left; the first side is on show from the start",
              "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.6},
                               "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.2}}},
     "play": {"targets": "side ids; none for every side with a recording", "target_ids": "side",
@@ -49,7 +51,7 @@
                   "does": "lights the named sides in the accent colour and dims the others; a side lit before goes back"},
     "result": {"targets": "side ids; none for all", "target_ids": "side",
                 "does": "lights each named side's pips one by one up to its score, then puts its result badge on"},
-    "rank": {"targets": "none", "does": "puts a medal with its place on every side that has a score, by that score: the last place first, the winner last"}
+    "rank": {"targets": "none", "does": "puts a medal with its place on every side that has a score, by that score: the last place first, the winner last; in a parade the place stands in each side's name chip at the bottom"}
   },
   "example": {
     "data": {"sides": [{"id": "haiku", "name": "Claude Haiku", "note": "In the cloud", "score_of": 14, "score": 13,
