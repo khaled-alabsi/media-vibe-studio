@@ -359,6 +359,15 @@ mistakes.
   as its badge appears: "In a company, an employee asks for a laptop and the manager approves." The talk that follows
   takes one of them (the company) and runs question, answer, follow-up, follow-up answer, so a viewer learns what the
   process does for that person (the owner: "also work on the dialogue and the use cases explaining text").
+- **Each model's app gets a full walkthrough, full screen, through the whole UI** (the owner: "a full walkthrough for
+  each UI: open the UI, click in it, explain what we are doing, show the errors"). Use the whole-branch films of the
+  reviews' `final-films` folders (they carry the circles for good and bad parts and a timed transcript): the happy path,
+  the form and its errors, a rule that refuses (three quotes), the drag and drop with a refused drop, the budgets and
+  settings. One `screen_recording` scene per film, `layout: full`, speed 1, narration in 4 to 8 sentences that follow the
+  film's own order (sign in, click, result) and say each fault where the film circles it. The same five films for both
+  models, so a viewer compares them. When a film is missing, run the model's app and record it.
+- **"Faults fixed" is explained once with an example**: a fault is a requirement the check found broken (a card that
+  stays in the wrong column); fixed means the model repaired it after being told, so more fixed is better.
 - **No sentence says a model is "one of the local models"** or compares it with other local models: the video says
   nothing about local models we did not test.
 - **The camera follows a process or diagram.** When a step of a process or diagram is shown, the picture zooms in on it;
