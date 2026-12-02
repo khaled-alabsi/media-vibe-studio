@@ -122,6 +122,8 @@ def _render_web(timeline: dict,
     style = dict(theme.STYLES.get(style_name, theme.STYLES["dark"]))
     style["NAME"] = style_name if style_name in theme.STYLES else "dark"
     style["HEADER"] = theme.find_header_colour()                 # main() applied this look before it called here
+    if (timeline.get("styleColours") or {}).get("accent"):
+        style["ACCENT"] = timeline["styleColours"]["accent"]     # the project's own accent over the look's
     style_path = output_dir / WEB_STYLE_FILE
     style_path.write_text(json.dumps(style, indent=1), encoding="utf-8")
     runner_path = WEB_RENDERER_DIR / "render_web_clip.mjs"

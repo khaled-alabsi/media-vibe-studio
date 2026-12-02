@@ -162,6 +162,15 @@ def _read_video_style(output_root: Path) -> str:
         return "dark"
 
 
+def _read_video_colours(output_root: Path) -> dict:
+    """The colours the project changed over its look (its accent), as the Studio wrote them into the direction."""
+
+    try:
+        return json_store_utils.read_json(output_root / output_contract.DIRECTION_FILE).get("styleColours") or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def render_fallback_card(output_root: Path,
                          scene_timing: dict,
                          header: str) -> Path:
@@ -269,6 +278,7 @@ def _render_scene_from_record(ctx: RunContext,
 
     # 4. render it, and write how the render ended for the validator
     timeline["style"] = request.inputs.get("style") or "dark"     # the director's look for the whole video
+    timeline["styleColours"] = _read_video_colours(ctx.paths.output_root)
     timeline["language"] = language                                # how a web template writes numbers ("12,5" in tr)
     # the video's own name: a template that draws a surface (the chalkboard's real photo) varies it by this, so every
     # scene of one video shows the same surface and another video another one

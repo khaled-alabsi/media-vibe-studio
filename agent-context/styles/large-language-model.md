@@ -408,3 +408,11 @@ mistakes.
   taken from the Pinchmark repository, run, and recorded again.
 - **In a talk, only the characters speak** (no narrator lines in the scene), and the mouth of whoever talks moves while
   the line is spoken, so it is seen who talks.
+
+## Walkthrough bar, accent and start (from the owner's feedback)
+
+- The title of a walkthrough stands in a white bar at the very top edge of the video, 64 px high, with a line in the project's accent under it. The recording starts below the line; nothing of it is under the title (F33).
+- The full build paints the project's accent in every scene (the Studio writes it into the direction), never the look's own colour (F35).
+- A recording's black start is cut with a start second of 1.5 (F34).
+- Each walkthrough's play speed is set so the film shows what the voice says at that second; a film that runs ahead of the voice gets a speed below 1 (F36).
+- Before a video goes to the owner: `scripts/audit_feedback.py` and `scripts/audit_video_frames.py` pass, then the critic agent reads the rendered video.

@@ -169,6 +169,8 @@ def _build_direction(project: dict,
 
     direction = {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
                  "cast": [], "scenes": scene_list}
+    if project.get("styleColours"):
+        direction["styleColours"] = project["styleColours"]         # the colours the project changed, such as its accent
     if project.get("voiceEffect"):
         direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
 

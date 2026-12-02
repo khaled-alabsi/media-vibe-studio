@@ -47,3 +47,7 @@ check when the project shows it, else a critic check).
 | F30 | "Frontend and backend are one word." | No "front end" or "back end" in words or titles. | script |
 | F31 | "Quality gate: the full render must not be refused." | The full render finishes with no scene refused by its checks. | script (run folder) |
 | F32 | "Each walkthrough zooms onto what the narrator talks about." | Walkthrough animations that name a fault or a key part carry a `zoom` on a mark. | script |
+| F33 | "Walkthrough video blocked by same overlay text. You learn nothing." | The title of a walkthrough sits in a bar at the top edge; the recording starts below the bar and nothing of it is under the title. | script (rendered frames: `scripts/audit_video_frames.py`), critic |
+| F34 | (critic, round 1) The recording area is black for the first seconds of every walkthrough. | The walk's own black start is cut (clip start 1.5 s); no walkthrough frame is black. | script (frames) |
+| F35 | "I dislike the gold accent." (found again in the full video: the full build ignored the project's accent) | The full build paints the project's accent (`styleColours.accent`) in every scene, not the look's gold. | script (frames: the line under the bar is the accent), critic |
+| F36 | "The spoken word and the camera movement are not in sync." (critic, round 1: five walkthroughs ran 6 to 10 s ahead of the voice) | In a walkthrough the film shows what the voice says at that second; the play speed is set per scene to match. | critic |
