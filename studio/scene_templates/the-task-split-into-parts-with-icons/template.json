@@ -1,7 +1,7 @@
 {
  "name": "The task split into parts with icons",
  "hint": "A whole split into parts, each a card with an icon and points",
- "hot": 0,
+ "hot": 20,
  "scene": {
   "title": "The task",
   "template": "breakdown",
