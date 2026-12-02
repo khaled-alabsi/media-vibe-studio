@@ -113,3 +113,18 @@ def test_a_ready_made_scenes_picture_is_drawn_with_its_own_recordings_defect(tem
 
     assert picture_dir == templates / "boards"
     assert thumbnail_service._find_picture_dir(item={"sceneTemplate": "../boards"}, projects_dir=tmp_path) is None
+
+
+def test_a_saved_scene_keeps_the_projects_music_and_gives_it_back(templates, tmp_path):
+    projects = tmp_path / "projects"
+    (projects / "mine" / "media").mkdir(parents=True)
+
+    scene_template_service.save_scene_as_template(
+        projects_dir=projects, project_folder="mine", scene={**SCENE, "id": "scene-3"}, name="Arcade", hint="", style="whiteboard",
+        accent="", picture_list=[], music="arcade-8-bit-loop")
+
+    (entry,) = scene_template_service.list_scene_templates()
+    assert entry["music"] == "arcade-8-bit-loop"
+    made = scene_template_service.use_scene_template(projects_dir=projects, project_folder="mine", template_folder="arcade",
+                                                     scene_id="scene-9")
+    assert made["music"] == "arcade-8-bit-loop"

@@ -30,3 +30,11 @@ test("a recording the project holds already is not listed twice, and a project w
   assert.equal(addReadyScene(holding, made, pictures, 0).project.pictures.length, 1);
   assert.equal(addReadyScene({scenes: [scene("scene-1")]}, made, pictures, 0).project.pictures.length, 1);
 });
+
+test("a ready-made scene's music goes to a project with none and never replaces the one the person chose", () => {
+  const plain = {scenes: [scene("scene-1")], pictures: []};
+  assert.equal(addReadyScene(plain, made, pictures, 0, "", "arcade-8-bit-loop").project.music, "arcade-8-bit-loop");
+  const chosen = {scenes: [scene("scene-1")], pictures: [], music: "calm-jazzy-piano"};
+  assert.equal(addReadyScene(chosen, made, pictures, 0, "", "arcade-8-bit-loop").project.music, "calm-jazzy-piano");
+  assert.equal("music" in addReadyScene(plain, made, pictures, 0).project, false);
+});

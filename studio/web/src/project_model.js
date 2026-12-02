@@ -174,14 +174,16 @@ export function addScene(project, entry, afterIndex) {
 // Add a ready-made scene (with the pictures and recordings it keeps) right after the scene at `afterIndex`; give me the
 // project and the new scene's place. A file the project holds already is not listed twice. A ready-made scene that comes with
 // an accent colour gives it to a project that has none; a colour the person chose is never replaced.
-export function addReadyScene(project, scene, pictures, afterIndex, accent = "") {
+export function addReadyScene(project, scene, pictures, afterIndex, accent = "", music = "") {
   const held = new Set((project.pictures || []).map((picture) => picture.file));
   const scenes = [...project.scenes];
   scenes.splice(afterIndex + 1, 0, {...scene, avatar: carryAvatar(project.scenes[afterIndex])});
   const gotAccent = accent && !(project.styleColours && project.styleColours.accent);
   const colours = gotAccent ? {...(project.styleColours || {}), accent} : project.styleColours;
 
-  return {project: {...project, scenes, ...(colours ? {styleColours: colours} : {}),
+  const gotMusic = music && !project.music;                // a project's own music choice is never replaced
+
+  return {project: {...project, scenes, ...(colours ? {styleColours: colours} : {}), ...(gotMusic ? {music} : {}),
                     pictures: [...(project.pictures || []), ...pictures.filter((picture) => !held.has(picture.file))]},
           index: afterIndex + 1};
 }

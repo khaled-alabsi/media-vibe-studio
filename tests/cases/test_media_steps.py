@@ -528,6 +528,16 @@ def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
     except music_bed_service.MusicTrackUnknown as refused:
         harness.check("an unknown track is refused naming the tracks", "calm-ambient-pad-loop" in str(refused),
                       str(refused))
+    silent_voice = np.zeros(rate * 24, dtype=np.float32)
+    soundfile.write(folder / "silent.wav", silent_voice, rate)
+    settled = music_bed_service.build_music_mix(narration_file=folder / "silent.wav",
+                                                track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
+                                                seconds=24.0, output_file=folder / "settled.wav", level_db=-10, settle_db=-9)
+    heard, heard_rate = soundfile.read(settled, dtype="float32")
+    early = float(np.sqrt(np.mean(heard[int(3 * heard_rate):int(6 * heard_rate)] ** 2)))
+    late = float(np.sqrt(np.mean(heard[int(16 * heard_rate):int(19 * heard_rate)] ** 2)))
+    harness.check("a settling track is quieter late than early, and still there", 0.05 * early < late < 0.6 * early,
+                  f"early {early:.4f}, late {late:.4f}")
     harness.check("the 8-bit tune sits louder under the voice than the standard level, which a track without its own keeps",
                   music_bed_service.find_music_level("arcade-8-bit-loop") > music_bed_service.find_music_level("calm-ambient-pad-loop")
                   == music_bed_service.MUSIC_UNDER_SPEECH_DB, "")

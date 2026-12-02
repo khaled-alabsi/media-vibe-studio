@@ -48,6 +48,36 @@
   #stage.ln-full .ln-panel video { object-fit: cover; }
   #stage.ln-full .ln-chips { display: none; }
   #stage.ln-full .ln-over-label { z-index: 5; }
+  /* the arcade look: 8-bit letters, square boards with hard shadows, health bars and faint scanlines */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.ln-arcade .ln-name, #stage.ln-arcade .ln-note, #stage.ln-arcade .ln-score, #stage.ln-arcade .ln-result,
+  #stage.ln-arcade .ln-rank, #stage.ln-arcade .ln-over-label, #stage.ln-arcade .ln-stake, #stage.ln-arcade .ln-mark,
+  #stage.ln-arcade .ln-chip {
+    font-family: "Press Start 2P", monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+  #stage.ln-arcade .ln-name { font-size: calc(var(--ln-name-size, 48px) * 0.55); text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3); }
+  #stage.ln-arcade .ln-note { font-size: calc(var(--ln-note-size, 30px) * 0.5); }
+  #stage.ln-arcade .ln-result { font-size: calc(var(--ln-result-size, 30px) * 0.5); border-radius: 0; background: #000;
+                                box-shadow: 5px 5px 0 #000; }
+  #stage.ln-arcade .ln-result-sign, #stage.ln-arcade .ln-rank { border-radius: 0; }
+  #stage.ln-arcade .ln-panel { border-radius: 0; border-width: 7px; box-shadow: 9px 9px 0 #000; }
+  #stage.ln-arcade .ln-pip { border-radius: 0; border-color: #000; border-width: 3px;
+                             background: color-mix(in srgb, var(--result-colour) 14%, transparent); }
+  #stage.ln-arcade .ln-pip.is-on { box-shadow: none; background: var(--result-colour); }
+  #stage.ln-arcade .ln-glow { display: none; }
+  #stage.ln-arcade .ln-stake { border-radius: 0; box-shadow: 6px 6px 0 #000; font-size: calc(20px * var(--text-scale, 1)); }
+  #stage.ln-arcade .ln-over-label { font-size: calc(22px * var(--text-scale, 1)); }
+  #stage.ln-arcade::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 2px, transparent 2px, transparent 4px);
+  }
   .ln-over-label {
     position: absolute;
     text-align: center;
@@ -312,6 +342,11 @@
     const isSlideshow = isFull || (data.layout ?? "row") === "slideshow";
     const isParade = isSlideshow || (data.layout ?? "row") === "parade";
     stage.classList.toggle("ln-full", isFull);
+    const isArcade = Boolean(data.arcade) && !isFull;
+    stage.classList.toggle("ln-arcade", isArcade);
+    if (isArcade) {
+      await document.fonts.load('16px "Press Start 2P"');
+    }
     stage.classList.toggle("ln-parade", isParade);
     stage.classList.toggle("ln-slideshow", isSlideshow);
     const sizes = isParade ? PARADE_SIZES : SIZE_BY_COUNT[count];

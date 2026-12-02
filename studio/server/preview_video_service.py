@@ -198,6 +198,7 @@ def _join(clip_list: list[Path],
                                                        track_file=music_bed_service.find_music_track(music),
                                                        seconds=len(track) / OUTPUT_SAMPLE_RATE,
                                                        level_db=music_bed_service.find_music_level(music),
+                                                       settle_db=music_bed_service.find_music_settle(music),
                                                        output_file=work_dir / "voice-music.wav")
     partial = video_path.with_suffix(".partial.mp4")
     # no input for FFmpeg: started from a terminal it read the terminal for its keys and waited there for ever

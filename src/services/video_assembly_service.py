@@ -329,6 +329,7 @@ def assemble_video(scene_clips: list[dict],
             narration_file = music_bed_service.build_music_mix(narration_file=narration_file, track_file=track_file,
                                                                seconds=offset,
                                                                level_db=music_bed_service.find_music_level(music_track),
+                                                               settle_db=music_bed_service.find_music_settle(music_track),
                                                                output_file=work_dir / "narration-music.wav")
         audio_options = ["-map", f"{len(input_files)}:a", "-c:a", "aac", "-b:a", "160k", "-ar", str(video.audio_rate)]
         input_files.append(narration_file)

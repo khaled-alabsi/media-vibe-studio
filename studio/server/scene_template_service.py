@@ -34,7 +34,8 @@ def list_scene_templates() -> list[dict]:
     template_list = sorted(_read_all(), key=lambda template: (-float(template.get("hot", 0)), template["name"]))
 
     return [{"folder": template["folder"], "name": template["name"], "hint": template.get("hint", ""),
-             "tool": template["scene"]["template"], "scene": template["scene"], "accent": template.get("accent", "")}
+             "tool": template["scene"]["template"], "scene": template["scene"], "accent": template.get("accent", ""),
+             "music": template.get("music", "")}
             for template in template_list]
 
 
@@ -56,7 +57,7 @@ def use_scene_template(projects_dir: Path,
             shutil.copyfile(source, media_dir / picture["file"])
 
     return {"scene": {**template["scene"], "id": scene_id}, "pictures": template.get("pictures", []),
-            "accent": template.get("accent", "")}
+            "accent": template.get("accent", ""), "music": template.get("music", "")}
 
 
 def save_scene_as_template(projects_dir: Path,
@@ -66,9 +67,10 @@ def save_scene_as_template(projects_dir: Path,
                            hint: str,
                            style: str,
                            accent: str,
-                           picture_list: list[dict]) -> dict:
+                           picture_list: list[dict],
+                           music: str = "") -> dict:
     """Keep a project's scene as a ready-made scene under `name`, with the look it is drawn in (`style`), the accent
-    colour of the project when it has one, and a copy of the recordings it uses. Its hot score starts at 0. Give me
+    colour and the music track of the project when it has them, and a copy of the recordings it uses. Its hot score starts at 0. Give me
     the folder it was saved in."""
 
     name = name.strip()
@@ -96,6 +98,8 @@ def save_scene_as_template(projects_dir: Path,
     template = {"name": name, "hint": hint.strip(), "hot": 0, "scene": kept_scene, "pictures": kept_picture_list}
     if accent:
         template["accent"] = accent
+    if music:
+        template["music"] = music
     (target / TEMPLATE_FILE).write_text(json.dumps(template, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
     return {"folder": folder}

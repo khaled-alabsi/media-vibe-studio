@@ -14,6 +14,8 @@ INDEX_FILE = SOUND_DIR / "index.json"
 MUSIC_UNDER_SPEECH_DB = -22                                    # the music's level against the narration
 DUCK_THRESHOLD = 0.02                                          # narration louder than this pushes the music further down
 DUCK_RATIO = 6                                                 # about 8 dB more while a word is spoken
+SETTLE_AFTER_S = 6                                             # a settling track plays at its opening level this long
+SETTLE_FADE_S = 8                                              # then fades down over this many seconds
 FADE_IN_S = 2.0
 FADE_OUT_S = 3.0
 FFMPEG_TIMEOUT_S = 600
@@ -44,18 +46,33 @@ def find_music_level(track_id: str) -> float:
     return float(entry.get("under_speech_db", MUSIC_UNDER_SPEECH_DB))
 
 
+def find_music_settle(track_id: str) -> float:
+    """Give me how many dB further down the track `track_id` settles after its opening (the index's `settle_db`, a
+    negative number), or 0 for a track that keeps one level."""
+
+    sound_list = json.loads(INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    entry = next((sound for sound in sound_list if sound["id"] == track_id), {})
+    return float(entry.get("settle_db", 0.0))
+
+
 def build_music_mix(narration_file: Path,
                     track_file: Path,
                     seconds: float,
                     output_file: Path,
-                    level_db: float = MUSIC_UNDER_SPEECH_DB) -> Path:
+                    level_db: float = MUSIC_UNDER_SPEECH_DB,
+                    settle_db: float = 0.0) -> Path:
     """Give me the narration with the track under it, `seconds` long: the track loops, sits `level_db` below the
-    voice, is pushed further down while a word is spoken, and fades in and out."""
+    voice, is pushed further down while a word is spoken, and fades in and out. A `settle_db` below 0 lets it start at
+    `level_db` for SETTLE_AFTER_S seconds, then fade down over SETTLE_FADE_S seconds by that many dB and stay there."""
 
     fade_out_start = max(0.0, seconds - FADE_OUT_S)
+    settle_gain = 10 ** (settle_db / 20)
+    settle_filter = ("" if not settle_db else
+                     f"volume='if(lt(t,{SETTLE_AFTER_S}),1,if(lt(t,{SETTLE_AFTER_S + SETTLE_FADE_S}),"
+                     f"1-(1-{settle_gain:.4f})*(t-{SETTLE_AFTER_S})/{SETTLE_FADE_S},{settle_gain:.4f}))':eval=frame,")
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,asplit=2[voice][key];"
              f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
-             f"volume={level_db}dB,afade=t=in:d={FADE_IN_S},"
+             f"volume={level_db}dB,{settle_filter}afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")

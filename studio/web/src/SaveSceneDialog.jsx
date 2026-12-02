@@ -25,7 +25,7 @@ export function SaveSceneDialog({sceneTitle, onSave, onClose}) {
   return (
     <Modal opened onClose={onClose} title="Save as a ready-made scene" size="md" transitionProps={{duration: 0}}
            closeButtonProps={{"aria-label": "Close"}}>
-      <Text size="sm" c="dimmed">The scene is kept with its look, the accent colour of the project and its recordings. It is offered under
+      <Text size="sm" c="dimmed">The scene is kept with its look, the accent colour and the music of the project and its recordings. It is offered under
         Ready-made scenes when you add a new scene.</Text>
       <TextInput label="Name" aria-label="Name of the ready-made scene" mt="sm" value={name} maxLength={NAME_MAX} data-autofocus
                  onChange={(event) => setName(event.currentTarget.value)} />

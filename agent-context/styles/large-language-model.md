@@ -81,6 +81,16 @@ mistakes.
      IQ3_XXS"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
      woman". The title is "Marriage". "Two models build one app" is that bad title. "It's very clear and very easy to
      understand. It's not fancy and not spam."
+     The introduction's picture is a `versus` scene (two models) or a `lineup` scene (three to five), never a teaser:
+     the card says what the video is, the models are named, the score is never given away before it is earned.
+     Two models: `versus` with their real recordings, the comic burst between them (the default), pips that count up
+     to each score, a place number on each board (`rank_medals`) and the winner lit. For a fighting-game feel,
+     `arcade` gives 8-bit letters, square boards, health bars and a slanted split screen; then the words fit a fight
+     ("Round one. Claude Haiku against Qwen3.6, the task: build a purchase-request app. Fight!", "K.O."), the music
+     is the library's `arcade-8-bit-loop` and `crown` says "K.O.". Three to five models: `lineup`. For four or five,
+     `fullscreen` shows each model's recording edge to edge in turn (full screen means no title and no margin, the
+     name small in a corner), and the `overview` step ends it with every model as a small square on one screen. Each
+     model needs its own recording; a card is never shown where a recording is meant.
   1. The opening: the task every model was given, before any result, explained in scenes of its own, as many as the
      task needs: what the app had to do and for whom, its process and its branches (a `flowchart`), the pages a user
      works in, what it had to be built with, and how each app was checked. One idea per scene; never the whole task
@@ -171,8 +181,8 @@ mistakes.
 
 ## Director and casting
 
-- The look is `dark` unless the request names another: a dark frame makes light app pages stand out. Music: see the
-  Assembly part.
+- The look is `whiteboard` (the light look) with the deep green accent `#0d664a` (good is the accent, bad is the look's
+  red) unless the request names another: the owner does not like the dark look or gold. Music: see the Assembly part.
 - A recording is drawn only by the `screen_recording` template. Its `src` is `resource:<file name>`, with the exact file
   name (`resource:qwen3.6-35b-a3b-checkout-pc.mp4`), and its `recording_width` and `recording_height` are the file's own
   size in pixels. Never `motion` with a still frame, never `picture` (a stock photo) and never `app_screen` (it draws an
@@ -243,7 +253,11 @@ mistakes.
 
 ## Assembly
 
-- The music is one track under the whole video, low under the voice: `corporate-guitar-piano-loop` (relaxed, a longer
+- The music is chosen once for the whole video in the Studio (Voice part, "Music under the voice") or as the director's
+  `music`. A track may carry its own level and a slow fade down after its opening (`under_speech_db`, `settle_db` in
+  the sound library's index): it starts clearly heard, then settles lower and stays a little noticeable. A better
+  sound with feeling (emotion in the music or the effects) is wanted later, not before the design and the content.
+  The default track is `corporate-guitar-piano-loop` (relaxed, a longer
   loop that repeats less often), since a benchmark video runs long; `upbeat-corporate-advert` only for one under about
   three minutes. Never `mysterious-documentary` or `slow-cinematic-piano`.
 - The sound effects are the ones the program lays on its own, at most one for each animation and quiet under the voice.

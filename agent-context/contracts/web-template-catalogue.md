@@ -694,7 +694,7 @@ Use for: two to five contenders set against each other at once, side by side or 
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow","fullscreen"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":24},"note":{"type":"string","maxLength":32},"src":{"type":"string"},"clip_start":{"type":"number","minimum":0},"speed":{"type":"number","minimum":0.25,"maximum":4},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":24},"result_kind":{"enum":["good","bad"]}}}},"arcade":{"type":"boolean"},"big_score":{"type":"boolean"},"layout":{"enum":["row","parade","slideshow","fullscreen"]},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:

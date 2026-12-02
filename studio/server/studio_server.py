@@ -308,7 +308,8 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=scene_template_service.save_scene_as_template(
                 projects_dir=self.projects_dir, project_folder=folder_name, scene=dict(request.get("scene") or {}),
                 name=str(request.get("name") or ""), hint=str(request.get("hint") or ""), style=str(request.get("style") or ""),
-                accent=str(request.get("accent") or ""), picture_list=list(request.get("pictures") or [])))
+                accent=str(request.get("accent") or ""), picture_list=list(request.get("pictures") or []),
+                music=str(request.get("music") or "")))
             return
 
         # 2. The projects: the user's list, a new one, one project read or saved whole, who it is shared with.

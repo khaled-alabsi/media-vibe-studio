@@ -30,6 +30,8 @@
                             "result_kind": {"title": "Result", "enum": ["good", "bad"], "default": "good",
                                              "hint": "Good draws a tick in the accent colour, bad a red cross"}
                           }}},
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square boards and health bars, like a fighting game"},
       "big_score": {"title": "Big score number", "type": "boolean",
                     "hint": "A large number under each picture that counts up to its score"},
       "layout": {"title": "How the sides come", "enum": ["row", "parade", "slideshow", "fullscreen"], "default": "row",

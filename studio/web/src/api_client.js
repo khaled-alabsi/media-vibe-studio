@@ -25,8 +25,8 @@ export const shareProject = (folder, sharedWith) => callApi("PUT", `projects/${e
 export const loadCatalogue = () => callApi("GET", "templates");
 // the ready-made scenes, the hottest first; using one copies its recordings into the project and gives the scene
 export const listSceneTemplates = () => callApi("GET", "scene-templates");
-export const saveSceneTemplate = (folder, scene, name, hint, style, accent, pictures) =>
-  callApi("POST", "scene-templates/save", {folder, scene, name, hint, style, accent, pictures});
+export const saveSceneTemplate = (folder, scene, name, hint, style, accent, pictures, music = "") =>
+  callApi("POST", "scene-templates/save", {folder, scene, name, hint, style, accent, pictures, music});
 export const useSceneTemplate =(folder, template, sceneId) => callApi("POST", "scene-templates/use", {folder, template, sceneId});
 export const listProjects = () => callApi("GET", "projects");
 export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});

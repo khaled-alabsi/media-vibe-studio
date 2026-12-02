@@ -269,7 +269,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     try {
       const made = await api.useSceneTemplate(project.folder, template.folder, model.makeSceneId(project));
       markUndo("Scene added");
-      applyListChange(model.addReadyScene(project, made.scene, made.pictures, selectedIndex, made.accent));
+      applyListChange(model.addReadyScene(project, made.scene, made.pictures, selectedIndex, made.accent, made.music));
       setPickMode("");
       chooseComponent(component === "scene" ? "tool" : component);
     } catch (error) {
@@ -282,7 +282,7 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     const used = new Set(scene.pictures || []);
     await api.saveSceneTemplate(project.folder, scene, name, hint, scene.style || project.style,
                                 (project.styleColours && project.styleColours.accent) || "",
-                                (project.pictures || []).filter((picture) => used.has(picture.file)));
+                                (project.pictures || []).filter((picture) => used.has(picture.file)), project.music || "");
     setIsSavingScene(false);
   };
   // A click on the words strip puts the cursor in that animation's words box; a click on a text of the stage, in the box that holds the text.

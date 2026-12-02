@@ -103,6 +103,14 @@ def test_a_slideshow_gives_the_picture_most_of_the_screen_with_recordings() -> N
     harness.check("a slideshow has no task line under the picture", page["stake"] == 0, str(page))
 
 
+def test_the_arcade_look_draws_the_names_in_the_pixel_font() -> None:
+    expression = ("() => ({font: getComputedStyle(document.querySelector('.ln-name')).fontFamily, "
+                  "cls: document.getElementById('stage').className})")
+    (page,) = _probe([_build_job(seek=3.9, data={**DATA, "arcade": True}, expression=expression)])
+    harness.check("the names use Press Start 2P and the stage wears the arcade class",
+                  "Press Start 2P" in page["font"] and "ln-arcade" in page["cls"], str(page))
+
+
 def test_a_fullscreen_recording_fills_the_whole_frame() -> None:
     side_list = [{**side, "src": "sample:screen-recording.mp4"} for side in DATA["sides"]]
     data = {**DATA, "sides": side_list, "layout": "fullscreen"}
