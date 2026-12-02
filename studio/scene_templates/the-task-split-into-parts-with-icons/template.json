@@ -1,0 +1,112 @@
+{
+ "name": "The task split into parts with icons",
+ "hint": "A whole split into parts, each a card with an icon and points",
+ "hot": 0,
+ "scene": {
+  "title": "The task",
+  "template": "breakdown",
+  "data": {
+   "whole": {
+    "id": "test",
+    "title": "The test",
+    "icon": "🎯",
+    "note": "build a purchase-request app"
+   },
+   "parts": [
+    {
+     "id": "process",
+     "title": "The process",
+     "icon": "🔀",
+     "note": "many branches",
+     "points": [
+      "amounts",
+      "categories",
+      "suppliers"
+     ]
+    },
+    {
+     "id": "reason",
+     "title": "Reasoning",
+     "icon": "🧠",
+     "note": "understand the business",
+     "points": [
+      "who approves",
+      "what comes next"
+     ]
+    },
+    {
+     "id": "api",
+     "title": "The API",
+     "icon": "🔌",
+     "note": "the back end",
+     "points": [
+      "the data",
+      "the rules"
+     ]
+    },
+    {
+     "id": "ui",
+     "title": "The UI",
+     "icon": "🖥",
+     "note": "the pages people use",
+     "points": [
+      "forms",
+      "lists",
+      "approvals"
+     ]
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Before the results, the task. The test is about process complexity: a purchase process with many branches. And it tests reasoning: the model has to understand the business behind it.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "test",
+       "process",
+       "reason"
+      ]
+     },
+     {
+      "action": "show",
+      "targets": [
+       "api",
+       "ui"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "At the same time, the model designs an API, the back end, and a UI, the pages people use. Everything in one app.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "process"
+      ]
+     },
+     {
+      "action": "show",
+      "targets": [
+       "test"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "What the test is for",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "arcade-8-bit-loop"
+}
