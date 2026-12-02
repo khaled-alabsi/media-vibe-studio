@@ -76,8 +76,9 @@
   /* a tall video is read on a phone: the column titles and the note stay near the cells' size, and the cells sit closer
      so four columns fit its width */
   .results.is-tall { align-content: stretch; }
-  .results.is-tall .results-head { font-size: 0.85em; }
-  .results.is-tall .results-note { font-size: 0.8em; padding: 0 16px; }
+  .results.is-tall .results-head { font-size: 0.9em; }
+  /* the note wraps inside the table's width: its own length never widens the columns, which would shrink the table */
+  .results.is-tall .results-note { font-size: 0.95em; padding: 0 16px; width: 0; min-width: 100%; box-sizing: border-box; }
   .results.is-tall .results-cell { padding: 0 16px; }
 </style>
 </head>
@@ -92,7 +93,7 @@
   // on a show: how long a row takes (0.45 s); `step`: the gap between rows (0.18 s).
   const MAX_ROW_HEIGHT_PX = 118;
   const TALL_MAX_ROW_HEIGHT_PX = 280;        // a tall video's rows share the phone's height, so the table fills it
-  const TALL_CELL_SIZE_PX = 60;              // while its words stay at this size: four columns must fit the phone's width
+  const TALL_CELL_SIZE_PX = 56;             // while its words stay at this size: four columns must fit the phone's width
   const MIN_ROW_HEIGHT_PX = 60;
   const CELL_SIZE_SHARE = 0.4;               // the words' size as a share of a row's height
   const MAX_TABLE_WIDTH_PX = 1560;           // a wide table of two columns stretched to the frame's edges read as two islands
