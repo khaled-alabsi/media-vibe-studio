@@ -417,3 +417,4 @@ mistakes.
 - Each walkthrough's play speed is set so the film shows what the voice says at that second; a film that runs ahead of the voice gets a speed below 1 (F36).
 - Before a video goes to the owner: `scripts/audit_feedback.py` and `scripts/audit_video_frames.py` pass, then the critic agent reads the rendered video.
 - A video is sent to the owner only after: both audit scripts pass on the rendered run, and a critic agent's pass over that same render has no open finding. A video sent with a critic finding still open breaks the owner's order.
+- A walkthrough's first play speed is the recording's length (minus its start second) divided by the scene's length, so the whole walk fits the voice; scenes whose film runs ahead early get a speed below 1. The arcade look writes model names in a plain bold face, since its pixel font draws an 8 like an &.
