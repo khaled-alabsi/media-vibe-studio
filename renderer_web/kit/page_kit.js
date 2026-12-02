@@ -801,7 +801,7 @@
     return {
       layer: inner,                       // parts a template adds after the camera was made go in here, to move with it
       // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows
-      focus(boxList, at) {
+      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS) {
         const box = {left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
                      right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))};
         const zoom = Math.max(1, Math.min(maxZoom, CAMERA_MAX_FILL * area.width / (box.right - box.left),
@@ -811,7 +811,7 @@
         const next = {scale: zoom,
                       x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
                       y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
-        moveTo(next, Math.max(at, lastAt), CAMERA_MOVE_SECONDS);
+        moveTo(next, Math.max(at, lastAt), seconds);
       },
       // zoom out to the whole picture so that it is seen for CAMERA_HOLD_SECONDS before the scene's fade
       finish(sceneSeconds) {

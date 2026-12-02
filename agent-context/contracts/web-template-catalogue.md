@@ -1140,6 +1140,28 @@ Actions:
 {"template":"results_table","header":"Results table","web_data":{"columns":["Model","Works","Partly","Broken"],"rows":[{"id":"haiku","cells":["Claude Haiku","13","1","0"]},{"id":"hotrod-q2","cells":["HotRod Q2","12","2","0"]},{"id":"qwen-xxs","cells":["Qwen3.6 IQ3_XXS","0","7","7"],"flagged":true}],"note":"Branches of the app out of 14, after the build"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["haiku"]}]}]}
 ```
 
+## `retro_dialogue`
+
+Use for: two people talking in the look of a retro game's dialogue screen: each in a framed portrait (a hooded hacker, an android or a plain person), the one who speaks steps out of its frame and its mouth moves while the line is spoken, and the words are typed in a box under them with the speaker's name on a tab. For explaining something through a short question and answer; wide video only, always in the arcade look.
+
+`web_data` shape:
+
+```json
+{"required":["characters","lines"],"properties":{"characters":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":14},"look":{"enum":["person","hacker","android"]},"shirt":{"type":"string","pattern":"^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$"}}}},"lines":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","by","text"],"properties":{"id":{"type":"string"},"by":{"type":"string"},"text":{"type":"string","maxLength":80}}}}}}
+```
+
+Ids:
+- character: characters[].id
+- line: lines[].id
+
+Actions:
+- `enter` (targets: character ids): the framed portraits pop in Event settings, optional: `seconds` (how long it takes, 0.6 s without it), `step` (gap between the people, 0.3 s without it).
+- `say` (targets: one line id): the speaker steps out of its frame, its mouth moves and the words are typed in the box
+
+```json
+{"template":"retro_dialogue","header":"Retro dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","look":"hacker"},{"id":"sam","name":"Sam","look":"android"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
+```
+
 ## `sankey`
 
 Use for: amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through.

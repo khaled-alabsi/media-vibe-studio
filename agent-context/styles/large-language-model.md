@@ -373,3 +373,14 @@ mistakes.
 - **A name the voice mispronounces is written as it must be said** in the words only (the card "RTX 5060 Ti" is said
   "RTX 5060 T I"); the screen keeps the real name.
 - **The follow-up calls are said to be only for repair**: the model is told the faults found and nothing else.
+- **Every sum of money is in dollars** ("$1,800", spoken "1,800 dollars"), never euros.
+- **A cost estimate goes in when its numbers exist**: the electricity a local model used (its power draw over its
+  running time, at a stated price per kilowatt hour) and the token price of a cloud model (tokens in and out at the
+  provider's price). Without those numbers the video says nothing about cost.
+- **"Faults fixed" is said with an example**: a fault is something that did not work in the checked app; "repaired" is good:
+  "11 faults were found in Haiku's app and it repaired 7."
+- **Each model's app gets a full walkthrough**: the UI is opened, clicked through step by step with the narrator saying
+  what is done, and the errors are shown where they happen. When the recording does not cover the whole UI, the UI is
+  taken from the Pinchmark repository, run, and recorded again.
+- **In a talk, only the characters speak** (no narrator lines in the scene), and the mouth of whoever talks moves while
+  the line is spoken, so it is seen who talks.

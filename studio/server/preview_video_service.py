@@ -111,6 +111,17 @@ class Speaker:
         return self.config.settings.narration.lead_in_s
 
 
+def _find_speech_span(samples: np.ndarray) -> tuple[float, float]:
+    """Give me the second the first word begins and the second the last one ends, in a sentence's samples."""
+
+    loud = np.abs(samples) > max(0.01, 0.06 * float(np.max(np.abs(samples)))) if len(samples) else np.zeros(0, dtype=bool)
+    if not loud.any():
+        return 0.0, len(samples) / OUTPUT_SAMPLE_RATE
+    positions = np.flatnonzero(loud)
+
+    return positions[0] / OUTPUT_SAMPLE_RATE, positions[-1] / OUTPUT_SAMPLE_RATE
+
+
 def speak_scene(scene: dict,
                 speak,
                 gap_seconds: tuple[float, float, float],
@@ -136,7 +147,10 @@ def speak_scene(scene: dict,
         else:
             samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
         seconds = len(samples) / OUTPUT_SAMPLE_RATE
-        animation_list.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+        # the animation's start and end are where the words are really heard: the quiet before the first word and after
+        # the last one is left out, so what the picture does (a bubble, a camera move, a mouth) lands with the voice
+        speech_from, speech_to = _find_speech_span(samples=samples) if words else (0.0, seconds)
+        animation_list.append({"index": index, "start": round(cursor + speech_from, 3), "end": round(cursor + speech_to, 3),
                           "words": len(words.split())})
         piece_list.append(samples)
         cursor += seconds

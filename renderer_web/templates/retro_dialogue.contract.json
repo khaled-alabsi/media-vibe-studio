@@ -1,0 +1,41 @@
+{
+  "template": "retro_dialogue",
+  "hint": "A retro game talk: two framed portraits, the speaker steps out, words typed in a box",
+  "use_for": "two people talking in the look of a retro game's dialogue screen: each in a framed portrait (a hooded hacker, an android or a plain person), the one who speaks steps out of its frame and its mouth moves while the line is spoken, and the words are typed in a box under them with the speaker's name on a tab. For explaining something through a short question and answer; wide video only, always in the arcade look",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["characters", "lines"],
+    "properties": {
+      "characters": {"title": "The two people", "type": "array", "minItems": 2, "maxItems": 2, "shown_text": "name",
+                     "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                               "properties": {"id": {"title": "Name to refer to it", "type": "string"},
+                                              "name": {"title": "Name of the person", "type": "string", "maxLength": 14},
+                                              "look": {"title": "Look of the portrait", "enum": ["person", "hacker", "android"]},
+                                              "shirt": {"title": "Colour of the portrait", "type": "string", "pattern": "^(primary|secondary|success|warning|muted|#[0-9a-fA-F]{6})$",
+                                                        "colour": {"primary": "Main colour", "secondary": "Second colour", "success": "Green", "warning": "Orange", "muted": "Quiet grey"},
+                                                        "hint": "A colour of the look or #rrggbb; the glow of the figure"}}}},
+      "lines": {"title": "Lines they say", "type": "array", "minItems": 1, "maxItems": 8, "shown_text": "text",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "by", "text"],
+                          "properties": {"id": {"title": "Name to refer to it", "type": "string"},
+                                         "by": {"title": "Who says it", "type": "string", "choose_from": "characters[].id"},
+                                         "text": {"title": "What is said", "type": "string", "maxLength": 80}}}}
+    }
+  },
+  "ids": {"character": "characters[].id", "line": "lines[].id"},
+  "actions": {
+    "enter": {"targets": "character ids", "target_ids": "character", "does": "the framed portraits pop in",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6},
+                               "step": {"title": "Gap between the people", "type": "number", "minimum": 0, "maximum": 2, "default": 0.3}}},
+    "say": {"targets": "one line id", "target_ids": "line", "max_targets": 1,
+            "does": "the speaker steps out of its frame, its mouth moves and the words are typed in the box",
+            "event_fields": {}}
+  },
+  "example": {
+    "data": {"characters": [{"id": "mia", "name": "Mia", "look": "hacker"}, {"id": "sam", "name": "Sam", "look": "android"}],
+             "lines": [{"id": "q", "by": "mia", "text": "Why is the site slow on Mondays?"},
+                       {"id": "a", "by": "sam", "text": "Everyone logs in at nine."}]},
+    "events": [{"animation": 1, "action": "enter", "targets": ["mia", "sam"]}, {"animation": 2, "action": "say", "targets": ["q"]},
+               {"animation": 3, "action": "say", "targets": ["a"]}]
+  }
+}

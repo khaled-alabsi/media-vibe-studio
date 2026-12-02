@@ -90,7 +90,8 @@
         <rect x="-15" y="120" width="30" height="8" fill="${glow}"/><circle cx="0" cy="148" r="16" fill="#c68863"/></g>
       <g class="head"><path d="M-78 -330 Q-84 -470 0 -482 Q84 -470 78 -330 Q40 -318 0 -322 Q-40 -318 -78 -330 Z" fill="${dark}"/>
         <path d="M-52 -352 Q0 -334 52 -352 L52 -420 Q0 -440 -52 -420 Z" fill="#05070d"/>
-        <rect x="-44" y="-408" width="88" height="20" rx="6" fill="${glow}"/><rect x="-44" y="-408" width="88" height="20" rx="6" fill="#ffffff" opacity="0.35"/></g>`;
+        <rect x="-44" y="-408" width="88" height="20" rx="6" fill="${glow}"/><rect x="-44" y="-408" width="88" height="20" rx="6" fill="#ffffff" opacity="0.35"/>
+        <rect class="mouth" x="-20" y="-366" width="40" height="6" rx="3" fill="${glow}"/></g>`;
     }
     return `${legs}
       <rect x="-82" y="-312" width="164" height="166" rx="18" fill="#9aa4b2" stroke="#4b5563" stroke-width="6"/>
@@ -104,6 +105,7 @@
         <rect x="-66" y="-452" width="132" height="116" rx="20" fill="#9aa4b2" stroke="#4b5563" stroke-width="6"/>
         <rect x="-48" y="-420" width="96" height="40" rx="10" fill="${dark}"/>
         <rect x="-34" y="-408" width="22" height="16" rx="4" fill="${glow}"/><rect x="12" y="-408" width="22" height="16" rx="4" fill="${glow}"/>
+        <rect class="mouth" x="-26" y="-366" width="52" height="6" rx="3" fill="${glow}"/>
         <rect x="-3" y="-482" width="6" height="32" fill="#4b5563"/><circle cx="0" cy="-488" r="10" fill="${glow}"/></g>`;
   }
 
@@ -193,7 +195,7 @@
       const head = figure.querySelector(".head");
       gsap.set(frontArm, {svgOrigin: "62 -290"});
       gsap.set(head, {svgOrigin: "0 -330"});
-      people.set(character.id, {character, holder, figure, nameTag, frontArm, head, standX, isLeft});
+      people.set(character.id, {character, holder, figure, nameTag, frontArm, head, standX, isLeft, mouth: figure.querySelector(".mouth")});
     });
 
     // 2. A bubble per line, above its speaker and leaning toward the middle.
@@ -298,9 +300,15 @@
         // once as a listener, so nobody stands still while the words are said
         const speaker = people.get(data.lines.find((line) => line.id === event.targets[0]).by);
         if (camera) {
-          camera.focus([boxOfSpeaker(speaker, bubble)], start);
+          camera.focus([boxOfSpeaker(speaker, bubble)], Math.max(0, start - 0.3), 0.45);   // arrives as the voice starts
         }
         const talkStart = start + 0.3;
+        // the mouth opens and closes for as long as the line is spoken (the animation's own length), so who talks is seen
+        if (speaker.mouth) {
+          const spoken = Math.max(0.6, timeline.animations.find((one) => one.index === event.animation).end - talkStart);
+          const flaps = Math.max(1, Math.round(spoken / 0.16 / 2) * 2 - 1);
+          masterTimeline.to(speaker.mouth, {attr: {y: -374, height: 22}, duration: 0.16, yoyo: true, repeat: flaps, ease: "none"}, talkStart);
+        }
         masterTimeline.to(speaker.head, {rotation: -5, duration: 0.25, yoyo: true, repeat: 19, ease: "sine.inOut"}, talkStart);
         masterTimeline.to(speaker.frontArm, {rotation: -55, duration: 0.6, yoyo: true, repeat: 7, ease: "sine.inOut"}, talkStart);
         masterTimeline.to(speaker.holder, {y: FLOOR_Y - 8, duration: 0.3, yoyo: true, repeat: 15, ease: "sine.inOut"}, talkStart);
