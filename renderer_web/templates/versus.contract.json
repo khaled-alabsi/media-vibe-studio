@@ -36,6 +36,8 @@
                 "hint": "Winner when left empty"},
       "between_look": {"title": "Look of the word between", "enum": ["burst", "circle"], "default": "burst",
                        "hint": "Burst: a comic star that slams in. Circle: a round badge"},
+      "rank_medals": {"title": "Place medals", "type": "boolean",
+                      "hint": "A big 1 and 2 on the pictures by score at the highlight, wide video"},
       "big_score": {"title": "Big score number", "type": "boolean",
                     "hint": "A large number under each picture that counts up to its score, in a wide video"},
       "stake": {"title": "Line under both sides", "type": "string", "maxLength": 60,

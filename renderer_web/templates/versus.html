@@ -25,6 +25,29 @@
     background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 30%, transparent) 0%, transparent 68%);
   }
   /* one pip per branch of the process: a lit pip is a branch that works, an empty one a branch that does not */
+  .vs-medal {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: calc(84px * var(--text-scale, 1));
+    height: calc(84px * var(--text-scale, 1));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(54px * var(--text-scale, 1));
+    font-weight: 800;
+    color: var(--text);
+    background: color-mix(in srgb, var(--background, #111) 90%, transparent);
+    border: 5px solid var(--edge);
+    opacity: 0;
+  }
+  .vs-medal.is-first {
+    color: var(--background, #111);
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--accent);
+  }
   .vs-score {
     position: relative;
     font-size: calc(64px * var(--text-scale, 1));
@@ -371,6 +394,18 @@
       crown.className = "vs-crown";
       crown.textContent = data.crown ?? "Winner";
       panel.appendChild(crown);
+      // the place medal (wide videos, when the data asks): a big number on the picture's top right corner, set by the scores
+      let medal = null;
+      if (!isTall && data.rank_medals && side.score !== undefined) {
+        medal = document.createElement("div");
+        medal.className = "vs-medal";
+        const place = 1 + data.sides.filter((other) => other.score !== undefined && other.score > side.score).length;
+        medal.textContent = String(place);
+        if (place === 1) {
+          medal.classList.add("is-first");
+        }
+        panel.appendChild(medal);
+      }
       element.append(name, panel);
       // the big score: a number that counts up to the score beside the total, wide videos only, when the data asks for it
       let scoreNumber = null;
@@ -399,7 +434,7 @@
         kit.registerText(`${side.id}-note`, note);
       }
 
-      return {side, element, panel, video, result, pips, pipList, crown, scoreNumber};
+      return {side, element, panel, video, result, pips, pipList, crown, scoreNumber, medal};
     });
 
     const between = document.createElement("div");
@@ -511,6 +546,10 @@
           const isLit = targets.includes(item.side.id);
           masterTimeline.to(item.element, {opacity: isLit ? 1 : DIMMED_OPACITY, scale: isLit ? 1.03 : 0.97, duration: 0.5,
                                            ease: "power2.out"}, start);
+          if (item.medal) {
+            masterTimeline.to(item.medal, {opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.4)", startAt: {scale: 0.2}},
+                              start + (item.medal.classList.contains("is-first") ? 0.5 : 0.1));
+          }
           masterTimeline.to(item.crown, {opacity: isLit ? 1 : 0, x: 0, duration: 0.4, ease: "back.out(2)",
                                          startAt: {x: -40}}, start + 0.2);
         }
