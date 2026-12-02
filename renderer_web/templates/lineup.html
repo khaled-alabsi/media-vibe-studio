@@ -20,7 +20,7 @@
     inset: -8% -12%;
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 26%, transparent) 0%, transparent 70%);
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--side-colour) 16%, transparent) 0%, transparent 70%);
   }
   .ln-name, .ln-note, .ln-panel, .ln-pips, .ln-result { position: relative; }
   .ln-name {
@@ -37,6 +37,19 @@
   /* a parade gives the picture the room: one line for the name, no spare line height */
   #stage.ln-parade .ln-name { min-height: 0; font-size: calc(var(--ln-name-size, 48px) * 0.8); }
   #stage.ln-parade .ln-side { gap: calc(8px * var(--text-scale, 1)); }
+  #stage.ln-parade .ln-note { display: none; }
+  .ln-name-note { font-size: 0.55em; font-weight: 500; color: var(--text-muted); margin-left: 0.4em; align-self: center; }
+  .ln-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  #stage.ln-parade .ln-pips { padding: 8px 14px; border-radius: 14px; background: rgba(12, 14, 20, 0.55); }
   .ln-note {
     font-size: var(--ln-note-size, 28px);
     color: var(--text-muted);
@@ -151,7 +164,7 @@
     font-size: calc(30px * var(--text-scale, 1));
     font-weight: 700;
     color: var(--text);
-    background: rgba(12, 14, 20, 0.6);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
     white-space: nowrap;
   }
   .ln-chip-place {
@@ -324,6 +337,18 @@
         panel.appendChild(rank);
       }
       element.append(glow, name, panel);
+      // in a parade the pips and the badge lie on the picture's lower edge, so the picture takes the room
+      const lowerBox = isParade ? document.createElement("div") : element;
+      if (isParade) {
+        lowerBox.className = "ln-overlay";
+        panel.appendChild(lowerBox);
+        if (side.note) {
+          const inline = document.createElement("span");
+          inline.className = "ln-name-note";
+          inline.textContent = ` ${side.note}`;
+          name.appendChild(inline);
+        }
+      }
 
       const pipList = [];
       // a side with no pips or no result keeps their room unseen, so every column's picture has the same height
@@ -342,7 +367,7 @@
             pipList.push(pip);
           }
         }
-        element.appendChild(pips);
+        lowerBox.appendChild(pips);
       }
       let result = null;
       {
@@ -352,7 +377,7 @@
         resultBox.style.setProperty("--result-colour", resultColour);
         resultBox.innerHTML = `<span class="ln-result-sign">${(side.result_kind ?? "good") === "good" ? "&#10003;" : "&#10007;"}</span><span></span>`;
         resultBox.lastChild.textContent = wordsOfResult || "-";
-        element.appendChild(resultBox);
+        lowerBox.insertBefore(resultBox, lowerBox.firstChild && isParade ? lowerBox.firstChild : null);
         if (side.result) {
           result = resultBox;
         } else {
