@@ -17,8 +17,8 @@ Each picture below is a few seconds of a scene the program drew, shown here with
 | **Linear algebra**: a matrix bends the plane, step by step. | **Convolution networks**: a filter sliding over a picture. |
 | ![Words written in chalk on a blackboard, joined by arrows](docs/demos/chalkboard.webp) | ![Two characters walking through a 3D forest](docs/demos/scene-3d.webp) |
 | **A chalkboard**: handwriting, arrows and circles drawn live. | **3D scenes**: characters walking through a 3D world. |
-| ![Two cartoon hosts presenting a rocket](docs/demos/hosts.webp) | |
-| **Two hosts**: two 3D characters present the subject between them. | |
+| ![Two cartoon hosts presenting a rocket](docs/demos/hosts.webp) | ![A task split into four parts, each a card with an icon, in an 8-bit arcade look](docs/demos/task-split-arcade.gif) |
+| **Two hosts**: two 3D characters present the subject between them. | **A task split into parts**: a whole, a card with an icon for each part, in a retro arcade look. |
 
 ## Build it in the Studio
 
