@@ -1,15 +1,15 @@
 {
- "name": "Expectations of the back end, arcade look",
- "hint": "What the back end must do: four cards, one sentence each",
+ "name": "Expectations of the backend, arcade look",
+ "hint": "What the backend must do: four cards, one sentence each",
  "hot": 0,
  "scene": {
-  "title": "The back end",
+  "title": "The backend",
   "template": "breakdown",
   "data": {
    "arcade": true,
    "whole": {
     "id": "be",
-    "title": "The back end",
+    "title": "The backend",
     "icon": "🔧",
     "note": "built with FastAPI and SQLite"
    },
@@ -59,7 +59,7 @@
   },
   "animations": [
    {
-    "words": "Next, what the app must do behind the scenes: the back end, built with FastAPI and SQLite.",
+    "words": "Next, what the app must do behind the scenes: the backend, built with FastAPI and SQLite.",
     "mood": "calm",
     "events": [
      {
