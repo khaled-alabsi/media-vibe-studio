@@ -499,6 +499,9 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
       <div className="animation-head">
         <strong>Animation {animationIndex + 1}</strong>
         <Text size="sm" c="dimmed">{estimateAnimationSeconds(animation).toFixed(1)} s{animation.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
+        <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
+                      data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
+                      onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
         <NativeSelect className="mood-select" value={animation.mood} aria-label={`Mood of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-mood`}
                       data={toNames(moods)} onChange={(event) => onChange({...animation, mood: event.currentTarget.value})} />
         {animationCount > 1 && (

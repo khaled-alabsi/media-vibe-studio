@@ -81,6 +81,7 @@
   //                   down from its step and its card comes in; seconds? (0.8), step? (0.8)
   //         highlight targets: ids ringed as the current ones; the ones ringed before go back; seconds? (0.4)
   // Wide video only: the steps stand in one row, each branch under its step; two branches of one step stand side by side.
+  const DEFAULT_CAMERA_ZOOM = 1.5;         // the camera zooms in this far on each step; camera_zoom 1 or less leaves the picture still
   const STEP_WIDTH_PX = 270;
   const STEP_HEIGHT_PX = 250;
   const BRANCH_WIDTH_PX = 250;
@@ -262,6 +263,29 @@
       return entry;
     };
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
+    // the camera: zooms in on each step as it comes, moves on to the next block, zooms out at the end (camera_zoom 0 = still)
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const allCards = [...stepCards, ...[...branchEntryOf.values()].map((entry) => entry.card)];
+    const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
+                                  right: parseFloat(card.style.left) + parseFloat(card.style.width),
+                                  bottom: parseFloat(card.style.top) + parseFloat(card.style.height)});
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {
+      left: Math.min(...allCards.map((card) => boxOfCard(card).left)) - 20, top: Math.min(...allCards.map((card) => boxOfCard(card).top)) - 20,
+      right: Math.max(...allCards.map((card) => boxOfCard(card).right)) + 20, bottom: Math.max(...allCards.map((card) => boxOfCard(card).bottom)) + 20,
+    }, cameraZoom) : null;
+    let lastFocusStart = -1;
+    // a side path is looked at together with the step it leaves from, so the path from the step to it is in the picture
+    const withParentStep = (id) => {
+      const branch = branches.find((one) => one.id === id);
+      const parent = branch ? steps.findIndex((step) => step.id === branch.from) : -1;
+      return parent >= 0 ? [findEntry(id).card, stepCards[parent]] : [findEntry(id).card];
+    };
+    const lookAt = (cards, at) => {
+      if (camera && at > lastFocusStart + 0.05) {
+        camera.focus(cards.map(boxOfCard), at);
+        lastFocusStart = at;
+      }
+    };
     let litList = [];
     const light = (entry, at, isOn, seconds) => {
       masterTimeline.to(entry.card, {boxShadow: isOn ? `0 0 26px ${accent}` : (isArcade ? "8px 8px 0 #000" : "0 0 0 rgba(0,0,0,0)"),
@@ -274,6 +298,7 @@
         const growSeconds = kit.readEventSeconds(event, fitSeconds);
         const gapSeconds = kit.readEventStep(event, fitSeconds);
         const ordered = [...event.targets].sort((a, b) => (placeOfId.get(a) ?? 1e9) - (placeOfId.get(b) ?? 1e9));
+        lookAt(ordered.flatMap(withParentStep), start);
         ordered.forEach((id, index) => {
           const entry = findEntry(id);
           const at = start + index * gapSeconds;
@@ -293,10 +318,14 @@
         const lightSeconds = kit.readEventSeconds(event, 0.4);
         litList.forEach((entry) => light(entry, start, false, lightSeconds));
         litList = event.targets.map(findEntry);
+        lookAt(event.targets.flatMap(withParentStep), start);
         litList.forEach((entry) => light(entry, start, true, lightSeconds));
       } else {
         throw new Error(`the process path has no action ${event.action}; it knows show and highlight`);
       }
+    }
+    if (camera) {
+      camera.finish(timeline.duration);
     }
   });
 </script>

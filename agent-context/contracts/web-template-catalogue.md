@@ -1051,7 +1051,7 @@ Use for: a process with branches: the main path across the screen as big cards w
 `web_data` shape:
 
 ```json
-{"required":["steps"],"properties":{"steps":{"type":"array","minItems":3,"maxItems":6,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":18},"icon":{"type":"string","maxLength":4},"note":{"type":"string","maxLength":30}}}},"branches":{"type":"array","maxItems":5,"items":{"required":["id","from","title"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"icon":{"type":"string","maxLength":4},"label":{"type":"string","maxLength":14},"kind":{"enum":["good","warning","bad"]}}}},"arcade":{"type":"boolean"}}}
+{"required":["steps"],"properties":{"steps":{"type":"array","minItems":3,"maxItems":6,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":18},"icon":{"type":"string","maxLength":4},"note":{"type":"string","maxLength":30}}}},"branches":{"type":"array","maxItems":5,"items":{"required":["id","from","title"],"properties":{"id":{"type":"string"},"from":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":20},"icon":{"type":"string","maxLength":4},"label":{"type":"string","maxLength":14},"kind":{"enum":["good","warning","bad"]}}}},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on each step as it comes, moves to the next block while staying zoomed, and zooms out at the end to hold the whole picture a moment; 1.5 when left out"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:

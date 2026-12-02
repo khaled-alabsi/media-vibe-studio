@@ -129,17 +129,29 @@ def _build_outline(project: dict,
             "learningGoals": [], "introduction": None, "agenda": None, "items": item_list}
 
 
+SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
+
+
 def _build_script(project: dict,
                   slug_list: list[str]) -> dict:
     scene_list = []
     for slug, scene in zip(slug_list, project["scenes"]):
         animation_list = [{"text": words, "cue": _build_cue(animation),
                       "mood": animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD,
-                      "speaker": "narrator", "term": "", "repeat": 1, "hold": 0.0}
+                      "speaker": _read_speaker(animation), "term": "", "repeat": 1, "hold": 0.0}
                      for words, animation in zip(_list_animation_words(scene), scene["animations"])]
         scene_list.append({"id": slug, "animations": animation_list})
+    used = {animation["speaker"] for scene in scene_list for animation in scene["animations"]}
+    character_list = [{"id": name, "name": name.capitalize(), "voice": kind, "language": "", "face": ""}
+                      for name, kind in SPEAKER_KINDS.items() if name in used]
 
-    return {"schemaVersion": 1, "characters": [], "scenes": scene_list}
+    return {"schemaVersion": 1, "characters": character_list, "scenes": scene_list}
+
+
+def _read_speaker(animation: dict) -> str:
+    """Give me who says an animation: a person the page offers ("woman", "man"), else the narrator."""
+
+    return animation.get("speaker") if animation.get("speaker") in SPEAKER_KINDS else "narrator"
 
 
 def _build_direction(project: dict,

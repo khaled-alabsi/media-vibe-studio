@@ -61,6 +61,9 @@ def _resample(samples: np.ndarray,
     return scipy.signal.resample_poly(samples, to_rate // common, from_rate // common).astype(np.float32)
 
 
+SPEAKER_KINDS = {"woman": "female", "man": "male"}      # the people an animation may be given to, and their kind of voice
+
+
 class Speaker:
     """Speaks one sentence through the model server of d2v's `providers.speech.url`, which keeps each sentence it spoke
     for the same sentence, voice and speed."""
@@ -75,15 +78,20 @@ class Speaker:
         self.tts_service = tts_service
         self.language = language
         self.voice = voice                                    # the project's chosen Kokoro voice, or "" for d2v's narrator
+        # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
+        self.person_voices = self.tts_service.find_speaker_voices(
+            characters=[{"id": name, "name": name, "voice": kind} for name, kind in SPEAKER_KINDS.items()],
+            language=language, face_voice=voice)
 
     def speak(self, text: str,
-              mood: str) -> tuple[np.ndarray, int]:
+              mood: str,
+              speaker: str = "narrator") -> tuple[np.ndarray, int]:
         """Give me the samples and the rate of the sentence: Kokoro for English; the language's own voice else."""
 
         if self.language != KOKORO_LANGUAGE:
             path = self.tts_service.speak_animation(text=text, language=self.language, mood=mood)
         else:
-            voice = self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
+            voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
             path = self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text,
                                                       language=self.language, mood=mood)
         samples, rate = soundfile.read(path, dtype="float32")
@@ -123,7 +131,7 @@ def speak_scene(scene: dict,
             piece_list.append(np.zeros(int(round(pause * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
             cursor += pause
         if words:
-            samples, rate = speak(words, animation.get("mood") or "calm")
+            samples, rate = speak(words, animation.get("mood") or "calm", animation.get("speaker") or "narrator")
             samples = _resample(samples=samples, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE)
         else:
             samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)

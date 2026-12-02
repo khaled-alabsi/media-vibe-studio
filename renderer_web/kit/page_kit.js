@@ -757,8 +757,72 @@
     return typeof event.step === "number" && event.step >= 0 ? event.step : fallback;
   }
 
+  // A camera over a scene's picture: it zooms in on the step being shown, moves to each next block while staying
+  // zoomed, and zooms out at the end to show the whole picture, then holds a moment before the scene fades. Made after the
+  // template built its parts (they all move into one wrapper that the camera moves and scales); the title stays put, and
+  // the wrapper is clipped under it. `bounds` is the box of all the content, {left, top, right, bottom}.
+  const CAMERA_MOVE_SECONDS = 0.9;
+  const CAMERA_OUT_SECONDS = 1.0;
+  const CAMERA_HOLD_SECONDS = 1.6;         // the whole picture stays this long after the zoom out, before the fade
+  const CAMERA_MAX_FILL = 0.9;             // what is looked at fills at most this much of the area
+
+  function createCamera(masterTimeline, bounds, maxZoom) {
+    const stage = document.getElementById("stage");
+    const header = stage.querySelector(".d2v-header");
+    const area = contentArea();
+    const view = document.createElement("div");
+    view.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;";
+    view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px 0 0 0)`;
+    const inner = document.createElement("div");
+    inner.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;";
+    for (const child of [...stage.children]) {
+      if (child !== header) {
+        inner.appendChild(child);
+      }
+    }
+    view.appendChild(inner);
+    stage.appendChild(view);
+    let state = {x: 0, y: 0, scale: 1};
+    let lastAt = -1;
+    const clampAxis = (wanted, areaLow, areaHigh, zoom, low, high) => {
+      const span = zoom * (high - low);
+      if (span <= areaHigh - areaLow) {
+        return (areaLow + areaHigh) / 2 - zoom * (low + high) / 2;
+      }
+      return Math.min(areaLow - zoom * low, Math.max(areaHigh - zoom * high, wanted));
+    };
+    const moveTo = (next, at, seconds) => {
+      masterTimeline.fromTo(inner, {x: state.x, y: state.y, scale: state.scale},
+                            {x: next.x, y: next.y, scale: next.scale, duration: seconds, ease: "power2.inOut", immediateRender: false}, at);
+      state = next;
+      lastAt = Math.max(lastAt, at + seconds);
+    };
+
+    return {
+      // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows
+      focus(boxList, at) {
+        const box = {left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
+                     right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))};
+        const zoom = Math.max(1, Math.min(maxZoom, CAMERA_MAX_FILL * area.width / (box.right - box.left),
+                                          CAMERA_MAX_FILL * area.height / (box.bottom - box.top)));
+        const centreX = (box.left + box.right) / 2;
+        const centreY = (box.top + box.bottom) / 2;
+        const next = {scale: zoom,
+                      x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
+                      y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
+        moveTo(next, Math.max(at, lastAt), CAMERA_MOVE_SECONDS);
+      },
+      // zoom out to the whole picture so that it is seen for CAMERA_HOLD_SECONDS before the scene's fade
+      finish(sceneSeconds) {
+        const at = Math.max(lastAt + 0.4, sceneSeconds - TAIL_FADE_SECONDS - CAMERA_HOLD_SECONDS - CAMERA_OUT_SECONDS);
+        moveTo({x: 0, y: 0, scale: 1}, at, CAMERA_OUT_SECONDS);
+      },
+    };
+  }
+
   window.D2V = {
     DEFAULT_EVENT_SECONDS,
+    createCamera,
     resolveColour,
     applyTextScale,
     readEventSeconds,

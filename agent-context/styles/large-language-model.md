@@ -363,3 +363,7 @@ mistakes.
   part being talked about, then out).
 - **A talk between people makes sense: one asks, the other explains**, each line answering the line before. The
   figures move the whole time: they walk in with a hop, the speaker's head bobs and arm gestures, the listener nods.
+- **Each person of a talk has a voice of their own**: in the Voice part every animation names who speaks it (Narrator,
+  Woman or Man); the words of a talk are exactly the words in the bubble, so the sound and the picture match.
+- **Process scenes carry the camera** (`camera_zoom`, 1.5 by default): zoom in on each step, move to the next block while
+  zoomed, zoom out at the end and hold the whole picture a moment.
