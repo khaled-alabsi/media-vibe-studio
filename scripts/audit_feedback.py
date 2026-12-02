@@ -1,0 +1,256 @@
+"""The feedback audit: check a Studio project against every item of the feedback register that a script can check.
+
+Usage: python scripts/audit_feedback.py <project.json> [<full run folder>]
+
+The register is `agent-context/audits/large-language-model-feedback.md`; each check below carries its item id. The
+audit prints PASS or FAIL per item with the reason, and exits 1 when any item fails. Items the register marks `critic`
+are read by the critic agent on the rendered video, never here.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+DIAGRAM_TOOLS = {"process_path", "breakdown", "board_mock", "hardware_stack"}
+WALKTHROUGH_TOOL = "screen_recording"
+USE_CASE_PLACES = ("company", "hospital", "university", "city office")
+
+
+def read_words(scene: dict) -> str:
+    return " ".join((animation.get("words") or "") for animation in scene.get("animations", []))
+
+
+def read_all_words(project: dict) -> str:
+    return " ".join(read_words(scene) for scene in project["scenes"])
+
+
+def read_scene_text(scene: dict) -> str:
+    """Every string the scene shows or says: its title, its data and its words."""
+
+    return " ".join([scene.get("title", ""), json.dumps(scene.get("data", {}), ensure_ascii=False), read_words(scene)])
+
+
+def check_f02_f18(project: dict) -> tuple[bool, str]:
+    for scene in project["scenes"]:
+        words = read_words(scene).lower()
+        if all(place in words for place in USE_CASE_PLACES) and "ask" in words and "approv" in words:
+            return True, f"scene {scene['title']!r} names the four places with who asks and who approves"
+
+    return False, "no scene names a company, a hospital, a university and a city office with who asks and who approves"
+
+
+def check_f03(project: dict) -> tuple[bool, str]:
+    count = sum(1 for scene in project["scenes"] if "frontend" in scene["title"].lower())
+
+    return count >= 3, f"{count} scene titles name the frontend (3 needed)"
+
+
+def check_f04(project: dict) -> tuple[bool, str]:
+    text = read_all_words(project).lower() + " " + " ".join(read_scene_text(scene).lower() for scene in project["scenes"])
+
+    return "to approve the approved" not in text, "no 'to approve the approved'"
+
+
+def check_f06(project: dict) -> tuple[bool, str]:
+    ok = (project.get("voiceEffect") == "neon-radio" and project.get("music") == "cyberpunk-synthwave-loop"
+          and project.get("voice") == "am_puck")
+
+    return ok, f"voice effect {project.get('voiceEffect')!r}, music {project.get('music')!r}, voice {project.get('voice')!r}"
+
+
+def check_f05(project: dict) -> tuple[bool, str]:
+    return project.get("music") == "cyberpunk-synthwave-loop", f"music {project.get('music')!r}"
+
+
+def check_f07(project: dict) -> tuple[bool, str]:
+    bad = [scene["title"] for scene in project["scenes"]
+           if scene["template"] == WALKTHROUGH_TOOL and scene["data"].get("layout") != "full"]
+
+    return not bad, f"recording scenes not full screen: {bad}" if bad else "every recording scene is full screen"
+
+
+def check_f08(project: dict) -> tuple[bool, str]:
+    words = read_all_words(project)
+    first = re.search(r"Claude Haiku( 5\.5)?", words)
+
+    return bool(first and first.group(1)), f"first mention: {first.group(0) if first else 'none'!r}"
+
+
+def check_f09(project: dict) -> tuple[bool, str]:
+    first = project["scenes"][0]
+
+    return "fork of Strata" in read_scene_text(first), "scene 1 says HotRod is a fork of Strata"
+
+
+def check_f10(project: dict) -> tuple[bool, str]:
+    hits = [scene["title"] for scene in project["scenes"] if re.search(r"\bbranch", read_scene_text(scene), re.I)]
+
+    return not hits, f"the word 'branch' is in: {hits}" if hits else "no 'branch'"
+
+
+def check_f11(project: dict) -> tuple[bool, str]:
+    looks = set()
+    for scene in project["scenes"]:
+        if scene["template"] == "retro_dialogue":
+            looks |= {person.get("look") for person in scene["data"].get("characters", [])}
+
+    return bool(looks & {"hacker", "android"}), f"talk looks: {sorted(look for look in looks if look)}"
+
+
+def check_f12(project: dict) -> tuple[bool, str]:
+    text = read_all_words(project).lower()
+    hits = [phrase for phrase in ("other local models", "local models", "one of the local") if phrase in text]
+
+    return not hits, f"sentences about local models: {hits}" if hits else "no sentence about other local models"
+
+
+def check_f13(project: dict) -> tuple[bool, str]:
+    off = [scene["title"] for scene in project["scenes"]
+           if scene["template"] in DIAGRAM_TOOLS and scene["data"].get("camera_zoom") == 0]
+
+    return not off, f"camera off in: {off}" if off else "no diagram scene has the camera turned off"
+
+
+def check_f15(project: dict) -> tuple[bool, str]:
+    for scene in project["scenes"]:
+        if scene["template"] == "retro_dialogue":
+            speakers = [animation.get("speaker", "narrator") for animation in scene["animations"]]
+            if "woman" in speakers and "man" in speakers:
+                return True, f"{scene['title']!r}: speakers {speakers}"
+
+    return False, "the talk has no woman and man voices"
+
+
+def check_f16(project: dict) -> tuple[bool, str]:
+    for scene in project["scenes"]:
+        if scene["template"] == "retro_dialogue":
+            first = scene["animations"][0]
+
+            return first.get("speaker", "narrator") == "narrator" and bool(first.get("words")), \
+                f"{scene['title']!r} opens with {first.get('speaker', 'narrator')!r}"
+
+    return False, "no talk scene"
+
+
+def check_f19(project: dict) -> tuple[bool, str]:
+    return project["scenes"][-1]["template"] == "score_screen", f"last scene is {project['scenes'][-1]['template']!r}"
+
+
+def check_f20(project: dict) -> tuple[bool, str]:
+    first_scene = None
+    for scene in project["scenes"]:
+        if re.search(r"faults? fixed|fixed", read_scene_text(scene), re.I) and scene["template"] in ("results_table", "score_screen"):
+            first_scene = scene
+            break
+    if first_scene is None:
+        return False, "no scene shows faults fixed"
+    words = read_words(first_scene).lower()
+    explained = ("such as" in words or "for example" in words) and "fixed" in words
+    last = project["scenes"][-1]
+    last_words = read_words(last).lower()
+    last_explained = ("such as" in last_words or "for example" in last_words)
+
+    return explained and last_explained, (f"first scene showing it: {first_scene['title']!r}, explained with an example: "
+                                          f"{explained}; score screen explained: {last_explained}")
+
+
+def check_f21(project: dict) -> tuple[bool, str]:
+    hits = [scene["title"] for scene in project["scenes"] if re.search(r"euro|€|\bEUR\b", read_scene_text(scene), re.I)]
+
+    return not hits, f"euros in: {hits}" if hits else "no euro anywhere"
+
+
+def check_f23(project: dict) -> tuple[bool, str]:
+    counts = {}
+    for scene in project["scenes"]:
+        if scene["template"] == WALKTHROUGH_TOOL:
+            model = scene["title"].split(":")[0]
+            counts[model] = counts.get(model, 0) + 1
+    ok = len(counts) >= 2 and len(set(counts.values())) == 1 and min(counts.values()) >= 5
+
+    return ok, f"walkthrough scenes per model: {counts}"
+
+
+def check_f25(project: dict) -> tuple[bool, str]:
+    first = project["scenes"][0]
+
+    return first["title"] == "Benchmarking", f"scene 1 title {first['title']!r}"
+
+
+def check_f26(project: dict) -> tuple[bool, str]:
+    return project.get("styleColours", {}).get("accent") == "#0d664a", f"accent {project.get('styleColours', {}).get('accent')!r}"
+
+
+def check_f27(project: dict) -> tuple[bool, str]:
+    words = read_all_words(project)
+    if "5060" not in words:
+        return True, "the card is not named"
+
+    return bool(re.search(r"5060 T I", words)) and not re.search(r"5060 Ti", words), "the card is spelled 'T I'"
+
+
+def check_f28(project: dict) -> tuple[bool, str]:
+    return "only to repair" in read_all_words(project).lower(), "the follow-up calls are said to be only to repair"
+
+
+def check_f29(project: dict) -> tuple[bool, str]:
+    faces = [scene["title"] for scene in project["scenes"] if (scene.get("avatar") or {}).get("show")]
+
+    return not faces, f"scenes with a face: {faces}" if faces else "no scene has a face"
+
+
+def check_f30(project: dict) -> tuple[bool, str]:
+    hits = [scene["title"] for scene in project["scenes"] if re.search(r"front end|back end", read_scene_text(scene), re.I)]
+
+    return not hits, f"'front end' or 'back end' in: {hits}" if hits else "frontend and backend are one word"
+
+
+def check_f32(project: dict) -> tuple[bool, str]:
+    missing = []
+    for scene in project["scenes"]:
+        if scene["template"] == WALKTHROUGH_TOOL:
+            has_zoom = any(event.get("action") == "zoom" for animation in scene["animations"] for event in animation.get("events", []))
+            if not has_zoom:
+                missing.append(scene["title"])
+
+    return not missing, f"walkthroughs with no zoom: {len(missing)} of them" if missing else "every walkthrough zooms"
+
+
+def check_f31(project: dict, run_folder: Path | None) -> tuple[bool, str]:
+    if run_folder is None:
+        return False, "no run folder given: render the video and pass its run folder"
+    runs = sorted((run_folder / "_runs").glob("*/run.json"))
+    if not runs:
+        return False, "no run record"
+    record = json.loads(runs[-1].read_text(encoding="utf-8"))
+    blocked = [slug for slug, item in record["items"].items() if item["status"] == "blocked"]
+
+    return not blocked, f"scenes refused by the checks: {blocked}" if blocked else "no scene refused"
+
+
+def main() -> int:
+    project = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    run_folder = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    checks = [("F02/F18", check_f02_f18), ("F03", check_f03), ("F04", check_f04), ("F05", check_f05), ("F06", check_f06),
+              ("F07", check_f07), ("F08", check_f08), ("F09", check_f09), ("F10", check_f10), ("F11", check_f11),
+              ("F12", check_f12), ("F13", check_f13), ("F15", check_f15), ("F16", check_f16), ("F19", check_f19),
+              ("F20", check_f20), ("F21", check_f21), ("F23", check_f23), ("F25", check_f25), ("F26", check_f26),
+              ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32)]
+    failed = 0
+    for item_id, check in checks:
+        ok, reason = check(project)
+        failed += 0 if ok else 1
+        print(f"{'PASS' if ok else 'FAIL'}  {item_id}  {reason}")
+    ok, reason = check_f31(project, run_folder)
+    failed += 0 if ok else 1
+    print(f"{'PASS' if ok else 'FAIL'}  F31  {reason}")
+    print(f"{failed} item(s) failed")
+
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

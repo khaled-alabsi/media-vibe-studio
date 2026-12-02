@@ -7,6 +7,7 @@ on from those files as they do for any run."""
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 from typing import get_args
 
@@ -14,6 +15,7 @@ import config
 from models import output_contract
 from models import output_kind
 from models import presenter_stage
+from models import request_sections
 from models import video_format
 from models.run_errors import BadTarget
 from models.run_input_request import RunInputRequest
@@ -291,6 +293,24 @@ def write_run_folder(project: dict,
                       is_followed=False)
 
     return slug_list
+
+
+def copy_project_media(media_dir: Path,
+                       output_root: Path) -> int:
+    """Copy the project's kept pictures and recordings (`resource:<file>` in its scenes) into the run folder's copy of the
+    owner's pictures, where the scenes' checks look for them; give me how many files were copied."""
+
+    if not media_dir.is_dir():
+        return 0
+    target_dir = output_root / request_sections.RUN_RESOURCES_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for source in sorted(media_dir.iterdir()):
+        if source.is_file() and not (target_dir / source.name).exists():
+            shutil.copy2(source, target_dir / source.name)
+            copied += 1
+
+    return copied
 
 
 def find_scene_header(scene: dict) -> str:

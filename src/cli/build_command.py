@@ -160,6 +160,8 @@ def cmd_build(args: argparse.Namespace) -> int:
             raise BadTarget("; ".join(refusal_list))
         output_file = _choose_output_file(args, project)
         slug_list = studio_project_service.write_run_folder(project, output_file, args.profile_name, args.is_talking)
+        studio_project_service.copy_project_media(args.project_file.expanduser().resolve().parent / "media",
+                                                  output_file.with_suffix(""))
     except BadTarget as refused:
         args.logger.error(str(refused))
 

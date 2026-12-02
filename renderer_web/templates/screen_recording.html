@@ -20,12 +20,30 @@
     border-radius: 0;
     box-shadow: none;
   }
+  /* the walkthrough page is white, with the scene's title in a slim bar above the recording so it covers none of it */
+  body[data-layout="full"] {
+    background: #fff;
+  }
+  body[data-layout="full"] #stage {
+    background: #fff;
+  }
   body[data-layout="full"] .d2v-header {
     z-index: 3;
-    padding: 4px 22px;
-    border-radius: 14px;
-    color: #fff;
-    background: rgba(12, 14, 20, 0.82);
+    padding: 0 22px;
+    color: #111;
+    background: #fff;
+    border-bottom: 3px solid var(--accent);
+    width: 100%;
+    box-sizing: border-box;
+    height: 64px;
+    display: flex;
+    align-items: center;
+  }
+  body[data-layout="full"] .d2v-header * {
+    margin: 0;
+    color: #111;
+    font-size: 30px;
+    line-height: 1.1;
   }
   /* everything that zooms with the recording: the video and the circles and arrows drawn on it */
   .rec-view {
@@ -97,7 +115,8 @@
   // events: play plays on from where the recording stands (`jump_to`: that second first) until a pause; pause stops
   // it; point draws each named mark (its circle or arrow, then its words on the place), the marks pointed at before go;
   // clear takes them away; zoom moves in until the named mark fills most of the frame, with no target back out.
-  const PEN_MARGIN_PX = 80;                 // how far past the recording's edge a circle still shows
+  const FULL_BAR_PX = 64;                   // the title's slim bar above a full-screen recording; the recording fills the rest
+  const PEN_MARGIN_PX = 80;                // how far past the recording's edge a circle still shows
   const CIRCLE_PADDING_SHARE = 0.18;        // a circle runs this share of its place's size outside it
   const CIRCLE_POINT_COUNT = 64;
   const ARROW_LENGTH_PX = 190;               // an arrow's length at the recording's size in the frame
@@ -193,7 +212,7 @@
     const isFull = (data.layout ?? "framed") === "full";
     document.body.dataset.layout = isFull ? "full" : "framed";
     const stageBox = stage.getBoundingClientRect();
-    const content = isFull ? {left: 0, top: 0, right: stageBox.width, bottom: stageBox.height}
+    const content = isFull ? {left: 0, top: FULL_BAR_PX, right: stageBox.width, bottom: stageBox.height}
       : timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const markList = data.marks ?? [];
 
