@@ -361,3 +361,5 @@ mistakes.
   when the next block comes in, the camera moves to that block while staying zoomed on the current path; at the end it
   zooms out to show the whole picture and holds a moment before the next scene. The same for recordings (zoom on the
   part being talked about, then out).
+- **A talk between people makes sense: one asks, the other explains**, each line answering the line before. The
+  figures move the whole time: they walk in with a hop, the speaker's head bobs and arm gestures, the listener nods.

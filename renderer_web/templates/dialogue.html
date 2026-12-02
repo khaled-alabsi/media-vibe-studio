@@ -285,6 +285,18 @@
         masterTimeline.fromTo(bubble, {opacity: 0, scale: 0.4}, {opacity: 1, scale: 1, duration: kit.readEventSeconds(event, SAY_SECONDS),
                                                                  ease: "back.out(2)"}, start + 0.15);
         shownBubble = bubble;
+        // every line is acted: the speaker's head bobs and the front arm gestures while talking, and the other person nods
+        // once as a listener, so nobody stands still while the words are said
+        const speaker = people.get(data.lines.find((line) => line.id === event.targets[0]).by);
+        const talkStart = start + 0.3;
+        masterTimeline.to(speaker.head, {rotation: -5, duration: 0.25, yoyo: true, repeat: 19, ease: "sine.inOut"}, talkStart);
+        masterTimeline.to(speaker.frontArm, {rotation: -55, duration: 0.6, yoyo: true, repeat: 7, ease: "sine.inOut"}, talkStart);
+        masterTimeline.to(speaker.holder, {y: FLOOR_Y - 8, duration: 0.3, yoyo: true, repeat: 15, ease: "sine.inOut"}, talkStart);
+        people.forEach((person) => {
+          if (person !== speaker) {
+            masterTimeline.to(person.head, {rotation: 8, duration: 0.2, yoyo: true, repeat: 3}, talkStart + 1.2);
+          }
+        });
       } else if (event.action === "wave") {
         const person = findPerson(event.targets[0]);
         const scale = kit.readEventSeconds(event, WAVE_SECONDS) / WAVE_SECONDS;      // every part of the wave takes this much longer
