@@ -482,8 +482,9 @@ whole video.
 6. A picture or recording in a scene shows real content from its first frame (never a blank panel), and a circle or mark is drawn only on the thing the words are talking about at that moment.
 7. The first time a score or number appears (for example 13 of 14), the words say what it counts: 14 requirements the app must meet, and 13 of them worked. A number is never shown or spoken before its meaning.
 8. Shortening a scene keeps every fact that explains the result; a repair that fixed faults but broke other things is always said, with its numbers.
-9. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
-10. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
+9. Every number the voice says carries its unit in the same sentence (tokens a second, gigabytes, minutes, requirements), also in a shortened line. A model is named in full where its hardware or speed is shown, and a model's size is looked up in its published file listing, never remembered; the HotRod build of Qwen3.8-Flash-Next IQ3_S is 83.6 GB (54.8 GB of weights and a 28.8 GB table that can stay on the disk).
+10. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
+11. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
 
 ## The tall short (from the owner's feedback)
 
