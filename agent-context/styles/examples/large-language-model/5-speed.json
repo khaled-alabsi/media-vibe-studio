@@ -67,7 +67,7 @@
    ]
   },
   {
-   "words": "At 11 pages: 889 reading, 38 writing.",
+   "words": "At 11 pages: 889 reading, 38 writing. Why faster: every request pays a fixed start cost of about 3.7 seconds. A short prompt spends most of its time there, a long one hardly notices it.",
    "mood": "calm",
    "events": [
     {

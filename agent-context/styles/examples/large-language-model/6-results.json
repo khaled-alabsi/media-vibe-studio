@@ -16,29 +16,29 @@
     "id": "haiku",
     "title": "Claude Haiku 5.5",
     "icon": "☁️",
-    "note": "In the cloud",
+    "note": "In the cloud, 19 minutes",
     "points": [
-     "13 of 14 requirements worked",
-     "7 of 11 faults repaired",
-     "19 minutes of work"
+     "First build: 13 of 14 worked",
+     "Repair 1: 4 of 6 fixed",
+     "Repair 2: 3 of 5 fixed"
     ]
    },
    {
     "id": "hotrod",
     "title": "Qwen Flash Next",
     "icon": "💻",
-    "note": "On my PC",
+    "note": "On my PC, 4 h 21 min",
     "points": [
-     "12 of 14 requirements worked",
-     "16 of 17 faults repaired",
-     "4 h 21 min of work"
+     "First build: 12 of 14 worked",
+     "Repair 1: 10 fixed, 7 new",
+     "Repair 2: 6 of 7 fixed"
     ]
    }
   ]
  },
  "animations": [
   {
-   "words": "The results. The task has 14 requirements. A requirement is one thing the app must do, and I check each one in a browser: it works or it does not. Claude Haiku 5.5: 13 of the 14 worked on the first build. The check found 11 faults, a fault being one thing that did not work, and Haiku repaired 7 of them, in 19 minutes of work.",
+   "words": "The results. The task has 14 requirements. A requirement is one thing the app must do, and I check each one in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and, at the same time, cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of the 14 worked on the first build. Repair 1 got 6 faults and fixed 4; the other 2 were fixed only partly. Repair 2 got 5 faults and fixed 3, 2 partly. 19 minutes of work.",
    "mood": "calm",
    "events": [
     {
@@ -51,7 +51,7 @@
    ]
   },
   {
-   "words": "Qwen3.8-Flash-Next on my PC: 12 of the 14 requirements worked on the first build. The check found 17 faults, and Qwen repaired 16 of them, in 4 hours 21 minutes of work.",
+   "words": "Qwen3.8-Flash-Next on my PC: 12 of the 14 requirements worked on the first build. Repair 1 fixed all 10 faults it got, but 7 new faults came up. Repair 2 fixed 6 of those 7 and 1 partly. 4 hours 21 minutes of work.",
    "mood": "calm",
    "events": [
     {
