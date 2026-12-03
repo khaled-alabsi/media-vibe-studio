@@ -77,7 +77,7 @@ def check_f46_f50(project: dict) -> tuple[bool, str]:
             if scene["template"] in ("results_table", "bar_panels"):
                 problems.append(f"results: drawn as {scene['template']}")
             points = [point for part in scene["data"].get("parts", []) for point in part.get("points", [])]
-            if any(" of " in point and not any(word in point for word in ("requirements", "faults", "minutes", "min")) for point in points):
+            if any(" of " in point and not any(word in point for word in ("requirements", "faults", "minutes", "min", "worked", "fixed", "new")) for point in points):
                 problems.append("results: a number says nothing about what it counts")
 
     return not problems, "; ".join(problems) or "hardware and results scenes as the owner asked"
