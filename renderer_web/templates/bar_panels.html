@@ -18,6 +18,11 @@
   .bp-label { position: absolute; font-size: 32px; font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
   .bp-bar { position: absolute; box-sizing: border-box; border-radius: 10px; background: var(--panel-colour); transform-origin: left center; }
   .bp-value { position: absolute; font-size: 34px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  /* grouped (the default): one diagram, each case a row with its measures' bars under each other */
+  .bp-legend { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
+  .bp-key { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .bp-swatch { width: 34px; height: 34px; border: 3px solid rgba(0,0,0,0.35); border-radius: 6px; flex: none; }
+  .bp-key-unit { font-size: 22px; font-weight: 400; opacity: 0.92; }
   .bp-ring { position: absolute; box-sizing: border-box; border: 4px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
   /* a tall video: the panels one above the other, each with its own case names, larger words */
   #stage.bp-tall .bp-title { font-size: 44px; }
@@ -41,6 +46,11 @@
   #stage.bp-arcade .bp-value { font-size: 20px; }
   #stage.bp-arcade .bp-bar { border-radius: 0; border: 4px solid #000; box-shadow: 4px 4px 0 #000; }
   #stage.bp-arcade .bp-ring { border-radius: 0; }
+  #stage.bp-arcade .bp-key { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; font-size: 16px; }
+  #stage.bp-arcade .bp-key-unit { font-size: 10px; }
+  #stage.bp-arcade .bp-swatch { border-radius: 0; border-color: #000; }
+  #stage.bp-tall .bp-key { font-size: 34px; }
+  #stage.bp-tall.bp-arcade .bp-key { font-size: 18px; }
   #stage.bp-arcade::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
@@ -52,11 +62,12 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {series: [{id, title, unit?, colour?}], cases: [{id, title, values: [number per series]}], arcade?}
+  // data: {series: [{id, title, unit?, colour?}], cases: [{id, title, values: [number per series]}], arcade?, grouped? (default true)}
   // events: show      targets: case ids; their bars grow in every panel and their numbers count up; the first show brings the
   //                   panels in; seconds? (0.9), step? (0.4)
   //         highlight targets: case ids ringed in every panel; the ones ringed before go back; seconds? (0.4)
-  // Wide video only: one panel per measure side by side, the cases as rows shared by the panels, every panel on its own scale.
+  // Grouped (the default, the owner's design rule): ONE diagram, each case a row, the measures' bars under each other in that row,
+  // a legend with each measure's colour and unit, every measure on its own scale. `grouped: false` gives one panel per measure instead.
   const PANEL_GAP_PX = 40;
   const HEAD_HEIGHT_PX = 100;
   const ROW_HEIGHT_PX = 96;
@@ -88,6 +99,81 @@
     const panelList = [];
     const rowOf = new Map(cases.map((item) => [item.id, {bars: [], values: [], rings: [], labels: []}]));
 
+
+    const isGrouped = timeline.data.grouped !== false;
+    if (isGrouped) {
+      const labelRoom = LABEL_WIDTH_PX;
+      const gap = 8;
+      const rowHeight = Math.min(isTall ? 150 : 128, (area.height - HEAD_HEIGHT_PX - 40) / cases.length);
+      const barHeight = Math.max(24, (rowHeight - 28 - gap * (series.length - 1)) / series.length);
+      const panelHeight = Math.min(area.height, HEAD_HEIGHT_PX + cases.length * rowHeight + 30);
+      const panelTop = area.top + (area.height - panelHeight) / 2;
+      const panel = document.createElement("div");
+      panel.className = "bp-panel";
+      panel.style.setProperty("--panel-colour", accent);
+      Object.assign(panel.style, {left: `${area.left}px`, top: `${panelTop}px`, width: `${area.width}px`, height: `${panelHeight}px`});
+      panel.innerHTML = '<div class="bp-head" style="padding: 22px 10px 18px"><div class="bp-legend"></div></div>';
+      series.forEach((measure, seriesIndex) => {
+        const key = document.createElement("div");
+        key.className = "bp-key";
+        key.innerHTML = '<span class="bp-swatch"></span><span><span class="bp-key-title"></span>' +
+                        (measure.unit ? '<br><span class="bp-key-unit"></span>' : "") + "</span>";
+        key.querySelector(".bp-swatch").style.background = colourOf(measure.colour);
+        key.querySelector(".bp-key-title").textContent = measure.title;
+        if (measure.unit) {
+          key.querySelector(".bp-key-unit").textContent = measure.unit;
+        }
+        kit.registerText(`panel:${measure.id}`, key.querySelector(".bp-key-title"));
+        kit.markField(key, `series.${seriesIndex}`, `series.${seriesIndex}.title`);
+        panel.querySelector(".bp-legend").appendChild(key);
+      });
+      stage.appendChild(panel);
+      gsap.set(panel, {opacity: 0});
+      panelList.push(panel);
+      const barRoom = area.width - 2 * 24 - labelRoom - VALUE_ROOM_PX;
+      const maxOf = series.map((_, seriesIndex) => Math.max(...cases.map((item) => item.values[seriesIndex] || 0), 1));
+      cases.forEach((item, caseIndex) => {
+        const rowTop = panelTop + HEAD_HEIGHT_PX + 14 + caseIndex * rowHeight;
+        const entry = rowOf.get(item.id);
+        const label = document.createElement("div");
+        label.className = "bp-label";
+        label.textContent = item.title;
+        Object.assign(label.style, {left: `${area.left + 24}px`, width: `${labelRoom - 16}px`, top: `${rowTop + (rowHeight - 28) / 2 - 14}px`});
+        kit.registerText(`label:${item.id}`, label);
+        kit.markField(label, `cases.${caseIndex}`, `cases.${caseIndex}.title`);
+        stage.appendChild(label);
+        gsap.set(label, {opacity: 0});
+        entry.labels.push(label);
+        series.forEach((measure, seriesIndex) => {
+          const y = rowTop + 6 + seriesIndex * (barHeight + gap);
+          const value = item.values[seriesIndex] || 0;
+          const length = Math.max(8, barRoom * value / maxOf[seriesIndex]);
+          const barLeft = area.left + 24 + labelRoom;
+          const bar = document.createElement("div");
+          bar.className = "bp-bar";
+          bar.style.setProperty("--panel-colour", colourOf(measure.colour));
+          Object.assign(bar.style, {left: `${barLeft}px`, top: `${y}px`, width: `${length}px`, height: `${barHeight}px`});
+          stage.appendChild(bar);
+          gsap.set(bar, {opacity: 0, scaleX: 0});
+          const number = document.createElement("div");
+          number.className = "bp-value";
+          Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${y + barHeight / 2 - 20}px`});
+          number.textContent = "0";
+          kit.registerText(`value:${item.id}:${measure.id}`, number);
+          stage.appendChild(number);
+          gsap.set(number, {opacity: 0});
+          entry.bars.push(bar);
+          entry.values.push({element: number, value});
+        });
+        const ring = document.createElement("div");
+        ring.className = "bp-ring";
+        Object.assign(ring.style, {left: `${area.left + 12}px`, top: `${rowTop - 2}px`, width: `${area.width - 24}px`, height: `${rowHeight - 4}px`});
+        stage.appendChild(ring);
+        entry.rings.push(ring);
+      });
+    }
+
+    if (!isGrouped) {
     series.forEach((measure, seriesIndex) => {
       const left = isTall ? area.left : area.left + seriesIndex * (panelWidth + PANEL_GAP_PX);
       const panelTop = isTall ? top + seriesIndex * (panelHeight + TALL_PANEL_GAP_PX) : top;
@@ -150,6 +236,7 @@
         entry.rings.push(ring);
       });
     });
+    }
 
     const findEntry = (id) => {
       const entry = rowOf.get(id);

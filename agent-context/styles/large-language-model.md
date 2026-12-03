@@ -456,6 +456,7 @@ whole video.
 - The results scene is one card per model (the `breakdown` tool, `level_numbers` off): right at first, faults fixed, time. Each
   card appears while its model is spoken about. Not a table, and not small bars with tiny units.
 - The results scene gives the detail of each repair round per model: faults sent, fixed, partly fixed, and the new faults that came up after it (from the review notes of each round). A round that caused no new faults says nothing about new faults; never "zero new".
+- The speed diagram is one diagram: for each prompt size a row with the reading bar over the writing bar, never reading and writing in separate panels (the owner's design rule; the `bar_panels` tool does it by default, `grouped: false` is the old two-panel form).
 - The speed scene says why reading speeds up with longer prompts: each request pays a fixed start cost of about 3.7 seconds, which a short prompt spends most of its time in and a long one hardly notices; the speed levels off near 1,000 tokens a second (measured on the PC).
 - Before the per-round numbers the scene says that a repair can fix faults and at the same time cause new ones, which then go to the next repair.
 - Each model's part names one real fault a repair was meant to fix and one real new issue that repair caused, taken from the review notes of the rounds (Haiku: tables ran off the phone screen, then a card dropped outside every column did nothing; Qwen: a second quote could not be added, then a step bar painted unreached steps red).

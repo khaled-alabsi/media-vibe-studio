@@ -82,12 +82,12 @@ Actions:
 
 ## `bar_panels`
 
-Use for: one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading in one panel and writing in the other: a panel per measure with its title and unit, a bar for each case in each panel, grown to its number, every panel on its own scale. Set `arcade` for the 8-bit look, wide video only.
+Use for: one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, every measure on its own scale (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only.
 
 `web_data` shape:
 
 ```json
-{"required":["series","cases"],"properties":{"series":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"unit":{"type":"string","maxLength":28},"colour":{"enum":["primary","success","warning","secondary"]}}}},"cases":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","title","values"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"values":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":0}}}}},"arcade":{"type":"boolean"}}}
+{"required":["series","cases"],"properties":{"series":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"unit":{"type":"string","maxLength":28},"colour":{"enum":["primary","success","warning","secondary"]}}}},"cases":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","title","values"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"values":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":0}}}}},"grouped":{"type":"boolean"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:
@@ -615,7 +615,7 @@ Use for: what a machine holds and how a big file fits it: memory blocks stacked 
 `web_data` shape:
 
 ```json
-{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":200},"note":{"type":"string","maxLength":40},"hide_size":{"type":"boolean"}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":200}}},"unit_gb":{"type":"integer","minimum":1,"maximum":16},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on each memory block as it comes, shows the whole stack for the file, and zooms out at the end; 1.3 when left out"},"arcade":{"type":"boolean"}}}
+{"required":["blocks"],"properties":{"blocks":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":24},"icon":{"type":"string","maxLength":4},"gb":{"type":"integer","minimum":1,"maximum":2000},"bar":{"type":"boolean"},"used_gb":{"type":"integer","minimum":0,"maximum":2000},"used_label":{"type":"string","maxLength":28},"note":{"type":"string","maxLength":40},"hide_size":{"type":"boolean"}}}},"file":{"required":["id","title","gb"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":28},"gb":{"type":"integer","minimum":1,"maximum":200}}},"unit_gb":{"type":"integer","minimum":1,"maximum":16},"camera_zoom":{"type":"number","minimum":0,"maximum":2.5,"description":"the camera zooms in on each memory block as it comes, shows the whole stack for the file, and zooms out at the end; 1.3 when left out"},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:

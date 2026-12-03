@@ -10,7 +10,7 @@ benchmark. A worker reads these instead of watching a whole video. The picture s
 | 2 The setup | `2-setup` | the steps every model goes through, left to right |
 | 3 The task | `3-task` | the task split into its parts, as cards |
 | 4 The hardware | `4-hardware` | card, main memory and a disk at its real size (what the system already uses in its own colour), the model filling them |
-| 5 The speed | `5-speed` | reading and writing speed as bars, one panel each |
+| 5 The speed | `5-speed` | reading and writing speed as bars in one diagram, the two bars of a case under each other |
 | 6 The results | `6-results` | one card per model with three lines: right at first, faults fixed, time |
 | 7 The final score | `7-final-score` | the score screen: rows of values, a best tag, a closing line |
 | 8 The design | `8-design-first-model` | a recording of one model's app while the words judge its look |

@@ -1,7 +1,7 @@
 {
   "template": "bar_panels",
-  "hint": "Side-by-side bar panels, one per measure, one bar for each case that grows with its number",
-  "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading in one panel and writing in the other: a panel per measure with its title and unit, a bar for each case in each panel, grown to its number, every panel on its own scale. Set `arcade` for the 8-bit look, wide video only",
+  "hint": "One bar diagram: each case a row, the measures' bars (reading, writing) under each other, grown to their numbers",
+  "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, every measure on its own scale (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -34,6 +34,8 @@
           }
         }
       },
+      "grouped": {"title": "One diagram", "type": "boolean", "default": true,
+                  "hint": "On (the default): one diagram, each case a row with the measures' bars under each other and a legend. Off: one panel per measure, side by side"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square bars and hard shadows, wide video"}
     }
