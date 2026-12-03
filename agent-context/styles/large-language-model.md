@@ -424,3 +424,4 @@ mistakes.
 ## The short version (from the owner's feedback)
 
 - The long video (about 18 minutes) has a short version beside it, its own project: wide, 3 to 4 minutes, the same look and voice, the focus on the setup and the results. It keeps the opening, the setup, the task, the results table and the score screen; of the walkthroughs it keeps at most one short pair (one scene per model) or none. Every register item still holds in it.
+- The short version's speaking is rewritten, not cut: every animation's words are a summary of the long version's words, with the focus on what matters (the numbers, the one reason, the result). It is not the long text with scenes removed. The ready-made copy of a scene resets the avatar to a circle and loses the project voice: after copying, set no face in any scene, narrator Puck and the neon radio effect.
