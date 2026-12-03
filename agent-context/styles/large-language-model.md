@@ -456,6 +456,7 @@ whole video.
   card appears while its model is spoken about. Not a table, and not small bars with tiny units.
 - The results scene gives the detail of each repair round per model: faults sent, fixed, partly fixed, and the new faults that came up after it (from the review notes of each round). A round that caused no new faults says nothing about new faults; never "zero new".
 - The speed scene says why reading speeds up with longer prompts: each request pays a fixed start cost of about 3.7 seconds, which a short prompt spends most of its time in and a long one hardly notices; the speed levels off near 1,000 tokens a second (measured on the PC).
+- Before the per-round numbers the scene says that a repair can fix faults and at the same time cause new ones, which then go to the next repair.
 - Every number says what it counts ("13 of 14 requirements worked", "7 of 11 faults repaired", "19 minutes of work"), never "13 right at first". The first results scene says what a requirement is (one thing the app must do, checked in a browser: it works or it does not) and what a fault is (one thing the check found not working; one requirement can hold several).
 
 ## The short version (from the owner's feedback)
