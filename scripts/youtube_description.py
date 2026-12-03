@@ -30,7 +30,7 @@ One task for both models: build a purchase-request app (a process with many requ
 
 THE MODELS
 - Claude Haiku 5.5, in the cloud
-- Qwen 3.8 Flash Next, IQ3_S build, on HotRod (a fork of Strata), on my own PC: an RTX 5060 Ti with 16 GB, about 24 GB of main memory and an SSD
+- Qwen 3.8 Flash Next, IQ3_S build, on HotRod (a fork of Strata), on my own PC: an RTX 5060 Ti with 16 GB, 16 GB of main memory (XMP on, 3600 MHz) and an M.2 NVMe SSD; the model file is about 68 GB
 
 THE RESULTS
 - First build: Claude Haiku 5.5 meets 13 of 14 requirements, Qwen 3.8 Flash Next 12 of 14
@@ -40,6 +40,11 @@ THE RESULTS
 - Speed of Qwen 3.8 Flash Next on this PC, reading and writing in tokens a second: a 1-page prompt 264 and 30, 11 pages 889 and 38, 32 pages 954 and 34, 333 pages 1,093 and 28
 
 CHAPTERS (the first part is the short version; after the card at {optional} the full walkthroughs are optional)
+"""
+
+DISCLAIMER = """
+DISCLAIMER
+This video is an experiment and is provided "as is", for information only, with no warranty of any kind. The results come from one test on one computer and may not hold for other tasks, settings or hardware. The apps, the scores and this description were made with the help of AI, which can make mistakes; nothing here is professional advice. The author is not responsible or liable for any loss, damage or decision that follows from using or relying on this video or the apps shown. Model names and products belong to their owners; no affiliation or endorsement is claimed.
 """
 
 CREDITS = """
@@ -73,7 +78,7 @@ def build(project: dict, timing: list[dict]) -> str:
         lines.append(f"{stamp(clock)} {name}")
         clock += item["duration"]
 
-    return HEAD.format(optional=optional) + "\n".join(lines) + "\n" + CREDITS
+    return HEAD.format(optional=optional) + "\n".join(lines) + "\n" + CREDITS + DISCLAIMER
 
 
 if __name__ == "__main__":
