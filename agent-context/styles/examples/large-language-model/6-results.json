@@ -38,7 +38,7 @@
  },
  "animations": [
   {
-   "words": "The results. The task has 14 requirements. A requirement is one thing the app must do, and I check each one in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and, at the same time, cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of the 14 worked on the first build. Repair 1 got 6 faults and fixed 4; the other 2 were fixed only partly. Repair 2 got 5 faults and fixed 3, 2 partly. 19 minutes of work.",
+   "words": "The task has 14 requirements. A requirement is one thing the app must do, checked in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and at the same time cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of 14 worked first. Repair 1 got 6 faults and fixed 4, 2 only partly. For example, tables ran off the phone screen; repair 1 fixed most of that, but then a card dropped outside every column did nothing. Repair 2 got 5 faults, fixed 3, 2 partly. 19 minutes of work.",
    "mood": "calm",
    "events": [
     {
@@ -51,7 +51,7 @@
    ]
   },
   {
-   "words": "Qwen3.8-Flash-Next on my PC: 12 of the 14 requirements worked on the first build. Repair 1 fixed all 10 faults it got, but 7 new faults came up. Repair 2 fixed 6 of those 7 and 1 partly. 4 hours 21 minutes of work.",
+   "words": "Qwen3.8-Flash-Next on my PC: 12 of 14 worked first. Repair 1 fixed all 10 faults, for example the second quote that could not be added, but 7 new ones came up, for example a step bar that painted unreached steps red. Repair 2 fixed 6 of those 7, 1 partly. 4 hours 21 minutes of work.",
    "mood": "calm",
    "events": [
     {
