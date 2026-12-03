@@ -4,6 +4,7 @@ First run (once): .venv/Scripts/python scripts/youtube_upload.py login
   Opens Google's own page in the browser; the owner signs in and allows the upload. The refresh token is saved
   in temp/youtube/youtube-token.json, which git ignores, so it is never pushed.
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private]
+Thumbnail: .venv/Scripts/python scripts/youtube_upload.py thumbnail <video id> <image.png or .jpg>
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
 Both take the search words from scripts/youtube_description.py (TAGS) and set them as the video's tags.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
@@ -59,6 +60,14 @@ def update(video_id: str, title: str, description: str) -> None:
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
 
+def set_thumbnail(video_id: str, image: Path) -> None:
+    """The picture that stands for the video in lists (the thumbnail): a JPG or PNG under 2 MB; the channel must be verified."""
+
+    youtube = build("youtube", "v3", credentials=read_credentials())
+    youtube.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(image))).execute()
+    print(f"thumbnail set on https://www.youtube.com/watch?v={video_id}")
+
+
 def upload(video: Path, title: str, description: str, privacy: str) -> None:
     description = read_description(description)
     youtube = build("youtube", "v3", credentials=read_credentials())
@@ -75,6 +84,8 @@ def upload(video: Path, title: str, description: str, privacy: str) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "login":
         login()
+    elif sys.argv[1] == "thumbnail":
+        set_thumbnail(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "update":
         update(sys.argv[2], sys.argv[3], sys.argv[4])
     else:
