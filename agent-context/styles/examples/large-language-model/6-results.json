@@ -38,7 +38,7 @@
  },
  "animations": [
   {
-   "words": "The task has 14 requirements. A requirement is one thing the app must do, checked in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and at the same time cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of 14 worked first. Repair 1 got 6 faults and fixed 4, 2 only partly. For example, tables ran off the phone screen; repair 1 fixed most of that, but then a card dropped outside every column did nothing. Repair 2 got 5 faults, fixed 3, 2 partly. 19 minutes of work.",
+   "words": "The task: a backend and a frontend for a purchase approval process, where someone asks to buy something and it goes through the approvers until it is approved, ordered and paid. It has 14 requirements, things the app must do, each checked in a browser: it works or it does not. A fault is one thing that did not work. A repair can fix faults and cause new ones, which go to the next repair. Claude Haiku 5.5: 13 of 14 worked first. Repair 1 got 6 faults and fixed 4, 2 only partly. For example, tables ran off the phone screen; repair 1 fixed most of that, but then a card dropped outside every column did nothing. Repair 2 got 5 faults, fixed 3, 2 partly. 19 minutes of work.",
    "mood": "calm",
    "events": [
     {
