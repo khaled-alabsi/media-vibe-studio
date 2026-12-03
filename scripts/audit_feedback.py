@@ -265,6 +265,11 @@ def check_f80(project: dict, run_folder: Path | None) -> tuple[bool, str]:
     return seconds <= 180, f"the short runs {seconds:.1f} s; a YouTube Short may run at most 180 s"
 
 
+# items about scenes only the long video has (the process talk, the frontend scenes, the score screen as last scene, the
+# per-model walkthroughs); every other item holds for a short as well, "Qwen fixes more" included (F20)
+ONLY_FOR_THE_LONG_VIDEO = {"F02/F18", "F03", "F11", "F15", "F16", "F19", "F23", "F28"}
+
+
 def main() -> int:
     project = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     run_folder = Path(sys.argv[2]) if len(sys.argv) > 2 else None
@@ -275,6 +280,9 @@ def main() -> int:
               ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32)]
     failed = 0
     for item_id, check in checks:
+        if project.get("kind") == "short" and item_id in ONLY_FOR_THE_LONG_VIDEO:
+            print(f"n/a   {item_id}  only for the long video; not asked of a short")
+            continue
         ok, reason = check(project)
         failed += 0 if ok else 1
         print(f"{'PASS' if ok else 'FAIL'}  {item_id}  {reason}")
