@@ -66,7 +66,7 @@ def build(project: dict, timing: list[dict]) -> str:
         lines.append(f"{stamp(clock)} {name}")
         clock += item["duration"]
 
-    return HEAD.format(optional=optional) + "\n".join(lines) + "\n" + FIXED_FILE.read_text(encoding="utf-8")
+    return HEAD.format(optional=optional) + "\n".join(lines) + "\n\n" + FIXED_FILE.read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
