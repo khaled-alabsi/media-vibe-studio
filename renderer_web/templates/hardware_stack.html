@@ -36,6 +36,18 @@
   }
   .hs-bus { position: absolute; width: 10px; background: var(--text-muted); }
   .hs-ring { position: absolute; box-sizing: border-box; border: 5px solid var(--accent); border-radius: 22px; opacity: 0; pointer-events: none; }
+  /* a tall video: no camera, taller cells, larger words, the note under the title */
+  #stage.hs-tall .hs-head { flex-wrap: wrap; row-gap: 8px; max-width: 70%; white-space: normal; }
+  #stage.hs-tall .hs-note { flex-basis: 100%; font-size: 30px; }
+  #stage.hs-tall .hs-title { font-size: 44px; }
+  #stage.hs-tall .hs-size { font-size: 48px; }
+  #stage.hs-tall .hs-used { font-size: 30px; }
+  #stage.hs-tall .hs-tag { font-size: 40px; }
+  #stage.hs-tall.hs-arcade .hs-title { font-size: 38px; }
+  #stage.hs-tall.hs-arcade .hs-note { font-size: 24px; }
+  #stage.hs-tall.hs-arcade .hs-size { font-size: 40px; }
+  #stage.hs-tall.hs-arcade .hs-used { font-size: 24px; }
+  #stage.hs-tall.hs-arcade .hs-tag { font-size: 32px; }
   /* the arcade look (wide videos) */
   @font-face { font-family: "Press Start 2P", src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
@@ -73,6 +85,9 @@
   const BLOCK_PAD_PX = 22;
   const BLOCK_GAP_PX = 60;
   const DEFAULT_CAMERA_ZOOM = 1.3;          // the camera zooms in this far on a memory block; camera_zoom 1 or less leaves the picture still
+  const TALL_CELL_MAX_HEIGHT_PX = 190;     // a tall video's cells are taller than wide, to fill the height
+  const TALL_HEAD_HEIGHT_PX = 150;
+  const TALL_BLOCK_GAP_PX = 80;
   const BLOCK_COLOURS = ["success", "primary", "warning"];
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -81,6 +96,8 @@
     const isArcade = Boolean(timeline.data.arcade);
     const stage = document.getElementById("stage");
     stage.classList.toggle("hs-arcade", isArcade);
+    const isTall = Boolean(kit.contentArea().isTall);
+    stage.classList.toggle("hs-tall", isTall);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
@@ -91,9 +108,11 @@
     const cellBlocks = blocks.filter((block) => !block.bar);                  // a block with bar: true is drawn as one bar, not as cells
     const biggest = Math.max(...cellBlocks.map((block) => cellsOf(block.gb)));
     const cellWidth = Math.min(150, (area.width - 2 * BLOCK_PAD_PX - 10 - CELL_GAP_PX * (biggest - 1)) / biggest);
-    const cellHeight = Math.round(Math.min(110, Math.max(70, cellWidth * 0.7)));
-    const blockHeight = HEAD_HEIGHT_PX + cellHeight + 2 * BLOCK_PAD_PX - 8;
-    const stackHeight = blocks.length * blockHeight + (blocks.length - 1) * BLOCK_GAP_PX + (file ? 110 : 0);
+    const cellHeight = isTall ? Math.round(Math.min(TALL_CELL_MAX_HEIGHT_PX, Math.max(70, cellWidth * 1.5))) : Math.round(Math.min(110, Math.max(70, cellWidth * 0.7)));
+    const headHeight = isTall ? TALL_HEAD_HEIGHT_PX : HEAD_HEIGHT_PX;
+    const blockGap = isTall ? TALL_BLOCK_GAP_PX : BLOCK_GAP_PX;
+    const blockHeight = headHeight + cellHeight + 2 * BLOCK_PAD_PX - 8;
+    const stackHeight = blocks.length * blockHeight + (blocks.length - 1) * blockGap + (file ? 110 : 0);
     const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
     const stackWidth = blocks.some((block) => block.bar) ? Math.round(area.width * 0.92) : (cellWidth + CELL_GAP_PX) * biggest - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
     const left = area.left + (area.width - stackWidth) / 2;
@@ -105,7 +124,7 @@
       const colour = css.getPropertyValue(`--stroke-${BLOCK_COLOURS[index % BLOCK_COLOURS.length]}`).trim() || accent;
       const cellCount = block.bar ? 0 : cellsOf(block.gb);
       const width = block.bar ? Math.round(area.width * 0.92) : (cellWidth + CELL_GAP_PX) * cellCount - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
-      const y = top + index * (blockHeight + BLOCK_GAP_PX);
+      const y = top + index * (blockHeight + blockGap);
       const element = document.createElement("div");
       element.className = "hs-block";
       element.style.setProperty("--block-colour", colour);
@@ -126,7 +145,7 @@
         cell.className = "hs-cell";
         cell.style.setProperty("--block-colour", colour);
         Object.assign(cell.style, {left: `${left + BLOCK_PAD_PX + cellIndex * (cellWidth + CELL_GAP_PX)}px`,
-                                   top: `${y + HEAD_HEIGHT_PX + BLOCK_PAD_PX - 14}px`, width: `${cellWidth}px`, height: `${cellHeight}px`});
+                                   top: `${y + headHeight + BLOCK_PAD_PX - 14}px`, width: `${cellWidth}px`, height: `${cellHeight}px`});
         stage.appendChild(cell);
         gsap.set(cell, {opacity: 0});
         cells.push(cell);
@@ -135,7 +154,7 @@
       if (block.bar) {
         const barLeft = left + BLOCK_PAD_PX;
         const barWidth = width - 2 * BLOCK_PAD_PX;
-        const barTop = y + HEAD_HEIGHT_PX + BLOCK_PAD_PX - 14;
+        const barTop = y + headHeight + BLOCK_PAD_PX - 14;
         const place = (className, from, size) => {
           const part = document.createElement("div");
           part.className = className;
@@ -160,7 +179,7 @@
       if (index > 0) {
         bus = document.createElement("div");
         bus.className = "hs-bus";
-        Object.assign(bus.style, {left: `${left + 60}px`, top: `${y - BLOCK_GAP_PX + 6}px`, height: `${BLOCK_GAP_PX - 12}px`});
+        Object.assign(bus.style, {left: `${left + 60}px`, top: `${y - blockGap + 6}px`, height: `${blockGap - 12}px`});
         stage.appendChild(bus);
         gsap.set(bus, {opacity: 0});
       }
@@ -197,7 +216,7 @@
       tag = document.createElement("div");
       tag.className = "hs-tag";
       tag.textContent = file.title;
-      Object.assign(tag.style, {left: `${left}px`, top: `${top + blocks.length * (blockHeight + BLOCK_GAP_PX) - BLOCK_GAP_PX + 36}px`});
+      Object.assign(tag.style, {left: `${left}px`, top: `${top + blocks.length * (blockHeight + blockGap) - blockGap + 36}px`});
       kit.registerText(`file:${file.id}`, tag);
       stage.appendChild(tag);
       gsap.set(tag, {opacity: 0});
@@ -212,7 +231,7 @@
     };
     const placeOfId = new Map(blocks.map((block, place) => [block.id, place]));
     // the camera: zooms in on each memory block as it comes, and zooms out to the whole stack for the file and at the end
-    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : (isTall ? 1 : DEFAULT_CAMERA_ZOOM);   // a tall stack fits the frame whole
     const boxOfElement = (element) => ({left: parseFloat(element.style.left), top: parseFloat(element.style.top),
                                         right: parseFloat(element.style.left) + parseFloat(element.style.width),
                                         bottom: parseFloat(element.style.top) + parseFloat(element.style.height)});
