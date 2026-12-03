@@ -3,6 +3,9 @@
 ## Objective
 The owner asked (Telegram #3, Dec 3): "create a task to test those". Find out, for each of the four, whether it runs on this Dell (RTX A2000 4 GB, 32 GB RAM) and how its voice sounds against Kokoro (draft voice) and Chatterbox Turbo (cloned voice). Reached when each has a verdict with a sample file.
 
+## Judging rule (owner, Dec 3)
+Each verdict is about usability in our Studio: could it make a scene's voice (narration of a video, one scene at a time, a cloned voice, quality and speed on the Dell's 4 GB card), and what would wiring it into the Studio need? Dust to Dominion and TalkWithMe: is anything in them usable for the Studio at all?
+
 ## Sub-objectives
 1. MOSS-TTS (https://github.com/OpenMOSS/MOSS-TTS; 8B flagship, also a 1.7B realtime and a ~100M Nano that runs on 4 CPU cores: the Nano or realtime fits the 4 GB card): install, make one sample from the owner's voice reference and one from a plain text. State: not started.
 2. Maya-1 TTS (https://huggingface.co/maya-research/maya1; 3B, Apache-2.0; an nf4 build exists at saftle/maya1-nf4 for a small card): same. State: not started.
