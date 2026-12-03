@@ -1,0 +1,10 @@
+CREDITS AND RESOURCES
+- Music: "Cyberpunk synthwave loop", made for this project from plain notes, CC0 1.0 (no credit needed)
+- Voice: Kokoro text-to-speech, voice "Puck" (model weights under Apache-2.0), with a radio effect added
+- Fonts: Press Start 2P and Inter, both under the SIL Open Font License 1.1
+- Icons: Tabler Icons, MIT licence
+- Made with Media Vibe Studio (AGPL-3.0)
+- The apps were written by the models and checked automatically; the walkthroughs are screen recordings of those apps.
+
+DISCLAIMER
+This video is an experiment and is provided "as is", for information only, with no warranty of any kind. The results come from one test on one computer and may not hold for other tasks, settings or hardware. The apps, the scores and this description were made with the help of AI, which can make mistakes; nothing here is professional advice. The author is not responsible or liable for any loss, damage or decision that follows from using or relying on this video or the apps shown. Model names and products belong to their owners; no affiliation or endorsement is claimed.

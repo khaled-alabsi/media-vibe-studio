@@ -434,7 +434,7 @@ mistakes.
   licence), the voice model and voice, the fonts, the icons, and the program. A resource that needs no credit is still named
   with its licence. Before a new kind of asset goes into a video (a picture, a sound, a scenery photo), its entry in `NOTICE`
   and its index file gives the author and licence; the description names it.
-- The description ends with a disclaimer (as is, no warranty, AI can make mistakes, no responsibility or liability, no affiliation with model owners); the script writes it.
+- The description has a fixed part every video shares (credits and disclaimer: `agent-context/youtube/fixed-description.txt`, edit it there) and a changing part the script builds per video.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
 
 ## The short version (from the owner's feedback)

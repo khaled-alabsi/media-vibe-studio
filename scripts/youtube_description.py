@@ -3,6 +3,7 @@ and the credits for what the video uses.
 
 Usage: .venv/Scripts/python scripts/youtube_description.py <short project.json> <full/video-N folder> [<out.txt>]
 The chapters come from the run's own timing (03_timing.json), so they match the rendered video.
+The part every video shares (credits, disclaimer) is read from agent-context/youtube/fixed-description.txt; the rest is built here.
 The text is written to temp/youtube/description.txt unless an output file is given.
 """
 
@@ -42,20 +43,7 @@ THE RESULTS
 CHAPTERS (the first part is the short version; after the card at {optional} the full walkthroughs are optional)
 """
 
-DISCLAIMER = """
-DISCLAIMER
-This video is an experiment and is provided "as is", for information only, with no warranty of any kind. The results come from one test on one computer and may not hold for other tasks, settings or hardware. The apps, the scores and this description were made with the help of AI, which can make mistakes; nothing here is professional advice. The author is not responsible or liable for any loss, damage or decision that follows from using or relying on this video or the apps shown. Model names and products belong to their owners; no affiliation or endorsement is claimed.
-"""
-
-CREDITS = """
-CREDITS AND RESOURCES
-- Music: "Cyberpunk synthwave loop", made for this project from plain notes, CC0 1.0 (no credit needed)
-- Voice: Kokoro text-to-speech, voice "Puck" (model weights under Apache-2.0), with a radio effect added
-- Fonts: Press Start 2P and Inter, both under the SIL Open Font License 1.1
-- Icons: Tabler Icons, MIT licence
-- Made with Media Vibe Studio (AGPL-3.0)
-- The apps were written by the models and checked automatically; the walkthroughs are screen recordings of those apps.
-"""
+FIXED_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "fixed-description.txt"  # the part every video shares: credits and disclaimer
 
 
 def stamp(seconds: float) -> str:
@@ -78,7 +66,7 @@ def build(project: dict, timing: list[dict]) -> str:
         lines.append(f"{stamp(clock)} {name}")
         clock += item["duration"]
 
-    return HEAD.format(optional=optional) + "\n".join(lines) + "\n" + CREDITS + DISCLAIMER
+    return HEAD.format(optional=optional) + "\n".join(lines) + "\n" + FIXED_FILE.read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
