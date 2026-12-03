@@ -438,8 +438,8 @@
           const viewBox = `inset(${cutTop * 100}% ${cutRight * 100}% ${cutBottom * 100}% ${cutLeft * 100}%)`;
           masterTimeline.set(windowVideo, {objectViewBox: viewBox}, start);
           masterTimeline.to(windowFrame, {opacity: 1, duration: seconds * 0.5}, start);
-          Object.assign(placeBox.style, {left: `${left + mark.x * width}px`, top: `${top + mark.y * height}px`,
-                                         width: `${mark.width * width}px`, height: `${mark.height * height}px`});
+          masterTimeline.set(placeBox, {left: left + mark.x * width, top: top + mark.y * height,
+                                        width: mark.width * width, height: mark.height * height}, start);
           masterTimeline.to(placeBox, {opacity: 1, duration: seconds * 0.5}, start);
           continue;
         }
