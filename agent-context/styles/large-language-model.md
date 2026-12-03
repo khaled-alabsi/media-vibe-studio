@@ -478,8 +478,9 @@ whole video.
 3. What is cut depends on the video: a video with a separate detail section loses that whole section; a video whose details are spread through it keeps every scene's main point and loses the detail inside each scene; a video can have both. For this benchmark video the first part (face-off, setup, task, hardware, speed, results, final score, each model's design) stays and the walkthrough part is left out. The result runs about one minute, with each scene's words shortened, not rewritten.
 4. In an arcade split layout every word and picture keeps clear of the black seam (the gap between the two halves' content is wider than the seam's slant plus a line of words).
 5. In every tall scene the title stands at the very top of the frame and the footer (credits and captions) at the very bottom, as in the normal video, with the content between them filling the frame; a title or footer floating inside the frame is wrong.
-6. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
-7. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
+6. The first time a score or number appears (for example 13 of 14), the words say what it counts: 14 requirements the app must meet, and 13 of them worked. A number is never shown or spoken before its meaning.
+7. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
+8. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
 
 ## The tall short (from the owner's feedback)
 
