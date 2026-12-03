@@ -13,7 +13,7 @@ import {ToolPicker} from "./ToolPicker.jsx";
 import {UserMenu} from "./UserMenu.jsx";
 
 const KIND_LIST = [
-  {kind: "short", title: "Short", text: "Tall 1080 × 1920, up to about 90 s, for phones: Shorts, Reels, TikTok. The avatar opens large, then sits in a small circle."},
+  {kind: "short", title: "Short", text: "Tall 1080 × 1920, at most 3 minutes (a longer video is not a Short on YouTube), for phones: Shorts, Reels, TikTok. The avatar opens large, then sits in a small circle."},
   {kind: "long", title: "Long", text: "Wide 1920 × 1080, minutes long, for YouTube and lessons, with chapters. The avatar sits in a circle in a corner."},
 ];
 const SEARCH_FROM_COUNT = 9;     // a search box shows once there are more projects than this

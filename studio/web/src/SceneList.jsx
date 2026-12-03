@@ -9,6 +9,8 @@ import {Thumb} from "./Thumb.jsx";
 import {SCENE_DRAG_TYPE} from "./timeline_model.js";
 import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds, sayToolName} from "./project_model.js";
 
+const SHORT_LIMIT_SECONDS = 180;   // a YouTube Short may run at most 3 minutes
+
 const NEW_SCENE_MS = 400;     // a scene is "new" for this long: its card fades in (app.css) once
 
 export function SceneList({project, selectedIndex, entryList = [], onSelect, onDuplicate, onSaveReady = () => {}, onDelete, onMove, onMoveTo = () => {}}) {
@@ -106,7 +108,10 @@ export function SceneList({project, selectedIndex, entryList = [], onSelect, onD
         <Button size="compact-sm" variant="default" color="red" leftSection={<Icon name="trash" />} disabled={lastIndex === 0}
                 onClick={onDelete}>Delete</Button>
       </div>
-      <Text size="sm" c="dimmed" aria-label="Total length">Total {formatSeconds(estimateProjectSeconds(project))}</Text>
+      <Text size="sm" c={project.kind === "short" && estimateProjectSeconds(project) > SHORT_LIMIT_SECONDS ? "red" : "dimmed"} aria-label="Total length">
+        Total {formatSeconds(estimateProjectSeconds(project))}
+        {project.kind === "short" && estimateProjectSeconds(project) > SHORT_LIMIT_SECONDS ? " · over 3:00: YouTube does not take it as a Short" : ""}
+      </Text>
     </nav>
   );
 }

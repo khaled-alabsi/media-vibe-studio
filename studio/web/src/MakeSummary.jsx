@@ -8,6 +8,8 @@ import {estimateProjectSeconds, estimateSceneSeconds, formatSeconds} from "./pro
 const LANGUAGE_NAMES = {en: "English", de: "German", tr: "Turkish"};
 const FACE_SECONDS_PER_VIDEO_SECOND = 20;    // the full video's own text: the talking faces take about 20 seconds for each second of video
 
+const SHORT_LIMIT_SECONDS = 180;   // a YouTube Short may run at most 3 minutes
+
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 // Give me a length in seconds as "3 min 20 s".
@@ -54,6 +56,9 @@ export function MakeSummary({project, way}) {
         })}
       </ol>
       <Text size="sm" data-testid="make-summary-line">{partList.join(" · ")}</Text>
+      {project.kind === "short" && estimateProjectSeconds(project) > SHORT_LIMIT_SECONDS && (
+        <Text size="sm" c="red" data-testid="make-short-limit">This is more than 3 minutes: YouTube does not take it as a Short.</Text>
+      )}
     </div>
   );
 }
