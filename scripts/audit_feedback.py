@@ -179,6 +179,40 @@ def check_f20(project: dict) -> tuple[bool, str]:
                                           f"{explained}; score screen explained: {last_explained}")
 
 
+COUNTED_THINGS = ("requirement", "fault", "token", "gigabyte", "megahertz", "minute", "hour", "second", "page", "step", "quote",
+                  "column", "card", "item", "box", "word", "line", "parameter", "dollar", "percent", "column", "department",
+                  "round", "repair", "check", "tests", "scene", "file", "terabyte", "pip", "time", "total", "price", "amount", "budget",
+                  "limit", "reserved", "cost", "order", "request", "threshold", "euro", "dollar", "model", "build")
+NAMES_WITH_NUMBERS = re.compile(r"(Qwen ?3\.8(?:[- ]Flash[- ]Next|[- ]27B)?|Claude Haiku 5\.5|Haiku 5\.5|IQ3_S|IQ3|Unit 7|RTX \d+ ?\w*|"
+                                r"U D Q four K X L|UD-Q4_K_XL|Q4_K_XL|A4|M\.2|DDR4|(?:model|branch|step|scene|animation) (?:one|two|three|four|five))", re.I)
+COMPARISON = re.compile(r"(fixes more|fixed more|fix more|faster|slower|better|worse|far ahead|far faster|stronger|cleaner|more)", re.I)
+SPELLED_NUMBERS = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|sixteen|seventeen|twenty|thirty|forty|fifty|hundred|thousand)"
+
+
+def check_f89(project: dict) -> tuple[bool, str]:
+    """Every sentence that says a number says what it counts, and every comparison names what it compares: a sentence with a
+    number and no counted thing, or with a comparison word and no number, is listed (the owner: any fact or number said
+    without what it means is flagged)."""
+
+    flagged = []
+    for scene in project["scenes"]:
+        for index, animation in enumerate(scene.get("animations", []), 1):
+            for sentence in re.split(r"(?<=[.!?])\s+", (animation.get("words") or "").strip()):
+                if not sentence:
+                    continue
+                bare = NAMES_WITH_NUMBERS.sub(" ", sentence)
+                has_number = re.search(r"\d", bare) or re.search(rf"{SPELLED_NUMBERS}", bare, re.I)
+                lowered = sentence.lower()
+                counts_something = any(thing in lowered for thing in COUNTED_THINGS)
+                if has_number and not counts_something:
+                    flagged.append(f"{scene['title']} #{index}: number without what it counts: {sentence[:90]!r}")
+                elif COMPARISON.search(sentence) and not has_number and "?" not in sentence and "step by step" not in lowered:
+                    flagged.append(f"{scene['title']} #{index}: comparison without what it counts: {sentence[:90]!r}")
+    detail = "; ".join(flagged[:12]) + (f" ... {len(flagged)} in all" if len(flagged) > 12 else "")
+
+    return not flagged, detail or "every number says what it counts, every comparison what it compares"
+
+
 def check_f21(project: dict) -> tuple[bool, str]:
     hits = [scene["title"] for scene in project["scenes"] if re.search(r"euro|€|\bEUR\b", read_scene_text(scene), re.I)]
 
@@ -276,7 +310,7 @@ def main() -> int:
     checks = [("F02/F18", check_f02_f18), ("F03", check_f03), ("F04", check_f04), ("F05", check_f05), ("F06", check_f06),
               ("F07", check_f07), ("F08", check_f08), ("F09", check_f09), ("F10", check_f10), ("F11", check_f11),
               ("F12", check_f12), ("F13", check_f13), ("F15", check_f15), ("F16", check_f16), ("F19", check_f19),
-              ("F20", check_f20), ("F21", check_f21), ("F23", check_f23), ("F25", check_f25), ("F26", check_f26),
+              ("F20", check_f20), ("F21", check_f21), ("F89", check_f89), ("F23", check_f23), ("F25", check_f25), ("F26", check_f26),
               ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32)]
     failed = 0
     for item_id, check in checks:
