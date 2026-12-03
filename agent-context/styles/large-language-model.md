@@ -471,6 +471,8 @@ whole video.
 
 ## The tall short (from the owner's feedback)
 
+- Before a short is sent, its frames are looked at one by one and fixed: no box with only initials, no text smaller than a phone reader can read, no large empty areas, the same arcade look as the long video.
+
 - A "short" is a separate Short project (1080 x 1920, tall) of about 45 to 60 seconds, in the same look, voice and music as the long video (light look, accent `#0d664a`, no faces, Puck with the neon-radio effect, the synthwave loop).
 - Only tools that work in a tall frame: kinetic text for the hook and the closing, versus for the two models, the results table for the numbers. The wide-only tools (hardware stack, bar panels, breakdown, process path, score screen, retro dialogue, screen recording) are not used.
 - Order: the hook (both models build the same app), the two models face to face with their first-build numbers, the result table (after the repairs, the time), the closing line (same result, different speed; the full video is on the channel). Every number says what it counts.
