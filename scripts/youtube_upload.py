@@ -24,7 +24,7 @@ TOKEN_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "yout
 
 def login() -> None:
     flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_FILE), SCOPES)
-    credentials = flow.run_local_server(port=0)
+    credentials = flow.run_local_server(port=0, open_browser=False)  # prints the Google address to open
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
     TOKEN_FILE.write_text(credentials.to_json(), encoding="utf-8")
     print(f"saved {TOKEN_FILE}")
