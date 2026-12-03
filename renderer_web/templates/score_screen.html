@@ -29,6 +29,13 @@
     position: absolute; box-sizing: border-box; padding: 0 28px; display: flex; align-items: center; background: #0b1220; color: #7CFFB2;
     border: 6px solid #000; box-shadow: 8px 8px 0 #000; font-family: "Press Start 2P", monospace; font-size: 22px; line-height: 1.5; text-transform: uppercase;
   }
+  #stage.ss-tall .ss-player-name { font-size: 30px; }
+  #stage.ss-tall .ss-player-note { font-size: 18px; }
+  #stage.ss-tall .ss-label { font-size: 26px; }
+  #stage.ss-tall .ss-value { font-size: 40px; margin-bottom: 26px; }
+  #stage.ss-tall .ss-bar { height: 20px; bottom: 16px; }
+  #stage.ss-tall .ss-best { font-size: 22px; top: -24px; }
+  #stage.ss-tall .ss-banner { font-size: 26px; line-height: 1.5; padding: 0 30px; }
   #stage::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
@@ -52,6 +59,12 @@
   const SECTION_GAP_PX = 36;
   const ROW_MAX_HEIGHT_PX = 150;
   const ROW_MIN_HEIGHT_PX = 110;           // under this the value and its bar would touch
+  const TALL_HEADER_HEIGHT_PX = 190;       // tall: the two names sit side by side on top, each row is a label strip over two value cells
+  const TALL_LABEL_HEIGHT_PX = 62;
+  const TALL_LABEL_GAP_PX = 14;
+  const TALL_BANNER_HEIGHT_PX = 170;
+  const TALL_SECTION_GAP_PX = 30;
+  const TALL_CELL_MAX_HEIGHT_PX = 150;
   const SEGMENT_COUNT = 10;
   const TYPE_SECONDS_PER_LETTER = 0.04;
   const PLAYER_COLOURS = ["success", "warning"];
@@ -66,12 +79,21 @@
     const area = kit.contentArea();
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (index) => css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
-    const columnWidth = (area.width - LABEL_WIDTH_PX - 2 * COLUMN_GAP_PX) / 2;
-    const rowHeight = Math.max(ROW_MIN_HEIGHT_PX, Math.min(ROW_MAX_HEIGHT_PX, (area.height - HEADER_HEIGHT_PX - (banner ? BANNER_HEIGHT_PX + SECTION_GAP_PX : 0)
+    const isTall = Boolean(area.isTall);
+    stage.classList.toggle("ss-tall", isTall);
+    const labelWidth = isTall ? 0 : LABEL_WIDTH_PX;
+    const headerHeight = isTall ? TALL_HEADER_HEIGHT_PX : HEADER_HEIGHT_PX;
+    const sectionGap = isTall ? TALL_SECTION_GAP_PX : SECTION_GAP_PX;
+    const bannerHeight = isTall ? TALL_BANNER_HEIGHT_PX : BANNER_HEIGHT_PX;
+    const columnWidth = (area.width - labelWidth - (isTall ? 1 : 2) * COLUMN_GAP_PX) / 2;
+    const tallBlockHeight = (area.height - headerHeight - (banner ? bannerHeight + sectionGap : 0) - sectionGap * rows.length) / rows.length;
+    const cellHeight = isTall ? Math.min(TALL_CELL_MAX_HEIGHT_PX, tallBlockHeight - TALL_LABEL_HEIGHT_PX - TALL_LABEL_GAP_PX) : 0;
+    const rowHeight0 = isTall ? TALL_LABEL_HEIGHT_PX + TALL_LABEL_GAP_PX + cellHeight : 0;
+    const rowHeight = isTall ? rowHeight0 : Math.max(ROW_MIN_HEIGHT_PX, Math.min(ROW_MAX_HEIGHT_PX, (area.height - HEADER_HEIGHT_PX - (banner ? BANNER_HEIGHT_PX + SECTION_GAP_PX : 0)
                                                     - SECTION_GAP_PX * rows.length) / rows.length));
-    const stackHeight = HEADER_HEIGHT_PX + SECTION_GAP_PX + rows.length * (rowHeight + SECTION_GAP_PX) + (banner ? BANNER_HEIGHT_PX : -SECTION_GAP_PX);
+    const stackHeight = headerHeight + sectionGap + rows.length * (rowHeight + sectionGap) + (banner ? bannerHeight : -sectionGap);
     const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
-    const columnLeft = (index) => area.left + LABEL_WIDTH_PX + COLUMN_GAP_PX + index * (columnWidth + COLUMN_GAP_PX);
+    const columnLeft = (index) => area.left + labelWidth + COLUMN_GAP_PX * (isTall ? 0 : 1) + index * (columnWidth + COLUMN_GAP_PX);
 
     const place = (element, left, topPx, width, height) => {
       Object.assign(element.style, {left: `${left}px`, top: `${topPx}px`, width: `${width}px`, height: `${height}px`});
@@ -92,19 +114,19 @@
       }
       kit.registerText(`player:${player.id}`, card.querySelector(".ss-player-name"));
       kit.markField(card, `players.${index}`, `players.${index}.name`);
-      place(card, columnLeft(index), top, columnWidth, HEADER_HEIGHT_PX);
+      place(card, columnLeft(index), top, columnWidth, headerHeight);
       entryOf.set(player.id, {kind: "player", elements: [card]});
       placeOfId.set(player.id, index);
     });
 
     rows.forEach((row, rowIndex) => {
-      const y = top + HEADER_HEIGHT_PX + SECTION_GAP_PX + rowIndex * (rowHeight + SECTION_GAP_PX);
+      const y = top + headerHeight + sectionGap + rowIndex * (rowHeight + sectionGap);
       const label = document.createElement("div");
       label.className = "ss-box ss-label";
       label.textContent = row.label;
       kit.registerText(`row:${row.id}`, label);
       kit.markField(label, `rows.${rowIndex}`, `rows.${rowIndex}.label`);
-      place(label, area.left, y, LABEL_WIDTH_PX, rowHeight);
+      place(label, area.left, y, isTall ? area.width : LABEL_WIDTH_PX, isTall ? TALL_LABEL_HEIGHT_PX : rowHeight);
       const elements = [label];
       const segmentLists = [];
       row.values.forEach((value, index) => {
@@ -114,7 +136,7 @@
         cell.innerHTML = `<div class="ss-value"></div>`;
         cell.querySelector(".ss-value").textContent = value.text;
         kit.registerText(`value:${row.id}:${index}`, cell.querySelector(".ss-value"));
-        place(cell, columnLeft(index), y, columnWidth, rowHeight);
+        place(cell, columnLeft(index), isTall ? y + TALL_LABEL_HEIGHT_PX + TALL_LABEL_GAP_PX : y, columnWidth, isTall ? cellHeight : rowHeight);
         const segments = [];
         if (typeof value.fill === "number") {
           const bar = document.createElement("div");
@@ -155,7 +177,7 @@
       bannerElement.appendChild(bannerText);
       kit.registerText("banner", bannerElement);
       kit.markField(bannerElement, "banner", "banner.text");
-      place(bannerElement, area.left, top + stackHeight - BANNER_HEIGHT_PX, area.width, BANNER_HEIGHT_PX);
+      place(bannerElement, area.left, top + stackHeight - bannerHeight, area.width, bannerHeight);
       entryOf.set(bannerData.id, {kind: "banner", elements: [bannerElement]});
       placeOfId.set(bannerData.id, 100);
     }
