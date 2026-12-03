@@ -18,7 +18,7 @@
     "title": "Main memory",
     "icon": "🧩",
     "gb": 16,
-    "note": "XMP on, 3600 MHz"
+    "note": "DDR4, XMP on, 3600 MHz"
    },
    {
     "id": "ssd",
@@ -51,7 +51,7 @@
    ]
   },
   {
-   "words": "Second, 16 gigabytes of main memory, with the XMP profile on at 3600 megahertz.",
+   "words": "Second, 16 gigabytes of D D R four main memory, with the XMP profile on at 3600 megahertz.",
    "mood": "calm",
    "events": [
     {
