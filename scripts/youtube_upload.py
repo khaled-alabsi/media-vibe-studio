@@ -2,7 +2,7 @@
 
 First run (once): .venv/Scripts/python scripts/youtube_upload.py login
   Opens Google's own page in the browser; the owner signs in and allows the upload. The refresh token is saved
-  outside the repository, in ~/.agents/secrets/youtube-token.json.
+  in temp/youtube/youtube-token.json, which git ignores, so it is never pushed.
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" "<description>" [public|unlisted|private]
 
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
@@ -19,7 +19,7 @@ from googleapiclient.http import MediaFileUpload
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"
-TOKEN_FILE = Path.home() / ".agents" / "secrets" / "youtube-token.json"
+TOKEN_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "youtube-token.json"  # temp/ is git-ignored: never pushed
 
 
 def login() -> None:
