@@ -444,6 +444,16 @@ whole video.
 - The description has a fixed part every video shares (credits and disclaimer: `agent-context/youtube/fixed-description.txt`, edit it there) and a changing part the script builds per video.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
 
+## Hardware and results scenes (from the owner's feedback)
+
+- The hardware scene names the real parts: card 16 GB, main memory 16 GB (XMP on, 3600 MHz), disk M.2 NVMe SSD of 1 TB. The
+  model's size is looked up from its source, never from old notes; the card fills first, then main memory, then the disk with
+  what is left.
+- The disk is drawn as one bar at its real size (`bar`, `gb` 1000), with what the system and other programs already use in its
+  own colour (`used_gb` 400, `used_label`), and the model's share on top of that; never as a disk that looks empty or full.
+- The results scene is one card per model (the `breakdown` tool, `level_numbers` off): right at first, faults fixed, time. Each
+  card appears while its model is spoken about. Not a table, and not small bars with tiny units.
+
 ## The short version (from the owner's feedback)
 
 - The long video (about 18 minutes) has a short version beside it, its own project: wide, 3 to 4 minutes, the same look and voice, the focus on the setup and the results. It keeps the opening, the setup, the task, the results table and the score screen; of the walkthroughs it keeps at most one short pair (one scene per model) or none. Every register item still holds in it.
