@@ -481,8 +481,9 @@ whole video.
 5. In every tall scene the title stands at the very top of the frame and the footer (credits and captions) at the very bottom, as in the normal video, with the content between them filling the frame (the content area ends about 70 px above the bottom edge, so no empty band stays under the footer); a title or footer floating inside the frame is wrong.
 6. A picture or recording in a scene shows real content from its first frame (never a blank panel), and a circle or mark is drawn only on the thing the words are talking about at that moment.
 7. The first time a score or number appears (for example 13 of 14), the words say what it counts: 14 requirements the app must meet, and 13 of them worked. A number is never shown or spoken before its meaning.
-8. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
-9. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
+8. Shortening a scene keeps every fact that explains the result; a repair that fixed faults but broke other things is always said, with its numbers.
+9. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
+10. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
 
 ## The tall short (from the owner's feedback)
 
