@@ -30,7 +30,7 @@ CHAPTER_NAMES = {
 TITLE = "HotRod (a fork of Strata): Qwen 3.8 Flash Next vs Claude Haiku 5.5, building the same app"
 TAGS = ["HotRod", "Strata", "HotRod fork of Strata", "Qwen 3.8 Flash Next", "Qwen", "Claude Haiku 5.5", "Claude", "local LLM", "LLM benchmark", "AI coding benchmark", "llama.cpp", "RTX 5060 Ti"]
 
-HEAD = """A test of how a cloud model (Claude Haiku 5.5) and a local model (Qwen 3.8 Flash Next, run with HotRod, a fork of Strata) build the same app. This video is part of testing the best way to make and upload these videos; it stays private until the setup is ready.
+HEAD = """A test of how a cloud model (Claude Haiku 5.5) and a local model (Qwen 3.8 Flash Next, run with HotRod, a fork of Strata) build the same app. This video is part of testing the best way to make and upload these videos.
 
 THE TEST
 One task for both models: build a purchase-request app (a process with many requirements, with an API and a user interface). Each model builds the whole app alone. Then every requirement is checked in a browser. What fails is sent back to the model in at most two follow-up calls, only to repair the faults found. The score is how many of the 14 requirements work.
