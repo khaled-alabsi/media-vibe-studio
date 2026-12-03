@@ -453,6 +453,7 @@ whole video.
   own colour (`used_gb` 400, `used_label`), and the model's share on top of that; never as a disk that looks empty or full.
 - The results scene is one card per model (the `breakdown` tool, `level_numbers` off): right at first, faults fixed, time. Each
   card appears while its model is spoken about. Not a table, and not small bars with tiny units.
+- Every number says what it counts ("13 of 14 requirements worked", "7 of 11 faults repaired", "19 minutes of work"), never "13 right at first". The first results scene says what a requirement is (one thing the app must do, checked in a browser: it works or it does not) and what a fault is (one thing the check found not working; one requirement can hold several).
 
 ## The short version (from the owner's feedback)
 
