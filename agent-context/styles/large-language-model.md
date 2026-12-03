@@ -434,7 +434,7 @@ whole video.
 
 ## Uploading to YouTube (from the owner's feedback)
 
-- Every upload goes up as private until the owner says public; the first uploads are tests of the best upload setup.
+- Nothing is uploaded before the owner has seen the video and approved it. Every upload goes up as private until the owner says public; the first uploads are tests of the best upload setup.
 - The description is written by `scripts/youtube_description.py` from the project and the render's own timing: the test in
   detail, the models, the results, the chapters (time stamps, the first one at 0:00, one per scene), and the credits.
 - The credits name every resource the video uses that asks for it or that a viewer would want named: the music (and its
