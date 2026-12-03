@@ -37,7 +37,7 @@ One task for both models: build a purchase-request app (a process with many requ
 
 THE MODELS
 - Claude Haiku 5.5, in the cloud
-- Qwen 3.8 Flash Next, IQ3_S build, on HotRod (a fork of Strata), on my own PC: an RTX 5060 Ti with 16 GB, 16 GB of main memory (XMP on, 3600 MHz) and an M.2 NVMe SSD; the model file is about 68 GB
+- Qwen 3.8 Flash Next, IQ3_S build, on HotRod (a fork of Strata), on my own PC: an RTX 5060 Ti with 16 GB, 16 GB of main memory (XMP on, 3600 MHz) and an M.2 NVMe SSD; the model file is about 84 GB (54.8 GB of weights and a 28.8 GB table that can stay on the disk), so 16 GB sit on the card, 16 GB in memory and about 52 GB on the disk
 
 THE RESULTS
 - First build: Claude Haiku 5.5 meets 13 of 14 requirements, Qwen 3.8 Flash Next 12 of 14
@@ -47,6 +47,22 @@ THE RESULTS
 - Speed of Qwen 3.8 Flash Next on this PC, reading and writing in tokens a second: a 1-page prompt 264 and 30, 11 pages 889 and 38, 32 pages 954 and 34, 333 pages 1,093 and 28
 
 CHAPTERS (the first part is the short version; after the card at {optional} the details are optional: the business logic of the process, then the full walkthroughs)
+"""
+
+SHORT_TITLE = "Qwen 3.8 Flash Next on HotRod vs Claude Haiku 5.5: same app, which wins? #Shorts"
+SHORT_HEAD = """The short version: Claude Haiku 5.5 (cloud) and Qwen 3.8 Flash Next IQ3_S (local, run with HotRod, a fork of Strata, on my own PC) build the same purchase-request app. The app has to meet 14 requirements, each checked in a browser; faults go back to the model in at most two repair calls.
+
+THE RESULTS
+- First build: Claude Haiku 5.5 meets 13 of 14 requirements, Qwen 3.8 Flash Next 12 of 14
+- After the repairs: both reach 14 of 14; Qwen 3.8 Flash Next's first repair fixed all 10 faults but broke 7 other things, its second fixed 6 of those 7
+- Faults fixed: Claude Haiku 5.5 7 of 11, Qwen 3.8 Flash Next 16 of 17
+- Working time: Claude Haiku 5.5 19 minutes, Qwen 3.8 Flash Next 4 hours 21 minutes
+- Hardware: RTX 5060 Ti with 16 GB, 16 GB of main memory (XMP on, 3600 MHz), M.2 NVMe SSD; the model file is about 84 GB (54.8 GB of weights and a 28.8 GB table), so about 52 GB sit on the disk
+- Speed, reading and writing in tokens a second: a 1-page prompt 264 and 30, 11 pages 889 and 38, 32 pages 954 and 34, 333 pages 1,093 and 28
+
+The long version with the full walkthroughs: https://www.youtube.com/watch?v=mCeX2qStwI8
+
+CHAPTERS
 """
 
 FIXED_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "fixed-description.txt"  # the part every video shares: credits and disclaimer
@@ -75,7 +91,27 @@ def build(project: dict, timing: list[dict]) -> str:
     return HEAD.format(optional=optional) + "\n".join(lines) + "\n\n" + FIXED_FILE.read_text(encoding="utf-8")
 
 
+def build_short(project: dict, timing: list[dict]) -> str:
+    lines = []
+    clock = 0.0
+    for scene, item in zip(project["scenes"], timing):
+        lines.append(f"{stamp(clock)} {scene['title']}")
+        clock += item["duration"]
+    fixed = FIXED_FILE.read_text(encoding="utf-8").replace(
+        "the walkthroughs are screen recordings of those apps.", "the two design scenes are screen recordings of those apps.")
+    return SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#Shorts #LLM #AI\n"
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "short":
+        project = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        timing = json.loads((Path(sys.argv[3]) / "03_timing.json").read_text(encoding="utf-8"))["scenes"]
+        out = Path(sys.argv[4]) if len(sys.argv) > 4 else Path(__file__).resolve().parent.parent / "temp" / "youtube" / "short-description.txt"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(build_short(project, timing), encoding="utf-8")
+        print(f"written {out}")
+        print(f"title: {SHORT_TITLE}")
+        sys.exit(0)
     project = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     timing = json.loads((Path(sys.argv[2]) / "03_timing.json").read_text(encoding="utf-8"))["scenes"]
     out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).resolve().parent.parent / "temp" / "youtube" / "description.txt"
