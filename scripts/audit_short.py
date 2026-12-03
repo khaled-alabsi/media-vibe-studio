@@ -61,11 +61,33 @@ def check_f44(project: dict) -> tuple[bool, str]:
     return len(models) == 2, f"optional walkthroughs: {len(titles)} scenes, models {models}"
 
 
+def check_f46_f50(project: dict) -> tuple[bool, str]:
+    """F46/F49: the hardware scene has 16 GB memory and a disk drawn as a bar; F47/F50/F53: the results scene is not a table or bars and every card number says what it counts."""
+    problems = []
+    for scene in project["scenes"]:
+        if scene["template"] == "hardware_stack":
+            blocks = scene["data"]["blocks"]
+            if not any(block["gb"] == 16 and "memory" in block["title"].lower() for block in blocks):
+                problems.append("hardware: main memory is not 16 GB")
+            if not any(block.get("bar") and block.get("used_gb") for block in blocks):
+                problems.append("hardware: the disk is not a bar with its used part")
+            if any("78" in word or "24 gigabytes" in word for word in scene_words(scene)):
+                problems.append("hardware: words name 78 or 24 gigabytes")
+        if scene["title"] == "The results":
+            if scene["template"] in ("results_table", "bar_panels"):
+                problems.append(f"results: drawn as {scene['template']}")
+            points = [point for part in scene["data"].get("parts", []) for point in part.get("points", [])]
+            if any(" of " in point and not any(word in point for word in ("requirements", "faults", "minutes", "min")) for point in points):
+                problems.append("results: a number says nothing about what it counts")
+
+    return not problems, "; ".join(problems) or "hardware and results scenes as the owner asked"
+
+
 def main() -> int:
     short = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     long = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
     run_folder = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    results = [("F37", check_f37(short, run_folder)), ("F38", check_f38(short, long)), ("F44", check_f44(short))]
+    results = [("F37", check_f37(short, run_folder)), ("F38", check_f38(short, long)), ("F44", check_f44(short)), ("F46-F53", check_f46_f50(short))]
     for item_id, check in [("F10", shared.check_f10), ("F12", shared.check_f12), ("F21", shared.check_f21), ("F26", shared.check_f26),
                            ("F27", shared.check_f27), ("F29", shared.check_f29), ("F30", shared.check_f30)]:
         results.append((item_id, check(short)))
