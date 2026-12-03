@@ -21,7 +21,10 @@ CHAPTER_NAMES = {
     "The final score": "The final score",
     "The design: Claude Haiku 5.5": "The design of Claude Haiku 5.5's app",
     "The design: Qwen 3.8 Flash Next": "The design of Qwen 3.8 Flash Next's app",
-    "The full walkthroughs": "Optional: the full walkthroughs of both apps",
+    "The full walkthroughs": "Optional: the details, starting with the business logic",
+    "Where a process like this is needed": "The process: where it is needed",
+    "A request from an employee": "The process: a request from an employee",
+    "The process": "The process: the steps and side paths",
 }
 
 TITLE = "HotRod (a fork of Strata): Qwen 3.8 Flash Next vs Claude Haiku 5.5, building the same app"
@@ -43,7 +46,7 @@ THE RESULTS
 - Working time: Claude Haiku 5.5 19 minutes, Qwen 3.8 Flash Next 4 hours 21 minutes
 - Speed of Qwen 3.8 Flash Next on this PC, reading and writing in tokens a second: a 1-page prompt 264 and 30, 11 pages 889 and 38, 32 pages 954 and 34, 333 pages 1,093 and 28
 
-CHAPTERS (the first part is the short version; after the card at {optional} the full walkthroughs are optional)
+CHAPTERS (the first part is the short version; after the card at {optional} the details are optional: the business logic of the process, then the full walkthroughs)
 """
 
 FIXED_FILE = Path(__file__).resolve().parent.parent / "agent-context" / "youtube" / "fixed-description.txt"  # the part every video shares: credits and disclaimer

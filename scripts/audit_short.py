@@ -36,9 +36,11 @@ def check_f37(project: dict, run_folder: Path | None) -> tuple[bool, str]:
 def check_f38(short: dict, long: dict) -> tuple[bool, str]:
     long_by_title = {scene["title"]: scene for scene in long["scenes"]}
     problems = []
-    for scene in short["scenes"]:
+    templates = [scene["template"] for scene in short["scenes"]]
+    after_card = templates.index("chapter") if "chapter" in templates else len(templates)  # the detail part after the card is kept whole (F44, F60)
+    for index, scene in enumerate(short["scenes"]):
         original = long_by_title.get(scene["title"])
-        if original is None or scene["template"] == "screen_recording":  # the optional walkthroughs are kept whole (F44)
+        if original is None or index > after_card or scene["template"] == "screen_recording":
             continue
         short_text = " ".join(scene_words(scene))
         long_text = " ".join(scene_words(original))
