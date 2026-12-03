@@ -471,7 +471,7 @@ whole video.
 
 ## Converting the normal video to the tall format (the owner's step)
 
-1. The tall video is the normal video recut, not a new design: the same story order and the same facts, only the first part (setup, task, hardware, speed, each model's design and result, final score), with the walkthrough part left out. About one minute.
+1. The tall video is the normal video recut, not a new design: the same story order and the same facts, about one minute. What is cut depends on the video: a video with a separate detail section (a walkthrough part) loses that whole section; a video whose details are spread through it keeps every scene's main point and loses the detail inside each scene; a video can have both, a detail section and details spread through the main part, and then both are cut. For this benchmark video the first part (setup, task, hardware, speed, each model's design and result, final score) stays, reduced, and the walkthrough part is left out.
 2. Each scene keeps its content (every number and fact) and is redesigned for the tall frame with a tall-capable tool: the introduction and the task become 14 empty squares (unit chart); the setup steps become a route (agenda, one stop per step, lit in turn); the hardware becomes squares of 2 GB split by where the model sits (card, memory, disk); the speed becomes racing bars over the prompt sizes; each model's design stays a phone recording with the key behaviour circled; each model's result becomes squares (works green, fails red); the final score and the times become big words.
 3. The speaking of each scene is condensed to one or two sentences; nothing new is claimed.
 4. The video opens with the introduction (the task, the requirements, the two models).
