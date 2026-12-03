@@ -119,12 +119,12 @@
   const REGION_TOP_PX = 160;              // the grid's region starts here, 40 px lower when a caption is shown
   const REGION_BOTTOM_PX = 160;           // and ends this far above the bottom edge,
   const CAPTION_STRIP_PX = 280;           // or this far when the caption stands under the grid
-  const TALL_MAX_FIGURE_PX = 140;         // a tall frame's figures may be this large
-  const TALL_CAPTION_ROOM_PX = 170;       // a tall frame keeps this much of its content area for the caption
+  const TALL_MAX_FIGURE_PX = 260;         // a tall frame's figures may be this large
+  const TALL_CAPTION_ROOM_PX = 240;       // a tall frame keeps this much of its content area for the caption
   const LEGEND_ROOM_PX = 70;              // the legend row under the grid
-  const TALL_LEGEND_ROOM_PX = 100;        // and in a tall frame, whose names are larger
+  const TALL_LEGEND_ROOM_PX = 130;        // and in a tall frame, whose names are larger
   const LEGEND_GAP_PX = 24;               // between the caption and the legend under it
-  const TALL_LEGEND_PX = 44;              // a tall legend's words
+  const TALL_LEGEND_PX = 56;              // a tall legend's words
   const PUT_SECONDS = 0.6;                // the room's own times, divided by `things_speed`
   const ARRANGE_SECONDS = 0.7;
   const TAKE_OUT_SECONDS = 0.8;
@@ -197,6 +197,10 @@
       stage.appendChild(caption);
       kit.registerText("caption", caption);
       gsap.set(caption, {opacity: 0});
+      if (isTall && !isTallRoom) {
+        stage.style.setProperty("--caption-px", "64px");        // a tall chart's caption is read on a phone
+        stage.style.setProperty("--caption-strong-px", "84px");
+      }
     }
 
     // 2. Where the figures stand: their columns, their size and the grid's top left corner.
