@@ -18,9 +18,9 @@
     "icon": "☁️",
     "note": "In the cloud",
     "points": [
-     "13 of 14 right at first",
-     "7 of 11 faults fixed",
-     "19 minutes"
+     "13 of 14 requirements worked",
+     "7 of 11 faults repaired",
+     "19 minutes of work"
     ]
    },
    {
@@ -29,16 +29,16 @@
     "icon": "💻",
     "note": "On my PC",
     "points": [
-     "12 of 14 right at first",
-     "16 of 17 faults fixed",
-     "4 h 21 min"
+     "12 of 14 requirements worked",
+     "16 of 17 faults repaired",
+     "4 h 21 min of work"
     ]
    }
   ]
  },
  "animations": [
   {
-   "words": "The results. Both apps get the same check of 14 requirements. Claude Haiku 5.5: 13 of 14 right at first, 7 of its 11 faults fixed, in 19 minutes.",
+   "words": "The results. The task has 14 requirements. A requirement is one thing the app must do, and I check each one in a browser: it works or it does not. Claude Haiku 5.5: 13 of the 14 worked on the first build. The check found 11 faults, a fault being one thing that did not work, and Haiku repaired 7 of them, in 19 minutes of work.",
    "mood": "calm",
    "events": [
     {
@@ -51,7 +51,7 @@
    ]
   },
   {
-   "words": "Qwen3.8-Flash-Next on my PC: 12 of 14 right at first, 16 of its 17 faults fixed, in 4 hours 21 minutes.",
+   "words": "Qwen3.8-Flash-Next on my PC: 12 of the 14 requirements worked on the first build. The check found 17 faults, and Qwen repaired 16 of them, in 4 hours 21 minutes of work.",
    "mood": "calm",
    "events": [
     {
