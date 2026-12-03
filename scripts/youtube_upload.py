@@ -5,6 +5,7 @@ First run (once): .venv/Scripts/python scripts/youtube_upload.py login
   in temp/youtube/youtube-token.json, which git ignores, so it is never pushed.
 Upload: .venv/Scripts/python scripts/youtube_upload.py upload <video.mp4> "<title>" <description text or a .txt file> [public|unlisted|private]
 Edit:   .venv/Scripts/python scripts/youtube_upload.py update <video id> "<title>" <description text or a .txt file>
+Both take the search words from scripts/youtube_description.py (TAGS) and set them as the video's tags.
 The description file comes from scripts/youtube_description.py. A video goes up private until the owner says public.
 
 The OAuth client file (downloaded from the Google Cloud console) is read from temp/youtube/client_secret.json.
@@ -18,6 +19,9 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from youtube_description import TAGS  # noqa: E402
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]  # the second one lets a video's title and description be edited
 CLIENT_FILE = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "client_secret.json"
@@ -50,7 +54,7 @@ def read_description(text: str) -> str:
 def update(video_id: str, title: str, description: str) -> None:
     youtube = build("youtube", "v3", credentials=read_credentials())
     current = youtube.videos().list(part="snippet", id=video_id).execute()["items"][0]["snippet"]
-    snippet = {"title": title, "description": read_description(description), "categoryId": current["categoryId"]}
+    snippet = {"title": title, "description": read_description(description), "categoryId": current["categoryId"], "tags": TAGS}
     youtube.videos().update(part="snippet", body={"id": video_id, "snippet": snippet}).execute()
     print(f"updated https://www.youtube.com/watch?v={video_id}")
 
@@ -58,7 +62,7 @@ def update(video_id: str, title: str, description: str) -> None:
 def upload(video: Path, title: str, description: str, privacy: str) -> None:
     description = read_description(description)
     youtube = build("youtube", "v3", credentials=read_credentials())
-    body = {"snippet": {"title": title, "description": description}, "status": {"privacyStatus": privacy}}
+    body = {"snippet": {"title": title, "description": description, "tags": TAGS}, "status": {"privacyStatus": privacy}}
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(str(video), resumable=True))
     response = None
     while response is None:

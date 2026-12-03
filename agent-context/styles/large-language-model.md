@@ -442,6 +442,7 @@ whole video.
   with its licence. Before a new kind of asset goes into a video (a picture, a sound, a scenery photo), its entry in `NOTICE`
   and its index file gives the author and licence; the description names it.
 - The description has a fixed part every video shares (credits and disclaimer: `agent-context/youtube/fixed-description.txt`, edit it there) and a changing part the script builds per video.
+- The title names the local runner (HotRod, a fork of Strata) and the two models; the tags (search words) include HotRod, Strata and the model names. Both live in `scripts/youtube_description.py` (`TITLE`, `TAGS`) and the upload script sets them.
 - Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
 
 ## Hardware and results scenes (from the owner's feedback)
