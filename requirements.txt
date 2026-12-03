@@ -38,3 +38,5 @@ onnxruntime==1.31.1
 certifi==2026.10.23
 
 pytest==8.3.4
+google-auth-oauthlib
+google-api-python-client
