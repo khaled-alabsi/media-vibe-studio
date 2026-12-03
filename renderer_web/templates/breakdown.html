@@ -62,6 +62,20 @@
     background: color-mix(in srgb, var(--part-colour, var(--accent)) 14%, var(--background));
     border: 2px solid var(--part-colour, var(--accent));
   }
+  /* a tall video: the whole on top and its parts as rows under it, joined by a line down the left side; each row has its
+     icon on the left and its level, title and note beside it */
+  #stage.bd-tall .bd-card:not(.whole) { display: grid; grid-template-columns: auto 1fr; column-gap: 28px; align-content: center;
+                                        align-items: center; text-align: left; padding: 18px 28px; }
+  #stage.bd-tall .bd-card:not(.whole) .bd-icon { grid-column: 1; grid-row: 1 / span 4; width: 128px; height: 128px; font-size: 74px; }
+  #stage.bd-tall .bd-card:not(.whole) > :not(.bd-icon) { grid-column: 2; }
+  #stage.bd-tall .bd-level { justify-self: start; }
+  #stage.bd-tall .bd-title { margin-top: 0; font-size: 46px; }
+  #stage.bd-tall .bd-card.whole .bd-title { font-size: 52px; }
+  #stage.bd-tall .bd-note { font-size: 32px; }
+  #stage.bd-tall.bd-arcade .bd-title { font-size: 30px; }
+  #stage.bd-tall.bd-arcade .bd-card.whole .bd-title { font-size: 32px; }
+  #stage.bd-tall.bd-arcade .bd-note { font-size: 19px; }
+  #stage.bd-tall.bd-arcade .bd-level { font-size: 17px; margin-bottom: 14px; }
   /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows, a level number on each part */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.bd-arcade .bd-title, #stage.bd-arcade .bd-note, #stage.bd-arcade .bd-point, #stage.bd-arcade .bd-level {
@@ -107,6 +121,13 @@
   const PART_MAX_WIDTH_PX = 400;
   const PART_MIN_WIDTH_PX = 250;
   const DEFAULT_CAMERA_ZOOM = 1.5;          // the camera zooms in this far on each card; camera_zoom 1 or less leaves the picture still
+  const TALL_WHOLE_HEIGHT_PX = 190;         // a tall video: the whole across the top, the parts as rows
+  const TALL_SIDE_MARGIN_PX = 50;
+  const TALL_TRUNK_INSET_PX = 50;
+  const TALL_BRANCH_PX = 50;
+  const TALL_LINE_DROP_PX = 50;
+  const TALL_ROW_GAP_PX = 26;
+  const TALL_PART_MAX_HEIGHT_PX = 230;
   const PART_COLOURS = ["success", "primary", "warning", "secondary", "muted"];
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -115,6 +136,8 @@
     const isArcade = Boolean(timeline.data.arcade);
     const stage = document.getElementById("stage");
     stage.classList.toggle("bd-arcade", isArcade);
+    const isTall = Boolean(kit.contentArea().isTall);
+    stage.classList.toggle("bd-tall", isTall);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
@@ -165,26 +188,10 @@
     const wholeCard = buildCard(whole, "whole", -1);
     const partCards = parts.map((part, index) => buildCard(part, `parts.${index}`, index));
 
-    // the sizes: every part as wide as the row allows, the cards as high as the tallest one needs
-    const partWidth = Math.max(PART_MIN_WIDTH_PX, Math.min(PART_MAX_WIDTH_PX,
-      (area.width - ROW_GAP_PX * (parts.length - 1)) / parts.length));
-    partCards.forEach((card) => { card.style.width = `${partWidth}px`; });
-    const partHeight = Math.max(...partCards.map((card) => card.offsetHeight));
-    const rowWidth = partWidth * parts.length + ROW_GAP_PX * (parts.length - 1);
-    const rowLeft = area.left + (area.width - rowWidth) / 2;
-    const stackHeight = WHOLE_HEIGHT_PX + LINE_DROP_PX * 2 + partHeight;
-    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
-    Object.assign(wholeCard.style, {width: `${WHOLE_WIDTH_PX}px`, height: `${WHOLE_HEIGHT_PX}px`,
-                                    left: `${area.left + (area.width - WHOLE_WIDTH_PX) / 2}px`, top: `${top}px`});
-    const wholeBottom = {x: area.left + area.width / 2, y: top + WHOLE_HEIGHT_PX};
-    const partTop = top + WHOLE_HEIGHT_PX + LINE_DROP_PX * 2;
-    const lineList = partCards.map((card, index) => {
-      const left = rowLeft + index * (partWidth + ROW_GAP_PX);
-      Object.assign(card.style, {left: `${left}px`, top: `${partTop}px`, height: `${partHeight}px`});
-      const x = left + partWidth / 2;
-      const middleY = wholeBottom.y + LINE_DROP_PX;
+    let lineList;
+    const makeLine = (d) => {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      line.setAttribute("d", `M ${wholeBottom.x} ${wholeBottom.y} L ${wholeBottom.x} ${middleY} L ${x} ${middleY} L ${x} ${partTop}`);
+      line.setAttribute("d", d);
       line.setAttribute("fill", "none");
       line.setAttribute("stroke", isArcade ? "#000" : css.getPropertyValue("--accent").trim());
       line.setAttribute("stroke-width", isArcade ? "8" : "7");
@@ -196,7 +203,63 @@
       line.style.strokeDashoffset = `${length}`;
 
       return line;
-    });
+    };
+    if (isTall) {
+      // the whole across the top, its parts as rows under it, a trunk line down the left side with a branch to each row
+      const wholeLeft = area.left + TALL_SIDE_MARGIN_PX;
+      const wholeWidth = area.width - 2 * TALL_SIDE_MARGIN_PX;
+      const trunkX = wholeLeft + TALL_TRUNK_INSET_PX;
+      const partLeft = trunkX + TALL_BRANCH_PX;
+      const partWidth = area.left + area.width - TALL_SIDE_MARGIN_PX - partLeft;
+      partCards.forEach((card) => { card.style.width = `${partWidth}px`; });
+      const wantHeight = Math.max(...partCards.map((card) => card.offsetHeight));
+      const roomForParts = area.height - TALL_WHOLE_HEIGHT_PX - TALL_LINE_DROP_PX - TALL_ROW_GAP_PX * (parts.length - 1);
+      const partHeight = Math.max(wantHeight, Math.min(TALL_PART_MAX_HEIGHT_PX, roomForParts / parts.length));
+      const stackHeight = TALL_WHOLE_HEIGHT_PX + TALL_LINE_DROP_PX + partHeight * parts.length + TALL_ROW_GAP_PX * (parts.length - 1);
+      const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+      Object.assign(wholeCard.style, {width: `${wholeWidth}px`, height: `${TALL_WHOLE_HEIGHT_PX}px`, left: `${wholeLeft}px`, top: `${top}px`});
+      const wholeBottomY = top + TALL_WHOLE_HEIGHT_PX;
+      lineList = partCards.map((card, index) => {
+        const cardTop = wholeBottomY + TALL_LINE_DROP_PX + index * (partHeight + TALL_ROW_GAP_PX);
+        Object.assign(card.style, {left: `${partLeft}px`, top: `${cardTop}px`, width: `${partWidth}px`, height: `${partHeight}px`});
+        const middleY = cardTop + partHeight / 2;
+        return makeLine(`M ${trunkX} ${wholeBottomY} L ${trunkX} ${middleY} L ${partLeft} ${middleY}`);
+      });
+    } else {
+      // the sizes: every part as wide as the row allows, the cards as high as the tallest one needs
+      const partWidth = Math.max(PART_MIN_WIDTH_PX, Math.min(PART_MAX_WIDTH_PX,
+        (area.width - ROW_GAP_PX * (parts.length - 1)) / parts.length));
+      partCards.forEach((card) => { card.style.width = `${partWidth}px`; });
+      const partHeight = Math.max(...partCards.map((card) => card.offsetHeight));
+      const rowWidth = partWidth * parts.length + ROW_GAP_PX * (parts.length - 1);
+      const rowLeft = area.left + (area.width - rowWidth) / 2;
+      const stackHeight = WHOLE_HEIGHT_PX + LINE_DROP_PX * 2 + partHeight;
+      const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
+      Object.assign(wholeCard.style, {width: `${WHOLE_WIDTH_PX}px`, height: `${WHOLE_HEIGHT_PX}px`,
+                                      left: `${area.left + (area.width - WHOLE_WIDTH_PX) / 2}px`, top: `${top}px`});
+      const wholeBottom = {x: area.left + area.width / 2, y: top + WHOLE_HEIGHT_PX};
+      const partTop = top + WHOLE_HEIGHT_PX + LINE_DROP_PX * 2;
+      lineList = partCards.map((card, index) => {
+        const left = rowLeft + index * (partWidth + ROW_GAP_PX);
+        Object.assign(card.style, {left: `${left}px`, top: `${partTop}px`, height: `${partHeight}px`});
+        const x = left + partWidth / 2;
+        const middleY = wholeBottom.y + LINE_DROP_PX;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        line.setAttribute("d", `M ${wholeBottom.x} ${wholeBottom.y} L ${wholeBottom.x} ${middleY} L ${x} ${middleY} L ${x} ${partTop}`);
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", isArcade ? "#000" : css.getPropertyValue("--accent").trim());
+        line.setAttribute("stroke-width", isArcade ? "8" : "7");
+        line.setAttribute("stroke-linecap", isArcade ? "square" : "round");
+        line.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(line);
+        const length = line.getTotalLength();
+        line.style.strokeDasharray = `${length}`;
+        line.style.strokeDashoffset = `${length}`;
+
+        return line;
+      });
+
+    }
 
     const cardOf = new Map([[whole.id, {card: wholeCard, line: null}]]);
     parts.forEach((part, index) => cardOf.set(part.id, {card: partCards[index], line: lineList[index]}));
@@ -211,7 +274,7 @@
     const animationEnd = (animationIndex) => timeline.animations.find((animation) => animation.index === animationIndex).end;
     const accent = css.getPropertyValue("--accent").trim();
     // the camera: zooms in on each card as it comes, moves on to the next, zooms out at the end (camera_zoom 0 = still)
-    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : (isTall ? 1 : DEFAULT_CAMERA_ZOOM);   // a tall stack fits the frame whole
     const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
                                   right: parseFloat(card.style.left) + parseFloat(card.style.width),
                                   bottom: parseFloat(card.style.top) + parseFloat(card.style.height)});
