@@ -16,7 +16,10 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
             "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a game pad or a puzzle piece"},
-            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 200},
+            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 2000},
+            "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size instead of one cell per unit; the file's share after the cells of the other blocks goes on it"},
+            "used_gb": {"title": "Already used, in gigabytes", "type": "integer", "minimum": 0, "maximum": 2000, "hint": "Only with a bar: what the system and other programs already hold, drawn in its own colour before the file"},
+            "used_label": {"title": "Words on the used part", "type": "string", "maxLength": 28, "hint": "Only with a bar, such as System and programs"},
             "note": {"title": "Line next to the name", "type": "string", "maxLength": 40},
             "hide_size": {"title": "Hide the size", "type": "boolean", "hint": "No number shown; the cells alone show the room"}
           }

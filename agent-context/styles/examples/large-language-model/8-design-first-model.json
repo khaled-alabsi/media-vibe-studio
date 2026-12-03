@@ -1,0 +1,107 @@
+{
+ "template": "screen_recording",
+ "look": "dark",
+ "titleLine": null,
+ "data": {
+  "src": "resource:recording-09b5b2d2f6b04070.mp4",
+  "layout": "full",
+  "clip_start": 1.5,
+  "speed": 0.85,
+  "recording_width": 1440,
+  "recording_height": 900,
+  "marks": [
+   {
+    "id": "m1",
+    "x": 0,
+    "y": 0.12,
+    "width": 0.5,
+    "height": 0.2,
+    "shape": "circle",
+    "kind": "fault",
+    "label": "The message pushes the board down"
+   },
+   {
+    "id": "m2",
+    "x": 0,
+    "y": 0.12,
+    "width": 0.6,
+    "height": 0.2,
+    "shape": "circle",
+    "kind": "strength",
+    "label": "The refusal gives the reason"
+   },
+   {
+    "id": "m3",
+    "x": 0.3,
+    "y": 0.35,
+    "width": 0.4,
+    "height": 0.3,
+    "shape": "circle",
+    "kind": "strength",
+    "label": "Cancelling asks first"
+   }
+  ]
+ },
+ "animations": [
+  {
+   "words": "The design of Claude Haiku 5.5's app: roomier and cleaner, with bigger type, colour-coded columns and one clear page per step.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "play"
+    },
+    {
+     "at": 0.65,
+     "action": "pause",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "Hans from procurement drags Printer paper to Ordered and the card moves. One fault: the message pushes the whole board down.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 10.8,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "action": "zoom",
+     "targets": [
+      "m1"
+     ]
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "A move that is not allowed goes back, and the message gives the reason.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 21.3,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "action": "zoom",
+     "targets": [
+      "m2"
+     ]
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  }
+ ]
+}

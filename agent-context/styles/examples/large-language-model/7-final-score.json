@@ -1,0 +1,161 @@
+{
+ "template": "score_screen",
+ "look": "whiteboard",
+ "titleLine": null,
+ "data": {
+  "players": [
+   {
+    "id": "haiku",
+    "name": "Claude Haiku 5.5",
+    "note": "In the cloud"
+   },
+   {
+    "id": "qwen",
+    "name": "Qwen3.8-Flash-Next",
+    "note": "IQ3_S on HotRod, my PC"
+   }
+  ],
+  "rows": [
+   {
+    "id": "first",
+    "label": "First build",
+    "values": [
+     {
+      "text": "13 / 14",
+      "fill": 0.93,
+      "best": true
+     },
+     {
+      "text": "12 / 14",
+      "fill": 0.86
+     }
+    ]
+   },
+   {
+    "id": "final",
+    "label": "After repairs",
+    "values": [
+     {
+      "text": "14 / 14",
+      "fill": 1,
+      "best": true
+     },
+     {
+      "text": "14 / 14",
+      "fill": 1,
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "fixed",
+    "label": "Faults fixed",
+    "values": [
+     {
+      "text": "7 of 11",
+      "fill": 0.64
+     },
+     {
+      "text": "16 of 17",
+      "fill": 0.94,
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "time",
+    "label": "Time",
+    "values": [
+     {
+      "text": "19 min",
+      "fill": 0.07,
+      "best": true
+     },
+     {
+      "text": "4 h 21 min",
+      "fill": 1
+     }
+    ]
+   }
+  ],
+  "banner": {
+   "id": "result",
+   "text": "Both reach 14 of 14. Haiku is far faster, Qwen fixes more."
+  }
+ },
+ "animations": [
+  {
+   "words": "The final score.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "qwen",
+      "haiku"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "First build: Claude Haiku 5.5 met 13 of 14, Qwen 3.8 Flash Next 12.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "first"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "After the repairs, both reach 14 of 14.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "final"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Qwen fixed 16 of its 17 faults, Haiku 7 of its 11.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "fixed"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Haiku needed 19 minutes, Qwen 4 hours 21 minutes on my PC.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "time"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Both finish: Haiku is far faster, Qwen repairs more.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "result"
+     ]
+    }
+   ]
+  }
+ ]
+}

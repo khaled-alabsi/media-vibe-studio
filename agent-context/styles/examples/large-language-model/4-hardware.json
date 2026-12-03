@@ -1,0 +1,102 @@
+{
+ "template": "hardware_stack",
+ "look": "whiteboard",
+ "titleLine": "Where Qwen3.8-Flash-Next runs",
+ "data": {
+  "arcade": true,
+  "unit_gb": 2,
+  "blocks": [
+   {
+    "id": "gpu",
+    "title": "Graphics card",
+    "icon": "🎮",
+    "gb": 16,
+    "note": "RTX 5060 Ti"
+   },
+   {
+    "id": "ram",
+    "title": "Main memory",
+    "icon": "🧩",
+    "gb": 16,
+    "note": "XMP on, 3600 MHz"
+   },
+   {
+    "id": "ssd",
+    "title": "Disk (M.2 NVMe SSD)",
+    "icon": "💾",
+    "gb": 1000,
+    "bar": true,
+    "used_gb": 400,
+    "used_label": "System and programs",
+    "note": "1 TB"
+   }
+  ],
+  "file": {
+   "id": "model",
+   "title": "The model: about 68 GB",
+   "gb": 68
+  }
+ },
+ "animations": [
+  {
+   "words": "Qwen runs on my PC. First, the graphics card: an RTX 5060 T I with 16 gigabytes of fast memory.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "gpu"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Second, 16 gigabytes of main memory, with the XMP profile on at 3600 megahertz.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "ram"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Third, an M.2 NVMe SSD of one terabyte, about 40 percent full with the system and my programs. It is the slowest of the three.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "ssd"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "The model file is about 68 gigabytes: 16 on the card, 16 in memory, so about 36 stay on the disk.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "fill",
+     "targets": [
+      "model"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Reading those 36 gigabytes from the disk is why it writes slower.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "highlight",
+     "targets": [
+      "ssd"
+     ]
+    }
+   ]
+  }
+ ]
+}

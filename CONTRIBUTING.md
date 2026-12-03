@@ -137,3 +137,9 @@ the file, and show the credit where the license asks for it. Do not add a file w
 ## Questions
 
 Open an issue and say what you tried.
+
+## Style examples
+
+A style file in `agent-context/styles/` has an examples folder beside it (`agent-context/styles/examples/<style>/`): a small
+picture and the settings of each kind of scene. When you change a style, or a scene's look changes because of feedback, update
+that style's examples in the same change. Never put a whole video in the examples.

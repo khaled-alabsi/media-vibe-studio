@@ -1,0 +1,102 @@
+{
+ "template": "process_path",
+ "look": "whiteboard",
+ "titleLine": "How every model is tested",
+ "data": {
+  "arcade": true,
+  "steps": [
+   {
+    "id": "task",
+    "title": "The task",
+    "icon": "📝",
+    "note": "the same for all"
+   },
+   {
+    "id": "build",
+    "title": "Build",
+    "icon": "🛠️",
+    "note": "the whole app"
+   },
+   {
+    "id": "check",
+    "title": "Check",
+    "icon": "🔍",
+    "note": "every requirement"
+   },
+   {
+    "id": "fix1",
+    "title": "Repair",
+    "icon": "🔧",
+    "note": "at most two follow-up calls"
+   },
+   {
+    "id": "score",
+    "title": "Score",
+    "icon": "🏁",
+    "note": "requirements that work"
+   }
+  ]
+ },
+ "animations": [
+  {
+   "words": "The setup: every model gets the same task.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "task"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "It builds the whole app.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "build"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "I check every requirement.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "check"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Faults get follow-up calls, two at most, only to repair them.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "fix1"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Then the score: how many requirements work.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "score"
+     ]
+    }
+   ]
+  }
+ ]
+}

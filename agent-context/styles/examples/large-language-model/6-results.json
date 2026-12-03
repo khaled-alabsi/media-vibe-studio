@@ -1,0 +1,71 @@
+{
+ "template": "breakdown",
+ "look": "whiteboard",
+ "titleLine": "Both models, after the same checks",
+ "data": {
+  "arcade": true,
+  "level_numbers": false,
+  "whole": {
+   "id": "check",
+   "title": "The same check",
+   "icon": "✅",
+   "note": "14 requirements for both apps"
+  },
+  "parts": [
+   {
+    "id": "haiku",
+    "title": "Claude Haiku 5.5",
+    "icon": "☁️",
+    "note": "In the cloud",
+    "points": [
+     "13 of 14 right at first",
+     "7 of 11 faults fixed",
+     "19 minutes"
+    ]
+   },
+   {
+    "id": "hotrod",
+    "title": "Qwen Flash Next",
+    "icon": "💻",
+    "note": "On my PC",
+    "points": [
+     "12 of 14 right at first",
+     "16 of 17 faults fixed",
+     "4 h 21 min"
+    ]
+   }
+  ]
+ },
+ "animations": [
+  {
+   "words": "The results. Both apps get the same check of 14 requirements. Claude Haiku 5.5: 13 of 14 right at first, 7 of its 11 faults fixed, in 19 minutes.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "check",
+      "haiku"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "Qwen3.8-Flash-Next on my PC: 12 of 14 right at first, 16 of its 17 faults fixed, in 4 hours 21 minutes.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "hotrod"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "After the repairs, both end at 14 of 14. Haiku is far faster; Qwen repairs more.",
+   "mood": "calm",
+   "events": []
+  }
+ ]
+}

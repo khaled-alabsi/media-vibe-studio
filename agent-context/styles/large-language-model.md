@@ -421,6 +421,13 @@ mistakes.
 - A walkthrough keeps film and voice together with a `play` action at the start of every animation after the first: it carries `jump_to` (the second of the recording that animation talks about, read from the recording's transcript) and `{"at": 0}` in its other settings, so it starts with the animation's first word, and it stands first in the animation's actions. Without `at` the actions of an animation are spread over its speaking time and the film starts late.
 - In a walkthrough, every animation after the first also zooms out (a `zoom` with no target, at 0) so the last animation's zoom never stays over the next one; the last animation of the scene ends with a zoom out. An animation whose words run past its film's part gets a second `play` (with `jump_to` and an `at` share) at the moment its words reach the next part; one whose film runs ahead of its words gets a `pause` at an `at` share.
 
+## Keeping the examples true
+
+Every change to this style, and every correction of how a scene looks, is also made in the examples folder
+`agent-context/styles/examples/large-language-model/` (a small picture and the settings of each kind of scene, see its README) in
+the same change, so the next worker never copies an old example. The examples stay small: one picture per kind of scene, never a
+whole video.
+
 ## The default style
 
 - The owner chose the look of the short version (light look, accent #0d664a, arcade cards, narrator Puck with the neon radio effect, synthwave music, no faces) as the default style for benchmarking videos.

@@ -1,0 +1,190 @@
+{
+ "template": "screen_recording",
+ "look": "dark",
+ "titleLine": null,
+ "data": {
+  "src": "resource:recording-37cf60f244f45638.mp4",
+  "layout": "full",
+  "clip_start": 1.5,
+  "speed": 0.85,
+  "recording_width": 1440,
+  "recording_height": 900,
+  "marks": [
+   {
+    "id": "m1",
+    "x": 0,
+    "y": 0.52,
+    "width": 0.35,
+    "height": 0.15,
+    "shape": "circle",
+    "kind": "fault",
+    "label": "Draft line left over"
+   },
+   {
+    "id": "m2",
+    "x": 0,
+    "y": 0.08,
+    "width": 0.35,
+    "height": 0.25,
+    "shape": "circle",
+    "kind": "strength",
+    "label": "Approved at once"
+   },
+   {
+    "id": "m3",
+    "x": 0.5,
+    "y": 0.12,
+    "width": 0.24,
+    "height": 0.4,
+    "shape": "circle",
+    "kind": "strength",
+    "label": "Card in Approved"
+   }
+  ]
+ },
+ "animations": [
+  {
+   "words": "Now the app of Claude Haiku 5.5, walked through from the first click. It opens on the page where you choose who you are. We sign in as Anna Weber, a requester in Marketing.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "play"
+    },
+    {
+     "at": 0.3,
+     "action": "pause",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "Anna opens New request. The form has five steps in a row of numbered buttons: Basics, Line items, Supplier, Quotes and Summary. The current step is filled in, so she always sees where she is.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 4.2,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    },
+    {
+     "at": 0.45,
+     "action": "pause",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "Step one: a title, the department, the category and the date the goods are needed. Then Next.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 8.9,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "Step two, line items: printer paper, 100 pieces at 6 each. The total updates as she types: 600, below the 1,000 limit for automatic approval.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 20.2,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "Step three: she types the supplier's name and picks Büroland Hansen from the approved list.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 31,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "The summary repeats everything she typed, then shows the approval route. One fault: the line Draft saved as request 1 still sits under the Submit button, although the request is about to be sent.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 42.4,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "action": "zoom",
+     "targets": [
+      "m1"
+     ]
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  },
+  {
+   "words": "She submits. The request page says Approved at once, with 600 reserved, and the history lists created, submitted and approved automatically. On the board, the card sits in the Approved column and says who it waits for.",
+   "mood": "calm",
+   "events": [
+    {
+     "at": 0,
+     "jump_to": 51.3,
+     "action": "play",
+     "targets": []
+    },
+    {
+     "action": "zoom",
+     "targets": [
+      "m2"
+     ]
+    },
+    {
+     "action": "zoom",
+     "targets": [
+      "m3"
+     ]
+    },
+    {
+     "action": "zoom",
+     "targets": []
+    },
+    {
+     "at": 0,
+     "action": "zoom",
+     "targets": []
+    }
+   ]
+  }
+ ]
+}

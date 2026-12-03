@@ -1,0 +1,36 @@
+{
+ "template": "chapter",
+ "look": "whiteboard",
+ "titleLine": null,
+ "data": {
+  "label": "Optional",
+  "title": "The full walkthroughs",
+  "subtitle": "both apps, screen by screen"
+ },
+ "animations": [
+  {
+   "words": "That was the short version.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "card"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "To look at the apps in detail, stay for the full walkthrough of both models.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "subtitle"
+     ]
+    }
+   ]
+  }
+ ]
+}

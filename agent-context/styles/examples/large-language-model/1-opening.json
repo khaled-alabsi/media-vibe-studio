@@ -1,0 +1,72 @@
+{
+ "template": "versus",
+ "look": "whiteboard",
+ "titleLine": "Claude Haiku 5.5 and Qwen3.8-Flash-Next IQ3_S",
+ "data": {
+  "sides": [
+   {
+    "id": "haiku",
+    "name": "Claude Haiku 5.5",
+    "note": "In the cloud",
+    "src": "resource:recording-d51f3b06a0e3631c.mp4",
+    "result": "13/14 requirements work",
+    "result_kind": "good",
+    "score_of": 14,
+    "score": 13
+   },
+   {
+    "id": "hotrod",
+    "name": "Qwen3.8-Flash-Next IQ3_S",
+    "note": "On HotRod, a fork of Strata, on my PC",
+    "src": "resource:recording-2bfe7824450737b2.mp4",
+    "result": "12/14 requirements work",
+    "result_kind": "good",
+    "score_of": 14,
+    "score": 12
+   }
+  ],
+  "stake": "Build a purchase-request app",
+  "big_score": true,
+  "rank_medals": true,
+  "arcade": true
+ },
+ "animations": [
+  {
+   "words": "Claude Haiku 5.5 against Qwen 3.8 Flash Next on HotRod, a fork of Strata, on my own PC. One task: build a purchase-request app.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show"
+    },
+    {
+     "action": "play",
+     "targets": [
+      "hotrod",
+      "haiku"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "On the first build, Haiku meets 13 of 14 requirements, Qwen 12.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "result"
+    }
+   ]
+  },
+  {
+   "words": "Haiku is slightly ahead. Where does HotRod fall short? Let's see.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "highlight",
+     "targets": [
+      "haiku"
+     ]
+    }
+   ]
+  }
+ ]
+}

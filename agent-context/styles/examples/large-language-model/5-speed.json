@@ -1,0 +1,106 @@
+{
+ "template": "bar_panels",
+ "look": "whiteboard",
+ "titleLine": "How fast Qwen3.8-Flash-Next runs on HotRod",
+ "data": {
+  "arcade": true,
+  "series": [
+   {
+    "id": "read",
+    "title": "Reading",
+    "unit": "tokens a second",
+    "colour": "success"
+   },
+   {
+    "id": "write",
+    "title": "Writing",
+    "unit": "tokens a second",
+    "colour": "warning"
+   }
+  ],
+  "cases": [
+   {
+    "id": "p3",
+    "title": "1 page",
+    "values": [
+     264,
+     30
+    ]
+   },
+   {
+    "id": "p11",
+    "title": "11 pages",
+    "values": [
+     889,
+     38
+    ]
+   },
+   {
+    "id": "p29",
+    "title": "32 pages",
+    "values": [
+     954,
+     34
+    ]
+   },
+   {
+    "id": "p176",
+    "title": "333 pages",
+    "values": [
+     1093,
+     28
+    ]
+   }
+  ]
+ },
+ "animations": [
+  {
+   "words": "Now the speed of Qwen 3.8 Flash Next on my PC: reading is how fast it takes in text, writing how fast it answers. A short prompt, one page: 264 a second reading, 30 writing.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "p3"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "At 11 pages: 889 reading, 38 writing.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "p11"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "At 32 pages: 954 reading, 34 writing.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "p29"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "At 333 pages, the longest tested: 1,093 reading, still 28 writing.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "p176"
+     ]
+    }
+   ]
+  }
+ ]
+}

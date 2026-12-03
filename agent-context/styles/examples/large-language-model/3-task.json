@@ -1,0 +1,102 @@
+{
+ "template": "breakdown",
+ "look": "whiteboard",
+ "titleLine": "What the test is for",
+ "data": {
+  "whole": {
+   "id": "test",
+   "title": "The test",
+   "icon": "🎯",
+   "note": "build a purchase-request app"
+  },
+  "parts": [
+   {
+    "id": "process",
+    "title": "The process",
+    "icon": "🔀",
+    "note": "many requirements"
+   },
+   {
+    "id": "reason",
+    "title": "Reasoning",
+    "icon": "🧠",
+    "note": "understand the business"
+   },
+   {
+    "id": "api",
+    "title": "The API",
+    "icon": "🔌",
+    "note": "the backend"
+   },
+   {
+    "id": "ui",
+    "title": "The UI",
+    "icon": "🖥",
+    "note": "the pages people use"
+   }
+  ],
+  "arcade": true
+ },
+ "animations": [
+  {
+   "words": "The task: build a purchase-request app.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "test"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "It tests a process with many requirements,",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "process"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "and reasoning: the model must understand the business.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "reason"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "It designs the API, the backend,",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "api"
+     ]
+    }
+   ]
+  },
+  {
+   "words": "and the UI people use.",
+   "mood": "calm",
+   "events": [
+    {
+     "action": "show",
+     "targets": [
+      "ui"
+     ]
+    }
+   ]
+  }
+ ]
+}
