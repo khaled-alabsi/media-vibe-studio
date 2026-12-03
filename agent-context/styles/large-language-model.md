@@ -458,6 +458,7 @@ whole video.
 - The speed scene says why reading speeds up with longer prompts: each request pays a fixed start cost of about 3.7 seconds, which a short prompt spends most of its time in and a long one hardly notices; the speed levels off near 1,000 tokens a second (measured on the PC).
 - Before the per-round numbers the scene says that a repair can fix faults and at the same time cause new ones, which then go to the next repair.
 - Each model's part names one real fault a repair was meant to fix and one real new issue that repair caused, taken from the review notes of the rounds (Haiku: tables ran off the phone screen, then a card dropped outside every column did nothing; Qwen: a second quote could not be added, then a step bar painted unreached steps red).
+- The results scene opens with the task in one compact sentence (build a back end and a front end for a purchase approval process: someone asks to buy something and it goes through the approvers until it is approved, ordered and paid), so the quick first part stands alone; the detail is in the optional second part.
 - Every number says what it counts ("13 of 14 requirements worked", "7 of 11 faults repaired", "19 minutes of work"), never "13 right at first". The first results scene says what a requirement is (one thing the app must do, checked in a browser: it works or it does not) and what a fault is (one thing the check found not working; one requirement can hold several).
 
 ## The short version (from the owner's feedback)
