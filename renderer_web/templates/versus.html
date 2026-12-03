@@ -268,6 +268,26 @@
       #000 49.2%, #000 50.4%,
       color-mix(in srgb, var(--arcade-right) 26%, transparent) 50.4%, color-mix(in srgb, var(--arcade-right) 26%, transparent) 100%);
   }
+  /* the arcade look in a tall video: the same two coloured halves, one above the other along a slanted seam, with the words
+     large enough for a phone */
+  #stage.vs-arcade.vs-tall::before {
+    background: linear-gradient(184deg,
+      color-mix(in srgb, var(--arcade-left) 26%, transparent) 0, color-mix(in srgb, var(--arcade-left) 26%, transparent) 49.2%,
+      #000 49.2%, #000 50.4%,
+      color-mix(in srgb, var(--arcade-right) 26%, transparent) 50.4%, color-mix(in srgb, var(--arcade-right) 26%, transparent) 100%);
+  }
+  #stage.vs-arcade.vs-tall .vs-name { font-size: calc(44px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-note { font-size: calc(26px * var(--text-scale, 1)); line-height: 1.4; }
+  #stage.vs-arcade.vs-tall .vs-score { font-size: calc(52px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-result { font-size: calc(22px * var(--text-scale, 1)); width: 92%; box-sizing: border-box; white-space: normal; line-height: 1.4; }
+  #stage.vs-arcade.vs-tall .vs-stake { font-size: calc(26px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-between-word { font-size: calc(56px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-side { gap: calc(8px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-note { font-size: calc(20px * var(--text-scale, 1)); }
+  #stage.vs-arcade.vs-tall .vs-scorerow { display: flex; align-items: center; justify-content: center; gap: 22px; width: 100%; }
+  #stage.vs-arcade.vs-tall .vs-pips { flex: none; }
+  #stage.vs-arcade.vs-tall .vs-pip { width: 22px; flex: none; }
+  #stage.vs-arcade.vs-tall .vs-result { position: absolute; left: 50%; bottom: 14px; }
   #stage.vs-arcade::after {
     content: "";
     position: absolute;
@@ -287,6 +307,8 @@
   // events: show brings the named parts in (side ids, "between", "stake"; none: all, left to right, then the stake);
   // play and pause run and stop the named sides' recordings (none: every recording); highlight lights one side and
   // dims the other; result puts the named sides' badges on (none: both).
+  const TALL_ARCADE_GAP_SHARE = 0.05;        // a tall arcade video keeps the sides close; the burst stands on the seam over both
+  const TALL_BURST_PX = 140;
   const GAP_SHARE = 0.11;                   // the room between the two sides, for the word between, as a share of the width
   const STAKE_HEIGHT_PX = 96;
   const STAKE_GAP_PX = 34;
@@ -356,7 +378,8 @@
     const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const isTall = kit.contentArea().isTall;
     stage.classList.toggle("vs-tall", isTall);
-    const isArcade = Boolean(data.arcade) && !isTall;
+    const isArcade = Boolean(data.arcade);
+    const hasScoreParts = !isTall || isArcade;      // the score, its pips and the medals: a tall video shows them in the arcade look
     stage.classList.toggle("vs-arcade", isArcade);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
@@ -380,7 +403,7 @@
 
     // the two boxes the sides stand in: side by side in a wide video, one over the other in a tall one, the room
     // between them kept for the word between
-    const gap = (isTall ? height : width) * GAP_SHARE;
+    const gap = (isTall ? height : width) * (isTall && isArcade ? TALL_ARCADE_GAP_SHARE : GAP_SHARE);
     const boxList = isTall
       ? [0, 1].map((index) => ({left: content.left, top: content.top + index * ((height + gap) / 2), width,
                                 height: (height - gap) / 2}))
@@ -432,7 +455,7 @@
       // the pips of the score, wide videos only (a tall video has no room for them)
       let pips = null;
       const pipList = [];
-      if (!isTall && side.score_of) {
+      if (hasScoreParts && side.score_of) {
         pips = document.createElement("div");
         pips.className = "vs-pips";
         pips.style.setProperty("--result-colour", (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)");
@@ -449,7 +472,7 @@
       panel.appendChild(crown);
       // the place medal (wide videos, when the data asks): a big number on the picture's top right corner, set by the scores
       let medal = null;
-      if (!isTall && data.rank_medals && side.score !== undefined) {
+      if (hasScoreParts && data.rank_medals && side.score !== undefined) {
         medal = document.createElement("div");
         medal.className = "vs-medal";
         const place = 1 + data.sides.filter((other) => other.score !== undefined && other.score > side.score).length;
@@ -459,26 +482,36 @@
         }
         panel.appendChild(medal);
       }
-      element.append(name, panel);
+      const isTallArcade = isTall && isArcade;
+      element.append(name);
+      if (isTallArcade && side.note) {
+        element.appendChild(note);                 // the line under the name, close to it, so the picture gets the height
+      }
+      element.append(panel);
       // the big score: a number that counts up to the score beside the total, wide videos only, when the data asks for it
+      const scoreRow = document.createElement("div");       // a tall arcade video puts the score and its pips on one line
+      scoreRow.className = "vs-scorerow";
       let scoreNumber = null;
-      if (!isTall && data.big_score && side.score_of) {
+      if (hasScoreParts && data.big_score && side.score_of) {
         scoreNumber = document.createElement("div");
         scoreNumber.className = "vs-score";
         scoreNumber.style.setProperty("--result-colour", (side.result_kind ?? "good") === "good" ? "var(--accent)" : "var(--cross-out)");
         scoreNumber.textContent = `0 / ${side.score_of}`;
-        element.appendChild(scoreNumber);
+        (isTallArcade ? scoreRow : element).appendChild(scoreNumber);
         kit.registerText(`${side.id}-score`, scoreNumber);
       }
       if (pips) {
-        element.appendChild(pips);
+        (isTallArcade ? scoreRow : element).appendChild(pips);
+      }
+      if (isTallArcade) {
+        element.appendChild(scoreRow);
       }
       // the badge sits on the picture's lower edge; in a tall video the picture is too small for it, so it stands under
       // the picture instead and leaves the whole picture seen
       if (result) {
-        (isTall ? element : panel).appendChild(result);
+        (isTall && !isTallArcade ? element : panel).appendChild(result);
       }
-      if (side.note) {
+      if (side.note && !isTallArcade) {
         element.appendChild(note);
       }
       stage.appendChild(element);
@@ -512,9 +545,9 @@
       between.appendChild(fill);
     }
     between.appendChild(word);
-    const betweenSize = Math.min(gap * (isBurst ? 1.15 : 0.9), isBurst ? 210 : 170);
+    const betweenSize = isTall && isArcade && isBurst ? TALL_BURST_PX : Math.min(gap * (isBurst ? 1.15 : 0.9), isBurst ? 210 : 170);
     const betweenCentre = isTall
-      ? {x: content.left + width / 2, y: boxList[0].top + boxList[0].height + gap / 2}
+      ? {x: isArcade ? content.right - TALL_BURST_PX * 0.6 : content.left + width / 2, y: boxList[0].top + boxList[0].height + gap / 2}
       : {x: boxList[0].left + boxList[0].width + gap / 2, y: content.top + height / 2};
     Object.assign(between.style, {left: `${betweenCentre.x - betweenSize / 2}px`, top: `${betweenCentre.y - betweenSize / 2}px`,
                                   width: `${betweenSize}px`, height: `${betweenSize}px`});
@@ -541,7 +574,7 @@
       Object.assign(item.panel.style, {flex: "none", width: `${size.width}px`, height: `${size.height}px`});
     }
     for (const item of sideList) {
-      if (item.pips) {
+      if (item.pips && !(isTall && isArcade)) {
         item.pips.style.width = `${item.panel.getBoundingClientRect().width}px`;
       }
     }
@@ -561,7 +594,7 @@
     if (showList.length) {
       gsap.set([...sideList.map((item) => item.element), between, stake].filter(Boolean), {opacity: 0});
     }
-    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0, xPercent: isTall ? 0 : -50});
+    gsap.set(sideList.map((item) => item.result).filter(Boolean), {opacity: 0, xPercent: isTall && !isArcade ? 0 : -50});
 
     const sideIdList = sideList.map((item) => item.side.id);
     const recordingIdList = videoList.map((item) => item.side.id);
