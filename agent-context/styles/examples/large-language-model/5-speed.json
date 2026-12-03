@@ -21,41 +21,42 @@
   "cases": [
    {
     "id": "p3",
-    "title": "1 page",
+    "title": "2 pages",
     "values": [
-     264,
-     30
+     202,
+     25
     ]
    },
    {
     "id": "p11",
-    "title": "11 pages",
+    "title": "12 pages",
     "values": [
-     889,
-     38
+     840,
+     30
     ]
    },
    {
     "id": "p29",
-    "title": "32 pages",
+    "title": "37 pages",
     "values": [
-     954,
-     34
+     933,
+     28
     ]
    },
    {
     "id": "p176",
-    "title": "333 pages",
+    "title": "383 pages",
     "values": [
-     1093,
-     28
+     1031,
+     26
     ]
    }
-  ]
+  ],
+  "grouped": true
  },
  "animations": [
   {
-   "words": "Now the speed of Qwen 3.8 Flash Next on my PC: reading is how fast it takes in text, writing how fast it answers. A short prompt, one page: 264 a second reading, 30 writing.",
+   "words": "Now the speed of Qwen 3.8 Flash Next on HotRod, on my PC. Reading is how fast it takes in your text, writing is how fast it answers, both in tokens a second. A short prompt of about 2 pages, 1,061 tokens: it reads 202 tokens a second and writes 25.",
    "mood": "calm",
    "events": [
     {
@@ -67,7 +68,7 @@
    ]
   },
   {
-   "words": "At 11 pages: 889 reading, 38 writing. Why faster: every request pays a fixed start cost of about 3.7 seconds. A short prompt spends most of its time there, a long one hardly notices it.",
+   "words": "With about 12 pages, 8,068 tokens, it reads much faster, 840 tokens a second, and writes 30. The reason: every request pays a fixed start cost of about 3.7 seconds before reading runs at full speed. A short prompt spends most of its time in that cost, a long one hardly notices it, so the reading speed rises fast and then levels off near 1,000 tokens a second.",
    "mood": "calm",
    "events": [
     {
@@ -79,7 +80,7 @@
    ]
   },
   {
-   "words": "At 32 pages: 954 reading, 34 writing.",
+   "words": "With about 37 pages, 24,071 tokens, it reads 933 tokens a second and writes 28.",
    "mood": "calm",
    "events": [
     {
@@ -91,7 +92,7 @@
    ]
   },
   {
-   "words": "At 333 pages, the longest tested: 1,093 reading, still 28 writing.",
+   "words": "And with about 383 pages, 248,633 tokens, the longest prompt I tested, it reads 1,031 tokens a second and still writes 26.",
    "mood": "calm",
    "events": [
     {
