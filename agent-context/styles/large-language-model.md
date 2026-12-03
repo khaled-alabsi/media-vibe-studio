@@ -425,6 +425,17 @@ mistakes.
 
 - The owner chose the look of the short version (light look, accent #0d664a, arcade cards, narrator Puck with the neon radio effect, synthwave music, no faces) as the default style for benchmarking videos.
 
+## Uploading to YouTube (from the owner's feedback)
+
+- Every upload goes up as private until the owner says public; the first uploads are tests of the best upload setup.
+- The description is written by `scripts/youtube_description.py` from the project and the render's own timing: the test in
+  detail, the models, the results, the chapters (time stamps, the first one at 0:00, one per scene), and the credits.
+- The credits name every resource the video uses that asks for it or that a viewer would want named: the music (and its
+  licence), the voice model and voice, the fonts, the icons, and the program. A resource that needs no credit is still named
+  with its licence. Before a new kind of asset goes into a video (a picture, a sound, a scenery photo), its entry in `NOTICE`
+  and its index file gives the author and licence; the description names it.
+- Upload and edit with `scripts/youtube_upload.py` (`upload`, `update`); the token and the client file live in `temp/youtube/`, which git ignores; never push them.
+
 ## The short version (from the owner's feedback)
 
 - The long video (about 18 minutes) has a short version beside it, its own project: wide, 3 to 4 minutes, the same look and voice, the focus on the setup and the results. It keeps the opening, the setup, the task, the results table and the score screen; of the walkthroughs it keeps at most one short pair (one scene per model) or none. Every register item still holds in it.
