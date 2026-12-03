@@ -244,6 +244,18 @@ def check_f31(project: dict, run_folder: Path | None) -> tuple[bool, str]:
     return not blocked, f"scenes refused by the checks: {blocked}" if blocked else "no scene refused"
 
 
+def check_f80(project: dict, run_folder: Path | None) -> tuple[bool, str]:
+    """A Short (kind short) is at most 180 seconds long, or YouTube does not take it as a Short."""
+
+    if project.get("kind") != "short":
+        return True, "not a short"
+    if run_folder is None:
+        return True, "no run folder given; the length is read from a render's 03_timing.json"
+    timing = json.loads((run_folder / "03_timing.json").read_text(encoding="utf-8"))
+    seconds = sum(scene["duration"] for scene in timing["scenes"])
+    return seconds <= 180, f"the short runs {seconds:.1f} s; a YouTube Short may run at most 180 s"
+
+
 def main() -> int:
     project = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     run_folder = Path(sys.argv[2]) if len(sys.argv) > 2 else None
@@ -260,6 +272,9 @@ def main() -> int:
     ok, reason = check_f31(project, run_folder)
     failed += 0 if ok else 1
     print(f"{'PASS' if ok else 'FAIL'}  F31  {reason}")
+    ok, reason = check_f80(project, run_folder)
+    failed += 0 if ok else 1
+    print(f"{'PASS' if ok else 'FAIL'}  F80  {reason}")
     print(f"{failed} item(s) failed")
 
     return 1 if failed else 0
