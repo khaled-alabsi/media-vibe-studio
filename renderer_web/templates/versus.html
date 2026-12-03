@@ -271,7 +271,7 @@
   /* the arcade look in a tall video: the same two coloured halves, one above the other along a slanted seam, with the words
      large enough for a phone */
   #stage.vs-arcade.vs-tall::before {
-    background: linear-gradient(184deg,
+    background: linear-gradient(182deg,
       color-mix(in srgb, var(--arcade-left) 26%, transparent) 0, color-mix(in srgb, var(--arcade-left) 26%, transparent) 49.2%,
       #000 49.2%, #000 50.4%,
       color-mix(in srgb, var(--arcade-right) 26%, transparent) 50.4%, color-mix(in srgb, var(--arcade-right) 26%, transparent) 100%);
@@ -307,7 +307,7 @@
   // events: show brings the named parts in (side ids, "between", "stake"; none: all, left to right, then the stake);
   // play and pause run and stop the named sides' recordings (none: every recording); highlight lights one side and
   // dims the other; result puts the named sides' badges on (none: both).
-  const TALL_ARCADE_GAP_SHARE = 0.05;        // a tall arcade video keeps the sides close; the burst stands on the seam over both
+  const TALL_ARCADE_GAP_SHARE = 0.13;        // a tall arcade video keeps the sides close; the burst stands on the seam over both
   const TALL_BURST_PX = 140;
   const GAP_SHARE = 0.11;                   // the room between the two sides, for the word between, as a share of the width
   const STAKE_HEIGHT_PX = 96;

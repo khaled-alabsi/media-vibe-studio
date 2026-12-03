@@ -474,7 +474,8 @@ whole video.
 1. This is a refactoring, not a new design: the tall video has the same scenes, the same tools, the same look and the same words as the normal video, only fitted to the tall frame. A scene is never replaced by another tool, and no new picture, route or chart is invented.
 2. Fitting a scene means changing how its own tool lays out for 1080 x 1920 (the two sides one above the other instead of side by side, the bars stacked, the recordings tall), and extracting the details it carries so they can be animated one by one. A tool that does not fit the tall frame yet is made to fit; it is not swapped for another.
 3. What is cut depends on the video: a video with a separate detail section loses that whole section; a video whose details are spread through it keeps every scene's main point and loses the detail inside each scene; a video can have both. For this benchmark video the first part (face-off, setup, task, hardware, speed, results, final score, each model's design) stays and the walkthrough part is left out. The result runs about one minute, with each scene's words shortened, not rewritten.
-4. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
+4. In an arcade split layout every word and picture keeps clear of the black seam (the gap between the two halves' content is wider than the seam's slant plus a line of words).
+5. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
 
 ## The tall short (from the owner's feedback)
 
