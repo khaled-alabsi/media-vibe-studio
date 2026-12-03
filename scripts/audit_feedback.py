@@ -87,9 +87,18 @@ def check_f07(project: dict) -> tuple[bool, str]:
 
 def check_f08(project: dict) -> tuple[bool, str]:
     words = read_all_words(project)
-    first = re.search(r"Claude Haiku( 5\.5)?", words)
+    versioned = {"Claude Haiku": r"Claude Haiku 5\.5", "Qwen": r"Qwen ?3\.8"}
+    problems = []
+    named = 0
+    for family, with_version in versioned.items():
+        first = re.search(rf"{family}\b[ -]?\S*", words)
+        if not first:
+            continue
+        named += 1
+        if not re.match(with_version, words[first.start():]):
+            problems.append(first.group(0))
 
-    return bool(first and first.group(1)), f"first mention: {first.group(0) if first else 'none'!r}"
+    return named > 0 and not problems, f"first mention without its version: {problems}" if problems else "every model is first named with its version"
 
 
 def check_f09(project: dict) -> tuple[bool, str]:

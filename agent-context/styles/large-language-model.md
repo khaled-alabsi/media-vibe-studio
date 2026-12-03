@@ -493,3 +493,11 @@ whole video.
 - Before a short is sent, its frames are looked at one by one and fixed: no box with only initials, no text smaller than a phone reader can read, no large empty areas, the same look as the long video.
 - A "short" is a separate Short project (1080 x 1920, tall), in the same look, voice and music as the long video (light look, accent `#0d664a`, no faces, Puck with the neon-radio effect, the synthwave loop), made by the conversion step above.
 - It is shown to the owner before any upload, like the long video.
+
+## A video of two local models (from the owner's feedback)
+
+- The pair can be two local models (no cloud model): every scene names both in full on first use ("Qwen 3.8 Flash Next, in its IQ3_S build, on HotRod, a fork of Strata" and "Qwen 3.8 27B, in its U D Q four K X L build"), and the results never say one is "the local one".
+- Each model has its own hardware scene, built from the machine it really ran on (the card or cards it used, its file size from the published file listing: Qwen3.8-Flash-Next IQ3_S 83.6 GB, Qwen3.8-27B UD-Q4_K_XL 17.66 GB on two graphics cards) and its own speed scene with its own measured prompt sizes in tokens, the pages given as "about", every number with its unit.
+- The walkthroughs are the same five scenes for both models (the happy path, form errors, three quotes, the board, budgets and settings), one model's five first, then the other's. Each film's circles and its transcript (bench-lab, review/round-2/films/<requirement>/) decide what the words say and where the zoom goes; a fault the review notes list is said and circled as a fault.
+- The results scene says, for each model, what the repairs fixed and what new faults came up, from the review notes of each round (Qwen 3.8 27B: round 1 got 10 faults, fixed 7 and 3 partly, 4 new came up; round 2 got 7 and fixed all 7).
+- The narrator's final sound is the owner's cloned voice (sample 3, small room); drafts use Kokoro (Puck, neon radio). The owner's recording is never played or transcribed by an agent.
