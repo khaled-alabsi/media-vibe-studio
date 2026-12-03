@@ -15,7 +15,7 @@
   const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
   const CREDIT_SIDE_PX = 40;              // the credits' distance from the frame's left and right edges
   const CREDIT_BOTTOM_PX = 14;            // the credits' distance from a wide frame's bottom edge
-  const TALL_CREDIT_BELOW_CONTENT_PX = 125; // a tall frame's credits end this far under its content area, 5 px over the captions
+  const TALL_CREDIT_BELOW_CONTENT_PX = 45;  // a tall frame's credits end this far under its content area, 5 px over the captions
   const CROSSING_SHARE = 0.15;            // a moving object covering 15% of a text's box crosses it (OVERLAP_SHARE)
   const HAND_DRAWN_FILTER_ID = "d2v-hand-drawn";  // the filter page_kit.css names for drawings in a hand-drawn look
   const HAND_DRAWN_FREQUENCY = 0.02;      // the waver's grain: about one bend every 50 px of line
@@ -35,7 +35,7 @@
   // 1500 every scene sat in the top half of the phone's screen)
   const TALL_HEADER_TOP_PX = 90;
   const TALL_CONTENT_TOP_PX = 210;
-  const TALL_CONTENT_BOTTOM_MARGIN_PX = 170;
+  const TALL_CONTENT_BOTTOM_MARGIN_PX = 70;
   const WIDE_CONTENT_TOP_PX = 142;        // the wide frame's content region, page_kit.css `.d2v-content`
   const WIDE_CONTENT_BOTTOM_MARGIN_PX = 115;
 
