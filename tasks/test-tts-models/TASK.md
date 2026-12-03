@@ -23,3 +23,5 @@ Each verdict is about usability in our Studio: could it make a scene's voice (na
 ## Todo
 - Doing: sub-objectives 1 and 2 (links found by name search).
 - Links of all four known now; start with reading Dust to Dominion and TalkWithMe (what they are), after the video draft is sent. of the four projects (asked on Telegram).
+
+- Dec 4: helper report in temp/tts-tests/REPORT-dust-talk.md. Dust to Dominion: starts, nothing usable for the Studio (done). TalkWithMe: not usable as an app; its voice interface (POST /synthesize with text, audio_base64, reference_text; engines behind scorbo2/tts-serve: Chatterbox, Qwen3-TTS, Index-TTS and 12 more) is worth copying as the Studio's one voice interface. MOSS-TTS and Maya-1: helper running.
