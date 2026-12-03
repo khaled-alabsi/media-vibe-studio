@@ -150,6 +150,10 @@
   // a seek takes about 0.1 s; in a page the Studio loads beside the shown one, Chromium sometimes never ends the first
   // seek, though the whole recording is loaded, and asking for the same second again ends it at once
   const SEEK_STALL_MS = 600;
+  // tall frame (full layout only): the whole recording on top at the frame's width, the place being zoomed shown large in a window under it
+  const TALL_WINDOW_GAP_PX = 44;            // between the whole recording and the zoom window
+  const TALL_WINDOW_FILL_SHARE = 0.9;
+  const TALL_WINDOW_MAX_ZOOM = 3.2;
 
   const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
 
@@ -227,9 +231,11 @@
     kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");
     // filling the whole video, the recording takes the frame from edge to edge; else the content area under the title
-    const isFull = (data.layout ?? "framed") === "full";
+    // a tall frame is laid out in its content area under the scene's title, never as a full-screen walkthrough
+    const tallArea = kit.contentArea();
+    const isFull = (data.layout ?? "framed") === "full" && !tallArea.isTall;
     document.body.dataset.layout = isFull ? "full" : "framed";
-    const stageBox = stage.getBoundingClientRect();
+    const stageBox = {width: stage.offsetWidth, height: stage.offsetHeight};   // layout size: a preview shows the stage scaled down
     const content = isFull ? {left: 0, top: FULL_BAR_PX, right: stageBox.width, bottom: stageBox.height}
       : timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : kit.contentArea();
     const markList = data.marks ?? [];
@@ -252,6 +258,13 @@
     // allows, centred
     const recordingWidth = data.recording_width ?? video.videoWidth;
     const recordingHeight = data.recording_height ?? video.videoHeight;
+    const isTallFull = Boolean(tallArea.isTall);
+    if (isTallFull) {
+      content.left = tallArea.left;
+      content.right = tallArea.left + tallArea.width;
+      content.top = tallArea.top;
+      content.bottom = content.top + (content.right - content.left) * recordingHeight / recordingWidth;
+    }
     const freeWidth = content.right - content.left;
     const freeHeight = content.bottom - content.top;
     const scale = Math.min(freeWidth / recordingWidth, freeHeight / recordingHeight);
@@ -261,20 +274,45 @@
     const top = Math.round(content.top + (freeHeight - height) / 2);
     Object.assign(frame.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
     Object.assign(view.style, {width: `${width}px`, height: `${height}px`});
+    const penMargin = isTallFull ? 0 : PEN_MARGIN_PX;     // a tall frame's fit measures the content: nothing may stick out of the recording
     const penWindow = document.createElement("div");
     penWindow.className = "rec-pen-window";
-    Object.assign(penWindow.style, {left: `${left - PEN_MARGIN_PX}px`, top: `${top - PEN_MARGIN_PX}px`,
-                                    width: `${width + 2 * PEN_MARGIN_PX}px`, height: `${height + 2 * PEN_MARGIN_PX}px`});
+    Object.assign(penWindow.style, {left: `${left - penMargin}px`, top: `${top - penMargin}px`,
+                                    width: `${width + 2 * penMargin}px`, height: `${height + 2 * penMargin}px`});
     const penView = document.createElement("div");
     penView.className = "rec-pen-view";
-    Object.assign(penView.style, {left: `${PEN_MARGIN_PX}px`, top: `${PEN_MARGIN_PX}px`, width: `${width}px`, height: `${height}px`});
+    Object.assign(penView.style, {left: `${penMargin}px`, top: `${penMargin}px`, width: `${width}px`, height: `${height}px`});
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "rec-marks");
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     penView.appendChild(svg);
     penWindow.appendChild(penView);
     stage.appendChild(penWindow);
-    const zoomLayers = [view, penView];         // the recording and its pen move in and out together
+    const zoomLayers = isTallFull ? [] : [view, penView];         // the recording and its pen move in and out together
+    // tall: a second copy of the recording in a window under the whole one; it shows the place that is zoomed onto
+    let windowFrame = null;
+    let windowVideo = null;
+    let placeBox = null;
+    const windowHeight = isTallFull ? Math.round(tallArea.top + tallArea.height - (top + height + TALL_WINDOW_GAP_PX)) : 0;
+    if (isTallFull) {
+      windowFrame = document.createElement("div");
+      windowFrame.className = "rec-frame";
+      Object.assign(windowFrame.style, {left: `${left}px`, top: `${top + height + TALL_WINDOW_GAP_PX}px`, width: `${width}px`, height: `${windowHeight}px`});
+      windowVideo = document.createElement("video");
+      Object.assign(windowVideo.style, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "fill"});
+      windowVideo.muted = true;
+      windowVideo.playsInline = true;
+      windowVideo.preload = "auto";
+      windowVideo.src = toVideoAddress(data.src);
+      windowFrame.appendChild(windowVideo);
+      stage.appendChild(windowFrame);
+      await waitForEvent(windowVideo, "loadeddata", LOAD_LIMIT_MS, `the recording ${data.src} did not load`);
+      gsap.set(windowFrame, {opacity: 0});
+      placeBox = document.createElement("div");
+      Object.assign(placeBox.style, {position: "absolute", boxSizing: "border-box", border: "5px solid var(--accent)", borderRadius: "10px",
+                                     boxShadow: "0 0 14px var(--accent)", opacity: 0, pointerEvents: "none"});
+      stage.appendChild(placeBox);
+    }
 
     // each mark: its pen line (drawn from nothing), an arrow's head, and its words, which sit outside the zooming view
     const makePen = (pathText, kind) => {
@@ -297,7 +335,7 @@
         gsap.set(head, {opacity: 0});
       }
       let label = null;
-      if (mark.label) {
+      if (mark.label && !isTallFull) {
         label = document.createElement("div");
         label.className = "rec-label";
         label.textContent = mark.label;
@@ -382,6 +420,29 @@
       } else if (event.action === "zoom") {
         const seconds = kit.readEventSeconds(event, 0.9);
         const zoomed = targets.length ? findMark(targets[0]) : null;
+        if (isTallFull) {
+          if (!zoomed) {
+            masterTimeline.to([windowFrame, placeBox], {opacity: 0, duration: seconds * 0.5}, start);
+            continue;
+          }
+          const mark = zoomed.mark;
+          const zoom = Math.max(windowHeight / height, Math.min(TALL_WINDOW_MAX_ZOOM, TALL_WINDOW_FILL_SHARE / mark.width,
+                                                              TALL_WINDOW_FILL_SHARE * windowHeight / (mark.height * height)));
+          const shiftX = Math.min(0, Math.max(width - width * zoom, width / 2 - (mark.x + mark.width / 2) * width * zoom));
+          const shiftY = Math.min(0, Math.max(windowHeight - height * zoom, windowHeight / 2 - (mark.y + mark.height / 2) * height * zoom));
+          // the window shows this part of the recording, cut by the video's own view box, so nothing is drawn outside the window
+          const cutLeft = -shiftX / (width * zoom);
+          const cutTop = -shiftY / (height * zoom);
+          const cutRight = 1 - cutLeft - 1 / zoom;
+          const cutBottom = 1 - cutTop - windowHeight / (height * zoom);
+          const viewBox = `inset(${cutTop * 100}% ${cutRight * 100}% ${cutBottom * 100}% ${cutLeft * 100}%)`;
+          masterTimeline.set(windowVideo, {objectViewBox: viewBox}, start);
+          masterTimeline.to(windowFrame, {opacity: 1, duration: seconds * 0.5}, start);
+          Object.assign(placeBox.style, {left: `${left + mark.x * width}px`, top: `${top + mark.y * height}px`,
+                                         width: `${mark.width * width}px`, height: `${mark.height * height}px`});
+          masterTimeline.to(placeBox, {opacity: 1, duration: seconds * 0.5}, start);
+          continue;
+        }
         const goal = zoomed ? zoomOnto(zoomed.mark, pointedList.includes(zoomed)) : {scale: 1, x: 0, y: 0};
         masterTimeline.to(zoomLayers, {...goal, duration: seconds, ease: "power2.inOut"}, start);
       } else {
@@ -398,20 +459,23 @@
     kit.onSeek((sceneSecond) => {
       placeLabels();
       const goal = Math.min(lastSecond, Math.max(0, findRecordingSecond(sceneSecond)));
-      if (Math.abs(video.currentTime - goal) < 0.001) {
-        return undefined;
-      }
-      const arrived = (async () => {
-        try {
-          await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
-        } catch (stalled) {
-          const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
-          video.currentTime = goal;
-          await again;
+      const seekTo = (element) => {
+        if (Math.abs(element.currentTime - goal) < 0.001) {
+          return Promise.resolve();
         }
-      })().catch(() => undefined);
-      video.currentTime = goal;
-      return arrived;
+        const arrived = (async () => {
+          try {
+            await waitForEvent(element, "seeked", SEEK_STALL_MS, "");
+          } catch (stalled) {
+            const again = waitForEvent(element, "seeked", SEEK_LIMIT_MS, "");
+            element.currentTime = goal;
+            await again;
+          }
+        })().catch(() => undefined);
+        element.currentTime = goal;
+        return arrived;
+      };
+      return Promise.all([seekTo(video), windowVideo ? seekTo(windowVideo) : Promise.resolve()]);
     });
   });
 </script>
