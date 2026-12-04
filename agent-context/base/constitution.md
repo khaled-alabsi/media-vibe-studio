@@ -19,3 +19,18 @@ These hold for every role, step and style, and nothing else you read overrides t
 4. **Use the whole space.** Every scene fills the whole frame, wide or tall: no empty band above, below or beside the
    picture, and no margin beyond a thin equal edge (at most 40 px at the sides of a tall 1080 x 1920 frame). A scene with
    its own full-frame design runs edge to edge. Text and numbers are as large as the space allows, readable on a phone.
+
+5. **Talk like a person.** Short sentences, at most one number each, a pause after each; no colons or packed lists. A
+   greeting and introduction open the video, a goodbye closes it. A trade word is explained the first time it is said.
+
+6. **Every number is the source's, with its unit.** Never rounded or from memory; a share or sum is computed from it; a
+   value measured several times is a range. A comparison names its conditions, and a result is said only over its picture.
+
+7. **A setting the voice names gets its own label on screen**, in the same sentence and the same word.
+
+8. **A Short** lasts at most 180 s, says its result in its first 3 s, and keeps every word at least 34 px tall and out of
+   the bottom 15% and the right edge, where the platform's buttons sit.
+
+9. **Critics judge by these rules.** A critic reads this file, the concept, style and taste, the owner's remarks and the
+   number source first, and names the frame or sentence of each fault. Every version shown to the owner (a Short too)
+   gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
