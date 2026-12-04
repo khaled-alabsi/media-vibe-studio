@@ -20,7 +20,7 @@ check when the project shows it, else a critic check).
 | F03 | "The frontend expectation is not only the drag and drop." | The frontend is explained over several scenes, one expected part each. | script |
 | F04 | "'To approve the approved' is not a good formulation." | Columns are named for what they hold ("Waiting for approval", "Approved", "Rejected"). | script |
 | F05 | "Fade the music out gradually to a limit." | The music is the synthwave loop; its fade is slow and deep. | script (music), critic (fade) |
-| F06 | "Use V3 sound." "Cyberpunk synthwave music." | Voice effect `neon-radio`, music `cyberpunk-synthwave-loop`, narrator Puck. | script |
+| F06 | "Use V3 sound." "Cyberpunk synthwave music." | Voice effect `neon-radio`, music `cyberpunk-synthwave-loop`, narrator Puck; or, when the owner asks for his own voice in the drafts, narrator `owner-nano` with effect `telephone` (the owner's pick from the six tried). | script |
 | F07 | "I said full screen recording. It is the hundredth time." | Every recording scene is `layout: full`. | script |
 | F08 | "Use the full name and the version when you introduce the model." "The last Haiku version." | The first spoken mention of the model is "Claude Haiku 5.5". | script |
 | F09 | "Introduce HotRod as a fork of Strata." | The first scene says HotRod is a fork of Strata. | script |

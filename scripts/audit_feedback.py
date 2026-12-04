@@ -68,8 +68,8 @@ def check_f04(project: dict) -> tuple[bool, str]:
 
 
 def check_f06(project: dict) -> tuple[bool, str]:
-    ok = (project.get("voiceEffect") == "neon-radio" and project.get("music") == "cyberpunk-synthwave-loop"
-          and project.get("voice") == "am_puck")
+    voices = {("am_puck", "neon-radio"), ("owner-nano", "telephone")}    # the second pair: the owner's own voice, his draft choice
+    ok = project.get("music") == "cyberpunk-synthwave-loop" and (project.get("voice"), project.get("voiceEffect")) in voices
 
     return ok, f"voice effect {project.get('voiceEffect')!r}, music {project.get('music')!r}, voice {project.get('voice')!r}"
 
