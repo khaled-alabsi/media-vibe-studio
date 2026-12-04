@@ -1,6 +1,6 @@
 CREDITS AND RESOURCES
 - Music: "Cyberpunk synthwave loop", made for this project from plain notes, CC0 1.0 (no credit needed)
-- Voice: Kokoro text-to-speech, voice "Puck" (model weights under Apache-2.0), with a radio effect added
+- Voice: Kokoro text-to-speech, voice "Puck" (model weights under Apache-2.0), with a megaphone effect added
 - Fonts: Press Start 2P and Inter, both under the SIL Open Font License 1.1
 - Icons: Tabler Icons, MIT licence
 - Made with Media Vibe Studio (AGPL-3.0)
