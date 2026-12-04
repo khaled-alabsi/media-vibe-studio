@@ -20,7 +20,8 @@ function readEntry(name) {
 }
 
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
-                   faces: ["kenji", "maria"]};
+                   faces: ["kenji", "maria"],
+                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}]};
 const ME = {user: "ahmed", otherUsers: []};
 
 // A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
@@ -269,6 +270,19 @@ test("check_scene reports a scene that d2v's compile checks refuse, never an emp
   page.refusedScenes.push("scene-1");
   const answer = await call("check_scene", {scene: 1});
   assert.deepEqual(answer.findings, [{code: "SCHEMA", detail: "stages.1.name: too long"}]);
+});
+
+test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {
+  const {page, call} = buildPage();
+  assert.deepEqual((await call("get_options")).soundEffects.map((soundSet) => soundSet.id), ["standard", "arcade"]);
+  await call("set_project_settings", {sound_effects: "arcade"});
+  assert.equal(page.project.soundSet, "arcade");
+  assert.match((await call("set_project_settings", {sound_effects: "loud"})).problem, /standard, arcade/);
+  await call("set_scene_look", {scene: 1, look: "sketch"});
+  assert.equal(page.project.scenes[0].style, "sketch");
+  await call("set_scene_look", {scene: 1, look: ""});
+  assert.equal(page.project.scenes[0].style, undefined);
+  assert.match((await call("set_scene_look", {scene: 1, look: "neon"})).problem, /clean, sketch/);
 });
 
 test("check_project lists every scene that d2v's compile checks refuse, never an empty list defect", async () => {

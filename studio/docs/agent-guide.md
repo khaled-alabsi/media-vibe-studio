@@ -72,7 +72,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |
 | Write the animations | `set_animation`, `add_animation`, `remove_animation` |
-| Faces and settings | `set_avatar`, `set_project_settings` |
+| Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_project_settings` (its name, language, face, look and sound effects) |
 | Take a change back | `undo` |
 | Make the video | `start_fast_preview`, `get_fast_preview_status`, `start_full_video`, `get_full_video_status`, `stop_full_video`, `watch_video`, `export_project` |
 

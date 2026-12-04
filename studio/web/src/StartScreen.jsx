@@ -4,7 +4,7 @@ import {useEffect, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
 import * as api from "./api_client.js";
 import {ColorSchemeMenu} from "./ColorSchemeMenu.jsx";
-import {CHALKBOARD_TOOL, startWithTool} from "./first_scene_model.js";
+import {CHALKBOARD_TOOL, startProject} from "./first_scene_model.js";
 import {InfoButton} from "./InfoButton.jsx";
 import {Logo} from "./Logo.jsx";
 import {Thumb} from "./Thumb.jsx";
@@ -22,6 +22,7 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");   // what the video is about: when it is written, the new project opens with a plan of its scenes
   const [kind, setKind] = useState("short");
+  const [hasPresenter, setHasPresenter] = useState(true);   // false: no scene of the new project shows a face
   const [projectList, setProjectList] = useState([]);
   const [search, setSearch] = useState("");
   const [problem, setProblem] = useState("");
@@ -36,10 +37,10 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const create = async (isDraft, entry = null) => {
     try {
       let made = await api.createProject(name.trim(), kind);
-      if (entry) {
+      if (entry || !hasPresenter) {
         // the editor counts its saves from the saved copy's count; the copy from before this save made its first save
         // warn that another window had changed the project
-        const started = startWithTool(made, entry);
+        const started = startProject(made, entry, hasPresenter);
         const saved = await api.saveProject(started);
         made = {...started, revision: saved.revision};
       }
@@ -90,6 +91,13 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                     <InfoButton name={`${entry.title} video`}>{entry.text}</InfoButton>
                   </span>
                 ))}
+              </div>
+            </Radio.Group>
+            <Radio.Group label="Presenter" name="video-presenter" value={hasPresenter ? "face" : "none"}
+                         onChange={(value) => setHasPresenter(value === "face")}>
+              <div className="kind-choice">
+                <Radio value="face" label="A talking face" />
+                <Radio value="none" label="No face, only the voice" />
               </div>
             </Radio.Group>
           </div>

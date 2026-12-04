@@ -308,12 +308,16 @@ def assemble_video(scene_clips: list[dict],
     if is_voiced:
         narration_file = work_dir / "narration.wav"
         voice_track = np.concatenate(narration)
+        # the director's choices for this video: its music, its voice's treatment and its set of sound effects
+        direction_file = output_root / output_contract.DIRECTION_FILE
+        direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
         if video.sound_effects:
             timeline_list = [{"start": scene["start"],
                               "timeline": json_store_utils.read_json(Path(clip["path"]).parent / "timeline.json")
                               if (Path(clip["path"]).parent / "timeline.json").is_file() else {}}
                              for clip, scene in zip(scene_clips, placed)]
-            planned = sound_effect_service.build_effect_plan(timeline_list)
+            sound_set = str(direction.get("soundSet") or sound_effect_service.DEFAULT_SOUND_SET)   # set in the Studio's Voice tab
+            planned = sound_effect_service.build_effect_plan(scene_list=timeline_list, sound_set=sound_set)
             voice_track = sound_effect_service.add_effects(narration=voice_track, rate=rate, planned=planned)
             # the chalkboard's pen strokes each get a tap and friction of their own (what a scene shows before it
             # starts is not in the list); the video's name seeds each stroke's recording, pitch, pressure and tone
@@ -324,9 +328,7 @@ def assemble_video(scene_clips: list[dict],
                 narration=voice_track, rate=rate, strokes=sound_effect_service.build_pen_plan(pen_scenes),
                 seed=output_root.name)
         soundfile.write(narration_file, voice_track, rate, subtype="PCM_16")
-        # the director's choice for this video; a plan made before the director chose music falls back to the setting
-        direction_file = output_root / output_contract.DIRECTION_FILE
-        direction = json_store_utils.read_json(direction_file) if direction_file.is_file() else {}
+        # a plan made before the director chose music falls back to the setting
         music_track = direction["music"] if "music" in direction else video.music_track
         voice_effect = str(direction.get("voiceEffect") or "")       # a treatment on the voice, set in the Studio's Voice tab
         if music_track:

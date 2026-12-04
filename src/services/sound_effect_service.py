@@ -22,6 +22,16 @@ SCENE_ARRIVAL_EFFECT = "whoosh-soft"                          # a new scene's pi
 ACTION_EFFECTS = {"mark": "pin-drop", "pin": "pin-drop", "route": "swoosh-long", "arc": "swoosh-long",
                   "send": "whoosh-short", "travel": "whoosh-short", "fly": "whoosh-short", "move": "whoosh-short",
                   "play": "whoosh-short", "pour": "whoosh-short", "highlight": "glass-ding"}
+# the same moments as retro arcade bleeps (assets/sound/effects/arcade-*.wav), for a retro gaming video
+ARCADE_ACTION_EFFECTS = {"mark": "arcade-select", "pin": "arcade-select", "route": "arcade-hop", "arc": "arcade-hop",
+                         "send": "arcade-hop", "travel": "arcade-hop", "fly": "arcade-hop", "move": "arcade-hop",
+                         "play": "arcade-hop", "pour": "arcade-bit-drop", "fill": "arcade-charge-up",
+                         "highlight": "arcade-power-up"}
+# the sets of sound effects a video may choose (the Studio's "Sound effects" menu): its name on the page, the effect of a
+# scene's arrival and the effect of each action; "standard" is the set every video had before there was a choice
+SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_ARRIVAL_EFFECT, "actions": ACTION_EFFECTS},
+              "arcade": {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS}}
+DEFAULT_SOUND_SET = "standard"
 # a fallback text card stays quiet; a chalkboard carries over from scene to scene and makes only its own pen sound
 NO_EFFECT_TEMPLATES = {"card", "chalkboard"}
 
@@ -77,11 +87,23 @@ def _load_effect(effect_id: str,
     return np.frombuffer(completed.stdout, dtype=np.float32)
 
 
-def build_effect_plan(scene_list: list[dict]) -> list[tuple[float, str]]:
-    """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
-    then per later animation its first action that has an effect. `scene_list` holds each scene's start in the video and
-    its timeline."""
+def list_sound_sets() -> list[dict]:
+    """Give me the sets of sound effects a video may choose, as the Studio's menu lists them: [{id, title}]."""
 
+    return [{"id": set_id, "title": sound_set["title"]} for set_id, sound_set in SOUND_SETS.items()]
+
+
+def build_effect_plan(scene_list: list[dict],
+                      sound_set: str = DEFAULT_SOUND_SET) -> list[tuple[float, str]]:
+    """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
+    then per later animation its first action that has an effect, in the effects of `sound_set` (an id of SOUND_SETS).
+    `scene_list` holds each scene's start in the video and its timeline."""
+
+    if sound_set not in SOUND_SETS:
+        raise ValueError(f"no set of sound effects called {sound_set!r}; the sets are {', '.join(SOUND_SETS)}")
+    arrival_effect = SOUND_SETS[sound_set]["arrival"]
+    action_effects = SOUND_SETS[sound_set]["actions"]
+    highlight_effect = action_effects["highlight"]            # the effect a video hears at most MAX_HIGHLIGHT_DINGS times
     planned, dings = [], 0
     for scene in scene_list:
         timeline = scene["timeline"]
@@ -96,11 +118,11 @@ def build_effect_plan(scene_list: list[dict]) -> list[tuple[float, str]]:
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
             if animation_index == min(start_by_animation):
-                planned.append((time, SCENE_ARRIVAL_EFFECT))
+                planned.append((time, arrival_effect))
                 continue
-            effect = next((ACTION_EFFECTS[action] for action in actions_by_animation.get(animation_index, [])
-                           if action in ACTION_EFFECTS), None)
-            if effect == "glass-ding":
+            effect = next((action_effects[action] for action in actions_by_animation.get(animation_index, [])
+                           if action in action_effects), None)
+            if effect == highlight_effect:
                 if dings >= MAX_HIGHLIGHT_DINGS:
                     continue
                 dings += 1

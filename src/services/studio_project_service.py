@@ -173,6 +173,8 @@ def _build_direction(project: dict,
         direction["styleColours"] = project["styleColours"]         # the colours the project changed, such as its accent
     if project.get("voiceEffect"):
         direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
+    if project.get("soundSet"):
+        direction["soundSet"] = project["soundSet"]                 # the video's sound effects, such as "arcade"
 
     return direction
 

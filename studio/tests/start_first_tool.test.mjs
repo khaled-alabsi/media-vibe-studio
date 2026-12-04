@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {canDrawBoard} from "../web/src/chalkboard_model.js";
-import {buildFirstScene, startWithTool} from "../web/src/first_scene_model.js";
+import {buildFirstScene, startProject, startWithTool} from "../web/src/first_scene_model.js";
 
 const TEMPLATE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../renderer_web/templates");
 
@@ -69,4 +69,14 @@ test("the scenes after the first stay as they are", () => {
   const started = startWithTool(project, readEntry("chalkboard"));
   assert.equal(started.scenes.length, 2);
   assert.deepEqual(started.scenes[1], project.scenes[1]);
+});
+
+test("a project made with no presenter opens with no face on its first scene, whatever tool it starts with defect", () => {
+  // Defect: every new project's opening card showed the default face, so a video without a presenter needed a trip to the
+  // Avatar tab first. Fix: the New project card asks whether the video has a presenter, and with none no scene has a face.
+  for (const entry of [null, readEntry("chalkboard"), readEntry("pie")]) {
+    const started = startProject(buildNewProject("long"), entry, false);
+    assert.deepEqual(started.scenes.map((scene) => scene.avatar.shape), ["none"], entry ? entry.name : "title card");
+  }
+  assert.equal(startProject(buildNewProject("long"), null, true).scenes[0].avatar.shape, "circle", "with a presenter the face stays");
 });
