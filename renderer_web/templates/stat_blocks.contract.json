@@ -42,6 +42,9 @@
     "count": {"targets": "block ids; none for all", "target_ids": "block",
               "does": "the numbers of each named block count up from 0 to their value",
               "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1.2}}},
+    "focus": {"targets": "block ids", "target_ids": "block",
+              "does": "a white frame moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim",
+              "event_fields": {"number": {"title": "Which number", "type": "integer", "minimum": 1, "maximum": 3, "hint": "1 is the first number of the block; left empty, all its numbers"}}},
     "highlight": {"targets": "block ids", "target_ids": "block",
                   "does": "the named block gets a BEST tag and the other blocks dim; a block lit before goes back"}
   },

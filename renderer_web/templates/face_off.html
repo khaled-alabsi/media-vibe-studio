@@ -122,6 +122,12 @@
       }
     }
 
+    // with a `banner` event the banner stays away until it, so it shows when the narrator says it
+    const hasBannerEvent = timeline.events.some((event) => event.action === "banner");
+    if (banner && hasBannerEvent) {
+      banner.style.opacity = "0";
+      banner.style.transformOrigin = "center center";
+    }
     for (const event of timeline.events) {
       // the entrance starts with the scene, never after the voice's lead-in: a scene must not open on an empty slide
       const at = event.action === "show" ? 0 : kit.findEventStart(timeline, event);
@@ -131,11 +137,15 @@
           const from = index === 0 ? -1 : 1;
           masterTimeline.fromTo([place.half, place.column], isTall ? {yPercent: from * 110, opacity: 0} : {xPercent: from * 110, opacity: 0}, isTall ? {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at);
         });
-        const rest = [banner, vs, stake].filter(Boolean);
+        const rest = [hasBannerEvent ? null : banner, vs, stake].filter(Boolean);
         masterTimeline.fromTo(rest, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, stagger: 0.12, ease: "back.out(2)"}, at + seconds);
         // the banner and the stake are centred by a translate: scale from their own centre, never moving them
         for (const element of [banner, stake].filter(Boolean)) {
           element.style.transformOrigin = "center center";
+        }
+      } else if (event.action === "banner") {
+        if (banner) {
+          masterTimeline.fromTo(banner, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)"}, at);
         }
       } else if (event.action === "result") {
         const seconds = kit.readEventSeconds(event, 1.2);
@@ -161,7 +171,7 @@
           masterTimeline.to(place.ribbon, {opacity: isWinner ? 1 : 0, duration: 0.3}, at);
         }
       } else {
-        throw new Error(`the face-off has no action ${event.action}; it knows show, result and highlight`);
+        throw new Error(`the face-off has no action ${event.action}; it knows show, banner, result and highlight`);
       }
     }
     // a counter that starts at 0 shows its score from the first frame of a scene with no result event

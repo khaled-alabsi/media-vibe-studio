@@ -290,6 +290,17 @@ mistakes.
 - A scene that fills the whole frame with its own design (a split-screen face-off, a board path, a title card) has no
   headline of its own: its name in the scene list stays the Studio's default so the video prints no text on top of it,
   and no empty slide comes before its first picture.
+- **The memory picture shows the numbers the narrator says.** The Context block carries the context sizes of both models
+  (147,000 and 172,000 tokens) as its words while they are spoken; the model's size is said and shown once as one number
+  (17.7 GB), not as two parts on two cards.
+- **A faults scene shows the partly fixed faults as their own segment** (7 full, 3 half), never only as a small note under the name.
+- **In a tall number scene each number is framed in turn.** The `focus` action of `stat_blocks` frames the number the narrator reads
+  (reading speed, then writing speed, then each time) and dims the rest; the `banner` action of `face_off` pops its banner when
+  the words say it ("after the repair prompt").
+- **A recording scene starts with its zoom window already filled** and its zoom window never goes empty: the last animation keeps the
+  window, it never zooms out to nothing.
+- **The memory picture's icons are the real parts.** Graphics card 🖥️, main memory 💾, disk 💽 (the `icon` of each block), never a game
+  controller or a puzzle piece.
 - **A recording of an app made on a bigger screen is cropped to the app.** Set `crop` on the recording scene to the part that holds the
   app (as shares of the whole recording), so no empty white area of the screen takes room in the video; its marks are then shares of the
   cropped part. A tall video never shows the empty part of a recording.
