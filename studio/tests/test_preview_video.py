@@ -83,6 +83,42 @@ def test_the_preview_takes_its_sentence_pause_from_the_narration_settings_like_t
     assert speaker.read_gaps()[3] == speaker.config.settings.narration.sentence_gap_s == 0.55
 
 
+OPENING_WORDS = ("Hi, and welcome. Today I test one model on my own PC. The model is Qwen3.8-Flash-Next. "
+                 "My graphics card is an RTX 5060 Ti. I tried three quantizations of the model: Q2_0, IQ3_S and UD-IQ4_XS.")
+
+
+def test_every_sentence_of_the_opening_gets_the_full_pause_after_it_defect():
+    # Defect: in the fast preview's first scene the silences between the five sentences of animation 1 measured only
+    # 0.17 to 0.38 s, where later scenes had about 0.6 s, so the opening ran its sentences together. Fix: the preview
+    # splits the animation itself and puts `narration.sentence_gap_s` of exact silence after every sentence; the voice's
+    # own splitting adds nothing more (checked in the next test).
+    said_list = []
+
+    def speak(text, mood, speaker="narrator"):
+        said_list.append(text)
+        return _fake_speak(text, mood, speaker)
+
+    track, timing = preview_video_service.speak_scene(scene={"id": "s", "animations": [{"words": OPENING_WORDS}]},
+                                                      speak=speak, gap_seconds=GAPS)
+
+    assert len(said_list) == 5 and said_list[2] == "The model is Qwen3.8-Flash-Next."
+    sound_position_array = np.flatnonzero(track)
+    silent_run_array = np.diff(sound_position_array)[np.diff(sound_position_array) > 1] - 1
+    assert list(silent_run_array) == [int(round(GAPS[3] * RATE))] * 4
+
+
+def test_the_voice_splits_none_of_the_opening_sentences_a_second_time_defect():
+    # Defect: the fast preview's voice could not be shown to give each opening sentence its own pause: the voice's own
+    # sentence splitter runs over the text after the pronunciation respelling. Fix: this test runs the real respelling
+    # and the real splitter over every opening sentence and requires one piece back, so only the preview's pause counts.
+    speaker = preview_video_service.Speaker(language="en", voice="")
+
+    for sentence in preview_video_service.split_sentences(OPENING_WORDS):
+        spoken_text = speaker.tts_service.pronunciation_service.build_voice_text(text=sentence, language="en")
+
+        assert len(speaker.tts_service.split_sentences(spoken_text)) == 1, spoken_text
+
+
 def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
     def piper_like(text, mood, speaker="narrator"):
         return np.full(22050, 0.1, dtype=np.float32), 22050                 # one second at 22.05 kHz
