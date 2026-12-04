@@ -217,6 +217,9 @@ test("the last scene stays, a long title is refused, and settings and the avatar
   assert.match((await call("set_project_settings", {look: "neon"})).problem, /look is one of: clean, sketch/);
   const settings = await call("set_project_settings", {name: "The heart", language: "de", face: "maria", look: "sketch"});
   assert.deepEqual([settings.name, settings.language, settings.face, settings.look], ["The heart", "de", "maria", "sketch"]);
+  // Defect: a one-word settings change answered with the whole project, every scene and its words, about 15,000
+  // characters in a real project. Fix: the answer is the settings alone.
+  assert.equal(settings.scenes, undefined, "the settings answer holds no scenes defect");
   const avatar = await call("set_avatar", {scene: 1, shape: "circle", corner: "bottom-left", size: "small"});
   assert.deepEqual(avatar, {shape: "circle", corner: "bottom-left", size: "small"});
   assert.match((await call("set_avatar", {scene: 1, face: "nobody"})).problem, /face is one of: kenji, maria/);

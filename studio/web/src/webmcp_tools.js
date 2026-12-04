@@ -265,7 +265,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                       ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
                       ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
-        return sayProject(readEditor(host).editor.project);
+        // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
+        const saved = readEditor(host).editor.project;
+        return {name: saved.name, language: saved.language, face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
       }),
   ];
 
