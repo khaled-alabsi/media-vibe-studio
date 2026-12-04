@@ -20,7 +20,13 @@
             "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size, not one cell per unit"},
             "used_gb": {"title": "Already used, in gigabytes", "type": "number", "minimum": 0, "maximum": 2000, "hint": "What the system and other programs already hold, in grey; one decimal"},
             "used_label": {"title": "Words on the used part", "type": "string", "maxLength": 28, "hint": "Such as System and programs, shown with its size under the block"},
-            "note": {"title": "Line next to the name", "type": "string", "maxLength": 40},
+            "used_kind": {"title": "What the used part is", "enum": ["already_used", "kept_free", "model"],
+                          "enum_titles": {"already_used": "Other files", "kept_free": "Kept free", "model": "Model layers"},
+                          "enum_hints": {"already_used": "Windows and other programs: grey hatch (the default)",
+                                         "kept_free": "Memory the engine keeps empty: a dashed outline, nothing inside",
+                                         "model": "Layers of the model that sit in this block: the model's colour"},
+                          "hint": "Says what `used_gb` holds, so only other files look like files"},
+            "note": {"title": "Line next to the name", "type": "string", "maxLength": 40, "hint": "Never the block's size: the size already shows beside the name"},
             "hide_size": {"title": "Hide the size", "type": "boolean", "hint": "No number shown; the cells alone show the room"}
           }
         }
@@ -95,6 +101,8 @@
     "A model split over the card and the main memory is one part with one place on each; a model that fits the card is one place. Nothing spills by itself: what a block holds in all, its `used_gb` and every part's place there, may not pass its `gb`.",
     "A part whose size nobody measured (a model's file on a disk, say) is never given a made-up size: set `measured` to false on it, leave `gb` out of its places, and it is drawn as one hatched area marked \"not measured\", with no number in its label or the colour key. It fills the room its block has left, or `share` of it.",
     "Every block that already holds something gets `used_gb` and `used_label`: the card's desktop and system, the main memory's system and programs, and above all the disk, which is never empty (its system files are most of a disk drawn as a `bar` at its real size, such as 1000 GB, where the model's share is then a thin slice). Never draw a disk or any memory as empty unless it was measured empty.",
+    "`used_kind` says what a block's `used_gb` is, so the picture never calls it something else: `already_used` (the default) is Windows and other programs' files, drawn as the grey hatch; `kept_free` is memory the engine keeps empty (the main memory a run leaves free), drawn as an empty dashed outline and named \"Kept free\" in the colour key; `model` is layers of the model that sit in that block (the second graphics card's share), drawn in the model's colour. A kind's colour-key item shows only when a block draws it. Never leave a kept-free or model amount as `already_used`: the viewer reads the grey hatch as files.",
+    "A block's `note` is a different fact from its size and never repeats it: the size already stands at the right of the name, so a `note` of \"only 16 GB\" beside \"16 GB\" prints the size twice. Use the note for the part's model name or its role (\"RTX 5060 Ti\", \"second card\").",
     "Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.",
     "Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson."
   ],

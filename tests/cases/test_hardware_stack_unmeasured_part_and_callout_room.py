@@ -94,3 +94,54 @@ def test_a_callout_stands_in_free_room_in_a_box_that_fits_its_text_defect():
             harness.check(f"{label}: the box is no wider than its widest line needs", box["right"] - box["left"] - 44 <= widest + 3, f"{box['right'] - box['left']} px for {widest} px of words")
             for row in shown["rows"]:
                 harness.check(f"{label}: no wrapped line is a short word alone", len(row) < 2 or min(row) >= 0.4 * max(row), str(row))
+
+
+KIND_BLOCKS = [{"id": "gpu", "title": "Graphics card 1", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
+               {"id": "gpu2", "title": "Graphics card 2", "gb": 8, "note": "RTX 3070 Ti", "used_gb": 5.5, "used_label": "Model layers", "used_kind": "model"},
+               {"id": "ram", "title": "Main memory", "gb": 48, "used_gb": 16, "used_label": "Kept free", "used_kind": "kept_free"}]
+KIND_PARTS = [{"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 0.4}]}]
+KIND_EVENTS = [(1, {"action": "show", "targets": ["gpu", "gpu2", "ram"]}), (2, {"action": "fill", "targets": ["context"]})]
+KIND_SCRIPT = """
+  const kindOf = (element) => [...element.classList].find((name) => name.startsWith("k-"));
+  const chips = [...document.querySelectorAll(".hs-chip")].map((chip) => ({text: chip.textContent.trim(), kind: kindOf(chip.querySelector(".hs-swatch"))}));
+  const slices = [...document.querySelectorAll(".hs-seg")].map((slice) => {
+    const style = getComputedStyle(slice);
+    return {kind: kindOf(slice), image: style.backgroundImage, colour: style.backgroundColor, border: style.borderTopStyle, opacity: parseFloat(style.opacity)};
+  });
+  return {chips, slices};
+"""
+LEGEND_WORDS = {"already used", "kept free", "model", "context"}
+
+
+def _find_legend_kinds(found: dict) -> list[str]:
+    return sorted(chip["kind"] for chip in found["chips"] if chip["text"].lower() in LEGEND_WORDS)
+
+
+def test_a_used_part_names_its_kind_and_only_other_files_are_the_grey_hatch_defect():
+    # Defect: memory the engine keeps free ("Kept free") and a second card's model layers were drawn in the same grey hatch the colour
+    # key calls "Already used" (Windows and other files), so they read as Windows files. Fix: a block's `used_kind` names what its used part
+    # is: already_used (the default, the hatch), kept_free (an empty dashed outline, key item "Kept free") or model (the model's
+    # colour); each kind has its own key item, and a kind no block draws has none.
+    kinds, arcade, plain = probe([make_case("hardware_stack", {"unit_gb": 2, "blocks": KIND_BLOCKS, "parts": KIND_PARTS}, KIND_EVENTS, KIND_SCRIPT),
+                                  make_case("hardware_stack", {"unit_gb": 2, "arcade": True, "blocks": KIND_BLOCKS, "parts": KIND_PARTS}, KIND_EVENTS, KIND_SCRIPT),
+                                  make_case("hardware_stack", {"unit_gb": 2, "parts": KIND_PARTS,
+                                                               "blocks": [{key: value for key, value in block.items() if key != "used_kind"} for block in KIND_BLOCKS]},
+                                            KIND_EVENTS, KIND_SCRIPT)])
+    if not (kinds and arcade and plain):
+        return
+    for name, found in (("plain look", kinds), ("arcade look", arcade)):
+        harness.check(f"{name}: the colour key has one item each for already used, kept free, the model and the context",
+                      _find_legend_kinds(found) == ["k-context", "k-kept_free", "k-model", "k-used"], str(found["chips"]))
+        label_kinds = {chip["text"].lower(): chip["kind"] for chip in found["chips"]}
+        harness.check(f"{name}: the words under each block carry their own kind",
+                      label_kinds.get("windows 0.5 gb") == "k-used" and label_kinds.get("kept free 16 gb") == "k-kept_free"
+                      and label_kinds.get("model layers 5.5 gb") == "k-model", str(label_kinds))
+        kept = [slice_ for slice_ in found["slices"] if slice_["kind"] == "k-kept_free"]
+        harness.check(f"{name}: the kept-free part is an empty dashed outline, no hatch and no fill",
+                      len(kept) > 0 and all(slice_["border"] == "dashed" and slice_["image"] == "none" and slice_["colour"] == "rgba(0, 0, 0, 0)"
+                                            and slice_["opacity"] == 1 for slice_ in kept), str(kept))
+        used = [slice_ for slice_ in found["slices"] if slice_["kind"] == "k-used"]
+        harness.check(f"{name}: only the other files keep the grey hatch", len(used) > 0 and all("repeating-linear-gradient" in slice_["image"] for slice_ in used), str(used))
+    harness.check("without `used_kind` every used part is the grey hatch and the key has no kept-free or extra model item",
+                  _find_legend_kinds(plain) == ["k-context", "k-used"] and {slice_["kind"] for slice_ in plain["slices"]} == {"k-used", "k-context"},
+                  f"{_find_legend_kinds(plain)} {sorted({slice_['kind'] for slice_ in plain['slices']})}")
