@@ -55,14 +55,16 @@ def _build_scene(effect_list: list[dict],
                  format_name: str,
                  length_list: list[float],
                  ramp: str = "neon",
-                 crt: bool = True) -> Path:
+                 crt: bool = True,
+                 scale: float | None = None) -> Path:
     """Compile and render a pixel_fx scene of one animation per effect (animation n plays effect n) through the program's
     own steps, and give me the scene's folder."""
 
     event_list = [{"animation": number, "action": "play", "targets": [effect["id"]]}
                   for number, effect in enumerate(effect_list, start=1)]
+    web_data = {"effects": effect_list, "ramp": ramp, "backdrop": "night", "crt": crt, **({"scale": scale} if scale else {})}
     spec = {"template": "pixel_fx", "header": "Pixel effects",
-            "web_data": {"effects": effect_list, "ramp": ramp, "backdrop": "night", "crt": crt},
+            "web_data": web_data,
             "animations": [{"animation": event["animation"], "events": [{"action": event["action"], "targets": event["targets"]}]}
                            for event in event_list]}
     animation_list = []
@@ -318,3 +320,16 @@ def test_the_same_scene_renders_the_same_pictures_twice():
     for one, other in zip(first_keyframes, second_keyframes):
         same = np.array_equal(np.asarray(Image.open(one).convert("RGB")), np.asarray(Image.open(other).convert("RGB")))
         harness.check(f"the picture at {one.stem} is the same in both renders", same)
+
+
+def test_a_scaled_scene_draws_its_title_bigger_defect():
+    # Defect: the owner found a video's opening title too small: a level-up title filled about a third of the frame's width,
+    # and the tool had no way to make it bigger. Fix: the scene's `scale` makes every drawn pixel bigger.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon"}]
+    plain = _build_scene(effect_list=effect_list, slug="px-scale-1", format_name="wide", length_list=[3.0], crt=False)
+    scaled = _build_scene(effect_list=effect_list, slug="px-scale-2", format_name="wide", length_list=[3.0], crt=False, scale=2)
+    if (plain / "video.mp4").exists() and (scaled / "video.mp4").exists():
+        plain_count = _count_vivid(frame=_cut_frame(scene_dir=plain, second=2.0))
+        scaled_count = _count_vivid(frame=_cut_frame(scene_dir=scaled, second=2.0))
+        harness.check("a scale of 2 draws the title with at least three times the bright pixels", scaled_count > 3 * plain_count,
+                      f"{plain_count} at scale 1, {scaled_count} at scale 2")

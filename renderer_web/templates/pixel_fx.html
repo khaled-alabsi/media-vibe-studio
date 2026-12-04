@@ -108,7 +108,8 @@
     const stage = document.getElementById("stage");
     const frameSize = kit.frame();
     const area = kit.contentArea();
-    const pixelPx = area.isTall ? TALL_PIXEL_PX : WIDE_PIXEL_PX;
+    // `scale` makes every drawn pixel bigger, so the effects (a title, a medal) fill more of the frame.
+    const pixelPx = Math.round((area.isTall ? TALL_PIXEL_PX : WIDE_PIXEL_PX) * (data.scale ?? 1));
     const width = Math.ceil(frameSize.width / pixelPx);
     const height = Math.ceil(frameSize.height / pixelPx);
     const free = kit.findLargestFreeArea(timeline.presenterBox);
