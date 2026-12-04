@@ -144,6 +144,13 @@ def test_the_studios_voice_is_given_the_respelling_too_defect():
         tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
+def test_a_model_name_with_a_version_is_said_as_its_name_defect():
+    # Defect: a draft's voice read "Qwen3.8-Flash-Next" as "one point three A flash next". Fix: the list says "qwen3.8"
+    # as "Kwen three point eight", and the hyphen after it still ends the word.
+    spoken = pronunciation_service.build_voice_text(text="I ran Qwen3.8-Flash-Next on my PC.", language="en")
+    harness.check("the model's name is respelled", spoken == "I ran Kwen three point eight-Flash-Next on my PC.", spoken)
+
+
 def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
     fake_voice = _FakeVoice()
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR

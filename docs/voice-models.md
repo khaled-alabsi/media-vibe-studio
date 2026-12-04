@@ -26,6 +26,10 @@ the accepted list or from an engine not named here.
 | Pocket TTS | jean | accepted |
 | Pocket TTS | the owner's own voice (female-me), 25% faster | accepted; every voice effect the Studio offered (neon radio, telephone, hacker terminal, android, cyberpunk, announcer, megaphone, old tape, radio drama) was rejected on it, and the owner asked for new effects instead |
 
+When you make or suggest a voice effect for a narrator, make the voice more pleasant to hear (less hiss, softer S
+sounds, even loudness, warmth, clarity), never a character sound (radio, robot, megaphone): the owner, asked to
+judge character effects on his own voice, answered "it should make the voice more pleasant to hear".
+
 ## Pocket TTS English (Kyutai) as the narrator
 
 A small English voice that runs on the processor (about 2.4 times faster than real time on a Mac) and speaks in one of its built-in voices or copies a voice from a recording. The Studio page offers two of its choices, in the Voice tab's "The narrator's voice" menu:
