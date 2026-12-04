@@ -48,7 +48,7 @@ def test_a_plan_is_read_from_the_json_with_the_tools_named_as_the_catalogue_spel
     assert maker_service.parse_plan(answer_text="no json here", tool_name_list=["pie"]) == []
     long_plan = {"scenes": [{"tool": "pie", "title": "x" * 80, "words": ["w" * 400] * 12} for _ in range(20)]}
     kept = maker_service.parse_plan(answer_text=json.dumps(long_plan), tool_name_list=["pie"])
-    assert len(kept) == 12 and len(kept[0]["title"]) == 48 and len(kept[0]["words"]) == 8 and len(kept[0]["words"][0]) == 300
+    assert len(kept) == maker_service.MAX_PLAN_SCENES and len(kept[0]["title"]) == 48 and len(kept[0]["words"]) == 8 and len(kept[0]["words"][0]) == 300
 
 
 def test_the_model_is_asked_to_plan_scenes_from_the_topic_with_the_tools_listed(fake_host, settings):  # noqa: F811
@@ -96,7 +96,7 @@ def test_the_fast_preview_of_one_scene_makes_that_scene_alone(tmp_path, monkeypa
     preview_video_service.THREAD_DICT.clear()
     seen_list = []
 
-    def fake_make_preview(project, projects_dir, report):
+    def fake_make_preview(project, projects_dir, report, video_name=preview_video_service.VIDEO_FILE_NAME):
         seen_list.append([scene["id"] for scene in project["scenes"]])
         return {"videoSeconds": 1.0, "workSeconds": 1.0, "workPerVideoSecond": 1.0}
 

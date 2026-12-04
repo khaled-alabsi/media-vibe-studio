@@ -67,9 +67,9 @@ def test_the_preview_call_runs_in_the_background_and_its_video_answers_byte_rang
     folder = _make_project(server_url=server_url, cookie=cookie)
     video_bytes = bytes(range(256)) * 4                                   # 1024 bytes
 
-    def fake_make_preview(project, projects_dir, report):
+    def fake_make_preview(project, projects_dir, report, video_name="preview.mp4"):
         report("draw", 1, 1, "Drew scene 1 of 1")
-        video = projects_dir / project["folder"] / "preview" / "preview.mp4"
+        video = projects_dir / project["folder"] / "preview" / video_name
         video.parent.mkdir(parents=True, exist_ok=True)
         video.write_bytes(video_bytes)
 
@@ -100,7 +100,7 @@ def test_a_failed_preview_says_why_and_a_project_with_no_preview_has_no_file(ser
     folder = _make_project(server_url=server_url, cookie=cookie)
     no_file_status, _ = _call(url=f"{server_url}/api/projects/{folder}/preview-video/file", cookie=cookie)
 
-    def broken(project, projects_dir, report):
+    def broken(project, projects_dir, report, video_name="preview.mp4"):
         raise RuntimeError("the voice is missing")
 
     monkeypatch.setattr(preview_video_service, "make_preview", broken)
