@@ -56,6 +56,8 @@ its styles on its `Styles:` list, a taste names its style on its `Style:` line.
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
   ending on a ranking table; style `large-language-model`.
+- `experiment`: one thing run again and again while one setting at a time changes, reporting how much each setting
+  moved the result and why; style `hardware-speed-research`.
 - `live`: a very active video carried by talking avatars, the screen changing around who speaks; no style yet.
 - `conversation`: real people talking with each other in one real place; style `podcast`, paused by the owner (its
   avatars failed).

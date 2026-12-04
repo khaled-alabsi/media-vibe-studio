@@ -1,0 +1,58 @@
+# Style: hardware-speed-research
+
+Fits: a narrated report of how fast a language model runs on the owner's own machines when its build, its memory, its
+graphics cards and its context size change, for a viewer who runs local models and wants to know which setup to pick
+and why. Not for a quality ranking of models (`large-language-model`).
+
+Concept: `experiment` (`agent-context/concepts/experiment.md`). Tastes: `neon-arcade`, a retro gaming and cyberpunk look
+(`agent-context/tastes/hardware-speed-research/`).
+
+Follow the part written for you. Read the other parts to know what the rest of the team is doing.
+
+## For every worker
+
+- The viewer runs models at home and knows what a graphics card is, but not what a quantisation or a context is: each
+  of these words is explained in everyday words the first time it is said ("a quantisation is a smaller copy of the
+  model, its numbers stored with fewer bits").
+- The two speeds are always named the same way: reading speed (prompt processing: how many tokens a second the model
+  reads of what it is given) and writing speed (token generation: how many tokens a second it writes back), both in
+  tokens a second. A token is explained once as about three quarters of a word.
+- Every number comes from the research write-up the request gives, with its unit. A number the write-up does not give
+  is never said. Others' published numbers are said as others' numbers, never as the owner's.
+- The narrator speaks in the first person as the one who ran the tests ("I ran the same prompt on one card, then on
+  two"), with no face on the screen: no scene has an avatar.
+- One setting per part, in this order: the build (quantisation), the main memory, one card or two, the context size.
+  A setting the records do not cover is left out, never padded.
+
+## Planner
+
+- Plan these parts in order.
+  0. The opening: one card with the question and the model's full name and build.
+  1. The test bench: the machine's real parts (the `hardware_stack` tool: graphics card memory, main memory, disk, the
+     model's file filling them in turn) and what is measured (the two speeds, each in one sentence).
+  2. One part per setting: a card naming the setting, then one chart scene of the measured speeds (the `bar_panels`
+     tool: reading and writing for each case in one diagram), then one scene saying why the numbers moved.
+  3. The findings: a score screen (the `score_screen` tool) with the best setup per question, and one closing sentence.
+- One idea per scene; every sentence that names a part of the picture is its own animation and lights that part.
+
+## Scriptwriter
+
+- Short sentences, one fact each, "I" for the tester and "you" for the viewer.
+- Every number is said with its unit and what it counts: "forty-seven tokens a second of writing", never "forty-seven".
+- A "why" sentence says the cause the records give, in everyday words ("the model no longer fits on the card, so part
+  of it is read from the slower main memory each step").
+- Moods: calm for the setup, curious for a surprise, happy for a clear gain, serious for a failure or a loss.
+
+## Director and design
+
+- Charts are `bar_panels`; the machine is `hardware_stack`; cards are `chapter`; the findings are `score_screen`.
+- The look and the colours come from the taste.
+
+## Voice
+
+- A Kokoro voice, for a draft the owner can enhance or reject; the taste names which.
+
+## Assembly
+
+- Music under the voice, quiet; the taste names the track.
+- No captions over the charts.
