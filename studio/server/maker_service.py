@@ -45,6 +45,7 @@ PRESENTER_CREDITS = repo_paths.PRESENTERS_DIR / "credits.json"   # each face's o
 MEDIA_DIR_NAME = "media"                                  # a project's made voices, pictures and faces
 MEDIA_FILE_PATTERN = re.compile(r"^(voice|picture|face|recording)-[0-9a-f]{16}\.(wav|png|jpg|mp4)$")
 MEDIA_TYPES = {".wav": "audio/wav", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4"}
+CONSTITUTION_FILE = repo_paths.D2V_DIR / "agent-context" / "base" / "constitution.md"   # the rules every worker of every step and mode is told
 MAX_CONTENT_CHARS = 3000                                  # the scene's content sent to the model, cut after this
 MAX_WORDS_PROMPT_CHARS = 600                              # a picture or face prompt longer than this is cut
 MAX_PICTURE_SIDE = 1024                                   # the picture's long side in pixels; a Mac draws it in 16 to 75 s
@@ -112,6 +113,12 @@ class MakerSettings:
     picture_model: str
     picture_key: str
     timeout_s: float
+
+
+def _with_constitution(system_prompt: str) -> str:
+    """Give me the system prompt with the constitution in front of it, so the draft of a scene or a plan follows the same rules as every worker."""
+
+    return CONSTITUTION_FILE.read_text(encoding="utf-8").strip() + "\n\n" + system_prompt
 
 
 def _read_playbook_value(file_name: str,
@@ -235,7 +242,7 @@ def write_words(settings: MakerSettings,
                                       plural="" if len(animation_list) == 1 else "s",
                                       language=LANGUAGE_NAMES.get(language, "English"))
     body = {"model": settings.language_model, "temperature": 0.6, "max_tokens": 1200, "reasoning_effort": "none",
-            "messages": [{"role": "system", "content": WORDS_SYSTEM_PROMPT}, {"role": "user", "content": prompt}]}
+            "messages": [{"role": "system", "content": _with_constitution(WORDS_SYSTEM_PROMPT)}, {"role": "user", "content": prompt}]}
     answer = _post_json(url=f"{settings.language_url}/chat/completions", body=body, api_key=settings.language_key,
                         timeout_s=settings.timeout_s, what="language model")
     try:
@@ -386,7 +393,7 @@ def plan_scenes(settings: MakerSettings,
                                      how_many=how_many, tool_lines=tool_lines, title_chars=MAX_PLAN_TITLE_CHARS,
                                      content_part=_describe_plan_content(fillable_dict=fillable_dict))
     body = {"model": settings.language_model, "temperature": 0.6, "max_tokens": 6000, "reasoning_effort": "none",
-            "messages": [{"role": "system", "content": PLAN_SYSTEM_PROMPT}, {"role": "user", "content": prompt}]}
+            "messages": [{"role": "system", "content": _with_constitution(PLAN_SYSTEM_PROMPT)}, {"role": "user", "content": prompt}]}
     answer = _post_json(url=f"{settings.language_url}/chat/completions", body=body, api_key=settings.language_key,
                         timeout_s=settings.timeout_s, what="language model")
     try:
