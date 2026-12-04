@@ -485,6 +485,10 @@ def cmd_run(args: argparse.Namespace,
 
         return 2
 
+    # `--voice-check` and `--no-voice-check` decide for this run; a line without either leaves the setting as it is
+    if getattr(args, "is_voice_check_on", None) is not None:
+        config.settings.narration.voice_line_check.is_on = args.is_voice_check_on
+
     # STEP 2: create the directories this run owns and stage the instructions the prompts are built
     # from. Idempotent, and done on a resume too, so the staged copy is the current one.
     run_paths_service.ensure_run_paths(paths)

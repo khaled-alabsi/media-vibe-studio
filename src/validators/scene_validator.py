@@ -38,6 +38,11 @@ CROSSING_MIN_S = 1.0
 REST_CROSSING_S = 3.0                                         # a crossing this long is an object resting on the words
 SAY_MOVER_PREFIX = "say:"                                     # a crossing whose mover is a speech bubble (motion.html)
 THINK_MOVER_PREFIX = "think:"                                 # ... or a thought cloud
+READING_CHARACTERS_PER_SECOND = 15.0                          # a viewer reads this many characters a second (English, German, Turkish)
+READING_FIND_S = 1.5                                          # and needs this long first to find the words on the screen
+UNREAD_TEXT_IDS = ("credits",)                                # the photo credits' line is there for the licence: nobody must read it
+READING_TEXT_FIX = ("keep the words on the screen longer (show them earlier in the animation, or leave them there until it "
+                    "ends) or shorten them: a text needs 1.5 s plus 1 s for every 15 characters")
 OVERLAP_SHARE = 0.15                                          # two texts sharing 15% of the smaller box overlap
 OVERLAP_FIX = "shorten labels or show fewer items at once"
 # a text with this share of its box on a picture that is not its own runs into it: "SYN-ACK 5000/1001" stood with 12%
@@ -197,6 +202,62 @@ def _add_texts_on_pictures(report: ValidationReport,
                            fix=TEXT_ON_PICTURE_FIX)
 
 
+def _keep_longer_run(longest_run_dict: dict[str, tuple[float, float]],
+                     text_id: str,
+                     start: float,
+                     end: float) -> None:
+    """Remember the stretch from `start` to `end` as the text's longest when it beats the one remembered."""
+
+    if text_id not in longest_run_dict or end - start > longest_run_dict[text_id][1] - longest_run_dict[text_id][0]:
+        longest_run_dict[text_id] = (start, end)
+
+
+def _list_longest_runs(shown: dict) -> dict[str, tuple[float, float]]:
+    """Give me, for each text the page showed, its longest stretch on the screen as (when it came, when it went)."""
+
+    open_since: dict[str, float] = {}
+    longest_run_dict: dict[str, tuple[float, float]] = {}
+    for change in shown["changes"]:
+        shown_now = set(change["ids"])
+        for text_id in [text_id for text_id in open_since if text_id not in shown_now]:
+            _keep_longer_run(longest_run_dict=longest_run_dict,
+                             text_id=text_id,
+                             start=open_since.pop(text_id),
+                             end=float(change["time"]))
+        for text_id in shown_now:
+            open_since.setdefault(text_id, float(change["time"]))
+    for text_id, start in open_since.items():
+        _keep_longer_run(longest_run_dict=longest_run_dict,
+                         text_id=text_id,
+                         start=start,
+                         end=float(shown["endSeconds"]))
+
+    return longest_run_dict
+
+
+def _add_short_reading_findings(report: ValidationReport,
+                                shown: dict) -> None:
+    """Add a finding for each text that leaves the screen before a viewer can read it: it stayed less than
+    (characters / 15) + 1.5 s, less the gap between two samples of the page, each text once."""
+
+    sample_gap = float(shown["stepSeconds"])
+    ordered_run_list = sorted(_list_longest_runs(shown).items(), key=lambda item: (item[1][0], item[0]))
+    for text_id, (start, end) in ordered_run_list:
+        words = str(shown["words"].get(text_id, "")).strip()
+        # a number or a sign is looked at, not read: a counter ticking from 0 to 100 is meant to pass by
+        if text_id in UNREAD_TEXT_IDS or not any(character.isalpha() for character in words):
+            continue
+        character_count = len("".join(words.split()))
+        needed_s = character_count / READING_CHARACTERS_PER_SECOND + READING_FIND_S
+        shown_s = end - start
+        if shown_s + sample_gap < needed_s:
+            report.add("TEXT_READ_TOO_SHORT",
+                       f"{words[:40]!r} is on the screen for {shown_s:.1f} s from {start:.1f} s, but its "
+                       f"{character_count} characters need {needed_s:.1f} s to read",
+                       fix=READING_TEXT_FIX,
+                       is_soft=True)
+
+
 def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
@@ -281,6 +342,10 @@ def _check_layout(report: ValidationReport,
         if isinstance(box, list) and len(box) == 4 and all(isinstance(number, (int, float)) for number in box):
             where += f"; {mover!r} stands at x {box[0]} to {box[0] + box[2]}, y {box[1]} to {box[1] + box[3]} then"
         report.add("MOTION_CROSSES_TEXT", f"{span}: {mover!r} covers {crossing['words'][:30]!r}{where}", fix=fix)
+    # a web template's page reports which texts were on the screen when; the Manim renderer's report has no such list
+    if "shownTexts" in layout:
+        report.mark_ran("TEXT_READ_TOO_SHORT")
+        _add_short_reading_findings(report=report, shown=layout["shownTexts"])
 
 
 def is_clip_length_right(frames: int,
@@ -293,8 +358,8 @@ def is_clip_length_right(frames: int,
 
 def validate_layout_file(scene_dir: Path,
                          min_text_px: float) -> ValidationReport:
-    """The rendered scene's text judged alone (off frame, overlapping, too small): what refuses a scene before the
-    reviewer is worth asking."""
+    """The rendered scene's text judged alone (off frame, overlapping, too small, gone before it can be read): what
+    refuses a scene before the reviewer is worth asking."""
 
     report = ValidationReport(scene_dir.name)
     _check_layout(report, _read_json(scene_dir / LAYOUT_REPORT_FILE) or {}, min_text_px, _read_template(scene_dir))

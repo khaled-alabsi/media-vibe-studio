@@ -238,29 +238,46 @@
     return true;
   }
 
-  function measureLayout() {
-    const textList = [];
+  // Every registered text on the screen at the current moment, with the box it stands in: the texts the layout check
+  // judges and the reading-time check counts. A camera's view hides what it zoomed past the title: that part is not on
+  // the screen, so it is left out.
+  function listTextsOnScreen() {
+    const shownList = [];
     for (const [textId, element] of textRegistry) {
       if (!isVisible(element)) {
         continue;
       }
       const box = measureTextBox(element);
-      // a camera's view hides what it zoomed past the title: that part is not on the screen, so it is not measured
       const clipped = element.closest("[data-clip-top]");
       const clipTop = clipped ? Number(clipped.dataset.clipTop) : -Infinity;
       if (box.bottom <= clipTop) {
         continue;
       }
-      const top = Math.max(box.top, clipTop);
-      const lineHeightPx = measureSmallestFontSize(element) * 1.2;
-      textList.push({id: textId,
-                     text: element.textContent.trim(),
-                     box: [round1(box.left), round1(top), round1(box.right), round1(box.bottom)],
+      shownList.push({id: textId, element, box, top: Math.max(box.top, clipTop)});
+    }
+
+    return shownList;
+  }
+
+  function measureLayout() {
+    const textList = [];
+    for (const shown of listTextsOnScreen()) {
+      const lineHeightPx = measureSmallestFontSize(shown.element) * 1.2;
+      textList.push({id: shown.id,
+                     text: shown.element.textContent.trim(),
+                     box: [round1(shown.box.left), round1(shown.top), round1(shown.box.right), round1(shown.box.bottom)],
                      lineHeightPx: round1(lineHeightPx),
-                     screenLineHeightPx: round1(lineHeightPx * measureScreenScale(element))});
+                     screenLineHeightPx: round1(lineHeightPx * measureScreenScale(shown.element))});
     }
 
     return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures()};
+  }
+
+  // What the viewer can read at the current moment: the id and the words of every text on the screen that has words.
+  // The runner asks it every few frames to learn how long each text stays; a typed text's words are what it shows now.
+  function listShownTexts() {
+    return listTextsOnScreen().map((shown) => ({id: shown.id, text: shown.element.textContent.trim()}))
+                              .filter((shown) => shown.text !== "");
   }
 
   // Every visible picture an object shows, with the part of its box the picture really fills and the texts that are
@@ -829,8 +846,39 @@
     };
   }
 
+  // A number from a text, the same every time (xmur3): the seed of a random source named by words.
+  function hashText(text) {
+    let hash = 1779033703 ^ text.length;
+    for (let index = 0; index < text.length; index++) {
+      hash = Math.imul(hash ^ text.charCodeAt(index), 3432918353);
+      hash = (hash << 13) | (hash >>> 19);
+    }
+    hash = Math.imul(hash ^ (hash >>> 16), 2246822507);
+    hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
+
+    return (hash ^ (hash >>> 16)) >>> 0;
+  }
+
+  // The one random source of every page (mulberry32): the same seed gives the same numbers on every render, so a frame
+  // depends only on its time and the seed. A page never calls Math.random or reads the clock. The seed is a number, or
+  // words that name the place it is used (`dust:${videoSeed}:${scene}`).
+  function makeRandom(seed) {
+    let state = typeof seed === "string" ? hashText(seed) : seed >>> 0;
+
+    return function nextRandom() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let mixed = state;
+      mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   window.D2V = {
     DEFAULT_EVENT_SECONDS,
+    hashText,
+    makeRandom,
     createCamera,
     resolveColour,
     applyTextScale,
@@ -867,5 +915,6 @@
     listDrawnPieces() { return drawnPieceList; },
     seek,
     measureLayout,
+    listShownTexts,
   };
 })();

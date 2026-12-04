@@ -17,6 +17,7 @@ from models.attempt_request import AttemptRequest
 from models.run_context import RunContext
 from models.scene_plan_request import ScenePlanRequest
 from schemas.visual_spec import VisualSpec
+from services import animation_cue_check_service
 from services import avatar_look_service
 from services import call_log_service
 from services import casting_service
@@ -43,7 +44,7 @@ WEB_RENDERER_SUFFIXES = {".mjs", ".js", ".css", ".html", ".json"}  # the files t
 WEB_TEMPLATES_DIR_NAME = "templates"                           # under the web side: one page and one contract for each template
 ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "video.mp4", "render.log", scene_validator.COMPILE_REPORT_FILE,
                  scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
-                 scene_validator.CASTING_FILE)
+                 scene_validator.CASTING_FILE, animation_cue_check_service.TIMES_FILE)
 KEYFRAME_DIR = "keyframes"                                    # one still per animation, what the reviewer is shown
 KEYFRAME_LEAD_S = 0.15                                        # an animation's still is cut this long before the animation ends
 EDITS_DIR_NAME = "_edits"                                    # under 05_scenes/: each scene's render before a re-render
@@ -77,9 +78,12 @@ def _render_with_cache(scene_dir: Path,
 
     key_source = json.dumps(timeline, sort_keys=True) + (custom_code or "") + _compute_renderer_hash(timeline.get("template", ""))
     cached = RENDER_CACHE_DIR / hashlib.sha256(key_source.encode("utf-8")).hexdigest()[:24]
+    times_name = animation_cue_check_service.TIMES_FILE
     if (cached / "video.mp4").is_file() and (cached / scene_validator.LAYOUT_REPORT_FILE).is_file():
         shutil.copyfile(cached / "video.mp4", scene_dir / "video.mp4")
         shutil.copyfile(cached / scene_validator.LAYOUT_REPORT_FILE, scene_dir / scene_validator.LAYOUT_REPORT_FILE)
+        if (cached / times_name).is_file():                   # a web scene has none
+            shutil.copyfile(cached / times_name, scene_dir / times_name)
         return {"ok": True, "exitCode": 0, "seconds": 0.0, "error": "", "fromCache": True}
     code_path = None
     if custom_code is not None:
@@ -90,6 +94,8 @@ def _render_with_cache(scene_dir: Path,
         cached.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(scene_dir / "video.mp4", cached / "video.mp4")
         shutil.copyfile(scene_dir / scene_validator.LAYOUT_REPORT_FILE, cached / scene_validator.LAYOUT_REPORT_FILE)
+        if (scene_dir / times_name).is_file():
+            shutil.copyfile(scene_dir / times_name, cached / times_name)
 
     return {**outcome, "fromCache": False}
 
@@ -324,8 +330,13 @@ def _render_scene_from_record(ctx: RunContext,
     outcome = _render_with_cache(scene_dir, timeline, spec.custom_code if spec.template == "custom" else None)
     if outcome["ok"]:
         outcome["media"] = media_probe_service.probe_media(scene_dir / "video.mp4")
+        # what the render found about the cues goes where the compile step's findings go: the validator reads those
+        # whatever made them, and the repair loop gets them like any other
+        animation_cue_check_service.add_cue_findings(report=report, scene_dir=scene_dir,
+                                                     tolerance_s=config.settings.render.cue_tolerance_s)
+        json_store_utils.write_json(scene_dir / scene_validator.COMPILE_REPORT_FILE, report.as_dict())
     json_store_utils.write_json(scene_dir / scene_validator.RENDER_REPORT_FILE, outcome)
-    render_note = "from cache" if outcome.get("fromCache") else f"{outcome['seconds']} s"
+    render_note ="from cache" if outcome.get("fromCache") else f"{outcome['seconds']} s"
     ctx.log.info(f"      render    {'ok' if outcome['ok'] else 'failed'} ({render_note})")
 
     return outcome
@@ -387,8 +398,9 @@ def review_rendered_scene(ctx: RunContext,
     scene_timing = request.inputs["timing"]
     scene_dir = build_scene_dir(ctx, request.inputs["slug"])
     # the reviewer is the costly check: a scene whose text the layout check refuses is redone anyway, so its stills
-    # are not worth a review
-    if not scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px).ok:
+    # are not worth a review; a soft finding (a text that leaves too soon to be read) leaves the scene standing, so the
+    # reviewer still looks at it
+    if not scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px).is_acceptable:
         ctx.log.info("      review    skipped: the text check refuses this render first")
         return
     if not scene_validator.is_clip_length_right(outcome["media"]["video"]["frames"], config.settings.video.fps,

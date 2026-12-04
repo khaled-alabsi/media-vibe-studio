@@ -20,6 +20,7 @@ from services import presenter_service
 from services import run_input_service
 from services import tts_service
 from services import validation_service
+from services import voice_line_check_service
 from utils import json_store_utils
 
 PHASE = "narrate"
@@ -105,6 +106,12 @@ def narrate_node(state: RunState,
         timing = animation_timing_service.time_script_without_voice(script, run_input["language"], kind,
                                                                float(run_input["durationSeconds"]))
     phase_file_service.write_phase_file(ctx.paths, PHASE_NUMBER, timing)
+    # the voice-line check: one line for the whole pass, and one for each line still not heard right after being spoken again
+    summary_line = voice_line_check_service.build_summary_line(timing)
+    if summary_line:
+        ctx.log.info(f"  {summary_line}")
+    for failed_line in voice_line_check_service.find_failed_lines(timing):
+        ctx.log.warning(failed_line)
 
     # STEP 4: judge the file, and say once when the animations miss the asked length; an image asks for none
     asked = float(run_input["durationSeconds"])

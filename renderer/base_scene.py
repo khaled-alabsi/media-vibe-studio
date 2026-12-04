@@ -7,6 +7,7 @@ from manim import (DOWN, LEFT, ORIGIN, RIGHT, UP, Animation, Create, DrawBorderT
 from manim import Wait
 
 import layout_probe
+import play_times
 import text_factory
 import theme
 
@@ -60,6 +61,8 @@ class TimelineScene(MovingCameraScene):
         self.caption: Mobject | None = None
         self.layout_snapshots: list[dict] = []
         self.event_snapshots: list[dict] = []                 # the texts inside each animation, as each event ends
+        self.play_recorder = play_times.PlayRecorder(fps=self.fps, duration_s=float(self.timeline["duration"]))
+        self.animation_times: dict = {}                       # when each event really played, filled once rendered
         self.camera.background_color = theme.BACKGROUND
         if theme.GRID_SPACING:
             self._add_grid(theme.GRID_SPACING)
@@ -76,6 +79,7 @@ class TimelineScene(MovingCameraScene):
             self._play_animation(animation)
             self.layout_snapshots.append(layout_probe.capture_animation(self, animation["index"]))
         self._finish(float(self.timeline["duration"]))
+        self.animation_times = self.play_recorder.build_document(scene_end_s=self.time)
 
     def _count_frames(self, seconds: float) -> int:
         return max(0, round(seconds * self.fps))
@@ -133,6 +137,8 @@ class TimelineScene(MovingCameraScene):
         animation_events = [event for event in self.timeline["events"] if event["animation"] == animation["index"]]
         events = sorted(animation_events, key=lambda event: float(event["start"]))
         self._wait_until(float(animation["start"]))
+        self.play_recorder.begin_animation(index=animation["index"], narration_start_s=float(animation["start"]),
+                                           narration_end_s=float(animation["end"]))
         end_frame = self._count_frames(float(animation["end"]))
         # a caption belongs to the animation that showed it: a later animation with no caption of its own clears it, or it
         # stays on screen through narration it no longer matches
@@ -159,7 +165,9 @@ class TimelineScene(MovingCameraScene):
             next_frame = group_list[position + 1][0] if position + 1 < len(group_list) else end_frame
             requested = max(float(event.get("seconds") or theme.DEFAULT_EVENT_SECONDS) for event in group)
             requested_frames = self._count_frames(max(theme.MIN_EVENT_SECONDS, requested))
+            play_start_s = self.time                          # the scene's own clock, not the frame count this class keeps
             self._advance(animations, max(1, min(requested_frames, next_frame - self.frames_done)))
+            self.play_recorder.record_play(event_list=group, start_s=play_start_s, end_s=self.time)
             # the picture this event left, held until the next one starts: two texts drawn over each other there
             # passed every check, which read only the animation's end (the last event's picture is that animation-end snapshot)
             if position + 1 < len(group_list):

@@ -21,6 +21,10 @@
     ],
     "engines": {"en": "chatterbox", "de": "piper", "tr": "pocket"},
     "voices": {"en": "bf_emma", "de": "de_DE-thorsten-medium", "tr": "female_1"},
+    "voiceLineCheck": {
+      "_comment": "After each spoken line the transcription server (providers.transcription.url) writes it down and its words are compared with the script line; a line with skipped, repeated or garbled words is spoken again, up to maxRespeakCount times. minMatchShare: the share of the line's words heard in order. maxExtraShare: the words heard beyond the line, as a share of its words. With no transcription server named, or none answering, the check says so in one line and the run goes on. `run --no-voice-check` switches it off for one run.",
+      "isOn": true, "minMatchShare": 0.85, "maxExtraShare": 0.4, "maxRespeakCount": 2
+    },
     "chatterboxMoods": {
       "calm": {"exaggeration": 0.3, "cfgWeight": 0.5},
       "happy": {"exaggeration": 0.9, "cfgWeight": 0.3},

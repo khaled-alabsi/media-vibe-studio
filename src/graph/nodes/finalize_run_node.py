@@ -487,9 +487,12 @@ def finalize_node(state: RunState,
     # STEP 5: judge the finished file from disk
     checked = validation_service.validate_or_report_crash(
         ctx, attempt_request_builder.build_standalone_request(ctx, FINALIZE_KIND))
-    if not checked.ok:
+    if not checked.is_acceptable:
         ctx.log.error(f"phase {PHASE_NUMBER} failed: {checked.render_summary()}")
         return _end_phase(ctx, state, "failed", handles)
+    # a soft finding (a GIF that jumps where it loops) leaves the finished file standing, and is said once
+    for soft_finding in checked.findings:
+        ctx.log.warning(f"phase {PHASE_NUMBER}: {soft_finding.code}: {soft_finding.detail}")
     ctx.log.info(f"phase {PHASE_NUMBER}: {display_path_utils.render_path(output_file)} ({_describe_output(report)})")
     # a video lacking a part the request named is made and kept, but never recorded as complete: a resume makes this
     # phase again and adds the part once a machine can make it

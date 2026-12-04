@@ -1,0 +1,112 @@
+"""Compare the words a voice was heard saying with the words of the line it was asked to say: the text is cut into words in
+one spelling (no capitals, no accents, numbers as digits), and the words heard are laid against the line's words in order."""
+
+from __future__ import annotations
+
+import difflib
+import functools
+import re
+import unicodedata
+
+from models.word_match_result import WordMatchResult
+from utils import spoken_number_utils
+
+# a number written with its separators ("1,000", "3.5"), or a word of letters with its inner apostrophes ("doesn't")
+WORD_PATTERN = re.compile(r"\d+(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?|[^\W\d_]+(?:'[^\W\d_]+)*")
+# the word for a percent sign: said in another place in each language ("yuzde 40" in Turkish), so it is left out of both
+UNCOUNTED_WORD_SET = frozenset({"percent", "prozent", "yuzde"})
+SAME_WORD_RATIO = 0.8                                         # two spellings this alike are one word ("stretch", "stretches")
+MIN_SPELLING_LENGTH = 4                                       # a shorter word is the same word only when spelt the same
+TOLERATED_WORD_ALLOWANCE = 4                                  # the words a tolerated word may be heard as ("eye gun vector")
+
+
+@functools.lru_cache(maxsize=None)
+def _is_same_word(script_word: str,
+                  heard_word: str) -> bool:
+    """Say whether the word heard is the line's word: the same spelling, or a close one for words of four letters or more;
+    numbers only the same."""
+
+    if script_word == heard_word:
+        return True
+    if script_word[0].isdigit() or heard_word[0].isdigit():
+        return False
+    if min(len(script_word), len(heard_word)) < MIN_SPELLING_LENGTH:
+        return False
+
+    return difflib.SequenceMatcher(a=script_word, b=heard_word).ratio() >= SAME_WORD_RATIO
+
+
+def _find_matched_pairs(script_word_list: list[str],
+                        heard_word_list: list[str]) -> list[tuple[int, int]]:
+    """Give me the longest run of the line's words that were heard in the same order, as (position in the line, position
+    heard) pairs."""
+
+    script_count, heard_count = len(script_word_list), len(heard_word_list)
+    length_table = [[0] * (heard_count + 1) for _ in range(script_count + 1)]
+    for script_position in range(script_count - 1, -1, -1):
+        for heard_position in range(heard_count - 1, -1, -1):
+            if _is_same_word(script_word=script_word_list[script_position], heard_word=heard_word_list[heard_position]):
+                length_table[script_position][heard_position] = length_table[script_position + 1][heard_position + 1] + 1
+            else:
+                length_table[script_position][heard_position] = max(length_table[script_position + 1][heard_position],
+                                                                    length_table[script_position][heard_position + 1])
+    pair_list = []
+    script_position, heard_position = 0, 0
+    while script_position < script_count and heard_position < heard_count:
+        if _is_same_word(script_word=script_word_list[script_position], heard_word=heard_word_list[heard_position]):
+            pair_list.append((script_position, heard_position))
+            script_position += 1
+            heard_position += 1
+        elif length_table[script_position + 1][heard_position] >= length_table[script_position][heard_position + 1]:
+            script_position += 1
+        else:
+            heard_position += 1
+
+    return pair_list
+
+
+def build_folded_text(text: str) -> str:
+    """Give me the text in one spelling to compare in: no capitals and no accents ("Fünf" and "funf" are one word), "ß" as
+    "ss", and the apostrophes of both kinds as one."""
+
+    prepared = text.replace("İ", "i").replace("ı", "i").replace("ß", "ss").replace("’", "'").replace("‘", "'")
+    decomposed = unicodedata.normalize("NFKD", prepared.casefold())
+
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def build_word_list(text: str,
+                    language: str) -> list[str]:
+    """Give me the words of a line in the spelling the comparison reads: punctuation gone, the percent word left out, and
+    every number as digits ("forty", "40" and, in German, "vierzig" are all "40")."""
+
+    word_list = [word for word in WORD_PATTERN.findall(build_folded_text(text)) if word not in UNCOUNTED_WORD_SET]
+
+    return spoken_number_utils.build_number_word_list(word_list=word_list, language=language)
+
+
+def measure_word_match(script_word_list: list[str],
+                       heard_word_list: list[str],
+                       tolerated_word_set: frozenset[str]) -> WordMatchResult:
+    """Give me how many of the line's words were heard in order, and how many words were heard beyond the line. A tolerated
+    word (a name, a new term) is never counted missed, and its place in what was heard may hold up to four words."""
+
+    pair_list = _find_matched_pairs(script_word_list=script_word_list, heard_word_list=heard_word_list)
+    matched_position_set = {script_position for script_position, _ in pair_list}
+    counted_position_list = [position for position, word in enumerate(script_word_list)
+                             if word not in tolerated_word_set]
+    missed_position_list = [position for position in counted_position_list if position not in matched_position_set]
+    match_share = 1.0 if not counted_position_list else 1.0 - len(missed_position_list) / len(counted_position_list)
+
+    # the words heard between two matched words that the line's words between them cannot account for are extra
+    edge_list = [(-1, -1), *pair_list, (len(script_word_list), len(heard_word_list))]
+    extra_count = 0
+    for (previous_script, previous_heard), (next_script, next_heard) in zip(edge_list, edge_list[1:]):
+        heard_between_count = next_heard - previous_heard - 1
+        room_between_count = sum(TOLERATED_WORD_ALLOWANCE if script_word_list[position] in tolerated_word_set else 1
+                                 for position in range(previous_script + 1, next_script))
+        extra_count += max(0, heard_between_count - room_between_count)
+
+    return WordMatchResult(match_share=match_share,
+                           extra_share=extra_count / max(1, len(script_word_list)),
+                           missed_word_list=tuple(script_word_list[position] for position in missed_position_list))

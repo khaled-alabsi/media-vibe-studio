@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import shutil
 from pathlib import Path
@@ -12,14 +13,22 @@ import soundfile
 
 import config
 from models.narration_pace import NarrationPaceSettings
+from models import voice_line_check_result
 from models.scene_speaker_spec import SceneSpeakerSpec
+from models.voice_line_check_result import VoiceCheckRunState
+from models.voice_line_check_result import VoiceLineCheckResult
 from services import chatterbox_speech_service
 from services import tts_service
+from services import voice_line_check_service
 from utils import spoken_term_utils
 
 AUDIO_DIR_NAME = "03_audio"                                   # one folder per scene: animation WAVs and the scene's WAV
 SCENE_AUDIO_FILE = "scene.wav"                                # a scene's animations with their gaps and tail, end to end
 TERM_PAUSE_S = 0.8                                            # the hush before a new term: 0.45 s was heard as no pause
+# a line the voice skipped or garbled is spoken again at this share of the language's pace, the second time slower and
+# the third faster: a voice that answers one request with one sound (Kokoro, Piper) would repeat its mistake, and another
+# pace is another sound for every voice
+RESPEAK_SPEED_FACTOR_LIST = (0.95, 1.05)
 
 
 def _read_wav(path: Path) -> tuple[np.ndarray, int]:
@@ -47,12 +56,14 @@ def _speak_piece(text: str,
                  language: str,
                  mood: str,
                  voice: str | None,
-                 sample_rate: int) -> np.ndarray:
+                 sample_rate: int,
+                 speed_factor: float) -> np.ndarray:
     """Give me the samples of one piece of an animation spoken at `sample_rate`; none for an empty piece."""
 
     if not text:
         return np.zeros(0, dtype=np.float32)
-    samples, piece_rate = _read_wav(tts_service.speak_animation(text=text, language=language, mood=mood, voice=voice))
+    samples, piece_rate = _read_wav(tts_service.speak_animation(text=text, language=language, mood=mood, voice=voice,
+                                                                speed_factor=speed_factor))
 
     return _to_rate(samples=samples, from_rate=piece_rate, to_rate=sample_rate)
 
@@ -60,14 +71,17 @@ def _speak_piece(text: str,
 def _write_animation_audio(animation: dict,
                       language: str,
                       voice: str | None,
-                      animation_path: Path) -> None:
+                      animation_path: Path,
+                      speed_factor: float = 1.0) -> None:
     """Write the animation's WAV: its text spoken in one piece, or, when it marks a `term`, the words before the term, a
-    pause, the term with its effect and the words after it, joined end to end."""
+    pause, the term with its effect and the words after it, joined end to end. `speed_factor` times the voice's pace
+    speaks every piece again at another pace."""
 
     mood = animation.get("mood") or "calm"
     pieces = spoken_term_utils.split_at_term(text=animation["text"], term=str(animation.get("term") or ""))
     if pieces is None:
-        cached = tts_service.speak_animation(text=animation["text"], language=language, mood=mood, voice=voice)
+        cached = tts_service.speak_animation(text=animation["text"], language=language, mood=mood, voice=voice,
+                                             speed_factor=speed_factor)
         shutil.copyfile(cached, animation_path)
         return
 
@@ -76,23 +90,61 @@ def _write_animation_audio(animation: dict,
     #    the animation is written at its own voice's rate; the term voice may record at another rate and is resampled to it
     term_voice = tts_service.find_term_voice(language=language, voice=voice)
     term_samples, term_rate = _read_wav(tts_service.speak_term(text=pieces.term, language=language, mood=mood,
-                                                               voice=term_voice))
+                                                               voice=term_voice, speed_factor=speed_factor))
     rate = (soundfile.info(tts_service.speak_animation(text=pieces.lead_in or pieces.rest, language=language, mood=mood,
-                                                  voice=voice)).samplerate
+                                                  voice=voice, speed_factor=speed_factor)).samplerate
             if pieces.lead_in or pieces.rest else term_rate)
     term_samples = _to_rate(samples=term_samples, from_rate=term_rate, to_rate=rate)
     lead_in_samples = np.zeros(0, dtype=np.float32)
     if pieces.lead_in:
         lead_in_samples, lead_in_rate = _read_wav(tts_service.speak_lead_in(text=pieces.lead_in, language=language,
-                                                                            mood=mood, voice=voice))
+                                                                            mood=mood, voice=voice,
+                                                                            speed_factor=speed_factor))
         lead_in_samples = _to_rate(samples=lead_in_samples, from_rate=lead_in_rate, to_rate=rate)
-    rest_samples = _speak_piece(text=pieces.rest, language=language, mood=mood, voice=voice, sample_rate=rate)
+    rest_samples = _speak_piece(text=pieces.rest, language=language, mood=mood, voice=voice, sample_rate=rate,
+                                speed_factor=speed_factor)
 
     # 2. the pieces end to end, the pause only after words, so the animation lasts exactly their joined length
     pause_length = int(round(TERM_PAUSE_S * rate)) if pieces.lead_in else 0
     pause_samples = np.zeros(pause_length, dtype=np.float32)
     joined_samples = np.concatenate([lead_in_samples, pause_samples, term_samples, rest_samples])
     soundfile.write(animation_path, joined_samples, rate, subtype="PCM_16")
+
+
+def _write_checked_animation_audio(animation: dict,
+                                   language: str,
+                                   voice: str | None,
+                                   animation_path: Path,
+                                   run_state: VoiceCheckRunState) -> VoiceLineCheckResult | None:
+    """Write the animation's WAV and, with the voice-line check on, have its words written down and compared with its
+    script line; a line that failed is spoken again at another pace, up to `max_respeak_count` times, and the saying that
+    matched is kept (the best saying when none did). Give me the check's result, with how many times the line was said;
+    None when the check is off or the animation has no words."""
+
+    settings = config.settings.narration.voice_line_check
+    if not settings.is_on or not animation["text"].strip():
+        _write_animation_audio(animation=animation, language=language, voice=voice, animation_path=animation_path)
+
+        return None
+    best_result, best_bytes = None, b""
+    for attempt in range(1, settings.max_respeak_count + 2):
+        speed_factor = 1.0 if attempt == 1 else RESPEAK_SPEED_FACTOR_LIST[(attempt - 2) % len(RESPEAK_SPEED_FACTOR_LIST)]
+        _write_animation_audio(animation=animation, language=language, voice=voice, animation_path=animation_path,
+                               speed_factor=speed_factor)
+        first_saying = voice_line_check_service.check_voice_line(audio_path=animation_path, text=animation["text"],
+                                                                 term=str(animation.get("term") or ""),
+                                                                 language=language, run_state=run_state)
+        result = dataclasses.replace(first_saying, attempt_count=attempt)
+        # a line that passed, or that nobody could check, keeps this saying
+        if result.state != voice_line_check_result.STATE_FAILED:
+            return result
+        if best_result is None or result.match_share - result.extra_share > best_result.match_share - best_result.extra_share:
+            best_result, best_bytes = result, animation_path.read_bytes()
+
+    # every saying failed: the one that came closest is the line's audio, and the record says how often it was said
+    animation_path.write_bytes(best_bytes)
+
+    return dataclasses.replace(best_result, attempt_count=attempt)
 
 
 def build_pace(language: str) -> NarrationPaceSettings:
@@ -126,7 +178,8 @@ def _apply_gain_and_repeat(samples: np.ndarray,
     return np.concatenate(joined)
 
 
-def _find_speech_span(samples: np.ndarray, rate: int) -> tuple[float, float]:
+def _find_speech_span(samples: np.ndarray,
+                      rate: int) -> tuple[float, float]:
     """Give me the second the first word begins and the second the last one ends, in one animation's samples."""
 
     if not len(samples):
@@ -139,18 +192,15 @@ def _find_speech_span(samples: np.ndarray, rate: int) -> tuple[float, float]:
     return positions[0] / rate, positions[-1] / rate
 
 
-def narrate_scene(scene: dict,
-                  language: str,
-                  output_root: Path,
-                  speakers: SceneSpeakerSpec | None = None,
-                  lead_in_s: float = 0.0) -> dict:
-    """Give me the scene's timing: every animation's measured start and end, and the scene's length, with its WAV written.
-    Each animation is said in its speaker's voice from `speakers.voices` and in its speaker's language from
-    `speakers.languages` (the scene's `language` when it names none); the narrator's when it names none. `lead_in_s` of
-    silence come before the first animation (the video's first scene); an animation that ends on a question is followed by the
-    longer question pause, so its answer is heard apart."""
+def _narrate_checked_scene(scene: dict,
+                           language: str,
+                           output_root: Path,
+                           speakers: SceneSpeakerSpec,
+                           lead_in_s: float,
+                           run_state: VoiceCheckRunState) -> dict:
+    """Give me `narrate_scene`'s timing, with each animation's voice-line check kept in `run_state`, which a narration pass
+    shares between its scenes so a server that does not answer is asked about once."""
 
-    speakers = speakers or SceneSpeakerSpec()
     slug, animations = scene["id"], scene["animations"]
     narration = config.settings.narration
     scene_dir = output_root / AUDIO_DIR_NAME / slug
@@ -166,8 +216,9 @@ def narrate_scene(scene: dict,
         speaker = animation.get("speaker") or "narrator"
         animation_path = scene_dir / f"animation-{index:02d}.wav"
         animation_language = speakers.languages.get(speaker, language)
-        _write_animation_audio(animation=animation, language=animation_language, voice=speakers.voices.get(speaker),
-                          animation_path=animation_path)
+        check_result = _write_checked_animation_audio(animation=animation, language=animation_language,
+                                                      voice=speakers.voices.get(speaker), animation_path=animation_path,
+                                                      run_state=run_state)
         samples, sample_rate = _read_wav(animation_path)
         # a character's voice may record at another rate than the narrator's: its animation is brought to the scene's rate
         if sample_rate != rate:
@@ -195,11 +246,15 @@ def narrate_scene(scene: dict,
         # where the first word is heard and where the last word ends, so a bubble, a camera move or a mouth can land with
         # the voice, not with the quiet around it
         speech_from, speech_to = _find_speech_span(samples=samples, rate=rate) if animation["text"].strip() else (0.0, seconds)
-        timed_animations.append({"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
-                            "speechStart": round(cursor + speech_from, 3), "speechEnd": round(cursor + speech_to, 3),
-                            "seconds": round(seconds, 3), "words": len(animation["text"].split()),
-                            "text": animation["text"], "cue": animation["cue"], "speaker": speaker,
-                            "audio": animation_path.relative_to(output_root).as_posix()})
+        timed_animation = {"index": index, "start": round(cursor, 3), "end": round(cursor + seconds, 3),
+                           "speechStart": round(cursor + speech_from, 3), "speechEnd": round(cursor + speech_to, 3),
+                           "seconds": round(seconds, 3), "words": len(animation["text"].split()),
+                           "text": animation["text"], "cue": animation["cue"], "speaker": speaker,
+                           "audio": animation_path.relative_to(output_root).as_posix()}
+        # what the voice-line check found is kept beside the animation it checked; with the check off there is none
+        if check_result is not None:
+            timed_animation["voiceCheck"] = voice_line_check_service.build_result_dict(check_result)
+        timed_animations.append(timed_animation)
         pieces.append(samples)
         cursor += seconds
     pieces.append(np.zeros(int(round(narration.tail_s * rate)), dtype=np.float32))
@@ -214,6 +269,22 @@ def narrate_scene(scene: dict,
             "audio": scene_path.relative_to(output_root).as_posix(), "animations": timed_animations}
 
 
+def narrate_scene(scene: dict,
+                  language: str,
+                  output_root: Path,
+                  speakers: SceneSpeakerSpec | None = None,
+                  lead_in_s: float = 0.0) -> dict:
+    """Give me the scene's timing: every animation's measured start and end, and the scene's length, with its WAV written.
+    Each animation is said in its speaker's voice from `speakers.voices` and in its speaker's language from
+    `speakers.languages` (the scene's `language` when it names none); the narrator's when it names none. `lead_in_s` of
+    silence come before the first animation (the video's first scene); an animation that ends on a question is followed by the
+    longer question pause, so its answer is heard apart. Each animation carries its `voiceCheck` (see `narrate_script`)."""
+
+    return _narrate_checked_scene(scene=scene, language=language, output_root=output_root,
+                                  speakers=speakers or SceneSpeakerSpec(), lead_in_s=lead_in_s,
+                                  run_state=VoiceCheckRunState())
+
+
 def narrate_script(script: dict,
                    language: str,
                    output_root: Path,
@@ -221,7 +292,10 @@ def narrate_script(script: dict,
                    face_looks: dict[str, dict[str, str]] | None = None) -> dict:
     """Give me phase 3's file: every scene's timing, in script order, and the narration's total length. The narrator
     speaks with the presenter face's own voice `face_voice` when the narration is English and its engine takes it, and
-    a character shown by a face of `face_looks` speaks in that face's voice or kind of voice."""
+    a character shown by a face of `face_looks` speaks in that face's voice or kind of voice. With `narration.voiceLineCheck`
+    on, each spoken animation is written down by the transcription server and compared with its script line, and a line
+    that was skipped, repeated or garbled is spoken again at another pace; the result is each animation's `voiceCheck`
+    (`passed`, `failed` after every saying, or `not_run` when no server answers)."""
 
     characters = script.get("characters") or []
     speaker_voices = tts_service.find_speaker_voices(characters=characters, language=language, face_voice=face_voice,
@@ -230,7 +304,10 @@ def narrate_script(script: dict,
     # the video's first word comes after a short silence, not with its first frame
     lead_in_s = config.settings.narration.lead_in_s
     speakers = SceneSpeakerSpec(voices=speaker_voices, languages=speaker_languages)
-    scenes = [narrate_scene(scene, language, output_root, speakers, lead_in_s=lead_in_s if number == 0 else 0.0)
+    # one state for every scene of the pass: a server that did not answer for the first line is not asked again
+    run_state = VoiceCheckRunState()
+    scenes = [_narrate_checked_scene(scene=scene, language=language, output_root=output_root, speakers=speakers,
+                                     lead_in_s=lead_in_s if number == 0 else 0.0, run_state=run_state)
               for number, scene in enumerate(script["scenes"])]
     # the rest of the run draws scenes and speaks nothing, so a voice that holds GPU memory lets it go
     chatterbox_speech_service.release_chatterbox()
