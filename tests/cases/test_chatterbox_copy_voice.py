@@ -13,7 +13,7 @@ import soundfile
 from support import harness
 
 import config
-from services import tts_service
+from services import chatterbox_speech_service, tts_service
 
 
 def _with_recording(recording: str):
@@ -69,6 +69,70 @@ def test_chatterbox_copies_the_owners_recording_at_1_25_unless_the_voice_names_i
     harness.check("every call copies the owner's recording", all(clip == recording for clip, _ in asked), str(asked))
     harness.check("the default speed is 1.25, @1.0 with the language's 0.9 gives 0.9, and the model server's path 1.25",
                   [speed for _, speed in asked] == [1.25, 0.9, 1.25], str(asked))
+
+
+class _FakeChatterbox:
+    """Stands in for Chatterbox Multilingual: remembers whether it was loaded from a folder or downloaded."""
+
+    loaded_list: list[str] = []
+
+    @classmethod
+    def from_local(cls, ckpt_dir, device):
+        if not (Path(ckpt_dir) / "t3_mtl23ls_v2.safetensors").is_file():
+            raise FileNotFoundError(str(Path(ckpt_dir) / "t3_mtl23ls_v2.safetensors"))
+        cls.loaded_list.append(f"local {Path(ckpt_dir).name}")
+        return "model"
+
+    @classmethod
+    def from_pretrained(cls, device):
+        cls.loaded_list.append("download")
+        return "model"
+
+
+class _FakeMultilingualModule:
+    ChatterboxMultilingualTTS = _FakeChatterbox
+
+
+def _write_snapshot(cache_folder: Path,
+                    name: str,
+                    file_list: list[str]) -> None:
+
+    folder = cache_folder / chatterbox_speech_service.CHATTERBOX_CACHE_NAME / "snapshots" / name
+    folder.mkdir(parents=True)
+    for file_name in file_list:
+        (folder / file_name).write_bytes(b"x")
+
+
+def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
+    # defect: a voice server on another computer sat for minutes in the model hub's online check before every start,
+    # though every Chatterbox file was already on its disk, and no line was ever spoken
+    # fix: Chatterbox is loaded from the newest complete copy in the model cache, and downloaded only when none has
+    # every file this version reads
+    every_file = ["ve.pt", "s3gen.pt", "conds.pt", "t3_mtl23ls_v2.safetensors"]
+    with tempfile.TemporaryDirectory() as folder:
+        cache_folder = Path(folder)
+        _write_snapshot(cache_folder=cache_folder, name="complete", file_list=every_file)
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
+                                                        cache_folder=cache_folder)
+        loaded_from_disk = list(_FakeChatterbox.loaded_list)
+    with tempfile.TemporaryDirectory() as folder:
+        cache_folder = Path(folder)
+        _write_snapshot(cache_folder=cache_folder, name="old-weights", file_list=every_file[:3])
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
+                                                        cache_folder=cache_folder)
+        loaded_without_weights = list(_FakeChatterbox.loaded_list)
+    with tempfile.TemporaryDirectory() as folder:
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
+                                                        cache_folder=Path(folder))
+        loaded_with_empty_cache = list(_FakeChatterbox.loaded_list)
+    harness.check("a complete copy on disk is loaded with no download", loaded_from_disk == ["local complete"],
+                  str(loaded_from_disk))
+    harness.check("a copy missing this version's weights file is downloaded", loaded_without_weights == ["download"],
+                  str(loaded_without_weights))
+    harness.check("an empty cache downloads", loaded_with_empty_cache == ["download"], str(loaded_with_empty_cache))
 
 
 def test_no_recording_set_is_said_by_name():

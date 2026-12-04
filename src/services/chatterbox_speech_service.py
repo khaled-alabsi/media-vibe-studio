@@ -36,6 +36,9 @@ WORD_CHANGE_LETTERS = 3         # letters added, lost or swapped in one place th
                                 # "Goodnight. Day." adds "day" (3); a misheard name, "Kiki" for "Kicky", changes 1
 UNSPACED_LANGUAGES = ("zh", "ja")  # words are not split by spaces, so the length of such a line is not judged
 FADE_OUT_S = 0.015              # every line ends on this fade, so a cut never clicks
+CHATTERBOX_CACHE_NAME = "models--ResembleAI--chatterbox"  # the model cache's folder for Chatterbox's weights
+CHATTERBOX_CORE_FILES = ("ve.pt", "s3gen.pt", "conds.pt")  # files every Multilingual version reads; its t3 file's name
+                                                           # changes between versions, so from_local is left to name it
 
 
 class DeliverySettings(NamedTuple):
@@ -160,14 +163,44 @@ def _find_device(torch) -> str:
     return "cpu"
 
 
+def _find_cached_chatterbox_folder(cache_folder: Path) -> Path | None:
+    """Give me the newest downloaded copy of Chatterbox in the model cache, or None when there is none."""
+
+    snapshot_list = sorted((cache_folder / CHATTERBOX_CACHE_NAME / "snapshots").glob("*"),
+                           key=lambda folder: folder.stat().st_mtime, reverse=True)
+    complete_list = [folder for folder in snapshot_list
+                     if all((folder / file_name).is_file() for file_name in CHATTERBOX_CORE_FILES)]
+
+    return complete_list[0] if complete_list else None
+
+
+def _load_chatterbox_from(mtl_tts,
+                          device: str,
+                          cache_folder: Path):
+    """Give me Chatterbox from the copy already on disk, and download it only when no copy holds every file."""
+
+    cached_folder = _find_cached_chatterbox_folder(cache_folder=cache_folder)
+    if cached_folder is not None:
+        try:
+            return mtl_tts.ChatterboxMultilingualTTS.from_local(ckpt_dir=cached_folder, device=device)
+        except FileNotFoundError:
+            # this version of Chatterbox reads a file the cached copy lacks (a newer weights file): download it below
+            pass
+
+    return mtl_tts.ChatterboxMultilingualTTS.from_pretrained(device=device)
+
+
 @lru_cache(maxsize=1)
 def _load_chatterbox():
     # imported here, against the rule of imports at the top: importing Chatterbox and torch takes about 8 s, and every
     # run and test that speaks with Kokoro or Piper imports this module and would pay it for nothing
     torch = importlib.import_module("torch")
     mtl_tts = importlib.import_module("chatterbox.mtl_tts")
+    hub_constants = importlib.import_module("huggingface_hub.constants")
 
-    return mtl_tts.ChatterboxMultilingualTTS.from_pretrained(device=_find_device(torch=torch))
+    return _load_chatterbox_from(mtl_tts=mtl_tts,
+                                 device=_find_device(torch=torch),
+                                 cache_folder=Path(hub_constants.HF_HUB_CACHE))
 
 
 @lru_cache(maxsize=1)
