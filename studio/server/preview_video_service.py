@@ -43,7 +43,6 @@ TIMELINE_FPS = 30                                         # the rate d2v compile
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
-SENTENCE_GAP_SECONDS = 0.55                               # the quiet between two sentences of one animation
 MAX_HOLD_SECONDS = 3.0                                    # an animation's hold, as the full video caps it
 VOICE_CHECK_FAILED = "failed"                             # a line's voice-check state (src/models/voice_line_check_result.py): words still missing
 VOICE_CHECK_NOT_RUN = "not_run"                           # ... the speech-to-text server could not be asked
@@ -161,12 +160,13 @@ class Speaker:
 
         return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
 
-    def read_gaps(self) -> tuple[float, float, float]:
-        """The pause between animations, after a question, and at a scene's end, as d2v's own narration keeps them."""
+    def read_gaps(self) -> tuple[float, float, float, float]:
+        """The pause between animations, after a question, at a scene's end, and between two sentences of one animation, as
+        d2v's own narration keeps them."""
 
         narration = self.config.settings.narration
 
-        return narration.animation_gap_s, narration.question_gap_s, narration.tail_s
+        return narration.animation_gap_s, narration.question_gap_s, narration.tail_s, narration.sentence_gap_s
 
     def read_lead_in(self) -> float:
         """The silence before the video's first word, as d2v's own narration keeps it."""
@@ -193,16 +193,17 @@ def _find_speech_span(samples: np.ndarray) -> tuple[float, float]:
 
 def speak_scene(scene: dict,
                 speak,
-                gap_seconds: tuple[float, float, float],
+                gap_seconds: tuple[float, float, float, float],
                 lead_in: float = 0.0,
                 read_check=None) -> tuple[np.ndarray, dict]:
     """Give me a scene's whole voice track and its timing: every animation's start and end second, measured from the
-    sound. `read_check()` gives, right after a sentence was spoken, the voice-line check of it (a dict) or None; it is kept
+    sound. `gap_seconds` is the pause between animations, after a question, at the scene's end and between two sentences
+    of one animation (`Speaker.read_gaps`). `read_check()` gives, right after a sentence was spoken, the voice-line check of it (a dict) or None; it is kept
     in the animation's timing as `voiceCheck`. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
     the live view gives it; `lead_in` seconds of silence come before the first animation (the video's first scene). The
     track is at OUTPUT_SAMPLE_RATE."""
 
-    animation_gap, question_gap, tail = gap_seconds
+    animation_gap, question_gap, tail, sentence_gap = gap_seconds
     piece_list: list[np.ndarray] = []
     animation_list = []
     cursor = 0.0
@@ -219,7 +220,7 @@ def speak_scene(scene: dict,
             sentence_samples_list = []
             for sentence_index, sentence in enumerate(split_sentences(words)):
                 if sentence_index:
-                    sentence_samples_list.append(np.zeros(int(round(SENTENCE_GAP_SECONDS * OUTPUT_SAMPLE_RATE)),
+                    sentence_samples_list.append(np.zeros(int(round(sentence_gap * OUTPUT_SAMPLE_RATE)),
                                                           dtype=np.float32))
                 said, rate = speak(sentence, animation.get("mood") or "calm", animation.get("speaker") or "narrator")
                 sentence_samples_list.append(_resample(samples=said, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE))

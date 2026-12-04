@@ -13,6 +13,7 @@ from support import harness
 from support import model_server_fakes
 
 import config
+from services import narration_service
 from services import tts_service
 
 RATE = 24000
@@ -73,3 +74,35 @@ def test_two_sentences_are_spoken_apart_and_joined_with_the_sentence_pause_defec
     finally:
         speech_server.__exit__(None, None, None)
         tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+
+
+def test_a_scenes_animation_with_three_sentences_is_heard_with_half_a_second_between_them_defect():
+    # Defect: the full video's narration ran an animation's sentences together ("it's like the whole text is one
+    # sentence ... pausing between sentences"), 0.16 to 0.5 s apart. Fix: each sentence is spoken alone and 0.55 s of quiet
+    # (`narration.sentence_gap_s`) follows it; the animation's own hold and the pause before the next animation stay.
+    tone_voice = _ToneVoice()
+    old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR
+    tts_service.ENGINES["chatterbox"] = tone_voice
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
+    try:
+        scene = {"id": "s01-a", "animations": [
+            {"text": "The page stays on step one. It says nothing! Why is that?", "cue": "a row", "mood": "calm", "hold": 1.0},
+            {"text": "Next comes step two.", "cue": "a row", "mood": "calm"}]}
+        timing = narration_service.narrate_scene(scene=scene, language="en", output_root=Path(tempfile.mkdtemp()))
+    finally:
+        speech_server.__exit__(None, None, None)
+        tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+    narration = config.settings.narration
+    first, second = timing["animations"]
+    harness.check("each sentence was spoken alone, the next animation's after them",
+                  tone_voice.text_list == ["The page stays on step one.", "It says nothing!", "Why is that?",
+                                           "Next comes step two."], str(tone_voice.text_list))
+    harness.check("the sentence pause is half a second and a bit", narration.sentence_gap_s == 0.55, str(narration.sentence_gap_s))
+    # three one-second sentences with two pauses between them, then the hold
+    harness.check("the first animation lasts its three sentences, two sentence pauses and its hold",
+                  abs(first["seconds"] - (3 + 2 * narration.sentence_gap_s + 1.0)) < 0.02, str(first["seconds"]))
+    # a question closes the first animation's text, so the longer question pause comes before the second
+    harness.check("the second animation starts after the first one's end and the pause the last sentence earns",
+                  abs(second["start"] - (first["end"] + narration.question_gap_s)) < 0.02, f"{first['end']} {second['start']}")

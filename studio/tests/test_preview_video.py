@@ -15,7 +15,7 @@ from studio_errors import StudioRequestError
 from test_export import _make_two_scene_project
 
 RATE = preview_video_service.OUTPUT_SAMPLE_RATE
-GAPS = (0.5, 1.0, 0.25)                                       # between animations, after a question, at the scene's end
+GAPS = (0.5, 1.0, 0.25, 0.55)                                 # between animations, after a question, at the scene's end, between sentences
 
 
 @pytest.fixture(autouse=True)
@@ -64,7 +64,7 @@ def test_each_sentence_is_spoken_alone_with_a_pause_and_the_hold_is_kept_defect(
         said_list.append(text)
         return _fake_speak(text, mood, speaker)
 
-    gap = preview_video_service.SENTENCE_GAP_SECONDS
+    gap = GAPS[3]
     scene = {"id": "s", "animations": [{"words": "One two. Three, 3.5 GB.", "hold": 1.0}, {"words": "Four."}]}
 
     track, timing = preview_video_service.speak_scene(scene=scene, speak=speak, gap_seconds=GAPS)
@@ -73,6 +73,14 @@ def test_each_sentence_is_spoken_alone_with_a_pause_and_the_hold_is_kept_defect(
     first_end = 2 + gap + 3
     assert timing["animations"][0]["end"] == pytest.approx(first_end)
     assert timing["animations"][1]["start"] == pytest.approx(first_end + 1.0 + 0.5)
+
+
+def test_the_preview_takes_its_sentence_pause_from_the_narration_settings_like_the_full_video_defect():
+    # Defect: the preview kept its own 0.55 s pause between sentences while the full video's narration had another, so
+    # the two sounded different. Fix: both read `narration.sentence_gap_s`.
+    speaker = preview_video_service.Speaker(language="en", voice="")
+
+    assert speaker.read_gaps()[3] == speaker.config.settings.narration.sentence_gap_s == 0.55
 
 
 def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
