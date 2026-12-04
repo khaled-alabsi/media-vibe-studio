@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,6 +22,12 @@ CLONE_RECORDING_ENV = "MVS_POCKET_CLONE_WAV"                  # names the record
 SEED = 7                                                      # the same line comes out the same, so the cache holds
 CLONE_LOCKED_SENTENCE = ("This voice copies a recording; its model is locked on Hugging Face until your token may read "
                          "gated models (accept the terms at huggingface.co/kyutai/pocket-tts, then log in there)")
+# a number standing on its own: "202", "1,280", "29.5", "48%", "1M"; never one inside a name ("Q3_K_XL", "v2.1")
+SPOKEN_NUMBER = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?!\d|,\d|\.\d)(%?)")
+ONE_WORD_LIST = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+                 "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS_WORD_LIST = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+SCALE_WORD_LIST = [(1_000_000_000, "billion"), (1_000_000, "million"), (1_000, "thousand")]
 
 
 class PocketEnglishUnavailable(RuntimeError):
@@ -54,6 +61,52 @@ def _find_builtin_names() -> list[str]:
     utils = importlib.import_module("pocket_tts.utils.utils")
 
     return sorted(utils._ORIGINS_OF_PREDEFINED_VOICES)
+
+
+def _say_below_thousand(value: int) -> str:
+    hundreds, rest = divmod(value, 100)
+    tens, ones = divmod(rest, 10)
+    rest_words = ONE_WORD_LIST[rest] if rest < 20 else TENS_WORD_LIST[tens] + (f"-{ONE_WORD_LIST[ones]}" if ones else "")
+    if not hundreds:
+        return rest_words
+    hundred_words = f"{ONE_WORD_LIST[hundreds]} hundred"
+
+    return f"{hundred_words} and {rest_words}" if rest else hundred_words
+
+
+def _say_whole_number(value: int) -> str:
+    if value == 0:
+        return ONE_WORD_LIST[0]
+    word_list = []
+    for scale, scale_word in SCALE_WORD_LIST:
+        if value >= scale:
+            count, value = divmod(value, scale)
+            word_list.append(f"{_say_whole_number(value=count)} {scale_word}")
+    if value:
+        word_list.append(_say_below_thousand(value=value))
+
+    return " ".join(word_list)
+
+
+def _say_number_match(match: re.Match) -> str:
+    whole_text, decimal_text, percent_sign = match.groups()
+    words = _say_whole_number(value=int(whole_text.replace(",", "")))
+    if decimal_text:
+        words += " point " + " ".join(ONE_WORD_LIST[int(digit)] for digit in decimal_text)
+    if percent_sign:
+        words += " percent"
+    # "1M" is said "one M": the letters after a number stay a word of their own
+    if match.string[match.end():match.end() + 1].isalpha():
+        words += " "
+
+    return words
+
+
+def build_spoken_text(text: str) -> str:
+    """Give me `text` with every number written as words ("202" as "two hundred and two"): Pocket TTS says digits wrong
+    ("202" came out "two", "29.5" "two nine"), and says number words right."""
+
+    return SPOKEN_NUMBER.sub(repl=_say_number_match, string=text)
 
 
 def is_pocket_english_voice(voice: str) -> bool:

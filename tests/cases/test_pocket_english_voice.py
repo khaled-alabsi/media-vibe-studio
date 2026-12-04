@@ -97,6 +97,28 @@ def test_the_page_voices_are_spoken_by_the_pocket_english_engine_and_the_kokoro_
                   repr(jean.mood))
 
 
+def test_a_pocket_voice_is_given_its_numbers_as_words_defect():
+    # Defect: the owner's cloned voice said "202" as "two" and "29.5" as "two nine": Pocket TTS reads digits wrong.
+    # Fix: a line for a Pocket English voice has its numbers written as words before it is sent, so it says them right
+    request = tts_service._build_speech_request(engine="kokoro", voice="pocket-copy", speed=1.0, language="en",
+                                                mood="calm", text="It read 202 tokens a second and wrote 29.5; "
+                                                                  "1,280 instead of 12,800, a 1M prompt, 48%.")
+    puck = tts_service._build_speech_request(engine="kokoro", voice="am_puck", speed=1.0, language="en", mood="calm",
+                                             text="It read 202 tokens.")
+    expected_text = ("It read two hundred and two tokens a second and wrote twenty-nine point five; one thousand two "
+                     "hundred and eighty instead of twelve thousand eight hundred, a one M prompt, forty-eight percent.")
+    harness.check("the Pocket voice is given every number as words", request.text == expected_text, request.text)
+    harness.check("a Kokoro voice keeps its digits: it reads them right", puck.text == "It read 202 tokens.", puck.text)
+    spelled_list = [pocket_english_speech_service.build_spoken_text(text=number) for number in
+                    ("0", "7", "13", "40", "105", "1000", "250,000", "1000000", "3.05")]
+    harness.check("whole numbers and decimals are said as words",
+                  spelled_list == ["zero", "seven", "thirteen", "forty", "one hundred and five", "one thousand",
+                                   "two hundred and fifty thousand", "one million", "three point zero five"],
+                  str(spelled_list))
+    harness.check("a number inside a name is left alone", pocket_english_speech_service.build_spoken_text(
+        text="Q3_K_XL and v2.1") == "Q3_K_XL and v2.1")
+
+
 def test_a_project_that_chose_jean_narrates_in_it_in_english_only():
     english = tts_service.find_narrator_voice(language="en", face_voice="pocket-jean")
     german = tts_service.find_narrator_voice(language="de", face_voice="pocket-jean")

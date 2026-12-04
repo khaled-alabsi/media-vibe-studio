@@ -417,6 +417,9 @@ def _build_speech_request(engine: str,
         engine = nano_speech_service.NANO_ENGINE
     elif pocket_english_speech_service.is_pocket_english_voice(voice):
         engine = pocket_english_speech_service.POCKET_ENGLISH_ENGINE
+    if engine == pocket_english_speech_service.POCKET_ENGLISH_ENGINE:
+        # it says digits wrong, so it is given number words; a changed line is a new request, so no old sound is reused
+        text = pocket_english_speech_service.build_spoken_text(text=text)
     if engine == "chatterbox":
         delivery = _find_chatterbox_delivery(mood)
 
