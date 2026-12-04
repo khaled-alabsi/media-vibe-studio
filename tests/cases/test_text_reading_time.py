@@ -31,11 +31,15 @@ def _shown(words: dict[str, str],
             "changes": [{"time": time, "ids": id_list} for time, id_list in change_list]}
 
 
-def _judge(shown: dict | None):
-    """Write a layout report holding `shown` (none: the shape of a Manim scene's report) and judge it."""
+def _judge(shown: dict | None,
+           template: str = ""):
+    """Write a layout report holding `shown` (none: the shape of a Manim scene's report), and the scene's template when
+    given, and judge it."""
 
     scene_dir = Path(tempfile.mkdtemp()) / SLUG
     scene_dir.mkdir(parents=True)
+    if template:
+        (scene_dir / "timeline.json").write_text(json.dumps({"template": template}), encoding="utf-8")
     layout = {"snapshots": [], "crossings": []}
     if shown is not None:
         layout["shownTexts"] = shown
@@ -101,6 +105,14 @@ def test_each_short_text_is_one_finding_and_a_text_with_other_letters_is_counted
     names = sorted(finding.detail.split(" is on the screen")[0] for finding in report.findings)
     harness.check("the Turkish text and the sentence are refused, the German one stays long enough",
                   names == ["'Client sends a SYN to the server'", "'ışık şiir'"], str(names))
+
+
+def test_kinetic_text_flashes_its_spoken_phrases_and_is_not_judged_for_reading_time():
+    shown = _shown({"phrase:1": SENTENCE}, [(0.0, ["phrase:1"]), (0.8, [])])
+    harness.check("another template is refused for the same flash", not _judge(shown, template="versus").ok)
+    report = _judge(shown, template="kinetic_text")
+    harness.check("kinetic_text passes and the check is not listed as run",
+                  report.ok and "TEXT_READ_TOO_SHORT" not in report.checks_run, str(report.as_dict()))
 
 
 def test_a_reading_finding_is_soft_so_a_scene_that_cannot_be_helped_still_stands():

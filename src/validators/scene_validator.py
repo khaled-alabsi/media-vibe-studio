@@ -41,6 +41,7 @@ THINK_MOVER_PREFIX = "think:"                                 # ... or a thought
 READING_CHARACTERS_PER_SECOND = 15.0                          # a viewer reads this many characters a second (English, German, Turkish)
 READING_FIND_S = 1.5                                          # and needs this long first to find the words on the screen
 UNREAD_TEXT_IDS = ("credits",)                                # the photo credits' line is there for the licence: nobody must read it
+FLASHED_TEXT_TEMPLATES = ("kinetic_text",)                    # flashes the spoken phrases on the beat: heard, not read
 READING_TEXT_FIX = ("keep the words on the screen longer (show them earlier in the animation, or leave them there until it "
                     "ends) or shorten them: a text needs 1.5 s plus 1 s for every 15 characters")
 OVERLAP_SHARE = 0.15                                          # two texts sharing 15% of the smaller box overlap
@@ -343,7 +344,7 @@ def _check_layout(report: ValidationReport,
             where += f"; {mover!r} stands at x {box[0]} to {box[0] + box[2]}, y {box[1]} to {box[1] + box[3]} then"
         report.add("MOTION_CROSSES_TEXT", f"{span}: {mover!r} covers {crossing['words'][:30]!r}{where}", fix=fix)
     # a web template's page reports which texts were on the screen when; the Manim renderer's report has no such list
-    if "shownTexts" in layout:
+    if "shownTexts" in layout and template not in FLASHED_TEXT_TEMPLATES:
         report.mark_ran("TEXT_READ_TOO_SHORT")
         _add_short_reading_findings(report=report, shown=layout["shownTexts"])
 
