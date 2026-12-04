@@ -55,6 +55,10 @@ def add_build_arguments(parser: argparse.ArgumentParser) -> None:
                              "here or on a machine of the profile's hosts, about 20 s of work per second of video) "
                              "instead of being the face's still photo; a face that cannot be made stops the build and "
                              "no video is assembled. Use it with --profile studio-full")
+    parser.add_argument("--voice-only", dest="is_voice_only", action="store_true",
+                        help="speak every animation and stop before the drawing; the next build of the same --output "
+                             "takes the spoken lines from the voice cache, so a video waiting for another one to be "
+                             "drawn can have its voice made meanwhile")
     # what `run_command.build_run_context` reads from a `run` line; the build's profile default is the one its parent
     # parser carries (`cli._build_common_parser`), never set here, since this parser shares its arguments with the others
     parser.set_defaults(is_dry_run=False)
@@ -184,6 +188,10 @@ def cmd_build(args: argparse.Namespace) -> int:
             store.set_status("failed")
 
             return 1
+        if getattr(args, "is_voice_only", False):
+            args.logger.info("voice only: every animation is spoken; build again without --voice-only to draw it")
+
+            return 0
         # STEP 3: each scene rendered from its spec and judged; a refused scene stops the build before the assembly
         args.logger.info("")
         args.logger.info("phase 5: drawing the scenes")

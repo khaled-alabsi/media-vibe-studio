@@ -48,7 +48,10 @@ SERVER_KIND_DICT = {"audio/speech": "The voice server", "audio/transcriptions": 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest full-video job's state
 THREAD_DICT: dict[str, threading.Thread] = {}             # project folder -> the thread of its newest job
-RUN_LOCK = threading.Lock()                               # one full video at a time: the voice, Chromium and FFmpeg share this Mac
+RUN_LOCK = threading.Lock()                               # one full video drawn at a time: Chromium and FFmpeg share this Mac
+VOICE_ONLY_FLAG = "--voice-only"                          # the build speaks every animation and stops before the drawing
+VOICE_WHILE_WAITING_MESSAGE = "Speaking the voice while the video before this one is made"
+VOICE_READY_MESSAGE = "The voice is ready; waiting for the video before this one to finish"
 SPEECH_URL_VARIABLE = "PB_PROVIDERS__SPEECH__URL"           # the build reads its speech server from this variable
 TRANSCRIPTION_URL_VARIABLE = "PB_PROVIDERS__TRANSCRIPTION__URL"   # and the server that writes down what the voice said
 CHILD_DICT: dict[str, subprocess.Popen] = {}              # project folder -> the build running now (guarded by JOB_LOCK)
@@ -63,15 +66,18 @@ _SCENE_PHASE_LINE = "phase 5: drawing the scenes"
 
 
 def build_command(project_file: Path,
-                  output_file: Path) -> list[str]:
-    """Give me the command that makes the video: d2v's build with the talking face, or the script the tests name."""
+                  output_file: Path,
+                  is_voice_only: bool = False) -> list[str]:
+    """Give me the command that makes the video: d2v's build with the talking face, or the script the tests name; with
+    `is_voice_only`, the build speaks every animation and stops before the drawing."""
 
+    voice_only = [VOICE_ONLY_FLAG] if is_voice_only else []
     script = os.environ.get(BUILD_SCRIPT_VARIABLE)
     if script:
-        return [sys.executable, script, str(project_file), str(output_file)]
+        return [sys.executable, script, str(project_file), str(output_file), *voice_only]
 
     return [sys.executable, str(repo_paths.D2V_DIR / "main.py"), "build", "--project", str(project_file), "--output",
-            str(output_file), "--talking", "--profile", BUILD_PROFILE]
+            str(output_file), "--talking", "--profile", BUILD_PROFILE, *voice_only]
 
 
 def count_talking_scenes(project: dict) -> int:
@@ -272,9 +278,12 @@ def _end_build(project_folder: str,
 
 def _run_build(job: dict,
                project: dict,
-               projects_dir: Path) -> None:
+               projects_dir: Path,
+               is_voice_only: bool = False) -> bool:
     """Run the build as a child process and keep the job's progress up to date from its lines; the job ends `done` with the
-    video's length and how long it took, `failed` with the build's own reason, or `stopped` when the owner stopped it."""
+    video's length and how long it took, `failed` with the build's own reason, or `stopped` when the owner stopped it.
+    With `is_voice_only` the build only speaks, and the job stays running with the voice ready. Give me whether the
+    build ended well."""
 
     folder = project["folder"]
     project_dir = projects_dir / folder
@@ -289,7 +298,8 @@ def _run_build(job: dict,
     started = time.monotonic()
     with JOB_LOCK:
         job.update({"startedAt": time.time(), "video": output_file.name})
-    command = build_command(project_file=project_dir / "project.json", output_file=output_file)
+    command = build_command(project_file=project_dir / "project.json", output_file=output_file,
+                            is_voice_only=is_voice_only)
     environment = build_environment(environment=dict(os.environ), speech_url=config.settings.providers.speech.url,
                                     transcription_url=config.settings.providers.transcription.url)
     with log_path.open("a", encoding="utf-8") as log_file:
@@ -320,6 +330,10 @@ def _run_build(job: dict,
             if kill_timer is not None:
                 kill_timer.cancel()
     _keep_made_clips(cache_dir=cache_dir, output_file=output_file)
+    if is_voice_only and exit_code == 0 and not job.get("isStopRequested"):
+        with JOB_LOCK:
+            job.update({"message": VOICE_READY_MESSAGE})
+        return True
     if exit_code == 0 and output_file.is_file():
         seconds = measure_seconds(output_file)
         work_seconds = round(time.monotonic() - started, 1)
@@ -327,12 +341,13 @@ def _run_build(job: dict,
             job.update({"status": "done", "phase": PHASE_DONE, "done": 1, "total": 1, "message": "The video is ready",
                         "videoSeconds": seconds, "workSeconds": work_seconds, "faceCount": face_total,
                         "workPerVideoSecond": round(work_seconds / seconds, 2) if seconds else 0.0})
-        return
+        return True
     with JOB_LOCK:
         if job.get("isStopRequested"):
             job.update({"status": "stopped", "message": STOPPED_MESSAGE})
-            return
+            return False
         job.update({"status": "failed", "message": find_failure_reason(line_list=line_list, exit_code=exit_code)})
+    return False
 
 
 def measure_seconds(video: Path) -> float:
@@ -350,8 +365,15 @@ def _run_job(job: dict,
              project: dict,
              projects_dir: Path) -> None:
     try:
+        if RUN_LOCK.locked():       # another video is being made: speak this one's voice meanwhile (it runs on the voice
+            with JOB_LOCK:          # server, not the drawing), so only the drawing waits its turn
+                is_stopped = bool(job.get("isStopRequested"))
+                if not is_stopped:
+                    job.update({"message": VOICE_WHILE_WAITING_MESSAGE})
+            if is_stopped or not _run_build(job=job, project=project, projects_dir=projects_dir, is_voice_only=True):
+                return
         with JOB_LOCK:
-            if not job.get("isStopRequested"):
+            if not job.get("isStopRequested") and job.get("message") != VOICE_READY_MESSAGE:
                 job.update({"message": "Waiting for the video made before this one"})
         with RUN_LOCK:
             with JOB_LOCK:

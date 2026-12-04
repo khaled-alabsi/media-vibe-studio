@@ -158,6 +158,39 @@ def test_the_reason_a_build_failed_is_the_builds_own_line_in_the_owners_words():
     assert "code 3" in full_video_service.find_failure_reason(line_list=[], exit_code=3)
 
 
+def test_a_video_waiting_for_another_one_speaks_its_voice_meanwhile_defect(fake_build, tmp_path, monkeypatch):
+    """Defect: a Short started while its long video was still being made sat on "Waiting for the video made before this
+    one" for the whole long video, though its voice is made on the voice server and needs none of the drawing."""
+
+    voice_log = tmp_path / "voice.log"
+    monkeypatch.setenv("FAKE_VOICE_LOG", str(voice_log))
+    (tmp_path / "short").mkdir()
+    project = {"folder": "short", "scenes": [{"avatar": {"shape": "none"}}]}
+    voice_made = threading.Event()
+    original_run_build = full_video_service._run_build
+
+    def run_build_and_tell(**kwargs) -> bool:
+        is_well = original_run_build(**kwargs)
+        if kwargs.get("is_voice_only"):
+            voice_made.set()
+        return is_well
+
+    monkeypatch.setattr(full_video_service, "_run_build", run_build_and_tell)
+    full_video_service.RUN_LOCK.acquire()                      # the long video is being made
+    try:
+        full_video_service.start_full_video(project=project, projects_dir=tmp_path)
+        is_voice_made = voice_made.wait(timeout=HOLD_LIMIT_SECONDS)
+        message_while_waiting = full_video_service.JOB_DICT["short"]["message"]
+        spoken = voice_log.read_text(encoding="utf-8") if voice_log.is_file() else ""
+    finally:
+        full_video_service.RUN_LOCK.release()                  # the long video is done
+    full_video_service.wait_for_job("short")
+
+    assert is_voice_made and spoken.strip().endswith("video-1.mp4")
+    assert message_while_waiting == full_video_service.VOICE_READY_MESSAGE
+    assert full_video_service.JOB_DICT["short"]["status"] == "done"
+
+
 def test_a_voice_server_that_stopped_answering_is_said_in_plain_words_defect():
     """Defect: the page's failure line read "ModelEndpointError: http://127.0.0.1:8795/v1/audio/speech did not answer:
     Remote end closed connection without response", the program's class name and an address path."""

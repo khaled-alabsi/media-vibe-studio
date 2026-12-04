@@ -65,6 +65,12 @@ def main() -> int:
     run_clips = output_file.with_suffix("") / "06_assembly" / "presenter"
     seeded = sorted(path.name for path in run_clips.glob("*.mp4")) if run_clips.is_dir() else []
     print("seeded clips: " + ",".join(seeded), flush=True)
+    if "--voice-only" in sys.argv:              # speaks and stops before the drawing: noted in FAKE_VOICE_LOG when set
+        print("phase 3: narration", flush=True)
+        if os.environ.get("FAKE_VOICE_LOG"):
+            with open(os.environ["FAKE_VOICE_LOG"], "a", encoding="utf-8") as voice_log:
+                voice_log.write(f"{output_file}\n")
+        return 0
     mode_list = Path(os.environ["FAKE_BUILD_MODE_FILE"]).read_text(encoding="utf-8").split()
     if mode_list[0] == "unreached":
         for line in UNREACHED_LINES:
