@@ -336,6 +336,15 @@ test("the speed of a Pocket TTS voice lives inside the project's voice, and the 
   assert.equal((await call("set_project_settings", {voice_speed: 1.25})).voice, "pocket-copy");
 });
 
+test("an agent reading the project or changing its settings sees the voice's effect defect", async () => {
+  // Defect: get_project and set_project_settings left out the voice effect, so an agent could not see that the owner's
+  // voice had the Broadcast polish. Fix: both answers name it ("" when the voice has none)
+  const {call} = buildPage();
+  const own = await call("set_project_settings", {voice: "pocket-copy"});
+  assert.equal(own.voiceEffect, "broadcast");
+  assert.equal((await call("get_project")).voiceEffect, "broadcast");
+});
+
 test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {
   const {page, call} = buildPage();
   assert.deepEqual((await call("get_options")).soundEffects.map((soundSet) => soundSet.id), ["standard", "arcade"]);

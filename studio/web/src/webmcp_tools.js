@@ -86,7 +86,7 @@ function saySceneShort(scene, index) {
 
 function sayProject(project) {
   return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
-          language: project.language, voice: project.voice || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
+          language: project.language, voice: project.voice || "", voiceEffect: project.voiceEffect || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
           scenes: project.scenes.map(saySceneShort)};
 }
 
@@ -285,7 +285,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;
-        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
+        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
       }),
   ];
 
