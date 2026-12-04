@@ -256,8 +256,13 @@
 
     // the recording in its own shape (read from the file, unless the teacher gave another), as large as the content area
     // allows, centred
-    const recordingWidth = data.recording_width ?? video.videoWidth;
-    const recordingHeight = data.recording_height ?? video.videoHeight;
+    // `crop`: the part of the recording that is shown (fractions of the whole one); marks are then fractions of that part
+    const crop = {x: data.crop?.x ?? 0, y: data.crop?.y ?? 0, width: data.crop?.width ?? 1, height: data.crop?.height ?? 1};
+    const cropInset = (box) => `inset(${(crop.y + box.top * crop.height) * 100}% ${(1 - crop.x - box.right * crop.width) * 100}% ${(1 - crop.y - box.bottom * crop.height) * 100}% ${(crop.x + box.left * crop.width) * 100}%)`;
+    const recordingWidth = (data.recording_width ?? video.videoWidth) * crop.width;
+    const recordingHeight = (data.recording_height ?? video.videoHeight) * crop.height;
+    video.style.objectFit = "fill";
+    video.style.objectViewBox = cropInset({left: 0, top: 0, right: 1, bottom: 1});
     const isTallFull = Boolean(tallArea.isTall);
     if (isTallFull) {
       content.left = tallArea.left;
@@ -299,7 +304,7 @@
       windowFrame.className = "rec-frame";
       Object.assign(windowFrame.style, {left: `${left}px`, top: `${top + height + TALL_WINDOW_GAP_PX}px`, width: `${width}px`, height: `${windowHeight}px`});
       windowVideo = document.createElement("video");
-      Object.assign(windowVideo.style, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "fill"});
+      Object.assign(windowVideo.style, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "fill", objectViewBox: cropInset({left: 0, top: 0, right: 1, bottom: 1})});
       windowVideo.muted = true;
       windowVideo.playsInline = true;
       windowVideo.preload = "auto";
@@ -435,7 +440,7 @@
           const cutTop = -shiftY / (height * zoom);
           const cutRight = 1 - cutLeft - 1 / zoom;
           const cutBottom = 1 - cutTop - windowHeight / (height * zoom);
-          const viewBox = `inset(${cutTop * 100}% ${cutRight * 100}% ${cutBottom * 100}% ${cutLeft * 100}%)`;
+          const viewBox = cropInset({left: cutLeft, top: cutTop, right: 1 - cutRight, bottom: 1 - cutBottom});
           masterTimeline.set(windowVideo, {objectViewBox: viewBox}, start);
           masterTimeline.to(windowFrame, {opacity: 1, duration: seconds * 0.5}, start);
           masterTimeline.set(placeBox, {left: left + mark.x * width, top: top + mark.y * height,
