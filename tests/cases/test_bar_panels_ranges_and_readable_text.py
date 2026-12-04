@@ -168,6 +168,56 @@ def test_bar_panels_in_a_tall_frame_have_34_px_words_and_stay_above_youtubes_bot
         harness.check(f"{name}: the legend starts at least 6 px inside its band", found["legend_room"] >= 6, str(found["legend_room"]))
 
 
+TALL_MIN_LETTER_PX = 34                        # a tall frame: a capital letter of every word is at least this high, measured in the drawn glyph
+TALL_LEFTMOST_PX = 40                          # a tall frame: every word stands between x 40 and x 900 (YouTube puts the like, comment and share buttons right of that)
+TALL_RIGHTMOST_PX = 900
+SHORT_NOTE = "One card, 48 GB of main memory, the same 1,061-token prompt"
+TALL_WORDS_SCRIPT = """
+  // a capital H drawn at the word's font on a canvas, its rows of ink counted: the glyph's own height, not the font size (the canvas's
+  // measureText reports the arcade face's full 1 em for it, which is not what is drawn)
+  const canvasElement = document.createElement("canvas");
+  canvasElement.width = 200;
+  canvasElement.height = 200;
+  const canvas = canvasElement.getContext("2d", {willReadFrequently: true});
+  const letterHeight = (element) => { const style = getComputedStyle(element);
+    canvas.clearRect(0, 0, 200, 200);
+    canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    canvas.fillText("H", 20, 150);
+    const data = canvas.getImageData(0, 0, 200, 200).data;
+    const inkRows = [];
+    for (let row = 0; row < 200; row += 1) {
+      if ([...Array(200).keys()].some((column) => data[(row * 200 + column) * 4 + 3] > 127)) { inkRows.push(row); }
+    }
+    return inkRows.length === 0 ? 0 : inkRows[inkRows.length - 1] - inkRows[0] + 1; };
+  const wordBox = (element) => { const range = document.createRange(); range.selectNodeContents(element); const box = range.getBoundingClientRect();
+                                 return {left: box.left, right: box.right}; };
+  const words = [...document.querySelectorAll(".bp-label, .bp-value, .bp-key-title, .bp-key-unit, .bp-title, .bp-unit, .bp-note")];
+  return {letters: words.map((word) => [word.className, word.textContent.trim(), letterHeight(word)]),
+          places: words.map((word) => [word.className, word.textContent.trim(), wordBox(word).left, wordBox(word).right])};
+"""
+
+
+def test_bar_panels_in_a_tall_frame_have_34_px_letters_and_words_clear_of_the_right_buttons_defect():
+    # Defect: in a 1080 x 1920 Short the arcade chart's legend unit line ("TOKENS A SECOND") had capitals about 30 px high (a 34 px font of
+    # the arcade face draws 30 px letters, so the 34 px size check passed), and the note under the chart ("One card, 48 GB of main memory,
+    # the same 1,061-token prompt") ran to x 1012, under the like, comment and share buttons at the right edge. Fix: in a tall frame a
+    # word's font size is at least 40 px in the arcade face (48 px in the plain one), so its capitals are at least 34 px high, and every
+    # word of the chart, the note included, stands between x 40 and x 900: a long note wraps onto more lines.
+    cases = [("arcade, four cards", {**SPEEDS_BY_CARD, "note": SHORT_NOTE}, SPEEDS_BY_CARD_EVENTS),
+             ("arcade, three memories", {**SPEEDS_BY_MEMORY, "note": SHORT_NOTE}, SPEEDS_BY_MEMORY_EVENTS),
+             ("plain, four cards", {**SPEEDS_BY_CARD, "arcade": False, "note": SHORT_NOTE}, SPEEDS_BY_CARD_EVENTS),
+             ("arcade, panel per measure", {**SPEEDS_BY_MEMORY, "grouped": False, "note": SHORT_NOTE}, SPEEDS_BY_MEMORY_EVENTS)]
+    found_list = probe([make_case("bar_panels", data, events, TALL_WORDS_SCRIPT, resolution=TALL) for _, data, events in cases])
+    if not all(found_list):
+        return
+    for (name, _, _), found in zip(cases, found_list):
+        low = [(kind, text, round(height, 1)) for kind, text, height in found["letters"] if height < TALL_MIN_LETTER_PX - 0.01]
+        harness.check(f"{name}: a capital of every word is at least {TALL_MIN_LETTER_PX} px high", bool(found["letters"]) and not low, str(low))
+        outside = [(kind, text, round(left), round(right)) for kind, text, left, right in found["places"]
+                   if left < TALL_LEFTMOST_PX - 0.5 or right > TALL_RIGHTMOST_PX + 0.5]
+        harness.check(f"{name}: every word stands between x {TALL_LEFTMOST_PX} and x {TALL_RIGHTMOST_PX}", bool(found["places"]) and not outside, str(outside))
+
+
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
               "rows": [{"id": "write", "label": "Writing",
                         "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},

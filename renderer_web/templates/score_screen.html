@@ -31,8 +31,9 @@
     border: 6px solid #000; box-shadow: 8px 8px 0 #000; font-family: "Press Start 2P", monospace; font-size: calc(22px * var(--ss-scale, 1)); line-height: 1.5; text-transform: uppercase;
   }
   /* a tall frame: no word is under --ss-min (the page sets it), however small a long text makes the words */
-  #stage.ss-tall .ss-player-name { font-size: max(var(--ss-min, 0px), 30px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-player-note { font-size: max(var(--ss-min, 0px), 18px * var(--ss-scale, 1)); }
+  /* --ss-min is a font size whose capitals are 34 px high in the arcade font; a player's name is in the plain face, whose capitals are lower, so it has its own --ss-min-name */
+  #stage.ss-tall .ss-player-name { font-size: max(var(--ss-min-name, 0px), 30px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-player-note { font-size: max(var(--ss-min, 0px), 18px * var(--ss-scale, 1)); color: var(--text); }   /* a phone shows the dim grey of a wide frame's note too dark */
   #stage.ss-tall .ss-label { font-size: max(var(--ss-min, 0px), 26px * var(--ss-scale, 1)); }
   #stage.ss-tall .ss-value { font-size: max(var(--ss-min, 0px), 40px * var(--ss-scale, 1)); margin-bottom: calc(26px * var(--ss-scale, 1)); }
   #stage.ss-tall .ss-bar { height: calc(20px * var(--ss-scale, 1)); bottom: calc(16px * var(--ss-scale, 1)); }
@@ -74,6 +75,7 @@
                 linear-gradient(#181425, #181425) 0 100% / var(--u) var(--u) no-repeat, linear-gradient(#181425, #181425) 100% 100% / var(--u) var(--u) no-repeat;
   }
   #stage.ss-rpg .ss-player-note { color: #c0cbdc; }
+  #stage.ss-tall.ss-rpg .ss-player-note { color: #ffffff; }
   #stage.ss-rpg .ss-player-name { color: var(--part-colour); }
   #stage.ss-rpg .ss-label { background: none; color: #ffffff; justify-content: center; padding-left: 78px; }
   #stage.ss-rpg .ss-hand { position: absolute; left: calc(var(--u) * 3); top: 50%; width: 45px; height: 35px; margin-top: -17px; opacity: 0; text-shadow: none; }
@@ -116,7 +118,10 @@
   const TALL_BANNER_WEIGHT = 1.0;
   const TALL_LABEL_SHARE = 0.26;           // a row's label strip as a share of the row
   const TALL_LABEL_MIN_PX = 62;
-  const TALL_MIN_TEXT_PX = 34;             // tall: every word of the screen is at least this high, read on a phone
+  // tall: every word of the screen has capitals at least 34 px high, read on a phone. A font size is not a letter's height: the arcade
+  // font's capitals are 0.875 of its size (34 px of font draw 30 px letters) and the plain face's, in which a player's name is set, 0.73
+  const TALL_MIN_TEXT_PX = 40;
+  const TALL_MIN_NAME_PX = 48;
   const TALL_BOTTOM_BAND_SHARE = 0.15;     // tall: YouTube prints a Short's title and channel over this share of the frame's bottom (from 1632 of 1920) ...
   const TALL_BOTTOM_GAP_PX = 32;           // ... and the screen ends this far above it (1600)
   const TALL_LABEL_GAP_PX = 14;           // between a row's label strip and its value cells, more when the BEST tag, which stands over a cell, is larger
@@ -168,6 +173,7 @@
     const isTall = Boolean(area.isTall);
     stage.classList.toggle("ss-tall", isTall);
     stage.style.setProperty("--ss-min", `${isTall ? TALL_MIN_TEXT_PX : 0}px`);
+    stage.style.setProperty("--ss-min-name", `${isTall ? TALL_MIN_NAME_PX : 0}px`);
     stage.classList.toggle("ss-rpg", isRpg);
     const sectionGap = isTall ? TALL_SECTION_GAP_PX : SECTION_GAP_PX;
     const rowWeight = isTall ? TALL_ROW_WEIGHT : ROW_WEIGHT;

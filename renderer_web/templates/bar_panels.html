@@ -13,7 +13,7 @@
     background: color-mix(in srgb, var(--panel-colour) 7%, var(--background));
   }
   /* --bp-min is the least a case name, a unit line or a note is high: 3% of a wide frame's height; in a tall frame every word's least (the page sets it) */
-  .bp-head { padding: 14px 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
+  .bp-head { padding: 14px calc(10px + var(--bp-right-gap, 0px)) 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
   .bp-title { font-size: max(var(--bp-min, 0px), 38px); font-weight: 700; line-height: 1.1; }
   .bp-unit { margin-top: 4px; font-size: max(var(--bp-min, 0px), 24px); opacity: 0.92; }
   .bp-label { position: absolute; font-size: max(var(--bp-min, 0px), 32px); font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
@@ -35,7 +35,7 @@
   .bp-ring { position: absolute; box-sizing: border-box; border: 4px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
   /* a tall video: the panels one above the other, each with its own case names, larger words */
   /* a tall legend key's unit line stands on its own line under the name, with a gap: at 34 px the two lines touched */
-  #stage.bp-tall .bp-key-unit { display: inline-block; margin-top: 8px; line-height: 1.1; }
+  #stage.bp-tall .bp-key-unit { display: inline-block; margin-top: max(8px, 0.4em); line-height: 1.1; }
   #stage.bp-tall .bp-head { align-items: flex-start !important; padding-top: 10px !important; }
   #stage.bp-tall .bp-title { font-size: max(var(--bp-min, 0px), 44px); }
   #stage.bp-tall .bp-unit { font-size: max(var(--bp-min, 0px), 30px); }
@@ -119,9 +119,15 @@
   const NOTE_FONT_PX = {arcade: 22, plain: 28};   // the note under the panels in a tall frame (the arcade font is 1 em wide a letter, so a long note wraps)
   const NOTE_GAP_PX = 18;                   // between the panels and the note
   const MIN_TEXT_SHARE = 0.03;              // wide frame: a case name, a unit line and the note are at least this share of the frame's height (32 px of 1080)
-  const TALL_MIN_TEXT_PX = 34;              // tall frame: every word of the chart is at least this high, read on a phone
+  // tall frame: every word of the chart has capital letters at least 34 px high, read on a phone. A font size is not a letter's height:
+  // the arcade font's capitals are 0.875 of its size (34 px of font draw 30 px letters) and the plain face's 0.73, so the least font
+  // size of a word is 34 divided by its face's share (39 and 47), rounded up a little
+  const TALL_MIN_TEXT_PX = {arcade: 40, plain: 48};
   const TALL_BOTTOM_BAND_SHARE = 0.15;      // tall frame: YouTube prints a Short's title and channel over this share of the frame's bottom (from 1632 of 1920) ...
   const TALL_BOTTOM_GAP_PX = 32;            // ... and the chart and its note end this far above it (1600)
+  // tall frame: the words stand clear of this share of the frame's width at the right edge (they end by 900 of 1080), where YouTube puts the
+  // like, comment and share buttons; the panel itself keeps the whole width, as the kit's fit would else grow a narrower picture past 1600
+  const TALL_RIGHT_BAND_SHARE = 1 / 6;
   const RANGE_DASH = "–";              // "24.8–32.8"
   const MAX_HEAD_SHARE = 0.3;               // the legend's band grows with its words, at most to this share of the drawing area's height
 
@@ -145,9 +151,9 @@
     stage.classList.toggle("bp-arcade", isArcade);
     const isTall = Boolean(kit.contentArea().isTall);
     stage.classList.toggle("bp-tall", isTall);
-    // a wide frame: a case name, a unit line and the note are at least 3% of the frame's height; a tall frame: every word is at least 34 px
-    const minTextPx = isTall ? TALL_MIN_TEXT_PX : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
-    const minValuePx = isTall ? TALL_MIN_TEXT_PX : MIN_FONT_PX;
+    // a wide frame: a case name, a unit line and the note are at least 3% of the frame's height; a tall frame: every word's capitals are at least 34 px high
+    const minTextPx = isTall ? TALL_MIN_TEXT_PX[isArcade ? "arcade" : "plain"] : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    const minValuePx = isTall ? minTextPx : MIN_FONT_PX;
     stage.style.setProperty("--bp-min", `${minTextPx}px`);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
@@ -158,6 +164,9 @@
     const bottom = isTall ? Math.min(free.bottom, window.innerHeight * (1 - TALL_BOTTOM_BAND_SHARE) - TALL_BOTTOM_GAP_PX) : free.bottom;
     const area = {left: free.left, right: free.right, top: free.top, bottom,
                   width: free.right - free.left, height: bottom - free.top};
+    // a tall frame: the right edge holds the platform's like, comment and share buttons, so every word ends this far before the area's right edge
+    const rightGap = isTall ? Math.max(0, area.right - window.innerWidth * (1 - TALL_RIGHT_BAND_SHARE)) : 0;
+    stage.style.setProperty("--bp-right-gap", `${rightGap}px`);
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (name) => css.getPropertyValue(`--stroke-${name || "primary"}`).trim() || accent;
     // what was held the same in the comparison: one line (wrapping when it is long) under the panels, which then take the room left
@@ -167,7 +176,7 @@
       noteElement = document.createElement("div");
       noteElement.className = "bp-note";
       noteElement.textContent = noteText;
-      Object.assign(noteElement.style, {left: `${area.left}px`, width: `${area.width}px`, top: "0px", fontSize: `${Math.max(minTextPx, NOTE_FONT_PX[isArcade ? "arcade" : "plain"])}px`});
+      Object.assign(noteElement.style, {left: `${area.left}px`, width: `${area.width - rightGap}px`, top: "0px", fontSize: `${Math.max(minTextPx, NOTE_FONT_PX[isArcade ? "arcade" : "plain"])}px`});
       kit.registerText("note", noteElement);
       kit.markField(noteElement, "note", "note");
       stage.appendChild(noteElement);
@@ -272,7 +281,7 @@
       // the band is as high as the legend needs at its smallest words: a wide frame's unit lines are big, and the band grows to hold them
       const probeLegend = document.createElement("div");
       probeLegend.className = "bp-legend";
-      Object.assign(probeLegend.style, {position: "absolute", visibility: "hidden", left: "0px", top: "0px", width: `${area.width - 2 * PANEL_BORDER_PX - 20}px`});
+      Object.assign(probeLegend.style, {position: "absolute", visibility: "hidden", left: "0px", top: "0px", width: `${area.width - rightGap - 2 * PANEL_BORDER_PX - 20}px`});
       makeKeys(probeLegend, false);
       stage.appendChild(probeLegend);
       fitLegend(probeLegend, headHeight);
@@ -288,7 +297,7 @@
       const labelFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_LABEL_SIZE_SHARE : PLAIN_LABEL_SIZE_SHARE) * fontScale), Math.max(MIN_FONT_PX, minTextPx), MAX_LABEL_FONT_PX);
       const valueFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_VALUE_SIZE_SHARE : PLAIN_VALUE_SIZE_SHARE) * fontScale), minValuePx, MAX_VALUE_FONT_PX);
       const valueTextList = cases.flatMap((item) => series.map((_, seriesIndex) => writeAmount(item.values[seriesIndex])));
-      const innerWidth = area.width - 2 * PANEL_BORDER_PX - 2 * SIDE_PAD_PX;
+      const innerWidth = area.width - rightGap - 2 * PANEL_BORDER_PX - 2 * SIDE_PAD_PX;
       // the words shrink in steps until the case names and the numbers leave the bars their share of the width
       let fontScale = 1;
       let barHeight = 0;
@@ -315,7 +324,7 @@
       panel.className = "bp-panel";
       panel.style.setProperty("--panel-colour", accent);
       Object.assign(panel.style, {left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px`});
-      panel.innerHTML = `<div class="bp-head" style="height: ${headHeight}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 10px"><div class="bp-legend"></div></div>`;
+      panel.innerHTML = `<div class="bp-head" style="height: ${headHeight}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 ${10 + rightGap}px 0 10px"><div class="bp-legend"></div></div>`;
       const legend = panel.querySelector(".bp-legend");
       makeKeys(legend, true);
       stage.appendChild(panel);
@@ -421,7 +430,7 @@
       panelList.push(panel);
       const maxValue = scaleMaxOf[seriesIndex];
       const labelRoom = seriesIndex === 0 || isTall ? labelWidthPx : 0;
-      const barRoom = panelWidth - 2 * 24 - labelRoom - valueRoomPx;
+      const barRoom = panelWidth - rightGap - 2 * 24 - labelRoom - valueRoomPx;
       cases.forEach((item, caseIndex) => {
         const y = panelTop + headPx + 14 + caseIndex * rowHeight;
         const entry = rowOf.get(item.id);

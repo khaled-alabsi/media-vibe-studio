@@ -463,6 +463,69 @@ def test_the_score_screen_in_a_tall_frame_has_34_px_words_and_stays_above_youtub
         harness.check(f"{name}: the screen ends by y {TALL_LOWEST_PX}", found["lowest"] <= TALL_LOWEST_PX + 0.5, f"lowest {found['lowest']:.1f}")
 
 
+TALL_MIN_LETTER_PX = 34               # a tall frame: a capital letter of every word is at least this high, measured in the drawn glyph
+NEAR_WHITE = 225                      # a player's note in a tall frame has every colour channel at least this bright (of 255)
+SCORE_LETTERS_SCRIPT = """
+  // a capital H drawn at the word's font on a canvas, its rows of ink counted: the glyph's own height, not the font size (the canvas's
+  // measureText reports the arcade face's full 1 em for it, which is not what is drawn)
+  const canvasElement = document.createElement("canvas");
+  canvasElement.width = 200;
+  canvasElement.height = 200;
+  const canvas = canvasElement.getContext("2d", {willReadFrequently: true});
+  const letterHeight = (element) => { const style = getComputedStyle(element);
+    canvas.clearRect(0, 0, 200, 200);
+    canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    canvas.fillText("H", 20, 150);
+    const data = canvas.getImageData(0, 0, 200, 200).data;
+    const inkRows = [];
+    for (let row = 0; row < 200; row += 1) {
+      if ([...Array(200).keys()].some((column) => data[(row * 200 + column) * 4 + 3] > 127)) { inkRows.push(row); }
+    }
+    return inkRows.length === 0 ? 0 : inkRows[inkRows.length - 1] - inkRows[0] + 1; };
+  const words = [...document.querySelectorAll(".ss-player-name, .ss-player-note, .ss-label, .ss-value, .ss-best, .ss-banner")];
+  const note = document.querySelector(".ss-player-note");
+  return {letters: words.map((word) => [word.className, word.textContent.trim(), letterHeight(word)]),
+          noteChannels: getComputedStyle(note).color.match(/[0-9.]+/g).slice(0, 3).map(Number)};
+"""
+
+
+def test_the_score_screen_in_a_tall_frame_has_34_px_letters_and_a_white_player_note_defect():
+    # Defect: in a 1080 x 1920 Short the player names ("WHERE I STARTED", "BEST SETUP") had capitals about 26 px high and the notes under
+    # them ("IQ3_S, 16 GB") about 30 px, because the 34 px size check does not give 34 px letters (the arcade face's capitals are 0.875 of
+    # its size, the plain face's of the names 0.73); the note was also dim grey (brightest pixel 166 of 255). Fix: in a tall frame the
+    # smallest font size is 40 px (names 48 px), so every capital is at least 34 px high, and the player's note is white, in both skins.
+    cases = [("arcade", SCORE_SHORT_DATA), ("menu skin", {**SCORE_SHORT_DATA, "skin": "rpg_menu"})]
+    found_list = probe([make_case("score_screen", data, SCORE_EVENTS, SCORE_LETTERS_SCRIPT, resolution=TALL) for _, data in cases])
+    if not all(found_list):
+        return
+    for (name, _), found in zip(cases, found_list):
+        low = [(kind, text, round(height, 1)) for kind, text, height in found["letters"] if height < TALL_MIN_LETTER_PX - 0.01]
+        harness.check(f"{name}: a capital of every word is at least {TALL_MIN_LETTER_PX} px high", bool(found["letters"]) and not low, str(low))
+        harness.check(f"{name}: the player's note is near white", min(found["noteChannels"]) >= NEAR_WHITE, str(found["noteChannels"]))
+
+
+FILL_BOTTOM_PX = 1600                 # a tall frame: the screen's lowest row (YouTube prints the title and channel under 1632)
+TALL_FILL_SHARE = 0.9                 # the screen is at least this share of the height between the drawing area's top and FILL_BOTTOM_PX
+FILL_SCRIPT = """
+  const boxes = [...document.querySelectorAll(".ss-box, .ss-banner")].map((element) => element.getBoundingClientRect());
+  return {top: Math.min(...boxes.map((box) => box.top)), bottom: Math.max(...boxes.map((box) => box.bottom)), areaTop: D2V.contentArea().top};
+"""
+
+
+def test_the_score_screen_of_two_players_two_rows_and_a_banner_fills_a_tall_frames_height_defect():
+    # Defect: reported as the whole score screen standing in the top quarter of a 1080 x 1920 frame with the rest empty. Fix: the names, the
+    # rows and the banner share the height from the drawing area's top down to y 1600, in the arcade skin and the menu skin; this case holds
+    # the reported content ("Where I started" and "Best setup", a range, a best value, a banner) and measures the share it fills.
+    cases = [("arcade", SCORE_SHORT_DATA), ("menu skin", {**SCORE_SHORT_DATA, "skin": "rpg_menu"})]
+    found_list = probe([make_case("score_screen", data, SCORE_EVENTS, FILL_SCRIPT, resolution=TALL) for _, data in cases])
+    if not all(found_list):
+        return
+    for (name, _), found in zip(cases, found_list):
+        share = (found["bottom"] - found["top"]) / (FILL_BOTTOM_PX - found["areaTop"])
+        harness.check(f"{name}: the screen fills at least {TALL_FILL_SHARE:.0%} of the height from y {found['areaTop']:.0f} to y {FILL_BOTTOM_PX}",
+                      share >= TALL_FILL_SHARE and found["bottom"] <= FILL_BOTTOM_PX + 0.5, f"top {found['top']:.0f}, bottom {found['bottom']:.0f}, share {share:.2f}")
+
+
 def test_the_score_screen_shows_every_part_by_the_end_of_its_animation_without_a_pace_of_its_own_defect():
     # Defect: with no `seconds` or `step` the parts came in at 0.9 and 0.5 second paces, so the rows and the banner of a short
     # animation were still hidden when it ended. Fix: the default pace is cut so the last part is whole when the animation ends.
