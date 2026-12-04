@@ -49,6 +49,8 @@
     "ti": "tee eye",
     "3070": "thirty seventy",
     "5060": "fifty sixty",
-    "qwen3.8": "Kwen three point eight"
+    "qwen3.8": "Kwen three point eight",
+    "iq3_s": "I Q three S",
+    "ud-iq4_xs": "U D, I Q four X S"
   }
 }
