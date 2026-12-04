@@ -28,6 +28,11 @@ tickets").
   A video of measurements that ends without ranking the settings by how much each moved the result, or without rules
   of thumb worked from its numbers, is a `missing_step` and `major`; a rule of thumb whose number does not follow from
   the measured ones is a `wrong_fact`.
+  In the same videos: "only X changed" where the records show a second setting changed with it (the memory's speed
+  with its size) is a `wrong_fact` and `major`; a gain worked from one run of a value the records measured several
+  times, with no range, is a `wrong_fact` and `major`; a reason the records measured under one setting given for a
+  result under another is a `wrong_fact` and `major`; a size drawn or said for a part the records call not measured is
+  a `wrong_fact` and `major`.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").
