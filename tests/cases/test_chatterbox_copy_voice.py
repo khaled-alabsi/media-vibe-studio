@@ -45,10 +45,12 @@ def test_the_chatterbox_copy_voice_is_spoken_by_chatterbox_whatever_engine_the_l
 
 def test_chatterbox_copies_the_owners_recording_at_1_25_unless_the_voice_names_its_own_speed():
     asked: list[tuple[str, float]] = []
+    english_model_list: list[bool] = []
     original = tts_service.chatterbox_speech_service.speak_chatterbox
 
-    def fake_speak(text, reference_clip, speed, language, delivery):
+    def fake_speak(text, reference_clip, speed, language, delivery, is_english_model=False):
         asked.append((str(reference_clip), round(speed, 3)))
+        english_model_list.append(is_english_model)
         return np.zeros(2400, dtype=np.float32), 24000
 
     tts_service.chatterbox_speech_service.speak_chatterbox = fake_speak
@@ -69,6 +71,10 @@ def test_chatterbox_copies_the_owners_recording_at_1_25_unless_the_voice_names_i
     harness.check("every call copies the owner's recording", all(clip == recording for clip, _ in asked), str(asked))
     harness.check("the default speed is 1.25, @1.0 with the language's 0.9 gives 0.9, and the model server's path 1.25",
                   [speed for _, speed in asked] == [1.25, 0.9, 1.25], str(asked))
+    # defect: the owner chose his copied voice from a sample made with Chatterbox's English model, and the video spoke
+    # it with the Multilingual model, another sound; fix: the copied voice in English is spoken by the English model
+    harness.check("the owner's copied voice in English is spoken by Chatterbox's English model, as his sample was",
+                  english_model_list == [True, True, True], str(english_model_list))
 
 
 class _FakeChatterbox:
@@ -87,10 +93,6 @@ class _FakeChatterbox:
     def from_pretrained(cls, device):
         cls.loaded_list.append("download")
         return "model"
-
-
-class _FakeMultilingualModule:
-    ChatterboxMultilingualTTS = _FakeChatterbox
 
 
 def _write_snapshot(cache_folder: Path,
@@ -113,20 +115,23 @@ def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
         cache_folder = Path(folder)
         _write_snapshot(cache_folder=cache_folder, name="complete", file_list=every_file)
         _FakeChatterbox.loaded_list = []
-        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
-                                                        cache_folder=cache_folder)
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=cache_folder,
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_from_disk = list(_FakeChatterbox.loaded_list)
     with tempfile.TemporaryDirectory() as folder:
         cache_folder = Path(folder)
         _write_snapshot(cache_folder=cache_folder, name="old-weights", file_list=every_file[:3])
         _FakeChatterbox.loaded_list = []
-        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
-                                                        cache_folder=cache_folder)
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=cache_folder,
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_without_weights = list(_FakeChatterbox.loaded_list)
     with tempfile.TemporaryDirectory() as folder:
         _FakeChatterbox.loaded_list = []
-        chatterbox_speech_service._load_chatterbox_from(mtl_tts=_FakeMultilingualModule, device="cpu",
-                                                        cache_folder=Path(folder))
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=Path(folder),
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
         loaded_with_empty_cache = list(_FakeChatterbox.loaded_list)
     harness.check("a complete copy on disk is loaded with no download", loaded_from_disk == ["local complete"],
                   str(loaded_from_disk))

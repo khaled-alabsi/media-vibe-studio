@@ -180,6 +180,14 @@ def _make_reference_clip(voice: str) -> Path | None:
     return target
 
 
+def _should_use_english_model(base_voice: str,
+                              language: str) -> bool:
+    """Tell me whether Chatterbox speaks this with its English model: the owner's copied voice in English, as the sample
+    he heard and chose was made; every other voice and language takes the Multilingual model."""
+
+    return base_voice == CHATTERBOX_COPY_VOICE and language == "en"
+
+
 def _find_chatterbox_delivery(mood: str) -> chatterbox_speech_service.DeliverySettings:
     """Give me how Chatterbox speaks an animation in `mood`: that mood's own exaggeration and cfg_weight from the settings."""
 
@@ -205,7 +213,9 @@ def _speak_chatterbox(text: str,
                                                       reference_clip=reference_clip,
                                                       speed=speed * voice_speed,
                                                       language=language,
-                                                      delivery=_find_chatterbox_delivery(mood))
+                                                      delivery=_find_chatterbox_delivery(mood),
+                                                      is_english_model=_should_use_english_model(base_voice=base_voice,
+                                                                                                 language=language))
 
 
 def _speak_ming(text: str,
@@ -506,7 +516,9 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                                           reference_clip=_make_reference_clip(base_voice),
                                                           speed=request.speed * voice_speed,
                                                           language=request.language,
-                                                          delivery=delivery)
+                                                          delivery=delivery,
+                                                          is_english_model=_should_use_english_model(
+                                                              base_voice=base_voice, language=request.language))
 
     return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
                                    language=request.language, mood=request.mood or "calm")
