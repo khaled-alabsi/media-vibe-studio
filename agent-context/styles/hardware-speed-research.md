@@ -52,9 +52,10 @@ Follow the part written for you. Read the other parts to know what the rest of t
      writes in its Q2_0, IQ3_S and UD-IQ4_XS quantizations." Name the card, each quantization and every other thing
      tested by its own name, never by a count ("three of them", "my hardware setup"), and call a quantization a
      quantization, never "a build". Then: "I changed one thing
-     at a time: the main memory, the build, a second graphics card, and the length of the prompt. These numbers are
-     for this model only."
-  1. The test bench: the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
+     at a time: the main memory, the quantization, a second graphics card, and the length of the prompt. These
+     numbers are for this model only."
+  1. The presenter's machine, a scene titled "My setup" (the owner's own word for it; never "The test bench" or
+     another name chosen for it): the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
      memory and disk at their real sizes, each with the model's share, the context's share and what is already used,
      as measured) and what is measured (the two speeds, each in one sentence).
   2. One part per setting: a card naming the setting, then one chart scene of the measured speeds (the `bar_panels`
