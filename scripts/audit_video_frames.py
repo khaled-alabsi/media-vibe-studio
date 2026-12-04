@@ -5,7 +5,7 @@ Usage: python scripts/audit_video_frames.py <project.json> <full run folder>
 Reads each walkthrough scene's own video (`05_scenes/<slug>/video.mp4`) and checks, on frames, items the project file cannot
 show: F24 (the title bar sits at the top edge, white, with the accent line under it, and nothing of the recording is above
 the line), F26 (that line is the project's accent), F33 (the title does not cover the recording), F34 (the recording area is
-never black: the walk's own black start is cut), F93 (both pictures of the versus scene are not black at second 1). Prints PASS or FAIL per scene and item; exits 1 on any FAIL.
+never black: the walk's own black start is cut), F93 (both pictures of the versus scene are not black at second 1), F103 (no scene opens on a black picture). Prints PASS or FAIL per scene and item; exits 1 on any FAIL.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from PIL import Image
 BAR_LINE_Y = 62             # the accent line is the bottom 3 px of the 64 px bar
 COLOUR_TOLERANCE = 40
 BRIGHT_MIN = 40
+BLACK_START_MIN = 20        # a frame whose mean brightness (0 to 255) is below this counts as black
 
 
 def read_frame(video: Path, second: float, folder: Path) -> Image.Image:
@@ -54,6 +55,18 @@ def audit_scene(video: Path, accent: tuple[int, int, int], folder: Path) -> list
     return results
 
 
+def audit_black_start(video: Path, folder: Path) -> list[tuple[bool, str]]:
+    """F103: no scene opens on a black picture: the frames at 0.2, 0.6 and 1.0 seconds are each lit (a recording whose own
+    file starts black is trimmed when the project's media is copied; this finds one that was not)."""
+    means = []
+    for second in (0.2, 0.6, 1.0):
+        frame = read_frame(video, second, folder).convert("L")
+        pixels = list(frame.getdata())
+        means.append(sum(pixels) / len(pixels))
+
+    return [(min(means) > BLACK_START_MIN, f"F103: the scene does not open on a black picture (darkest of 0.2, 0.6, 1.0 s: mean {min(means):.0f})")]
+
+
 def audit_versus(video: Path, folder: Path) -> list[tuple[bool, str]]:
     """F93: both pictures of the first scene show the app the whole time they are on screen: a side whose recording
     starts black (seen at any of the seconds 3 to 8) fails."""
@@ -80,6 +93,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temp_name:
         folder = Path(temp_name)
         for slug, scene in zip(slugs, project["scenes"]):
+            for ok, reason in audit_black_start(run_folder / "05_scenes" / slug / "video.mp4", folder):
+                failed += 0 if ok else 1
+                print(f"{'PASS' if ok else 'FAIL'}  {slug}  {reason}")
             if scene["template"] == "versus":
                 for ok, reason in audit_versus(run_folder / "05_scenes" / slug / "video.mp4", folder):
                     failed += 0 if ok else 1

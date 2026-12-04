@@ -22,6 +22,7 @@ from models.run_input_request import RunInputRequest
 from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
 from services import avatar_look_service
+from services import recording_trim_service
 from services import run_input_service
 from services import video_format_service
 from utils import json_store_utils
@@ -315,7 +316,10 @@ def copy_project_media(media_dir: Path,
     copied = 0
     for source in sorted(media_dir.iterdir()):
         if source.is_file() and not (target_dir / source.name).exists():
-            shutil.copy2(source, target_dir / source.name)
+            if source.suffix.lower() == ".mp4":
+                recording_trim_service.trim_black_lead(source, target_dir / source.name)
+            else:
+                shutil.copy2(source, target_dir / source.name)
             copied += 1
 
     return copied

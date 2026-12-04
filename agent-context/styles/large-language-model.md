@@ -325,6 +325,8 @@ mistakes.
   new music or voice sound is first sent to the owner as options and chosen by them before a video is remade.
   The arcade and synthwave loops start 18 dB under the voice and settle 12 dB lower; the owner found them too loud
   at 10 dB. At the end of every video the music fades out slowly, over 8 seconds.
+- No scene opens on a black picture: a recording is trimmed to its first lit picture when the project's media is copied
+  for a build, and the frame audit looks at the first second of every scene.
 - A model is introduced with its full name and version ("Qwen3.8-Flash-Next in its IQ3_S build", never a nickname),
   and a serving engine is introduced as what it is: HotRod is "a fork of Strata", the engine the model runs on, not
   the model. The short name is used only after that introduction.
