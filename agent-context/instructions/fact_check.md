@@ -20,6 +20,11 @@ tickets").
 - **Check every number with its unit, its base and its comparison.** A number is a `wrong_fact` when its unit is
   wrong, when a share is said without what it is a share of and the meaning depends on it ("forty percent fail" of
   what?), or when the everyday thing it is compared with is far off ("as heavy as two cars" for a thirty-tonne load).
+- **Check that a measured comparison names what was held fixed.** In a video of measurements, an animation that
+  compares two settings (one card against two) without saying the settings both ran with (the main memory size, the
+  build) is a `missing_step` and `major` when the records hold that comparison at more than one value of them. A
+  setting value the records measured and no animation shows is a `missing_step` and `major`. A drawing of memory whose
+  sizes are not the measured ones, or that shows no context and nothing already on a disk, is a `wrong_fact` and `major`.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").

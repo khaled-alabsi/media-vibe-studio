@@ -18,6 +18,15 @@ Every video of this concept:
   written and spoken.
 - Says only what the experiment's records say: every number, every failure and every reason comes from them. A setting
   that was not measured is said as not measured, never guessed.
+- Covers every value of a setting the records hold, the one that failed included: memory tested at three sizes is shown
+  at three sizes, and a size that crashed the machine is a result said as such, never dropped.
+- Names, in every comparison, the settings held fixed while one changed, on the screen and in the words: "one card
+  against two, both with 48 GB of main memory". A comparison run at several values of a fixed setting shows each.
+- Draws a machine's memory from measurements, part by part: on each device (graphics card, main memory, disk) the
+  model's share at its measured size, the context (the model's working memory of the prompt) as its own part in its own
+  colour, and what the system and other files already hold in a third colour. A disk is drawn at its real size with
+  what is already on it. Never a size chosen to make the drawing fit, and never one model block that overflows from
+  device to device.
 - Says the failures as plainly as the wins: a build that did not fit, a setting that made it slower.
 - Explains a surprising result (a slower setting that should be faster) with the reason the records give, or says it is
   not explained yet.
