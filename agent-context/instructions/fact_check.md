@@ -25,6 +25,9 @@ tickets").
   build) is a `missing_step` and `major` when the records hold that comparison at more than one value of them. A
   setting value the records measured and no animation shows is a `missing_step` and `major`. A drawing of memory whose
   sizes are not the measured ones, or that shows no context and nothing already on a disk, is a `wrong_fact` and `major`.
+  A video of measurements that ends without ranking the settings by how much each moved the result, or without rules
+  of thumb worked from its numbers, is a `missing_step` and `major`; a rule of thumb whose number does not follow from
+  the measured ones is a `wrong_fact`.
 - **Check that a cause is a cause.** An animation that says one thing makes another happen, where the two only happen
   together, is a `wrong_fact`: "towns with more fire engines have more fires, so fire engines start fires". The fix
   names what links them ("bigger towns have more of both").

@@ -48,7 +48,11 @@ Follow the part written for you. Read the other parts to know what the rest of t
      as measured) and what is measured (the two speeds, each in one sentence).
   2. One part per setting: a card naming the setting, then one chart scene of the measured speeds (the `bar_panels`
      tool: reading and writing for each case in one diagram), then one scene saying why the numbers moved.
-  3. The findings: a score screen (the `score_screen` tool) with the best setup per question, and one closing sentence.
+  3. The takeaways: the settings ranked by how much each changed the writing speed (a `bar_panels` chart of each
+     setting's largest change in percent, memory first when it moved most), then the rules of thumb, one per animation
+     (a `score_screen` of rules: "Each doubling of the prompt: about 3.5% slower writing"; "Experts must fit in main
+     memory").
+  4. The findings: a score screen (the `score_screen` tool) with the best setup per question, and one closing sentence.
 - One idea per scene; every sentence that names a part of the picture is its own animation and lights that part.
 
 ## Scriptwriter

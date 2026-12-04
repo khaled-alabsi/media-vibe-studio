@@ -30,7 +30,10 @@ Every video of this concept:
 - Says the failures as plainly as the wins: a build that did not fit, a setting that made it slower.
 - Explains a surprising result (a slower setting that should be faster) with the reason the records give, or says it is
   not explained yet.
-- Ends on the findings: the best setup and one sentence per setting on how much it mattered.
+- Ends on the takeaways, before the best setup: the settings ranked by how much each moved the result (the largest
+  change first, with its percentage), then rules of thumb a viewer can apply to their own machine, each worked out from
+  the numbers ("each time the prompt doubles, writing slows by about 3.5%"; "buy memory before a second card"). Then
+  the best setup and one sentence per setting on how much it mattered.
 
 Styles:
 
