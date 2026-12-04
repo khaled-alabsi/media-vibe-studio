@@ -74,6 +74,12 @@
 - Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.
 - A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line.
 
+## `score_screen`
+
+- Choose the look with `skin`. `arcade` (the default) is a score board of thick black-edged boxes with segmented bars and a green typed line: for a speed test, a duel or a game. `rpg_menu` is the menu of an old role-playing game: framed blue windows, status bars in the player's colour (lime and cyan), a typed line in a dialogue box with a blinking arrow, and the row you `highlight` gets a yellow ring and a pointing hand: for a quest, a party or character comparison, or a retro-game video where a score board does not fit. The words are the same in both; only the drawing changes.
+- Use `show` once, with every player, row and the banner as targets, in the animation that says the result; then `highlight` one row in each later animation that talks about it (in the menu skin the hand moves to that row, the way a player moves the cursor down a menu). Keep the row labels short (24 characters) and the values short (14 characters): the box shrinks the words of the whole screen until the longest fits, so one long label makes every word small.
+- The score screen takes the whole drawing area, in a wide and in a tall video. Do not put it beside a picture; it is the scene's one picture, for the end of a comparison.
+
 ## `transform_plane`
 
 - One idea per animation, one event per sentence of the voice, in the order the voice says it. The eigenvector lesson is six animations: show the fan (many arrows of one length), apply the matrix (nearly every arrow turns off its line), eigen (two lines light up and the arrows on them have not turned), eigenvalues (×3 and ×0.5 stand at their tips), equation (A v = λ v), equation numbers (A v1 = 3 v1 and A v2 = 0.5 v2). A step takes at most 3.2 seconds, so give an animation 4 seconds or more.

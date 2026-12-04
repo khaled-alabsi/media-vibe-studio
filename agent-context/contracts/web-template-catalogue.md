@@ -1214,7 +1214,7 @@ Use for: results in rows and columns, up to eight rows and six columns: a rankin
 `web_data` shape:
 
 ```json
-{"required":["columns","rows"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","minLength":1,"maxLength":24}},"rows":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","cells"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"cells":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"string","maxLength":48}},"flagged":{"type":"boolean"}}}},"note":{"type":"string","maxLength":110},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["columns","rows"],"properties":{"columns":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","minLength":1,"maxLength":24}},"rows":{"type":"array","minItems":1,"maxItems":8,"items":{"required":["id","cells"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"cells":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"string","maxLength":48}},"flagged":{"type":"boolean"}}}},"note":{"type":"string","maxLength":110},"text_size":{"enum":["small","normal","large"]},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:
@@ -1325,12 +1325,12 @@ Actions:
 
 ## `score_screen`
 
-Use for: the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide video only, drawn in the 8-bit arcade look.
+Use for: the end of a comparison: two contenders side by side with a few rows (the first build, after the repairs, the time, the faults fixed), each row giving each side its value, a small bar and a BEST tag on the better one, and a banner that types the one-line result under them. For a video's closing summary of two models, two products or two teams; wide and tall video. `skin` `arcade` (the default) draws it as an 8-bit arcade score board, for a speed test, a game or a duel; `skin` `rpg_menu` draws it as the menu of an old role-playing game (framed blue windows, status bars, a pointing hand on the ringed row, the banner as a dialogue box), for a quest, a character or party comparison, or any retro-game video where the arcade board does not fit; either skin goes well on the `neon` or `dark` look.
 
 `web_data` shape:
 
 ```json
-{"required":["players","rows"],"properties":{"players":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":34}}}},"rows":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","label","values"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"values":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":14},"fill":{"type":"number","minimum":0,"maximum":1},"best":{"type":"boolean"}}}}}}},"banner":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":90}}}}}
+{"required":["players","rows"],"properties":{"skin":{"enum":["arcade","rpg_menu"]},"players":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":26},"note":{"type":"string","maxLength":34}}}},"rows":{"type":"array","minItems":1,"maxItems":4,"items":{"required":["id","label","values"],"properties":{"id":{"type":"string"},"label":{"type":"string","minLength":1,"maxLength":24},"values":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":14},"fill":{"type":"number","minimum":0,"maximum":1},"best":{"type":"boolean"}}}}}}},"banner":{"required":["id","text"],"properties":{"id":{"type":"string"},"text":{"type":"string","maxLength":90}}}}}
 ```
 
 Ids:
