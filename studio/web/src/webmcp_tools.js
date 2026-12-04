@@ -80,7 +80,8 @@ function sayAnimation(animation, index) {
 }
 
 function saySceneShort(scene, index) {
-  return {scene: index + 1, id: scene.id, title: scene.title, tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
+  return {scene: index + 1, id: scene.id, title: scene.title, ...(scene.titleLine ? {line: scene.titleLine} : {}),
+          tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
           ...(scene.style ? {look: scene.style} : {})};
 }
 
@@ -374,15 +375,23 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
         return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
       }),
-    defineTool("set_scene_title", "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none.",
-      {scene: sceneNumber, title: {type: "string", maxLength: model.MAX_TITLE_CHARS}}, ["scene", "title"], ({scene, title}) => {
+    defineTool("set_scene_title",
+      "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none. "
+      + "`line` is the smaller line under the title (get_scene shows it as `line`); \"\" takes it away, and left out it stays.",
+      {scene: sceneNumber, title: {type: "string", maxLength: model.MAX_TITLE_CHARS},
+       line: {type: "string", maxLength: model.MAX_TITLE_LINE_CHARS}}, ["scene", "title"], ({scene, title, line}) => {
         const {editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (String(title).length > model.MAX_TITLE_CHARS) {
           throw new Error(`A title is at most ${model.MAX_TITLE_CHARS} characters, so it fits the corner.`);
         }
-        changeScene(editor, index, experience.renameScene(editor.project.scenes[index], String(title)), "Title changed");
-        return `Scene ${scene} is called "${title}".`;
+        if (line !== undefined && String(line).length > model.MAX_TITLE_LINE_CHARS) {
+          throw new Error(`The line under the title is at most ${model.MAX_TITLE_LINE_CHARS} characters.`);
+        }
+        const renamed = experience.renameScene(editor.project.scenes[index], String(title));
+        changeScene(editor, index, line === undefined ? renamed : {...renamed, titleLine: String(line)}, "Title changed");
+        const lineSaid = line === undefined ? "" : line ? `, with the line "${line}" under it` : ", with no line under it";
+        return `Scene ${scene} is called "${title}"${lineSaid}.`;
       }),
     defineTool("set_scene_look",
       "Give one scene its own look from get_options, or \"\" to draw it in the project's look again.",

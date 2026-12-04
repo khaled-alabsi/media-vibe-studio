@@ -217,6 +217,21 @@ test("a content field given as null is taken away, defect", async () => {
   assert.equal("donut" in page.project.scenes[1].data, false);
 });
 
+test("an agent sees and changes the line under a scene's title, defect", async () => {
+  // Defect: the page's "Line under the title" was neither shown by get_scene nor settable by any tool, so an agent could
+  // not see or take away a line ("Where HotRod runs") the owner never asked for. Fix: get_scene shows it as `line`, and
+  // set_scene_title takes `line`, "" taking it away.
+  const {page, call} = buildPage();
+  await call("set_scene_title", {scene: 1, title: "My setup", line: "Where it runs"});
+  assert.equal(page.project.scenes[0].titleLine, "Where it runs");
+  assert.equal((await call("get_scene", {scene: 1})).line, "Where it runs");
+  await call("set_scene_title", {scene: 1, title: "My setup"});
+  assert.equal(page.project.scenes[0].titleLine, "Where it runs");
+  await call("set_scene_title", {scene: 1, title: "My setup", line: ""});
+  assert.equal(page.project.scenes[0].titleLine, "");
+  assert.equal("line" in (await call("get_scene", {scene: 1})), false);
+});
+
 test("a new animation keeps the actions it is given, defect", async () => {
   // Defect: add_animation took only words and a mood; the actions an agent sent were dropped without a word, and the new
   // animation lit nothing. Fix: it takes actions as set_animation does, checked against the scene's tool.
