@@ -7,6 +7,7 @@ import gc
 import importlib
 import subprocess
 import tempfile
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
@@ -29,6 +30,11 @@ CUT_END_PEAK = 0.05             # a line whose last stretch peaks above this was
 SPEAK_TRIES = 3                 # how often a line cut mid-word, or with made-up words, is spoken again
 SHORT_LINE_WORDS = 3            # a line of this many words or fewer gets SHORT_LINE_TRIES: it adds words most often
 SHORT_LINE_TRIES = 6
+# a line's tries stop once this many seconds have gone, and the best try so far is kept: on a small card a short line
+# that runs on past its words takes about 80 s a try, so six such tries passed the 600 s a speech request may take, and a
+# whole video's voice failed on one line
+SPEAK_TIME_LIMIT_S = 240
+read_clock = time.monotonic     # the tests give their own clock
 WORD_MAX_S = 0.6                # a line longer than LINE_EXTRA_S plus this per word holds words its text does not have
 LINE_EXTRA_S = 1.0
 READER_MODEL = "small"          # the Whisper model that reads each spoken line back (multilingual, about 0.5 GB)
@@ -301,6 +307,7 @@ def speak_chatterbox(text: str,
     # sentence full of speeds was spoken three times
     checked_text = pocket_english_speech_service.build_spoken_text(text=text) if language == "en" else text
     best_samples, best_rank = None, None
+    started = read_clock()
     for _ in range(try_count):
         wav = model.generate(text, audio_prompt_path=audio_prompt_path, exaggeration=delivery.exaggeration,
                              cfg_weight=delivery.cfg_weight, **language_argument_dict)
@@ -315,6 +322,8 @@ def speak_chatterbox(text: str,
         if best_rank is None or rank < best_rank:
             best_samples, best_rank = samples, rank
         if not has_wrong_words and not is_too_long and end_peak <= CUT_END_PEAK:
+            break
+        if read_clock() - started >= SPEAK_TIME_LIMIT_S:
             break
     samples = apply_fade_out_to_end(samples=best_samples, sample_rate=int(model.sr))
     # Chatterbox has no pace setting, so a speed other than 1 stretches the spoken sound: 0.9 plays it 10% slower

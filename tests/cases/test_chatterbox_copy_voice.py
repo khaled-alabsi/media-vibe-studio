@@ -190,6 +190,29 @@ def test_a_line_with_a_number_is_spoken_once_when_whisper_hears_it_right_defect(
                   str(model.generate_count))
 
 
+def test_a_line_that_keeps_running_on_stops_its_tries_at_the_time_limit_defect():
+    # defect: a three-word line ran on past its words on every try, about 80 s each on the small card; six tries passed
+    # the 600 s a speech request may take, and the whole video's voice failed on that one line
+    # fix: the tries stop once SPEAK_TIME_LIMIT_S have gone, and the best try so far is kept
+    model = _FakeEnglishChatterbox()
+    clock = iter(range(0, 10_000, 100))           # each reading of the clock is 100 s after the last
+    originals = (chatterbox_speech_service._load_chatterbox, chatterbox_speech_service.read_back_line,
+                 chatterbox_speech_service.read_clock)
+    chatterbox_speech_service._load_chatterbox = lambda is_english_model: model
+    chatterbox_speech_service.read_back_line = lambda samples, sample_rate, language: "Bye, and some words of its own."
+    chatterbox_speech_service.read_clock = lambda: next(clock)
+    try:
+        samples, _ = chatterbox_speech_service.speak_chatterbox(
+            text="Bye for now.", reference_clip=None, speed=1.0, language="en",
+            delivery=chatterbox_speech_service.DeliverySettings(exaggeration=0.5, cfg_weight=0.5), is_english_model=True)
+    finally:
+        (chatterbox_speech_service._load_chatterbox, chatterbox_speech_service.read_back_line,
+         chatterbox_speech_service.read_clock) = originals
+    harness.check("a line that never comes out right is tried until the time limit, not six times",
+                  model.generate_count == 3, str(model.generate_count))
+    harness.check("the best try is still given back", len(samples) > 0, str(len(samples)))
+
+
 def test_no_recording_set_is_said_by_name():
     restore = _with_recording("")
     try:
