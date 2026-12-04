@@ -1,0 +1,74 @@
+{
+ "name": "The speed compared",
+ "hint": "Speed of both models in one bar diagram: reading over writing per model",
+ "hot": 0,
+ "scene": {
+  "title": "The speed compared",
+  "template": "bar_panels",
+  "data": {
+   "arcade": true,
+   "series": [
+    {
+     "id": "read",
+     "title": "Reading",
+     "unit": "tokens a second, average",
+     "colour": "success"
+    },
+    {
+     "id": "write",
+     "title": "Writing",
+     "unit": "tokens a second, average",
+     "colour": "warning"
+    }
+   ],
+   "cases": [
+    {
+     "id": "flash",
+     "title": "Flash Next",
+     "values": [
+      752,
+      27
+     ]
+    },
+    {
+     "id": "q27",
+     "title": "27B",
+     "values": [
+      970,
+      17
+     ]
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "The speed of both models side by side, as averages over the prompt sizes each was measured at, in tokens a second.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "flash",
+       "q27"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Reading: the 27B averages 970, Flash Next 752, so the 27B reads 29 percent faster. Writing: Flash Next averages 27, the 27B 17, so Flash Next writes 60 percent faster.",
+    "mood": "calm",
+    "events": []
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "titleLine": "Average speed of both models on my PC",
+  "style": "whiteboard"
+ },
+ "pictures": [],
+ "accent": "#0d664a",
+ "music": "cyberpunk-synthwave-loop"
+}
