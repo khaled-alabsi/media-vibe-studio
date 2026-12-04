@@ -12,7 +12,7 @@ import {LASER_TRACES, groupActionTargets, listBoardTargetChoices, setChalkTarget
 import {findMissingTargets, sayMissingTarget} from "./target_check.js";
 import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
-import {isExampleContent, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
+import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
@@ -610,7 +610,8 @@ function WordsSettings({project, scene, moods, music, voiceEffects, animationInd
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
         {project.language === "en" && (
           <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={project.voice || ""}
-                        data={toOptions(ENGLISH_VOICES)} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value})} />
+                        data={toOptions(isFaceInAnyScene(project) ? ENGLISH_VOICES
+                                                                  : [["", "The usual narrator's voice"], ...ENGLISH_VOICES.slice(1)])} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value})} />
         )}
         <NativeSelect label="Music under the voice, for all scenes" aria-label="Music" name="music" value={project.music || ""}
                       data={[{value: "", label: "No music"}, ...(music || []).map((track) => ({value: track.id, label: `${track.title}: ${track.mood.split(";")[0]}`}))]}

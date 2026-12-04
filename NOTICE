@@ -24,6 +24,10 @@ assets/stickers/      CC BY 4.0 (Animated Noto Emoji by Google)  assets/stickers
 
 A scenery photo under CC BY-SA 4.0 is shared under the same licence when you change it.
 
+The arcade sound effects (assets/sound/effects/arcade-*.wav) are calculated by scripts/make_arcade_effects.py, whose
+recipes are adapted from the MIT-licensed code of Lemo-Opuscar by Lemomo (LemoLab),
+https://github.com/lemomo-ai/lemo-opuscar. The script keeps that copyright and permission notice.
+
 Files that `mvs fetch-assets` downloads into assets/downloaded/ (fonts, voices, models) are not part of this
 repository. Each comes under the licence of its own source; the source addresses are listed in
 src/services/asset_fetch_service.py.
