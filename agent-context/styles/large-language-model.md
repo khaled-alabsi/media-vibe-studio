@@ -82,13 +82,8 @@ mistakes.
      IQ3_S"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
      woman". The title is "Marriage". "Two models build one app" is that bad title. "It's very clear and very easy to
      understand. It's not fancy and not spam."
-     **A title names the thing as it is.** The video's title (the project's name, the opening card, the upload title) is
-     the two models' own names joined by "against", then the scope: "Qwen3.8 27B against Inkling 2 Mini, after round
-     1" (the owner's own way: "a Qwen something against Inkling something"). Bad titles, each one made before and
-     refused by the owner: "Two language models on my own PC", "Two models build one app", "The models", "Round 1:
-     ..." with a teaser after the colon, "Inkling 2 Mini vs Qwen 3.8 27B" (a nickname and a different order than
-     the video's). Every other scene title is the same: it names the real thing the scene shows (the model, the
-     branch, the machine), never a category word for it.
+     The video's title (project name, opening card, upload title) is the two models' own names joined by "against", then the scope:
+     "Qwen3.8 27B against Inkling 2 Mini, after the repair prompt". The constitution's title rule holds for every title.
      The introduction's picture is a `versus` scene (two models) or a `lineup` scene (three to five), never a teaser:
      the card says what the video is, the models are named, the score is never given away before it is earned.
      Two models: `versus` with their real recordings, the comic burst between them (the default), pips that count up
@@ -295,13 +290,8 @@ mistakes.
 - A scene that fills the whole frame with its own design (a split-screen face-off, a board path, a title card) has no
   headline of its own: its name in the scene list stays the Studio's default so the video prints no text on top of it,
   and no empty slide comes before its first picture.
-- **Not every scene has a title.** A scene gets the headline in its top-left corner only when the picture does not already say what it
-  shows (a speed chart, the hardware, a working-time chart need one; a face-off, a score screen, a recording do not). A title that
-  stays is drawn in the design's own style: heavy type with a bar in the accent colour on its left, never a small plain line
-  that looks stuck onto the picture. This holds for the wide format as well as the tall one.
-- **A tall video uses the whole screen.** A scene that draws its own full-frame design (the face-off) fills the 1080 x 1920 frame edge
-  to edge with no margin; every other tall scene keeps at most 40 px at its sides. A picture that leaves bands of empty screen
-  at its top, bottom or sides is redone before it is sent.
+- **Titles, the whole screen and the timing of words and pictures follow the constitution** (`agent-context/base/constitution.md`, rules 2 to 4).
+  In this style the speed chart, the hardware and the working-time chart carry a title; a face-off, a score screen and a recording do not.
 - **A video never says what we do not know, did not do or did not measure.** What was measured or known is said; what was not is left out
   without a word about it: never "not measured", "unknown", "no data", "we did not measure", "we did not test", "we do not know" or
   any other phrasing of a gap, in a scene, a label, the words or the title. The hardware scene always shows the context as its own
