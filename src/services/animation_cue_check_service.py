@@ -52,7 +52,8 @@ def _add_off_cue_finding(report: ValidationReport,
                f"animation {animation['index']}: {_name_event(event)} starts at {event['start']:.2f} s, "
                f"{abs(offset):.2f} s {direction} its cue at {event['cue']:.2f} s (this animation's narration runs "
                f"{animation['narrationStart']:.2f} s to {animation['narrationEnd']:.2f} s)",
-               fix=LATE_FIX if offset > 0 else EARLY_FIX)
+               fix=LATE_FIX if offset > 0 else EARLY_FIX,
+               is_soft=True)
 
 
 def _add_past_narration_finding(report: ValidationReport,
@@ -70,7 +71,8 @@ def _add_past_narration_finding(report: ValidationReport,
     report.add(PAST_NARRATION_CODE,
                f"animation {animation['index']}: {_name_event(event)} runs until {event['end']:.2f} s, {overrun:.2f} s "
                f"past the end of this animation's narration at {animation['narrationEnd']:.2f} s",
-               fix=PAST_NARRATION_FIX)
+               fix=PAST_NARRATION_FIX,
+               is_soft=True)
 
 
 def add_cue_findings(report: ValidationReport,

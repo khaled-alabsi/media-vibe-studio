@@ -133,6 +133,15 @@ def test_one_finding_per_animation_and_code_names_the_worst_event():
                   report.findings[0].detail)
 
 
+def test_both_findings_are_soft_so_they_never_refuse_a_scene_on_their_own():
+    # a timing slip is worth a repair, but a scene that still slips after its last attempt is kept, not thrown away
+    report = _check_times(times=_build_times(event_list=[{"action": "show", "cue": 2.0, "start": 2.6, "end": 6.9}]))
+    harness.check("both codes found", harness.codes(report) == {"EVENT_OFF_CUE", "EVENT_PAST_NARRATION"},
+                  str(report.as_dict()))
+    harness.check("every finding is soft", all(finding.is_soft for finding in report.findings), str(report.as_dict()))
+    harness.check("the scene may stand", report.is_acceptable, str(report.as_dict()))
+
+
 def test_a_scene_with_no_times_file_is_not_judged():
     # a web template's runner writes no times file: nothing was recorded, so nothing is found
     report = ValidationReport("scene")
