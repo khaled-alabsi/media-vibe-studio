@@ -32,7 +32,12 @@ def test_only_a_tool_with_no_ids_and_no_targets_is_given_content_to_write():
                  {**TEXT_CARD, "name": "with_targets", "actions": {"show": {"targets": "many"}}}, PIE]
 
     assert list(maker_service.find_fillable_tools(tool_list=tool_list)) == ["text_card"]
-    assert [entry["name"] for entry in CATALOGUE if entry["name"] in maker_service.find_fillable_tools(tool_list=CATALOGUE)] == ["text_card"]
+    # in the real catalogue: the text card is fillable, and every fillable tool has no ids and names no target (a new
+    # tool of that shape, such as split_title, joins the list without a change here)
+    fillable_dict = maker_service.find_fillable_tools(tool_list=CATALOGUE)
+    assert "text_card" in fillable_dict
+    assert all(not tool.get("ids") and all(action.get("targets") == "none" for action in tool["actions"].values())
+               for tool in fillable_dict.values()), sorted(fillable_dict)
 
 
 def test_a_drafted_card_keeps_its_content_when_it_follows_the_tools_schema_and_its_known_actions():
@@ -69,7 +74,7 @@ def test_a_plan_without_context_asks_for_the_whole_video_after_the_opening_scene
     maker_service.plan_scenes(settings=settings, topic="Hearts", language="en", kind="long", tool_list=[PIE])
 
     prompt = _sent_prompt(fake_host)
-    assert "Context from the person" not in prompt and "Plan 4 to 8 scenes." in prompt and "an introduction card" in prompt
+    assert "Context from the person" not in prompt and maker_service.WHOLE_VIDEO_SCENES in prompt and "an introduction card" in prompt
     assert "schema:" not in prompt, "no tool of the list takes content, so none is asked for"
 
 
@@ -81,7 +86,7 @@ def test_one_scene_is_planned_when_one_is_asked_for_even_if_the_model_answers_wi
 
 def test_a_scene_count_beyond_the_limit_is_refused_in_plain_words(settings):  # noqa: F811
     for count in (-1, maker_service.MAX_PLAN_SCENES + 1):
-        with pytest.raises(StudioRequestError, match="the whole video, or for 1 to 12 scenes"):
+        with pytest.raises(StudioRequestError, match="the whole video, or for 1 to 20 scenes"):
             maker_service.plan_scenes(settings=settings, topic="Hearts", language="en", kind="long", tool_list=[PIE], scene_count=count)
 
 
@@ -191,7 +196,7 @@ def test_the_plan_route_reads_context_count_and_place_from_the_page(tmp_path, se
         status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "sceneCount": "many"})
         assert status == 400 and "number the page sent for sceneCount" in json.loads(raw)["error"]
         status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "sceneCount": 40})
-        assert status == 400 and "1 to 12 scenes" in json.loads(raw)["error"]
+        assert status == 400 and "1 to 20 scenes" in json.loads(raw)["error"]
     finally:
         server.shutdown()
         server.server_close()

@@ -405,9 +405,10 @@ font; the d2v template pages in the frame are not restyled.
   `{scenes}`, each `{tool, title, words}` (words: one sentence for each animation) and, for a tool that takes plain content
   and no ids (today the text card), `{content, actions}` the model wrote and the server checked against the tool's
   schema, planned by the language model from the topic over the tools the project's kind allows; `context` is quoted to
-  the model as text to read, `sceneCount` 0 asks for the whole video (4 to 8 scenes) and 1 to 12 for exactly that many,
+  the model as text to read, `sceneCount` 0 asks for the whole video (as many scenes as the topic needs, usually 4 to 12, at most 20) and 1 to 20
+  for exactly that many,
   `sceneTitles` and `afterIndex` tell it which scenes exist and where the new ones go. A tool the model names that the
-  catalogue lacks becomes `text_card`, an empty topic answers 400, and so does a count outside 0 to 12.
+  catalogue lacks becomes `text_card`, an empty topic answers 400, and so does a count outside 0 to 20.
   `POST /api/transcribe/<language>` (`en`, `de`, `tr`; another value lets Whisper find the language) takes the
   recording the page made (webm, mp4, ogg or wav, up to 20 MB) as the request body and gives `{text}`: push to talk.
   `transcription_service.py` sends it to the transcription model server, where PyAV decodes it (faster-whisper's own

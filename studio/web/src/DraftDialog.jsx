@@ -10,7 +10,7 @@ import {sayToolName} from "./project_model.js";
 import {PushToTalk} from "./PushToTalk.jsx";
 
 const PHONE_QUERY = "(max-width: 820px)";
-const MAX_DRAFT_SCENES = 12;   // the most scenes one draft asks for (the server's limit)
+const MAX_DRAFT_SCENES = 20;   // the most scenes one draft asks for (the server's limit)
 
 // Give me the words of a drafted scene as the lines of one box, and the lines of the box as the animations' words.
 const toLines = (wordList) => wordList.join("\n");
@@ -18,7 +18,7 @@ const fromLines = (text) => text.split("\n").map((line) => line.trim()).filter((
 // Give me the box's text with the spoken words added at its end.
 const addWords = (old, spoken) => (old.trim() ? `${old.trimEnd()} ${spoken}` : spoken);
 
-const COUNT_OPTIONS = [{value: "0", label: "The whole video (4 to 8 scenes)"},
+const COUNT_OPTIONS = [{value: "0", label: "The whole video (as many scenes as it needs)"},
   ...Array.from({length: MAX_DRAFT_SCENES}, (_, index) => ({value: String(index + 1), label: index === 0 ? "1 scene" : `${index + 1} scenes`}))];
 
 // `project` is the project the scenes are for and `sceneIndex` the scene they come after; `catalogue` the tools; `initialTopic` is what the video

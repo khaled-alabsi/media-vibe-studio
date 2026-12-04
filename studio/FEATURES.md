@@ -1009,8 +1009,8 @@ same change that builds it, and each one names the test that covers it. The page
 - **What it does:** "Draft for me" turns an idea and some context into scenes, in one scene or the whole video. (1) It
   is a button on the start screen (beside "Create project"; it needs a project name) and a button under the scene list
   of every open project. (2) The dialog has "What is the video about?" (the idea), "Context for the draft" (free text:
-  who watches, what they know, what to keep or leave out), and "How many scenes to draft": "The whole video (4 to 8
-  scenes)" or 1 to 12 scenes. A project with more than one scene starts at 1 scene, an empty one at the whole video.
+  who watches, what they know, what to keep or leave out), and "How many scenes to draft": "The whole video (as many
+  scenes as it needs)", which the model sizes to the topic (usually 4 to 12, at most 20), or 1 to 20 scenes. A project with more than one scene starts at 1 scene, an empty one at the whole video.
   (3) "Draft the scenes" asks the language model (the host of "Write with the model") for each scene's tool, title and
   words; the model is told the scenes the video already has and where the new ones go, and the context is given to it
   as text to read, never as an instruction. A tool whose content is plain text (the text card) also gets its content

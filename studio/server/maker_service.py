@@ -61,7 +61,8 @@ Write exactly {count} sentence{plural} in {language}, one for each animation of 
 Each sentence is 8 to 25 words of plain spoken language: no markdown, no stage directions, no emoji. Say what the
 content means for the viewer; do not read its labels out one by one. The sentences are spoken aloud, so write every
 number, sign and formula as it is said: "3x3" as "three by three", "x^2" as "x squared", "a + b" as "a plus b"."""
-MAX_PLAN_SCENES = 12                                      # scenes a plan keeps
+MAX_PLAN_SCENES = 20                                      # scenes a plan keeps: a research video with four levels needs about 14
+WHOLE_VIDEO_SCENES = "Plan as many scenes as the topic needs, usually 4 to 12, at most 20."   # the model sizes a whole video itself
 MAX_PLAN_ANIMATIONS = 8                                        # animations (sentences) a planned scene keeps
 MAX_PLAN_TITLE_CHARS = 48                                 # d2v's header limit: a scene's title fits the top-left corner
 MAX_PLAN_SENTENCE_CHARS = 300                             # a planned sentence longer than this is cut
@@ -356,7 +357,7 @@ def plan_scenes(settings: MakerSettings,
                 scene_title_list: list[str] | None = None,
                 after_index: int = 0) -> list[dict]:
     """Give me the scenes the language model drafts for a video about `topic` and `context`: `scene_count` scenes (0 for the
-    whole video, 4 to 8), coming after scene `after_index` + 1 of the video's `scene_title_list`; for each, a tool of
+    whole video, as many as the topic needs), coming after scene `after_index` + 1 of the video's `scene_title_list`; for each, a tool of
     `tool_list`, a title and one sentence for each animation, and the tool's content where the tool takes it."""
 
     topic = topic.strip()
@@ -371,7 +372,7 @@ def plan_scenes(settings: MakerSettings,
     title_list = [str(title)[:MAX_PLAN_TITLE_CHARS * 2] for title in (scene_title_list or [])[:MAX_PLAN_KNOWN_SCENES]]
     fillable_dict = find_fillable_tools(tool_list=tool_list)
     context_block = PLAN_CONTEXT_BLOCK.format(context=context.strip()[:MAX_PLAN_CONTEXT_CHARS]) if context.strip() else ""
-    how_many = "Plan 4 to 8 scenes." if scene_count == 0 else f"Plan exactly {scene_count} scene{'' if scene_count == 1 else 's'}."
+    how_many = WHOLE_VIDEO_SCENES if scene_count == 0 else f"Plan exactly {scene_count} scene{'' if scene_count == 1 else 's'}."
     prompt = PLAN_USER_PROMPT.format(topic=topic[:MAX_PLAN_TOPIC_CHARS], context_block=context_block,
                                      shape="tall, for phones" if kind == "short" else "wide, for lessons",
                                      language=LANGUAGE_NAMES.get(language, "English"),
