@@ -100,6 +100,9 @@
   const WIDTH_PER_COLUMN_PX = 300;
   const MIN_TABLE_WIDTH_PX = 1100;           // a table of two columns at 900 px squeezed its names into one word a line
   const NUMBER_PATTERN = /^[-+]?[\d.,]+\s*(%|minutes?|s|h)?$/;
+  const MIN_CELL_SIZE_PX = 26;               // the words never shrink below this to fit a row on one line
+  const SHRINK_STEP = 0.92;
+  const BROKEN_LINE_SHARE = 1.8;             // a cell taller than this many times its letters' size holds two lines
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -108,11 +111,17 @@
     const content = kit.contentArea();
     const free = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : content;
     const columnCount = data.columns.length;
+    // a column whose every value is a number is set to the right, its title too; the others hold words
+    const isNumberColumn = data.columns.map((_, column) => data.rows.every((row) =>
+      row.cells[column] === undefined || row.cells[column] === "" || NUMBER_PATTERN.test(row.cells[column].trim())));
+    const hasWordColumn = isNumberColumn.some((isNumber, column) => column > 0 && !isNumber);
 
     // the table takes the free area's width up to a width that suits its columns, centred in it; its rows share the height.
-    // The width grows with the words: at large words a table of normal width broke "Model Alpha" over two lines.
+    // The width grows with the words: at large words a table of normal width broke "Model Alpha" over two lines. A table
+    // whose values are words ("Buy memory first" beside "16 → 48 GB: writing up to +108%") takes the widest table.
     const width = Math.min(free.right - free.left, MAX_TABLE_WIDTH_PX * textScale,
-                           Math.max(MIN_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1)) * textScale);
+                           hasWordColumn ? MAX_TABLE_WIDTH_PX * textScale
+                                         : Math.max(MIN_TABLE_WIDTH_PX, WIDTH_PER_COLUMN_PX * (columnCount + 1)) * textScale);
     const lineCount = data.rows.length + 1 + (data.note ? 0.8 : 0);
     const maxRowHeight = content.isTall ? TALL_MAX_ROW_HEIGHT_PX : MAX_ROW_HEIGHT_PX;
     const rowHeight = Math.max(MIN_ROW_HEIGHT_PX, Math.min(maxRowHeight, (free.bottom - free.top) / (lineCount + 0.6)));
@@ -122,15 +131,15 @@
     Object.assign(table.style, {left: `${free.left + (free.right - free.left - width) / 2}px`, top: `${free.top}px`,
                                 width: `${width}px`, height: `${free.bottom - free.top}px`});
     table.style.setProperty("--row-height", `${rowHeight}px`);
-    table.style.setProperty("--cell-size", `${Math.round(content.isTall ? TALL_CELL_SIZE_PX : rowHeight * CELL_SIZE_SHARE)}px`);
-    // a value column is never narrower than its longest value; the name column is as wide as its longest name up to 60% of
-    // the table, and only a longer name breaks: as a share of the spare width it broke "Qwen3.6 IQ3_XXS" while there was room
-    table.style.setProperty("--columns", `fit-content(60%) repeat(${columnCount - 1}, minmax(max-content, 1fr))`);
+    let cellSize = Math.round(content.isTall ? TALL_CELL_SIZE_PX : rowHeight * CELL_SIZE_SHARE);
+    table.style.setProperty("--cell-size", `${cellSize}px`);
+    // a number column is never narrower than its longest value; the name column is as wide as its longest name up to 60% of
+    // the table, and only a longer name breaks: as a share of the spare width it broke "Qwen3.6 IQ3_XXS" while there was room.
+    // A column of words shares the rest: as wide as its longest value, it squeezed the names to one word a line.
+    const valueColumns = isNumberColumn.slice(1).map((isNumber) => (isNumber ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"));
+    table.style.setProperty("--columns", `fit-content(${hasWordColumn ? 50 : 60}%) ${valueColumns.join(" ")}`);
     stage.appendChild(table);
 
-    // a column whose every value is a number is set to the right, its title too
-    const isNumberColumn = data.columns.map((_, column) => data.rows.every((row) =>
-      row.cells[column] === undefined || row.cells[column] === "" || NUMBER_PATTERN.test(row.cells[column].trim())));
     const makeCell = (text, column) => {
       const cell = document.createElement("div");
       cell.className = "results-cell" + (column === 0 ? " is-name" : "") + (column > 0 && isNumberColumn[column] ? " is-number" : "");
@@ -165,6 +174,15 @@
       table.appendChild(note);
       kit.registerText("note", note);
       gsap.set(note, {opacity: 0});
+    }
+    // the words shrink until no cell of a row breaks over lines: a row keeps its height while its words wrap, so a name
+    // broken over three lines ran into the rows under it
+    await document.fonts.ready;
+    const isAnyCellBroken = () => [...table.querySelectorAll(".is-body .results-cell")].some((cell) =>
+      cell.getBoundingClientRect().height > parseFloat(getComputedStyle(cell).fontSize) * BROKEN_LINE_SHARE);
+    while (isAnyCellBroken() && cellSize > MIN_CELL_SIZE_PX) {
+      cellSize = Math.max(MIN_CELL_SIZE_PX, Math.floor(cellSize * SHRINK_STEP));
+      table.style.setProperty("--cell-size", `${cellSize}px`);
     }
     gsap.set([head, ...[...rowById.values()].map((found) => found.element)], {opacity: 0});
 

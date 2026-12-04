@@ -78,5 +78,22 @@ def test_a_model_name_stays_on_one_line_when_the_words_are_large_defect() -> Non
     assert ranking_line_counts == [1, 1, 1], f"each model's name is one line in five columns, not {ranking_line_counts}"
 
 
+def test_a_table_of_words_keeps_each_row_on_one_line_defect() -> None:
+    # The defect: a column of words ("16 → 48 GB: writing up to +108%") took its whole width, squeezed the names column to
+    # one word a line, and each row kept its one-line height, so a name broken over three lines ran into the rows under it.
+    rules = {"columns": ["Rule of thumb", "From my numbers"],
+             "rows": [{"id": "memory", "cells": ["Buy memory first", "16 → 48 GB: writing up to +108%"]},
+                      {"id": "fit", "cells": ["Experts must fit in RAM", "Q2_0: 34 GB in 48 GB, fastest"]},
+                      {"id": "double", "cells": ["Prompt ×2: writing −3.5%", "1 page → 249K tokens: −25%"]},
+                      {"id": "short", "cells": ["Short prompts read slower", "387 against 1,387 tokens/s"]},
+                      {"id": "card", "cells": ["Skip a slower 2nd card", "reading −26% to −46%"]}],
+             "note": "Qwen Flash with HotRod on my PC: 5060 Ti 16 GB, 48 GB of main memory unless named"}
+    every_cell = ("() => [...document.querySelectorAll('.is-body .results-cell')].map((cell) => "
+                  "Math.round(cell.getBoundingClientRect().height / parseFloat(getComputedStyle(cell).lineHeight)))")
+    (line_counts,) = _probe([_build_job(data=rules, seek=2.9, expression=every_cell)])
+
+    assert line_counts == [1] * 10, f"every cell of the rules table is one line, not {line_counts}"
+
+
 if __name__ == "__main__":
     harness.run_module(sys.modules[__name__])
