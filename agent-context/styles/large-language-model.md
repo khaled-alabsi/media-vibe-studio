@@ -310,6 +310,9 @@ mistakes.
   without a word about it: never "not measured", "unknown", "no data", "we did not measure", "we did not test", "we do not know" or
   any other phrasing of a gap, in a scene, a label, the words or the title. The hardware scene always shows the context as its own
   hatched block named Context over the room the model file leaves on the cards (a part of kind `context` with `measured` false is drawn hatched, named by its title only, with no number); the hatching stays; never remove it.
+- **A repair prompt is shown as before and after, for both models.** Say what each model had after the build and what it has after the repair prompt
+  (27B 7 of 14, then 13; Inkling 0, then 6). When a model fixes every fault it was given and still has requirements that do not work,
+  the video says so with the number that still works; a repair that fixed its faults is never left sounding like a finished app.
 - **Say "the repair prompt", never "round 1" or "round 2".** What happens after a build is one follow-up prompt that repairs the
   faults; there is no second round to count from. Bad wording: "Round 1", "after round one", "the first round of fixes", "round 1
   faults", "round 2". Right wording: "after the repair prompt", "the repair prompt fixed 7 of 10 faults", "faults repaired",
