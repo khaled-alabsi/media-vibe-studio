@@ -63,6 +63,19 @@ def test_the_command_is_the_talking_build_with_the_full_profile(monkeypatch):
     assert (repo_paths.D2V_DIR / f"playbook.{full_video_service.BUILD_PROFILE}.json").is_file()
 
 
+def test_a_refused_settings_entry_is_named_as_the_reason_not_the_checkers_help_link_defect():
+    """Defect: the page said only "For further information visit https://errors.pydantic.dev/..." when a settings file
+    held an entry the program refuses."""
+
+    line_list = ["1 validation error for Settings", "presenter.hosts",
+                 "  Extra inputs are not permitted [type=extra_forbidden, input_value=[...], input_type=list]",
+                 "    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"]
+
+    reason = full_video_service.find_failure_reason(line_list=line_list, exit_code=1)
+
+    assert reason == "A settings file holds presenter.hosts, which the program refuses: Extra inputs are not permitted"
+
+
 def test_the_full_video_speaks_through_the_voice_server_the_studio_started_defect():
     """Defect: the full video stopped at its voice with "no model server is named for speech", while the fast preview
     spoke through the voice server the studio had started beside itself."""

@@ -39,6 +39,7 @@ RUN_FOLDER_WORK_DIR = "06_assembly"                       # the program's assemb
 RUN_FOLDER_CLIP_DIR = "presenter"                         # inside it: the talking clips (`finalize_run_node.PRESENTER_DIR_NAME`)
 NO_AVATAR = "none"
 REASON_LINE_MARKERS = (" failed:", "refused by the checks")   # the build's own lines that say why it stopped
+HELP_LINK_PREFIX = "For further information visit"           # the settings checker's last line: a link, never the reason
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest full-video job's state
@@ -201,6 +202,19 @@ def _say_machine(name: str) -> str:
     return MACHINE_NAME_DICT.get(name, name.replace("-", " "))
 
 
+def find_settings_error(line_list: list[str]) -> str:
+    """Give me a settings file's refused entry in plain words ("A settings file holds presenter.hosts, which the program
+    does not know: Extra inputs are not permitted"), read from the checker's own lines; "" when there is none."""
+
+    for index, line in enumerate(line_list):
+        if "validation error for Settings" in line and index + 2 < len(line_list):
+            key = line_list[index + 1].strip()
+            problem = line_list[index + 2].strip().split(" [type=")[0]
+            return f"a settings file holds {key}, which the program refuses: {problem}"
+
+    return ""
+
+
 def find_failure_reason(line_list: list[str],
                         exit_code: int) -> str:
     """Give me why the build failed, in the words of the last of its lines that says so; its last lines when none does."""
@@ -208,7 +222,10 @@ def find_failure_reason(line_list: list[str],
     reason_line = next((line.strip() for line in reversed(line_list)
                         if any(marker in line for marker in REASON_LINE_MARKERS)), "")
     if not reason_line:
-        reason_line = next((line.strip() for line in reversed(line_list) if line.strip()), "")
+        reason_line = find_settings_error(line_list)
+    if not reason_line:
+        reason_line = next((line.strip() for line in reversed(line_list)
+                            if line.strip() and not line.strip().startswith(HELP_LINK_PREFIX)), "")
     if not reason_line:
         return f"The build ended with code {exit_code} and printed nothing"
     reason = re.sub(r"^phase \d+ failed: ", "", reason_line)
