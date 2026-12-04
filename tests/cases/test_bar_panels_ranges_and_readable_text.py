@@ -1,0 +1,198 @@
+"""A value measured more than once is drawn as a range, the numbers beside growing bars never show a value nobody measured, and the
+case names, the unit lines, the notes and a table's header are readable in a wide frame. These cases open pages in a browser, so the
+unit run stops them as integration cases: `--integration` runs them. Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to
+see each test fail on them."""
+
+from support import harness
+from support.page_probe import LATE, WIDE, make_case, probe
+
+import theme
+
+FRAME_HEIGHT_WIDE = 1080
+MIN_TEXT_PX = 0.03 * FRAME_HEIGHT_WIDE         # a wide frame: a case name, a unit line and a note are at least 3% of the frame's height
+MIN_CONTRAST = 4.5
+
+RANGE_DATA = {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "colour": "success"},
+                         {"id": "write", "title": "Writing", "unit": "tokens a second", "colour": "warning"}],
+              "cases": [{"id": "ram16", "title": "16 GB", "values": [202.2, [24.8, 32.8]]},
+                        {"id": "ram48", "title": "48 GB", "values": [[387.1, 400], 51.6]}]}
+SINGLE_DATA = {**RANGE_DATA, "cases": [{"id": "ram16", "title": "16 GB", "values": [202.2, 24.8]},
+                                       {"id": "ram48", "title": "48 GB", "values": [387.1, 51.6]}]}
+EVENTS = [(1, {"action": "show", "targets": ["ram16", "ram48"]})]
+BAR_SCRIPT = """
+  const bars = [...document.querySelectorAll(".bp-bar")];
+  return {values: [...document.querySelectorAll(".bp-value")].map((value) => value.textContent.trim()),
+          shown: [...document.querySelectorAll(".bp-value")].map((value) => Number(getComputedStyle(value).opacity)),
+          barWidths: bars.map((bar) => parseFloat(bar.style.width)), drawnWidths: bars.map((bar) => bar.getBoundingClientRect().width),
+          hatches: bars.map((bar) => { const hatch = bar.querySelector(".bp-range");
+                                       return hatch ? {share: parseFloat(getComputedStyle(hatch).getPropertyValue("--range-low")), width: hatch.getBoundingClientRect().width,
+                                                       left: hatch.getBoundingClientRect().left - bar.getBoundingClientRect().left} : null; })};
+"""
+
+
+def test_bar_panels_draw_a_value_measured_more_than_once_as_a_range_defect():
+    # Defect: a value measured several times could only be one number, so a speed that varied between 24.8 and 32.8 was drawn as one of
+    # them. Fix: a case's value may be [min, max]: the bar runs to max, the part from min to max is hatched, and the number reads
+    # "24.8–32.8". A single number is drawn as it was.
+    found, single = probe([make_case("bar_panels", RANGE_DATA, EVENTS, BAR_SCRIPT), make_case("bar_panels", SINGLE_DATA, EVENTS, BAR_SCRIPT)])
+    if not (found and single):
+        return
+    # bars come case by case, each case's measures in order: [ram16 read, ram16 write, ram48 read, ram48 write]
+    harness.check("a range reads min, a dash, max, with the most decimals of the two", found["values"] == ["202.2", "24.8–32.8", "387.1–400.0", "51.6"], str(found["values"]))
+    harness.check("single numbers read as before", single["values"] == ["202.2", "24.8", "387.1", "51.6"], str(single["values"]))
+    harness.check("only the two ranges are hatched", [hatch is not None for hatch in found["hatches"]] == [False, True, True, False], str(found["hatches"]))
+    harness.check("a single-number page has no hatch", all(hatch is None for hatch in single["hatches"]), str(single["hatches"]))
+    write_hatch = found["hatches"][1]
+    write_bar = found["drawnWidths"][1]
+    harness.check("the bar runs to the biggest measure: 32.8 is as long as 32.8 of the 51.6 scale",
+                  abs(found["barWidths"][1] / found["barWidths"][3] - 32.8 / 51.6) <= 0.01, str(found["barWidths"]))
+    harness.check("the hatched part starts at 24.8 of 32.8 of the bar and runs to the bar's end",
+                  abs(write_hatch["left"] / write_bar - 24.8 / 32.8) <= 0.03 and abs((write_hatch["left"] + write_hatch["width"]) / write_bar - 1) <= 0.06,
+                  f"{write_hatch} in a bar {write_bar} long")
+
+
+def test_bar_panels_show_the_final_number_from_the_first_frame_defect():
+    # Defect: while the bars grew, the number beside a bar counted up through values never measured ("45.5 / 5.6" on the way to 202.2 /
+    # 24.8). Fix: each number stands whole, as its final number or range, from its bar's first frame; only the bar grows.
+    times = [0.45, 0.8, LATE]
+    found_list = probe([make_case("bar_panels", RANGE_DATA, EVENTS, BAR_SCRIPT, time=time) for time in times])
+    if not all(found_list):
+        return
+    final = found_list[-1]["values"]
+    for time, found in zip(times, found_list):
+        harness.check(f"at {time} s every number reads its final value", found["values"] == final, f"{found['values']} against {final}")
+    growing = found_list[1]
+    harness.check("at 0.8 s the bars are still growing", all(drawn < width - 1 for drawn, width in zip(growing["drawnWidths"], growing["barWidths"])),
+                  f"{growing['drawnWidths']} of {growing['barWidths']}")
+    harness.check("at 0.8 s the numbers are on the page", all(opacity > 0.99 for opacity in growing["shown"]), str(growing["shown"]))
+
+
+READABLE_SCRIPT = """
+  const size = (element) => parseFloat(getComputedStyle(element).fontSize);
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const frame = {width: innerWidth, height: innerHeight};
+  const notes = [...document.querySelectorAll(".bp-note")];
+  const panels = [...document.querySelectorAll(".bp-panel")];
+  const area = D2V.contentArea();
+  const fitsInHead = [...document.querySelectorAll(".bp-head")].map((head) => {
+    const box = head.getBoundingClientRect();
+    const parts = [...head.querySelectorAll(".bp-key, .bp-title, .bp-unit")].map(rectOf);
+    return parts.every((part) => part.top >= box.top - 1 && part.bottom <= box.bottom + 1 && part.left >= box.left - 1 && part.right <= box.right + 1);
+  });
+  const labels = [...document.querySelectorAll(".bp-label")];
+  const bars = [...document.querySelectorAll(".bp-bar")].map(rectOf);
+  const everything = [...panels, ...notes, ...labels].map(rectOf);
+  return {labels: labels.map(size), units: [...document.querySelectorAll(".bp-key-unit, .bp-unit")].map(size), notes: notes.map(size), fitsInHead,
+          labelsClearOfBars: labels.every((label) => { const range = document.createRange(); range.selectNodeContents(label); const text = range.getBoundingClientRect();
+                                                         return bars.every((bar) => text.right <= bar.left + 1 || text.bottom <= bar.top || text.top >= bar.bottom); }),
+          valuesInPanels: [...document.querySelectorAll(".bp-value")].every((value) => { const box = value.getBoundingClientRect();
+                                                                                         return panels.some((panel) => { const room = panel.getBoundingClientRect();
+                                                                                           return box.left >= room.left && box.right <= room.right; }); }),
+          inFrame: everything.every((box) => box.left >= 0 && box.top >= 0 && box.right <= frame.width && box.bottom <= frame.height),
+          panelBottom: Math.max(...panels.map((panel) => panel.getBoundingClientRect().bottom)), areaBottom: area.bottom,
+          noteTop: Math.min(...notes.map((note) => note.getBoundingClientRect().top))};
+"""
+LONG_UNITS = {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second read", "colour": "success"},
+                         {"id": "write", "title": "Writing", "unit": "tokens a second written", "colour": "warning"}],
+              "cases": [{"id": "k1", "title": "1 thousand", "values": [357.4, 52]}, {"id": "k24", "title": "24 thousand", "values": [1011.3, 42.1]},
+                        {"id": "k249", "title": "249 thousand", "values": [1386.7, 39]}, {"id": "m1", "title": "1 million", "values": [574, 30.5]}]}
+LONG_UNITS_EVENTS = [(1, {"action": "show", "targets": ["k1", "k24", "k249", "m1"]})]
+NOTE = "Q2_0, one graphics card, the same 1,061-token prompt, the same server settings"
+
+
+def test_bar_panels_case_names_unit_lines_and_notes_are_at_least_3_percent_of_a_wide_frame_defect():
+    # Defect: in a 1080-high frame the case names were about 18 px, the unit lines under the legend 12 to 14 px and the note 22 px,
+    # unreadable in a phone-sized preview. Fix: in a wide frame a case name, a unit line and the note are at least 3% of the frame's
+    # height (32.4 px of 1080), in the arcade look and the plain one, one panel or one per measure; the legend's band grows to hold
+    # them, everything stays inside the frame, and the note stays clear of the panels.
+    cases = [("plain", {**LONG_UNITS, "note": NOTE}), ("arcade", {**LONG_UNITS, "arcade": True, "note": NOTE}),
+             ("arcade, panel per measure", {**LONG_UNITS, "arcade": True, "grouped": False, "note": NOTE}),
+             ("plain, panel per measure", {**LONG_UNITS, "grouped": False, "note": NOTE})]
+    found_list = probe([make_case("bar_panels", data, LONG_UNITS_EVENTS, READABLE_SCRIPT, resolution=WIDE) for _, data in cases])
+    if not all(found_list):
+        return
+    for (name, _), found in zip(cases, found_list):
+        harness.check(f"{name}: every case name is at least {MIN_TEXT_PX:.1f} px", bool(found["labels"]) and min(found["labels"]) >= MIN_TEXT_PX - 0.01, str(found["labels"]))
+        harness.check(f"{name}: every unit line is at least {MIN_TEXT_PX:.1f} px", bool(found["units"]) and min(found["units"]) >= MIN_TEXT_PX - 0.01, str(found["units"]))
+        harness.check(f"{name}: the note is at least {MIN_TEXT_PX:.1f} px", bool(found["notes"]) and min(found["notes"]) >= MIN_TEXT_PX - 0.01, str(found["notes"]))
+        harness.check(f"{name}: the legend or head holds its words inside its band", all(found["fitsInHead"]), str(found["fitsInHead"]))
+        harness.check(f"{name}: everything is inside the frame, the names clear of the bars, the numbers inside their panel",
+                      found["inFrame"] and found["labelsClearOfBars"] and found["valuesInPanels"], str(found))
+        harness.check(f"{name}: the note stands under the panels", found["noteTop"] >= found["panelBottom"] - 1, f"note top {found['noteTop']}, panels end {found['panelBottom']}")
+
+
+SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
+              "rows": [{"id": "write", "label": "Writing",
+                        "values": [{"range": [24.8, 32.8], "fill": 0.4, "fill_from": 0.3}, {"text": "72.6", "fill": 0.8, "best": True}]},
+                       {"id": "read", "label": "Reading",
+                        "values": [{"range": [202, 230.5], "text": "t/s", "fill": 0.2}, {"text": "682.1", "fill": 0.9}]}]}
+SCORE_EVENTS = [(1, {"action": "show", "targets": ["start", "best", "write", "read"], "step": 0.1, "seconds": 0.5})]
+SCORE_SCRIPT = """
+  const hatched = [...document.querySelectorAll(".ss-seg")].filter((segment) => getComputedStyle(segment).backgroundImage.includes("gradient"));
+  return {values: [...document.querySelectorAll(".ss-value")].map((value) => value.textContent.trim()), hatched: hatched.length};
+"""
+
+
+def test_score_screen_draws_a_value_measured_more_than_once_as_a_range_defect():
+    # Defect: a score cell could only show one text, so a value measured more than once was shown as one of its measures. Fix: a cell may
+    # give `range: [min, max]`, shown "24.8–32.8" (its `text` after it as a unit), and `fill_from` hatches the bar from there to `fill`.
+    found = probe([make_case("score_screen", SCORE_DATA, SCORE_EVENTS, SCORE_SCRIPT)])[0]
+    if not found:
+        return
+    harness.check("a range cell reads min, a dash, max; a text cell reads as before; a range with a text carries it as a unit",
+                  found["values"] == ["24.8–32.8", "72.6", "202.0–230.5 t/s", "682.1"], str(found["values"]))
+    harness.check("the bar's part from fill_from to fill is hatched, one segment in the first row", found["hatched"] == 1, str(found["hatched"]))
+
+
+TABLE_DATA = {"arcade": True, "columns": ["What changed", "Reading", "Writing"],
+              "rows": [{"id": "a", "cells": ["First build", "202.2", "24.8"]}, {"id": "b", "cells": ["More memory", "387.1", "51.6"]},
+                       {"id": "c", "cells": ["Second card", "574", "30.5"]}],
+              "note": "Tokens a second, the same prompt for every row"}
+TABLE_EVENTS = [(1, {"action": "show"})]
+TABLE_SCRIPT = """
+  const parse = (text) => {
+    const numbers = text.match(/[-+]?[0-9]*\\.?[0-9]+(?:e[-+]?[0-9]+)?/g).map(Number);
+    return text.startsWith("color(srgb") ? numbers.slice(0, 3).map((value) => value * 255) : numbers.slice(0, 3);
+  };
+  const light = (channels) => { const [r, g, b] = channels.map((value) => { const unit = value / 255; return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4; });
+                                return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (first, second) => { const [high, low] = [light(first), light(second)].sort((a, b) => b - a); return (high + 0.05) / (low + 0.05); };
+  const table = document.querySelector(".results");
+  const head = document.querySelector(".results-head .results-cell");
+  const size = (element) => parseFloat(getComputedStyle(element).fontSize);
+  const box = table.getBoundingClientRect();
+  const parts = [...table.querySelectorAll(".results-row, .results-note, .results-cell")].map((part) => part.getBoundingClientRect());
+  const nameBoxes = [...document.querySelectorAll(".is-body .is-name")];
+  return {contrast: ratio(parse(getComputedStyle(head).color), parse(getComputedStyle(table).backgroundColor)),
+          names: [...document.querySelectorAll(".is-body .is-name")].map(size), notes: [...document.querySelectorAll(".results-note")].map(size),
+          inBox: parts.every((part) => part.top >= box.top - 1 && part.bottom <= box.bottom + 1 && part.left >= box.left - 1 && part.right <= box.right + 1),
+          oneLineNames: nameBoxes.every((name) => name.getBoundingClientRect().height <= size(name) * 1.8), frameHeight: innerHeight};
+"""
+
+
+def test_results_tables_arcade_header_has_a_readable_contrast_defect():
+    # Defect: in the arcade look the header row (the column titles) was in the accent colour on the near-black frame, dark green and
+    # nearly invisible. Fix: the header words have a contrast of at least 4.5 to 1 against the frame, in every look.
+    names = ["dark", "blueprint", "whiteboard", "chalkboard", "neon"]
+    found_list = probe([make_case("results_table", TABLE_DATA, TABLE_EVENTS, TABLE_SCRIPT, style={**theme.STYLES[name], "NAME": name}) for name in names])
+    if not all(found_list):
+        return
+    for name, found in zip(names, found_list):
+        harness.check(f"{name}: the arcade header's contrast is at least {MIN_CONTRAST} to 1", found["contrast"] >= MIN_CONTRAST, f"{found['contrast']:.2f}")
+
+
+def test_results_tables_row_names_and_note_are_at_least_3_percent_of_a_wide_frame_defect():
+    # Defect: a row's name and the note under the table were 26 to 34 px in a 1080-high frame. Fix: in a wide frame both are at least 3%
+    # of the frame's height (32.4 px), in the arcade look and the plain one, and the rows and the note stay inside the table's box.
+    long_table = {**TABLE_DATA, "rows": [{"id": f"r{number}", "cells": [f"Row number {number}", "202.2", "24.8"]} for number in range(8)],
+                  "note": "Tokens a second, the same prompt for every row of this long table of eight rows"}
+    cases = [("arcade", TABLE_DATA), ("plain", {**TABLE_DATA, "arcade": False}), ("arcade, eight rows", long_table),
+             ("plain, eight rows", {**long_table, "arcade": False})]
+    found_list = probe([make_case("results_table", data, TABLE_EVENTS, TABLE_SCRIPT, resolution=WIDE) for _, data in cases])
+    if not all(found_list):
+        return
+    for (name, _), found in zip(cases, found_list):
+        harness.check(f"{name}: every row name is at least {MIN_TEXT_PX:.1f} px", min(found["names"]) >= MIN_TEXT_PX - 0.01, str(found["names"]))
+        harness.check(f"{name}: the note is at least {MIN_TEXT_PX:.1f} px", min(found["notes"]) >= MIN_TEXT_PX - 0.01, str(found["notes"]))
+        harness.check(f"{name}: the rows, the cells and the note stay inside the table", found["inBox"], str(found))
+        harness.check(f"{name}: every row name stands on one line", found["oneLineNames"], str(found))

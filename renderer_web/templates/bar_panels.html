@@ -12,11 +12,19 @@
     border-radius: 24px;
     background: color-mix(in srgb, var(--panel-colour) 7%, var(--background));
   }
+  /* --bp-min is the least a case name, a unit line or a note is high: 3% of a wide frame's height (the page sets it; a tall frame sets 0) */
   .bp-head { padding: 14px 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
-  .bp-title { font-size: 38px; font-weight: 700; line-height: 1.1; }
-  .bp-unit { margin-top: 4px; font-size: 24px; opacity: 0.92; }
-  .bp-label { position: absolute; font-size: 32px; font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
-  .bp-bar { position: absolute; box-sizing: border-box; border-radius: 10px; background: var(--panel-colour); transform-origin: left center; }
+  .bp-title { font-size: max(var(--bp-min, 0px), 38px); font-weight: 700; line-height: 1.1; }
+  .bp-unit { margin-top: 4px; font-size: max(var(--bp-min, 0px), 24px); opacity: 0.92; }
+  .bp-label { position: absolute; font-size: max(var(--bp-min, 0px), 32px); font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
+  .bp-bar { --bar-border: 0px; position: absolute; box-sizing: border-box; border-radius: 10px; background: var(--panel-colour); transform-origin: left center; }
+  /* a value measured more than once: the bar runs to the biggest measure and the part from the smallest to the biggest is hatched */
+  .bp-range {
+    position: absolute; top: 0; bottom: 0; right: 0;
+    left: calc(var(--range-low) * (100% + 2 * var(--bar-border)) - var(--bar-border));
+    background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.78) 0, rgba(255, 255, 255, 0.78) 5px, rgba(255, 255, 255, 0.22) 5px, rgba(255, 255, 255, 0.22) 10px);
+    border-left: 3px solid rgba(0, 0, 0, 0.6);
+  }
   .bp-value { position: absolute; font-size: 34px; font-weight: 700; color: var(--text); white-space: nowrap; }
   /* grouped (the default): one diagram, each case a row with its measures' bars under each other */
   .bp-legend { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
@@ -41,11 +49,11 @@
   }
   #stage.bp-arcade .bp-panel { border-radius: 0; border-color: #000; box-shadow: 8px 8px 0 #000; }
   #stage.bp-arcade .bp-head { border-radius: 0; border-bottom: 5px solid #000; }
-  #stage.bp-arcade .bp-title { font-size: 22px; line-height: 1.3; }
-  #stage.bp-arcade .bp-unit { font-size: 12px; line-height: 1.5; }
-  #stage.bp-arcade .bp-label { font-size: 18px; }
+  #stage.bp-arcade .bp-title { font-size: max(var(--bp-min, 0px), 22px); line-height: 1.3; }
+  #stage.bp-arcade .bp-unit { font-size: max(var(--bp-min, 0px), 12px); line-height: 1.5; }
+  #stage.bp-arcade .bp-label { font-size: max(var(--bp-min, 0px), 18px); }
   #stage.bp-arcade .bp-value { font-size: 20px; }
-  #stage.bp-arcade .bp-bar { border-radius: 0; border: 4px solid #000; box-shadow: 4px 4px 0 #000; }
+  #stage.bp-arcade .bp-bar { --bar-border: 4px; border-radius: 0; border: 4px solid #000; box-shadow: 4px 4px 0 #000; }
   #stage.bp-arcade .bp-ring { border-radius: 0; }
   #stage.bp-arcade .bp-key { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; font-size: 26px; }
   #stage.bp-arcade .bp-key-unit { font-size: 14px; }
@@ -63,18 +71,19 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {series: [{id, title, unit?, colour?, scale?}], cases: [{id, title, values: [number per series]}], arcade?, grouped? (default true),
+  // data: {series: [{id, title, unit?, colour?, scale?}], cases: [{id, title, values: [number or [min, max] per series]}], arcade?, grouped? (default true),
   //        note? (what was held the same: one line under the panels, wrapping when long)}
+  // A value measured more than once is [min, max]: its bar runs to max with the part from min to max hatched, and its number reads "24.8–32.8".
   // Measures that name the same `scale` share one scale; every other measure has its own.
-  // events: show      targets: case ids; their bars grow in every panel and their numbers count up; the first show brings the
-  //                   panels in; seconds? (0.9), step? (0.4)
+  // events: show      targets: case ids; their bars grow in every panel; each number stands whole from the first frame (and moves with its
+  //                   bar's end), it never counts up through values nobody measured; the first show brings the panels in; seconds? (0.9), step? (0.4)
   //         highlight targets: case ids ringed in every panel; the ones ringed before go back; seconds? (0.4)
   // Grouped (the default, the owner's design rule): ONE diagram, each case a row, the measures' bars under each other in that row,
   // a legend with each measure's colour and unit, every measure on its own scale. `grouped: false` gives one panel per measure instead.
   const PANEL_GAP_PX = 40;
   const HEAD_HEIGHT_PX = 100;
-  const LABEL_WIDTH_PX = 190;               // grouped: the case names, left of the first panel's bars
-  const VALUE_ROOM_PX = 150;                // the number after a bar's end
+  const LABEL_WIDTH_PX = 190;               // one panel per measure: the case names' column is at least this wide, left of the first panel's bars
+  const VALUE_ROOM_PX = 150;                // one panel per measure: the room after a bar's end for its number, at least this wide
   const TALL_PANEL_GAP_PX = 50;
   const PANEL_BORDER_PX = 5;
   const SIDE_PAD_PX = 24;                   // grouped: inside the panel, left and right of the bars
@@ -104,8 +113,15 @@
   const KEY_SWATCH_SHARE = 0.34;
   const MAX_DECIMALS = 3;                   // a value shows its own decimals, at most three
   const UNGROUPED_ROW_FILL_SHARE = 0.62;    // not grouped: a bar's height as a share of its row
-  const NOTE_FONT_PX = {arcade: 22, plain: 28};   // the note under the panels (the arcade font is 1 em wide a letter, so a long note wraps)
+  const NOTE_FONT_PX = {arcade: 22, plain: 28};   // the note under the panels in a tall frame (the arcade font is 1 em wide a letter, so a long note wraps)
   const NOTE_GAP_PX = 18;                   // between the panels and the note
+  const MIN_TEXT_SHARE = 0.03;              // wide frame: a case name, a unit line and the note are at least this share of the frame's height (32 px of 1080)
+  const RANGE_DASH = "–";              // "24.8–32.8"
+  const MAX_HEAD_SHARE = 0.3;               // the legend's band grows with its words, at most to this share of the drawing area's height
+
+  // a value is a number or [min, max]: the biggest and the smallest of it
+  const highOf = (value) => (Array.isArray(value) ? Math.max(...value) : value || 0);
+  const lowOf = (value) => (Array.isArray(value) ? Math.min(...value) : value || 0);
 
   // The decimals a number is written with: its own ("24.8" has one, "387" none), at most MAX_DECIMALS.
   function countOwnDecimals(value) {
@@ -123,6 +139,9 @@
     stage.classList.toggle("bp-arcade", isArcade);
     const isTall = Boolean(kit.contentArea().isTall);
     stage.classList.toggle("bp-tall", isTall);
+    // a wide frame: a case name, a unit line and the note are at least 3% of the frame's height; a tall frame keeps its own sizes
+    const minTextPx = isTall ? 0 : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    stage.style.setProperty("--bp-min", `${minTextPx}px`);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
@@ -139,7 +158,7 @@
       noteElement = document.createElement("div");
       noteElement.className = "bp-note";
       noteElement.textContent = noteText;
-      Object.assign(noteElement.style, {left: `${area.left}px`, width: `${area.width}px`, top: "0px", fontSize: `${NOTE_FONT_PX[isArcade ? "arcade" : "plain"]}px`});
+      Object.assign(noteElement.style, {left: `${area.left}px`, width: `${area.width}px`, top: "0px", fontSize: `${Math.max(minTextPx, NOTE_FONT_PX[isArcade ? "arcade" : "plain"])}px`});
       kit.registerText("note", noteElement);
       kit.markField(noteElement, "note", "note");
       stage.appendChild(noteElement);
@@ -157,7 +176,7 @@
       const key = scaleKeyOf(measure, seriesIndex);
       const sharing = series.map((other, otherIndex) => otherIndex).filter((otherIndex) => scaleKeyOf(series[otherIndex], otherIndex) === key);
 
-      return Math.max(...cases.flatMap((item) => sharing.map((otherIndex) => item.values[otherIndex] || 0)), 1);
+      return Math.max(...cases.flatMap((item) => sharing.map((otherIndex) => highOf(item.values[otherIndex]))), 1);
     });
     const panelWidth = isTall ? area.width : (area.width - PANEL_GAP_PX * (series.length - 1)) / series.length;
     const panelHeight = isTall ? (area.height - TALL_PANEL_GAP_PX * (series.length - 1)) / series.length : area.height;
@@ -165,6 +184,24 @@
     const panelList = [];
     const rowOf = new Map(cases.map((item) => [item.id, {bars: [], values: [], rings: [], labels: []}]));
     const writeValue = (value, decimals) => kit.formatNumber(value, decimals);
+    // a number is written with its own decimals; a range "24.8–32.8" with the most of its two (one measure alone when both are the same)
+    const writeAmount = (value) => {
+      if (!Array.isArray(value) || lowOf(value) === highOf(value)) {
+        return writeValue(highOf(value), countOwnDecimals(highOf(value)));
+      }
+      const decimals = Math.max(countOwnDecimals(lowOf(value)), countOwnDecimals(highOf(value)));
+
+      return `${writeValue(lowOf(value), decimals)}${RANGE_DASH}${writeValue(highOf(value), decimals)}`;
+    };
+    // a range's bar: the part from its smallest to its biggest measure is hatched
+    const hatchRange = (bar, value) => {
+      if (Array.isArray(value) && lowOf(value) !== highOf(value) && highOf(value) > 0) {
+        const hatch = document.createElement("div");
+        hatch.className = "bp-range";
+        hatch.style.setProperty("--range-low", String(lowOf(value) / highOf(value)));
+        bar.appendChild(hatch);
+      }
+    };
     const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
     const measureTextWidth = (text, className, fontPx) => {
       const probe = document.createElement("div");
@@ -185,21 +222,62 @@
       measureTextWidth("0", "bp-label", MIN_FONT_PX);
       await document.fonts.ready;
       const seriesCount = series.length;
-      const headHeight = Math.round(isTall ? clamp(area.height * TALL_GROUPED_HEAD_SHARE, TALL_GROUPED_HEAD_MIN_PX, TALL_GROUPED_HEAD_MAX_PX)
-                                           : clamp(area.height * GROUPED_HEAD_SHARE, GROUPED_HEAD_MIN_PX, GROUPED_HEAD_MAX_PX));
+      let headHeight = Math.round(isTall ? clamp(area.height * TALL_GROUPED_HEAD_SHARE, TALL_GROUPED_HEAD_MIN_PX, TALL_GROUPED_HEAD_MAX_PX)
+                                         : clamp(area.height * GROUPED_HEAD_SHARE, GROUPED_HEAD_MIN_PX, GROUPED_HEAD_MAX_PX));
+      const sizeKind = isArcade ? "arcade" : "plain";
+      // the legend's keys: a colour, the measure's name and its unit under it
+      const makeKeys = (legend, isReal) => series.forEach((measure, seriesIndex) => {
+        const key = document.createElement("div");
+        key.className = "bp-key";
+        key.innerHTML = '<span class="bp-swatch"></span><span><span class="bp-key-title"></span>' +
+                        (measure.unit ? '<br><span class="bp-key-unit"></span>' : "") + "</span>";
+        key.querySelector(".bp-swatch").style.background = colourOf(measure.colour);
+        key.querySelector(".bp-key-title").textContent = measure.title;
+        if (measure.unit) {
+          key.querySelector(".bp-key-unit").textContent = measure.unit;
+        }
+        if (isReal) {
+          kit.registerText(`panel:${measure.id}`, key.querySelector(".bp-key-title"));
+          kit.markField(key, `series.${seriesIndex}`, `series.${seriesIndex}.title`);
+        }
+        legend.appendChild(key);
+      });
+      // the legend's words grow with its band and shrink until they fit it (a long unit wraps a tall frame's legend onto two lines);
+      // in a wide frame the name and the unit never get under 3% of the frame's height
+      const fitLegend = (legend, bandHeight) => {
+        for (let step = 0, keyScale = 1; step <= FONT_SHRINK_MAX_STEPS; step += 1, keyScale *= FONT_SHRINK_STEP) {
+          const keyFont = Math.max(minTextPx, Math.round(bandHeight * KEY_SIZE_SHARE[sizeKind] * keyScale));
+          for (const key of legend.children) {
+            key.style.fontSize = `${keyFont}px`;
+            key.querySelector(".bp-swatch").style.width = key.querySelector(".bp-swatch").style.height = `${Math.round(bandHeight * KEY_SWATCH_SHARE * keyScale)}px`;
+            const unit = key.querySelector(".bp-key-unit");
+            if (unit) {
+              unit.style.fontSize = `${Math.max(minTextPx, Math.round(bandHeight * KEY_UNIT_SIZE_SHARE[sizeKind] * keyScale))}px`;
+            }
+          }
+          if (legend.offsetHeight <= bandHeight - 16 && legend.scrollWidth <= legend.clientWidth + 1) {
+            break;
+          }
+        }
+      };
+      // the band is as high as the legend needs at its smallest words: a wide frame's unit lines are big, and the band grows to hold them
+      const probeLegend = document.createElement("div");
+      probeLegend.className = "bp-legend";
+      Object.assign(probeLegend.style, {position: "absolute", visibility: "hidden", left: "0px", top: "0px", width: `${area.width - 2 * PANEL_BORDER_PX - 20}px`});
+      makeKeys(probeLegend, false);
+      stage.appendChild(probeLegend);
+      fitLegend(probeLegend, headHeight);
+      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + 16), Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
+      probeLegend.remove();
       const bodyHeight = area.height - headHeight - 2 * BODY_PAD_PX - 2 * PANEL_BORDER_PX;
       const rowHeight = bodyHeight / cases.length;
       const innerHeight = rowHeight * ROW_FILL_SHARE;                   // what a case's label and bars take of its row
       const barGap = Math.round(Math.max(6, innerHeight * BAR_GAP_SHARE));
-      const sizeKind = isArcade ? "arcade" : "plain";
       // a tall frame is narrow: a case's name stands over its bars and they take the whole width
       const labelBandOf = (labelFontPx) => (isTall ? Math.round(labelFontPx * 1.6) : 0);
-      const labelFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_LABEL_SIZE_SHARE : PLAIN_LABEL_SIZE_SHARE) * fontScale), MIN_FONT_PX, MAX_LABEL_FONT_PX);
+      const labelFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_LABEL_SIZE_SHARE : PLAIN_LABEL_SIZE_SHARE) * fontScale), Math.max(MIN_FONT_PX, minTextPx), MAX_LABEL_FONT_PX);
       const valueFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_VALUE_SIZE_SHARE : PLAIN_VALUE_SIZE_SHARE) * fontScale), MIN_FONT_PX, MAX_VALUE_FONT_PX);
-      const valueTextList = cases.flatMap((item) => series.map((_, seriesIndex) => {
-        const value = item.values[seriesIndex] || 0;
-        return writeValue(value, countOwnDecimals(value));
-      }));
+      const valueTextList = cases.flatMap((item) => series.map((_, seriesIndex) => writeAmount(item.values[seriesIndex])));
       const innerWidth = area.width - 2 * PANEL_BORDER_PX - 2 * SIDE_PAD_PX;
       // the words shrink in steps until the case names and the numbers leave the bars their share of the width
       let fontScale = 1;
@@ -228,39 +306,12 @@
       panel.style.setProperty("--panel-colour", accent);
       Object.assign(panel.style, {left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px`});
       panel.innerHTML = `<div class="bp-head" style="height: ${headHeight}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 10px"><div class="bp-legend"></div></div>`;
-      series.forEach((measure, seriesIndex) => {
-        const key = document.createElement("div");
-        key.className = "bp-key";
-        key.innerHTML = '<span class="bp-swatch"></span><span><span class="bp-key-title"></span>' +
-                        (measure.unit ? '<br><span class="bp-key-unit"></span>' : "") + "</span>";
-        key.querySelector(".bp-swatch").style.background = colourOf(measure.colour);
-        key.querySelector(".bp-key-title").textContent = measure.title;
-        if (measure.unit) {
-          key.querySelector(".bp-key-unit").textContent = measure.unit;
-        }
-        kit.registerText(`panel:${measure.id}`, key.querySelector(".bp-key-title"));
-        kit.markField(key, `series.${seriesIndex}`, `series.${seriesIndex}.title`);
-        panel.querySelector(".bp-legend").appendChild(key);
-      });
+      const legend = panel.querySelector(".bp-legend");
+      makeKeys(legend, true);
       stage.appendChild(panel);
       gsap.set(panel, {opacity: 0});
       panelList.push(panel);
-      // the legend's words grow with its band and shrink until they fit it (a long unit wraps a tall frame's legend onto two lines)
-      const legend = panel.querySelector(".bp-legend");
-      for (let step = 0, keyScale = 1; step <= FONT_SHRINK_MAX_STEPS; step += 1, keyScale *= FONT_SHRINK_STEP) {
-        const keyFont = Math.round(headHeight * KEY_SIZE_SHARE[sizeKind] * keyScale);
-        for (const key of legend.children) {
-          key.style.fontSize = `${keyFont}px`;
-          key.querySelector(".bp-swatch").style.width = key.querySelector(".bp-swatch").style.height = `${Math.round(headHeight * KEY_SWATCH_SHARE * keyScale)}px`;
-          const unit = key.querySelector(".bp-key-unit");
-          if (unit) {
-            unit.style.fontSize = `${Math.round(headHeight * KEY_UNIT_SIZE_SHARE[sizeKind] * keyScale)}px`;
-          }
-        }
-        if (legend.offsetHeight <= headHeight - 16 && legend.scrollWidth <= legend.clientWidth + 1) {
-          break;
-        }
-      }
+      fitLegend(legend, headHeight);
       const barRoom = innerWidth - labelRoom - valueRoom;
       const maxOf = scaleMaxOf;
       const barLeft = area.left + PANEL_BORDER_PX + SIDE_PAD_PX + labelRoom;
@@ -282,24 +333,25 @@
         entry.labels.push(label);
         series.forEach((measure, seriesIndex) => {
           const y = contentTop + labelBand + seriesIndex * (barHeight + barGap);
-          const value = item.values[seriesIndex] || 0;
-          const length = Math.max(8, barRoom * value / maxOf[seriesIndex]);
+          const value = item.values[seriesIndex];
+          const length = Math.max(8, barRoom * highOf(value) / maxOf[seriesIndex]);
           const bar = document.createElement("div");
           bar.className = "bp-bar";
           bar.style.setProperty("--panel-colour", colourOf(measure.colour));
           Object.assign(bar.style, {left: `${barLeft}px`, top: `${y}px`, width: `${length}px`, height: `${barHeight}px`});
+          hatchRange(bar, value);
           stage.appendChild(bar);
           gsap.set(bar, {opacity: 0, scaleX: 0});
           const number = document.createElement("div");
           number.className = "bp-value";
           Object.assign(number.style, {fontSize: `${valueFont}px`, lineHeight: "1", left: `${barLeft + length + VALUE_GAP_PX}px`,
                                        top: `${y + (barHeight - valueFont) / 2}px`});
-          number.textContent = "0";
+          number.textContent = writeAmount(value);
           kit.registerText(`value:${item.id}:${measure.id}`, number);
           stage.appendChild(number);
           gsap.set(number, {opacity: 0});
           entry.bars.push(bar);
-          entry.values.push({element: number, value});
+          entry.values.push({element: number, length});
         });
         const ring = document.createElement("div");
         ring.className = "bp-ring";
@@ -310,7 +362,34 @@
     }
 
     if (!isGrouped) {
-    const rowHeight = (panelHeight - HEAD_HEIGHT_PX - 44) / cases.length;
+    // a panel's head is as high as its name and unit line need (a wide frame's unit line is big and may wrap), at least HEAD_HEIGHT_PX
+    const headProbe = document.createElement("div");
+    Object.assign(headProbe.style, {position: "absolute", visibility: "hidden", left: "0px", top: "0px", width: `${panelWidth - 2 * PANEL_BORDER_PX}px`});
+    headProbe.innerHTML = series.map((measure) => `<div class="bp-head"><div class="bp-title">${measure.title.replace(/</g, "&lt;")}</div>` +
+                                                  (measure.unit ? `<div class="bp-unit">${measure.unit.replace(/</g, "&lt;")}</div>` : "") + "</div>").join("");
+    stage.appendChild(headProbe);
+    await document.fonts.ready;
+    const headPx = Math.max(HEAD_HEIGHT_PX, ...[...headProbe.children].map((head) => head.offsetHeight + PANEL_BORDER_PX));
+    headProbe.remove();
+    // the case names' column is as wide as the widest name at the size the page's style gives it, at least LABEL_WIDTH_PX
+    const labelProbe = document.createElement("div");
+    labelProbe.className = "bp-label";
+    labelProbe.textContent = "0";
+    stage.appendChild(labelProbe);
+    const labelFontPx = parseFloat(getComputedStyle(labelProbe).fontSize);
+    labelProbe.remove();
+    measureTextWidth("0", "bp-label", labelFontPx);
+    await document.fonts.ready;
+    const labelWidthPx = Math.max(LABEL_WIDTH_PX, ...cases.map((item) => measureTextWidth(item.title, "bp-label", labelFontPx) + 16));
+    // the room after a bar holds the widest number or range at the size the page's style gives it, at least VALUE_ROOM_PX
+    const valueProbe = document.createElement("div");
+    valueProbe.className = "bp-value";
+    valueProbe.textContent = "0";
+    stage.appendChild(valueProbe);
+    const valueFontPx = parseFloat(getComputedStyle(valueProbe).fontSize);
+    valueProbe.remove();
+    const valueRoomPx = Math.max(VALUE_ROOM_PX, ...cases.flatMap((item) => series.map((_, seriesIndex) => measureTextWidth(writeAmount(item.values[seriesIndex]), "bp-value", valueFontPx) + 14 + 8)));
+    const rowHeight = (panelHeight - headPx - 44) / cases.length;
     const barHeightPx = Math.round(rowHeight * UNGROUPED_ROW_FILL_SHARE);
     series.forEach((measure, seriesIndex) => {
       const left = isTall ? area.left : area.left + seriesIndex * (panelWidth + PANEL_GAP_PX);
@@ -331,16 +410,16 @@
       gsap.set(panel, {opacity: 0});
       panelList.push(panel);
       const maxValue = scaleMaxOf[seriesIndex];
-      const labelRoom = seriesIndex === 0 || isTall ? LABEL_WIDTH_PX : 0;
-      const barRoom = panelWidth - 2 * 24 - labelRoom - VALUE_ROOM_PX;
+      const labelRoom = seriesIndex === 0 || isTall ? labelWidthPx : 0;
+      const barRoom = panelWidth - 2 * 24 - labelRoom - valueRoomPx;
       cases.forEach((item, caseIndex) => {
-        const y = panelTop + HEAD_HEIGHT_PX + 14 + caseIndex * rowHeight;
+        const y = panelTop + headPx + 14 + caseIndex * rowHeight;
         const entry = rowOf.get(item.id);
         if (seriesIndex === 0 || isTall) {
           const label = document.createElement("div");
           label.className = "bp-label";
           label.textContent = item.title;
-          Object.assign(label.style, {left: `${left + 24}px`, width: `${LABEL_WIDTH_PX - 16}px`, top: `${y}px`});
+          Object.assign(label.style, {left: `${left + 24}px`, width: `${labelWidthPx - 16}px`, top: `${y}px`});
           kit.registerText(seriesIndex === 0 ? `label:${item.id}` : `label:${item.id}:${measure.id}`, label);
           if (seriesIndex === 0) {
             kit.markField(label, `cases.${caseIndex}`, `cases.${caseIndex}.title`);
@@ -350,20 +429,21 @@
           gsap.set(label, {opacity: 0});
           entry.labels.push(label);
         }
-        const value = item.values[seriesIndex] || 0;
-        const length = Math.max(8, barRoom * value / maxValue);
+        const value = item.values[seriesIndex];
+        const length = Math.max(8, barRoom * highOf(value) / maxValue);
         const barLeft = left + 24 + labelRoom;
         const bar = document.createElement("div");
         bar.className = "bp-bar";
         bar.style.setProperty("--panel-colour", colour);
         const barTop = y + (rowHeight - barHeightPx) / 2;
         Object.assign(bar.style, {left: `${barLeft}px`, top: `${barTop}px`, width: `${length}px`, height: `${barHeightPx}px`});
+        hatchRange(bar, value);
         stage.appendChild(bar);
         gsap.set(bar, {opacity: 0, scaleX: 0});
         const number = document.createElement("div");
         number.className = "bp-value";
         Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${barTop}px`});
-        number.textContent = "0";
+        number.textContent = writeAmount(value);
         kit.registerText(`value:${item.id}:${measure.id}`, number);
         stage.appendChild(number);
         number.style.top = `${barTop + (barHeightPx - number.offsetHeight) / 2}px`;
@@ -373,7 +453,7 @@
         Object.assign(ring.style, {left: `${left + 12}px`, top: `${y}px`, width: `${panelWidth - 24}px`, height: `${rowHeight}px`});
         stage.appendChild(ring);
         entry.bars.push(bar);
-        entry.values.push({element: number, value});
+        entry.values.push({element: number, length});
         entry.rings.push(ring);
       });
     });
@@ -406,14 +486,12 @@
           const entry = findEntry(id);
           const at = start + 0.2 + index * gap;
           entry.labels.forEach((label) => masterTimeline.to(label, {opacity: 1, duration: 0.3}, at));
-          entry.bars.forEach((bar) => masterTimeline.to(bar, {opacity: 1, scaleX: 1, duration: seconds, ease: isArcade ? "steps(10)" : "power2.out"}, at));
+          const growEase = isArcade ? "steps(10)" : "power2.out";
+          entry.bars.forEach((bar) => masterTimeline.to(bar, {opacity: 1, scaleX: 1, duration: seconds, ease: growEase}, at));
           entry.values.forEach((item) => {
-            const counter = {n: 0};
-            masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at);
-            // the number counts up with the decimals it ends with, so 24.8 reads 24.8 and not 25, in the video's language
-            const decimals = countOwnDecimals(item.value);
-            masterTimeline.to(counter, {n: item.value, duration: seconds, ease: "power2.out",
-                                        onUpdate: () => { item.element.textContent = writeValue(counter.n, decimals); }}, at);
+            // only the bar grows: the number stands whole (its final value or range) from the bar's first frame and rides along with the
+            // bar's end, so no number is ever shown that was not measured
+            masterTimeline.fromTo(item.element, {opacity: 1, x: -item.length}, {opacity: 1, x: 0, duration: seconds, ease: growEase, immediateRender: false}, at);
           });
         });
       } else if (event.action === "highlight") {

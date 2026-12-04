@@ -88,15 +88,32 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "text"
+                "anyOf": [
+                  {"required": ["text"]},
+                  {"required": ["range"]}
                 ],
                 "properties": {
                   "text": {
                     "title": "The value as shown",
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 14
+                    "maxLength": 14,
+                    "hint": "With a range, the words after it, such as a unit"
+                  },
+                  "range": {
+                    "title": "Smallest and biggest",
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {"title": "A measured number", "type": "number", "minimum": 0},
+                    "hint": "A value measured more than once, shown as 24.8–32.8 instead of its text"
+                  },
+                  "fill_from": {
+                    "title": "Where the hatched part starts",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "hint": "For a range: the bar is solid up to here and hatched from here to its fill"
                   },
                   "fill": {
                     "title": "How full the bar is",

@@ -90,7 +90,8 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, fill?, best?}, {text, fill?, best?}]}], banner?: {id, text},
+  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, range?: [min, max], fill?, fill_from?, best?}, x2]}], banner?: {id, text},
+  //        (a value measured more than once gives `range` and reads "24.8–32.8", `text` after it as a unit; `fill_from` hatches the bar from there to `fill`)
   //        skin?: "arcade" (the 8-bit arcade look, the default) or "rpg_menu" (the windows, status bars, pointing hand and dialogue box of a pixel RPG's menu)}
   // events: show       targets: player ids, row ids and the banner's id; players pop in, each row pops in and its bar fills, the banner is typed;
   //                    seconds? (0.9) how long one row takes, step? (0.5) the gap between two rows
@@ -128,6 +129,17 @@
   const RPG_PLAYER_COLOURS = ["#63c74d", "#2ce8f5"];   // the menu skin's two fills: a status bar's lime and cyan
   const RPG_HAND_ROWS = [".kk......", "kwwk.....", "kwwwkkkk.", "kwwwwwwwk", "kwwwwkkk.", "kwwwwk...", ".kkkk...."];   // the pointing hand, 9 x 7 pixels
   const RPG_HAND_COLOURS = {k: "#181425", w: "#ffffff"};
+  const RANGE_DASH = "–";                         // "24.8–32.8"
+  const MAX_DECIMALS = 3;
+  const RANGE_HATCH = "repeating-linear-gradient(-45deg, rgba(255,255,255,0.78) 0, rgba(255,255,255,0.78) 3px, rgba(255,255,255,0.15) 3px, rgba(255,255,255,0.15) 6px)";
+
+  // the decimals a number is written with: its own ("24.8" has one, "387" none), at most MAX_DECIMALS
+  function countOwnDecimals(number) {
+    const written = String(number);
+    const dot = written.indexOf(".");
+
+    return dot < 0 ? 0 : Math.min(MAX_DECIMALS, written.length - dot - 1);
+  }
   const RPG_ARROW_BLINKS_PER_SECOND = 1.5;             // the dialogue box's arrow shows half of each blink
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -167,6 +179,17 @@
     const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
     const columnLeft = (index) => area.left + labelWidth + COLUMN_GAP_PX * (isTall ? 0 : 1) + index * (columnWidth + COLUMN_GAP_PX);
 
+    // a cell's words: its `text`, or its `range` [min, max] written "24.8–32.8" with the most decimals of the two (and `text` after it, as a unit)
+    const writeCellText = (value) => {
+      if (!Array.isArray(value.range)) {
+        return value.text;
+      }
+      const [low, high] = [Math.min(...value.range), Math.max(...value.range)];
+      const decimals = Math.max(countOwnDecimals(low), countOwnDecimals(high));
+      const written = low === high ? kit.formatNumber(high, decimals) : `${kit.formatNumber(low, decimals)}${RANGE_DASH}${kit.formatNumber(high, decimals)}`;
+
+      return value.text ? `${written} ${value.text}` : written;
+    };
     const place = (element, left, topPx, width, height) => {
       Object.assign(element.style, {left: `${left}px`, top: `${topPx}px`, width: `${width}px`, height: `${height}px`});
       stage.appendChild(element);
@@ -221,7 +244,7 @@
         cell.className = "ss-box";
         cell.style.setProperty("--part-colour", colourOf(index));
         cell.innerHTML = `<div class="ss-value"></div>`;
-        cell.querySelector(".ss-value").textContent = value.text;
+        cell.querySelector(".ss-value").textContent = writeCellText(value);
         kit.registerText(`value:${row.id}:${index}`, cell.querySelector(".ss-value"));
         place(cell, columnLeft(index), isTall ? y + tallLabelHeight + tallLabelGap : y, columnWidth, isTall ? cellHeight : rowHeight);
         const segments = [];
@@ -229,9 +252,14 @@
           const bar = document.createElement("div");
           bar.className = "ss-bar";
           const lit = Math.round(Math.min(1, Math.max(0, value.fill)) * SEGMENT_COUNT);
+          // a value measured more than once: the segments from `fill_from` to `fill` are hatched
+          const solid = typeof value.fill_from === "number" ? Math.round(Math.min(1, Math.max(0, value.fill_from)) * SEGMENT_COUNT) : lit;
           for (let segment = 0; segment < SEGMENT_COUNT; segment += 1) {
             const element = document.createElement("div");
             element.className = "ss-seg";
+            if (segment >= solid && segment < lit) {
+              element.dataset.range = "1";
+            }
             bar.appendChild(element);
             if (segment < lit) {
               segments.push(element);
@@ -346,7 +374,8 @@
                                   at + elementIndex * 0.12);
           });
           (entry.segmentLists || []).forEach((segments, valueIndex) => segments.forEach((segment, segmentIndex) => {
-            masterTimeline.set(segment, {backgroundColor: colourOf(valueIndex)}, at + rowSeconds * 0.4 + segmentIndex * (rowSeconds * 0.5 / SEGMENT_COUNT));
+            masterTimeline.set(segment, {backgroundColor: colourOf(valueIndex), ...(segment.dataset.range ? {backgroundImage: RANGE_HATCH} : {})},
+                               at + rowSeconds * 0.4 + segmentIndex * (rowSeconds * 0.5 / SEGMENT_COUNT));
           }));
         });
       } else if (event.action === "highlight") {

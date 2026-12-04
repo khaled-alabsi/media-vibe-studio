@@ -47,8 +47,10 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* --rt-min is the least a row's name or the note is high: 3% of a wide frame's height (the page sets it; a tall frame sets 0) */
   .results-cell.is-name {
     font-weight: 600;
+    font-size: max(var(--rt-min, 0px), 1em);
   }
   /* a lit row: the accent behind it and a bar at its left edge, so the winner reads before its numbers do */
   .results-lit {
@@ -70,8 +72,10 @@
     grid-column: 1 / -1;
     margin-top: 26px;
     padding: 0 28px;
-    font-size: 0.72em;
+    font-size: max(var(--rt-min, 0px), 0.72em);
     color: var(--text-muted);
+    /* the note wraps inside the table's width: its own length never widens the columns */
+    width: 0; min-width: 100%; box-sizing: border-box;
   }
   /* a tall video is read on a phone: the column titles and the note stay near the cells' size, and the cells sit closer
      so four columns fit its width */
@@ -96,8 +100,9 @@
   .results.is-arcade .results-cell { line-height: 1.5; font-weight: 400; }
   .results.is-arcade .results-row,
   .results.is-arcade .results-lit { border-radius: 0; }
+  /* the head's words are the page's text colour (the accent colour on the near-black frame was dark green and nearly invisible); the accent stays in its rule */
   .results.is-arcade .results-head {
-    color: var(--accent);
+    color: var(--text);
     font-weight: 400;
     border-bottom: 5px solid var(--accent);
   }
@@ -132,6 +137,9 @@
                                              // arcade charts' 18 px labels do; at 26 px a 31-letter value broke in two
   const SHRINK_STEP = 0.92;
   const BROKEN_LINE_SHARE = 1.8;             // a cell taller than this many times its letters' size holds two lines
+  const MIN_TEXT_SHARE = 0.03;               // wide frame: a row's name and the note are at least this share of the frame's height (32 px of 1080)
+  const ROW_SHRINK_STEP = 0.94;              // the rows get this much lower while the table's content is taller than its box
+  const ROW_SHRINK_MAX_STEPS = 12;
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -167,13 +175,16 @@
     Object.assign(table.style, {left: `${free.left + (free.right - free.left - width) / 2}px`, top: `${free.top}px`,
                                 width: `${width}px`, height: `${free.bottom - free.top}px`});
     table.style.setProperty("--row-height", `${rowHeight}px`);
+    // a wide frame: a row's name and the note are at least 3% of the frame's height; a tall frame keeps its own sizes
+    const minTextPx = content.isTall ? 0 : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    table.style.setProperty("--rt-min", `${minTextPx}px`);
     let cellSize = Math.round(content.isTall ? TALL_CELL_SIZE_PX : rowHeight * CELL_SIZE_SHARE);
     table.style.setProperty("--cell-size", `${cellSize}px`);
     // a number column is never narrower than its longest value; the name column is as wide as its longest name up to 60% of
     // the table, and only a longer name breaks: as a share of the spare width it broke "Qwen3.6 IQ3_XXS" while there was room.
     // A column of words shares the rest: as wide as its longest value, it squeezed the names to one word a line.
     const valueColumns = isNumberColumn.slice(1).map((isNumber) => (isNumber ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"));
-    table.style.setProperty("--columns", `fit-content(${hasWordColumn ? 50 : 60}%) ${valueColumns.join(" ")}`);
+    table.style.setProperty("--columns", `fit-content(${hasWordColumn ? 62 : 60}%)${valueColumns.join(" ")}`);
     stage.appendChild(table);
 
     const makeCell = (text, column) => {
@@ -214,12 +225,20 @@
     // the words shrink until no cell of a row breaks over lines: a row keeps its height while its words wrap, so a name
     // broken over three lines ran into the rows under it
     await document.fonts.ready;
+    // a name that already stands at the least size cannot get smaller, so a break in it is no reason to shrink the other cells
     const isAnyCellBroken = () => [...table.querySelectorAll(".is-body .results-cell")].some((cell) =>
+      !(cell.classList.contains("is-name") && cellSize * textScale <= minTextPx) &&
       cell.getBoundingClientRect().height > parseFloat(getComputedStyle(cell).fontSize) * BROKEN_LINE_SHARE);
     const minCellSize = isArcade ? ARCADE_MIN_CELL_SIZE_PX : MIN_CELL_SIZE_PX;
     while (isAnyCellBroken() && cellSize > minCellSize) {
       cellSize = Math.max(minCellSize, Math.floor(cellSize * SHRINK_STEP));
       table.style.setProperty("--cell-size", `${cellSize}px`);
+    }
+    // the note's own height (a wide arcade note wraps onto lines) and big names may make the content taller than the table: the rows get lower
+    let rowNow = rowHeight;
+    for (let step = 0; step < ROW_SHRINK_MAX_STEPS && table.scrollHeight > table.clientHeight + 1 && rowNow > MIN_ROW_HEIGHT_PX; step += 1) {
+      rowNow = Math.max(MIN_ROW_HEIGHT_PX, rowNow * ROW_SHRINK_STEP);
+      table.style.setProperty("--row-height", `${rowNow}px`);
     }
     gsap.set([head, ...[...rowById.values()].map((found) => found.element)], {opacity: 0});
 
