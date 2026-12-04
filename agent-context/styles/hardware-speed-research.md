@@ -88,6 +88,13 @@ Follow the part written for you. Read the other parts to know what the rest of t
 ## Director and design
 
 - Charts are `bar_panels`; the machine is `hardware_stack`; cards are `chapter`; the findings are `score_screen`.
+- Every word on screen (a title, the line under it, a badge, a callout, a table cell) uses the narration's own words
+  and the owner's: "the prompt length" when the voice says prompt length, never "the context" beside it; no program
+  name the voice never says ("HotRod"), no word of the trade ("pipeline", "engine"). A scene shows no line under its
+  title unless the owner asked for one.
+- A size drawn is the size the voice says: a 16 GB card is drawn as 16 GB, never a measured 15.9 beside a spoken 16.
+- A table cell is a short phrase a viewer reads at once ("Writing up to 108% faster"), never a formula ("−3.5% per 2×
+  prompt").
 - The look and the colours come from the taste.
 
 ## Voice
