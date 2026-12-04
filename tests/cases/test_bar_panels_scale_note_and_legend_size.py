@@ -1,15 +1,15 @@
-"""The bar chart draws bars of one unit on one scale and can say what was held fixed; the hardware stack's legends and notes are
+"""The bar chart draws measures that name one scale on that scale and can say what was held fixed; the hardware stack's legends and notes are
 big enough to read in a phone-sized preview. These cases open pages in a browser, so the unit run stops them as integration
 cases: `--integration` runs them. Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to see each test fail on them."""
 
 from support import harness
 from support.page_probe import TALL, WIDE, make_case, probe
 
-SAME_UNIT = {"series": [{"id": "whole", "title": "Whole file", "unit": "GB", "colour": "warning"},
-                        {"id": "experts", "title": "Experts only", "unit": "GB", "colour": "success"}],
+SAME_UNIT = {"series": [{"id": "whole", "title": "Whole file", "unit": "GB", "colour": "warning", "scale": "size"},
+                        {"id": "experts", "title": "Experts only", "unit": "GB", "colour": "success", "scale": "size"}],
              "cases": [{"id": "big", "title": "IQ3_S", "values": [78, 50]}, {"id": "small", "title": "Q2_0", "values": [39, 25]}]}
 OTHER_UNITS = {"series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "colour": "success"},
-                          {"id": "write", "title": "Writing", "unit": "GB", "colour": "warning"}],
+                          {"id": "write", "title": "Writing", "unit": "tokens a second", "colour": "warning"}],
                "cases": [{"id": "big", "title": "IQ3_S", "values": [800, 50]}, {"id": "small", "title": "Q2_0", "values": [400, 25]}]}
 EVENTS = [(1, {"action": "show", "targets": ["big", "small"]})]
 WIDTH_SCRIPT = """
@@ -30,15 +30,16 @@ NOTE_SCRIPT = """
 
 def test_bar_panels_draw_measures_of_one_unit_on_one_scale_defect():
     # Defect: every measure had its own scale, so "whole file 78 GB" and "experts only 50 GB" were drawn as equal bars and the chart
-    # lied. Fix: measures with the same unit share one scale (the biggest number of any of them fills the bar room); measures
-    # with different units keep a scale each.
+    # lied. Fix: measures that name the same `scale` share it (the biggest number of any of them fills the bar room). Defect of
+    # that first fix: it shared by unit, so writing at 50 tokens a second became a sliver beside reading at 800; measures that
+    # name no scale keep one each, whatever their unit.
     same, other = probe([make_case("bar_panels", SAME_UNIT, EVENTS, WIDTH_SCRIPT), make_case("bar_panels", OTHER_UNITS, EVENTS, WIDTH_SCRIPT)])
     if not (same and other):
         return
     # bars come case by case, each case's measures in order: [big whole, big experts, small whole, small experts]
     harness.check("78 GB and 50 GB are drawn 78 to 50 long", abs(same[1] / same[0] - 50 / 78) <= 0.01, str(same))
     harness.check("39 GB is half of 78 GB, and 25 GB half of 50 GB", abs(same[2] / same[0] - 0.5) <= 0.01 and abs(same[3] / same[1] - 0.5) <= 0.01, str(same))
-    harness.check("with two units each measure's biggest bar is as long as the other's", abs(other[0] - other[1]) <= 1 and abs(other[2] / other[0] - 0.5) <= 0.01, str(other))
+    harness.check("reading and writing in one unit but no shared scale: each measure's biggest bar is as long as the other's", abs(other[0] - other[1]) <= 1 and abs(other[2] / other[0] - 0.5) <= 0.01, str(other))
 
 
 def test_bar_panels_show_a_note_of_what_was_held_fixed_in_a_readable_size_defect():

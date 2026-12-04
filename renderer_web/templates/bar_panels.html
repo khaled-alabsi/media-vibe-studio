@@ -63,9 +63,9 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {series: [{id, title, unit?, colour?}], cases: [{id, title, values: [number per series]}], arcade?, grouped? (default true),
+  // data: {series: [{id, title, unit?, colour?, scale?}], cases: [{id, title, values: [number per series]}], arcade?, grouped? (default true),
   //        note? (what was held the same: one line under the panels, wrapping when long)}
-  // Measures with the same unit share one scale; a measure with no unit or a unit of its own has its own.
+  // Measures that name the same `scale` share one scale; every other measure has its own.
   // events: show      targets: case ids; their bars grow in every panel and their numbers count up; the first show brings the
   //                   panels in; seconds? (0.9), step? (0.4)
   //         highlight targets: case ids ringed in every panel; the ones ringed before go back; seconds? (0.4)
@@ -150,8 +150,9 @@
       area.bottom -= noteHeight + NOTE_GAP_PX;
       area.height = area.bottom - area.top;
     }
-    // measures in one unit share one scale (their bars compare); a measure with no unit, or a unit of its own, has its own scale
-    const scaleKeyOf = (measure, seriesIndex) => (measure.unit ? `unit:${measure.unit}` : `series:${seriesIndex}`);
+    // measures that name the same `scale` share it (their bars compare, as a whole file's size and its experts' size); every other
+    // measure has its own, so writing at 50 tokens a second is not drawn as a sliver beside reading at 1,000
+    const scaleKeyOf = (measure, seriesIndex) => (measure.scale ? `scale:${measure.scale}` : `series:${seriesIndex}`);
     const scaleMaxOf = series.map((measure, seriesIndex) => {
       const key = scaleKeyOf(measure, seriesIndex);
       const sharing = series.map((other, otherIndex) => otherIndex).filter((otherIndex) => scaleKeyOf(series[otherIndex], otherIndex) === key);

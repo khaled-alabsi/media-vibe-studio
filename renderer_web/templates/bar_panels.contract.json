@@ -1,7 +1,7 @@
 {
   "template": "bar_panels",
   "hint": "One bar diagram: each case a row, the measures' bars (reading, writing) under each other, grown to their numbers",
-  "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, measures with the same unit on one shared scale (so 78 GB and 50 GB are drawn 78 to 50), measures with different units each on its own; an optional `note` says what was held the same (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only",
+  "use_for": "one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, measures that name the same `scale` on one shared scale (so 78 GB and 50 GB are drawn 78 to 50), every other measure on its own (reading and writing speeds stay each readable); an optional `note` says what was held the same (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -16,6 +16,8 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the measure", "type": "string", "minLength": 1, "maxLength": 16},
             "unit": {"title": "Unit under the name", "type": "string", "maxLength": 28},
+            "scale": {"title": "Shared scale", "type": "string", "maxLength": 20,
+                      "hint": "Give two measures the same name here to draw their bars on one scale, as two sizes in GB; leave it empty for a scale of its own, as reading next to writing"},
             "colour": {"title": "Colour of the bars", "enum": ["primary", "success", "warning", "secondary"],
                        "enum_titles": {"primary": "Main colour", "success": "Green", "warning": "Orange", "secondary": "Second colour"}}
           }
