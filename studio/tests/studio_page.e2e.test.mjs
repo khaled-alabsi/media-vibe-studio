@@ -166,7 +166,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         await page.getByRole("button", {name: "Make the video"}).click();
         await page.getByRole("menuitem", {name: "Full video"}).waitFor();   // the menu opens with a short fade
         assert.deepEqual(await page.getByRole("menuitem").allTextContents(),
-                         ["Export for the agent", "Fast preview", "Full video"]);
+                         ["Export for the agent", "Fast preview", "Full video", "Make a Short from this video", "Keep as a sample"]);
         await expectNoSidewaysOverflow(page, "the Make menu");
         await page.getByRole("menuitem", {name: "Export for the agent"}).click();
         const exportDialog = page.getByRole("dialog", {name: "Export for the agent"});

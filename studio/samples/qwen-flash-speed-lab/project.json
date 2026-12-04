@@ -1,0 +1,1684 @@
+{
+ "name": "Qwen Flash speed lab",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "neon",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "title",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "QWEN FLASH",
+      "x": 0.5,
+      "y": 0
+     },
+     {
+      "id": "model",
+      "effect": "achievement",
+      "ramp": "neon",
+      "text": "QWEN3.8",
+      "detail": "FLASH-NEXT",
+      "x": 0.2,
+      "y": 0.25
+     },
+     {
+      "id": "badge",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "MY CARD",
+      "detail": "RTX 5060 TI",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "q2",
+      "effect": "achievement",
+      "ramp": "neon",
+      "text": "QUANTIZATION",
+      "detail": "Q2_0",
+      "x": 0.2,
+      "y": 0.5
+     },
+     {
+      "id": "q3",
+      "effect": "achievement",
+      "ramp": "neon",
+      "text": "QUANTIZATION",
+      "detail": "IQ3_S",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "q4",
+      "effect": "achievement",
+      "ramp": "neon",
+      "text": "QUANTIZATION",
+      "detail": "UD-IQ4_XS",
+      "x": 0.2,
+      "y": 0.75
+     },
+     {
+      "id": "memory",
+      "effect": "achievement",
+      "ramp": "gold",
+      "text": "MAIN MEMORY",
+      "detail": "16 24 48 GB",
+      "x": 0.8,
+      "y": 0.75
+     },
+     {
+      "id": "cards",
+      "effect": "achievement",
+      "ramp": "ice",
+      "text": "SECOND CARD",
+      "detail": "RTX 3070 TI",
+      "x": 0.2,
+      "y": 1
+     },
+     {
+      "id": "prompt",
+      "effect": "achievement",
+      "ramp": "matrix",
+      "text": "PROMPT",
+      "detail": "LENGTH 1K-1M",
+      "x": 0.8,
+      "y": 1
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true,
+    "scale": 1
+   },
+   "animations": [
+    {
+     "words": "Hi, and welcome. Today I test one model on my own PC. The model is Qwen3.8-Flash-Next. My graphics card is an RTX 5060 Ti.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "title",
+        "model",
+        "badge"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I tried three quantizations of the model: Q2_0, IQ3_S and UD-IQ4_XS.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "q2",
+        "q3",
+        "q4"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I changed one thing at a time. First, the main memory.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "memory"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the quantization. Then a second graphics card.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "cards"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "And last, the length of the prompt. At the end, you will know what to upgrade first.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "prompt"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  },
+  {
+   "title": "My setup",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 2,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "gb": 48,
+      "note": "tested 16 24 48 GB",
+      "used_gb": 8,
+      "used_label": "Kept free"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 519.3,
+      "used_label": "Windows and other files"
+     }
+    ],
+    "parts": [
+     {
+      "id": "model",
+      "title": "Qwen Flash IQ3_S",
+      "kind": "model",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 13.6
+       },
+       {
+        "block": "ssd",
+        "gb": 131.9
+       }
+      ]
+     },
+     {
+      "id": "context",
+      "title": "Prompt memory",
+      "kind": "context",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 0.4
+       },
+       {
+        "block": "ram",
+        "gb": 3.4
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Let me show you my PC first. The graphics card is an RTX 5060 Ti. It has 16 gigabytes of fast memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Next is the main memory. I tested 16, 24 and 48 gigabytes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the disk. It holds one terabyte. Windows and my files already take 519 gigabytes of it.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The model takes 132 gigabytes on the disk. On the card, it fills 13.6 gigabytes. In main memory, the program keeps 8 gigabytes free.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The prompt also needs memory of its own. For a very long prompt, that is 0.4 gigabytes on the card. And 3.4 gigabytes in main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "context"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I measure two speeds. Reading speed is how fast the model reads your prompt. Writing speed is how fast it writes the answer. Both are counted in tokens a second. A token is about three quarters of a word.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "",
+   "id": "scene-2"
+  },
+  {
+   "id": "scene-3",
+   "title": "Level 1: main memory",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 1",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "MAIN MEMORY",
+      "detail": "16 24 48 GB",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level one, the main memory. The card and the quantization stay the same. Only the memory changes, and its speed changes with it.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  },
+  {
+   "id": "scene-4",
+   "title": "Memory: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "ram16",
+      "title": "16 GB",
+      "values": [
+       202.2,
+       [
+        24.8,
+        32.8
+       ]
+      ]
+     },
+     {
+      "id": "ram24",
+      "title": "24 GB",
+      "values": [
+       263.9,
+       29.5
+      ]
+     },
+     {
+      "id": "ram48",
+      "title": "48 GB",
+      "values": [
+       387.1,
+       51.6
+      ]
+     }
+    ],
+    "arcade": true,
+    "note": "IQ3_S, one card, the same 1,061-token prompt"
+   },
+   "animations": [
+    {
+     "words": "Let's start with 16 gigabytes and a short prompt. The model read 202 tokens a second. It wrote 25 to 33, depending on the day.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram16"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 24 gigabytes, it read 264 tokens a second. It wrote 29.5.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram24"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 48 gigabytes, it read 387. That is almost twice as fast. And it wrote 51.6 tokens a second.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram48"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-5",
+   "title": "Why memory matters",
+   "template": "hardware_stack",
+   "data": {
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "gb": 16,
+      "note": "only 16 GB",
+      "used_gb": 8,
+      "used_label": "Kept free"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 519.3,
+      "used_label": "Windows and other files"
+     }
+    ],
+    "arcade": true,
+    "unit_gb": 2,
+    "parts": [
+     {
+      "id": "model",
+      "title": "Qwen Flash IQ3_S",
+      "kind": "model",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 13.6
+       },
+       {
+        "block": "ssd",
+        "gb": 131.9
+       }
+      ]
+     },
+     {
+      "id": "context",
+      "title": "Prompt memory",
+      "kind": "context",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 0.4
+       },
+       {
+        "block": "ram",
+        "gb": 3.4
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "So why does memory matter so much? The model is made of many small parts, called experts. Each token uses only a few of them. But which ones changes with every token.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "ram",
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 16 gigabytes, less than 8 are left for the experts. But the experts need 50 gigabytes. So most of them come from the slow disk, again and again.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model",
+        "context"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "ram"
+       ],
+       "text": "Experts need 50 GB\nless than 8 GB free"
+      }
+     ]
+    },
+    {
+     "words": "With 48 gigabytes, far more of them stay in memory. That is why it is faster.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ram"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "ram"
+       ],
+       "text": "With 48 GB, far more fit"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-6",
+   "title": "Level 2: the quantization",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 2",
+      "x": 0.5,
+      "y": 0.1
+     },
+     {
+      "id": "q2",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "QUANTIZATION",
+      "detail": "Q2_0",
+      "x": 0.2,
+      "y": 0.5
+     },
+     {
+      "id": "q3",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "QUANTIZATION",
+      "detail": "IQ3_S",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "q4",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "QUANTIZATION",
+      "detail": "UD-IQ4_XS",
+      "x": 0.5,
+      "y": 0.85
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true,
+    "scale": 1
+   },
+   "animations": [
+    {
+     "words": "Level two, the quantization. A quantization is a smaller copy of the model. Its numbers are stored with fewer bits. I tried Q2_0, IQ3_S and UD-IQ4_XS.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "q2",
+        "q3",
+        "q4"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  },
+  {
+   "id": "scene-7",
+   "title": "Quantizations: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "q2",
+      "title": "Q2_0",
+      "values": [
+       682.1,
+       72.6
+      ]
+     },
+     {
+      "id": "iq3",
+      "title": "IQ3_S",
+      "values": [
+       387.1,
+       51.6
+      ]
+     },
+     {
+      "id": "iq4",
+      "title": "UD-IQ4_XS",
+      "values": [
+       154,
+       21.4
+      ]
+     }
+    ],
+    "arcade": true,
+    "note": "One card, 48 GB of main memory, the same 1,061-token prompt"
+   },
+   "animations": [
+    {
+     "words": "With 48 gigabytes and a short prompt, Q2_0 wrote 72.6 tokens a second. IQ3_S wrote 51.6 tokens a second. And UD-IQ4_XS wrote only 21.4.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q2",
+        "iq3",
+        "iq4"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "So the smallest quantization wrote 41 percent faster than IQ3_S.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "q2"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-8",
+   "title": "Why the small quantization wins",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "experts",
+      "title": "Experts only",
+      "unit": "gigabytes",
+      "colour": "primary",
+      "scale": "size"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "unit": "gigabytes",
+      "colour": "secondary",
+      "scale": "size"
+     }
+    ],
+    "cases": [
+     {
+      "id": "q2",
+      "title": "Q2_0",
+      "values": [
+       34,
+       48
+      ]
+     },
+     {
+      "id": "iq3",
+      "title": "IQ3_S",
+      "values": [
+       50,
+       48
+      ]
+     },
+     {
+      "id": "iq4",
+      "title": "UD-IQ4_XS",
+      "values": [
+       59.5,
+       48
+      ]
+     }
+    ],
+    "arcade": true,
+    "note": "48 GB of main memory: Q2_0's experts fit, IQ3_S's nearly fit, UD-IQ4_XS's do not"
+   },
+   "animations": [
+    {
+     "words": "Why does the smallest one win? Again, it is the memory. The experts of Q2_0 take 34 gigabytes. They fit whole in 48.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q2"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The experts of IQ3_S take 50 gigabytes. They almost fit. UD-IQ4_XS needs 59.5, so more of it comes from the disk.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "iq3",
+        "iq4"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-9",
+   "title": "Level 3: one card or two",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 3",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "1 OR 2 CARDS",
+      "detail": "5060 + 3070",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level three, one graphics card or two. I added an RTX 3070 Ti with 8 gigabytes. I tested the two cards with 16 and with 48 gigabytes of main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  },
+  {
+   "id": "scene-10",
+   "title": "Cards: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "one16",
+      "title": "1 card, 16 GB",
+      "values": [
+       933,
+       28
+      ]
+     },
+     {
+      "id": "two16",
+      "title": "2 cards, 16 GB",
+      "values": [
+       [
+        477.6,
+        485.6
+       ],
+       [
+        33.5,
+        36.6
+       ]
+      ]
+     },
+     {
+      "id": "one",
+      "title": "1 card, 48 GB",
+      "values": [
+       1010.9,
+       42.1
+      ]
+     },
+     {
+      "id": "two",
+      "title": "2 cards, 48 GB",
+      "values": [
+       747.6,
+       50
+      ]
+     }
+    ],
+    "arcade": true,
+    "note": "IQ3_S, the same 24,071-token prompt"
+   },
+   "animations": [
+    {
+     "words": "This prompt has about 24 thousand tokens. With 16 gigabytes, one card read 933 tokens a second. Two cards read only half as fast.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "one16",
+        "two16"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 48 gigabytes, two cards were still slower at reading. They read 748 tokens a second. One card read 1,011. Writing moved up or down by a fifth at most.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "one",
+        "two"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-11",
+   "title": "Why two cards read slower",
+   "template": "hardware_stack",
+   "data": {
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card 1",
+      "gb": 16,
+      "note": "fast slot"
+     },
+     {
+      "id": "gpu2",
+      "title": "Graphics card 2",
+      "gb": 8,
+      "note": "slow slot",
+      "used_gb": 7.2,
+      "used_label": "Used"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "gb": 1000,
+      "bar": true,
+      "used_gb": 519.3,
+      "used_label": "Windows and other files"
+     }
+    ],
+    "arcade": true,
+    "unit_gb": 2,
+    "parts": [
+     {
+      "id": "model",
+      "title": "Qwen Flash IQ3_S",
+      "kind": "model",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 14.8
+       },
+       {
+        "block": "ssd",
+        "gb": 131.9
+       }
+      ]
+     },
+     {
+      "id": "context",
+      "title": "Prompt memory",
+      "kind": "context",
+      "place": [
+       {
+        "block": "gpu",
+        "gb": 0.4
+       }
+      ]
+     }
+    ]
+   },
+   "animations": [
+    {
+     "words": "Why are two cards slower at reading? With 16 gigabytes of main memory, the small second card had little free memory. So the program read the prompt in small pieces. Each piece was 1,280 tokens, instead of 12,800.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "gpu2",
+        "ssd"
+       ]
+      },
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu2"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "gpu2"
+       ],
+       "text": "16 GB main memory\nlittle free here"
+      }
+     ]
+    },
+    {
+     "words": "So the same experts came from the disk about ten times as often.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model",
+        "context"
+       ]
+      },
+      {
+       "action": "highlight",
+       "targets": [
+        "ssd"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "ssd"
+       ],
+       "text": "Small pieces\n1,280 tokens"
+      }
+     ]
+    },
+    {
+     "words": "With 48 gigabytes, the second card sits on a slower connection. The two cards keep passing results to each other. On this PC, I would keep one card.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "gpu"
+       ],
+       "text": "48 GB main memory\none card reads faster"
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-12",
+   "title": "Level 4: the prompt length",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 4",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "PROMPT",
+      "detail": "LENGTH 1K-1M",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level four, the length of the prompt. That is how much text the model reads at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  },
+  {
+   "id": "scene-13",
+   "title": "Prompt length: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "k1",
+      "title": "1 thousand",
+      "values": [
+       387.1,
+       51.6
+      ]
+     },
+     {
+      "id": "k24",
+      "title": "24 thousand",
+      "values": [
+       1010.9,
+       42.1
+      ]
+     },
+     {
+      "id": "k249",
+      "title": "249 thousand",
+      "values": [
+       1386.7,
+       38.9
+      ]
+     },
+     {
+      "id": "m1",
+      "title": "1 million",
+      "values": [
+       874.3,
+       30.3
+      ]
+     }
+    ],
+    "arcade": true,
+    "note": "IQ3_S, one card, 48 GB of main memory"
+   },
+   "animations": [
+    {
+     "words": "Writing slows down only a little as the prompt grows. At a thousand tokens, it wrote 51.6 tokens a second. At a quarter of a million, 38.9. At a million, 30.3.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "k1",
+        "k24",
+        "k249",
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It stays near 30, because part of the prompt's memory stays on the card. The rest goes to main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "A million tokens is more than the model was trained for. So this test shows its speed, not whether it still understands. Reading that prompt took about 19 minutes.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-16",
+   "title": "What moves the speed",
+   "template": "results_table",
+   "data": {
+    "columns": [
+     "What changed",
+     "Writing",
+     "Reading"
+    ],
+    "rows": [
+     {
+      "id": "memory",
+      "cells": [
+       "Memory 16 → 48 GB",
+       "+50 to +108%",
+       "+8 to +91%"
+      ]
+     },
+     {
+      "id": "quantization",
+      "cells": [
+       "Q2_0 vs IQ3_S",
+       "+41 to +72%",
+       "+28 to +76%"
+      ]
+     },
+     {
+      "id": "context",
+      "cells": [
+       "Prompt 249K → 1M",
+       "-22%",
+       "-37%"
+      ]
+     },
+     {
+      "id": "cards",
+      "cells": [
+       "A second card",
+       "-19 to +19%",
+       "-26 to -46%"
+      ]
+     }
+    ],
+    "note": "IQ3_S on one card unless named; quantizations and cards with 48 GB of main memory",
+    "text_size": "large",
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "So, what moves the speed the most? Here is each setting, side by side.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show"
+      }
+     ]
+    },
+    {
+     "words": "Main memory wins. Going from 16 to 48 gigabytes made writing up to 108 percent faster. The smallest quantization comes next, with up to 72 percent.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "memory",
+        "quantization"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "A million tokens instead of a quarter million cost 22 percent of the writing speed. A second card changed writing by a fifth at most. But it cut reading by up to 46 percent.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "context",
+        "cards"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-17",
+   "title": "Rules of thumb",
+   "template": "results_table",
+   "data": {
+    "columns": [
+     "Do this",
+     "Because"
+    ],
+    "rows": [
+     {
+      "id": "memory",
+      "cells": [
+       "Buy memory first",
+       "Writing up to 108% faster"
+      ]
+     },
+     {
+      "id": "fit",
+      "cells": [
+       "Fit the experts in memory",
+       "Q2_0 needs 34 of 48 GB"
+      ]
+     },
+     {
+      "id": "double",
+      "cells": [
+       "Expect slower long prompts",
+       "3.5% slower per doubling"
+      ]
+     },
+     {
+      "id": "short",
+      "cells": [
+       "Test real prompt lengths",
+       "Short prompts read slower"
+      ]
+     },
+     {
+      "id": "card",
+      "cells": [
+       "Skip a slower 2nd card",
+       "Reading 26 to 46% slower"
+      ]
+     }
+    ],
+    "arcade": true,
+    "text_size": "large"
+   },
+   "animations": [
+    {
+     "words": "Here are my five rules of thumb. One: buy main memory first.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "show"
+      },
+      {
+       "action": "highlight",
+       "targets": [
+        "memory"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Two: pick a quantization whose experts fit in your memory. Q2_0 fits in 48 gigabytes, and it was the fastest.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "fit"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Three: each time your prompt doubles, writing gets about 3.5 percent slower.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "double"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Four: test with prompts as long as your real ones. A short prompt can read slower than a long one.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "short"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Five: a second, slower card does not help here. It cut reading by a quarter to almost a half.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "card"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-14",
+   "title": "Final score",
+   "template": "score_screen",
+   "data": {
+    "players": [
+     {
+      "id": "start",
+      "name": "Where I started",
+      "note": "IQ3_S, one card, 16 GB"
+     },
+     {
+      "id": "best",
+      "name": "Best setup",
+      "note": "Q2_0, one card, 48 GB"
+     }
+    ],
+    "rows": [
+     {
+      "id": "write",
+      "label": "Writing, tokens a second",
+      "values": [
+       {
+        "range": [
+         24.8,
+         32.8
+        ],
+        "fill_from": 0.34,
+        "fill": 0.45
+       },
+       {
+        "text": "72.6",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "read",
+      "label": "Reading, tokens a second",
+      "values": [
+       {
+        "text": "202.2",
+        "fill": 0.3
+       },
+       {
+        "text": "682.1",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     }
+    ],
+    "banner": {
+     "id": "result",
+     "text": "More memory. Smaller quantization. No new card."
+    }
+   },
+   "animations": [
+    {
+     "words": "Now the final score. Where I started, against my best setup.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "start",
+        "best",
+        "write",
+        "read",
+        "result"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I started at 25 to 33 tokens a second. The best setup writes 72.6. That is more than twice as fast.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "write"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "And it needed no new graphics card. Only more memory and a smaller quantization.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "result"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-15",
+   "title": "Best setup unlocked",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "gold",
+      "text": "BEST SETUP",
+      "detail": "Q2_0 48 GB",
+      "x": 0.3,
+      "y": 0.18
+     },
+     {
+      "id": "one",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "ONE CARD",
+      "detail": "RTX 5060 TI",
+      "x": 0.7,
+      "y": 0.18
+     },
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "gold",
+      "text": "LEVEL UP!",
+      "x": 0.5,
+      "y": 0.45
+     },
+     {
+      "id": "speed",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "66.9 TOK/S",
+      "x": 0.5,
+      "y": 0.72
+     },
+     {
+      "id": "party",
+      "effect": "confetti",
+      "x": 0.5,
+      "y": 0.75
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Best setup unlocked. Q2_0, on one card, with 48 gigabytes of main memory.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal",
+        "one"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Even with a quarter of a million tokens, it still writes 66.9 tokens a second. Thanks for watching, and see you in the next test.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "speed",
+        "party"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "screenFilter": "off"
+  }
+ ],
+ "voice": "chatterbox-copy",
+ "music": "cyberpunk-synthwave-loop",
+ "voiceEffect": "",
+ "styleColours": {
+  "accent": "#0d664a"
+ },
+ "pictures": [],
+ "soundSet": "arcade",
+ "screenFilter": "old_screen"
+}

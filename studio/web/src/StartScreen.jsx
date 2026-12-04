@@ -1,5 +1,6 @@
 // The first screen: a large card to make a new project (Short or Long, its name, and the tool of its first scene) at the top,
-// then the projects made before as cards with a picture of their first scene, the one changed last first.
+// then a row of samples to start from (a picture of the finished video and its title), then the projects made before as cards with
+// a picture of their first scene, the one changed last first.
 import {useEffect, useState} from "react";
 import {Button, Radio, Stack, Text, TextInput, Title, UnstyledButton} from "@mantine/core";
 import * as api from "./api_client.js";
@@ -24,12 +25,14 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const [kind, setKind] = useState("short");
   const [hasPresenter, setHasPresenter] = useState(true);   // false: no scene of the new project shows a face
   const [projectList, setProjectList] = useState([]);
+  const [sampleList, setSampleList] = useState([]);   // the finished videos kept as samples, which any user can start from
   const [search, setSearch] = useState("");
   const [problem, setProblem] = useState("");
   const [isPickingTool, setIsPickingTool] = useState(false);   // the tool picker for the first scene is open
 
   useEffect(() => {
     api.listProjects().then(setProjectList).catch((error) => setProblem(error.message));
+    api.listSamples().then(setSampleList).catch((error) => setProblem(error.message));
   }, []);
 
   // `isDraft`: the project opens with the "Draft for me" dialog, the topic written in it and nothing drafted yet.
@@ -56,6 +59,15 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
   const open = async (folder) => {
     try {
       onOpen(await api.loadProject(folder));
+    } catch (error) {
+      setProblem(error.message);
+    }
+  };
+
+  // the user's own project is made from the sample at once and opens; the sample stays as it was
+  const startFromSample = async (folder) => {
+    try {
+      onOpen(await api.startFromSample(folder));
     } catch (error) {
       setProblem(error.message);
     }
@@ -117,6 +129,7 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                     title="Create the project, then tell the model your idea, by typing or by speaking, and it drafts the scenes">Draft for me</Button>
           </div>
         </form>
+        <SampleSection sampleList={sampleList} onStart={startFromSample} />
         {projectList.length >= SEARCH_FROM_COUNT && (
           <TextInput type="search" id="search-projects" name="search-projects" aria-label="Search projects" placeholder="Search your projects" value={search}
                      onChange={(event) => setSearch(event.currentTarget.value)} />
@@ -131,6 +144,32 @@ export function StartScreen({user, catalogue, onOpen, onLogOut}) {
                                     onPick={(entry) => { setIsPickingTool(false); create(false, entry); }}
                                     onClose={() => setIsPickingTool(false)} />}
     </main>
+  );
+}
+
+// The finished videos kept as samples: a picture of each, its title, and a click makes the user's own project from it.
+function SampleSection({sampleList, onStart}) {
+  if (sampleList.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label="Start from a sample">
+      <Title order={2} size="h4" mb="sm">Start from a sample</Title>
+      <ul className="project-grid">
+        {sampleList.map((sample) => (
+          <li key={sample.folder}>
+            <UnstyledButton className="project-tile" aria-label={`Start from ${sample.title}`} onClick={() => onStart(sample.folder)}>
+              <span className="project-thumb-box">
+                <img className="sample-thumb" src={api.sampleThumbnailAddress(sample.folder)} alt={`A picture of ${sample.title}`} loading="lazy" />
+              </span>
+              <Text fw={600} className="project-tile-name">{sample.title}</Text>
+              <Text size="sm" c="dimmed">{sample.kind === "short" ? "Short" : "Long"} · {sample.sceneCount} scene{sample.sceneCount === 1 ? "" : "s"}</Text>
+            </UnstyledButton>
+            {sample.youtube && <Text size="sm" mt={4}><a href={sample.youtube} target="_blank" rel="noreferrer">Watch it on YouTube</a></Text>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -50,6 +50,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .project-thumb-box { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; background: var(--mvs-stage-bg);
                      border-radius: var(--mantine-radius-sm); overflow: hidden; margin-bottom: 4px; }
 .project-thumb { height: 100%; }
+.sample-thumb { width: 100%; height: 100%; object-fit: contain; }
 .project-tile-name { overflow-wrap: anywhere; }
 
 /* the editor */

@@ -2,10 +2,10 @@
 projects, and asks d2v for each scene's timeline.
 
     .venv/bin/python studio/server/studio_server.py [--host 0.0.0.0] [--port 8790] [--projects-dir <folder>]
-        [--base-path /mac/vibe-studio] [--users-file <json>]
+        [--samples-dir <folder>] [--base-path /mac/vibe-studio] [--users-file <json>]
 
-Each flag can be set by an environment variable instead: MVS_HOST, MVS_PORT, MVS_PROJECTS_DIR, MVS_USERS_FILE,
-MVS_BASE_PATH; the flag wins.
+Each flag can be set by an environment variable instead: MVS_HOST, MVS_PORT, MVS_PROJECTS_DIR, MVS_SAMPLES_DIR,
+MVS_USERS_FILE, MVS_BASE_PATH; the flag wins.
 
 The page is built first: `npm run build:studio` writes `studio/web/dist/`, which this server serves at `/`.
 """
@@ -32,6 +32,7 @@ import maker_service
 import preview_video_service
 import project_store
 import repo_paths
+import sample_store
 import scene_check_service
 import scene_preview_service
 import scene_template_service
@@ -130,6 +131,7 @@ def _file_inside(root: Path,
 
 class StudioRequestHandler(BaseHTTPRequestHandler):
     projects_dir: Path = repo_paths.DEFAULT_PROJECTS_DIR   # set by `main` from `--projects-dir`
+    samples_dir: Path = repo_paths.DEFAULT_SAMPLES_DIR      # set by `main` from `--samples-dir`
     catalogue: dict = {}                                    # the tools, styles, moods and faces, read once at start
     user_password_dict: dict = {}                           # who may log in, read once at start
     base_path: str = ""                                     # "" serves at the root; "/mac/vibe-studio" serves only under it
@@ -214,12 +216,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
 
     def _send_bytes(self,
                     payload: bytes,
-                    content_type: str) -> None:
+                    content_type: str,
+                    cache_control: str = "private, max-age=3600") -> None:
+        """The default keeps a file an hour: a made file's name holds its content's hash."""
 
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "private, max-age=3600")   # a made file's name holds its content's hash
+        self.send_header("Cache-Control", cache_control)
         self.end_headers()
         self.wfile.write(payload)
 
@@ -362,6 +366,13 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                           short_name=str(request.get("name") or ""))
             self._send_json(status=HTTPStatus.CREATED, body=short)
             return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "sample" and method == "POST":
+            entry = sample_store.save_as_sample(projects_dir=self.projects_dir,
+                                                samples_dir=self.samples_dir,
+                                                folder_name=part_list[1],
+                                                user_name=user_name)
+            self._send_json(status=HTTPStatus.OK, body=entry)
+            return
         if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "sharing" and method == "PUT":
             shared_with = [str(name) for name in self._read_json().get("sharedWith", [])]
             project = project_store.share_project(projects_dir=self.projects_dir,
@@ -370,6 +381,22 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                   shared_with=shared_with,
                                                   known_user_names=list(self.user_password_dict))
             self._send_json(status=HTTPStatus.OK, body=project)
+            return
+
+        # 2a. The samples (finished videos kept in the repository): the list, a sample's still, and a new project of the user's own made from one.
+        if part_list == ["samples"] and method == "GET":
+            self._send_json(status=HTTPStatus.OK, body=sample_store.list_samples(samples_dir=self.samples_dir))
+            return
+        if len(part_list) == 3 and part_list[0] == "samples" and part_list[2] == "thumbnail.jpg" and method == "GET":
+            payload = sample_store.read_thumbnail(samples_dir=self.samples_dir, folder_name=part_list[1])
+            self._send_bytes(payload=payload, content_type="image/jpeg", cache_control="no-cache")   # keeping a video again replaces its still under the same address
+            return
+        if len(part_list) == 3 and part_list[0] == "samples" and part_list[2] == "start" and method == "POST":
+            project = sample_store.start_from_sample(projects_dir=self.projects_dir,
+                                                     samples_dir=self.samples_dir,
+                                                     folder_name=part_list[1],
+                                                     user_name=user_name)
+            self._send_json(status=HTTPStatus.CREATED, body=project)
             return
 
         # 2b. What the details panel makes (the words, the voice, a picture, a face), and the files it made.
@@ -635,11 +662,13 @@ def start_server(host: str,
                  projects_dir: Path,
                  users_file: Path | None = None,
                  base_path: str = "",
-                 maker_settings: maker_service.MakerSettings | None = None) -> StudioServer:
+                 maker_settings: maker_service.MakerSettings | None = None,
+                 samples_dir: Path = repo_paths.DEFAULT_SAMPLES_DIR) -> StudioServer:
     """Give me the studio's server, bound and ready to serve; the caller runs `serve_forever`."""
 
     StudioRequestHandler.base_path = normalize_base_path(base_path=base_path)
     StudioRequestHandler.projects_dir = projects_dir
+    StudioRequestHandler.samples_dir = samples_dir
     StudioRequestHandler.maker_settings = maker_settings or maker_service.read_maker_settings(environment=dict(os.environ))
     StudioRequestHandler.catalogue = build_catalogue()
     StudioRequestHandler.user_password_dict = user_store.load_users(users_file=users_file)
@@ -663,6 +692,9 @@ def read_settings(argument_list: list[str],
     parser.add_argument("--projects-dir", type=Path,
                         default=Path(from_environment("MVS_PROJECTS_DIR", str(repo_paths.DEFAULT_PROJECTS_DIR))),
                         help="env MVS_PROJECTS_DIR")
+    parser.add_argument("--samples-dir", type=Path,
+                        default=Path(from_environment("MVS_SAMPLES_DIR", str(repo_paths.DEFAULT_SAMPLES_DIR))),
+                        help="env MVS_SAMPLES_DIR: the folder of finished videos kept as samples")
     parser.add_argument("--users-file", type=Path,
                         default=Path(environment["MVS_USERS_FILE"]) if environment.get("MVS_USERS_FILE") else None,
                         help='env MVS_USERS_FILE: a JSON file {"name": "password"} of who may log in; without it only '
@@ -692,7 +724,8 @@ def main() -> None:
                           port=args.port,
                           projects_dir=args.projects_dir,
                           users_file=args.users_file,
-                          base_path=args.base_path)
+                          base_path=args.base_path,
+                          samples_dir=args.samples_dir)
     print(f"Media Vibe Studio on http://{args.host}:{server.server_address[1]}{StudioRequestHandler.base_path}/", flush=True)
     server.serve_forever()
 

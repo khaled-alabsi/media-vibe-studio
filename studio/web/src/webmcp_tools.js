@@ -163,6 +163,13 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return summaryList.map((one) => ({folder: one.folder, name: one.name, kind: one.kind, owner: one.owner, scenes: one.sceneCount,
                                           changed: one.updatedAt}));
       }, true),
+    defineTool("list_samples",
+      "List the samples: finished videos kept for every user to start from (title, kind, number of scenes, and a YouTube link when there is one). `sample` for start_from_sample is the `folder`.",
+      {}, [], async () => {
+        readApp(host);
+        const sampleList = await api.listSamples();
+        return sampleList.map((one) => ({folder: one.folder, title: one.title, kind: one.kind, scenes: one.sceneCount, ...(one.youtube ? {youtube: one.youtube} : {})}));
+      }, true),
     defineTool("list_tools",
       "List the tools a scene can be drawn with (a pie chart, a flowchart, a chalkboard, ...), each with one line on what it is for. Use get_tool for one tool's content and actions.",
       {}, [], () => readApp(host).catalogue.templates.map((entry) => ({name: entry.name, useFor: entry.hint || entry.useFor})), true),
@@ -245,6 +252,23 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const short = await api.makeShort(folderOf(editor), scenes, name === undefined ? "" : String(name).trim());
         app.openProject(short, "");
         return sayProject(short);
+      }),
+    defineTool("start_from_sample",
+      "Make the person's own new project from a sample and open it on the page. `sample` is a sample's folder from list_samples. The project gets the sample's name (with a number after it when a project has that name already), scenes and settings; the sample is not changed. " + GUIDE_WORDS,
+      {sample: {type: "string", minLength: 1, description: "The sample's folder from list_samples."}},
+      ["sample"], async ({sample}) => {
+        const app = readApp(host);
+        const created = await api.startFromSample(String(sample));
+        app.openProject(created, "");
+        return sayProject(created);
+      }),
+    defineTool("save_as_sample",
+      "Keep the open project as a sample: every user then sees it on the start screen and can start a project from it. It keeps the project's scenes and settings and a picture of its newest finished full video, so the full video must be done (see get_full_video_status). Keeping the project again replaces its sample. The open project is not changed. " + GUIDE_WORDS,
+      {}, [], async () => {
+        const {editor} = readEditor(host);
+        await editor.saveNow();
+        const kept = await api.keepAsSample(folderOf(editor));
+        return {sample: kept.folder, title: kept.title, kind: kept.kind, scenes: kept.sceneCount, ...(kept.youtube ? {youtube: kept.youtube} : {})};
       }),
     defineTool("open_project", "Open one of the person's projects on the page. The folder comes from list_projects.",
       {folder: {type: "string", description: "The project's folder name."}}, ["folder"], async ({folder}) => {

@@ -61,6 +61,10 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
       return {...page.project, kind: "short", resolution: [1080, 1920], folder: "heart-short", name: name || `${page.project.name} (Short)`,
               scenes: scenes.map((number) => page.project.scenes[number - 1])};
     },
+    listSamples: async () => [{folder: "qwen-speed", title: "Qwen speed", kind: "long", sceneCount: 17, youtube: ""},
+                              {folder: "qwen-speed-short", title: "Qwen speed (Short)", kind: "short", sceneCount: 6, youtube: "https://youtu.be/abc"}],
+    startFromSample: async (folder) => { callList.push(`startFromSample:${folder}`); return {...page.project, folder: "qwen-speed-2", name: "Qwen speed 2", owner: "ahmed"}; },
+    keepAsSample: async (folder) => { callList.push(`keepAsSample:${folder}`); return {folder, title: "Heart", kind: "short", sceneCount: 2, youtube: ""}; },
     checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
     buildPreview: async (scene) => page.refusedScenes.includes(scene.id) ? {timeline: null, timing: null, findings: [{code: "SCHEMA", detail: "stages.1.name: too long"}]}
                                                                            : {timeline: {}, timing: {}, findings: []},
@@ -310,6 +314,41 @@ test("make_short_from_project saves the project, asks for the chosen scenes in o
 test("make_short_from_project says why when no project is open or the page is not logged in", async () => {
   assert.match((await buildPage({isOpen: false}).call("make_short_from_project", {scenes: [1]})).problem, /No project is open/);
   assert.match((await buildPage({isLoggedIn: false}).call("make_short_from_project", {scenes: [1]})).problem, /Nobody is logged in/);
+});
+
+test("list_samples gives each sample's folder, title, kind, scene count and its YouTube link only when it has one", async () => {
+  const {call, byName} = buildPage({isOpen: false});
+  assert.equal(byName.list_samples.annotations.readOnlyHint, true);
+
+  const samples = await call("list_samples");
+
+  assert.deepEqual(samples, [{folder: "qwen-speed", title: "Qwen speed", kind: "long", scenes: 17},
+                             {folder: "qwen-speed-short", title: "Qwen speed (Short)", kind: "short", scenes: 6, youtube: "https://youtu.be/abc"}]);
+  assert.match((await buildPage({isLoggedIn: false}).call("list_samples")).problem, /Nobody is logged in/);
+});
+
+test("start_from_sample asks for the named sample, opens the person's new project and answers with its summary", async () => {
+  const {page, call, byName} = buildPage({isOpen: false});
+  assert.deepEqual(byName.start_from_sample.inputSchema.required, ["sample"]);
+
+  const summary = await call("start_from_sample", {sample: "qwen-speed"});
+
+  assert.equal(summary.folder, "qwen-speed-2");
+  assert.equal(summary.owner, "ahmed");
+  assert.deepEqual(page.callList.filter((line) => /^(startFromSample|open)/.test(line)), ["startFromSample:qwen-speed", "open:qwen-speed-2:"]);
+  assert.match((await buildPage({isLoggedIn: false}).call("start_from_sample", {sample: "qwen-speed"})).problem, /Nobody is logged in/);
+});
+
+test("save_as_sample saves the open project, keeps it as a sample and leaves the page's project as it is", async () => {
+  const {page, call} = buildPage();
+
+  const kept = await call("save_as_sample");
+
+  assert.deepEqual(kept, {sample: "heart", title: "Heart", kind: "short", scenes: 2});
+  assert.deepEqual(page.callList.filter((line) => /^(saveNow|keepAsSample|open)/.test(line)), ["saveNow", "keepAsSample:heart"]);
+  assert.equal(page.project.folder, "heart");
+  assert.match((await buildPage({isOpen: false}).call("save_as_sample")).problem, /No project is open/);
+  assert.match((await buildPage({isLoggedIn: false}).call("save_as_sample")).problem, /Nobody is logged in/);
 });
 
 test("the checks list what d2v refuses and what still looks unfinished", async () => {

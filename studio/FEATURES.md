@@ -64,9 +64,28 @@ same change that builds it, and each one names the test that covers it. The page
   (`POST /api/projects/<folder>/short`).
 - **Tests:** `tests/test_short_from_long.py`, `tests/short_length.test.mjs`, `tests/webmcp_tools.test.mjs`.
 
+## Keep a finished video as a sample, and start from a sample
+
+- **What it does:** the Make menu's "Keep as a sample" (under "Make a Short from this video") saves the project and keeps
+  it as a sample: its scenes and settings with no owner or sharing, the pictures its scenes show, and one picture of its
+  newest finished full video. The built videos are never kept. A project with no finished full video is refused with a
+  line that says to make it first. Keeping it again replaces the sample and keeps its YouTube link. The samples are kept
+  in the repository, so every user of the studio, on every machine, gets them. Under New project the start screen shows a
+  row "Start from a sample": each sample's picture, its title, its kind and scene count (and "Watch it on YouTube" when
+  it has a link). One click makes the user's own new project from it, named like the sample (or with a number after it
+  when a project has that name) and opens it; the sample itself never changes. An agent does the same with the tools
+  `list_samples`, `start_from_sample {sample}` and `save_as_sample`.
+- **Involved components:** `web/src/SampleDialog.jsx`, `web/src/MakeMenu.jsx`, `web/src/StartScreen.jsx`
+  (`SampleSection`), `web/src/api_client.js`, `web/src/webmcp_tools.js`, `server/sample_store.py`,
+  `server/project_store.py` (`create_project_from_content`, `find_free_project_name`, `copy_made_files`),
+  `server/studio_server.py` (`GET /api/samples`, `GET /api/samples/<folder>/thumbnail.jpg`,
+  `POST /api/samples/<folder>/start`, `POST /api/projects/<folder>/sample`).
+- **Tests:** `tests/test_samples.py` (the folder's files, the 640 px still, keeping again, no video, no access, starting
+  and an unchanged sample, a long name counts up defect, the routes and the login), `tests/webmcp_tools.test.mjs`.
+
 ## Open a project again
 
-- **What it does:** under New project the start screen lists every project as a card with a picture of its first scene,
+- **What it does:** under New project and the row of samples the start screen lists every project as a card with a picture of its first scene,
   its name, its kind, its scene count and how long ago it changed ("changed 3 hours ago"), the last changed first;
   there is a search box from nine projects on. The page's address names the open project (`#/project/<folder>`), so a
   reload opens the same project and never shows the start screen meanwhile. The address follows the page both ways:
@@ -829,9 +848,9 @@ same change that builds it, and each one names the test that covers it. The page
   its slash form), sets the login cookie for `Path=/mac/vibe-studio/` and clears it on the same path at log out. Behind
   a proxy that strips the prefix, the server keeps the default base path `/`, and the cookie takes its path from the
   proxy's `X-Forwarded-Prefix` header. The built page names every file, API call and tool page relative to itself, so it
-  works under any prefix. Every setting (`--host`, `--port`, `--projects-dir`, `--users-file`, `--base-path`) can also
-  come from the environment (`MVS_HOST`, `MVS_PORT`, `MVS_PROJECTS_DIR`, `MVS_USERS_FILE`, `MVS_BASE_PATH`); the flag
-  wins.
+  works under any prefix. Every setting (`--host`, `--port`, `--projects-dir`, `--samples-dir`, `--users-file`,
+  `--base-path`) can also come from the environment (`MVS_HOST`, `MVS_PORT`, `MVS_PROJECTS_DIR`, `MVS_SAMPLES_DIR`,
+  `MVS_USERS_FILE`, `MVS_BASE_PATH`); the flag wins.
 - **Involved components:** `server/studio_server.py` (`read_settings`, `normalize_base_path`, `_handle`,
   `_find_cookie_path`), `web/src/base_path.js`, `web/src/api_client.js`, `web/src/LiveView.jsx`,
   `web/vite.config.mjs` (`base: "./"`).
@@ -1005,8 +1024,8 @@ same change that builds it, and each one names the test that covers it. The page
 
 - **What it does:** an AI agent that runs in the user's own browser (Chrome 146 and later with its WebMCP flag, or any
   browser with an extension that reads WebMCP tools, such as the MCP-B extension) can work in the studio the user has
-  open, wherever it is hosted: no export and no import. The page offers 34 tools: it lists, opens, makes and closes
-  projects; reads the project, one scene, a tool's contract and the choices the studio offers; adds, copies, moves,
+  open, wherever it is hosted: no export and no import. The page offers 39 tools: it lists, opens, makes and closes
+  projects, lists the samples, starts a project from one and keeps the open project as one; reads the project, one scene, a tool's contract and the choices the studio offers; adds, copies, moves,
   deletes and renames scenes, changes a scene's tool and fills its content; writes each animation's words, mood and
   actions; sets a scene's avatar and the project's name, language, face and look; checks a scene or the whole
   project and lists what still looks unfinished; starts the Fast preview and the Full video, reads their progress,

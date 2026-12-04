@@ -7,6 +7,7 @@ import {ExportDialog} from "./ExportDialog.jsx";
 import {FullVideoDialog} from "./FullVideoDialog.jsx";
 import {Icon} from "./icons.jsx";
 import {PreviewDialog} from "./PreviewDialog.jsx";
+import {SampleDialog} from "./SampleDialog.jsx";
 import {ShortDialog} from "./ShortDialog.jsx";
 import {MOTION_MS} from "./theme.js";
 
@@ -15,6 +16,7 @@ const WAY_ICONS = {
   preview: <path d="M4 6h16v12H4z M10 9.500l5 2.500-5 2.500z" />,
   full: <path d="M3 5h18v11H3z M9 20h6 M12 16v4 M10 8.500l5 2.500-5 2.500z" />,
   short: <path d="M8 3h8v18H8z M11 10l3 2-3 2z" />,
+  sample: <path d="M6 4h12v16l-6-4-6 4z" />,
 };
 
 function WayIcon({way}) {
@@ -25,7 +27,7 @@ function WayIcon({way}) {
 // `catalogue` names every tool (the check of what looks unfinished needs each tool's example); `sceneIndex` is the chosen scene, which the
 // fast preview can make alone; `onOpenScene(index)` chooses a scene, and the dialog closes so the scene is in view.
 export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, onSaveNow, onWatchOnStage, onOpenScene = () => {}}) {
-  const [openWay, setOpenWay] = useState("");   // "export", "preview", "full" or "short" while its dialog is open
+  const [openWay, setOpenWay] = useState("");   // "export", "preview", "full", "short" or "sample" while its dialog is open
   const watch = (address) => {
     setOpenWay("");
     onWatchOnStage(address);
@@ -51,10 +53,13 @@ export function MakeMenu({project, catalogue = {templates: []}, sceneIndex = 0, 
           <Menu.Divider />
           <Menu.Item leftSection={<WayIcon way="short" />} title="A new tall project from the scenes you tick, for YouTube Shorts"
                      onClick={() => setOpenWay("short")}>Make a Short from this video</Menu.Item>
+          <Menu.Item leftSection={<WayIcon way="sample" />} title="Show this finished video to every user as a sample to start from"
+                     onClick={() => setOpenWay("sample")}>Keep as a sample</Menu.Item>
         </Menu.Dropdown>
       </Menu>
       {openWay === "short" && <ShortDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                            onOpenShort={(short) => { window.location.hash = `#/project/${short.folder}`; }} />}
+      {openWay === "sample" && <SampleDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} />}
       {openWay === "export" &&<ExportDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")}
                                               onOpenPreview={() => setOpenWay("preview")} {...checkProps} />}
       {openWay === "preview" && <PreviewDialog project={project} onSaveNow={onSaveNow} onClose={() => setOpenWay("")} onWatch={watch}

@@ -13,6 +13,8 @@ temp/
 .env
 .draft-run/
 media/
+# the pictures a sample's scenes show are part of the sample
+!studio/samples/*/media/
 input/*
 !input/.gitkeep
 # the instructions for an image, a silent video or an animation are a folder named output too

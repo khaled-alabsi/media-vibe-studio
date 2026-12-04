@@ -25,3 +25,4 @@ TEMPLATES_DIR = D2V_DIR / "renderer_web" / "templates"    # the web templates' p
 NODE_MODULES_DIR = REPO_ROOT / "node_modules"             # the libraries the page and the template pages load
 PRESENTERS_DIR = D2V_DIR / "assets" / "presenters"        # the avatar faces, one picture each
 DEFAULT_PROJECTS_DIR = REPO_ROOT / "output" / "studio-projects"   # the user's projects; git ignores `output/`
+DEFAULT_SAMPLES_DIR = REPO_ROOT / "studio" / "samples"    # the finished videos kept as samples; git keeps this folder

@@ -1,0 +1,267 @@
+"""Feature: samples. A finished video can be kept as a sample (its settings and scenes, its made pictures and one still of the
+video, never the built videos); every user sees the samples and starts their own project from one, and the sample never
+changes."""
+
+import json
+import subprocess
+import threading
+import urllib.request
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+import project_store
+import sample_store
+import studio_server
+from studio_errors import StudioAccessError, StudioRequestError
+from test_studio_server import USERS, _call, _log_in
+
+OWNER = "admin"
+OTHER = "sara"
+PICTURE = "picture-0123456789abcdef.png"
+OTHER_PICTURE = "picture-fedcba9876543210.png"
+VIDEO_SECONDS = 4
+
+
+def _scene(number: int, picture: str = "") -> dict:
+    return {"id": f"scene-{number}", "title": f"Part {number}", "template": "text_card",
+            "data": {"text": f"Part {number}", **({"picture": picture} if picture else {})},
+            "animations": [{"words": f"Words {number}.", "mood": "calm", "events": [{"action": "show", "targets": []}]}],
+            "avatar": {"shape": "circle", "corner": "bottom-right", "size": "small"}}
+
+
+def _make_finished_video(project_dir: Path, number: int = 1) -> Path:
+    """A small real video as `full/video-<number>.mp4`, the place the full video's build leaves its result."""
+
+    video = project_dir / "full" / f"video-{number}.mp4"
+    video.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=s=1280x720:r=10:d={VIDEO_SECONDS}",
+                    "-pix_fmt", "yuv420p", str(video)], check=True, stdin=subprocess.DEVNULL)
+
+    return video
+
+
+def _make_finished_project(projects_dir: Path,
+                           name: str = "Visits by city",
+                           kind: str = "long") -> dict:
+    """A saved project of two scenes (one with a made picture, one picture left unused in the folder), shared with another user,
+    with a finished full video, a preview and a log beside it."""
+
+    created = project_store.create_project(projects_dir=projects_dir, project_name=name, kind=kind, owner=OWNER)
+    project_dir = projects_dir / created["folder"]
+    (project_dir / "media").mkdir()
+    for picture in (PICTURE, OTHER_PICTURE):
+        (project_dir / "media" / picture).write_bytes(picture.encode("utf-8"))
+    filled = {**created, "style": "neon", "voice": "pocket-jean@1.2", "scenes": [_scene(1, PICTURE), _scene(2)]}
+    saved = project_store.save_project(projects_dir=projects_dir, folder_name=created["folder"], project=filled, user_name=OWNER)
+    project_store.share_project(projects_dir=projects_dir, folder_name=created["folder"], user_name=OWNER, shared_with=[OTHER],
+                                known_user_names=[OWNER, OTHER])
+    _make_finished_video(project_dir=project_dir)
+    (project_dir / "full" / "video-1.log").write_text("built", encoding="utf-8")
+    (project_dir / "preview").mkdir()
+    (project_dir / "preview" / "preview.mp4").write_bytes(b"preview")
+
+    return saved
+
+
+@pytest.fixture
+def made(tmp_path):
+    """The projects folder with one finished project, and an empty samples folder."""
+
+    projects_dir, samples_dir = tmp_path / "projects", tmp_path / "samples"
+    projects_dir.mkdir()
+    samples_dir.mkdir()
+    _make_finished_project(projects_dir=projects_dir)
+
+    return projects_dir, samples_dir
+
+
+def _file_names(folder: Path) -> list[str]:
+    return sorted(str(path.relative_to(folder)) for path in folder.rglob("*") if path.is_file())
+
+
+def test_a_kept_sample_holds_the_project_without_owner_or_sharing_its_made_pictures_and_one_still(made):
+    projects_dir, samples_dir = made
+
+    entry = sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+
+    sample_dir = samples_dir / "visits-by-city"
+    assert entry == {"folder": "visits-by-city", "title": "Visits by city", "kind": "long", "sceneCount": 2, "youtube": ""}
+    assert json.loads((sample_dir / "sample.json").read_text(encoding="utf-8")) == {key: value for key, value in entry.items() if key != "folder"}
+    content = json.loads((sample_dir / "project.json").read_text(encoding="utf-8"))
+    for key in ("folder", "owner", "sharedWith", "revision", "createdAt", "updatedAt"):
+        assert key not in content, key
+    assert content["name"] == "Visits by city" and content["style"] == "neon" and content["voice"] == "pocket-jean@1.2"
+    assert [scene["id"] for scene in content["scenes"]] == ["scene-1", "scene-2"]
+    assert _file_names(sample_dir) == [f"media/{PICTURE}", "project.json", "sample.json", "thumbnail.jpg"], "no video, no preview, no log, no unused picture"
+    assert not (samples_dir / "visits-by-city.writing").exists()
+
+
+def test_the_still_is_a_picture_640_pixels_wide_taken_from_the_finished_video(made):
+    projects_dir, samples_dir = made
+
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+
+    thumbnail = samples_dir / "visits-by-city" / "thumbnail.jpg"
+    with Image.open(thumbnail) as picture:
+        assert picture.format == "JPEG" and picture.size == (640, 360)
+    assert sample_store.read_thumbnail(samples_dir=samples_dir, folder_name="visits-by-city") == thumbnail.read_bytes()
+
+
+def test_keeping_the_project_again_replaces_the_sample_and_keeps_its_youtube_link(made):
+    projects_dir, samples_dir = made
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    sample_file = samples_dir / "visits-by-city" / "sample.json"
+    sample_file.write_text(json.dumps({**json.loads(sample_file.read_text(encoding="utf-8")), "youtube": "https://youtu.be/abc"}), encoding="utf-8")
+    (samples_dir / "visits-by-city" / "old-leftover.txt").write_text("from the first keep", encoding="utf-8")
+    saved = project_store.load_project(projects_dir=projects_dir, folder_name="visits-by-city", user_name=OWNER)
+    project_store.save_project(projects_dir=projects_dir, folder_name="visits-by-city",
+                               project={**saved, "scenes": [*saved["scenes"], _scene(3, OTHER_PICTURE)]}, user_name=OWNER)
+
+    entry = sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+
+    assert entry["sceneCount"] == 3 and entry["youtube"] == "https://youtu.be/abc"
+    assert _file_names(samples_dir / "visits-by-city") == [f"media/{PICTURE}", f"media/{OTHER_PICTURE}", "project.json", "sample.json", "thumbnail.jpg"]
+    assert [sample["sceneCount"] for sample in sample_store.list_samples(samples_dir=samples_dir)] == [3]
+
+
+def test_a_project_without_a_finished_full_video_is_refused_and_leaves_no_sample(made):
+    projects_dir, samples_dir = made
+    project_store.create_project(projects_dir=projects_dir, project_name="No video yet", kind="short", owner=OWNER)
+
+    with pytest.raises(StudioRequestError, match="no finished full video"):
+        sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="no-video-yet", user_name=OWNER)
+
+    assert sample_store.list_samples(samples_dir=samples_dir) == []
+    assert list(samples_dir.iterdir()) == []
+
+
+def test_a_user_who_cannot_open_the_project_cannot_keep_it_as_a_sample(made):
+    projects_dir, samples_dir = made
+    project_store.share_project(projects_dir=projects_dir, folder_name="visits-by-city", user_name=OWNER, shared_with=[],
+                                known_user_names=[OWNER, OTHER])
+
+    with pytest.raises(StudioAccessError):
+        sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OTHER)
+
+    assert list(samples_dir.iterdir()) == []
+
+
+def test_the_samples_are_listed_by_title_and_a_name_that_climbs_out_of_the_folder_is_refused(made):
+    projects_dir, samples_dir = made
+    _make_finished_project(projects_dir=projects_dir, name="Another talk", kind="short")
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="another-talk", user_name=OWNER)
+
+    listed = sample_store.list_samples(samples_dir=samples_dir)
+
+    assert [(sample["folder"], sample["title"], sample["kind"]) for sample in listed] == [("another-talk", "Another talk", "short"),
+                                                                                           ("visits-by-city", "Visits by city", "long")]
+    for bad_name in ("../projects", "a/b", "Visits", "no-such-sample"):
+        with pytest.raises(StudioRequestError):
+            sample_store.read_thumbnail(samples_dir=samples_dir, folder_name=bad_name)
+        with pytest.raises(StudioRequestError):
+            sample_store.start_from_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name=bad_name, user_name=OTHER)
+
+
+def test_starting_from_a_sample_makes_the_users_own_project_and_the_sample_stays_as_it_was(made):
+    projects_dir, samples_dir = made
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    sample_before = {name: (samples_dir / "visits-by-city" / name).read_bytes() for name in _file_names(samples_dir / "visits-by-city")}
+
+    first = sample_store.start_from_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OTHER)
+    second = sample_store.start_from_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OTHER)
+
+    assert (first["folder"], first["name"]) == ("visits-by-city-2", "Visits by city 2"), "the original's folder is taken, so the copy counts up"
+    assert (second["folder"], second["name"]) == ("visits-by-city-3", "Visits by city 3")
+    assert first["owner"] == OTHER and first["sharedWith"] == [] and "revision" not in first
+    assert first["kind"] == "long" and first["resolution"] == [1920, 1080] and first["style"] == "neon"
+    assert [scene["id"] for scene in first["scenes"]] == ["scene-1", "scene-2"]
+    assert project_store.load_project(projects_dir=projects_dir, folder_name="visits-by-city-2", user_name=OTHER)["scenes"] == first["scenes"]
+    assert (projects_dir / "visits-by-city-2" / "media" / PICTURE).read_bytes() == PICTURE.encode("utf-8")
+    assert not (projects_dir / "visits-by-city-2" / "full").exists()
+    with pytest.raises(StudioAccessError):
+        project_store.load_project(projects_dir=projects_dir, folder_name="visits-by-city-2", user_name=OWNER)
+    assert {name: (samples_dir / "visits-by-city" / name).read_bytes() for name in _file_names(samples_dir / "visits-by-city")} == sample_before
+
+
+def test_a_sample_started_in_an_empty_projects_folder_keeps_its_own_name(made, tmp_path):
+    projects_dir, samples_dir = made
+    sample_store.save_as_sample(projects_dir=projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OWNER)
+    fresh_projects_dir = tmp_path / "fresh"
+    fresh_projects_dir.mkdir()
+
+    started = sample_store.start_from_sample(projects_dir=fresh_projects_dir, samples_dir=samples_dir, folder_name="visits-by-city", user_name=OTHER)
+
+    assert (started["folder"], started["name"]) == ("visits-by-city", "Visits by city")
+
+
+def test_a_long_project_name_still_counts_up_to_a_free_folder_defect(tmp_path):
+    # Defect (found while building samples): a name of 60 letters or more has its number cut off by the folder name's length, so
+    # "<name> 2" and "<name> 3" were the same folder and the search for a free name never ended. Fix: the name is shortened
+    # first, so the number is always part of the folder name.
+    name = "A very long talk about the many ways a heart pumps blood round a body"
+    project_store.create_project(projects_dir=tmp_path, project_name=name, kind="long", owner=OWNER)
+    free_first = project_store.find_free_project_name(projects_dir=tmp_path, project_name=name)
+    project_store.create_project(projects_dir=tmp_path, project_name=free_first, kind="long", owner=OWNER)
+
+    free_second = project_store.find_free_project_name(projects_dir=tmp_path, project_name=name)
+
+    assert free_first.endswith(" 2") and free_second.endswith(" 3")
+    assert len(project_store.make_folder_name(project_name=free_second)) <= project_store.MAX_FOLDER_NAME_CHARS
+
+
+@pytest.fixture
+def sample_server(tmp_path, built_page):
+    """The server on a port of its own, with this test's projects folder and samples folder."""
+
+    projects_dir, samples_dir = tmp_path / "served-projects", tmp_path / "served-samples"
+    projects_dir.mkdir()
+    samples_dir.mkdir()
+    users_file = tmp_path / "users.json"
+    users_file.write_text(json.dumps(USERS), encoding="utf-8")
+    server = studio_server.start_server(host="127.0.0.1", port=0, projects_dir=projects_dir, users_file=users_file, samples_dir=samples_dir)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", projects_dir, samples_dir
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_page_keeps_a_video_as_a_sample_lists_the_samples_and_starts_a_project_from_one(sample_server):
+    server_url, projects_dir, samples_dir = sample_server
+    _make_finished_project(projects_dir=projects_dir)
+    admin_cookie = _log_in(server_url=server_url, user_name="admin")
+    sara_cookie = _log_in(server_url=server_url, user_name="sara")
+
+    status, entry = _call(url=f"{server_url}/api/projects/visits-by-city/sample", method="POST", body={}, cookie=admin_cookie)
+    listed_status, listed = _call(url=f"{server_url}/api/samples", cookie=sara_cookie)
+    started_status, started = _call(url=f"{server_url}/api/samples/visits-by-city/start", method="POST", body={}, cookie=sara_cookie)
+    reopened_status, reopened = _call(url=f"{server_url}/api/projects/{started['folder']}", cookie=sara_cookie)
+
+    assert status == 200 and entry["folder"] == "visits-by-city" and entry["sceneCount"] == 2
+    assert listed_status == 200 and listed == [entry], "every user sees every sample, not only the one who kept it"
+    assert started_status == 201 and started["owner"] == "sara" and started["name"] == "Visits by city 2"
+    assert reopened_status == 200 and reopened["scenes"] == started["scenes"]
+    assert (samples_dir / "visits-by-city" / "project.json").is_file()
+
+
+def test_the_samples_still_is_served_as_a_jpeg_and_every_sample_call_needs_a_login(sample_server):
+    server_url, projects_dir, samples_dir = sample_server
+    _make_finished_project(projects_dir=projects_dir)
+    admin_cookie = _log_in(server_url=server_url, user_name="admin")
+    _call(url=f"{server_url}/api/projects/visits-by-city/sample", method="POST", body={}, cookie=admin_cookie)
+
+    request = urllib.request.Request(url=f"{server_url}/api/samples/visits-by-city/thumbnail.jpg", headers={"Cookie": admin_cookie})
+    with urllib.request.urlopen(request) as response:
+        content_type, payload = response.headers["Content-Type"], response.read()
+    refused_list = _call(url=f"{server_url}/api/samples")[0]
+    refused_start = _call(url=f"{server_url}/api/samples/visits-by-city/start", method="POST", body={})[0]
+    _call(url=f"{server_url}/api/projects", method="POST", body={"name": "Missing video", "kind": "short"}, cookie=admin_cookie)
+    no_video_status, no_video = _call(url=f"{server_url}/api/projects/missing-video/sample", method="POST", body={}, cookie=admin_cookie)
+
+    assert content_type == "image/jpeg" and payload == (samples_dir / "visits-by-city" / "thumbnail.jpg").read_bytes()
+    assert refused_list == 401 and refused_start == 401
+    assert no_video_status == 400 and "full video" in no_video["error"]
