@@ -32,6 +32,20 @@
   /* a big disk drawn as one bar: what is already on it, then the file's share, the rest empty */
   .hs-bar { position: absolute; box-sizing: border-box; border: 4px solid var(--block-colour); background: color-mix(in srgb, var(--block-colour) 14%, var(--background)); }
   .hs-used { position: absolute; box-sizing: border-box; border: 4px solid var(--text); background: var(--text-muted); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  /* what a part holds in a block (`parts`) and what is already used there: a slice of a cell (or of the bar), as wide as its
+     share of the cell, in the colour of its kind; the slices of one cell stand side by side, so a part that does not fill its
+     last cell shows the rest empty */
+  #stage { --hs-used: #8a94a1; --hs-model: #e8574a; --hs-context: #1fb5c9; --hs-other: #9b72f2; }
+  #stage.hs-arcade { --hs-used: #7a8494; --hs-model: #ff2d6f; --hs-context: #00e5ff; --hs-other: #c77dff; }
+  .hs-seg { position: absolute; box-sizing: border-box; transform-origin: 0% 50%; background: var(--seg-colour); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); }
+  .hs-seg.k-used, .hs-swatch.k-used { background: repeating-linear-gradient(135deg, var(--hs-used) 0 7px, color-mix(in srgb, var(--hs-used) 70%, #000) 7px 14px); }
+  .k-model { --seg-colour: var(--hs-model); }
+  .k-context { --seg-colour: var(--hs-context); }
+  .k-other { --seg-colour: var(--hs-other); }
+  .hs-swatch { flex: none; width: 1em; height: 1em; box-sizing: border-box; border: 2px solid rgba(0, 0, 0, 0.5); background: var(--seg-colour); }
+  /* the small words under a block's cells, one for each thing in it, and the colour key under the stack */
+  .hs-labels { position: absolute; display: flex; flex-wrap: wrap; align-items: center; column-gap: 30px; row-gap: 6px; }
+  .hs-chip { display: flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--text); font-weight: 600; line-height: 1.15; }
   .hs-pins { position: absolute; background: repeating-linear-gradient(90deg, var(--block-colour) 0 10px, transparent 10px 22px); height: 12px; }
   .hs-tag {
     position: absolute; padding: 8px 18px; font-weight: 700; color: #fff; background: var(--accent);
@@ -67,6 +81,9 @@
   body[data-style="neon"] .hs-hud path, body[data-style="neon"] .hs-hud .hs-co-dot { filter: drop-shadow(0 0 5px var(--hud)); }
   /* the arcade look (wide videos) */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  #stage.hs-arcade .hs-seg, #stage.hs-arcade .hs-swatch { border-radius: 0; box-shadow: inset 0 0 0 3px #000; }
+  #stage.hs-arcade .hs-swatch { border: 3px solid #000; box-shadow: none; }
+  #stage.hs-arcade .hs-chip { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; line-height: 1.3; }
   #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
     font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
   }
@@ -91,10 +108,13 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {blocks: [{id, title, icon?, gb, note?, hide_size?, bar?, used_gb?, used_label?}], file?: {id, title, gb}, unit_gb? (1), arcade?, camera_zoom? (1: none)}
-  // events: show      targets: block ids; each block comes in with its cells one after the other; seconds? (0.8), step? (0.5)
-  //         fill      targets: [the file id]; the file's tag comes in and its cells fill the first block, then the next (a cell
-  //                   for each gigabyte); seconds? (2.5)
+  // data: {blocks: [{id, title, icon?, gb (one decimal), note?, hide_size?, bar?, used_gb? (one decimal), used_label?}],
+  //        file?: {id, title, gb}, parts?: [{id, title, kind: model|context|other, place: [{block, gb}]}], unit_gb? (1), arcade?, camera_zoom? (1: none)}
+  //        `file` fills the cells block after block (the old way); `parts` sit exactly where `place` says, with exactly those amounts
+  //        (what a block's `used_gb` holds comes first, in its own colour); a part never spills into the next block by itself.
+  // events: show      targets: block ids; each block comes in with its cells one after the other (and what is already used in it); seconds? (0.8), step? (0.5)
+  //         fill      targets: [the file id] or part ids; the file's tag comes in and its cells fill the first block, then the next (a cell
+  //                   for each gigabyte); a part's slices fill on every block it sits on; seconds? (2.5, shared by the parts named)
   //         highlight targets: block ids ringed; the ones ringed before go back; seconds? (0.4)
   //         callout   targets: [a block id]; text? (the block's title and size; a line break makes two lines), index? (a cell of the
   //                   block, from 0); a thin line draws from the block (or that cell) to a framed label; seconds? (0.6). The label
@@ -128,8 +148,19 @@
   const HEAD_SCALE_MIN = 0.6;
   const HEAD_SCALE_SHRINK = 0.92;
   const BAR_STACK_WIDTH_SHARE = 0.92;       // a big disk drawn as one bar is this share of the drawing area wide
-  const WORD_SIZES_PX = {arcade: {title: 22, note: 13, size: 26, used: 14, tag: 24, icon: 44},
-                         plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44}};
+  const WORD_SIZES_PX = {arcade: {title: 22, note: 13, size: 26, used: 14, tag: 24, icon: 44, label: 16},
+                         plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44, label: 25}};
+  const LABEL_SCALE_MAX = 1.25;             // the small words under the cells grow with the cells, but never as much as the names
+  const LABEL_ROW_GAP_PX = 12;              // from a block's last row of cells to the words under it
+  const SEG_INSET_PX = {arcade: 4, plain: 3};   // a cell's border: a slice stands inside it
+  const BAR_INSET_PX = 4;                   // a bar's border
+  const MIN_SLICE_PX = 3;                   // a share too small to see is still drawn this wide
+  const MIN_BAR_SLICE_PX = 6;
+  const KIND_WORDS = {model: "Model", context: "Context", other: "Other"};
+  const KIND_ORDER = ["model", "context", "other"];
+  const USED_WORDS = "Already used";
+  const FILL_EPSILON = 1e-6;
+  const CAPACITY_SLACK_GB = 0.3;            // measured sizes are rounded to one decimal: what sits in a block may pass its size by this much (it is drawn to the block's edge)
   const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
   const BLOCK_COLOURS = ["success", "primary", "warning"];
   const CALLOUT_FONT_PX = {arcade: 22, plain: 28};          // the arcade font's line at 22 px passes the scene check's least text height
@@ -164,8 +195,41 @@
                   width: free.right - free.left, height: free.bottom - free.top};
     const accent = css.getPropertyValue("--accent").trim();
     const unit = Math.max(1, Number(timeline.data.unit_gb) || 1);                // gigabytes one cell stands for
-    const cellsOf = (gb) => Math.max(1, Math.ceil(gb / unit));
+    const cellsOf = (gb) => Math.max(1, Math.ceil(gb / unit - FILL_EPSILON));
     const hasBar = blocks.some((block) => block.bar);
+    const parts = timeline.data.parts || [];
+    const isPartsMode = parts.length > 0;
+    if (isPartsMode && file) {
+      throw new Error("a hardware stack takes either `parts` or `file`, not both: put the model, the context and the rest in `parts`");
+    }
+    const fmtGb = (gb) => (Math.round(gb * 10) / 10).toLocaleString("en-US", {maximumFractionDigits: 1});
+    // What each block holds, in the order it is drawn: what is already used first, then each part where `place` puts it.
+    // A bar drawn the old way (a `file`) keeps its used part and its words inside the bar and has no list here.
+    const segmentsOf = new Map(blocks.map((block) => [block.id, []]));
+    blocks.forEach((block) => {
+      const usedGb = Number(block.used_gb) || 0;
+      if (usedGb > 0 && (isPartsMode || !block.bar)) {
+        segmentsOf.get(block.id).push({kind: "used", label: block.used_label || USED_WORDS, gb: usedGb, from: 0, to: usedGb, partId: null});
+      }
+    });
+    parts.forEach((part) => part.place.forEach((spot, placeIndex) => {
+      const list = segmentsOf.get(spot.block);
+      if (!list) {
+        throw new Error(`part ${part.id} sits on ${spot.block}, which is not a memory block`);
+      }
+      const from = list.length > 0 ? list[list.length - 1].to : 0;
+      list.push({kind: part.kind, label: part.title, gb: spot.gb, from, to: from + spot.gb, partId: part.id, placeIndex});
+    }));
+    blocks.forEach((block) => {
+      const list = segmentsOf.get(block.id);
+      const held = list.length > 0 ? list[list.length - 1].to : 0;
+      if (held > block.gb + CAPACITY_SLACK_GB) {
+        throw new Error(`what sits in ${block.id} adds up to ${fmtGb(held)} GB, more than its ${fmtGb(block.gb)} GB`);
+      }
+    });
+    // a block whose cells hold an exact amount (something in it, or a size that is not whole) draws its last cell as narrow as the room left in it
+    const isExactBlock = (block) => !block.bar && (segmentsOf.get(block.id).length > 0 || !Number.isInteger(block.gb));
+    const legendKindList = ["used", ...KIND_ORDER].filter((kind) => blocks.some((block) => segmentsOf.get(block.id).some((segment) => segment.kind === kind)));
     const maxStackWidth = hasBar ? Math.round(area.width * BAR_STACK_WIDTH_SHARE) : area.width;
     const cellAspect = isTall ? TALL_CELL_ASPECT : CELL_ASPECT;
     const wordSizes = WORD_SIZES_PX[isArcade ? "arcade" : "plain"];
@@ -184,15 +248,53 @@
       return {width, height};
     };
     // the page's bold face loads when its first words stand on the page: put them there and wait, or the widths are the plain face's
-    for (const className of ["hs-title", "hs-note", "hs-size", "hs-tag", "hs-icon"]) {
+    for (const className of ["hs-title", "hs-note", "hs-size", "hs-tag", "hs-icon", "hs-chip"]) {
       measureTextWidth("0", className, 16);
     }
     await document.fonts.ready;
 
     const sizesFor = (headScale) => ({title: Math.round(wordSizes.title * headScale), note: Math.round(wordSizes.note * headScale),
                                       size: Math.round(wordSizes.size * headScale), used: Math.round(wordSizes.used * headScale),
-                                      tag: Math.round(wordSizes.tag * Math.min(headScale, 1.5)), icon: Math.round(wordSizes.icon * headScale)});
-    const sizeTextOf = (block) => (block.hide_size ? "" : `${block.gb} GB`);
+                                      tag: Math.round(wordSizes.tag * Math.min(headScale, 1.5)), icon: Math.round(wordSizes.icon * headScale),
+                                      label: Math.round(wordSizes.label * Math.min(headScale, LABEL_SCALE_MAX))});
+    const sizeTextOf = (block) => (block.hide_size ? "" : `${fmtGb(block.gb)} GB`);
+    // A row of small words, each with a square of its kind's colour in front: under a block's cells, one for each thing in it, and
+    // as the colour key under the stack. `itemList` holds {kind, words}.
+    const buildRow = (itemList, sizes) => {
+      const row = document.createElement("div");
+      row.className = "hs-labels";
+      const chipList = itemList.map((item) => {
+        const chip = document.createElement("span");
+        chip.className = "hs-chip";
+        chip.style.fontSize = `${sizes.label}px`;
+        const swatch = document.createElement("span");
+        swatch.className = `hs-swatch k-${item.kind}`;
+        const text = document.createElement("span");
+        text.textContent = item.words;
+        chip.append(swatch, text);
+        row.appendChild(chip);
+
+        return chip;
+      });
+
+      return {row, chipList};
+    };
+    // how wide the widest item is, and how high the row is when it wraps at `width`
+    const measureRow = (itemList, sizes, width) => {
+      const {row} = buildRow(itemList, sizes);
+      Object.assign(row.style, {visibility: "hidden", left: "0px", top: "0px", width: "max-content"});
+      stage.appendChild(row);
+      const widest = Math.ceil(Math.max(...[...row.children].map((chip) => chip.getBoundingClientRect().width)));   // whole pixels, rounded up: a width rounded down wraps the row
+      const natural = Math.ceil(row.getBoundingClientRect().width);
+      row.style.width = `${Math.min(width, natural)}px`;
+      const height = row.offsetHeight;
+      row.remove();
+
+      return {widest, natural, height};
+    };
+    const wordsOfSegment = (segment) => `${segment.label} ${fmtGb(segment.gb)} GB`;
+    const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
+    const legendItems = legendKindList.map((kind) => ({kind, words: kind === "used" ? USED_WORDS : KIND_WORDS[kind]}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
     const fillHead = (element, block, sizes) => {
       element.innerHTML = `<div class="hs-head"><div class="hs-name"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
@@ -256,7 +358,7 @@
         throw new Error(`event names ${event.targets[0]}, which is not a memory block`);
       }
       const block = blocks[blockIndex];
-      const text = String(event.text || "").trim() || `${block.title}${block.hide_size ? "" : `: ${block.gb} GB`}`;
+      const text = String(event.text || "").trim() || `${block.title}${block.hide_size ? "" : `: ${fmtGb(block.gb)} GB`}`;
       const lineList = text.split(/\s*\n\s*|\s+\|\s+/).filter((line) => line !== "").slice(0, 2);
       const element = document.createElement("div");
       element.className = "hs-co-box";
@@ -293,7 +395,23 @@
       }
     }
 
-    // 1. The largest cell that lets every block, the bus between them and the file's tag stand inside the drawing area.
+    // The footer under the last block: the file's tag, or with `parts` the colour key (out of the blocks' way).
+    const hasLegend = isPartsMode && legendItems.length > 0;
+    const hasFooter = Boolean(file) || hasLegend;
+    const footerSizeOf = (sizes) => {
+      if (file) {
+        return measureTextWidth(file.title, "hs-tag", sizes.tag);
+      }
+      if (hasLegend) {
+        const found = measureRow(legendItems, sizes, maxStackWidth);
+
+        return {width: Math.min(found.natural, maxStackWidth), height: found.height};
+      }
+
+      return {width: 0, height: 0};
+    };
+
+    // 1. The largest cell that lets every block, the bus between them and the footer stand inside the drawing area.
     const planStack = (cellWidth, isForced) => {
       const cellHeight = Math.round(Math.min(MAX_CELL_HEIGHT_PX, cellWidth * cellAspect));
       const cellsPerRow = Math.max(1, Math.floor((maxStackWidth - 2 * BLOCK_PAD_PX - 10 + CELL_GAP_PX) / (cellWidth + CELL_GAP_PX)));
@@ -308,11 +426,15 @@
           const perRow = block.bar ? 0 : Math.ceil(cellCount / rowCount);          // a block that wraps splits its cells evenly over its rows
           const cellsWidth = block.bar ? maxStackWidth
                                        : perRow * (cellWidth + CELL_GAP_PX) - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
-          const width = Math.max(cellsWidth, Math.ceil(measureHeadMinWidth(block, sizes)));
+          const labelItems = labelItemsOf(block);
+          const labelWidth = labelItems.length > 0 ? measureRow(labelItems, sizes, 1e6).widest + 2 * BLOCK_PAD_PX + 10 : 0;   // the widest words stand whole
+          const width = Math.max(cellsWidth, Math.ceil(measureHeadMinWidth(block, sizes)), labelWidth);
           const headHeight = measureHeadHeight(block, sizes, width);
-          const height = HEAD_TOP_PX + headHeight + HEAD_TO_CELLS_PX + rowCount * cellHeight + (rowCount - 1) * CELL_GAP_PX + BLOCK_BOTTOM_PX;
+          const labelsHeight = labelItems.length > 0 ? measureRow(labelItems, sizes, width - 2 * BLOCK_PAD_PX).height : 0;
+          const height = HEAD_TOP_PX + headHeight + HEAD_TO_CELLS_PX + rowCount * cellHeight + (rowCount - 1) * CELL_GAP_PX
+                         + (labelsHeight > 0 ? LABEL_ROW_GAP_PX + labelsHeight : 0) + BLOCK_BOTTOM_PX;
 
-          return {block, cellCount, rowCount, perRow, width, headHeight, height};
+          return {block, cellCount, rowCount, perRow, width, headHeight, labelsHeight, height};
         });
         const isNarrowEnough = blockPlanList.every((plan) => plan.width <= maxStackWidth + 0.5);
         if (isNarrowEnough || headScale * HEAD_SCALE_SHRINK < HEAD_SCALE_MIN) {
@@ -320,9 +442,9 @@
         }
         headScale *= HEAD_SCALE_SHRINK;
       }
-      const tagHeight = file ? measureTextWidth(file.title, "hs-tag", sizes.tag).height : 0;
+      const tagHeight = footerSizeOf(sizes).height;
       const height = blockPlanList.reduce((sum, plan) => sum + plan.height, 0) + (blocks.length - 1) * minGapPx
-                     + (file ? TAG_GAP_PX + tagHeight : 0);
+                     + (hasFooter ? TAG_GAP_PX + tagHeight : 0);
       const width = Math.max(...blockPlanList.map((plan) => plan.width));
       if (!isForced && (height > area.height - reserveBottomPx || width > maxStackWidth + 0.5)) {
         return null;
@@ -368,8 +490,8 @@
         rowTop += blockPlan.height + gap;
       });
       const keepOffList = blockRectList.map((rect) => ({...rect}));
-      if (file) {
-        const tagWidth = measureTextWidth(file.title, "hs-tag", stackPlan.sizes.tag).width;
+      if (hasFooter) {
+        const tagWidth = footerSizeOf(stackPlan.sizes).width;
         keepOffList.push({left: stackLeft, top: rowTop - gap + TAG_GAP_PX, right: stackLeft + tagWidth,
                           bottom: rowTop - gap + TAG_GAP_PX + stackPlan.tagHeight});
       }
@@ -494,6 +616,7 @@
     const entryOf = new Map();
     let barBlock = null;
     const cellList = [];                                    // every cell of every block, in order, for the file to fill
+    const partHoldOf = new Map();                           // part id -> {sliceList, chipList}: what the part is on every block it sits on
     let nextTop = top;
     blocks.forEach((block, index) => {
       const blockPlan = plan.blockPlanList[index];
@@ -513,16 +636,21 @@
       const cellsTop = y + HEAD_TOP_PX + blockPlan.headHeight + HEAD_TO_CELLS_PX;
       const cells = [];
       const gridLeft = left + (width - (blockPlan.perRow * (cellWidth + CELL_GAP_PX) - CELL_GAP_PX)) / 2;   // the cells stand in the middle of a block the head made wider
+      const cellBoxList = [];                               // each cell's place, for the slices that stand in it
       for (let cellIndex = 0; cellIndex < blockPlan.cellCount; cellIndex += 1) {
         const cell = document.createElement("div");
         cell.className = "hs-cell";
         cell.style.setProperty("--block-colour", colour);
-        Object.assign(cell.style, {left: `${gridLeft + (cellIndex % blockPlan.perRow) * (cellWidth + CELL_GAP_PX)}px`,
-                                   top: `${cellsTop + Math.floor(cellIndex / blockPlan.perRow) * (cellHeight + CELL_GAP_PX)}px`,
-                                   width: `${cellWidth}px`, height: `${cellHeight}px`});
+        // the last cell of a block with an exact size is as wide as the room it stands for
+        const room = isExactBlock(block) ? Math.min(unit, block.gb - cellIndex * unit) : unit;
+        const thisWidth = Math.max(MIN_SLICE_PX * 4, Math.round(cellWidth * room / unit));
+        const box = {left: gridLeft + (cellIndex % blockPlan.perRow) * (cellWidth + CELL_GAP_PX),
+                     top: cellsTop + Math.floor(cellIndex / blockPlan.perRow) * (cellHeight + CELL_GAP_PX), width: thisWidth, height: cellHeight, room};
+        Object.assign(cell.style, {left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`});
         stage.appendChild(cell);
         gsap.set(cell, {opacity: 0});
         cells.push(cell);
+        cellBoxList.push(box);
       }
       let bar = null;
       if (block.bar) {
@@ -537,13 +665,49 @@
           gsap.set(part, {opacity: 0});
           return part;
         };
-        const usedWidth = Math.round(barWidth * Math.min(1, (block.used_gb || 0) / block.gb));
+        const usedWidth = isPartsMode ? 0 : Math.round(barWidth * Math.min(1, (block.used_gb || 0) / block.gb));   // with `parts`, the used part is a slice like the others
         bar = {track: place("hs-bar", 0, barWidth), used: usedWidth > 0 ? place("hs-used", 0, usedWidth) : null, barLeft, barTop: cellsTop, barWidth, usedWidth, gb: block.gb};
         if (bar.used) {
           bar.used.textContent = block.used_label || "";
           bar.used.style.fontSize = `${sizes.used}px`;
         }
         cells.push(bar.track, ...(bar.used ? [bar.used] : []));
+      }
+      // What the block holds: a slice for each thing in each cell it reaches (or along the bar), and the words under the cells.
+      const segmentList = segmentsOf.get(block.id);
+      const sliceList = [];                                  // {segment, element}, hidden until the block comes in (used) or the part is filled
+      const addSlice = (segment, box, shareFrom, shareTo, inset) => {
+        const element = document.createElement("div");
+        element.className = `hs-seg k-${segment.kind}`;
+        const inner = box.width - 2 * inset;
+        const sliceWidth = Math.max(bar ? MIN_BAR_SLICE_PX : MIN_SLICE_PX, Math.round(inner * (shareTo - shareFrom)));
+        Object.assign(element.style, {left: `${box.left + inset + Math.round(inner * shareFrom)}px`, top: `${box.top + inset}px`,
+                                      width: `${sliceWidth}px`, height: `${box.height - 2 * inset}px`});
+        stage.appendChild(element);
+        gsap.set(element, {opacity: 0, scaleX: segment.partId ? 0 : 1});
+        sliceList.push({segment, element});
+      };
+      if (segmentList.length > 0 && bar) {
+        const track = {left: bar.barLeft, top: cellsTop, width: bar.barWidth, height: cellHeight};
+        segmentList.forEach((segment) => addSlice(segment, track, segment.from / block.gb, Math.min(1, segment.to / block.gb), BAR_INSET_PX));
+      } else {
+        segmentList.forEach((segment) => cellBoxList.forEach((box, cellIndex) => {
+          const lo = cellIndex * unit;
+          const from = Math.max(segment.from, lo);
+          const to = Math.min(segment.to, lo + box.room);
+          if (to - from > FILL_EPSILON) {
+            addSlice(segment, box, (from - lo) / box.room, (to - lo) / box.room, SEG_INSET_PX[isArcade ? "arcade" : "plain"]);
+          }
+        }));
+      }
+      let chipList = [];
+      if (blockPlan.labelsHeight > 0) {
+        const built = buildRow(labelItemsOf(block), sizes);
+        Object.assign(built.row.style, {left: `${left + BLOCK_PAD_PX}px`, width: `${width - 2 * BLOCK_PAD_PX}px`,
+                                        top: `${cellsTop + blockPlan.rowCount * cellHeight + (blockPlan.rowCount - 1) * CELL_GAP_PX + LABEL_ROW_GAP_PX}px`});
+        stage.appendChild(built.row);
+        built.chipList.forEach((chip) => gsap.set(chip, {opacity: 0}));
+        chipList = built.chipList.map((chip, chipIndex) => ({segment: segmentList[chipIndex], element: chip}));
       }
       const ring = document.createElement("div");
       ring.className = "hs-ring";
@@ -557,11 +721,19 @@
         stage.appendChild(bus);
         gsap.set(bus, {opacity: 0});
       }
-      entryOf.set(block.id, {element, cells, ring, bus, colour});
+      entryOf.set(block.id, {element, cells, ring, bus, colour, usedList: [...sliceList, ...chipList].filter((item) => !item.segment.partId)});
+      sliceList.concat(chipList).filter((item) => item.segment.partId).forEach((item) => {
+        const held = partHoldOf.get(item.segment.partId) || {sliceList: [], chipList: []};
+        (chipList.includes(item) ? held.chipList : held.sliceList).push({...item, placeIndex: item.segment.placeIndex});
+        partHoldOf.set(item.segment.partId, held);
+      });
       if (bar) {
         barBlock = bar;
       }
-      cells.filter((cell) => !bar).forEach((cell) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top)}));
+      // the old file fills the cells that nothing is in yet, so the cells a block's used part reaches are left to it
+      const usedUnitCount = isExactBlock(block) ? Math.ceil((Number(block.used_gb) || 0) / unit - FILL_EPSILON) : 0;
+      cells.filter((cell) => !bar).slice(usedUnitCount).forEach((cell) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top),
+                                                                                           width: parseFloat(cell.style.width)}));
     });
 
     // 3. The file: its tag under the stack, and a fill for each cell it takes (the rest on a bar disk, if there is one).
@@ -573,7 +745,7 @@
         const slot = cellList[index];
         const fill = document.createElement("div");
         fill.className = "hs-fill";
-        Object.assign(fill.style, {left: `${slot.left}px`, top: `${slot.top}px`, width: `${cellWidth}px`, height: `${cellHeight}px`});
+        Object.assign(fill.style, {left: `${slot.left}px`, top: `${slot.top}px`, width: `${slot.width}px`, height: `${cellHeight}px`});
         stage.appendChild(fill);
         gsap.set(fill, {opacity: 0, scale: 0.5});
         fillList.push(fill);
@@ -595,6 +767,18 @@
       kit.registerText(`file:${file.id}`, tag);
       stage.appendChild(tag);
       gsap.set(tag, {opacity: 0});
+    }
+    // With `parts`: the colour key under the last block, one item for each kind that is on the stack; an item comes in with the
+    // first thing of its kind (what is already used with its block, a part with its fill).
+    const legendChipOf = new Map();                         // kind -> its item
+    if (hasLegend) {
+      const built = buildRow(legendItems, sizes);
+      Object.assign(built.row.style, {left: `${left}px`, top: `${nextTop - blockGap + TAG_GAP_PX}px`, width: `${footerSizeOf(sizes).width}px`});
+      stage.appendChild(built.row);
+      built.chipList.forEach((chip, chipIndex) => {
+        gsap.set(chip, {opacity: 0});
+        legendChipOf.set(legendItems[chipIndex].kind, chip);
+      });
     }
 
     // 4. Every callout's line, anchor and label at their final places, hidden until their event.
@@ -663,7 +847,7 @@
     const blockBoxes = [...entryOf.values()].map((entry) => boxOfElement(entry.element));
     const stackBox = {left: Math.min(...blockBoxes.map((box) => box.left)) - 20, top: Math.min(...blockBoxes.map((box) => box.top)) - 20,
                       right: Math.max(...blockBoxes.map((box) => box.right)) + 20,
-                      bottom: Math.max(...blockBoxes.map((box) => box.bottom)) + (file ? plan.tagHeight + TAG_GAP_PX + 20 : 20)};
+                      bottom: Math.max(...blockBoxes.map((box) => box.bottom)) + (hasFooter ? plan.tagHeight + TAG_GAP_PX + 20 : 20)};
     const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, stackBox, cameraZoom) : null;
     let lastFocusStart = -1;
     const lookAt = (boxList, at) => {
@@ -674,6 +858,7 @@
     };
     let litList = [];
     let shownCalloutList = [];
+    const revealedKindSet = new Set();                      // the kinds whose colour-key item has been timed to come in
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -689,16 +874,43 @@
           }
           masterTimeline.to(entry.element, {opacity: 1, duration: 0.3}, at);
           entry.cells.forEach((cell, cellIndex) => masterTimeline.to(cell, {opacity: 1, duration: 0.05}, at + 0.15 + (seconds - 0.2) * cellIndex / entry.cells.length));
+          // what is already used in the block comes in after its cells, with its words
+          entry.usedList.forEach((item) => masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6));
+          if (entry.usedList.length > 0 && legendChipOf.has("used") && !revealedKindSet.has("used")) {
+            revealedKindSet.add("used");
+            masterTimeline.to(legendChipOf.get("used"), {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6);
+          }
         });
       } else if (event.action === "fill") {
-        if (!file || event.targets[0] !== file.id) {
-          throw new Error("fill names the file of the stack; the stack has none or another id");
-        }
         const seconds = kit.readEventSeconds(event, 2.5);
-        lookAt([stackBox], start);
-        masterTimeline.to(tag, {opacity: 1, duration: 0.3}, start);
-        fillList.forEach((fill, index) => masterTimeline.to(fill, {opacity: 1, scale: 1, duration: 0.12,
-          ease: isArcade ? "steps(3)" : "back.out(2)"}, start + 0.3 + (seconds - 0.3) * index / fillList.length));
+        const partIds = event.targets.filter((id) => parts.some((part) => part.id === id));
+        if (file && event.targets[0] === file.id) {
+          lookAt([stackBox], start);
+          masterTimeline.to(tag, {opacity: 1, duration: 0.3}, start);
+          fillList.forEach((fill, index) => masterTimeline.to(fill, {opacity: 1, scale: 1, duration: 0.12,
+            ease: isArcade ? "steps(3)" : "back.out(2)"}, start + 0.3 + (seconds - 0.3) * index / fillList.length));
+        } else if (partIds.length > 0 && partIds.length === event.targets.length) {
+          lookAt([stackBox], start);
+          // the parts named take the time in turn; a part fills its slices on every block it sits on, the first block it names first
+          const eachSeconds = seconds / partIds.length;
+          partIds.forEach((id, partIndex) => {
+            const held = partHoldOf.get(id) || {sliceList: [], chipList: []};
+            const partStart = start + partIndex * eachSeconds;
+            const byPlace = (first, second) => first.placeIndex - second.placeIndex;
+            const sliceList = [...held.sliceList].sort(byPlace);
+            sliceList.forEach((item, index) => masterTimeline.to(item.element, {opacity: 1, scaleX: 1, duration: Math.min(0.5, Math.max(0.15, eachSeconds / (sliceList.length + 1))),
+              ease: isArcade ? "steps(4)" : "power2.out"}, partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, sliceList.length)));
+            [...held.chipList].sort(byPlace).forEach((item, index) => masterTimeline.to(item.element, {opacity: 1, duration: 0.25},
+              partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, held.chipList.length)));
+            const kind = parts.find((part) => part.id === id).kind;
+            if (legendChipOf.has(kind) && !revealedKindSet.has(kind)) {
+              revealedKindSet.add(kind);
+              masterTimeline.to(legendChipOf.get(kind), {opacity: 1, duration: 0.25}, partStart + 0.1);
+            }
+          });
+        } else {
+          throw new Error(`fill names the file of the stack or its parts; ${event.targets.join(", ")} is neither`);
+        }
       } else if (event.action === "highlight") {
         const seconds = kit.readEventSeconds(event, 0.4);
         litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 0, duration: seconds}, start));

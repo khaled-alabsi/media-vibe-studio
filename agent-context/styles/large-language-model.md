@@ -128,8 +128,10 @@ mistakes.
      The task is never one scene alone: one scene cannot explain it, and a viewer who has not been told what is tested
      does not know why the process matters. The hardware comes after the task: one scene says what the machine is,
      drawn with the `hardware_stack` tool as a stack of the local machine's memory (its graphics card, its main memory
-     and its disk, a cell for each few gigabytes) that the model's file fills in turn; the cloud model is never in
-     that picture, because it does not run on the machine, and the sizes come from the machine's records. One scene
+     and its disk, a cell for each few gigabytes) with `parts`: the model, its context as a part of its own, each at
+     the exact gigabytes it takes in each memory, and what the system already holds in each block's `used_gb` (the
+     disk is never empty); the cloud model is never in that picture, because it does not run on the machine, and the
+     sizes come from the machine's records, one decimal. One scene
      shows the measured reading and writing
      speed for each context size, from the benchmark records, never a guess. One idea per scene; never the whole task
      squeezed into one sentence over another picture. Then the models by name, and the winner and the loser in one
