@@ -302,11 +302,11 @@ mistakes.
 - **A tall video uses the whole screen.** A scene that draws its own full-frame design (the face-off) fills the 1080 x 1920 frame edge
   to edge with no margin; every other tall scene keeps at most 40 px at its sides. A picture that leaves bands of empty screen
   at its top, bottom or sides is redone before it is sent.
-- **The Context block is always in the memory picture, and no unmeasured value is ever labelled.** A hardware scene always shows the
-  context as its own plain coloured block named Context, over the room the model file leaves on the cards (a part of kind
-  `context` with `measured` false is drawn that way: solid, with no hatch and no number). Never remove it, and never write "not
-  measured", "unknown" or "no data" anywhere in a scene or its words; any other value nobody measured is simply left out. This
-  replaces the earlier rule that drew the context hatched and marked "not measured".
+- **A video never says what we do not know, did not do or did not measure.** What was measured or known is said; what was not is left out
+  without a word about it: never "not measured", "unknown", "no data", "we did not measure", "we did not test", "we do not know" or
+  any other phrasing of a gap, in a scene, a label, the words or the title. The hardware scene always shows the context as its own plain
+  coloured block named Context over the room the model file leaves on the cards (a part of kind `context` with `measured` false is
+  drawn solid, with no hatch and no number); never remove it.
 - **Say "the repair prompt", never "round 1" or "round 2".** What happens after a build is one follow-up prompt that repairs the
   faults; there is no second round to count from. Bad wording: "Round 1", "after round one", "the first round of fixes", "round 1
   faults", "round 2". Right wording: "after the repair prompt", "the repair prompt fixed 7 of 10 faults", "faults repaired",

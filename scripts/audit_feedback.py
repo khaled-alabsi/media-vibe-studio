@@ -235,7 +235,7 @@ def check_f21(project: dict) -> tuple[bool, str]:
 
 def check_f107(project: dict) -> tuple[bool, str]:
     said = [scene.get("title") or scene["template"] for scene in project["scenes"]
-            if re.search(r"not measured|unmeasured|unknown|no data", read_scene_text(scene), re.I)]
+            if re.search(r"not measured|unmeasured|unknown|no data|(?:did not|didn't|do not|don't|never|not) (?:measure|test|know|check|run|cover)|not (?:tested|checked|known)", read_scene_text(scene), re.I)]
     hardware = [scene for scene in project["scenes"] if scene["template"] == "hardware_stack"]
     without_context = [scene.get("title") or "hardware" for scene in hardware
                        if not any(part.get("kind") == "context" for part in scene["data"].get("parts", []))]
