@@ -53,6 +53,7 @@
   import * as confetti from "../vendor/pixelfx/fx/ui/confetti.js";
   import * as countdown from "../vendor/pixelfx/fx/ui/countdown.js";
   import * as levelUp from "../vendor/pixelfx/fx/ui/level-up.js";
+  import {spell} from "../vendor/pixelfx/fx/ui/_lib.js";
   import {setScreenSize} from "../vendor/pixelfx/fx/transitions/_lib.js";
   import * as crtOff from "../vendor/pixelfx/fx/transitions/crt-off.js";
   import * as glitchWipe from "../vendor/pixelfx/fx/transitions/glitch-wipe.js";
@@ -98,24 +99,39 @@
   const FIREWORK_BURST_SEED_RANGE = 1e9;  // a burst's own seed is its hash scaled to 0 up to this
   const FIREWORK_SEED_SHIFT = 1000;       // keeps the random numbers of a burst's sparks apart from those of its place
 
+  // The part of an effect the layout check measures, in drawn pixels from the effect's own middle point [left, top, right, bottom]
+  // (vendor/pixelfx/fx/ui): a level_up's title letters stand from TY to BASE (level-up.js) and are 2 x the font's width wide, and an
+  // achievement's panel is PW x PH (achievement.js).
+  const LEVEL_UP_TITLE_TOP = -68;
+  const LEVEL_UP_TITLE_BOTTOM = -54;
+  const TOAST_PANEL_HALF_WIDTH = 65;
+  const TOAST_PANEL_HALF_HEIGHT = 17;
+
   // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry),
-  //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held}
+  //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held,
+  //            coreBox?(entry): the part the layout check measures (null: none, the effect is all decoration); with none, the
+  //            effect's drawn pixels}
   const EFFECTS = {
     countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
                 holdAt: (entry) => Math.min(Math.max(Math.round(entry.number ?? 3), 1), COUNTDOWN_LONGEST) * COUNTDOWN_STEP + COUNTDOWN_GO_HOLD,
                 options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
                                                ...(colours ? {palette: colours, go: colours} : {})})},
     level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0, hasHeldFireworks: true,
+               coreBox: (entry) => {
+                 const half = spell((entry.text || "LEVEL UP!").toUpperCase()).w;
+                 return [-half, LEVEL_UP_TITLE_TOP, half, LEVEL_UP_TITLE_BOTTOM];
+               },
                options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
     combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5], holdAt: () => 0.9,
             options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
                                            ...(colours ? {palette: colours} : {})})},
     achievement: {module: achievement, kind: "world", centre: [0.5, 0.2], holdAt: () => 1.6,
+                  coreBox: () => [-TOAST_PANEL_HALF_WIDTH, -TOAST_PANEL_HALF_HEIGHT, TOAST_PANEL_HALF_WIDTH, TOAST_PANEL_HALF_HEIGHT],
                   options: (entry, colours) => ({title: (entry.text || "ACHIEVEMENT").toUpperCase(), text: (entry.detail || "UNLOCKED").toUpperCase(),
                                                  ...(colours ? {palette: colours, ribbon: colours} : {})})},
     coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
                    options: (entry, colours) => ({count: entry.number ?? 10, from: 0, ...(colours ? {palette: colours} : {})})},
-    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6],
+    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6], coreBox: () => null,
                options: (entry, colours) => (colours ? {palette: colours} : {})},
     crt_off: {module: crtOff, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
     glitch_wipe: {module: glitchWipe, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
@@ -385,13 +401,25 @@
         glowContext.drawImage(screenCanvas, 0, 0);
       }
     };
-    // 5. The layout check: the box each shown world effect really fills (its own pixels, drawn alone on an empty frame), so two
+    // 5. The layout check: the box each shown world effect fills (its core, else its own pixels drawn alone on an empty frame), so two
     //    effects whose boxes cover each other are reported. Each effect is looked at once it has reached its end state, when its
     //    words are fully drawn; the effects a screen transition has cleared are not on the screen then and are not measured.
     const measureFrame = createFrame(width, height);
     const measureEffectBoxes = () => {
       const boxList = [];
       for (const cue of shownCueList) {
+        // an effect with a core (the title's letters, the toast's panel) is measured by its core alone: its sparkles, fireworks,
+        // speed lines and light are meant to fly behind and round the other effects. The core is given in the effect's own
+        // drawn pixels from its middle point (where the page placed it); null means the effect is all decoration.
+        if (cue.effect.coreBox) {
+          const core = cue.effect.coreBox(cue.entry);
+          if (core) {
+            const [originX, originY] = [cue.options.x, cue.options.y];
+            boxList.push({id: cue.entry.id, box: [(originX + core[0]) * pixelPx, (originY + core[1]) * pixelPx,
+                                                  (originX + core[2]) * pixelPx, (originY + core[3]) * pixelPx]});
+          }
+          continue;
+        }
         clearFrame(measureFrame);
         cue.instance.draw(measureFrame);
         let left = width, top = height, right = -1, bottom = -1;

@@ -400,6 +400,23 @@ def test_two_toasts_drawn_over_each_other_are_found_by_the_scene_check_defect():
     harness.check("two toasts at the plain size and 0.2 and 0.8 across stand clear of each other", clear_list == [], str(clear_list))
 
 
+def test_a_title_and_toasts_whose_sparkles_and_fireworks_fly_round_each_other_are_not_reported_defect():
+    # Defect: the overlap check measured a level_up by everything it draws (its pillar of light, sparkles and the fireworks that go
+    # on for the whole scene) and an achievement with its speed lines and sparkles, so every opening scene with a title and
+    # badges was reported as drawn over each other although the letters and the toasts' panels stand apart. Fix: a level_up is
+    # measured by its title letters and an achievement by its panel; confetti has no box.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon", "x": 0.5, "y": 0.08},
+                   {"id": "win-a", "effect": "achievement", "text": "FASTEST", "detail": "UNLOCKED", "x": 0.5, "y": 0.33},
+                   {"id": "win-b", "effect": "achievement", "text": "SMALLEST", "detail": "UNLOCKED", "x": 0.24, "y": 0.64},
+                   {"id": "win-c", "effect": "achievement", "text": "CHEAPEST", "detail": "UNLOCKED", "x": 0.76, "y": 0.64},
+                   {"id": "win-d", "effect": "achievement", "text": "BEST", "detail": "UNLOCKED", "x": 0.24, "y": 0.96},
+                   {"id": "win-e", "effect": "achievement", "text": "NEWEST", "detail": "UNLOCKED", "x": 0.76, "y": 0.96},
+                   {"id": "party", "effect": "confetti", "x": 0.5, "y": 0.5}]
+    target_list = [effect["id"] for effect in effect_list]
+    detail_list = _find_effects_overlap_details(effect_list=effect_list, animation_list=[(8.0, target_list)], scale=None)
+    harness.check("the opening layout at the plain size has no effects drawn over each other", detail_list == [], str(detail_list))
+
+
 def test_an_effect_a_wipe_has_cleared_does_not_overlap_the_one_that_comes_after_it_defect():
     # Defect (the other side of the overlap check): two effects at one place are only an overlap while both are on the screen.
     # Fix: the check reads the effects shown at each moment, so a toast a glitch wipe has cleared and the toast that takes
