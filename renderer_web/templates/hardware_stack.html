@@ -35,10 +35,12 @@
   /* what a part holds in a block (`parts`) and what is already used there: a slice of a cell (or of the bar), as wide as its
      share of the cell, in the colour of its kind; the slices of one cell stand side by side, so a part that does not fill its
      last cell shows the rest empty */
-  #stage { --hs-used: #8a94a1; --hs-model: #e8574a; --hs-context: #1fb5c9; --hs-other: #9b72f2; }
-  #stage.hs-arcade { --hs-used: #7a8494; --hs-model: #ff2d6f; --hs-context: #00e5ff; --hs-other: #c77dff; }
+  #stage { --hs-used: #8a94a1; --hs-model: #e8574a; --hs-context: #1fb5c9; --hs-other: #9b72f2; --hs-unknown: #e0b24a; }
+  #stage.hs-arcade { --hs-used: #7a8494; --hs-model: #ff2d6f; --hs-context: #00e5ff; --hs-other: #c77dff; --hs-unknown: #ffd400; }
   .hs-seg { position: absolute; box-sizing: border-box; transform-origin: 0% 50%; background: var(--seg-colour); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45); }
   .hs-seg.k-used, .hs-swatch.k-used { background: repeating-linear-gradient(135deg, var(--hs-used) 0 7px, color-mix(in srgb, var(--hs-used) 70%, #000) 7px 14px); }
+  /* a part whose size was never measured: one hatched area in its own colour (the other way round from "already used"), never a number */
+  .hs-seg.k-unknown, .hs-swatch.k-unknown { background: repeating-linear-gradient(45deg, var(--hs-unknown) 0 6px, color-mix(in srgb, var(--hs-unknown) 22%, #000) 6px 14px); }
   .k-model { --seg-colour: var(--hs-model); }
   .k-context { --seg-colour: var(--hs-context); }
   .k-other { --seg-colour: var(--hs-other); }
@@ -65,9 +67,10 @@
     border: 2px solid color-mix(in srgb, var(--hud) 55%, transparent); background: color-mix(in srgb, var(--background) 90%, transparent);
     color: var(--text); font-weight: 600; line-height: 1.25; pointer-events: none;
   }
+  /* a line that wraps breaks into lines of about the same length, never a long one and a short word alone */
+  .hs-co-l1, .hs-co-l2, .hs-co-one { text-wrap: balance; }
   .hs-co-l1 { font-weight: 700; }
   .hs-co-l2 { color: var(--text-muted); font-weight: 600; }
-  .hs-co-one { text-wrap: balance; }
   .hs-co-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--hud) 10%, transparent) 0 1px, transparent 1px 4px); }
   .hs-co-sweep { position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none;
                  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--hud) 26%, transparent), transparent); }
@@ -110,6 +113,8 @@
 <script>
   // data: {blocks: [{id, title, icon?, gb (one decimal), note?, hide_size?, bar?, used_gb? (one decimal), used_label?}],
   //        file?: {id, title, gb}, parts?: [{id, title, kind: model|context|other, place: [{block, gb}]}], unit_gb? (1), arcade?, camera_zoom? (1: none)}
+  //        A part with `measured: false` (its places have no `gb`, optionally a `share` of the block's free room) is drawn as one hatched
+  //        area and named "not measured", never with a number.
   //        `file` fills the cells block after block (the old way); `parts` sit exactly where `place` says, with exactly those amounts
   //        (what a block's `used_gb` holds comes first, in its own colour); a part never spills into the next block by itself.
   // events: show      targets: block ids; each block comes in with its cells one after the other (and what is already used in it); seconds? (0.8), step? (0.5)
@@ -119,7 +124,8 @@
   //         callout   targets: [a block id]; text? (the block's title and size; a line break makes two lines), index? (a cell of the
   //                   block, from 0); a thin line draws from the block (or that cell) to a framed label; seconds? (0.6). The label
   //                   stands at the side of the block with room, else in the gap between two blocks (the stack then keeps a gap
-  //                   wide enough), else over the block's cells; it stays until the next animation's callout comes.
+  //                   wide enough), else in a column beside the stack (the stack then keeps a free strip there); it stays until the next
+  //                   animation's callout comes.
   // Every cell is the same size, so a block twice as big has twice the cells. The whole stack (every block, and the file's tag)
   // is laid out once, as large as the drawing area allows: a block with more cells than one row holds wraps them onto more
   // rows, a block's name and its size never share a place. A block that is not shown yet is only invisible, so nothing moves
@@ -157,8 +163,10 @@
   const BAR_INSET_PX = 4;                   // a bar's border
   const MIN_SLICE_PX = 3;                   // a share too small to see is still drawn this wide
   const MIN_BAR_SLICE_PX = 6;
-  const KIND_WORDS = {model: "Model", context: "Context", other: "Other"};
-  const KIND_ORDER = ["model", "context", "other"];
+  const KIND_WORDS = {model: "Model", context: "Context", other: "Other", unknown: "Not measured"};
+  const KIND_ORDER = ["model", "context", "other", "unknown"];
+  const UNKNOWN_KIND = "unknown";           // the kind a part gets in the drawing when `measured` is false
+  const NOT_MEASURED_WORDS = "not measured";
   const USED_WORDS = "Already used";
   const FILL_EPSILON = 1e-6;
   const CAPACITY_SLACK_GB = 0.3;            // measured sizes are rounded to one decimal: what sits in a block may pass its size by this much (it is drawn to the block's edge)
@@ -167,7 +175,9 @@
   const CALLOUT_FONT_PX = {arcade: 22, plain: 28};          // the arcade font's line at 22 px passes the scene check's least text height
   const CALLOUT_MAX_TEXT_PX = {arcade: 560, plain: 440};     // one line of a label is no wider than this, a longer text wraps onto two
   const CALLOUT_MIN_WIDTH_PX = {arcade: 300, plain: 240};   // a label beside the stack wraps its words down to this width, no narrower
-  const CALLOUT_LEAD_PX = 64;              // from a block's edge to the label's near edge, when the label stands at its side
+  const CALLOUT_PAD_PX = 44;                // a label's padding and border, left and right
+  const CALLOUT_SIDE_SHARE = 0.27;          // the share of the drawing area's width a label beside the stack asks for, when no room is left over
+  const CALLOUT_LEAD_PX = 64;             // from a block's edge to the label's near edge, when the label stands at its side
   const CALLOUT_ELBOW_PX = 26;              // the line's last stretch runs straight into the label this long
   const CALLOUT_KEEP_OFF_PX = 14;           // a label keeps this clear of every block, the file's tag and the labels beside it
   const CALLOUT_GAP_PAD_PX = 14;            // above and under a label standing in the gap between two blocks
@@ -219,6 +229,18 @@
         throw new Error(`part ${part.id} sits on ${spot.block}, which is not a memory block`);
       }
       const from = list.length > 0 ? list[list.length - 1].to : 0;
+      if (part.measured === false) {
+        // never measured: it fills `share` (all, when left out) of the room the block has left, hatched, and names no number
+        const laterGb = parts.slice(parts.indexOf(part) + 1).filter((other) => other.measured !== false)
+          .reduce((sum, other) => sum + other.place.filter((otherSpot) => otherSpot.block === spot.block).reduce((inner, otherSpot) => inner + (Number(otherSpot.gb) || 0), 0), 0);
+        const free = Math.max(0, blocks.find((block) => block.id === spot.block).gb - from - laterGb);
+        const share = Number.isFinite(spot.share) ? Math.min(1, Math.max(0, spot.share)) : 1;
+        list.push({kind: UNKNOWN_KIND, label: part.title, gb: free * share, from, to: from + free * share, partId: part.id, placeIndex, isUnmeasured: true});
+        return;
+      }
+      if (!Number.isFinite(spot.gb)) {
+        throw new Error(`part ${part.id} sits on ${spot.block} with no size; give its gigabytes, or set \`measured\` to false`);
+      }
       list.push({kind: part.kind, label: part.title, gb: spot.gb, from, to: from + spot.gb, partId: part.id, placeIndex});
     }));
     blocks.forEach((block) => {
@@ -231,7 +253,9 @@
     // a block whose cells hold an exact amount (something in it, or a size that is not whole) draws its last cell as narrow as the room left in it
     const isExactBlock = (block) => !block.bar && (segmentsOf.get(block.id).length > 0 || !Number.isInteger(block.gb));
     const legendKindList = ["used", ...KIND_ORDER].filter((kind) => blocks.some((block) => segmentsOf.get(block.id).some((segment) => segment.kind === kind)));
-    const maxStackWidth = hasBar ? Math.round(area.width * BAR_STACK_WIDTH_SHARE) : area.width;
+    const fullStackWidth = hasBar ? Math.round(area.width * BAR_STACK_WIDTH_SHARE) : area.width;
+    let reserveSidePx = 0;                               // room kept free at the right of the stack for labels that found no other place
+    let maxStackWidth = fullStackWidth;                  // the widest the stack may be: what the labels' side room leaves of the full width
     const cellAspect = isTall ? TALL_CELL_ASPECT : CELL_ASPECT;
     const wordSizes = WORD_SIZES_PX[isArcade ? "arcade" : "plain"];
 
@@ -297,7 +321,7 @@
 
       return {widest, natural, height};
     };
-    const wordsOfSegment = (segment) => `${segment.label} ${fmtGb(segment.gb)} GB`;
+    const wordsOfSegment = (segment) => (segment.isUnmeasured ? `${segment.label} ${NOT_MEASURED_WORDS}` : `${segment.label} ${fmtGb(segment.gb)} GB`);
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
     const legendItems = legendKindList.map((kind) => ({kind, words: kind === "used" ? USED_WORDS : KIND_WORDS[kind]}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
@@ -377,19 +401,22 @@
         row.textContent = line;
         textHolder.appendChild(row);
       });
-      Object.assign(element.style, {left: "0px", top: "0px", width: "max-content", maxWidth: `${calloutMaxTextPx + 44}px`});
+      Object.assign(element.style, {left: "0px", top: "0px", width: "min-content", maxWidth: "none"});
       stage.appendChild(element);
-      // a single long line wraps onto two: the box shrinks to the widest wrapped line
-      if (lineList.length === 1) {
+      const minContentWidth = element.offsetWidth;          // the longest single word: a label is never narrower
+      Object.assign(element.style, {width: "max-content", maxWidth: `${calloutMaxTextPx + 44}px`});
+      // a long line wraps; the box shrinks to its widest wrapped line, so no line of the box is shorter than the box needs
+      const textWidthOf = () => Math.ceil(Math.max(...[...textHolder.children].map((row) => {
         const range = document.createRange();
-        range.selectNodeContents(textHolder.firstChild);
-        element.style.width = `${Math.ceil(Math.max(...[...range.getClientRects()].map((rect) => rect.width))) + 44}px`;
-      } else {
-        element.style.maxWidth = "none";
-        element.style.width = `${Math.min(element.offsetWidth, calloutMaxTextPx + 44)}px`;
-      }
+        range.selectNodeContents(row);
+        return Math.max(...[...range.getClientRects()].map((rect) => rect.width));
+      })));
+      const naturalWidth = Math.max(minContentWidth, textWidthOf() + CALLOUT_PAD_PX);
+      element.style.maxWidth = "none";
+      element.style.width = `${naturalWidth}px`;
       const callout = {event, blockIndex, cell: Number.isInteger(event.index) && event.index >= 0 ? event.index : null,
-                       animation: event.animation, element, width: element.offsetWidth, height: element.offsetHeight, placed: null};
+                       animation: event.animation, element, textHolder, textWidthOf, minContentWidth,
+                       width: element.offsetWidth, height: element.offsetHeight, placed: null};
       kit.registerText(`callout:${calloutList.length}`, textHolder);
       calloutList.push(callout);
       calloutOf.set(event, callout);
@@ -461,6 +488,7 @@
       return {cellWidth, cellHeight, sizes, blockPlanList, tagHeight, height, width, isForced: Boolean(isForced)};
     };
     const buildLayout = () => {
+      maxStackWidth = fullStackWidth - reserveSidePx;
       let found = null;
       for (let width = MAX_CELL_WIDTH_PX; width >= MIN_CELL_WIDTH_PX && found === null; width -= CELL_WIDTH_STEP_PX) {
         found = planStack(width, false);
@@ -473,14 +501,16 @@
       const gap = blocks.length > 1 ? Math.min(Math.max(MAX_BLOCK_GAP_PX, minGapPx), minGapPx + slack / (blocks.length - 1)) : 0;
 
       return {plan: found, blockGap: gap, top: area.top + Math.max(0, slack - (gap - minGapPx) * (blocks.length - 1)) / 2,
-              left: area.left + (area.width - found.width) / 2};
+              left: area.left + (area.width - reserveSidePx - found.width) / 2};
     };
 
     const calloutMinWidthPx = CALLOUT_MIN_WIDTH_PX[isArcade ? "arcade" : "plain"];
-    const measureCalloutHeight = (callout, width) => {    // how high the label is when its words wrap at this width
+    const measureCalloutBox = (callout, width) => {       // the label's words wrap at this width; the box then shrinks to its widest line
       callout.element.style.width = `${width}px`;
+      const tight = Math.max(callout.minContentWidth, Math.min(width, callout.textWidthOf() + CALLOUT_PAD_PX));
+      callout.element.style.width = `${tight}px`;
 
-      return callout.element.offsetHeight;
+      return {width: tight, height: callout.element.offsetHeight};
     };
 
     // 1b. Where each callout's label stands, at the stack's final layout: first at the side of its block (right, then left),
@@ -510,6 +540,7 @@
       const takenOf = new Map();                         // animation -> the boxes its labels stand in
       let needsGapPx = 0;
       let needsBottomPx = 0;
+      let needsSidePx = 0;
       let isFallbackUsed = false;
       for (const callout of calloutList) {
         const blockPlan = stackPlan.blockPlanList[callout.blockIndex];
@@ -530,11 +561,13 @@
         // the label's own width (down to the least width), so a label never makes the stack smaller while there is room beside it
         const sideOf = (direction) => {
           const roomPx = direction > 0 ? area.right - (rect.right + CALLOUT_LEAD_PX) : rect.left - CALLOUT_LEAD_PX - area.left;
-          const sideWidth = Math.min(boxWidth, Math.floor(roomPx));
-          if (sideWidth < Math.min(boxWidth, calloutMinWidthPx)) {
+          const leastWidth = Math.max(Math.min(boxWidth, calloutMinWidthPx), callout.minContentWidth);
+          if (Math.floor(roomPx) < leastWidth) {
             return null;
           }
-          const sideHeight = sideWidth === boxWidth ? boxHeight : measureCalloutHeight(callout, sideWidth);
+          // the label is as wide as the room lets it, then as narrow as its wrapped lines need
+          const {width: sideWidth, height: sideHeight} = Math.floor(roomPx) >= boxWidth ? {width: boxWidth, height: boxHeight}
+                                                                                       : measureCalloutBox(callout, Math.floor(roomPx));
           const boxLeft = direction > 0 ? rect.right + CALLOUT_LEAD_PX : rect.left - CALLOUT_LEAD_PX - sideWidth;
           const anchor = cell ? {x: cell.x, y: cell.y} : {x: direction > 0 ? rect.right : rect.left, y: (rect.top + rect.bottom) / 2};
           const lowest = Math.max(area.top, rect.top);
@@ -601,27 +634,42 @@
           isFallbackUsed = true;
           needsGapPx = Math.max(needsGapPx, boxHeight + 2 * CALLOUT_GAP_PAD_PX + 2);
           needsBottomPx = Math.max(needsBottomPx, boxHeight + CALLOUT_LEAD_V_PX + CALLOUT_KEEP_OFF_PX);
+          // or a column beside the stack: as wide as the label wants, but no more than a share of the drawing area
+          const wantedSidePx = Math.min(boxWidth, Math.max(callout.minContentWidth, calloutMinWidthPx, Math.round(area.width * CALLOUT_SIDE_SHARE)));
+          needsSidePx = Math.max(needsSidePx, wantedSidePx + CALLOUT_LEAD_PX + 2);
         }
         callout.placed = {...chosen, cell, width: chosen.box.right - chosen.box.left};
         takenOf.set(callout.animation, [...takenList, chosen.box]);
       }
 
-      return {isFallbackUsed, needsGapPx, needsBottomPx};
+      return {isFallbackUsed, needsGapPx, needsBottomPx, needsSidePx};
     };
-    let layout = buildLayout();
-    let calloutResult = placeCallouts(layout);
-    if (calloutResult.isFallbackUsed && !layout.plan.isForced) {
-      // keep a gap wide enough and a free strip under the stack for the labels that found no room: plan again
-      minGapPx = Math.max(minGapPx, calloutResult.needsGapPx);
-      reserveBottomPx = calloutResult.needsBottomPx;
-      layout = buildLayout();
-      if (layout.plan.isForced) {
-        // the room kept for the labels leaves no size at which the stack fits: the stack keeps its own room and the labels lie over the cells
-        minGapPx = MIN_BLOCK_GAP_PX;
-        reserveBottomPx = 0;
-        layout = buildLayout();
-      }
-      calloutResult = placeCallouts(layout);
+    // One plan: the stack with this much kept free (between its blocks, under it, beside it), and every label placed on it.
+    const planWith = (gapPx, bottomPx, sidePx) => {
+      minGapPx = gapPx;
+      reserveBottomPx = bottomPx;
+      reserveSidePx = sidePx;
+      const found = buildLayout();
+
+      return {layout: found, result: placeCallouts(found), gapPx, bottomPx, sidePx};
+    };
+    let chosen = planWith(MIN_BLOCK_GAP_PX, 0, 0);
+    if (chosen.result.isFallbackUsed && !chosen.layout.plan.isForced) {
+      // a label found no free place: plan again with room kept for it, either between the blocks and under the stack or in a column
+      // beside it; the plan that places every label in free room at the larger cells wins, else the first plan that keeps the stack
+      // whole; with none, the stack keeps its own room and the labels lie over it
+      const {needsGapPx, needsBottomPx, needsSidePx} = chosen.result;
+      const triedList = [planWith(Math.max(MIN_BLOCK_GAP_PX, needsGapPx), needsBottomPx, 0), planWith(MIN_BLOCK_GAP_PX, 0, needsSidePx)]
+        .filter((tried) => !tried.layout.plan.isForced);
+      const freeList = triedList.filter((tried) => !tried.result.isFallbackUsed);
+      const byCell = (first, second) => second.layout.plan.cellWidth - first.layout.plan.cellWidth;
+      chosen = freeList.length > 0 ? [...freeList].sort(byCell)[0] : triedList.length > 0 ? triedList[0] : chosen;
+    }
+    // laid out again, so that the page's measures and every label's place are the chosen plan's
+    let layout = chosen.layout;
+    let calloutResult = chosen.result;
+    if (calloutList.length > 0) {
+      ({layout, result: calloutResult} = planWith(chosen.gapPx, chosen.bottomPx, chosen.sidePx));
     }
     const {plan, blockGap, top, left} = layout;
     const {cellWidth, cellHeight, sizes} = plan;
@@ -916,7 +964,8 @@
               ease: isArcade ? "steps(4)" : "power2.out"}, partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, sliceList.length)));
             [...held.chipList].sort(byPlace).forEach((item, index) => masterTimeline.to(item.element, {opacity: 1, duration: 0.25},
               partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, held.chipList.length)));
-            const kind = parts.find((part) => part.id === id).kind;
+            const thisPart = parts.find((part) => part.id === id);
+            const kind = thisPart.measured === false ? UNKNOWN_KIND : thisPart.kind;
             if (legendChipOf.has(kind) && !revealedKindSet.has(kind)) {
               revealedKindSet.add(kind);
               masterTimeline.to(legendChipOf.get(kind), {opacity: 1, duration: 0.25}, partStart + 0.1);

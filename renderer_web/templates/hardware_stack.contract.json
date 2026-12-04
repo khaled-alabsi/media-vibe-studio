@@ -47,14 +47,18 @@
             "kind": {"title": "Kind of part", "type": "string", "enum": ["model", "context", "other"],
                      "enum_titles": {"model": "The model", "context": "Its context", "other": "Something else"},
                      "hint": "Each kind has its own colour; the context is the memory the prompt takes"},
+            "measured": {"title": "Size was measured", "type": "boolean", "default": true,
+                         "hint": "Set false when nobody measured how much it takes: it is drawn as one hatched area marked \"not measured\", with no number",
+                         "description": "false draws the part hatched, in its own colour for unmeasured parts, over the room its block has left (or `share` of it), with the words \"not measured\" in the label and the colour key and no gigabytes; give its places no `gb`. Never invent a size for a part that was not measured"},
             "place": {
               "title": "Where it sits",
               "type": "array", "minItems": 1, "maxItems": 3,
               "items": {
-                "type": "object", "additionalProperties": false, "required": ["block", "gb"],
+                "type": "object", "additionalProperties": false, "required": ["block"],
                 "properties": {
                   "block": {"title": "Memory block", "type": "string", "choose_from": "blocks[].id"},
-                  "gb": {"title": "Gigabytes taken", "type": "number", "minimum": 0.1, "maximum": 2000, "hint": "As measured, one decimal; what a block holds in all may not pass its size"}
+                  "gb": {"title": "Gigabytes taken", "type": "number", "minimum": 0.1, "maximum": 2000, "hint": "As measured, one decimal; what a block holds in all may not pass its size; left out only when `measured` is false"},
+                  "share": {"title": "Share of the room left", "type": "number", "minimum": 0.05, "maximum": 1, "hint": "Only for a part that was not measured: how much of the block's free room the hatched area covers, 1 (the default) is all of it; no number is shown"}
                 }
               }
             }
@@ -81,7 +85,7 @@
     "highlight": {"targets": "block ids", "does": "rings the named blocks; the ones ringed before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
     "callout": {"targets": "a block id", "max_targets": 1, "hint": "A thin line from a block, or from one of its cells, to a short label you write",
-                "does": "a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\\n`) for a second line, so the video can say \"this card holds 4 GB\" right on the drawing; left out, the label shows the block's name and size; the label stands on the side of the block that has room, and stays until the next animation's callout comes",
+                "does": "a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\\n`) for a second line, so the video can say \"this card holds 4 GB\" right on the drawing; left out, the label shows the block's name and size; the label stands in free room beside the block, between two blocks or under the stack, never over a block or its words (the stack gets a little smaller to leave that room when the drawing area is full), its box is as narrow as its lines need and a wrapped line breaks into lines of about the same length; it stays until the next animation's callout comes",
                 "event_fields": {"text": {"title": "Words on the label", "type": "string", "maxLength": 48},
                                  "index": {"title": "Cell to point at, counted from 0", "type": "integer", "minimum": 0, "maximum": 400},
                                  "seconds": {"title": "How long the label takes to draw in", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6}}}
@@ -89,6 +93,7 @@
   "design_notes": [
     "The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.",
     "A model split over the card and the main memory is one part with one place on each; a model that fits the card is one place. Nothing spills by itself: what a block holds in all, its `used_gb` and every part's place there, may not pass its `gb`.",
+    "A part whose size nobody measured (a model's file on a disk, say) is never given a made-up size: set `measured` to false on it, leave `gb` out of its places, and it is drawn as one hatched area marked \"not measured\", with no number in its label or the colour key. It fills the room its block has left, or `share` of it.",
     "Every block that already holds something gets `used_gb` and `used_label`: the card's desktop and system, the main memory's system and programs, and above all the disk, which is never empty (its system files are most of a disk drawn as a `bar` at its real size, such as 1000 GB, where the model's share is then a thin slice). Never draw a disk or any memory as empty unless it was measured empty.",
     "Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.",
     "Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson."
