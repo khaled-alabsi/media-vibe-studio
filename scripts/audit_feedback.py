@@ -163,9 +163,7 @@ def closing_score_scene(project: dict) -> dict | None:
     before it, only design recordings in between; without one it is the last scene."""
     scenes = project["scenes"]
     chapter = next((i for i, scene in enumerate(scenes) if scene["template"] == "chapter"), None)
-    if chapter is None:
-        return scenes[-1] if scenes[-1]["template"] == "score_screen" else None
-    index = chapter - 1
+    index = (chapter if chapter is not None else len(scenes)) - 1       # with no card (a short) the design recordings close the video
     while index >= 0 and scenes[index]["template"] == "screen_recording":
         index -= 1
     return scenes[index] if index >= 0 and scenes[index]["template"] == "score_screen" else None
