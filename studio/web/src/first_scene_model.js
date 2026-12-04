@@ -2,6 +2,7 @@
 // project with a title card as scene 1; these functions swap that scene for one drawn with the chosen tool, so the project
 // opens on it. Like project_model.js, every function takes a project and gives back a new one, never changing what it was given.
 import {removeExampleThings} from "./chalkboard_model.js";
+import {takeFaceOffEveryScene} from "./experience_model.js";
 import {buildSceneFromTemplate, copyExampleData, makeDefaultSceneTitle} from "./project_model.js";
 
 export const CHALKBOARD_TOOL = "chalkboard";    // the tool most videos start with: it is offered first on the start screen
@@ -33,4 +34,11 @@ export function buildFirstScene(project, entry) {
 // Give me the project with its first scene drawn with the tool `entry`; the other scenes stay as they are.
 export function startWithTool(project, entry) {
   return {...project, scenes: [buildFirstScene(project, entry), ...project.scenes.slice(1)]};
+}
+
+// Give me a new project as the start screen opens it: its first scene drawn with the tool `entry` (null keeps the title card),
+// and no face on any scene when `hasPresenter` is false; a scene added later copies the one before it, so it has none either.
+export function startProject(project, entry, hasPresenter) {
+  const started = entry ? startWithTool(project, entry) : project;
+  return hasPresenter ? started : takeFaceOffEveryScene(started);
 }
