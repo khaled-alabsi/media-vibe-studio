@@ -30,6 +30,20 @@
               background: var(--background); color: var(--text); border: 5px solid var(--text); font-size: calc(36px * var(--text-scale, 1));
               font-weight: 600; white-space: nowrap; max-width: 1500px; }
   .fo-ribbon { position: absolute; top: -66px; padding: 8px 26px; background: #fff; font-size: 40px; font-weight: 700; letter-spacing: 2px; }
+  /* a tall frame (1080 x 1920): the two halves one above the other, cut by a slanted line, the VS badge on it */
+  #stage.is-tall .fo-half.is-left { left: 0; top: 0; width: 100%; height: 56%; clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%); }
+  #stage.is-tall .fo-half.is-right { left: 0; right: auto; top: auto; bottom: 0; width: 100%; height: 56%; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); }
+  #stage.is-tall .fo-side { width: 920px; }
+  #stage.is-tall .fo-side.is-left { left: 80px; top: 200px; }
+  #stage.is-tall .fo-side.is-right { right: 80px; top: auto; bottom: 230px; }
+  #stage.is-tall .fo-name { font-size: calc(112px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-note, #stage.is-tall .fo-result { font-size: calc(46px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-score { font-size: calc(210px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-stake { font-size: calc(46px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-bar { width: 760px; }
+  #stage.is-tall .fo-banner { top: 110px; }
+  #stage.is-tall .fo-vs { top: 50%; }
+  #stage.is-tall .fo-stake { bottom: 50px; max-width: 900px; white-space: normal; text-align: center; }
 </style>
 </head>
 <body>
@@ -49,6 +63,8 @@
     const css = getComputedStyle(document.documentElement);
     kit.applyTextScale(data.text_size ?? "normal");
     const stage = document.getElementById("stage");
+    const isTall = kit.contentArea().isTall;
+    stage.classList.toggle("is-tall", isTall);
     const fallback = css.getPropertyValue("--accent").trim();
     const make = (parent, tag, className, text) => {
       const element = document.createElement(tag);
@@ -110,7 +126,7 @@
         const seconds = kit.readEventSeconds(event, 0.7);
         sides.forEach((place, index) => {
           const from = index === 0 ? -1 : 1;
-          masterTimeline.fromTo([place.half, place.column], {xPercent: from * 110, opacity: 0}, {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at);
+          masterTimeline.fromTo([place.half, place.column], isTall ? {yPercent: from * 110, opacity: 0} : {xPercent: from * 110, opacity: 0}, isTall ? {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at);
         });
         const rest = [banner, vs, stake].filter(Boolean);
         masterTimeline.fromTo(rest, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, stagger: 0.12, ease: "back.out(2)"}, at + seconds);
