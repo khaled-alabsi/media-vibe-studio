@@ -56,6 +56,9 @@ TEXT_ON_PICTURE_FIX = ("place the objects so every name stands clear of every ot
 OVERLAP_INSIDE_ANIMATION_FIX = ("a text that changes inside an animation takes the old one's place: hide the old one first, or "
                            "change the one text, never draw a new one on top of it; else shorten labels or show "
                            "fewer items at once")
+EFFECTS_OVERLAP_SHARE = 0.15                                  # two drawn effects sharing 15% of the smaller one's box overlap
+EFFECTS_OVERLAP_FIX = ("lower the scene's `scale`, or move one of them with its `x` and `y` (shares of the free area, 0 to 1), "
+                       "so no two effects stand on each other")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
     "cut": ("is cut by the frame edge", "shorten it, or zoom less with focus, so it stays inside the picture"),
     "outside": ("is shown outside the picture, where nobody sees it",
@@ -203,6 +206,32 @@ def _add_texts_on_pictures(report: ValidationReport,
                            fix=TEXT_ON_PICTURE_FIX)
 
 
+def _add_effects_overlaps(report: ValidationReport,
+                          effect_box_list: list[dict],
+                          seen: set,
+                          where: str) -> None:
+    """Add a finding for each pair of drawn effects (a canvas page's toast, title or counter) on screen at one moment whose
+    boxes cover each other, each pair once."""
+
+    for first_index, first in enumerate(effect_box_list):
+        for second in effect_box_list[first_index + 1:]:
+            pair = ("effects", first["id"], second["id"])
+            if pair in seen:
+                continue
+            ax0, ay0, ax1, ay1 = first["box"]
+            bx0, by0, bx1, by1 = second["box"]
+            shared = max(0.0, min(ax1, bx1) - max(ax0, bx0)) * max(0.0, min(ay1, by1) - max(ay0, by0))
+            smaller = min((ax1 - ax0) * (ay1 - ay0), (bx1 - bx0) * (by1 - by0))
+            if smaller > 0 and shared / smaller > EFFECTS_OVERLAP_SHARE:
+                seen.add(pair)
+                report.add("EFFECTS_OVERLAP",
+                           f"{where}: the effects {first['id']!r} and {second['id']!r} are drawn over each other "
+                           f"({shared / smaller:.0%} of the smaller one's box; {first['id']!r} stands at x {round(ax0)} to "
+                           f"{round(ax1)}, y {round(ay0)} to {round(ay1)}, {second['id']!r} at x {round(bx0)} to {round(bx1)}, "
+                           f"y {round(by0)} to {round(by1)})",
+                           fix=EFFECTS_OVERLAP_FIX)
+
+
 def _keep_longer_run(longest_run_dict: dict[str, tuple[float, float]],
                      text_id: str,
                      start: float,
@@ -263,7 +292,7 @@ def _check_layout(report: ValidationReport,
                   layout: dict,
                   min_text_px: float,
                   template: str) -> None:
-    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_TOO_SMALL"):
+    for code in ("TEXT_OFF_FRAME", "TEXT_OVERLAP", "TEXT_TOO_SMALL", "EFFECTS_OVERLAP"):
         report.mark_ran(code)
     seen = set()
     last_boxes = {}                                           # text id -> its box in the previous animation's snapshot
@@ -294,6 +323,8 @@ def _check_layout(report: ValidationReport,
                       where=f"animation {snapshot['animation']}",
                       fix=OVERLAP_FIX)
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen, where=f"animation {snapshot['animation']}")
+        _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
+                              where=f"animation {snapshot['animation']}")
         boxes_now = {text["id"]: text["box"] for text in texts}
         last_boxes.update(boxes_now)
     # the texts as each event inside an animation ended: two counters drawn over each other for 4 s inside an animation passed,
@@ -306,6 +337,8 @@ def _check_layout(report: ValidationReport,
                       fix=OVERLAP_INSIDE_ANIMATION_FIX)
         _add_texts_on_pictures(report=report, snapshot=snapshot, seen=seen,
                                where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
+        _add_effects_overlaps(report=report, effect_box_list=snapshot.get("effectBoxes", []), seen=seen,
+                              where=f"animation {snapshot['animation']} at {snapshot['time']} s, inside the animation")
     # a moving object (a web template's picture) that passes over a text hides its words while it passes
     report.mark_ran("MOTION_CROSSES_TEXT")
     for crossing in layout.get("crossings", []):

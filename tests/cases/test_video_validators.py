@@ -87,6 +87,30 @@ def test_each_layout_fault_has_its_code():
     harness.check("off frame, too small, overlap", {"TEXT_OFF_FRAME", "TEXT_TOO_SMALL", "TEXT_OVERLAP"} <= codes, str(codes))
 
 
+def test_two_drawn_effects_covering_each_other_are_reported_with_both_ids_defect():
+    # Defect: two toasts a canvas page drew over each other passed the scene check with no finding, since the check read only
+    # texts and pictures. Fix: the layout carries each shown effect's box (`effectBoxes`) and two that cover each other are
+    # reported as EFFECTS_OVERLAP, naming both and telling what to change; effects standing apart are not.
+    def check_effects(effect_box_list: list[dict]) -> list:
+        scene_dir = Path(tempfile.mkdtemp())
+        _write(scene_dir / scene_validator.LAYOUT_REPORT_FILE,
+               {"snapshots": [{"animation": 1, "frame": {"width": 1920, "height": 1080}, "texts": [],
+                               "effectBoxes": effect_box_list}]})
+
+        return scene_validator.validate_layout_file(scene_dir, 24).findings
+
+    left = {"id": "win-a", "box": [100, 600, 1000, 800]}
+    right_over_left = {"id": "win-b", "box": [800, 620, 1700, 820]}
+    right_apart = {"id": "win-c", "box": [1000, 600, 1800, 800]}
+    found = check_effects([left, right_over_left])
+    harness.check("two toasts over each other give one finding of the code EFFECTS_OVERLAP",
+                  [finding.code for finding in found] == ["EFFECTS_OVERLAP"], str([finding.as_dict() for finding in found]))
+    harness.check("it names both effects", "'win-a'" in found[0].detail and "'win-b'" in found[0].detail, found[0].detail)
+    harness.check("it says what to change", "`scale`" in found[0].fix and "`x`" in found[0].fix, found[0].fix)
+    harness.check("two toasts standing apart give no finding", check_effects([left, right_apart]) == [])
+    harness.check("one effect alone gives no finding", check_effects([left]) == [])
+
+
 def test_the_steps_of_one_board_drawing_never_count_as_words_over_each_other_defect():
     # Defect: a board's 2D plot drawn one arrow an animation (`pl`, `pl:2` ... `pl:6`) was refused 11 times as "'plot'
     # overlaps 'plot'", since each step reports its own box inside the same plot. Fix: steps of one cell are one

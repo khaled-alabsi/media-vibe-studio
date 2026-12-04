@@ -65,6 +65,8 @@
   const NIGHT_COLOURS = ["#07060d", "#131026", "#241f44", "#3a3470", "#5a52a0", "#8a82d0", "#c8c4f0", "#ffffff"];
   const RAMP_HEX = {neon: PAL.neon, cyber: PAL.cyber, matrix: PAL.matrix, night: NIGHT_COLOURS, gold: PAL.gold,
                     fire: PAL.fire, ice: PAL.ice, candy: PAL.candy};
+  const OPAQUE_ALPHA = 128;               // a drawn pixel at least this opaque (of 255) belongs to the effect's box
+  const LAYOUT_END_MARGIN_SECONDS = 0.05; // the layout is measured this long before the scene ends at the latest
   const STAR_COUNT_PER_PIXEL = 1 / 520;
   const GRID_HORIZON_SHARE = 0.56;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16);
@@ -191,7 +193,8 @@
         const seed = 1 + (kit.hashText(id) % SEED_RANGE);
         const options = {seed, ...effect.options(entry, colours)};
         const holdSeconds = effect.holdAt && entry.hold !== false ? effect.holdAt(entry) : null;
-        const cue = {entry, effect, start: start + index * gap, options, instance: null, ticks: 0, holdSeconds, clearAt: Infinity};
+        const cue = {entry, effect, animation: event.animation, start: start + index * gap, options, instance: null, ticks: 0,
+                     holdSeconds, clearAt: Infinity};
         if (effect.kind === "world") {
           const [halfWidth, halfHeight] = effect.module.meta.size.map((side) => side / 2);
           const [originX, originY] = effect.module.meta.origin;
@@ -346,10 +349,12 @@
         drawFireworkBurst(painter, colours, cue.options.seed, burst, heldSeconds - burst * FIREWORK_PERIOD_SECONDS);
       }
     };
+    let shownCueList = [];                  // the world effects the last paint drew, for the layout check
     const paint = (time) => {
       clearFrame(worldFrame);
       clearFrame(screenFrame);
       drawBackdrop(time);
+      shownCueList = [];
       for (const cue of cueList) {
         if (cue.effect.kind === "screen") {
           drawScreenCue(cue, time);
@@ -368,6 +373,7 @@
         }
         stepCue(cue, isHeld ? cue.holdSeconds : localSeconds);     // a held effect stands still at its end state
         cue.instance.draw(worldFrame);
+        shownCueList.push(cue);
       }
       composite(worldFrame, worldImage.data, null);
       worldContext.putImageData(worldImage, 0, 0);
@@ -379,6 +385,40 @@
         glowContext.drawImage(screenCanvas, 0, 0);
       }
     };
+    // 5. The layout check: the box each shown world effect really fills (its own pixels, drawn alone on an empty frame), so two
+    //    effects whose boxes cover each other are reported. Each effect is looked at once it has reached its end state, when its
+    //    words are fully drawn; the effects a screen transition has cleared are not on the screen then and are not measured.
+    const measureFrame = createFrame(width, height);
+    const measureEffectBoxes = () => {
+      const boxList = [];
+      for (const cue of shownCueList) {
+        clearFrame(measureFrame);
+        cue.instance.draw(measureFrame);
+        let left = width, top = height, right = -1, bottom = -1;
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            if ((measureFrame.color[y * width + x] >>> 24) >= OPAQUE_ALPHA) {
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        }
+        if (right >= 0) {
+          boxList.push({id: cue.entry.id, box: [left * pixelPx, top * pixelPx, (right + 1) * pixelPx, (bottom + 1) * pixelPx]});
+        }
+      }
+      return boxList;
+    };
+    kit.setEffectBoxProvider(measureEffectBoxes);
+    for (const cue of cueList) {
+      if (cue.effect.kind === "world") {
+        const settledSeconds = cue.holdSeconds ?? cue.effect.module.meta.duration / 2;
+        kit.addLayoutMoment(cue.animation, Math.min(cue.start + settledSeconds, timeline.duration - LAYOUT_END_MARGIN_SECONDS));
+      }
+    }
+
     kit.onSeek(paint);
     paint(0);
   });

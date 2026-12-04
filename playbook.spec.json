@@ -54,6 +54,7 @@
         "TEXT_OFF_FRAME",
         "TEXT_OVERLAP",
         "TEXT_TOO_SMALL",
+        "EFFECTS_OVERLAP",
         "MOTION_CROSSES_TEXT",
         "VISUAL_ISSUE"
       ],

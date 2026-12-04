@@ -21,6 +21,7 @@ from services import scene_render_service
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
+from validators import scene_validator
 
 TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
 VENDOR = config.PLAYBOOK_ROOT / "renderer_web" / "vendor" / "pixelfx"
@@ -347,6 +348,71 @@ def test_an_opening_title_shows_while_the_voice_is_still_silent_defect():
         early_count = _count_vivid(frame=_cut_frame(scene_dir=late, second=1.5))
         harness.check("1.5 s in, before the voice's first word at 2.5 s, the title is already drawn", early_count > 1500,
                       f"{early_count} bright pixels")
+
+
+def _find_effects_overlap_details(effect_list: list[dict],
+                                  animation_list: list[tuple[float, list[str]]],
+                                  scale: float | None) -> list[str]:
+    """Render a pixel_fx scene whose animation n lasts `animation_list[n][0]` seconds and plays the effects it names, through the
+    program's own steps and the scene check's layout judgement, and give me the details of its EFFECTS_OVERLAP findings."""
+
+    start = 0.0
+    scene_animation_list = []
+    for number, (length, _) in enumerate(animation_list, start=1):
+        scene_animation_list.append({"index": number, "start": start, "end": start + length})
+        start += length
+    web_data = {"effects": effect_list, "ramp": "neon", "backdrop": "night", "crt": False, **({"scale": scale} if scale else {})}
+    spec = {"template": "pixel_fx", "header": "Pixel effects", "web_data": web_data,
+            "animations": [{"animation": number, "events": [{"action": "play", "targets": targets}]}
+                           for number, (_, targets) in enumerate(animation_list, start=1)]}
+    timeline, report = timeline_compile_service.compile_timeline(
+        spec=VisualSpec.model_validate(spec), scene={"slug": "px-overlap", "animations": scene_animation_list, "duration": start + 0.6},
+        resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the overlap scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the overlap scene renders", rendered["ok"], rendered["error"])
+    layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+
+    return [finding.detail for finding in layout_report.findings if finding.code == "EFFECTS_OVERLAP"]
+
+
+OPENING_EFFECT_LIST = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon", "x": 0.5, "y": 0.3},
+                       {"id": "win-a", "effect": "achievement", "text": "FASTEST", "detail": "UNLOCKED", "x": 0.27, "y": 0.66},
+                       {"id": "win-b", "effect": "achievement", "text": "SMALLEST", "detail": "UNLOCKED", "x": 0.73, "y": 0.66},
+                       {"id": "win-c", "effect": "achievement", "text": "CHEAPEST", "detail": "UNLOCKED", "x": 0.27, "y": 0.86},
+                       {"id": "win-d", "effect": "achievement", "text": "BEST", "detail": "UNLOCKED", "x": 0.73, "y": 0.86}]
+
+
+def test_two_toasts_drawn_over_each_other_are_found_by_the_scene_check_defect():
+    # Defect: an opening scene's four achievement toasts at scale 1.8 stood on each other (each is about half the frame wide),
+    # and "Check scene" listed no problem. Fix: the page tells the layout the box each effect fills and the check reports two
+    # effects whose boxes cover each other as EFFECTS_OVERLAP, naming both; toasts placed far apart at the plain size are not.
+    target_list = [effect["id"] for effect in OPENING_EFFECT_LIST]
+    detail_list = _find_effects_overlap_details(effect_list=OPENING_EFFECT_LIST, animation_list=[(8.0, target_list)], scale=1.8)
+    harness.check("the toasts at scale 1.8 are reported as drawn over each other", len(detail_list) >= 1, str(detail_list))
+    harness.check("a finding names two of the toasts", any("'win-a'" in detail and "'win-b'" in detail for detail in detail_list),
+                  str(detail_list))
+    apart_list = [{**effect, "x": 0.2 if effect["x"] < 0.5 else 0.8} for effect in OPENING_EFFECT_LIST[1:3]]
+    clear_list = _find_effects_overlap_details(effect_list=apart_list, animation_list=[(8.0, ["win-a", "win-b"])], scale=None)
+    harness.check("two toasts at the plain size and 0.2 and 0.8 across stand clear of each other", clear_list == [], str(clear_list))
+
+
+def test_an_effect_a_wipe_has_cleared_does_not_overlap_the_one_that_comes_after_it_defect():
+    # Defect (the other side of the overlap check): two effects at one place are only an overlap while both are on the screen.
+    # Fix: the check reads the effects shown at each moment, so a toast a glitch wipe has cleared and the toast that takes
+    # its place after the wipe are not reported, and without the wipe the same two are.
+    effect_list = [{"id": "first", "effect": "achievement", "text": "FIRST", "detail": "UNLOCKED", "x": 0.5, "y": 0.5},
+                   {"id": "second", "effect": "achievement", "text": "SECOND", "detail": "UNLOCKED", "x": 0.5, "y": 0.5},
+                   {"id": "wipe", "effect": "glitch_wipe", "ramp": "cyber", "part": "both"}]
+    without_wipe = _find_effects_overlap_details(effect_list=effect_list, animation_list=[(4.0, ["first"]), (4.0, ["second"])],
+                                                 scale=None)
+    harness.check("without a wipe the second toast covers the first, which is still held", len(without_wipe) >= 1, str(without_wipe))
+    with_wipe = _find_effects_overlap_details(effect_list=effect_list,
+                                              animation_list=[(4.0, ["first"]), (2.0, ["wipe"]), (4.0, ["second"])], scale=None)
+    harness.check("after a wipe cleared the first toast the second one overlaps nothing", with_wipe == [], str(with_wipe))
 
 
 TITLE_ROWS = (400, 510)                                       # the screen rows of a centred level_up title in a 1920 x 1080 frame

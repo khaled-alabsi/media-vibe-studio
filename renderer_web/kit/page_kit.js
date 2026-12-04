@@ -61,6 +61,9 @@
   // moments inside an animation where a template's things stand still (a packet before it moves off, where a move ends), at
   // which the runner measures the layout too: a name that stood on another picture between two moves was never seen
   const layoutMomentList = [];
+  // a template that draws its effects on a canvas (pixel_fx) has no text or picture element to measure: it gives the layout a
+  // function that says, for the current moment, the pixel box each shown effect fills
+  let effectBoxProvider = null;
   let masterTimeline = null;
   let sceneDuration = 0;
   let scenePresenterBox = null;           // the timeline's `presenterBox`, set when the scene loads
@@ -270,7 +273,14 @@
                      screenLineHeightPx: round1(lineHeightPx * measureScreenScale(shown.element))});
     }
 
-    return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures()};
+    return {frame: {width: frameWidth, height: frameHeight}, texts: textList, pictures: measurePictures(),
+            effectBoxes: effectBoxProvider ? effectBoxProvider() : []};
+  }
+
+  // `provider()` gives, for the moment the page is at, one {id, box: [left, top, right, bottom]} in frame pixels for each
+  // effect shown now: the layout check reports two effects whose boxes cover each other.
+  function setEffectBoxProvider(provider) {
+    effectBoxProvider = provider;
   }
 
   // What the viewer can read at the current moment: the id and the words of every text on the screen that has words.
@@ -901,6 +911,7 @@
     canDrag() { return dragHandler !== null; },
     registerMover,
     setShownShares,
+    setEffectBoxProvider,
     addLayoutMoment,
     listLayoutMoments,
     findCrossings,
