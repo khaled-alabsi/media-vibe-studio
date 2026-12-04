@@ -57,8 +57,10 @@ OVERLAP_INSIDE_ANIMATION_FIX = ("a text that changes inside an animation takes t
                            "change the one text, never draw a new one on top of it; else shorten labels or show "
                            "fewer items at once")
 EFFECTS_OVERLAP_SHARE = 0.15                                  # two drawn effects sharing 15% of the smaller one's box overlap
-EFFECTS_OVERLAP_FIX = ("lower the scene's `scale`, or move one of them with its `x` and `y` (shares of the free area, 0 to 1), "
-                       "so no two effects stand on each other")
+EFFECTS_OVERLAP_FIX = ("move one of them with its `x` and `y` (shares of the free area, 0 to 1) so no two effects stand on "
+                       "each other: a badge's box keeps its size whatever its words, so at most two stand side by side in "
+                       "a wide frame (x 0.2 and 0.8) and one in a tall one; put the rest on rows below with `y`. A `scale` "
+                       "above 1 makes every effect bigger; it never goes below 1")
 OFF_FRAME_WORDS = {                                           # frame fault -> (what is wrong, the fix the model is shown)
     "cut": ("is cut by the frame edge", "shorten it, or zoom less with focus, so it stays inside the picture"),
     "outside": ("is shown outside the picture, where nobody sees it",

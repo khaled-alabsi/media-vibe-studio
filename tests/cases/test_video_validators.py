@@ -107,6 +107,10 @@ def test_two_drawn_effects_covering_each_other_are_reported_with_both_ids_defect
                   [finding.code for finding in found] == ["EFFECTS_OVERLAP"], str([finding.as_dict() for finding in found]))
     harness.check("it names both effects", "'win-a'" in found[0].detail and "'win-b'" in found[0].detail, found[0].detail)
     harness.check("it says what to change", "`scale`" in found[0].fix and "`x`" in found[0].fix, found[0].fix)
+    # Defect: the advice said "lower the scene's `scale`" while the scale's least is 1, and badges keep one box size whatever
+    # their words, so a scene of three badges in a row could not be mended by it. The advice now moves them into rows.
+    harness.check("it never asks for a smaller scale", "lower the scene's `scale`" not in found[0].fix, found[0].fix)
+    harness.check("it says how many badges stand side by side", "at most two" in found[0].fix, found[0].fix)
     harness.check("two toasts standing apart give no finding", check_effects([left, right_apart]) == [])
     harness.check("one effect alone gives no finding", check_effects([left]) == [])
 
