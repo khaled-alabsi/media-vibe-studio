@@ -278,6 +278,9 @@ mistakes.
   14 requirements work"), never what its file name suggests. Before you write one, look at the recording's last picture:
   the recording of an app opened for the first time shows an empty board for every model, so no badge on it says the
   board is full or empty.
+- A design is original: a theme may recall a kind of game or film (pixel blocks, a blue sky, coins, a score counter) but
+  never uses a protected character, name, logo, sprite, level or tune. A look that stays close to one adds a line to the
+  description that the video is unaffiliated with it.
 - Anti-pattern: a hand-drawn flowchart (boxes with wavering outlines, a decision diamond and arrows that loop back,
   as the `flowchart` tool draws them in the Whiteboard look). It reads as an electronics circuit diagram and is not this
   style's look. The task's process (build, check, repair, score) is shown with a picture that belongs to the style, never

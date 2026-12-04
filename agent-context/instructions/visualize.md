@@ -260,6 +260,15 @@ guesses: an id you name must exist, an action must belong to the template.
   laughing face, a clown): a picture shows the thing the narration teaches, never a joke about it. A comparison is
   shown as the two things side by side at their true sizes or amounts.
 
+# Only an original look
+
+Before you choose a look, a colour theme or a character, check that nothing in it copies something protected: a game, a
+film, a cartoon, a brand, a logo, a character, a level, a sprite or a piece of music. Look at the idea in general ("a
+retro platformer": pixel blocks, a blue sky, coins, a score counter) and draw it with your own shapes, your own colours
+and your own character. Never use a protected name, character, logo, sprite or tune, and never a design that a viewer
+would call "that game". When your look stays close to something protected and you keep it, add it to the scene's notes so
+the video's description carries a short line that the video is unaffiliated with the owner of what it recalls.
+
 # How the motion looks and keeps its pace
 
 Five rules for how the events you write look on screen. Each has one example and one question to answer about your
