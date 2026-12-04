@@ -4,17 +4,17 @@ These hold for every role, step and style, and nothing else you read overrides t
 
 1. **Never say what we do not know, did not do or did not measure.** Say what was measured or is known; leave the rest out
    without a word about it: no "not measured", "unknown", "no data", "we did not measure", "we do not know" or any other
-   wording of a gap, in a scene, label, title or narration. A part with no number is still drawn when the style asks for it
-   (the memory picture's context block is hatched and named only "Context").
+   wording of a gap, in a scene, label, title or narration. A part with no number is still drawn when the style asks for it.
 
 2. **A title names the thing as it is.** Plain and exact, never a teaser, slogan or nickname: at a wedding the title is
    "Marriage", never "A man sleeps with a woman". A video about two things is titled with their real names joined by
    "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
-   type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as it can be without crowding the picture. One thing has one name in every title, label and spoken word.
+   type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as the picture allows. A title is dynamic design, never static text: size, place and weight are chosen per scene so it fits that scene visually. One thing has one name in every title, label and spoken word.
 
-3. **Speaking and picture move together.** A thing appears when the narrator names it: never earlier, never later. An
-   animation's events are spread across its words in spoken order, and everything its words name is on screen by its end
-   and stays. After a number or result is shown, the narration gives the viewer time to read it.
+3. **Every component is animated by the spoken word.** A component appears or animates at the word that names it: a score counts up, a bar
+   fills, a parameter or label shows, a number is framed, as it is spoken; never earlier, never later. An animation's events are spread across its
+   words in spoken order, and everything its words name is on screen by its end and stays. After a number or result is shown, the narration
+   gives the viewer time to read it.
 
 4. **Use the whole space.** Every scene fills the whole frame, wide or tall: no empty band above, below or beside the
    picture, and no margin beyond a thin equal edge (at most 40 px at the sides of a tall 1080 x 1920 frame). A scene with
@@ -35,16 +35,14 @@ These hold for every role, step and style, and nothing else you read overrides t
    number source first, and names the frame or sentence of each fault. Every version shown to the owner (a Short too)
    gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
 
-10. **Nothing that carries meaning is shown before it is said.** A banner, pill, label, score or counter appears when the narrator
+10. **Nothing that carries meaning is shown before it is said.** A banner, pill, label, score or counter has its own event at the animation that
+    speaks it; a counter starts hidden, since a "0" on screen reads as a real result.
 
-    says it, and a counter starts hidden: a "0" on screen reads as a real result. Such a part has its own event at the animation that speaks it.
+11. **On a screen full of text or numbers, the part being spoken is highlighted** with a frame or whatever fits the design, and the rest dims.
+    Or the scene is split, or trimmed to what the narration reads.
 
-11. **When several numbers are on screen, a frame marks the one being spoken about** and the others dim. A scene with many numbers is
-    split, or trimmed to the ones the narration reads.
-
-12. **The picture shows what the sentence says at that moment, whole.** A recording, zoom or crop cuts on whole elements, never through a
-    word or number, and shows the moment the sentence describes. A number on screen is written as it is spoken (12.3 spoken is 12.3
-    shown). A dimmed part stays readable.
+12. **The picture shows what the sentence says at that moment, whole.** A crop cuts on whole elements, never through a word or number. A number
+    on screen is written as spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable.
 
 13. **An icon shows the real thing it stands for**: a screen for a graphics card, a memory card for main memory, a disk for a disk; never a
     game controller or a puzzle piece. A graphics card and a memory stick have no emoji: the hardware tool draws them (`gpu`, `ram`). When no icon fits, the part has none.
