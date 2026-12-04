@@ -38,11 +38,14 @@ scene or move; the page keeps the last 30.
 
 - **Login.** User name and password. Nobody can use the studio before this; ask the person to log in.
 - **Start screen.** The "New project" card (Name, an optional "What is the video about?", Short or Long, and a button that makes
-  the project) and below it the person's projects, then the ones shared with them. A tile opens a project.
+  the project), then a row "Start from a sample" (a picture of a finished video and its title: one click makes the person's
+  own project from it and opens it; the sample itself never changes), then the person's projects, then the ones shared with
+  them. A project tile opens a project.
 - **Editor.** Three panels and a top bar. On a phone the three panels are tabs (Scenes, View, Details).
   - **Top bar.** The logo button ("All projects") goes back to the start screen. "Project name" is a text box. **Undo**.
     **Scenes**, **Details** and **Stage only** show or hide the panels (key F, Escape comes back). **Share** (the owner only)
-    lets chosen users open the project. **Make** is a menu: Export for the agent, Fast preview, Full video. Then the colour
+    lets chosen users open the project. **Make** is a menu: Export for the agent, Fast preview, Full video, Make a Short from this
+    video, Keep as a sample (the finished video then shows to every user under "Start from a sample"). Then the colour
     scheme menu. A red line shows only when a save failed.
   - **Scenes (left).** One card per scene, with its picture, title, tool and length. Click a card to choose the scene. Buttons:
     **+ Scene** (adds a text card after the chosen scene), **Copy**, up and down arrows, **Delete**. A card can be dragged to a
@@ -69,7 +72,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 
 | To do | Tools |
 |---|---|
-| Find or start a project | `list_projects`, `open_project`, `create_project`, `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is) |
+| Find or start a project | `list_projects`, `open_project`, `create_project`, `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is), `list_samples`, `start_from_sample` (the person's own new project from a sample, which stays as it was), `save_as_sample` (keep the open project as a sample for every user; its full video must be done, and keeping it again replaces the sample) |
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |

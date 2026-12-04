@@ -34,7 +34,8 @@ OPENING_LABEL = "Introduction"                            # the small line over 
 OPENING_TITLE_CHARS = 32                                  # the chapter template's `title` holds at most this many
 SHORT_NAME_SUFFIX = " (Short)"                            # a Short made from a video is named "<video's name> (Short)"
 SHORT_OWN_KEYS = ("folder", "name", "kind", "owner", "sharedWith", "resolution", "createdAt", "updatedAt", "revision")   # what a Short does not take from its video
-MEDIA_NAME_IN_TEXT = re.compile(r"[A-Za-z0-9-]+\.(?:wav|png|jpg|mp4)")   # a made file's name inside a project's text, checked against `maker_service.MEDIA_FILE_PATTERN`
+OWNERSHIP_KEYS = ("folder", "owner", "sharedWith", "revision", "createdAt", "updatedAt")   # what belongs to one user's copy: a sample keeps none of it, a project made from a sample gets its own
+MEDIA_NAME_IN_TEXT =re.compile(r"[A-Za-z0-9-]+\.(?:wav|png|jpg|mp4)")   # a made file's name inside a project's text, checked against `maker_service.MEDIA_FILE_PATTERN`
 FIRST_OWNER = "admin"                                    # a project made before logins existed belongs to the first user
 
 
@@ -153,9 +154,9 @@ def _find_free_short_name(projects_dir: Path,
     return short_name
 
 
-def _copy_made_files(source_dir: Path,
-                     target_dir: Path,
-                     project: dict) -> None:
+def copy_made_files(source_dir: Path,
+                    target_dir: Path,
+                    project: dict) -> None:
     """Copy the made pictures, faces and recordings the project names from the source's media folder into the target's."""
 
     name_set = {name for name in MEDIA_NAME_IN_TEXT.findall(json.dumps(project)) if maker_service.MEDIA_FILE_PATTERN.match(name)}
@@ -196,10 +197,45 @@ def make_short_from_project(projects_dir: Path,
     short = json.loads(json.dumps({**kept, "folder": new_folder, "name": chosen_name, "kind": "short", "owner": user_name,
                                    "sharedWith": [], "resolution": KIND_SETTINGS["short"]["resolution"],
                                    "createdAt": created_at, "updatedAt": created_at}))
-    _copy_made_files(source_dir=source_file.parent, target_dir=new_file.parent, project=short)
+    copy_made_files(source_dir=source_file.parent, target_dir=new_file.parent, project=short)
     _write_project(project_file=new_file, project=short)
 
     return short
+
+
+def find_free_project_name(projects_dir: Path,
+                           project_name: str) -> str:
+    """Give me the project name no folder has yet: this name, else "<name> 2", "<name> 3" and on."""
+
+    free_name = project_name
+    count = 1
+    while (projects_dir / make_folder_name(project_name=free_name) / PROJECT_FILE).exists():
+        count += 1
+        suffix = f" {count}"
+        free_name = f"{project_name[:MAX_FOLDER_NAME_CHARS - len(suffix)].rstrip()}{suffix}"   # the number stays inside the folder name's length
+
+    return free_name
+
+
+def create_project_from_content(projects_dir: Path,
+                                content: dict,
+                                content_dir: Path,
+                                owner: str) -> dict:
+    """Make a new project owned by `owner` that holds the settings and scenes in `content` (a project without its folder, owner,
+    sharing and times), and give it back. It takes the content's name, or that name with a number when a project has it already.
+    The made pictures and faces the content names are copied from the `media` folder of `content_dir`."""
+
+    project_name = find_free_project_name(projects_dir=projects_dir, project_name=content["name"])
+    new_folder = make_folder_name(project_name=project_name)
+    created_at = _read_clock()
+    kept = {key: value for key, value in content.items() if key not in OWNERSHIP_KEYS}
+    project = json.loads(json.dumps({**kept, "folder": new_folder, "name": project_name, "owner": owner, "sharedWith": [],
+                                     "createdAt": created_at, "updatedAt": created_at}))
+    new_file = projects_dir / new_folder / PROJECT_FILE
+    copy_made_files(source_dir=content_dir, target_dir=new_file.parent, project=project)
+    _write_project(project_file=new_file, project=project)
+
+    return project
 
 
 def list_projects(projects_dir: Path,
