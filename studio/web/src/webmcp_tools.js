@@ -408,17 +408,21 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
         return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
-    defineTool("add_animation", "Add an animation at the end of a scene, with its words and mood when given.",
-      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}}, ["scene"], ({scene, words, mood}) => {
+    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood and actions when given.",
+      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"},
+       actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
+      ["scene"], ({scene, words, mood, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
           throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
         }
-        const grown = model.addAnimation(editor.project.scenes[index]);
+        const chosen = editor.project.scenes[index];
+        const events = actions === undefined ? undefined : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
+        const grown = model.addAnimation(chosen);
         const last = grown.animations.length - 1;
         const filled = model.replaceAnimation(grown, last, {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
-                                                       ...(mood !== undefined ? {mood} : {})});
+                                                       ...(mood !== undefined ? {mood} : {}), ...(events !== undefined ? {events} : {})});
         changeScene(editor, index, filled, "Animation added");
         return sayAnimation(filled.animations[last], last);
       }),

@@ -206,6 +206,16 @@ test("the animations take words, a mood and actions, and refuse a mood or an act
   assert.match((await call("remove_animation", {scene: 1, animation: 1})).problem, /last animation stays/);
 });
 
+test("a new animation keeps the actions it is given, defect", async () => {
+  // Defect: add_animation took only words and a mood; the actions an agent sent were dropped without a word, and the new
+  // animation lit nothing. Fix: it takes actions as set_animation does, checked against the scene's tool.
+  const {page, call} = buildPage();
+  const added = await call("add_animation", {scene: 2, words: "Direct is the smallest.", actions: [{action: "highlight", targets: ["direct"]}]});
+  assert.deepEqual(added.actions[0].targets, ["direct"]);
+  assert.equal(page.project.scenes[1].animations[2].events[0].action, "highlight");
+  assert.match((await call("add_animation", {scene: 2, actions: [{action: "explode"}]})).problem, /does not offer the action "explode"/);
+});
+
 test("the last scene stays, a long title is refused, and settings and the avatar are checked against the studio's choices", async () => {
   const {page, call} = buildPage();
   assert.match((await call("set_scene_title", {scene: 1, title: "x".repeat(60)})).problem, /at most 48 characters/);
