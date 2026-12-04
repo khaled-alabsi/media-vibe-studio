@@ -69,6 +69,16 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 ## Scriptwriter
 
+- Follow `agent-context/instructions/script.md` whole, its introduction rules included, also when you write the
+  narration by hand through the Studio page: this part only adds to it.
+- The video has a start and an end. It opens with an introduction before any number: a greeting, what I tested and on
+  what machine, why it matters to you, and what you will know at the end. It ends with a closing that sums up the
+  advice in two or three sentences and says goodbye, never with a list of numbers.
+- One sentence per animation, about 8 to 15 words, said the way a person talks to a friend. The voice pauses between
+  animations, so a sentence of its own is a sentence the viewer can take in. Never two thoughts joined by a colon or a
+  dash, never a list packed into one sentence.
+- At most one number per sentence, and only the numbers the viewer needs to remember; a chart shows the rest. Read
+  every sentence aloud in your head: one nobody would say out loud is rewritten.
 - Short sentences, one fact each, "I" for the tester and "you" for the viewer.
 - Every number is said with its unit and what it counts: "forty-seven tokens a second of writing", never "forty-seven".
 - A "why" sentence says the cause the records give, in everyday words ("the model no longer fits on the card, so part
