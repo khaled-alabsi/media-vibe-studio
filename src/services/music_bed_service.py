@@ -181,7 +181,7 @@ def build_bar_loop_graph(bar_loop: BarLoopSpec,
 
 def build_music_mix_command(request: MusicMixRequest) -> list[str]:
     """Give me the FFmpeg command that lays the track under the narration for the request's seconds; see
-    `build_music_mix`. A `bar_loop` that the video is long enough to need makes the track repeat on its bar lines
+    `build_music_bed`. A `bar_loop` that the video is long enough to need makes the track repeat on its bar lines
     (`build_bar_loop_graph`); without one, or for a video shorter than the track's first pass, the track is simply read
     round and round."""
 
@@ -226,17 +226,3 @@ def build_music_bed(request: MusicMixRequest) -> Path:
     return request.output_file
 
 
-def build_music_mix(narration_file: Path,
-                    track_file: Path,
-                    seconds: float,
-                    output_file: Path,
-                    level_db: float = MUSIC_UNDER_SPEECH_DB,
-                    settle_db: float = 0.0,
-                    voice_effect: str = "",
-                    settle_seconds: float = SETTLE_FADE_S) -> Path:
-    """The music bed with the arguments one by one, for the Studio's preview, which calls it so; it makes a
-    MusicMixRequest and calls `build_music_bed`, and the track repeats from its end to its start."""
-
-    return build_music_bed(request=MusicMixRequest(
-        narration_file=narration_file, track_file=track_file, seconds=seconds, output_file=output_file, level_db=level_db,
-        settle_db=settle_db, settle_seconds=settle_seconds, voice_effect=voice_effect))
