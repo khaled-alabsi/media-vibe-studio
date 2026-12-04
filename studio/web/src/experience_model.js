@@ -80,6 +80,11 @@ export function takeFaceOffEveryScene(project) {
   return {...project, scenes};
 }
 
+// Does any scene show a face? A project whose every scene has no avatar is spoken by the narrator's usual voice.
+export function isFaceInAnyScene(project) {
+  return project.scenes.some((scene) => scene.avatar && scene.avatar.shape !== "none");
+}
+
 export const MAX_PLAN_ANIMATIONS = 8;     // the animations of one planned scene that are kept
 
 // Give me the events of a planned scene's animations when the model wrote the scene's own content: for each animation the action it named, if the

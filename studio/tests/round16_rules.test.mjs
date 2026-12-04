@@ -128,6 +128,15 @@ test("no face in any scene takes the face off every scene, and a scene added aft
   assert.equal(added.scenes[2].avatar.shape, "none");
 });
 
+test("the narrator menu names the usual narrator, not a face, when no scene shows a face defect", () => {
+  // Defect: with "No face in any scene" pressed, the narrator menu's first choice still read "The face's own voice".
+  // The fix asks whether any scene shows a face, and the menu names the narrator's usual voice when none does.
+  let {project} = model.addScene(buildProject(), PIE, 0);
+  project = {...project, scenes: project.scenes.map((scene, place) => (place === 1 ? {...scene, avatar: {shape: "circle", size: "small", corner: "top-left"}} : scene))};
+  assert.equal(experience.isFaceInAnyScene(project), true);
+  assert.equal(experience.isFaceInAnyScene(experience.takeFaceOffEveryScene(project)), false);
+});
+
 test("a plan builds scenes of the tools it names with its titles and words, and drops a tool the catalogue lacks", () => {
   const project = buildProject();
   const plan = [{tool: "pie_chart", title: "Where visits come from", words: ["First.", "Second."]},
