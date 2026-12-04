@@ -230,8 +230,15 @@ test("the last scene stays, a long title is refused, and settings and the avatar
 test("a tool changes the tool of a scene and keeps its words; create and open show the project on the page", async () => {
   const {page, call} = buildPage();
   await call("set_animation", {scene: 1, animation: 1, words: "Hello."});
-  await call("change_tool", {scene: 1, tool: "pie"});
+  const changed = await call("change_tool", {scene: 1, tool: "pie"});
   assert.equal(page.project.scenes[0].template, "pie");
+  // Defect: changing a spoken scene to a tool whose example has more animations added silent ones and said nothing; the
+  // project check later found them. Fix: the answer names every animation with no words.
+  const silentList = page.project.scenes[0].animations.map((animation, at) => (animation.words ? 0 : at + 1)).filter(Boolean);
+  assert.equal(Boolean(changed.note), silentList.length > 0, JSON.stringify(changed));
+  if (silentList.length > 0) {
+    assert.match(changed.note, new RegExp(`Animations? ${silentList.join(", ")} ha(s|ve) no words`));
+  }
   assert.equal(page.project.scenes[0].animations[0].words, "Hello.");
   assert.ok(page.callList.includes("change:Tool changed"));
   assert.equal((await call("create_project", {name: " The heart ", kind: "long"})).folder, "new-one");

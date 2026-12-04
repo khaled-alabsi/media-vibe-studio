@@ -326,8 +326,15 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const index = readSceneIndex(editor.project, scene);
         const entry = findEntry(app.catalogue, tool);
         const changed = model.changeSceneTemplate(editor.project.scenes[index], entry, editor.project.resolution, editor.project);
+        const oldCount = editor.project.scenes[index].animations.length;
         changeScene(editor, index, changed, "Tool changed");
-        return saySceneShort(readEditor(host).editor.project.scenes[index], index);
+        // the new tool's example can need more animations than the scene had words for: say so, or the video runs silent there
+        const added = changed.animations.length - oldCount;
+        const silentList = changed.animations.map((animation, at) => (animation.words.trim() ? 0 : at + 1)).filter(Boolean);
+        const said = saySceneShort(readEditor(host).editor.project.scenes[index], index);
+        return silentList.length === 0 ? said
+          : {...said, note: `${silentList.length === 1 ? `Animation ${silentList[0]} has` : `Animations ${silentList.join(", ")} have`} no words`
+                          + `${added > 0 ? ` (${added} added for the new tool's example)` : ""}: give them words with set_animation, or remove them with remove_animation.`};
       }),
     defineTool("set_scene_content",
       "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list). A renamed item is renamed in the actions that name it.",
