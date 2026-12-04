@@ -128,6 +128,7 @@
             "number_line",
             "physics",
             "pie",
+            "pixel_fx",
             "process_path",
             "racing_bars",
             "request_response",
@@ -138,8 +139,8 @@
             "scene_3d",
             "score_screen",
             "screen_recording",
-            "state_machine",
             "split_title",
+            "state_machine",
             "terminal",
             "text_card",
             "transform_plane",
@@ -223,12 +224,13 @@
   "properties": {
     "style": {
       "default": "dark",
-      "description": "the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream paper, marker lines), `chalkboard` (green slate, chalk lines) or `blueprint` (deep blue grid paper, white lines)",
+      "description": "the look of the whole video: `dark` (navy, bright lines), `whiteboard` (cream paper, marker lines), `chalkboard` (green slate, chalk lines), `blueprint` (deep blue grid paper, white lines) or `neon` (near-black blue, cyan and magenta lines, a retro arcade)",
       "enum": [
         "dark",
         "whiteboard",
         "chalkboard",
-        "blueprint"
+        "blueprint",
+        "neon"
       ],
       "title": "Style",
       "type": "string"

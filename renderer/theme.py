@@ -74,6 +74,13 @@ STYLES = {
                    "CROSS_OUT": "#fca5a5", "IS_DRAWN_ON": True,
                    "STYLE_STROKES": {"primary": "#f1f5f0", "secondary": "#93c5fd", "success": "#86efac",
                                      "warning": "#fdba74", "muted": "#8fa898"}},
+    # a retro arcade at night: near-black blue with a faint cyan grid, cyan lines, magenta for what matters; lines are
+    # clean (not drawn on) so the colours read as light
+    "neon": {"BACKGROUND": "#0a0a14", "TEXT": "#e6faff", "TEXT_MUTED": "#8aa4b8", "NODE_FILL": "#12121f",
+             "NODE_STROKE": "#22e3ff", "GROUP_STROKE": "#3b4a66", "EDGE": "#7dd3fc", "ACCENT": "#ff3fa4",
+             "CROSS_OUT": "#ff5c5c", "GRID_SPACING": 0.5,
+             "STYLE_STROKES": {"primary": "#22e3ff", "secondary": "#ff3fa4", "success": "#a3ff3f",
+                               "warning": "#ffb020", "muted": "#4b5b77"}},
 }
 
 

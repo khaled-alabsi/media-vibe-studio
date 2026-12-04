@@ -37,7 +37,7 @@ Warm and plain, like explaining it to a neighbour. Say "prices rise" and "buys l
 
 ## Director
 
-<!-- The look (dark, whiteboard, chalkboard or blueprint), the cast and how each part looks. A picture of yours is named resource:<file name>. -->
+<!-- The look (dark, whiteboard, chalkboard, blueprint or neon), the cast and how each part looks. A picture of yours is named resource:<file name>. -->
 
 Whiteboard look. Use my banknote, `resource:banknote.png`, as the one banknote that stays the same in every scene.
 

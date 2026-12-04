@@ -125,7 +125,7 @@ The words of every scene, one numbered line per animation; after `screen:`, what
 
 ## Director
 
-<!-- The look (dark, whiteboard, chalkboard or blueprint), the cast and how each part looks. A picture of yours is named resource:<file name>. -->
+<!-- The look (dark, whiteboard, chalkboard, blueprint or neon), the cast and how each part looks. A picture of yours is named resource:<file name>. -->
 
 Look: blueprint
 Music: tech-synth-ambient

@@ -25,7 +25,7 @@ OPENING = ("# Video request\n\n"
            "Make the video, from the repository's root folder, with the agent playing the workers (the vibe2video skill), or with a\n"
            "model:\n\n"
            "    mvs run --request <this folder> --output output/{folder}.mp4\n\n")
-STYLE_NAMES_NOTE = "dark, whiteboard, chalkboard or blueprint"
+STYLE_NAMES_NOTE = "dark, whiteboard, chalkboard, blueprint or neon"
 AVATAR_WORDS = {"circle": "in a circle"}
 
 

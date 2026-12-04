@@ -85,7 +85,7 @@ def test_the_catalogue_offers_the_tools_looks_moods_faces_and_kinds(server_url, 
 
     assert status == 200
     assert len(catalogue["templates"]) == len(list(studio_server.repo_paths.TEMPLATES_DIR.glob("*.contract.json")))
-    assert set(catalogue["styles"]) == {"dark", "whiteboard", "chalkboard", "blueprint"}
+    assert set(catalogue["styles"]) == {"dark", "whiteboard", "chalkboard", "blueprint", "neon"}
     assert "calm" in catalogue["moods"] and "excited" in catalogue["moods"]
     assert "young-woman" in catalogue["faces"]
     assert {face: bool(catalogue["faceTitles"].get(face)) for face in catalogue["faces"]} == {face: True for face in catalogue["faces"]}, "every face has words that say who it is"

@@ -289,8 +289,10 @@ Leave `partner` as `""` in every shot. A speaker who has no face stays out of th
 Pick one `style` for the whole video: `dark` (navy background, bright lines; for systems, data and anything
 technical), `whiteboard` (cream paper, black marker lines, a red pen for what matters; for a story, a habit, an
 everyday idea or a light-hearted topic), `chalkboard` (green slate, chalk-white lines, yellow chalk; for a lesson:
-maths, science, history, how something works at school level) or `blueprint` (deep blue grid paper, white lines; for
-engineering: machines, buildings, circuits, how a device is built).
+maths, science, history, how something works at school level), `blueprint` (deep blue grid paper, white lines; for
+engineering: machines, buildings, circuits, how a device is built) or `neon` (near-black blue, cyan and magenta lines
+on a faint grid; for retro gaming, cyberpunk, games, and hardware and speed tests; never for a calm lesson, a story for
+children, or a sad subject).
 
 # The music
 
@@ -305,7 +307,7 @@ code walk-through):
 
 # What to return
 
-`style`: `dark`, `whiteboard`, `chalkboard` or `blueprint`. `music`: a track id from the list above, or `""`. `cast`:
+`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon`. `music`: a track id from the list above, or `""`. `cast`:
 every cast member once, each with `id`, `label`, `style`, `shape`, `stands_for` and `icon` (always `""`). `scenes`: one
 entry per outline scene, in outline order, each with its `id` copied unchanged, its `template` and its `shots`.
 

@@ -83,7 +83,7 @@ def _build_style(style_name: str,
 
 
 def list_style_names() -> list[str]:
-    """Give me the looks a scene can have: dark, whiteboard, chalkboard, blueprint."""
+    """Give me the looks a scene can have: dark, whiteboard, chalkboard, blueprint, neon."""
 
     return sorted(theme.STYLES)
 

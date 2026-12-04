@@ -35,7 +35,7 @@ SECTION_HINTS = {
              "planner chooses the scenes.",
     SCRIPTWRITER: "The tone, words to use or to avoid, and characters who speak besides the narrator (a name, a "
                   "woman's or a man's voice).",
-    DIRECTOR: "The look (dark, whiteboard, chalkboard or blueprint), the cast and how each part looks. A picture of "
+    DIRECTOR: "The look (dark, whiteboard, chalkboard, blueprint or neon), the cast and how each part looks. A picture of "
               "yours is named resource:<file name>.",
     SCENE_DESIGNER: "Scene by scene, what each picture shows; a heading such as ### Scene 1 per scene helps. A picture "
                     "of yours is named resource:<file name>, such as resource:logo.png.",

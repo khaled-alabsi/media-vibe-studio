@@ -4,7 +4,7 @@
 import {Button, ColorInput, Text, UnstyledButton} from "@mantine/core";
 import {Thumb} from "./Thumb.jsx";
 
-const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard"};   // "dark" is a look of the video, not the page's colour scheme
+const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard", neon: "Neon arcade"};   // "dark" is a look of the video, not the page's colour scheme
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 
 // Give me a look's name as the page says it.

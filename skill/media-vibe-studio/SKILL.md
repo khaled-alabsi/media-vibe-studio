@@ -231,7 +231,9 @@ clips today).
    or never shown at all). Where that block differs from the rest of the instruction, play the worker as the block
    says.
 
-   The director picks one `style` for the whole video, `dark`, `whiteboard`, `chalkboard` or `blueprint`, one `music`
+   The director picks one `style` for the whole video, `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon` (a
+   retro arcade look, near-black blue with cyan and magenta lines: for retro gaming, cyberpunk, games, and hardware
+   and speed tests; never for a calm lesson or a story for children), one `music`
    track from the list in its instruction (d2v lays it quietly under the voice and adds sound effects on what moves), and gives every cast
    member `""` as its `icon`: the owner wants no icons in any video, told to every worker and refused by no check (a
    thing is a 3D object, a photo, a `make:` drawing or a template that draws it; a person is a 3D person picture
