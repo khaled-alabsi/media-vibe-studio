@@ -427,7 +427,10 @@
           const cellsWidth = block.bar ? maxStackWidth
                                        : perRow * (cellWidth + CELL_GAP_PX) - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
           const labelItems = labelItemsOf(block);
-          const labelWidth = labelItems.length > 0 ? measureRow(labelItems, sizes, 1e6).widest + 2 * BLOCK_PAD_PX + 10 : 0;   // the widest words stand whole
+          // the words under the cells stand on one line when the stack is wide enough for them (a block is as wide as they need, the
+          // cells in the middle), and wrap only past that; the widest words always stand whole
+          const labelFound = labelItems.length > 0 ? measureRow(labelItems, sizes, 1e6) : null;
+          const labelWidth = labelFound ? Math.max(labelFound.widest, Math.min(labelFound.natural, maxStackWidth - 2 * BLOCK_PAD_PX - 10)) + 2 * BLOCK_PAD_PX + 10 : 0;
           const width = Math.max(cellsWidth, Math.ceil(measureHeadMinWidth(block, sizes)), labelWidth);
           const headHeight = measureHeadHeight(block, sizes, width);
           const labelsHeight = labelItems.length > 0 ? measureRow(labelItems, sizes, width - 2 * BLOCK_PAD_PX).height : 0;
@@ -450,7 +453,7 @@
         return null;
       }
 
-      return {cellWidth, cellHeight, sizes, blockPlanList, tagHeight, height, width};
+      return {cellWidth, cellHeight, sizes, blockPlanList, tagHeight, height, width, isForced: Boolean(isForced)};
     };
     const buildLayout = () => {
       let found = null;
@@ -602,11 +605,17 @@
     };
     let layout = buildLayout();
     let calloutResult = placeCallouts(layout);
-    if (calloutResult.isFallbackUsed) {
+    if (calloutResult.isFallbackUsed && !layout.plan.isForced) {
       // keep a gap wide enough and a free strip under the stack for the labels that found no room: plan again
       minGapPx = Math.max(minGapPx, calloutResult.needsGapPx);
       reserveBottomPx = calloutResult.needsBottomPx;
       layout = buildLayout();
+      if (layout.plan.isForced) {
+        // the room kept for the labels leaves no size at which the stack fits: the stack keeps its own room and the labels lie over the cells
+        minGapPx = MIN_BLOCK_GAP_PX;
+        reserveBottomPx = 0;
+        layout = buildLayout();
+      }
       calloutResult = placeCallouts(layout);
     }
     const {plan, blockGap, top, left} = layout;

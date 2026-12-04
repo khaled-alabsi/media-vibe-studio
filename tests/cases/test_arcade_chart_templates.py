@@ -378,6 +378,48 @@ def test_a_hardware_stack_block_of_cells_can_hold_what_is_already_used_defect():
     harness.check("its words stand under the card's cells", _chip_text_of(found)[0] == ["Desktop 1.5 GB"], str(_chip_text_of(found)))
 
 
+SPEED_LAB_DATA = {"arcade": True, "unit_gb": 2,
+                  "blocks": [{"id": "gpu", "title": "Graphics card 1", "gb": 15.9, "note": "fast slot"},
+                             {"id": "gpu2", "title": "Graphics card 2", "gb": 8, "note": "slow slot", "used_gb": 1.3, "used_label": "Desktop programs"},
+                             {"id": "ssd", "title": "Disk (SSD)", "gb": 1000, "bar": True, "used_gb": 519.3, "used_label": "Windows and other files"}],
+                  "parts": [{"id": "model", "title": "Qwen Flash IQ3_S", "kind": "model",
+                             "place": [{"block": "gpu", "gb": 14.8}, {"block": "gpu2", "gb": 5.5}, {"block": "ssd", "gb": 131.9}]},
+                            {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 0.4}, {"block": "gpu2", "gb": 0.4}]}]}
+SPEED_LAB_EVENTS = [(1, {"action": "show", "targets": ["gpu", "gpu2", "ssd"]}), (1, {"action": "highlight", "targets": ["gpu2"]}),
+                    (1, {"action": "callout", "targets": ["gpu2"], "text": "Little room left\nthe pipeline is sized to it"}),
+                    (2, {"action": "fill", "targets": ["model", "context"]}), (2, {"action": "highlight", "targets": ["ssd"]}),
+                    (2, {"action": "callout", "targets": ["ssd"], "text": "Pieces of 1,280 tokens\nnot 12,800"}),
+                    (3, {"action": "highlight", "targets": ["gpu"]}), (3, {"action": "callout", "targets": ["gpu"], "text": "One card is faster here."})]
+SPEED_LAB_SCRIPT = """
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const area = D2V.contentArea();
+  const cells = [...document.querySelectorAll(".hs-cell")].map(rectOf);
+  const blocks = [...document.querySelectorAll(".hs-block")].map(rectOf);
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right}, cellHeight: cells[0].bottom - cells[0].top,
+          cellWidth: cells[0].right - cells[0].left, cellCount: cells.length,
+          stack: {top: Math.min(...blocks.map((box) => box.top)), bottom: Math.max(...blocks.map((box) => box.bottom)),
+                  left: Math.min(...blocks.map((box) => box.left)), right: Math.max(...blocks.map((box) => box.right))}};
+"""
+
+
+def test_a_hardware_stack_with_long_part_words_and_three_labels_keeps_readable_cells_defect():
+    # Defect: two cards with a model part named "Qwen Flash IQ3_S", a disk bar and a label for each of three animations left no cell size
+    # at which the stack, the words under each block and the room kept for the labels fitted, so the page fell back to the smallest cells:
+    # thin strips with no cells to see, the stack small in a corner. Fix: the words stand on one line (the blocks are as wide as they need),
+    # and when the room kept for the labels leaves no fit, the stack keeps its own room and the labels lie over the cells.
+    times = (2.9, 5.9, LATE)
+    found_list = probe([make_case("hardware_stack", SPEED_LAB_DATA, SPEED_LAB_EVENTS, SPEED_LAB_SCRIPT, time=time, resolution=WIDE) for time in times])
+    if not all(found_list):
+        return
+    for found, time in zip(found_list, times):
+        harness.check(f"at {time} s the cells are at least 50 px high and 100 px wide", found["cellHeight"] >= 50 and found["cellWidth"] >= 100,
+                      f"{found['cellWidth']} x {found['cellHeight']} px")
+        area_height = found["area"]["bottom"] - found["area"]["top"]
+        harness.check(f"at {time} s the stack fills at least 70% of the drawing area's height and stays inside it",
+                      found["stack"]["bottom"] - found["stack"]["top"] >= 0.7 * area_height and found["stack"]["bottom"] <= found["area"]["bottom"] + 1
+                      and found["stack"]["right"] <= found["area"]["right"] + 1, f"{found['stack']} in {found['area']}")
+
+
 def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defect():
     # Defect: the score screen stood about a third of the drawing area high. Fix: the names, the rows and the banner share the
     # area's height by weight, and the words and bars grow with their boxes.
