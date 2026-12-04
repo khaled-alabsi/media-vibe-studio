@@ -350,6 +350,43 @@ def test_an_opening_title_shows_while_the_voice_is_still_silent_defect():
                       f"{early_count} bright pixels")
 
 
+TOAST_INNER_MARGIN_PX = 14                                    # a toast's box is cut this far in, so the night sky round its edge is not compared
+
+
+def test_a_toast_stays_where_it_landed_while_later_toasts_arrive():
+    # Reported in a draft video's opening: the frames at 22.5 s and 25 s differ, read as "each new toast makes the earlier ones
+    # move". Rendered here: four toasts, one per animation, at their own x and y. The page's box of each toast and the picture inside
+    # it are the same in every later animation; what differs between two such frames in a real opening is the held title's fireworks.
+    toast_list = [{"id": f"win-{number}", "effect": "achievement", "text": f"TOAST {number}", "detail": "UNLOCKED", "x": x, "y": y}
+                  for number, (x, y) in enumerate([(0.27, 0.3), (0.73, 0.3), (0.27, 0.6), (0.73, 0.6)], start=1)]
+    # no crt layer: its glow blurs the neighbouring effects into a toast's colours by 1 or 2 steps of 255 as the others land
+    scene_dir = _build_scene(effect_list=toast_list, slug="px-toasts-stay", format_name="wide", length_list=[3.0] * len(toast_list), crt=False)
+    keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
+    harness.check("each of the four animations keeps a picture", len(keyframe_list) == len(toast_list), str(keyframe_list))
+    if len(keyframe_list) != len(toast_list):
+        return
+    snapshot_list = json.loads((scene_dir / "layout-report.json").read_text(encoding="utf-8"))["snapshots"]
+    box_list_of_toast = {toast["id"]: [] for toast in toast_list}
+    for snapshot in snapshot_list:
+        for effect_box in snapshot["effectBoxes"]:
+            box_list_of_toast[effect_box["id"]].append(effect_box["box"])
+    for number, toast in enumerate(toast_list):
+        box_list = box_list_of_toast[toast["id"]]
+        harness.check(f"{toast['id']} is measured in the snapshot of its own animation and every later one",
+                      len(box_list) == len(toast_list) - number, str(box_list))
+        harness.check(f"{toast['id']} stands in the same box in every snapshot after it landed", all(box == box_list[0] for box in box_list),
+                      str(box_list))
+        left, top, right, bottom = (int(value) for value in box_list[0])
+        picture_list = [np.asarray(Image.open(keyframe).convert("RGB")).astype(int)[top + TOAST_INNER_MARGIN_PX:bottom - TOAST_INNER_MARGIN_PX,
+                                                                                     left + TOAST_INNER_MARGIN_PX:right - TOAST_INNER_MARGIN_PX]
+                        for keyframe in keyframe_list[number:]]
+        harness.check(f"{toast['id']} is drawn when it lands", _count_vivid(frame=picture_list[0]) > 200,
+                      f"{_count_vivid(frame=picture_list[0])} bright pixels")
+        harness.check(f"{toast['id']} looks the same in every later animation's picture",
+                      all(np.array_equal(picture_list[0], picture) for picture in picture_list[1:]),
+                      f"{[int(np.abs(picture_list[0] - picture).max()) for picture in picture_list]} largest change of a colour, per picture")
+
+
 def _find_effects_overlap_details(effect_list: list[dict],
                                   animation_list: list[tuple[float, list[str]]],
                                   scale: float | None) -> list[str]:
