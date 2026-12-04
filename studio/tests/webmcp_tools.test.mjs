@@ -270,3 +270,13 @@ test("check_scene reports a scene that d2v's compile checks refuse, never an emp
   const answer = await call("check_scene", {scene: 1});
   assert.deepEqual(answer.findings, [{code: "SCHEMA", detail: "stages.1.name: too long"}]);
 });
+
+test("check_project lists every scene that d2v's compile checks refuse, never an empty list defect", async () => {
+  // Defect: check_project answered [] for a project whose chapter title was over its 32-character limit, and the fast preview
+  // then failed at that scene. The fix asks the compile checks for every scene, as check_scene does for one.
+  const {page, call} = buildPage();
+  page.refusedScenes.push("scene-1");
+  const problemList = await call("check_project");
+  assert.ok(problemList.some((line) => line.scene === 1 && line.problem === "SCHEMA: stages.1.name: too long"));
+  assert.ok(!problemList.some((line) => line.scene === 2 && /SCHEMA/.test(line.problem)));
+});

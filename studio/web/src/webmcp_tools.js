@@ -185,10 +185,20 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {...saySceneShort(editor.project.scenes[index], index), content: editor.project.scenes[index].data};
       }, true),
     defineTool("check_project",
-      "List what will look unfinished in the video: a scene still showing the tool's example, still named by the studio, or with animations that have no words.",
-      {}, [], () => {
+      "List what stops the video or looks unfinished in it: a scene d2v cannot draw yet (a text over its tool's limit, a list too long), a scene still showing the tool's example, still named by the studio, or with animations that have no words.",
+      {}, [], async () => {
         const {app, editor} = readEditor(host);
-        return experience.listUnfinishedScenes(editor.project, app.catalogue.templates).map((line) => ({scene: line.index + 1, problem: line.text}));
+        const project = editor.project;
+        const unfinishedList = experience.listUnfinishedScenes(project, app.catalogue.templates).map((line) => ({scene: line.index + 1, problem: line.text}));
+        // the same compile checks check_scene and the fast preview ask, one scene after another
+        const refusedList = [];
+        for (const [index, scene] of project.scenes.entries()) {
+          const preview = await api.buildPreview(scene, project.resolution, scene.style || project.style, project.styleColours, project.folder);
+          for (const finding of preview.findings || []) {
+            refusedList.push({scene: index + 1, problem: `${finding.code}: ${finding.detail}`});
+          }
+        }
+        return [...refusedList, ...unfinishedList];
       }, true),
     defineTool("check_scene",
       "Ask d2v to draw one scene and say what it refuses (a text that does not fit, a picture that is missing). An empty list means the scene is accepted.",
