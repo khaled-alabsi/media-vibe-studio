@@ -40,6 +40,10 @@ RUN_FOLDER_CLIP_DIR = "presenter"                         # inside it: the talki
 NO_AVATAR = "none"
 REASON_LINE_MARKERS = (" failed:", "refused by the checks")   # the build's own lines that say why it stopped
 HELP_LINK_PREFIX = "For further information visit"           # the settings checker's last line: a link, never the reason
+ERROR_CLASS_PATTERN = re.compile(r"^(?:[A-Za-z_][\w]*\.)*[A-Za-z_]\w*(?:Error|Exception|Unavailable): ")  # "a.b.SomeError: "
+SERVER_DID_NOT_ANSWER_PATTERN = re.compile(r"https?://([^/\s]+)/v1/([\w/]+) did not answer: ?(.*)$")
+SERVER_KIND_DICT = {"audio/speech": "The voice server", "audio/transcriptions": "The speech-to-text server",
+                    "chat/completions": "The language model server", "images/generations": "The picture server"}
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest full-video job's state
@@ -229,6 +233,11 @@ def find_failure_reason(line_list: list[str],
     if not reason_line:
         return f"The build ended with code {exit_code} and printed nothing"
     reason = re.sub(r"^phase \d+ failed: ", "", reason_line)
+    reason = ERROR_CLASS_PATTERN.sub("", reason)         # a traceback's last line: the program's class path is no reason
+    reason = SERVER_DID_NOT_ANSWER_PATTERN.sub(
+        lambda found: f"{SERVER_KIND_DICT.get(found.group(2), 'A model server')} at {found.group(1)} stopped answering"
+                      + (f" ({found.group(3).rstrip('.')[:1].lower()}{found.group(3).rstrip('.')[1:]})"
+                         if found.group(3) else ""), reason)
     reason = reason.replace("here: ", "this Mac: ")
     for address, name in MACHINE_NAME_DICT.items():                         # a machine's name, not the address ssh printed
         reason = re.sub(rf"(^|; ){re.escape(address)}: ", rf"\1the {name}: ", reason)

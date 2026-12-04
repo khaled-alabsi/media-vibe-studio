@@ -158,6 +158,18 @@ def test_the_reason_a_build_failed_is_the_builds_own_line_in_the_owners_words():
     assert "code 3" in full_video_service.find_failure_reason(line_list=[], exit_code=3)
 
 
+def test_a_voice_server_that_stopped_answering_is_said_in_plain_words_defect():
+    """Defect: the page's failure line read "ModelEndpointError: http://127.0.0.1:8795/v1/audio/speech did not answer:
+    Remote end closed connection without response", the program's class name and an address path."""
+
+    lines = ["  File \"x.py\", line 3, in speak", "models.model_endpoint_errors.ModelEndpointError: "
+             "http://127.0.0.1:8795/v1/audio/speech did not answer: Remote end closed connection without response"]
+
+    reason = full_video_service.find_failure_reason(line_list=lines, exit_code=1)
+
+    assert reason == "The voice server at 127.0.0.1:8795 stopped answering (remote end closed connection without response)"
+
+
 def test_a_build_that_never_finished_is_gone_on_with_and_a_finished_video_is_never_written_over(tmp_path):
     full_dir = tmp_path / "full"
 
