@@ -211,9 +211,11 @@ clips today).
    the owner and never picked) is made from
    `agent-context/styles/<name>.md`: read it whole before the first answer, and play each worker by its part there
    as well as by its instruction. Styles sit in three levels (`agent-context/concepts/README.md`): a **concept**
-   is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `conversation`) and its file lists its styles; a **style** names its
-   concept on its `Concept:` line; a **taste** (`agent-context/tastes/<style>/<taste>.md`) is the same style a
-   little different (other characters, voices, music or settings) and writes only what it changes. Read the style's
+   is the general kind of video (`teaching`, `news-report`, `review`, `benchmarking`, `conversation`) and its file lists its styles; a **style** is the flow
+   of the video and the guidelines for designing its scenes, and names its concept on its `Concept:` line; a **taste**
+   (`agent-context/tastes/<style>/<taste>.md`) is a variant of the style with a new design (colours, theme, voice, music,
+   and other tools for some scenes), keeps the style's flow and writes only what it changes. After a change to any of them, run
+   `python scripts/check_concepts.py`: it must print nothing. Read the style's
    concept first, then the style, then the taste the request names; where a taste differs from its style, the taste
    wins. Before you send each answer, go through every bullet of the concept, of your worker's part in the style and
    of the instruction's rules for that worker, one by one, and find the line of your answer that meets it; fix the

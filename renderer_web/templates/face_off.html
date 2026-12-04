@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>face_off</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* a split screen: two halves cut by a slanted line, each in its own colour, a banner and a VS badge in the middle */
+  .fo-half { position: absolute; top: 0; height: 100%; overflow: hidden; }
+  .fo-half.is-left { left: 0; width: 56%; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
+  .fo-half.is-right { right: 0; width: 56%; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+  .fo-fill { position: absolute; inset: 0; }
+  .fo-side { position: absolute; top: 200px; width: 700px; display: flex; flex-direction: column; gap: 14px; }
+  .fo-side.is-left { left: 110px; align-items: flex-start; }
+  .fo-side.is-right { right: 110px; align-items: flex-end; text-align: right; }
+  .fo-name { font-size: calc(92px * var(--text-scale, 1)); font-weight: 700; line-height: 1.02; color: #fff; }
+  .fo-note { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+  .fo-score { font-size: calc(250px * var(--text-scale, 1)); font-weight: 700; line-height: 1; color: #fff; margin-top: 10px; }
+  .fo-score small { font-size: 0.28em; font-weight: 600; opacity: 0.85; margin-left: 16px; }
+  .fo-bar { display: flex; gap: 8px; width: 640px; }
+  .fo-seg { flex: 1; height: 38px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); }
+  .fo-seg.is-on { background: #fff; }
+  .fo-result { font-size: calc(36px * var(--text-scale, 1)); font-weight: 600; color: #fff; }
+  .fo-banner { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); padding: 10px 40px; border-radius: 999px;
+               background: var(--text); color: var(--background); font-size: calc(44px * var(--text-scale, 1)); font-weight: 700; white-space: nowrap; }
+  .fo-vs { position: absolute; left: 50%; top: 470px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
+           background: var(--background); color: var(--text); border: 10px solid var(--text); display: flex; align-items: center;
+           justify-content: center; font-size: 96px; font-weight: 700; font-style: italic; }
+  .fo-stake { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); padding: 12px 36px; border-radius: 14px;
+              background: var(--background); color: var(--text); border: 5px solid var(--text); font-size: calc(36px * var(--text-scale, 1));
+              font-weight: 600; white-space: nowrap; max-width: 1500px; }
+  .fo-ribbon { position: absolute; top: -66px; padding: 8px 26px; background: #fff; font-size: 40px; font-weight: 700; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A face-off: two contenders on a split screen, each half in its own colour, with a huge name, a big score that
+  // counts up and a bar of segments.
+  // data: {sides: [{id, name, note?, score_of?, score?, result?, colour?}, {...}], banner?, stake?, text_size?}
+  // events: show       the halves slide in from the edges, then the banner, the VS badge and the stake
+  //         result     targets: side ids (none: both); the big score counts up and the bar fills, then the words appear
+  //         highlight  targets: side ids; the side grows and gets a WINNER ribbon, the other dims
+  const DEFAULT_COLOURS = ["#2563eb", "#ea580c"];
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const fallback = css.getPropertyValue("--accent").trim();
+    const make = (parent, tag, className, text) => {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    const sides = data.sides.map((side, index) => {
+      const place = index === 0 ? "is-left" : "is-right";
+      const half = make(stage, "div", `fo-half ${place}`);
+      const colour = side.colour ? kit.resolveColour(side.colour, fallback) : DEFAULT_COLOURS[index];
+      make(half, "div", "fo-fill").style.background = colour;
+      const column = make(stage, "div", `fo-side ${place}`);
+      const name = make(column, "div", "fo-name", side.name);
+      const note = side.note ? make(column, "div", "fo-note", side.note) : null;
+      const scoreOf = side.score_of ?? 0;
+      const score = make(column, "div", "fo-score", scoreOf > 0 ? "0" : "");
+      if (scoreOf > 0) {
+        make(score, "small", "", `of ${scoreOf}`);
+      }
+      const bar = make(column, "div", "fo-bar");
+      const segments = Array.from({length: scoreOf}, () => make(bar, "div", "fo-seg"));
+      const result = side.result ? make(column, "div", "fo-result", side.result) : null;
+      kit.registerText(`name:${side.id}`, name);
+      if (note) {
+        kit.registerText(`note:${side.id}`, note);
+      }
+      if (result) {
+        kit.registerText(`result:${side.id}`, result);
+      }
+      const ribbon = make(column, "div", "fo-ribbon", "WINNER");
+      ribbon.style.color = colour;
+      ribbon.style[index === 0 ? "left" : "right"] = "-20px";
+      ribbon.style.opacity = "0";
+      return {side, half, column, score, segments, result, ribbon, shown: {value: 0}};
+    });
+    const banner = data.banner ? make(stage, "div", "fo-banner", data.banner) : null;
+    if (banner) {
+      kit.registerText("banner", banner);
+    }
+    const vs = make(stage, "div", "fo-vs", "VS");
+    const stake = data.stake ? make(stage, "div", "fo-stake", data.stake) : null;
+    if (stake) {
+      kit.registerText("stake", stake);
+    }
+    for (const place of sides) {
+      if (place.result) {
+        place.result.style.opacity = "0";
+      }
+    }
+
+    for (const event of timeline.events) {
+      const at = kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const seconds = kit.readEventSeconds(event, 0.7);
+        sides.forEach((place, index) => {
+          const from = index === 0 ? -1 : 1;
+          masterTimeline.fromTo([place.half, place.column], {xPercent: from * 110, opacity: 0}, {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at);
+        });
+        const rest = [banner, vs, stake].filter(Boolean);
+        masterTimeline.fromTo(rest, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, stagger: 0.12, ease: "back.out(2)"}, at + seconds);
+        // the banner and the stake are centred by a translate: scale from their own centre, never moving them
+        for (const element of [banner, stake].filter(Boolean)) {
+          element.style.transformOrigin = "center center";
+        }
+      } else if (event.action === "result") {
+        const seconds = kit.readEventSeconds(event, 1.2);
+        const wanted = event.targets && event.targets.length ? event.targets : sides.map((place) => place.side.id);
+        for (const place of sides.filter((one) => wanted.includes(one.side.id))) {
+          const score = place.side.score ?? 0;
+          masterTimeline.to(place.shown, {value: score, duration: seconds, ease: "none", onUpdate: () => {
+            const count = Math.round(place.shown.value);
+            if (place.score.firstChild) {
+              place.score.firstChild.nodeValue = String(count);
+            }
+            place.segments.forEach((segment, index) => segment.classList.toggle("is-on", index < count));
+          }}, at);
+          if (place.result) {
+            masterTimeline.to(place.result, {opacity: 1, duration: 0.3}, at + seconds);
+          }
+        }
+      } else if (event.action === "highlight") {
+        for (const place of sides) {
+          const isWinner = event.targets.includes(place.side.id);
+          masterTimeline.to(place.column, {scale: isWinner ? 1.05 : 0.95, opacity: isWinner ? 1 : 0.55, duration: 0.4,
+                                           transformOrigin: place === sides[0] ? "left top" : "right top"}, at);
+          masterTimeline.to(place.ribbon, {opacity: isWinner ? 1 : 0, duration: 0.3}, at);
+        }
+      } else {
+        throw new Error(`the face-off has no action ${event.action}; it knows show, result and highlight`);
+      }
+    }
+    // a counter that starts at 0 shows its score from the first frame of a scene with no result event
+    if (!timeline.events.some((event) => event.action === "result")) {
+      for (const place of sides) {
+        const score = place.side.score ?? 0;
+        if (place.score.firstChild && (place.side.score_of ?? 0) > 0) {
+          place.score.firstChild.nodeValue = String(score);
+        }
+        place.segments.forEach((segment, index) => segment.classList.toggle("is-on", index < score));
+        if (place.result) {
+          place.result.style.opacity = "1";
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>

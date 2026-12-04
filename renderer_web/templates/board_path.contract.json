@@ -1,0 +1,40 @@
+{
+  "template": "board_path",
+  "hint": "A board-game path with stops, and pieces that walk along it",
+  "use_for": "the steps of a process shown as a board-game path: numbered stops joined by a winding road, with one piece for each contender that walks from stop to stop (build, check, repair, score)",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["stops", "pieces"],
+    "properties": {
+      "stops": {"title": "Stops of the path", "type": "array", "minItems": 2, "maxItems": 6, "shown_text": "label",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "label": {"title": "Name of the stop", "type": "string", "minLength": 1, "maxLength": 14},
+                            "note": {"title": "Line under the stop", "type": "string", "maxLength": 28}}}},
+      "pieces": {"title": "Pieces that walk", "type": "array", "minItems": 1, "maxItems": 3, "shown_text": "name",
+                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"],
+                           "properties": {
+                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                             "name": {"title": "Name of the piece", "type": "string", "minLength": 1, "maxLength": 14},
+                             "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "A colour name (primary, success, danger, warning) or #rrggbb"}}}},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"stop": "stops[].id", "piece": "pieces[].id"},
+  "actions": {
+    "show": {"targets": "none", "does": "the road draws itself from the first stop to the last, the stops pop up along it and the pieces stand on the first stop; a scene with no show has every part there from its first frame",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1.2}}},
+    "move": {"targets": "a piece id, then a stop id", "ordered_targets": true, "max_targets": 2,
+             "does": "the named piece walks along the road to the named stop; the stop lights when it arrives",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1}}}
+  },
+  "example": {
+    "data": {"stops": [{"id": "build", "label": "Build", "note": "the whole app"}, {"id": "check", "label": "Check", "note": "14 requirements"},
+                       {"id": "repair", "label": "Repair", "note": "only the faults"}, {"id": "score", "label": "Score"}],
+             "pieces": [{"id": "big", "name": "27B", "colour": "#2563eb"}, {"id": "small", "name": "Inkling", "colour": "#ea580c"}]},
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "move", "targets": ["big", "check"]},
+               {"animation": 2, "action": "move", "targets": ["small", "check"]}]
+  }
+}

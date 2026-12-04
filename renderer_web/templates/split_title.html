@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>split_title</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .st-half { position: absolute; top: 0; height: 100%; width: 56%; }
+  .st-half.is-left { left: 0; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
+  .st-half.is-right { right: 0; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+  .st-band { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 40px 0; background: #fff; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,0.2); }
+  .st-part { font-size: calc(44px * var(--text-scale, 1)); font-weight: 700; letter-spacing: 4px; color: #64748b; text-transform: uppercase; }
+  .st-title { font-size: calc(130px * var(--text-scale, 1)); font-weight: 700; color: #0f172a; line-height: 1.05; }
+  .st-line { font-size: calc(44px * var(--text-scale, 1)); font-weight: 600; color: #475569; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A split title: two halves in the contenders' colours and a white band across the middle with the part and its title.
+  // data: {part?, title, line?, left_colour?, right_colour?}     events: show
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const stage = document.getElementById("stage");
+    const make = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls; if (text !== undefined) { e.textContent = text; } parent.appendChild(e); return e; };
+    const left = make("st-half is-left", stage);
+    const right = make("st-half is-right", stage);
+    left.style.background = data.left_colour || "#2563eb";
+    right.style.background = data.right_colour || "#ea580c";
+    const band = make("st-band", stage);
+    if (data.part) { kit.registerText("part", make("st-part", band, data.part)); }
+    kit.registerText("title", make("st-title", band, data.title));
+    if (data.line) { kit.registerText("line", make("st-line", band, data.line)); }
+    const event = timeline.events.find((one) => one.action === "show");
+    if (event) {
+      const at = kit.findEventStart(timeline, event);
+      const seconds = kit.readEventSeconds(event, 0.7);
+      masterTimeline.fromTo(left, {xPercent: -105}, {xPercent: 0, duration: seconds, ease: "power3.out"}, at);
+      masterTimeline.fromTo(right, {xPercent: 105}, {xPercent: 0, duration: seconds, ease: "power3.out"}, at);
+      masterTimeline.fromTo(band, {scaleX: 0}, {scaleX: 1, duration: 0.4, ease: "power2.out"}, at + seconds);
+    }
+  });
+</script>
+</body>
+</html>

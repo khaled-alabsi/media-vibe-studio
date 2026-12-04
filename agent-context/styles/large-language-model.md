@@ -6,7 +6,8 @@ and on a phone and filmed each walk, and the video compares the models, ranks th
 Not for a review of one app on its own (`app-review`), and not for a lesson on how an app works (`software-explainer`).
 
 Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `retro-megaphone`, the retro look with Kokoro's
-Puck, the megaphone sound and synthwave music (`agent-context/tastes/large-language-model/`).
+Puck, the megaphone sound and synthwave music, and `split-screen-duel`, a blue and orange split screen for the opening and a
+board-game path for the setup (`agent-context/tastes/large-language-model/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -278,13 +279,21 @@ mistakes.
   14 requirements work"), never what its file name suggests. Before you write one, look at the recording's last picture:
   the recording of an app opened for the first time shows an empty board for every model, so no badge on it says the
   board is full or empty.
+- A design is original: a theme may recall a kind of game or film (pixel blocks, a blue sky, coins, a score counter) but
+  never uses a protected character, name, logo, sprite, level or tune. A look that stays close to one adds a line to the
+  description that the video is unaffiliated with it.
+- Anti-pattern: a hand-drawn flowchart (boxes with wavering outlines, a decision diamond and arrows that loop back,
+  as the `flowchart` tool draws them in the Whiteboard look). It reads as an electronics circuit diagram and is not this
+  style's look. The task's process (build, check, repair, score) is shown with a picture that belongs to the style, never
+  with that flowchart.
 
 ## Voice
 
-- The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
-  the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
-  scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
-- The narrator speaks in the voice of the style's taste, `retro-megaphone` (`agent-context/tastes/large-language-model/`).
+- The narrator speaks at a lively but natural pace in Kokoro's Puck (`voice: "am_puck"`) with the megaphone sound
+  (`voiceEffect: "megaphone"`, the owner's number 08), the same length as the natural voice, in the preview and in the
+  full video, unless the request or the video's taste names another voice. A project sets it in the Studio's Voice part,
+  "The narrator's voice, for all scenes"; with no face it is the only way the narrator gets this voice. A voice the
+  owner picked is used exactly as picked, with no other effect on top.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.
@@ -460,6 +469,7 @@ whole video.
 - Each model's part names one real fault a repair was meant to fix and one real new issue that repair caused, taken from the review notes of the rounds (Haiku: tables ran off the phone screen, then a card dropped outside every column did nothing; Qwen: a second quote could not be added, then a step bar painted unreached steps red).
 - The results scene opens with the task in one compact sentence (build a back end and a front end for a purchase approval process: someone asks to buy something and it goes through the approvers until it is approved, ordered and paid), so the quick first part stands alone; the detail is in the optional second part.
 - The main memory is named DDR4 (said "D D R four"), with XMP on at 3600 MHz.
+- A hardware scene shows the memory the context takes as well as the model's file: the more context a model is given, the more memory it needs (the cache of the context grows with it). The scene names the context size used in the test and the memory that context takes on the card or in main memory, and the words say that a longer context needs more memory. This holds for the videos made from now on; videos already made are not remade for it.
 - The detail part after the optional card starts with the business logic of the process, taken whole from the long video (where such a process is needed, a request from an employee, the process), and only then the walkthroughs; the card says so.
 - Every number says what it counts ("13 of 14 requirements worked", "7 of 11 faults repaired", "19 minutes of work"), never "13 right at first". The first results scene says what a requirement is (one thing the app must do, checked in a browser: it works or it does not) and what a fault is (one thing the check found not working; one requirement can hold several).
 

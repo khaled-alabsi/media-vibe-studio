@@ -4,7 +4,7 @@ Style: `large-language-model`
 
 Changes: the look, colour, music and voice of the video; the flow of the scenes stays the style's.
 
-## Director and design
+## Scene designer
 
 - The look is `whiteboard` (the light look) with the deep green accent `#0d664a`, and the opening and the cards use the
   `arcade` look (8-bit letters, square boards, health bars), as in the style's retro opening.
