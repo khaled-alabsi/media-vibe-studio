@@ -7,6 +7,10 @@ and why. Not for a quality ranking of models (`large-language-model`).
 Concept: `experiment` (`agent-context/concepts/experiment.md`). Tastes: `neon-arcade`, a retro gaming and cyberpunk look
 (`agent-context/tastes/hardware-speed-research/`).
 
+Example: the owner's approved draft, its studio project and a picture of each kind of scene, in
+`agent-context/styles/examples/hardware-speed-research/` (`README.md` lists them). Start a new video of this style from
+its `blueprint.json`.
+
 Follow the part written for you. Read the other parts to know what the rest of the team is doing.
 
 ## For every worker
