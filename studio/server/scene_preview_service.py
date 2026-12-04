@@ -89,9 +89,12 @@ def list_style_names() -> list[str]:
 
 
 def list_style_colours() -> dict[str, dict]:
-    """Give me each look's own background, text and accent colour, so the page can show the look and offer its accent."""
+    """Give me each look's own background, text and accent colour, so the page can show the look and offer its accent, and
+    the colour each colour word of a contract draws in it (`strokes`: "success" is green, "danger" the look's red), the way
+    the tools' pages read them (page_kit.js `resolveColour`), so a colour box can show a swatch of it."""
 
-    return {name: {"background": look["BACKGROUND"], "text": look["TEXT"], "accent": look["ACCENT"]}
+    return {name: {"background": look["BACKGROUND"], "text": look["TEXT"], "accent": look["ACCENT"],
+                   "strokes": {**look["STYLE_STROKES"], "danger": look["CROSS_OUT"], "accent": look["ACCENT"]}}
             for name, look in theme.STYLES.items()}
 
 

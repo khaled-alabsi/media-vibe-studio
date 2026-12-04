@@ -128,6 +128,22 @@ describe("the form's list items", () => {
     await page.close();
   });
 
+  test("a choice of how a thing is placed is named by its title, an optional list's numbers carry no star, and a removal names its item", async () => {
+    // geometry's point: "Where is it?" (not "holds"); its optional "Visible part of the plane" numbers are no must-fill boxes
+    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    await openToolProject(page, "Form titles", "geometry");
+    const details = page.locator(".panel-details");
+    const firstPoint = details.locator('.list-item[data-field-path="points.0"]');
+    await firstPoint.waitFor({timeout: SEEN_LIMIT_MS});
+    assert.equal(await firstPoint.getByText("Where is it?", {exact: true}).count() > 0, true, "the choice is titled by the contract's words");
+    const starredList = await details.locator('[data-field-path^="view"] label').allTextContents();
+    assert.ok(starredList.every((text) => !text.trim().endsWith("*")), `no star on the view's numbers: ${starredList.join(" | ")}`);
+    const pointName = await firstPoint.locator("legend").first().innerText();
+    await firstPoint.locator("button[aria-label^='Remove ']").first().click();
+    await page.locator(".undo-notice", {hasText: `Removed ${pointName.split(": ").pop()}`}).waitFor({timeout: SEEN_LIMIT_MS});
+    await page.close();
+  });
+
   test("words typed into a box are one Undo step of their own", async () => {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}});
     const scene = await openToolProject(page, "Form typing", "flowchart");

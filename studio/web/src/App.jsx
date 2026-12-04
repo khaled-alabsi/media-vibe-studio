@@ -310,6 +310,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
     if (fieldPick && isPhoneLayout()) {     // on a phone the drawing stays in sight: the item's words, card and removal go under it
       setPickedField({...fieldPick, sceneId: scene.id});
     } else if (fieldPick) {                 // a page that marks its items: the item the tap landed on opens, its text box gets the cursor
+      if (fieldPicking.readAnimationPlace(fieldPick.field) >= 0) {   // a point a step names: its animation opens with its actions
+        setAnimationIndex(fieldPicking.readAnimationPlace(fieldPick.field));
+      }
       chooseComponent("tool");
       requestFocus(fieldPick);
     } else if (item) {
@@ -542,14 +545,14 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   // A drag with the Line or the Pen tool draws a chalk line through the points it went through (fractions of the frame), as
   // one Undo step, written by the first animation with no action yet, and picks it; it gives back the line under the board
   // says when nothing was drawn, else "". The drawing stands on the part of the picked thing, else on the first part.
-  const drawOnBoard = (pointList, isLine) => {
+  const drawOnBoard = (pointList, isLine, nearId) => {
     const partName = picked ? chalkboard.findBoardItemPart(scene.data, picked) : undefined;
     const drawn = chalkboard.addDrawing(scene.data, pointList, {isLine, partName}, chalkboard.readBoardLimits(sceneEntry.dataSchema));
     if (drawn.problem) {
       return drawn.problem;
     }
     markUndo(drawn.undoLabel);
-    const animationList = chalkboard.writeAddedThing(scene.animations || [], drawn.item);
+    const animationList = chalkboard.writeAddedDrawing(scene.animations || [], drawn.item, nearId);   // a line under a sentence comes with it
     changeScene({...scene, data: drawn.data, animations: animationList});
     showAddedThing(animationList, drawn.item);
     setPlacingKey("");
@@ -589,12 +592,22 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
   const pickedText = picked && pickedWords !== null
     ? {key: picked.key, value: pickedWords, isNew: addedKey === picked.key,
        isFormula: picked.kind === "cell" && Boolean((scene.data.cells || []).find((cell) => cell.id === picked.id && typeof cell.math === "string")),
-       onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)})}
+       onChange: (text) => changeScene({...scene, data: chalkboard.setBoardItemText(scene.data, picked, text)}),
+       onStart: () => markUndo(`Changed ${picked.name}`)}   // typing in the box over the board is one Undo step
     : null;
   // on a phone, an item of another tool tapped on its drawing: it counts on its own scene while the scene still holds it
-  const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && fieldPicking.readFieldValue(scene.data, pickedField.field) !== undefined
+  const fieldItem = pickedField && sceneEntry && pickedField.sceneId === scene.id && fieldPicking.readScenePath(scene, pickedField.field) !== undefined
     ? pickedField : null;
-  const fieldWords = fieldItem && fieldItem.textField ? fieldPicking.readFieldValue(scene.data, fieldItem.textField) : undefined;
+  // values a tap or a drag on the drawing changed, by path: the data's follow into the actions, a step's ("animations.1.events.0.at_x") are written as given
+  const writePicked = (valueByPath) => {
+    const entryList = Object.entries(valueByPath);
+    const dataValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) < 0));
+    const stepValues = Object.fromEntries(entryList.filter(([path]) => fieldPicking.readAnimationPlace(path) >= 0));
+    const followed = Object.keys(dataValues).length > 0
+      ? model.changeSceneContent(sceneEntry, scene, fieldPicking.writeScenePaths(scene, dataValues).data) : scene;
+    return fieldPicking.writeScenePaths(followed, stepValues);
+  };
+  const fieldWords = fieldItem && fieldItem.textField ? fieldPicking.readScenePath(scene, fieldItem.textField) : undefined;
   const fieldName = typeof fieldWords === "string" && fieldWords.trim() !== "" ? fieldWords : "This item";
   const fieldText = fieldItem && typeof fieldWords === "string"
     ? {key: fieldItem.field, value: fieldWords, isNew: false, isFormula: false,
@@ -603,10 +616,10 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
            typedFieldRef.current = fieldItem.field;
            markUndo(`Words of ${fieldName} changed`);
          }
-         changeScene(model.changeSceneContent(sceneEntry, scene, fieldPicking.writeFieldValue(scene.data, fieldItem.textField, text)));
+         changeScene(writePicked({[fieldItem.textField]: text}));
        }}
     : null;
-  const removedFieldData = fieldItem ? fieldPicking.removeFieldItem(scene.data, fieldItem.field) : null;
+  const removedFieldData = fieldItem && fieldPicking.readAnimationPlace(fieldItem.field) < 0 ? fieldPicking.removeFieldItem(scene.data, fieldItem.field) : null;
   const fieldPick = fieldItem
     ? {name: fieldName,
        onOpen: () => { setPickedField(null); chooseComponent("tool"); requestFocus({field: fieldItem.field, textField: fieldItem.textField}); },
@@ -681,10 +694,9 @@ function Editor({catalogue, me, startProject, startTopic = "", startDraft = fals
                     picked={picked} onClearPick={() => { setPlacingKey(""); setPickedItem(null); }} isPhone={isPhone} boardAdd={boardAdd} pickedText={pickedText || (isPhone ? fieldText : null)}
                     fieldPick={isPhone && !picked ? fieldPick : null}
                     onFieldDragged={sceneEntry ? (pick, values) => {      // a thing of another tool dragged on its drawing: the page gave the new values
-                      const words = pick.textField ? fieldPicking.readFieldValue(scene.data, pick.textField) : undefined;
+                      const words = pick.textField ? fieldPicking.readScenePath(scene, pick.textField) : undefined;
                       markUndo(`Moved ${typeof words === "string" && words !== "" ? words : "on the drawing"}`);
-                      const moved = Object.entries(values).reduce((data, [path, value]) => fieldPicking.writeFieldValue(data, path, value), scene.data);
-                      changeScene(model.changeSceneContent(sceneEntry, scene, moved));
+                      changeScene(writePicked(values));
                     } : null}
                     onOpenPicked={() => openPickedCard(picked, picked.textList || [])} isShown={!isPhone || phoneTab === "view"}
                     pickSheet={isPhone && picked && boardAdd

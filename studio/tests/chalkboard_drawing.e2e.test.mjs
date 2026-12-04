@@ -132,6 +132,43 @@ async function pickWord(page, id, isPhone) {
 for (const [kindName, options] of SIZE_LIST) {
   const isPhone = kindName === "phone";
   describe(`drawing on the board (${kindName})`, () => {
+    test("a line drawn under the sentence is written with the sentence, in its animation defect", async () => {
+      // Defect (round 21's B14): a line drawn under "ich + du = wir", which animation 2 writes, got a new animation 4 of
+      // its own with two silent seconds. Fix: a line drawn at a word or a sentence is written right after it.
+      const context = await browser.newContext(options);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => { throw error; });
+      try {
+        await openBoard(page, `Line under ${kindName}`, isPhone);
+        const saving = waitForSavedBoard(page, (scene) => scene && (scene.data.drawings || []).length === 1);
+        await page.getByRole("button", {name: "Draw a straight line"}).click();
+        await page.getByTestId("draw-layer").waitFor();
+        const sentence = await findPiecePoint(page, "sentence:sum");
+        const start = [sentence.x - 40, sentence.y + 12];
+        const end = [sentence.x + 40, sentence.y + 12];
+        if (isPhone) {
+          const session = await context.newCDPSession(page);
+          await session.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: start[0], y: start[1]}]});
+          await session.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: end[0], y: end[1]}]});
+          await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+        } else {
+          await page.mouse.move(...start);
+          await page.mouse.down();
+          await page.mouse.move(...end, {steps: 4});
+          await page.mouse.up();
+        }
+        const saved = await saving;
+        const drawingId = saved.data.drawings[0].id;
+        assert.equal(saved.animations.length, 3, "no animation of its own");
+        const sentenceWrite = saved.animations.flatMap((animation) => animation.events || [])
+          .find((event) => event.action === "write" && event.targets.includes("sum"));
+        assert.deepEqual(sentenceWrite.targets.slice(sentenceWrite.targets.indexOf("sum"), sentenceWrite.targets.indexOf("sum") + 2),
+                         ["sum", drawingId], `the line is written right after the sentence: ${JSON.stringify(saved.animations)}`);
+      } finally {
+        await context.close();
+      }
+    });
+
     test("a drag from the picked word's arrow handle to another word draws an arrow between the two defect", async () => {
       // Defect: a drag from one word to another ended as a tap and drew nothing, and the Arrow button joined the picked word
       // to the first other word of the list. Fix: the picked word has a round arrow handle; a drag from it to another word

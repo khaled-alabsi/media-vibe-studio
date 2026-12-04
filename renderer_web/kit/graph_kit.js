@@ -181,9 +181,11 @@
     const widest = WIDE_LAYER_GAP_PX * (data.spacingFactor || 1);
     const gapList = [widest, ...WIDE_LAYER_GAP_STEPS_PX.filter((step) => step < widest)];
     let best = null;
+    // a template's tall least box width is for a chain running down the frame; side by side it would push the chart out
+    const sidewaysData = {...data, tallMinNodeWidth: 0};
     for (const fonts of [TALL_FONTS, WIDE_FONTS]) {
       for (const layerGap of gapList) {
-        const layout = await layoutGraphWithLayerGap(data, layerGap, fonts);
+        const layout = await layoutGraphWithLayerGap(sidewaysData, layerGap, fonts);
         const scale = findScale(layout, box);
         const wordPx = layout.fonts.label * scale;
         if (scale >= MIN_SCALE && (!best || wordPx > best.wordPx + 0.5)) {

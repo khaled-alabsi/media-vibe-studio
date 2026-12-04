@@ -47,6 +47,8 @@
     // machine's first and last state; the teacher's `text_size` and `look` are read into the kit's own words
     const graphData = {...D2VGraph.readLook(timeline.data),
                        direction: timeline.data.direction || "right",
+                       // the form offers "Left to right", so a tall frame draws it that way when the machine is readable so
+                       holdDirection: true,
                        nodes: timeline.data.states.map((state) => ({...state, shape: state.shape || "start", kind: state.kind || "none"})),
                        edges: timeline.data.transitions.map((transition) => ({from: transition.from,
                                                                               to: transition.to,

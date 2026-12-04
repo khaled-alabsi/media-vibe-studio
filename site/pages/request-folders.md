@@ -30,6 +30,11 @@ when you pass none of `--duration`, `--about-duration`, and `--language`.
 To use a picture, put the file in `resources/` and write `resource:<file name>`
 where a worker should use it, like `resource:cups.png`.
 
+A screen recording is an `.mp4` file in the same folder, used the same way, like `resource:checkout-2-pc.mp4`.
+A `motion` scene plays it inside the object's box, without sound, from its start (or from the object's `clip_start`
+second) for as long as the scene lasts, and keeps its last picture when the recording ends first. The scene designer is
+told each recording's size and length, so it sizes the box like a screenshot's.
+
 ## Let Media Vibe Studio draft the folder
 
 `new-request --draft` plans the scenes, writes the words, and chooses each scene's look and cast,

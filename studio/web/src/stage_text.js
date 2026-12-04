@@ -181,6 +181,37 @@ export function findAxesPointAt(pageDocument, piece, x, y) {
   return numbers && {...numbers, axes};
 }
 
+// Give me the row of a matrix a point `x`, `y` lands in, as an arrow's end names it after the cell's id ("row 2", or
+// "matrix 2 row 1" when the formula holds more than one matrix); `anchorList` holds each entry's {matrix, row, column, box}.
+// A point between two rows counts for the nearer one; a point beside a matrix's numbers (on its bracket) gives "".
+export function findMatrixRowAt(anchorList, x, y) {
+  const matrixList = [...new Set(anchorList.map((anchor) => anchor.matrix))];
+  for (const matrix of matrixList) {
+    const entries = anchorList.filter((anchor) => anchor.matrix === matrix);
+    const left = Math.min(...entries.map((anchor) => anchor.box.left)), right = Math.max(...entries.map((anchor) => anchor.box.right));
+    const top = Math.min(...entries.map((anchor) => anchor.box.top)), bottom = Math.max(...entries.map((anchor) => anchor.box.bottom));
+    if (x < left || x > right || y < top || y > bottom) {
+      continue;
+    }
+    const middleOf = (anchor) => (anchor.box.top + anchor.box.bottom) / 2;
+    const nearest = entries.reduce((best, anchor) => (Math.abs(middleOf(anchor) - y) < Math.abs(middleOf(best) - y) ? anchor : best));
+    return matrixList.length > 1 ? `matrix ${matrix} row ${nearest.row}` : `row ${nearest.row}`;
+  }
+  return "";
+}
+
+// Give me the row of a matrix of the board's piece `piece` under the point `x`, `y` (the frame's pixels), as findMatrixRowAt
+// names it; "" when the piece holds no matrix or the point is not on its numbers. The board page lays an empty box with
+// `data-anchor` over each matrix entry.
+export function findMatrixRowOfPiece(pageDocument, piece, x, y) {
+  const group = [...pageDocument.querySelectorAll("[data-piece]")].find((element) => element.getAttribute("data-piece") === piece);
+  const anchorList = group ? [...group.querySelectorAll("[data-anchor]")].map((element) => {
+    const bounds = element.getBoundingClientRect();
+    return {...JSON.parse(element.getAttribute("data-anchor")), box: {left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom}};
+  }) : [];
+  return findMatrixRowAt(anchorList, x, y);
+}
+
 // Give me the box of the form under `root` that a request names: `request.label` is a box's name ("What the voice says in animation 2"); `request.textList`
 // are texts drawn on the stage, and the box is the one whose value is the longest of them (a letter of an animated word is a text too,
 // and a whole word says more). Give null when no box fits.

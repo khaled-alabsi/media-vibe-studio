@@ -470,9 +470,10 @@ describe("the round 6 tool fixes", () => {
         const shape = details.getByLabel("Shape of the box", {exact: true}).first();
         assert.deepEqual(await optionList(shape), [["", "(none)"], ["start", "Start (rounded)"], ["step", "Step (box)"],
                                                    ["decision", "Decision (diamond)"], ["io", "Input or output (slanted)"], ["end", "End (rounded)"]]);
-        const colour = details.getByLabel("Colour of the box", {exact: true}).first();
-        assert.deepEqual(await optionList(colour), [["", "(none)"], ["primary", "Main colour"], ["secondary", "Second colour"],
-                                                    ["success", "Green"], ["warning", "Orange"], ["muted", "Quiet grey"]]);
+        // a colour is a row of swatches in the look's own colours, each named in words
+        const colour = details.getByRole("radiogroup", {name: "Colour of the box", exact: true}).first();
+        assert.deepEqual(await colour.getByRole("radio").evaluateAll((list) => list.map((swatch) => swatch.getAttribute("aria-label"))),
+                         ["automatic (the default)", "Main colour", "Second colour", "Green", "Orange", "Quiet grey", "A colour of my own"]);
         const saved = waitForSave(page, (scene) => scene.data.nodes[0].shape === "io");
         await shape.selectOption({label: "Input or output (slanted)"});
         assert.equal((await saved).data.nodes[0].shape, "io");

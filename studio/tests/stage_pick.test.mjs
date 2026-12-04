@@ -78,3 +78,29 @@ test("only words, sentences, headings and their frames count a tap inside their 
     assert.equal(stageText.isAreaPiece(piece), false, piece);
   }
 });
+
+test("a tap inside a drawn diagram's axes area is read as the diagram's own numbers defect", () => {
+  // Defect: a tap on a picked drawn diagram only picked it again; a point could be added only by typing its numbers.
+  // Fix: the board page marks the area between the axes with their ranges, and a tap there is turned into numbers.
+  const box = {left: 100, top: 50, width: 200, height: 100};
+  const axes = {x: [-1, 7], y: [0, 4]};
+  assert.deepEqual(stageText.readAxesNumbers(box, axes, 100, 150), {x: -1, y: 0}, "the bottom left corner");
+  assert.deepEqual(stageText.readAxesNumbers(box, axes, 300, 50), {x: 7, y: 4}, "the top right corner: up is a larger y");
+  assert.deepEqual(stageText.readAxesNumbers(box, axes, 200, 100), {x: 3, y: 2}, "the middle");
+  assert.equal(stageText.readAxesNumbers(box, axes, 99, 100), null, "left of the area");
+  assert.equal(stageText.readAxesNumbers(box, axes, 200, 151), null, "under the area");
+});
+
+test("a press on a matrix's numbers names the row it lands in, a press off them names nothing defect", () => {
+  // Defect (round 21's B9): an arrow from a matrix's row 1 could only be chosen in the arrow's card, from a list of 14
+  // places. Fix: the Arrow tool's drag that starts or ends on a row of the matrix's numbers names that row.
+  const entry = (matrix, row, column, left, top) => ({matrix, row, column, box: {left, top, right: left + 20, bottom: top + 20}});
+  const oneMatrix = [entry(1, 1, 1, 100, 100), entry(1, 1, 2, 130, 100), entry(1, 2, 1, 100, 130), entry(1, 2, 2, 130, 130)];
+  assert.equal(stageText.findMatrixRowAt(oneMatrix, 140, 110), "row 1");
+  assert.equal(stageText.findMatrixRowAt(oneMatrix, 125, 128), "row 2", "the gap between two entries counts for the nearer row");
+  assert.equal(stageText.findMatrixRowAt(oneMatrix, 60, 110), "", "on the bracket or beside the numbers: the whole formula");
+  const twoMatrices = [...oneMatrix, entry(2, 1, 1, 200, 100), entry(2, 2, 1, 200, 130)];
+  assert.equal(stageText.findMatrixRowAt(twoMatrices, 210, 140), "matrix 2 row 2");
+  assert.equal(stageText.findMatrixRowAt(twoMatrices, 110, 105), "matrix 1 row 1");
+  assert.equal(stageText.findMatrixRowAt([], 110, 105), "", "a word has no matrix");
+});

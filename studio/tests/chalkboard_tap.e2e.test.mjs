@@ -200,7 +200,8 @@ for (const [kindName, options] of SIZE_LIST) {
         let board = (await saved).scenes[BOARD_SCENE_INDEX];
         // round 10: it joins the last row ("wir" alone in row 2), as a teacher writes the next word beside the last
         assert.equal(board.data.cells.find((cell) => cell.id === "word").stage, 2, "the new word stands beside the example's last word");
-        assert.match(await stageLine.innerText(), /^Word \(still empty\) added\. Tap an empty spot of the board to put it there, or drag it\.$/,
+        assert.match(await stageLine.innerText(), isPhone ? /^Word \(still empty\) added\. Tap the board to place it\.$/
+                                                         : /^Word \(still empty\) added\. Tap an empty spot of the board to put it there, or drag it\.$/,
                      "the new word is picked on the board, and the line says a tap puts it");
         assert.match(await notice.innerText(), /^Word added\./);
         saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.text === "Haus"));
@@ -269,7 +270,8 @@ for (const [kindName, options] of SIZE_LIST) {
         assert.deepEqual([board.data.arrows || [], board.data.sentences || []], [[], []], "the example's arrows and sentence went too");
 
         // 2. the empty board: no old drawing, no error, a plain line saying what to do
-        await page.getByText("The board is empty. Add a word, a formula or a diagram with the buttons under the board.").waitFor({timeout: 10000});
+        await page.getByText(/^The board is empty\. Add a word, a formula or a diagram with the buttons (under|on the left of) the board\.$/)
+          .waitFor({timeout: 10000});
         assert.equal(await page.getByText(/Cannot show this scene yet/).count(), 0, "no error over an empty board");
         assert.equal(await frame.locator("iframe").count(), 0, "the removed example is not shown faded");
         assert.equal(await frame.evaluate((element) => element.classList.contains("dimmed")), false, "the stage is not dimmed");
@@ -305,7 +307,8 @@ for (const [kindName, options] of SIZE_LIST) {
         const scene = await openBoard(page, `Pick ${kindName}`, isPhone);
         const word = scene.data.cells.find((cell) => cell.text);
         const stageLine = page.getByTestId("stage-line");
-        assert.match(await stageLine.innerText(), /^Tap a word, formula, arrow or sentence/, "the line under the stage says what a tap does");
+        assert.match(await stageLine.innerText(), isPhone ? /^Tap a word, formula or sentence/ : /^Tap a word, formula, arrow or sentence/,
+                     "the line under the stage says what a tap does");
 
         // 1. a tap on the word: its card is tinted and stays tinted, the line names it, and a box stands round it on the board
         const point = await findPiecePoint(page, `cell:${word.id}`);
@@ -317,8 +320,8 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.evaluate(() => document.activeElement.blur());
         assert.equal(await card.getAttribute("data-selected"), "true", "the tint stays when the cursor leaves the card");
         await showView(page, isPhone);
-        assert.equal(await stageLine.innerText(), `Word: ${word.text} picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`
-                     + (isPhone ? "" : " Delete removes it."));
+        assert.equal(await stageLine.innerText(), isPhone ? `Word: ${word.text} picked. Drag it to move it.`
+                     : `Word: ${word.text} picked. Drag it to move it, or use the arrow keys. Tap an empty spot to let go. Delete removes it.`);
         const box = await page.getByTestId("pick-box").boundingBox();
         const wordNow = await findPiecePoint(page, `cell:${word.id}`);
         assert.ok(box && wordNow.x > box.x && wordNow.x < box.x + box.width && wordNow.y > box.y && wordNow.y < box.y + box.height,
@@ -372,6 +375,8 @@ for (const [kindName, options] of SIZE_LIST) {
         await page.waitForFunction((label) => [...document.querySelectorAll(".mantine-Accordion-control")]
           .some((control) => control.textContent.includes(label) && control.getAttribute("aria-expanded") === "false"), "Words, formulas and diagrams");
         await showView(page, isPhone);
+        // a second press on the picked word types on the board (round 26), so the pick is let go first
+        await page.keyboard.press("Escape");
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await openPickedCard(page, isPhone);
         await card.locator("input:focus").waitFor({timeout: 10000});
@@ -495,7 +500,7 @@ for (const [kindName, options] of SIZE_LIST) {
         const word = scene.data.cells.find((cell) => cell.text);
         await tapAt(page, await findPiecePoint(page, `cell:${word.id}`), isPhone);
         await page.getByTestId("pick-box").waitFor({timeout: 10000});
-        assert.match(await page.getByTestId("stage-line").innerText(), /picked\. Drag it to move it, or use the arrow keys\./);
+        assert.match(await page.getByTestId("stage-line").innerText(), /picked\. Drag it to move it[.,]/);
 
         // 1. on a phone the board stays in sight, and its card is one tap away
         if (isPhone) {

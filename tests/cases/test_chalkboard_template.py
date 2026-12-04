@@ -111,6 +111,23 @@ def test_each_format_shows_the_board_with_large_words_inside_the_frame():
         harness.check(f"{format_name}: no two words overlap", not crossed, str(crossed))
 
 
+def test_eight_words_each_on_its_own_row_stand_in_order_inside_the_frame_defect():
+    # Defect (round 21's open item "rows stop at 4"): a board holds 8 things, but a thing's row stopped at 4, so a person who
+    # wanted each word on its own row could not. Fix: the rows go up to 8; the board draws them in order, all inside the frame.
+    words = ["eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht"]
+    data = {"cells": [{"id": f"w{number}", "text": word, "stage": number} for number, word in enumerate(words, start=1)]}
+    events = [{"animation": 1, "action": "write", "targets": [f"w{number}" for number in range(1, 9)]}]
+    for format_name, (width, height) in FORMATS.items():
+        layout, _ = _render(_build_spec(data, events), format_name)
+        boxes = {text["id"]: text["box"] for text in layout["snapshots"][-1]["texts"] if text["id"].startswith("cell:")}
+        harness.check(f"{format_name}: all eight words are drawn", len(boxes) == 8, str(sorted(boxes)))
+        outside = [name for name, box in boxes.items() if box[0] < 0 or box[1] < 0 or box[2] > width or box[3] > height]
+        harness.check(f"{format_name}: no word is cut off by the frame", not outside, str(outside))
+        axis = 0 if width > height else 1      # a wide board sets its rows from left to right, a tall or square one from the top down
+        starts = [boxes.get(f"cell:w{number}", [0, 0, 0, 0])[axis] for number in range(1, 9)]
+        harness.check(f"{format_name}: row 1 comes first and row 8 last", starts == sorted(starts), str(starts))
+
+
 FULL_BOARD_DATA = {"underline": "yellow", "title_written": False,
                    "cells": [{"id": "ich", "text": "ich", "note": "I", "frame": "box", "stage": 1},
                              {"id": "du", "text": "du", "note": "you, one friend", "frame": "box", "stage": 1},
@@ -1797,3 +1814,45 @@ def test_an_arrow_between_two_words_bends_round_a_word_standing_between_them_def
     if arrow and middle:
         harness.check("the arrow leaves the row above or below the middle word", arrow[1] < middle[1] or arrow[3] > middle[3],
                       f"arrow {arrow}, middle word {middle}")
+
+
+def test_a_typed_one_slash_two_is_drawn_as_a_fraction_defect():
+    # Defect: a teacher who typed `1/2 + 1/4 = 3/4` saw the slashes written in one line; only LaTeX's `\frac{1}{2}` drew a
+    # fraction. Fix: a slash between two whole numbers is drawn as a fraction, its top over its bar over its bottom; a
+    # slash between letters (`km/h`) stays a slash.
+    board = {"title_written": False,
+             "cells": [{"id": "typed", "math": "1/2 + 1/4 = 3/4", "stage": 1}, {"id": "flat", "math": "12 + 14 = 34", "stage": 2},
+                       {"id": "unit", "math": "km/h", "stage": 3}, {"id": "unit_flat", "math": "kmh", "stage": 4}]}
+    events = [{"animation": 1, "action": "write", "targets": ["typed", "flat", "unit", "unit_flat"]}]
+    harness.check("the scene passes the contract", _check(board, events).ok, _check(board, events).render_summary())
+    boxes = _owner_boxes(_render(_build_spec(board, events), "wide", extra={"fps": 4})[0]["penStrokes"])
+    typed, flat, unit, unit_flat = (boxes.get(f"cell:{name}") for name in ("typed", "flat", "unit", "unit_flat"))
+    harness.check("the four formulas are written", None not in (typed, flat, unit, unit_flat), f"{sorted(boxes)}")
+    if None not in (typed, flat, unit, unit_flat):
+        height = lambda box: box[3] - box[1]
+        harness.check("1/2 + 1/4 = 3/4 stands two numbers tall, as fractions do", height(typed) > 1.6 * height(flat),
+                      f"typed {height(typed):.0f} px, one line {height(flat):.0f} px")
+        harness.check("km/h stays one line, a slash between letters", height(unit) < 1.4 * height(unit_flat),
+                      f"km/h {height(unit):.0f} px, kmh {height(unit_flat):.0f} px")
+
+
+def test_an_arrow_over_a_row_of_three_arches_clear_of_the_middle_word_and_its_meaning_defect():
+    # Defect: in a row of three words with their meanings, the arrow from the first word to the last started and ended
+    # right beside the middle word, so its bend had no room and dipped in a deep U through the middle word's meaning.
+    # Fix: the arrow leaves the first word from its top and enters the last word from its top, arching over the row.
+    board = {"title_written": False,
+             "cells": [{"id": "ich", "text": "ich", "note": "I", "stage": 1}, {"id": "du", "text": "du", "note": "you", "stage": 1},
+                       {"id": "wir", "text": "wir", "note": "we", "stage": 1}],
+             "arrows": [{"from": "ich", "to": "wir"}]}
+    events = [{"animation": 1, "action": "write", "targets": ["ich", "du", "wir"]}, {"animation": 1, "action": "arrow", "targets": ["ich->wir"]}]
+    harness.check("the scene passes the contract", _check(board, events).ok, _check(board, events).render_summary())
+    for format_name in ("tall", "wide"):
+        boxes = _owner_boxes(_render(_build_spec(board, events), format_name, extra={"fps": 4})[0]["penStrokes"])
+        arrow, word, meaning = boxes.get("arrow:ich->wir"), boxes.get("cell:du"), boxes.get("note:du")
+        harness.check(f"{format_name}: the arrow, the middle word and its meaning are written",
+                      arrow is not None and word is not None and meaning is not None, f"{sorted(boxes)}")
+        if arrow and word and meaning:
+            above = arrow[3] <= word[1] + 4
+            below = arrow[1] >= meaning[3] - 4
+            harness.check(f"{format_name}: the whole arrow stays above the middle word or below its meaning", above or below,
+                          f"arrow {arrow}, word {word}, meaning {meaning}")

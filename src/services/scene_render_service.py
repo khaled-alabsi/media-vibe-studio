@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 import config
+from services import screen_clip_service
 
 RENDERER_DIR = config.PLAYBOOK_ROOT / "renderer"             # the Manim side, run only as a subprocess
 RENDER_ENTRY = RENDERER_DIR / "render_entry.py"               # its command line
@@ -54,6 +55,8 @@ def render_scene(timeline_path: Path,
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
     started = time.monotonic()
     try:
+        # a screen recording an object plays is cut into the pictures the page shows, before the page opens
+        screen_clip_service.cut_timeline_clips(timeline_path, scene_dir)
         command = _build_command(timeline_path, scene_dir, custom_code_path)
         completed = subprocess.run(command,
                                    capture_output=True,

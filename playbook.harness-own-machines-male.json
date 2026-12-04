@@ -1,0 +1,9 @@
+{
+  "_comment": "As playbook.harness-own-machines.json, with a man's voice for English: Chatterbox copying Kokoro's British man bm_george, for the app-review style. `mvs run --profile harness-own-machines-male ...`. Kept in git.",
+  "models": {
+    "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
+  },
+  "narration": {"engines": {"en": "chatterbox"}, "voices": {"en": "bm_george"}}
+}

@@ -130,7 +130,10 @@ clips today).
    OWNER'S INSTRUCTIONS FOR THIS VIDEO". Play that block above the instruction's general rules wherever the two
    conflict; the answer's schema and the checks still hold. The director's and the scene designer's block list the
    user's pictures as `resource:<file name>`: use one exactly so as an object's or a scenery's `src` (casting never
-   judges it), and never a name the block does not list, which is refused as `RESOURCE_UNKNOWN`. Read only the block
+   judges it), and never a name the block does not list, which is refused as `RESOURCE_UNKNOWN`. A screen recording
+   (an `.mp4`, listed with its size and length) is used only as a `motion` object's `src`, placed and sized like a
+   screenshot of the same step; the program plays it inside the box for the scene's time, from `clip_start` seconds
+   when the object gives one, and any other place refuses it as `CLIP_PLACE`. Read only the block
    your request carries, never `request.md` itself: each worker gets its own section and no other's. A drafted folder
    (`mvs new-request input/<name> --draft --topic "..."`) runs the planner, scriptwriter, fact critic, director
    and casting requests as phases 1, 2 and 4 of a run in `input/<name>/.draft-run/` (nothing spoken or drawn), and

@@ -131,7 +131,10 @@ The page's one `package.json` is the repository's root one. The sources are in `
   the transport row) with `Timeline.jsx` under it (`timeline_model.js` lays the scenes end to end from the builds' timing or
   the page's estimate; `playhead.js` holds the playhead's second outside React's state so a 60-frame-a-second change redraws
   only the playhead); `PanelHandle.jsx` resizes and folds the side panels (`App.jsx` keeps the widths in the browser's
-  `localStorage` and the stage-only mode, key F and Escape); `Thumb.jsx` (with `thumbnail_client.js`) is every small picture;
+  `localStorage` and the stage-only mode, key F and Escape); on a desktop whose stage leaves at least 150 px of dark room
+  on each side of a tall board, the chalkboard's add buttons stand in a column on the board's left and the line about the
+  pick on its right (`data-side-tools`), so the board takes the height they took under it (320 x 568 px at 1440 x 900, was
+  272 x 484), and Line and Pen then keep the timeline, so the board never moves under the pointer; `Thumb.jsx` (with `thumbnail_client.js`) is every small picture;
   `ToolPicker.jsx` (with `tool_groups.js`, which reads the use cases from the program's `agent-context/tool_groups.json`,
   the file the workers' tool index is written from, so there is one list; a test names a tool no use case is the home of)
   is the tool cards; `LookCards.jsx` chooses the look and the accent colour; `MakeSummary.jsx` shows what a Make dialog will make;
@@ -142,7 +145,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
 - `section_memory.js` remembers, per scene and in the browser's storage only, which sections of the details a user opened or folded;
   a section with no choice starts as its own default says, and a page with no storage still works.
 - `project_model.js` holds every change of the scenes and animations as plain functions with no page, which the unit tests
-  call directly. It also reads what a tool's contract says about its form: the actions a kind of content offers
+  call directly. A scene whose tool is changed keeps its words and moods, and a large face (the opening's) becomes a small
+  circle in the same corner, since on another tool it would cover the content (`changeSceneTemplate`). It also reads what a tool's contract says about its form: the actions a kind of content offers
   (an action text that begins `quote:` belongs to the kind `quote`), what an action's `targets` text asks for (none,
   typed values, any number, at least one), the page-only keys of an action (`fixed_targets`, `target_numbers` (with an
   optional `shown_for` of its own), `target_kinds` (`[]` for no id button), `target_ids` (the kind of id from the
@@ -249,15 +253,18 @@ The page's one `package.json` is the repository's root one. The sources are in `
   between the kinds and Space or Enter picks one, because a new kind starts the diagram's numbers again
   (`switchChartKind`) (`tests/chart_kind_picker.test.mjs`, `tests/chart_kind_picker.e2e.test.mjs`). A cell's card is titled by what the board shows ("Word: Hallo",
   "Formula: x² + 1 = 5", "Pie chart", `sayCellName`): a formula is read from its LaTeX as a person writes it
-  (`sayFormula`: `\frac{1}{2}` as `1/2`, a matrix as `(matrix)`), and a place of a matrix or a diagram's later step is
-  said with its cell's name ("(matrix), row 1 column 2", "Pie chart, step 2", `sayArrowEnd`) in the arrow menus, the
+  (`sayFormula`: `\frac{1}{2}` as `1/2`, a matrix by its numbers, a row's entries apart and the rows after a semicolon,
+  `(1 2; 3 4)`, so two matrices read apart), and a place of a matrix or a diagram's later step is
+  said with its cell's name ("(1 2; 3 4), row 1 column 2", "Pie chart, step 2", `sayArrowEnd`) in the arrow menus, the
   action chips, the pick line and the Undo notice, while the stored end keeps its `<id>:entry 1 2` form. A formula's
   box has its maths keys always open under it, and under a phone's board while a formula is picked (`FormulaKeys`):
   each key shows the piece as it is drawn (`a⁄b`, `√x`, `x²`) and, after it is put in, selects the piece's first
   letter so the next typing replaces it (`insertFormulaPiece`, `chalk_formula.js`). Under a card's formula box the
   formula stands drawn as it is typed (`FormulaPreview`): `formula_mathml.js` reads the LaTeX the board draws (fractions,
   roots, powers and indices, matrices, brackets, Greek letters and signs, words) into the browser's own maths markup
-  (MathML), with no maths library, and a piece it does not know is shown as its letters. A phone's strip has no such
+  (MathML), with no maths library, and a piece it does not know is shown as its letters. A slash between two whole
+  numbers (`1/2 + 1/4`) is a fraction in the preview and on the board alike (`writeSlashFractions`, and the same rule
+  in the board page's formula reader); a slash between letters (`km/h`) stays a slash. A phone's strip has no such
   preview, since the board above it draws the picked formula. Each matrix the formula holds stands under it as a grid
   of boxes, one per entry, with "+ Row", "+ Column" and buttons that take the last row or column off, each an Undo step
   (`readMatrixGrid`, `writeMatrixGrid`, `resizeMatrixGrid` in `chalk_formula.js`); a box's text is written back between
@@ -269,7 +276,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
   `addBoardThing` gives the new thing the next order on the board (a word joins the picked word's row, or the last
   row, while that row holds fewer than 3) and starts an arrow at the picked thing, the first animation with no action
   yet writes it, or a new animation at the end when every one has an action (`writeAddedThing`, so a board emptied of
-  its example still draws what is added and nothing added stands there before the first word; a new arrow is drawn by
+  its example still draws what is added and nothing added stands there before the first word; a ready-made diagram is
+  written together with its later steps, `listStepIds`, so its labels never stand there before it; a new arrow is drawn by
   an `arrow` action of the animation that writes the later of its two ends),
   App marks the add as one Undo step ("Word added"), moves the stage on to the animation that brings the new thing in
   (`findShowingAnimation`), so it is drawn while it is written, picks it, and puts the cursor in its card on a desktop or
@@ -435,7 +443,8 @@ written.
 
 The page shows a scene on the stage (a dark backdrop that takes the middle) by loading its tool's own page
 (`media-vibe-studio/renderer_web/templates/<template>.html`) in a frame at the video's real size, scaled to fit, then calling `D2V.loadScene(timeline, style)` and `D2V.seek(second)` on it, as d2v's
-renderer does in headless Chromium. Each change rebuilds the timeline half a second after the last keystroke, and a
+renderer does in headless Chromium. Each change rebuilds the timeline half a second after the last keystroke; an
+answer that comes back after a newer build started is dropped, so a slow old answer never replaces the newer board. A
 new timeline loads a fresh page, since a template page builds its scene once. An animation is shown at its end second, when
 its actions have played. A picture d2v resolved to a file path under the repository is handed to the page as the same
 path from the server's root. While a scene cannot be built, the frame keeps the last page of the same tool that could be,
@@ -462,10 +471,16 @@ the form scrolls, names it too, with a button to its own card. While a thing is 
 the next or previous thing the page has drawn, in the page's order. Where no piece is found (every other tool), the
 words under the point are matched against the form's boxes (`listTextsAt`).
 
+A second press on the picked word, formula or sentence itself lays a box to type in over it (`BoardTextBox.jsx`, at least
+40 screen pixels tall and 220 wide, its letters 16 screen pixels): what is typed is saved as it is typed, the whole typing
+is one Undo step ("Changed <name>"), Enter or a press elsewhere keeps it, and Escape puts the words back.
+
 A picked word, formula, diagram or sentence moves: its box (`PickBox.jsx`) is dragged with a mouse or a finger, or
 stepped with the arrow keys while the box has the keyboard (a hundredth of the frame, a twentieth with Shift). While it
 is dragged, the page's pieces of it are shifted under the pointer, and the box snaps to the other things' edges and middles
-and to the board's middle within 8 screen pixels, with a guide line where it snapped (`snapShift`). The drop writes the
+and to the board's middle within 8 screen pixels, with a guide line where it snapped (`snapShift`). While it covers more
+than 30 percent of another thing (of the smaller of the two boxes, `findCoverShare`), its box is red and the line under
+the stage says it lies over another thing; the drop is never stopped. The drop writes the
 thing's `at`, where the middle of its word, formula or sentence stands, as fractions of the frame's width and height
 (`placeOf`, `board_move.js`; a drag stops where the thing's box meets the frame's edge, `limitShift`); the board then
 leaves it out of its rows, so adding, removing or reordering other things never pushes it, and draws it there with its
@@ -485,7 +500,10 @@ or diagram that stands in the rows, the card shows its order and moves it to an 
 A person draws on the board with the Line and Pen buttons of the add row: while one is on, a layer lies over the board
 (the timeline folds away), and a drag with a mouse or a finger draws there. On letting go, `addDrawing`
 (`chalkboard_model.js`) saves it in the data's `drawings` list as points in fractions of the frame (the Line keeps the two
-ends, the Pen at most 40 points of the stroke), on the picked thing's part, as one Undo step, and picks it. The board page
+ends, the Pen at most 40 points of the stroke), on the picked thing's part, as one Undo step, and picks it. A drawing
+whose start, end or middle lands on a word, formula or sentence is written right after that thing, in the animation
+that writes it, so a line under a sentence appears with the sentence (`writeAddedDrawing`); any other drawing is written
+like an added thing. The board page
 draws each drawing in chalk through its points (`data-piece="drawing:<id>"`, an arrow head when `arrow` is set), and a
 `write` naming its id writes it like a word. A picked drawn diagram with 2D axes takes a point where a tap inside its
 axes lands: the board page lays an empty box over the area between the axes that carries their numbers (`data-axes`),
@@ -499,8 +517,14 @@ with "The whole sentence" first (`listRingWords`), on its card and in a phone's 
 which sets its `underline` chalk; the board draws that line under it, written with it; a card shows its "Line under it"
 chalk only once it has a line. A round handle beside a picked word (right, left, above or below it, the first side that
 covers no other thing, or the one that covers least on a phone's small board: `placeArrowHandle`)
-is dragged to another word to draw an arrow between the two, and an arrow whose straight line would cross a third word
-standing between its ends bends round it. Every chalk box of the chalkboard form is a row of round swatches in the
+is dragged to another word to draw an arrow between the two. The Arrow button of the add row turns on the same drag
+from any word, formula or diagram to another; a drag that starts or ends on a row of a matrix's numbers takes that row
+as the arrow's end (`M:row 2`, or `M:matrix 2 row 1` in a formula of two matrices): the board page lays an empty box
+with `data-anchor` (the matrix, row and column) over each entry, and `findMatrixRowOfPiece` (`stage_text.js`) picks the
+row nearest the press. An arrow whose straight line would cross a third word
+standing between its ends arches over it: it leaves the first word's top, rises above the words in its way and comes
+down onto the last word's top, below the row only when above would leave the board, so it never dips through a word's
+meaning written under it. Every chalk box of the chalkboard form is a row of round swatches in the
 board's own chalk colours (`CHALK_SWATCH_COLOURS` in `theme.js`, a test keeps them equal to the board page's), with one
 for a colour of the person's own.
 

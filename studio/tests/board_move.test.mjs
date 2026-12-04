@@ -2,7 +2,7 @@
 // Run: node --test studio/tests/board_move.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {addMove, isMovableKind, keepRowMatesInPlace, limitShift, listRowMates, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine,
+import {addMove, findCoverShare, isMovableKind, keepRowMatesInPlace, limitShift, listRowMates, placeArrowHandle, placeAtTap, placeOf, readItemMove, readItemPlace, sayMove, sayPickedLine,
         setItemMove, setItemPlace, shiftPlace, snapShift, stepMove, stepPlace} from "../web/src/board_move.js";
 
 test("the first drag of a word out of its row keeps the row's other words where they stood defect", () => {
@@ -119,6 +119,9 @@ test("the line under the board says what the picked thing can do (defect)", () =
                "Arrow: ich to du picked. An arrow follows the two things it joins: move one of them.");
   assert.equal(sayPickedLine({name: "Title", kind: "board", isDrawn: false}),
                "Title picked: not drawn yet at this point of the timeline. A part's heading and the title stand where the board puts them.");
+  // a drawn diagram with axes also takes a point where a tap inside its axes lands
+  assert.equal(sayPickedLine({name: "Drawn diagram", kind: "cell", isDrawn: true, hasAxes: true}),
+               "Drawn diagram picked. Tap inside its axes to add a point there, or drag it to move it. Tap an empty spot to let go.");
 });
 
 test("the arrow handle stands where it covers no other word defect", () => {
@@ -147,4 +150,18 @@ test("a word placed by a tap near the board's edge stands whole on the board def
                    "pushed up from the bottom edge");
   assert.deepEqual(placeAtTap({left: 540, top: 960}, box, 1080, 1920), [0.5, 0.5], "a tap in the middle stays");
   assert.deepEqual(placeAtTap({left: 540, top: 960}, null, 1080, 1920), [0.5, 0.5], "no box yet: the tap's point");
+});
+
+test("a dragged thing that lands on another says how much of the smaller one it covers defect", () => {
+  // Defect (round 21's B16): the pie dragged into the drawn diagram's axes stood there with no sign. Fix: while it is
+  // dragged, the share of the smaller of the two boxes that the dragged box covers is measured; past 30 percent the
+  // pick box turns red and the line under the board says so. The drop is never stopped.
+  const pie = {left: 0, top: 0, width: 200, height: 200};
+  const axes = {left: 300, top: 0, width: 400, height: 400};
+  assert.equal(findCoverShare(pie, 0, 0, [axes]), 0, "apart");
+  assert.equal(findCoverShare(pie, 300, 0, [axes]), 1, "the whole pie inside the axes");
+  assert.equal(findCoverShare(pie, 200, 0, [axes]), 0.5, "half the pie over the axes");
+  const word = {left: 450, top: 450, width: 100, height: 40};
+  assert.equal(findCoverShare(pie, 400, 400, [axes, word]), 1, "the word lies wholly under the pie: the larger share wins");
+  assert.equal(findCoverShare(pie, 0, 0, []), 0, "nothing else on the board");
 });
