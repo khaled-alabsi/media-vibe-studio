@@ -39,6 +39,7 @@ import template_catalogue_service
 import thumbnail_service
 import transcription_service
 import user_store
+import video_style_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
@@ -242,12 +243,16 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             kind = str(project.get("kind") or "long")
             kind_tool_list = studio_project_service.list_tools_for_kind(kind=kind)
             tool_list = [tool for tool in self.catalogue["templates"] if tool["name"] in kind_tool_list]
+            try:
+                style_guidance = video_style_service.read_plan_guidance(name=str(request.get("style") or ""))
+            except ValueError as error:
+                raise StudioRequestError(f"{error} Reload the page and choose another.") from error
             body = {"scenes": maker_service.plan_scenes(
                 settings=self.maker_settings, topic=str(request.get("topic", "")), language=language, kind=kind,
                 tool_list=tool_list, context=str(request.get("context") or ""),
                 scene_count=self._read_whole_number(request=request, key="sceneCount"),
                 scene_title_list=[str(title) for title in request.get("sceneTitles") or []],
-                after_index=self._read_whole_number(request=request, key="afterIndex"))}
+                after_index=self._read_whole_number(request=request, key="afterIndex"), style_guidance=style_guidance)}
         elif what == "voice":
             body = maker_service.make_voice(project_dir=project_dir, text=str(request.get("text", "")),
                                             face=str(request.get("face") or project.get("face") or ""),
@@ -601,6 +606,7 @@ def build_catalogue() -> dict:
     return {"templates": template_catalogue_service.load_template_catalogue(),
             "styles": scene_preview_service.list_style_names(),
             "styleColours": scene_preview_service.list_style_colours(),
+            "videoStyles": video_style_service.list_video_styles(),   # the kinds of video "Draft for me" plans in
             "thumbnails": True,                             # this server draws the small pictures of scenes: the page asks for them only when it says so
             "moods": load_mood_names(),
             "faces": list_face_names(),

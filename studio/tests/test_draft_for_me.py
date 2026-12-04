@@ -15,6 +15,7 @@ import pytest
 import maker_service
 import template_catalogue_service
 import transcription_service
+import video_style_service
 from studio_errors import StudioHostError, StudioRequestError
 from test_maker import USERS, _call, _serve, fake_host, settings  # noqa: F401  the fixtures and helpers of the makers' tests
 
@@ -82,6 +83,32 @@ def test_one_scene_is_planned_when_one_is_asked_for_even_if_the_model_answers_wi
     plan = maker_service.plan_scenes(settings=settings, topic="Hearts", language="en", kind="long", tool_list=[PIE], scene_count=1)
 
     assert len(plan) == 1 and "Plan exactly 1 scene." in _sent_prompt(fake_host)
+
+
+def test_a_chosen_kind_of_video_hands_the_model_its_planner_and_scriptwriter_parts_defect(fake_host, settings):  # noqa: F811
+    # Defect: "Draft for me" knew no kind of video, so a research video's draft came out as a generic explainer with no
+    # levels and no findings; the program's styles say how each kind is planned and worded. Fix: the dialog offers the
+    # styles, and the plan request carries the chosen one's parts for every worker, the planner and the scriptwriter.
+    guidance = video_style_service.read_plan_guidance(name="hardware-speed-research")
+    maker_service.plan_scenes(settings=settings, topic="Qwen Flash speed", language="en", kind="long", tool_list=[PIE],
+                              style_guidance=guidance)
+
+    prompt = _sent_prompt(fake_host)
+    assert "The video is made in the style below" in prompt and "## Planner" in prompt and "## Scriptwriter" in prompt
+    assert "## Director and design" not in prompt, "the parts for the pictures belong to other workers"
+    maker_service.plan_scenes(settings=settings, topic="Hearts", language="en", kind="long", tool_list=[PIE])
+    assert "style below" not in _sent_prompt(fake_host)
+
+
+def test_the_kinds_of_video_offered_are_the_styles_with_what_each_fits_and_never_a_paused_one():
+    style_dict = {style["name"]: style["fits"] for style in video_style_service.list_video_styles()}
+
+    assert "news" in style_dict and style_dict["news"].startswith("a breaking story")
+    assert not any("`" in fits for fits in style_dict.values()), "the page shows no file names"
+    assert style_dict["hardware-speed-research"].endswith("Not for a quality ranking of models.")
+    assert "podcast" not in style_dict, "the owner paused the podcast style"
+    with pytest.raises(ValueError, match="no kind of video named 'podcast'"):
+        video_style_service.read_plan_guidance(name="podcast")
 
 
 def test_a_scene_count_beyond_the_limit_is_refused_in_plain_words(settings):  # noqa: F811
@@ -197,6 +224,10 @@ def test_the_plan_route_reads_context_count_and_place_from_the_page(tmp_path, se
         assert status == 400 and "number the page sent for sceneCount" in json.loads(raw)["error"]
         status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "sceneCount": 40})
         assert status == 400 and "1 to 20 scenes" in json.loads(raw)["error"]
+        status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "style": "news"})
+        assert status == 200
+        status, _, raw = _call(server, "make/plan", "POST", {"folder": "heart", "topic": "Hearts", "style": "no-such-kind"})
+        assert status == 400 and "no kind of video named" in json.loads(raw)["error"]
     finally:
         server.shutdown()
         server.server_close()

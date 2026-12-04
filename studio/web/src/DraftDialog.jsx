@@ -18,7 +18,13 @@ const fromLines = (text) => text.split("\n").map((line) => line.trim()).filter((
 // Give me the box's text with the spoken words added at its end.
 const addWords = (old, spoken) => (old.trim() ? `${old.trimEnd()} ${spoken}` : spoken);
 
-const COUNT_OPTIONS = [{value: "0", label: "The whole video (as many scenes as it needs)"},
+// Give me a style's name in words: "hardware-speed-research" is "Hardware speed research".
+const sayStyleName = (name) => {
+  const words = name.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+const COUNT_OPTIONS =[{value: "0", label: "The whole video (as many scenes as it needs)"},
   ...Array.from({length: MAX_DRAFT_SCENES}, (_, index) => ({value: String(index + 1), label: index === 0 ? "1 scene" : `${index + 1} scenes`}))];
 
 // `project` is the project the scenes are for and `sceneIndex` the scene they come after; `catalogue` the tools; `initialTopic` is what the video
@@ -29,6 +35,11 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
   const [idea, setIdea] = useState(initialTopic);
   const [context, setContext] = useState("");
   const [count, setCount] = useState(project.scenes.length > 1 ? "1" : "0");   // "0" is the whole video
+  const [style, setStyle] = useState("");           // the kind of video the model plans in, "" for none
+  const styleList = catalogue.videoStyles || [];
+  const styleOptions = [{value: "", label: "Any (the model decides)"},
+    ...styleList.map((entry) => ({value: entry.name, label: sayStyleName(entry.name)}))];
+  const styleFits = styleList.find((entry) => entry.name === style)?.fits || "";
   const [isWorking, setIsWorking] = useState(false);
   const [problem, setProblem] = useState("");
   const [rowList, setRowList] = useState([]);       // the draft, each scene {tool, title, wordsText, content?, actions?}
@@ -41,7 +52,7 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
     setProblem("");
     try {
       const made = await api.makePlan(project.folder, ideaText, project.language, {
-        context, sceneCount: Number(count), sceneTitles: project.scenes.map((scene) => scene.title), afterIndex: sceneIndex});
+        context, sceneCount: Number(count), sceneTitles: project.scenes.map((scene) => scene.title), afterIndex: sceneIndex, style});
       if (isCurrent.current) {
         setRowList(made.scenes.map((scene) => ({tool: scene.tool, title: scene.title, wordsText: toLines(scene.words),
                                                 content: scene.content, actions: scene.actions})));
@@ -91,6 +102,11 @@ export function DraftDialog({project, catalogue, initialTopic = "", isAutoDraft 
         </div>
         <NativeSelect label="How many scenes?" aria-label="How many scenes to draft" name="draft-scene-count" value={count} data={COUNT_OPTIONS}
                       onChange={(event) => setCount(event.currentTarget.value)} />
+        {styleList.length > 0 && (
+          <NativeSelect label="Kind of video" aria-label="Kind of video to draft" name="draft-video-style" value={style} data={styleOptions}
+                        description={styleFits ? `For ${styleFits.charAt(0).toLowerCase()}${styleFits.slice(1)}` : "The model plans the scenes in this kind of video's order and voice."}
+                        onChange={(event) => setStyle(event.currentTarget.value)} />
+        )}
         <div className="chips">
           <Button variant={rowList.length > 0 ? "default" : "filled"} loading={isWorking} disabled={!idea.trim()} onClick={() => draft(idea)}>
             {rowList.length > 0 ? "Draft again" : "Draft the scenes"}
