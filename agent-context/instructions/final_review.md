@@ -71,6 +71,25 @@ or loses it with no new title being written. A board wider than the screen has p
 and a scene that teaches on the next part opens with the camera gliding there: its first still may show the last
 part shifted sideways, words running off the screen's edge. That is the glide, not a cut-off word and not a `jump`.
 
+**Judge the look and pace the stills can show.** The designer was told to land key information early and let it stand for
+about a second, to keep one thing moving at a time, and to keep the pace calm. A still cannot show easing or a wind-up
+before a move, and two stills show no time between them, so judge only what a still shows. Report each as `other`, `minor`
+(`major` when the key figure or word cannot be read), at the cut of that still, with its scene as `scene_to_redo`, and
+nothing for a still under an animation a face fills:
+
+1. **The last still of a scene shows its key thing whole and settled.** *Example:* the narration says "so the total is three
+   hundred and forty" and the last still shows 340 written in full with nothing else changing; an issue is a total half
+   written, a line half drawn, a needle between two readings, a thing half slid into place, or a label still fading in.
+   *Ask:* does the scene's last still show the thing the narration just landed finished? *Fix:* name the thing and say
+   it lands earlier in its animation and stays to the scene's end.
+2. **A middle still shows one place for the eye to follow.** *Example:* a still taken during a travel shows one ticket
+   half-way along its arrow with everything else still; an issue is three tokens at three places along three arrows, or
+   several parts all offset from their resting places at once. *Ask:* in this still, is there one thing in the middle of a
+   move, or several? *Fix:* name the things and say the second moves after the first has arrived.
+3. **A scene opens calm.** *Example:* the first still of the scene on the right shows its first one or two parts standing
+   in place; an issue is a first still with many parts already in flight. *Ask:* does the first still show a settled
+   start? *Fix:* say which parts arrive one at a time.
+
 An issue is `major` only when a viewer would lose the thread or sees a picture that cannot be real; otherwise `minor`. These are never issues: a new scene
 starting from an empty picture, a different layout for a different idea, a title card after a summary.
 

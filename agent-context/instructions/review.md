@@ -59,6 +59,23 @@ country name and no border is "a grey shape with no country name", not a country
   earlier animation that shows only its first lines is not this fault while each thing written there is at least as large
   as the board's other words.
 
+**Judge the look and pace the stills can show.** The designer was told to let key information land whole and stand for about
+a second, to move one thing at a time and to keep the pace calm. A still shows no easing and no wind-up, so judge only what
+the stills show. Each is `other`, `minor`, or `major` when the key figure or word cannot be read:
+
+1. **The still taken as an animation ends shows what that animation lands, whole.** *Example:* the voice says the price
+   rose to eighty and the still shows "$80" in full; an issue is a number still showing the old value, a bar or needle
+   between two values, a line half drawn or a label half faded in. *Ask:* is the thing this animation lands finished in its
+   still?
+2. **What one animation lands is still there in the next animation's still.** *Example:* the total written in animation 3 is
+   still on the picture in animation 4 while the narration moves on to the next part; an issue is a landed figure that is
+   gone or replaced in the next still with nothing in the narration removing it. A scene that replaces one phrase with
+   the next by design (`headline`, `kinetic_text`) is no issue. *Ask:* did a landed thing vanish before the viewer had
+   time to read it?
+3. **The halfway still of an animation shows one thing in motion.** *Example:* one ticket half-way along its arrow with
+   the rest standing; an issue is two or more tokens or parts caught at different points of their moves at once. *Ask:* in
+   this still, is the eye given one moving thing?
+
 **A face fills some animations after this review.** In a tall lively video an animation's text may say that a face fills it: the
 presenter's or a character's face covers the whole screen (or the top half and the bottom half, when two faces split
 it) when the video is put together, so the viewer sees the face, and the still shows only the drawing under it. For
