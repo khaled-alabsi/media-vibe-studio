@@ -592,6 +592,25 @@ def test_effects_mark_what_the_viewer_sees_at_most_one_per_animation():
                   0 < float(np.max(np.abs(mixed[24000 * 10:24000 * 11]))) < 0.5, str(np.max(np.abs(mixed[240000:264000]))))
 
 
+def test_a_video_in_the_arcade_set_hears_arcade_bleeps_on_the_same_moments():
+    animations = [{"index": index, "start": 2.0 * (index - 1), "end": 2.0 * index - 0.2} for index in (1, 2, 3, 4, 5)]
+    stack = {"template": "hardware_stack", "animations": animations,
+             "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "fill"},
+                        {"animation": 3, "action": "highlight"}, {"animation": 4, "action": "highlight"},
+                        {"animation": 5, "action": "highlight"}]}
+    arcade_plan = sound_effect_service.build_effect_plan(scene_list=[{"start": 0.0, "timeline": stack}], sound_set="arcade")
+    harness.check("the scene opens with a bleep, the fill charges up, the power-up sounds at most twice", arcade_plan ==
+                  [(0.0, "arcade-open"), (2.0, "arcade-charge-up"), (4.0, "arcade-power-up"), (6.0, "arcade-power-up")],
+                  str(arcade_plan))
+    standard_plan = sound_effect_service.build_effect_plan(scene_list=[{"start": 0.0, "timeline": stack}])
+    harness.check("the standard set is the one every video had: no sound on a fill", standard_plan ==
+                  [(0.0, "whoosh-soft"), (4.0, "glass-ding"), (6.0, "glass-ding")], str(standard_plan))
+    every_effect_set = {effect for sound_set in sound_effect_service.SOUND_SETS.values()
+                        for effect in [sound_set["arrival"], *sound_set["actions"].values()]}
+    missing_list = [effect for effect in sorted(every_effect_set) if not sound_effect_service._find_effect_file(effect).is_file()]
+    harness.check("every effect a set names is a file of the sound library", not missing_list, str(missing_list))
+
+
 def test_releasing_chatterbox_when_it_was_never_loaded_imports_nothing():
     chatterbox_speech_service.release_chatterbox()
     harness.check("the 7-second import of Chatterbox is not paid to free nothing",

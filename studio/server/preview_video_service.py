@@ -242,6 +242,20 @@ def _join(clip_list: list[Path],
     partial.replace(video_path)
 
 
+def add_sound_effects(scene_list: list[dict],
+                      track: np.ndarray,
+                      sound_set: str) -> np.ndarray:
+    """Give me the voice with d2v's sound effects laid on what moves: `scene_list` holds each scene's start in the video
+    and its timeline, `sound_set` an id of d2v's sets of effects, or empty for its standard one."""
+
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from services import sound_effect_service                 # imported when the first preview starts, not at server start
+    planned = sound_effect_service.build_effect_plan(scene_list=scene_list,
+                                                     sound_set=sound_set or sound_effect_service.DEFAULT_SOUND_SET)
+
+    return sound_effect_service.add_effects(narration=track, rate=OUTPUT_SAMPLE_RATE, planned=planned)
+
+
 def make_preview(project: dict,
                  projects_dir: Path,
                  report) -> dict:
@@ -306,10 +320,19 @@ def make_preview(project: dict,
         for outcome in pool.map(draw, job_list):
             pass
 
-    # 3. The clips and the voice joined into the one video.
+    # 3. The sound effects on what moves, in the project's set, laid the way the full video lays them.
+    scene_start = 0.0
+    effect_scene_list = []
+    for track, (timeline, style, fingerprint) in zip(track_list, timeline_list):
+        effect_scene_list.append({"start": scene_start, "timeline": timeline})
+        scene_start += len(track) / OUTPUT_SAMPLE_RATE
+    sound_track = add_sound_effects(scene_list=effect_scene_list, track=np.concatenate(track_list),
+                                    sound_set=str(project.get("soundSet") or ""))
+
+    # 4. The clips and the voice joined into the one video.
     report("join", 0, 1, "Joining the video")
     video_path = preview_dir / VIDEO_FILE_NAME
-    _join(clip_list=clip_path_list, track=np.concatenate(track_list), video_path=video_path, work_dir=work_dir,
+    _join(clip_list=clip_path_list, track=sound_track, video_path=video_path, work_dir=work_dir,
           music=str(project.get("music") or ""), voice_effect=str(project.get("voiceEffect") or ""))
     shutil.rmtree(work_dir, ignore_errors=True)
     video_seconds = round(sum(len(track) for track in track_list) / OUTPUT_SAMPLE_RATE, 2)

@@ -174,6 +174,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       {}, [], () => {
         const {catalogue} = readApp(host);
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
+                soundEffects: catalogue.soundSets || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
     defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
@@ -241,10 +242,11 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return "The project is closed.";
       }),
     defineTool("set_project_settings",
-      "Change the project's name, the voice's language, the face used in every scene, or the look of every scene. Leave out what stays.",
+      "Change the project's name, the voice's language, the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
       {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
-       face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."}},
-      [], ({name, language, face, look}) => {
+       face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
+       sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."}},
+      [], ({name, language, face, look, sound_effects}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
@@ -255,8 +257,13 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (look !== undefined && !app.catalogue.styles.includes(look)) {
           throw new Error(`The look is one of: ${app.catalogue.styles.join(", ")}.`);
         }
+        const soundSetIdList = (app.catalogue.soundSets || []).map((soundSet) => soundSet.id);
+        if (sound_effects !== undefined && !soundSetIdList.includes(sound_effects)) {
+          throw new Error(`The sound effects are one of: ${soundSetIdList.join(", ")}.`);
+        }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
-                      ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {})};
+                      ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
+                      ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         return sayProject(readEditor(host).editor.project);
       }),
@@ -342,6 +349,18 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         changeScene(editor, index, experience.renameScene(editor.project.scenes[index], String(title)), "Title changed");
         return `Scene ${scene} is called "${title}".`;
+      }),
+    defineTool("set_scene_look",
+      "Give one scene its own look from get_options, or \"\" to draw it in the project's look again.",
+      {scene: sceneNumber, look: {type: "string", description: "A look from get_options, or \"\" for the project's look."}},
+      ["scene", "look"], ({scene, look}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        if (look !== "" && !app.catalogue.styles.includes(look)) {
+          throw new Error(`The look is one of: ${app.catalogue.styles.join(", ")}, or "" for the project's look.`);
+        }
+        changeScene(editor, index, {...editor.project.scenes[index], style: look || undefined}, "Look changed");
+        return look ? `Scene ${scene} is drawn in the look ${look}.` : `Scene ${scene} is drawn in the project's look (${editor.project.style}).`;
       }),
     defineTool("set_avatar",
       "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",

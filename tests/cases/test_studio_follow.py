@@ -113,6 +113,13 @@ def test_a_run_on_the_studios_export_keeps_the_owners_scenes_and_animations_and_
                   run_input["isStudioProject"] is True and run_input["isWorkerFree"] is False, str(run_input)[:300])
 
 
+def test_the_projects_set_of_sound_effects_reaches_the_runs_direction():
+    root, run_input = _start(_export_folder({**_make_project(), "soundSet": "arcade"}), [])
+    direction = _read_json(root / output_contract.DIRECTION_FILE)
+    harness.check("the arcade bleeps chosen in the studio are the run's sound effects", direction.get("soundSet") == "arcade",
+                  str(direction.get("soundSet")))
+
+
 def test_a_followed_outline_is_judged_without_the_introduction_and_summary_check_defect():
     # Defect: the outline check refused an outline with no introduction first and no summary last, so the agent had to
     # add two scenes to the owner's. Fix: a run that follows a studio project skips that one check; every other run
