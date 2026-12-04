@@ -4,7 +4,7 @@ unit run stops them as integration cases: `--integration` runs them. Set `D2V_PA
 see each test fail on them."""
 
 from support import harness
-from support.page_probe import LATE, WIDE, make_case, probe
+from support.page_probe import LATE, TALL, WIDE, make_case, probe
 
 import theme
 
@@ -119,6 +119,44 @@ def test_bar_panels_case_names_unit_lines_and_notes_are_at_least_3_percent_of_a_
         harness.check(f"{name}: everything is inside the frame, the names clear of the bars, the numbers inside their panel",
                       found["inFrame"] and found["labelsClearOfBars"] and found["valuesInPanels"], str(found))
         harness.check(f"{name}: the note stands under the panels", found["noteTop"] >= found["panelBottom"] - 1, f"note top {found['noteTop']}, panels end {found['panelBottom']}")
+
+
+TALL_MIN_TEXT_PX = 34                          # a tall frame: every text is at least this high
+TALL_LOWEST_PX = 1600                          # a tall frame: nothing reaches under this row (YouTube prints the title and channel under 1632)
+TALL_SCRIPT = """
+  const size = (element) => parseFloat(getComputedStyle(element).fontSize);
+  const texts = [...document.querySelectorAll(".bp-label, .bp-value, .bp-key-title, .bp-key-unit, .bp-title, .bp-unit, .bp-note")];
+  const drawn = [...document.querySelectorAll(".bp-panel, .bp-note, .bp-label, .bp-bar, .bp-value")];
+  return {sizes: texts.map((text) => [text.className, text.textContent.trim(), size(text)]),
+          lowest: Math.max(...drawn.map((element) => element.getBoundingClientRect().bottom))};
+"""
+SPEEDS_BY_CARD = {"arcade": True, "series": RANGE_DATA["series"],
+                  "cases": [{"id": "one16", "title": "1 card, 16 GB", "values": [933, 28]}, {"id": "two16", "title": "2 cards, 16 GB", "values": [[477.6, 485.6], [33.5, 36.6]]},
+                            {"id": "one", "title": "1 card, 48 GB", "values": [1010.9, 42.1]}, {"id": "two", "title": "2 cards, 48 GB", "values": [747.6, 50]}],
+                  "note": "IQ3_S, the same 24,071-token prompt"}
+SPEEDS_BY_CARD_EVENTS = [(1, {"action": "show", "targets": ["one16", "two16", "one", "two"]})]
+SPEEDS_BY_MEMORY = {"arcade": True, "series": RANGE_DATA["series"],
+                    "cases": [{"id": "ram16", "title": "16 GB", "values": [202.2, [24.8, 32.8]]}, {"id": "ram24", "title": "24 GB", "values": [263.9, 29.5]},
+                              {"id": "ram48", "title": "48 GB", "values": [387.1, 51.6]}],
+                    "note": "IQ3_S, one card, the same 1,061-token prompt"}
+SPEEDS_BY_MEMORY_EVENTS = [(1, {"action": "show", "targets": ["ram16", "ram24", "ram48"]})]
+
+
+def test_bar_panels_in_a_tall_frame_have_34_px_words_and_stay_above_youtubes_bottom_band_defect():
+    # Defect: in a 1080 x 1920 Short the arcade chart's note was about 25 px high at y 1833, the legend's "tokens a second" about 24 px,
+    # a case name such as "1 card, 16 GB" about 28 px, and the last case's bars reached y 1730, under the title and channel name YouTube
+    # prints over the bottom 15% of the frame (from y 1632). Fix: in a tall frame every word of the chart is at least 34 px, and the chart
+    # and its note end by y 1600, in the arcade look and the plain one, one diagram or one panel per measure.
+    cases = [("arcade, four cards", SPEEDS_BY_CARD, SPEEDS_BY_CARD_EVENTS), ("arcade, three memories", SPEEDS_BY_MEMORY, SPEEDS_BY_MEMORY_EVENTS),
+             ("plain, four cards", {**SPEEDS_BY_CARD, "arcade": False}, SPEEDS_BY_CARD_EVENTS),
+             ("arcade, panel per measure", {**SPEEDS_BY_MEMORY, "grouped": False}, SPEEDS_BY_MEMORY_EVENTS)]
+    found_list = probe([make_case("bar_panels", data, events, TALL_SCRIPT, resolution=TALL) for _, data, events in cases])
+    if not all(found_list):
+        return
+    for (name, _, _), found in zip(cases, found_list):
+        small = [entry for entry in found["sizes"] if entry[2] < TALL_MIN_TEXT_PX - 0.01]
+        harness.check(f"{name}: every word is at least {TALL_MIN_TEXT_PX} px", bool(found["sizes"]) and not small, str(small))
+        harness.check(f"{name}: the chart and its note end by y {TALL_LOWEST_PX}", found["lowest"] <= TALL_LOWEST_PX + 0.5, f"lowest {found['lowest']:.1f}")
 
 
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],

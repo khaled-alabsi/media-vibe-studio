@@ -432,6 +432,37 @@ def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defe
         harness.check(f"the score screen fills the {name} frame's drawing area", is_filled, detail)
 
 
+TALL_MIN_TEXT_PX = 34                 # a tall frame: every text is at least this high
+TALL_LOWEST_PX = 1600                 # a tall frame: nothing reaches under this row (YouTube prints the title and channel under 1632)
+SCORE_TALL_SCRIPT = """
+  const size = (element) => parseFloat(getComputedStyle(element).fontSize);
+  const texts = [...document.querySelectorAll(".ss-player-name, .ss-player-note, .ss-label, .ss-value, .ss-best, .ss-banner")];
+  const drawn = [...document.querySelectorAll(".ss-box, .ss-banner, .ss-best")];
+  return {sizes: texts.map((text) => [text.className, text.textContent.trim(), size(text)]),
+          lowest: Math.max(...drawn.map((element) => element.getBoundingClientRect().bottom))};
+"""
+SCORE_SHORT_DATA = {"players": [{"id": "start", "name": "Where I started", "note": "IQ3_S, 16 GB"}, {"id": "best", "name": "Best setup", "note": "Q2_0, 48 GB"}],
+                    "rows": [{"id": "write", "label": "Writing, tokens a second",
+                              "values": [{"range": [24.8, 32.8], "fill_from": 0.34, "fill": 0.45}, {"text": "72.6", "fill": 1, "best": True}]},
+                             {"id": "read", "label": "Reading, tokens a second",
+                              "values": [{"text": "202.2", "fill": 0.3}, {"text": "682.1", "fill": 1, "best": True}]}],
+                    "banner": {"id": "msg", "text": "More memory. Smaller quantization. No new card."}}
+
+
+def test_the_score_screen_in_a_tall_frame_has_34_px_words_and_stays_above_youtubes_bottom_band_defect():
+    # Defect: in a 1080 x 1920 Short the players' notes ("IQ3_S, one card, 16 GB") were about 25 px high, and the banner's box sat at
+    # y 1660 to 1750, under the title and channel name YouTube prints over the bottom 15% of the frame (from y 1632). Fix: in a tall frame
+    # every word of the screen is at least 34 px, and the screen ends by y 1600, in the arcade skin and the menu skin.
+    cases = [("arcade", SCORE_DATA), ("arcade, the Short's words", SCORE_SHORT_DATA), ("menu skin", {**SCORE_DATA, "skin": "rpg_menu"})]
+    found_list = probe([make_case("score_screen", data, SCORE_EVENTS, SCORE_TALL_SCRIPT, resolution=TALL) for _, data in cases])
+    if not all(found_list):
+        return
+    for (name, _), found in zip(cases, found_list):
+        small = [entry for entry in found["sizes"] if entry[2] < TALL_MIN_TEXT_PX - 0.01]
+        harness.check(f"{name}: every word is at least {TALL_MIN_TEXT_PX} px", bool(found["sizes"]) and not small, str(small))
+        harness.check(f"{name}: the screen ends by y {TALL_LOWEST_PX}", found["lowest"] <= TALL_LOWEST_PX + 0.5, f"lowest {found['lowest']:.1f}")
+
+
 def test_the_score_screen_shows_every_part_by_the_end_of_its_animation_without_a_pace_of_its_own_defect():
     # Defect: with no `seconds` or `step` the parts came in at 0.9 and 0.5 second paces, so the rows and the banner of a short
     # animation were still hidden when it ended. Fix: the default pace is cut so the last part is whole when the animation ends.
