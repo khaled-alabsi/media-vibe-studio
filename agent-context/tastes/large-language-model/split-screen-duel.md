@@ -22,7 +22,7 @@ Changes: the colours, the opening scene and the setup scene; the flow of the sce
 
 ## Assembly
 
-- The music is `cyberpunk-synthwave-loop`.
+- The music is `arcade-8-bit-loop` (the owner picked it from five tracks).
 
 A different taste of this style changes these parts (another colour, theme, voice or scene design) and keeps the
 style's flow: the same scenes in the same order.
