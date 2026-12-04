@@ -248,5 +248,5 @@ test("a new row or column name is its title and a number when held, and a text t
 test("the hosts' cast may not repeat a host, and the checker's sentence about it is said in the form's words", () => {
   const entry = readEntry("hosts");
   assert.equal(entry.dataSchema.properties.cast.uniqueItems, true);
-  assert.deepEqual(entry.dataSchema.properties.cast.items.enum, ["ada", "milo"], "the hosts the studio has");
+  assert.deepEqual(entry.dataSchema.properties.cast.items.enum, ["ada", "milo", "bit", "byte", "vex", "nova", "pixel"], "the hosts the studio has");
 });
