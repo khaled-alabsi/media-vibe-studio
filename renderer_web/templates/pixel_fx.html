@@ -35,7 +35,8 @@
   // Retro pixel-art effects for arcade and cyberpunk videos, drawn from code by the pixelfx engine (vendor/pixelfx, MIT).
   // data: {effects: [{id, effect, ramp?, text?, detail?, number?, part?, hold?, x?, y?}], ramp?, backdrop?, crt?}
   //   hold: (default true) countdown, level_up, combo and achievement stay in their end state until the scene ends or a later
-  //         screen transition goes dark; false lets them leave after their own length
+  //         screen transition goes dark; false lets them leave after their own length. A held level_up keeps its words still
+  //         and goes on firing new bursts of sparks round them for as long as it is held
   //   effect: countdown, level_up, combo, achievement, coin_collect, confetti, crt_off, glitch_wipe
   //   ramp: neon, cyber, matrix, night, gold, fire, ice, candy (an effect with none takes the scene's ramp, else its own colours)
   //   backdrop: night (stars, default), grid (a neon floor in perspective), none (the look's own background)
@@ -44,7 +45,7 @@
   // The picture is drawn at 320 x 180 pixels (270 x 480 in a tall frame) and every frame is computed from the time alone:
   // the effects that simulate (sparks, coins, paper) are stepped from their start in fixed 1/60 s ticks, so seeking any
   // time, in any order, gives the same picture.
-  import {RAMP, PAL, clearFrame, composite, createFrame, createFx, hex, painterFor, rand, resolveOptions}
+  import {RAMP, PAL, TAU, WHITE, clearFrame, composite, createFrame, createFx, fit, hex, painterFor, rand, resolveOptions, sparkle}
     from "../vendor/pixelfx/core/index.js";
   import * as achievement from "../vendor/pixelfx/fx/ui/achievement.js";
   import * as coinCollect from "../vendor/pixelfx/fx/ui/coin-collect.js";
@@ -80,13 +81,29 @@
   const COUNTDOWN_GO_HOLD = 0.5;          // GO! has been out this long: it is big and still, before its ring and rays draw back in
   const COUNTDOWN_LONGEST = 3;            // the countdown shows up to three numbers
 
-  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry)}
+  // A held level_up keeps its fireworks going: its words stand still, and from the hold second on a new burst of sparks fires
+  // beside or under the title every FIREWORK_PERIOD_SECONDS until the scene ends. A burst is drawn from its own age alone, so
+  // seeking any time gives the same picture.
+  const FIREWORK_PERIOD_SECONDS = 0.9;    // from one burst to the next
+  const FIREWORK_LIFE_SECONDS = 1.4;      // a burst's sparks fall out of the picture after this long
+  const FIREWORK_SPARK_COUNT = 32;
+  const FIREWORK_GRAVITY = 45;            // drawn pixels per second, per second, pulling the sparks down
+  const FIREWORK_TITLE_MIDDLE_Y = -61;    // the middle of level_up's title in the effect's own coordinates (TY + 7 in level-up.js)
+  const FIREWORK_SIDE_SPREAD = 75;        // a burst's middle is this many drawn pixels left or right of the title's middle at most
+  const FIREWORK_GAP_NEAR = 26;           // and this far, at least, above or below the title's middle, so it never sits on the words
+  const FIREWORK_GAP_FAR = 42;            // and at most this far
+  const FIREWORK_FLASH_SECONDS = 0.18;    // the white glint a burst opens with
+  const FIREWORK_BURST_SEED_RANGE = 1e9;  // a burst's own seed is its hash scaled to 0 up to this
+  const FIREWORK_SEED_SHIFT = 1000;       // keeps the random numbers of a burst's sparks apart from those of its place
+
+  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry),
+  //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held}
   const EFFECTS = {
     countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
                 holdAt: (entry) => Math.min(Math.max(Math.round(entry.number ?? 3), 1), COUNTDOWN_LONGEST) * COUNTDOWN_STEP + COUNTDOWN_GO_HOLD,
                 options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
                                                ...(colours ? {palette: colours, go: colours} : {})})},
-    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0,
+    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0, hasHeldFireworks: true,
                options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
     combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5], holdAt: () => 0.9,
             options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
@@ -290,6 +307,45 @@
       painter.place(0, 0, false, 0);
       cue.effect.module.draw(painter, moment, cue.screenOptions);
     };
+    // One burst of a held level_up, `age` seconds after it fired, in the effect's own coordinates (the painter is placed on it).
+    const drawFireworkBurst = (painter, colours, seed, burst, age) => {
+      // the engine's hash gives close numbers for neighbouring bursts, so each burst's own hash is the seed of its numbers
+      const burstSeed = Math.floor(rand(seed, burst, 0) * FIREWORK_BURST_SEED_RANGE);
+      const side = (rand(burstSeed, 1) * 2 - 1) * FIREWORK_SIDE_SPREAD;
+      const gap = FIREWORK_GAP_NEAR + rand(burstSeed, 2) * (FIREWORK_GAP_FAR - FIREWORK_GAP_NEAR);
+      const centreX = side;
+      const centreY = FIREWORK_TITLE_MIDDLE_Y + (rand(burstSeed, 3) < 0.5 ? -gap : gap);
+      const life = age / FIREWORK_LIFE_SECONDS;
+      painter.glow(centreX, centreY, 20 * (1 - life), colours[5], 0.3 * (1 - life));
+      if (age < FIREWORK_FLASH_SECONDS) {
+        sparkle(painter, centreX, centreY, 2 + 5 * (1 - age / FIREWORK_FLASH_SECONDS), colours[6], colours[5], 0.6);
+      }
+      for (let index = 0; index < FIREWORK_SPARK_COUNT; index += 1) {
+        const angle = (index / FIREWORK_SPARK_COUNT) * TAU + rand(burstSeed, FIREWORK_SEED_SHIFT + index) * 0.3;
+        const speed = 55 + rand(burstSeed, 2 * FIREWORK_SEED_SHIFT + index) * 55;
+        const sparkAt = (moment) => {
+          const travelled = speed * (1 - Math.exp(-3 * moment)) / 3;
+          return [centreX + Math.cos(angle) * travelled, centreY + Math.sin(angle) * travelled + 0.5 * FIREWORK_GRAVITY * moment * moment];
+        };
+        const colour = life < 0.25 ? WHITE : life < 0.5 ? colours[6] : life < 0.75 ? colours[5] : colours[3];
+        const fade = life < 0.7 ? 1 : (1 - life) / 0.3;
+        const [headX, headY] = sparkAt(age);
+        const [tailX, tailY] = sparkAt(Math.max(0, age - 0.05));
+        painter.dot(tailX, tailY, colours[4], 0.6 * fade);
+        painter.dot(headX, headY, colour, fade);
+      }
+    };
+    // Every burst of a held level_up that is still in the air `heldSeconds` after its hold second.
+    const drawHeldFireworks = (cue, heldSeconds) => {
+      const colours = fit(cue.options.palette ?? levelUp.meta.options.palette, 8);
+      const painter = painterFor(worldFrame);
+      painter.place(cue.options.x, cue.options.y, false, 0);
+      const newest = Math.floor(heldSeconds / FIREWORK_PERIOD_SECONDS);
+      const oldest = Math.max(0, Math.ceil((heldSeconds - FIREWORK_LIFE_SECONDS) / FIREWORK_PERIOD_SECONDS));
+      for (let burst = oldest; burst <= newest; burst += 1) {
+        drawFireworkBurst(painter, colours, cue.options.seed, burst, heldSeconds - burst * FIREWORK_PERIOD_SECONDS);
+      }
+    };
     const paint = (time) => {
       clearFrame(worldFrame);
       clearFrame(screenFrame);
@@ -306,6 +362,9 @@
           cue.instance = null;
           cue.ticks = 0;
           continue;
+        }
+        if (isHeld && cue.effect.hasHeldFireworks) {
+          drawHeldFireworks(cue, localSeconds - cue.holdSeconds);   // behind the words, which stay still
         }
         stepCue(cue, isHeld ? cue.holdSeconds : localSeconds);     // a held effect stands still at its end state
         cue.instance.draw(worldFrame);

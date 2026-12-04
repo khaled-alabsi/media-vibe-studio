@@ -347,3 +347,39 @@ def test_an_opening_title_shows_while_the_voice_is_still_silent_defect():
         early_count = _count_vivid(frame=_cut_frame(scene_dir=late, second=1.5))
         harness.check("1.5 s in, before the voice's first word at 2.5 s, the title is already drawn", early_count > 1500,
                       f"{early_count} bright pixels")
+
+
+TITLE_ROWS = (400, 510)                                       # the screen rows of a centred level_up title in a 1920 x 1080 frame
+FIREWORK_COLUMNS = (500, 1420)                                # the columns the fireworks round that title stay inside
+FIREWORK_CHANGE_FLOOR = 300                                   # screen pixels of the firework area whose colour must change in one second
+
+
+def _make_vivid_mask(frame: np.ndarray) -> np.ndarray:
+    """Give me, for each pixel of the picture, whether it holds an effect's bright colour and not the dim night sky."""
+
+    top = frame.max(axis=2)
+
+    return (top > VIVID_FLOOR) & ((top - frame.min(axis=2)) > VIVID_SPREAD)
+
+
+def test_the_fireworks_of_a_held_level_up_go_on_while_its_title_stands_still_defect():
+    # Defect: an opening card's LEVEL UP title played its fireworks for about 2 s and then everything froze, so the rest of
+    # the scene showed a still picture. Fix: after the hold second the title stays as it is and new bursts keep firing round it
+    # until the scene ends.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "gold"}]
+    scene_dir = _build_scene(effect_list=effect_list, slug="px-loop", format_name="wide", length_list=[7.0], crt=False)
+    if not (scene_dir / "video.mp4").exists():
+        return
+    mask_by_second = {second: _make_vivid_mask(frame=_cut_frame(scene_dir=scene_dir, second=second)) for second in (4.0, 5.0, 6.0)}
+    title_slice = (slice(*TITLE_ROWS), slice(*FIREWORK_COLUMNS))
+    above_slice = (slice(150, TITLE_ROWS[0]), slice(*FIREWORK_COLUMNS))
+    below_slice = (slice(TITLE_ROWS[1], 800), slice(*FIREWORK_COLUMNS))
+    for earlier, later in ((4.0, 5.0), (5.0, 6.0)):
+        changed = sum(int((mask_by_second[earlier][area] != mask_by_second[later][area]).sum()) for area in (above_slice, below_slice))
+        harness.check(f"the fireworks above and below the title differ between {earlier} s and {later} s", changed > FIREWORK_CHANGE_FLOOR,
+                      f"{changed} screen pixels changed colour, the floor is {FIREWORK_CHANGE_FLOOR}")
+    title_before = mask_by_second[4.0][title_slice]
+    title_after = mask_by_second[6.0][title_slice]
+    harness.check("the title's words are drawn at 4 s", int(title_before.sum()) > 1500, f"{int(title_before.sum())} bright pixels")
+    kept = int((title_before & title_after).sum()) / max(1, int(title_before.sum()))
+    harness.check("the title's words stand where they stood 2 s later", kept > 0.95, f"{kept:.3f} of the title's bright pixels are still bright")
