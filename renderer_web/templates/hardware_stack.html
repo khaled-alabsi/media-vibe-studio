@@ -332,7 +332,10 @@
     };
     const wordsOfSegment = (segment) => (segment.isUnmeasured ? segment.label : `${segment.label} ${fmtGb(segment.gb)} GB`);
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
-    const legendItems = legendKindList.map((kind) => ({kind, words: KIND_WORDS[kind]}));
+    // the key calls the context what its parts call it ("Prompt memory"), when they share one title: two names for one thing confused
+    const contextTitleList = [...new Set(parts.filter((part) => part.kind === "context" && part.title).map((part) => part.title))];
+    const keyWordsOf = (kind) => (kind === "context" && contextTitleList.length === 1 ? contextTitleList[0] : KIND_WORDS[kind]);
+    const legendItems = legendKindList.map((kind) => ({kind, words: keyWordsOf(kind)}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
     const fillHead = (element, block, sizes) => {
       element.innerHTML = `<div class="hs-head"><div class="hs-name"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
