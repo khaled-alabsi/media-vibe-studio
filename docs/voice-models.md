@@ -30,6 +30,21 @@ When you make or suggest a voice effect for a narrator, make the voice more plea
 sounds, even loudness, warmth, clarity), never a character sound (radio, robot, megaphone): the owner, asked to
 judge character effects on his own voice, answered "it should make the voice more pleasant to hear".
 
+## A draft speaks Kokoro at the final voice's pace
+
+A draft (the Studio's fast preview) uses the fastest voice, Kokoro; only the full video gets the expensive voice. A voice that speaks the same words slower or faster than Kokoro would make the draft last a different time from the video, so the draft's Kokoro voice is sped up or slowed down by the final voice's pace: the times as long the final voice speaks the same words as Kokoro at speed 1.0. The preview speaks at `1 / pace`.
+
+| Final voice a project keeps | Draft voice | Pace | Measured on |
+|---|---|---|---|
+| `chatterbox-copy` (default speed 1.25) | Kokoro Isabella (`bf_isabella`) | 1.109 | 40 lines of a finished video: 302.5 s of Chatterbox, 272.7 s of Isabella; per line 0.86 to 1.40 |
+| any other voice | the voice itself | 1.0 | no pace measured |
+
+- **The speed of the final voice is part of its pace.** A pace is measured at one speed (`measured_speed`, 1.25 for `chatterbox-copy`); a project that keeps another speed (`chatterbox-copy@1.15`) gets the pace rescaled by measured speed over its speed, here 1.109 x 1.25 / 1.15.
+- **Kokoro takes speeds from 0.5 to 2.0.** A pace outside that range is drafted at the nearest speed it takes, so the draft then lasts a different time from the video.
+- **Only the narrator is paced.** A character's voice is spoken at its own pace in the full video, so the draft leaves it at 1.0.
+- **Where the paces live:** `DRAFT_VOICES` in `src/models/draft_voice.py` (the comment on each entry says which video it was measured on); `tts_service.find_draft_voice` reads it and `Speaker` in `studio/server/preview_video_service.py` applies it.
+- **Measure a new voice** by finishing one video in it (its run folder holds `02_script.json` and `03_audio/`) and running `.venv/bin/python scripts/measure_voice_pace.py <run folder> bf_isabella 40`. It speaks the same lines in Kokoro Isabella, leaves every silence over 0.25 s out of both, and prints the seconds per line and a last line `final / kokoro`: that number is the pace. Add the voice to `DRAFT_VOICES` with it, the Kokoro voice it was measured against and the speed the video was spoken at. At least 30 lines are needed: one line ranges widely.
+
 ## Pocket TTS English (Kyutai) as the narrator
 
 A small English voice that runs on the processor (about 2.4 times faster than real time on a Mac) and speaks in one of its built-in voices or copies a voice from a recording. The Studio page offers two of its choices, in the Voice tab's "The narrator's voice" menu:

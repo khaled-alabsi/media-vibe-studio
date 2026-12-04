@@ -406,3 +406,64 @@ def test_a_voice_check_with_no_transcription_server_is_one_plain_line_and_the_pr
 
     assert pace_list == [1.0, 1.0]                                          # each line spoken once, never again
     assert len(note_list) == 1 and note_list[0].startswith("The spoken words were not checked:")
+
+
+def _make_pace_speaker(monkeypatch, tmp_path, final_voice):
+    """A real Speaker for `final_voice` whose voice is a fake that writes one second of sound: give the speaker and the list of
+    (voice, speed) pairs the voice was asked for. No speech-to-text server is named, so each sentence is spoken once."""
+
+    from services import model_endpoint_client, tts_service
+
+    asked_list = []
+
+    def fake_speak(engine, voice, text, language, mood="calm", speed_factor=1.0):
+        asked_list.append((voice, speed_factor))
+        path = tmp_path / f"say-{len(asked_list)}.wav"
+        soundfile.write(path, np.full(RATE, 0.1, dtype=np.float32), RATE, subtype="FLOAT")
+
+        return path
+
+    monkeypatch.setattr(tts_service, "speak_with_engine", fake_speak)
+    monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: [])
+
+    return preview_video_service.Speaker(language="en", voice=final_voice), asked_list
+
+
+def test_the_draft_speaks_kokoro_at_the_pace_of_the_voice_the_full_video_gets(tmp_path, monkeypatch):
+    # The full video's copied voice lasts 1.109 times as long as Kokoro Isabella at 1.0 (measured on 40 lines of a finished video).
+    # The draft speaks Isabella at 1 / 1.109, so it lasts as long as the final video.
+    speaker, asked_list = _make_pace_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, final_voice="chatterbox-copy")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert [voice for voice, _ in asked_list] == ["bf_isabella"]
+    assert asked_list[0][1] == pytest.approx(1 / 1.109, abs=1e-6)
+
+
+def test_the_draft_pace_follows_the_final_voices_own_speed(tmp_path, monkeypatch):
+    # chatterbox-copy@1.15 speaks 1.25 / 1.15 times as long as the measured chatterbox-copy.
+    speaker, asked_list = _make_pace_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, final_voice="chatterbox-copy@1.15")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list[0][1] == pytest.approx(1 / (1.109 * 1.25 / 1.15), abs=1e-6)
+
+
+def test_a_kokoro_project_voice_is_its_own_draft_at_normal_pace(tmp_path, monkeypatch):
+    speaker, asked_list = _make_pace_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, final_voice="af_heart")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("af_heart", 1.0)]
+
+
+def test_a_draft_pace_that_kokoro_cannot_speak_is_held_at_its_limit(tmp_path, monkeypatch):
+    # kokoro_onnx raises on a speed outside 0.5 to 2.0: a final voice 3 times as slow is drafted at 0.5, not refused.
+    from services import tts_service
+
+    monkeypatch.setattr(tts_service, "find_draft_voice", lambda final_voice: ("bf_isabella", 3.0))
+    speaker, asked_list = _make_pace_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, final_voice="slow-voice")
+
+    speaker.speak("Hello there.", "calm")
+
+    assert asked_list == [("bf_isabella", 0.5)]

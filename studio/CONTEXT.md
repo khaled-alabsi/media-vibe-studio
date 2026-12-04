@@ -31,8 +31,8 @@ a voice server started by hand. Its first line says which of these it chose; wit
 speak.
 
 Every setting can also come from an environment variable, and the flag wins over the variable: `MVS_HOST` (default
-`0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output/studio-projects` under the repository), `MVS_USERS_FILE`
-(none) and `MVS_BASE_PATH` (`/`). No setting names a path of one machine, so a container needs only the environment and
+`0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output/studio-projects` under the repository), `MVS_SAMPLES_DIR`
+(`studio/samples` under the repository), `MVS_USERS_FILE` (none) and `MVS_BASE_PATH` (`/`). No setting names a path of one machine, so a container needs only the environment and
 two mounted folders (the projects and the users file).
 
 The base path is the address the studio lives under at a reverse proxy, such as `https://example.com/mac/vibe-studio/`.
@@ -58,6 +58,8 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
 - `studio_server.py` serves the page, the libraries it loads, d2v's template pages and pictures, and the API.
 - `project_store.py` makes, lists, reads, saves and shares projects, and refuses a user who is neither a project's
   owner nor shared on it.
+- `sample_store.py` keeps a finished project as a sample, lists the samples and makes a user's own project from one (see
+  "The samples").
 - `user_store.py` holds the users and passwords, checks a login and signs the session cookie (`mvs_session`, the user's
   name and an HMAC of it). The signing key is made once and kept in `<projects folder>/.session-key`, so a session
   stays valid across server restarts with no list of sessions; the browser keeps the cookie for 30 days.
@@ -82,8 +84,10 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
   a step-by-step project) and `resources/`; it also builds the zip.
 - `preview_video_service.py` and `preview_clip.mjs` (way B) make the fast preview in a background thread, one at a time:
-  Kokoro speaks every animation (the language's own d2v voice for German and Turkish), each animation's start and end are measured
-  from the sound, d2v compiles each scene's timeline at the video's real size with those times
+  Kokoro speaks every animation (the language's own d2v voice for German and Turkish; a project whose voice is the owner's
+  copied voice `chatterbox-copy` is drafted in the Kokoro voice Isabella, at the speed that makes it last as long as the final
+  voice, from the voice's measured pace in `src/models/draft_voice.py`, so the draft and the full video are the same length),
+  each animation's start and end are measured from the sound, d2v compiles each scene's timeline at the video's real size with those times
   (`scene_preview_service.compile_scene_timeline`), a Chromium lays the tool's page out at that size and screenshots it
   at half the width and height (device scale factor 0.5) and 15 frames a second, two scenes at a time, and FFmpeg joins
   the silent clips and puts the voice under them. Sentences and clips are cached under `<project>/preview/cache/` by
@@ -126,7 +130,8 @@ The page's one `package.json` is the repository's root one. The sources are in `
   top bar's Undo, the notice's Undo and Ctrl+Z or Cmd+Z (not inside a text box, which keeps its own) put the newest
   one back and save it.
 - `StartScreen.jsx`, `LoginScreen.jsx`, `SceneList.jsx`, `LiveView.jsx`, `SceneDetails.jsx` are the screens and the three
-  panels. The start screen's New project card chooses the first scene's tool: "Create project" keeps the server's title
+  panels. The start screen shows, between the New project card and the project lists, a row "Start from a sample" (each
+  sample's still and title; one click makes the user's own project and opens it). The start screen's New project card chooses the first scene's tool: "Create project" keeps the server's title
   card, while "Chalkboard" and "Another tool" (the `ToolPicker`) make the project, swap its title card for the tool's scene
   with `startWithTool` (`first_scene_model.js`: a chalkboard comes empty with one empty animation and the presenter's
   circle small, any other tool comes with its example), save it and open it, so the server still makes every project with
@@ -350,11 +355,12 @@ The page's one `package.json` is the repository's root one. The sources are in `
 - `MakeMenu.jsx` is the top bar's Make menu with its three ways to make the video: `ExportDialog.jsx` (way A, the request
   folder for the agent), `PreviewDialog.jsx` (way B, the fast preview) and `FullVideoDialog.jsx` (way C, the full video with
   the talking face: it shows a running or finished video when opened and starts one only when there is none, or on "Make it
-  again" and "Try again").
+  again" and "Try again"). Under them it offers `ShortDialog.jsx` (a new tall project from the ticked scenes) and
+  `SampleDialog.jsx` (keep the finished video as a sample).
 - `webmcp_tools.js` and `webmcp_bridge.js` let an AI agent in the user's browser drive the open studio through WebMCP
   (`document.modelContext`). The bridge is what the page publishes to the tools: who is logged in, the catalogue, the open
   project and the same functions its buttons call (`markUndo` with `applyListChange`, `select`, `undo`, `saveNow`), each
-  drawn at once with `flushSync` so the next tool call reads the project as it now is. The 34 tools in `webmcp_tools.js`
+  drawn at once with `flushSync` so the next tool call reads the project as it now is. The 39 tools in `webmcp_tools.js`
   are plain functions that build their answers and their changes with `project_model.js` and `experience_model.js`, so a
   tool's change shows on the screen and is undone with Undo like a button's. A browser without a native modelContext gets the
   MCP-B polyfill (`@mcp-b/global`, its own file loaded after the page is drawn, answering only the studio's own address).
@@ -449,6 +455,23 @@ and an optional `style`. A scene converts to d2v's `VisualSpec` with `header` fr
 the animations' events numbered from 1. Saved projects written with the old name 'beats' still open: they are read
 through the retired-names list in studio/web/src/retired_names.js and src/retired_names_service.py, and only the new name is
 written.
+
+## The samples
+
+A sample is a finished video kept in the repository, in `studio/samples/<folder>/` (git keeps it, unlike `output/`; the
+folder can be moved with `--samples-dir` or `MVS_SAMPLES_DIR`). The folder is named like the project it was made from and
+holds `project.json` (the project without `folder`, `owner`, `sharedWith`, `revision`, `createdAt` and `updatedAt`),
+`media/` (only the made pictures, faces and recordings the scenes name, found by the same search a Short uses),
+`thumbnail.jpg` (one still of the project's newest finished full video, 640 px wide, taken a fifth of the way in) and
+`sample.json` (`title`, `kind`, `sceneCount` and `youtube`, a link written by hand and empty until the video is on
+YouTube). The built videos, previews and logs are never copied. "Keep as a sample" (the Make menu, the tool
+`save_as_sample`, `POST /api/projects/<folder>/sample`) is open to anyone who can open the project, needs a finished full
+video, builds the new folder beside the old one and moves it into place, so keeping a project again replaces its sample
+and keeps the `youtube` link. Every logged-in user sees every sample: `GET /api/samples`, the still at
+`GET /api/samples/<folder>/thumbnail.jpg`, and the start screen's "Start from a sample" row. Picking one
+(`POST /api/samples/<folder>/start`, the tool `start_from_sample`) makes the user's own project from its content, with
+`owner` the user, a free name (the sample's title, else "<title> 2", "<title> 3") and its made files copied into the new
+project's `media/`; the sample never changes.
 
 ## The live view
 
@@ -568,7 +591,7 @@ side of the screen.
 ## Tests
 
 - `tests/test_*.py` (pytest, `studio/pytest.ini` puts `server/` on the path; `tests/conftest.py` builds the page once
-  per run): the project store, the catalogue, the animation timing, the live view's timeline and the server's API, files,
+  per run): the project store, the samples (`test_samples.py`), the catalogue, the animation timing, the live view's timeline and the server's API, files,
   base path and settings. Run: `.venv/bin/python -m pytest -q -c studio/pytest.ini studio/tests`.
 - `tests/project_model.test.mjs` (Node's own test runner): the scene and animation changes. Run:
   `node --test studio/tests/project_model.test.mjs`.
