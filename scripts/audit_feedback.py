@@ -157,8 +157,23 @@ def check_f16(project: dict) -> tuple[bool, str]:
     return False, "no talk scene"
 
 
+def closing_score_scene(project: dict) -> dict | None:
+    """The score screen that closes the quick first part: with an optional card (a chapter scene) the score screen sits
+    before it, only design recordings in between; without one it is the last scene."""
+    scenes = project["scenes"]
+    chapter = next((i for i, scene in enumerate(scenes) if scene["template"] == "chapter"), None)
+    if chapter is None:
+        return scenes[-1] if scenes[-1]["template"] == "score_screen" else None
+    index = chapter - 1
+    while index >= 0 and scenes[index]["template"] == "screen_recording":
+        index -= 1
+    return scenes[index] if index >= 0 and scenes[index]["template"] == "score_screen" else None
+
+
 def check_f19(project: dict) -> tuple[bool, str]:
-    return project["scenes"][-1]["template"] == "score_screen", f"last scene is {project['scenes'][-1]['template']!r}"
+    scene = closing_score_scene(project)
+    return scene is not None, ("the quick first part closes with the score screen" if scene else
+                               "no score screen closes the quick first part (before the optional card and the design recordings)")
 
 
 def check_f20(project: dict) -> tuple[bool, str]:
@@ -171,7 +186,7 @@ def check_f20(project: dict) -> tuple[bool, str]:
         return False, "no scene shows faults fixed"
     words = read_words(first_scene).lower()
     explained = ("such as" in words or "for example" in words) and "fixed" in words
-    last = project["scenes"][-1]
+    last = closing_score_scene(project) or project["scenes"][-1]
     last_words = read_words(last).lower()
     last_explained = ("such as" in last_words or "for example" in last_words)
 
@@ -222,7 +237,7 @@ def check_f21(project: dict) -> tuple[bool, str]:
 def check_f23(project: dict) -> tuple[bool, str]:
     counts = {}
     for scene in project["scenes"]:
-        if scene["template"] == WALKTHROUGH_TOOL:
+        if scene["template"] == WALKTHROUGH_TOOL and not scene["title"].startswith("The design:"):
             model = scene["title"].split(":")[0]
             counts[model] = counts.get(model, 0) + 1
     ok = len(counts) >= 2 and len(set(counts.values())) == 1 and min(counts.values()) >= 5
