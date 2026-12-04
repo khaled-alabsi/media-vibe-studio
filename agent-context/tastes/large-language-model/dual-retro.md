@@ -1,4 +1,4 @@
-# Taste: split screen duel
+# Taste: dual retro
 
 Style: `large-language-model`
 

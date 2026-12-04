@@ -1,4 +1,4 @@
-# Taste: retro megaphone
+# Taste: cyber retro
 
 Style: `large-language-model`
 

@@ -5,8 +5,8 @@ running the benchmark. Every model was given the same task (build an app), the r
 and on a phone and filmed each walk, and the video compares the models, ranks them and shows the evidence for each one.
 Not for a review of one app on its own (`app-review`), and not for a lesson on how an app works (`software-explainer`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `retro-megaphone`, the retro look with Kokoro's
-Puck, the megaphone sound and synthwave music, and `split-screen-duel`, a blue and orange split screen for the opening and a
+Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `cyber-retro`, the retro look with Kokoro's
+Puck, the megaphone sound and synthwave music, and `dual-retro`, a blue and orange split screen for the opening and a
 board-game path for the setup (`agent-context/tastes/large-language-model/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
