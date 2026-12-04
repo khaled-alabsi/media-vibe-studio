@@ -131,7 +131,7 @@ SPEED_CHAPTERS = {  # scene title -> chapter name; a scene not listed belongs to
 SPEED_CREDITS = """CREDITS AND RESOURCES
 - Music: "Cyberpunk synthwave loop", made for this project from plain notes, CC0 1.0 (no credit needed)
 - Sound effects: arcade bleeps made for this project, CC0 1.0
-- Voice: Kokoro text-to-speech, voice "Isabella" (model weights under Apache-2.0), with a megaphone effect added
+- Voice: the author's own voice, copied by Chatterbox Multilingual (Resemble AI, MIT licence) and sped up to 1.25
 - Pixel effects: the pixelfx engine, MIT licence
 - Fonts: Press Start 2P and Inter, both under the SIL Open Font License 1.1
 - Made with Media Vibe Studio (AGPL-3.0)
