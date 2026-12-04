@@ -21,6 +21,8 @@ symbol would be better" as a reason: the designer chose the symbol, and a recast
 
 You judge only how a thing looks. Who is in the video, what is said and what happens stay as they are.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 The pictures are your only evidence: open every one, and judge what it shows, not what its name says.

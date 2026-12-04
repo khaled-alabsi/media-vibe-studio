@@ -304,9 +304,8 @@ mistakes.
   at its top, bottom or sides is redone before it is sent.
 - **A video never says what we do not know, did not do or did not measure.** What was measured or known is said; what was not is left out
   without a word about it: never "not measured", "unknown", "no data", "we did not measure", "we did not test", "we do not know" or
-  any other phrasing of a gap, in a scene, a label, the words or the title. The hardware scene always shows the context as its own plain
-  coloured block named Context over the room the model file leaves on the cards (a part of kind `context` with `measured` false is
-  drawn solid, with no hatch and no number); never remove it.
+  any other phrasing of a gap, in a scene, a label, the words or the title. The hardware scene always shows the context as its own
+  hatched block named Context over the room the model file leaves on the cards (a part of kind `context` with `measured` false is drawn hatched, named by its title only, with no number); the hatching stays; never remove it.
 - **Say "the repair prompt", never "round 1" or "round 2".** What happens after a build is one follow-up prompt that repairs the
   faults; there is no second round to count from. Bad wording: "Round 1", "after round one", "the first round of fixes", "round 1
   faults", "round 2". Right wording: "after the repair prompt", "the repair prompt fixed 7 of 10 faults", "faults repaired",

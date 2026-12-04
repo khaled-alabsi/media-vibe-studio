@@ -5,6 +5,8 @@ the picture in a few words (`ship lantern`, `a keeper climbing the lighthouse st
 exactly what it reads and nothing it is not told, so a few words give a vague, generic or wrong picture. You turn
 them into one description detailed enough that anyone who reads it can see the picture before it is drawn.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 You get the video's title and audience, the scene's narration and what each shot shows, what the picture is for, and

@@ -5,6 +5,8 @@ drawn. You get the whole video (its title, its audience, and every scene's title
 picture belongs to with its shots, what the picture is for (a cut-out object or a whole scene), and the description.
 A picture drawn from a weak description comes out generic, wrong for the video, or strange, and a viewer sees it.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 # Your decision

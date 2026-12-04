@@ -120,7 +120,7 @@
   //        colour-key item, shown only when a block draws it.
   //        file?: {id, title, gb}, parts?: [{id, title, kind: model|context|other, place: [{block, gb}]}], unit_gb? (1), arcade?, camera_zoom? (1: none)}
   //        A part with `measured: false` (its places have no `gb`, optionally a `share` of the block's free room) is drawn as one hatched
-  //        area and named "not measured", never with a number.
+  //        area and named by its title only, never with a number or words about measuring.
   //        `file` fills the cells block after block (the old way); `parts` sit exactly where `place` says, with exactly those amounts
   //        (what a block's `used_gb` holds comes first, in its own colour); a part never spills into the next block by itself.
   // events: show      targets: block ids; each block comes in with its cells one after the other (and what is already used in it); seconds? (0.8), step? (0.5)
@@ -170,10 +170,9 @@
   const MIN_SLICE_PX = 3;                   // a share too small to see is still drawn this wide
   const MIN_BAR_SLICE_PX = 6;
   const USED_KIND_NAMES = {already_used: "used", kept_free: "kept_free", model: "model"};   // `used_kind` -> the kind the slice is drawn as
-  const KIND_WORDS = {used: "Already used", kept_free: "Kept free", model: "Model", context: "Context", other: "Other", unknown: "Not measured"};
+  const KIND_WORDS = {used: "Already used", kept_free: "Kept free", model: "Model", context: "Context", other: "Other", unknown: "Context"};
   const KIND_ORDER = ["used", "kept_free", "model", "context", "other", "unknown"];
   const UNKNOWN_KIND = "unknown";           // the kind a part gets in the drawing when `measured` is false
-  const NOT_MEASURED_WORDS = "not measured";
   const FILL_EPSILON = 1e-6;
   const CAPACITY_SLACK_GB = 0.3;            // measured sizes are rounded to one decimal: what sits in a block may pass its size by this much (it is drawn to the block's edge)
   const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
@@ -240,13 +239,12 @@
       }
       const from = list.length > 0 ? list[list.length - 1].to : 0;
       if (part.measured === false) {
-        // never measured: a context part is drawn as the plain coloured Context block (never hatched, never "not measured"); any other part
-        // is hatched. It fills `share` (all, when left out) of the room the block has left, hatched, and names no number
+        // no number for it: the part is drawn hatched with its own title only (the Context block), never with words about measuring; It fills `share` (all, when left out) of the room the block has left, hatched, and names no number
         const laterGb = parts.slice(parts.indexOf(part) + 1).filter((other) => other.measured !== false)
           .reduce((sum, other) => sum + other.place.filter((otherSpot) => otherSpot.block === spot.block).reduce((inner, otherSpot) => inner + (Number(otherSpot.gb) || 0), 0), 0);
         const free = Math.max(0, blocks.find((block) => block.id === spot.block).gb - from - laterGb);
         const share = Number.isFinite(spot.share) ? Math.min(1, Math.max(0, spot.share)) : 1;
-        list.push({kind: part.kind === "context" ? "context" : UNKNOWN_KIND, label: part.title, gb: free * share, from, to: from + free * share, partId: part.id, placeIndex, isUnmeasured: true});
+        list.push({kind: UNKNOWN_KIND, label: part.title, gb: free * share, from, to: from + free * share, partId: part.id, placeIndex, isUnmeasured: true});
         return;
       }
       if (!Number.isFinite(spot.gb)) {
@@ -332,7 +330,7 @@
 
       return {widest, natural, height};
     };
-    const wordsOfSegment = (segment) => (segment.isUnmeasured ? (segment.kind === "context" ? segment.label : `${segment.label} ${NOT_MEASURED_WORDS}`) : `${segment.label} ${fmtGb(segment.gb)} GB`);
+    const wordsOfSegment = (segment) => (segment.isUnmeasured ? segment.label : `${segment.label} ${fmtGb(segment.gb)} GB`);
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
     const legendItems = legendKindList.map((kind) => ({kind, words: KIND_WORDS[kind]}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
@@ -979,7 +977,7 @@
             [...held.chipList].sort(byPlace).forEach((item, index) => masterTimeline.to(item.element, {opacity: 1, duration: 0.25},
               partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, held.chipList.length)));
             const thisPart = parts.find((part) => part.id === id);
-            const kind = thisPart.measured === false && thisPart.kind !== "context" ? UNKNOWN_KIND : thisPart.kind;
+            const kind = thisPart.measured === false ? UNKNOWN_KIND : thisPart.kind;
             if (legendChipOf.has(kind) && !revealedKindSet.has(kind)) {
               revealedKindSet.add(kind);
               masterTimeline.to(legendChipOf.get(kind), {opacity: 1, duration: 0.25}, partStart + 0.1);

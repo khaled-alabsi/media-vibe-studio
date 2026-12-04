@@ -6,6 +6,8 @@ the director planned to show). A viewer sees these pictures while hearing the na
 the viewer cannot follow. Judge each picture against the NARRATION. The planned picture only tells you which parts
 should be visible; a different layout or wording from the plan is no fault.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 The stills are your only evidence: open every one, and judge only what they show. Name a place, a person or a thing

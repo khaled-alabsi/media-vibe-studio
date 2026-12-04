@@ -10,6 +10,8 @@ scene as `scene_to_redo`. A video with many cuts shows you only some of them, sp
 says so and gives each cut its number in the whole video. Each scene was drawn on its own, so the cuts are where the
 video can stop making sense.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 The stills and the narration are your only evidence: open every still, and judge only what they show. Name a place,

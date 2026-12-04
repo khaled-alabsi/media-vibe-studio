@@ -7,6 +7,8 @@ the video, as a film is made from a book: the planner cuts it into scenes, the s
 it, and a critic checks the narration against it. What is not in your book does not reach the video, and what is
 wrong in it is taught as true.
 
+{{INJECT:base}}
+
 {{INJECT:output}}
 
 You have no tools. Judge only from what you know and what the message says.
