@@ -5,7 +5,7 @@ Usage: python scripts/audit_video_frames.py <project.json> <full run folder>
 Reads each walkthrough scene's own video (`05_scenes/<slug>/video.mp4`) and checks, on frames, items the project file cannot
 show: F24 (the title bar sits at the top edge, white, with the accent line under it, and nothing of the recording is above
 the line), F26 (that line is the project's accent), F33 (the title does not cover the recording), F34 (the recording area is
-never black: the walk's own black start is cut). Prints PASS or FAIL per scene and item; exits 1 on any FAIL.
+never black: the walk's own black start is cut), F93 (both pictures of the versus scene are not black at second 1). Prints PASS or FAIL per scene and item; exits 1 on any FAIL.
 """
 
 from __future__ import annotations
@@ -54,6 +54,23 @@ def audit_scene(video: Path, accent: tuple[int, int, int], folder: Path) -> list
     return results
 
 
+def audit_versus(video: Path, folder: Path) -> list[tuple[bool, str]]:
+    """F93: both pictures of the first scene show the app the whole time they are on screen: a side whose recording
+    starts black (seen at any of the seconds 3 to 8) fails."""
+    results = []
+    for name, left in (("left", 0.10), ("right", 0.60)):
+        means = []
+        for second in (3.0, 4.0, 5.0, 6.0, 7.0, 8.0):
+            frame = read_frame(video, second, folder)
+            width, height = frame.size
+            pixels = [sum(frame.getpixel((int(width * (left + dx * 0.05)), int(height * (0.22 + dy * 0.05))))) / 3
+                      for dx in range(6) for dy in range(7)]
+            means.append(sum(pixels) / len(pixels))
+        results.append((min(means) > BRIGHT_MIN, f"F93: the {name} picture is never black from second 3 to 8 (darkest mean {min(means):.0f})"))
+
+    return results
+
+
 def main() -> int:
     project = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     run_folder = Path(sys.argv[2])
@@ -63,6 +80,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temp_name:
         folder = Path(temp_name)
         for slug, scene in zip(slugs, project["scenes"]):
+            if scene["template"] == "versus":
+                for ok, reason in audit_versus(run_folder / "05_scenes" / slug / "video.mp4", folder):
+                    failed += 0 if ok else 1
+                    print(f"{'PASS' if ok else 'FAIL'}  {slug}  {reason}")
             if scene["template"] != "screen_recording":
                 continue
             for ok, reason in audit_scene(run_folder / "05_scenes" / slug / "video.mp4", accent, folder):
