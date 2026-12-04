@@ -22,6 +22,12 @@
                      "hint": "Skip the part of the walk before what the scene is about"},
       "speed": {"title": "Speed of play", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1,
                 "hint": "2 plays the walk twice as fast; 0.5 at half speed"},
+      "crop": {"title": "Cropped part", "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+               "properties": {"x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 0.95, "hint": "Where the part starts, from the left, as a share"},
+                              "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 0.95, "hint": "Where the part starts, from the top, as a share"},
+                              "width": {"title": "Width", "type": "number", "minimum": 0.05, "maximum": 1, "hint": "How wide the part is, as a share"},
+                              "height": {"title": "Height", "type": "number", "minimum": 0.05, "maximum": 1, "hint": "How tall the part is, as a share"}},
+               "hint": "Cuts away the empty screen round the app; marks are then shares of this part"},
       "marks": {"title": "Places to point at", "type": "array", "maxItems": 6,
                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "width", "height"],
                           "properties": {

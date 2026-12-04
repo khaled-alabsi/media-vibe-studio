@@ -290,6 +290,9 @@ mistakes.
 - A scene that fills the whole frame with its own design (a split-screen face-off, a board path, a title card) has no
   headline of its own: its name in the scene list stays the Studio's default so the video prints no text on top of it,
   and no empty slide comes before its first picture.
+- **A recording of an app made on a bigger screen is cropped to the app.** Set `crop` on the recording scene to the part that holds the
+  app (as shares of the whole recording), so no empty white area of the screen takes room in the video; its marks are then shares of the
+  cropped part. A tall video never shows the empty part of a recording.
 - **Titles, the whole screen and the timing of words and pictures follow the constitution** (`agent-context/base/constitution.md`, rules 2 to 4).
   In this style the speed chart, the hardware and the working-time chart carry a title; a face-off, a score screen and a recording do not.
 - **A video never says what we do not know, did not do or did not measure.** What was measured or known is said; what was not is left out

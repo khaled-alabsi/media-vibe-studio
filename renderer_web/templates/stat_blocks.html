@@ -23,6 +23,11 @@
   .sb-shade { position: absolute; inset: 0; pointer-events: none; }
   .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: #fff; font-size: 52px; font-weight: 800;
              letter-spacing: 2px; opacity: 0; }
+  /* four blocks one above the other: smaller numbers and units, so a unit that wraps to two lines still fits its block */
+  #stage.is-tight .sb-block { padding: 18px 56px; gap: 14px; }
+  #stage.is-tight .sb-value { font-size: calc(150px * var(--text-scale, 1)); }
+  #stage.is-tight .sb-unit { font-size: calc(42px * var(--text-scale, 1)); margin-top: 4px; }
+  #stage.is-tight .sb-number.is-small .sb-value { font-size: calc(72px * var(--text-scale, 1)); }
   #stage:not(.is-tall) .sb-heading { padding: 0 80px; }
   #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
 </style>
@@ -67,6 +72,7 @@
     const count = data.blocks.length;
     const room = (isTall ? frameH : frameW) - (isTall ? headingHeight : 0);
     const size = room / count;
+    stage.classList.toggle("is-tight", isTall && size < 480);
     const format = (value, decimals) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
     const blocks = data.blocks.map((block, index) => {
       const element = make(stage, "div", "sb-block");
