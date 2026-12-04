@@ -92,6 +92,11 @@ Follow the part written for you. Read the other parts to know what the rest of t
   and the owner's: "the prompt length" when the voice says prompt length, never "the context" beside it; no program
   name the voice never says ("HotRod"), no word of the trade ("pipeline", "engine"). A scene shows no line under its
   title unless the owner asked for one.
+- One thing has one name in the whole video, on screen and in the voice: the text a model reads is "the prompt" and
+  its store "prompt memory", never "the context" in one scene and "the prompt length" in the next.
+- A "why" scene's title names exactly the result the chart before it showed ("Why two cards read slower" when only
+  reading fell), so a bar that went the other way never contradicts it. One size of one thing in the whole video: the
+  model's files on disk are one number everywhere.
 - A size drawn is the size the voice says: a 16 GB card is drawn as 16 GB, never a measured 15.9 beside a spoken 16.
 - A table cell is a short phrase a viewer reads at once ("Writing up to 108% faster"), never a formula ("−3.5% per 2×
   prompt").
