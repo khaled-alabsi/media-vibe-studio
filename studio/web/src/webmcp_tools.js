@@ -337,7 +337,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                           + `${added > 0 ? ` (${added} added for the new tool's example)` : ""}: give them words with set_animation, or remove them with remove_animation.`};
       }),
     defineTool("set_scene_content",
-      "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list). A renamed item is renamed in the actions that name it.",
+      "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list), and a field you give as null is taken away. A renamed item is renamed in the actions that name it.",
       {scene: sceneNumber, content: {type: "object", description: "The content fields to set."}}, ["scene", "content"], ({scene, content}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
@@ -346,7 +346,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
           throw new Error("`content` is an object of fields, as in get_scene's content.");
         }
         const entry = findEntry(app.catalogue, chosen.template);
-        changeScene(editor, index, model.changeSceneContent(entry, chosen, {...chosen.data, ...content}), "Content changed");
+        const merged = Object.fromEntries(Object.entries({...chosen.data, ...content}).filter(([, value]) => value !== null));
+        changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
         return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
       }),
     defineTool("set_scene_title", "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none.",

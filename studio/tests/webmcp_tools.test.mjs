@@ -206,6 +206,16 @@ test("the animations take words, a mood and actions, and refuse a mood or an act
   assert.match((await call("remove_animation", {scene: 1, animation: 1})).problem, /last animation stays/);
 });
 
+test("a content field given as null is taken away, defect", async () => {
+  // Defect: set_scene_content kept every field left out, so an agent moving a hardware stack from `file` to `parts` could
+  // not take `file` away, and the scene was refused for holding both. Fix: a field given as null is removed.
+  const {page, call} = buildPage();
+  await call("set_scene_content", {scene: 2, content: {donut: true}});
+  assert.equal(page.project.scenes[1].data.donut, true);
+  await call("set_scene_content", {scene: 2, content: {donut: null}});
+  assert.equal("donut" in page.project.scenes[1].data, false);
+});
+
 test("a new animation keeps the actions it is given, defect", async () => {
   // Defect: add_animation took only words and a mood; the actions an agent sent were dropped without a word, and the new
   // animation lit nothing. Fix: it takes actions as set_animation does, checked against the scene's tool.
