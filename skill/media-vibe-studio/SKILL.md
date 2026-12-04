@@ -90,6 +90,11 @@ clips today).
    free beside another agent's 17 GB model; the planner and the script were answered, and the voice then failed with
    "MPS ... Insufficient Memory".
 
+   **Phase 3 checks every spoken line**: the speech-to-text server writes down what the voice said, and a line with
+   missed or extra words is spoken again at another pace, up to 2 times. `--no-voice-check` turns it off; a server
+   that does not answer records the check as not run, and the run goes on. The finished sound is brought to -14 LUFS
+   with a -1.5 dB peak limit, and the music repeats on a bar line.
+
    **The run is tall (1080 x 1920) with a talking presenter the planner picks, `young-woman` when none fits**, the owner's standing
    choices, set by `video.defaultFormat` and `presenter.defaultFace` in `playbook.default.json`; the command above
    needs no flag for them. Add `--format landscape` only when the user asks for a wide video, and `--presenter none`
@@ -503,6 +508,11 @@ clips today).
    place, no spins. Every animation gets an entry in `animations`; its events are spread across the animation's words in the order
    written, and an event's `at` (0 to below 1, a share of the animation) starts it where its words come. A move ends
    inside the frame (x 40 to 1880, y 40 to 1040; in a tall video's 1080 x 1920 scene, x 40 to 1040, y 300 to 1650).
+   Every text with a letter in it stays on the screen at least its letters (spaces left out) / 15 + 1.5 seconds:
+   show it early and leave it until the animation ends, or shorten it. A shorter stay is `TEXT_READ_TOO_SHORT`, a
+   warning the repair sees; numbers, signs, the photo credits and `kinetic_text` (which flashes the spoken phrases) are
+   not judged. In a Manim scene each event should start within 0.1 s of where its words are spoken and stop moving
+   before its animation's narration ends (`EVENT_OFF_CUE`, `EVENT_PAST_NARRATION`, also warnings).
 
    The planner plans the introduction before the scenes: `introduction` holds a `question` to the viewer about
    something from their life (ending in "?"), the everyday `situation` where they meet it, the `topic` (the field and
