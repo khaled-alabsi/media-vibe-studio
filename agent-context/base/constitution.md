@@ -18,7 +18,7 @@ These hold for every role, step and style, and nothing else you read overrides t
 
 4. **Use the whole space.** Every scene fills the whole frame, wide or tall: no empty band above, below or beside the
    picture, and no margin beyond a thin equal edge (at most 40 px at the sides of a tall 1080 x 1920 frame). A scene with
-   its own full-frame design runs edge to edge. Text and numbers are as large as the space allows, readable on a phone.
+   its own full-frame design runs edge to edge. Text and numbers are as large as the space allows, readable on a phone. No part covers another: a ribbon, pill or label never sits under or over a neighbour.
 
 5. **Talk like a person.** Short sentences, at most one number each, a pause after each; no colons or packed lists. A
    greeting and introduction open the video, a goodbye closes it. A trade word is explained the first time it is said.

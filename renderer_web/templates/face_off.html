@@ -38,6 +38,8 @@
   #stage.is-tall .fo-side.is-right { right: 60px; top: auto; bottom: 200px; }
   #stage.is-tall .fo-name { font-size: calc(130px * var(--text-scale, 1)); }
   #stage.is-tall .fo-note, #stage.is-tall .fo-result { font-size: calc(54px * var(--text-scale, 1)); }
+  /* in the tall frame the top contender's ribbon stands beside its score, never over the banner */
+  #stage.is-tall .fo-side.is-left .fo-ribbon { top: 300px !important; left: auto !important; right: 0 !important; }
   #stage.is-tall .fo-score { font-size: calc(220px * var(--text-scale, 1)); }
   #stage.is-tall .fo-stake { font-size: calc(46px * var(--text-scale, 1)); }
   #stage.is-tall .fo-bar { width: 880px; }
@@ -105,7 +107,7 @@
       ribbon.style.color = colour;
       ribbon.style[index === 0 ? "left" : "right"] = "-20px";
       ribbon.style.opacity = "0";
-      return {side, half, column, score, segments, result, ribbon, shown: {value: 0}};
+      return {side, half, column, score, bar, segments, result, ribbon, shown: {value: 0}};
     });
     const banner = data.banner ? make(stage, "div", "fo-banner", data.banner) : null;
     if (banner) {
@@ -121,9 +123,22 @@
         place.result.style.opacity = "0";
       }
     }
+    // a score and its bar stay hidden until the result event that counts them: a "0" on screen reads as a real result
+    const hasResultEvent = timeline.events.some((event) => event.action === "result");
+    if (hasResultEvent) {
+      for (const place of sides) {
+        place.score.style.opacity = "0";
+        place.bar.style.opacity = "0";
+      }
+    }
 
     // with a `banner` event the banner stays away until it, so it shows when the narrator says it
     const hasBannerEvent = timeline.events.some((event) => event.action === "banner");
+    const hasStakeEvent = timeline.events.some((event) => event.action === "stake");
+    if (stake && hasStakeEvent) {
+      stake.style.opacity = "0";
+      stake.style.transformOrigin = "center center";
+    }
     if (banner && hasBannerEvent) {
       banner.style.opacity = "0";
       banner.style.transformOrigin = "center center";
@@ -137,7 +152,7 @@
           const from = index === 0 ? -1 : 1;
           masterTimeline.fromTo([place.half, place.column], isTall ? {yPercent: from * 110, opacity: 0} : {xPercent: from * 110, opacity: 0}, isTall ? {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at);
         });
-        const rest = [hasBannerEvent ? null : banner, vs, stake].filter(Boolean);
+        const rest = [hasBannerEvent ? null : banner, vs, hasStakeEvent ? null : stake].filter(Boolean);
         masterTimeline.fromTo(rest, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, stagger: 0.12, ease: "back.out(2)"}, at + seconds);
         // the banner and the stake are centred by a translate: scale from their own centre, never moving them
         for (const element of [banner, stake].filter(Boolean)) {
@@ -147,11 +162,16 @@
         if (banner) {
           masterTimeline.fromTo(banner, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)"}, at);
         }
+      } else if (event.action === "stake") {
+        if (stake) {
+          masterTimeline.fromTo(stake, {scale: 0.2, opacity: 0}, {scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)"}, at);
+        }
       } else if (event.action === "result") {
         const seconds = kit.readEventSeconds(event, 1.2);
         const wanted = event.targets && event.targets.length ? event.targets : sides.map((place) => place.side.id);
         for (const place of sides.filter((one) => wanted.includes(one.side.id))) {
           const score = place.side.score ?? 0;
+          masterTimeline.to([place.score, place.bar], {opacity: 1, duration: 0.2}, at);
           masterTimeline.to(place.shown, {value: score, duration: seconds, ease: "none", onUpdate: () => {
             const count = Math.round(place.shown.value);
             if (place.score.firstChild) {
@@ -171,7 +191,7 @@
           masterTimeline.to(place.ribbon, {opacity: isWinner ? 1 : 0, duration: 0.3}, at);
         }
       } else {
-        throw new Error(`the face-off has no action ${event.action}; it knows show, banner, result and highlight`);
+        throw new Error(`the face-off has no action ${event.action}; it knows show, banner, stake, result and highlight`);
       }
     }
     // a counter that starts at 0 shows its score from the first frame of a scene with no result event

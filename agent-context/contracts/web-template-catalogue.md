@@ -414,6 +414,7 @@ Ids:
 
 Actions:
 - `show` (targets: none): the two halves slide in from the left and the right edge, then the banner and the VS badge pop up and the stake comes in; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `stake` (targets: none): the line at the bottom pops up at this animation; a scene with no stake event shows it with the show
 - `banner` (targets: none): the banner pops up in the middle at this animation; a scene with no banner event shows it with the show
 - `result` (targets: side ids; none for both): each named side's big score counts up from 0 to its score while its bar fills segment by segment, then its words appear under the bar Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
 - `highlight` (targets: side ids): the named side grows a little and gets a WINNER ribbon, the other side dims; a side lit before goes back

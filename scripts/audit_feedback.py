@@ -269,9 +269,9 @@ def check_f110(project: dict) -> tuple[bool, str]:
 def check_f112(project: dict) -> tuple[bool, str]:
     hits = []
     for scene in project["scenes"]:
-        if scene["template"] == "face_off" and scene["data"].get("banner"):
+        if scene["template"] == "face_off" and (scene["data"].get("banner") or scene["data"].get("stake")):
             actions = [event["action"] for animation in scene.get("animations", []) for event in animation.get("events", [])]
-            if "banner" not in actions:
+            if ("banner" in scene["data"] and "banner" not in actions) or (scene["data"].get("stake") and "stake" not in actions):
                 hits.append(scene.get("title") or "face_off")
 
     return not hits, f"face-off scenes whose banner shows before it is spoken: {hits}" if hits else "every banner has its own event"
