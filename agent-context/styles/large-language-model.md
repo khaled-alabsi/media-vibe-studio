@@ -76,7 +76,7 @@ mistakes.
 
 - Plan these parts in order.
   0. The introduction: one `chapter` scene of one or two sentences that say what the video is about before anything
-     else ("Today I compare two language models on one task: building a whole app."). The program leaves two seconds
+     else ("Today I compare Qwen3.8 27B and Inkling 2 Mini on one task: building a whole app."). The program leaves two seconds
      of silence before its first word, so the video never starts as if cut from a longer one. Its card's title is the
      one word "Benchmarking", and the line under it names what is benchmarked: the models ("Claude Haiku and HotRod
      IQ3_S"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
@@ -171,8 +171,9 @@ mistakes.
 
 - Write it as the reviewer speaking to the owner: short sentences, "you" for the viewer, "I" for the reviewer, one fact
   per sentence.
-- The introduction says what the video does today, in one or two plain sentences: "Today I compare two language models
-  on one task: building a whole purchase-request app." Never a list of the parts to come.
+- The introduction says what the video does today, in one or two plain sentences: "Today I compare Qwen3.8 27B and
+  Inkling 2 Mini on one task: building a whole purchase-request app." The models are named as they are, never as "two
+  language models" or "the models"; the same holds for every title. Never a list of the parts to come.
 - Write one idea per sentence and end it with a full stop: the program speaks each sentence alone and leaves a pause
   after it, so a sentence joined to the next by "and" or a comma runs on with no pause.
 - The opening says the task first, in plain words a viewer who never read the request follows: "I gave every model the
