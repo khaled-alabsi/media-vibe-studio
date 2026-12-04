@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
+import config
 from models import output_contract
 from models import output_kind
 from models.validation_report import ValidationReport
@@ -13,6 +15,24 @@ MIN_ANIMATION_SECONDS = 0.3                                        # a spoken an
 MIN_CHARS_PER_SECOND = 9.0                                    # half the slowest measured voice: a stall or added silence
 MIN_CHECKED_CHARS = 40                                        # an animation shorter than this is never refused for being slow
 MAX_CHARS_PER_SECOND = 32.0                                   # well past the fastest measured (20.4): words were skipped
+SENTENCE_END_PATTERN = re.compile(r"[.!?]\s+\S")             # a sentence ends and another follows in the same animation
+
+
+def _measure_spoken_pace(text: str,
+                         seconds: float,
+                         hold_s: float,
+                         language: str) -> float:
+    """Give me the characters a second the voice spoke: an English text with its numbers as the voice says them ("72.6" is
+    "seventy-two point six"), over the animation's length less its hold and the pauses between its sentences. A Short's
+    opening of six short sentences and a line full of speeds were refused as too slow, though the voice was right: the
+    0.55 s after each sentence and the numbers' spoken words counted against it."""
+
+    from services import pocket_english_speech_service   # the voice's own number words; loaded only for English
+
+    spoken = pocket_english_speech_service.build_spoken_text(text=text) if language == "en" else text
+    sentence_gaps_s = len(SENTENCE_END_PATTERN.findall(text)) * config.settings.narration.sentence_gap_s
+
+    return len(spoken) / max(seconds - hold_s - sentence_gaps_s, 0.01)
 
 def validate_timing_file(paths) -> ValidationReport:
     """Judge the timing on disk: every script animation spoken, at a believable pace, in order, with its files present."""
@@ -29,6 +49,8 @@ def validate_timing_file(paths) -> ValidationReport:
     script = json_store_utils.read_json(root / output_contract.SCRIPT_FILE)
     # a run with no voice has no audio to find and no speaking pace to judge; its animations' order and length still count
     is_spoken = timing.get("voice") != output_kind.NO_VOICE
+    input_path = root / output_contract.INPUT_FILE
+    language = (json_store_utils.read_json(input_path).get("language") or "en") if input_path.is_file() else "en"
     scenes_by_slug = {scene["slug"]: scene for scene in timing.get("scenes", [])}
     for script_scene in script["scenes"]:
         slug = script_scene["id"]
@@ -47,7 +69,8 @@ def validate_timing_file(paths) -> ValidationReport:
             # a worked step's hold is quiet asked for after its words: a lesson's held animations were refused as too slow
             # because the pause counted as speaking time
             hold_s = min(3.0, max(0.0, float(script_animation.get("hold") or 0.0)))
-            pace = len(animation["text"]) / max(animation["seconds"] - hold_s, 0.01)
+            pace = _measure_spoken_pace(text=animation["text"], seconds=animation["seconds"], hold_s=hold_s,
+                                        language=language)
             # a short animation ("Phase One is the outline.", 25 characters) is slow by its fixed lead-in and pause alone:
             # round 13's script was refused for four of them at 8.4 to 8.7 characters a second; only an animation long enough
             # for a stall to show is judged for being slow

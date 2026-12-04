@@ -403,6 +403,18 @@ def test_a_short_animation_is_never_refused_for_being_slow_defect():
                   == {"TIMING_PACE"})
 
 
+def test_sentence_pauses_and_spoken_numbers_are_not_counted_as_slow_speech_defect():
+    # Defect: a Short's voice was refused as too slow for a line of speeds ("Q2_0 wrote 72.6 tokens a second.", 7.9
+    # characters a second) though the voice was right: the pause after each sentence and the number's spoken words
+    # ("seventy-two point six") counted against it. Fix: the pace is judged on the words as spoken, without the pauses.
+    speeds = "Here it is with a short prompt. It wrote 72.6 tokens. Then 41.3 tokens. And then 25.1 tokens a second."
+    harness.check("four sentences with three speeds in 11.5 s pass (102 raw characters read 8.9 a second)",
+                  timing_validator.validate_timing_file(_build_timing_folder(11.5, speeds)).ok)
+    harness.check("the same words in 30 s are still a stall",
+                  harness.codes(timing_validator.validate_timing_file(_build_timing_folder(30.0, speeds)))
+                  == {"TIMING_PACE"})
+
+
 def _build_final_folder(media: dict, scenes_seconds: float = 10.0, decode: str = "",
                         kind_fields: dict | None = None) -> RunPaths:
     root = Path(tempfile.mkdtemp())
