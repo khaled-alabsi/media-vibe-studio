@@ -29,6 +29,9 @@ turn he gives it, as how to do it right. He should never have to repeat himself.
 - Nothing copies something protected (a game, a film, a brand, a character, a logo, a tune): a retro platformer look is
   drawn in the project's own shapes and colours.
 - Names of models are spelled so the narrator says them right.
+- Every title names the thing as it is: the video's title is the models' own names joined by "against" and the scope
+  ("Qwen3.8 27B against Inkling 2 Mini, after round 1"), never "two language models" or another category word. The
+  rule and its bad examples are in the style's Planner part.
 
 ## How the work goes
 
