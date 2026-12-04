@@ -40,6 +40,9 @@ its styles on its `Styles:` list, a taste names its style on its `Style:` line.
 - After any change to a concept, a style or a taste, run `python scripts/check_concepts.py`. It prints every broken
   link between the levels and every taste part with no matching part in its style; it must print nothing.
 
+When the owner asks for a new design, `agent-context/design-brief.md` says what he means by it and holds all his feedback on
+designs so far; it is read first and kept up to date.
+
 ## Files
 
 - `concepts/<concept>.md`: `# Concept: <name>`, a `Fits:` line, the general description, and `Styles:` with one line
