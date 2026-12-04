@@ -249,6 +249,13 @@ writes after you, so the choice is yours and is made now, in the plan.
   you go to a marriage, you don't put the title "A man sleeps with a woman". The title is "Marriage". A video that
   benchmarks two models is titled "Benchmarking", never "Two models build one app"; under it you name what you are
   benchmarking: which models. "It's very clear and very easy to understand. It's not fancy and not spam."
+  The title and the first line name the exact thing the video presents, never the field it belongs to: a speed test
+  of one model is about that model and its versions, and a title is never a question. Bad: "Which setting makes a huge
+  language model run fastest on a home PC?", and "How fast does Qwen3.8-Flash-Next run locally?". Good:
+  "Qwen3.8-Flash-Next, run locally on my PC with an RTX 5060 Ti: how fast it reads and writes in its Q2_0, IQ3_S and
+  UD-IQ4_XS quantizations." Each thing tested is named by its own name (the card, each quantization), never by a
+  count ("three of them") or a general word ("my hardware setup", "a build" for a quantization). How the thing is used ("locally", "offline") belongs in the title when the video is about it, and the
+  machine is the presenter's own ("my PC"), never a general one ("a home PC").
 - `audience`: who it is for, in a few words.
 - `presenter`: a face's name from the request's presenter list, the face the request names, or `""` when the request
   says the video has none.

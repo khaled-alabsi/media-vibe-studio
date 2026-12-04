@@ -24,9 +24,11 @@ Every video of this concept:
   gain worked from such a value as a range too ("+50% to +108%"). A value from one run is said to be from one run.
 - Names a thing the same way on the screen and in the words, or links the two names the first time ("Q2_0, the two-bit
   build"), so a viewer who reads the label knows what the voice spoke of.
-- Says only what the experiment's records say: every number, every failure and every reason comes from them. A setting
-  that was not measured is said as not measured, never guessed, and a drawing labels an unmeasured part "not measured"
-  instead of giving it a size.
+- Says only what the experiment's records say: every number, every failure and every reason comes from them. What the
+  records do not know is left out of the video entirely: no "not measured", "not explained yet" or "my records do not
+  say why" in the words, and no unmeasured part in a drawing. A part whose size nobody measured is not drawn, never
+  given a guessed size. **Why:** the owner: "you never say the things that are unknown, you omit it ... Why we need to
+  show our own weakness?"
 - Covers every value of a setting the records hold, the one that failed included: memory tested at three sizes is shown
   at three sizes, and a size that crashed the machine is a result said as such, never dropped.
 - Names, in every comparison, the settings held fixed while one changed, on the screen and in the words: "one card
@@ -37,9 +39,9 @@ Every video of this concept:
   what is already on it. Never a size chosen to make the drawing fit, and never one model block that overflows from
   device to device.
 - Says the failures as plainly as the wins: a build that did not fit, a setting that made it slower.
-- Explains a surprising result (a slower setting that should be faster) with the reason the records give, or says it is
-  not explained yet. A reason measured under one setting (16 GB) is never given for a result under another (48 GB).
-  A pattern a chart shows (reading that falls at the largest prompt) is said with its cause, or as not explained.
+- Explains a surprising result (a slower setting that should be faster) with the reason the records give; with no
+  reason in the records, it says the result and nothing about its cause. A reason measured under one setting (16 GB)
+  is never given for a result under another (48 GB).
 - Says something new in every scene: the closing scenes never repeat a number an earlier scene already gave.
 - Ends on the takeaways, before the best setup: the settings ranked by how much each moved the result (the largest
   change first, with its percentage), then rules of thumb a viewer can apply to their own machine, each worked out from

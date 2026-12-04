@@ -353,7 +353,7 @@ class NarrationSettings(_Overlayable):
     # 0.5 s between them), the owner heard a benchmark video as "one sentence": no pause between sentences or between
     # the parts it explained
     animation_gap_s: float = 0.9                                   # silence between two animations of one scene
-    sentence_gap_s: float = 0.45                              # silence between two sentences of one animation
+    sentence_gap_s: float = 0.55                              # silence between two sentences of one animation, in the full video and the preview alike
     question_gap_s: float = 1.1                               # silence after an animation that ends on a question
     # an animation said again (`repeat`): the pause between the two sayings, long enough for a learner to say it along
     repeat_gap_s: float = 1.5

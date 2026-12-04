@@ -21,6 +21,7 @@ from services import scene_render_service
 from services import timeline_compile_service
 from services import tool_index_service
 from services import web_template_contract_service
+from validators import scene_validator
 
 TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
 VENDOR = config.PLAYBOOK_ROOT / "renderer_web" / "vendor" / "pixelfx"
@@ -347,3 +348,121 @@ def test_an_opening_title_shows_while_the_voice_is_still_silent_defect():
         early_count = _count_vivid(frame=_cut_frame(scene_dir=late, second=1.5))
         harness.check("1.5 s in, before the voice's first word at 2.5 s, the title is already drawn", early_count > 1500,
                       f"{early_count} bright pixels")
+
+
+def _find_effects_overlap_details(effect_list: list[dict],
+                                  animation_list: list[tuple[float, list[str]]],
+                                  scale: float | None) -> list[str]:
+    """Render a pixel_fx scene whose animation n lasts `animation_list[n][0]` seconds and plays the effects it names, through the
+    program's own steps and the scene check's layout judgement, and give me the details of its EFFECTS_OVERLAP findings."""
+
+    start = 0.0
+    scene_animation_list = []
+    for number, (length, _) in enumerate(animation_list, start=1):
+        scene_animation_list.append({"index": number, "start": start, "end": start + length})
+        start += length
+    web_data = {"effects": effect_list, "ramp": "neon", "backdrop": "night", "crt": False, **({"scale": scale} if scale else {})}
+    spec = {"template": "pixel_fx", "header": "Pixel effects", "web_data": web_data,
+            "animations": [{"animation": number, "events": [{"action": "play", "targets": targets}]}
+                           for number, (_, targets) in enumerate(animation_list, start=1)]}
+    timeline, report = timeline_compile_service.compile_timeline(
+        spec=VisualSpec.model_validate(spec), scene={"slug": "px-overlap", "animations": scene_animation_list, "duration": start + 0.6},
+        resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the overlap scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the overlap scene renders", rendered["ok"], rendered["error"])
+    layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+
+    return [finding.detail for finding in layout_report.findings if finding.code == "EFFECTS_OVERLAP"]
+
+
+OPENING_EFFECT_LIST = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon", "x": 0.5, "y": 0.3},
+                       {"id": "win-a", "effect": "achievement", "text": "FASTEST", "detail": "UNLOCKED", "x": 0.27, "y": 0.66},
+                       {"id": "win-b", "effect": "achievement", "text": "SMALLEST", "detail": "UNLOCKED", "x": 0.73, "y": 0.66},
+                       {"id": "win-c", "effect": "achievement", "text": "CHEAPEST", "detail": "UNLOCKED", "x": 0.27, "y": 0.86},
+                       {"id": "win-d", "effect": "achievement", "text": "BEST", "detail": "UNLOCKED", "x": 0.73, "y": 0.86}]
+
+
+def test_two_toasts_drawn_over_each_other_are_found_by_the_scene_check_defect():
+    # Defect: an opening scene's four achievement toasts at scale 1.8 stood on each other (each is about half the frame wide),
+    # and "Check scene" listed no problem. Fix: the page tells the layout the box each effect fills and the check reports two
+    # effects whose boxes cover each other as EFFECTS_OVERLAP, naming both; toasts placed far apart at the plain size are not.
+    target_list = [effect["id"] for effect in OPENING_EFFECT_LIST]
+    detail_list = _find_effects_overlap_details(effect_list=OPENING_EFFECT_LIST, animation_list=[(8.0, target_list)], scale=1.8)
+    harness.check("the toasts at scale 1.8 are reported as drawn over each other", len(detail_list) >= 1, str(detail_list))
+    harness.check("a finding names two of the toasts", any("'win-a'" in detail and "'win-b'" in detail for detail in detail_list),
+                  str(detail_list))
+    apart_list = [{**effect, "x": 0.2 if effect["x"] < 0.5 else 0.8} for effect in OPENING_EFFECT_LIST[1:3]]
+    clear_list = _find_effects_overlap_details(effect_list=apart_list, animation_list=[(8.0, ["win-a", "win-b"])], scale=None)
+    harness.check("two toasts at the plain size and 0.2 and 0.8 across stand clear of each other", clear_list == [], str(clear_list))
+
+
+def test_a_title_and_toasts_whose_sparkles_and_fireworks_fly_round_each_other_are_not_reported_defect():
+    # Defect: the overlap check measured a level_up by everything it draws (its pillar of light, sparkles and the fireworks that go
+    # on for the whole scene) and an achievement with its speed lines and sparkles, so every opening scene with a title and
+    # badges was reported as drawn over each other although the letters and the toasts' panels stand apart. Fix: a level_up is
+    # measured by its title letters and an achievement by its panel; confetti has no box.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon", "x": 0.5, "y": 0.08},
+                   {"id": "win-a", "effect": "achievement", "text": "FASTEST", "detail": "UNLOCKED", "x": 0.5, "y": 0.33},
+                   {"id": "win-b", "effect": "achievement", "text": "SMALLEST", "detail": "UNLOCKED", "x": 0.24, "y": 0.64},
+                   {"id": "win-c", "effect": "achievement", "text": "CHEAPEST", "detail": "UNLOCKED", "x": 0.76, "y": 0.64},
+                   {"id": "win-d", "effect": "achievement", "text": "BEST", "detail": "UNLOCKED", "x": 0.24, "y": 0.96},
+                   {"id": "win-e", "effect": "achievement", "text": "NEWEST", "detail": "UNLOCKED", "x": 0.76, "y": 0.96},
+                   {"id": "party", "effect": "confetti", "x": 0.5, "y": 0.5}]
+    target_list = [effect["id"] for effect in effect_list]
+    detail_list = _find_effects_overlap_details(effect_list=effect_list, animation_list=[(8.0, target_list)], scale=None)
+    harness.check("the opening layout at the plain size has no effects drawn over each other", detail_list == [], str(detail_list))
+
+
+def test_an_effect_a_wipe_has_cleared_does_not_overlap_the_one_that_comes_after_it_defect():
+    # Defect (the other side of the overlap check): two effects at one place are only an overlap while both are on the screen.
+    # Fix: the check reads the effects shown at each moment, so a toast a glitch wipe has cleared and the toast that takes
+    # its place after the wipe are not reported, and without the wipe the same two are.
+    effect_list = [{"id": "first", "effect": "achievement", "text": "FIRST", "detail": "UNLOCKED", "x": 0.5, "y": 0.5},
+                   {"id": "second", "effect": "achievement", "text": "SECOND", "detail": "UNLOCKED", "x": 0.5, "y": 0.5},
+                   {"id": "wipe", "effect": "glitch_wipe", "ramp": "cyber", "part": "both"}]
+    without_wipe = _find_effects_overlap_details(effect_list=effect_list, animation_list=[(4.0, ["first"]), (4.0, ["second"])],
+                                                 scale=None)
+    harness.check("without a wipe the second toast covers the first, which is still held", len(without_wipe) >= 1, str(without_wipe))
+    with_wipe = _find_effects_overlap_details(effect_list=effect_list,
+                                              animation_list=[(4.0, ["first"]), (2.0, ["wipe"]), (4.0, ["second"])], scale=None)
+    harness.check("after a wipe cleared the first toast the second one overlaps nothing", with_wipe == [], str(with_wipe))
+
+
+TITLE_ROWS = (400, 510)                                       # the screen rows of a centred level_up title in a 1920 x 1080 frame
+FIREWORK_COLUMNS = (500, 1420)                                # the columns the fireworks round that title stay inside
+FIREWORK_CHANGE_FLOOR = 300                                   # screen pixels of the firework area whose colour must change in one second
+
+
+def _make_vivid_mask(frame: np.ndarray) -> np.ndarray:
+    """Give me, for each pixel of the picture, whether it holds an effect's bright colour and not the dim night sky."""
+
+    top = frame.max(axis=2)
+
+    return (top > VIVID_FLOOR) & ((top - frame.min(axis=2)) > VIVID_SPREAD)
+
+
+def test_the_fireworks_of_a_held_level_up_go_on_while_its_title_stands_still_defect():
+    # Defect: an opening card's LEVEL UP title played its fireworks for about 2 s and then everything froze, so the rest of
+    # the scene showed a still picture. Fix: after the hold second the title stays as it is and new bursts keep firing round it
+    # until the scene ends.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "gold"}]
+    scene_dir = _build_scene(effect_list=effect_list, slug="px-loop", format_name="wide", length_list=[7.0], crt=False)
+    if not (scene_dir / "video.mp4").exists():
+        return
+    mask_by_second = {second: _make_vivid_mask(frame=_cut_frame(scene_dir=scene_dir, second=second)) for second in (4.0, 5.0, 6.0)}
+    title_slice = (slice(*TITLE_ROWS), slice(*FIREWORK_COLUMNS))
+    above_slice = (slice(150, TITLE_ROWS[0]), slice(*FIREWORK_COLUMNS))
+    below_slice = (slice(TITLE_ROWS[1], 800), slice(*FIREWORK_COLUMNS))
+    for earlier, later in ((4.0, 5.0), (5.0, 6.0)):
+        changed = sum(int((mask_by_second[earlier][area] != mask_by_second[later][area]).sum()) for area in (above_slice, below_slice))
+        harness.check(f"the fireworks above and below the title differ between {earlier} s and {later} s", changed > FIREWORK_CHANGE_FLOOR,
+                      f"{changed} screen pixels changed colour, the floor is {FIREWORK_CHANGE_FLOOR}")
+    title_before = mask_by_second[4.0][title_slice]
+    title_after = mask_by_second[6.0][title_slice]
+    harness.check("the title's words are drawn at 4 s", int(title_before.sum()) > 1500, f"{int(title_before.sum())} bright pixels")
+    kept = int((title_before & title_after).sum()) / max(1, int(title_before.sum()))
+    harness.check("the title's words stand where they stood 2 s later", kept > 0.95, f"{kept:.3f} of the title's bright pixels are still bright")

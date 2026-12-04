@@ -35,7 +35,8 @@
   // Retro pixel-art effects for arcade and cyberpunk videos, drawn from code by the pixelfx engine (vendor/pixelfx, MIT).
   // data: {effects: [{id, effect, ramp?, text?, detail?, number?, part?, hold?, x?, y?}], ramp?, backdrop?, crt?}
   //   hold: (default true) countdown, level_up, combo and achievement stay in their end state until the scene ends or a later
-  //         screen transition goes dark; false lets them leave after their own length
+  //         screen transition goes dark; false lets them leave after their own length. A held level_up keeps its words still
+  //         and goes on firing new bursts of sparks round them for as long as it is held
   //   effect: countdown, level_up, combo, achievement, coin_collect, confetti, crt_off, glitch_wipe
   //   ramp: neon, cyber, matrix, night, gold, fire, ice, candy (an effect with none takes the scene's ramp, else its own colours)
   //   backdrop: night (stars, default), grid (a neon floor in perspective), none (the look's own background)
@@ -44,7 +45,7 @@
   // The picture is drawn at 320 x 180 pixels (270 x 480 in a tall frame) and every frame is computed from the time alone:
   // the effects that simulate (sparks, coins, paper) are stepped from their start in fixed 1/60 s ticks, so seeking any
   // time, in any order, gives the same picture.
-  import {RAMP, PAL, clearFrame, composite, createFrame, createFx, hex, painterFor, rand, resolveOptions}
+  import {RAMP, PAL, TAU, WHITE, clearFrame, composite, createFrame, createFx, fit, hex, painterFor, rand, resolveOptions, sparkle}
     from "../vendor/pixelfx/core/index.js";
   import * as achievement from "../vendor/pixelfx/fx/ui/achievement.js";
   import * as coinCollect from "../vendor/pixelfx/fx/ui/coin-collect.js";
@@ -52,6 +53,7 @@
   import * as confetti from "../vendor/pixelfx/fx/ui/confetti.js";
   import * as countdown from "../vendor/pixelfx/fx/ui/countdown.js";
   import * as levelUp from "../vendor/pixelfx/fx/ui/level-up.js";
+  import {spell} from "../vendor/pixelfx/fx/ui/_lib.js";
   import {setScreenSize} from "../vendor/pixelfx/fx/transitions/_lib.js";
   import * as crtOff from "../vendor/pixelfx/fx/transitions/crt-off.js";
   import * as glitchWipe from "../vendor/pixelfx/fx/transitions/glitch-wipe.js";
@@ -64,6 +66,8 @@
   const NIGHT_COLOURS = ["#07060d", "#131026", "#241f44", "#3a3470", "#5a52a0", "#8a82d0", "#c8c4f0", "#ffffff"];
   const RAMP_HEX = {neon: PAL.neon, cyber: PAL.cyber, matrix: PAL.matrix, night: NIGHT_COLOURS, gold: PAL.gold,
                     fire: PAL.fire, ice: PAL.ice, candy: PAL.candy};
+  const OPAQUE_ALPHA = 128;               // a drawn pixel at least this opaque (of 255) belongs to the effect's box
+  const LAYOUT_END_MARGIN_SECONDS = 0.05; // the layout is measured this long before the scene ends at the latest
   const STAR_COUNT_PER_PIXEL = 1 / 520;
   const GRID_HORIZON_SHARE = 0.56;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16);
@@ -80,23 +84,54 @@
   const COUNTDOWN_GO_HOLD = 0.5;          // GO! has been out this long: it is big and still, before its ring and rays draw back in
   const COUNTDOWN_LONGEST = 3;            // the countdown shows up to three numbers
 
-  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry)}
+  // A held level_up keeps its fireworks going: its words stand still, and from the hold second on a new burst of sparks fires
+  // beside or under the title every FIREWORK_PERIOD_SECONDS until the scene ends. A burst is drawn from its own age alone, so
+  // seeking any time gives the same picture.
+  const FIREWORK_PERIOD_SECONDS = 0.9;    // from one burst to the next
+  const FIREWORK_LIFE_SECONDS = 1.4;      // a burst's sparks fall out of the picture after this long
+  const FIREWORK_SPARK_COUNT = 32;
+  const FIREWORK_GRAVITY = 45;            // drawn pixels per second, per second, pulling the sparks down
+  const FIREWORK_TITLE_MIDDLE_Y = -61;    // the middle of level_up's title in the effect's own coordinates (TY + 7 in level-up.js)
+  const FIREWORK_SIDE_SPREAD = 75;        // a burst's middle is this many drawn pixels left or right of the title's middle at most
+  const FIREWORK_GAP_NEAR = 26;           // and this far, at least, above or below the title's middle, so it never sits on the words
+  const FIREWORK_GAP_FAR = 42;            // and at most this far
+  const FIREWORK_FLASH_SECONDS = 0.18;    // the white glint a burst opens with
+  const FIREWORK_BURST_SEED_RANGE = 1e9;  // a burst's own seed is its hash scaled to 0 up to this
+  const FIREWORK_SEED_SHIFT = 1000;       // keeps the random numbers of a burst's sparks apart from those of its place
+
+  // The part of an effect the layout check measures, in drawn pixels from the effect's own middle point [left, top, right, bottom]
+  // (vendor/pixelfx/fx/ui): a level_up's title letters stand from TY to BASE (level-up.js) and are 2 x the font's width wide, and an
+  // achievement's panel is PW x PH (achievement.js).
+  const LEVEL_UP_TITLE_TOP = -68;
+  const LEVEL_UP_TITLE_BOTTOM = -54;
+  const TOAST_PANEL_HALF_WIDTH = 65;
+  const TOAST_PANEL_HALF_HEIGHT = 17;
+
+  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry),
+  //            hasHeldFireworks?: new bursts go on firing round the words while the effect is held,
+  //            coreBox?(entry): the part the layout check measures (null: none, the effect is all decoration); with none, the
+  //            effect's drawn pixels}
   const EFFECTS = {
     countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
                 holdAt: (entry) => Math.min(Math.max(Math.round(entry.number ?? 3), 1), COUNTDOWN_LONGEST) * COUNTDOWN_STEP + COUNTDOWN_GO_HOLD,
                 options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
                                                ...(colours ? {palette: colours, go: colours} : {})})},
-    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0,
+    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0, hasHeldFireworks: true,
+               coreBox: (entry) => {
+                 const half = spell((entry.text || "LEVEL UP!").toUpperCase()).w;
+                 return [-half, LEVEL_UP_TITLE_TOP, half, LEVEL_UP_TITLE_BOTTOM];
+               },
                options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
     combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5], holdAt: () => 0.9,
             options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
                                            ...(colours ? {palette: colours} : {})})},
     achievement: {module: achievement, kind: "world", centre: [0.5, 0.2], holdAt: () => 1.6,
+                  coreBox: () => [-TOAST_PANEL_HALF_WIDTH, -TOAST_PANEL_HALF_HEIGHT, TOAST_PANEL_HALF_WIDTH, TOAST_PANEL_HALF_HEIGHT],
                   options: (entry, colours) => ({title: (entry.text || "ACHIEVEMENT").toUpperCase(), text: (entry.detail || "UNLOCKED").toUpperCase(),
                                                  ...(colours ? {palette: colours, ribbon: colours} : {})})},
     coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
                    options: (entry, colours) => ({count: entry.number ?? 10, from: 0, ...(colours ? {palette: colours} : {})})},
-    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6],
+    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6], coreBox: () => null,
                options: (entry, colours) => (colours ? {palette: colours} : {})},
     crt_off: {module: crtOff, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
     glitch_wipe: {module: glitchWipe, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
@@ -174,7 +209,8 @@
         const seed = 1 + (kit.hashText(id) % SEED_RANGE);
         const options = {seed, ...effect.options(entry, colours)};
         const holdSeconds = effect.holdAt && entry.hold !== false ? effect.holdAt(entry) : null;
-        const cue = {entry, effect, start: start + index * gap, options, instance: null, ticks: 0, holdSeconds, clearAt: Infinity};
+        const cue = {entry, effect, animation: event.animation, start: start + index * gap, options, instance: null, ticks: 0,
+                     holdSeconds, clearAt: Infinity};
         if (effect.kind === "world") {
           const [halfWidth, halfHeight] = effect.module.meta.size.map((side) => side / 2);
           const [originX, originY] = effect.module.meta.origin;
@@ -290,10 +326,51 @@
       painter.place(0, 0, false, 0);
       cue.effect.module.draw(painter, moment, cue.screenOptions);
     };
+    // One burst of a held level_up, `age` seconds after it fired, in the effect's own coordinates (the painter is placed on it).
+    const drawFireworkBurst = (painter, colours, seed, burst, age) => {
+      // the engine's hash gives close numbers for neighbouring bursts, so each burst's own hash is the seed of its numbers
+      const burstSeed = Math.floor(rand(seed, burst, 0) * FIREWORK_BURST_SEED_RANGE);
+      const side = (rand(burstSeed, 1) * 2 - 1) * FIREWORK_SIDE_SPREAD;
+      const gap = FIREWORK_GAP_NEAR + rand(burstSeed, 2) * (FIREWORK_GAP_FAR - FIREWORK_GAP_NEAR);
+      const centreX = side;
+      const centreY = FIREWORK_TITLE_MIDDLE_Y + (rand(burstSeed, 3) < 0.5 ? -gap : gap);
+      const life = age / FIREWORK_LIFE_SECONDS;
+      painter.glow(centreX, centreY, 20 * (1 - life), colours[5], 0.3 * (1 - life));
+      if (age < FIREWORK_FLASH_SECONDS) {
+        sparkle(painter, centreX, centreY, 2 + 5 * (1 - age / FIREWORK_FLASH_SECONDS), colours[6], colours[5], 0.6);
+      }
+      for (let index = 0; index < FIREWORK_SPARK_COUNT; index += 1) {
+        const angle = (index / FIREWORK_SPARK_COUNT) * TAU + rand(burstSeed, FIREWORK_SEED_SHIFT + index) * 0.3;
+        const speed = 55 + rand(burstSeed, 2 * FIREWORK_SEED_SHIFT + index) * 55;
+        const sparkAt = (moment) => {
+          const travelled = speed * (1 - Math.exp(-3 * moment)) / 3;
+          return [centreX + Math.cos(angle) * travelled, centreY + Math.sin(angle) * travelled + 0.5 * FIREWORK_GRAVITY * moment * moment];
+        };
+        const colour = life < 0.25 ? WHITE : life < 0.5 ? colours[6] : life < 0.75 ? colours[5] : colours[3];
+        const fade = life < 0.7 ? 1 : (1 - life) / 0.3;
+        const [headX, headY] = sparkAt(age);
+        const [tailX, tailY] = sparkAt(Math.max(0, age - 0.05));
+        painter.dot(tailX, tailY, colours[4], 0.6 * fade);
+        painter.dot(headX, headY, colour, fade);
+      }
+    };
+    // Every burst of a held level_up that is still in the air `heldSeconds` after its hold second.
+    const drawHeldFireworks = (cue, heldSeconds) => {
+      const colours = fit(cue.options.palette ?? levelUp.meta.options.palette, 8);
+      const painter = painterFor(worldFrame);
+      painter.place(cue.options.x, cue.options.y, false, 0);
+      const newest = Math.floor(heldSeconds / FIREWORK_PERIOD_SECONDS);
+      const oldest = Math.max(0, Math.ceil((heldSeconds - FIREWORK_LIFE_SECONDS) / FIREWORK_PERIOD_SECONDS));
+      for (let burst = oldest; burst <= newest; burst += 1) {
+        drawFireworkBurst(painter, colours, cue.options.seed, burst, heldSeconds - burst * FIREWORK_PERIOD_SECONDS);
+      }
+    };
+    let shownCueList = [];                  // the world effects the last paint drew, for the layout check
     const paint = (time) => {
       clearFrame(worldFrame);
       clearFrame(screenFrame);
       drawBackdrop(time);
+      shownCueList = [];
       for (const cue of cueList) {
         if (cue.effect.kind === "screen") {
           drawScreenCue(cue, time);
@@ -307,8 +384,12 @@
           cue.ticks = 0;
           continue;
         }
+        if (isHeld && cue.effect.hasHeldFireworks) {
+          drawHeldFireworks(cue, localSeconds - cue.holdSeconds);   // behind the words, which stay still
+        }
         stepCue(cue, isHeld ? cue.holdSeconds : localSeconds);     // a held effect stands still at its end state
         cue.instance.draw(worldFrame);
+        shownCueList.push(cue);
       }
       composite(worldFrame, worldImage.data, null);
       worldContext.putImageData(worldImage, 0, 0);
@@ -320,6 +401,52 @@
         glowContext.drawImage(screenCanvas, 0, 0);
       }
     };
+    // 5. The layout check: the box each shown world effect fills (its core, else its own pixels drawn alone on an empty frame), so two
+    //    effects whose boxes cover each other are reported. Each effect is looked at once it has reached its end state, when its
+    //    words are fully drawn; the effects a screen transition has cleared are not on the screen then and are not measured.
+    const measureFrame = createFrame(width, height);
+    const measureEffectBoxes = () => {
+      const boxList = [];
+      for (const cue of shownCueList) {
+        // an effect with a core (the title's letters, the toast's panel) is measured by its core alone: its sparkles, fireworks,
+        // speed lines and light are meant to fly behind and round the other effects. The core is given in the effect's own
+        // drawn pixels from its middle point (where the page placed it); null means the effect is all decoration.
+        if (cue.effect.coreBox) {
+          const core = cue.effect.coreBox(cue.entry);
+          if (core) {
+            const [originX, originY] = [cue.options.x, cue.options.y];
+            boxList.push({id: cue.entry.id, box: [(originX + core[0]) * pixelPx, (originY + core[1]) * pixelPx,
+                                                  (originX + core[2]) * pixelPx, (originY + core[3]) * pixelPx]});
+          }
+          continue;
+        }
+        clearFrame(measureFrame);
+        cue.instance.draw(measureFrame);
+        let left = width, top = height, right = -1, bottom = -1;
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            if ((measureFrame.color[y * width + x] >>> 24) >= OPAQUE_ALPHA) {
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        }
+        if (right >= 0) {
+          boxList.push({id: cue.entry.id, box: [left * pixelPx, top * pixelPx, (right + 1) * pixelPx, (bottom + 1) * pixelPx]});
+        }
+      }
+      return boxList;
+    };
+    kit.setEffectBoxProvider(measureEffectBoxes);
+    for (const cue of cueList) {
+      if (cue.effect.kind === "world") {
+        const settledSeconds = cue.holdSeconds ?? cue.effect.module.meta.duration / 2;
+        kit.addLayoutMoment(cue.animation, Math.min(cue.start + settledSeconds, timeline.duration - LAYOUT_END_MARGIN_SECONDS));
+      }
+    }
+
     kit.onSeek(paint);
     paint(0);
   });

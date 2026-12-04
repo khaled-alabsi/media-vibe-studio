@@ -21,7 +21,8 @@ function readEntry(name) {
 
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
                    faces: ["kenji", "maria"],
-                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}]};
+                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}],
+                   voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}]};
 const ME = {user: "ahmed", otherUsers: []};
 
 // A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
@@ -216,6 +217,21 @@ test("a content field given as null is taken away, defect", async () => {
   assert.equal("donut" in page.project.scenes[1].data, false);
 });
 
+test("an agent sees and changes the line under a scene's title, defect", async () => {
+  // Defect: the page's "Line under the title" was neither shown by get_scene nor settable by any tool, so an agent could
+  // not see or take away a line ("Where HotRod runs") the owner never asked for. Fix: get_scene shows it as `line`, and
+  // set_scene_title takes `line`, "" taking it away.
+  const {page, call} = buildPage();
+  await call("set_scene_title", {scene: 1, title: "My setup", line: "Where it runs"});
+  assert.equal(page.project.scenes[0].titleLine, "Where it runs");
+  assert.equal((await call("get_scene", {scene: 1})).line, "Where it runs");
+  await call("set_scene_title", {scene: 1, title: "My setup"});
+  assert.equal(page.project.scenes[0].titleLine, "Where it runs");
+  await call("set_scene_title", {scene: 1, title: "My setup", line: ""});
+  assert.equal(page.project.scenes[0].titleLine, "");
+  assert.equal("line" in (await call("get_scene", {scene: 1})), false);
+});
+
 test("a new animation keeps the actions it is given, defect", async () => {
   // Defect: add_animation took only words and a mood; the actions an agent sent were dropped without a word, and the new
   // animation lit nothing. Fix: it takes actions as set_animation does, checked against the scene's tool.
@@ -334,6 +350,26 @@ test("the speed of a Pocket TTS voice lives inside the project's voice, and the 
   assert.equal((await call("set_project_settings", {voice_speed: 1.3})).voice, "pocket-copy@1.3");
   assert.equal((await call("set_project_settings", {voice_speed: 1})).voice, "pocket-copy@1");
   assert.equal((await call("set_project_settings", {voice_speed: 1.25})).voice, "pocket-copy");
+});
+
+test("an agent reading the project or changing its settings sees the voice's effect defect", async () => {
+  // Defect: get_project and set_project_settings left out the voice effect, so an agent could not see that the owner's
+  // voice had the Broadcast polish. Fix: both answers name it ("" when the voice has none)
+  const {call} = buildPage();
+  const own = await call("set_project_settings", {voice: "pocket-copy"});
+  assert.equal(own.voiceEffect, "broadcast");
+  assert.equal((await call("get_project")).voiceEffect, "broadcast");
+});
+
+test("an agent can set the voice's effect, as the page's menu does defect", async () => {
+  // Defect: the page's "Sound of the voice" menu had no agent tool, so a narrator with the megaphone effect could not
+  // be set through the agent tools. Fix: set_project_settings takes `voice_effect`, an effect id or "" for none
+  const {page, call} = buildPage();
+  const set = await call("set_project_settings", {voice: "bf_isabella", voice_effect: "megaphone"});
+  assert.deepEqual([page.project.voice, page.project.voiceEffect, set.voiceEffect], ["bf_isabella", "megaphone", "megaphone"]);
+  assert.match((await call("set_project_settings", {voice_effect: "robot"})).problem, /megaphone/);
+  await call("set_project_settings", {voice_effect: ""});
+  assert.equal(page.project.voiceEffect, "");
 });
 
 test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {

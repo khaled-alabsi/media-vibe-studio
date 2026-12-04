@@ -80,13 +80,14 @@ function sayAnimation(animation, index) {
 }
 
 function saySceneShort(scene, index) {
-  return {scene: index + 1, id: scene.id, title: scene.title, tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
+  return {scene: index + 1, id: scene.id, title: scene.title, ...(scene.titleLine ? {line: scene.titleLine} : {}),
+          tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
           ...(scene.style ? {look: scene.style} : {})};
 }
 
 function sayProject(project) {
   return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
-          language: project.language, voice: project.voice || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
+          language: project.language, voice: project.voice || "", voiceEffect: project.voiceEffect || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
           scenes: project.scenes.map(saySceneShort)};
 }
 
@@ -179,7 +180,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
-                soundEffects: catalogue.soundSets || [],
+                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
     defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
@@ -252,8 +253,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
        voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me). An empty text gives back the face's own voice, or the usual narrator."},
        voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
-       sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."}},
-      [], ({name, language, voice, voice_speed, face, look, sound_effects}) => {
+       sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."},
+       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."}},
+      [], ({name, language, voice, voice_speed, face, look, sound_effects, voice_effect}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
@@ -278,14 +280,19 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (sound_effects !== undefined && !soundSetIdList.includes(sound_effects)) {
           throw new Error(`The sound effects are one of: ${soundSetIdList.join(", ")}.`);
         }
+        const voiceEffectIdList = (app.catalogue.voiceEffects || []).map((effect) => effect.id);
+        if (voice_effect !== undefined && voice_effect !== "" && !voiceEffectIdList.includes(voice_effect)) {
+          throw new Error(`The voice effect is one of: ${voiceEffectIdList.join(", ")}, or an empty text.`);
+        }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
                       ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
                       ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
-                      ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
+                      ...(sound_effects !== undefined ? {soundSet: sound_effects} : {}),
+                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;
-        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
+        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
       }),
   ];
 
@@ -368,15 +375,23 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
         return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
       }),
-    defineTool("set_scene_title", "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none.",
-      {scene: sceneNumber, title: {type: "string", maxLength: model.MAX_TITLE_CHARS}}, ["scene", "title"], ({scene, title}) => {
+    defineTool("set_scene_title",
+      "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none. "
+      + "`line` is the smaller line under the title (get_scene shows it as `line`); \"\" takes it away, and left out it stays.",
+      {scene: sceneNumber, title: {type: "string", maxLength: model.MAX_TITLE_CHARS},
+       line: {type: "string", maxLength: model.MAX_TITLE_LINE_CHARS}}, ["scene", "title"], ({scene, title, line}) => {
         const {editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (String(title).length > model.MAX_TITLE_CHARS) {
           throw new Error(`A title is at most ${model.MAX_TITLE_CHARS} characters, so it fits the corner.`);
         }
-        changeScene(editor, index, experience.renameScene(editor.project.scenes[index], String(title)), "Title changed");
-        return `Scene ${scene} is called "${title}".`;
+        if (line !== undefined && String(line).length > model.MAX_TITLE_LINE_CHARS) {
+          throw new Error(`The line under the title is at most ${model.MAX_TITLE_LINE_CHARS} characters.`);
+        }
+        const renamed = experience.renameScene(editor.project.scenes[index], String(title));
+        changeScene(editor, index, line === undefined ? renamed : {...renamed, titleLine: String(line)}, "Title changed");
+        const lineSaid = line === undefined ? "" : line ? `, with the line "${line}" under it` : ", with no line under it";
+        return `Scene ${scene} is called "${title}"${lineSaid}.`;
       }),
     defineTool("set_scene_look",
       "Give one scene its own look from get_options, or \"\" to draw it in the project's look again.",

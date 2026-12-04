@@ -40,10 +40,22 @@ Follow the part written for you. Read the other parts to know what the rest of t
 ## Planner
 
 - Plan these parts in order.
-  0. The opening: the model's name as a big title that fills the frame, then the question (the `pixel_fx` tool: a
-     `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested). Never a
-     small line of text on an empty dark frame.
-  1. The test bench: the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
+  0. The opening: the model's name as a big title that fills the frame, then what was tested on it (the `pixel_fx`
+     tool: a `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested).
+     Never a small line of text on an empty dark frame. The opening scene's own title is left empty, so no small
+     title line sits above the big one, and its fireworks keep moving until the scene ends. Each setting the
+     narration names ("the main memory", "the quantization", "a second graphics card", "the length of the prompt")
+     gets its own badge on screen, played in the animation whose words name it: one animation per setting, never one
+     badge for a list of four. The first words name the one model and its quantizations, never a
+     question at all. Bad: "Which setting makes a huge language model run fastest on a home PC?", and "How fast does
+     Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC with an RTX 5060 Ti: how fast it reads and
+     writes in its Q2_0, IQ3_S and UD-IQ4_XS quantizations." Name the card, each quantization and every other thing
+     tested by its own name, never by a count ("three of them", "my hardware setup"), and call a quantization a
+     quantization, never "a build". Then: "I changed one thing
+     at a time: the main memory, the quantization, a second graphics card, and the length of the prompt. These
+     numbers are for this model only."
+  1. The presenter's machine, a scene titled "My setup" (the owner's own word for it; never "The test bench" or
+     another name chosen for it): the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
      memory and disk at their real sizes, each with the model's share, the context's share and what is already used,
      as measured) and what is measured (the two speeds, each in one sentence).
   2. One part per setting: a card naming the setting, then one chart scene of the measured speeds (the `bar_panels`
@@ -57,6 +69,16 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 ## Scriptwriter
 
+- Follow `agent-context/instructions/script.md` whole, its introduction rules included, also when you write the
+  narration by hand through the Studio page: this part only adds to it.
+- The video has a start and an end. It opens with an introduction before any number: a greeting, what I tested and on
+  what machine, why it matters to you, and what you will know at the end. It ends with a closing that sums up the
+  advice in two or three sentences and says goodbye, never with a list of numbers.
+- One sentence per animation, about 8 to 15 words, said the way a person talks to a friend. The voice pauses between
+  animations, so a sentence of its own is a sentence the viewer can take in. Never two thoughts joined by a colon or a
+  dash, never a list packed into one sentence.
+- At most one number per sentence, and only the numbers the viewer needs to remember; a chart shows the rest. Read
+  every sentence aloud in your head: one nobody would say out loud is rewritten.
 - Short sentences, one fact each, "I" for the tester and "you" for the viewer.
 - Every number is said with its unit and what it counts: "forty-seven tokens a second of writing", never "forty-seven".
 - A "why" sentence says the cause the records give, in everyday words ("the model no longer fits on the card, so part
@@ -66,6 +88,13 @@ Follow the part written for you. Read the other parts to know what the rest of t
 ## Director and design
 
 - Charts are `bar_panels`; the machine is `hardware_stack`; cards are `chapter`; the findings are `score_screen`.
+- Every word on screen (a title, the line under it, a badge, a callout, a table cell) uses the narration's own words
+  and the owner's: "the prompt length" when the voice says prompt length, never "the context" beside it; no program
+  name the voice never says ("HotRod"), no word of the trade ("pipeline", "engine"). A scene shows no line under its
+  title unless the owner asked for one.
+- A size drawn is the size the voice says: a 16 GB card is drawn as 16 GB, never a measured 15.9 beside a spoken 16.
+- A table cell is a short phrase a viewer reads at once ("Writing up to 108% faster"), never a formula ("−3.5% per 2×
+  prompt").
 - The look and the colours come from the taste.
 
 ## Voice
