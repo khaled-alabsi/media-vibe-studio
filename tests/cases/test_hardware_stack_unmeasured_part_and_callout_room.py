@@ -24,17 +24,21 @@ UNMEASURED_SCRIPT = """
 def test_a_part_that_was_never_measured_is_hatched_and_shows_no_number_defect():
     # Defect: every part had to carry gigabytes, so a part nobody measured (a model's file on the disk) was drawn with a made-up size,
     # and its label and the colour key printed that number. Fix: a part with `measured: false` has places with no `gb`; it is one
-    # hatched area over the room its block has left (or `share` of it), and its label and the colour key say "not measured".
+    # hatched area over the room its block has left (or `share` of it). Its label and the colour key name the part only, never
+    # "not measured" (the owner: the video never says what is unknown); the key once read "Context" for an unmeasured model.
     full, half, measured = probe([make_case("hardware_stack", {"unit_gb": 2, "blocks": BLOCKS, "parts": [UNMEASURED, CONTEXT]}, FILL_EVENTS, UNMEASURED_SCRIPT),
                                   make_case("hardware_stack", {"unit_gb": 2, "blocks": BLOCKS, "parts": [HALF_UNMEASURED, CONTEXT]}, FILL_EVENTS, UNMEASURED_SCRIPT),
                                   make_case("hardware_stack", {"unit_gb": 2, "blocks": BLOCKS, "parts": [MODEL, CONTEXT]}, FILL_EVENTS, UNMEASURED_SCRIPT)])
     if not (full and half and measured):
         return
     own = [chip for chip in full["chips"] if chip["text"].lower().startswith("qwen flash iq3_s")]
-    harness.check("the unmeasured part's label says not measured and holds no number", len(own) == 1 and own[0]["text"].lower().endswith("not measured")
-                  and not any(character.isdigit() for character in own[0]["text"].replace("IQ3_S", "").replace("iq3_s", "")), str(own))
-    legend = [chip for chip in full["chips"] if chip["kind"] == "k-unknown" and chip["text"].lower() == "not measured"]
-    harness.check("the colour key names the hatched area 'Not measured'", len(legend) == 1, str(full["chips"]))
+    harness.check("the unmeasured part's label is its name alone, with no number and no 'not measured'",
+                  len(own) >= 1 and all(chip["text"] == "Qwen Flash IQ3_S" for chip in own), str(own))
+    harness.check("no chip anywhere says 'not measured'", not [chip for chip in full["chips"] if "not measured" in chip["text"].lower()],
+                  str(full["chips"]))
+    unknown_keys = [chip["text"] for chip in full["chips"] if chip["kind"] == "k-unknown"]
+    harness.check("the colour key names the hatched area by the part's title, never 'Context'",
+                  unknown_keys and "Context" not in unknown_keys, str(full["chips"]))
     harness.check("no line of the page that names the unmeasured part holds 'GB'",
                   not [line for line in full["text"].splitlines() if "qwen flash" in line.lower() and "gb" in line.lower()], full["text"][:400])
     room = (1000 - 519.3) / 1000 * (full["trackWidth"] - 8)

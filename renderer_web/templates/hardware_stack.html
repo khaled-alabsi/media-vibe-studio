@@ -334,7 +334,14 @@
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
     // the key calls the context what its parts call it ("Prompt memory"), when they share one title: two names for one thing confused
     const contextTitleList = [...new Set(parts.filter((part) => part.kind === "context" && part.title).map((part) => part.title))];
-    const keyWordsOf = (kind) => (kind === "context" && contextTitleList.length === 1 ? contextTitleList[0] : KIND_WORDS[kind]);
+    // the hatched key names what is hatched (a model's file, a context) by its parts' one title, never a fixed "Context"
+    const unmeasuredTitleList = [...new Set(parts.filter((part) => part.measured === false && part.title).map((part) => part.title))];
+    const keyWordsOf = (kind) => {
+      if (kind === "context" && contextTitleList.length === 1) return contextTitleList[0];
+      if (kind === UNKNOWN_KIND && unmeasuredTitleList.length === 1) return unmeasuredTitleList[0];
+
+      return KIND_WORDS[kind];
+    };
     const legendItems = legendKindList.map((kind) => ({kind, words: keyWordsOf(kind)}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
     const fillHead = (element, block, sizes) => {
