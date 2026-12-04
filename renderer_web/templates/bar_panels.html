@@ -12,7 +12,7 @@
     border-radius: 24px;
     background: color-mix(in srgb, var(--panel-colour) 7%, var(--background));
   }
-  /* --bp-min is the least a case name, a unit line or a note is high: 3% of a wide frame's height (the page sets it; a tall frame sets 0) */
+  /* --bp-min is the least a case name, a unit line or a note is high: 3% of a wide frame's height; in a tall frame every word's least (the page sets it) */
   .bp-head { padding: 14px 10px 10px; text-align: center; color: #fff; background: var(--panel-colour); border-radius: 14px 14px 0 0; }
   .bp-title { font-size: max(var(--bp-min, 0px), 38px); font-weight: 700; line-height: 1.1; }
   .bp-unit { margin-top: 4px; font-size: max(var(--bp-min, 0px), 24px); opacity: 0.92; }
@@ -34,14 +34,17 @@
   .bp-note { position: absolute; box-sizing: border-box; text-align: center; font-weight: 600; line-height: 1.3; color: var(--text); }
   .bp-ring { position: absolute; box-sizing: border-box; border: 4px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
   /* a tall video: the panels one above the other, each with its own case names, larger words */
-  #stage.bp-tall .bp-title { font-size: 44px; }
-  #stage.bp-tall .bp-unit { font-size: 30px; }
-  #stage.bp-tall .bp-label { font-size: 34px; }
-  #stage.bp-tall .bp-value { font-size: 40px; }
-  #stage.bp-tall.bp-arcade .bp-title { font-size: 30px; }
-  #stage.bp-tall.bp-arcade .bp-unit { font-size: 17px; }
-  #stage.bp-tall.bp-arcade .bp-label { font-size: 21px; }
-  #stage.bp-tall.bp-arcade .bp-value { font-size: 26px; }
+  /* a tall legend key's unit line stands on its own line under the name, with a gap: at 34 px the two lines touched */
+  #stage.bp-tall .bp-key-unit { display: inline-block; margin-top: 8px; line-height: 1.1; }
+  #stage.bp-tall .bp-head { align-items: flex-start !important; padding-top: 10px !important; }
+  #stage.bp-tall .bp-title { font-size: max(var(--bp-min, 0px), 44px); }
+  #stage.bp-tall .bp-unit { font-size: max(var(--bp-min, 0px), 30px); }
+  #stage.bp-tall .bp-label { font-size: max(var(--bp-min, 0px), 34px); }
+  #stage.bp-tall .bp-value { font-size: max(var(--bp-min, 0px), 40px); }
+  #stage.bp-tall.bp-arcade .bp-title { font-size: max(var(--bp-min, 0px), 30px); }
+  #stage.bp-tall.bp-arcade .bp-unit { font-size: max(var(--bp-min, 0px), 17px); }
+  #stage.bp-tall.bp-arcade .bp-label { font-size: max(var(--bp-min, 0px), 21px); }
+  #stage.bp-tall.bp-arcade .bp-value { font-size: max(var(--bp-min, 0px), 26px); }
   /* the arcade look (wide videos) */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.bp-arcade .bp-title, #stage.bp-arcade .bp-unit, #stage.bp-arcade .bp-label, #stage.bp-arcade .bp-value, #stage.bp-arcade .bp-note {
@@ -116,6 +119,9 @@
   const NOTE_FONT_PX = {arcade: 22, plain: 28};   // the note under the panels in a tall frame (the arcade font is 1 em wide a letter, so a long note wraps)
   const NOTE_GAP_PX = 18;                   // between the panels and the note
   const MIN_TEXT_SHARE = 0.03;              // wide frame: a case name, a unit line and the note are at least this share of the frame's height (32 px of 1080)
+  const TALL_MIN_TEXT_PX = 34;              // tall frame: every word of the chart is at least this high, read on a phone
+  const TALL_BOTTOM_BAND_SHARE = 0.15;      // tall frame: YouTube prints a Short's title and channel over this share of the frame's bottom (from 1632 of 1920) ...
+  const TALL_BOTTOM_GAP_PX = 32;            // ... and the chart and its note end this far above it (1600)
   const RANGE_DASH = "–";              // "24.8–32.8"
   const MAX_HEAD_SHARE = 0.3;               // the legend's band grows with its words, at most to this share of the drawing area's height
 
@@ -139,16 +145,19 @@
     stage.classList.toggle("bp-arcade", isArcade);
     const isTall = Boolean(kit.contentArea().isTall);
     stage.classList.toggle("bp-tall", isTall);
-    // a wide frame: a case name, a unit line and the note are at least 3% of the frame's height; a tall frame keeps its own sizes
-    const minTextPx = isTall ? 0 : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    // a wide frame: a case name, a unit line and the note are at least 3% of the frame's height; a tall frame: every word is at least 34 px
+    const minTextPx = isTall ? TALL_MIN_TEXT_PX : Math.ceil(window.innerHeight * MIN_TEXT_SHARE);
+    const minValuePx = isTall ? TALL_MIN_TEXT_PX : MIN_FONT_PX;
     stage.style.setProperty("--bp-min", `${minTextPx}px`);
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
     // the part of the content area the presenter leaves free (all of it without one); the chart fills it
     const free = kit.findLargestFreeArea(timeline.presenterBox);
-    const area = {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
-                  width: free.right - free.left, height: free.bottom - free.top};
+    // a tall frame: the chart and its note stay above the band where YouTube prints the Short's title and channel
+    const bottom = isTall ? Math.min(free.bottom, window.innerHeight * (1 - TALL_BOTTOM_BAND_SHARE) - TALL_BOTTOM_GAP_PX) : free.bottom;
+    const area = {left: free.left, right: free.right, top: free.top, bottom,
+                  width: free.right - free.left, height: bottom - free.top};
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (name) => css.getPropertyValue(`--stroke-${name || "primary"}`).trim() || accent;
     // what was held the same in the comparison: one line (wrapping when it is long) under the panels, which then take the room left
@@ -267,7 +276,8 @@
       makeKeys(probeLegend, false);
       stage.appendChild(probeLegend);
       fitLegend(probeLegend, headHeight);
-      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + 16), Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
+      // a tall band keeps more room around its stacked keys: with 16 px the first name touched the band's top edge
+      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + (isTall ? 28 : 16)),Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
       probeLegend.remove();
       const bodyHeight = area.height - headHeight - 2 * BODY_PAD_PX - 2 * PANEL_BORDER_PX;
       const rowHeight = bodyHeight / cases.length;
@@ -276,7 +286,7 @@
       // a tall frame is narrow: a case's name stands over its bars and they take the whole width
       const labelBandOf = (labelFontPx) => (isTall ? Math.round(labelFontPx * 1.6) : 0);
       const labelFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_LABEL_SIZE_SHARE : PLAIN_LABEL_SIZE_SHARE) * fontScale), Math.max(MIN_FONT_PX, minTextPx), MAX_LABEL_FONT_PX);
-      const valueFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_VALUE_SIZE_SHARE : PLAIN_VALUE_SIZE_SHARE) * fontScale), MIN_FONT_PX, MAX_VALUE_FONT_PX);
+      const valueFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_VALUE_SIZE_SHARE : PLAIN_VALUE_SIZE_SHARE) * fontScale), minValuePx, MAX_VALUE_FONT_PX);
       const valueTextList = cases.flatMap((item) => series.map((_, seriesIndex) => writeAmount(item.values[seriesIndex])));
       const innerWidth = area.width - 2 * PANEL_BORDER_PX - 2 * SIDE_PAD_PX;
       // the words shrink in steps until the case names and the numbers leave the bars their share of the width

@@ -437,7 +437,8 @@ def test_the_scene_designer_and_enhancer_get_only_the_directors_template_from_th
     for fact in ("When events start, in every template, web templates too", "Its field is `web_data`",
                  "`CUTOUT_FAILED`", "searched on Wikimedia Commons first"):
         check(f"motion: the designer is told {fact!r}", fact in motion_prompt)
-    check("motion: a request of under 60 KB", len(motion_prompt.encode("utf-8")) < 60_000, str(len(motion_prompt)))
+    # 62 KB: the constitution every worker reads gained the owner's rules for narration, numbers, labels, Shorts and critics
+    check("motion: a request of under 62 KB", len(motion_prompt.encode("utf-8")) < 62_000, str(len(motion_prompt)))
 
     # a built-in template gets no part of the web templates' catalogue; a custom scene its own entry
     for phase in ("work", "enhance"):

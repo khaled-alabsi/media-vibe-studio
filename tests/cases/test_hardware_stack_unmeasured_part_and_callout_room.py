@@ -117,6 +117,17 @@ def _find_legend_kinds(found: dict) -> list[str]:
     return sorted(chip["kind"] for chip in found["chips"] if chip["text"].lower() in LEGEND_WORDS)
 
 
+def test_the_colour_key_calls_the_context_by_its_parts_own_title_defect():
+    # Defect: the context part was titled "Prompt memory" under its block while the colour key still said "Context", two names for one
+    # thing. Fix: when every context part has one title, the key item uses it.
+    parts = [{**KIND_PARTS[0], "title": "Prompt memory"}]
+    found = probe([make_case("hardware_stack", {"unit_gb": 2, "arcade": True, "blocks": KIND_BLOCKS, "parts": parts}, KIND_EVENTS, KIND_SCRIPT)])[0]
+    if not found:
+        return
+    words = [chip["text"].lower() for chip in found["chips"] if chip["kind"] == "k-context"]
+    harness.check("the key's context item reads 'prompt memory', never 'context'", "prompt memory" in words and "context" not in words, str(words))
+
+
 def test_a_used_part_names_its_kind_and_only_other_files_are_the_grey_hatch_defect():
     # Defect: memory the engine keeps free ("Kept free") and a second card's model layers were drawn in the same grey hatch the colour
     # key calls "Already used" (Windows and other files), so they read as Windows files. Fix: a block's `used_kind` names what its used part

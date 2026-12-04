@@ -30,13 +30,14 @@
     position: absolute; box-sizing: border-box; padding: 0 calc(28px * var(--ss-scale, 1)); display: flex; align-items: center; background: #0b1220; color: #7CFFB2;
     border: 6px solid #000; box-shadow: 8px 8px 0 #000; font-family: "Press Start 2P", monospace; font-size: calc(22px * var(--ss-scale, 1)); line-height: 1.5; text-transform: uppercase;
   }
-  #stage.ss-tall .ss-player-name { font-size: calc(30px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-player-note { font-size: calc(18px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-label { font-size: calc(26px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-value { font-size: calc(40px * var(--ss-scale, 1)); margin-bottom: calc(26px * var(--ss-scale, 1)); }
+  /* a tall frame: no word is under --ss-min (the page sets it), however small a long text makes the words */
+  #stage.ss-tall .ss-player-name { font-size: max(var(--ss-min, 0px), 30px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-player-note { font-size: max(var(--ss-min, 0px), 18px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-label { font-size: max(var(--ss-min, 0px), 26px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-value { font-size: max(var(--ss-min, 0px), 40px * var(--ss-scale, 1)); margin-bottom: calc(26px * var(--ss-scale, 1)); }
   #stage.ss-tall .ss-bar { height: calc(20px * var(--ss-scale, 1)); bottom: calc(16px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-best { font-size: calc(22px * var(--ss-scale, 1)); top: calc(-24px * var(--ss-scale, 1)); }
-  #stage.ss-tall .ss-banner { font-size: calc(26px * var(--ss-scale, 1)); line-height: 1.5; padding: 0 calc(30px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-best { font-size: max(var(--ss-min, 0px), 22px * var(--ss-scale, 1)); top: calc(-24px * var(--ss-scale, 1)); }
+  #stage.ss-tall .ss-banner { font-size: max(var(--ss-min, 0px), 26px * var(--ss-scale, 1)); line-height: 1.5; padding: 0 calc(30px * var(--ss-scale, 1)); }
   #stage::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
@@ -79,6 +80,8 @@
   #stage.ss-rpg .ss-bar { gap: 0; box-sizing: border-box; background: #262b44; border: 3px solid #181425; padding: 0; }
   #stage.ss-rpg .ss-seg { border: 0; background: transparent; box-shadow: inset 0 calc(var(--ss-scale, 1) * -4px) 0 rgba(0, 0, 0, 0.28); }
   #stage.ss-rpg .ss-best { background: #fee761; color: #181425; border: 4px solid #181425; box-shadow: none; text-shadow: none; }
+  /* a tall frame: the tag stays inside the cell's edge (these cells have no border), or the kit shrinks the screen and moves it down past 1600 */
+  #stage.ss-tall.ss-rpg .ss-best { right: 0; }
   #stage.ss-rpg .ss-ring { border-color: #fee761; z-index: 1; }
   #stage.ss-rpg .ss-banner { color: #ffffff; padding: 0 calc(var(--u) * 4 + 36px) 0 calc(var(--u) * 5); }
   #stage.ss-rpg .ss-more { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--u) * 3); width: 24px; height: 18px; background: #ffffff;
@@ -113,7 +116,10 @@
   const TALL_BANNER_WEIGHT = 1.0;
   const TALL_LABEL_SHARE = 0.26;           // a row's label strip as a share of the row
   const TALL_LABEL_MIN_PX = 62;
-  const TALL_LABEL_GAP_PX = 14;            // between a row's label strip and its value cells, more when the BEST tag, which stands over a cell, is larger
+  const TALL_MIN_TEXT_PX = 34;             // tall: every word of the screen is at least this high, read on a phone
+  const TALL_BOTTOM_BAND_SHARE = 0.15;     // tall: YouTube prints a Short's title and channel over this share of the frame's bottom (from 1632 of 1920) ...
+  const TALL_BOTTOM_GAP_PX = 32;           // ... and the screen ends this far above it (1600)
+  const TALL_LABEL_GAP_PX = 14;           // between a row's label strip and its value cells, more when the BEST tag, which stands over a cell, is larger
   const BEST_TAG_OVERHANG_PX = 24;         // how far the BEST tag stands over its cell, at the base size of the words
   const UNIT_REFERENCE_PX = 110;           // the words and bars are at their base size when one weight is this high, and grow with it
   const MAX_SCALE = 2.2;
@@ -151,13 +157,17 @@
     await document.fonts.load('16px "Press Start 2P"');
     // the part of the content area the presenter leaves free (all of it without one); the screen fills it
     const free = kit.findLargestFreeArea(timeline.presenterBox);
-    const area = {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
-                  width: free.right - free.left, height: free.bottom - free.top, isTall: kit.contentArea().isTall};
+    const isTallFrame = Boolean(kit.contentArea().isTall);
+    // a tall frame: the screen stays above the band where YouTube prints the Short's title and channel
+    const bottom = isTallFrame ? Math.min(free.bottom, window.innerHeight * (1 - TALL_BOTTOM_BAND_SHARE) - TALL_BOTTOM_GAP_PX) : free.bottom;
+    const area = {left: free.left, right: free.right, top: free.top, bottom,
+                  width: free.right - free.left, height: bottom - free.top, isTall: isTallFrame};
     const accent = css.getPropertyValue("--accent").trim();
     const isRpg = timeline.data.skin === "rpg_menu";
     const colourOf = (index) => isRpg ? RPG_PLAYER_COLOURS[index] : css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
     const isTall = Boolean(area.isTall);
     stage.classList.toggle("ss-tall", isTall);
+    stage.style.setProperty("--ss-min", `${isTall ? TALL_MIN_TEXT_PX : 0}px`);
     stage.classList.toggle("ss-rpg", isRpg);
     const sectionGap = isTall ? TALL_SECTION_GAP_PX : SECTION_GAP_PX;
     const rowWeight = isTall ? TALL_ROW_WEIGHT : ROW_WEIGHT;
