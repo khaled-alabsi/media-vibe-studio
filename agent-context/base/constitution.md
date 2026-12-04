@@ -10,7 +10,7 @@ These hold for every role, step and style, and nothing else you read overrides t
 2. **A title names the thing as it is.** Plain and exact, never a teaser, slogan or nickname: at a wedding the title is
    "Marriage", never "A man sleeps with a woman". A video about two things is titled with their real names joined by
    "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
-   type with a bar in the accent colour on its left. One thing has one name in every title, label and spoken word.
+   type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as it can be without crowding the picture. One thing has one name in every title, label and spoken word.
 
 3. **Speaking and picture move together.** A thing appears when the narrator names it: never earlier, never later. An
    animation's events are spread across its words in spoken order, and everything its words name is on screen by its end
@@ -47,7 +47,7 @@ These hold for every role, step and style, and nothing else you read overrides t
     shown). A dimmed part stays readable.
 
 13. **An icon shows the real thing it stands for**: a screen for a graphics card, a memory card for main memory, a disk for a disk; never a
-    game controller or a puzzle piece. When no icon fits, the part has none.
+    game controller or a puzzle piece. A graphics card and a memory stick have no emoji: the hardware tool draws them (`gpu`, `ram`). When no icon fits, the part has none.
 
 14. **A draft uses the fastest voice; only the final version gets the expensive one.** The draft voice speaks at the
    final voice's pace, so both last as long. Each voice's pace is measured once, on its first final video, and saved;

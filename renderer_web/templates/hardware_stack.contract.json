@@ -15,7 +15,7 @@
           "properties": {
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
-            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji of the real part: a screen for the graphics card, a memory card for main memory, a disk for storage"},
+            "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, or gpu or ram for a drawn graphics card or memory stick"},
             "gb": {"title": "Size in gigabytes", "type": "number", "minimum": 1, "maximum": 2000, "hint": "One decimal is allowed: a card of 16,311 MiB is 15.9"},
             "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size, not one cell per unit"},
             "used_gb": {"title": "Already used, in gigabytes", "type": "number", "minimum": 0, "maximum": 2000, "hint": "What the system and other programs already hold, in grey; one decimal"},
@@ -108,8 +108,8 @@
   ],
   "example": {
     "data": {"unit_gb": 2,
-             "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "🖥️", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
-                        {"id": "ram", "title": "Main memory", "icon": "💾", "gb": 48, "used_gb": 6, "used_label": "System and programs"},
+             "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "gpu", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
+                        {"id": "ram", "title": "Main memory", "icon": "ram", "gb": 48, "used_gb": 6, "used_label": "System and programs"},
                         {"id": "ssd", "title": "Disk (SSD)", "icon": "💽", "gb": 1000, "bar": true, "used_gb": 651, "used_label": "System and files"}],
              "parts": [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu", "gb": 10.4}, {"block": "ram", "gb": 28.3}, {"block": "ssd", "gb": 78}]},
                        {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 1.1}, {"block": "ram", "gb": 2.3}]}]},
