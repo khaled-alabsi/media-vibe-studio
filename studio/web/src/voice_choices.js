@@ -14,9 +14,10 @@ export const POCKET_VOICES = [["pocket-jean", "Jean (Pocket TTS)"],
 export const VOICE_SPEEDS = [[1, "Normal"], [1.15, "A bit faster (1.15)"], [1.25, "Faster (1.25)"]];
 const DEFAULT_VOICE_SPEED = {"pocket-copy": 1.25};
 
-// The owner's own voice speaks plain: he heard all nine voice effects on it and rejected them. Choosing it takes any effect
-// off ("Natural voice"); the Voice tab's effect menu still lets a person add one afterwards.
+// The owner's own voice speaks through "broadcast": he rejected the nine character effects on it, asked for effects that make
+// it more pleasant to hear, and chose this polish. Choosing the voice sets it; the Voice tab's effect menu can change it after.
 export const OWN_VOICE = "pocket-copy";
+export const OWN_VOICE_EFFECT = "broadcast";
 
 export function isPocketVoice(voice) {
   return String(voice || "").startsWith("pocket-");

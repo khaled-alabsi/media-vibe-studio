@@ -13,7 +13,7 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
-import {OWN_VOICE, VOICE_SPEEDS, isPocketVoice, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, isPocketVoice, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
@@ -280,7 +280,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
                       ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
-                      ...(voice === OWN_VOICE ? {voiceEffect: ""} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
+                      ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
                       ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it

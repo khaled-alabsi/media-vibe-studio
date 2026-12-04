@@ -328,7 +328,8 @@ test("the speed of a Pocket TTS voice lives inside the project's voice, and the 
   // the owner's voice starts at 1.25 with no "@"; any other speed is written into the voice
   page.project = {...page.project, voiceEffect: "neon-radio"};
   const own = await call("set_project_settings", {voice: "pocket-copy"});
-  assert.equal(page.project.voiceEffect, "", "choosing the owner's voice takes any voice effect off: he rejected all nine on it");
+  assert.equal(page.project.voiceEffect, "broadcast",
+               "choosing the owner's voice sets the broadcast polish he chose, in place of a character effect he rejected");
   assert.deepEqual([page.project.voice, own.voiceSpeed], ["pocket-copy", 1.25]);
   assert.equal((await call("set_project_settings", {voice_speed: 1.3})).voice, "pocket-copy@1.3");
   assert.equal((await call("set_project_settings", {voice_speed: 1})).voice, "pocket-copy@1");

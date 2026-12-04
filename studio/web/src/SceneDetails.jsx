@@ -14,7 +14,7 @@ import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
-import {OWN_VOICE, isPocketVoice, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, isPocketVoice, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
@@ -599,7 +599,7 @@ function WordsSettings({project, scene, moods, music, voiceEffects, soundSets, a
         {project.language === "en" && (
           <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={splitVoiceSpeed(project.voice).voice}
                         data={listNarratorVoices(isFaceInAnyScene(project))} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value,
-                                                                ...(event.currentTarget.value === OWN_VOICE ? {voiceEffect: ""} : {})})} />
+                                                                ...(event.currentTarget.value === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {})})} />
         )}
         {project.language === "en" && isPocketVoice(project.voice) && (
           <NativeSelect label="Speed of the voice, for all scenes" aria-label="Voice speed" name="voice-speed"

@@ -60,6 +60,13 @@ VOICE_EFFECTS = {
     "old-tape": {"title": "Old tape: dull, wobbling, a little worn",
                  "filters": ("highpass=f=150,lowpass=f=4500,tremolo=f=5:d=0.2,acrusher=bits=12:mode=log:mix=0.4,volume=1.3,"
                              "loudnorm=I=-16:TP=-1.5,aresample=24000")},
+    # a polish, not a character: the one the owner chose for his own voice from four made to "make the voice more pleasant to
+    # hear" (hiss taken out, S sounds softened, even loudness, crisp and present, a tiny studio room)
+    "broadcast": {"title": "Broadcast: clean, even, crisp, a tiny studio room",
+                  "filters": ("highpass=f=90,afftdn=nf=-25,deesser=i=0.5,equalizer=f=120:width_type=o:width=1:g=2,"
+                              "equalizer=f=350:width_type=o:width=1:g=-3,equalizer=f=3500:width_type=o:width=1.2:g=3,"
+                              "equalizer=f=11000:width_type=o:width=1:g=2,acompressor=threshold=-24dB:ratio=4:attack=5:release=120:makeup=2,"
+                              "aecho=0.8:0.85:25|40:0.06|0.04,loudnorm=I=-16:TP=-1.5,aresample=24000")},
     "radio-drama": {"title": "Radio drama: a studio mic of the 1950s, a touch of room",
                     "filters": ("highpass=f=300,lowpass=f=5000,aecho=0.5:0.3:20:0.2,acompressor=threshold=-20dB:ratio=3,volume=1.3,"
                                 "loudnorm=I=-16:TP=-1.5,aresample=24000")},
