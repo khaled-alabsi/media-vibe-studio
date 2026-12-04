@@ -34,3 +34,7 @@ These hold for every role, step and style, and nothing else you read overrides t
 9. **Critics judge by these rules.** A critic reads this file, the concept, style and taste, the owner's remarks and the
    number source first, and names the frame or sentence of each fault. Every version shown to the owner (a Short too)
    gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
+
+10. **A draft uses the fastest voice; only the final version gets the expensive one.** The draft voice speaks at the
+   final voice's pace, so both last as long. Tie every event to its words, never to a second, so the picture follows
+   whichever voice speaks.
