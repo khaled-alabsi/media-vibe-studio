@@ -36,6 +36,25 @@ def probe_media(path: Path) -> dict:
     return facts
 
 
+def read_clip_facts(path: Path) -> dict | None:
+    """Give me a recording's `seconds`, `width` and `height` from its container, without decoding it; None when
+    ffprobe cannot read it or it has no picture."""
+
+    completed = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams",
+                                "-select_streams", "v:0", str(path)], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=PROBE_TIMEOUT_S)
+    if completed.returncode != 0:
+        return None
+    payload = json.loads(completed.stdout)
+    stream_list = payload.get("streams") or []
+    seconds = float(payload.get("format", {}).get("duration") or 0.0)
+    if not stream_list or seconds <= 0:
+        return None
+
+    return {"seconds": round(seconds, 2), "width": int(stream_list[0].get("width") or 0),
+            "height": int(stream_list[0].get("height") or 0)}
+
+
 def decode_whole(path: Path) -> str:
     """Decode every frame and sample; give me the decoder's complaints, empty when the file plays cleanly."""
 

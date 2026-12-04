@@ -23,6 +23,9 @@ export function isMovableKind(kind) {
 // can do with it (drag a thing that moves; for an arrow, a part's heading or the title, why it stays).
 export function sayPickedLine(picked) {
   const head = `${picked.name} picked${picked.isDrawn ? "" : ": not drawn yet at this point of the timeline"}.`;
+  if (picked.hasAxes) {                  // a drawn diagram whose axes the page marked: a tap inside them adds a point
+    return `${head} Tap inside its axes to add a point there, or drag it to move it. Tap an empty spot to let go.`;
+  }
   if (isMovableKind(picked.kind)) {
     return `${head} Drag it to move it, or use the arrow keys. Tap an empty spot to let go.`;
   }
@@ -30,6 +33,22 @@ export function sayPickedLine(picked) {
     return `${head} An arrow follows the two things it joins: move one of them.`;
   }
   return `${head} A part's heading and the title stand where the board puts them.`;
+}
+
+// Give me the same line for a phone, short enough for one line of its screen: the name, and one sentence of what a finger
+// can do with the picked thing (no arrow keys, no empty spot to tap: a tap on the dark stage lets go).
+export function sayPickedLineOnPhone(picked) {
+  const head = `${picked.name} picked${picked.isDrawn ? "" : ": not drawn yet"}.`;
+  if (picked.hasAxes) {
+    return `${head} Tap inside its axes to add a point.`;
+  }
+  if (isMovableKind(picked.kind)) {
+    return `${head} Drag it to move it.`;
+  }
+  if (picked.kind === "arrow") {
+    return `${head} Move one of the two things it joins.`;
+  }
+  return head;
 }
 
 // Give me the shift [dx, dy], in frame pixels, cut so the box `box` ({left, top, width, height}) pushed by it stays
@@ -146,6 +165,23 @@ export function placeAtTap(point, box, width, height) {
   const centred = {left: point.left - size.width / 2, top: point.top - size.height / 2, width: size.width, height: size.height};
   const [dx, dy] = limitShift(centred, 0, 0, width, height);
   return placeOf(centred, dx, dy, width, height);
+}
+
+// Give me how much the box `box` shifted by `dx`, `dy` covers another thing's box of `otherBoxList`: the largest share,
+// 0 to 1, of the smaller box of each pair that lies under the other one. A drag that lands a thing on another is shown,
+// never stopped (round 21's B16).
+export function findCoverShare(box, dx, dy, otherBoxList) {
+  const moved = {left: box.left + dx, top: box.top + dy, width: box.width, height: box.height};
+  let largest = 0;
+  for (const other of otherBoxList) {
+    const across = Math.min(moved.left + moved.width, other.left + other.width) - Math.max(moved.left, other.left);
+    const down = Math.min(moved.top + moved.height, other.top + other.height) - Math.max(moved.top, other.top);
+    const smaller = Math.min(moved.width * moved.height, other.width * other.height);
+    if (across > 0 && down > 0 && smaller > 0) {
+      largest = Math.max(largest, (across * down) / smaller);
+    }
+  }
+  return largest;
 }
 
 // Give me the place after an arrow key `key` on the thing whose box is `box` (a large step with Shift), or null when the key

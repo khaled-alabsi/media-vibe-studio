@@ -12,7 +12,7 @@ import {
 } from "./chalk_formula.js";
 import {
   CELL_KIND_LIST, CHALK_COLOUR_LIST, FRAME_LIST, MAX_PARTS, MAX_STAGE, addPart, canRemoveBoardItem, duplicateCell, findAppearingAnimation, findArrowId, findCellKind,
-  listAppearances, moveAppearance, moveWritingTo, WRITTEN_KIND_LIST, isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
+  listAppearances, moveAppearance, moveWritingTo, WRITTEN_KIND_LIST, isRingedAt, isUnderlined, listArrowEndChoices, listExampleThingsLeft, moveItem, toggleLaserAt, toggleRingAt, toggleUnderline, readBoardLimits, removeArrow, removeBoardItem, removeExampleThings, removeItem, removePart,
   renameItemId, renamePart, replaceArrow, sayBoardItem, sayCellName, sayCellPlace, shiftCellOrder, switchCellKind,
   readItemChalk, setItemChalk, listRingWords, findRingAnimation,
 } from "./chalkboard_model.js";
@@ -102,11 +102,13 @@ function TextBox({label, ariaLabel, value, maxLength, onChange}) {
 // The maths keys of a formula's box: each shows the piece as it looks drawn, puts it where the cursor stands, and
 // selects the letter it left (the `a` of a fraction), so the next typing replaces it. `boxRef` is the box they write in.
 export function FormulaKeys({boxRef, ariaLabel, value, onChange}) {
+  const markUndo = useUndoMark();
   const insert = (piece) => {
     const box = boxRef.current;
     const start = box ? box.selectionStart : (value || "").length;
     const end = box ? box.selectionEnd : start;
     const placed = insertFormulaPiece(value, start, end, piece);
+    markUndo(`${piece.label} added`);
     onChange(placed.value);
     requestAnimationFrame(() => {      // after the box shows the new text
       if (boxRef.current) {
@@ -420,7 +422,7 @@ function CellsGroup({scene, onScene, entry, limits}) {
   return (
     <Group title="Words, formulas and diagrams" count={cellList.length}>
       {cellList.map((cell, index) => <CellCard key={index} scene={scene} cell={cell} index={index} onScene={onScene} entry={entry} limits={limits} />)}
-      <Text size="xs" c="dimmed">Add a word, a formula or a diagram with the buttons under the board.</Text>
+      <Text size="xs" c="dimmed">Add a word, a formula or a diagram with the "+ Word", "+ Formula" and diagram buttons by the board.</Text>
       <LimitLine count={cellList.length} limit={limits.cellCount} what="words, formulas and diagrams" />
     </Group>
   );
@@ -473,7 +475,7 @@ function ArrowsGroup({scene, onScene, limits}) {
                        onRemove={() => onScene(removeArrow(scene, index))} />
         </div>
       ))}
-      <Text size="xs" c="dimmed">Add an arrow with the button under the board: it starts at the thing picked there.</Text>
+      <Text size="xs" c="dimmed">Draw an arrow with the "Arrow" button by the board: drag from one word to another.</Text>
       <LimitLine count={arrowList.length} limit={limits.arrowCount} what="arrows" />
     </Group>
   );
@@ -585,8 +587,30 @@ function RingButton({scene, item, animationIndex, isFilled, isLong, onScene}) {
   );
 }
 
-// The card at the top of the form for the thing picked on the board: its name, a button to its own card further down,
-// and, for a thing dragged from its place, how far and a button that puts it back.
+// The laser button of a picked word, formula, diagram or sentence, beside the ring button: it makes the laser point at the thing
+// in the animation the stage shows, or, when the thing is written later, in the animation that writes it, and says so.
+function LaserButton({scene, item, animationIndex, isFilled, onScene}) {
+  const markUndo = useUndoMark();
+  const animationList = scene.animations || [];
+  const laserIndex = findRingAnimation(animationList, animationIndex, item.id, "write");
+  const isPointing = ((animationList[laserIndex] || {}).events || [])
+    .some((event) => event.action === "point" && (event.targets || []).map(String).includes(String(item.id)));
+  const after = laserIndex > animationIndex ? " (after it is written)" : "";
+  const name = sayBoardItem(scene.data, item);
+  return (
+    <Button size="compact-sm" variant={isFilled && isPointing ? "filled" : "default"} aria-pressed={isPointing}
+            onClick={() => {
+              markUndo(isPointing ? `Laser stops pointing at ${name}` : `Laser points at ${name}`);
+              onScene({...scene, animations: toggleLaserAt(animationList, laserIndex, item.id)});
+            }}>
+      {isPointing ? `Stop pointing at it in animation ${laserIndex + 1}` : `Point at it in animation ${laserIndex + 1}${after}`}
+    </Button>
+  );
+}
+
+// The card at the top of the form for the thing picked on the board: one line that stays in sight (its name and when it is
+// written), and under it, scrolling with the form, a button to its own card further down, the buttons for its line, ring
+// and laser, and, for a thing dragged from its place, how far and a button that puts it back.
 function PickedCard({scene, animationIndex, onScene}) {
   const pickedKey = useContext(PickedItemContext);
   const markUndo = useUndoMark();
@@ -620,16 +644,21 @@ function PickedCard({scene, animationIndex, onScene}) {
     }
   };
   return (
-    <div className="picked-card" role="region" aria-label="Picked on the board">
-      <Text size="xs" c="dimmed">Picked on the board</Text>
-      <Text size="sm" fw={600}>{name}</Text>
+    // The region holds two blocks and takes no box of its own, so the first block can stay in sight while the form scrolls.
+    <div role="region" aria-label="Picked on the board" style={{display: "contents"}}>
+      <div className="picked-card" style={{marginBottom: 0, display: "flex", alignItems: "center", gap: 8}}>
+        <Text size="sm" fw={600} truncate title={name} style={{flex: 1, minWidth: 0}}>{name}</Text>
+        {appearAction && animationList.length > 0 && (
+          <>
+            <Text size="xs" c="dimmed" style={{flex: "none"}}>{appearAction === "arrow" ? "Drawn in" : "Written in"}</Text>
+            <NativeSelect size="xs" w={130} style={{flex: "none"}} aria-label={`When ${name} appears`}
+                          value={String(appearIndex)} data={appearChoices} onChange={(change) => moveAppearing(Number(change.currentTarget.value))} />
+          </>
+        )}
+      </div>
       {moveWords && <Text size="xs" c="dimmed">Moved {moveWords}</Text>}
       {place && <Text size="xs" c="dimmed">Stands where you put it: {Math.round(place[0] * 100)}% across, {Math.round(place[1] * 100)}% down the frame</Text>}
       {cell && !place && <Text size="xs" c="dimmed">Row {order} of {MAX_STAGE}</Text>}
-      {appearAction && animationList.length > 0 && (
-        <NativeSelect size="xs" label={appearAction === "arrow" ? "Drawn in" : "Written in"} aria-label={`When ${name} appears`}
-                      value={String(appearIndex)} data={appearChoices} onChange={(change) => moveAppearing(Number(change.currentTarget.value))} />
-      )}
       <div className="picked-card-buttons">
         {cell && !place && (
           <>
@@ -649,6 +678,9 @@ function PickedCard({scene, animationIndex, onScene}) {
         )}
         {(item.kind === "cell" || item.kind === "sentence") && (scene.animations || []).length > 0 && (
           <RingButton scene={scene} item={item} animationIndex={animationIndex} isLong onScene={onScene} />
+        )}
+        {(item.kind === "cell" || item.kind === "sentence") && (scene.animations || []).length > 0 && (
+          <LaserButton scene={scene} item={item} animationIndex={animationIndex} onScene={onScene} />
         )}
         {canRemoveBoardItem(item) && (
           <Button size="compact-sm" variant="default" color="red" leftSection={<Icon name="trash" size={14} />}
@@ -703,6 +735,7 @@ export function PickSheet({scene, item, animationIndex, onScene, limits}) {
       {(canRing || canUnderline) && (
         <div className="pick-sheet-row">
           {canRing && <RingButton scene={scene} item={item} animationIndex={animationIndex} isFilled onScene={onScene} />}
+          {canRing && <LaserButton scene={scene} item={item} animationIndex={animationIndex} isFilled onScene={onScene} />}
           {canUnderline && (
             <Button size="compact-sm" variant={isUnderlined(scene.data, item) ? "filled" : "default"} aria-pressed={isUnderlined(scene.data, item)}
                     onClick={() => {

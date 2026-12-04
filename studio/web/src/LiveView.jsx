@@ -11,11 +11,12 @@ import {DRAG_TYPE, readComponent} from "./ComponentBar.jsx";
 import {Icon} from "./icons.jsx";
 import {findFaceUrl} from "./MakerParts.jsx";
 import {setPlayhead, usePlayhead} from "./playhead.js";
-import {findAxesPointAt, findFieldAt, findPieceAt, listTextsAt} from "./stage_text.js";
+import {findAxesPointAt, findFieldAt, findMatrixRowOfPiece, findPieceAt, listTextsAt} from "./stage_text.js";
 import {findBoardItemOfPiece, findPartOfItem, listPiecesOfItem} from "./chalkboard_model.js";
-import {MOVE_LARGE_STEP, MOVE_STEP, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, shiftPlace, snapShift,
-        stepPlace, placeAtTap} from "./board_move.js";
+import {MOVE_LARGE_STEP, MOVE_STEP, findCoverShare, isMovableKind, limitShift, listRowMates, placeOf, readItemMove, readItemPlace, sayPickedLine, sayPickedLineOnPhone,
+        shiftPlace, snapShift, stepPlace, placeAtTap} from "./board_move.js";
 import {ArrowHandle, PickBox} from "./PickBox.jsx";
+import {BoardTextBox} from "./BoardTextBox.jsx";
 import {FormulaKeys} from "./ChalkboardForm.jsx";
 import {Timeline} from "./Timeline.jsx";
 import {buildTimeline, sayPlayTime} from "./timeline_model.js";
@@ -41,11 +42,15 @@ function measurePlaceBox(pageDocument, kind, id) {
   return null;
 }
 const SNAP_REACH_PX = 8;                            // a dragged thing snaps to an edge this many screen pixels away or nearer
+const COVER_SHARE_SHOWN = 0.3;                      // a dragged thing over more than this share of another shows red
 const ARROW_BOX_PX = 40;                            // a picked arrow's box is at least this many screen pixels each way: a finger's target
 const PAGE_READY_LIMIT_MS = 10000;                // a template page that has not defined D2V by then is broken
 const PAGE_READY_STEP_MS = 50;                     // how often the page is asked whether D2V is there yet
 const STAGE_PAD_PX = 14;                           // the stage's space round the picture
+const SIDE_TOOLS_MIN_PX = 150;                     // the room beside the board that holds the add buttons in a column
+const PHONE_ADD_WORD = {chart: "Diagram", plot: "Drawn"};   // the words of the two long add buttons on a phone, where eight stand in two rows
 const DRAG_START_PX = 6;                           // a press that moves less than this is a click
+const TOUCH_DRAG_START_PX = 8;                     // a finger's tap wobbles more than a mouse press: a touch drag starts past this
 const SWIPE_PX = 60;                               // a sideways swipe on the stage this long changes the scene
 const SIZE_HANDLE_PX = 30;                         // the avatar's size handle on screen
 const AVATAR_GROW_RATIO = 1.5;                     // dragging the size handle out to 1.5 times the circle's radius makes it large
@@ -113,7 +118,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                           onDropComponent, onAvatarChange, pageProblem, onPageProblem, sceneIndex, timingList, onSeek, onStepScene,
                           onOpenAdd, playToken, isPlayingAll, onPlayAll, onSceneEnded, onStopPlay, watchVideo, onCloseVideo,
                           onEditWords, onEditText, isExample, onMoveScene, picked, onClearPick, onPlacePicked, isPlacing, onPickItem, onOpenPicked, isPhone,
-                          boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing}) {
+                          boardAdd, pickedText, onJoinPicked, onJoinCells, onRemovePicked, isShown = true, pickSheet = null, onMoveDrawing,
+                          fieldPick = null, onFieldDragged = null}) {
   const boxRef = useRef(null);
   const frameRef = useRef(null);
   const pickedTextRef = useRef(null);   // the box under a phone's board that writes the picked thing; the maths keys write in it
@@ -125,6 +131,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const dragRef = useRef(null);
   const isDraggedRef = useRef(false);
   const [scale, setScale] = useState(0.2);
+  const [sideRoom, setSideRoom] = useState(0);        // the dark room beside the board, were it as tall as the whole view
   const [loadedKey, setLoadedKey] = useState("");
   const [lastGood, setLastGood] = useState(null);     // the newest build the tool's page drew
   const [lastBuilt, setLastBuilt] = useState(null);    // the newest build d2v made, drawn or not
@@ -158,6 +165,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const box = boxRef.current;
     const fit = () => {
       setScale(Math.max(0.01, Math.min((box.clientWidth - 2 * STAGE_PAD_PX) / frameWidth, (box.clientHeight - 2 * STAGE_PAD_PX) / frameHeight)));
+      // measured on the whole view's height, not the stage's, so moving the rows under the board beside it never changes it
+      const viewHeight = box.parentElement ? box.parentElement.clientHeight : box.clientHeight;
+      const tallestScale = Math.min((box.clientWidth - 2 * STAGE_PAD_PX) / frameWidth, (viewHeight - 2 * STAGE_PAD_PX) / frameHeight);
+      setSideRoom(Math.max(0, Math.floor((box.clientWidth - frameWidth * tallestScale) / 2)));
       if (box.clientWidth > 0 && wasDrawnHiddenRef.current) {
         wasDrawnHiddenRef.current = false;
         setRedrawCount((count) => count + 1);
@@ -359,13 +370,21 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     // the thing just added goes where the first tap on an empty spot of the board lands
     const isOnPicked = pickBox && point.left >= pickBox.left && point.left <= pickBox.left + pickBox.width
       && point.top >= pickBox.top && point.top <= pickBox.top + pickBox.height;
+    // a second press on the picked word, formula or sentence opens a box over it that writes its words (round 21's B11)
+    // (a word just added is still waiting for a tap that places it, but a press on the word itself writes it)
+    const tappedPiece = isPiecePage && isOnPicked && pickedText ? findPieceAt(pageDocument, point.left, point.top, scale) : null;
+    const tappedItem = tappedPiece ? findBoardItemOfPiece(scene.data, tappedPiece.piece) : null;
+    if (tappedItem && tappedItem.kind === picked.kind && tappedItem.id === picked.id) {
+      setTypingKey(picked.key);
+      return;
+    }
     if (isPlacing && isPiecePage && !isOnPicked && !findPieceAt(pageDocument, point.left, point.top, scale)) {
       onPlacePicked(placeAtTap(point, mainBoxRef.current || pickBox, frameWidth, frameHeight));
       return;
     }
     // a page that marks its items (`data-field`: a flowchart's boxes) says which item of the data the tap landed on
     onEditText(listTextsAt(pageDocument, point.left, point.top), isPiecePage ? findPieceAt(pageDocument, point.left, point.top, scale) : null, isPiecePage,
-               isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top));
+               isPiecePage ? null : findFieldAt(pageDocument, point.left, point.top, scale));
   };
 
   // 6c. The thing picked on the board is marked by a box round every piece of it the page has drawn (round all of them while none is drawn
@@ -376,7 +395,10 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const otherBoxesRef = useRef([]);             // the boxes of the page's other pieces, in frame pixels
   const mainBoxRef = useRef(null);              // the box of the picked thing's own word or formula, in frame pixels
   const [snapGuideList, setSnapGuideList] = useState([]);
+  const [isCovering, setIsCovering] = useState(false);   // the dragged thing lies over another one
   const pickKey = picked ? picked.key : "";
+  const [typingKey, setTypingKey] = useState("");   // the pick whose words are being written on the board itself
+  const isTyping = pickKey !== "" && typingKey === pickKey && Boolean(pickedText);
   const pickSecond = isPlaying ? -1 : findAnimationSecond(timing, animationIndex);
   useEffect(() => {
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
@@ -472,6 +494,14 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const item = found ? findBoardItemOfPiece(scene.data, found.piece) : null;
     return item && item.kind === "cell" ? item.id : "";
   };
+  // the end of an arrow a press of the Arrow tool names: the word, formula or diagram under it, or the row of a matrix when
+  // the press lands on the matrix's numbers ("M:row 2"); "" on nothing
+  const findArrowEndAt = (point) => {
+    const id = findCellAt(point);
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const row = id && pageDocument ? findMatrixRowOfPiece(pageDocument, `cell:${id}`, point.left, point.top) : "";
+    return row ? `${id}:${row}` : id;
+  };
   // A drawing tool shows the whole board: on a phone the view under the board scrolls, and a view left scrolled down to the
   // add row would keep the board's top under the bar above it, where a finger's stroke lands on the bar instead.
   useEffect(() => {
@@ -485,7 +515,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = readFramePoint(event);
     if (drawTool === "arrow") {
-      arrowFromRef.current = findCellAt(point);
+      arrowFromRef.current = findArrowEndAt(point);
       if (!arrowFromRef.current) {
         setDrawNote("Start the drag on a word, formula or diagram, and let go on another.");
         return;
@@ -505,7 +535,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     if (drawTool === "arrow") {
-      const toId = findCellAt(readFramePoint(event));
+      const toId = findArrowEndAt(readFramePoint(event));
       setStroke(null);
       if (!toId || toId === arrowFromRef.current) {
         setDrawNote("Let go on another word, formula or diagram to draw an arrow to it.");
@@ -516,9 +546,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     const pointList = stroke.map(([left, top]) => [left / frameWidth, top / frameHeight]);
+    // the word, formula or sentence the line was drawn at (its start, its end or its middle): it is written with that thing
+    const pageDocument = frameRef.current && frameRef.current.contentDocument;
+    const nearItem = pageDocument ? [stroke[0], stroke[stroke.length - 1], stroke[Math.floor(stroke.length / 2)]]
+      .map(([left, top]) => findPieceAt(pageDocument, left, top, scale))
+      .map((found) => (found ? findBoardItemOfPiece(scene.data, found.piece) : null))
+      .find((item) => item && (item.kind === "cell" || item.kind === "sentence")) : null;
     setStroke(null);
     setDrawTool("");
-    setDrawNote(boardAdd.onDraw(pointList, drawTool === "line"));
+    setDrawNote(boardAdd.onDraw(pointList, drawTool === "line", nearItem ? nearItem.id : null));
   };
   const onDrawKey = (event) => {
     if (event.key === "Escape") {
@@ -569,6 +605,8 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const snapped = snapShift(pickBox, dx, dy, otherBoxesRef.current, frameWidth, frameHeight, SNAP_REACH_PX / scale);
     const kept = limitShift(pickBox, snapped.dx, snapped.dy, frameWidth, frameHeight);
     setSnapGuideList(kept[0] === snapped.dx && kept[1] === snapped.dy ? snapped.guideList : []);
+    // landing on another thing is shown (a red box, a line under the board), never stopped (round 21's B16)
+    setIsCovering(findCoverShare(pickBox, kept[0], kept[1], otherBoxesRef.current) > COVER_SHARE_SHOWN);
     return kept;
   };
   const shiftPicked = (dx, dy) => {
@@ -577,10 +615,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     if (dx === 0 && dy === 0) {
       setSnapGuideList([]);
+      setIsCovering(false);
     }
   };
   const dropPicked = (dx, dy) => {
     setSnapGuideList([]);
+    setIsCovering(false);
     placeDropped(picked, dx, dy, mainBoxRef.current || pickBox);
   };
   // the thing `item` let go `dx`, `dy` frame pixels from where it stood, its own box `mainBox`: its new place is saved
@@ -605,17 +645,30 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     }
     onPlacePicked(placeOf(mainBox, dx, dy, frameWidth, frameHeight), rowMatePlaceDict);
   };
-  // 6d'. A mouse drag on a word, formula, diagram or sentence that is not picked picks it and moves it in the same
-  // gesture; a press that does not move is a click, which picks it as before. A finger's drag on the board keeps
-  // scrolling the view and swiping between scenes.
-  const layerDragRef = useRef(null);      // {x, y, item, elementList, box, mainBox, isMoving, isDone}
+  // 6d'. A drag with a mouse or a finger on a word, formula, diagram or sentence that is not picked picks it and moves it in
+  // the same gesture; a press that does not move is a click or a tap, which picks it as before. The drawing's layer takes
+  // the finger (`touch-action: none`), so the board itself does not scroll; the view still scrolls from under the board.
+  const layerDragRef = useRef(null);      // {x, y, startPx, item, elementList, box, mainBox, isMoving, isDone}
   const onToolLayerDown = (event) => {
     layerDragRef.current = null;          // a new press: a drag before it that sent no click is over
     const pageDocument = frameRef.current && frameRef.current.contentDocument;
-    if (event.pointerType === "touch" || event.button !== 0 || !pageDocument || isPlaying) {
+    if (event.button !== 0 || !pageDocument || isPlaying) {
       return;
     }
+    const startPx = event.pointerType === "touch" ? TOUCH_DRAG_START_PX : DRAG_START_PX;
     const point = readFramePoint(event);
+    // another tool's page that lets its marked things move (`kit.onDrag`): the thing under the press follows the pointer, and
+    // at the let-go the page says which values of the data the move changes
+    const pageKit = pageDocument.defaultView && pageDocument.defaultView.D2V;
+    if (pageDocument.querySelector("[data-piece]") === null && pageKit && typeof pageKit.canDrag === "function" && pageKit.canDrag()) {
+      const fieldPick = findFieldAt(pageDocument, point.left, point.top, scale);
+      if (fieldPick) {
+        const elementList = [...pageDocument.querySelectorAll("[data-field]")].filter((element) => element.getAttribute("data-field") === fieldPick.field);
+        layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, fieldPick, elementList, start: point,
+                                isMoving: false, isDone: false};
+      }
+      return;
+    }
     const found = findPieceAt(pageDocument, point.left, point.top, scale);
     const item = found ? findBoardItemOfPiece(scene.data, found.piece) : null;
     if (!item || !isMovableKind(item.kind) || (picked && picked.key === `${item.kind}:${item.id}`)) {
@@ -632,7 +685,7 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     const top = Math.min(...rectList.map((rect) => rect.top));
     const box = {left, top, width: Math.max(...rectList.map((rect) => rect.right)) - left,
                  height: Math.max(...rectList.map((rect) => rect.bottom)) - top};
-    layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, item, elementList, box,
+    layerDragRef.current = {x: event.clientX, y: event.clientY, pointerId: event.pointerId, startPx, item, elementList, box,
                             mainBox: measurePlaceBox(pageDocument, item.kind, item.id) || box, isMoving: false, isDone: false};
   };
   const readLayerShift = (drag, event) => limitShift(drag.box, (event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale,
@@ -643,14 +696,16 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     if (!drag.isMoving) {
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START_PX) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < drag.startPx) {
         return;
       }
       drag.isMoving = true;
       event.currentTarget.setPointerCapture(drag.pointerId);
-      onPickItem(drag.item);
+      if (drag.item) {
+        onPickItem(drag.item);
+      }
     }
-    const [dx, dy] = readLayerShift(drag, event);
+    const [dx, dy] = drag.fieldPick ? [(event.clientX - drag.x) / scale, (event.clientY - drag.y) / scale] : readLayerShift(drag, event);
     for (const element of drag.elementList) {
       element.style.translate = `${dx}px ${dy}px`;
     }
@@ -662,10 +717,21 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
       return;
     }
     drag.isDone = true;             // the click that follows a let-go is no tap
-    const [dx, dy] = readLayerShift(drag, event);
     for (const element of drag.elementList) {
       element.style.translate = "";
     }
+    if (drag.fieldPick) {
+      const dx = (event.clientX - drag.x) / scale;
+      const dy = (event.clientY - drag.y) / scale;
+      const pageDocument = frameRef.current && frameRef.current.contentDocument;
+      const pageKit = pageDocument && pageDocument.defaultView && pageDocument.defaultView.D2V;
+      const values = pageKit ? pageKit.readDrag(drag.fieldPick.field, {dx, dy, x: drag.start.left + dx, y: drag.start.top + dy}) : null;
+      if (values && onFieldDragged) {
+        onFieldDragged(drag.fieldPick, values);
+      }
+      return;
+    }
+    const [dx, dy] = readLayerShift(drag, event);
     placeDropped(drag.item, dx, dy, drag.mainBox);
   };
   const isPickedMoved = Boolean(picked && isMovableKind(picked.kind)
@@ -756,15 +822,17 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
   const lastSceneIndex = project.scenes.length - 1;
   // the add buttons of a chalkboard (a word, a formula, ..., the Line and the Pen), in the row under the board, and the
   // reasons a kind is blocked
+  // on a phone each button is an icon over one short word, so all eight stand in two rows that fit the screen
+  const wordOf = (choice) => (isPhone && PHONE_ADD_WORD[choice.key]) || choice.label;
   const renderAddButtons = () => [
     ...boardAdd.choiceList.map((choice) => (choice.key === "arrow" ? (
       <Button key={choice.key} size="compact-sm" variant={drawTool === "arrow" ? "filled" : "default"} leftSection={<Icon name="plus" />}
               aria-label="Draw an arrow" aria-pressed={drawTool === "arrow"} disabled={choice.isBlocked} title={choice.hint || choice.about}
-              onClick={() => { setStroke(null); setDrawNote(""); setDrawTool(drawTool === "arrow" ? "" : "arrow"); }}>{choice.label}</Button>
+              onClick={() => { setStroke(null); setDrawNote(""); setDrawTool(drawTool === "arrow" ? "" : "arrow"); }}>{wordOf(choice)}</Button>
     ) : (
       <Button key={choice.key} size="compact-sm" variant="default" leftSection={<Icon name="plus" />}
               aria-label={`Add ${choice.label.toLowerCase()}`} disabled={choice.isBlocked} title={choice.hint || choice.about}
-              onClick={() => boardAdd.onAdd(choice.key)}>{choice.label}</Button>
+              onClick={() => boardAdd.onAdd(choice.key)}>{wordOf(choice)}</Button>
     ))),
     ...[["line", "Line", "line"], ["pen", "Pen", "pen"]].map(([tool, label, icon]) => (
       <Button key={tool} size="compact-sm" variant={drawTool === tool ? "filled" : "default"} leftSection={<Icon name={icon} />}
@@ -776,8 +844,12 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
     )),
   ];
   const addHintList = boardAdd ? [...new Set(boardAdd.choiceList.filter((choice) => choice.isBlocked).map((choice) => choice.hint))] : [];
+  // a desktop's tall board leaves dark room on both sides: the add buttons stand on its left and the line on its right, so
+  // the board takes the height they took under it
+  const hasSideTools = Boolean(boardAdd) && !isPhone && sideRoom >= SIDE_TOOLS_MIN_PX;
   return (
-    <section className="live-view" aria-label="Live view" data-drawing={drawTool ? "true" : "false"}>
+    <section className="live-view" aria-label="Live view" data-drawing={drawTool ? "true" : "false"} data-side-tools={hasSideTools ? "true" : "false"}
+             style={hasSideTools ? {"--side-room": `${sideRoom}px`} : undefined}>
       {/* a tap on the dark stage round the board lets the pick go: a phone's full board may have no empty spot, and no Escape key */}
       <div className="frame-box stage" ref={boxRef} onDragOver={onDragOver} onDrop={onDrop} data-testid="drop-area" data-picking={picked ? "true" : "false"}
            onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
@@ -791,10 +863,15 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                   onPointerCancel={() => { layerDragRef.current = null; }} />
           {pickBox && picked && !isPickOffBoard && (
             <PickBox box={pickBox} isDrawn={pickBox.isDrawn} scale={scale} name={picked.name} canMove={isMovableKind(picked.kind)}
-                     keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick}
+                     isCovering={isCovering} keepOnBoard={keepOnBoard} onDrag={shiftPicked} onDrop={dropPicked} onStep={stepPicked} onTap={onToolLayerClick}
                      onRemove={onRemovePicked} />
           )}
-          {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && (
+          {pickBox && picked && !isPickOffBoard && isTyping && (
+            <BoardTextBox box={pickBox} scale={scale} frameWidth={frameWidth} value={pickedText.value} name={picked.name}
+                          isFormula={pickedText.isFormula} onStart={pickedText.onStart || (() => {})} onChange={pickedText.onChange}
+                          onClose={() => setTypingKey("")} />
+          )}
+          {pickBox && picked && !isPickOffBoard && picked.kind === "cell" && onJoinPicked && !isPlacing && !isTyping && (
             <ArrowHandle box={pickBox} scale={scale} frameWidth={frameWidth} frameHeight={frameHeight} otherBoxList={otherBoxesRef.current}
                          name={picked.name} onAim={aimArrow} onLetGo={letGoArrow} />
           )}
@@ -854,7 +931,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           </div>
         )}
         <div className="frame-notes">
-          {isBoardEmpty && <p className="frame-note">The board is empty. Add a word, a formula or a diagram with the buttons under the board.</p>}
+          {isBoardEmpty && (
+            <p className="frame-note">
+              The board is empty. Add a word, a formula or a diagram with the buttons {hasSideTools ? "on the left of the board" : "under the board"}.
+            </p>
+          )}
           {!isBoardEmpty && (isBuilding || (timeline && loadedKey !== pageKey && !pageProblem)) && <p className="frame-note">Building the view…</p>}
           {firstFinding && <p className="frame-note" role="alert">Cannot show this scene yet: {problemText}</p>}
           {pageProblem && <p className="frame-note" role="alert">{pageProblemText}</p>}
@@ -879,18 +960,23 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
               )}
             </>
           )
+          : picked && isCovering
+          ? `${picked.name} lies over another thing. Let go here to keep it there, or drag it on to an empty spot.`
           : picked
-          ? (drawNote || (isPlacing ? `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`
-                                    : sayPickedLine({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn, hasAxes: Boolean(pickBox && pickBox.hasAxes)})
+          ? (drawNote || (isPlacing ? (isPhone ? `${picked.name} added. Tap the board to place it.`
+                                                : `${picked.name} added. Tap an empty spot of the board to put it there, or drag it.`)
+                                    : (isPhone ? sayPickedLineOnPhone : sayPickedLine)({...picked, isDrawn: pickBox ? pickBox.isDrawn : picked.isDrawn,
+                                                                                        hasAxes: Boolean(pickBox && pickBox.hasAxes)})
                                       + (!isPhone && onRemovePicked ? " Delete removes it." : "")))
-          : (scene.template === "chalkboard" ? "Tap a word, formula, arrow or sentence on the board to change it." : "Tap the drawing to change it.")}
+          : (scene.template === "chalkboard" ? (isPhone ? "Tap a word, formula or sentence to change it." : "Tap a word, formula, arrow or sentence on the board to change it.")
+                                              : "Tap the drawing to change it.")}
       </Text>
       {/* on a phone the pick stays on the board, so the finger can drag it; its card is one tap away. The row keeps its
           height while nothing is picked, so a pick never moves the board under the finger. */}
-      {/* on a phone one row stands under the board: the animation stepper, then the add buttons, or, while a thing is
-          picked, its buttons; the row never wraps, it scrolls sideways, so it never grows over the board */}
+      {/* on a phone the strip under the board holds: the animation stepper with, while a thing is picked, its buttons; the box
+          that writes the picked thing; the add buttons in two rows */}
       {isPhone && (
-        <div className="phone-strip" role="group" aria-label={picked ? `${picked.name} picked` : "Under the board"}>
+        <div className="phone-strip" role="group" aria-label={picked ? `${picked.name} picked` : fieldPick ? `${fieldPick.name} picked` : "Under the board"}>
         <div className="stage-pick-buttons">
           {boardAdd && animationCount > 1 && (
             <div className="animation-stepper" role="group" aria-label="Animations">
@@ -902,18 +988,21 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
             </div>
           )}
           {picked && <Button size="compact-md" variant="default" onClick={onOpenPicked}>Open its card</Button>}
+          {/* another tool's item tapped on its drawing: its card, its removal, and letting go of it */}
+          {fieldPick && <Button size="compact-md" variant="default" onClick={fieldPick.onOpen}>Open its card</Button>}
+          {fieldPick && fieldPick.onRemove && (
+            <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${fieldPick.name}`} title={`Remove ${fieldPick.name}`}
+                        onClick={fieldPick.onRemove}><Icon name="trash" size={20} /></ActionIcon>
+          )}
+          {fieldPick && <Button size="compact-md" variant="subtle" onClick={fieldPick.onClear}>Done</Button>}
           {isPickedMoved && <Button size="compact-md" variant="default" onClick={() => onPlacePicked(undefined)}>Put it back</Button>}
           {picked && onRemovePicked && (
             <ActionIcon size={40} variant="default" color="red" aria-label={`Remove ${picked.name}`} title={`Remove ${picked.name}`}
                         onClick={onRemovePicked}><Icon name="trash" size={20} /></ActionIcon>
           )}
-          {/* the add buttons keep their own group, named the same whether or not a thing is picked */}
-          {boardAdd && <div className="board-add-buttons" role="group" aria-label="Add to the board">{renderAddButtons()}</div>}
         </div>
-        {boardAdd && !picked && addHintList.map((hint) => (
-          <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>
-        ))}
-        {/* the picked word, formula or sentence is written here, so the board stays in sight while the person types */}
+        {/* the picked word, formula or sentence is written here, first under the stepper, so the board stays in sight and the
+            box is never under the tab bar while the person types */}
         {pickedText && (
           <TextInput key={pickedText.key} ref={pickedTextRef} className="stage-text-box" aria-label="Write the picked thing" name="picked-thing-words"
                      placeholder={pickedText.isFormula ? "Write the formula here, or tap a key below" : "Write it here"}
@@ -924,6 +1013,11 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
         {pickedText && pickedText.isFormula && (
           <FormulaKeys boxRef={pickedTextRef} ariaLabel="the picked formula" value={pickedText.value} onChange={pickedText.onChange} />
         )}
+        {/* the add buttons: two rows of an icon over a word, named the same whether or not a thing is picked */}
+        {boardAdd && <div className="board-add-buttons" role="group" aria-label="Add to the board">{renderAddButtons()}</div>}
+        {boardAdd && !picked && addHintList.map((hint) => (
+          <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>
+        ))}
         {/* the picked thing's chalk, the animation that brings it in, its ring and its line */}
         {pickSheet}
         </div>

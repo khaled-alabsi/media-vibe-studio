@@ -229,10 +229,12 @@ function PrefixedTextField({label, name, schema, value, onChange}) {
   );
 }
 
-function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired, record, onChange}) {
+// `isStarred` (by default `isRequired`) puts the star on the label: a value of a list the content may leave out must hold a
+// value while the list is there, yet is not starred (geometry's four numbers of the visible plane)
+function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, record, onChange}) {
   const contentContext = useContext(ContentContext);
   const knownNames = useContext(KnownNamesContext);
-  const name = `${shownLabel ?? label}${isRequired ? " *" : ""}`;
+  const name = `${shownLabel ?? label}${isStarred ? " *" : ""}`;
   if (schema.choose_from && schema.type === "string") {
     return <ChoiceField label={label} name={name} schema={schema} value={value} isRequired={isRequired} onChange={onChange} />;
   }
@@ -247,8 +249,10 @@ function PrimitiveField({label, shownLabel, fieldKey, schema, value, isRequired,
   const hint = <FieldHint description={readHintOf(schema, value, isRequired)} isRed={isTextBad || isOver} />;     // a choice with a sentence for each option shows the chosen one's
   if (schema.type === "string" && isRecord(schema.colour)) {      // a colour: a name the look has, or one of the teacher's own
     return (
-      <ColourControl label={name} ariaLabel={label} value={value} optionList={listColourOptions(schema, {isRequired})}
-                     hint={hint} onChange={onChange} />
+      // with the look's colours, a row of swatches of the colours the drawing uses; an empty choice is the tool's own pick
+      <ColourControl label={name} ariaLabel={label} value={value}
+                     optionList={listColourOptions(schema, {isRequired, emptyLabel: contentContext.lookColours ? "(automatic)" : "(none)"})}
+                     swatchDict={contentContext.lookColours || null} hint={hint} onChange={onChange} />
     );
   }
   if (schema.enum) {
@@ -480,7 +484,7 @@ function GridField({label, schema, value, onChange}) {
   );
 }
 
-function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, exampleList, record}) {
+function ListField({label, fieldKey, schema, value, isRequired = true, onChange, newItem, idWord, exampleList, record}) {
   const markUndo = useUndoMark();
   const listPath = useContext(FieldPathContext);
   const contentContext = useContext(ContentContext);
@@ -577,7 +581,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
       {itemList.map((item, index) => (
         <div className="list-item" key={index} data-field-path={joinFieldPath(listPath, index)}>
           <FieldPathContext.Provider value={joinFieldPath(listPath, index)}>
-            <SchemaField label={headingOfItem(index)} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true}
+            <SchemaField label={headingOfItem(index)} fieldKey={fieldKey} schema={itemSchemaAt(index)} value={item} isRequired={true} isStarred={isRequired}
                          example={Array.isArray(exampleList) && exampleList.length > 0 ? exampleList[Math.min(index, exampleList.length - 1)] : undefined}
                          onChange={(next) => changeItem(index, next)} />
           </FieldPathContext.Provider>
@@ -596,7 +600,7 @@ function ListField({label, fieldKey, schema, value, onChange, newItem, idWord, e
             )}
             {canRemove && (
               <RemoveButton label={`Remove ${label} ${index + 1}`}
-                            onClick={() => { markUndo("Item removed"); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }} />
+                            onClick={() => { markUndo(`Removed ${nameOfItem(index)}`); onChange(itemList.filter((_, place) => place !== index), {kind: "remove", index}); }} />
             )}
           </div>
         </div>
@@ -665,7 +669,7 @@ function MapField({label, schema, value, onChange}) {
           <div className="item-buttons">
             <RemoveButton label={`Remove ${label} ${index + 1}`}
                           onClick={() => {
-                            markUndo("Item removed");
+                            markUndo(`Removed ${key || `${label} ${index + 1}`}`);
                             onChange(Object.fromEntries(keyList.filter((other) => other !== key).map((other) => [other, record[other]])));
                           }} />
           </div>
@@ -774,7 +778,8 @@ function ObjectField({label, schema, value, onChange, isTop, example}) {
     ) : slot;
   });
   const chooser = oneOfKeyList.length > 0 && (
-    <NativeSelect key="one-of" label="holds" aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}
+    // the choice is named by the object's own title when the contract gives one ("Where is it?" of a geometry point)
+    <NativeSelect key="one-of" label={typeof schema.title === "string" && schema.title !== "" ? schema.title : "holds"} aria-label={`${label} holds`} name={nameInput(`${label} holds`)} value={chosenKey}
                   data={oneOfKeyList.map((key) => ({value: key, label: schema.properties[key].title || makeFieldLabel(key)}))}
                   onChange={(event) => chooseKey(event.currentTarget.value)} />
   );
@@ -879,7 +884,7 @@ function KindChoiceField({label, schema, value, isRequired, onChange}) {
 }
 
 // `shownLabel` is the name a box shows when it differs from its accessible name `label` (a pair's "Key" in the row of "Keys 1").
-export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
+export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequired, isStarred = isRequired, onChange, isTop = false, newItem, idWord, exampleList, example, record}) {
   if (!schema) {
     return <JsonField label={label} value={value} onChange={onChange} />;
   }
@@ -910,7 +915,7 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
     return <TupleField label={label} schema={schema} value={value} onChange={onChange} />;
   }
   if (schema.type === "array") {
-    return <ListField label={label} fieldKey={fieldKey} schema={schema} value={value} onChange={onChange} newItem={newItem} idWord={idWord}
+    return <ListField label={label} fieldKey={fieldKey} schema={schema} value={value} isRequired={isRequired} onChange={onChange} newItem={newItem} idWord={idWord}
                       exampleList={exampleList} record={record} />;
   }
   if (schema.type === "object" && typeof schema.keys_from === "string" && isRecord(schema.additionalProperties)) {
@@ -923,12 +928,13 @@ export function SchemaField({label, shownLabel, fieldKey, schema, value, isRequi
     return <JsonField label={label} value={value} isRequired={isRequired} onChange={onChange} />;
   }
   return <PrimitiveField label={label} shownLabel={shownLabel} fieldKey={fieldKey} schema={schema} value={value} isRequired={isRequired}
-                         record={record} onChange={onChange} />;
+                         isStarred={isStarred} record={record} onChange={onChange} />;
 }
 
 // The scene's content: the form, or the whole data as JSON when the owner wants to type it. A tool with a form of its
 // own gives it as `children` and the toggle shows it in place of the generic form.
-export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, madePictures = NO_MADE_PICTURES, animationCount, frame, children}) {
+// `lookColours` ({word: colour}, the scene's look) turns a colour box into a row of swatches of the colours the drawing uses.
+export function ContentForm({schema, value, onChange, idWordByList = {}, exampleData = {}, knownNames = {}, lookColours = null, madePictures = NO_MADE_PICTURES, animationCount, frame, children}) {
   const [isJson, setIsJson] = useState(false);
   return (
     <div className="content-form">
@@ -939,7 +945,7 @@ export function ContentForm({schema, value, onChange, idWordByList = {}, example
       </div>
       {isJson ? <JsonField label="Content" value={value} onChange={onChange} />
         : children || (
-          <ContentContext.Provider value={{schema, data: value, animationCount, frame}}>
+          <ContentContext.Provider value={{schema, data: value, animationCount, frame, lookColours}}>
             <ListIdWordContext.Provider value={idWordByList}>
               <ExampleDataContext.Provider value={exampleData}>
                 <KnownNamesContext.Provider value={knownNames}>

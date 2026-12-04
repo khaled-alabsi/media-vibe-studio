@@ -79,16 +79,33 @@ def test_top_to_bottom_stays_top_to_bottom_in_both_frames():
             harness.check(f"boxes told top to bottom run down, {frame_name} frame", down > across, f"across {across}, down {down}")
 
 
-def test_the_state_machine_draws_as_before_in_a_tall_frame():
-    # the state machine's own default is "right", which a tall frame has always drawn top to bottom; it is left as it was
-    machine = {"direction": "right", "states": [{"id": "a", "label": "Red"}, {"id": "b", "label": "Green"}, {"id": "c", "label": "Amber"}],
-               "transitions": [{"from": "a", "to": "b", "event": "go"}, {"from": "b", "to": "c", "event": "slow"}, {"from": "c", "to": "a", "event": "stop"}]}
-    events = [(1, {"action": "show", "targets": ["a", "a->b", "b", "b->c", "c", "c->a"]})]
+def _machine(count: int, name: str = "State") -> tuple[dict, list[tuple[int, dict]]]:
+    states = [{"id": f"s{index}", "label": f"{name} {index + 1}"} for index in range(count)]
+    transitions = [{"from": f"s{index}", "to": f"s{index + 1}", "event": "go"} for index in range(count - 1)]
+    targets = [state["id"] for state in states] + [f"{move['from']}->{move['to']}" for move in transitions]
+
+    return {"direction": "right", "states": states, "transitions": transitions}, [(1, {"action": "show", "targets": targets})]
+
+
+def test_a_state_machine_told_left_to_right_holds_it_in_a_tall_frame_when_it_fits_defect():
+    # Defect (state_machine round 1 F12): the form offered "Left to right", but a tall video stacked the states top to bottom.
+    # Fix: the state machine holds the chosen direction as the flowchart does, and falls back only when the chart does not fit.
+    machine, events = _machine(3)
     tall = probe([make_case("state_machine", machine, events, BOXES_SCRIPT, resolution=TALL)])[0]
     harness.check("the state machine page draws its states", bool(tall), str(tall))
     if tall:
-        across, down = _spread([box for box in tall if box["text"] in ("Red", "Green", "Amber")])
-        harness.check("a state machine told right is still drawn top to bottom in a tall frame", down > across, f"across {across}, down {down}")
+        across, down = _spread([box for box in tall if box["text"].startswith("State")])
+        harness.check("three states told left to right run sideways in a tall frame", across > down, f"across {across}, down {down}")
+
+
+def test_a_state_machine_too_long_for_the_tall_frame_is_drawn_top_to_bottom():
+    # eight states (the most a machine holds) with long names do not fit sideways in a tall frame
+    machine, events = _machine(8, "Awaiting payment")
+    tall = probe([make_case("state_machine", machine, events, BOXES_SCRIPT, resolution=TALL)])[0]
+    harness.check("the state machine page draws eight long states", bool(tall), str(tall))
+    if tall:
+        across, down = _spread([box for box in tall if box["text"].startswith("Awaiting")])
+        harness.check("eight long states told left to right in a tall frame fall back to top to bottom", down > across, f"across {across}, down {down}")
 
 
 def test_the_flowchart_form_names_its_directions_and_its_actions_in_words():

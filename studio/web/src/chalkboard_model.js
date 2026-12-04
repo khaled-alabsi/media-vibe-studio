@@ -7,7 +7,7 @@ import {changeEventTargets, makeFreeId} from "./project_model.js";
 export const CHALK_COLOUR_LIST = ["white", "yellow", "pink", "blue", "green", "orange", "soft"];
 export const FRAME_LIST = ["none", "box", "circle"];
 export const MAX_PARTS = 4;                // the contract's most parts on one board
-export const MAX_STAGE = 4;                // the contract's highest stage
+export const MAX_STAGE = 8;                // the contract's highest stage: one row for each thing a board holds
 export const MAX_DRAWING_POINTS = 40;      // the contract's most points of one chalk drawing
 export const CELL_KIND_LIST = [
   {key: "text", label: "Word"},
@@ -424,7 +424,9 @@ const SUBSCRIPTS = {"0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", 
 // `√x`, a matrix as `(matrix)`, a Greek letter as its sign; the page names a formula by it, never by its LaTeX.
 export function sayFormula(latex) {
   let text = String(latex || "");
-  text = text.replace(/\\begin\{[pbv]?matrix\}[\s\S]*?\\end\{[pbv]?matrix\}/g, "(matrix)");
+  // a matrix by its numbers, a row's entries apart and the rows after a semicolon, so two matrices read apart
+  text = text.replace(/\\begin\{[pbv]?matrix\}([\s\S]*?)\\end\{[pbv]?matrix\}/g, (_, inside) => `(${inside.split("\\\\")
+    .map((row) => row.split("&").map((entry) => entry.trim()).join(" ")).filter((row) => row !== "").join("; ")})`);
   for (let round = 0; round < 4; round += 1) {   // pieces inside pieces: a fraction in a root
     text = text.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top, bottom) => `${top.length > 1 ? `(${top})` : top}/${bottom.length > 1 ? `(${bottom})` : bottom}`)
                .replace(/\\sqrt\[([^\]]*)\]\{([^{}]*)\}/g, (_, index, inside) => `${index === "3" ? "∛" : `${index}√`}${inside.length > 1 ? `(${inside})` : inside}`)
@@ -647,6 +649,31 @@ export function writeAddedThing(animationList, item, stepIds = []) {
     return [...animationList, {words: "", mood: "calm", events: [write]}];
   }
   return animationList.map((animation, index) => (index === emptyIndex ? {...animation, events: [write]} : animation));
+}
+
+// Give me the animations with the new drawing `item` written right after the thing `nearId` it was drawn at (a line under
+// a sentence), in the animation that writes that thing; drawn near nothing, or near a thing no animation writes, it is
+// written as any added thing (`writeAddedThing`).
+export function writeAddedDrawing(animationList, item, nearId) {
+  const nearIndex = nearId ? findWritingAnimation(animationList, nearId) : -1;
+  if (nearIndex < 0) {
+    return writeAddedThing(animationList, item);
+  }
+  return animationList.map((animation, index) => {
+    if (index !== nearIndex) {
+      return animation;
+    }
+    const writeIndex = (animation.events || []).findIndex((event) => event.action === "write"
+      && (event.targets || []).some((target) => isTargetOf(target, String(nearId))));
+    return {...animation, events: animation.events.map((event, at) => {
+      if (at !== writeIndex) {
+        return event;
+      }
+      const targetList = event.targets || [];
+      const after = targetList.findLastIndex((target) => isTargetOf(target, String(nearId))) + 1;
+      return {...event, targets: [...targetList.slice(0, after), item.id, ...targetList.slice(after)]};
+    })};
+  });
 }
 
 // Give me the animations with the targets of action `eventIndex` of the animation at `index` set to `targetList`: a thing

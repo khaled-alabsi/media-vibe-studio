@@ -140,7 +140,7 @@ small { font-size: var(--mantine-font-size-xs); }
 .frame iframe.loading { opacity: 0; }                  /* the next build loads beside the shown one and takes its place once it has drawn the scene */
 .frame.dimmed iframe { opacity: 0.35; }   /* the last picture that could be drawn, while the scene cannot be */
 .tool-layer { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; padding: 0;
-              cursor: pointer; }
+              cursor: pointer; touch-action: none; }   /* a finger's drag on a word moves it; the view scrolls from the area under the board */
 .tool-layer.chosen { outline: 12px solid var(--mantine-primary-color-filled); outline-offset: -12px; }
 .pick-box { position: absolute; z-index: 2; pointer-events: none; box-sizing: content-box; margin: -6px 0 0 -6px; padding: 4px;
             border: 2px solid var(--mantine-color-white); border-radius: 6px;
@@ -154,8 +154,25 @@ small { font-size: var(--mantine-font-size-xs); }
 .stage-pick-buttons .mantine-Button-root { min-height: 40px; }   /* a finger's target */
 .stage-text-box { padding: 0 12px 6px; }
 .board-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 12px 8px; }
-.live-view[data-drawing="true"] .timeline, .live-view[data-drawing="true"] .animation-bar { display: none; }   /* while the Line or Pen is on, the board takes their room */
+/* while the Line or Pen is on, a board with no room beside it takes the timeline's room; a desktop's board with its tools
+   beside it keeps its size, so the picture never jumps under the pointer */
+.live-view[data-drawing="true"]:not([data-side-tools="true"]) .timeline,
+.live-view[data-drawing="true"]:not([data-side-tools="true"]) .animation-bar { display: none; }
 .board-add-hint { flex-basis: 100%; }
+/* a desktop's tall board: the add buttons stand in a column in the dark room on the board's left, with their words, and the
+   line about the picked thing on its right, so the board grows into the height they took under it */
+.live-view[data-side-tools="true"] { position: relative; }
+.live-view[data-side-tools="true"] .board-add-row,
+.live-view[data-side-tools="true"] .stage-line { position: absolute; z-index: 3; top: 14px; width: var(--side-room); box-sizing: border-box;
+                                                 padding: 0 14px; color: var(--mvs-note-text); --mantine-color-dimmed: var(--mvs-note-text); }
+.live-view[data-side-tools="true"] .board-add-row { left: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+.live-view[data-side-tools="true"] .board-add-row .mantine-Button-root { height: auto; min-height: 30px; padding-block: 4px; }
+.live-view[data-side-tools="true"] .board-add-row .mantine-Button-inner { justify-content: flex-start; }
+.live-view[data-side-tools="true"] .board-add-row .mantine-Button-label { white-space: normal; overflow: visible; text-align: left; }   /* "Ready-made diagram" wraps rather than being cut */
+.live-view[data-side-tools="true"] .board-add-row .mantine-Button-section[data-position="left"],
+.live-view[data-side-tools="true"] .board-add-row .mantine-Button-section[data-position="left"]:has(+ .mantine-Button-label .board-draw-label) { margin-inline-end: 6px; }
+.live-view[data-side-tools="true"] .board-draw-label { position: static; width: auto; height: auto; clip-path: none; }
+.live-view[data-side-tools="true"] .stage-line { right: 0; }
 /* with a mouse the Line and Pen are their icons, named by their tooltip, so the add row stays one line and the board keeps
    its size; a finger has no tooltip, so on a touch screen they keep their words */
 @media (pointer: fine) {
@@ -178,13 +195,23 @@ small { font-size: var(--mantine-font-size-xs); }
   .timeline-animations .timeline-animation { height: 40px; }     /* an animation's block on the timeline; more specific than the 28 px rule further down */
   .swatch-row .swatch { width: 40px; height: 40px; }   /* more specific than the 28 px rule written further down */
 }
-@media (max-width: 820px) {   /* the line and the row under a phone's board keep one height, picked or not, so the board never moves under the finger */
-  .stage-line { min-height: calc(3 * 1.55 * var(--mantine-font-size-sm) + 8px); }
-  .stage-pick-buttons { min-height: 46px; flex-wrap: nowrap; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; }
-  .stage-pick-buttons > * { flex: none; }   /* the row scrolls sideways and never wraps over the board */
-  .stage-pick-buttons > .board-add-buttons { display: contents; }   /* its buttons stand in the row like the others */
-  .stage-pick-buttons > .board-add-buttons > * { flex: none; }      /* and keep their width: they shrank to 15 px */
+@media (max-width: 820px) {   /* the board is pinned at the top of a phone's view, so the lines under it never move it */
+  .live-view .stage-line { font-size: 0.8125rem; min-height: calc(1.55 * 0.8125rem + 8px); }   /* one line: its texts on a phone are short */
+  .stage-pick-buttons { min-height: 46px; gap: 6px; align-items: center; }   /* the animation stepper, and while a thing is picked its buttons */
+  .stage-pick-buttons .animation-stepper-count { font-size: var(--mantine-font-size-xs); }   /* the stepper, "Open its card" and Remove stand in one row of 390 px */
+  .stage-pick-buttons:empty { display: none; }
+  .stage-pick-buttons > * { flex: none; }
+  /* the add buttons: an icon over one short word, eight in two rows of five columns, so none is off the screen */
+  .phone-strip .board-add-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; padding: 0 12px 6px; }
+  .phone-strip .board-add-buttons .mantine-Button-root { height: auto; min-height: 40px; padding: 3px 2px; }
+  .phone-strip .board-add-buttons .mantine-Button-inner { flex-direction: column; gap: 2px; }
+  .phone-strip .board-add-buttons .mantine-Button-section[data-position="left"] { margin: 0; }
+  .phone-strip .board-add-buttons .mantine-Button-label { font-size: var(--mantine-font-size-xs); line-height: 1.2; }
+  .phone-strip .board-draw-label { position: static; width: auto; height: auto; clip-path: none; }   /* the Line and Pen keep their words, with a mouse too */
   .phone-strip .board-add-hint { padding: 0 12px 6px; }
+}
+@media (max-width: 359px) {
+  .phone-strip .board-add-buttons .mantine-Button-label { font-size: 0.6875rem; }   /* "Sentence" fits a fifth of a 320 px screen */
 }
 .animation-stepper { display: flex; align-items: center; gap: 4px; }
 .animation-stepper-count { white-space: nowrap; }
@@ -305,6 +332,9 @@ fieldset.field-object, fieldset.field-list { border-left: 2px solid var(--mantin
 legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(--mantine-font-size-sm); }
 .list-item { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--mantine-color-default-border); }
 .field-slot { display: contents; }
+/* an item's hidden name behind a closed "More": a finger-sized line in the quiet text colour */
+.field-more > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer;
+                        font-size: var(--mantine-font-size-sm); color: var(--mantine-color-dimmed); }
 /* the item a tap on the live view picked: tinted like a picked chalkboard card */
 .list-item.is-picked-item { background: var(--mantine-primary-color-light); border-radius: 6px; box-shadow: 0 0 0 4px var(--mantine-primary-color-light); }
 .list-item > button { justify-self: end; }
@@ -578,3 +608,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .first-scene { display: grid; gap: 6px; }
 .first-scene-choice .mantine-Button-root { min-height: 40px; }
 @media (pointer: coarse) { .first-scene-choice .mantine-Button-root { min-height: 44px; } }
+/* the box that writes a picked word on the board itself; its sizes are set in frame pixels by BoardTextBox.jsx */
+.board-text-box { border-style: solid; border-color: var(--mantine-primary-color-filled); background: var(--mantine-color-body);
+                  color: var(--mantine-color-text); font-family: inherit; outline: none; }
+/* a dragged thing that lies over another one: its box turns red while it is dragged; the drop is never stopped */
+.pick-box.covering { border-color: var(--mantine-color-red-filled); }

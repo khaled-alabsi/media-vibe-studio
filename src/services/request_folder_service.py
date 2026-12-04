@@ -8,6 +8,7 @@ from pathlib import Path
 
 from models import request_sections
 from models.run_errors import BadTarget
+from services import media_probe_service
 from services import run_input_service
 from utils import request_markdown_utils
 
@@ -19,8 +20,9 @@ nothing, and the program decides that part as it always does. Each section goes 
 in the order they work, and what you write there comes before that worker's general rules. The hints between `<!--`
 and `-->` are for you; no worker reads them.
 
-Pictures you want in the video go in `resources/` beside this file, as PNG, JPG or SVG. Name one in the Director or
-the Scene designer section as `resource:<file name>`, such as `resource:logo.png`.
+Pictures you want in the video go in `resources/` beside this file, as PNG, JPG or SVG, and screen recordings as MP4.
+Name one in the Director or the Scene designer section as `resource:<file name>`, such as `resource:logo.png`; a
+recording plays inside its box in a `motion` scene, where a picture would stand.
 
 Make the video, from the `media-vibe-studio` folder:
 
@@ -29,9 +31,11 @@ Make the video, from the `media-vibe-studio` folder:
 RESOURCES_NOTE = """\
 # Your pictures for this video
 
-Put the pictures you want in the video here, as PNG, JPG or SVG files. In `../request.md`, name one in the Director or
-the Scene designer section as `resource:<file name>`, such as `resource:logo.png`. The program draws your file as it is,
-and keeps a copy with the run, so a later redo of a scene still finds it. Other files here are not used.
+Put the pictures you want in the video here, as PNG, JPG or SVG files, and screen recordings as MP4 files. In
+`../request.md`, name one in the Director or the Scene designer section as `resource:<file name>`, such as
+`resource:logo.png` or `resource:checkout-2-pc.mp4`. The program draws your picture as it is and plays your recording
+from its start for the scene's time; it keeps a copy with the run, so a later redo of a scene still finds it. Other
+files here are not used.
 """
 
 
@@ -73,22 +77,31 @@ def write_request_template(folder: Path) -> bool:
     return True
 
 
-def _list_folder_files(folder: Path) -> tuple[list[str], list[str]]:
-    """Give me the pictures in the folder's `resources/` a page can draw, and the other files there no worker gets."""
+def _list_folder_files(folder: Path) -> tuple[list[str], dict[str, dict], list[str]]:
+    """Give me the files in the folder's `resources/` a page can draw (pictures, then recordings), the facts of each
+    recording by file name (its seconds, width and height), and the other files there no worker gets. A recording
+    ffprobe cannot read is one of those other files."""
 
     resources_dir = folder / request_sections.RESOURCES_DIR
     if not resources_dir.is_dir():
-        return [], []
-    picture_list, skipped_list = [], []
+        return [], {}, []
+    picture_list, clip_dict, skipped_list = [], {}, []
     for path in sorted(resources_dir.iterdir()):
         if not path.is_file() or path.name.startswith(".") or path.name == request_sections.RESOURCES_NOTE_FILE:
             continue
-        if path.suffix.lower() in request_sections.RESOURCE_SUFFIXES:
+        suffix = path.suffix.lower()
+        if suffix in request_sections.PICTURE_SUFFIXES:
             picture_list.append(path.name)
+        elif suffix in request_sections.CLIP_SUFFIXES:
+            facts = media_probe_service.read_clip_facts(path)
+            if facts is None:
+                skipped_list.append(path.name)
+            else:
+                clip_dict[path.name] = facts
         else:
             skipped_list.append(path.name)
 
-    return picture_list, skipped_list
+    return picture_list, clip_dict, skipped_list
 
 
 def _read_length(length_text: str,
@@ -111,8 +124,9 @@ def _read_length(length_text: str,
 
 def read_request(folder: Path) -> dict:
     """Give me what a request folder asks: the idea, the length and the language when given, every section's text by
-    its key, the pictures in `resources/`, the files there no worker gets, and its `content.md` as the document the
-    video teaches ("" when it has none)."""
+    its key, the pictures and recordings in `resources/` (`resources` lists both, `clips` holds each recording's
+    seconds, width and height), the files there no worker gets, and its `content.md` as the document the video
+    teaches ("" when it has none)."""
 
     request_file = folder / request_sections.REQUEST_FILE
     if not request_file.is_file():
@@ -128,19 +142,20 @@ def read_request(folder: Path) -> dict:
         raise BadTarget(f"{request_file}: \"{request_sections.LANGUAGE_LABEL}: {language}\" is not a language d2v "
                         f"speaks; write one of {', '.join(run_input_service.SUPPORTED_LANGUAGES)}")
     section_dict[request_sections.VIDEO] = request_markdown_utils.render_video_section(field_dict)
-    picture_list, skipped_list = _list_folder_files(folder)
+    picture_list, clip_dict, skipped_list = _list_folder_files(folder)
     content_file = folder / request_sections.CONTENT_FILE
 
     return {"folder": str(folder.resolve()), "idea": idea,
             "durationSeconds": _read_length(field_dict[request_sections.LENGTH_LABEL], request_file),
-            "language": language, "sections": section_dict, "resources": picture_list, "skippedFiles": skipped_list,
+            "language": language, "sections": section_dict, "resources": picture_list + list(clip_dict),
+            "clips": clip_dict, "skippedFiles": skipped_list,
             "document": str(content_file.resolve()) if content_file.is_file() else ""}
 
 
 def copy_resources(folder: Path,
                    name_list: list[str],
                    output_root: Path) -> None:
-    """Copy the named pictures of the folder's `resources/` into the run folder, where a `resource:` name is drawn
+    """Copy the named pictures and recordings of the folder's `resources/` into the run folder, where a `resource:` name is drawn
     from, so a resume or a redo of one scene finds them however the folder changed since."""
 
     target_dir = output_root / request_sections.RUN_RESOURCES_DIR

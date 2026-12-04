@@ -20,7 +20,27 @@ RESOURCE_LINES = {
         "and the program draws the owner's file as it is: {names}.",
 }
 
+# How each worker is told the owner's screen recordings (an MP4 in `resources/`), by its own job.
+CLIP_LINES = {
+    request_sections.DIRECTOR_WORKER:
+        "Screen recordings the owner gave for this video, which the scene designer plays as they are in a `motion` "
+        "scene, where a picture of the same step would stand: {names}.",
+    request_sections.SCENE_DESIGNER_WORKER:
+        "Screen recordings the owner gave for this video: use one as a `motion` object's `src` exactly as written here, "
+        "sized and placed like a picture, and the program plays it inside the object's box from its start for the "
+        "scene's time (its last picture stays when the recording is shorter than the scene; when it is longer, give "
+        "the object `clip_start`, the second of the recording to begin at, so the scene shows the part its words "
+        "talk about): {names}.",
+}
+
 __all__ = ["render_owner_instructions", "OWNER_HEADING"]
+
+
+def _describe_clips(clip_dict: dict[str, dict]) -> str:
+    """The recordings by name with what the worker needs to size and time them: width by height and seconds."""
+
+    return ", ".join(f"`resource:{name}` ({facts['width']} x {facts['height']}, {facts['seconds']} s long)"
+                     for name, facts in clip_dict.items())
 
 
 def render_owner_instructions(owner_request: dict | None,
@@ -35,9 +55,13 @@ def render_owner_instructions(owner_request: dict | None,
                  for key in request_sections.WORKER_SECTIONS[worker] if section_dict.get(key)]
     if section_dict.get(request_sections.NOTES):
         part_list.append(f"{NOTES_TITLE}:\n{section_dict[request_sections.NOTES]}")
-    if worker in request_sections.RESOURCE_WORKERS and owner_request.get("resources"):
-        names = ", ".join(f"`resource:{name}`" for name in owner_request["resources"])
+    clip_dict = owner_request.get("clips") or {}
+    picture_name_list = [name for name in owner_request.get("resources") or [] if name not in clip_dict]
+    if worker in request_sections.RESOURCE_WORKERS and picture_name_list:
+        names = ", ".join(f"`resource:{name}`" for name in picture_name_list)
         part_list.append(RESOURCE_LINES[worker].format(names=names))
+    if worker in request_sections.RESOURCE_WORKERS and clip_dict:
+        part_list.append(CLIP_LINES[worker].format(names=_describe_clips(clip_dict)))
     if not part_list:
         return ""
 

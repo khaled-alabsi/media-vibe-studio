@@ -254,6 +254,51 @@ describe("a word put in its own place (desktop)", () => {
     }
   });
 
+  test("the Arrow tool's drag from a matrix's second row draws the arrow from that row defect", async () => {
+    // Defect (round 21's B9): the Arrow tool took only a whole formula, so an arrow from row 2 of a matrix had to be
+    // chosen in the arrow's card from a list of every place. Fix: a drag that starts on a row of the matrix's numbers
+    // starts the arrow at that row.
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    const frame = page.locator('iframe[title="Scene page"]:not(.loading)');
+    const pointIn = async (selector) => {             // the middle of the first element `selector` finds in the drawn board
+      const frameBox = await frame.boundingBox();
+      const inner = await frame.evaluate((element, wanted) => {
+        const found = element.contentDocument.querySelector(wanted);
+        const box = found ? found.getBoundingClientRect() : null;
+        return {width: element.contentWindow.innerWidth, box: box && {x: box.x + box.width / 2, y: box.y + box.height / 2}};
+      }, selector);
+      assert.ok(inner.box, `the board drew nothing for ${selector}`);
+      const scale = frameBox.width / inner.width;
+      return {x: frameBox.x + inner.box.x * scale, y: frameBox.y + inner.box.y * scale};
+    };
+    try {
+      await openBoard(page, "Matrix arrow", false);
+      const typed = waitForSavedBoard(page, (scene) => scene && (scene.data.cells || []).some((cell) => /end\{pmatrix\}/.test(cell.math || "")));
+      await page.getByRole("group", {name: "Add to the board"}).getByRole("button", {name: "Add formula", exact: true}).click();
+      await page.keyboard.type("\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}");
+      const formula = (await typed).data.cells.find((cell) => /end\{pmatrix\}/.test(cell.math || ""));
+      await page.frameLocator('iframe[title="Scene page"]:not(.loading)')
+        .locator(`[data-piece="cell:${formula.id}"] [data-anchor='{"matrix":1,"row":2,"column":1}']`).waitFor({state: "attached", timeout: VIEW_READY_LIMIT_MS});
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", {name: "Draw an arrow", exact: true}).click();
+      const from = await pointIn(`[data-piece="cell:${formula.id}"] [data-anchor='{"matrix":1,"row":2,"column":1}']`);
+      const to = await pointIn('[data-piece="cell:wir"]');
+      const saved = waitForSavedBoard(page, (scene) => scene && (scene.data.arrows || []).some((arrow) => arrow.to === "wir" && arrow.from.startsWith(formula.id)));
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      for (let step = 1; step <= 6; step += 1) {
+        await page.mouse.move(from.x + (to.x - from.x) * step / 6, from.y + (to.y - from.y) * step / 6);
+      }
+      await page.mouse.up();
+      const arrow = (await saved).data.arrows.find((item) => item.to === "wir" && item.from.startsWith(formula.id));
+      assert.equal(arrow.from, `${formula.id}:row 2`, "the arrow starts at the row the drag started on");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("the first drag on a word that is not picked moves it defect", async () => {
     // Defect: only the picked thing's box could be dragged, so a drag on a word not picked yet only picked it, and the
     // person had to drag a second time.
@@ -390,7 +435,7 @@ describe("a word put in its own place (desktop)", () => {
       saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.length === 5);
       await page.getByRole("button", {name: "Add word", exact: true}).click();
       const added = (await saved).data.cells.at(-1);
-      await page.getByTestId("stage-line").getByText(/added\. Tap an empty spot of the board to put it there/).waitFor();
+      await page.getByTestId("stage-line").getByText(/added\. (Tap an empty spot of the board to put it there|Tap the board to place it)/).waitFor();
       saved = waitForSavedBoard(page, (scene) => scene && scene.data.cells.some((cell) => cell.id === added.id && cell.at));
       await page.mouse.click(tapPoint.x, tapPoint.y);
       const put = (await saved).data.cells.find((cell) => cell.id === added.id);

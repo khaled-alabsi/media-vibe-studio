@@ -380,6 +380,9 @@ def _compile_web_timeline(spec: VisualSpec,
                                                         speaker_dict=speaker_dict, report=report)
     if not report.ok:
         return None, report
+    picture_source_service.check_clip_places(scene_data=scene_data, template=spec.template, report=report)
+    if not report.ok:
+        return None, report
     # an object named by words (`photo:camel`) or by an icon becomes a file here: a worker has no files to give
     template_data = picture_source_service.resolve_picture_sources(scene_data=scene_data, report=report,
                                                                    resource_dir=resource_dir, language=language)

@@ -127,7 +127,7 @@ describe("the chalkboard on a phone", () => {
       await pickWord(page, "ich");
       const sheet = page.getByRole("group", {name: "Settings of Word: ich"});
       await sheet.waitFor({timeout: SEEN_LIMIT_MS});
-      const rowNames = await page.locator(".phone-strip .stage-pick-buttons button").evaluateAll((list) => list.map((each) => each.getAttribute("aria-label") || each.textContent));
+      const rowNames = await page.locator(".phone-strip > .stage-pick-buttons button, .phone-strip > .board-add-buttons button").evaluateAll((list) => list.map((each) => each.getAttribute("aria-label") || each.textContent));
       assert.ok(rowNames.indexOf("Open its card") < rowNames.indexOf("Add word"), `while a word is picked, its buttons come first: ${rowNames}`);
       // round 10 defect: the add buttons shrank to 15 px, each a cut-off plus sign
       const addWidths = await page.locator(".phone-strip .board-add-buttons button").evaluateAll((list) => list.map((each) => Math.round(each.getBoundingClientRect().width)));
@@ -158,7 +158,7 @@ describe("the chalkboard on a phone", () => {
 
       await page.getByRole("button", {name: "Undo the last change"}).tap();
       const notice = page.locator(".undo-notice");
-      await notice.getByText("Undone: Ring added.").waitFor({timeout: SEEN_LIMIT_MS});
+      await notice.getByText(/^Undone: Ring added in animation \d+\.$/).waitFor({timeout: SEEN_LIMIT_MS});
       const noticeBox = await notice.boundingBox();
       const stripBox = await page.locator(".stage-pick-buttons").boundingBox();
       assert.ok(noticeBox.y + noticeBox.height <= stripBox.y || noticeBox.y >= stripBox.y + stripBox.height,

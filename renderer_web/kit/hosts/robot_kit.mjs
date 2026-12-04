@@ -250,6 +250,25 @@ function buildEarLight(side, head, metalMaterial, accentMaterial) {
   return group;
 }
 
+export function buildCrest(crest, topY, depth) {
+  // A punk crest of glowing fins in a row from the front of the head to the back, tallest in the middle.
+  // crest: {count, height, width, colour}; topY: the head's top in head units; depth: its front-to-back size.
+  const material = new THREE.MeshStandardMaterial({color: crest.colour, emissive: crest.colour,
+                                                   emissiveIntensity: 0.8, roughness: 0.35, metalness: 0.2,
+                                                   flatShading: true});
+  const group = new THREE.Group();
+  for (let index = 0; index < crest.count; index += 1) {
+    const share = crest.count === 1 ? 0.5 : index / (crest.count - 1);
+    const height = crest.height * (0.65 + 0.35 * Math.sin(share * Math.PI));
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(crest.width, height, 4), material);
+    fin.scale.x = 0.35;                                   // thin from side to side, like a blade seen from the front
+    fin.position.set(0, topY + height / 2, (0.5 - share) * depth * 0.85);
+    fin.rotation.x = (0.5 - share) * 0.7;                // the front fins lean forward, the back ones back
+    group.add(fin);
+  }
+  return group;
+}
+
 export function buildRobotHead(look) {
   // Builds the head in head units and returns it with a function that sets its face from face numbers, and one that
   // moves the antenna and the lights with the time.
@@ -260,14 +279,19 @@ export function buildRobotHead(look) {
                                                          emissiveIntensity: 0.9, roughness: 0.4});
   const group = new THREE.Group();
 
-  // 1. The metal box and the dark bezel round the screen.
-  const shell = new THREE.Mesh(new RoundedBoxGeometry(head.width, head.height, head.depth, 6, head.corner),
-                               metalMaterial);
-  const screenWidth = head.width - 2 * SCREEN_INSET;
-  const screenHeight = head.height - 2 * SCREEN_INSET;
+  // 1. The metal box (or a round helmet, `shape: "helmet"`) and the dark bezel round the screen. A helmet's screen is a
+  //    smaller face plate set into its front.
+  const isHelmet = head.shape === "helmet";
+  const shellGeometry = isHelmet ? new THREE.SphereGeometry(0.5, 64, 48)
+    : new RoundedBoxGeometry(head.width, head.height, head.depth, 6, head.corner);
+  const shell = new THREE.Mesh(shellGeometry, metalMaterial);
+  if (isHelmet) shell.scale.set(head.width, head.height, head.depth);
+  const screenWidth = isHelmet ? head.width * 0.66 : head.width - 2 * SCREEN_INSET;
+  const screenHeight = isHelmet ? head.height * 0.5 : head.height - 2 * SCREEN_INSET;
+  const frontZ = isHelmet ? head.depth / 2 + 0.04 : head.depth / 2;   // a helmet's plate stands just in front of it
   const bezel = new THREE.Mesh(buildRoundedPlaneGeometry(screenWidth + 0.12, screenHeight + 0.12, 0.26),
                                trimMaterial);
-  bezel.position.z = head.depth / 2 + SCREEN_LIFT * 0.5;
+  bezel.position.z = frontZ + SCREEN_LIFT * 0.5;
   group.add(shell, bezel);
 
   // 2. The screen: a canvas drawn from the face numbers, glowing on its own.
@@ -281,7 +305,7 @@ export function buildRobotHead(look) {
                                 new THREE.MeshStandardMaterial({map: screenTexture, emissiveMap: screenTexture,
                                                                 emissive: "#ffffff", emissiveIntensity: 0.95,
                                                                 roughness: 0.25, metalness: 0}));
-  screen.position.z = head.depth / 2 + SCREEN_LIFT;
+  screen.position.z = frontZ + SCREEN_LIFT;
   group.add(screen);
 
   // 3. Speakers for ears, the antennas, and a little visor ridge on top.
@@ -296,6 +320,9 @@ export function buildRobotHead(look) {
     group.add(antenna.pivot);
     antennaList.push(antenna);
   }
+  if (look.crest) {
+    group.add(buildCrest(look.crest, head.height / 2 - 0.05, head.depth));
+  }
   group.traverse((part) => {
     if (part.isMesh) {
       part.castShadow = true;
@@ -307,8 +334,8 @@ export function buildRobotHead(look) {
 
   // the eyes' centres in head units, the robot's own left first, as the face kit gives them
   const eyeY = screenHeight / 2 - screenHeight * EYE_HEIGHT_SHARE;
-  const eyeCentreList = [new THREE.Vector3(screenWidth * EYE_SPREAD, eyeY, head.depth / 2),
-                         new THREE.Vector3(-screenWidth * EYE_SPREAD, eyeY, head.depth / 2)];
+  const eyeCentreList = [new THREE.Vector3(screenWidth * EYE_SPREAD, eyeY, frontZ),
+                         new THREE.Vector3(-screenWidth * EYE_SPREAD, eyeY, frontZ)];
   let lastScreenKey = "";
   let barPhase = 0;
 

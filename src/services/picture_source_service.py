@@ -21,6 +21,7 @@ from services import icon_library_service
 from services import image_cutout_service
 from services import image_generation_service
 from services import image_search_service
+from services import media_probe_service
 from services import screen_look_service
 from utils import word_form_utils
 
@@ -33,6 +34,7 @@ STICKER_PREFIX = "sticker:"                                   # `sticker:face wi
 MAKE_PREFIX = "make:"                                         # `make:salt shaker`: made by an image model, cut out
 SCENE_PREFIX = "scene:"                                       # `scene:kitchen counter`: a place an image model draws whole
 RESOURCE_PREFIX = "resource:"                                 # `resource:logo.png`: the owner's own picture, as it is
+CLIP_SUFFIX = ".mp4"                                          # `resource:step-pc.mp4`: the owner's screen recording
 SCREEN_PREFIX = "screen:"                                     # `screen:ad {...}`: an ad, a shop page, a chat or a receipt
 SAMPLE_PREFIX = "sample:"                                     # `sample:screen-recording.mp4`: a file the program ships for a tool's example
 MAKE_MAX_WORDS = 4                                           # a made thing is named in 1 to 4 plain words
@@ -647,6 +649,38 @@ def resolve_look(source: str,
     return None
 
 
+def check_clip_places(scene_data: dict,
+                      template: str,
+                      report: ValidationReport) -> None:
+    """Add to `report` every `resource:` recording named anywhere but a `motion` scene's `objects[].src`: a scenery,
+    a prop, a thought's picture or another template would draw the file as a broken picture."""
+
+    allowed_id_set = {id(item) for item in scene_data.get("objects") or []} if template == "motion" else set()
+    for item in _find_objects(scene_data):
+        source = item["src"]
+        if not (source.startswith(RESOURCE_PREFIX) and source.lower().endswith(CLIP_SUFFIX)):
+            continue
+        if id(item) not in allowed_id_set:
+            report.add("CLIP_PLACE", f"`{source}` is a screen recording, and only a `motion` scene's object plays one "
+                                     f"(here it stands in a `{template}` scene or as a scenery, a prop or a thought's picture)",
+                       fix="use it as the `src` of an object of a `motion` scene, placed like a screenshot; draw "
+                           "this place with a screenshot (`resource:<name>.png`) when the step has one")
+
+
+def _attach_clip_facts(item: dict,
+                       path: str,
+                       report: ValidationReport) -> None:
+    """Give the object that plays the recording at `path` its `clip` facts: the recording's length, and its size in
+    bytes, which also changes the render's cache key when the file is replaced."""
+
+    facts = media_probe_service.read_clip_facts(Path(path))
+    if facts is None:
+        report.add("CLIP_UNREADABLE", f"`{item['src']}` cannot be read as a video",
+                   fix="name another recording of the owner's, or a screenshot of the step")
+        return
+    item["clip"] = {"seconds": facts["seconds"], "bytes": Path(path).stat().st_size}
+
+
 def resolve_picture_sources(scene_data: dict,
                             report: ValidationReport,
                             resource_dir: Path | None = None,
@@ -663,6 +697,8 @@ def resolve_picture_sources(scene_data: dict,
         path = resolve_look(source=item["src"], report=report, credit_list=credit_list, resource_dir=resource_dir,
                             language=language)
         if path is not None:
+            if item["src"].startswith(RESOURCE_PREFIX) and path.lower().endswith(CLIP_SUFFIX):
+                _attach_clip_facts(item=item, path=path, report=report)
             item["src"] = path
     if not report.ok:
         return None

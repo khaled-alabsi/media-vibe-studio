@@ -95,6 +95,8 @@
   const MARGIN = 40;                        // an object's centre must end at least this far inside the frame
   // a picture's path starts with "/" for a file on this machine when the page is opened from a file (the renderer), and
   // is a path the studio's server serves when the page is opened over the network (the studio's live view)
+  // the file of a recording's picture number `index` (counted from 0): the program cut them as 00001.jpg, 00002.jpg ...
+  const clipFrameName = (frames, index) => `${frames.dir}/${String(index + 1).padStart(5, "0")}.jpg`;
   const toPictureUrl = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
   const HOP_SECONDS = 0.45;                 // one jump of a hop
   const THOUGHT_DOT_PX = [30, 21, 14];      // the circles of a thought, from the cloud down to the head
@@ -306,6 +308,7 @@
       }
     }
     const objects = new Map();
+    const clipList = [];                        // each screen recording an object plays: its picture and the pictures cut from it
     const wornList = [];
     const stickerList = [];
     const iconList = [];
@@ -334,6 +337,10 @@
         picture.className = "icon";
         Object.assign(picture.style, {width: `${item.width}px`, height: `${item.height}px`, color: "var(--accent)"});
         iconList.push({picture, source});
+      } else if (item.clip && item.clip.frames) {
+        // a screen recording: the picture of the video frame the seek reaches is set on every seek (see below)
+        picture.src = toPictureUrl(clipFrameName(item.clip.frames, 0));
+        clipList.push({picture, frames: item.clip.frames, shown: 0});
       } else {
         picture.src = source;
       }
@@ -407,6 +414,16 @@
                                            path: source});
       player.addEventListener("DOMLoaded", () => resolve(player));
       player.addEventListener("data_failed", () => resolve(null));
+    })));
+    // each screen recording shows the picture of the second the seek reaches, from its start, and its last picture once it
+    // has ended; the seek waits until that picture is decoded, so the frame taken shows it
+    kit.onSeek((timeSeconds) => Promise.all(clipList.map(async (clip) => {
+      const index = Math.min(clip.frames.count - 1, Math.max(0, Math.floor(timeSeconds * clip.frames.fps + 1e-6)));
+      if (index !== clip.shown) {
+        clip.shown = index;
+        clip.picture.src = toPictureUrl(clipFrameName(clip.frames, index));
+        await clip.picture.decode().catch(() => undefined);
+      }
     })));
     kit.onSeek((timeSeconds) => {
       for (const player of players) {

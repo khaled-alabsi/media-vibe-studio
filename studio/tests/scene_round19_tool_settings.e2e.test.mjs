@@ -243,15 +243,15 @@ describe("the round 19 settings of seven tools", () => {
         const folder = await makeToolProject(page, `Colours ${size.name}`, "tree");
         await openProject(page, folder);
         await showPart("Tool");
-        const box = details.getByLabel("Colour of the lit node", {exact: true});
+        const box = details.getByRole("radiogroup", {name: "Colour of the lit node", exact: true});     // swatches in the look's colours
         await box.waitFor({timeout: SEEN_LIMIT_MS});
-        const options = await box.locator("option").evaluateAll((list) => list.map((option) => option.textContent));
+        const options = await box.getByRole("radio").evaluateAll((list) => list.map((swatch) => swatch.getAttribute("aria-label")));
         assert.ok(options.includes("Green") && options.includes("A colour of my own"), `the colour box offers the look's colours and one of its own: ${options}`);
         const named = waitForSave(page, (scene) => scene.data.look?.lit_colour === "success");
-        await box.selectOption("success");
+        await box.getByRole("radio", {name: "Green", exact: true}).click();
         assert.equal((await named).data.look.lit_colour, "success", "a look colour is saved by its name");
         const own = waitForSave(page, (scene) => /^#[0-9a-f]{6}$/i.test(scene.data.look?.lit_colour || ""));
-        await box.selectOption({label: "A colour of my own"});
+        await box.getByRole("radio", {name: "A colour of my own", exact: true}).click();
         assert.match((await own).data.look.lit_colour, /^#[0-9a-f]{6}$/i, "a colour of the teacher's own is saved as #rrggbb");
         await shot("colour-box");
       });

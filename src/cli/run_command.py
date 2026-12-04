@@ -60,7 +60,7 @@ ITEM_PHASE_NUMBER = output_contract.PHASE_NUMBERS["work"]
 # Every ending `--output` may have, whatever the kind.
 KNOWN_SUFFIXES = tuple(sorted({suffix for suffixes in output_kind.OUTPUT_SUFFIXES.values() for suffix in suffixes}))
 DEFAULT_LANGUAGE = "en"                                       # neither `--language` nor a request's Language line
-STORED_REQUEST_KEYS = ("folder", "sections", "resources")     # what `00_input.json` keeps of a request folder
+STORED_REQUEST_KEYS = ("folder", "sections", "resources", "clips")   # what `00_input.json` keeps of a request folder
 TALL_KINDS = (output_kind.VIDEO, output_kind.SILENT, output_kind.ANIMATION)   # the kinds `--format shorts` can make
 NO_PRESENTER_NAMES = ("", "none")                             # `--presenter none` (or empty): a video without her
 
@@ -170,7 +170,7 @@ def _resolve_run_input(paths: RunPaths,
         stored_request = None
         if owner_request:
             for name in owner_request["skippedFiles"]:
-                args.logger.warning(f"resources/{name} is not used: only PNG, JPG and SVG pictures are")
+                args.logger.warning(f"resources/{name} is not used: only PNG, JPG and SVG pictures and MP4 recordings are")
             request_folder_service.copy_resources(Path(owner_request["folder"]), owner_request["resources"],
                                                   paths.output_root)
             stored_request = {key: owner_request[key] for key in STORED_REQUEST_KEYS}

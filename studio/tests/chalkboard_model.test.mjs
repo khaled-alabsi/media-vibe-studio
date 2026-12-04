@@ -287,10 +287,12 @@ test("a formula and a matrix's places are named in plain maths, never in LaTeX o
   // read "Arrow: M:row 1 to M:row 2". Fix: the formula is read as a person writes it, and a place is said in words.
   assert.equal(board.sayFormula("\\frac{1}{2} + \\sqrt{9} = x_{1}"), "1/2 + √9 = x₁");
   assert.equal(board.sayFormula("\\frac{a+b}{2} \\leq \\pi r^{2}"), "(a+b)/2 ≤ π r²");
-  assert.equal(board.sayFormula("A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"), "A = (matrix)");
+  // round 21's B9: two matrices both read "(matrix)", so "(matrix), row 1" was listed twice; a matrix is said by its numbers
+  assert.equal(board.sayFormula("A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"), "A = (1 2; 3 4)");
+  assert.equal(board.sayFormula("\\begin{bmatrix} a & b \\end{bmatrix} \\begin{bmatrix} 5 \\\\ 6 \\end{bmatrix}"), "(a b) (5; 6)");
   const data = {cells: [{id: "M", math: "\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}"}, {id: "c", chart: {kind: "pie_chart", names: ["a", "b"], values: [1, 2]}}],
                 arrows: [{from: "M:row 1", to: "M:entry 2 1"}]};
-  assert.equal(board.sayBoardItem(data, {kind: "arrow", id: "M:row 1->M:entry 2 1"}), "Arrow: (matrix), row 1 to (matrix), row 2 column 1");
+  assert.equal(board.sayBoardItem(data, {kind: "arrow", id: "M:row 1->M:entry 2 1"}), "Arrow: (1 2; 3 4), row 1 to (1 2; 3 4), row 2 column 1");
   assert.equal(board.sayArrowEnd(data, "c:2"), "Pie chart, step 2");
 });
 
@@ -515,8 +517,8 @@ test("taking the only chip off an action keeps the action, so another thing can 
   assert.deepEqual(chosen[0].events[1], {action: "point", targets: ["M:entry 1 2"]});
 });
 
-test("a picked word steps one order earlier or later on the board, kept from 1 to 4", () => {
-  const cellList = [{id: "a", text: "a", stage: 1}, {id: "b", text: "b"}, {id: "c", text: "c", stage: 4}];
+test("a picked word steps one order earlier or later on the board, kept from 1 to the contract's highest", () => {
+  const cellList = [{id: "a", text: "a", stage: 1}, {id: "b", text: "b"}, {id: "c", text: "c", stage: board.MAX_STAGE}];
   assert.equal(board.shiftCellOrder(cellList, "a", 1)[0].stage, 2);
   assert.equal(board.shiftCellOrder(cellList, "a", -1)[0].stage, 1, "order 1 is the first");
   assert.equal(board.shiftCellOrder(cellList, "b", 1)[1].stage, 2, "a word with no order stands in order 1");
@@ -803,4 +805,29 @@ test("the chalk of a picked word, sentence, drawing or arrow is read and changed
   assert.equal(changed.drawings[0].colour, "green");
   assert.deepEqual(board.setItemChalk(data, {kind: "cell", id: "w"}, "").cells[0], {id: "w", text: "Haus"}, "white takes the key away");
   assert.equal(board.setItemChalk(data, {kind: "part", id: "Part 1"}, "blue"), data, "a part is left as it was");
+});
+
+test("a word goes on down past row 4, up to as many rows as a board holds things defect", () => {
+  // Defect (round 21's open item "rows stop at 4"): a board holds 8 things, but "Move down a row" stopped at row 4, so a
+  // person who wanted each word on its own row could not have more than 4. Fix: the rows go up to the most things a board
+  // holds, in the contract and in the page alike.
+  const stage = CONTRACT.data_schema.properties.cells.items.properties.stage;
+  assert.equal(stage.maximum, CONTRACT.data_schema.properties.cells.maxItems, "one row for each thing the board holds");
+  assert.equal(board.MAX_STAGE, stage.maximum, "the page offers the rows the contract allows");
+  assert.equal(board.shiftCellOrder([{id: "w", text: "Wort", stage: 4}], "w", 1)[0].stage, 5);
+});
+
+test("a line drawn under a sentence is written right after it in the sentence's animation defect", () => {
+  // Defect (round 21's B14): a line drawn under the sentence of animation 2 got a new animation 3 of its own, with two
+  // silent seconds, while the teacher wanted it under the sentence as it is written. Fix: a drawing that starts, ends or
+  // runs within reach of a written thing is written right after that thing, in its animation.
+  const animationList = [{words: "a", events: [{action: "write", targets: ["w"]}]},
+                         {words: "b", events: [{action: "write", targets: ["s", "x"]}, {action: "mark", targets: ["s"]}]}];
+  const written = board.writeAddedDrawing(animationList, {kind: "drawing", id: "d"}, "s");
+  assert.equal(written.length, 2, "no new animation");
+  assert.deepEqual(written[1].events[0].targets, ["s", "d", "x"]);
+  assert.equal(written[0], animationList[0], "the other animation stays");
+  // near nothing, or near a thing no animation writes: its own new animation, as before
+  assert.equal(board.writeAddedDrawing(animationList, {kind: "drawing", id: "d"}, null).length, 3);
+  assert.equal(board.writeAddedDrawing(animationList, {kind: "drawing", id: "d"}, "free").length, 3);
 });

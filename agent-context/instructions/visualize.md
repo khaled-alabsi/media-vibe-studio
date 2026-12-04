@@ -19,10 +19,6 @@ guesses: an id you name must exist, an action must belong to the template.
   is drawn by the animation's end. A part appears in the animation whose shot first puts it on screen, not earlier. Every thing
   the shot or the animation's words name is on screen in that animation (a parcel the words call delivered is shown, with its
   mark), and stays until the animation ends; a place the shot gives ("between the two", "at the door") is where it stands.
-  **Nothing is shown before it is spoken.** A card, a number, a line or a pointer appears in the animation whose words
-  name it, never earlier: one sentence, one animation, one new thing. A scene that draws its whole picture while the
-  first sentence is still talking leaves the viewer unable to tell which words go with which part. This holds for every
-  tool and every style.
 - **Things keep their real sizes against each other.** Keep the order of sizes true to life: a door taller than a
   person, a person taller than a table, a chair about half a person, a cup, a spoon or a phone smaller than a head. A
   small thing the animation names may be drawn bigger than life to be seen (the 200 px below), never as big as a door or a
@@ -283,8 +279,6 @@ stop by its number in the animation that names it.
 # What to return
 
 - `template`, and `header`: the scene's heading, at most 48 characters.
-- `header_line`, only when the heading needs it: a short line under the heading, at most 60 characters, saying what
-  the heading is about (under `Benchmarking`: the models compared). Leave it empty otherwise; only the web tools draw it.
 - The one field your template needs (`title_card`, `bullets`, `diagram_source`, `log`, `equation`, `plot`,
   `picture`, `big_number`, `comparison`, `table`, `code`, `headlines`, `bar_chart`, `milestones` or `custom_code`, and
   `web_data` for every web template); leave the others out. `node_styles` only for a diagram.

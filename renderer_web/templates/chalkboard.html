@@ -378,8 +378,11 @@
       }
       return tokens;
     };
+    // a slash between two whole numbers is a fraction, as a teacher types it: `1/2 + 1/4` is drawn as two fractions; a slash
+    // between letters (`km/h`) stays a slash. The studio's preview of a formula holds the same rule (formula_mathml.js).
+    const writeSlashFractions = (source) => source.replace(/(?<![\w}.])(\d+)\s*\/\s*(\d+)(?![\w{.])/g, "\\frac{$1}{$2}");
     const mathParse = (source) => {
-      const tokens = mathTokens(source);
+      const tokens = mathTokens(writeSlashFractions(source));
       let at = 0, delimDepth = 0;                          // how many `\left` wait for their `\right`
       const readDelimiter = () => {                          // the bracket after `\left` or `\right`
         const token = tokens[at];
@@ -509,7 +512,8 @@
       : op.k === "line" ? {...op, x1: op.x1 + dx, y1: op.y1 + dy, x2: op.x2 + dx, y2: op.y2 + dy}
       : op.points ? {...op, points: op.points.map(([px, py]) => [px + dx, py + dy])}
       : op.k === "bracket" ? {...op, x: op.x + dx, top: op.top + dy, bottom: op.bottom + dy} : op);
-    const opCorners = (op) => (op.k === "text" ? [[op.x, op.baseline - 0.8 * op.size], [op.x + textWidth(op.s, op.size), op.baseline + 0.25 * op.size]]
+    // an `axes` op marks where a drawn diagram's axes area stands and draws nothing, so it takes no room
+    const opCorners = (op) => (op.k === "axes" ? [] : op.k === "text" ? [[op.x, op.baseline - 0.8 * op.size], [op.x + textWidth(op.s, op.size), op.baseline + 0.25 * op.size]]
       : op.k === "line" ? [[op.x1, op.y1], [op.x2, op.y2]]
       : op.points ? op.points : op.k === "bracket" ? [[op.x, op.top], [op.x + op.width, op.bottom]] : []);
     // ---- ready-made diagrams: a worker names a `kind` and gives its numbers; each kind knows its pieces and the steps a
@@ -823,6 +827,11 @@
             }
           }
         }
+      }
+      // where the area between a 2D diagram's axes stands, with the numbers at its edges: the studio turns a tap there
+      // into the diagram's own numbers to add a point
+      if (hasAxes && !is3d && !is1d) {
+        ops.push({k: "axes", points: [project([ranges[0][0], ranges[1][1]]), project([ranges[0][1], ranges[1][0]])], x: ranges[0], y: ranges[1]});
       }
       // every piece belongs to a step: the cell's own id writes the pieces with no `step` (the axes too), and an event
       // naming `<cell id>:<step>` writes that step's pieces, so the voice can explain the drawing piece by piece
@@ -1721,8 +1730,21 @@
     const writeMath = (item, math, cx, centreY, colour) => {
       const baseline = centreY - (math.asc + math.desc) / 2 + math.asc;
       const lineWidth = 5;
+      const matrixOrder = [];                              // the formula's matrices, counted from 1 as an arrow's end counts them
       for (const op of math.ops(cx - math.w / 2, baseline)) {
-        if (op.k === "anchor") continue;                   // a matrix entry's place: the hand draws nothing for it
+        if (op.k === "anchor") {                           // a matrix entry's place: the hand draws nothing, the studio measures it
+          if (!matrixOrder.includes(op.key)) matrixOrder.push(op.key);
+          el("rect", {x: op.box.left, y: op.box.top, width: op.box.right - op.box.left, height: op.box.bottom - op.box.top,
+                      fill: "none", stroke: "none",
+                      "data-anchor": JSON.stringify({matrix: matrixOrder.indexOf(op.key) + 1, row: op.row, column: op.column})}, item.group);
+          continue;
+        }
+        if (op.k === "axes") {                             // a drawn diagram's axes area: an empty box the studio measures
+          const [[left, top], [right, bottom]] = op.points;
+          el("rect", {x: left, y: top, width: right - left, height: bottom - top, fill: "none", stroke: "none",
+                      "data-axes": JSON.stringify({x: op.x, y: op.y})}, item.group);
+          continue;
+        }
         if (op.k === "text") {
           writeWord(item, op.s, op.x + textWidth(op.s, op.size) / 2, op.baseline, op.size, op.colour || colour, 0.12);
         } else if (op.k === "line") {
@@ -2195,16 +2217,36 @@
         };
         const blockers = cells.filter((cell) => cell !== from.cell && cell !== to.cell && cell.part === from.cell.part && cell.box && crossesBox(cell.box));
         if (blockers.length) {
-          const [nx, ny] = [-(end[1] - start[1]) / length, (end[0] - start[0]) / length];   // the arrow's left-hand side
-          const centreOf = (box) => [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
-          const middle = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
-          const reach = Math.max(...blockers.map((cell) => {
-            const [cx, cy] = centreOf(cell.box), across = Math.abs((cell.box.right - cell.box.left) * nx) + Math.abs((cell.box.bottom - cell.box.top) * ny);
-            return Math.abs((cx - middle[0]) * nx + (cy - middle[1]) * ny) + across / 2 + 2 * pad;
-          }));
-          // the side away from the rest of the board's words: up (the smaller y) for a row in the lower half of the board
-          const side = (middle[1] + ny * reach > H - pad) || (middle[1] > H / 2 && ny > 0) ? -1 : 1;
-          route = [start, [middle[0] + side * nx * reach, middle[1] + side * ny * reach]];   // the curve runs through this point
+          // the arrow leaves the first word over its top, runs flat above the words in its way and comes down into the last
+          // word's top, as a teacher draws it: bent through the gap beside the middle word, it dipped through that word's
+          // meaning written under it. Below the row only when above would leave the board.
+          const unit = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
+          const up = unit[0] >= 0 ? [unit[1], -unit[0]] : [-unit[1], unit[0]];   // the side across the arrow with the smaller y
+          const cornersOf = (box) => [[box.left, box.top], [box.right, box.top], [box.left, box.bottom], [box.right, box.bottom]];
+          const along = (point) => (point[0] - start[0]) * unit[0] + (point[1] - start[1]) * unit[1];
+          const blockerCorners = blockers.flatMap((cell) => cornersOf(cell.box));
+          const routeOn = (side) => {
+            const away = [up[0] * side, up[1] * side];
+            const across = (point) => (point[0] - start[0]) * away[0] + (point[1] - start[1]) * away[1];
+            // both ends stand a margin off the row's furthest edge on that side (a short word such as "wir" has a lower top
+            // than the "d" of "du"), and the flat stretch a clear step further out, so the head comes down into the word
+            const rowEdge = Math.max(...[from.cell, to.cell, ...blockers].flatMap((cell) => cornersOf(cell.box)).map(across)) + pad;
+            const reach = rowEdge + Math.max(3 * pad, SIZE.word * parts[from.cell.part].scale * 0.45);
+            const edgeOf = (cell) => {                     // above the middle of the word, at the row's edge
+              const centre = [(cell.box.left + cell.box.right) / 2, (cell.box.top + cell.box.bottom) / 2], step = rowEdge - across(centre);
+              return [centre[0] + away[0] * step, centre[1] + away[1] * step];
+            };
+            // one arch: out of the first word's top, over the words in its way, its head down into the last word's top
+            const fromEdge = edgeOf(from.cell), toEdge = edgeOf(to.cell);
+            const middle = (Math.min(...blockerCorners.map(along)) + Math.max(...blockerCorners.map(along))) / 2;
+            const apex = [start[0] + unit[0] * middle + away[0] * reach, start[1] + unit[1] * middle + away[1] * reach];
+            return {from: fromEdge, to: toEdge, points: [apex]};
+          };
+          let bend = routeOn(1);
+          if (bend.points.some((point) => point[1] < pad)) bend = routeOn(-1);
+          start = bend.from;
+          end = bend.to;
+          route = [start, ...bend.points];                 // the curve runs through these points
         }
       }
       const item = makeItem(`arrow:${arrow.from}->${arrow.to}`, null, 0, from.cell.part);

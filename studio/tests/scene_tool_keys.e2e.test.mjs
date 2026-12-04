@@ -435,9 +435,10 @@ describe("the round 7 tool fixes", () => {
         const listOf = (title) => details.getByRole("button", {name: `Add ${title}`, exact: true});     // a list is there when its Add button is
         assert.equal(await listOf("Coloured zones of the dial").count(), 1, "a dial shows its zones");
         assert.equal(await listOf("Bars that fill up").count(), 0, "and no bars");
-        const zoneColour = details.getByLabel("Colour of the zone", {exact: true}).first();
-        assert.deepEqual(await optionList(zoneColour), [["primary", "Main colour"], ["secondary", "Second colour"], ["success", "Green"],
-                                                        ["warning", "Orange"], ["muted", "Quiet grey"], ["danger", "Red"]], "colours in words");
+        // a colour is a row of swatches in the look's own colours, each named in words
+        const zoneColour = details.getByRole("radiogroup", {name: "Colour of the zone", exact: true}).first();
+        assert.deepEqual(await zoneColour.getByRole("radio").evaluateAll((list) => list.map((swatch) => swatch.getAttribute("aria-label"))),
+                         ["Main colour", "Second colour", "Green", "Orange", "Quiet grey", "Red", "A colour of my own"], "colours in words");
         const setEvent = eventOf(1, 2);
         await typedBox(setEvent).waitFor({timeout: SEEN_LIMIT_MS});
         assert.equal(await typedBox(setEvent).inputValue(), "35");

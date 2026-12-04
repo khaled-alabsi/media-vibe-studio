@@ -129,7 +129,7 @@ order: its own libraries, then a photo search, then an image model.
 | `make:`               | one thing drawn by an image model, 1 to 4 words, never a landscape        |
 | `scene:`              | a whole place drawn by an image model                                     |
 | `screen:`             | an ad, a shop page, a chat, or a receipt that the program draws in the video's language |
-| `resource:`           | a picture from the `resources/` folder of a request folder                |
+| `resource:`           | a picture, or an `.mp4` screen recording a `motion` object plays, from the `resources/` folder of a request folder |
 
 A photo search needs the internet and allows about 20 searches a minute. A `photo:` search finds a
 place on Wikimedia Commons first, and it can cut one thing out of its background but never a place.

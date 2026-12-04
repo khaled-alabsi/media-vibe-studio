@@ -50,7 +50,7 @@ export function ArrowHandle({box, scale, frameWidth, frameHeight, otherBoxList, 
 // arrow key; `onTap(event)` for a press that did not move, which picks what lies under it as a tap on the board does
 // (the box covers the picked thing, so a tap on it would otherwise never reach the board).
 // `keepOnBoard(dx, dy)` gives back the shift cut so the thing stays on the board.
-export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag, onDrop, onStep, onTap, onRemove}) {
+export function PickBox({box, isDrawn, isCovering = false, scale, name, canMove, keepOnBoard, onDrag, onDrop, onStep, onTap, onRemove}) {
   const dragRef = useRef(null);
   const [offset, setOffset] = useState(null);
   const readOffset = (drag, event) => {
@@ -100,7 +100,8 @@ export function PickBox({box, isDrawn, scale, name, canMove, keepOnBoard, onDrag
       onRemove();
     }
   };
-  const className = ["pick-box", isDrawn ? "" : "not-drawn", canMove ? "movable" : "", offset ? "dragging" : ""].filter(Boolean).join(" ");
+  const className = ["pick-box", isDrawn ? "" : "not-drawn", canMove ? "movable" : "", offset ? "dragging" : "",
+                     offset && isCovering ? "covering" : ""].filter(Boolean).join(" ");
   const style = {left: box.left + (offset ? offset.dx : 0), top: box.top + (offset ? offset.dy : 0), width: box.width, height: box.height,
                  borderWidth: 2 / scale};
   if (!canMove) {

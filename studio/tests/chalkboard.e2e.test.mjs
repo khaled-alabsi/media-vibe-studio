@@ -261,7 +261,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         saved = waitForSave(page, (changed) => changed.data.arrows[2].to === "M:row 2");
         await choice("Arrow 3 to").selectOption("M:row 2");
         await saved;
-        assert.ok((await choice("Arrow 3 to").locator("option").allTextContents()).includes("(matrix), row 2 column 2"), "every entry is offered, said in words");
+        assert.ok((await choice("Arrow 3 to").locator("option").allTextContents()).includes("(1 2; 3 4), row 2 column 2"), "every entry is offered, said in words");
         saved = waitForSave(page, (changed) => changed.data.arrows[2].colour === "green");
         await pickChalk("Arrow 3 chalk", "green");
         await saved;
@@ -314,7 +314,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         // a new action starts with the first cell chosen, and a point keeps it: it is let go to name the formula's place only
         await added.locator('button[title="du"]').click();      // the button shows "Word: ..."; its id is its title
         saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:entry 1 2");
-        await added.getByRole("group", {name: "Rows, columns and entries of a matrix"}).getByRole("button", {name: "(matrix), row 1 column 2", exact: true}).click();
+        await added.getByRole("group", {name: "Rows, columns and entries of a matrix"}).getByRole("button", {name: "(1 2; 3 4), row 1 column 2", exact: true}).click();
         await saved;
         // how the laser marks its target: only a point has it, and "Automatic" leaves the board to choose from the target
         assert.equal(await added.getByRole("spinbutton", {name: /^Laser size/}).count(), 0, "the laser's dot has no size box");
@@ -337,7 +337,7 @@ for (const [kindName, options, width] of SIZE_LIST) {
         assert.equal(await added.getByLabel(/^Laser of action/).count(), 0, "an erase has no laser choice");
         assert.equal(await added.getByRole("group", {name: "Rows, columns and entries of a matrix"}).count(), 0, "an erase lists no places");
         saved = waitForSave(page, (changed) => changed.animations[0].events.at(-1).targets?.[0] === "M:row 1->M:row 2");
-        await added.getByRole("group", {name: "Arrows"}).getByRole("button", {name: "Arrow: (matrix), row 1 to (matrix), row 2", exact: true}).click();
+        await added.getByRole("group", {name: "Arrows"}).getByRole("button", {name: "Arrow: (1 2; 3 4), row 1 to (1 2; 3 4), row 2", exact: true}).click();
         await saved;
         scene = await readSaved();
         assert.deepEqual(scene.animations[0].events.slice(-3).map((event) => [event.action, event.targets]),
