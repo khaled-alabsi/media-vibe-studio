@@ -16,7 +16,7 @@ OLD_SCREEN = "old_screen"
 FILTER_OFF = "off"                                          # a scene that stays plain whatever the project's filter is
 SCREEN_FILTERS = (NO_FILTER, OLD_SCREEN)
 FILTER_SCRIPT = config.PLAYBOOK_ROOT / "renderer_web" / "old_screen_filter.mjs"
-FILTER_TIMEOUT_SECONDS = 3600                               # about 0.25 s a frame at 1920 x 1080: a long scene takes minutes
+FILTER_TIMEOUT_SECONDS = 3600                               # about 0.03 s a frame at 1920 x 1080 on a Mac's graphics chip, 0.2 s in software: a long scene can take minutes
 ERROR_TAIL_LINES = 6
 
 
