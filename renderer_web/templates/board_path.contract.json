@@ -33,7 +33,7 @@
   "example": {
     "data": {"stops": [{"id": "build", "label": "Build", "note": "the whole app"}, {"id": "check", "label": "Check", "note": "14 requirements"},
                        {"id": "repair", "label": "Repair", "note": "only the faults"}, {"id": "score", "label": "Score"}],
-             "pieces": [{"id": "big", "name": "27B", "colour": "primary"}, {"id": "small", "name": "Inkling", "colour": "warning"}]},
+             "pieces": [{"id": "big", "name": "27B", "colour": "#2563eb"}, {"id": "small", "name": "Inkling", "colour": "#ea580c"}]},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "move", "targets": ["big", "check"]},
                {"animation": 2, "action": "move", "targets": ["small", "check"]}]
   }

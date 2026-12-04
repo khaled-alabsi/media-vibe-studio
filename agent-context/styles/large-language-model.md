@@ -6,7 +6,8 @@ and on a phone and filmed each walk, and the video compares the models, ranks th
 Not for a review of one app on its own (`app-review`), and not for a lesson on how an app works (`software-explainer`).
 
 Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `retro-megaphone`, the retro look with Kokoro's
-Puck, the megaphone sound and synthwave music (`agent-context/tastes/large-language-model/`).
+Puck, the megaphone sound and synthwave music, and `split-screen-duel`, a blue and orange split screen for the opening and a
+board-game path for the setup (`agent-context/tastes/large-language-model/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.

@@ -171,7 +171,7 @@ Actions:
 - `move` (targets: a piece id, then a stop id): the named piece walks along the road to the named stop; the stop lights when it arrives Event settings, optional: `seconds` (how long it takes, 1 s without it).
 
 ```json
-{"template":"board_path","header":"Board path","web_data":{"stops":[{"id":"build","label":"Build","note":"the whole app"},{"id":"check","label":"Check","note":"14 requirements"},{"id":"repair","label":"Repair","note":"only the faults"},{"id":"score","label":"Score"}],"pieces":[{"id":"big","name":"27B","colour":"primary"},{"id":"small","name":"Inkling","colour":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"move","targets":["big","check"]},{"action":"move","targets":["small","check"]}]}]}
+{"template":"board_path","header":"Board path","web_data":{"stops":[{"id":"build","label":"Build","note":"the whole app"},{"id":"check","label":"Check","note":"14 requirements"},{"id":"repair","label":"Repair","note":"only the faults"},{"id":"score","label":"Score"}],"pieces":[{"id":"big","name":"27B","colour":"#2563eb"},{"id":"small","name":"Inkling","colour":"#ea580c"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"move","targets":["big","check"]},{"action":"move","targets":["small","check"]}]}]}
 ```
 
 ## `breakdown`
