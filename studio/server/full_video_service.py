@@ -44,6 +44,8 @@ JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest full-video job's state
 THREAD_DICT: dict[str, threading.Thread] = {}             # project folder -> the thread of its newest job
 RUN_LOCK = threading.Lock()                               # one full video at a time: the voice, Chromium and FFmpeg share this Mac
+SPEECH_URL_VARIABLE = "PB_PROVIDERS__SPEECH__URL"           # the build reads its speech server from this variable
+TRANSCRIPTION_URL_VARIABLE = "PB_PROVIDERS__TRANSCRIPTION__URL"   # and the server that writes down what the voice said
 CHILD_DICT: dict[str, subprocess.Popen] = {}              # project folder -> the build running now (guarded by JOB_LOCK)
 KILL_TIMER_DICT: dict[str, threading.Timer] = {}          # project folder -> the timer that kills what a stop did not end (guarded by JOB_LOCK)
 
@@ -163,6 +165,21 @@ def read_progress(line_list: list[str],
     return {"phase": phase, "done": done, "total": total, "message": message}
 
 
+def build_environment(environment: dict[str, str],
+                      speech_url: str,
+                      transcription_url: str = "") -> dict[str, str]:
+    """Give me the build's environment: this one, its output unbuffered, and the studio's voice server named for speech
+    and for writing down what the voice said, so the full video speaks and checks its lines through the same server the
+    preview does; a server the environment already names is kept."""
+
+    built = {**environment, "PYTHONUNBUFFERED": "1"}
+    for variable, url in ((SPEECH_URL_VARIABLE, speech_url), (TRANSCRIPTION_URL_VARIABLE, transcription_url)):
+        if url and not built.get(variable):
+            built[variable] = url
+
+    return built
+
+
 def load_machine_name_dict(profile_name: str) -> dict[str, str]:
     """Give me each host's SSH destination with the name the build profile gives it, read from `playbook.<name>.json`
     and this machine's `playbook.<name>.local.json` on top; a host with no name is left out."""
@@ -247,7 +264,8 @@ def _run_build(job: dict,
     with JOB_LOCK:
         job.update({"startedAt": time.time(), "video": output_file.name})
     command = build_command(project_file=project_dir / "project.json", output_file=output_file)
-    environment = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    environment = build_environment(environment=dict(os.environ), speech_url=config.settings.providers.speech.url,
+                                    transcription_url=config.settings.providers.transcription.url)
     with log_path.open("a", encoding="utf-8") as log_file:
         child = subprocess.Popen(command, cwd=repo_paths.D2V_DIR, env=environment, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",

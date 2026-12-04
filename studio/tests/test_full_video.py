@@ -63,6 +63,24 @@ def test_the_command_is_the_talking_build_with_the_full_profile(monkeypatch):
     assert (repo_paths.D2V_DIR / f"playbook.{full_video_service.BUILD_PROFILE}.json").is_file()
 
 
+def test_the_full_video_speaks_through_the_voice_server_the_studio_started_defect():
+    """Defect: the full video stopped at its voice with "no model server is named for speech", while the fast preview
+    spoke through the voice server the studio had started beside itself."""
+
+    built = full_video_service.build_environment(environment={"HOME": "/home/me"}, speech_url="http://127.0.0.1:8791/v1")
+    named = full_video_service.build_environment(environment={"PB_PROVIDERS__SPEECH__URL": "http://pc:9000/v1"},
+                                                 speech_url="http://127.0.0.1:8791/v1")
+    without = full_video_service.build_environment(environment={}, speech_url="")
+    checked = full_video_service.build_environment(environment={}, speech_url="http://127.0.0.1:8791/v1",
+                                                   transcription_url="http://127.0.0.1:8791/v1")
+
+    assert checked["PB_PROVIDERS__TRANSCRIPTION__URL"] == "http://127.0.0.1:8791/v1"
+    assert built["PB_PROVIDERS__SPEECH__URL"] == "http://127.0.0.1:8791/v1"
+    assert built["HOME"] == "/home/me" and built["PYTHONUNBUFFERED"] == "1"
+    assert named["PB_PROVIDERS__SPEECH__URL"] == "http://pc:9000/v1"
+    assert "PB_PROVIDERS__SPEECH__URL" not in without
+
+
 def test_the_page_is_told_how_far_each_phase_is_from_the_lines_the_build_prints():
     faces = {"face_total": 1, "scene_total": 2}
 
