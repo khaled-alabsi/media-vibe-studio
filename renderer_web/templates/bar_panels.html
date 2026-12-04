@@ -34,6 +34,9 @@
   .bp-note { position: absolute; box-sizing: border-box; text-align: center; font-weight: 600; line-height: 1.3; color: var(--text); }
   .bp-ring { position: absolute; box-sizing: border-box; border: 4px solid var(--accent); border-radius: 14px; opacity: 0; pointer-events: none; }
   /* a tall video: the panels one above the other, each with its own case names, larger words */
+  /* a tall legend key's unit line stands on its own line under the name, with a gap: at 34 px the two lines touched */
+  #stage.bp-tall .bp-key-unit { display: inline-block; margin-top: 8px; line-height: 1.1; }
+  #stage.bp-tall .bp-head { align-items: flex-start !important; padding-top: 10px !important; }
   #stage.bp-tall .bp-title { font-size: max(var(--bp-min, 0px), 44px); }
   #stage.bp-tall .bp-unit { font-size: max(var(--bp-min, 0px), 30px); }
   #stage.bp-tall .bp-label { font-size: max(var(--bp-min, 0px), 34px); }
@@ -273,7 +276,8 @@
       makeKeys(probeLegend, false);
       stage.appendChild(probeLegend);
       fitLegend(probeLegend, headHeight);
-      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + 16), Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
+      // a tall band keeps more room around its stacked keys: with 16 px the first name touched the band's top edge
+      headHeight = Math.round(Math.min(Math.max(headHeight, probeLegend.offsetHeight + (isTall ? 28 : 16)),Math.max(headHeight, area.height * MAX_HEAD_SHARE)));
       probeLegend.remove();
       const bodyHeight = area.height - headHeight - 2 * BODY_PAD_PX - 2 * PANEL_BORDER_PX;
       const rowHeight = bodyHeight / cases.length;

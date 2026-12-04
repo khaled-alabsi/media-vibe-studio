@@ -128,9 +128,13 @@ TALL_SCRIPT = """
   const texts = [...document.querySelectorAll(".bp-label, .bp-value, .bp-key-title, .bp-key-unit, .bp-title, .bp-unit, .bp-note")];
   const drawn = [...document.querySelectorAll(".bp-panel, .bp-note, .bp-label, .bp-bar, .bp-value")];
   return {sizes: texts.map((text) => [text.className, text.textContent.trim(), size(text)]),
-          lowest: Math.max(...drawn.map((element) => element.getBoundingClientRect().bottom))};
+          lowest: Math.max(...drawn.map((element) => element.getBoundingClientRect().bottom)),
+          key_overlaps: [...document.querySelectorAll(".bp-key")].filter((key) => key.querySelector(".bp-key-unit")).map((key) =>
+            key.querySelector(".bp-key-title").getBoundingClientRect().bottom - key.querySelector(".bp-key-unit").getBoundingClientRect().top),
+          legend_room: Math.min(999, ...[...document.querySelectorAll(".bp-head")].filter((head) => head.querySelector(".bp-legend")).map((head) =>
+            head.querySelector(".bp-legend").getBoundingClientRect().top - head.getBoundingClientRect().top))};
 """
-SPEEDS_BY_CARD = {"arcade": True, "series": RANGE_DATA["series"],
+SPEEDS_BY_CARD ={"arcade": True, "series": RANGE_DATA["series"],
                   "cases": [{"id": "one16", "title": "1 card, 16 GB", "values": [933, 28]}, {"id": "two16", "title": "2 cards, 16 GB", "values": [[477.6, 485.6], [33.5, 36.6]]},
                             {"id": "one", "title": "1 card, 48 GB", "values": [1010.9, 42.1]}, {"id": "two", "title": "2 cards, 48 GB", "values": [747.6, 50]}],
                   "note": "IQ3_S, the same 24,071-token prompt"}
@@ -157,6 +161,11 @@ def test_bar_panels_in_a_tall_frame_have_34_px_words_and_stay_above_youtubes_bot
         small = [entry for entry in found["sizes"] if entry[2] < TALL_MIN_TEXT_PX - 0.01]
         harness.check(f"{name}: every word is at least {TALL_MIN_TEXT_PX} px", bool(found["sizes"]) and not small, str(small))
         harness.check(f"{name}: the chart and its note end by y {TALL_LOWEST_PX}", found["lowest"] <= TALL_LOWEST_PX + 0.5, f"lowest {found['lowest']:.1f}")
+        # Defect: at 34 px a legend key's name ("READING") touched its unit line ("TOKENS A SECOND") under it, and the first name
+        # touched the top edge of the legend's band
+        harness.check(f"{name}: a legend key's name ends at least 6 px above its unit line", all(gap <= -6 for gap in found["key_overlaps"]),
+                      str(found["key_overlaps"]))
+        harness.check(f"{name}: the legend starts at least 6 px inside its band", found["legend_room"] >= 6, str(found["legend_room"]))
 
 
 SCORE_DATA = {"players": [{"id": "start", "name": "Where I started"}, {"id": "best", "name": "Best setup"}],
