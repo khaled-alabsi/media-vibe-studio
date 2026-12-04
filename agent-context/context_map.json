@@ -98,7 +98,7 @@
       "why": "designs one scene's picture; without the catalogue, a model names ids and actions the renderer lacks",
       "instruction": "visualize.md",
       "identity": {"number": "5", "label": "visualize", "doing": "designing the animated picture of ONE scene"},
-      "base": [],
+      "base": ["motion-recipes.md"],
       "contracts": ["template-catalogue.md", "web-template-catalogue.md", "web-template-design-notes.md"],
       "contractsSection": {"field": "template", "keepOpening": ["template-catalogue.md"]},
       "templates": [],

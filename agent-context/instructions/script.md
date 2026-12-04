@@ -61,6 +61,12 @@ You have no tools. Everything you need is in the message.
   is in a café that sells out every morning").
 - **A question and its answer are separate animations.** End the animation on the question; the voice pauses longer after a
   question, and the answer starts the next animation.
+- **Give the animation a `hold` of about 1 second when its picture lands what the viewer must read.** A figure, a verdict,
+  the picture of a new term or the answer to a question is on the screen the moment the voice ends, and the next animation's
+  picture takes over after the animation's pause: a `hold` keeps the landing quiet for a second more. *Example:* "So the
+  total is three hundred and forty." (cue: the total 340 appears) gets `hold` 1; "Then the order moves to the kitchen."
+  gets none. Give none to an animation that only connects, greets or names the next step. *Ask:* for each animation whose
+  cue lands a figure, a verdict or an answer, did I give it a `hold`?
 - **Spoken, not written: talk the way a person talks to a friend.** Everyday words, active voice. Say "the cashier
   sends the order to the kitchen", not "orders are dispatched by the point-of-sale entity". Speak to the viewer as
   "you" where the thing touches their life: "your heart animations about seventy times a minute", not "the human heart".
@@ -309,8 +315,8 @@ has `text` (what is said), `speaker` (`narrator`, or a character's `id`), `cue` 
 technical term the animation names first, as `text` writes it, or empty), `repeat` (how many times the voice says the
 animation, with a pause between for the viewer to say it along: 2 for every word or sentence a native says in the language
 a lesson teaches, so the learner hears it, says it, and hears it again; 1 for every other animation), `hold` (seconds of
-quiet after the words while the step stays on the screen: about 1.5 after each worked step or new rule, 0 for every
-other animation) and `mood`, how the
+quiet after the words while the step stays on the screen: about 1.5 after each worked step or new rule, about 1 after an
+animation whose cue lands a figure, a verdict or an answer, 0 for every other animation) and `mood`, how the
 voice says it: `warm` for a greeting, a welcome or a thanks, `happy` for good news, `excited` for a big headline, a
 breakthrough and every animation of the agenda scene, `curious` for a question, `surprised` for a reveal, a twist or a quote, `serious` for hard facts,
 `calm` for explaining, `sad` for losses, `angry` almost never. Change

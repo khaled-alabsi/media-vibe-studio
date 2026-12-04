@@ -243,6 +243,39 @@ designer is given that template's full entry.
 - **A scene puts no more parts on screen than its template holds**: the entry gives each template's limit; for a
   template with no entry below, keep to the few parts its index line names.
 
+# Pace, holds and wind-up in the shot list
+
+Three rules for what each shot asks of the picture. Each has one example and one question to answer about your finished
+shot list before you return it. The scene designer places the events and their timing; you decide what changes in which
+animation.
+
+1. **Each shot has one change that matters, and the pace is calm.** The change is the part the narration is about; the
+   other things a shot does are small (a label, a highlight). Two big changes in one shot are for an animation spoken for
+   more than about 8 seconds, as the rule on long animations says. *Example:* "the new price appears beside the old one",
+   never "the price changes, a van arrives and the map zooms". *Ask:* can I name, for every shot, the one change the viewer
+   must see?
+2. **What a shot lands, the next shot leaves standing.** A figure, a verdict, the picture of a new term or an answer that a
+   shot lands is still on screen, unchanged, when the next shot starts: the next shot adds beside it or marks it, and never
+   clears it, replaces it, zooms away from it or moves it. In a template that replaces one phrase with the next (`headline`,
+   `kinetic_text`), each phrase has its whole animation to itself. *Example:* shot 3 "the total 340 appears", shot 4 "the
+   Barista appears beside the total", not "the picture zooms to the Barista". *Ask:* after each landing, does the next shot
+   leave it standing?
+3. **A short wind-up comes before a big reveal, and a calm shot after it.** The shot before a reveal (a needle that decides,
+   a winner, a turn, the answer to a question the voice asked) already shows where it will happen: the thing on screen and
+   marked, the meter at rest, the two options side by side. The shot after it adds no big change of its own: a label, a note
+   or nothing new. *Example:* shot 2 "the dial appears at zero and Server is marked", shot 3 "the needle moves to 90", shot 4
+   "the caption 'too hot' appears". *Ask:* before each big reveal, was there a shot where the viewer already saw where it
+   would happen?
+
+**Choose the template by the motion the cue asks for.** The templates that draw each common motion: a phrase said word by
+word, `kinetic_text` or `headline`; a line or arrow drawn along its path, `diagram`, `map`, `process_path`, `function_plot`,
+`geometry`, or `motion` with a trail; a list item by item, `bullets`, `breakdown`, `process_path` or `table`; a before and
+after, `compare`, `versus` or `bar_panels`; a reading on a meter, `gauge` or `clock`; a number counting up, `gauge`,
+`bar_panels`, `racing_bars`, or a badge on a `diagram` box (`set_value`); a move along a timeline, `timeline`, `clock`,
+`racing_bars` or `gantt`; a camera move to a detail, `diagram` (`focus`), `function_plot`, `screen_recording` or
+`number_line`. A `number` scene shows its figure whole and never counts. The scene designer places the actions and their
+numbers.
+
 # Live moves: the screen changes around who speaks (tall videos)
 
 Every shot has a `layout`, the shape of the screen while its animation is said. Give every shot `layout: "small"`: the

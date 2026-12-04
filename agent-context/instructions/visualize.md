@@ -213,7 +213,7 @@ guesses: an id you name must exist, an action must belong to the template.
 - **Every movement means something.** Move a thing only when the narration says it goes, grows, falls, arrives or
   reacts: a person `move`s when they walk somewhere, a lorry drives to the border, a number `pulse`s when it is said.
   Never `bob` or `hop` in place to look busy, never `spin` a thing or turn it over: a turn that means nothing reads as
-  silly. At most one moving thing per animation besides what the narration names.
+  silly.
 - **Choose how each thing moves from the thing and from what the scene means; there is no default.** Ask three
   questions of every move: what is it (alive or not, light or heavy), what does the scene say it does (carry, fall,
   arrive, warn, answer), and what would that look like in real life.
@@ -233,9 +233,6 @@ guesses: an id you name must exist, an action must belong to the template.
     balloon, a boat), `spin` a thing that turns for a reason (a wheel, a loading ring). Never one of them to look busy.
   - When two choices would both do, take the calmer one: a scene reads as polished when its movement is quiet and
     every move has a reason.
-- **Show a thing before it moves.** A thing that appears and moves in the same animation appears first and moves a moment
-  later: give its move an `at` about 0.3 after its appearance, so the viewer sees what it is before it goes. Two
-  things start moving at the same moment only when they move together.
 - **Things move the way they do in life.** What falls from something starts at it and leaves it: sparks fly out of
   the grinder that throws them, never a second grinder drawn beside the first. A thing that carries on into the next
   scene starts where it ended in the last one (the previous scene's spec shows where): a ball that rolled off to the
@@ -263,6 +260,45 @@ guesses: an id you name must exist, an action must belong to the template.
   laughing face, a clown): a picture shows the thing the narration teaches, never a joke about it. A comparison is
   shown as the two things side by side at their true sizes or amounts.
 
+# How the motion looks and keeps its pace
+
+Five rules for how the events you write look on screen. Each has one example and one question to answer about your
+finished spec before you return it.
+
+1. **Whatever the viewer must follow eases in and out.** It starts gently and stops gently; only a thing that really goes
+   at one speed (a vehicle, a signal, a person walking) is `linear`. In `motion` that is `ease` `smooth`, the default; the
+   web templates ease their own motion. *Example:* a parcel carried from the depot to the van is `smooth`, the lorry that
+   drives away is `linear`. *Ask:* does any `linear`, `bounce` or `spring` sit on a thing that is not steady, rebounding or
+   snapping into place?
+2. **The pace is calm: no event is sped up to fit.** Leave an event's `seconds` and `step` out, so it runs at the
+   default, and spread the shot's events over the whole animation with `at`, never squeezed into its first seconds.
+   *Example:* four list items in a 6 s animation start at `at` 0, 0.25, 0.5 and 0.75 at the default pace, not together
+   with a `seconds` of 0.1. *Ask:* did I set a `seconds` or a `step` under its default, or start every event in the
+   first third of its animation?
+3. **One thing moves at a time when the viewer must follow it.** Two events that both move something start at least 1 s
+   apart (give the second an `at`), unless the two move as one (a token and the trail it draws). *Example:* the ticket
+   travels to the rail; a second later the barista's `pulse`, never both at the same moment. *Ask:* at each moment of this
+   animation, is there one moving thing the eye can follow?
+4. **Key information stands still for about 1 s after it lands.** A figure, a verdict, the picture of a new term or an
+   answer lands, and for about a second nothing else moves, changes or leaves. With a voice, the pause between two
+   animations already gives 0.9 s, so the danger is a second event inside the same animation: start it at least 1 s after
+   the landing, and never `hide`, replace the picture or `reset_view` over a landing the viewer has had no second to read. In a
+   video with no voice the pause is only 0.25 s: land the key thing early in its animation (`at` 0 to 0.3) and let the rest
+   of the animation be its hold. *Example:* in a 5 s animation the new price lands at `at` 0.2 and the check mark at 0.6, two
+   seconds later. *Ask:* for each key figure, how many seconds pass before the next event, and is that about 1 or more?
+5. **A short wind-up comes before a big change.** Before a thing travels, a number moves or a part is revealed, the viewer
+   first sees where it will happen: the thing is on screen and `pulse`s, the part is `highlight`ed in a template that dims
+   the others (`funnel`, `gantt`, `lineup`, `versus`), the dial is `show`n at rest an animation before its `set`. A thing that
+   appears and moves in the same animation appears first and moves later: give its move a `start` of about 0.3. There is no
+   small step backwards before a move, so never fake one with a `via` point behind the start. *Example:* the bell `pulse`s
+   at its `start` 0, then travels onto the phone with `start` 0.3. *Ask:* does each big change start after the viewer has
+   seen where it will happen?
+
+The cards below say which template and action makes each common motion, with its numbers: use the card when the narration
+asks for that motion.
+
+{{INJECT:base}}
+
 # The template you use
 
 Use the template the message names: the director chose it, and a spec in another template is refused. The catalogue
@@ -279,6 +315,8 @@ stop by its number in the animation that names it.
 # What to return
 
 - `template`, and `header`: the scene's heading, at most 48 characters.
+- `header_line`, when it helps: a short line under the heading, at most 60 characters, saying what the heading is
+  about (under `Benchmarking`, the models compared). Only the web tools draw it.
 - The one field your template needs (`title_card`, `bullets`, `diagram_source`, `log`, `equation`, `plot`,
   `picture`, `big_number`, `comparison`, `table`, `code`, `headlines`, `bar_chart`, `milestones` or `custom_code`, and
   `web_data` for every web template); leave the others out. `node_styles` only for a diagram.
