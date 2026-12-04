@@ -41,6 +41,48 @@
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
   }
+
+  /* The pixel-RPG menu skin (`skin: "rpg_menu"`): every box is a window of an old role-playing game's menu, a blue gradient in an
+     ink edge, a white and a silver ring and corners cut in two steps of one pixel (--u = 6 px, one pixel of the 320 x 180 game
+     screen at this size); the bars are status bars (an ink frame, a night-blue track, a fill in two tones), the row that is ringed
+     gets the pointing hand, and the banner is the dialogue box with its blinking arrow. Idea and colours: the pixel-RPG demo of
+     Lemo-Opuscar (MIT, see NOTICE), drawn here again as HTML. */
+  #stage.ss-rpg { --u: 6px; }
+  #stage.ss-rpg::after { display: none; }
+  #stage.ss-rpg .ss-box, #stage.ss-rpg .ss-banner {
+    isolation: isolate; z-index: 2; border: 0; box-shadow: none; background: none; color: #ffffff; padding: 0 calc(var(--u) * 4);
+    text-shadow: calc(var(--u) / 2) calc(var(--u) / 2) 0 #262b44;
+  }
+  #stage.ss-rpg .ss-box::before, #stage.ss-rpg .ss-banner::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; pointer-events: none;
+    border: var(--u) solid #181425;
+    background: linear-gradient(to bottom, #0099db 0, #124e89 38%, #124e89 62%, #262b44 100%);
+    box-shadow: inset 0 0 0 var(--u) #ffffff, inset 0 0 0 calc(var(--u) * 2) #c0cbdc;
+    clip-path: polygon(calc(var(--u) * 2) 0, calc(100% - var(--u) * 2) 0, calc(100% - var(--u) * 2) var(--u), calc(100% - var(--u)) var(--u),
+                       calc(100% - var(--u)) calc(var(--u) * 2), 100% calc(var(--u) * 2), 100% calc(100% - var(--u) * 2),
+                       calc(100% - var(--u)) calc(100% - var(--u) * 2), calc(100% - var(--u)) calc(100% - var(--u)),
+                       calc(100% - var(--u) * 2) calc(100% - var(--u)), calc(100% - var(--u) * 2) 100%, calc(var(--u) * 2) 100%,
+                       calc(var(--u) * 2) calc(100% - var(--u)), var(--u) calc(100% - var(--u)), var(--u) calc(100% - var(--u) * 2),
+                       0 calc(100% - var(--u) * 2), 0 calc(var(--u) * 2), var(--u) calc(var(--u) * 2), var(--u) var(--u),
+                       calc(var(--u) * 2) var(--u));
+  }
+  /* the four ink pixels that outline the cut corners, drawn over the white ring */
+  #stage.ss-rpg .ss-box::after, #stage.ss-rpg .ss-banner::after {
+    content: ""; position: absolute; inset: var(--u); z-index: -1; pointer-events: none;
+    background: linear-gradient(#181425, #181425) 0 0 / var(--u) var(--u) no-repeat, linear-gradient(#181425, #181425) 100% 0 / var(--u) var(--u) no-repeat,
+                linear-gradient(#181425, #181425) 0 100% / var(--u) var(--u) no-repeat, linear-gradient(#181425, #181425) 100% 100% / var(--u) var(--u) no-repeat;
+  }
+  #stage.ss-rpg .ss-player-note { color: #c0cbdc; }
+  #stage.ss-rpg .ss-player-name { color: var(--part-colour); }
+  #stage.ss-rpg .ss-label { background: none; color: #ffffff; justify-content: center; padding-left: 78px; }
+  #stage.ss-rpg .ss-hand { position: absolute; left: calc(var(--u) * 3); top: 50%; width: 45px; height: 35px; margin-top: -17px; opacity: 0; text-shadow: none; }
+  #stage.ss-rpg .ss-bar { gap: 0; box-sizing: border-box; background: #262b44; border: 3px solid #181425; padding: 0; }
+  #stage.ss-rpg .ss-seg { border: 0; background: transparent; box-shadow: inset 0 calc(var(--ss-scale, 1) * -4px) 0 rgba(0, 0, 0, 0.28); }
+  #stage.ss-rpg .ss-best { background: #fee761; color: #181425; border: 4px solid #181425; box-shadow: none; text-shadow: none; }
+  #stage.ss-rpg .ss-ring { border-color: #fee761; z-index: 1; }
+  #stage.ss-rpg .ss-banner { color: #ffffff; padding: 0 calc(var(--u) * 4 + 36px) 0 calc(var(--u) * 5); }
+  #stage.ss-rpg .ss-more { position: absolute; right: calc(var(--u) * 4); bottom: calc(var(--u) * 3); width: 24px; height: 18px; background: #ffffff;
+                           clip-path: polygon(0 0, 100% 0, 50% 100%); visibility: hidden; text-shadow: none; }
 </style>
 </head>
 <body>
@@ -48,11 +90,12 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, fill?, best?}, {text, fill?, best?}]}], banner?: {id, text}}
+  // data: {players: [{id, name, note?}, {id, name, note?}], rows: [{id, label, values: [{text, fill?, best?}, {text, fill?, best?}]}], banner?: {id, text},
+  //        skin?: "arcade" (the 8-bit arcade look, the default) or "rpg_menu" (the windows, status bars, pointing hand and dialogue box of a pixel RPG's menu)}
   // events: show       targets: player ids, row ids and the banner's id; players pop in, each row pops in and its bar fills, the banner is typed;
   //                    seconds? (0.9) how long one row takes, step? (0.5) the gap between two rows
-  //         highlight  targets: row ids ringed; the ones ringed before go back; seconds? (0.4)
-  // Always in the arcade look. The screen fills the drawing area: the names, each row and the banner share its height by
+  //         highlight  targets: row ids ringed (in the menu skin the pointing hand stands at the row too); the ones ringed before go back; seconds? (0.4)
+  // In wide and tall frames, in either skin. The screen fills the drawing area: the names, each row and the banner share its height by
   // weight, and the words and bars grow with the boxes (and shrink when a long text would not fit its box).
   const LABEL_WIDTH_PX = 330;              // wide: the row names' column at the base size of the words
   const MAX_LABEL_SHARE = 0.28;            // ... at most this share of the drawing area's width
@@ -82,6 +125,10 @@
   const MIN_ROW_SECONDS = 0.3;             // ... and the least they are cut to when it has not
   const MIN_GAP_SECONDS = 0.05;
   const PLAYER_COLOURS = ["success", "warning"];
+  const RPG_PLAYER_COLOURS = ["#63c74d", "#2ce8f5"];   // the menu skin's two fills: a status bar's lime and cyan
+  const RPG_HAND_ROWS = [".kk......", "kwwk.....", "kwwwkkkk.", "kwwwwwwwk", "kwwwwkkk.", "kwwwwk...", ".kkkk...."];   // the pointing hand, 9 x 7 pixels
+  const RPG_HAND_COLOURS = {k: "#181425", w: "#ffffff"};
+  const RPG_ARROW_BLINKS_PER_SECOND = 1.5;             // the dialogue box's arrow shows half of each blink
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const css = getComputedStyle(document.documentElement);
@@ -95,9 +142,11 @@
     const area = {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
                   width: free.right - free.left, height: free.bottom - free.top, isTall: kit.contentArea().isTall};
     const accent = css.getPropertyValue("--accent").trim();
-    const colourOf = (index) => css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
+    const isRpg = timeline.data.skin === "rpg_menu";
+    const colourOf = (index) => isRpg ? RPG_PLAYER_COLOURS[index] : css.getPropertyValue(`--stroke-${PLAYER_COLOURS[index]}`).trim() || accent;
     const isTall = Boolean(area.isTall);
     stage.classList.toggle("ss-tall", isTall);
+    stage.classList.toggle("ss-rpg", isRpg);
     const sectionGap = isTall ? TALL_SECTION_GAP_PX : SECTION_GAP_PX;
     const rowWeight = isTall ? TALL_ROW_WEIGHT : ROW_WEIGHT;
     const bannerWeight = isTall ? TALL_BANNER_WEIGHT : BANNER_WEIGHT;
@@ -151,6 +200,21 @@
       kit.markField(label, `rows.${rowIndex}`, `rows.${rowIndex}.label`);
       place(label, area.left, y, isTall ? area.width : labelWidth, isTall ? tallLabelHeight : rowHeight);
       const elements = [label];
+      let hand = null;
+      if (isRpg) {      // the pointing hand shows at the ringed row
+        hand = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        hand.setAttribute("class", "ss-hand");
+        hand.setAttribute("viewBox", "0 0 9 7");
+        hand.setAttribute("shape-rendering", "crispEdges");
+        RPG_HAND_ROWS.forEach((cells, rowOfHand) => [...cells].forEach((cell, column) => {
+          if (RPG_HAND_COLOURS[cell]) {
+            const pixel = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            Object.entries({x: column, y: rowOfHand, width: 1, height: 1, fill: RPG_HAND_COLOURS[cell]}).forEach(([name, value]) => pixel.setAttribute(name, value));
+            hand.appendChild(pixel);
+          }
+        }));
+        label.appendChild(hand);
+      }
       const segmentLists = [];
       row.values.forEach((value, index) => {
         const cell = document.createElement("div");
@@ -188,16 +252,22 @@
       ring.className = "ss-ring";
       Object.assign(ring.style, {left: `${area.left - 12}px`, top: `${y - 12}px`, width: `${area.width + 24}px`, height: `${rowHeight + 24}px`});
       stage.appendChild(ring);
-      entryOf.set(row.id, {kind: "row", elements, segmentLists, ring});
+      entryOf.set(row.id, {kind: "row", elements, segmentLists, ring, hand});
       placeOfId.set(row.id, players.length + rowIndex);
     });
 
     let bannerText = null;
+    let moreMark = null;
     if (banner) {
       const bannerElement = document.createElement("div");
       bannerElement.className = "ss-banner";
       bannerText = document.createElement("span");
       bannerElement.appendChild(bannerText);
+      if (isRpg) {      // the dialogue box's arrow, drawn by the style, blinks once the whole line is typed
+        moreMark = document.createElement("div");
+        moreMark.className = "ss-more";
+        bannerElement.appendChild(moreMark);
+      }
       kit.registerText("banner", bannerElement);
       kit.markField(bannerElement, "banner", "banner.text");
       place(bannerElement, area.left, top + stackHeight - bannerHeight, area.width, bannerHeight);
@@ -244,6 +314,10 @@
       kit.onSeek((time) => {
         const letters = typedAt === null ? 0 : Math.max(0, Math.min(banner.length, Math.floor((time - typedAt) / TYPE_SECONDS_PER_LETTER)));
         bannerText.textContent = letters >= banner.length ? banner : `${banner.slice(0, letters)}▌`;
+        if (moreMark) {
+          const isTyped = typedAt !== null && letters >= banner.length;
+          moreMark.style.visibility = isTyped && Math.floor((time - typedAt) * RPG_ARROW_BLINKS_PER_SECOND * 2) % 2 === 0 ? "visible" : "hidden";
+        }
       });
     }
     let litList = [];
@@ -277,9 +351,10 @@
         });
       } else if (event.action === "highlight") {
         const seconds = kit.readEventSeconds(event, 0.4);
-        litList.forEach((id) => masterTimeline.to(findEntry(id).ring, {opacity: 0, duration: seconds}, start));
+        const ringedParts = (id) => [findEntry(id).ring, findEntry(id).hand].filter(Boolean);   // the hand only in the menu skin
+        litList.forEach((id) => masterTimeline.to(ringedParts(id), {opacity: 0, duration: seconds}, start));
         litList = event.targets.filter((id) => findEntry(id).kind === "row");
-        litList.forEach((id) => masterTimeline.to(findEntry(id).ring, {opacity: 1, duration: seconds}, start));
+        litList.forEach((id) => masterTimeline.to(ringedParts(id), {opacity: 1, duration: seconds}, start));
       } else {
         throw new Error(`the score screen has no action ${event.action}; it knows show and highlight`);
       }

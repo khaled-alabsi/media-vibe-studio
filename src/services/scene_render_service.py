@@ -13,6 +13,7 @@ from pathlib import Path
 
 import config
 from services import screen_clip_service
+from services import screen_filter_service
 
 RENDERER_DIR = config.PLAYBOOK_ROOT / "renderer"             # the Manim side, run only as a subprocess
 RENDER_ENTRY = RENDERER_DIR / "render_entry.py"               # its command line
@@ -75,10 +76,19 @@ def render_scene(timeline_path: Path,
     output = f"{completed.stdout}\n{completed.stderr}"
     (scene_dir / RENDER_LOG_FILE).write_text(output, encoding="utf-8")
     # a layout-only timeline (the layout tests) is made when its report is written: it makes no video
-    is_layout_only = json.loads(timeline_path.read_text(encoding="utf-8")).get("layoutOnly") is True
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    is_layout_only = timeline.get("layoutOnly") is True
     made_file = scene_dir / ("layout-report.json" if is_layout_only else "video.mp4")
     is_made = completed.returncode == 0 and made_file.is_file()
     error = "" if is_made else _trim_error(output) or f"the renderer exited {completed.returncode} and printed nothing"
+    # the scene's filter ("Old screen") is laid over the finished video, after the page's own measures were taken
+    if is_made and not is_layout_only:
+        try:
+            screen_filter_service.apply_filter(filter_name=timeline.get("screenFilter") or screen_filter_service.NO_FILTER,
+                                               video_path=made_file)
+        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as filter_error:   # the scene is reported unrendered, never shown unfiltered
+            is_made = False
+            error = str(filter_error)
 
     return {"ok": is_made, "exitCode": completed.returncode, "seconds": round(time.monotonic() - started, 1),
             "error": error}

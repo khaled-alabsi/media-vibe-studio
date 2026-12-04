@@ -14,6 +14,7 @@ import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, isPocketVoice, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
@@ -30,19 +31,6 @@ const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["
                         ["bottom-left", "Bottom left"]];
 const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
 const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
-// Kokoro's English voices (its voices-v1.0 table); "" keeps the face's own voice, or d2v's narrator with no face
-const ENGLISH_VOICES = [["", "The face's own voice"], ["owner-nano", "Owner's own voice (Nano, slow to make)"],
-  ["am_adam", "Adam, American man"], ["am_echo", "Echo, American man"], ["am_eric", "Eric, American man"],
-  ["am_fenrir", "Fenrir, American man"], ["am_liam", "Liam, American man"], ["am_michael", "Michael, American man"],
-  ["am_onyx", "Onyx, American man"], ["am_puck", "Puck, American man"],
-  ["bm_daniel", "Daniel, British man"], ["bm_fable", "Fable, British man"], ["bm_george", "George, British man"],
-  ["bm_lewis", "Lewis, British man"],
-  ["af_alloy", "Alloy, American woman"], ["af_aoede", "Aoede, American woman"], ["af_bella", "Bella, American woman"],
-  ["af_heart", "Heart, American woman"], ["af_jessica", "Jessica, American woman"], ["af_kore", "Kore, American woman"],
-  ["af_nicole", "Nicole, American woman"], ["af_nova", "Nova, American woman"], ["af_river", "River, American woman"],
-  ["af_sarah", "Sarah, American woman"], ["af_sky", "Sky, American woman"],
-  ["bf_alice", "Alice, British woman"], ["bf_emma", "Emma, British woman"], ["bf_isabella", "Isabella, British woman"],
-  ["bf_lily", "Lily, British woman"]];
 export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
                                ["scene", "Scene"]];
 
@@ -609,9 +597,15 @@ function WordsSettings({project, scene, moods, music, voiceEffects, soundSets, a
         <NativeSelect label="The voice's language, for all scenes" aria-label="Language" name="language" value={project.language}
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
         {project.language === "en" && (
-          <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={project.voice || ""}
-                        data={toOptions(isFaceInAnyScene(project) ? ENGLISH_VOICES
-                                                                  : [["", "The usual narrator's voice"], ...ENGLISH_VOICES.slice(1)])} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value})} />
+          <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={splitVoiceSpeed(project.voice).voice}
+                        data={listNarratorVoices(isFaceInAnyScene(project))} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value,
+                                                                ...(event.currentTarget.value === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {})})} />
+        )}
+        {project.language === "en" && isPocketVoice(project.voice) && (
+          <NativeSelect label="Speed of the voice, for all scenes" aria-label="Voice speed" name="voice-speed"
+                        value={String(splitVoiceSpeed(project.voice).speed)}
+                        data={listVoiceSpeeds(project.voice)}
+                        onChange={(event) => onProjectChange({...project, voice: joinVoiceSpeed(splitVoiceSpeed(project.voice).voice, Number(event.currentTarget.value))})} />
         )}
         <NativeSelect label="Music under the voice, for all scenes" aria-label="Music" name="music" value={project.music || ""}
                       data={[{value: "", label: "No music"}, ...(music || []).map((track) => ({value: track.id, label: `${track.title}: ${track.mood.split(";")[0]}`}))]}

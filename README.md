@@ -54,8 +54,8 @@ then make your own.
   `--format landscape`.
 - **Scene templates drawn by Manim and by web pages.** Diagrams, sequence charts, flowcharts, code, tables, plots,
   maps, 3D scenes, data structures and more.
-- **Local voices in three languages.** English (Chatterbox), German (Piper) and Turkish (Pocket TTS), each with
-  subtitles in that language.
+- **Local voices in three languages.** English (Chatterbox, or Kyutai's English Pocket TTS, which can also copy a voice
+  from a recording), German (Piper) and Turkish (Pocket TTS Turkish), each with subtitles in that language.
 - **A talking presenter.** A face speaks each scene's narration in a round frame. A draft shows her as a still
   portrait, and a final version animates her.
 - **Pictures from libraries first.** Icons, 3D objects, stickers and props come from libraries that the program

@@ -7,6 +7,10 @@ and why. Not for a quality ranking of models (`large-language-model`).
 Concept: `experiment` (`agent-context/concepts/experiment.md`). Tastes: `neon-arcade`, a retro gaming and cyberpunk look
 (`agent-context/tastes/hardware-speed-research/`).
 
+Example: the owner's approved draft, its studio project and a picture of each kind of scene, in
+`agent-context/styles/examples/hardware-speed-research/` (`README.md` lists them). Start a new video of this style from
+its `blueprint.json`.
+
 Follow the part written for you. Read the other parts to know what the rest of the team is doing.
 
 ## For every worker
@@ -23,16 +27,32 @@ Follow the part written for you. Read the other parts to know what the rest of t
   two"), with no face on the screen: no scene has an avatar.
 - One setting per part, in this order: the build (quantisation), the main memory, one card or two, the context size.
   A setting the records do not cover is left out, never padded.
+- Every value the records hold is shown: when main memory was tested at 16, 24 and 48 GB, all three are in the memory
+  part, a size that crashed the machine said as a result ("with 24 GB in four mixed sticks the PC crashed on the
+  longest prompts").
+- Every comparison says what both sides ran with: "two cards against one, with 48 GB of main memory", and the same at
+  16 GB when it was measured there too.
+- The machine is drawn from the records' memory readings, never from the file sizes alone: on the graphics card the
+  model's share and the context's share at their measured sizes; in main memory the model's experts, the context
+  beyond what the card keeps, and what Windows and other programs hold; on the disk its real size, what is already on
+  it, and the model's files. The context and "already used" each have their own colour.
 
 ## Planner
 
 - Plan these parts in order.
-  0. The opening: one card with the question and the model's full name and build.
-  1. The test bench: the machine's real parts (the `hardware_stack` tool: graphics card memory, main memory, disk, the
-     model's file filling them in turn) and what is measured (the two speeds, each in one sentence).
+  0. The opening: the model's name as a big title that fills the frame, then the question (the `pixel_fx` tool: a
+     `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested). Never a
+     small line of text on an empty dark frame.
+  1. The test bench: the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
+     memory and disk at their real sizes, each with the model's share, the context's share and what is already used,
+     as measured) and what is measured (the two speeds, each in one sentence).
   2. One part per setting: a card naming the setting, then one chart scene of the measured speeds (the `bar_panels`
      tool: reading and writing for each case in one diagram), then one scene saying why the numbers moved.
-  3. The findings: a score screen (the `score_screen` tool) with the best setup per question, and one closing sentence.
+  3. The takeaways: the settings ranked by how much each changed the writing speed (a `bar_panels` chart of each
+     setting's largest change in percent, memory first when it moved most), then the rules of thumb, one per animation
+     (a `score_screen` of rules: "Each doubling of the prompt: about 3.5% slower writing"; "Experts must fit in main
+     memory").
+  4. The findings: a score screen (the `score_screen` tool) with the best setup per question, and one closing sentence.
 - One idea per scene; every sentence that names a part of the picture is its own animation and lights that part.
 
 ## Scriptwriter

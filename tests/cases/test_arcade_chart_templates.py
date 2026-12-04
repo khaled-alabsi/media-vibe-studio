@@ -270,6 +270,156 @@ def test_a_wide_hardware_stack_keeps_its_size_and_place_with_labels_beside_it_de
         harness.check(f"at {time} s the stack stands where it stands with no label", max(moves) <= 1, str([found["stack"], without["stack"]]))
 
 
+PARTS_BLOCKS = [{"id": "gpu", "title": "Graphics card", "gb": 15.9, "used_gb": 0.5, "used_label": "Windows"},
+                {"id": "ram", "title": "Main memory", "gb": 48, "used_gb": 6, "used_label": "System and programs"},
+                {"id": "ssd", "title": "Disk (SSD)", "gb": 1000, "bar": True, "used_gb": 651, "used_label": "System and files"}]
+PARTS_LIST = [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu", "gb": 10.4}, {"block": "ram", "gb": 38.5}, {"block": "ssd", "gb": 78}]},
+              {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 1.1}, {"block": "ram", "gb": 2.3}]}]
+HW_PARTS = {"unit_gb": 2, "blocks": PARTS_BLOCKS, "parts": PARTS_LIST}
+HW_PARTS_ARCADE = {**HW_PARTS, "arcade": True}
+HW_PARTS_EVENTS = [(1, {"action": "show", "targets": ["gpu", "ram", "ssd"]}), (2, {"action": "fill", "targets": ["model"]}),
+                   (3, {"action": "fill", "targets": ["context"]})]
+AFTER_MODEL_FILL = 5.5               # animation 2 (seconds 3 to 6) has filled the model; animation 3 has not started
+PARTS_SCRIPT = """
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const shown = (element) => Number(getComputedStyle(element).opacity) > 0.5;
+  const slices = [...document.querySelectorAll(".hs-seg")].map((slice) => ({kind: slice.className.match(/k-(\\w+)/)[1], box: rectOf(slice), shown: shown(slice)}));
+  const swatches = Object.fromEntries([...document.querySelectorAll(".hs-swatch")].map((swatch) => [swatch.className.match(/k-(\\w+)/)[1], getComputedStyle(swatch).backgroundColor + "|" + getComputedStyle(swatch).backgroundImage]));
+  const rows = [...document.querySelectorAll(".hs-labels")].map((row) => ({box: rectOf(row), chips: [...row.querySelectorAll(".hs-chip")].map((chip) => ({text: chip.textContent.trim(), shown: shown(chip)}))}));
+  const blocks = [...document.querySelectorAll(".hs-block")].map((block) => ({box: rectOf(block), size: block.querySelector(".hs-size").textContent.trim()}));
+  const cells = [...document.querySelectorAll(".hs-cell")].map(rectOf);
+  return {slices, swatches, rows, blocks, cells, frame: {width: innerWidth, height: innerHeight}};
+"""
+
+
+def _chip_text_of(found: dict) -> list[list[str]]:
+    return [[chip["text"] for chip in row["chips"]] for row in found["rows"]]
+
+
+def test_a_hardware_stack_draws_parts_where_they_are_placed_with_exact_sizes_and_a_colour_key_defect():
+    # Defect: a model, its context and what was already used could not be drawn at their measured sizes: one whole-number file
+    # filled the blocks in turn. Fix: `parts` sit exactly where `place` says, a part not filling its last cell fills it partly,
+    # each part shows its exact size under each block, and a colour key stands under the stack.
+    wide, arcade = probe([make_case("hardware_stack", HW_PARTS, HW_PARTS_EVENTS, PARTS_SCRIPT, resolution=WIDE),
+                          make_case("hardware_stack", HW_PARTS_ARCADE, HW_PARTS_EVENTS, PARTS_SCRIPT, resolution=WIDE, style=NEON)])
+    if not (wide and arcade):
+        return
+    for name, found in (("plain", wide), ("arcade", arcade)):
+        texts = _chip_text_of(found)
+        harness.check(f"{name}: each block's words give every part's exact size", texts[:3] == [["Windows 0.5 GB", "Model 10.4 GB", "Context 1.1 GB"],
+                      ["System and programs 6 GB", "Model 38.5 GB", "Context 2.3 GB"], ["System and files 651 GB", "Model 78 GB"]], str(texts[:3]))
+        harness.check(f"{name}: the colour key names already used, the model and the context", texts[3] == ["Already used", "Model", "Context"], str(texts[3:]))
+        harness.check(f"{name}: a block's size shows its decimal", [block["size"] for block in found["blocks"]] == ["15.9 GB", "48 GB", "1,000 GB"], str(found["blocks"]))
+        colours = found["swatches"]
+        harness.check(f"{name}: the model, the context and what is used each have their own colour",
+                      len({colours["model"], colours["context"], colours["used"]}) == 3 and "gradient" in colours["used"] and colours["model"] != colours["context"], str(colours))
+        key = found["rows"][3]["box"]
+        harness.check(f"{name}: the colour key stands under every block and inside the frame",
+                      key["top"] >= max(block["box"]["bottom"] for block in found["blocks"]) and key["bottom"] <= found["frame"]["height"], str([key, found["blocks"]]))
+        def slices_of(kind: str) -> list[dict]:
+            return [slice_ for slice_ in found["slices"] if slice_["kind"] == kind]
+
+        # 2 GB cells: the card's cells 0 to 5 and the memory's cells 0 to 23 are reached; the bar holds one slice of each part it has
+        harness.check(f"{name}: used, model and context have the slices their cells reach, and the bar its own",
+                      [len(slices_of(kind)) for kind in ("used", "model", "context")] == [5, 27, 3], str({kind: len(slices_of(kind)) for kind in ("used", "model", "context")}))
+        ssd = found["blocks"][2]["box"]
+        bar_model = [slice_ for slice_ in slices_of("model") if slice_["box"]["top"] > ssd["top"]]
+        bar_used = [slice_ for slice_ in slices_of("used") if slice_["box"]["top"] > ssd["top"]]
+        harness.check(f"{name}: on the bar the model's share starts where the used part ends and is 78 of 1000 as wide as the bar",
+                      len(bar_model) == 1 and len(bar_used) == 1 and abs(bar_model[0]["box"]["left"] - bar_used[0]["box"]["right"]) <= 2, str([bar_used, bar_model]))
+        bar_inner = (bar_used[0]["box"]["right"] - bar_used[0]["box"]["left"]) / 651 * 1000
+        harness.check(f"{name}: the used and the model slices on the bar are in proportion to 651 and 78 GB",
+                      abs((bar_model[0]["box"]["right"] - bar_model[0]["box"]["left"]) - bar_inner * 0.078) <= 3, str([bar_used, bar_model, bar_inner]))
+
+
+def test_a_hardware_stack_part_that_does_not_fill_its_last_cell_fills_it_partly_defect():
+    # Defect: a part's size was rounded up to whole cells, so 38.5 GB of a 2 GB cell looked like 40. Fix: the slices of a block's cells
+    # add up to the part's share of them: here 38.5 GB of 2 GB cells is 19.25 cells' width.
+    (found,) = probe([make_case("hardware_stack", HW_PARTS, HW_PARTS_EVENTS, PARTS_SCRIPT, resolution=WIDE)])
+    if not found:
+        return
+    ram = found["blocks"][1]["box"]
+    in_ram = [slice_ for slice_ in found["slices"] if slice_["kind"] == "model" and ram["top"] <= slice_["box"]["top"] <= ram["bottom"]]
+    cell_width = found["cells"][8]["right"] - found["cells"][8]["left"]
+    inner = cell_width - 2 * 3                                                    # a cell's border is 3 px
+    total = sum(slice_["box"]["right"] - slice_["box"]["left"] for slice_ in in_ram)
+    harness.check("the model's slices in the main memory add up to 38.5 GB of 2 GB cells (19.25 cells wide, to the pixel)",
+                  abs(total - 19.25 * inner) <= 2 * len(in_ram), f"{total:.1f} px of {19.25 * inner:.1f}")
+    partial = [slice_ for slice_ in found["slices"] if slice_["kind"] in ("model", "context") and slice_["box"]["right"] - slice_["box"]["left"] < inner - 2]
+    harness.check("a cell shared by the model and the context holds both, side by side, and neither passes the cell",
+                  len(partial) >= 4 and all(slice_["box"]["right"] - slice_["box"]["left"] > 1 for slice_ in partial), str(partial))
+
+
+def test_a_hardware_stack_fill_of_one_part_fills_only_that_part_defect():
+    # `fill` may name a part id: that part's slices (and its words) fill on every block it sits on, and the others wait for their own fill.
+    (found,) = probe([make_case("hardware_stack", HW_PARTS, HW_PARTS_EVENTS, PARTS_SCRIPT, time=AFTER_MODEL_FILL, resolution=WIDE)])
+    if not found:
+        return
+    def shown(kind: str) -> list[bool]:
+        return [slice_["shown"] for slice_ in found["slices"] if slice_["kind"] == kind]
+
+    harness.check("after the model's fill the used part and every model slice show and no context slice does",
+                  all(shown("used")) and all(shown("model")) and not any(shown("context")), str({kind: shown(kind) for kind in ("used", "model", "context")}))
+    harness.check("the context's words and its place in the colour key wait for its fill",
+                  all(chip["shown"] == (not chip["text"].startswith("Context")) for row in found["rows"] for chip in row["chips"]), str(found["rows"]))
+
+
+def test_a_hardware_stack_block_of_cells_can_hold_what_is_already_used_defect():
+    # Defect: `used_gb` was drawn only on a bar. Fix: on every block, a cell block included, in its own colour before everything else.
+    data = {"unit_gb": 1, "blocks": [{"id": "gpu", "title": "Graphics card", "gb": 8, "used_gb": 1.5, "used_label": "Desktop"}, {"id": "ram", "title": "Main memory", "gb": 16}]}
+    (found,) = probe([make_case("hardware_stack", data, [(1, {"action": "show", "targets": ["gpu", "ram"]})], PARTS_SCRIPT, resolution=WIDE)])
+    if not found:
+        return
+    used = [slice_ for slice_ in found["slices"] if slice_["kind"] == "used"]
+    first_cell = found["cells"][0]
+    harness.check("the used 1.5 GB of the card is one whole cell and half of the next, from the first cell on",
+                  len(used) == 2 and abs(used[0]["box"]["left"] - first_cell["left"]) <= 4 and used[0]["shown"]
+                  and abs((used[1]["box"]["right"] - used[1]["box"]["left"]) - (used[0]["box"]["right"] - used[0]["box"]["left"]) / 2) <= 3, str(used))
+    harness.check("its words stand under the card's cells", _chip_text_of(found)[0] == ["Desktop 1.5 GB"], str(_chip_text_of(found)))
+
+
+SPEED_LAB_DATA = {"arcade": True, "unit_gb": 2,
+                  "blocks": [{"id": "gpu", "title": "Graphics card 1", "gb": 15.9, "note": "fast slot"},
+                             {"id": "gpu2", "title": "Graphics card 2", "gb": 8, "note": "slow slot", "used_gb": 1.3, "used_label": "Desktop programs"},
+                             {"id": "ssd", "title": "Disk (SSD)", "gb": 1000, "bar": True, "used_gb": 519.3, "used_label": "Windows and other files"}],
+                  "parts": [{"id": "model", "title": "Qwen Flash IQ3_S", "kind": "model",
+                             "place": [{"block": "gpu", "gb": 14.8}, {"block": "gpu2", "gb": 5.5}, {"block": "ssd", "gb": 131.9}]},
+                            {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 0.4}, {"block": "gpu2", "gb": 0.4}]}]}
+SPEED_LAB_EVENTS = [(1, {"action": "show", "targets": ["gpu", "gpu2", "ssd"]}), (1, {"action": "highlight", "targets": ["gpu2"]}),
+                    (1, {"action": "callout", "targets": ["gpu2"], "text": "Little room left\nthe pipeline is sized to it"}),
+                    (2, {"action": "fill", "targets": ["model", "context"]}), (2, {"action": "highlight", "targets": ["ssd"]}),
+                    (2, {"action": "callout", "targets": ["ssd"], "text": "Pieces of 1,280 tokens\nnot 12,800"}),
+                    (3, {"action": "highlight", "targets": ["gpu"]}), (3, {"action": "callout", "targets": ["gpu"], "text": "One card is faster here."})]
+SPEED_LAB_SCRIPT = """
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const area = D2V.contentArea();
+  const cells = [...document.querySelectorAll(".hs-cell")].map(rectOf);
+  const blocks = [...document.querySelectorAll(".hs-block")].map(rectOf);
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right}, cellHeight: cells[0].bottom - cells[0].top,
+          cellWidth: cells[0].right - cells[0].left, cellCount: cells.length,
+          stack: {top: Math.min(...blocks.map((box) => box.top)), bottom: Math.max(...blocks.map((box) => box.bottom)),
+                  left: Math.min(...blocks.map((box) => box.left)), right: Math.max(...blocks.map((box) => box.right))}};
+"""
+
+
+def test_a_hardware_stack_with_long_part_words_and_three_labels_keeps_readable_cells_defect():
+    # Defect: two cards with a model part named "Qwen Flash IQ3_S", a disk bar and a label for each of three animations left no cell size
+    # at which the stack, the words under each block and the room kept for the labels fitted, so the page fell back to the smallest cells:
+    # thin strips with no cells to see, the stack small in a corner. Fix: the words stand on one line (the blocks are as wide as they need),
+    # and when the room kept for the labels leaves no fit, the stack keeps its own room and the labels lie over the cells.
+    times = (2.9, 5.9, LATE)
+    found_list = probe([make_case("hardware_stack", SPEED_LAB_DATA, SPEED_LAB_EVENTS, SPEED_LAB_SCRIPT, time=time, resolution=WIDE) for time in times])
+    if not all(found_list):
+        return
+    for found, time in zip(found_list, times):
+        harness.check(f"at {time} s the cells are at least 50 px high and 100 px wide", found["cellHeight"] >= 50 and found["cellWidth"] >= 100,
+                      f"{found['cellWidth']} x {found['cellHeight']} px")
+        area_height = found["area"]["bottom"] - found["area"]["top"]
+        harness.check(f"at {time} s the stack fills at least 70% of the drawing area's height and stays inside it",
+                      found["stack"]["bottom"] - found["stack"]["top"] >= 0.7 * area_height and found["stack"]["bottom"] <= found["area"]["bottom"] + 1
+                      and found["stack"]["right"] <= found["area"]["right"] + 1, f"{found['stack']} in {found['area']}")
+
+
 def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defect():
     # Defect: the score screen stood about a third of the drawing area high. Fix: the names, the rows and the banner share the
     # area's height by weight, and the words and bars grow with their boxes.

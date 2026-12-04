@@ -281,6 +281,19 @@ class MingSettings(_Overlayable):
     voices: dict[str, str] = Field(default_factory=dict)
 
 
+class PocketEnglishSettings(_Overlayable):
+    """Kyutai's English Pocket TTS: the recording its voice `pocket-copy` copies."""
+
+    # the path, on the computer that runs the voice server, of a WAV recording of the voice to copy; it is a person's
+    # voice, so it belongs in playbook.local.json and never in a file the repository publishes. `MVS_POCKET_CLONE_WAV`
+    # in the server's environment sets it too. Copying needs the model's cloning weights, which Hugging Face hands only to
+    # a token that accepted the terms of kyutai/pocket-tts
+    clone_recording: str = ""
+    # how much faster the copied voice is spoken, the pitch kept (FFmpeg's atempo): the owner heard his own voice at 1.0, asked
+    # for "a bit faster" (1.15) and then for "a bit more faster", so 1.25. A project's voice `pocket-copy@1.0` speaks it unchanged
+    clone_speed: float = 1.25
+
+
 class VoiceLineCheckSettings(_Overlayable):
     """The check that writes down each spoken line with the speech-to-text server (`providers.transcription.url`) and
     speaks the line again when its words were skipped, repeated or garbled; `run --no-voice-check` switches it off."""
@@ -332,6 +345,7 @@ class NarrationSettings(_Overlayable):
     # angry both at 0.95, and the owner heard the moods as one; a mood missing here is refused by name
     chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
     ming: MingSettings = Field(default_factory=MingSettings)
+    pocket_english: PocketEnglishSettings = Field(default_factory=PocketEnglishSettings)
     voice_line_check: VoiceLineCheckSettings = Field(default_factory=VoiceLineCheckSettings)
     # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
     # tell which part he was in, a question ran into its answer, and the video "started too quickly"

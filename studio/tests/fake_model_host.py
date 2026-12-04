@@ -62,6 +62,7 @@ class FakeModelHost:
 
     def __init__(self) -> None:
         self.request_list: list[dict] = []
+        self.speech_refusal = ""                                   # when set, every speech request is refused with this message
         host = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -83,6 +84,16 @@ class FakeModelHost:
                     answer = host.answer_chat(body=body)
                 elif self.path.endswith("/images/generations"):
                     answer = host.answer_picture(body=body)
+                elif self.path.endswith("/audio/speech") and host.speech_refusal:
+                    # a voice the real server cannot speak: HTTP 500 and the providers' error shape, the message worded as
+                    # the model server words an engine's refusal
+                    payload = json.dumps({"error": {"message": host.speech_refusal, "type": "server_error"}}).encode("utf-8")
+                    self.send_response(500)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
                 elif self.path.endswith("/audio/speech"):
                     wav = make_wav(seconds=SPEECH_SECONDS)
                     self.send_response(200)

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>old screen filter</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<script type="module">
+  // The page behind renderer_web/old_screen_filter.mjs: it draws one video frame (a picture file) through the old-screen shader
+  // of vendor/lemo-opuscar/crt.js (scanlines, colour bleed, glow, grille, darkened corners, a little noise) onto its canvas,
+  // which the runner then takes a screenshot of.
+  import {makePost} from "./vendor/lemo-opuscar/crt.js";
+
+  const LINE_PERIOD_AT_1080_PX = 3;          // the dark lines are 3 pixels apart in a frame whose short side is 1080 pixels
+  const MIN_LINE_PERIOD_PX = 2;              // and never closer than 2, so a small preview clip keeps visible lines
+
+  let post = null;
+  let sceneCanvas = null;
+  let linePeriod = LINE_PERIOD_AT_1080_PX;
+
+  window.startFilter = (width, height) => {
+    const screen = document.getElementById("screen");
+    screen.width = width;
+    screen.height = height;
+    screen.style.width = `${width}px`;
+    screen.style.height = `${height}px`;
+    post = makePost(screen);
+    sceneCanvas = document.createElement("canvas");
+    sceneCanvas.width = width;
+    sceneCanvas.height = height;
+    linePeriod = Math.max(MIN_LINE_PERIOD_PX, Math.round(LINE_PERIOD_AT_1080_PX * Math.min(width, height) / 1080));
+  };
+
+  window.filterFrame = async (url, frameNumber) => {
+    const picture = new Image();
+    picture.src = url;
+    await picture.decode();
+    sceneCanvas.getContext("2d").drawImage(picture, 0, 0, sceneCanvas.width, sceneCanvas.height);
+    post.render(sceneCanvas, null, frameNumber, null, {period: linePeriod});
+  };
+</script>
+</body>
+</html>

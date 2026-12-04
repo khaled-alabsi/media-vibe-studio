@@ -42,6 +42,14 @@
 - Leave `camera` on `grow`: the picture starts close on the first points and zooms out as parts and moved points arrive, so nothing is small at the start and nothing leaves the frame. Give `view` only to hold one window for the whole scene. Names, values and the line under the figure are placed by the page where they touch no line and no other word: write only their words (a name of at most 16 characters), never positions.
 - A tall frame keeps the figure at the width of the content area with larger words and wraps the line under it, so write the caption as one sentence of at most 70 characters.
 
+## `hardware_stack`
+
+- The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.
+- A model split over the card and the main memory is one part with one place on each; a model that fits the card is one place. Nothing spills by itself: what a block holds in all, its `used_gb` and every part's place there, may not pass its `gb`.
+- Every block that already holds something gets `used_gb` and `used_label`: the card's desktop and system, the main memory's system and programs, and above all the disk, which is never empty (its system files are most of a disk drawn as a `bar` at its real size, such as 1000 GB, where the model's share is then a thin slice). Never draw a disk or any memory as empty unless it was measured empty.
+- Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.
+- Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson.
+
 ## `number_line`
 
 - One scene is one picture that the voice builds up: `show` first, then one event per sentence. Everything a later event draws is laid out when the scene loads, so nothing moves when it arrives.
@@ -65,6 +73,12 @@
 - With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.
 - Give each party a short name of at most 16 characters and a `label` that is what the viewer calls it; pick the `icon` that fits (a phone, a database, a cloud). Send the messages in the list's order: the first `send` is the first message in the list.
 - A message that needs no answer leaves out `response`; `reply` on it is refused. Five parties leave each card only a part of the frame's width: keep the words (`method` and `path`) short, and the `body` small, since a card shows its body on one line.
+
+## `score_screen`
+
+- Choose the look with `skin`. `arcade` (the default) is a score board of thick black-edged boxes with segmented bars and a green typed line: for a speed test, a duel or a game. `rpg_menu` is the menu of an old role-playing game: framed blue windows, status bars in the player's colour (lime and cyan), a typed line in a dialogue box with a blinking arrow, and the row you `highlight` gets a yellow ring and a pointing hand: for a quest, a party or character comparison, or a retro-game video where a score board does not fit. The words are the same in both; only the drawing changes.
+- Use `show` once, with every player, row and the banner as targets, in the animation that says the result; then `highlight` one row in each later animation that talks about it (in the menu skin the hand moves to that row, the way a player moves the cursor down a menu). Keep the row labels short (24 characters) and the values short (14 characters): the box shrinks the words of the whole screen until the longest fits, so one long label makes every word small.
+- The score screen takes the whole drawing area, in a wide and in a tall video. Do not put it beside a picture; it is the scene's one picture, for the end of a comparison.
 
 ## `transform_plane`
 

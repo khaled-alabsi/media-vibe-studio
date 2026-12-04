@@ -241,6 +241,13 @@
         "title": "Old screen look",
         "type": "boolean",
         "hint": "Scanlines, dark corners and a slight glow over the whole page"
+      },
+      "scale": {
+        "title": "Size of the effects",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 2.5,
+        "hint": "1 as made; 2 doubles every effect, for an opening title that fills the frame"
       }
     }
   },

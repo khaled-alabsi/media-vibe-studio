@@ -37,6 +37,7 @@ from services import dry_run_service
 from services import performance_log_service
 from services import phase_file_service
 from services import record_file_service
+from services import screen_filter_service
 from services import run_input_service
 from services import scene_build_service
 from services import validation_service
@@ -182,6 +183,8 @@ def _build_inputs(ctx: RunContext,
             "earlier_places": (_list_earlier_places(ctx, slug)
                                if scene_direction["template"] == MOTION_TEMPLATE else []),
             "style": scene_direction.get("style") or direction.get("style") or "dark",
+            "screen_filter": screen_filter_service.pick_filter(project_filter=direction.get("screen_filter"),
+                                                               scene_filter=scene_direction.get("screen_filter")),
             "plan": {"template": scene_direction["template"], "cast": direction["cast"],
                      "shots": scene_direction["shots"], "agenda_stops": agenda_stops}}
 

@@ -125,6 +125,32 @@ def test_the_voice_is_given_the_respelling_and_the_animation_keeps_its_word_defe
         tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR = old_engine, old_cache_dir
 
 
+def test_the_studios_voice_is_given_the_respelling_too_defect():
+    # Defect: the owner heard the studio's draft say "RTX 5060 Ti" as "five thousand sixty tie": the studio speaks through
+    # `speak_with_engine`, which handed the voice the words as written and skipped the pronunciation list the video's
+    # narration uses. Fix: it respells them too, and the list says "Ti", "5060" and "3070" the way a card's name is said.
+    fake_voice = _FakeVoice()
+    old_engine, old_cache_dir = tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR
+    tts_service.ENGINES["kokoro"] = fake_voice
+    tts_service.CACHE_DIR = Path(tempfile.mkdtemp())
+    speech_server = model_server_fakes.serving_speech_engines()
+    speech_server.__enter__()
+    try:
+        tts_service.speak_with_engine(engine="kokoro", voice="am_puck", text="An RTX 5060 Ti beside an RTX 3070 Ti.", language="en")
+        harness.check("the studio's voice got the card names respelled",
+                      fake_voice.text_list == ["An RTX fifty sixty Tee eye beside an RTX thirty seventy Tee eye."], str(fake_voice.text_list))
+    finally:
+        speech_server.__exit__(None, None, None)
+        tts_service.ENGINES["kokoro"], tts_service.CACHE_DIR = old_engine, old_cache_dir
+
+
+def test_a_model_name_with_a_version_is_said_as_its_name_defect():
+    # Defect: a draft's voice read "Qwen3.8-Flash-Next" as "one point three A flash next". Fix: the list says "qwen3.8"
+    # as "Kwen three point eight", and the hyphen after it still ends the word.
+    spoken = pronunciation_service.build_voice_text(text="I ran Qwen3.8-Flash-Next on my PC.", language="en")
+    harness.check("the model's name is respelled", spoken == "I ran Kwen three point eight-Flash-Next on my PC.", spoken)
+
+
 def test_a_line_with_no_listed_word_reaches_the_voice_unchanged():
     fake_voice = _FakeVoice()
     old_engine, old_cache_dir = tts_service.ENGINES["chatterbox"], tts_service.CACHE_DIR

@@ -1,0 +1,148 @@
+{
+ "name": "The final score as a pixel role-playing game menu",
+ "hint": "The closing comparison of two contenders in the framed windows of an old game menu, a pointing hand on the row you talk about",
+ "hot": 0,
+ "scene": {
+  "title": "The final score",
+  "template": "score_screen",
+  "data": {
+   "skin": "rpg_menu",
+   "players": [
+    {
+     "id": "knight",
+     "name": "The knight",
+     "note": "Slow, heavy armour"
+    },
+    {
+     "id": "mage",
+     "name": "The mage",
+     "note": "Quick, thin robe"
+    }
+   ],
+   "rows": [
+    {
+     "id": "hp",
+     "label": "Health",
+     "values": [
+      {
+       "text": "320",
+       "fill": 0.9,
+       "best": true
+      },
+      {
+       "text": "140",
+       "fill": 0.4
+      }
+     ]
+    },
+    {
+     "id": "speed",
+     "label": "Speed",
+     "values": [
+      {
+       "text": "8",
+       "fill": 0.2
+      },
+      {
+       "text": "31",
+       "fill": 0.8,
+       "best": true
+      }
+     ]
+    },
+    {
+     "id": "cost",
+     "label": "Cost",
+     "values": [
+      {
+       "text": "900 gold",
+       "fill": 1
+      },
+      {
+       "text": "350 gold",
+       "fill": 0.4,
+       "best": true
+      }
+     ]
+    }
+   ],
+   "banner": {
+    "id": "result",
+    "text": "Take the knight for the long road, the mage for a quick raid."
+   }
+  },
+  "animations": [
+   {
+    "words": "Here are our two heroes, side by side, as a game menu shows them.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "knight",
+       "mage"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "The knight has more than twice the health of the mage.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "hp"
+      ]
+     },
+     {
+      "action": "highlight",
+      "targets": [
+       "hp"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "But the mage is almost four times as quick, and costs a third as much gold.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "speed",
+       "cost"
+      ]
+     },
+     {
+      "action": "highlight",
+      "targets": [
+       "speed"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "So pick by the journey: the knight for the long road, the mage for a quick raid.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "result"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "top-right",
+   "size": "small"
+  },
+  "style": "neon"
+ },
+ "pictures": [],
+ "accent": "",
+ "music": "cyberpunk-synthwave-loop"
+}

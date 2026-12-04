@@ -233,7 +233,10 @@ clips today).
 
    The director picks one `style` for the whole video, `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon` (a
    retro arcade look, near-black blue with cyan and magenta lines: for retro gaming, cyberpunk, games, and hardware
-   and speed tests; never for a calm lesson or a story for children), one `music`
+   and speed tests; never for a calm lesson or a story for children), a `screen_filter` (`old_screen` draws every scene as an
+   old tube television shows it: faint lines, colour bleed, a fine grille, darker corners, laid over each scene's finished
+   video; for a retro, arcade or old-game video, never for a lesson with small words; a scene's own `screen_filter` is
+   `old_screen` or `off`, and `""` follows the video), one `music`
    track from the list in its instruction (d2v lays it quietly under the voice and adds sound effects on what moves), and gives every cast
    member `""` as its `icon`: the owner wants no icons in any video, told to every worker and refused by no check (a
    thing is a 3D object, a photo, a `make:` drawing or a template that draws it; a person is a 3D person picture

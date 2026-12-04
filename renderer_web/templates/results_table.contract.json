@@ -21,7 +21,9 @@
                          }}},
       "note": {"title": "Line under the table", "type": "string", "maxLength": 110,
                "hint": "What the numbers count, or where they come from"},
-      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"},
+      "arcade": {"title": "Arcade look", "type": "boolean",
+                 "hint": "8-bit letters, square rows, hard shadows and a neon frame, for a retro game video"}
     }
   },
   "ids": {"row": "rows[].id"},

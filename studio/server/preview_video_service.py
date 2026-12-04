@@ -23,6 +23,7 @@ import soundfile
 import animation_timing_service
 import repo_paths
 import scene_preview_service
+from services import screen_filter_service
 from studio_errors import StudioRequestError
 
 PREVIEW_DIR_NAME = "preview"                              # under the project's folder: the cache and the finished video
@@ -182,6 +183,12 @@ def _render_clip(timeline: dict,
     if completed.returncode != 0 or not partial.is_file():
         tail = "\n".join((completed.stdout + completed.stderr).strip().splitlines()[-6:])
         raise StudioRequestError(f"The scene could not be drawn into a clip. Try again; if it fails again, change the scene. The last lines of the drawing program: {tail}")
+    try:
+        screen_filter_service.apply_filter(filter_name=timeline.get("screenFilter") or screen_filter_service.NO_FILTER,
+                                           video_path=partial,
+                                           quality="preview")
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired) as filter_error:   # the preview names the fault, never shows an unfiltered scene
+        raise StudioRequestError(f"The old screen filter could not be laid over the scene. Try again. {filter_error}") from filter_error
     partial.replace(clip_path)
 
 
@@ -291,6 +298,10 @@ def make_preview(project: dict,
         if timeline is None:
             reason = "; ".join(finding.get("detail", "") for finding in finding_list)
             raise StudioRequestError(f"Scene {number} \"{scene['title']}\" cannot be drawn yet: {reason}. Change the scene and try again.")
+        screen_filter = screen_filter_service.pick_filter(project_filter=project.get("screenFilter"),
+                                                          scene_filter=scene.get("screenFilter"))
+        if screen_filter:
+            timeline["screenFilter"] = screen_filter       # the clip is drawn again when the filter changes: it is in the cache key
         track_list.append(track)
         timeline_list.append((timeline, scene_preview_service.find_style(style_name=style_name,
                                                                          colours=project.get("styleColours") or {}),

@@ -1,7 +1,7 @@
 {
   "template": "hardware_stack",
-  "hint": "A stack of memory blocks drawn as chips with one cell per gigabyte, a file filling them",
-  "use_for": "what a machine holds and how a big file fits it: memory blocks stacked top to bottom (a graphics card's memory, then the main memory), each a chip with one cell per gigabyte, and a file that fills the cells from the first block into the next when it is too big for the first. For explaining the hardware a model runs on, never a model that runs elsewhere. Set `arcade` for the 8-bit look, wide video only",
+  "hint": "A stack of memory chips: the model, its context and what is already used, at measured sizes",
+  "use_for": "what a machine holds and how much of each memory a model really takes: memory blocks stacked top to bottom (a graphics card's memory, the main memory, the disk), each a chip with one cell per few gigabytes, a big disk as one bar at its real size. Give `parts` for a measured machine: the model, its context (the memory the prompt takes while it works) and anything else, each with the exact gigabytes it takes in each block it sits on (a model split over the card and the main memory is one part with two places), and each block's `used_gb` for what the system and other programs already hold (a disk is never empty). Each part shows its exact size under its block, with a colour key under the stack. Without `parts`, `file` is one file of whole gigabytes that fills the cells block after block. For explaining the hardware a model runs on, never a model that runs elsewhere. Set `arcade` for the 8-bit look, wide video only",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -16,17 +16,17 @@
             "id": {"title": "Name to refer to it", "type": "string"},
             "title": {"title": "Name of the block", "type": "string", "minLength": 1, "maxLength": 24},
             "icon": {"title": "Icon", "type": "string", "maxLength": 4, "hint": "One emoji, such as a game pad or a puzzle piece"},
-            "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 2000},
-            "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size instead of one cell per unit; the file's share after the cells of the other blocks goes on it"},
-            "used_gb": {"title": "Already used, in gigabytes", "type": "integer", "minimum": 0, "maximum": 2000, "hint": "Only with a bar: what the system and other programs already hold, drawn in its own colour before the file"},
-            "used_label": {"title": "Words on the used part", "type": "string", "maxLength": 28, "hint": "Only with a bar, such as System and programs"},
+            "gb": {"title": "Size in gigabytes", "type": "number", "minimum": 1, "maximum": 2000, "hint": "One decimal is allowed: a card of 16,311 MiB is 15.9"},
+            "bar": {"title": "Draw as one bar", "type": "boolean", "hint": "For a big disk: one bar at its real size, not one cell per unit"},
+            "used_gb": {"title": "Already used, in gigabytes", "type": "number", "minimum": 0, "maximum": 2000, "hint": "What the system and other programs already hold, in grey; one decimal"},
+            "used_label": {"title": "Words on the used part", "type": "string", "maxLength": 28, "hint": "Such as System and programs, shown with its size under the block"},
             "note": {"title": "Line next to the name", "type": "string", "maxLength": 40},
             "hide_size": {"title": "Hide the size", "type": "boolean", "hint": "No number shown; the cells alone show the room"}
           }
         }
       },
       "file": {
-        "title": "The file that fills the blocks",
+        "title": "File filling the blocks",
         "type": "object", "additionalProperties": false, "required": ["id", "title", "gb"],
         "properties": {
           "id": {"title": "Name to refer to it", "type": "string"},
@@ -34,36 +34,74 @@
           "gb": {"title": "Size in gigabytes", "type": "integer", "minimum": 1, "maximum": 200}
         }
       },
+      "parts": {
+        "title": "Parts held in memory",
+        "type": "array", "minItems": 1, "maxItems": 4, "shown_text": "title",
+        "description": "what the machine holds, each part exactly where `place` says and with exactly those gigabytes, nothing spills over by itself: the model (one part, with a place on every block it is split over), its context as its own part (the memory the prompt takes, which grows with the prompt's length), and anything else. Take every number from a measurement of that machine, one decimal; leave `file` out when `parts` is given",
+        "hint": "The model, its context and other things, each with its gigabytes per block",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "title", "kind", "place"],
+          "properties": {
+            "id": {"title": "Name to refer to it", "type": "string"},
+            "title": {"title": "Name of the part", "type": "string", "minLength": 1, "maxLength": 28, "hint": "Shown with its size under each block, such as Model or Context"},
+            "kind": {"title": "Kind of part", "type": "string", "enum": ["model", "context", "other"],
+                     "enum_titles": {"model": "The model", "context": "Its context", "other": "Something else"},
+                     "hint": "Each kind has its own colour; the context is the memory the prompt takes"},
+            "place": {
+              "title": "Where it sits",
+              "type": "array", "minItems": 1, "maxItems": 3,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["block", "gb"],
+                "properties": {
+                  "block": {"title": "Memory block", "type": "string", "choose_from": "blocks[].id"},
+                  "gb": {"title": "Gigabytes taken", "type": "number", "minimum": 0.1, "maximum": 2000, "hint": "As measured, one decimal; what a block holds in all may not pass its size"}
+                }
+              }
+            }
+          }
+        }
+      },
       "unit_gb": {"title": "Gigabytes in one cell", "type": "integer", "minimum": 1, "maximum": 16,
                   "hint": "1 for small sizes; 4 or more when a file is far bigger than the blocks"},
       "camera_zoom": {"title": "Camera zoom on each block", "type": "number", "minimum": 0, "maximum": 2.5,
-                      "hint": "How far the camera zooms in on each memory block; 1 or less keeps the picture still",
+                      "hint": "How far the camera zooms in on each block; 1 or less keeps it still",
                       "description": "the camera zooms in on each memory block as it comes, shows the whole stack for the file, and zooms out at the end, when above 1; left out, the whole stack stays still in the frame"},
       "arcade": {"title": "Arcade look", "type": "boolean",
                  "hint": "8-bit letters, square cells and hard shadows, wide video"}
     }
   },
-  "ids": {"block": "blocks[].id", "file": "file.id"},
+  "ids": {"block": "blocks[].id", "file": "file.id", "part": "parts[].id"},
   "actions": {
-    "show": {"targets": "block ids", "does": "the named blocks come in, their cells one after the other",
+    "show": {"targets": "block ids", "does": "the named blocks come in, their cells one after the other, and what is already used in them (grey) with its words",
              "event_fields": {"seconds": {"title": "How long a block takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.8},
                               "step": {"title": "Gap between the blocks", "type": "number", "minimum": 0, "maximum": 2, "default": 0.5}}},
-    "fill": {"targets": "the file id", "max_targets": 1,
-             "does": "the file's name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte",
-             "event_fields": {"seconds": {"title": "How long the filling takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5}}},
+    "fill": {"targets": "the file id, or part ids", "target_ids": ["file", "part"], "max_targets": 4,
+             "does": "a part's slices fill on every block it sits on, each as wide as its share of the cell or the bar, its exact size appears under the block and its colour joins the key under the stack; with several parts they fill one after the other. With the file: its name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte",
+             "event_fields": {"seconds": {"title": "How long the filling takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5, "hint": "Shared by the parts named"}}},
     "highlight": {"targets": "block ids", "does": "rings the named blocks; the ones ringed before go back",
                   "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
-    "callout": {"targets": "a block id", "max_targets": 1,
+    "callout": {"targets": "a block id", "max_targets": 1, "hint": "A thin line from a block, or from one of its cells, to a short label you write",
                 "does": "a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\\n`) for a second line, so the video can say \"this card holds 4 GB\" right on the drawing; left out, the label shows the block's name and size; the label stands on the side of the block that has room, and stays until the next animation's callout comes",
                 "event_fields": {"text": {"title": "Words on the label", "type": "string", "maxLength": 48},
                                  "index": {"title": "Cell to point at, counted from 0", "type": "integer", "minimum": 0, "maximum": 400},
                                  "seconds": {"title": "How long the label takes to draw in", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6}}}
   },
+  "design_notes": [
+    "The machine's numbers come from a measurement of that machine (the model server's load lines, the system's memory report), never from memory: give every part the exact gigabytes it takes in every block it sits on, one decimal, and the context as its own part, because the prompt's memory is what makes a long prompt fit or not.",
+    "A model split over the card and the main memory is one part with one place on each; a model that fits the card is one place. Nothing spills by itself: what a block holds in all, its `used_gb` and every part's place there, may not pass its `gb`.",
+    "Every block that already holds something gets `used_gb` and `used_label`: the card's desktop and system, the main memory's system and programs, and above all the disk, which is never empty (its system files are most of a disk drawn as a `bar` at its real size, such as 1000 GB, where the model's share is then a thin slice). Never draw a disk or any memory as empty unless it was measured empty.",
+    "Set `unit_gb` so a block has between 8 and 48 cells (1 for a card of 8 to 16 GB, 2 to 4 for a main memory of 48 to 64 GB); a part smaller than one cell is drawn as a partly filled cell and its exact number stands under the block, so say the numbers, never the cells.",
+    "Order of the animations: `show` the blocks (what is already used comes with them), then one `fill` for the model, one for the context, so the viewer sees them take memory in turn; a `callout` on a block says what its number means. Use `parts` for every measured machine and `file` only for a plain file-fills-memory lesson."
+  ],
   "example": {
-    "data": {"blocks": [{"id": "gpu", "title": "Graphics card", "icon": "🎮", "gb": 8, "note": "RTX 3070 Ti"},
-                        {"id": "ram", "title": "Main memory", "icon": "🧩", "gb": 16}],
-             "file": {"id": "model", "title": "The model, 13 GB", "gb": 13}},
-    "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram"]}, {"animation": 2, "action": "fill", "targets": ["model"]},
-               {"animation": 3, "action": "callout", "targets": ["gpu"], "text": "This card holds 8 GB\nthe model needs 13"}]
+    "data": {"unit_gb": 2,
+             "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "🎮", "gb": 15.9, "note": "RTX 5060 Ti", "used_gb": 0.5, "used_label": "Windows"},
+                        {"id": "ram", "title": "Main memory", "icon": "🧩", "gb": 48, "used_gb": 6, "used_label": "System and programs"},
+                        {"id": "ssd", "title": "Disk (SSD)", "icon": "💾", "gb": 1000, "bar": true, "used_gb": 651, "used_label": "System and files"}],
+             "parts": [{"id": "model", "title": "Model", "kind": "model", "place": [{"block": "gpu", "gb": 10.4}, {"block": "ram", "gb": 28.3}, {"block": "ssd", "gb": 78}]},
+                       {"id": "context", "title": "Context", "kind": "context", "place": [{"block": "gpu", "gb": 1.1}, {"block": "ram", "gb": 2.3}]}]},
+    "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram", "ssd"]}, {"animation": 2, "action": "fill", "targets": ["model"]},
+               {"animation": 3, "action": "fill", "targets": ["context"]},
+               {"animation": 4, "action": "callout", "targets": ["gpu"], "text": "This card holds 15.9 GB\nonly 12 are left for the work"}]
   }
 }

@@ -52,7 +52,9 @@ scene or move; the page keeps the last 30.
     timeline of every scene. The scene's avatar can be dragged to a corner.
   - **Details (right).** Tabs: **Tool** (the tool's content form, then "Actions on each animation"; "Change tool" opens the tool
     picker), **Voice** (one box and one mood per animation, **+ Animation**, a button that writes the words with a model, the language),
-    **Picture** (a picture drawn by the picture model), **Avatar** (None or Circle, size, corner, face), **Scene** (the look).
+    **Picture** (a picture drawn by the picture model), **Avatar** (None or Circle, size, corner, face), **Scene** (the look, the accent
+    colour, and the "Old screen filter" for all scenes or for this scene: faint lines, colour bleed, a fine grille and darker corners,
+    shown by the Fast preview and the Full video, not by the live view).
     A red line at the top lists what d2v refuses in the scene.
 - **Dialogs.** The tool picker (cards with a small picture of each tool; choosing one adds a scene or changes the tool, and
   "Change tool" replaces the content with the tool's example while the words stay). **Share the project.** **Fast preview**
@@ -72,7 +74,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |
 | Write the animations | `set_animation`, `add_animation`, `remove_animation` |
-| Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_project_settings` (its name, language, face, look and sound effects) |
+| Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_screen_filter` (the old tube-television filter, for the project or one scene), `set_project_settings` (its name, language, narrator voice, face, look and sound effects; the voices are in `get_options`) |
 | Take a change back | `undo` |
 | Make the video | `start_fast_preview`, `get_fast_preview_status`, `start_full_video`, `get_full_video_status`, `stop_full_video`, `watch_video`, `export_project` |
 

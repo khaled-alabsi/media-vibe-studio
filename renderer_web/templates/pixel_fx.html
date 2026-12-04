@@ -108,7 +108,8 @@
     const stage = document.getElementById("stage");
     const frameSize = kit.frame();
     const area = kit.contentArea();
-    const pixelPx = area.isTall ? TALL_PIXEL_PX : WIDE_PIXEL_PX;
+    // `scale` makes every drawn pixel bigger, so the effects (a title, a medal) fill more of the frame.
+    const pixelPx = Math.round((area.isTall ? TALL_PIXEL_PX : WIDE_PIXEL_PX) * (data.scale ?? 1));
     const width = Math.ceil(frameSize.width / pixelPx);
     const height = Math.ceil(frameSize.height / pixelPx);
     const free = kit.findLargestFreeArea(timeline.presenterBox);
@@ -153,11 +154,14 @@
 
     // 2. One cue for each time an event plays an effect: which effect, from when, and its own simulation to step.
     const cueList = [];
+    // the first animation's effects start with the scene, never after the voice's opening silence: an opening card waited
+    // there on an empty starry sky for about 3 s and showed its title only at 6 s
+    const firstAnimationIndex = timeline.animations[0].index;
     for (const event of timeline.events) {
       if (event.action !== "play") {
         throw new Error(`the pixel effects page has no action ${event.action}; it knows play`);
       }
-      const start = kit.findEventStart(timeline, event);
+      const start = event.animation === firstAnimationIndex ? 0 : kit.findEventStart(timeline, event);
       const gap = kit.readEventStep(event, STEP_SECONDS);
       event.targets.forEach((id, index) => {
         const entry = entryOfId.get(id);

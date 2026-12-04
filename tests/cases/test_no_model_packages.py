@@ -28,7 +28,7 @@ PROBE = ROOT / "tests" / "support" / "blocked_import_probe.py"
 BLOCKED = (
     "torch", "torchaudio", "torchvision", "transformers", "diffusers", "accelerate", "safetensors", "sdnq", "gguf",
     "timm", "kornia", "huggingface_hub", "kokoro_onnx", "piper", "faster_whisper", "ctranslate2",
-    "pocket_tts_turkish", "tiny_voca", "dizione", "chatterbox", "mflux", "mlx", "rtmlib", "langchain_ollama",
+    "pocket_tts_turkish", "pocket_tts", "tiny_voca", "dizione", "chatterbox", "mflux", "mlx", "rtmlib", "langchain_ollama",
     "langchain_anthropic", "ollama", "anthropic",
 )
 

@@ -294,6 +294,13 @@ engineering: machines, buildings, circuits, how a device is built) or `neon` (ne
 on a faint grid; for retro gaming, cyberpunk, games, and hardware and speed tests; never for a calm lesson, a story for
 children, or a sad subject).
 
+Pick `screen_filter` `old_screen` to draw every scene as an old tube television shows it: faint lines across the
+picture, colours that bleed a little, a fine grille and darker corners. Choose it for a retro, arcade or old-game video
+(on the `neon` look it belongs), or when the request asks for an old-TV or CRT look; leave it `""` for a lesson, a
+calm story or any scene whose small words the viewer must read, since the filter softens them. A single scene can take
+it with its own `screen_filter` (`old_screen`), or stay plain in a filtered video with `off`; leave a scene's own value
+out otherwise.
+
 # The music
 
 Pick one `music` track to lie quietly under the whole narration, by the video's subject, or `""` for none (a dense
@@ -307,7 +314,7 @@ code walk-through):
 
 # What to return
 
-`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon`. `music`: a track id from the list above, or `""`. `cast`:
+`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint` or `neon`. `screen_filter`: `old_screen` or `""`. `music`: a track id from the list above, or `""`. `cast`:
 every cast member once, each with `id`, `label`, `style`, `shape`, `stands_for` and `icon` (always `""`). `scenes`: one
 entry per outline scene, in outline order, each with its `id` copied unchanged, its `template` and its `shots`.
 

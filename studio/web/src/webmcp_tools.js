@@ -13,9 +13,12 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, isPocketVoice, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
+const OLD_SCREEN = "old_screen";
+const SCREEN_FILTER_LIST = ["", OLD_SCREEN, "off"];
 const AVATAR_SHAPE_LIST = ["none", "circle"];
 const AVATAR_CORNER_LIST = ["top-right", "top-left", "bottom-right", "bottom-left"];
 const AVATAR_SIZE_LIST = ["small", "large"];
@@ -83,7 +86,7 @@ function saySceneShort(scene, index) {
 
 function sayProject(project) {
   return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
-          language: project.language, face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
+          language: project.language, voice: project.voice || "", face: project.face, look: project.style, estimatedSeconds: Math.round(model.estimateProjectSeconds(project)),
           scenes: project.scenes.map(saySceneShort)};
 }
 
@@ -174,6 +177,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
       {}, [], () => {
         const {catalogue} = readApp(host);
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
+                voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
+                voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
                 soundEffects: catalogue.soundSets || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
@@ -242,15 +247,27 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return "The project is closed.";
       }),
     defineTool("set_project_settings",
-      "Change the project's name, the voice's language, the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
+      "Change the project's name, the voice's language, the narrator's voice (English only), the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
       {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
+       voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me). An empty text gives back the face's own voice, or the usual narrator."},
+       voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
        sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."}},
-      [], ({name, language, face, look, sound_effects}) => {
+      [], ({name, language, voice, voice_speed, face, look, sound_effects}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
         }
+        const voiceList = listNarratorVoices(true).map((choice) => choice.value);
+        if (voice !== undefined && !voiceList.includes(voice)) {
+          throw new Error(`The voice is one of: ${voiceList.filter(Boolean).join(", ")}, or an empty text.`);
+        }
+        // the speed lives inside the voice (`pocket-copy@1.3`); a voice given without a speed starts at its own default
+        const voiceBase = voice !== undefined ? voice : splitVoiceSpeed(editor.project.voice).voice;
+        if (voice_speed !== undefined && (!isPocketVoice(voiceBase) || !(Number(voice_speed) > 0))) {
+          throw new Error("The speed is a number above 0 and is for the Pocket TTS voices (pocket-jean, pocket-copy): choose one with `voice` first.");
+        }
+        const nextVoice = voice_speed !== undefined ? joinVoiceSpeed(voiceBase, Number(voice_speed)) : voice;
         if (face !== undefined && !app.catalogue.faces.includes(face)) {
           throw new Error(`The face is one of: ${app.catalogue.faces.join(", ")}.`);
         }
@@ -262,12 +279,13 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
           throw new Error(`The sound effects are one of: ${soundSetIdList.join(", ")}.`);
         }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
-                      ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
+                      ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
+                      ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
                       ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;
-        return {name: saved.name, language: saved.language, face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
+        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
       }),
   ];
 
@@ -337,7 +355,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                           + `${added > 0 ? ` (${added} added for the new tool's example)` : ""}: give them words with set_animation, or remove them with remove_animation.`};
       }),
     defineTool("set_scene_content",
-      "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list). A renamed item is renamed in the actions that name it.",
+      "Change a scene's content. `content` holds the fields to change, as get_tool's contentSchema describes; a field you leave out stays, a field you give is replaced whole (a list is replaced by your list), and a field you give as null is taken away. A renamed item is renamed in the actions that name it.",
       {scene: sceneNumber, content: {type: "object", description: "The content fields to set."}}, ["scene", "content"], ({scene, content}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
@@ -346,7 +364,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
           throw new Error("`content` is an object of fields, as in get_scene's content.");
         }
         const entry = findEntry(app.catalogue, chosen.template);
-        changeScene(editor, index, model.changeSceneContent(entry, chosen, {...chosen.data, ...content}), "Content changed");
+        const merged = Object.fromEntries(Object.entries({...chosen.data, ...content}).filter(([, value]) => value !== null));
+        changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
         return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
       }),
     defineTool("set_scene_title", "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none.",
@@ -370,6 +389,23 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         changeScene(editor, index, {...editor.project.scenes[index], style: look || undefined}, "Look changed");
         return look ? `Scene ${scene} is drawn in the look ${look}.` : `Scene ${scene} is drawn in the project's look (${editor.project.style}).`;
+      }),
+    defineTool("set_screen_filter",
+      "Draw the scenes as an old tube television shows them (faint lines across the picture, colours that bleed a little, a fine grille, darker corners): the filter named \"old_screen\", for the whole project or, with `scene`, for one scene. For one scene, \"\" follows the project and \"off\" keeps it plain; for the project, \"\" or \"off\" turns it off. The live view shows the plain picture; the fast preview and the full video show the filter. Use it for a retro, arcade or old-game video, never for a lesson the viewer must read closely.",
+      {filter: {type: "string", enum: SCREEN_FILTER_LIST}, scene: {...sceneNumber, description: "Leave out to set the whole project."}},
+      ["filter"], ({filter, scene}) => {
+        const {editor} = readEditor(host);
+        if (!SCREEN_FILTER_LIST.includes(filter)) {
+          throw new Error(`The filter is one of: ${SCREEN_FILTER_LIST.map((name) => `"${name}"`).join(", ")}.`);
+        }
+        if (scene === undefined) {
+          editor.change("Screen filter changed", {...editor.project, screenFilter: filter === OLD_SCREEN ? OLD_SCREEN : undefined}, editor.selectedIndex);
+          return filter === OLD_SCREEN ? "Every scene is drawn on an old screen, unless a scene says off." : "The project has no screen filter.";
+        }
+        const index = readSceneIndex(editor.project, scene);
+        changeScene(editor, index, {...editor.project.scenes[index], screenFilter: filter || undefined}, "Screen filter changed");
+        return filter === OLD_SCREEN ? `Scene ${scene} is drawn on an old screen.` : filter === "off" ? `Scene ${scene} stays plain.`
+                                                                                                    : `Scene ${scene} follows the project's screen filter.`;
       }),
     defineTool("set_avatar",
       "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",
@@ -408,17 +444,21 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, model.replaceAnimation(chosen, animationIndex, next), "Animation changed");
         return sayAnimation(readEditor(host).editor.project.scenes[index].animations[animationIndex], animationIndex);
       }),
-    defineTool("add_animation", "Add an animation at the end of a scene, with its words and mood when given.",
-      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"}}, ["scene"], ({scene, words, mood}) => {
+    defineTool("add_animation", "Add an animation at the end of a scene, with its words, mood and actions when given.",
+      {scene: sceneNumber, words: {type: "string"}, mood: {type: "string"},
+       actions: {type: "array", items: {type: "object", properties: {action: {type: "string"}, targets: {type: "array"}}, required: ["action"]}}},
+      ["scene"], ({scene, words, mood, actions}) => {
         const {app, editor} = readEditor(host);
         const index = readSceneIndex(editor.project, scene);
         if (mood !== undefined && !app.catalogue.moods.includes(mood)) {
           throw new Error(`The mood is one of: ${app.catalogue.moods.join(", ")}.`);
         }
-        const grown = model.addAnimation(editor.project.scenes[index]);
+        const chosen = editor.project.scenes[index];
+        const events = actions === undefined ? undefined : buildEvents(findEntry(app.catalogue, chosen.template), chosen, actions);
+        const grown = model.addAnimation(chosen);
         const last = grown.animations.length - 1;
         const filled = model.replaceAnimation(grown, last, {...grown.animations[last], ...(words !== undefined ? {words: String(words)} : {}),
-                                                       ...(mood !== undefined ? {mood} : {})});
+                                                       ...(mood !== undefined ? {mood} : {}), ...(events !== undefined ? {events} : {})});
         changeScene(editor, index, filled, "Animation added");
         return sayAnimation(filled.animations[last], last);
       }),

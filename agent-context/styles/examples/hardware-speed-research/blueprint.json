@@ -1,0 +1,1164 @@
+{
+ "folder": "qwen-flash-speed-lab",
+ "name": "Qwen Flash speed lab",
+ "kind": "long",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "language": "en",
+ "face": "young-woman",
+ "style": "neon",
+ "scenes": [
+  {
+   "id": "scene-1",
+   "title": "Qwen Flash speed lab",
+   "template": "chapter",
+   "data": {
+    "label": "Experiment",
+    "title": "How fast is Qwen Flash at home?",
+    "subtitle": "One model, four settings, two speeds"
+   },
+   "animations": [
+    {
+     "words": "I ran Qwen3.8-Flash-Next, a huge language model, on my own PC, again and again.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "card"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Each time I changed one thing: the build, the main memory, the graphics cards, or how much text it reads.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "subtitle"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "bottom-right",
+    "size": "large"
+   }
+  },
+  {
+   "title": "The test bench",
+   "template": "hardware_stack",
+   "data": {
+    "arcade": true,
+    "unit_gb": 4,
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "icon": "",
+      "gb": 16,
+      "note": "RTX 5060 Ti"
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "",
+      "gb": 48,
+      "note": "16 GB at first, then 48 GB"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "icon": "",
+      "gb": 14,
+      "hide_size": true
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "IQ3_S build: 78 GB",
+     "gb": 78
+    }
+   },
+   "animations": [
+    {
+     "words": "My test bench: one graphics card, an RTX 5060 Ti with 16 gigabytes of fast memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the main memory: 16 gigabytes at first, 48 later.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Then the disk, the slowest of the three.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The model's file is 78 gigabytes, so it spills from the card into main memory, and the rest is read from the disk.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "I measure two speeds: how many tokens a second it reads, and how many it writes back. A token is about three quarters of a word.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   },
+   "titleLine": "Where HotRod runs",
+   "id": "scene-2"
+  },
+  {
+   "id": "scene-3",
+   "title": "Level 1: main memory",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 1",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "MAIN MEMORY",
+      "detail": "16 VS 48 GB",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level one: main memory. Same build, same card. Only the memory changed, from 16 to 48 gigabytes.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-4",
+   "title": "Memory: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "ram16",
+      "title": "16 GB",
+      "values": [
+       202.2,
+       24.8
+      ]
+     },
+     {
+      "id": "ram48",
+      "title": "48 GB",
+      "values": [
+       387.1,
+       51.6
+      ]
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "With 16 gigabytes and a short prompt, it read 202 tokens a second and wrote about 25.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram16"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 48 gigabytes, reading nearly doubled to 387, and writing more than doubled, to 51.6.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "ram48"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Even with a quarter of a million tokens in the prompt, writing still rose by half, from 26 to 39.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ram48"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-5",
+   "title": "Why memory matters",
+   "template": "hardware_stack",
+   "data": {
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card",
+      "icon": "",
+      "gb": 16
+     },
+     {
+      "id": "ram",
+      "title": "Main memory",
+      "icon": "",
+      "gb": 16,
+      "note": "only 16 GB"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "icon": "",
+      "gb": 46,
+      "hide_size": true
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: 78 GB",
+     "gb": 78
+    },
+    "arcade": true,
+    "unit_gb": 4
+   },
+   "animations": [
+    {
+     "words": "Why? The model is made of many small experts, and each token needs a few of them.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "ram",
+        "ssd"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 16 gigabytes, most experts had to come from the slow disk, for every token.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "With 48, far more stay in memory. My report calls this the likely cause; it is not measured yet.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "ram"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-6",
+   "title": "Level 2: the build",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 2",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "THE BUILD",
+      "detail": "2, 3, 4 BITS",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level two: the build. A quantisation is a smaller copy of the model, its numbers stored with fewer bits. I tried about two, three and four bits.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-7",
+   "title": "Builds: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "q2",
+      "title": "Q2_0",
+      "values": [
+       682.1,
+       72.6
+      ]
+     },
+     {
+      "id": "iq3",
+      "title": "IQ3_S",
+      "values": [
+       387.1,
+       51.6
+      ]
+     },
+     {
+      "id": "iq4",
+      "title": "IQ4_XS",
+      "values": [
+       154,
+       21.4
+      ]
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "With 48 gigabytes and a short prompt, the two-bit build wrote 72.6 tokens a second, the three-bit 51.6, and the four-bit only 21.4.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q2",
+        "iq3",
+        "iq4"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The smallest build was the fastest at every prompt size, writing 41 to 72 percent faster than the three-bit one.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "q2"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-8",
+   "title": "Why the small build wins",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "experts",
+      "title": "Experts only",
+      "unit": "gigabytes",
+      "colour": "primary"
+     },
+     {
+      "id": "file",
+      "title": "Whole file",
+      "unit": "gigabytes",
+      "colour": "secondary"
+     }
+    ],
+    "cases": [
+     {
+      "id": "q2",
+      "title": "Q2_0",
+      "values": [
+       34,
+       66
+      ]
+     },
+     {
+      "id": "iq3",
+      "title": "IQ3_S",
+      "values": [
+       50,
+       78
+      ]
+     },
+     {
+      "id": "iq4",
+      "title": "IQ4_XS",
+      "values": [
+       59.5,
+       93.7
+      ]
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "Why? It is the memory again. The two-bit build's file is 66 gigabytes, but its experts take only 34, and fit whole in 48.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "q2"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The three-bit build's 50 nearly fit. The four-bit build's 59.5 do not, so more comes from the disk.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "iq3",
+        "iq4"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "And with only 16 gigabytes, the build hardly mattered: the two small builds both wrote between 27 and 33 tokens a second.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "q2",
+        "iq3"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-9",
+   "title": "Level 3: one card or two",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 3",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "1 OR 2 CARDS",
+      "detail": "5060 + 3070",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level three: one graphics card, or two. I added an RTX 3070 Ti with 8 gigabytes beside the first card.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-10",
+   "title": "Cards: the speeds",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "one",
+      "title": "One card",
+      "values": [
+       1386.7,
+       38.9
+      ]
+     },
+     {
+      "id": "two",
+      "title": "Two cards",
+      "values": [
+       744.2,
+       41.2
+      ]
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "One card read a 248,633-token prompt at 1,387 tokens a second.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "one"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Two cards read it at only 744: 46 percent slower. Writing barely moved, 38.9 against 41.2.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "two"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-11",
+   "title": "Why two cards are slower",
+   "template": "hardware_stack",
+   "data": {
+    "blocks": [
+     {
+      "id": "gpu",
+      "title": "Graphics card 1",
+      "icon": "",
+      "gb": 16,
+      "note": "fast slot"
+     },
+     {
+      "id": "gpu2",
+      "title": "Graphics card 2",
+      "icon": "",
+      "gb": 8,
+      "note": "slow slot"
+     },
+     {
+      "id": "ssd",
+      "title": "Disk (SSD)",
+      "icon": "",
+      "gb": 6,
+      "hide_size": true
+     }
+    ],
+    "file": {
+     "id": "model",
+     "title": "The model: 78 GB",
+     "gb": 78
+    },
+    "arcade": true,
+    "unit_gb": 4
+   },
+   "animations": [
+    {
+     "words": "Why? The second card has little room left, and the engine sizes the whole pipeline to it.",
+     "mood": "curious",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "gpu",
+        "gpu2",
+        "ssd"
+       ]
+      },
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu2"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "gpu2"
+       ],
+       "text": "Little room left\nthe pipeline is sized to it"
+      }
+     ]
+    },
+    {
+     "words": "It reads the prompt in pieces of 1,280 tokens instead of 12,800, so the same experts come from the disk about ten times as often.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "fill",
+       "targets": [
+        "model"
+       ]
+      },
+      {
+       "action": "highlight",
+       "targets": [
+        "ssd"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "ssd"
+       ],
+       "text": "Pieces of 1,280 tokens\nnot 12,800"
+      }
+     ]
+    },
+    {
+     "words": "That cause was measured with 16 gigabytes. On this PC, one card it is.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "gpu"
+       ]
+      },
+      {
+       "action": "callout",
+       "targets": [
+        "gpu"
+       ],
+       "text": "One card is faster here."
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-12",
+   "title": "Level 4: the context",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "neon",
+      "text": "LEVEL 4",
+      "x": 0.5,
+      "y": 0.4
+     },
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "cyber",
+      "text": "THE CONTEXT",
+      "detail": "1K TO 1M TOK",
+      "x": 0.5,
+      "y": 0.72
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Level four: the context, how much text the model is given at once.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.6
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-13",
+   "title": "Context: writing speed",
+   "template": "bar_panels",
+   "data": {
+    "series": [
+     {
+      "id": "read",
+      "title": "Reading",
+      "unit": "tokens a second",
+      "colour": "success"
+     },
+     {
+      "id": "write",
+      "title": "Writing",
+      "unit": "tokens a second",
+      "colour": "warning"
+     }
+    ],
+    "cases": [
+     {
+      "id": "k1",
+      "title": "1 thousand",
+      "values": [
+       387.1,
+       51.6
+      ]
+     },
+     {
+      "id": "k24",
+      "title": "24 thousand",
+      "values": [
+       1010.9,
+       42.1
+      ]
+     },
+     {
+      "id": "k249",
+      "title": "249 thousand",
+      "values": [
+       1386.7,
+       38.9
+      ]
+     },
+     {
+      "id": "m1",
+      "title": "1 million",
+      "values": [
+       874.3,
+       30.3
+      ]
+     }
+    ],
+    "arcade": true
+   },
+   "animations": [
+    {
+     "words": "Writing falls slowly as the prompt grows: 51.6 tokens a second at a thousand tokens, 38.9 at a quarter of a million, and still 30.3 at a million.",
+     "mood": "surprised",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "k1",
+        "k24",
+        "k249",
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "It stays near 30 because the engine keeps 32,768 tokens of its working memory on the card, and the rest in main memory.",
+     "mood": "calm",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "Reading the million-token prompt ran at 874 tokens a second, and took 1,164 seconds, about 19 minutes, from sending to the last word of the answer.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "m1"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-14",
+   "title": "Final score",
+   "template": "score_screen",
+   "data": {
+    "players": [
+     {
+      "id": "start",
+      "name": "Where I started",
+      "note": "IQ3_S, one card, 16 GB"
+     },
+     {
+      "id": "best",
+      "name": "Best setup",
+      "note": "Q2_0, one card, 48 GB"
+     }
+    ],
+    "rows": [
+     {
+      "id": "write",
+      "label": "Writing, tokens a second",
+      "values": [
+       {
+        "text": "24.8",
+        "fill": 0.34
+       },
+       {
+        "text": "72.6",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     },
+     {
+      "id": "read",
+      "label": "Reading, tokens a second",
+      "values": [
+       {
+        "text": "202.2",
+        "fill": 0.3
+       },
+       {
+        "text": "682.1",
+        "fill": 1,
+        "best": true
+       }
+      ]
+     }
+    ],
+    "banner": {
+     "id": "result",
+     "text": "Buy memory first. Keep one card."
+    }
+   },
+   "animations": [
+    {
+     "words": "The final score: where I started, against the best setup I measured, both on a short prompt.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "show",
+       "targets": [
+        "start",
+        "best",
+        "write",
+        "read",
+        "result"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "The two-bit build on one card with 48 gigabytes writes 72.6 tokens a second, against 24.8 where I began.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "write"
+       ]
+      }
+     ]
+    },
+    {
+     "words": "So: buy main memory first, keep to one card, and pick the smallest build that fits. How well each build answers, I have not scored yet.",
+     "mood": "serious",
+     "events": [
+      {
+       "action": "highlight",
+       "targets": [
+        "result"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  },
+  {
+   "id": "scene-15",
+   "title": "Best setup unlocked",
+   "template": "pixel_fx",
+   "data": {
+    "effects": [
+     {
+      "id": "medal",
+      "effect": "achievement",
+      "ramp": "gold",
+      "text": "BEST SETUP",
+      "detail": "72.6 TOK/S",
+      "x": 0.5,
+      "y": 0.16
+     },
+     {
+      "id": "level",
+      "effect": "level_up",
+      "ramp": "gold",
+      "text": "LEVEL UP!",
+      "x": 0.5,
+      "y": 0.62
+     },
+     {
+      "id": "party",
+      "effect": "confetti",
+      "x": 0.5,
+      "y": 0.7
+     }
+    ],
+    "ramp": "neon",
+    "backdrop": "night",
+    "crt": true
+   },
+   "animations": [
+    {
+     "words": "Best setup unlocked: the two-bit build, one card, 48 gigabytes, writing 72.6 tokens a second.",
+     "mood": "excited",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "level",
+        "medal"
+       ],
+       "step": 0.5
+      }
+     ]
+    },
+    {
+     "words": "Nearly three times the 24.8 I started with. Thanks for playing.",
+     "mood": "happy",
+     "events": [
+      {
+       "action": "play",
+       "targets": [
+        "party"
+       ]
+      }
+     ]
+    }
+   ],
+   "avatar": {
+    "shape": "none",
+    "corner": "top-right",
+    "size": "small"
+   }
+  }
+ ],
+ "voice": "am_puck",
+ "music": "cyberpunk-synthwave-loop",
+ "voiceEffect": "neon-radio",
+ "styleColours": {
+  "accent": "#0d664a"
+ },
+ "pictures": [],
+ "soundSet": "arcade"
+}

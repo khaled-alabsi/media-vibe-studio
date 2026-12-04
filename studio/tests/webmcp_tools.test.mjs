@@ -206,6 +206,26 @@ test("the animations take words, a mood and actions, and refuse a mood or an act
   assert.match((await call("remove_animation", {scene: 1, animation: 1})).problem, /last animation stays/);
 });
 
+test("a content field given as null is taken away, defect", async () => {
+  // Defect: set_scene_content kept every field left out, so an agent moving a hardware stack from `file` to `parts` could
+  // not take `file` away, and the scene was refused for holding both. Fix: a field given as null is removed.
+  const {page, call} = buildPage();
+  await call("set_scene_content", {scene: 2, content: {donut: true}});
+  assert.equal(page.project.scenes[1].data.donut, true);
+  await call("set_scene_content", {scene: 2, content: {donut: null}});
+  assert.equal("donut" in page.project.scenes[1].data, false);
+});
+
+test("a new animation keeps the actions it is given, defect", async () => {
+  // Defect: add_animation took only words and a mood; the actions an agent sent were dropped without a word, and the new
+  // animation lit nothing. Fix: it takes actions as set_animation does, checked against the scene's tool.
+  const {page, call} = buildPage();
+  const added = await call("add_animation", {scene: 2, words: "Direct is the smallest.", actions: [{action: "highlight", targets: ["direct"]}]});
+  assert.deepEqual(added.actions[0].targets, ["direct"]);
+  assert.equal(page.project.scenes[1].animations[2].events[0].action, "highlight");
+  assert.match((await call("add_animation", {scene: 2, actions: [{action: "explode"}]})).problem, /does not offer the action "explode"/);
+});
+
 test("the last scene stays, a long title is refused, and settings and the avatar are checked against the studio's choices", async () => {
   const {page, call} = buildPage();
   assert.match((await call("set_scene_title", {scene: 1, title: "x".repeat(60)})).problem, /at most 48 characters/);
@@ -282,6 +302,40 @@ test("check_scene reports a scene that d2v's compile checks refuse, never an emp
   assert.deepEqual(answer.findings, [{code: "SCHEMA", detail: "stages.1.name: too long"}]);
 });
 
+test("an agent chooses Pocket TTS's Jean or the voice that copies a recording as the narrator, and is never offered Alba or Marius", async () => {
+  const {page, call} = buildPage();
+  const voices = (await call("get_options")).voices;
+  const pocket = voices.filter((choice) => choice.value.startsWith("pocket-"));
+  assert.deepEqual(pocket, [{value: "pocket-jean", label: "Jean (Pocket TTS)"},
+                            {value: "pocket-copy", label: "Your voice (female-me)"}]);
+  assert.equal(voices.some((choice) => /alba|marius/i.test(choice.value + choice.label)), false, "a rejected voice is offered");
+  const saved = await call("set_project_settings", {voice: "pocket-jean"});
+  assert.equal(saved.voice, "pocket-jean");
+  assert.equal(page.project.voice, "pocket-jean");
+  assert.equal((await call("get_project")).voice, "pocket-jean");
+  assert.match((await call("set_project_settings", {voice: "pocket-alba"})).problem, /voice is one of: .*pocket-jean/);
+  assert.equal((await call("set_project_settings", {voice: ""})).voice, "");
+});
+
+test("the speed of a Pocket TTS voice lives inside the project's voice, and the owner's voice starts a bit faster", async () => {
+  const {page, call} = buildPage();
+  const choices = (await call("get_options")).voiceSpeeds;
+  assert.deepEqual(choices.map((choice) => choice.value), [1, 1.15, 1.25]);
+  assert.match((await call("set_project_settings", {voice_speed: 1.3})).problem, /choose one with `voice` first/);
+  // Jean starts at the voice's own pace: no "@" and a reported speed of 1
+  const jean = await call("set_project_settings", {voice: "pocket-jean"});
+  assert.deepEqual([page.project.voice, jean.voiceSpeed], ["pocket-jean", 1]);
+  // the owner's voice starts at 1.25 with no "@"; any other speed is written into the voice
+  page.project = {...page.project, voiceEffect: "neon-radio"};
+  const own = await call("set_project_settings", {voice: "pocket-copy"});
+  assert.equal(page.project.voiceEffect, "broadcast",
+               "choosing the owner's voice sets the broadcast polish he chose, in place of a character effect he rejected");
+  assert.deepEqual([page.project.voice, own.voiceSpeed], ["pocket-copy", 1.25]);
+  assert.equal((await call("set_project_settings", {voice_speed: 1.3})).voice, "pocket-copy@1.3");
+  assert.equal((await call("set_project_settings", {voice_speed: 1})).voice, "pocket-copy@1");
+  assert.equal((await call("set_project_settings", {voice_speed: 1.25})).voice, "pocket-copy");
+});
+
 test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {
   const {page, call} = buildPage();
   assert.deepEqual((await call("get_options")).soundEffects.map((soundSet) => soundSet.id), ["standard", "arcade"]);
@@ -293,6 +347,21 @@ test("an agent chooses the project's sound effects and one scene's own look, and
   await call("set_scene_look", {scene: 1, look: ""});
   assert.equal(page.project.scenes[0].style, undefined);
   assert.match((await call("set_scene_look", {scene: 1, look: "neon"})).problem, /clean, sketch/);
+});
+
+test("an agent turns the old screen filter on for the project, keeps one scene plain, and turns it off again", async () => {
+  const {page, call} = buildPage();
+  await call("set_screen_filter", {filter: "old_screen"});
+  assert.equal(page.project.screenFilter, "old_screen");
+  await call("set_screen_filter", {scene: 1, filter: "off"});
+  assert.equal(page.project.scenes[0].screenFilter, "off");
+  await call("set_screen_filter", {scene: 1, filter: ""});
+  assert.equal(page.project.scenes[0].screenFilter, undefined);
+  await call("set_screen_filter", {scene: 1, filter: "old_screen"});
+  assert.equal(page.project.scenes[0].screenFilter, "old_screen");
+  await call("set_screen_filter", {filter: ""});
+  assert.equal(page.project.screenFilter, undefined);
+  assert.match((await call("set_screen_filter", {filter: "sepia"})).problem, /filter is one of/);
 });
 
 test("check_project lists every scene that d2v's compile checks refuse, never an empty list defect", async () => {

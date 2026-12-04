@@ -144,7 +144,9 @@ The page's one `package.json` is the repository's root one. The sources are in `
   272 x 484), and Line and Pen then keep the timeline, so the board never moves under the pointer; `Thumb.jsx` (with `thumbnail_client.js`) is every small picture;
   `ToolPicker.jsx` (with `tool_groups.js`, which reads the use cases from the program's `agent-context/tool_groups.json`,
   the file the workers' tool index is written from, so there is one list; a test names a tool no use case is the home of)
-  is the tool cards; `LookCards.jsx` chooses the look and the accent colour; `MakeSummary.jsx` shows what a Make dialog will make;
+  is the tool cards; `LookCards.jsx` chooses the look, the accent colour and the "Old screen filter" (a project switch and a
+  scene choice of Same as the project, On or Off, kept as `screenFilter` on the project and on the scene; the Fast preview and
+  the Full video lay the filter over each scene's finished video, the live view draws the plain picture); `MakeSummary.jsx` shows what a Make dialog will make;
   `UserMenu.jsx` is the logged-in user's menu; `time_words.js` says how long ago a project changed. The page's colours for
   the stage come from `theme.js` as `--mvs-stage-*` variables, so no colour code is written outside it.
 - A project-wide setting lives in the details menu of the part it belongs to, beside that part's per-scene setting: the

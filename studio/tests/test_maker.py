@@ -179,6 +179,31 @@ def test_the_voice_the_project_chose_is_spoken_instead_of_the_faces_own(tmp_path
     assert asked_list[-1]["voice"] == "am_eric"
 
 
+def test_a_pocket_tts_voice_is_asked_of_the_pocket_english_model_not_of_kokoro(tmp_path, speech_host):
+    made = maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood around the body.",
+                                    face="", voice="pocket-jean", language="en")
+
+    assert made["voice"] == "pocket-jean"
+    asked_list = [request for request in speech_host.request_list if request["path"].endswith("/audio/speech")]
+    assert asked_list[-1]["model"] == "pocket_en" and asked_list[-1]["voice"] == "pocket-jean"
+
+
+def test_a_locked_cloning_model_reaches_the_page_as_one_plain_sentence_with_no_url_and_no_trace(tmp_path, speech_host):
+    # Defect guarded: the voice that copies a recording needs a model Hugging Face locks until the token accepted its terms;
+    # the server's refusal came back as "http://...:8791/v1/audio/speech answered HTTP 500: NarrationUnavailable: ...", which
+    # is no sentence for the page. The page shows the sentence alone.
+    speech_host.speech_refusal = ("NarrationUnavailable: This voice copies a recording; its model is locked on Hugging Face "
+                                  "until your token may read gated models (accept the terms at huggingface.co/kyutai/pocket-tts, "
+                                  "then log in there)")
+    with pytest.raises(StudioHostError) as refused:
+        maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood.", face="", voice="pocket-copy",
+                                 language="en")
+
+    message = str(refused.value)
+    assert "its model is locked on Hugging Face until your token may read gated models" in message
+    assert not message.endswith("..") and "HTTP 500" not in message and "http://" not in message and "Traceback" not in message and "NarrationUnavailable" not in message
+
+
 def test_the_voice_says_which_setting_is_missing_when_no_speech_host_is_named(tmp_path):
     sys.path.insert(0, str(maker_service.repo_paths.D2V_DIR / "src"))
     import config
