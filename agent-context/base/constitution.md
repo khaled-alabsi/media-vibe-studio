@@ -50,5 +50,6 @@ These hold for every role, step and style, and nothing else you read overrides t
     game controller or a puzzle piece. When no icon fits, the part has none.
 
 14. **A draft uses the fastest voice; only the final version gets the expensive one.** The draft voice speaks at the
-   final voice's pace, so both last as long. Tie every event to its words, never to a second, so the picture follows
-   whichever voice speaks.
+   final voice's pace, so both last as long. Each voice's pace is measured once, on its first final video, and saved;
+   only a new voice is measured. Tie every event to its words, never to a second, so the picture follows whichever
+   voice speaks.
