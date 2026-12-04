@@ -56,9 +56,11 @@ def _build_scene(effect_list: list[dict],
                  length_list: list[float],
                  ramp: str = "neon",
                  crt: bool = True,
-                 scale: float | None = None) -> Path:
+                 scale: float | None = None,
+                 first_start: float = 0.0) -> Path:
     """Compile and render a pixel_fx scene of one animation per effect (animation n plays effect n) through the program's
-    own steps, and give me the scene's folder."""
+    own steps, and give me the scene's folder. `first_start` is when the first animation's words begin, as after a
+    voice's opening silence."""
 
     event_list = [{"animation": number, "action": "play", "targets": [effect["id"]]}
                   for number, effect in enumerate(effect_list, start=1)]
@@ -68,7 +70,7 @@ def _build_scene(effect_list: list[dict],
             "animations": [{"animation": event["animation"], "events": [{"action": event["action"], "targets": event["targets"]}]}
                            for event in event_list]}
     animation_list = []
-    start = 0.0
+    start = first_start
     for number, length in enumerate(length_list, start=1):
         animation_list.append({"index": number, "start": start, "end": start + length})
         start += length
@@ -333,3 +335,15 @@ def test_a_scaled_scene_draws_its_title_bigger_defect():
         scaled_count = _count_vivid(frame=_cut_frame(scene_dir=scaled, second=2.0))
         harness.check("a scale of 2 draws the title with at least three times the bright pixels", scaled_count > 3 * plain_count,
                       f"{plain_count} at scale 1, {scaled_count} at scale 2")
+
+
+def test_an_opening_title_shows_while_the_voice_is_still_silent_defect():
+    # Defect: an opening card whose voice began after 2.5 s of silence showed an empty starry sky for those seconds, and its
+    # title came only once the words began. Fix: the first animation's effects start with the scene, as a chapter card's do.
+    effect_list = [{"id": "title", "effect": "level_up", "text": "QWEN FLASH", "ramp": "neon"}]
+    late = _build_scene(effect_list=effect_list, slug="px-open-late", format_name="wide", length_list=[4.0], crt=False,
+                        first_start=2.5)
+    if (late / "video.mp4").exists():
+        early_count = _count_vivid(frame=_cut_frame(scene_dir=late, second=1.5))
+        harness.check("1.5 s in, before the voice's first word at 2.5 s, the title is already drawn", early_count > 1500,
+                      f"{early_count} bright pixels")

@@ -13,6 +13,20 @@ The Studio's default voice is Kokoro (voice Puck, with the neon-radio effect). T
 | Output | 24 kHz mono | 48 kHz stereo |
 | Windows notes | the newer multilingual build needs a pinned source version; the PyPI release is older | the text-normaliser package (WeTextProcessing) does not build on Windows: skip it; use short folder names for the model files because of the Windows path limit |
 
+## Voices the owner rejected or accepted
+
+Never offer a rejected voice again, in a suggestion, a sample or a default. When you suggest voices, take them from
+the accepted list or from an engine not named here.
+
+| Engine | Voice | Verdict |
+|---|---|---|
+| Kokoro | every built-in voice (Puck, and the rest of the set) | rejected: the owner knows and dislikes them all |
+| Pocket TTS | alba | rejected |
+| Pocket TTS | marius | rejected |
+| Pocket TTS | jean | accepted |
+
+## Other models
+
 Other models tested and not chosen: LuxTTS (about 10 seconds per 10 seconds on the processor, clones a voice, produced shorter audio from the same text), Pocket TTS (5.5 seconds, voice cloning needs a Hugging Face login), Maya-1 (no cloning: the voice comes from a written description; about 98 seconds per 10 seconds).
 
 Bigger MOSS-TTS models exist in the same family (the 8B flagship, a 1.7B realtime model, a voice generator that designs voices from a text description, a sound-effect model); they do not fit a 4 GB card. Overview and links: https://github.com/OpenMOSS/MOSS-TTS
