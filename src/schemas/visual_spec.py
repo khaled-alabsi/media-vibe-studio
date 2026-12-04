@@ -50,6 +50,8 @@ class SpecEvent(BaseModel):
     jump_to: float | None = Field(default=None, ge=0,
                                   description="screen_recording `play`: the second of the recording it jumps to before it "
                                               "plays on; left out, it plays on from where the recording stands")
+    number: int | None = Field(default=None, ge=1, le=3,
+                               description="stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all")
     until: int | None = Field(default=None, ge=1,
                               description="chalkboard `mark`: the number of the animation at whose end the chalk wipes the "
                                           "ring or the second line off; left out, it stays until the scene ends "

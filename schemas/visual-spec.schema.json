@@ -864,6 +864,21 @@
           "description": "screen_recording `play`: the second of the recording it jumps to before it plays on; left out, it plays on from where the recording stands",
           "title": "Jump To"
         },
+        "number": {
+          "anyOf": [
+            {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "stat_blocks `focus`: the number (1 to 3) the frame marks; left out, all",
+          "title": "Number"
+        },
         "until": {
           "anyOf": [
             {
