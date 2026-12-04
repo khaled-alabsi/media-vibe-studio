@@ -13,6 +13,7 @@ from models import output_contract
 from models import output_kind
 from models.run_context import RunContext
 from services import animation_timing_service
+from services import draft_pace_service
 from services import narration_service
 from services import performance_log_service
 from services import phase_file_service
@@ -106,6 +107,10 @@ def narrate_node(state: RunState,
         timing = animation_timing_service.time_script_without_voice(script, run_input["language"], kind,
                                                                float(run_input["durationSeconds"]))
     phase_file_service.write_phase_file(ctx.paths, PHASE_NUMBER, timing)
+    if is_voiced:
+        # a final voice the fast preview has no pace for yet is measured on this run's own lines, once
+        draft_pace_service.record_pace_if_new(narrator_voice=narrator_voice, language=run_input["language"],
+                                              run_dir=ctx.paths.output_root, log=ctx.log)
     # the voice-line check: one line for the whole pass, and one for each line still not heard right after being spoken again
     summary_line = voice_line_check_service.build_summary_line(timing)
     if summary_line:

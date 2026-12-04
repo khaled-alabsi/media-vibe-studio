@@ -17,11 +17,11 @@ import numpy as np
 import soundfile
 
 import config
-from models import draft_voice
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
+from services import draft_voice_file_service
 from services import model_endpoint_client
 from services import ming_speech_service
 from services import nano_speech_service
@@ -159,19 +159,48 @@ def split_chatterbox_voice(voice: str) -> tuple[str, float]:
     return base, factor
 
 
-def find_draft_voice(final_voice: str) -> tuple[str, float]:
-    """Give me the voice a draft speaks the project's final voice in, and how many times as long the final voice speaks the
-    same words as that draft voice at speed 1.0 (its pace). A final voice with a measured pace (`models/draft_voice.py`)
-    is drafted in its Kokoro stand-in; any other voice is drafted as it is, at pace 1.0. A project that sets the final
-    voice's own speed (`chatterbox-copy@1.15`) rescales the pace: speaking 1.15 instead of the measured 1.25 lasts 1.25 / 1.15
-    times as long."""
+def find_final_engine(voice: str,
+                      language: str) -> str:
+    """Give me the engine that speaks the narrator's `voice` in the full video: the owner's cloned voices have their own
+    engine whatever the language has (as `_build_speech_request` sends them), every other voice is spoken by the language's."""
 
-    draft = draft_voice.DRAFT_VOICES.get(final_voice.partition("@")[0])
-    if draft is None:
+    if nano_speech_service.is_nano_voice(voice):
+        return nano_speech_service.NANO_ENGINE
+    if pocket_english_speech_service.is_pocket_english_voice(voice):
+        return pocket_english_speech_service.POCKET_ENGLISH_ENGINE
+    if voice.partition("@")[0] == CHATTERBOX_COPY_VOICE:
+        return "chatterbox"
+
+    return find_voice(language)[0]
+
+
+def find_voice_speed(voice: str,
+                     engine: str) -> float:
+    """Give me the speed the full video speaks the narrator's `voice` at under `engine`, before the language's pace: the
+    speed after its `@`, else the voice's own default (1.25 for the owner's copied voices, 1.0 for every other)."""
+
+    if engine == "chatterbox":
+        return split_chatterbox_voice(voice)[1]
+    if engine == pocket_english_speech_service.POCKET_ENGLISH_ENGINE:
+        return pocket_english_speech_service.split_voice_speed(voice)[1]
+
+    return 1.0
+
+
+def find_draft_voice(final_voice: str,
+                     language: str) -> tuple[str, float]:
+    """Give me the voice a draft speaks the narrator's final voice in, and how many times as long the final voice speaks the
+    same words as that draft voice at speed 1.0 (its pace). A final voice with a measured entry in the file of draft paces
+    (`draft_voice_file_service`) is drafted in the entry's Kokoro stand-in; any other voice is drafted as it is, at pace 1.0.
+    A project that sets the final voice's own speed (`chatterbox-copy@1.15`) rescales the pace: speaking 1.15 instead of the
+    measured 1.25 lasts 1.25 / 1.15 times as long."""
+
+    engine = find_final_engine(voice=final_voice, language=language)
+    entry = draft_voice_file_service.find_entry(voice=final_voice.partition("@")[0], engine=engine)
+    if entry is None:
         return final_voice, 1.0
-    final_speed = split_chatterbox_voice(final_voice)[1] if final_voice.partition("@")[0] == CHATTERBOX_COPY_VOICE else draft.measured_speed
 
-    return draft.kokoro_voice, draft.pace * draft.measured_speed / final_speed
+    return entry.kokoro_voice, entry.pace * entry.measured_speed / find_voice_speed(voice=final_voice, engine=engine)
 
 
 def _make_reference_clip(voice: str) -> Path | None:

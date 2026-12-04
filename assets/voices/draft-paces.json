@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "voices": [
+    {
+      "voice": "chatterbox-copy",
+      "engine": "chatterbox",
+      "kokoroVoice": "bf_isabella",
+      "pace": 1.109,
+      "measuredSpeed": 1.25,
+      "lineCount": 40,
+      "sourceRun": "output/studio-projects/qwen-flash-speed-lab/full/video-2"
+    }
+  ]
+}

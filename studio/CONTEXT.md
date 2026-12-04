@@ -84,9 +84,10 @@ The server (`server/`, Python, standard library only, plus d2v's own packages):
   actions, looks and avatars in them), `studio-project.json` (the whole project; `project.json` is the name d2v reads as
   a step-by-step project) and `resources/`; it also builds the zip.
 - `preview_video_service.py` and `preview_clip.mjs` (way B) make the fast preview in a background thread, one at a time:
-  Kokoro speaks every animation (the language's own d2v voice for German and Turkish; a project whose voice is the owner's
-  copied voice `chatterbox-copy` is drafted in the Kokoro voice Isabella, at the speed that makes it last as long as the final
-  voice, from the voice's measured pace in `src/models/draft_voice.py`, so the draft and the full video are the same length),
+  Kokoro speaks every animation (the language's own d2v voice for German and Turkish; a project whose narrator voice
+  is an expensive one with a measured pace, such as the owner's copied voice `chatterbox-copy`, is drafted in its Kokoro
+  stand-in at the speed that makes it last as long as the final voice, so the draft and the full video are the same length;
+  the paces are in `assets/voices/draft-paces.json`, written by the program after the first full video in a new voice),
   each animation's start and end are measured from the sound, d2v compiles each scene's timeline at the video's real size with those times
   (`scene_preview_service.compile_scene_timeline`), a Chromium lays the tool's page out at that size and screenshots it
   at half the width and height (device scale factor 0.5) and 15 frames a second, two scenes at a time, and FFmpeg joins

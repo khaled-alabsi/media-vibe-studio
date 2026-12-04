@@ -34,16 +34,24 @@ judge character effects on his own voice, answered "it should make the voice mor
 
 A draft (the Studio's fast preview) uses the fastest voice, Kokoro; only the full video gets the expensive voice. A voice that speaks the same words slower or faster than Kokoro would make the draft last a different time from the video, so the draft's Kokoro voice is sped up or slowed down by the final voice's pace: the times as long the final voice speaks the same words as Kokoro at speed 1.0. The preview speaks at `1 / pace`.
 
-| Final voice a project keeps | Draft voice | Pace | Measured on |
-|---|---|---|---|
-| `chatterbox-copy` (default speed 1.25) | Kokoro Isabella (`bf_isabella`) | 1.109 | 40 lines of a finished video: 302.5 s of Chatterbox, 272.7 s of Isabella; per line 0.86 to 1.40 |
-| any other voice | the voice itself | 1.0 | no pace measured |
+The paces are saved in `assets/voices/draft-paces.json`, which git keeps. The program writes it; each entry holds the voice, its engine, the Kokoro stand-in, the pace, the speed the voice spoke at, the number of lines measured and the run they came from. A new clone or a new voice changes the timing, so a voice is measured when it is new, and never again after:
 
-- **The speed of the final voice is part of its pace.** A pace is measured at one speed (`measured_speed`, 1.25 for `chatterbox-copy`); a project that keeps another speed (`chatterbox-copy@1.15`) gets the pace rescaled by measured speed over its speed, here 1.109 x 1.25 / 1.15.
+1. **After the first full video in a voice with no entry,** the program measures its pace, at the end of the voice phase (phase 3). It takes the first 40 plain narrator lines of that run's own `03_audio` (a line of a character, a repeated line and a line with a term are left out), speaks the same lines in the Kokoro stand-in at speed 1.0, leaves every silence over 0.25 s out of both, and writes the entry. The console prints one line: `draft pace for chatterbox-copy: 1.109, measured on 40 lines`.
+2. **A voice that has an entry is never measured again.** The preview reads the file; the draft and the final voice stay in step through it.
+3. **To measure a voice again by hand,** run `.venv/bin/python scripts/measure_voice_pace.py <run folder> <final voice> [count] --save`. Without `--save` it prints the seconds per line and the pace and writes nothing. At least 30 lines are needed: one line ranges widely.
+
+| Final voice a project keeps | Draft voice | Pace |
+|---|---|---|
+| `chatterbox-copy` (speed 1.25) | Kokoro Isabella (`bf_isabella`) | 1.109: 302.5 s of Chatterbox against 272.7 s of Isabella on 40 lines; per line 0.86 to 1.40 |
+| a voice with no entry yet, and every Kokoro voice | the voice itself | 1.0 |
+
+- **The stand-in Kokoro voice of a new clone** is the Kokoro voice it copies, when it copies one (Chatterbox speaking `bf_emma` is drafted in `bf_emma`); the owner's recording under Chatterbox, Pocket TTS or Nano, and any other voice, is drafted in Isabella.
+- **A Kokoro voice is never measured:** when Kokoro itself is the final voice, the draft is the final voice. German and Turkish videos are never measured either, since Kokoro has no draft for them.
+- **An entry belongs to a voice and an engine.** The same name spoken by another engine (`bf_emma` by Chatterbox or by Kokoro) is another voice, and only the one measured has a pace.
+- **The speed of the final voice is part of its pace.** A pace is measured at one speed (1.25 for `chatterbox-copy`); a project that keeps another speed (`chatterbox-copy@1.15`) gets the pace rescaled by measured speed over its speed, here 1.109 x 1.25 / 1.15.
 - **Kokoro takes speeds from 0.5 to 2.0.** A pace outside that range is drafted at the nearest speed it takes, so the draft then lasts a different time from the video.
 - **Only the narrator is paced.** A character's voice is spoken at its own pace in the full video, so the draft leaves it at 1.0.
-- **Where the paces live:** `DRAFT_VOICES` in `src/models/draft_voice.py` (the comment on each entry says which video it was measured on); `tts_service.find_draft_voice` reads it and `Speaker` in `studio/server/preview_video_service.py` applies it.
-- **Measure a new voice** by finishing one video in it (its run folder holds `02_script.json` and `03_audio/`) and running `.venv/bin/python scripts/measure_voice_pace.py <run folder> bf_isabella 40`. It speaks the same lines in Kokoro Isabella, leaves every silence over 0.25 s out of both, and prints the seconds per line and a last line `final / kokoro`: that number is the pace. Add the voice to `DRAFT_VOICES` with it, the Kokoro voice it was measured against and the speed the video was spoken at. At least 30 lines are needed: one line ranges widely.
+- **Where the code is:** `draft_pace_service.record_pace_if_new` (called by phase 3, `graph/nodes/narrate_node.py`) measures and writes; `draft_voice_file_service` reads and writes the file; `tts_service.find_draft_voice` gives the preview its voice and pace; `Speaker` in `studio/server/preview_video_service.py` applies it.
 
 ## Pocket TTS English (Kyutai) as the narrator
 

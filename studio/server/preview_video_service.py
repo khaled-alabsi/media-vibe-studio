@@ -97,9 +97,12 @@ class Speaker:
         self.run_state = voice_line_check_result.VoiceCheckRunState()              # what the check learned about its server, shared by every line
         self.last_check = None                                # the check of the sentence spoken last, None when it had none
         self.language = language
-        # a final voice with a measured pace (the owner's copied voice) is drafted in its Kokoro stand-in, at the pace that
-        # makes the draft last as long as the final voice would; any other voice is drafted as it is, at 1.0
-        draft_voice, final_pace = self.tts_service.find_draft_voice(final_voice=voice) if language == KOKORO_LANGUAGE else (voice, 1.0)
+        # the narrator's final voice, when it has a measured pace in the file of draft paces (after the first full video in
+        # it), is drafted in its Kokoro stand-in at the pace that makes the draft last as long as the final voice would; any
+        # other voice is drafted as it is, at 1.0
+        draft_voice, final_pace = (self.tts_service.find_draft_voice(
+            final_voice=self.tts_service.find_narrator_voice(language=language, face_voice=voice), language=language)
+            if language == KOKORO_LANGUAGE else (voice, 1.0))
         self.voice = draft_voice                              # the voice the narrator drafts in: the project's Kokoro voice, or "" for d2v's narrator
         self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, 1.0 / final_pace))   # the speed that matches the final voice's pace
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
