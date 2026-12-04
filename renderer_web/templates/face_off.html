@@ -104,7 +104,8 @@
     }
 
     for (const event of timeline.events) {
-      const at = kit.findEventStart(timeline, event);
+      // the entrance starts with the scene, never after the voice's lead-in: a scene must not open on an empty slide
+      const at = event.action === "show" ? 0 : kit.findEventStart(timeline, event);
       if (event.action === "show") {
         const seconds = kit.readEventSeconds(event, 0.7);
         sides.forEach((place, index) => {
