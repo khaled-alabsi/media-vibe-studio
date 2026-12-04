@@ -282,6 +282,13 @@ mistakes.
 - A design is original: a theme may recall a kind of game or film (pixel blocks, a blue sky, coins, a score counter) but
   never uses a protected character, name, logo, sprite, level or tune. A look that stays close to one adds a line to the
   description that the video is unaffiliated with it.
+- A scene that fills the whole frame with its own design (a split-screen face-off, a board path, a title card) has no
+  headline of its own: its name in the scene list stays the Studio's default so the video prints no text on top of it,
+  and no empty slide comes before its first picture.
+- Every sentence of an animation is shown by that animation: before a scene is made, go through each animation's words
+  and find the event that shows each thing the words say. A process the words walk through step by step (build, check,
+  repair, score) is walked through by the pieces to its last step, never left standing on the second one while the words
+  go on.
 - Anti-pattern: a hand-drawn flowchart (boxes with wavering outlines, a decision diamond and arrows that loop back,
   as the `flowchart` tool draws them in the Whiteboard look). It reads as an electronics circuit diagram and is not this
   style's look. The task's process (build, check, repair, score) is shown with a picture that belongs to the style, never
