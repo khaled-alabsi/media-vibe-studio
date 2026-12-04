@@ -46,6 +46,19 @@ VOICE_EFFECTS = {
                   "filters": ("highpass=f=160,lowpass=f=7200,tremolo=f=38:d=0.16,"
                               "chorus=0.6:0.9:42|58:0.4|0.3:0.25|0.4:2|1.3,"
                               "acrusher=bits=11:mode=log:aa=1:mix=0.35,aecho=0.8:0.55:38|90:0.3|0.2,volume=1.15")},
+    # the four the owner kept from the thirteen he heard; each ends at -16 LUFS at 24 kHz like "telephone"
+    "announcer": {"title": "Announcer: warm, full, lightly compressed",
+                  "filters": ("highpass=f=110,lowpass=f=9000,equalizer=f=180:width_type=o:width=1.5:g=5,"
+                              "acompressor=threshold=-20dB:ratio=4,aecho=0.7:0.4:55:0.15,loudnorm=I=-16:TP=-1.5,aresample=24000")},
+    "megaphone": {"title": "Megaphone: narrow, loud, a short slap echo",
+                  "filters": ("highpass=f=700,lowpass=f=3200,acompressor=threshold=-25dB:ratio=10,aecho=0.6:0.4:40:0.3,"
+                              "volume=1.8,loudnorm=I=-16:TP=-1.5,aresample=24000")},
+    "old-tape": {"title": "Old tape: dull, wobbling, a little worn",
+                 "filters": ("highpass=f=150,lowpass=f=4500,tremolo=f=5:d=0.2,acrusher=bits=12:mode=log:mix=0.4,volume=1.3,"
+                             "loudnorm=I=-16:TP=-1.5,aresample=24000")},
+    "radio-drama": {"title": "Radio drama: a studio mic of the 1950s, a touch of room",
+                    "filters": ("highpass=f=300,lowpass=f=5000,aecho=0.5:0.3:20:0.2,acompressor=threshold=-20dB:ratio=3,volume=1.3,"
+                                "loudnorm=I=-16:TP=-1.5,aresample=24000")},
 }
 
 
