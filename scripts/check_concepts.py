@@ -33,7 +33,7 @@ def find_problems() -> list[str]:
             problems.append(f"styles/{name}.md names the concept `{concept}`, which has no file")
         elif f"`{name}`" not in concept_texts[concept]:
             problems.append(f"concepts/{concept}.md does not list the style `{name}`")
-        listed = re.search(r"Tastes: (.*)", text)
+        listed = re.search(r"Tastes: (.*?)\n\n", text, re.S)
         for taste_path in sorted((CONTEXT / "tastes" / name).glob("*.md")) if (CONTEXT / "tastes" / name).is_dir() else []:
             if f"`{taste_path.stem}`" not in (listed.group(1) if listed else ""):
                 problems.append(f"styles/{name}.md does not list its taste `{taste_path.stem}`")
