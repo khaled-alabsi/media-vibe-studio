@@ -155,6 +155,36 @@ def build_two(project: dict, timing: list[dict]) -> str:
         clock += item["duration"]
     return TWO_HEAD.format(optional=optional) + "\n".join(lines) + "\n\n" + FIXED_FILE.read_text(encoding="utf-8")
 
+TWO_SHORT_TITLE = "Qwen 3.8 Flash Next vs Qwen 3.8 27B: the same app on my own PC #Shorts"
+
+TWO_SHORT_HEAD = """Two language models that run on my own PC build the same purchase-request app: Qwen 3.8 Flash Next (IQ3_S build, on HotRod, a fork of Strata) and Qwen 3.8 27B (UD-Q4_K_XL build). This is the short version; the full video has the process, the backend, the frontend and a walkthrough of each app.
+
+THE TEST
+One task for both models: build a purchase-request app. Each model builds it alone, then I check 14 requirements in a browser (each one works or does not). A model with faults gets one follow-up call to repair only those faults, and at most one more.
+
+THE RESULTS
+- First build: Qwen 3.8 Flash Next met 12 of the 14 requirements, Qwen 3.8 27B met 7.
+- After the repairs: both reach 14 of 14.
+- Faults repaired: Qwen 3.8 27B all 14, Qwen 3.8 Flash Next 16 of 17.
+- Working time on my PC: Qwen 3.8 Flash Next 4 hours 21 minutes, Qwen 3.8 27B 6 hours 17 minutes.
+- Hardware: Flash Next on one graphics card (RTX 5060 Ti, 16 GB) with 16 GB of main memory and an M.2 NVMe SSD (the model file is about 84 GB); the 27B (17.66 GB) on two cards, RTX 5060 Ti 16 GB and RTX 3070 Ti 8 GB.
+
+FULL VIDEO: https://www.youtube.com/watch?v=NmYadnx7xqo
+
+CHAPTERS
+"""
+
+
+def build_two_short(project: dict, timing: list[dict]) -> str:
+    lines = []
+    clock = 0.0
+    for scene, item in zip(project["scenes"], timing):
+        lines.append(f"{stamp(clock)} {scene['title']}")
+        clock += item["duration"]
+    fixed = FIXED_FILE.read_text(encoding="utf-8").replace(
+        "the walkthroughs are screen recordings of those apps.", "the two design scenes are screen recordings of those apps.")
+    return TWO_SHORT_HEAD + "\n".join(lines) + "\n\n" + fixed + "\n\n#Shorts #LLM #AI\n"
+
 
 def build_short(project: dict, timing: list[dict]) -> str:
     lines = []
@@ -168,6 +198,14 @@ def build_short(project: dict, timing: list[dict]) -> str:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "two-short":
+        project = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        timing = json.loads((Path(sys.argv[3]) / "03_timing.json").read_text(encoding="utf-8"))["scenes"]
+        out = Path(__file__).resolve().parent.parent / "temp" / "youtube" / "two-short-description.txt"
+        out.write_text(build_two_short(project, timing), encoding="utf-8")
+        print(f"written {out}")
+        print(f"title: {TWO_SHORT_TITLE}")
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "two":
         project = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
         timing = json.loads((Path(sys.argv[3]) / "03_timing.json").read_text(encoding="utf-8"))["scenes"]
