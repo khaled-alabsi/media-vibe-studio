@@ -1,0 +1,168 @@
+"""The `bar_panels`, `hardware_stack` and `score_screen` pages fill the drawing area of a wide and of a tall frame, and each is
+read from its own picture. Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as they were to see each test fail on them.
+These cases open pages in a browser, so the unit run stops them as integration cases: `--integration` runs them."""
+
+from support import harness
+from support.page_probe import TALL, WIDE, make_case, probe
+
+FILL_SHARE = 0.8                      # the picture is at least this share of the drawing area's height
+BAR_DATA = {"arcade": True,
+            "series": [{"id": "read", "title": "Reading", "unit": "tokens a second", "colour": "success"},
+                       {"id": "write", "title": "Writing", "unit": "tokens a second", "colour": "warning"}],
+            "cases": [{"id": "ram16", "title": "16 GB", "values": [202.2, 24.8]},
+                      {"id": "ram48", "title": "48 GB", "values": [387.1, 51.6]}]}
+BAR_BIG_DATA = {**BAR_DATA, "cases": [{"id": "k1", "title": "1 thousand", "values": [357.4, 52]},
+                                      {"id": "k249", "title": "249 thousand", "values": [1386.7, 39]}]}
+BAR_EVENTS = [(1, {"action": "show", "targets": ["ram16", "ram48"]})]
+BAR_BIG_EVENTS = [(1, {"action": "show", "targets": ["k1", "k249"]})]
+BAR_SCRIPT = """
+  const area = D2V.contentArea();
+  const panels = [...document.querySelectorAll(".bp-panel")].map((panel) => panel.getBoundingClientRect());
+  const values = [...document.querySelectorAll(".bp-value")].map((value) => value.textContent.trim());
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right},
+          top: Math.min(...panels.map((box) => box.top)), bottom: Math.max(...panels.map((box) => box.bottom)),
+          left: Math.min(...panels.map((box) => box.left)), right: Math.max(...panels.map((box) => box.right)), values};
+"""
+
+HW_A = {"arcade": True, "unit_gb": 4,
+        "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "", "gb": 16, "note": "RTX 5060 Ti"},
+                   {"id": "ram", "title": "Main memory", "icon": "", "gb": 48, "note": "16 GB at first, then 48 GB"},
+                   {"id": "ssd", "title": "Disk (SSD)", "icon": "", "gb": 14, "hide_size": True}],
+        "file": {"id": "model", "title": "IQ3_S build: 78 GB", "gb": 78}}
+HW_A_EVENTS = [(1, {"action": "show", "targets": ["gpu", "ram", "ssd"]}), (2, {"action": "fill", "targets": ["model"]})]
+HW_B = {"arcade": True, "unit_gb": 4,
+        "blocks": [{"id": "gpu", "title": "Graphics card 1", "icon": "", "gb": 16, "note": "fast slot"},
+                   {"id": "gpu2", "title": "Graphics card 2", "icon": "", "gb": 8, "note": "slow slot"},
+                   {"id": "ssd", "title": "Disk (SSD)", "icon": "", "gb": 6, "hide_size": True}]}
+HW_B_EVENTS = [(1, {"action": "show", "targets": ["gpu"]}), (2, {"action": "show", "targets": ["gpu2"]}), (3, {"action": "show", "targets": ["ssd"]})]
+AFTER_FIRST_BEAT = 2.9               # animation 1 ends at second 3, animation 3 at second 9
+HW_SCRIPT = """
+  const area = D2V.contentArea();
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const shown = (element) => Number(getComputedStyle(element).opacity) > 0.5;
+  const parts = [...document.querySelectorAll(".hs-block, .hs-cell, .hs-tag")].filter(shown).map(rectOf);
+  const blocks = [...document.querySelectorAll(".hs-block")].map(rectOf);
+  const heads = [...document.querySelectorAll(".hs-block")].map((block) => ({
+    title: [...block.querySelectorAll(".hs-title")].map(rectOf)[0] || null, size: [...block.querySelectorAll(".hs-size")].map(rectOf)[0] || null,
+    titleText: (block.querySelector(".hs-title") || {}).textContent || ""}));
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right}, frame: {width: innerWidth, height: innerHeight},
+          parts, blocks, heads,
+          top: Math.min(...parts.map((box) => box.top)), bottom: Math.max(...parts.map((box) => box.bottom)),
+          left: Math.min(...parts.map((box) => box.left)), right: Math.max(...parts.map((box) => box.right))};
+"""
+
+SCORE_DATA = {"players": [{"id": "start", "name": "Where I started", "note": "IQ3_S, one card, 16 GB"},
+                          {"id": "best", "name": "Best setup", "note": "Q2_0, one card, 48 GB"}],
+              "rows": [{"id": "write", "label": "Writing, tokens a second",
+                        "values": [{"text": "24.8", "fill": 0.2}, {"text": "72.6", "fill": 0.8, "best": True}]},
+                       {"id": "read", "label": "Reading, tokens a second",
+                        "values": [{"text": "202.2", "fill": 0.2}, {"text": "682.1", "fill": 0.9, "best": True}]}],
+              "banner": {"id": "msg", "text": "Buy memory first. Keep one card."}}
+SCORE_EVENTS = [(1, {"action": "show", "targets": ["start", "best", "write", "read", "msg"], "step": 0.1, "seconds": 0.5})]
+SCORE_SCRIPT = """
+  const area = D2V.contentArea();
+  const boxes = [...document.querySelectorAll(".ss-box, .ss-banner")].map((box) => box.getBoundingClientRect());
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right},
+          top: Math.min(...boxes.map((box) => box.top)), bottom: Math.max(...boxes.map((box) => box.bottom)),
+          left: Math.min(...boxes.map((box) => box.left)), right: Math.max(...boxes.map((box) => box.right))};
+"""
+
+
+def _fills(found: dict) -> tuple[bool, str]:
+    """Is the picture at least FILL_SHARE of the drawing area's height, and inside the area's width?"""
+
+    area_height = found["area"]["bottom"] - found["area"]["top"]
+    height = found["bottom"] - found["top"]
+    is_inside = found["left"] >= found["area"]["left"] - 12 and found["right"] <= found["area"]["right"] + 12
+
+    return height >= FILL_SHARE * area_height and is_inside, f"picture {height:.0f} px high of {area_height:.0f} px, left {found['left']:.0f}, right {found['right']:.0f}"
+
+
+def test_bar_panels_fill_the_drawing_area_of_a_wide_and_a_tall_frame_defect():
+    # Defect: the chart stood about a third of the drawing area high, with small bars and words. Fix: the panel takes the whole
+    # area under the title and its rows, bars and words are sized from it.
+    wide, tall = probe([make_case("bar_panels", BAR_DATA, BAR_EVENTS, BAR_SCRIPT, resolution=WIDE),
+                        make_case("bar_panels", BAR_DATA, BAR_EVENTS, BAR_SCRIPT, resolution=TALL)])
+    if not (wide and tall):
+        return
+    for name, found in (("wide", wide), ("tall", tall)):
+        is_filled, detail = _fills(found)
+        harness.check(f"the bar chart fills the {name} frame's drawing area", is_filled, detail)
+
+
+def test_bar_panels_show_a_value_with_its_own_decimals_defect():
+    # Defect: every value was rounded to a whole number (24.8 showed 25). Fix: a value shows the decimals it is written with.
+    (small, big) = probe([make_case("bar_panels", BAR_DATA, BAR_EVENTS, BAR_SCRIPT), make_case("bar_panels", BAR_BIG_DATA, BAR_BIG_EVENTS, BAR_SCRIPT)])
+    if not (small and big):
+        return
+    harness.check("202.2, 24.8, 387.1 and 51.6 are shown as they are", small["values"] == ["202.2", "24.8", "387.1", "51.6"], str(small["values"]))
+    harness.check("1386.7 is shown as 1,386.7 and 52 as 52", big["values"] == ["357.4", "52", "1,386.7", "39"], str(big["values"]))
+
+
+def test_a_hardware_stack_fills_the_drawing_area_and_every_block_stays_in_the_frame_defect():
+    # Defect: the stack sat small in a corner and a 12-cell block ran off the right edge. Fix: the stack is laid out once, with
+    # cells wrapped onto more rows, and sized and centred to fill the drawing area.
+    wide, tall, one_by_one = probe([make_case("hardware_stack", HW_A, HW_A_EVENTS, HW_SCRIPT, resolution=WIDE),
+                                    make_case("hardware_stack", HW_A, HW_A_EVENTS, HW_SCRIPT, resolution=TALL),
+                                    make_case("hardware_stack", HW_B, HW_B_EVENTS, HW_SCRIPT, resolution=WIDE)])
+    if not (wide and tall and one_by_one):
+        return
+    for name, found in (("wide", wide), ("tall", tall), ("wide, blocks one beat at a time", one_by_one)):
+        is_filled, detail = _fills(found)
+        harness.check(f"the stack fills the {name} frame's drawing area", is_filled, detail)
+        harness.check(f"every block and cell is inside the {name} frame",
+                      found["left"] >= 0 and found["right"] <= found["frame"]["width"] and found["top"] >= 0 and found["bottom"] <= found["frame"]["height"],
+                      str([found["left"], found["top"], found["right"], found["bottom"]]))
+
+
+def test_a_hardware_stack_keeps_its_place_while_blocks_come_in_one_beat_at_a_time_defect():
+    # Defect: with blocks shown one beat at a time the whole stack jumped place and size at each beat. Fix: the final stack
+    # is laid out once and the blocks only appear, so the first block's box is the same after every beat.
+    first, last = probe([make_case("hardware_stack", HW_B, HW_B_EVENTS, HW_SCRIPT, time=AFTER_FIRST_BEAT),
+                         make_case("hardware_stack", HW_B, HW_B_EVENTS, HW_SCRIPT)])
+    if not (first and last):
+        return
+    moves = [abs(first["blocks"][0][edge] - last["blocks"][0][edge]) for edge in ("left", "right", "top", "bottom")]
+    harness.check("the first block stands in the same place after the first and after the last beat", max(moves) <= 1, str([first["blocks"][0], last["blocks"][0]]))
+
+
+def test_a_hardware_stack_block_title_does_not_overlap_its_size_defect():
+    # Defect: the title "Graphics card 2" was drawn over its "8 GB" size. Fix: the head keeps its title and its size apart,
+    # wrapping or shrinking the title when the block is narrow.
+    wide, tall = probe([make_case("hardware_stack", HW_B, HW_B_EVENTS, HW_SCRIPT, resolution=WIDE),
+                        make_case("hardware_stack", HW_B, HW_B_EVENTS, HW_SCRIPT, resolution=TALL)])
+    if not (wide and tall):
+        return
+    for name, found in (("wide", wide), ("tall", tall)):
+        for head in found["heads"]:
+            if head["size"] is None or head["title"] is None:
+                continue
+            is_apart = head["title"]["right"] <= head["size"]["left"] + 1 or head["size"]["right"] <= head["title"]["left"] + 1 \
+                or head["title"]["bottom"] <= head["size"]["top"] + 1 or head["size"]["bottom"] <= head["title"]["top"] + 1
+            harness.check(f"in the {name} frame the title {head['titleText']!r} does not touch its size", is_apart, str(head))
+
+
+def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defect():
+    # Defect: the score screen stood about a third of the drawing area high. Fix: the names, the rows and the banner share the
+    # area's height by weight, and the words and bars grow with their boxes.
+    wide, tall = probe([make_case("score_screen", SCORE_DATA, SCORE_EVENTS, SCORE_SCRIPT, resolution=WIDE),
+                        make_case("score_screen", SCORE_DATA, SCORE_EVENTS, SCORE_SCRIPT, resolution=TALL)])
+    if not (wide and tall):
+        return
+    for name, found in (("wide", wide), ("tall", tall)):
+        is_filled, detail = _fills(found)
+        harness.check(f"the score screen fills the {name} frame's drawing area", is_filled, detail)
+
+
+def test_the_score_screen_shows_every_part_by_the_end_of_its_animation_without_a_pace_of_its_own_defect():
+    # Defect: with no `seconds` or `step` the parts came in at 0.9 and 0.5 second paces, so the rows and the banner of a short
+    # animation were still hidden when it ended. Fix: the default pace is cut so the last part is whole when the animation ends.
+    script = """
+      const shown = [...document.querySelectorAll(".ss-box, .ss-banner")].map((box) => Number(getComputedStyle(box).opacity));
+      return {count: shown.length, hidden: shown.filter((opacity) => opacity < 0.95).length};
+    """
+    (found,) = probe([make_case("score_screen", SCORE_DATA, [(1, {"action": "show", "targets": ["start", "best", "write", "read", "msg"]})],
+                                script, time=AFTER_FIRST_BEAT)])
+    if not found:
+        return
+    harness.check("every box of the screen is fully shown just before the first animation ends", found["hidden"] == 0, str(found))

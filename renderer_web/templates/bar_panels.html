@@ -70,12 +70,45 @@
   // a legend with each measure's colour and unit, every measure on its own scale. `grouped: false` gives one panel per measure instead.
   const PANEL_GAP_PX = 40;
   const HEAD_HEIGHT_PX = 100;
-  const ROW_HEIGHT_PX = 96;
-  const LABEL_WIDTH_PX = 190;               // the case names, left of the first panel's bars
+  const LABEL_WIDTH_PX = 190;               // grouped: the case names, left of the first panel's bars
   const VALUE_ROOM_PX = 150;                // the number after a bar's end
-  const BAR_HEIGHT_PX = 56;
-  const TALL_ROW_HEIGHT_PX = 104;           // a tall video: the panels stand one above the other
   const TALL_PANEL_GAP_PX = 50;
+  const PANEL_BORDER_PX = 5;
+  const SIDE_PAD_PX = 24;                   // grouped: inside the panel, left and right of the bars
+  const BODY_PAD_PX = 16;                   // grouped: above the first case's row and under the last
+  const GROUPED_HEAD_SHARE = 0.13;          // grouped: the legend's band takes this share of the drawing area's height ...
+  const GROUPED_HEAD_MIN_PX = 100;
+  const GROUPED_HEAD_MAX_PX = 150;
+  const TALL_GROUPED_HEAD_SHARE = 0.10;     // ... in a tall frame this share, wrapped legends need more room
+  const TALL_GROUPED_HEAD_MIN_PX = 110;
+  const TALL_GROUPED_HEAD_MAX_PX = 190;
+  const ROW_FILL_SHARE = 0.84;              // grouped: a case's label and bars fill this share of its row
+  const BAR_GAP_SHARE = 0.04;               // the gap between the bars of one case, as a share of the case's room
+  const ARCADE_VALUE_SIZE_SHARE = 0.36;     // the number's font size as a share of the bar's height (the arcade font is 1 em wide a letter)
+  const ARCADE_LABEL_SIZE_SHARE = 0.32;
+  const PLAIN_VALUE_SIZE_SHARE = 0.55;
+  const PLAIN_LABEL_SIZE_SHARE = 0.5;
+  const MIN_FONT_PX = 16;
+  const MAX_VALUE_FONT_PX = 72;
+  const MAX_LABEL_FONT_PX = 60;
+  const VALUE_GAP_PX = 16;                  // between a bar's end and its number
+  const MIN_BAR_ROOM_SHARE = 0.4;           // grouped: the bars keep at least this share of the panel's width, else the words shrink
+  const TALL_MIN_BAR_ROOM_SHARE = 0.55;
+  const FONT_SHRINK_STEP = 0.92;
+  const FONT_SHRINK_MAX_STEPS = 14;
+  const KEY_SIZE_SHARE = {arcade: 0.26, plain: 0.3};      // the legend's name, as a share of the legend band's height
+  const KEY_UNIT_SIZE_SHARE = {arcade: 0.14, plain: 0.22};
+  const KEY_SWATCH_SHARE = 0.34;
+  const MAX_DECIMALS = 3;                   // a value shows its own decimals, at most three
+  const UNGROUPED_ROW_FILL_SHARE = 0.62;    // not grouped: a bar's height as a share of its row
+
+  // The decimals a number is written with: its own ("24.8" has one, "387" none), at most MAX_DECIMALS.
+  function countOwnDecimals(value) {
+    const written = String(value);
+    const dot = written.indexOf(".");
+
+    return dot < 0 ? 0 : Math.min(MAX_DECIMALS, written.length - dot - 1);
+  }
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const css = getComputedStyle(document.documentElement);
@@ -88,31 +121,81 @@
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
-    const area = kit.contentArea();
+    // the part of the content area the presenter leaves free (all of it without one); the chart fills it
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
+                  width: free.right - free.left, height: free.bottom - free.top};
     const accent = css.getPropertyValue("--accent").trim();
     const colourOf = (name) => css.getPropertyValue(`--stroke-${name || "primary"}`).trim() || accent;
     const panelWidth = isTall ? area.width : (area.width - PANEL_GAP_PX * (series.length - 1)) / series.length;
-    const rowHeight = isTall ? TALL_ROW_HEIGHT_PX : ROW_HEIGHT_PX;
-    const panelHeight = Math.min(area.height, HEAD_HEIGHT_PX + cases.length * rowHeight + 30);
-    const stackHeight = isTall ? series.length * panelHeight + (series.length - 1) * TALL_PANEL_GAP_PX : panelHeight;
-    const top = area.top + (area.height - stackHeight) / 2;
+    const panelHeight = isTall ? (area.height - TALL_PANEL_GAP_PX * (series.length - 1)) / series.length : area.height;
+    const top = area.top;
     const panelList = [];
     const rowOf = new Map(cases.map((item) => [item.id, {bars: [], values: [], rings: [], labels: []}]));
+    const writeValue = (value, decimals) => kit.formatNumber(value, decimals);
+    const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+    const measureTextWidth = (text, className, fontPx) => {
+      const probe = document.createElement("div");
+      probe.className = className;
+      Object.assign(probe.style, {visibility: "hidden", fontSize: `${fontPx}px`});
+      probe.textContent = text;
+      stage.appendChild(probe);
+      const width = probe.offsetWidth;
+      probe.remove();
 
+      return width;
+    };
 
     const isGrouped = timeline.data.grouped !== false;
     if (isGrouped) {
-      const labelRoom = LABEL_WIDTH_PX;
-      const gap = 8;
-      const rowHeight = Math.min(isTall ? 150 : 128, (area.height - HEAD_HEIGHT_PX - 40) / cases.length);
-      const barHeight = Math.max(24, (rowHeight - 28 - gap * (series.length - 1)) / series.length);
-      const panelHeight = Math.min(area.height, HEAD_HEIGHT_PX + cases.length * rowHeight + 30);
-      const panelTop = area.top + (area.height - panelHeight) / 2;
+      // the page's bold face loads when its first words stand on the page: put them there and wait, or the widths are the plain face's
+      measureTextWidth("0", "bp-value", MIN_FONT_PX);
+      measureTextWidth("0", "bp-label", MIN_FONT_PX);
+      await document.fonts.ready;
+      const seriesCount = series.length;
+      const headHeight = Math.round(isTall ? clamp(area.height * TALL_GROUPED_HEAD_SHARE, TALL_GROUPED_HEAD_MIN_PX, TALL_GROUPED_HEAD_MAX_PX)
+                                           : clamp(area.height * GROUPED_HEAD_SHARE, GROUPED_HEAD_MIN_PX, GROUPED_HEAD_MAX_PX));
+      const bodyHeight = area.height - headHeight - 2 * BODY_PAD_PX - 2 * PANEL_BORDER_PX;
+      const rowHeight = bodyHeight / cases.length;
+      const innerHeight = rowHeight * ROW_FILL_SHARE;                   // what a case's label and bars take of its row
+      const barGap = Math.round(Math.max(6, innerHeight * BAR_GAP_SHARE));
+      const sizeKind = isArcade ? "arcade" : "plain";
+      // a tall frame is narrow: a case's name stands over its bars and they take the whole width
+      const labelBandOf = (labelFontPx) => (isTall ? Math.round(labelFontPx * 1.6) : 0);
+      const labelFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_LABEL_SIZE_SHARE : PLAIN_LABEL_SIZE_SHARE) * fontScale), MIN_FONT_PX, MAX_LABEL_FONT_PX);
+      const valueFontOf = (barHeightPx, fontScale) => clamp(Math.round(barHeightPx * (isArcade ? ARCADE_VALUE_SIZE_SHARE : PLAIN_VALUE_SIZE_SHARE) * fontScale), MIN_FONT_PX, MAX_VALUE_FONT_PX);
+      const valueTextList = cases.flatMap((item) => series.map((_, seriesIndex) => {
+        const value = item.values[seriesIndex] || 0;
+        return writeValue(value, countOwnDecimals(value));
+      }));
+      const innerWidth = area.width - 2 * PANEL_BORDER_PX - 2 * SIDE_PAD_PX;
+      // the words shrink in steps until the case names and the numbers leave the bars their share of the width
+      let fontScale = 1;
+      let barHeight = 0;
+      let labelFont = 0;
+      let valueFont = 0;
+      let labelRoom = 0;
+      let valueRoom = 0;
+      for (let step = 0; step <= FONT_SHRINK_MAX_STEPS; step += 1) {
+        // a tall frame's name takes a band over the bars, sized from the bars' first guess, then the bars take what is left
+        const firstLabelFont = labelFontOf(innerHeight / seriesCount, fontScale);
+        barHeight = (innerHeight - labelBandOf(firstLabelFont) - barGap * (seriesCount - 1)) / seriesCount;
+        labelFont = labelFontOf(barHeight, fontScale);
+        valueFont = valueFontOf(barHeight, fontScale);
+        labelRoom = isTall ? 0 : Math.max(...cases.map((item) => measureTextWidth(item.title, "bp-label", labelFont))) + VALUE_GAP_PX;
+        valueRoom = Math.max(...valueTextList.map((text) => measureTextWidth(text, "bp-value", valueFont))) + VALUE_GAP_PX;
+        if (innerWidth - labelRoom - valueRoom >= area.width * (isTall ? TALL_MIN_BAR_ROOM_SHARE : MIN_BAR_ROOM_SHARE)) {
+          break;
+        }
+        fontScale *= FONT_SHRINK_STEP;
+      }
+      const labelBand = labelBandOf(labelFont);
+      const contentHeight = labelBand + seriesCount * barHeight + (seriesCount - 1) * barGap;
       const panel = document.createElement("div");
       panel.className = "bp-panel";
       panel.style.setProperty("--panel-colour", accent);
-      Object.assign(panel.style, {left: `${area.left}px`, top: `${panelTop}px`, width: `${area.width}px`, height: `${panelHeight}px`});
-      panel.innerHTML = '<div class="bp-head" style="padding: 22px 10px 18px"><div class="bp-legend"></div></div>';
+      Object.assign(panel.style, {left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px`});
+      panel.innerHTML = `<div class="bp-head" style="height: ${headHeight}px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 10px"><div class="bp-legend"></div></div>`;
       series.forEach((measure, seriesIndex) => {
         const key = document.createElement("div");
         key.className = "bp-key";
@@ -130,25 +213,45 @@
       stage.appendChild(panel);
       gsap.set(panel, {opacity: 0});
       panelList.push(panel);
-      const barRoom = area.width - 2 * 24 - labelRoom - VALUE_ROOM_PX;
+      // the legend's words grow with its band and shrink until they fit it (a long unit wraps a tall frame's legend onto two lines)
+      const legend = panel.querySelector(".bp-legend");
+      for (let step = 0, keyScale = 1; step <= FONT_SHRINK_MAX_STEPS; step += 1, keyScale *= FONT_SHRINK_STEP) {
+        const keyFont = Math.round(headHeight * KEY_SIZE_SHARE[sizeKind] * keyScale);
+        for (const key of legend.children) {
+          key.style.fontSize = `${keyFont}px`;
+          key.querySelector(".bp-swatch").style.width = key.querySelector(".bp-swatch").style.height = `${Math.round(headHeight * KEY_SWATCH_SHARE * keyScale)}px`;
+          const unit = key.querySelector(".bp-key-unit");
+          if (unit) {
+            unit.style.fontSize = `${Math.round(headHeight * KEY_UNIT_SIZE_SHARE[sizeKind] * keyScale)}px`;
+          }
+        }
+        if (legend.offsetHeight <= headHeight - 16 && legend.scrollWidth <= legend.clientWidth + 1) {
+          break;
+        }
+      }
+      const barRoom = innerWidth - labelRoom - valueRoom;
       const maxOf = series.map((_, seriesIndex) => Math.max(...cases.map((item) => item.values[seriesIndex] || 0), 1));
+      const barLeft = area.left + PANEL_BORDER_PX + SIDE_PAD_PX + labelRoom;
       cases.forEach((item, caseIndex) => {
-        const rowTop = panelTop + HEAD_HEIGHT_PX + 14 + caseIndex * rowHeight;
+        const rowTop = area.top + PANEL_BORDER_PX + headHeight + BODY_PAD_PX + caseIndex * rowHeight;
+        const contentTop = rowTop + (rowHeight - contentHeight) / 2;
         const entry = rowOf.get(item.id);
         const label = document.createElement("div");
         label.className = "bp-label";
         label.textContent = item.title;
-        Object.assign(label.style, {left: `${area.left + 24}px`, width: `${labelRoom - 16}px`, top: `${rowTop + (rowHeight - 28) / 2 - 14}px`});
+        // a wide frame: the name stands left of the bars, level with their middle; a tall frame: over the bars
+        Object.assign(label.style, {fontSize: `${labelFont}px`, lineHeight: "1", left: `${area.left + PANEL_BORDER_PX + SIDE_PAD_PX}px`,
+                                    ...(isTall ? {top: `${contentTop}px`, textAlign: "left"}
+                                               : {width: `${labelRoom - VALUE_GAP_PX}px`, top: `${contentTop + (contentHeight - labelFont) / 2}px`})});
         kit.registerText(`label:${item.id}`, label);
         kit.markField(label, `cases.${caseIndex}`, `cases.${caseIndex}.title`);
         stage.appendChild(label);
         gsap.set(label, {opacity: 0});
         entry.labels.push(label);
         series.forEach((measure, seriesIndex) => {
-          const y = rowTop + 6 + seriesIndex * (barHeight + gap);
+          const y = contentTop + labelBand + seriesIndex * (barHeight + barGap);
           const value = item.values[seriesIndex] || 0;
           const length = Math.max(8, barRoom * value / maxOf[seriesIndex]);
-          const barLeft = area.left + 24 + labelRoom;
           const bar = document.createElement("div");
           bar.className = "bp-bar";
           bar.style.setProperty("--panel-colour", colourOf(measure.colour));
@@ -157,7 +260,8 @@
           gsap.set(bar, {opacity: 0, scaleX: 0});
           const number = document.createElement("div");
           number.className = "bp-value";
-          Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${y + barHeight / 2 - 20}px`});
+          Object.assign(number.style, {fontSize: `${valueFont}px`, lineHeight: "1", left: `${barLeft + length + VALUE_GAP_PX}px`,
+                                       top: `${y + (barHeight - valueFont) / 2}px`});
           number.textContent = "0";
           kit.registerText(`value:${item.id}:${measure.id}`, number);
           stage.appendChild(number);
@@ -167,13 +271,15 @@
         });
         const ring = document.createElement("div");
         ring.className = "bp-ring";
-        Object.assign(ring.style, {left: `${area.left + 12}px`, top: `${rowTop - 2}px`, width: `${area.width - 24}px`, height: `${rowHeight - 4}px`});
+        Object.assign(ring.style, {left: `${area.left + 12}px`, top: `${rowTop}px`, width: `${area.width - 24}px`, height: `${rowHeight}px`});
         stage.appendChild(ring);
         entry.rings.push(ring);
       });
     }
 
     if (!isGrouped) {
+    const rowHeight = (panelHeight - HEAD_HEIGHT_PX - 44) / cases.length;
+    const barHeightPx = Math.round(rowHeight * UNGROUPED_ROW_FILL_SHARE);
     series.forEach((measure, seriesIndex) => {
       const left = isTall ? area.left : area.left + seriesIndex * (panelWidth + PANEL_GAP_PX);
       const panelTop = isTall ? top + seriesIndex * (panelHeight + TALL_PANEL_GAP_PX) : top;
@@ -202,12 +308,13 @@
           const label = document.createElement("div");
           label.className = "bp-label";
           label.textContent = item.title;
-          Object.assign(label.style, {left: `${left + 24}px`, width: `${LABEL_WIDTH_PX - 16}px`, top: `${y + 12}px`});
+          Object.assign(label.style, {left: `${left + 24}px`, width: `${LABEL_WIDTH_PX - 16}px`, top: `${y}px`});
           kit.registerText(seriesIndex === 0 ? `label:${item.id}` : `label:${item.id}:${measure.id}`, label);
           if (seriesIndex === 0) {
             kit.markField(label, `cases.${caseIndex}`, `cases.${caseIndex}.title`);
           }
           stage.appendChild(label);
+          label.style.top = `${y + (rowHeight - label.offsetHeight) / 2}px`;         // level with the middle of its row
           gsap.set(label, {opacity: 0});
           entry.labels.push(label);
         }
@@ -217,19 +324,21 @@
         const bar = document.createElement("div");
         bar.className = "bp-bar";
         bar.style.setProperty("--panel-colour", colour);
-        Object.assign(bar.style, {left: `${barLeft}px`, top: `${y + 4}px`, width: `${length}px`, height: `${BAR_HEIGHT_PX}px`});
+        const barTop = y + (rowHeight - barHeightPx) / 2;
+        Object.assign(bar.style, {left: `${barLeft}px`, top: `${barTop}px`, width: `${length}px`, height: `${barHeightPx}px`});
         stage.appendChild(bar);
         gsap.set(bar, {opacity: 0, scaleX: 0});
         const number = document.createElement("div");
         number.className = "bp-value";
-        Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${y + 12}px`});
+        Object.assign(number.style, {left: `${barLeft + length + 14}px`, top: `${barTop}px`});
         number.textContent = "0";
         kit.registerText(`value:${item.id}:${measure.id}`, number);
         stage.appendChild(number);
+        number.style.top = `${barTop + (barHeightPx - number.offsetHeight) / 2}px`;
         gsap.set(number, {opacity: 0});
         const ring = document.createElement("div");
         ring.className = "bp-ring";
-        Object.assign(ring.style, {left: `${left + 12}px`, top: `${y - 4}px`, width: `${panelWidth - 24}px`, height: `${BAR_HEIGHT_PX + 16}px`});
+        Object.assign(ring.style, {left: `${left + 12}px`, top: `${y}px`, width: `${panelWidth - 24}px`, height: `${rowHeight}px`});
         stage.appendChild(ring);
         entry.bars.push(bar);
         entry.values.push({element: number, value});
@@ -266,8 +375,10 @@
           entry.values.forEach((item) => {
             const counter = {n: 0};
             masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at);
+            // the number counts up with the decimals it ends with, so 24.8 reads 24.8 and not 25, in the video's language
+            const decimals = countOwnDecimals(item.value);
             masterTimeline.to(counter, {n: item.value, duration: seconds, ease: "power2.out",
-                                        onUpdate: () => { item.element.textContent = Math.round(counter.n).toLocaleString("en-US"); }}, at);
+                                        onUpdate: () => { item.element.textContent = writeValue(counter.n, decimals); }}, at);
           });
         });
       } else if (event.action === "highlight") {

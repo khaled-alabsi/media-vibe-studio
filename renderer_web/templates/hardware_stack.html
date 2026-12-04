@@ -5,7 +5,8 @@
 <title>hardware_stack</title>
 <link rel="stylesheet" href="../kit/page_kit.css">
 <style>
-  /* Memory blocks stacked top to bottom; each is a chip with one cell per gigabyte. */
+  /* Memory blocks stacked top to bottom; each is a chip with one cell per gigabyte (or per `unit_gb`). The page lays the
+     finished stack out once, in the whole drawing area, and every block comes in at its own place. */
   .hs-block {
     position: absolute;
     box-sizing: border-box;
@@ -13,11 +14,13 @@
     border-radius: 18px;
     background: color-mix(in srgb, var(--block-colour) 8%, var(--background));
   }
-  .hs-head { position: absolute; left: 22px; top: 12px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-  .hs-icon { font-size: 44px; line-height: 1; }
-  .hs-title { font-size: 34px; font-weight: 700; color: var(--text); }
-  .hs-note { font-size: 24px; color: var(--text-muted); }
-  .hs-size { position: absolute; right: 22px; top: 12px; font-size: 38px; font-weight: 700; color: var(--block-colour); }
+  /* the name (icon, title, note) at the left and the size at the right: the name wraps, the size never lies over it */
+  .hs-head { position: absolute; left: 17px; right: 17px; top: 9px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .hs-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 6px; min-width: 0; }
+  .hs-icon { line-height: 1; }
+  .hs-title { font-weight: 700; color: var(--text); }
+  .hs-note { color: var(--text-muted); }
+  .hs-size { flex: none; white-space: nowrap; font-weight: 700; color: var(--block-colour); }
   .hs-cell {
     position: absolute;
     box-sizing: border-box;
@@ -28,40 +31,26 @@
   .hs-fill { position: absolute; box-sizing: border-box; border: 3px solid var(--text); border-radius: 6px; background: var(--accent); }
   /* a big disk drawn as one bar: what is already on it, then the file's share, the rest empty */
   .hs-bar { position: absolute; box-sizing: border-box; border: 4px solid var(--block-colour); background: color-mix(in srgb, var(--block-colour) 14%, var(--background)); }
-  .hs-used { position: absolute; box-sizing: border-box; border: 4px solid var(--text); background: var(--text-muted); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .hs-used { position: absolute; box-sizing: border-box; border: 4px solid var(--text); background: var(--text-muted); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; white-space: nowrap; overflow: hidden; }
   .hs-pins { position: absolute; background: repeating-linear-gradient(90deg, var(--block-colour) 0 10px, transparent 10px 22px); height: 12px; }
   .hs-tag {
-    position: absolute; padding: 8px 18px; font-size: 30px; font-weight: 700; color: #fff; background: var(--accent);
+    position: absolute; padding: 8px 18px; font-weight: 700; color: #fff; background: var(--accent);
     border-radius: 10px; box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3); white-space: nowrap;
   }
   .hs-bus { position: absolute; width: 10px; background: var(--text-muted); }
   .hs-ring { position: absolute; box-sizing: border-box; border: 5px solid var(--accent); border-radius: 22px; opacity: 0; pointer-events: none; }
-  /* a tall video: no camera, taller cells, larger words, the note under the title */
-  #stage.hs-tall .hs-head { flex-wrap: wrap; row-gap: 8px; max-width: 70%; white-space: normal; }
-  #stage.hs-tall .hs-note { flex-basis: 100%; font-size: 30px; }
-  #stage.hs-tall .hs-title { font-size: 44px; }
-  #stage.hs-tall .hs-size { font-size: 48px; }
-  #stage.hs-tall .hs-used { font-size: 30px; }
-  #stage.hs-tall .hs-tag { font-size: 40px; }
-  #stage.hs-tall.hs-arcade .hs-title { font-size: 38px; }
-  #stage.hs-tall.hs-arcade .hs-note { font-size: 24px; }
-  #stage.hs-tall.hs-arcade .hs-size { font-size: 40px; }
-  #stage.hs-tall.hs-arcade .hs-used { font-size: 24px; }
-  #stage.hs-tall.hs-arcade .hs-tag { font-size: 32px; }
   /* the arcade look (wide videos) */
-  @font-face { font-family: "Press Start 2P", src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
     font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
   }
   #stage.hs-arcade .hs-block { border-radius: 0; border-color: #000; box-shadow: 8px 8px 0 #000; }
-  #stage.hs-arcade .hs-title { font-size: 22px; }
-  #stage.hs-arcade .hs-note { font-size: 13px; }
-  #stage.hs-arcade .hs-size { font-size: 26px; color: var(--text); }
+  #stage.hs-arcade .hs-size { color: var(--text); }
   #stage.hs-arcade .hs-cell { border-radius: 0; border-color: #000; border-width: 4px; }
   #stage.hs-arcade .hs-fill { border-radius: 0; border-color: #000; border-width: 4px; }
-  #stage.hs-arcade .hs-used { font-family: "Press Start 2P", monospace; font-weight: 400; font-size: 14px; text-transform: uppercase; border-radius: 0; border-color: #000; }
+  #stage.hs-arcade .hs-used { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; border-radius: 0; border-color: #000; }
   #stage.hs-arcade .hs-bar { border-radius: 0; border-color: #000; }
-  #stage.hs-arcade .hs-tag { font-size: 24px; border-radius: 0; border: 4px solid #000; }
+  #stage.hs-arcade .hs-tag { border-radius: 0; border: 4px solid #000; }
   #stage.hs-arcade .hs-ring { border-radius: 0; }
   #stage.hs-arcade::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -74,20 +63,42 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {blocks: [{id, title, icon?, gb, note?, hide_size?, bar?, used_gb?, used_label?}], file?: {id, title, gb}, unit_gb? (1), arcade?}
+  // data: {blocks: [{id, title, icon?, gb, note?, hide_size?, bar?, used_gb?, used_label?}], file?: {id, title, gb}, unit_gb? (1), arcade?, camera_zoom? (1: none)}
   // events: show      targets: block ids; each block comes in with its cells one after the other; seconds? (0.8), step? (0.5)
   //         fill      targets: [the file id]; the file's tag comes in and its cells fill the first block, then the next (a cell
   //                   for each gigabyte); seconds? (2.5)
   //         highlight targets: block ids ringed; the ones ringed before go back; seconds? (0.4)
-  // Wide video only. One row of cells per block, every cell the same size, so a block twice as big is twice as wide.
+  // Every cell is the same size, so a block twice as big has twice the cells. The whole stack (every block, and the file's tag)
+  // is laid out once, as large as the drawing area allows: a block with more cells than one row holds wraps them onto more
+  // rows, a block's name and its size never share a place. A block that is not shown yet is only invisible, so nothing moves
+  // when the next one comes in. `camera_zoom` above 1 gives a camera that zooms in on each block (off when left out).
   const CELL_GAP_PX = 8;
-  const HEAD_HEIGHT_PX = 70;
-  const BLOCK_PAD_PX = 22;
-  const BLOCK_GAP_PX = 60;
-  const DEFAULT_CAMERA_ZOOM = 1.3;          // the camera zooms in this far on a memory block; camera_zoom 1 or less leaves the picture still
-  const TALL_CELL_MAX_HEIGHT_PX = 190;     // a tall video's cells are taller than wide, to fill the height
-  const TALL_HEAD_HEIGHT_PX = 150;
-  const TALL_BLOCK_GAP_PX = 80;
+  const BLOCK_PAD_PX = 22;                  // from a block's edge to its first cell
+  const BLOCK_BORDER_PX = 5;
+  const HEAD_TOP_PX = 14;                   // from a block's top edge to the top of its name
+  const HEAD_TO_CELLS_PX = 12;
+  const BLOCK_BOTTOM_PX = 22;               // under a block's last row of cells
+  const MIN_BLOCK_GAP_PX = 44;              // the bus between two blocks
+  const MAX_BLOCK_GAP_PX = 110;
+  const TAG_GAP_PX = 36;                    // between the last block and the file's tag
+  const BUS_LEFT_PX = 60;
+  const HEAD_SIDE_PX = 2 * 17 + 2 * BLOCK_BORDER_PX;    // what a block's head leaves out of the block's width (its insets and the border)
+  const HEAD_GAP_PX = 56;                   // at least this between a block's name and its size
+  const NAME_GAP_PX = 12;
+  const CELL_ASPECT = 0.6;                  // a cell's height as a share of its width in a wide frame ...
+  const TALL_CELL_ASPECT = 1.2;             // ... in a tall frame
+  const MAX_CELL_WIDTH_PX = 260;
+  const MIN_CELL_WIDTH_PX = 20;
+  const CELL_WIDTH_STEP_PX = 2;
+  const MAX_CELL_HEIGHT_PX = 240;
+  const HEAD_REFERENCE_CELL_HEIGHT_PX = 80; // the words are the page's base size at a cell this high, and grow with it
+  const HEAD_SCALE_MAX = 1.6;
+  const HEAD_SCALE_MIN = 0.6;
+  const HEAD_SCALE_SHRINK = 0.92;
+  const BAR_STACK_WIDTH_SHARE = 0.92;       // a big disk drawn as one bar is this share of the drawing area wide
+  const WORD_SIZES_PX = {arcade: {title: 22, note: 13, size: 26, used: 14, tag: 24, icon: 44},
+                         plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44}};
+  const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
   const BLOCK_COLOURS = ["success", "primary", "warning"];
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -101,51 +112,166 @@
     if (isArcade) {
       await document.fonts.load('16px "Press Start 2P"');
     }
-    const area = kit.contentArea();
+    // the part of the content area the presenter leaves free (all of it without one); the stack fills it
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const area = {left: free.left, right: free.right, top: free.top, bottom: free.bottom,
+                  width: free.right - free.left, height: free.bottom - free.top};
     const accent = css.getPropertyValue("--accent").trim();
     const unit = Math.max(1, Number(timeline.data.unit_gb) || 1);                // gigabytes one cell stands for
     const cellsOf = (gb) => Math.max(1, Math.ceil(gb / unit));
-    const cellBlocks = blocks.filter((block) => !block.bar);                  // a block with bar: true is drawn as one bar, not as cells
-    const biggest = Math.max(...cellBlocks.map((block) => cellsOf(block.gb)));
-    const cellWidth = Math.min(150, (area.width - 2 * BLOCK_PAD_PX - 10 - CELL_GAP_PX * (biggest - 1)) / biggest);
-    const cellHeight = isTall ? Math.round(Math.min(TALL_CELL_MAX_HEIGHT_PX, Math.max(70, cellWidth * 1.5))) : Math.round(Math.min(110, Math.max(70, cellWidth * 0.7)));
-    const headHeight = isTall ? TALL_HEAD_HEIGHT_PX : HEAD_HEIGHT_PX;
-    const blockGap = isTall ? TALL_BLOCK_GAP_PX : BLOCK_GAP_PX;
-    const blockHeight = headHeight + cellHeight + 2 * BLOCK_PAD_PX - 8;
-    const stackHeight = blocks.length * blockHeight + (blocks.length - 1) * blockGap + (file ? 110 : 0);
-    const top = area.top + Math.max(0, (area.height - stackHeight) / 2);
-    const stackWidth = blocks.some((block) => block.bar) ? Math.round(area.width * 0.92) : (cellWidth + CELL_GAP_PX) * biggest - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
-    const left = area.left + (area.width - stackWidth) / 2;
+    const hasBar = blocks.some((block) => block.bar);
+    const maxStackWidth = hasBar ? Math.round(area.width * BAR_STACK_WIDTH_SHARE) : area.width;
+    const cellAspect = isTall ? TALL_CELL_ASPECT : CELL_ASPECT;
+    const wordSizes = WORD_SIZES_PX[isArcade ? "arcade" : "plain"];
 
+    // measuring: a copy of a part, hidden, in the stage, so it has the page's own fonts and rules
+    const measureTextWidth = (text, className, fontPx) => {
+      const probe = document.createElement("div");
+      probe.className = className;
+      Object.assign(probe.style, {position: "absolute", visibility: "hidden", whiteSpace: "nowrap", fontSize: `${fontPx}px`});
+      probe.textContent = text;
+      stage.appendChild(probe);
+      const width = probe.offsetWidth;
+      const height = probe.offsetHeight;
+      probe.remove();
+
+      return {width, height};
+    };
+    // the page's bold face loads when its first words stand on the page: put them there and wait, or the widths are the plain face's
+    for (const className of ["hs-title", "hs-note", "hs-size", "hs-tag", "hs-icon"]) {
+      measureTextWidth("0", className, 16);
+    }
+    await document.fonts.ready;
+
+    const sizesFor = (headScale) => ({title: Math.round(wordSizes.title * headScale), note: Math.round(wordSizes.note * headScale),
+                                      size: Math.round(wordSizes.size * headScale), used: Math.round(wordSizes.used * headScale),
+                                      tag: Math.round(wordSizes.tag * Math.min(headScale, 1.5)), icon: Math.round(wordSizes.icon * headScale)});
+    const sizeTextOf = (block) => (block.hide_size ? "" : `${block.gb} GB`);
+    // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
+    const fillHead = (element, block, sizes) => {
+      element.innerHTML = `<div class="hs-head"><div class="hs-name"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
+                           <div class="hs-size"></div></div>`;
+      const parts = {icon: element.querySelector(".hs-icon"), title: element.querySelector(".hs-title"),
+                     note: element.querySelector(".hs-note"), size: element.querySelector(".hs-size")};
+      parts.icon.textContent = block.icon || "";
+      parts.title.textContent = block.title;
+      parts.note.textContent = block.note || "";
+      parts.size.textContent = sizeTextOf(block);
+      for (const name of ["icon", "title", "note", "size"]) {
+        parts[name].style.fontSize = `${sizes[name]}px`;
+      }
+      if (!block.icon) {
+        parts.icon.style.display = "none";
+      }
+      if (!block.note) {
+        parts.note.style.display = "none";
+      }
+
+      return parts;
+    };
+    // the least width a block needs so its title and its size stand on one line apart from each other
+    const measureHeadMinWidth = (block, sizes) => {
+      const titleWidth = measureTextWidth(block.title, "hs-title", sizes.title).width;
+      const iconWidth = block.icon ? measureTextWidth(block.icon, "hs-icon", sizes.icon).width + NAME_GAP_PX : 0;
+      const sizeText = sizeTextOf(block);
+      const sizeWidth = sizeText ? measureTextWidth(sizeText, "hs-size", sizes.size).width + HEAD_GAP_PX : 0;
+
+      return HEAD_SIDE_PX + iconWidth + titleWidth + sizeWidth;
+    };
+    // how high a block's head is at this width: one line, or two when its note wraps under its title
+    const measureHeadHeight = (block, sizes, width) => {
+      const copy = document.createElement("div");
+      copy.className = "hs-block";
+      Object.assign(copy.style, {visibility: "hidden", left: "0px", top: "0px", width: `${width}px`, height: "200px"});
+      stage.appendChild(copy);
+      const parts = fillHead(copy, block, sizes);
+      const height = parts.title.parentElement.parentElement.offsetHeight;
+      copy.remove();
+
+      return height;
+    };
+
+    // 1. The largest cell that lets every block, the bus between them and the file's tag stand inside the drawing area.
+    const planStack = (cellWidth, isForced) => {
+      const cellHeight = Math.round(Math.min(MAX_CELL_HEIGHT_PX, cellWidth * cellAspect));
+      const cellsPerRow = Math.max(1, Math.floor((maxStackWidth - 2 * BLOCK_PAD_PX - 10 + CELL_GAP_PX) / (cellWidth + CELL_GAP_PX)));
+      let headScale = Math.min(HEAD_SCALE_MAX, Math.max(1, cellHeight / HEAD_REFERENCE_CELL_HEIGHT_PX));
+      let blockPlanList = [];
+      let sizes = sizesFor(headScale);
+      for (;;) {
+        sizes = sizesFor(headScale);
+        blockPlanList = blocks.map((block) => {
+          const cellCount = block.bar ? 0 : cellsOf(block.gb);
+          const rowCount = block.bar ? 1 : Math.ceil(cellCount / cellsPerRow);
+          const perRow = block.bar ? 0 : Math.ceil(cellCount / rowCount);          // a block that wraps splits its cells evenly over its rows
+          const cellsWidth = block.bar ? maxStackWidth
+                                       : perRow * (cellWidth + CELL_GAP_PX) - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
+          const width = Math.max(cellsWidth, Math.ceil(measureHeadMinWidth(block, sizes)));
+          const headHeight = measureHeadHeight(block, sizes, width);
+          const height = HEAD_TOP_PX + headHeight + HEAD_TO_CELLS_PX + rowCount * cellHeight + (rowCount - 1) * CELL_GAP_PX + BLOCK_BOTTOM_PX;
+
+          return {block, cellCount, rowCount, perRow, width, headHeight, height};
+        });
+        const isNarrowEnough = blockPlanList.every((plan) => plan.width <= maxStackWidth + 0.5);
+        if (isNarrowEnough || headScale * HEAD_SCALE_SHRINK < HEAD_SCALE_MIN) {
+          break;
+        }
+        headScale *= HEAD_SCALE_SHRINK;
+      }
+      const tagHeight = file ? measureTextWidth(file.title, "hs-tag", sizes.tag).height : 0;
+      const height = blockPlanList.reduce((sum, plan) => sum + plan.height, 0) + (blocks.length - 1) * MIN_BLOCK_GAP_PX
+                     + (file ? TAG_GAP_PX + tagHeight : 0);
+      const width = Math.max(...blockPlanList.map((plan) => plan.width));
+      if (!isForced && (height > area.height || width > maxStackWidth + 0.5)) {
+        return null;
+      }
+
+      return {cellWidth, cellHeight, sizes, blockPlanList, tagHeight, height, width};
+    };
+    let plan = null;
+    for (let cellWidth = MAX_CELL_WIDTH_PX; cellWidth >= MIN_CELL_WIDTH_PX && plan === null; cellWidth -= CELL_WIDTH_STEP_PX) {
+      plan = planStack(cellWidth, false);
+    }
+    if (plan === null) {
+      plan = planStack(MIN_CELL_WIDTH_PX, true);       // nothing fits: the smallest cells, as the stack is
+    }
+    const {cellWidth, cellHeight, sizes} = plan;
+    // the room left over goes into the bus between the blocks, the rest above and under the stack, so it stands in the middle
+    const slackPx = Math.max(0, area.height - plan.height);
+    const blockGap = blocks.length > 1 ? Math.min(MAX_BLOCK_GAP_PX, MIN_BLOCK_GAP_PX + slackPx / (blocks.length - 1)) : 0;
+    const top = area.top + Math.max(0, slackPx - (blockGap - MIN_BLOCK_GAP_PX) * (blocks.length - 1)) / 2;
+    const left = area.left + (area.width - plan.width) / 2;
+
+    // 2. Every block, its cells, its ring and the bus above it, at their final places, hidden until their event.
     const entryOf = new Map();
     let barBlock = null;
     const cellList = [];                                    // every cell of every block, in order, for the file to fill
+    let nextTop = top;
     blocks.forEach((block, index) => {
+      const blockPlan = plan.blockPlanList[index];
       const colour = css.getPropertyValue(`--stroke-${BLOCK_COLOURS[index % BLOCK_COLOURS.length]}`).trim() || accent;
-      const cellCount = block.bar ? 0 : cellsOf(block.gb);
-      const width = block.bar ? Math.round(area.width * 0.92) : (cellWidth + CELL_GAP_PX) * cellCount - CELL_GAP_PX + 2 * BLOCK_PAD_PX + 10;
-      const y = top + index * (blockHeight + blockGap);
+      const width = blockPlan.width;
+      const y = nextTop;
+      nextTop += blockPlan.height + blockGap;
       const element = document.createElement("div");
       element.className = "hs-block";
       element.style.setProperty("--block-colour", colour);
-      Object.assign(element.style, {left: `${left}px`, top: `${y}px`, width: `${width}px`, height: `${blockHeight}px`});
-      element.innerHTML = `<div class="hs-head"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
-                           <div class="hs-size"></div>`;
-      element.querySelector(".hs-icon").textContent = block.icon || "";
-      element.querySelector(".hs-title").textContent = block.title;
-      element.querySelector(".hs-note").textContent = block.note || "";
-      element.querySelector(".hs-size").textContent = block.hide_size ? "" : `${block.gb} GB`;
-      kit.registerText(`block:${block.id}`, element.querySelector(".hs-title"));
+      Object.assign(element.style, {left: `${left}px`, top: `${y}px`, width: `${width}px`, height: `${blockPlan.height}px`});
+      const parts = fillHead(element, block, sizes);
+      kit.registerText(`block:${block.id}`, parts.title);
       kit.markField(element, `blocks.${blocks.indexOf(block)}`, `blocks.${blocks.indexOf(block)}.title`);
       stage.appendChild(element);
       gsap.set(element, {opacity: 0});
+      const cellsTop = y + HEAD_TOP_PX + blockPlan.headHeight + HEAD_TO_CELLS_PX;
       const cells = [];
-      for (let cellIndex = 0; cellIndex < cellCount; cellIndex += 1) {
+      const gridLeft = left + (width - (blockPlan.perRow * (cellWidth + CELL_GAP_PX) - CELL_GAP_PX)) / 2;   // the cells stand in the middle of a block the head made wider
+      for (let cellIndex = 0; cellIndex < blockPlan.cellCount; cellIndex += 1) {
         const cell = document.createElement("div");
         cell.className = "hs-cell";
         cell.style.setProperty("--block-colour", colour);
-        Object.assign(cell.style, {left: `${left + BLOCK_PAD_PX + cellIndex * (cellWidth + CELL_GAP_PX)}px`,
-                                   top: `${y + headHeight + BLOCK_PAD_PX - 14}px`, width: `${cellWidth}px`, height: `${cellHeight}px`});
+        Object.assign(cell.style, {left: `${gridLeft + (cellIndex % blockPlan.perRow) * (cellWidth + CELL_GAP_PX)}px`,
+                                   top: `${cellsTop + Math.floor(cellIndex / blockPlan.perRow) * (cellHeight + CELL_GAP_PX)}px`,
+                                   width: `${cellWidth}px`, height: `${cellHeight}px`});
         stage.appendChild(cell);
         gsap.set(cell, {opacity: 0});
         cells.push(cell);
@@ -154,32 +280,32 @@
       if (block.bar) {
         const barLeft = left + BLOCK_PAD_PX;
         const barWidth = width - 2 * BLOCK_PAD_PX;
-        const barTop = y + headHeight + BLOCK_PAD_PX - 14;
         const place = (className, from, size) => {
           const part = document.createElement("div");
           part.className = className;
           part.style.setProperty("--block-colour", colour);
-          Object.assign(part.style, {left: `${barLeft + from}px`, top: `${barTop}px`, width: `${size}px`, height: `${cellHeight}px`});
+          Object.assign(part.style, {left: `${barLeft + from}px`, top: `${cellsTop}px`, width: `${size}px`, height: `${cellHeight}px`});
           stage.appendChild(part);
           gsap.set(part, {opacity: 0});
           return part;
         };
         const usedWidth = Math.round(barWidth * Math.min(1, (block.used_gb || 0) / block.gb));
-        bar = {track: place("hs-bar", 0, barWidth), used: usedWidth > 0 ? place("hs-used", 0, usedWidth) : null, barLeft, barTop, barWidth, usedWidth, gb: block.gb};
+        bar = {track: place("hs-bar", 0, barWidth), used: usedWidth > 0 ? place("hs-used", 0, usedWidth) : null, barLeft, barTop: cellsTop, barWidth, usedWidth, gb: block.gb};
         if (bar.used) {
           bar.used.textContent = block.used_label || "";
+          bar.used.style.fontSize = `${sizes.used}px`;
         }
         cells.push(bar.track, ...(bar.used ? [bar.used] : []));
       }
       const ring = document.createElement("div");
       ring.className = "hs-ring";
-      Object.assign(ring.style, {left: `${left - 8}px`, top: `${y - 8}px`, width: `${width + 16}px`, height: `${blockHeight + 16}px`});
+      Object.assign(ring.style, {left: `${left - 8}px`, top: `${y - 8}px`, width: `${width + 16}px`, height: `${blockPlan.height + 16}px`});
       stage.appendChild(ring);
       let bus = null;
       if (index > 0) {
         bus = document.createElement("div");
         bus.className = "hs-bus";
-        Object.assign(bus.style, {left: `${left + 60}px`, top: `${y - blockGap + 6}px`, height: `${blockGap - 12}px`});
+        Object.assign(bus.style, {left: `${left + BUS_LEFT_PX}px`, top: `${y - blockGap + 6}px`, height: `${blockGap - 12}px`});
         stage.appendChild(bus);
         gsap.set(bus, {opacity: 0});
       }
@@ -187,9 +313,10 @@
       if (bar) {
         barBlock = bar;
       }
-      cells.filter((cell) => !bar).forEach((cell, cellIndex) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top)}));
+      cells.filter((cell) => !bar).forEach((cell) => cellList.push({cell, left: parseFloat(cell.style.left), top: parseFloat(cell.style.top)}));
     });
 
+    // 3. The file: its tag under the stack, and a fill for each cell it takes (the rest on a bar disk, if there is one).
     let fillList = [];
     let tag = null;
     if (file) {
@@ -216,7 +343,7 @@
       tag = document.createElement("div");
       tag.className = "hs-tag";
       tag.textContent = file.title;
-      Object.assign(tag.style, {left: `${left}px`, top: `${top + blocks.length * (blockHeight + blockGap) - blockGap + 36}px`});
+      Object.assign(tag.style, {left: `${left}px`, top: `${nextTop - blockGap + TAG_GAP_PX}px`, fontSize: `${sizes.tag}px`});
       kit.registerText(`file:${file.id}`, tag);
       stage.appendChild(tag);
       gsap.set(tag, {opacity: 0});
@@ -230,15 +357,15 @@
       return entry;
     };
     const placeOfId = new Map(blocks.map((block, place) => [block.id, place]));
-    // the camera: zooms in on each memory block as it comes, and zooms out to the whole stack for the file and at the end
-    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : (isTall ? 1 : DEFAULT_CAMERA_ZOOM);   // a tall stack fits the frame whole
+    // the camera, only when `camera_zoom` asks for one: zooms in on each memory block as it comes, and zooms out to the whole stack for the file and at the end
+    const cameraZoom = typeof timeline.data.camera_zoom === "number" ? timeline.data.camera_zoom : DEFAULT_CAMERA_ZOOM;
     const boxOfElement = (element) => ({left: parseFloat(element.style.left), top: parseFloat(element.style.top),
                                         right: parseFloat(element.style.left) + parseFloat(element.style.width),
                                         bottom: parseFloat(element.style.top) + parseFloat(element.style.height)});
     const blockBoxes = [...entryOf.values()].map((entry) => boxOfElement(entry.element));
     const stackBox = {left: Math.min(...blockBoxes.map((box) => box.left)) - 20, top: Math.min(...blockBoxes.map((box) => box.top)) - 20,
                       right: Math.max(...blockBoxes.map((box) => box.right)) + 20,
-                      bottom: Math.max(...blockBoxes.map((box) => box.bottom)) + (file ? 130 : 20)};
+                      bottom: Math.max(...blockBoxes.map((box) => box.bottom)) + (file ? plan.tagHeight + TAG_GAP_PX + 20 : 20)};
     const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, stackBox, cameraZoom) : null;
     let lastFocusStart = -1;
     const lookAt = (boxList, at) => {
