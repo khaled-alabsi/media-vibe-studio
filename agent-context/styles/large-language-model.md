@@ -82,6 +82,13 @@ mistakes.
      IQ3_S"). The owner's rule, in the owner's own words: when you go to a marriage, you don't put the title "A man sleeps with a
      woman". The title is "Marriage". "Two models build one app" is that bad title. "It's very clear and very easy to
      understand. It's not fancy and not spam."
+     **A title names the thing as it is.** The video's title (the project's name, the opening card, the upload title) is
+     the two models' own names joined by "against", then the scope: "Qwen3.8 27B against Inkling 2 Mini, after round
+     1" (the owner's own way: "a Qwen something against Inkling something"). Bad titles, each one made before and
+     refused by the owner: "Two language models on my own PC", "Two models build one app", "The models", "Round 1:
+     ..." with a teaser after the colon, "Inkling 2 Mini vs Qwen 3.8 27B" (a nickname and a different order than
+     the video's). Every other scene title is the same: it names the real thing the scene shows (the model, the
+     branch, the machine), never a category word for it.
      The introduction's picture is a `versus` scene (two models) or a `lineup` scene (three to five), never a teaser:
      the card says what the video is, the models are named, the score is never given away before it is earned.
      Two models: `versus` with their real recordings, the comic burst between them (the default), pips that count up
