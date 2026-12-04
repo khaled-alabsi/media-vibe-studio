@@ -34,3 +34,18 @@ These hold for every role, step and style, and nothing else you read overrides t
 9. **Critics judge by these rules.** A critic reads this file, the concept, style and taste, the owner's remarks and the
    number source first, and names the frame or sentence of each fault. Every version shown to the owner (a Short too)
    gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
+
+5. **Nothing that carries meaning is shown before it is said.** A banner, pill, label, score or counter appears when the narrator
+   says it, never earlier, and a counter starts hidden: a "0" on screen reads as a real result. A scene that has such a part gives it
+   its own event at the animation that speaks it.
+
+6. **When several numbers are on screen, a frame marks the one being spoken about.** The number the narrator reads is framed and the
+   others dim, so the viewer always knows which one it is. A scene with many numbers is split, or trimmed to the ones the narration reads.
+
+7. **The picture shows what the sentence says at that moment, whole.** A recording, zoom or crop cuts on whole elements, never through a
+   word or a number; the moment of a recording shown while a sentence is spoken is the one the sentence describes. A number on screen is
+   written the way it is spoken (12.3 spoken is 12.3 shown). A dimmed part stays readable, and no text is smaller than a phone shows
+   clearly.
+
+8. **An icon shows the real thing it stands for.** A graphics card gets a screen or chip, main memory a memory card, a disk a disk;
+   never a game controller or a puzzle piece because it is the example in a tool's hint. When no icon fits the thing, the part has no icon.

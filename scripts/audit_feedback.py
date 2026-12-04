@@ -266,6 +266,35 @@ def check_f110(project: dict) -> tuple[bool, str]:
     return len(repeated) <= 1, f"the result 13 of 14 stands in {len(repeated)} scenes" if len(repeated) > 1 else "the result stands in one scene"
 
 
+def check_f112(project: dict) -> tuple[bool, str]:
+    hits = []
+    for scene in project["scenes"]:
+        if scene["template"] == "face_off" and scene["data"].get("banner"):
+            actions = [event["action"] for animation in scene.get("animations", []) for event in animation.get("events", [])]
+            if "banner" not in actions:
+                hits.append(scene.get("title") or "face_off")
+
+    return not hits, f"face-off scenes whose banner shows before it is spoken: {hits}" if hits else "every banner has its own event"
+
+
+def check_f113(project: dict) -> tuple[bool, str]:
+    hits = []
+    for scene in project["scenes"]:
+        if scene["template"] == "stat_blocks" and any(len(block.get("numbers", [])) > 1 for block in scene["data"].get("blocks", [])):
+            actions = [event["action"] for animation in scene.get("animations", []) for event in animation.get("events", [])]
+            if "focus" not in actions:
+                hits.append(scene.get("title") or "stat_blocks")
+
+    return not hits, f"number scenes with no frame on the spoken number: {hits}" if hits else "every number scene frames the spoken number"
+
+
+def check_f115(project: dict) -> tuple[bool, str]:
+    wrong = [block.get("title") for scene in project["scenes"] if scene["template"] == "hardware_stack"
+             for block in scene["data"].get("blocks", []) if block.get("icon") in ("🎮", "🧩")]
+
+    return not wrong, f"icons that are not the real part: {wrong}" if wrong else "the icons are the real parts"
+
+
 def check_f23(project: dict) -> tuple[bool, str]:
     counts = {}
     for scene in project["scenes"]:
@@ -360,7 +389,9 @@ def main() -> int:
               ("F20", check_f20), ("F21", check_f21), ("F89", check_f89), ("F23", check_f23), ("F25", check_f25), ("F26", check_f26),
               ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32),
               ("F107", check_f107), ("F108", check_f108),
-              ("F109", check_f109), ("F110", check_f110)]
+              ("F109", check_f109), ("F110", check_f110),
+              ("F112", check_f112), ("F113", check_f113),
+              ("F115", check_f115)]
     failed = 0
     for item_id, check in checks:
         if project.get("kind") == "short" and item_id in ONLY_FOR_THE_LONG_VIDEO:

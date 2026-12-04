@@ -24,8 +24,8 @@
                             "colour": {"title": "Colour of the half", "type": "string", "maxLength": 9,
                                         "hint": "A colour name (primary, success, danger, warning) or #rrggbb; left empty, the left half is blue and the right one orange"}
                           }}},
-      "banner": {"title": "Banner in the middle", "type": "string", "maxLength": 16,
-                 "hint": "Round 1"},
+      "banner": {"title": "Banner in the middle", "type": "string", "maxLength": 28,
+                 "hint": "After the repair prompt"},
       "stake": {"title": "Line at the bottom", "type": "string", "maxLength": 60,
                 "hint": "What both faced: the task they were given"},
       "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
@@ -35,6 +35,7 @@
   "actions": {
     "show": {"targets": "none", "does": "the two halves slide in from the left and the right edge, then the banner and the VS badge pop up and the stake comes in; a scene with no show has every part there from its first frame",
              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.7}}},
+    "banner": {"targets": "none", "does": "the banner pops up in the middle at this animation; a scene with no banner event shows it with the show"},
     "result": {"targets": "side ids; none for both", "target_ids": "side",
                "does": "each named side's big score counts up from 0 to its score while its bar fills segment by segment, then its words appear under the bar",
                "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 4, "default": 1.2}}},
@@ -44,7 +45,7 @@
   "example": {
     "data": {"sides": [{"id": "big", "name": "Qwen3.8 27B", "note": "On my PC", "score_of": 14, "score": 13, "result": "requirements work"},
                        {"id": "small", "name": "Inkling 2 Mini", "note": "On my PC", "score_of": 14, "score": 6, "result": "requirements work"}],
-             "banner": "Round 1", "stake": "Build a purchase-request app"},
+             "banner": "After the repair prompt", "stake": "Build a purchase-request app"},
     "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "result"},
                {"animation": 3, "action": "highlight", "targets": ["big"]}]
   }

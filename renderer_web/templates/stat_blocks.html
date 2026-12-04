@@ -20,6 +20,7 @@
   .sb-value { font-size: calc(190px * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; letter-spacing: -2px; white-space: nowrap; }
   .sb-number.is-small .sb-value { font-size: calc(84px * var(--text-scale, 1)); letter-spacing: -1px; }
   .sb-unit { font-size: calc(50px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(255, 255, 255, 0.92); }
+  .sb-focus { position: absolute; border: 8px solid #fff; border-radius: 18px; box-sizing: border-box; opacity: 0; pointer-events: none; z-index: 5; }
   .sb-shade { position: absolute; inset: 0; pointer-events: none; }
   .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: #fff; font-size: 52px; font-weight: 800;
              letter-spacing: 2px; opacity: 0; }
@@ -40,6 +41,8 @@
   // Colour blocks with big numbers. data: {heading?, blocks: [{id, label?, numbers: [{value?, text?, unit, decimals?}]}], colour?, text_size?}
   // events: show       the heading and the blocks come in one after another
   //         count      targets: block ids (none: all); each named block's numbers count up from 0 to their value
+  //         focus      targets: block ids; `number` (1 to 3) picks one number of the block, else the block's whole row of numbers:
+  //                    a white frame moves to it and the other numbers dim, so the viewer sees which one is spoken about
   //         highlight  targets: block ids; the named block grows a little and gets a BEST tag, the others dim
   const FALLBACK_COLOUR = "#2563eb";
   const SHADES = [0, 0.14, 0.28, 0.4];
@@ -126,6 +129,17 @@
       place.numbers.forEach((entry, index) => { entry.value.textContent = saved[index]; });
     }
 
+    const frame = make(stage, "div", "sb-focus");
+    const frameBox = (element) => {
+      // the place of a part in the stage, by its offsets, so the slide-in of a block does not move the frame
+      let left = 0;
+      let top = 0;
+      for (let walker = element; walker && walker !== stage; walker = walker.offsetParent) {
+        left += walker.offsetLeft;
+        top += walker.offsetTop;
+      }
+      return {left: left - 14, top: top - 10, width: element.offsetWidth + 28, height: element.offsetHeight + 20};
+    };
     for (const event of timeline.events) {
       const at = event.action === "show" ? 0 : kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -151,6 +165,27 @@
             }}, at);
           }
         }
+      } else if (event.action === "focus") {
+        const wanted = event.targets && event.targets.length ? event.targets : [];
+        const index = event.number ? Number(event.number) - 1 : null;
+        let target = null;
+        for (const place of blocks) {
+          const isWanted = wanted.includes(place.block.id);
+          place.numbers.forEach((entry, numberIndex) => {
+            const isFocused = isWanted && (index === null || index === numberIndex);
+            masterTimeline.to(entry.value.parentElement, {opacity: isFocused ? 1 : 0.5, duration: 0.3}, at);
+            if (isFocused && index !== null) {
+              target = entry.value.parentElement;
+            }
+          });
+          if (isWanted && index === null) {
+            target = place.numbers[0].value.parentElement.parentElement;
+          }
+        }
+        if (target) {
+          const box = frameBox(target);
+          masterTimeline.to(frame, {left: box.left, top: box.top, width: box.width, height: box.height, opacity: 1, duration: 0.35, ease: "power2.out"}, at);
+        }
       } else if (event.action === "highlight") {
         for (const place of blocks) {
           const isBest = event.targets.includes(place.block.id);
@@ -158,7 +193,7 @@
           masterTimeline.to(place.star, {opacity: isBest ? 1 : 0, duration: 0.3}, at);
         }
       } else {
-        throw new Error(`stat_blocks has no action ${event.action}; it knows show, count and highlight`);
+        throw new Error(`stat_blocks has no action ${event.action}; it knows show, count, focus and highlight`);
       }
     }
     // a scene with a count event starts its numbers at 0; one without shows the numbers from its first frame

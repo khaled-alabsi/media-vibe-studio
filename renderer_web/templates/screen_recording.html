@@ -319,6 +319,21 @@
       stage.appendChild(placeBox);
     }
 
+    // tall: the zoom window is there from the first frame (on the first place the scene zooms onto), so the lower half of the screen is never empty
+    const firstZoomTarget = isTallFull ? (timeline.events.find((event) => event.action === "zoom" && event.targets && event.targets.length)?.targets[0] ?? null) : null;
+    const showWindowAtStart = (markEntry) => {
+      const mark = markEntry.mark;
+      const zoom = Math.max(windowHeight / height, Math.min(TALL_WINDOW_MAX_ZOOM, TALL_WINDOW_FILL_SHARE / mark.width,
+                                                          TALL_WINDOW_FILL_SHARE * windowHeight / (mark.height * height)));
+      const shiftX = Math.min(0, Math.max(width - width * zoom, width / 2 - (mark.x + mark.width / 2) * width * zoom));
+      const shiftY = Math.min(0, Math.max(windowHeight - height * zoom, windowHeight / 2 - (mark.y + mark.height / 2) * height * zoom));
+      const cutLeft = -shiftX / (width * zoom);
+      const cutTop = -shiftY / (height * zoom);
+      const cutRight = 1 - cutLeft - 1 / zoom;
+      const cutBottom = 1 - cutTop - windowHeight / (height * zoom);
+      gsap.set(windowVideo, {objectViewBox: cropInset({left: cutLeft, top: cutTop, right: 1 - cutRight, bottom: 1 - cutBottom})});
+      gsap.set(windowFrame, {opacity: 1});
+    };
     // each mark: its pen line (drawn from nothing), an arrow's head, and its words, which sit outside the zooming view
     const makePen = (pathText, kind) => {
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -401,6 +416,12 @@
       });
       pointedList = [];
     };
+    if (firstZoomTarget) {
+      const firstEntry = findMark(firstZoomTarget);
+      if (firstEntry) {
+        showWindowAtStart(firstEntry);
+      }
+    }
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       const targets = event.targets ?? [];

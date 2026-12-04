@@ -406,7 +406,7 @@ Use for: two contenders set against each other on one split screen, each half in
 `web_data` shape:
 
 ```json
-{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"note":{"type":"string","maxLength":32},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":28},"colour":{"type":"string","maxLength":9}}}},"banner":{"type":"string","maxLength":16},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["sides"],"properties":{"sides":{"type":"array","minItems":2,"maxItems":2,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":20},"note":{"type":"string","maxLength":32},"score_of":{"type":"integer","minimum":1,"maximum":30},"score":{"type":"integer","minimum":0,"maximum":30},"result":{"type":"string","maxLength":28},"colour":{"type":"string","maxLength":9}}}},"banner":{"type":"string","maxLength":28},"stake":{"type":"string","maxLength":60},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -414,11 +414,12 @@ Ids:
 
 Actions:
 - `show` (targets: none): the two halves slide in from the left and the right edge, then the banner and the VS badge pop up and the stake comes in; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `banner` (targets: none): the banner pops up in the middle at this animation; a scene with no banner event shows it with the show
 - `result` (targets: side ids; none for both): each named side's big score counts up from 0 to its score while its bar fills segment by segment, then its words appear under the bar Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
 - `highlight` (targets: side ids): the named side grows a little and gets a WINNER ribbon, the other side dims; a side lit before goes back
 
 ```json
-{"template":"face_off","header":"Face off","web_data":{"sides":[{"id":"big","name":"Qwen3.8 27B","note":"On my PC","score_of":14,"score":13,"result":"requirements work"},{"id":"small","name":"Inkling 2 Mini","note":"On my PC","score_of":14,"score":6,"result":"requirements work"}],"banner":"Round 1","stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"highlight","targets":["big"]}]}]}
+{"template":"face_off","header":"Face off","web_data":{"sides":[{"id":"big","name":"Qwen3.8 27B","note":"On my PC","score_of":14,"score":13,"result":"requirements work"},{"id":"small","name":"Inkling 2 Mini","note":"On my PC","score_of":14,"score":6,"result":"requirements work"}],"banner":"After the repair prompt","stake":"Build a purchase-request app"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"result"}]},{"animation":3,"events":[{"action":"highlight","targets":["big"]}]}]}
 ```
 
 ## `flowchart`
@@ -696,7 +697,7 @@ Actions:
 - `callout` (targets: a block id): a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\n`) for a second line, so the video can say "this card holds 4 GB" right on the drawing; left out, the label shows the block's name and size; the label stands in free room beside the block, between two blocks or under the stack, never over a block or its words (the stack gets a little smaller to leave that room when the drawing area is full), its box is as narrow as its lines need and a wrapped line breaks into lines of about the same length; it stays until the next animation's callout comes Event settings, optional: `seconds` (how long the label takes to draw in, 0.6 s without it).
 
 ```json
-{"template":"hardware_stack","header":"Hardware stack","web_data":{"unit_gb":2,"blocks":[{"id":"gpu","title":"Graphics card","icon":"🎮","gb":15.9,"note":"RTX 5060 Ti","used_gb":0.5,"used_label":"Windows"},{"id":"ram","title":"Main memory","icon":"🧩","gb":48,"used_gb":6,"used_label":"System and programs"},{"id":"ssd","title":"Disk (SSD)","icon":"💾","gb":1000,"bar":true,"used_gb":651,"used_label":"System and files"}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu","gb":10.4},{"block":"ram","gb":28.3},{"block":"ssd","gb":78}]},{"id":"context","title":"Context","kind":"context","place":[{"block":"gpu","gb":1.1},{"block":"ram","gb":2.3}]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","ram","ssd"]}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"fill","targets":["context"]}]},{"animation":4,"events":[{"action":"callout","targets":["gpu"],"text":"This card holds 15.9 GB\nonly 12 are left for the work"}]}]}
+{"template":"hardware_stack","header":"Hardware stack","web_data":{"unit_gb":2,"blocks":[{"id":"gpu","title":"Graphics card","icon":"🖥️","gb":15.9,"note":"RTX 5060 Ti","used_gb":0.5,"used_label":"Windows"},{"id":"ram","title":"Main memory","icon":"💾","gb":48,"used_gb":6,"used_label":"System and programs"},{"id":"ssd","title":"Disk (SSD)","icon":"💽","gb":1000,"bar":true,"used_gb":651,"used_label":"System and files"}],"parts":[{"id":"model","title":"Model","kind":"model","place":[{"block":"gpu","gb":10.4},{"block":"ram","gb":28.3},{"block":"ssd","gb":78}]},{"id":"context","title":"Context","kind":"context","place":[{"block":"gpu","gb":1.1},{"block":"ram","gb":2.3}]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","ram","ssd"]}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"fill","targets":["context"]}]},{"animation":4,"events":[{"action":"callout","targets":["gpu"],"text":"This card holds 15.9 GB\nonly 12 are left for the work"}]}]}
 ```
 
 ## `hash_table`
@@ -1405,6 +1406,7 @@ Ids:
 Actions:
 - `show` (targets: none): the heading drops in and the blocks slide in one after another from alternate sides; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
 - `count` (targets: block ids; none for all): the numbers of each named block count up from 0 to their value Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
+- `focus` (targets: block ids): a white frame moves to the number being spoken about (or the block's whole row of numbers) and the other numbers dim
 - `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back
 
 ```json
