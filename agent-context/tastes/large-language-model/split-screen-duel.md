@@ -18,7 +18,7 @@ Changes: the colours, the opening scene and the setup scene; the flow of the sce
 
 ## Voice
 
-- The narrator is the style's: Kokoro's Puck with the megaphone sound.
+- The narrator is Kokoro's British woman Isabella (`voice: "bf_isabella"`) with the megaphone sound (`voiceEffect: "megaphone"`), the owner's favourite voice and effect for this taste, picked from 13 women and 9 effects; used exactly as picked.
 
 ## Assembly
 
