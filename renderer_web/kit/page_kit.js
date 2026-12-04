@@ -8,6 +8,7 @@
   const HEADER_LINE_SIZE_PX = 28;         // the line under the title: under the title's 48 px
   const CONTENT_GAP_UNDER_LINE_PX = 32;   // a scene with a line under its title starts its content this far under the line
   let titleLineContentTop = 0;            // where the content starts because of the line under the title; 0: no line
+  const TALL_HEADER_SIZE_PX = 64;         // a tall frame's title, bold, readable on a phone
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
@@ -29,6 +30,7 @@
   const TALL_FIT_PADDING = 1.05;
   const TALL_HANG_MAX_PX = 80;            // a tall frame's content starts at most this far under its content area's top
   const BESIDE_CIRCLE_MIN_GAIN = 1.04;  // the fit beside the presenter's circle is used when it shows the drawing this much larger
+  const TALL_CONTENT_SIDE_PX = 40;        // a tall frame's content reaches almost to the screen's sides (the owner: the screen was not used)
   const CONTENT_SIDE_PX = 99;             // the content region's sides, page_kit.css `.d2v-content`
   // a tall frame is the whole 1080 x 1920 screen with the route strip over its top 150 px and the captions over its
   // rows from 1690: its title stands at 220 px and its content between 300 px and 1650 px (theme.py's tall values; at
@@ -50,9 +52,17 @@
     const top = Math.max(isTall ? Math.max(presenterTop, sceneCharacterFaces ? sceneCharacterFaces.contentTop : 0)
                                 : WIDE_CONTENT_TOP_PX, titleLineContentTop);
     const bottom = frameHeight - (isTall ? TALL_CONTENT_BOTTOM_MARGIN_PX : WIDE_CONTENT_BOTTOM_MARGIN_PX);
+    const side = isTall ? TALL_CONTENT_SIDE_PX : CONTENT_SIDE_PX;
 
-    return {left: CONTENT_SIDE_PX, right: frameWidth - CONTENT_SIDE_PX, top, bottom,
-            width: frameWidth - 2 * CONTENT_SIDE_PX, height: bottom - top, isTall};
+    return {left: side, right: frameWidth - side, top, bottom,
+            width: frameWidth - 2 * side, height: bottom - top, isTall};
+  }
+
+  // a template that draws on the whole frame itself (a full-bleed split screen) asks to be left as it is: the fit would
+  // shrink its edges into the content area and leave a margin all round
+  let keepsWholeFrame = false;
+  function keepWholeFrame() {
+    keepsWholeFrame = true;
   }
 
   const textRegistry = new Map();         // text id -> its element, for the layout report
@@ -127,6 +137,10 @@
     header.className = "d2v-header";
     header.textContent = title;
     header.style.fontSize = `${HEADER_SIZE_PX}px`;
+    if (frameWidth < frameHeight * TALL_RATIO) {          // a tall frame's title: bold, with an accent bar, like the blocks of the pictures
+      header.classList.add("is-tall-title");
+      header.style.fontSize = `${TALL_HEADER_SIZE_PX}px`;
+    }
     if (titleLine) {
       const line = document.createElement("span");
       line.className = "d2v-header-line";
@@ -689,6 +703,7 @@
     document.documentElement.style.setProperty("--frame-h", `${frameHeight}px`);
     if (frameWidth < frameHeight * TALL_RATIO) {
       document.documentElement.style.setProperty("--header-top", `${TALL_HEADER_TOP_PX}px`);
+      document.documentElement.style.setProperty("--content-side", `${TALL_CONTENT_SIDE_PX}px`);
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
       document.documentElement.style.setProperty("--content-bottom", `${TALL_CONTENT_BOTTOM_MARGIN_PX}px`);
       if (scenePresenterFace) {                      // the title wraps before her face
@@ -708,7 +723,7 @@
     masterTimeline = gsap.timeline({paused: true});
     masterTimeline.from(".d2v-header", {opacity: 0, y: -12, duration: 0.5}, 0);
     await buildScene({timeline, masterTimeline, kit: window.D2V});   // a layout engine may work asynchronously
-    if (frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox) {
+    if ((frameWidth < frameHeight * TALL_RATIO || timeline.presenterBox) && !keepsWholeFrame) {
       fitContentToArea(timeline.duration, timeline.presenterBox);
     }
     buildCredits(timeline.data && timeline.data.credits);
@@ -897,6 +912,7 @@
     defineTemplate(templateBuilder) { buildScene = templateBuilder; },
     frame() { return {width: frameWidth, height: frameHeight}; },
     contentArea,
+    keepWholeFrame,
     listFreeAreas,
     findLargestFreeArea,
     // what the runner reads after the first pass: whether the template laid itself out on the whole area, the zoom the

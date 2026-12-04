@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>stat_blocks</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* full-bleed colour blocks one above the other (side by side in a wide frame), a heading band on top, a label in each
+     block and one to three big numbers with the unit written under each */
+  .sb-heading { position: absolute; left: 0; top: 0; width: 100%; height: var(--sb-heading-h); display: flex; align-items: center;
+                padding: 0 56px; box-sizing: border-box; background: var(--text); color: var(--background); font-weight: 800;
+                font-size: calc(76px * var(--text-scale, 1)); line-height: 1.05; }
+  .sb-block { position: absolute; left: 0; width: 100%; overflow: hidden; box-sizing: border-box; padding: 34px 56px; color: #fff;
+              display: flex; flex-direction: column; justify-content: space-between; }
+  .sb-label { font-size: calc(56px * var(--text-scale, 1)); font-weight: 700; line-height: 1.05; }
+  .sb-numbers { display: flex; gap: 40px; align-items: flex-end; }
+  .sb-number { flex: 1 1 0; min-width: 0; }
+  .sb-numbers.has-three { flex-wrap: wrap; row-gap: 22px; column-gap: 20px; }
+  .sb-numbers.has-three .sb-number:first-child { flex: 1 1 100%; }
+  .sb-value { font-size: calc(190px * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; letter-spacing: -2px; white-space: nowrap; }
+  .sb-number.is-small .sb-value { font-size: calc(84px * var(--text-scale, 1)); letter-spacing: -1px; }
+  .sb-unit { font-size: calc(44px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(255, 255, 255, 0.92); }
+  .sb-shade { position: absolute; inset: 0; pointer-events: none; }
+  .sb-star { position: absolute; right: 40px; top: 28px; padding: 6px 22px; background: #fff; font-size: 40px; font-weight: 800;
+             letter-spacing: 2px; opacity: 0; }
+  #stage:not(.is-tall) .sb-heading { padding: 0 80px; }
+  #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Colour blocks with big numbers. data: {heading?, blocks: [{id, label?, numbers: [{value?, text?, unit, decimals?}]}], colour?, text_size?}
+  // events: show       the heading and the blocks come in one after another
+  //         count      targets: block ids (none: all); each named block's numbers count up from 0 to their value
+  //         highlight  targets: block ids; the named block grows a little and gets a BEST tag, the others dim
+  const FALLBACK_COLOUR = "#2563eb";
+  const SHADES = [0, 0.14, 0.28, 0.4];
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const isTall = kit.contentArea().isTall;
+    stage.classList.toggle("is-tall", isTall);
+    kit.keepWholeFrame();   // the blocks are drawn on the whole screen: the content fit would leave a margin all round
+    const frameW = parseFloat(css.getPropertyValue("--frame-w")) || (isTall ? 1080 : 1920);
+    const frameH = parseFloat(css.getPropertyValue("--frame-h")) || (isTall ? 1920 : 1080);
+    const make = (parent, tag, className, text) => {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+      parent.appendChild(element);
+      return element;
+    };
+    const headingHeight = data.heading ? (isTall ? 200 : 130) : 0;
+    stage.style.setProperty("--sb-heading-h", `${headingHeight}px`);
+    const heading = data.heading ? make(stage, "div", "sb-heading", data.heading) : null;
+    if (heading) {
+      kit.registerText("heading", heading);
+    }
+    const colour = kit.resolveColour(data.colour, css.getPropertyValue("--accent").trim() || FALLBACK_COLOUR);
+    const count = data.blocks.length;
+    const room = (isTall ? frameH : frameW) - (isTall ? headingHeight : 0);
+    const size = room / count;
+    const format = (value, decimals) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
+    const blocks = data.blocks.map((block, index) => {
+      const element = make(stage, "div", "sb-block");
+      element.style.background = block.colour ? kit.resolveColour(block.colour, colour) : colour;
+      if (isTall) {
+        element.style.top = `${headingHeight + index * size}px`;
+        element.style.height = `${size}px`;
+      } else {
+        element.style.top = `${headingHeight}px`;
+        element.style.height = `${frameH - headingHeight}px`;
+        element.style.left = `${index * size}px`;
+        element.style.width = `${size}px`;
+      }
+      make(element, "div", "sb-shade").style.background = `rgba(0, 0, 0, ${SHADES[Math.min(index, SHADES.length - 1)]})`;
+      const label = block.label ? make(element, "div", "sb-label", block.label) : null;
+      if (label) {
+        label.style.position = "relative";
+        kit.registerText(`label:${block.id}`, label);
+      }
+      const row = make(element, "div", "sb-numbers");
+      row.style.position = "relative";
+      row.classList.toggle("has-three", block.numbers.length === 3);
+      const numbers = block.numbers.map((number, numberIndex) => {
+        const holder = make(row, "div", `sb-number${numberIndex > 0 && block.numbers.length > 2 ? " is-small" : ""}`);
+        const decimals = number.decimals ?? 0;
+        const value = make(holder, "div", "sb-value", number.text !== undefined ? number.text : format(number.value ?? 0, decimals));
+        const unit = make(holder, "div", "sb-unit", number.unit);
+        kit.registerText(`value:${block.id}:${numberIndex}`, value);
+        kit.registerText(`unit:${block.id}:${numberIndex}`, unit);
+        return {number, value, unit, decimals, shown: {value: number.value ?? 0}};
+      });
+      const star = make(element, "div", "sb-star", "BEST");
+      star.style.color = block.colour ? kit.resolveColour(block.colour, colour) : colour;
+      return {block, element, numbers, star};
+    });
+
+    // every number of a block takes the largest size at which its final text fits its column (a count that grows to
+    // 1,286 must not run into the next number); measured with the final text, then the starting text goes back
+    for (const place of blocks) {
+      const saved = place.numbers.map((entry) => entry.value.textContent);
+      place.numbers.forEach((entry) => {
+        entry.value.textContent = entry.number.text !== undefined ? entry.number.text : format(entry.number.value ?? 0, entry.decimals);
+      });
+      let size = Math.max(...place.numbers.map((entry) => parseFloat(getComputedStyle(entry.value).fontSize)));
+      const fits = () => place.numbers.every((entry) => entry.value.scrollWidth <= entry.value.parentElement.clientWidth);
+      place.numbers.forEach((entry) => { entry.value.style.fontSize = `${size}px`; });
+      while (!fits() && size > 48) {
+        size -= 4;
+        place.numbers.forEach((entry) => { entry.value.style.fontSize = `${size}px`; });
+      }
+      place.numbers.forEach((entry, index) => { entry.value.textContent = saved[index]; });
+    }
+
+    for (const event of timeline.events) {
+      const at = event.action === "show" ? 0 : kit.findEventStart(timeline, event);
+      if (event.action === "show") {
+        const seconds = kit.readEventSeconds(event, 0.5);
+        if (heading) {
+          masterTimeline.fromTo(heading, {yPercent: -100}, {yPercent: 0, duration: 0.35, ease: "power3.out"}, at);
+        }
+        blocks.forEach((place, index) => {
+          const from = index % 2 === 0 ? -1 : 1;
+          masterTimeline.fromTo(place.element, isTall ? {xPercent: from * 100, opacity: 0} : {yPercent: from * 100, opacity: 0},
+                                isTall ? {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"} : {yPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"},
+                                at + 0.12 * index);
+        });
+      } else if (event.action === "count") {
+        const seconds = kit.readEventSeconds(event, 1.2);
+        const wanted = event.targets && event.targets.length ? event.targets : blocks.map((place) => place.block.id);
+        for (const place of blocks.filter((one) => wanted.includes(one.block.id))) {
+          for (const entry of place.numbers.filter((one) => one.number.value !== undefined && one.number.text === undefined)) {
+            entry.shown.value = 0;
+            masterTimeline.fromTo(entry.shown, {value: 0}, {value: entry.number.value, duration: seconds, ease: "power1.out", onUpdate: () => {
+              entry.value.textContent = format(entry.shown.value, entry.decimals);
+            }}, at);
+          }
+        }
+      } else if (event.action === "highlight") {
+        for (const place of blocks) {
+          const isBest = event.targets.includes(place.block.id);
+          masterTimeline.to(place.element, {opacity: isBest ? 1 : 0.55, duration: 0.4}, at);
+          masterTimeline.to(place.star, {opacity: isBest ? 1 : 0, duration: 0.3}, at);
+        }
+      } else {
+        throw new Error(`stat_blocks has no action ${event.action}; it knows show, count and highlight`);
+      }
+    }
+    // a scene with a count event starts its numbers at 0; one without shows the numbers from its first frame
+    for (const place of blocks) {
+      for (const entry of place.numbers) {
+        if (timeline.events.some((event) => event.action === "count") && entry.number.value !== undefined && entry.number.text === undefined) {
+          entry.value.textContent = format(0, entry.decimals);
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>

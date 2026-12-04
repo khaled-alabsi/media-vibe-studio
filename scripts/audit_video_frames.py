@@ -100,7 +100,7 @@ def main() -> int:
                 for ok, reason in audit_versus(run_folder / "05_scenes" / slug / "video.mp4", folder):
                     failed += 0 if ok else 1
                     print(f"{'PASS' if ok else 'FAIL'}  {slug}  {reason}")
-            if scene["template"] != "screen_recording":
+            if scene["template"] != "screen_recording" or project.get("kind") == "short":   # the 64 px bar of a wide walkthrough has no tall twin
                 continue
             for ok, reason in audit_scene(run_folder / "05_scenes" / slug / "video.mp4", accent, folder):
                 failed += 0 if ok else 1

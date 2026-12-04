@@ -33,17 +33,17 @@
   /* a tall frame (1080 x 1920): the two halves one above the other, cut by a slanted line, the VS badge on it */
   #stage.is-tall .fo-half.is-left { left: 0; top: 0; width: 100%; height: 56%; clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%); }
   #stage.is-tall .fo-half.is-right { left: 0; right: auto; top: auto; bottom: 0; width: 100%; height: 56%; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); }
-  #stage.is-tall .fo-side { width: 920px; }
-  #stage.is-tall .fo-side.is-left { left: 80px; top: 200px; }
-  #stage.is-tall .fo-side.is-right { right: 80px; top: auto; bottom: 230px; }
-  #stage.is-tall .fo-name { font-size: calc(112px * var(--text-scale, 1)); }
-  #stage.is-tall .fo-note, #stage.is-tall .fo-result { font-size: calc(46px * var(--text-scale, 1)); }
-  #stage.is-tall .fo-score { font-size: calc(210px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-side { width: 960px; }
+  #stage.is-tall .fo-side.is-left { left: 60px; top: 190px; }
+  #stage.is-tall .fo-side.is-right { right: 60px; top: auto; bottom: 200px; }
+  #stage.is-tall .fo-name { font-size: calc(130px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-note, #stage.is-tall .fo-result { font-size: calc(54px * var(--text-scale, 1)); }
+  #stage.is-tall .fo-score { font-size: calc(220px * var(--text-scale, 1)); }
   #stage.is-tall .fo-stake { font-size: calc(46px * var(--text-scale, 1)); }
-  #stage.is-tall .fo-bar { width: 760px; }
+  #stage.is-tall .fo-bar { width: 880px; }
   #stage.is-tall .fo-banner { top: 110px; }
   #stage.is-tall .fo-vs { top: 50%; }
-  #stage.is-tall .fo-stake { bottom: 50px; max-width: 900px; white-space: normal; text-align: center; }
+  #stage.is-tall .fo-stake { bottom: 50px; max-width: 1000px; white-space: nowrap; text-align: center; }
 </style>
 </head>
 <body>
@@ -65,6 +65,9 @@
     const stage = document.getElementById("stage");
     const isTall = kit.contentArea().isTall;
     stage.classList.toggle("is-tall", isTall);
+    if (isTall) {
+      kit.keepWholeFrame();   // the halves are drawn on the whole screen: the content fit would leave a margin all round
+    }
     const fallback = css.getPropertyValue("--accent").trim();
     const make = (parent, tag, className, text) => {
       const element = document.createElement(tag);

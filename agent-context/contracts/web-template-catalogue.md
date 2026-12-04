@@ -1389,6 +1389,28 @@ Actions:
 {"template":"split_title","header":"Split title","web_data":{"part":"Part 2","title":"The full detail","line":"What each model built, and how its app behaves"},"animations":[{"animation":1,"events":[{"action":"show"}]}]}
 ```
 
+## `stat_blocks`
+
+Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 4 groups of 1 to 3 numbers. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
+
+`web_data` shape:
+
+```json
+{"required":["blocks"],"properties":{"heading":{"type":"string","maxLength":40},"colour":{"type":"string","maxLength":9},"blocks":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","numbers"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":36},"colour":{"type":"string","maxLength":9},"numbers":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["unit"],"properties":{"value":{"type":"number"},"decimals":{"type":"integer","minimum":0,"maximum":3},"text":{"type":"string","maxLength":14},"unit":{"type":"string","minLength":1,"maxLength":34}}}}}}},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- block: blocks[].id
+
+Actions:
+- `show` (targets: none): the heading drops in and the blocks slide in one after another from alternate sides; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 0.5 s without it).
+- `count` (targets: block ids; none for all): the numbers of each named block count up from 0 to their value Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
+- `highlight` (targets: block ids): the named block gets a BEST tag and the other blocks dim; a block lit before goes back
+
+```json
+{"template":"stat_blocks","header":"Stat blocks","web_data":{"heading":"Speed of Qwen3.8 27B","colour":"#2563eb","blocks":[{"id":"short","label":"1,000 tokens in the prompt","numbers":[{"value":715,"unit":"tokens a second reading"},{"value":19.9,"decimals":1,"unit":"tokens a second writing"}]},{"id":"long","label":"37,000 tokens in the prompt","numbers":[{"value":1286,"unit":"tokens a second reading"},{"value":17.7,"decimals":1,"unit":"tokens a second writing"}]},{"id":"full","label":"133,000 tokens in the prompt","numbers":[{"value":909,"unit":"tokens a second reading"},{"value":13,"unit":"tokens a second writing"}]}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"count"}]},{"animation":3,"events":[{"action":"highlight","targets":["long"]}]}]}
+```
+
 ## `state_machine`
 
 Use for: the states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next; mark the state the machine begins in with `kind` start (a traffic light begins in Red) and a state it ends in with `kind` end, give a state another shape, colour or dash a move that is rare, and set the look of the chart under `look`.

@@ -295,6 +295,13 @@ mistakes.
 - A scene that fills the whole frame with its own design (a split-screen face-off, a board path, a title card) has no
   headline of its own: its name in the scene list stays the Studio's default so the video prints no text on top of it,
   and no empty slide comes before its first picture.
+- **Not every scene has a title.** A scene gets the headline in its top-left corner only when the picture does not already say what it
+  shows (a speed chart, the hardware, a working-time chart need one; a face-off, a score screen, a recording do not). A title that
+  stays is drawn in the design's own style: heavy type with a bar in the accent colour on its left, never a small plain line
+  that looks stuck onto the picture. This holds for the wide format as well as the tall one.
+- **A tall video uses the whole screen.** A scene that draws its own full-frame design (the face-off) fills the 1080 x 1920 frame edge
+  to edge with no margin; every other tall scene keeps at most 40 px at its sides. A picture that leaves bands of empty screen
+  at its top, bottom or sides is redone before it is sent.
 - Every sentence of an animation is shown by that animation: before a scene is made, go through each animation's words
   and find the event that shows each thing the words say. A process the words walk through step by step (build, check,
   repair, score) is walked through by the pieces to its last step, never left standing on the second one while the words

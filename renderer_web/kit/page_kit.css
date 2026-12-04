@@ -67,9 +67,20 @@ body[data-hand-drawn="true"] #stage svg#backdrop {
 /* the content region, between the header and the caption strip (theme.py CONTENT_TOP and CONTENT_BOTTOM) */
 .d2v-content {
   position: absolute;
-  left: 99px;
-  right: 99px;
+  left: var(--content-side, 99px);
+  right: var(--content-side, 99px);
   top: var(--content-top, 142px);                 /* 540 - 2.95 x 135 px per Manim unit */
   /* down to 965 px in a 1080 px frame, 115 px above the bottom edge; a tall frame stops above its captions */
   height: calc(var(--frame-h, 1080px) - var(--content-top, 142px) - var(--content-bottom, 115px));
+}
+
+/* a tall frame's title: heavy type with a bar in the accent colour on its left, the look of the bold blocks of the pictures */
+.d2v-header.is-tall-title {
+  left: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  padding-left: 24px;
+  border-left: 14px solid var(--accent);
 }

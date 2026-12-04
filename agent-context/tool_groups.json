@@ -241,6 +241,7 @@
         {"tool": "duel_rows", "line": "Two contenders compared row by row on a blue and orange split screen: bars growing out from the middle or tiles (full, partly, broken), the row name on the middle line."},
         {"tool": "split_title", "line": "A title card on the blue and orange split screen with a white band across the middle: the part and its title."},
         {"tool": "face_off", "line": "Two contenders face to face on a split screen, each half in its own colour with a huge name, a big score that counts up and a bar of segments, a round banner and a VS badge in the middle. For two models given one task."},
+        {"tool": "stat_blocks", "line": "Full-screen colour blocks one above the other, each with a label and one to three huge numbers that count up with their unit under them, and a BEST tag on the winner. For measured values read on a phone: speed at three prompt sizes, working time."},
         {"tool": "lineup", "line": "Two to five contenders in a row or one at a time full screen, each a card or a playing screen recording with a pip for every thing tried (lit when it worked), a result badge and at the end a rank medal. For several models given one task."}
       ],
       "also": [
