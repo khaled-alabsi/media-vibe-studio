@@ -69,7 +69,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 
 | To do | Tools |
 |---|---|
-| Find or start a project | `list_projects`, `open_project`, `create_project`, `close_project` |
+| Find or start a project | `list_projects`, `open_project`, `create_project`, `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is) |
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |

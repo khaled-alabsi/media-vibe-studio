@@ -56,6 +56,11 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
     listProjects: async () => [{folder: "heart", name: "Heart", kind: "short", owner: "ahmed", sceneCount: 2, updatedAt: "2026-01-01T00:00:00Z"}],
     createProject: async (name, kind) => { callList.push(`create:${name}:${kind}`); return {...page.project, name, kind, folder: "new-one"}; },
     loadProject: async (folder) => ({...page.project, folder}),
+    makeShort: async (folder, scenes, name) => {
+      callList.push(`makeShort:${folder}:${scenes.join(",")}:${name}`);
+      return {...page.project, kind: "short", resolution: [1080, 1920], folder: "heart-short", name: name || `${page.project.name} (Short)`,
+              scenes: scenes.map((number) => page.project.scenes[number - 1])};
+    },
     checkScene: async () => ({findings: [{code: "TEXT_TOO_LONG", detail: "too long"}]}),
     buildPreview: async (scene) => page.refusedScenes.includes(scene.id) ? {timeline: null, timing: null, findings: [{code: "SCHEMA", detail: "stages.1.name: too long"}]}
                                                                            : {timeline: {}, timing: {}, findings: []},
@@ -281,6 +286,30 @@ test("a tool changes the tool of a scene and keeps its words; create and open sh
   assert.equal((await call("open_project", {folder: "heart"})).folder, "heart");
   await call("close_project");
   assert.deepEqual(page.callList.filter((line) => /^(create|open|close)/.test(line)), ["create:The heart:long", "open:new-one:", "open:heart:", "close"]);
+});
+
+test("make_short_from_project saves the project, asks for the chosen scenes in order, opens the new Short and answers with its summary", async () => {
+  const {page, call, byName} = buildPage();
+  assert.deepEqual(byName.make_short_from_project.inputSchema.required, ["scenes"]);
+
+  const summary = await call("make_short_from_project", {scenes: [2, 1]});
+  assert.equal(summary.folder, "heart-short");
+  assert.equal(summary.name, "Heart (Short)");
+  assert.equal(summary.kind, "short");
+  assert.deepEqual(summary.frame, [1080, 1920]);
+  assert.deepEqual(summary.scenes.map((scene) => scene.scene), [1, 2]);
+  assert.deepEqual(summary.scenes.map((scene) => scene.id), [page.project.scenes[1].id, page.project.scenes[0].id]);
+  assert.ok(summary.estimatedSeconds > 0);
+  assert.deepEqual(page.callList.filter((line) => /^(saveNow|makeShort|open)/.test(line)), ["saveNow", "makeShort:heart:2,1:", "open:heart-short:"]);
+
+  assert.equal((await call("make_short_from_project", {scenes: [1], name: " Heart in 20 seconds "})).name, "Heart in 20 seconds");
+  assert.ok(page.callList.includes("makeShort:heart:1:Heart in 20 seconds"));
+  assert.equal(page.project.folder, "heart", "the open project is not replaced by the tool");
+});
+
+test("make_short_from_project says why when no project is open or the page is not logged in", async () => {
+  assert.match((await buildPage({isOpen: false}).call("make_short_from_project", {scenes: [1]})).problem, /No project is open/);
+  assert.match((await buildPage({isLoggedIn: false}).call("make_short_from_project", {scenes: [1]})).problem, /Nobody is logged in/);
 });
 
 test("the checks list what d2v refuses and what still looks unfinished", async () => {

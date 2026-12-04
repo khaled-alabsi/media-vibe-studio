@@ -235,6 +235,17 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         app.openProject(created, "");
         return sayProject(created);
       }),
+    defineTool("make_short_from_project",
+      "Make a new Short (tall, 1080 x 1920, for phones and YouTube Shorts) from the open project and open it on the page. `scenes` are the numbers of the scenes to keep, in the order the Short plays them; the Short gets their words, actions, content and looks, and every setting of the project. The open project is not changed. The answer says the Short's `estimatedSeconds`; a Short is at most 3 minutes (180 seconds) on YouTube, which the studio shows and never enforces. " + GUIDE_WORDS,
+      {scenes: {type: "array", items: {type: "integer", minimum: 1}, minItems: 1, description: "The scene numbers to keep, as the page shows them (Scene 1), in playing order."},
+       name: {type: "string", description: "The Short's name. Without one it is the project's name followed by (Short)."}},
+      ["scenes"], async ({scenes, name}) => {
+        const {app, editor} = readEditor(host);
+        await editor.saveNow();
+        const short = await api.makeShort(folderOf(editor), scenes, name === undefined ? "" : String(name).trim());
+        app.openProject(short, "");
+        return sayProject(short);
+      }),
     defineTool("open_project", "Open one of the person's projects on the page. The folder comes from list_projects.",
       {folder: {type: "string", description: "The project's folder name."}}, ["folder"], async ({folder}) => {
         const app = readApp(host);
