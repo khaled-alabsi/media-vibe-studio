@@ -44,8 +44,9 @@ Follow the part written for you. Read the other parts to know what the rest of t
      tool: a `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested).
      Never a small line of text on an empty dark frame. The first words name the one model and its builds, never a
      question at all. Bad: "Which setting makes a huge language model run fastest on a home PC?", and "How fast does
-     Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC, with my hardware setup: how fast it reads and
-     writes, in three of its builds." Then: "I changed one thing
+     Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC with an RTX 5060 Ti: how fast it reads and
+     writes in its Q2_0, IQ3_S and UD-IQ4_XS builds." Name the card, the builds and every other thing tested by its
+     own name, never by a count ("three of its builds", "my hardware setup"). Then: "I changed one thing
      at a time: the main memory, the build, a second graphics card, and the length of the prompt. These numbers are
      for this model only."
   1. The test bench: the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
