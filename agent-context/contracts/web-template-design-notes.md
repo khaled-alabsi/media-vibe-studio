@@ -52,6 +52,13 @@
 - A named point where a jump leaves or lands stands beside its dot, on the side the arc does not go to, so its name never sits on the arrow head; a point whose number the line does not write is named with it (`a = -3`).
 - In a tall frame the line stands upright and fills the frame; the arcs open to the left, the notes and the comparison arrow stand on the right. A line too crowded to stand upright is drawn across.
 
+## `pixel_fx`
+
+- Give each effect an id of its own (`count`, `medal`) and play it with `play` in the animation whose words it underlines: the effect starts when the animation starts and runs its own length, so a short animation runs into the next one. Plan one effect per beat; two effects played at once stand on top of each other unless `x` and `y` put them in different places.
+- Where an effect stands is its middle, as a share of the free part of the screen: `x` 0 is the left edge and 1 the right, `y` 0 is the top and 1 the bottom. The toast defaults to the top, the rest to the middle. In a tall video the combo and the toast fill the whole width, so leave their neighbours the rows above or below them.
+- `crt_off` and `glitch_wipe` cover the whole screen, the title too. `part` `both` switches off and on again, with the screen black for a moment between: put it between two ideas. `part` `out` switches off and stays dark until the scene ends: use it on the last animation. `part` `in` starts black and switches on: use it on the first animation, with the event at the start. The effects behind the transition go on: play nothing under the dark moment that must be seen.
+- Capital letters, digits and ! ? . , : + - / % only, at most 12 characters in the big words and in the small ones: a longer word runs off the pixel screen or out of its toast. Use `night` for a quiet purple, `matrix` and `cyber` for hacker and cyberpunk scenes, `neon` for arcade scenes, `gold` for rewards.
+
 ## `request_response`
 
 - With `parties` (two to five) and `messages` the scene is a sequence chart: the parties stand in a row from left to right, each with a dashed line down, and each message is a row under the one before, in the order of the list. A message goes from its `from` party to its `to` party, and its `response`, when it has one, gets a row of its own and comes back.

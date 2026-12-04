@@ -28,6 +28,11 @@ The arcade sound effects (assets/sound/effects/arcade-*.wav) are calculated by s
 recipes are adapted from the MIT-licensed code of Lemo-Opuscar by Lemomo (LemoLab),
 https://github.com/lemomo-ai/lemo-opuscar. The script keeps that copyright and permission notice.
 
+The pixel-art effects of the `pixel_fx` template are drawn by a copy of part of pixelfx by Patch, https://github.com/patch-gg/pixelfx,
+under the MIT licence, in renderer_web/vendor/pixelfx/. It adapts MIT-licensed code of Hugo Duprez (Sprite Fusion) and of
+Hollow Crown. The folder keeps the licence (LICENSE) and the credits (NOTICE.md) with the code; pixelfx's own font is not
+copied.
+
 Files that `mvs fetch-assets` downloads into assets/downloaded/ (fonts, voices, models) are not part of this
 repository. Each comes under the licence of its own source; the source addresses are listed in
 src/services/asset_fetch_service.py.

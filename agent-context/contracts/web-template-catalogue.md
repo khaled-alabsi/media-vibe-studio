@@ -384,7 +384,7 @@ Use for: two contenders compared row by row on one split screen, the left half b
 `web_data` shape:
 
 ```json
-{"required":["left","right","rows"],"properties":{"left":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"right":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"rows":{"type":"array","minItems":1,"maxItems":14,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":22},"left_value":{"type":"number","minimum":0},"right_value":{"type":"number","minimum":0},"left_text":{"type":"string","maxLength":14},"right_text":{"type":"string","maxLength":14},"left_state":{"enum":["full","partly","broken"]},"right_state":{"enum":["full","partly","broken"]}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["left","right","rows"],"properties":{"left":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"right":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"rows":{"type":"array","minItems":1,"maxItems":14,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":22},"left_value":{"type":"number","minimum":0},"right_value":{"type":"number","minimum":0},"left_text":{"type":"string","maxLength":14},"right_text":{"type":"string","maxLength":14},"left_state":{"enum":["full","partly","broken"]},"right_state":{"enum":["full","partly","broken"]}}}},"look":{"enum":["split","plain"]},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
@@ -1108,6 +1108,26 @@ Actions:
 
 ```json
 {"template":"pie","header":"Pie","web_data":{"donut":true,"centre":{"value":"48,000","caption":"visits a month"},"slices":[{"id":"search","label":"Search","value":52},{"id":"social","label":"Social","value":21},{"id":"direct","label":"Direct","value":27}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"highlight","targets":["search"]}]}]}
+```
+
+## `pixel_fx`
+
+Use for: retro pixel-art effects drawn from code on a small 8-bit canvas, for arcade, game and cyberpunk videos or any scene that wants a game-like beat: `countdown` (3, 2, 1, GO! for a start, a race or a deadline), `level_up` (LEVEL UP! with a pillar of light, for a milestone reached), `combo` (an x5 COMBO counter that rockets in, for things that stack up), `achievement` (a toast with a gold medal, for a goal met), `coin_collect` (coins flying into a counter, for a reward or a cost), `confetti` (party poppers, for a celebration) and the two screen transitions `crt_off` (the picture squeezes into a line and a dot and switches on again, like an old TV) and `glitch_wipe` (torn black bands with magenta and cyan ghosts, for a cyberpunk cut). Every effect is a named entry of `effects`, and an event plays it by id. The scene is drawn on a starry night sky (`backdrop` `grid` draws a neon floor in perspective, `none` keeps the look's own background), and `crt: true` lays scanlines, a vignette and a slight glow over the whole page. `ramp` picks the colours of one effect, or of the whole scene: neon, cyber, matrix, night, gold, fire, ice or candy. The effects add emphasis to a point the narration makes: they explain nothing, so put the content in another tool and use this one for the beat around it. The words are 3 x 5 and 5 x 7 pixel capitals: letters, digits and ! ? . , : + - / % only. Wide and tall video.
+
+`web_data` shape:
+
+```json
+{"required":["effects"],"properties":{"effects":{"type":"array","minItems":1,"maxItems":12,"items":{"required":["id","effect"],"properties":{"id":{"type":"string"},"effect":{"enum":["countdown","level_up","combo","achievement","coin_collect","confetti","crt_off","glitch_wipe"]},"text":{"type":"string","minLength":1,"maxLength":12,"pattern":"^[A-Za-z0-9 !?.,:+/%'()=#_-]+$"},"detail":{"type":"string","minLength":1,"maxLength":12,"pattern":"^[A-Za-z0-9 !?.,:+/%'()=#_-]+$"},"number":{"type":"integer","minimum":1,"maximum":99},"ramp":{"enum":["neon","cyber","matrix","night","gold","fire","ice","candy"]},"part":{"enum":["both","out","in"]},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1}}}},"ramp":{"enum":["neon","cyber","matrix","night","gold","fire","ice","candy"]},"backdrop":{"enum":["night","grid","none"]},"crt":{"type":"boolean"}}}
+```
+
+Ids:
+- effect: effects[].id
+
+Actions:
+- `play` (targets: effect ids): each named effect starts at this event, one after the other with a small gap; a simulated effect runs its own length (a countdown 3.1 seconds, a level up 3.2, a combo 1.5, a toast 2.4, coins 2.5, confetti 3.4, a screen transition 2 or 1.8, half of that for one part) and may run on into the next animation Event settings, optional: `step` (gap between the effects, 0.3 s without it).
+
+```json
+{"template":"pixel_fx","header":"Pixel fx","web_data":{"effects":[{"id":"count","effect":"countdown","ramp":"neon"},{"id":"level","effect":"level_up","ramp":"gold","text":"LEVEL UP!","x":0.5,"y":0.62},{"id":"medal","effect":"achievement","ramp":"gold","text":"FIRST WIN","detail":"UNLOCKED","x":0.5,"y":0.14},{"id":"party","effect":"confetti","x":0.5,"y":0.7},{"id":"wipe","effect":"glitch_wipe","ramp":"cyber","part":"both"}],"ramp":"neon","backdrop":"night","crt":true},"animations":[{"animation":1,"events":[{"action":"play","targets":["count"]}]},{"animation":2,"events":[{"action":"play","targets":["level","medal"],"step":0.5}]},{"animation":3,"events":[{"action":"play","targets":["wipe"]}]},{"animation":4,"events":[{"action":"play","targets":["party"]}]}]}
 ```
 
 ## `process_path`

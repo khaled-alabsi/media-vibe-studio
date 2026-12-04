@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pixel_fx</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* Retro pixel-art effects drawn on a small canvas (320 x 180 in a wide frame) and scaled up with hard edges. */
+  #px-world, #px-screen, #px-glow {
+    position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none;
+  }
+  #px-world { z-index: 1; }
+  .d2v-header { z-index: 2; }
+  #px-screen { z-index: 3; }                       /* the CRT and glitch transitions cover everything, the title too */
+  #px-glow { z-index: 4; filter: blur(14px) brightness(1.5); mix-blend-mode: screen; opacity: 0.45; }
+  #px-scanlines {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0, rgba(0, 0, 0, 0.22) 2px, transparent 2px, transparent 4px);
+  }
+  #px-vignette {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.42) 100%);
+  }
+  /* the title stands on the dark pixel sky in light letters with a hard shadow, whatever look the video has */
+  body.px-dark .d2v-header { color: #ffffff; text-shadow: 3px 3px 0 #000000; }
+  body.px-dark .d2v-header-line { color: #c9c5ec; }
+  body.px-crt .d2v-header { text-shadow: 3px 3px 0 #000000, 0 0 14px rgba(255, 255, 255, 0.55); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script type="module">
+  // Retro pixel-art effects for arcade and cyberpunk videos, drawn from code by the pixelfx engine (vendor/pixelfx, MIT).
+  // data: {effects: [{id, effect, ramp?, text?, detail?, number?, part?, x?, y?}], ramp?, backdrop?, crt?}
+  //   effect: countdown, level_up, combo, achievement, coin_collect, confetti, crt_off, glitch_wipe
+  //   ramp: neon, cyber, matrix, night, gold, fire, ice, candy (an effect with none takes the scene's ramp, else its own colours)
+  //   backdrop: night (stars, default), grid (a neon floor in perspective), none (the look's own background)
+  //   crt: true draws scanlines, a vignette and a slight glow over the whole page
+  // events: play  targets: effect ids; each starts at the event's start, `step` (0.3) seconds after the one before it
+  // The picture is drawn at 320 x 180 pixels (270 x 480 in a tall frame) and every frame is computed from the time alone:
+  // the effects that simulate (sparks, coins, paper) are stepped from their start in fixed 1/60 s ticks, so seeking any
+  // time, in any order, gives the same picture.
+  import {RAMP, PAL, clearFrame, composite, createFrame, createFx, hex, painterFor, rand, resolveOptions}
+    from "../vendor/pixelfx/core/index.js";
+  import * as achievement from "../vendor/pixelfx/fx/ui/achievement.js";
+  import * as coinCollect from "../vendor/pixelfx/fx/ui/coin-collect.js";
+  import * as comboCounter from "../vendor/pixelfx/fx/ui/combo-counter.js";
+  import * as confetti from "../vendor/pixelfx/fx/ui/confetti.js";
+  import * as countdown from "../vendor/pixelfx/fx/ui/countdown.js";
+  import * as levelUp from "../vendor/pixelfx/fx/ui/level-up.js";
+  import {setScreenSize} from "../vendor/pixelfx/fx/transitions/_lib.js";
+  import * as crtOff from "../vendor/pixelfx/fx/transitions/crt-off.js";
+  import * as glitchWipe from "../vendor/pixelfx/fx/transitions/glitch-wipe.js";
+
+  const WIDE_PIXEL_PX = 6;                // one drawn pixel is 6 x 6 screen pixels in a wide frame: 1920 x 1080 is 320 x 180
+  const TALL_PIXEL_PX = 4;                // 4 x 4 in a tall frame: 1080 x 1920 is 270 x 480, wide enough for the toast and the combo
+  const TICKS_PER_SECOND = 60;            // the simulated effects advance in steps of 1/60 s, whatever the video's frame rate
+  const STEP_SECONDS = 0.3;               // the gap between the effects one event plays, unless the event says another
+  const SEED_RANGE = 997;                 // an effect's random seed is made from its id, 1 to this
+  const NIGHT_COLOURS = ["#07060d", "#131026", "#241f44", "#3a3470", "#5a52a0", "#8a82d0", "#c8c4f0", "#ffffff"];
+  const RAMP_HEX = {neon: PAL.neon, cyber: PAL.cyber, matrix: PAL.matrix, night: NIGHT_COLOURS, gold: PAL.gold,
+                    fire: PAL.fire, ice: PAL.ice, candy: PAL.candy};
+  const STAR_COUNT_PER_PIXEL = 1 / 520;
+  const GRID_HORIZON_SHARE = 0.56;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((value) => (value + 0.5) / 16);
+
+  // A part of a screen transition is a window of its own time: "out" plays the switch-off and stays dark, "in" starts dark and
+  // switches on. The two moments below are where each transition's screen is completely dark.
+  const DARK_MOMENT = {crt_off: 0.96, glitch_wipe: 0.9};
+  const IN_FROM = {crt_off: 1.0, glitch_wipe: 0.9};
+
+  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp)}
+  const EFFECTS = {
+    countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
+                options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
+                                               ...(colours ? {palette: colours, go: colours} : {})})},
+    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5],
+               options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
+    combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5],
+            options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
+                                           ...(colours ? {palette: colours} : {})})},
+    achievement: {module: achievement, kind: "world", centre: [0.5, 0.2],
+                  options: (entry, colours) => ({title: (entry.text || "ACHIEVEMENT").toUpperCase(), text: (entry.detail || "UNLOCKED").toUpperCase(),
+                                                 ...(colours ? {palette: colours, ribbon: colours} : {})})},
+    coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
+                   options: (entry, colours) => ({count: entry.number ?? 10, from: 0, ...(colours ? {palette: colours} : {})})},
+    confetti: {module: confetti, kind: "world", centre: [0.5, 0.6],
+               options: (entry, colours) => (colours ? {palette: colours} : {})},
+    crt_off: {module: crtOff, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
+    glitch_wipe: {module: glitchWipe, kind: "screen", options: (entry, colours) => (colours ? {palette: colours} : {})},
+  };
+
+  D2V.defineTemplate(async ({timeline, kit}) => {
+    const data = timeline.data;
+    const entryOfId = new Map(data.effects.map((entry) => [entry.id, entry]));
+    const stage = document.getElementById("stage");
+    const frameSize = kit.frame();
+    const area = kit.contentArea();
+    const pixelPx = area.isTall ? TALL_PIXEL_PX : WIDE_PIXEL_PX;
+    const width = Math.ceil(frameSize.width / pixelPx);
+    const height = Math.ceil(frameSize.height / pixelPx);
+    const free = kit.findLargestFreeArea(timeline.presenterBox);
+    const sceneRamp = data.ramp ? RAMP_HEX[data.ramp] : null;
+    const backdropKind = data.backdrop || "night";
+    const isCrt = data.crt === true;
+    setScreenSize(width, height);
+
+    // 1. The canvases: the world (backdrop and effects), the screen transitions over everything, and with `crt` a glow.
+    const makeCanvas = (id) => {
+      const canvas = document.createElement("canvas");
+      canvas.id = id;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = `${width * pixelPx}px`;
+      canvas.style.height = `${height * pixelPx}px`;
+      stage.appendChild(canvas);
+      return canvas;
+    };
+    const worldCanvas = makeCanvas("px-world");
+    const screenCanvas = makeCanvas("px-screen");
+    const glowCanvas = isCrt ? makeCanvas("px-glow") : null;
+    if (isCrt) {
+      for (const id of ["px-scanlines", "px-vignette"]) {
+        const layer = document.createElement("div");
+        layer.id = id;
+        stage.appendChild(layer);
+      }
+      document.body.classList.add("px-crt");
+    }
+    if (backdropKind !== "none") {
+      document.body.classList.add("px-dark");
+      document.documentElement.style.setProperty("--background", NIGHT_COLOURS[0]);   // the scene's end fades into the dark sky
+    }
+    const worldContext = worldCanvas.getContext("2d");
+    const screenContext = screenCanvas.getContext("2d");
+    const glowContext = glowCanvas ? glowCanvas.getContext("2d") : null;
+    const worldFrame = createFrame(width, height);
+    const screenFrame = createFrame(width, height);
+    const worldImage = new ImageData(width, height);
+    const screenImage = new ImageData(width, height);
+
+    // 2. One cue for each time an event plays an effect: which effect, from when, and its own simulation to step.
+    const cueList = [];
+    for (const event of timeline.events) {
+      if (event.action !== "play") {
+        throw new Error(`the pixel effects page has no action ${event.action}; it knows play`);
+      }
+      const start = kit.findEventStart(timeline, event);
+      const gap = kit.readEventStep(event, STEP_SECONDS);
+      event.targets.forEach((id, index) => {
+        const entry = entryOfId.get(id);
+        if (!entry) {
+          throw new Error(`event names ${id}, which is not an effect of the pixel effects scene`);
+        }
+        const effect = EFFECTS[entry.effect];
+        const colourNames = entry.ramp || data.ramp;
+        const colours = colourNames ? RAMP_HEX[colourNames] : null;
+        const seed = 1 + (kit.hashText(id) % SEED_RANGE);
+        const options = {seed, ...effect.options(entry, colours)};
+        const cue = {entry, effect, start: start + index * gap, options, instance: null, ticks: 0, isDone: false};
+        if (effect.kind === "world") {
+          const [halfWidth, halfHeight] = effect.module.meta.size.map((side) => side / 2);
+          const [originX, originY] = effect.module.meta.origin;
+          const share = [entry.x ?? effect.centre[0], entry.y ?? effect.centre[1]];
+          const centreX = (free.left + share[0] * (free.right - free.left)) / pixelPx;
+          const centreY = (free.top + share[1] * (free.bottom - free.top)) / pixelPx;
+          options.x = Math.round(centreX - (halfWidth - originX));
+          options.y = Math.round(centreY - (halfHeight - originY));
+        } else {
+          cue.screenOptions = resolveOptions(effect.module.meta, options);
+        }
+        cueList.push(cue);
+      });
+    }
+    cueList.sort((first, second) => first.start - second.start);
+
+    // 3. The backdrop, a function of the time only.
+    const nightColours = NIGHT_COLOURS.map(hex);
+    const ramp = (sceneRamp || RAMP_HEX.neon).map(hex);
+    const starCount = Math.round(width * height * STAR_COUNT_PER_PIXEL);
+    const drawBackdrop = (time) => {
+      if (backdropKind === "none") {
+        return;
+      }
+      const colour = worldFrame.color;
+      const horizon = Math.round(height * GRID_HORIZON_SHARE);
+      for (let y = 0; y < height; y += 1) {
+        const level = (y / height) * 2.4;
+        for (let x = 0; x < width; x += 1) {
+          colour[y * width + x] = nightColours[Math.min(3, Math.floor(level + BAYER[((y & 3) << 2) | (x & 3)]))];
+        }
+      }
+      const painter = painterFor(worldFrame);
+      painter.place(0, 0, false, 0);
+      for (let index = 0; index < starCount; index += 1) {
+        const x = Math.floor(rand(index, 1, 77) * width);
+        const y = Math.floor(rand(index, 2, 77) * (backdropKind === "grid" ? horizon : height));
+        const phase = rand(index, 3, 77) * 6.283;
+        const speed = 0.8 + rand(index, 4, 77) * 1.6;
+        const glow = 0.5 + 0.5 * Math.sin(time * speed + phase);
+        const isBig = rand(index, 5, 77) < 0.12;
+        const star = glow > 0.75 ? hex("#ffffff") : glow > 0.4 ? hex(NIGHT_COLOURS[6]) : hex(NIGHT_COLOURS[5]);
+        painter.px(x, y, star);
+        if (isBig && glow > 0.6) {
+          painter.px(x - 1, y, hex(NIGHT_COLOURS[4]));
+          painter.px(x + 1, y, hex(NIGHT_COLOURS[4]));
+          painter.px(x, y - 1, hex(NIGHT_COLOURS[4]));
+          painter.px(x, y + 1, hex(NIGHT_COLOURS[4]));
+        }
+      }
+      if (backdropKind === "grid") {
+        drawGrid(painter, time);
+      }
+    };
+    const drawGrid = (painter, time) => {
+      const horizon = Math.round(height * GRID_HORIZON_SHARE);
+      const centreX = width / 2;
+      const lineCount = 9;
+      const slide = (time * 0.35) % 1;
+      painter.line(0, horizon, width, horizon, ramp[6]);
+      painter.light(centreX, horizon, ramp[5], 0.5);
+      for (let index = 0; index < lineCount; index += 1) {
+        const share = (index + slide) / lineCount;
+        const y = horizon + (height - horizon) * share * share;
+        painter.line(0, y, width, y, ramp[4], 0.35 + 0.65 * share);
+      }
+      const spread = width * 1.6;
+      for (let index = -9; index <= 9; index += 1) {
+        painter.line(centreX, horizon, centreX + (index / 9) * spread, height, ramp[3], 0.85);
+      }
+    };
+
+    // 4. Every frame: steps each simulation to the time, then draws the backdrop, the effects and the transitions.
+    const stepCue = (cue, localSeconds) => {
+      const wantedTicks = Math.floor(localSeconds * TICKS_PER_SECOND + 1e-6);
+      if (cue.instance === null || cue.ticks > wantedTicks) {
+        cue.instance = createFx(cue.effect.module, cue.options);       // a seek back starts it over and steps it forward again
+        cue.ticks = 0;
+      }
+      while (cue.ticks < wantedTicks) {
+        cue.instance.update(1 / TICKS_PER_SECOND);
+        cue.ticks += 1;
+      }
+    };
+    const drawScreenCue = (cue, time) => {
+      const part = cue.entry.part || "both";
+      const name = cue.entry.effect;
+      const localSeconds = time - cue.start;
+      const total = cue.effect.module.meta.duration;
+      let moment = null;
+      if (part === "both") {
+        moment = localSeconds >= 0 && localSeconds < total ? localSeconds : null;
+      } else if (part === "out") {
+        moment = localSeconds >= 0 ? Math.min(localSeconds, DARK_MOMENT[name]) : null;
+      } else {
+        moment = localSeconds < 0 ? DARK_MOMENT[name] : IN_FROM[name] + localSeconds < total ? IN_FROM[name] + localSeconds : null;
+      }
+      if (moment === null) {
+        return;
+      }
+      const painter = painterFor(screenFrame);
+      painter.place(0, 0, false, 0);
+      cue.effect.module.draw(painter, moment, cue.screenOptions);
+    };
+    const paint = (time) => {
+      clearFrame(worldFrame);
+      clearFrame(screenFrame);
+      drawBackdrop(time);
+      for (const cue of cueList) {
+        if (cue.effect.kind === "screen") {
+          drawScreenCue(cue, time);
+          continue;
+        }
+        const localSeconds = time - cue.start;
+        if (localSeconds < 0 || localSeconds >= cue.effect.module.meta.duration) {
+          cue.instance = null;
+          cue.ticks = 0;
+          continue;
+        }
+        stepCue(cue, localSeconds);
+        cue.instance.draw(worldFrame);
+      }
+      composite(worldFrame, worldImage.data, null);
+      worldContext.putImageData(worldImage, 0, 0);
+      composite(screenFrame, screenImage.data, null);
+      screenContext.putImageData(screenImage, 0, 0);
+      if (glowContext) {
+        glowContext.clearRect(0, 0, width, height);
+        glowContext.drawImage(worldCanvas, 0, 0);
+        glowContext.drawImage(screenCanvas, 0, 0);
+      }
+    };
+    kit.onSeek(paint);
+    paint(0);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+"""The `pixel_fx` web template: its contract and example hold together, every tool list knows it, the vendored pixel-art
+engine keeps its licence files and has no font, and a render of every effect, wide and tall, draws what it says and draws
+the same picture every time."""
+
+import json
+import re
+import subprocess
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from support import harness
+
+import config
+from schemas.visual_spec import VisualSpec
+from services import presenter_place_service
+from services import scene_render_service
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+
+TEMPLATES = config.PLAYBOOK_ROOT / "renderer_web" / "templates"
+VENDOR = config.PLAYBOOK_ROOT / "renderer_web" / "vendor" / "pixelfx"
+PAGE = TEMPLATES / "pixel_fx.html"
+FONT_SUFFIXES = {".ttf", ".otf", ".woff", ".woff2", ".eot"}
+IMPORT_LINE = re.compile(r"""^\s*(?:import|export)\b[^'"\n]*?from\s+["']([^"']+)["']""", re.MULTILINE)
+FRAME_SIZE = {"wide": (1920, 1080), "tall": (1080, 1920)}
+FPS = 15
+VIVID_FLOOR = 140                                             # a pixel is "vivid" (an effect's colour, not the night sky) when its
+VIVID_SPREAD = 90                                             # brightest channel is over this and its channels differ by over this
+DARK_MEAN = 25.0                                              # the mean brightness (0 to 255) of a frame the screen has switched off
+EACH_EFFECT = [
+    # id, effect data, how long the effect runs (the contract's `does`), when it is looked at, and what the picture must show then
+    ("count", {"effect": "countdown", "ramp": "neon", "number": 3}, 3.1, 1.0, "vivid"),
+    ("level", {"effect": "level_up", "ramp": "gold", "text": "LEVEL UP!"}, 3.2, 1.6, "vivid"),
+    ("combo", {"effect": "combo", "ramp": "fire", "text": "COMBO", "number": 5}, 1.5, 0.7, "vivid"),
+    ("medal", {"effect": "achievement", "ramp": "gold", "text": "FIRST WIN", "detail": "UNLOCKED"}, 2.4, 1.2, "vivid"),
+    ("coins", {"effect": "coin_collect", "ramp": "gold", "number": 8}, 2.5, 1.0, "vivid"),
+    ("party", {"effect": "confetti"}, 3.4, 1.5, "vivid"),
+    ("tv", {"effect": "crt_off", "part": "both"}, 2.0, 0.96, "dark"),
+    ("wipe", {"effect": "glitch_wipe", "ramp": "cyber", "part": "both"}, 1.8, 0.9, "dark"),
+]
+GAP_S = 0.3                                                   # the page leaves this much after each effect's own length
+
+
+def _read_contract() -> object:
+    return web_template_contract_service.load_web_template_contracts()["pixel_fx"]
+
+
+def _build_scene(effect_list: list[dict],
+                 slug: str,
+                 format_name: str,
+                 length_list: list[float],
+                 ramp: str = "neon",
+                 crt: bool = True) -> Path:
+    """Compile and render a pixel_fx scene of one animation per effect (animation n plays effect n) through the program's
+    own steps, and give me the scene's folder."""
+
+    event_list = [{"animation": number, "action": "play", "targets": [effect["id"]]}
+                  for number, effect in enumerate(effect_list, start=1)]
+    spec = {"template": "pixel_fx", "header": "Pixel effects",
+            "web_data": {"effects": effect_list, "ramp": ramp, "backdrop": "night", "crt": crt},
+            "animations": [{"animation": event["animation"], "events": [{"action": event["action"], "targets": event["targets"]}]}
+                           for event in event_list]}
+    animation_list = []
+    start = 0.0
+    for number, length in enumerate(length_list, start=1):
+        animation_list.append({"index": number, "start": start, "end": start + length})
+        start += length
+    scene = {"slug": slug, "animations": animation_list, "duration": start + 0.6}
+    timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                                 resolution=FRAME_SIZE[format_name], fps=FPS)
+    harness.check(f"the {format_name} pixel_fx scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    if not report.ok:
+        return scene_dir
+    if format_name == "tall":
+        timeline["presenterFace"] = presenter_place_service.find_scene_presenter_face(
+            presenter="young-woman", format_name="shorts", kind_name="video", template="agenda")
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check(f"the {format_name} pixel_fx scene renders", rendered["ok"], rendered["error"])
+
+    return scene_dir
+
+
+@lru_cache(maxsize=2)
+def _render_each_effect(format_name: str) -> tuple[Path, list[float]]:
+    """Render the eight effects one after the other, each in an animation as long as the effect runs, and give me the folder
+    and the second each effect starts at."""
+
+    effect_list = [{"id": effect_id, **data} for effect_id, data, _, _, _ in EACH_EFFECT]
+    length_list = [duration + GAP_S for _, _, duration, _, _ in EACH_EFFECT]
+    start_list = [sum(length_list[:index]) for index in range(len(length_list))]
+
+    return _build_scene(effect_list=effect_list, slug=f"px-each-{format_name}", format_name=format_name,
+                        length_list=length_list), start_list
+
+
+def _cut_frame(scene_dir: Path,
+               second: float) -> np.ndarray:
+    """Give me the picture of the scene's film at `second`, as rows of red, green and blue."""
+
+    frame_path = scene_dir / f"frame-{second:.2f}.png"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{second:.3f}", "-i", str(scene_dir / "video.mp4"),
+                    "-frames:v", "1", str(frame_path)], check=True)
+
+    return np.asarray(Image.open(frame_path).convert("RGB")).astype(int)
+
+
+def _count_vivid(frame: np.ndarray) -> int:
+    """Give me how many pixels hold an effect's bright colour (pink, gold, orange, cyan) and not the dim night sky."""
+
+    top = frame.max(axis=2)
+    spread = top - frame.min(axis=2)
+
+    return int(((top > VIVID_FLOOR) & (spread > VIVID_SPREAD)).sum())
+
+
+def _find_mean_brightness(frame: np.ndarray) -> float:
+    return float(frame.mean())
+
+
+def test_the_contract_is_registered_and_its_example_compiles():
+    contract = _read_contract()
+    harness.check("pixel_fx is a web template of the program", "pixel_fx" in config.WEB_TEMPLATE_NAMES, str(config.WEB_TEMPLATE_NAMES))
+    harness.check("pixel_fx is offered in a tall video", "pixel_fx" in config.settings.render.tall_templates)
+    example = contract.example
+    effect_list = example["data"]["effects"]
+    id_list = [effect["id"] for effect in effect_list]
+    harness.check("the example gives every effect an id of its own", len(set(id_list)) == len(id_list), str(id_list))
+    targeted = {target for event in example["events"] for target in event["targets"]}
+    harness.check("every effect of the example is played by an event, and every event plays an effect of the example",
+                  targeted == set(id_list), f"played {sorted(targeted)}, named {sorted(id_list)}")
+    number_list = sorted({event["animation"] for event in example["events"]})
+    spec = {"template": "pixel_fx", "header": "Pixel effects", "web_data": example["data"],
+            "animations": [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                            for event in example["events"] if event["animation"] == number]}
+                           for number in number_list]}
+    scene = {"slug": "px-example", "duration": 4.0 * len(number_list) + 0.6,
+             "animations": [{"index": number, "start": 4.0 * index, "end": 4.0 * index + 3.4}
+                            for index, number in enumerate(number_list)]}
+    _, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                          resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the contract's example compiles into a timeline", report.ok, report.render_summary())
+
+
+def test_every_effect_of_the_contract_has_a_drawing_in_the_page():
+    contract = _read_contract()
+    effect_choices = contract.data_schema["properties"]["effects"]["items"]["properties"]["effect"]["enum"]
+    page_text = PAGE.read_text(encoding="utf-8")
+    table = page_text[page_text.index("const EFFECTS"):]
+    missing = [name for name in effect_choices if not re.search(rf"^\s*{name}\s*:", table, flags=re.MULTILINE)]
+    harness.check("every effect a scene can name is a line of the page's table of effects", not missing, str(missing))
+    harness.check("the contract offers the eight effects of the brief",
+                  set(effect_choices) == {"countdown", "level_up", "combo", "achievement", "coin_collect", "confetti", "crt_off",
+                                          "glitch_wipe"}, str(effect_choices))
+    ramp_choices = contract.data_schema["properties"]["ramp"]["enum"]
+    harness.check("the colours neon, cyber, matrix and night can be picked", {"neon", "cyber", "matrix", "night"} <= set(ramp_choices),
+                  str(ramp_choices))
+    harness.check("the old screen look is a switch of the scene", contract.data_schema["properties"]["crt"]["type"] == "boolean")
+
+
+def test_the_tool_is_the_home_of_a_use_case_and_the_index_links_it():
+    use_case_list = tool_index_service.load_use_cases()
+    homes = [use_case.use_case_id for use_case in use_case_list if "pixel_fx" in [tool.tool for tool in use_case.tool_list]]
+    harness.check("pixel_fx is the home of exactly one use case", len(homes) == 1, str(homes))
+    index_text = (config.PLAYBOOK_ROOT / "agent-context" / "base" / "tool-index.md").read_text(encoding="utf-8")
+    harness.check("the written tool index lists pixel_fx with its link", "- `pixel_fx`:" in index_text)
+
+
+def test_the_vendored_engine_keeps_its_licence_files_and_no_font_and_no_import_is_missing():
+    harness.check("the MIT licence of pixelfx is beside its code", (VENDOR / "LICENSE").read_text(encoding="utf-8").startswith("MIT License"))
+    notice = (VENDOR / "NOTICE.md").read_text(encoding="utf-8")
+    harness.check("the notice credits Hugo Duprez, Hollow Crown and Patch",
+                  all(name in notice for name in ("Hugo Duprez", "Hollow Crown", "Patch")))
+    harness.check("the notice says the pixelfx font is not copied", "font" in notice and "not here" in notice, notice[:400])
+    code_list = sorted(VENDOR.rglob("*.js"))
+    harness.check("the engine's source files are there", (VENDOR / "core" / "sim.js").exists() and (VENDOR / "core" / "act.js").exists()
+                  and len(code_list) >= 20, str(len(code_list)))
+    harness.check("no font file is copied", [path.name for path in VENDOR.rglob("*") if path.suffix.lower() in FONT_SUFFIXES] == [])
+    unresolved = []
+    for path in code_list + [PAGE]:
+        for target in IMPORT_LINE.findall(path.read_text(encoding="utf-8")):
+            if target.startswith(".") and not (path.parent / target).resolve().exists():
+                unresolved.append((path.name, target))
+    harness.check("every import of the page and of the vendored files points at a file that exists", not unresolved, str(unresolved))
+
+
+def test_a_toasts_small_words_are_never_longer_than_its_big_words_defect():
+    # Defect: the contract let the toast's small line be 14 characters while its big line was 12; a 14-character line ran out
+    # of the toast's box on the right in a rendered frame. Fix: both lines are at most 12 characters.
+    properties = _read_contract().data_schema["properties"]["effects"]["items"]["properties"]
+    harness.check("the small words fit the box the big words make", properties["detail"]["maxLength"] <= properties["text"]["maxLength"],
+                  f"detail {properties['detail']['maxLength']}, text {properties['text']['maxLength']}")
+
+
+def _check_each_effect_draws(format_name: str) -> None:
+    scene_dir, start_list = _render_each_effect(format_name=format_name)
+    if not (scene_dir / "video.mp4").exists():
+        return
+    quiet = _cut_frame(scene_dir=scene_dir, second=0.0)
+    quiet_vivid = _count_vivid(frame=quiet)
+    quiet_brightness = _find_mean_brightness(frame=quiet)
+    harness.check(f"the {format_name} frame before any effect is the sky: dim and not black",
+                  quiet_vivid < 2000 and 8.0 < quiet_brightness < 90.0, f"{quiet_vivid} vivid pixels, brightness {quiet_brightness:.1f}")
+    for (effect_id, data, _, look_at, shows), start in zip(EACH_EFFECT, start_list):
+        frame = _cut_frame(scene_dir=scene_dir, second=start + look_at)
+        if shows == "vivid":
+            found = _count_vivid(frame=frame)
+            harness.check(f"{format_name}: {data['effect']} draws its colours {look_at} s after it starts", found > quiet_vivid + 600,
+                          f"{found} vivid pixels, {quiet_vivid} before any effect")
+        else:
+            before = _cut_frame(scene_dir=scene_dir, second=start + 0.05)
+            brightness = _find_mean_brightness(frame=frame)
+            harness.check(f"{format_name}: {data['effect']} turns the whole screen dark {look_at} s after it starts",
+                          brightness < DARK_MEAN and brightness < 0.5 * _find_mean_brightness(frame=before),
+                          f"brightness {brightness:.1f} against {_find_mean_brightness(frame=before):.1f} just after its start")
+
+
+def test_every_effect_draws_in_a_wide_video():
+    _check_each_effect_draws(format_name="wide")
+
+
+def test_every_effect_draws_in_a_tall_video():
+    _check_each_effect_draws(format_name="tall")
+
+
+def test_the_same_scene_renders_the_same_pictures_twice():
+    effect_list = [{"id": "count", "effect": "countdown", "ramp": "neon"}, {"id": "party", "effect": "confetti"},
+                   {"id": "wipe", "effect": "glitch_wipe", "part": "out"}]
+    length_list = [1.5, 1.7, 1.2]
+    first = _build_scene(effect_list=effect_list, slug="px-twice-a", format_name="wide", length_list=length_list)
+    second = _build_scene(effect_list=effect_list, slug="px-twice-b", format_name="wide", length_list=length_list)
+    first_keyframes = sorted((first / "keyframes").glob("t*.png"))
+    second_keyframes = sorted((second / "keyframes").glob("t*.png"))
+    harness.check("each render keeps one picture per animation", len(first_keyframes) == len(second_keyframes) == 3,
+                  f"{len(first_keyframes)} and {len(second_keyframes)}")
+    for one, other in zip(first_keyframes, second_keyframes):
+        same = np.array_equal(np.asarray(Image.open(one).convert("RGB")), np.asarray(Image.open(other).convert("RGB")))
+        harness.check(f"the picture at {one.stem} is the same in both renders", same)
