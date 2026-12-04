@@ -24,6 +24,7 @@ from services import chatterbox_speech_service
 from services import model_endpoint_client
 from services import ming_speech_service
 from services import nano_speech_service
+from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pronunciation_service
 from services import speech_wire_service
@@ -47,6 +48,7 @@ EDGE_PAD_S = 0.04                                             # sound kept befor
 PIPER_SHORT_LINE_STRETCH = ((2, 1.6), (5, 1.3))
 PHONEMIZER_LOGGER = "phonemizer"                              # the library Kokoro turns text into sounds with
 SPEECH_PATH = "audio/speech"                                  # where a model server takes a request for speech
+SERVER_REFUSAL_PREFIX = "NarrationUnavailable: "              # how a model server words its refusal of a voice it cannot speak
 # the sound the owner chose for a new technical term: about three semitones deeper (the pitch lowered by playing at
 # 0.84 of the rate, the tempo then restored), a double echo, and louder; `{rate}` is the term's own sample rate
 TERM_EFFECT = ("asetrate={rate}*0.84,aresample={rate},atempo=1.19,"
@@ -218,6 +220,28 @@ def _speak_pocket(text: str,
     return samples, sample_rate
 
 
+def _speak_pocket_english(text: str,
+                          voice: str,
+                          speed: float,
+                          language: str,
+                          mood: str) -> tuple[np.ndarray, int]:
+    # English Pocket TTS has no mood control: `mood` is taken only so every engine is called the same way. It speaks at its
+    # own pace, so a speed other than 1.0 is applied afterwards
+    if language != "en":
+        raise NarrationUnavailable(f"English Pocket TTS speaks only English, not {language!r}: set another engine for it")
+    try:
+        # the voice's own pace (`pocket-copy@1.15`) and the language's pace multiply
+        base_voice, voice_speed = pocket_english_speech_service.split_voice_speed(voice)
+        samples, sample_rate = pocket_english_speech_service.speak_pocket_english(text=text, voice=base_voice)
+    except pocket_english_speech_service.PocketEnglishUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+    speed = speed * voice_speed
+    if speed != 1.0:
+        samples = chatterbox_speech_service.apply_speech_speed(samples=samples, sample_rate=sample_rate, speed=speed)
+
+    return samples, sample_rate
+
+
 def _speak_tiny_voca(text: str,
                      voice: str,
                      speed: float,
@@ -249,7 +273,8 @@ def _speak_nano(text: str,
 
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
-           "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano}
+           "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano,
+           pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english}
 MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with an animation's mood
 
 
@@ -297,6 +322,8 @@ def find_narrator_voice(language: str,
     engine, language_voice = find_voice(language)
     if nano_speech_service.is_nano_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
         return face_voice                                     # the owner's cloned voice, whichever engine the language has
+    if pocket_english_speech_service.is_pocket_english_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
+        return face_voice                                     # a Pocket TTS voice the page offers, whichever engine the language has
     if face_voice and language == FACE_VOICE_LANGUAGE and engine in KOKORO_VOICE_ENGINES:
         return face_voice
 
@@ -383,10 +410,13 @@ def _build_speech_request(engine: str,
                           text: str) -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
     from the settings of that mood, so a server far from this machine's settings speaks it the same way. A Nano voice
-    (`owner-nano`) is spoken by the Nano engine whatever engine the language has."""
+    (`owner-nano`) is spoken by the Nano engine, and a Pocket TTS voice (`pocket-jean`) by English Pocket TTS, whatever engine
+    the language has."""
 
     if nano_speech_service.is_nano_voice(voice):
         engine = nano_speech_service.NANO_ENGINE
+    elif pocket_english_speech_service.is_pocket_english_voice(voice):
+        engine = pocket_english_speech_service.POCKET_ENGLISH_ENGINE
     if engine == "chatterbox":
         delivery = _find_chatterbox_delivery(mood)
 
@@ -407,7 +437,14 @@ def _speak_animation_through_server(endpoint: ModelEndpointSpec,
     target = CACHE_DIR / f"{key}.wav"
     if target.is_file():
         return target
-    wav = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path=SPEECH_PATH, body=body)
+    try:
+        wav = model_endpoint_client.send_json_for_bytes(endpoint=endpoint, path=SPEECH_PATH, body=body)
+    except ModelEndpointError as refused:
+        # a voice the server cannot speak says why in a plain sentence (a locked model, a missing recording): that
+        # sentence is what the caller shows, not the URL and the status around it
+        if refused.status == 500 and refused.detail.startswith(SERVER_REFUSAL_PREFIX):
+            raise NarrationUnavailable(refused.detail.removeprefix(SERVER_REFUSAL_PREFIX)) from refused
+        raise
     try:
         samples, sample_rate = soundfile.read(file=io.BytesIO(wav), dtype="float32")
     except soundfile.LibsndfileError as not_audio:

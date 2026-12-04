@@ -302,6 +302,39 @@ test("check_scene reports a scene that d2v's compile checks refuse, never an emp
   assert.deepEqual(answer.findings, [{code: "SCHEMA", detail: "stages.1.name: too long"}]);
 });
 
+test("an agent chooses Pocket TTS's Jean or the voice that copies a recording as the narrator, and is never offered Alba or Marius", async () => {
+  const {page, call} = buildPage();
+  const voices = (await call("get_options")).voices;
+  const pocket = voices.filter((choice) => choice.value.startsWith("pocket-"));
+  assert.deepEqual(pocket, [{value: "pocket-jean", label: "Jean (Pocket TTS)"},
+                            {value: "pocket-copy", label: "Your voice (female-me)"}]);
+  assert.equal(voices.some((choice) => /alba|marius/i.test(choice.value + choice.label)), false, "a rejected voice is offered");
+  const saved = await call("set_project_settings", {voice: "pocket-jean"});
+  assert.equal(saved.voice, "pocket-jean");
+  assert.equal(page.project.voice, "pocket-jean");
+  assert.equal((await call("get_project")).voice, "pocket-jean");
+  assert.match((await call("set_project_settings", {voice: "pocket-alba"})).problem, /voice is one of: .*pocket-jean/);
+  assert.equal((await call("set_project_settings", {voice: ""})).voice, "");
+});
+
+test("the speed of a Pocket TTS voice lives inside the project's voice, and the owner's voice starts a bit faster", async () => {
+  const {page, call} = buildPage();
+  const choices = (await call("get_options")).voiceSpeeds;
+  assert.deepEqual(choices.map((choice) => choice.value), [1, 1.15, 1.25]);
+  assert.match((await call("set_project_settings", {voice_speed: 1.3})).problem, /choose one with `voice` first/);
+  // Jean starts at the voice's own pace: no "@" and a reported speed of 1
+  const jean = await call("set_project_settings", {voice: "pocket-jean"});
+  assert.deepEqual([page.project.voice, jean.voiceSpeed], ["pocket-jean", 1]);
+  // the owner's voice starts at 1.25 with no "@"; any other speed is written into the voice
+  page.project = {...page.project, voiceEffect: "neon-radio"};
+  const own = await call("set_project_settings", {voice: "pocket-copy"});
+  assert.equal(page.project.voiceEffect, "", "choosing the owner's voice takes any voice effect off: he rejected all nine on it");
+  assert.deepEqual([page.project.voice, own.voiceSpeed], ["pocket-copy", 1.25]);
+  assert.equal((await call("set_project_settings", {voice_speed: 1.3})).voice, "pocket-copy@1.3");
+  assert.equal((await call("set_project_settings", {voice_speed: 1})).voice, "pocket-copy@1");
+  assert.equal((await call("set_project_settings", {voice_speed: 1.25})).voice, "pocket-copy");
+});
+
 test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {
   const {page, call} = buildPage();
   assert.deepEqual((await call("get_options")).soundEffects.map((soundSet) => soundSet.id), ["standard", "arcade"]);

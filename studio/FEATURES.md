@@ -858,6 +858,19 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/test_maker.py` ("the voice is really spoken by kokoro ..."),
   `tests/details_makers.e2e.test.mjs` ("the voice of an animation is really spoken by Kokoro and played on the page").
 
+## The narrator's voice: Pocket TTS and the owner's own voice
+
+- **What it does:** in the Voice tab, "The narrator's voice, for all scenes" (English) offers "Jean (Pocket TTS)" and "Your voice
+  (female-me)" beside Kokoro's voices; for either, "Speed of the voice, for all scenes" offers Normal, A bit faster (1.15) and
+  Faster (1.25). Jean starts at Normal, the owner's voice at Faster (1.25). The voice is spoken by the `pocket_en` engine of
+  the speech model server, in the fast preview, "Make the voice" and the full video. The agent tool `set_project_settings`
+  takes `voice` (`pocket-jean` or `pocket-copy`) and `voice_speed` (a number); `get_options` lists both. A project keeps the
+  speed inside its voice (`pocket-copy@1.3`). Pocket TTS's Alba and Marius are never offered: the owner rejected them.
+- **Involved components:** `web/src/voice_choices.js`, `web/src/SceneDetails.jsx`, `web/src/webmcp_tools.js`,
+  `src/services/pocket_english_speech_service.py`.
+- **Tests:** `tests/webmcp_tools.test.mjs` ("an agent chooses Pocket TTS's Jean ...", "the speed of a Pocket TTS voice ..."),
+  `tests/test_maker.py` ("a pocket tts voice is asked of the pocket english model ...", "a locked cloning model reaches the page ...").
+
 ## Make a picture
 
 - **What it does:** the Picture part (also a chip in the component bar) has a prompt box and "Make a picture". The

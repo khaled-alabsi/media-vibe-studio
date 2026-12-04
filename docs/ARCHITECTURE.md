@@ -120,7 +120,8 @@ the skill in `skill/media-vibe-studio/` works.
 
 ## Speech, pictures and sound
 
-- **Speech:** Chatterbox (English), Piper (German) and Pocket TTS (Turkish). Kokoro can be chosen for English. Each
+- **Speech:** Chatterbox (English), Piper (German) and Pocket TTS (Turkish). Kokoro can be chosen for English, and so can Kyutai's English Pocket TTS (engine `pocket_en`):
+  the narrator voice Jean, or a voice copied from a recording. Each
   animation is spoken on its own and cached by its text, so a second run speaks only the animations that changed.
 - **Pictures:** a scene names a picture with a prefix (`icon:`, `object:`, `photo:`, `make:`, `resource:` and others).
   The program looks in its own libraries first, then searches for a photo, then asks an image model. A photo or a
