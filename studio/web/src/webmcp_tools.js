@@ -13,7 +13,7 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
-import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, isPocketVoice, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
@@ -277,8 +277,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         // the speed lives inside the voice (`pocket-copy@1.3`); a voice given without a speed starts at its own default
         const voiceBase = voice !== undefined ? voice : splitVoiceSpeed(editor.project.voice).voice;
-        if (voice_speed !== undefined && (!isPocketVoice(voiceBase) || !(Number(voice_speed) > 0))) {
-          throw new Error("The speed is a number above 0 and is for the Pocket TTS voices (pocket-jean, pocket-copy): choose one with `voice` first.");
+        if (voice_speed !== undefined && (!hasVoiceSpeed(voiceBase) || !(Number(voice_speed) > 0))) {
+          throw new Error("The speed is a number above 0 and is for the voices that take a speed (pocket-jean, pocket-copy, chatterbox-copy): choose one with `voice` first.");
         }
         const nextVoice = voice_speed !== undefined ? joinVoiceSpeed(voiceBase, Number(voice_speed)) : voice;
         if (face !== undefined && !app.catalogue.faces.includes(face)) {

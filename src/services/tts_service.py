@@ -41,6 +41,7 @@ KOKORO_LANGUAGES = {"en": "en-us"}                            # Kokoro's languag
 # a presenter face's own voice is a Kokoro voice id, spoken by Kokoro itself or copied by Chatterbox, in English only
 FACE_VOICE_LANGUAGE = "en"
 KOKORO_VOICE_ENGINES = frozenset({"kokoro", "chatterbox"})
+CHATTERBOX_COPY_VOICE = "chatterbox-copy"                     # Chatterbox copying the owner's own recording (the page's choice)
 SILENCE_LEVEL = 0.01                                          # samples quieter than this at the ends are trimmed
 EDGE_PAD_S = 0.04                                             # sound kept before the first and after the last loud sample
 # Piper says a short line at its long-sentence pace, far faster than a person: "Tschüss!" lasted 0.27 s and "Du und
@@ -139,12 +140,36 @@ def _speak_piper(text: str,
     return samples, int(chunks[0].sample_rate)
 
 
+def split_chatterbox_voice(voice: str) -> tuple[str, float]:
+    """Give me a Chatterbox voice without its speed and the speed it is spoken at: `chatterbox-copy@1.15` is the owner's
+    copied voice at 1.15 times the pace; `chatterbox-copy` alone speaks at the settings' `cloneSpeed`, as the owner heard
+    and chose it; any other voice speaks at 1.0."""
+
+    base, separator, text = voice.partition("@")
+    if not separator:
+        return voice, (config.settings.narration.pocket_english.clone_speed if base == CHATTERBOX_COPY_VOICE else 1.0)
+    try:
+        factor = float(text)
+    except ValueError:
+        factor = 0.0
+    if factor <= 0:
+        raise NarrationUnavailable(f"the speed after @ in {voice!r} must be a number above 0, such as {base}@1.15")
+
+    return base, factor
+
+
 def _make_reference_clip(voice: str) -> Path | None:
-    """Give me the clip Chatterbox copies a voice from: the Kokoro voice `voice` reading one fixed English text, made
-    once; None for an empty voice, which keeps Chatterbox's own (male-sounding) voice."""
+    """Give me the clip Chatterbox copies a voice from: for `chatterbox-copy` the owner's own recording (the one the
+    Pocket TTS copy uses too); else the Kokoro voice `voice` reading one fixed English text, made once; None for an empty
+    voice, which keeps Chatterbox's own (male-sounding) voice."""
 
     if not voice:
         return None
+    if voice == CHATTERBOX_COPY_VOICE:
+        try:
+            return Path(pocket_english_speech_service.find_voice_source(pocket_english_speech_service.COPY_VOICE))
+        except pocket_english_speech_service.PocketEnglishUnavailable as unavailable:
+            raise NarrationUnavailable(str(unavailable)) from unavailable
     target = CACHE_DIR / f"chatterbox-reference-{voice}.wav"
     if not target.is_file():
         samples, sample_rate = _speak_kokoro(text=CHATTERBOX_REFERENCE_TEXT, voice=voice, speed=1.0, language="en",
@@ -172,11 +197,13 @@ def _speak_chatterbox(text: str,
                       speed: float,
                       language: str,
                       mood: str) -> tuple[np.ndarray, int]:
-    reference_clip = _make_reference_clip(voice)
+    # the voice's own pace (`chatterbox-copy@1.15`) and the language's pace multiply
+    base_voice, voice_speed = split_chatterbox_voice(voice)
+    reference_clip = _make_reference_clip(base_voice)
 
     return chatterbox_speech_service.speak_chatterbox(text=text,
                                                       reference_clip=reference_clip,
-                                                      speed=speed,
+                                                      speed=speed * voice_speed,
                                                       language=language,
                                                       delivery=_find_chatterbox_delivery(mood))
 
@@ -324,6 +351,8 @@ def find_narrator_voice(language: str,
         return face_voice                                     # the owner's cloned voice, whichever engine the language has
     if pocket_english_speech_service.is_pocket_english_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
         return face_voice                                     # a Pocket TTS voice the page offers, whichever engine the language has
+    if face_voice.partition("@")[0] == CHATTERBOX_COPY_VOICE and language == FACE_VOICE_LANGUAGE:
+        return face_voice                                     # the owner's voice copied by Chatterbox, whichever engine the language has
     if face_voice and language == FACE_VOICE_LANGUAGE and engine in KOKORO_VOICE_ENGINES:
         return face_voice
 
@@ -417,6 +446,8 @@ def _build_speech_request(engine: str,
         engine = nano_speech_service.NANO_ENGINE
     elif pocket_english_speech_service.is_pocket_english_voice(voice):
         engine = pocket_english_speech_service.POCKET_ENGLISH_ENGINE
+    elif voice.partition("@")[0] == CHATTERBOX_COPY_VOICE:
+        engine = "chatterbox"
     if engine == pocket_english_speech_service.POCKET_ENGLISH_ENGINE:
         # it says digits wrong, so it is given number words; a changed line is a new request, so no old sound is reused
         text = pocket_english_speech_service.build_spoken_text(text=text)
@@ -469,10 +500,11 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
     if request.engine == "chatterbox" and request.exaggeration is not None and request.cfg_weight is not None:
         delivery = chatterbox_speech_service.DeliverySettings(exaggeration=request.exaggeration,
                                                               cfg_weight=request.cfg_weight)
+        base_voice, voice_speed = split_chatterbox_voice(request.voice)
 
         return chatterbox_speech_service.speak_chatterbox(text=request.text,
-                                                          reference_clip=_make_reference_clip(request.voice),
-                                                          speed=request.speed,
+                                                          reference_clip=_make_reference_clip(base_voice),
+                                                          speed=request.speed * voice_speed,
                                                           language=request.language,
                                                           delivery=delivery)
 
