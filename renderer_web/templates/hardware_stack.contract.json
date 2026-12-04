@@ -52,12 +52,18 @@
              "does": "the file's name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte",
              "event_fields": {"seconds": {"title": "How long the filling takes", "type": "number", "minimum": 0.2, "maximum": 8, "default": 2.5}}},
     "highlight": {"targets": "block ids", "does": "rings the named blocks; the ones ringed before go back",
-                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}}
+                  "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.4}}},
+    "callout": {"targets": "a block id", "max_targets": 1,
+                "does": "a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\\n`) for a second line, so the video can say \"this card holds 4 GB\" right on the drawing; left out, the label shows the block's name and size; the label stands on the side of the block that has room, and stays until the next animation's callout comes",
+                "event_fields": {"text": {"title": "Words on the label", "type": "string", "maxLength": 48},
+                                 "index": {"title": "Cell to point at, counted from 0", "type": "integer", "minimum": 0, "maximum": 400},
+                                 "seconds": {"title": "How long the label takes to draw in", "type": "number", "minimum": 0.1, "maximum": 5, "default": 0.6}}}
   },
   "example": {
     "data": {"blocks": [{"id": "gpu", "title": "Graphics card", "icon": "🎮", "gb": 8, "note": "RTX 3070 Ti"},
                         {"id": "ram", "title": "Main memory", "icon": "🧩", "gb": 16}],
              "file": {"id": "model", "title": "The model, 13 GB", "gb": 13}},
-    "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram"]}, {"animation": 2, "action": "fill", "targets": ["model"]}]
+    "events": [{"animation": 1, "action": "show", "targets": ["gpu", "ram"]}, {"animation": 2, "action": "fill", "targets": ["model"]},
+               {"animation": 3, "action": "callout", "targets": ["gpu"], "text": "This card holds 8 GB\nthe model needs 13"}]
   }
 }

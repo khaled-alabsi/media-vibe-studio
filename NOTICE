@@ -28,6 +28,10 @@ The arcade sound effects (assets/sound/effects/arcade-*.wav) are calculated by s
 recipes are adapted from the MIT-licensed code of Lemo-Opuscar by Lemomo (LemoLab),
 https://github.com/lemomo-ai/lemo-opuscar. The script keeps that copyright and permission notice.
 
+The `callout` action of the `hardware_stack` template (renderer_web/templates/hardware_stack.html) takes its ideas from the
+hologram-HUD code of the same project (styles/hologram-hud/demo/engine/hud.js, MIT): a leader line that runs from an anchor
+dot in two stretches to a framed label, corner brackets, scan lines. It is written again as HTML and SVG, not copied.
+
 The pixel-art effects of the `pixel_fx` template are drawn by a copy of part of pixelfx by Patch, https://github.com/patch-gg/pixelfx,
 under the MIT licence, in renderer_web/vendor/pixelfx/. It adapts MIT-licensed code of Hugo Duprez (Sprite Fusion) and of
 Hollow Crown. The folder keeps the licence (LICENSE) and the credits (NOTICE.md) with the code; pixelfx's own font is not

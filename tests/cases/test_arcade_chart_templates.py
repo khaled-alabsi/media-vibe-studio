@@ -3,7 +3,9 @@ read from its own picture. Set `D2V_PAGES_UNDER_TEST` to a copy of the pages as 
 These cases open pages in a browser, so the unit run stops them as integration cases: `--integration` runs them."""
 
 from support import harness
-from support.page_probe import TALL, WIDE, make_case, probe
+from support.page_probe import LATE, TALL, WIDE, make_case, probe
+
+import theme
 
 FILL_SHARE = 0.8                      # the picture is at least this share of the drawing area's height
 BAR_DATA = {"arcade": True,
@@ -35,6 +37,17 @@ HW_B = {"arcade": True, "unit_gb": 4,
                    {"id": "gpu2", "title": "Graphics card 2", "icon": "", "gb": 8, "note": "slow slot"},
                    {"id": "ssd", "title": "Disk (SSD)", "icon": "", "gb": 6, "hide_size": True}]}
 HW_B_EVENTS = [(1, {"action": "show", "targets": ["gpu"]}), (2, {"action": "show", "targets": ["gpu2"]}), (3, {"action": "show", "targets": ["ssd"]})]
+HW_C = {"unit_gb": 2,
+        "blocks": [{"id": "gpu", "title": "Graphics card", "icon": "", "gb": 8, "note": "RTX 3070 Ti"},
+                   {"id": "ram", "title": "Main memory", "icon": "", "gb": 16}],
+        "file": {"id": "model", "title": "The model, 13 GB", "gb": 13}}
+HW_C_EVENTS = [(1, {"action": "show", "targets": ["gpu", "ram"]}), (2, {"action": "fill", "targets": ["model"]}),
+               (3, {"action": "callout", "targets": ["gpu"], "text": "This card holds 8 GB\nthe model needs 13"}),
+               (3, {"action": "callout", "targets": ["ram"], "index": 2, "text": "The rest of the model waits here, in main memory"})]
+HW_C_FIRST_EVENTS = [HW_C_EVENTS[0], (2, {"action": "callout", "targets": ["gpu"]}), HW_C_EVENTS[3]]   # a label with no words of its own
+HW_C_REPLACED_EVENTS = [HW_C_EVENTS[0], (2, HW_C_EVENTS[2][1]), HW_C_EVENTS[3]]   # animation 3's label takes animation 2's place
+AFTER_FIRST_CALLOUT = 5.5            # animation 2 (seconds 3 to 6) has drawn its label in; animation 3 has not started
+NEON = {**theme.STYLES["neon"], "NAME": "neon"}
 AFTER_FIRST_BEAT = 2.9               # animation 1 ends at second 3, animation 3 at second 9
 HW_SCRIPT = """
   const area = D2V.contentArea();
@@ -140,6 +153,68 @@ def test_a_hardware_stack_block_title_does_not_overlap_its_size_defect():
             is_apart = head["title"]["right"] <= head["size"]["left"] + 1 or head["size"]["right"] <= head["title"]["left"] + 1 \
                 or head["title"]["bottom"] <= head["size"]["top"] + 1 or head["size"]["bottom"] <= head["title"]["top"] + 1
             harness.check(f"in the {name} frame the title {head['titleText']!r} does not touch its size", is_apart, str(head))
+
+
+CALLOUT_SCRIPT = """
+  const area = D2V.contentArea();
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const shown = (element) => Number(getComputedStyle(element).opacity) > 0.5;
+  const blocks = [...document.querySelectorAll(".hs-block")].map((block) => ({
+    box: rectOf(block), words: [...block.querySelectorAll(".hs-title, .hs-note, .hs-size")].map(rectOf)}));
+  return {area: {top: area.top, bottom: area.bottom, left: area.left, right: area.right}, frame: {width: innerWidth, height: innerHeight}, blocks,
+          tags: [...document.querySelectorAll(".hs-tag")].map(rectOf),
+          labels: [...document.querySelectorAll(".hs-co-box")].filter(shown).map((label) => ({box: rectOf(label), text: label.textContent.trim()})),
+          lines: [...document.querySelectorAll(".hs-hud g")].filter(shown).length};
+"""
+
+
+def _overlaps(first: dict, second: dict) -> bool:
+    return first["left"] < second["right"] and second["left"] < first["right"] and first["top"] < second["bottom"] and second["top"] < first["bottom"]
+
+
+def _check_callouts(name: str, found: dict, label_count: int) -> None:
+    harness.check(f"{name}: {label_count} label(s) show, each with its line", len(found["labels"]) == label_count and found["lines"] == label_count,
+                  f"{len(found['labels'])} labels, {found['lines']} lines")
+    for label in found["labels"]:
+        box = label["box"]
+        harness.check(f"{name}: the label {label['text'][:20]!r} is inside the frame",
+                      box["left"] >= 0 and box["right"] <= found["frame"]["width"] and box["top"] >= 0 and box["bottom"] <= found["frame"]["height"], str(box))
+        harness.check(f"{name}: the label {label['text'][:20]!r} is inside the drawing area",
+                      box["left"] >= found["area"]["left"] - 1 and box["right"] <= found["area"]["right"] + 1
+                      and box["top"] >= found["area"]["top"] - 1 and box["bottom"] <= found["area"]["bottom"] + 1, f"{box} in {found['area']}")
+        covered = [other for block in found["blocks"] for other in block["words"] if _overlaps(box, other)] + [tag for tag in found["tags"] if _overlaps(box, tag)]
+        harness.check(f"{name}: the label {label['text'][:20]!r} covers no block name, size or file tag", not covered, str(covered))
+        for first in found["labels"]:
+            if first is not label:
+                harness.check(f"{name}: two labels do not overlap", not _overlaps(box, first["box"]), str([box, first["box"]]))
+
+
+def test_a_hardware_stack_callout_stays_in_the_frame_and_covers_no_other_words_in_every_look_defect():
+    # A callout is a label on a thin line from a block (or one of its cells): it stands where there is room, inside the frame,
+    # clear of every block's words and of the file's tag, in the neon look and the others, wide and tall; the label of an
+    # earlier animation goes when the next animation's label comes.
+    cases = [("neon wide", NEON, WIDE, HW_C_REPLACED_EVENTS, LATE, 1), ("neon tall", NEON, TALL, HW_C_REPLACED_EVENTS, LATE, 1),
+             ("dark wide, first label", None, WIDE, HW_C_FIRST_EVENTS, AFTER_FIRST_CALLOUT, 1),
+             ("dark tall, first label", None, TALL, HW_C_FIRST_EVENTS, AFTER_FIRST_CALLOUT, 1)]
+    found_list = probe([make_case("hardware_stack", HW_C, events, CALLOUT_SCRIPT, time=time, resolution=resolution, style=style)
+                        for _, style, resolution, events, time, _ in cases])
+    if not all(found_list):
+        return
+    for (name, _, _, _, _, label_count), found in zip(cases, found_list):
+        _check_callouts(name, found, label_count)
+    harness.check("a label with no words of its own shows its block's name and size", found_list[2]["labels"][0]["text"] == "Graphics card: 8 GB",
+                  str(found_list[2]["labels"]))
+
+
+def test_a_hardware_stack_with_two_labels_at_once_keeps_both_clear_defect():
+    # Two callouts of one animation stay together, each in its own place; they never lie over each other.
+    both = [HW_C_EVENTS[0], (2, HW_C_EVENTS[2][1]), (2, HW_C_EVENTS[3][1])]
+    wide, tall = probe([make_case("hardware_stack", HW_C, both, CALLOUT_SCRIPT, time=AFTER_FIRST_CALLOUT, resolution=WIDE),
+                        make_case("hardware_stack", HW_C, both, CALLOUT_SCRIPT, time=AFTER_FIRST_CALLOUT, resolution=TALL)])
+    if not (wide and tall):
+        return
+    _check_callouts("two labels, wide", wide, 2)
+    _check_callouts("two labels, tall", tall, 2)
 
 
 def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defect():

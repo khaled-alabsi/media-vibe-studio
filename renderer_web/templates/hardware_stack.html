@@ -39,6 +39,32 @@
   }
   .hs-bus { position: absolute; width: 10px; background: var(--text-muted); }
   .hs-ring { position: absolute; box-sizing: border-box; border: 5px solid var(--accent); border-radius: 22px; opacity: 0; pointer-events: none; }
+  /* the callout: a hologram-style label on a thin line from a block (or one of its cells) to a small framed box with corner
+     brackets, scan lines and a soft light band that passes over it now and then */
+  .hs-hud { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; --hud: var(--stroke-primary, var(--accent)); }
+  .hs-hud path { fill: none; stroke: var(--hud); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hs-hud .hs-co-dot { fill: var(--accent); stroke: none; }
+  .hs-hud .hs-co-pulse { fill: none; stroke: var(--hud); stroke-width: 2; }
+  .hs-hud .hs-co-mark { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .hs-co-box {
+    position: absolute; box-sizing: border-box; overflow: hidden; padding: 12px 20px; --hud: var(--stroke-primary, var(--accent));
+    border: 2px solid color-mix(in srgb, var(--hud) 55%, transparent); background: color-mix(in srgb, var(--background) 90%, transparent);
+    color: var(--text); font-weight: 600; line-height: 1.25; pointer-events: none;
+  }
+  .hs-co-l1 { font-weight: 700; }
+  .hs-co-l2 { color: var(--text-muted); font-weight: 600; }
+  .hs-co-one { text-wrap: balance; }
+  .hs-co-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--hud) 10%, transparent) 0 1px, transparent 1px 4px); }
+  .hs-co-sweep { position: absolute; left: 0; right: 0; top: 0; height: 45%; pointer-events: none;
+                 background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--hud) 26%, transparent), transparent); }
+  .hs-co-text { position: relative; }
+  .hs-cb { position: absolute; width: 14px; height: 14px; border: 0 solid var(--accent); pointer-events: none; }
+  .hs-cb.tl { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
+  .hs-cb.tr { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
+  .hs-cb.bl { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
+  .hs-cb.br { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
+  body[data-style="neon"] .hs-co-box { box-shadow: 0 0 18px color-mix(in srgb, var(--hud) 40%, transparent), inset 0 0 14px color-mix(in srgb, var(--hud) 18%, transparent); text-shadow: 0 0 8px color-mix(in srgb, var(--hud) 60%, transparent); }
+  body[data-style="neon"] .hs-hud path, body[data-style="neon"] .hs-hud .hs-co-dot { filter: drop-shadow(0 0 5px var(--hud)); }
   /* the arcade look (wide videos) */
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
@@ -52,6 +78,8 @@
   #stage.hs-arcade .hs-bar { border-radius: 0; border-color: #000; }
   #stage.hs-arcade .hs-tag { border-radius: 0; border: 4px solid #000; }
   #stage.hs-arcade .hs-ring { border-radius: 0; }
+  #stage.hs-arcade .hs-co-box { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; border-radius: 0; box-shadow: 6px 6px 0 #000; line-height: 1.5; }
+  #stage.hs-arcade .hs-co-l1, #stage.hs-arcade .hs-co-l2 { font-weight: 400; }
   #stage.hs-arcade::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 4px);
@@ -68,6 +96,10 @@
   //         fill      targets: [the file id]; the file's tag comes in and its cells fill the first block, then the next (a cell
   //                   for each gigabyte); seconds? (2.5)
   //         highlight targets: block ids ringed; the ones ringed before go back; seconds? (0.4)
+  //         callout   targets: [a block id]; text? (the block's title and size; a line break makes two lines), index? (a cell of the
+  //                   block, from 0); a thin line draws from the block (or that cell) to a framed label; seconds? (0.6). The label
+  //                   stands at the side of the block with room, else in the gap between two blocks (the stack then keeps a gap
+  //                   wide enough), else over the block's cells; it stays until the next animation's callout comes.
   // Every cell is the same size, so a block twice as big has twice the cells. The whole stack (every block, and the file's tag)
   // is laid out once, as large as the drawing area allows: a block with more cells than one row holds wraps them onto more
   // rows, a block's name and its size never share a place. A block that is not shown yet is only invisible, so nothing moves
@@ -100,6 +132,19 @@
                          plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44}};
   const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
   const BLOCK_COLOURS = ["success", "primary", "warning"];
+  const CALLOUT_FONT_PX = {arcade: 15, plain: 28};
+  const CALLOUT_MAX_TEXT_PX = {arcade: 400, plain: 440};     // one line of a label is no wider than this, a longer text wraps onto two
+  const CALLOUT_LEAD_PX = 64;               // from a block's edge to the label's near edge, when the label stands at its side
+  const CALLOUT_ELBOW_PX = 26;              // the line's last stretch runs straight into the label this long
+  const CALLOUT_KEEP_OFF_PX = 14;           // a label keeps this clear of every block, the file's tag and the labels beside it
+  const CALLOUT_GAP_PAD_PX = 14;            // above and under a label standing in the gap between two blocks
+  const CALLOUT_BUS_CLEAR_PX = 34;          // a label in a gap stays to the right of the bus line by this much
+  const CALLOUT_LEAD_V_PX = 40;             // from a block's edge to a label standing above or under the stack, past the last gap
+  const CALLOUT_DROP_PX = 36;               // in a gap, the label stands this far to the side of the point the line leaves
+  const CALLOUT_SECONDS = 0.6;
+  const CALLOUT_SWEEP_SECONDS = 1.4;
+  const CALLOUT_SWEEP_PAUSE_SECONDS = 1.1;
+  const CALLOUT_FADE_SECONDS = 0.25;
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
     const css = getComputedStyle(document.documentElement);
@@ -191,6 +236,62 @@
       return height;
     };
 
+    // 0. The callouts: each label is built and measured here, so the layout can keep room for it. Its place comes after the layout.
+    let minGapPx = MIN_BLOCK_GAP_PX;                     // the least bus between two blocks; a label that stands in a gap raises it
+    let reserveBottomPx = 0;                             // room kept free under the stack for a label that found no other place
+    const calloutFontPx = CALLOUT_FONT_PX[isArcade ? "arcade" : "plain"];
+    const calloutMaxTextPx = Math.min(CALLOUT_MAX_TEXT_PX[isArcade ? "arcade" : "plain"], Math.round(area.width * 0.55));
+    const calloutLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    calloutLayer.setAttribute("class", "hs-hud");
+    const frameWidthPx = parseFloat(css.getPropertyValue("--frame-w")) || window.innerWidth;
+    const frameHeightPx = parseFloat(css.getPropertyValue("--frame-h")) || window.innerHeight;
+    calloutLayer.setAttribute("width", String(frameWidthPx));
+    calloutLayer.setAttribute("height", String(frameHeightPx));
+    const calloutList = [];
+    const calloutOf = new Map();                           // event -> its callout
+    const buildCallout = (event) => {
+      const blockIndex = blocks.findIndex((block) => block.id === event.targets[0]);
+      if (blockIndex < 0) {
+        throw new Error(`event names ${event.targets[0]}, which is not a memory block`);
+      }
+      const block = blocks[blockIndex];
+      const text = String(event.text || "").trim() || `${block.title}${block.hide_size ? "" : `: ${block.gb} GB`}`;
+      const lineList = text.split(/\s*\n\s*|\s+\|\s+/).filter((line) => line !== "").slice(0, 2);
+      const element = document.createElement("div");
+      element.className = "hs-co-box";
+      element.style.fontSize = `${calloutFontPx}px`;
+      element.innerHTML = `<div class="hs-co-scan"></div><div class="hs-co-sweep"></div><div class="hs-co-text"></div>
+                           <span class="hs-cb tl"></span><span class="hs-cb tr"></span><span class="hs-cb bl"></span><span class="hs-cb br"></span>`;
+      const textHolder = element.querySelector(".hs-co-text");
+      lineList.forEach((line, lineIndex) => {
+        const row = document.createElement("div");
+        row.className = lineList.length === 1 ? "hs-co-one" : lineIndex === 0 ? "hs-co-l1" : "hs-co-l2";
+        row.textContent = line;
+        textHolder.appendChild(row);
+      });
+      Object.assign(element.style, {left: "0px", top: "0px", width: "max-content", maxWidth: `${calloutMaxTextPx + 44}px`});
+      stage.appendChild(element);
+      // a single long line wraps onto two: the box shrinks to the widest wrapped line
+      if (lineList.length === 1) {
+        const range = document.createRange();
+        range.selectNodeContents(textHolder.firstChild);
+        element.style.width = `${Math.ceil(Math.max(...[...range.getClientRects()].map((rect) => rect.width))) + 44}px`;
+      } else {
+        element.style.maxWidth = "none";
+        element.style.width = `${Math.min(element.offsetWidth, calloutMaxTextPx + 44)}px`;
+      }
+      const callout = {event, blockIndex, cell: Number.isInteger(event.index) && event.index >= 0 ? event.index : null,
+                       animation: event.animation, element, width: element.offsetWidth, height: element.offsetHeight, placed: null};
+      kit.registerText(`callout:${calloutList.length}`, textHolder);
+      calloutList.push(callout);
+      calloutOf.set(event, callout);
+    };
+    for (const event of timeline.events) {
+      if (event.action === "callout") {
+        buildCallout(event);
+      }
+    }
+
     // 1. The largest cell that lets every block, the bus between them and the file's tag stand inside the drawing area.
     const planStack = (cellWidth, isForced) => {
       const cellHeight = Math.round(Math.min(MAX_CELL_HEIGHT_PX, cellWidth * cellAspect));
@@ -219,28 +320,158 @@
         headScale *= HEAD_SCALE_SHRINK;
       }
       const tagHeight = file ? measureTextWidth(file.title, "hs-tag", sizes.tag).height : 0;
-      const height = blockPlanList.reduce((sum, plan) => sum + plan.height, 0) + (blocks.length - 1) * MIN_BLOCK_GAP_PX
+      const height = blockPlanList.reduce((sum, plan) => sum + plan.height, 0) + (blocks.length - 1) * minGapPx
                      + (file ? TAG_GAP_PX + tagHeight : 0);
       const width = Math.max(...blockPlanList.map((plan) => plan.width));
-      if (!isForced && (height > area.height || width > maxStackWidth + 0.5)) {
+      if (!isForced && (height > area.height - reserveBottomPx || width > maxStackWidth + 0.5)) {
         return null;
       }
 
       return {cellWidth, cellHeight, sizes, blockPlanList, tagHeight, height, width};
     };
-    let plan = null;
-    for (let cellWidth = MAX_CELL_WIDTH_PX; cellWidth >= MIN_CELL_WIDTH_PX && plan === null; cellWidth -= CELL_WIDTH_STEP_PX) {
-      plan = planStack(cellWidth, false);
+    const buildLayout = () => {
+      let found = null;
+      for (let width = MAX_CELL_WIDTH_PX; width >= MIN_CELL_WIDTH_PX && found === null; width -= CELL_WIDTH_STEP_PX) {
+        found = planStack(width, false);
+      }
+      if (found === null) {
+        found = planStack(MIN_CELL_WIDTH_PX, true);       // nothing fits: the smallest cells, as the stack is
+      }
+      // the room left over goes into the bus between the blocks, the rest above and under the stack, so it stands in the middle
+      const slack = Math.max(0, area.height - reserveBottomPx - found.height);
+      const gap = blocks.length > 1 ? Math.min(Math.max(MAX_BLOCK_GAP_PX, minGapPx), minGapPx + slack / (blocks.length - 1)) : 0;
+
+      return {plan: found, blockGap: gap, top: area.top + Math.max(0, slack - (gap - minGapPx) * (blocks.length - 1)) / 2,
+              left: area.left + (area.width - found.width) / 2};
+    };
+
+    // 1b. Where each callout's label stands, at the stack's final layout: first at the side of its block (right, then left),
+    // then in the gap under the block (above it for the last block), last over the block's cells. A label keeps clear of every
+    // block, the file's tag and the labels shown with it, and stays inside the drawing area. The line leaves the block's edge,
+    // or the middle of the named cell, and runs to the label in two stretches.
+    const placeCallouts = (layout) => {
+      const {plan: stackPlan, blockGap: gap, top: stackTop, left: stackLeft} = layout;
+      const blockRectList = [];
+      const cellsTopList = [];
+      let rowTop = stackTop;
+      stackPlan.blockPlanList.forEach((blockPlan) => {
+        blockRectList.push({left: stackLeft, top: rowTop, right: stackLeft + blockPlan.width, bottom: rowTop + blockPlan.height});
+        cellsTopList.push(rowTop + HEAD_TOP_PX + blockPlan.headHeight + HEAD_TO_CELLS_PX);
+        rowTop += blockPlan.height + gap;
+      });
+      const keepOffList = blockRectList.map((rect) => ({...rect}));
+      if (file) {
+        const tagWidth = measureTextWidth(file.title, "hs-tag", stackPlan.sizes.tag).width;
+        keepOffList.push({left: stackLeft, top: rowTop - gap + TAG_GAP_PX, right: stackLeft + tagWidth,
+                          bottom: rowTop - gap + TAG_GAP_PX + stackPlan.tagHeight});
+      }
+      const isClear = (box, takenList) => [...keepOffList, ...takenList].every((other) =>
+        box.right <= other.left - CALLOUT_KEEP_OFF_PX || box.left >= other.right + CALLOUT_KEEP_OFF_PX
+        || box.bottom <= other.top - CALLOUT_KEEP_OFF_PX || box.top >= other.bottom + CALLOUT_KEEP_OFF_PX);
+      const isInside = (box) => box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom;
+      const takenOf = new Map();                         // animation -> the boxes its labels stand in
+      let needsGapPx = 0;
+      let needsBottomPx = 0;
+      let isFallbackUsed = false;
+      for (const callout of calloutList) {
+        const blockPlan = stackPlan.blockPlanList[callout.blockIndex];
+        const rect = blockRectList[callout.blockIndex];
+        const isLast = callout.blockIndex === blocks.length - 1;
+        const takenList = takenOf.get(callout.animation) || [];
+        const {width: boxWidth, height: boxHeight} = callout;
+        let cell = null;                                  // the named cell's box and middle
+        if (callout.cell !== null && !blockPlan.block.bar && blockPlan.cellCount > 0) {
+          const cellIndex = Math.min(callout.cell, blockPlan.cellCount - 1);
+          const gridLeft = rect.left + (blockPlan.width - (blockPlan.perRow * (stackPlan.cellWidth + CELL_GAP_PX) - CELL_GAP_PX)) / 2;
+          const cellLeft = gridLeft + (cellIndex % blockPlan.perRow) * (stackPlan.cellWidth + CELL_GAP_PX);
+          const cellTop = cellsTopList[callout.blockIndex] + Math.floor(cellIndex / blockPlan.perRow) * (stackPlan.cellHeight + CELL_GAP_PX);
+          cell = {left: cellLeft, top: cellTop, width: stackPlan.cellWidth, height: stackPlan.cellHeight,
+                  x: cellLeft + stackPlan.cellWidth / 2, y: cellTop + stackPlan.cellHeight / 2};
+        }
+        const sideOf = (direction) => {
+          const boxLeft = direction > 0 ? rect.right + CALLOUT_LEAD_PX : rect.left - CALLOUT_LEAD_PX - boxWidth;
+          const anchor = cell ? {x: cell.x, y: cell.y} : {x: direction > 0 ? rect.right : rect.left, y: (rect.top + rect.bottom) / 2};
+          const lowest = Math.max(area.top, rect.top);
+          const highest = Math.min(area.bottom, rect.bottom);
+          const boxTop = highest - lowest >= boxHeight ? Math.min(Math.max(anchor.y - boxHeight / 2, lowest), highest - boxHeight)
+                                                       : anchor.y - boxHeight / 2;
+          const box = {left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight};
+          const edgeX = direction > 0 ? box.left : box.right;
+          const middleY = boxTop + boxHeight / 2;
+
+          return {box, anchor, from: direction > 0 ? "left" : "right", kind: "side",
+                  points: [anchor, {x: edgeX - direction * CALLOUT_ELBOW_PX, y: middleY}, {x: edgeX, y: middleY}]};
+        };
+        // a label above or under the block: in the gap beside it when another block is there, else in the free room past the stack
+        const verticalOf = (isBelow, placing) => {
+          const isGap = isBelow ? callout.blockIndex < blocks.length - 1 : callout.blockIndex > 0;
+          const anchor = cell ? {x: cell.x, y: cell.y} : {x: rect.left + blockPlan.width * 0.5, y: isBelow ? rect.bottom : rect.top};
+          const wanted = {right: anchor.x + CALLOUT_DROP_PX, left: anchor.x - CALLOUT_DROP_PX - boxWidth,
+                          flushRight: area.right - boxWidth, flushLeft: area.left}[placing];
+          const boxLeft = isGap ? Math.max(wanted, stackLeft + BUS_LEFT_PX + CALLOUT_BUS_CLEAR_PX) : wanted;
+          const boxTop = isGap ? (isBelow ? rect.bottom + (gap - boxHeight) / 2 : rect.top - gap + (gap - boxHeight) / 2)
+                               : (isBelow ? rect.bottom + CALLOUT_LEAD_V_PX : rect.top - CALLOUT_LEAD_V_PX - boxHeight);
+          const box = {left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight};
+          const isOverAnchor = anchor.x >= box.left + CALLOUT_ELBOW_PX && anchor.x <= box.right - CALLOUT_ELBOW_PX;
+          const isRightOfAnchor = box.left >= anchor.x;
+          const edgeX = isRightOfAnchor ? box.left : box.right;
+          const middleY = boxTop + boxHeight / 2;
+
+          return {box, anchor, from: isRightOfAnchor ? "left" : "right", kind: "vertical", isGap,
+                  points: isOverAnchor ? [anchor, {x: anchor.x, y: isBelow ? box.top : box.bottom}]
+                                       : [anchor, {x: anchor.x, y: middleY}, {x: edgeX, y: middleY}]};
+        };
+        const overCellsOf = () => {
+          const boxLeft = Math.min(Math.max(rect.right - boxWidth - 12, area.left), area.right - boxWidth);
+          const boxTop = Math.min(Math.max(rect.bottom - boxHeight - 12, area.top), area.bottom - boxHeight);
+          const middleY = boxTop + boxHeight / 2;
+          const anchor = cell ? {x: cell.x, y: cell.y} : {x: boxLeft - 30, y: middleY};
+          const isRightOfAnchor = boxLeft >= anchor.x;
+          const edgeX = isRightOfAnchor ? boxLeft : boxLeft + boxWidth;
+
+          return {box: {left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight}, anchor,
+                  from: isRightOfAnchor ? "left" : "right", kind: "over",
+                  points: [anchor, {x: anchor.x, y: middleY}, {x: edgeX, y: middleY}]};
+        };
+        const verticalList = (isBelow) => ["right", "left", "flushRight", "flushLeft"].map((placing) => verticalOf(isBelow, placing))
+          .filter((candidate) => !candidate.isGap || (gap >= boxHeight + 2 * CALLOUT_GAP_PAD_PX && blocks.length > 1));
+        // a label for a block goes to its side first, a label for one cell goes under it first (the line then leaves the cell
+        // downwards and never crosses the block's name)
+        const preferBelow = cell ? true : !isLast;
+        const candidateList = cell ? [...verticalList(true), sideOf(1), sideOf(-1), ...verticalList(false)]
+                                   : [sideOf(1), sideOf(-1), ...verticalList(preferBelow), ...verticalList(!preferBelow)];
+        // the line never runs across another block or the file's tag
+        const avoidList = keepOffList.filter((other, otherIndex) => otherIndex !== callout.blockIndex);
+        const isLineClear = (points) => points.slice(1).every((point, pointIndex) => {
+          const segment = {left: Math.min(point.x, points[pointIndex].x), right: Math.max(point.x, points[pointIndex].x),
+                           top: Math.min(point.y, points[pointIndex].y), bottom: Math.max(point.y, points[pointIndex].y)};
+          return avoidList.every((other) => segment.right < other.left || segment.left > other.right
+                                            || segment.bottom < other.top || segment.top > other.bottom);
+        });
+        let chosen = candidateList.find((candidate) => isInside(candidate.box) && isClear(candidate.box, takenList) && isLineClear(candidate.points));
+        if (!chosen) {
+          chosen = overCellsOf();
+          isFallbackUsed = true;
+          needsGapPx = Math.max(needsGapPx, boxHeight + 2 * CALLOUT_GAP_PAD_PX + 2);
+          needsBottomPx = Math.max(needsBottomPx, boxHeight + CALLOUT_LEAD_V_PX + CALLOUT_KEEP_OFF_PX);
+        }
+        callout.placed = {...chosen, cell};
+        takenOf.set(callout.animation, [...takenList, chosen.box]);
+      }
+
+      return {isFallbackUsed, needsGapPx, needsBottomPx};
+    };
+    let layout = buildLayout();
+    let calloutResult = placeCallouts(layout);
+    if (calloutResult.isFallbackUsed) {
+      // keep a gap wide enough and a free strip under the stack for the labels that found no room: plan again
+      minGapPx = Math.max(minGapPx, calloutResult.needsGapPx);
+      reserveBottomPx = calloutResult.needsBottomPx;
+      layout = buildLayout();
+      calloutResult = placeCallouts(layout);
     }
-    if (plan === null) {
-      plan = planStack(MIN_CELL_WIDTH_PX, true);       // nothing fits: the smallest cells, as the stack is
-    }
+    const {plan, blockGap, top, left} = layout;
     const {cellWidth, cellHeight, sizes} = plan;
-    // the room left over goes into the bus between the blocks, the rest above and under the stack, so it stands in the middle
-    const slackPx = Math.max(0, area.height - plan.height);
-    const blockGap = blocks.length > 1 ? Math.min(MAX_BLOCK_GAP_PX, MIN_BLOCK_GAP_PX + slackPx / (blocks.length - 1)) : 0;
-    const top = area.top + Math.max(0, slackPx - (blockGap - MIN_BLOCK_GAP_PX) * (blocks.length - 1)) / 2;
-    const left = area.left + (area.width - plan.width) / 2;
 
     // 2. Every block, its cells, its ring and the bus above it, at their final places, hidden until their event.
     const entryOf = new Map();
@@ -349,6 +580,56 @@
       gsap.set(tag, {opacity: 0});
     }
 
+    // 4. Every callout's line, anchor and label at their final places, hidden until their event.
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const makeSvgPart = (name, className, attributes) => {
+      const part = document.createElementNS(svgNamespace, name);
+      part.setAttribute("class", className);
+      Object.entries(attributes).forEach(([key, value]) => part.setAttribute(key, String(value)));
+      calloutLayer.appendChild(part);
+
+      return part;
+    };
+    for (const callout of calloutList) {
+      const {box, anchor, points, cell, from} = callout.placed;
+      Object.assign(callout.element.style, {left: `${box.left}px`, top: `${box.top}px`});
+      const group = document.createElementNS(svgNamespace, "g");
+      calloutLayer.appendChild(group);
+      const path = document.createElementNS(svgNamespace, "path");
+      path.setAttribute("d", `M ${points.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" L ")}`);
+      path.setAttribute("pathLength", "1");
+      path.setAttribute("stroke-dasharray", "1 1");
+      group.appendChild(path);
+      const dot = document.createElementNS(svgNamespace, "circle");
+      dot.setAttribute("class", "hs-co-dot");
+      dot.setAttribute("cx", anchor.x);
+      dot.setAttribute("cy", anchor.y);
+      const pulse = document.createElementNS(svgNamespace, "circle");
+      pulse.setAttribute("class", "hs-co-pulse");
+      pulse.setAttribute("cx", anchor.x);
+      pulse.setAttribute("cy", anchor.y);
+      group.append(dot, pulse);
+      let mark = null;
+      if (cell) {
+        mark = document.createElementNS(svgNamespace, "rect");
+        mark.setAttribute("class", "hs-co-mark");
+        Object.entries({x: cell.left - 5, y: cell.top - 5, width: cell.width + 10, height: cell.height + 10}).forEach(([key, value]) => mark.setAttribute(key, value));
+        group.appendChild(mark);
+      }
+      Object.assign(callout, {group, path, dot, pulse, mark});
+      callout.wipeHidden = from === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+      gsap.set(group, {opacity: 0});
+      gsap.set(path, {attr: {"stroke-dashoffset": 1}});
+      gsap.set(dot, {attr: {r: 0}});
+      gsap.set(pulse, {attr: {r: 6}, opacity: 0});
+      gsap.set(callout.element, {opacity: 0, clipPath: callout.wipeHidden});
+      gsap.set(callout.element.querySelector(".hs-co-text"), {opacity: 0});
+    }
+    if (calloutList.length > 0) {
+      stage.appendChild(calloutLayer);                     // the lines over the stack, the labels over the lines
+      calloutList.forEach((callout) => stage.appendChild(callout.element));
+    }
+
     const findBlock = (id) => {
       const entry = entryOf.get(id);
       if (!entry) {
@@ -375,6 +656,7 @@
       }
     };
     let litList = [];
+    let shownCalloutList = [];
     for (const event of timeline.events) {
       const start = kit.findEventStart(timeline, event);
       if (event.action === "show") {
@@ -406,8 +688,34 @@
         litList = event.targets;
         lookAt(litList.map((id) => boxOfElement(findBlock(id).element)), start);
         litList.forEach((id) => masterTimeline.to(findBlock(id).ring, {opacity: 1, duration: seconds}, start));
+      } else if (event.action === "callout") {
+        const callout = calloutOf.get(event);
+        const seconds = kit.readEventSeconds(event, CALLOUT_SECONDS);
+        // the labels of an earlier animation go; the ones of this animation stay beside it
+        shownCalloutList.filter((shown) => shown.animation !== callout.animation).forEach((shown) => {
+          masterTimeline.to([shown.group, shown.element], {opacity: 0, duration: CALLOUT_FADE_SECONDS}, start);
+        });
+        shownCalloutList = shownCalloutList.filter((shown) => shown.animation === callout.animation);
+        shownCalloutList.push(callout);
+        lookAt([boxOfElement(findBlock(event.targets[0]).element), callout.placed.box], start);
+        masterTimeline.set(callout.group, {opacity: 1}, start);
+        masterTimeline.to(callout.dot, {attr: {r: 6}, duration: seconds * 0.2, ease: "back.out(2)"}, start);
+        masterTimeline.fromTo(callout.pulse, {attr: {r: 6}, opacity: 0.9}, {attr: {r: 30}, opacity: 0, duration: seconds * 1.2, ease: "power1.out"}, start);
+        if (callout.mark) {
+          masterTimeline.fromTo(callout.mark, {opacity: 0}, {opacity: 1, duration: seconds * 0.3}, start);
+        }
+        masterTimeline.to(callout.path, {attr: {"stroke-dashoffset": 0}, duration: seconds * 0.55, ease: "power1.inOut"}, start + seconds * 0.1);
+        masterTimeline.set(callout.element, {opacity: 1}, start + seconds * 0.45);
+        masterTimeline.to(callout.element, {clipPath: "inset(0 0% 0 0%)", duration: seconds * 0.55, ease: "power2.out"}, start + seconds * 0.45);
+        masterTimeline.to(callout.element.querySelector(".hs-co-text"), {opacity: 1, duration: seconds * 0.4}, start + seconds * 0.6);
+        // the light band passes over the label, rests, and passes again until the scene ends
+        const sweepStart = start + seconds;
+        const sweepCycle = CALLOUT_SWEEP_SECONDS + CALLOUT_SWEEP_PAUSE_SECONDS;
+        const sweepRepeats = Math.max(0, Math.ceil((timeline.duration - sweepStart) / sweepCycle));
+        masterTimeline.fromTo(callout.element.querySelector(".hs-co-sweep"), {yPercent: -100}, {yPercent: 260, duration: CALLOUT_SWEEP_SECONDS,
+          ease: "none", repeat: sweepRepeats, repeatDelay: CALLOUT_SWEEP_PAUSE_SECONDS}, sweepStart);
       } else {
-        throw new Error(`the hardware stack has no action ${event.action}; it knows show, fill and highlight`);
+        throw new Error(`the hardware stack has no action ${event.action}; it knows show, fill, highlight and callout`);
       }
     }
     if (camera) {

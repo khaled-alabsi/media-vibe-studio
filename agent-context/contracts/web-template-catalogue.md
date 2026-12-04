@@ -692,9 +692,10 @@ Actions:
 - `show` (targets: block ids): the named blocks come in, their cells one after the other Event settings, optional: `seconds` (how long a block takes, 0.8 s without it), `step` (gap between the blocks, 0.5 s without it).
 - `fill` (targets: the file id): the file's name tag comes in and its cells fill the first block, then the next one, a cell for each gigabyte Event settings, optional: `seconds` (how long the filling takes, 2.5 s without it).
 - `highlight` (targets: block ids): rings the named blocks; the ones ringed before go back Event settings, optional: `seconds` (how long it takes, 0.4 s without it).
+- `callout` (targets: a block id): a thin glowing line draws from the named block, or from one of its cells when `index` is given, to a small framed label with the given `text`: up to 48 characters, with a line break (`\n`) for a second line, so the video can say "this card holds 4 GB" right on the drawing; left out, the label shows the block's name and size; the label stands on the side of the block that has room, and stays until the next animation's callout comes Event settings, optional: `seconds` (how long the label takes to draw in, 0.6 s without it).
 
 ```json
-{"template":"hardware_stack","header":"Hardware stack","web_data":{"blocks":[{"id":"gpu","title":"Graphics card","icon":"🎮","gb":8,"note":"RTX 3070 Ti"},{"id":"ram","title":"Main memory","icon":"🧩","gb":16}],"file":{"id":"model","title":"The model, 13 GB","gb":13}},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","ram"]}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]}]}
+{"template":"hardware_stack","header":"Hardware stack","web_data":{"blocks":[{"id":"gpu","title":"Graphics card","icon":"🎮","gb":8,"note":"RTX 3070 Ti"},{"id":"ram","title":"Main memory","icon":"🧩","gb":16}],"file":{"id":"model","title":"The model, 13 GB","gb":13}},"animations":[{"animation":1,"events":[{"action":"show","targets":["gpu","ram"]}]},{"animation":2,"events":[{"action":"fill","targets":["model"]}]},{"animation":3,"events":[{"action":"callout","targets":["gpu"],"text":"This card holds 8 GB\nthe model needs 13"}]}]}
 ```
 
 ## `hash_table`
