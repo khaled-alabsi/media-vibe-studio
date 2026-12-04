@@ -48,7 +48,11 @@ Follow the part written for you. Read the other parts to know what the rest of t
 - Charts are `bar_panels`; the machine is `hardware_stack`; cards are `chapter`; the findings are `score_screen`.
 - The look and the colours come from the taste.
 
-## Voice and assembly
+## Voice
 
 - A Kokoro voice, for a draft the owner can enhance or reject; the taste names which.
+
+## Assembly
+
+- Music under the voice, quiet; the taste names the track.
 - No captions over the charts.
