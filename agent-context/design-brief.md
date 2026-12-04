@@ -1,0 +1,41 @@
+# The design brief: what the owner means by "a new design"
+
+Role: the designer who turns the owner's request for a new design (a new taste, a new look, "redesign it") into work. Read
+this file whole before the first suggestion, and add every new piece of the owner's feedback on a design here, in the same
+turn he gives it, as how to do it right. He should never have to repeat himself.
+
+## What the request means
+
+- A new design is a new taste of a style (`concepts/README.md`): new colours and theme, new tools and components for the
+  scenes, and where he asks a new voice and music. The flow of the video, its scenes in their order, stays the style's.
+- It is ridiculously new, never a recolouring: a new layout, new shapes and new motion in each scene. When the existing
+  tools cannot draw it, a new tool is made for it (`renderer_web/templates/`, with its contract, schemas and tool
+  index), and the owner is told in one line that a tool is new.
+- It covers every scene of the video, each with a design of its own. It does not mean every scene is a split screen or
+  one repeated layout, and a design never copies the designer's own earlier design: before a scene is drafted, name its
+  layout and check that no other scene of the video and no earlier sample used it.
+- Colours are the theme's colours (headings, cards, backgrounds, accents). They are never a code for the two models
+  being compared; a chart uses two of the theme's colours only where it must tell two things apart.
+- The light look. Never dark, never gold.
+
+## What a good design shows
+
+- The spoken words and the animation match. Every sentence of an animation is shown by that animation, and nothing the
+  animation shows is missing from its words. A process the words walk through is walked through to its last step.
+- A scene that fills the whole frame with its own design prints no headline of its own and has no empty slide before its
+  first picture.
+- A number says what it counts. A label never overlaps another or runs off the frame.
+- The look is not an electronics circuit diagram: no hand-drawn flowchart with a decision diamond and looping arrows.
+- Nothing copies something protected (a game, a film, a brand, a character, a logo, a tune): a retro platformer look is
+  drawn in the project's own shapes and colours.
+- Names of models are spelled so the narrator says them right.
+
+## How the work goes
+
+1. First suggestions are pictures of the first two scenes, then of each next scene as it is ready, sent one after the
+   other to the owner. He picks; only then the taste file is written and the whole video built.
+2. Voice and music are offered as samples to choose from (several women, then effects on the one he picks, then several
+   tracks); his pick is used exactly as picked and saved in the taste file.
+3. Before a draft is sent, an audit agent looks at the picture of every scene against this file and the style, fixes
+   what is wrong in the Studio, and rebuilds; the owner is not asked to find these faults himself.
+4. The owner is told in plain words which scenes are new designs and which still use the style's usual tools.

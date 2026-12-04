@@ -348,7 +348,9 @@ def test_an_undeclared_phase_raises():
 # the entries of the templates its scenes use), the scene designer and the enhancer with each template's own entry.
 # Raised from 42000 to 46000 when every tool's moving actions gained their two timing settings (about 110 lines of the
 # catalogue): the director's request, measured with the 12 longest entries, grew by about 1,000 tokens.
-SIZE_CEILING_TOKENS = {phase: 46000 for phase in _PHASES}
+# Raised from 46000 to 48000 when four new tools (face-off, board path, duel rows, split title) joined the index and the
+# catalogue: the director's request grew by about 200 tokens.
+SIZE_CEILING_TOKENS = {phase: 48000 for phase in _PHASES}
 
 
 def _find_catalogue_entry_names() -> list[str]:
