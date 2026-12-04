@@ -5,8 +5,8 @@ running the benchmark. Every model was given the same task (build an app), the r
 and on a phone and filmed each walk, and the video compares the models, ranks them and shows the evidence for each one.
 Not for a review of one app on its own (`app-review`), and not for a lesson on how an app works (`software-explainer`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: none yet
-(`agent-context/tastes/large-language-model/`).
+Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: `megaphone-puck`, Kokoro's
+Puck with the megaphone sound (`agent-context/tastes/large-language-model/`).
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -284,10 +284,7 @@ mistakes.
 - The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
   the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
   scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
-- This style's taste for the voice is Kokoro's Puck with the megaphone sound (the owner's choice, number 08): the
-  Studio's Voice part, "Sound of the voice, for all scenes" (`voiceEffect: "megaphone"`, `voice: "am_puck"` in the
-  project), the same length as the natural voice, in the preview and in the full video. Use it in every video of this
-  style unless the request names another voice.
+- The narrator speaks in the voice of the style's taste, `megaphone-puck` (`agent-context/tastes/large-language-model/`).
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.
