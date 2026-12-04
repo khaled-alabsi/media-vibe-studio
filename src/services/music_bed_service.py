@@ -31,6 +31,11 @@ VOICE_EFFECTS = {
     "neon-radio": {"title": "Neon radio: narrow band, lost bits, light chorus",
                    "filters": ("highpass=f=500,lowpass=f=3800,acrusher=bits=8:mode=lin:aa=1:mix=0.6,"
                                "chorus=0.5:0.9:30:0.3:0.3:2,volume=1.6")},
+    # the owner's chosen "5-telephone" sound: a narrow phone band, compressed, at -16 LUFS; the loudness step works at a high
+    # rate, so the voice is brought back to 24 kHz
+    "telephone": {"title": "Telephone: narrow phone band, compressed",
+                  "filters": ("highpass=f=400,lowpass=f=3400,acompressor=threshold=-18dB:ratio=6,loudnorm=I=-16,"
+                              "aresample=24000")},
     "hacker-terminal": {"title": "Hacker terminal: hard robot flutter, dry",
                         "filters": ("highpass=f=200,lowpass=f=6000,tremolo=f=120:d=0.55,"
                                     "acrusher=bits=9:mode=log:aa=0:mix=0.4,volume=1.3")},

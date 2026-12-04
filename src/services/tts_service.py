@@ -23,6 +23,7 @@ from models.speech_request import SpeechRequest
 from services import chatterbox_speech_service
 from services import model_endpoint_client
 from services import ming_speech_service
+from services import nano_speech_service
 from services import pocket_speech_service
 from services import pronunciation_service
 from services import speech_wire_service
@@ -233,9 +234,22 @@ def _speak_tiny_voca(text: str,
     return tiny_voca_speech_service.speak_tiny_voca(text=text, voice=voice, speed=speed)
 
 
+def _speak_nano(text: str,
+                voice: str,
+                speed: float,
+                language: str,
+                mood: str) -> tuple[np.ndarray, int]:
+    # Nano copies the owner's voice from a clip and has no mood control: `mood` is taken only so every engine is called the
+    # same way; the line goes to the Nano voice server (`mvs serve-nano`), which holds the model
+    try:
+        return nano_speech_service.speak_nano(text=text, voice=voice, speed=speed)
+    except nano_speech_service.NanoUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+
+
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
-           "tiny-voca": _speak_tiny_voca, "ming": _speak_ming}
+           "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano}
 MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with an animation's mood
 
 
@@ -281,6 +295,8 @@ def find_narrator_voice(language: str,
     is English and its engine takes a Kokoro voice, else the language's narrator voice."""
 
     engine, language_voice = find_voice(language)
+    if nano_speech_service.is_nano_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
+        return face_voice                                     # the owner's cloned voice, whichever engine the language has
     if face_voice and language == FACE_VOICE_LANGUAGE and engine in KOKORO_VOICE_ENGINES:
         return face_voice
 
@@ -366,8 +382,11 @@ def _build_speech_request(engine: str,
                           mood: str,
                           text: str) -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
-    from the settings of that mood, so a server far from this machine's settings speaks it the same way."""
+    from the settings of that mood, so a server far from this machine's settings speaks it the same way. A Nano voice
+    (`owner-nano`) is spoken by the Nano engine whatever engine the language has."""
 
+    if nano_speech_service.is_nano_voice(voice):
+        engine = nano_speech_service.NANO_ENGINE
     if engine == "chatterbox":
         delivery = _find_chatterbox_delivery(mood)
 

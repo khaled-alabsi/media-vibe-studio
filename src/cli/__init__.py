@@ -31,6 +31,7 @@ from cli import request_command
 from cli import reset_command
 from cli import run_command
 from cli import serve_models_command
+from cli import serve_nano_command
 from cli import setup_commands
 from cli import skill_mode_setup_command
 from cli import step_command
@@ -54,6 +55,7 @@ HANDLERS = {
     "setup-skill-mode": skill_mode_setup_command.cmd_setup_skill_mode,  # choose a setup and fetch its models
     "build": build_command.cmd_build,         # the video of a studio project: voice, scenes, assembly, no worker
     "serve-models": serve_models_command.cmd_serve_models,  # the host's models served by URL for the container
+    "serve-nano": serve_nano_command.cmd_serve_nano,  # the MOSS-TTS Nano voice (the owner's) on port 8793
 }
 """Command name -> handler. Each handler is given the parsed arguments and returns an exit code."""
 
@@ -222,6 +224,11 @@ def build_parser() -> argparse.ArgumentParser:
                                               "providers' REST endpoints (`/v1/models`, `/v1/audio/speech`), put as a "
                                               "URL in the container's settings (`providers.speech.url`)")
     serve_models_command.add_serve_models_arguments(serve_models)
+    serve_nano = subparsers.add_parser("serve-nano", parents=[COMMON],
+                                       help="serve the MOSS-TTS Nano voice that copies the owner's voice on port 8793, "
+                                            "in the Nano environment's Python; `serve-models` asks it for the voice "
+                                            "`owner-nano`")
+    serve_nano_command.add_serve_nano_arguments(serve_nano)
 
     return parser
 

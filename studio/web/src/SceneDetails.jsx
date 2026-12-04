@@ -31,7 +31,7 @@ const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["
 const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
 const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
 // Kokoro's English voices (its voices-v1.0 table); "" keeps the face's own voice, or d2v's narrator with no face
-const ENGLISH_VOICES = [["", "The face's own voice"],
+const ENGLISH_VOICES = [["", "The face's own voice"], ["owner-nano", "Owner's own voice (Nano, slow to make)"],
   ["am_adam", "Adam, American man"], ["am_echo", "Echo, American man"], ["am_eric", "Eric, American man"],
   ["am_fenrir", "Fenrir, American man"], ["am_liam", "Liam, American man"], ["am_michael", "Michael, American man"],
   ["am_onyx", "Onyx, American man"], ["am_puck", "Puck, American man"],
