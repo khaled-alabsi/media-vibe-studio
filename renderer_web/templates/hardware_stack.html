@@ -132,8 +132,8 @@
                          plain: {title: 34, note: 24, size: 38, used: 20, tag: 30, icon: 44}};
   const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
   const BLOCK_COLOURS = ["success", "primary", "warning"];
-  const CALLOUT_FONT_PX = {arcade: 15, plain: 28};
-  const CALLOUT_MAX_TEXT_PX = {arcade: 400, plain: 440};     // one line of a label is no wider than this, a longer text wraps onto two
+  const CALLOUT_FONT_PX = {arcade: 22, plain: 28};          // the arcade font's line at 22 px passes the scene check's least text height
+  const CALLOUT_MAX_TEXT_PX = {arcade: 560, plain: 440};     // one line of a label is no wider than this, a longer text wraps onto two
   const CALLOUT_LEAD_PX = 64;               // from a block's edge to the label's near edge, when the label stands at its side
   const CALLOUT_ELBOW_PX = 26;              // the line's last stretch runs straight into the label this long
   const CALLOUT_KEEP_OFF_PX = 14;           // a label keeps this clear of every block, the file's tag and the labels beside it

@@ -206,6 +206,23 @@ def test_a_hardware_stack_callout_stays_in_the_frame_and_covers_no_other_words_i
                   str(found_list[2]["labels"]))
 
 
+ARCADE_LABEL_SCRIPT = """
+  return [...document.querySelectorAll(".hs-co-box")].map((label) => parseFloat(getComputedStyle(label).fontSize));
+"""
+
+
+def test_an_arcade_callouts_words_are_big_enough_for_the_scene_check_defect():
+    # Defect: in the arcade look a label was 15 px with an 18 px line, and the scene check refused the scene as
+    # TEXT_TOO_SMALL (24 px is its least line). Fix: the arcade label's words are 22 px, the arcade title's size.
+    events = HW_B_EVENTS + [(3, {"action": "callout", "targets": ["gpu2"], "text": "Little room left\nthe pipeline is sized to it"})]
+    wide, tall = probe([make_case("hardware_stack", HW_B, events, ARCADE_LABEL_SCRIPT, resolution=WIDE),
+                        make_case("hardware_stack", HW_B, events, ARCADE_LABEL_SCRIPT, resolution=TALL)])
+    if not (wide and tall):
+        return
+    for name, found in (("wide", wide), ("tall", tall)):
+        harness.check(f"{name}: the arcade label's words are at least 20 px (a line of about 24 px)", bool(found) and min(found) >= 20, str(found))
+
+
 def test_a_hardware_stack_with_two_labels_at_once_keeps_both_clear_defect():
     # Two callouts of one animation stay together, each in its own place; they never lie over each other.
     both = [HW_C_EVENTS[0], (2, HW_C_EVENTS[2][1]), (2, HW_C_EVENTS[3][1])]

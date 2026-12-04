@@ -85,6 +85,24 @@ def test_a_scene_that_did_not_change_is_not_drawn_again(monkeypatch):
     assert len(drawn) == 1
 
 
+def test_a_fix_to_the_tools_page_checks_an_unchanged_scene_again_defect(monkeypatch):
+    # Defect: after a template's label was made bigger, "Check scene" still said the label was 18 px tall, because the
+    # findings were kept by the scene's content alone. Fix: the tool's page and the kit are part of the key.
+    drawn = []
+    monkeypatch.setattr(scene_check_service.scene_render_service, "render_scene",
+                        lambda **arguments: drawn.append(1) or {"ok": False, "error": "Error: stand-in"})
+    page_print = ["one"]
+    monkeypatch.setattr(scene_check_service.preview_video_service, "find_template_fingerprint", lambda template: page_print[0])
+    scene = _hash_table_scene_naming_a_key_the_table_lacks()
+    scene["id"] = "scene-page-fix-check"
+
+    scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark")
+    page_print[0] = "two"
+    scene_check_service.check_scene(scene=scene, resolution=TALL, style_name="dark")
+
+    assert len(drawn) == 2
+
+
 def test_the_server_answers_a_check_with_d2vs_findings(server_url, admin_cookie):  # noqa: F811
     status, answer = _call(url=f"{server_url}/api/check", method="POST", cookie=admin_cookie,
                            body={"scene": _hash_table_scene_naming_a_key_the_table_lacks(), "resolution": list(TALL), "style": "dark"})

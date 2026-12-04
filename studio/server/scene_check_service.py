@@ -14,6 +14,7 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
+import preview_video_service
 import repo_paths
 import scene_preview_service
 from animation_timing_service import estimate_scene_timing
@@ -52,7 +53,9 @@ def check_scene(scene: dict,
     """Give me what d2v finds when it draws this scene: the page's refusal, or the layout check's findings. A scene d2v's
     compile checks already refuse has nothing to draw: those findings come with the live view."""
 
-    key = hashlib.sha256(json.dumps([scene, list(resolution), style_name], sort_keys=True).encode("utf-8")).hexdigest()
+    # the tool's page and the kit are in the key, so a fix to the page checks the scene again instead of giving old findings
+    page_print = preview_video_service.find_template_fingerprint(template=str(scene.get("tool", "")))
+    key = hashlib.sha256(json.dumps([scene, list(resolution), style_name, page_print], sort_keys=True).encode("utf-8")).hexdigest()
     if key in CACHE:
         CACHE.move_to_end(key)
         return CACHE[key]
