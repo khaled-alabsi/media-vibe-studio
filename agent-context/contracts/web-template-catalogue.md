@@ -377,6 +377,28 @@ Actions:
 {"template":"dialogue","header":"Dialogue","web_data":{"characters":[{"id":"mia","name":"Mia","side":"left"},{"id":"sam","name":"Sam","side":"right"}],"lines":[{"id":"q","by":"mia","text":"Why is the site slow on Mondays?"},{"id":"a","by":"sam","text":"Everyone logs in at nine."}]},"animations":[{"animation":1,"events":[{"action":"enter","targets":["mia","sam"]}]},{"animation":2,"events":[{"action":"say","targets":["q"]}]},{"animation":3,"events":[{"action":"say","targets":["a"]}]}]}
 ```
 
+## `duel_rows`
+
+Use for: two contenders compared row by row on one split screen, the left half blue and the right half orange: each row is a bar growing out from the middle (a number: hours, requirements, faults) or a tile (full, partly or broken); the row's name stands on the middle line.
+
+`web_data` shape:
+
+```json
+{"required":["left","right","rows"],"properties":{"left":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"right":{"required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"colour":{"type":"string","maxLength":9}}},"rows":{"type":"array","minItems":1,"maxItems":14,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":22},"left_value":{"type":"number","minimum":0},"right_value":{"type":"number","minimum":0},"left_text":{"type":"string","maxLength":14},"right_text":{"type":"string","maxLength":14},"left_state":{"enum":["full","partly","broken"]},"right_state":{"enum":["full","partly","broken"]}}}},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- row: rows[].id
+
+Actions:
+- `show` (targets: none): the two halves slide in with the two names; the rows' names stand on the middle line, empty Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `reveal` (targets: row ids; none for every row): the named rows' bars grow out from the middle line to their numbers (or their tiles pop up), one row after the other Event settings, optional: `seconds` (how long a row takes, 0.6 s without it), `step` (gap between rows, 0.15 s without it).
+- `highlight` (targets: row ids): the named rows' names turn dark and big and the other rows dim; a row lit before goes back
+
+```json
+{"template":"duel_rows","header":"Duel rows","web_data":{"left":{"name":"Qwen3.8 27B"},"right":{"name":"Inkling 2 Mini"},"rows":[{"id":"build","label":"First build","left_value":7,"right_value":0,"left_text":"7 of 14","right_text":"0 of 14"},{"id":"round","label":"After round 1","left_value":13,"right_value":6,"left_text":"13 of 14","right_text":"6 of 14"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"reveal"}]},{"animation":3,"events":[{"action":"highlight","targets":["round"]}]}]}
+```
+
 ## `face_off`
 
 Use for: two contenders set against each other on one split screen, each half in its own colour with a huge name, a big score that counts up and a bar of segments (one for every thing tried, filled for every one that worked): two models, two products, two teams; a round banner and a VS badge stand in the middle.
@@ -1324,6 +1346,25 @@ Actions:
 
 ```json
 {"template":"screen_recording","header":"Screen recording","web_data":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1,"marks":[{"id":"title-box","x":0.74,"y":0.18,"width":0.255,"height":0.09,"shape":"circle","kind":"strength","label":"The title counts its letters"},{"id":"make","x":0.88,"y":0.012,"width":0.083,"height":0.035,"shape":"arrow","kind":"fault","label":"Make sits far from the scenes"}]},"animations":[{"animation":1,"events":[{"action":"play"}]},{"animation":2,"events":[{"action":"point","targets":["title-box"]},{"action":"zoom","targets":["title-box"]}]},{"animation":3,"events":[{"action":"zoom"},{"action":"point","targets":["make"]}]}]}
+```
+
+## `split_title`
+
+Use for: a card between the parts of a video on the split screen of two contenders: the two halves in their colours, a white band across the middle with the part's number and its title in big type.
+
+`web_data` shape:
+
+```json
+{"required":["title"],"properties":{"part":{"type":"string","maxLength":24},"title":{"type":"string","minLength":1,"maxLength":32},"line":{"type":"string","maxLength":60},"left_colour":{"type":"string","maxLength":9},"right_colour":{"type":"string","maxLength":9}}}
+```
+
+Ids:
+
+Actions:
+- `show` (targets: none): the two halves slide in, then the white band with the title grows across the middle Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+
+```json
+{"template":"split_title","header":"Split title","web_data":{"part":"Part 2","title":"The full detail","line":"What each model built, and how its app behaves"},"animations":[{"animation":1,"events":[{"action":"show"}]}]}
 ```
 
 ## `state_machine`

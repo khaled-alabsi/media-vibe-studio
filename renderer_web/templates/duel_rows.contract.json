@@ -1,0 +1,48 @@
+{
+  "template": "duel_rows",
+  "hint": "Two contenders on a split screen, one row for each thing compared",
+  "use_for": "two contenders compared row by row on one split screen, the left half blue and the right half orange: each row is a bar growing out from the middle (a number: hours, requirements, faults) or a tile (full, partly or broken); the row's name stands on the middle line",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["left", "right", "rows"],
+    "properties": {
+      "left": {"title": "Left contender", "type": "object", "additionalProperties": false, "required": ["name"],
+               "properties": {"name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 20},
+                              "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, blue"}}},
+      "right": {"title": "Right contender", "type": "object", "additionalProperties": false, "required": ["name"],
+                "properties": {"name": {"title": "Name", "type": "string", "minLength": 1, "maxLength": 20},
+                               "colour": {"title": "Colour", "type": "string", "maxLength": 9, "hint": "#rrggbb; left empty, orange"}}},
+      "rows": {"title": "The rows", "type": "array", "minItems": 1, "maxItems": 14, "shown_text": "label",
+               "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
+                         "properties": {
+                           "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                           "label": {"title": "Name of the row", "type": "string", "minLength": 1, "maxLength": 22},
+                           "left_value": {"title": "Left number", "type": "number", "minimum": 0, "hint": "The length of the left bar"},
+                           "right_value": {"title": "Right number", "type": "number", "minimum": 0, "hint": "The length of the right bar"},
+                           "left_text": {"title": "Left words", "type": "string", "maxLength": 14, "hint": "Shown at the end of the bar: 13 of 14"},
+                           "right_text": {"title": "Right words", "type": "string", "maxLength": 14, "hint": "Shown at the end of the bar: 6 of 14"},
+                           "left_state": {"title": "Left tile", "enum": ["full", "partly", "broken"], "hint": "A tile instead of a bar"},
+                           "right_state": {"title": "Right tile", "enum": ["full", "partly", "broken"], "hint": "A tile instead of a bar"}}}},
+      "look": {"title": "Layout", "enum": ["split", "plain"], "default": "split", "hint": "Split: two coloured halves with the bars growing out from the middle. Plain: the page's own background, each row's name on the left and one bar or tile in each contender's colour"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"row": "rows[].id"},
+  "actions": {
+    "show": {"targets": "none", "does": "the two halves slide in with the two names; the rows' names stand on the middle line, empty",
+             "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.7}}},
+    "reveal": {"targets": "row ids; none for every row", "target_ids": "row",
+               "does": "the named rows' bars grow out from the middle line to their numbers (or their tiles pop up), one row after the other",
+               "event_fields": {"seconds": {"title": "How long a row takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.6},
+                                "step": {"title": "Gap between rows", "type": "number", "minimum": 0, "maximum": 2, "default": 0.15}}},
+    "highlight": {"targets": "row ids", "target_ids": "row",
+                  "does": "the named rows' names turn dark and big and the other rows dim; a row lit before goes back"}
+  },
+  "example": {
+    "data": {"left": {"name": "Qwen3.8 27B"}, "right": {"name": "Inkling 2 Mini"},
+             "rows": [{"id": "build", "label": "First build", "left_value": 7, "right_value": 0, "left_text": "7 of 14", "right_text": "0 of 14"},
+                      {"id": "round", "label": "After round 1", "left_value": 13, "right_value": 6, "left_text": "13 of 14", "right_text": "6 of 14"}]},
+    "events": [{"animation": 1, "action": "show"}, {"animation": 2, "action": "reveal"}, {"animation": 3, "action": "highlight", "targets": ["round"]}]
+  }
+}

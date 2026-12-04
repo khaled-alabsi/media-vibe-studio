@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>duel_rows</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .dr-half { position: absolute; top: 0; height: 100%; width: 50%; }
+  .dr-half.is-left { left: 0; } .dr-half.is-right { right: 0; }
+  .dr-name { position: absolute; top: 36px; font-size: calc(70px * var(--text-scale, 1)); font-weight: 700; color: #fff; white-space: nowrap; }
+  .dr-name.is-left { left: 80px; } .dr-name.is-right { right: 80px; }
+  .dr-label { position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 4px 26px; border-radius: 999px; background: #fff;
+              color: #0f172a; font-weight: 700; white-space: nowrap; z-index: 2; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+  .dr-bar { position: absolute; background: #fff; border-radius: 10px; transform-origin: center; }
+  .dr-text { position: absolute; color: #fff; font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
+  .dr-tile { position: absolute; border-radius: 10px; border: 6px solid #fff; background: transparent; box-sizing: border-box; overflow: hidden; }
+  .dr-tile i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+  .dr-mark { position: absolute; transform: translate(-50%, -50%); color: #fff; font-weight: 700; }
+.dr-pill { position: absolute; padding: 6px 34px; border-radius: 999px; color: #fff; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+  .dr-rowname { position: absolute; left: 80px; color: var(--text); font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
+  .dr-solid { position: absolute; border-radius: 10px; box-shadow: 0 5px 0 rgba(0,0,0,0.18); transform-origin: left center; }
+  .dr-plaintext { position: absolute; color: var(--text); font-weight: 700; white-space: nowrap; transform: translateY(-50%); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // Duel rows: a split screen, left half blue, right half orange; each row is a bar growing out from the middle line
+  // (a number) or a tile (full, partly, broken); the row's name stands on the middle line.
+  // data: {left: {name, colour?}, right: {name, colour?}, rows: [{id, label, left_value?, right_value?, left_text?, right_text?,
+  //        left_state?, right_state?}], text_size?}
+  // events: show  the halves slide in   reveal  targets: row ids; the bars grow or the tiles pop   highlight  targets: row ids
+  const DEFAULTS = ["#2563eb", "#ea580c"];
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const {width: W, height: H} = kit.frame();
+    const stage = document.getElementById("stage");
+    const make = (cls, tag = "div", text) => { const e = document.createElement(tag); e.className = cls; if (text !== undefined) { e.textContent = text; } stage.appendChild(e); return e; };
+    const colours = [data.left.colour || DEFAULTS[0], data.right.colour || DEFAULTS[1]];
+    const isPlain = data.look === "plain";
+    let halves = [];
+    let names = [];
+    if (isPlain) {
+      names = [make("dr-pill", "div", data.left.name), make("dr-pill", "div", data.right.name)];
+      names.forEach((pill, index) => { pill.style.background = colours[index]; pill.style.top = "125px"; pill.style.fontSize = "52px"; });
+      names[0].style.left = "80px";
+      names[1].style.left = `${80 + names[0].offsetWidth + 30}px`;
+    } else {
+      halves = [make("dr-half is-left"), make("dr-half is-right")];
+      halves.forEach((half, index) => { half.style.background = colours[index]; });
+      names = [make("dr-name is-left", "div", data.left.name), make("dr-name is-right", "div", data.right.name)];
+    }
+    kit.registerText("name:left", names[0]);
+    kit.registerText("name:right", names[1]);
+    const count = data.rows.length;
+    const top = isPlain ? 225 : 190;
+    const pitch = Math.min(110, (H - top - (isPlain ? 110 : 140)) / count);
+    const labelSize = Math.min(44, pitch * 0.6);
+    const biggest = Math.max(1, ...data.rows.flatMap((row) => [row.left_value || 0, row.right_value || 0]));
+    const plainRows = () => data.rows.map((row, index) => {
+      const y = top + pitch * index + pitch / 2;
+      const label = make("dr-rowname", "div", row.label);
+      label.style.top = `${y}px`;
+      label.style.fontSize = `${Math.min(46, pitch * 0.5)}px`;
+      kit.registerText(`row:${row.id}`, label);
+      const parts = [];
+      const startX = 520;
+      const room = W - startX - 360;
+      const barH = Math.min(46, pitch * 0.36);
+      ["left", "right"].forEach((side, sideIndex) => {
+        const value = row[`${side}_value`];
+        const text = row[`${side}_text`];
+        const state = row[`${side}_state`];
+        const yy = value !== undefined ? y + (sideIndex === 0 ? -barH * 0.6 : barH * 0.6) : y;
+        if (value !== undefined) {
+          const length = Math.max(6, room * value / biggest);
+          const bar = make("dr-solid");
+          bar.style.background = colours[sideIndex]; bar.style.height = `${barH}px`; bar.style.top = `${yy - barH / 2}px`;
+          bar.style.left = `${startX}px`; bar.style.width = `${length}px`;
+          const words = make("dr-plaintext", "div", text || String(value));
+          words.style.top = `${yy}px`; words.style.left = `${startX + length + 14}px`; words.style.fontSize = `${Math.min(38, barH * 0.9)}px`;
+          parts.push({bar, words, side});
+        } else if (state) {
+          const size = Math.min(64, pitch * 0.8);
+          const tileW = 440;
+          const tile = make("dr-tile");
+          tile.style.width = `${tileW}px`; tile.style.height = `${size}px`; tile.style.top = `${y - size / 2}px`;
+          tile.style.left = `${startX + sideIndex * (tileW + 40)}px`;
+          tile.style.borderColor = colours[sideIndex];
+          if (state !== "broken") { const fill = document.createElement("i"); fill.style.width = state === "full" ? "100%" : "50%"; fill.style.background = colours[sideIndex]; tile.appendChild(fill); }
+          const mark = make("dr-mark", "div", state === "broken" ? "X" : "");
+          mark.style.color = colours[sideIndex]; mark.style.left = `${startX + sideIndex * (tileW + 40) + tileW / 2}px`; mark.style.top = `${y}px`; mark.style.fontSize = `${size * 0.8}px`;
+          parts.push({tile, mark, side});
+        }
+      });
+      return {row, label, parts};
+    });
+    const rows = isPlain ? plainRows() : data.rows.map((row, index) => {
+      const y = top + pitch * index + pitch / 2;
+      const label = make("dr-label", "div", row.label);
+      label.style.top = `${y}px`;
+      label.style.fontSize = `${labelSize}px`;
+      kit.registerText(`row:${row.id}`, label);
+      const parts = [];
+      [["left", -1], ["right", 1]].forEach(([side, sign]) => {
+        const value = row[`${side}_value`];
+        const text = row[`${side}_text`];
+        const state = row[`${side}_state`];
+        const edge = W / 2 + sign * (label.offsetWidth / 2 + 20);
+        const barH = Math.min(70, pitch * 0.62);
+        if (value !== undefined) {
+          const start = label.offsetWidth / 2 + 14;
+          const room = W / 2 - start - 250;
+          const length = Math.max(6, room * value / biggest);
+          const bar = make("dr-bar");
+          bar.style.height = `${barH}px`; bar.style.top = `${y - barH / 2}px`; bar.style.width = `${length}px`;
+          bar.style.left = sign < 0 ? `${W / 2 - start - length}px` : `${W / 2 + start}px`;
+          bar.style.transformOrigin = sign < 0 ? "right center" : "left center";
+          const words = make("dr-text", "div", text || String(value));
+          words.style.top = `${y}px`; words.style.fontSize = `${Math.min(40, pitch * 0.55)}px`;
+          if (sign < 0) { words.style.right = `${W - (W / 2 - start - length) + 14}px`; } else { words.style.left = `${W / 2 + start + length + 14}px`; }
+          parts.push({bar, words, side});
+        } else if (state) {
+          const size = Math.min(60, pitch * 0.8);
+          const tile = make("dr-tile");
+          tile.style.width = `${size * 2.2}px`; tile.style.height = `${size}px`; tile.style.top = `${y - size / 2}px`;
+          tile.style.left = `${W / 2 + sign * (label.offsetWidth / 2 + 30) + (sign < 0 ? -size * 2.2 : 0)}px`;
+          if (state === "full") { tile.firstChild; const fill = document.createElement("i"); fill.style.width = "100%"; tile.appendChild(fill); }
+          if (state === "partly") { const fill = document.createElement("i"); fill.style.width = "50%"; tile.appendChild(fill); }
+          const mark = make("dr-mark", "div", state === "broken" ? "X" : "");
+          mark.style.left = `${W / 2 + sign * (label.offsetWidth / 2 + 30 + size * 1.1)}px`; mark.style.top = `${y}px`; mark.style.fontSize = `${size * 0.8}px`;
+          parts.push({tile, mark, side});
+        }
+      });
+      return {row, label, parts};
+    });
+    const showEvent = timeline.events.find((event) => event.action === "show");
+    const hidden = [];
+    for (const place of rows) {
+      for (const part of place.parts) {
+        for (const element of [part.bar, part.words, part.tile, part.mark].filter(Boolean)) { hidden.push(element); }
+      }
+    }
+    const revealEvents = timeline.events.filter((event) => event.action === "reveal");
+    if (revealEvents.length) {
+      masterTimeline.set(hidden, {opacity: 0}, 0);
+    }
+    if (showEvent) {
+      const at = kit.findEventStart(timeline, showEvent);
+      const seconds = kit.readEventSeconds(showEvent, 0.7);
+      halves.forEach((half, index) => masterTimeline.fromTo([half, names[index]], {xPercent: index === 0 ? -105 : 105, opacity: 0}, {xPercent: 0, opacity: 1, duration: seconds, ease: "power3.out"}, at));
+      if (isPlain) { masterTimeline.fromTo(names, {opacity: 0, y: -40}, {opacity: 1, y: 0, duration: 0.4, stagger: 0.15}, at); }
+      masterTimeline.fromTo(rows.map((place) => place.label), {opacity: 0, scale: isPlain ? 1 : 0.4, x: isPlain ? -60 : 0}, {opacity: 1, scale: 1, x: 0, duration: 0.3, stagger: 0.04}, at + (isPlain ? 0.2 : seconds));
+    }
+    for (const event of timeline.events) {
+      const at = kit.findEventStart(timeline, event);
+      if (event.action === "reveal") {
+        const wanted = event.targets && event.targets.length ? event.targets : rows.map((place) => place.row.id);
+        const seconds = kit.readEventSeconds(event, 0.6);
+        const step = event.step ?? 0.15;
+        rows.filter((place) => wanted.includes(place.row.id)).forEach((place, order) => {
+          for (const part of place.parts) {
+            if (part.bar) {
+              masterTimeline.fromTo(part.bar, {scaleX: 0, opacity: 1}, {scaleX: 1, opacity: 1, duration: seconds, ease: "power2.out"}, at + order * step);
+              masterTimeline.fromTo(part.words, {opacity: 0}, {opacity: 1, duration: 0.3}, at + order * step + seconds * 0.7);
+            } else {
+              masterTimeline.fromTo([part.tile, part.mark], {opacity: 0, scale: 0.3}, {opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)"}, at + order * step);
+            }
+          }
+        });
+      } else if (event.action === "highlight") {
+        for (const place of rows) {
+          const lit = event.targets.includes(place.row.id);
+          masterTimeline.to([place.label, ...place.parts.flatMap((part) => [part.bar, part.words, part.tile, part.mark].filter(Boolean))], {opacity: lit ? 1 : 0.4, duration: 0.3}, at);
+          masterTimeline.to(place.label, {scale: lit ? 1.15 : 1, duration: 0.3}, at);
+        }
+      } else if (event.action !== "show") {
+        throw new Error(`duel rows has no action ${event.action}; it knows show, reveal and highlight`);
+      }
+    }
+  });
+</script>
+</body>
+</html>
