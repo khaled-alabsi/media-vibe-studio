@@ -134,7 +134,8 @@
   const BLOCK_COLOURS = ["success", "primary", "warning"];
   const CALLOUT_FONT_PX = {arcade: 22, plain: 28};          // the arcade font's line at 22 px passes the scene check's least text height
   const CALLOUT_MAX_TEXT_PX = {arcade: 560, plain: 440};     // one line of a label is no wider than this, a longer text wraps onto two
-  const CALLOUT_LEAD_PX = 64;               // from a block's edge to the label's near edge, when the label stands at its side
+  const CALLOUT_MIN_WIDTH_PX = {arcade: 300, plain: 240};   // a label beside the stack wraps its words down to this width, no narrower
+  const CALLOUT_LEAD_PX = 64;              // from a block's edge to the label's near edge, when the label stands at its side
   const CALLOUT_ELBOW_PX = 26;              // the line's last stretch runs straight into the label this long
   const CALLOUT_KEEP_OFF_PX = 14;           // a label keeps this clear of every block, the file's tag and the labels beside it
   const CALLOUT_GAP_PAD_PX = 14;            // above and under a label standing in the gap between two blocks
@@ -345,6 +346,13 @@
               left: area.left + (area.width - found.width) / 2};
     };
 
+    const calloutMinWidthPx = CALLOUT_MIN_WIDTH_PX[isArcade ? "arcade" : "plain"];
+    const measureCalloutHeight = (callout, width) => {    // how high the label is when its words wrap at this width
+      callout.element.style.width = `${width}px`;
+
+      return callout.element.offsetHeight;
+    };
+
     // 1b. Where each callout's label stands, at the stack's final layout: first at the side of its block (right, then left),
     // then in the gap under the block (above it for the last block), last over the block's cells. A label keeps clear of every
     // block, the file's tag and the labels shown with it, and stays inside the drawing area. The line leaves the block's edge,
@@ -388,16 +396,24 @@
           cell = {left: cellLeft, top: cellTop, width: stackPlan.cellWidth, height: stackPlan.cellHeight,
                   x: cellLeft + stackPlan.cellWidth / 2, y: cellTop + stackPlan.cellHeight / 2};
         }
+        // a label at the side of the block takes the room there: its words wrap onto more lines when the room is narrower than
+        // the label's own width (down to the least width), so a label never makes the stack smaller while there is room beside it
         const sideOf = (direction) => {
-          const boxLeft = direction > 0 ? rect.right + CALLOUT_LEAD_PX : rect.left - CALLOUT_LEAD_PX - boxWidth;
+          const roomPx = direction > 0 ? area.right - (rect.right + CALLOUT_LEAD_PX) : rect.left - CALLOUT_LEAD_PX - area.left;
+          const sideWidth = Math.min(boxWidth, Math.floor(roomPx));
+          if (sideWidth < Math.min(boxWidth, calloutMinWidthPx)) {
+            return null;
+          }
+          const sideHeight = sideWidth === boxWidth ? boxHeight : measureCalloutHeight(callout, sideWidth);
+          const boxLeft = direction > 0 ? rect.right + CALLOUT_LEAD_PX : rect.left - CALLOUT_LEAD_PX - sideWidth;
           const anchor = cell ? {x: cell.x, y: cell.y} : {x: direction > 0 ? rect.right : rect.left, y: (rect.top + rect.bottom) / 2};
           const lowest = Math.max(area.top, rect.top);
           const highest = Math.min(area.bottom, rect.bottom);
-          const boxTop = highest - lowest >= boxHeight ? Math.min(Math.max(anchor.y - boxHeight / 2, lowest), highest - boxHeight)
-                                                       : anchor.y - boxHeight / 2;
-          const box = {left: boxLeft, top: boxTop, right: boxLeft + boxWidth, bottom: boxTop + boxHeight};
+          const boxTop = highest - lowest >= sideHeight ? Math.min(Math.max(anchor.y - sideHeight / 2, lowest), highest - sideHeight)
+                                                        : anchor.y - sideHeight / 2;
+          const box = {left: boxLeft, top: boxTop, right: boxLeft + sideWidth, bottom: boxTop + sideHeight};
           const edgeX = direction > 0 ? box.left : box.right;
-          const middleY = boxTop + boxHeight / 2;
+          const middleY = boxTop + sideHeight / 2;
 
           return {box, anchor, from: direction > 0 ? "left" : "right", kind: "side",
                   points: [anchor, {x: edgeX - direction * CALLOUT_ELBOW_PX, y: middleY}, {x: edgeX, y: middleY}]};
@@ -438,8 +454,9 @@
         // a label for a block goes to its side first, a label for one cell goes under it first (the line then leaves the cell
         // downwards and never crosses the block's name)
         const preferBelow = cell ? true : !isLast;
-        const candidateList = cell ? [...verticalList(true), sideOf(1), sideOf(-1), ...verticalList(false)]
-                                   : [sideOf(1), sideOf(-1), ...verticalList(preferBelow), ...verticalList(!preferBelow)];
+        const candidateList = (cell ? [...verticalList(true), sideOf(1), sideOf(-1), ...verticalList(false)]
+                                    : [sideOf(1), sideOf(-1), ...verticalList(preferBelow), ...verticalList(!preferBelow)])
+          .filter((candidate) => candidate !== null);
         // the line never runs across another block or the file's tag
         const avoidList = keepOffList.filter((other, otherIndex) => otherIndex !== callout.blockIndex);
         const isLineClear = (points) => points.slice(1).every((point, pointIndex) => {
@@ -455,7 +472,7 @@
           needsGapPx = Math.max(needsGapPx, boxHeight + 2 * CALLOUT_GAP_PAD_PX + 2);
           needsBottomPx = Math.max(needsBottomPx, boxHeight + CALLOUT_LEAD_V_PX + CALLOUT_KEEP_OFF_PX);
         }
-        callout.placed = {...chosen, cell};
+        callout.placed = {...chosen, cell, width: chosen.box.right - chosen.box.left};
         takenOf.set(callout.animation, [...takenList, chosen.box]);
       }
 
@@ -592,7 +609,7 @@
     };
     for (const callout of calloutList) {
       const {box, anchor, points, cell, from} = callout.placed;
-      Object.assign(callout.element.style, {left: `${box.left}px`, top: `${box.top}px`});
+      Object.assign(callout.element.style, {left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`});
       const group = document.createElementNS(svgNamespace, "g");
       calloutLayer.appendChild(group);
       const path = document.createElementNS(svgNamespace, "path");

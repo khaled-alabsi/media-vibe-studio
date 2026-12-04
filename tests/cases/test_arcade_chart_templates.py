@@ -234,6 +234,42 @@ def test_a_hardware_stack_with_two_labels_at_once_keeps_both_clear_defect():
     _check_callouts("two labels, tall", tall, 2)
 
 
+HW_D = {**HW_B, "file": {"id": "model", "title": "The model: 78 GB", "gb": 78}}
+HW_D_EVENTS = [(1, {"action": "show", "targets": ["gpu", "gpu2", "ssd"]}), (1, {"action": "highlight", "targets": ["gpu2"]}),
+               (1, {"action": "callout", "targets": ["gpu2"], "text": "Little room left\nthe pipeline is sized to it"}),
+               (2, {"action": "fill", "targets": ["model"]}), (2, {"action": "highlight", "targets": ["ssd"]}),
+               (2, {"action": "callout", "targets": ["ssd"], "text": "Pieces of 1,280 tokens\nnot 12,800"}),
+               (3, {"action": "highlight", "targets": ["gpu"]}), (3, {"action": "callout", "targets": ["gpu"], "text": "One card is faster here."})]
+HW_D_NO_LABEL_EVENTS = [(number, event) for number, event in HW_D_EVENTS if event["action"] != "callout"]
+STACK_SCRIPT = """
+  const rectOf = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, right: box.right, top: box.top, bottom: box.bottom}; };
+  const blocks = [...document.querySelectorAll(".hs-block")].map(rectOf);
+  const cells = [...document.querySelectorAll(".hs-cell")].map(rectOf);
+  return {blocks, cellHeight: cells[0].bottom - cells[0].top, cellWidth: cells[0].right - cells[0].left,
+          stack: {left: Math.min(...blocks.map((box) => box.left)), right: Math.max(...blocks.map((box) => box.right)),
+                  top: Math.min(...blocks.map((box) => box.top)), bottom: Math.max(...blocks.map((box) => box.bottom))}};
+"""
+
+
+def test_a_wide_hardware_stack_keeps_its_size_and_place_with_labels_beside_it_defect():
+    # Defect: three labels in the arcade look made the page plan the stack again to keep room for them: the cells shrank to
+    # dashes a few pixels high, the stack stood small in the top half and moved between animations, though the wide frame had
+    # room at the side. Fix: a label takes the room beside the stack (its words wrap narrower to fit) and the stack is laid out
+    # as it is with no label; it shrinks only when a label finds no place at all.
+    times = (2.9, 5.9, LATE)
+    with_labels = probe([make_case("hardware_stack", HW_D, HW_D_EVENTS, STACK_SCRIPT, time=time, resolution=WIDE, style=NEON) for time in times])
+    without = probe([make_case("hardware_stack", HW_D, HW_D_NO_LABEL_EVENTS, STACK_SCRIPT, time=LATE, resolution=WIDE, style=NEON)])[0]
+    if not (all(with_labels) and without):
+        return
+    harness.check("the cells are as high with labels as without", all(abs(found["cellHeight"] - without["cellHeight"]) <= 1 for found in with_labels),
+                  str([found["cellHeight"] for found in with_labels] + [without["cellHeight"]]))
+    harness.check("the cells are not dashes: at least 40 px high", without["cellHeight"] >= 40 and with_labels[-1]["cellHeight"] >= 40,
+                  str(with_labels[-1]["cellHeight"]))
+    for found, time in zip(with_labels, times):
+        moves = [abs(found["stack"][edge] - without["stack"][edge]) for edge in ("left", "right", "top", "bottom")]
+        harness.check(f"at {time} s the stack stands where it stands with no label", max(moves) <= 1, str([found["stack"], without["stack"]]))
+
+
 def test_the_score_screen_fills_the_drawing_area_of_a_wide_and_a_tall_frame_defect():
     # Defect: the score screen stood about a third of the drawing area high. Fix: the names, the rows and the banner share the
     # area's height by weight, and the words and bars grow with their boxes.
