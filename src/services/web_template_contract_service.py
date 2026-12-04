@@ -66,6 +66,29 @@ def load_web_template_contracts() -> dict[str, WebTemplateSpec]:
     return contract_dict
 
 
+RECORDING_MEDIA = "recording"                                 # a data field whose `media` is this takes a screen recording
+
+
+def _has_recording_field(node: dict | list) -> bool:
+    if isinstance(node, list):
+        return any(_has_recording_field(child) for child in node)
+    if not isinstance(node, dict):
+        return False
+    if node.get("media") == RECORDING_MEDIA:
+        return True
+
+    return any(_has_recording_field(child) for child in node.values())
+
+
+@lru_cache(maxsize=1)
+def list_recording_templates() -> frozenset[str]:
+    """Give me the templates that play a screen recording by their own code: those whose contract has a data field for
+    one (`"media": "recording"`), so a new tool that plays recordings needs no list kept by hand."""
+
+    return frozenset(name for name, contract in load_web_template_contracts().items()
+                     if _has_recording_field(contract.data_schema))
+
+
 def _collect_tree_ids(node: dict | list,
                       field: str,
                       found_list: list[str]) -> None:

@@ -134,6 +134,14 @@ def test_a_recording_resolves_to_the_runs_copy_with_its_length_and_only_a_motion
     picture_source_service.check_clip_places(
         scene_data={"objects": [{"id": "pc", "src": "resource:login-2-pc.mp4"}]}, template="motion", report=allowed)
     check("a motion object may play it", allowed.ok, str(allowed.findings))
+    # Defect: two ready-made lineup scenes showed blank pictures in the Studio's picker, and adding one broke the preview:
+    # the lineup tool plays a recording on each side, but the list of tools allowed to play one was kept by hand and
+    # named only versus and screen_recording. Fix: every tool whose contract has a recording field may play one.
+    for template in ("lineup", "versus", "screen_recording"):
+        own = ValidationReport(template)
+        picture_source_service.check_clip_places(
+            scene_data={"sides": [{"id": "a", "src": "resource:login-2-pc.mp4"}]}, template=template, report=own)
+        check(f"a tool that plays recordings by its own code may hold one ({template}) defect", own.ok, str(own.findings))
 
 
 def _make_clip_unreadable(path: Path) -> None:

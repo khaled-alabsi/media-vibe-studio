@@ -23,6 +23,7 @@ from services import image_generation_service
 from services import image_search_service
 from services import media_probe_service
 from services import screen_look_service
+from services import web_template_contract_service
 from utils import word_form_utils
 
 PHOTO_PREFIX = "photo:"                                       # `photo:camel in the desert`: searched, subject cut out
@@ -35,7 +36,6 @@ MAKE_PREFIX = "make:"                                         # `make:salt shake
 SCENE_PREFIX = "scene:"                                       # `scene:kitchen counter`: a place an image model draws whole
 RESOURCE_PREFIX = "resource:"                                 # `resource:logo.png`: the owner's own picture, as it is
 CLIP_SUFFIX = ".mp4"                                          # `resource:step-pc.mp4`: the owner's screen recording
-RECORDING_TEMPLATES = ("versus", "screen_recording")                  # the Studio tools that play a recording by their own code
 SCREEN_PREFIX = "screen:"                                     # `screen:ad {...}`: an ad, a shop page, a chat or a receipt
 SAMPLE_PREFIX = "sample:"                                     # `sample:screen-recording.mp4`: a file the program ships for a tool's example
 MAKE_MAX_WORDS = 4                                           # a made thing is named in 1 to 4 plain words
@@ -656,7 +656,7 @@ def check_clip_places(scene_data: dict,
     """Add to `report` every `resource:` recording named anywhere but a `motion` scene's `objects[].src`: a scenery,
     a prop, a thought's picture or another template would draw the file as a broken picture."""
 
-    if template in RECORDING_TEMPLATES:
+    if template in web_template_contract_service.list_recording_templates():
         return
     allowed_id_set = {id(item) for item in scene_data.get("objects") or []} if template == "motion" else set()
     for item in _find_objects(scene_data):

@@ -17,6 +17,7 @@ import json
 import mimetypes
 import os
 import re
+import signal
 import sys
 from http import HTTPStatus
 from http.cookies import SimpleCookie
@@ -666,6 +667,8 @@ def main() -> None:
         log_file=args.projects_dir / "voice-server.log")
     if voice_process is not None:
         atexit.register(voice_process.terminate)
+        # a stop by `kill` skips the exit handlers unless it ends the program the normal way; the voice server goes with it
+        signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(0))
     print(voice_line, flush=True)
     server = start_server(host=args.host,
                           port=args.port,
