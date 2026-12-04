@@ -527,10 +527,12 @@ def speak_with_engine(engine: str,
     naming the setting when no server is named."""
 
     narration = config.settings.narration
+    # the same respellings the video's own narration uses, so the studio's voice says "Ti" and the rest as the list says
+    spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
 
     return _speak_through_speech_server(engine=engine, voice=voice,
                                         speed=narration.language_speeds.get(language, narration.speed),
-                                        language=language, mood=mood, text=text)
+                                        language=language, mood=mood, text=spoken_text)
 
 
 def find_term_voice(language: str,
