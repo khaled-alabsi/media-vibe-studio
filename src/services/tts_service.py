@@ -17,6 +17,7 @@ import numpy as np
 import soundfile
 
 import config
+from models import draft_voice
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
@@ -156,6 +157,21 @@ def split_chatterbox_voice(voice: str) -> tuple[str, float]:
         raise NarrationUnavailable(f"the speed after @ in {voice!r} must be a number above 0, such as {base}@1.15")
 
     return base, factor
+
+
+def find_draft_voice(final_voice: str) -> tuple[str, float]:
+    """Give me the voice a draft speaks the project's final voice in, and how many times as long the final voice speaks the
+    same words as that draft voice at speed 1.0 (its pace). A final voice with a measured pace (`models/draft_voice.py`)
+    is drafted in its Kokoro stand-in; any other voice is drafted as it is, at pace 1.0. A project that sets the final
+    voice's own speed (`chatterbox-copy@1.15`) rescales the pace: speaking 1.15 instead of the measured 1.25 lasts 1.25 / 1.15
+    times as long."""
+
+    draft = draft_voice.DRAFT_VOICES.get(final_voice.partition("@")[0])
+    if draft is None:
+        return final_voice, 1.0
+    final_speed = split_chatterbox_voice(final_voice)[1] if final_voice.partition("@")[0] == CHATTERBOX_COPY_VOICE else draft.measured_speed
+
+    return draft.kokoro_voice, draft.pace * draft.measured_speed / final_speed
 
 
 def _make_reference_clip(voice: str) -> Path | None:

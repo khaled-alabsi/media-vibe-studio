@@ -1,5 +1,7 @@
 """Way B, the fast preview: the whole project as one small MP4 in a few minutes, with the fastest voice (Kokoro; the
-language's own d2v voice for German and Turkish, which Kokoro lacks), the tools' pages rendered at a quarter of the
+language's own d2v voice for German and Turkish, which Kokoro lacks; a project whose final voice is an expensive one with a
+measured pace, such as the owner's copied voice, is drafted in Kokoro at that voice's pace, so the draft lasts as long as the
+final video), the tools' pages rendered at a quarter of the
 pixels and half the frames, no avatar and no model. A sentence already spoken and a scene already drawn come from the
 cache, so a small change redoes only what it touched."""
 
@@ -42,6 +44,9 @@ CLIP_TIMEOUT_SECONDS = 3600                               # a scene's render tha
 TIMELINE_FPS = 30                                         # the rate d2v compiles its timeline at; the clip seeks by time
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
+KOKORO_MIN_SPEED = 0.5                                    # the speeds kokoro_onnx accepts (it raises ValueError outside them)
+KOKORO_MAX_SPEED = 2.0
+NARRATOR = "narrator"                                     # the speaker of an animation that names none
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
 MAX_HOLD_SECONDS = 3.0                                    # an animation's hold, as the full video caps it
 VOICE_CHECK_FAILED = "failed"                             # a line's voice-check state (src/models/voice_line_check_result.py): words still missing
@@ -92,11 +97,15 @@ class Speaker:
         self.run_state = voice_line_check_result.VoiceCheckRunState()              # what the check learned about its server, shared by every line
         self.last_check = None                                # the check of the sentence spoken last, None when it had none
         self.language = language
-        self.voice = voice                                    # the project's chosen Kokoro voice, or "" for d2v's narrator
+        # a final voice with a measured pace (the owner's copied voice) is drafted in its Kokoro stand-in, at the pace that
+        # makes the draft last as long as the final voice would; any other voice is drafted as it is, at 1.0
+        draft_voice, final_pace = self.tts_service.find_draft_voice(final_voice=voice) if language == KOKORO_LANGUAGE else (voice, 1.0)
+        self.voice = draft_voice                              # the voice the narrator drafts in: the project's Kokoro voice, or "" for d2v's narrator
+        self.narrator_speed = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, 1.0 / final_pace))   # the speed that matches the final voice's pace
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
         self.person_voices = self.tts_service.find_speaker_voices(
             characters=[{"id": name, "name": name, "voice": kind} for name, kind in SPEAKER_KINDS.items()],
-            language=language, face_voice=voice)
+            language=language, face_voice=draft_voice)
 
     def speak(self, text: str,
               mood: str,
@@ -143,11 +152,14 @@ class Speaker:
              mood: str,
              speaker: str,
              speed_factor: float) -> Path:
-        """Give me the WAV of the sentence spoken at the voice's pace times `speed_factor`."""
+        """Give me the WAV of the sentence spoken at the voice's pace times `speed_factor`; the narrator's is also slowed
+        or quickened by `narrator_speed`, so the draft lasts as long as the final voice."""
 
         if self.language != KOKORO_LANGUAGE:
             return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor)
         voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
+        if speaker == NARRATOR:
+            speed_factor = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, speed_factor * self.narrator_speed))
 
         return self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=self.language,
                                                   mood=mood, speed_factor=speed_factor)

@@ -36,6 +36,7 @@ These hold for every role, step and style, and nothing else you read overrides t
    gets three rounds of a fresh critic and fixes; each owner remark becomes a rule in the file its scope fits.
 
 10. **Nothing that carries meaning is shown before it is said.** A banner, pill, label, score or counter appears when the narrator
+
     says it, and a counter starts hidden: a "0" on screen reads as a real result. Such a part has its own event at the animation that speaks it.
 
 11. **When several numbers are on screen, a frame marks the one being spoken about** and the others dim. A scene with many numbers is
@@ -47,3 +48,7 @@ These hold for every role, step and style, and nothing else you read overrides t
 
 13. **An icon shows the real thing it stands for**: a screen for a graphics card, a memory card for main memory, a disk for a disk; never a
     game controller or a puzzle piece. When no icon fits, the part has none.
+
+14. **A draft uses the fastest voice; only the final version gets the expensive one.** The draft voice speaks at the
+   final voice's pace, so both last as long. Tie every event to its words, never to a second, so the picture follows
+   whichever voice speaks.
