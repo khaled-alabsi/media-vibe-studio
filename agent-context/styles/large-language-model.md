@@ -299,7 +299,7 @@ mistakes.
   the words say it ("after the repair prompt").
 - **A recording scene starts with its zoom window already filled** and its zoom window never goes empty: the last animation keeps the
   window, it never zooms out to nothing.
-- **The memory picture's icons are the real parts.** Graphics card 🖥️, main memory 💾, disk 💽 (the `icon` of each block), never a game
+- **The memory picture's icons are the real parts.** Graphics card `gpu`, main memory `ram` (drawn pictures), disk 💽 (the `icon` of each block), never a game
   controller or a puzzle piece.
 - **A recording of an app made on a bigger screen is cropped to the app.** Set `crop` on the recording scene to the part that holds the
   app (as shares of the whole recording), so no empty white area of the screen takes room in the video; its marks are then shares of the

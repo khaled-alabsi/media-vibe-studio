@@ -8,6 +8,7 @@
   const HEADER_LINE_SIZE_PX = 28;         // the line under the title: under the title's 48 px
   const CONTENT_GAP_UNDER_LINE_PX = 32;   // a scene with a line under its title starts its content this far under the line
   let titleLineContentTop = 0;            // where the content starts because of the line under the title; 0: no line
+  const TALL_HEADER_MIN_PX = 40;          // the least a tall title shrinks to when its words are long
   const TALL_HEADER_SIZE_PX = 64;         // a tall frame's title, bold, readable on a phone
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
@@ -149,6 +150,14 @@
       header.appendChild(line);
     }
     document.getElementById("stage").appendChild(header);
+    if (header.classList.contains("is-tall-title")) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge
+      let size = TALL_HEADER_SIZE_PX;
+      header.style.whiteSpace = "nowrap";
+      while (size > TALL_HEADER_MIN_PX && header.scrollWidth > frameWidth - 40 - 40) {
+        size -= 2;
+        header.style.fontSize = `${size}px`;
+      }
+    }
     if (title !== "") {            // a scene with no title (the studio's untouched default) has no text to register or to check
       registerText("header", header);
     }

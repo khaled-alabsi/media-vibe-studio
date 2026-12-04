@@ -170,6 +170,11 @@
   const MIN_SLICE_PX = 3;                   // a share too small to see is still drawn this wide
   const MIN_BAR_SLICE_PX = 6;
   const USED_KIND_NAMES = {already_used: "used", kept_free: "kept_free", model: "model"};   // `used_kind` -> the kind the slice is drawn as
+  // drawn icons: a block's `icon` may be one of these names instead of an emoji, since no emoji shows a graphics card or a memory stick
+  const DRAWN_ICONS = {
+    gpu: '<svg viewBox="0 0 64 40" style="width:1.6em;height:1em;vertical-align:-0.12em"><rect x="2" y="4" width="52" height="26" rx="3" fill="#2f3b52"/><circle cx="19" cy="17" r="10" fill="#111827"/><circle cx="19" cy="17" r="3" fill="#9ca3af"/><path d="M19 7v6M19 21v6M9 17h6M23 17h6" stroke="#9ca3af" stroke-width="2"/><circle cx="39" cy="17" r="10" fill="#111827"/><circle cx="39" cy="17" r="3" fill="#9ca3af"/><path d="M39 7v6M39 21v6M29 17h6M43 17h6" stroke="#9ca3af" stroke-width="2"/><rect x="54" y="2" width="6" height="30" rx="1" fill="#9ca3af"/><rect x="6" y="30" width="30" height="6" fill="#d4a017"/></svg>',
+    ram: '<svg viewBox="0 0 64 40" style="width:1.6em;height:1em;vertical-align:-0.12em"><rect x="2" y="6" width="60" height="24" rx="2" fill="#1f7a4d"/><rect x="7" y="11" width="10" height="13" fill="#111827"/><rect x="20" y="11" width="10" height="13" fill="#111827"/><rect x="33" y="11" width="10" height="13" fill="#111827"/><rect x="46" y="11" width="10" height="13" fill="#111827"/><path d="M4 30h24M34 30h26" stroke="#d4a017" stroke-width="7" stroke-dasharray="2 1"/></svg>'
+  };
   const KIND_WORDS = {used: "Already used", kept_free: "Kept free", model: "Model", context: "Context", other: "Other", unknown: "Context"};
   const KIND_ORDER = ["used", "kept_free", "model", "context", "other", "unknown"];
   const UNKNOWN_KIND = "unknown";           // the kind a part gets in the drawing when `measured` is false
@@ -349,7 +354,11 @@
                            <div class="hs-size"></div></div>`;
       const parts = {icon: element.querySelector(".hs-icon"), title: element.querySelector(".hs-title"),
                      note: element.querySelector(".hs-note"), size: element.querySelector(".hs-size")};
-      parts.icon.textContent = block.icon || "";
+      if (DRAWN_ICONS[block.icon]) {
+        parts.icon.innerHTML = DRAWN_ICONS[block.icon];
+      } else {
+        parts.icon.textContent = block.icon || "";
+      }
       parts.title.textContent = block.title;
       parts.note.textContent = block.note || "";
       parts.size.textContent = sizeTextOf(block);
@@ -368,7 +377,7 @@
     // the least width a block needs so its title and its size stand on one line apart from each other
     const measureHeadMinWidth = (block, sizes) => {
       const titleWidth = measureTextWidth(block.title, "hs-title", sizes.title).width;
-      const iconWidth = block.icon ? measureTextWidth(block.icon, "hs-icon", sizes.icon).width + NAME_GAP_PX : 0;
+      const iconWidth = block.icon ? (DRAWN_ICONS[block.icon] ? sizes.icon * 1.6 : measureTextWidth(block.icon, "hs-icon", sizes.icon).width) + NAME_GAP_PX : 0;
       const sizeText = sizeTextOf(block);
       const sizeWidth = sizeText ? measureTextWidth(sizeText, "hs-size", sizes.size).width + HEAD_GAP_PX : 0;
 
