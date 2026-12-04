@@ -289,10 +289,11 @@ mistakes.
 
 ## Voice
 
-- The narrator speaks calm and clear, at a lively but natural pace, in Kokoro's male voice Eric (`am_eric`), unless
-  the request names another voice. A project sets it in the Studio's Voice part, "The narrator's voice, for all
-  scenes" (`voice: "am_eric"` in the project); with no face it is the only way the narrator gets this voice.
-- The narrator speaks in the voice of the style's taste, `retro-megaphone` (`agent-context/tastes/large-language-model/`).
+- The narrator speaks at a lively but natural pace in Kokoro's Puck (`voice: "am_puck"`) with the megaphone sound
+  (`voiceEffect: "megaphone"`, the owner's number 08), the same length as the natural voice, in the preview and in the
+  full video, unless the request or the video's taste names another voice. A project sets it in the Studio's Voice part,
+  "The narrator's voice, for all scenes"; with no face it is the only way the narrator gets this voice. A voice the
+  owner picked is used exactly as picked, with no other effect on top.
 - The winner and a good point carry a warmer mood, the loser, a bad point and a broken branch a serious one, so the
   viewer hears the difference. Only a voice that acts an animation's mood can do this: Chatterbox (the standing voice)
   or Pocket. Kokoro and Piper say every mood the same, so then the difference lives in the words alone.

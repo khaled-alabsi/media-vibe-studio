@@ -18,7 +18,11 @@ Changes: the colours, the opening scene and the setup scene; the flow of the sce
 
 ## Voice
 
-- The voice and the music are the style's.
+- The narrator is the style's: Kokoro's Puck with the megaphone sound.
+
+## Assembly
+
+- The music is `cyberpunk-synthwave-loop`.
 
 A different taste of this style changes these parts (another colour, theme, voice or scene design) and keeps the
 style's flow: the same scenes in the same order.
