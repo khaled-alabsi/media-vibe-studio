@@ -33,7 +33,9 @@
 <script src="../kit/page_kit.js"></script>
 <script type="module">
   // Retro pixel-art effects for arcade and cyberpunk videos, drawn from code by the pixelfx engine (vendor/pixelfx, MIT).
-  // data: {effects: [{id, effect, ramp?, text?, detail?, number?, part?, x?, y?}], ramp?, backdrop?, crt?}
+  // data: {effects: [{id, effect, ramp?, text?, detail?, number?, part?, hold?, x?, y?}], ramp?, backdrop?, crt?}
+  //   hold: (default true) countdown, level_up, combo and achievement stay in their end state until the scene ends or a later
+  //         screen transition goes dark; false lets them leave after their own length
   //   effect: countdown, level_up, combo, achievement, coin_collect, confetti, crt_off, glitch_wipe
   //   ramp: neon, cyber, matrix, night, gold, fire, ice, candy (an effect with none takes the scene's ramp, else its own colours)
   //   backdrop: night (stars, default), grid (a neon floor in perspective), none (the look's own background)
@@ -71,17 +73,25 @@
   const DARK_MOMENT = {crt_off: 0.96, glitch_wipe: 0.9};
   const IN_FROM = {crt_off: 1.0, glitch_wipe: 0.9};
 
-  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp)}
+  // The effects that show words stay in their end state after they play (unless the entry says `hold: false`, or a later screen
+  // transition clears the frame). The end state is the effect frozen at a second where its words are fully shown and it has not
+  // started to leave: that second is `holdAt` of each of these effects, in seconds after the effect starts.
+  const COUNTDOWN_STEP = 0.62;            // the countdown's seconds for one number (vendor/pixelfx/fx/ui/countdown.js)
+  const COUNTDOWN_GO_HOLD = 0.5;          // GO! has been out this long: it is big and still, before its ring and rays draw back in
+  const COUNTDOWN_LONGEST = 3;            // the countdown shows up to three numbers
+
+  // effect -> {module, kind, centre: where its middle goes as shares of the free area, options(entry, hexRamp), holdAt?(entry)}
   const EFFECTS = {
     countdown: {module: countdown, kind: "world", centre: [0.5, 0.5],
+                holdAt: (entry) => Math.min(Math.max(Math.round(entry.number ?? 3), 1), COUNTDOWN_LONGEST) * COUNTDOWN_STEP + COUNTDOWN_GO_HOLD,
                 options: (entry, colours) => ({from: entry.number ?? 3, word: (entry.text || "GO!").toUpperCase(),
                                                ...(colours ? {palette: colours, go: colours} : {})})},
-    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5],
+    level_up: {module: {create: levelUp.create, meta: {...levelUp.meta, actor: 0}}, kind: "world", centre: [0.5, 0.5], holdAt: () => 2.0,
                options: (entry, colours) => ({text: (entry.text || "LEVEL UP!").toUpperCase(), ...(colours ? {palette: colours} : {})})},
-    combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5],
+    combo: {module: comboCounter, kind: "world", centre: [0.5, 0.5], holdAt: () => 0.9,
             options: (entry, colours) => ({count: entry.number ?? 5, label: (entry.text || "COMBO").toUpperCase(),
                                            ...(colours ? {palette: colours} : {})})},
-    achievement: {module: achievement, kind: "world", centre: [0.5, 0.2],
+    achievement: {module: achievement, kind: "world", centre: [0.5, 0.2], holdAt: () => 1.6,
                   options: (entry, colours) => ({title: (entry.text || "ACHIEVEMENT").toUpperCase(), text: (entry.detail || "UNLOCKED").toUpperCase(),
                                                  ...(colours ? {palette: colours, ribbon: colours} : {})})},
     coin_collect: {module: coinCollect, kind: "world", centre: [0.5, 0.5],
@@ -159,7 +169,8 @@
         const colours = colourNames ? RAMP_HEX[colourNames] : null;
         const seed = 1 + (kit.hashText(id) % SEED_RANGE);
         const options = {seed, ...effect.options(entry, colours)};
-        const cue = {entry, effect, start: start + index * gap, options, instance: null, ticks: 0, isDone: false};
+        const holdSeconds = effect.holdAt && entry.hold !== false ? effect.holdAt(entry) : null;
+        const cue = {entry, effect, start: start + index * gap, options, instance: null, ticks: 0, holdSeconds, clearAt: Infinity};
         if (effect.kind === "world") {
           const [halfWidth, halfHeight] = effect.module.meta.size.map((side) => side / 2);
           const [originX, originY] = effect.module.meta.origin;
@@ -175,6 +186,17 @@
       });
     }
     cueList.sort((first, second) => first.start - second.start);
+    // A held effect goes when a screen transition played after it has made the screen dark: at that transition's dark moment, or
+    // at its start for an "in" part (which is dark before it starts).
+    for (const cue of cueList) {
+      for (const other of cueList) {
+        if (other.effect.kind !== "screen" || other.start <= cue.start) {
+          continue;
+        }
+        const darkAt = other.start + ((other.entry.part || "both") === "in" ? 0 : DARK_MOMENT[other.entry.effect]);
+        cue.clearAt = Math.min(cue.clearAt, darkAt);
+      }
+    }
 
     // 3. The backdrop, a function of the time only.
     const nightColours = NIGHT_COLOURS.map(hex);
@@ -274,12 +296,14 @@
           continue;
         }
         const localSeconds = time - cue.start;
-        if (localSeconds < 0 || localSeconds >= cue.effect.module.meta.duration) {
+        const isHeld = cue.holdSeconds !== null && localSeconds >= cue.holdSeconds;
+        const isOver = isHeld ? time >= cue.clearAt : localSeconds >= cue.effect.module.meta.duration;
+        if (localSeconds < 0 || isOver) {
           cue.instance = null;
           cue.ticks = 0;
           continue;
         }
-        stepCue(cue, localSeconds);
+        stepCue(cue, isHeld ? cue.holdSeconds : localSeconds);     // a held effect stands still at its end state
         cue.instance.draw(worldFrame);
       }
       composite(worldFrame, worldImage.data, null);

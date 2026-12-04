@@ -92,7 +92,7 @@ def _render_each_effect(format_name: str) -> tuple[Path, list[float]]:
     """Render the eight effects one after the other, each in an animation as long as the effect runs, and give me the folder
     and the second each effect starts at."""
 
-    effect_list = [{"id": effect_id, **data} for effect_id, data, _, _, _ in EACH_EFFECT]
+    effect_list = [{"id": effect_id, "hold": False, **data} for effect_id, data, _, _, _ in EACH_EFFECT]      # one effect at a time on the screen: none holds
     length_list = [duration + GAP_S for _, _, duration, _, _ in EACH_EFFECT]
     start_list = [sum(length_list[:index]) for index in range(len(length_list))]
 
@@ -227,6 +227,82 @@ def test_every_effect_draws_in_a_wide_video():
 
 def test_every_effect_draws_in_a_tall_video():
     _check_each_effect_draws(format_name="tall")
+
+
+def _count_gold(frame: np.ndarray,
+                top_share: float,
+                bottom_share: float) -> int:
+    """Give me how many gold pixels (red and green high, blue low) lie between two shares of the frame's height."""
+
+    rows = frame[int(frame.shape[0] * top_share):int(frame.shape[0] * bottom_share)]
+    red, green, blue = rows[..., 0], rows[..., 1], rows[..., 2]
+
+    return int(((red > 200) & (green > 140) & (blue < 130)).sum())
+
+
+def _build_words_scene(slug: str,
+                       hold: bool | None,
+                       length_list: list[float],
+                       later_effect: dict | None = None) -> Path:
+    """Render the project scene that showed the fault: a toast (BEST SETUP, 72.6 TOK/S, near the top) and LEVEL UP! in the
+    first animation for about 6 s, then another effect in the second. `hold` is written on the two words' effects when it is not
+    None."""
+
+    holding = {} if hold is None else {"hold": hold}
+    effect_list = [{"id": "level", "effect": "level_up", "ramp": "gold", "text": "LEVEL UP!", "x": 0.5, "y": 0.62, **holding},
+                   {"id": "medal", "effect": "achievement", "ramp": "gold", "text": "BEST SETUP", "detail": "72.6 TOK/S",
+                    "x": 0.5, "y": 0.16, **holding},
+                   {"id": "later", **(later_effect or {"effect": "confetti", "x": 0.5, "y": 0.7})}]
+    event_list = [{"animation": 1, "action": "play", "targets": ["level", "medal"], "step": 0.5},
+                  {"animation": 2, "action": "play", "targets": ["later"]}]
+    spec = {"template": "pixel_fx", "header": "Pixel effects",
+            "web_data": {"effects": effect_list, "ramp": "neon", "backdrop": "night", "crt": True},
+            "animations": [{"animation": event["animation"], "events": [{key: value for key, value in event.items() if key != "animation"}]}
+                           for event in event_list]}
+    animation_list = [{"index": 1, "start": 0.0, "end": length_list[0]},
+                      {"index": 2, "start": length_list[0], "end": length_list[0] + length_list[1]}]
+    scene = {"slug": slug, "animations": animation_list, "duration": sum(length_list) + 0.6}
+    timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                                 resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the words scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    if not report.ok:
+        return scene_dir
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check("the words scene renders", rendered["ok"], rendered["error"])
+
+    return scene_dir
+
+
+def test_the_toast_and_level_up_words_stay_on_screen_until_the_scene_ends_defect():
+    # Defect: in a real preview the achievement toast and the LEVEL UP words vanished 2 to 3 s after they played, so a scene
+    # whose words ran 6 s ended on 10 s of empty starry sky. Fix: a words effect stays in its end state until the scene ends
+    # (`hold`, on by default), unless a later wipe or crt_off clears the frame; with `hold` false it goes as before.
+    held = _build_words_scene(slug="px-hold", hold=None, length_list=[6.0, 5.0])
+    if (held / "video.mp4").exists():
+        last = _cut_frame(scene_dir=held, second=10.8)
+        toast = _count_gold(frame=last, top_share=0.06, bottom_share=0.36)
+        level = _count_gold(frame=last, top_share=0.40, bottom_share=0.62)
+        harness.check("10.8 s in, 5 s after the words played, the toast's words are still on the screen", toast > 1500,
+                      f"{toast} gold pixels in the toast's rows")
+        harness.check("10.8 s in, LEVEL UP! is still on the screen", level > 1500, f"{level} gold pixels in its rows")
+    let_go = _build_words_scene(slug="px-hold-off", hold=False, length_list=[6.0, 5.0])
+    if (let_go / "video.mp4").exists():
+        last = _cut_frame(scene_dir=let_go, second=10.8)
+        harness.check("with `hold` false the words are gone 5 s after they played",
+                      _count_gold(frame=last, top_share=0.06, bottom_share=0.62) < 200,
+                      f"{_count_gold(frame=last, top_share=0.06, bottom_share=0.62)} gold pixels")
+    cleared = _build_words_scene(slug="px-hold-wipe", hold=None, length_list=[3.5, 2.1],
+                                 later_effect={"effect": "glitch_wipe", "ramp": "cyber", "part": "both"})
+    if (cleared / "video.mp4").exists():
+        before = _cut_frame(scene_dir=cleared, second=3.3)
+        after = _cut_frame(scene_dir=cleared, second=5.4)
+        harness.check("the words are on the screen just before a wipe", _count_gold(frame=before, top_share=0.06, bottom_share=0.62) > 1500,
+                      f"{_count_gold(frame=before, top_share=0.06, bottom_share=0.62)} gold pixels")
+        harness.check("a wipe played later clears the held words for good",
+                      _count_gold(frame=after, top_share=0.06, bottom_share=0.62) < 200,
+                      f"{_count_gold(frame=after, top_share=0.06, bottom_share=0.62)} gold pixels")
 
 
 def test_the_same_scene_renders_the_same_pictures_twice():
