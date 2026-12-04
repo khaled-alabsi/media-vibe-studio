@@ -477,3 +477,12 @@ test("check_project lists every scene that d2v's compile checks refuse, never an
   assert.ok(problemList.some((line) => line.scene === 1 && line.problem === "SCHEMA: stages.1.name: too long"));
   assert.ok(!problemList.some((line) => line.scene === 2 && /SCHEMA/.test(line.problem)));
 });
+
+test("a tool called with a wrong argument name says which names it takes, never that the project is gone defect", async () => {
+  // Defect: open_project called with {name} instead of {folder} reached the page with no folder and answered "This project
+  // does not exist any more", so the agent went looking for a lost project. Now the call is refused with the names it takes.
+  const {call} = buildPage();
+  const answer = await call("open_project", {name: "heart"});
+  assert.match(answer.problem, /open_project needs folder and does not take name: it takes folder\./);
+  assert.match((await call("close_project", {folder: "x"})).problem, /does not take folder: it takes nothing/);
+});

@@ -41,8 +41,18 @@ function defineTool(name, description, properties, required, run, isReadOnly = f
     inputSchema: {type: "object", properties, required, additionalProperties: false},
     annotations: {readOnlyHint: isReadOnly},
     async execute(args = {}) {
+      // a call with a wrong argument name ("name" for "folder") once reached the tool with no folder and was answered
+      // "This project does not exist any more"; it is told the names the tool takes instead
+      const given = args || {};
+      const missing = required.filter((key) => given[key] === undefined);
+      const unknown = Object.keys(given).filter((key) => !(key in properties));
+      if (missing.length || unknown.length) {
+        const takes = Object.keys(properties).length ? Object.keys(properties).join(", ") : "nothing";
+        const parts = [missing.length ? `needs ${missing.join(", ")}` : "", unknown.length ? `does not take ${unknown.join(", ")}` : ""];
+        return sayProblem(`${name} ${parts.filter(Boolean).join(" and ")}: it takes ${takes}.`);
+      }
       try {
-        return sayResult(await run(args || {}));
+        return sayResult(await run(given));
       } catch (error) {
         return sayProblem(error.message);
       }
