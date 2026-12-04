@@ -15,6 +15,10 @@ import {chromium} from "playwright";
 
 const PAGE_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "old_screen_filter.html");
 const FRAME_JPEG_QUALITY = 95;                // each filtered frame's capture before the video encode
+const PAGE_COUNT = 4;                     // pages drawing frames at the same time
+const FRAMES_AHEAD = 16;                      // a page waits when its frame is this far past the one the encoder needs next
+const GPU_LAUNCH_ARGS = ["--use-gl=angle", "--use-angle=metal", "--ignore-gpu-blocklist"];
+const SOFTWARE_LAUNCH_ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 const FRAME_EXTRACT_QUALITY = "2";            // ffmpeg's -q:v for the frames taken out of the input: 2 is nearly lossless
 const ENCODES = {
   full: ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p"],
@@ -70,6 +74,72 @@ function writeFrame(encoder, frameBytes) {
   });
 }
 
+async function openPages(launchArgs, width, height) {
+  const browser = await chromium.launch({args: ["--allow-file-access-from-files", ...launchArgs]});
+  try {
+    const pages = [];
+    for (let count = 0; count < PAGE_COUNT; count += 1) {
+      const page = await browser.newPage({viewport: {width, height}, deviceScaleFactor: 1});
+      page.on("pageerror", (error) => { throw error; });
+      await page.goto(pathToFileURL(PAGE_PATH).href);
+      await page.evaluate(([frameWidth, frameHeight]) => window.startFilter(frameWidth, frameHeight), [width, height]);
+      pages.push(page);
+    }
+
+    return {browser, pages};
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
+}
+
+// Opens the pages that draw the frames: on this machine's graphics chip where there is a way to use it (a Mac), else on the
+// software renderer, which draws the same picture about 4 times slower.
+async function openFilterPages(width, height) {
+  if (process.platform === "darwin") {
+    try {
+      return await openPages(GPU_LAUNCH_ARGS, width, height);
+    } catch (error) {
+      console.error(`old screen filter: the graphics chip could not be used (${error.message}); drawing in software`);
+    }
+  }
+
+  return openPages(SOFTWARE_LAUNCH_ARGS, width, height);
+}
+
+// Several pages draw frames at once (each takes the next frame number), and the pictures go to the encoder in frame order, never
+// more than FRAMES_AHEAD past the one the encoder is waiting for.
+async function filterFramesInOrder({pages, encoder, frameDir, frameNames}) {
+  const finishedFrames = new Map();
+  const waiting = [];
+  let nextToDraw = 0;
+  let nextToWrite = 0;
+  const wakeWaiting = () => waiting.splice(0).forEach((wake) => wake());
+  const writeReadyFrames = async () => {
+    while (finishedFrames.has(nextToWrite)) {
+      const frameBytes = finishedFrames.get(nextToWrite);
+      finishedFrames.delete(nextToWrite);
+      nextToWrite += 1;
+      await writeFrame(encoder, frameBytes);
+      wakeWaiting();
+    }
+  };
+  const drawFrames = async (page) => {
+    while (nextToDraw < frameNames.length) {
+      const index = nextToDraw;
+      nextToDraw += 1;
+      while (index - nextToWrite >= FRAMES_AHEAD) {
+        await new Promise((resolve) => waiting.push(resolve));
+      }
+      const jpegText = await page.evaluate(([url, frameNumber, jpegQuality]) => window.filterFrameAsJpeg(url, frameNumber, jpegQuality),
+                                           [pathToFileURL(path.join(frameDir, frameNames[index])).href, index, FRAME_JPEG_QUALITY / 100]);
+      finishedFrames.set(index, Buffer.from(jpegText, "base64"));
+      await writeReadyFrames();
+    }
+  };
+  await Promise.all(pages.map(drawFrames));
+}
+
 async function main() {
   const startedAt = Date.now();
   const {input, output, quality} = parseArguments();
@@ -85,18 +155,9 @@ async function main() {
     }
     const frameNames = (await readdir(frameDir)).filter((name) => name.endsWith(".jpg")).sort();
 
-    const browser = await chromium.launch({args: ["--allow-file-access-from-files", "--use-gl=angle", "--use-angle=swiftshader",
-                                                  "--enable-unsafe-swiftshader"]});
-    const page = await browser.newPage({viewport: {width, height}, deviceScaleFactor: 1});
-    page.on("pageerror", (error) => { throw error; });
-    await page.goto(pathToFileURL(PAGE_PATH).href);
-    await page.evaluate(([frameWidth, frameHeight]) => window.startFilter(frameWidth, frameHeight), [width, height]);
+    const {browser, pages} = await openFilterPages(width, height);
     const {encoder, finished} = startEncoder(output, fps, quality);
-    for (const [index, name] of frameNames.entries()) {
-      await page.evaluate(([url, frameNumber]) => window.filterFrame(url, frameNumber),
-                          [pathToFileURL(path.join(frameDir, name)).href, index]);
-      await writeFrame(encoder, await page.screenshot({type: "jpeg", quality: FRAME_JPEG_QUALITY}));
-    }
+    await filterFramesInOrder({pages, encoder, frameDir, frameNames});
     encoder.stdin.end();
     await finished;
     await browser.close();

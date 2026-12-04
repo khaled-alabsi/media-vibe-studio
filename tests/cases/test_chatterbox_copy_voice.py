@@ -1,0 +1,153 @@
+"""The owner's own voice copied by Chatterbox (`chatterbox-copy`): the page's voice is spoken by the engine `chatterbox`
+from the owner's recording (the one Pocket TTS copies too), at 1.25 by default with no effect, as the owner heard it and
+chose it for a video. Chatterbox is a stand-in here: no model is loaded."""
+
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import soundfile
+
+from support import harness
+
+import config
+from services import chatterbox_speech_service, tts_service
+
+
+def _with_recording(recording: str):
+    """Set the recording the owner's copied voices copy; give me a function that puts the old settings back."""
+
+    old_narration = config.settings.narration
+    config.settings.narration = old_narration.model_copy(update={
+        "pocket_english": config.PocketEnglishSettings(clone_recording=recording)})
+
+    def restore() -> None:
+        config.settings.narration = old_narration
+
+    return restore
+
+
+def test_the_chatterbox_copy_voice_is_spoken_by_chatterbox_whatever_engine_the_language_has():
+    copy = tts_service._build_speech_request(engine="kokoro", voice="chatterbox-copy", speed=1.0, language="en",
+                                             mood="calm", text="Hello.")
+    quick = tts_service._build_speech_request(engine="kokoro", voice="chatterbox-copy@1.15", speed=1.0, language="en",
+                                              mood="calm", text="Hello.")
+    puck = tts_service._build_speech_request(engine="kokoro", voice="am_puck", speed=1.0, language="en", mood="calm",
+                                             text="Hello.")
+    harness.check("chatterbox-copy (with or without a speed) is asked of chatterbox, am_puck of kokoro",
+                  (copy.engine, quick.engine, puck.engine) == ("chatterbox", "chatterbox", "kokoro"),
+                  f"{copy.engine}, {quick.engine}, {puck.engine}")
+    harness.check("the project's chatterbox-copy is the narrator's voice in English",
+                  tts_service.find_narrator_voice(language="en", face_voice="chatterbox-copy") == "chatterbox-copy")
+
+
+def test_chatterbox_copies_the_owners_recording_at_1_25_unless_the_voice_names_its_own_speed():
+    asked: list[tuple[str, float]] = []
+    english_model_list: list[bool] = []
+    original = tts_service.chatterbox_speech_service.speak_chatterbox
+
+    def fake_speak(text, reference_clip, speed, language, delivery, is_english_model=False):
+        asked.append((str(reference_clip), round(speed, 3)))
+        english_model_list.append(is_english_model)
+        return np.zeros(2400, dtype=np.float32), 24000
+
+    tts_service.chatterbox_speech_service.speak_chatterbox = fake_speak
+    with tempfile.TemporaryDirectory() as folder:
+        recording = str(Path(folder) / "me.wav")
+        soundfile.write(recording, np.zeros(2400, dtype=np.float32), 24000)
+        restore = _with_recording(recording)
+        try:
+            tts_service.ENGINES["chatterbox"](text="Hello.", voice="chatterbox-copy", speed=1.0, language="en", mood="calm")
+            tts_service.ENGINES["chatterbox"](text="Hello.", voice="chatterbox-copy@1.0", speed=0.9, language="en",
+                                              mood="calm")
+            request = tts_service._build_speech_request(engine="kokoro", voice="chatterbox-copy", speed=1.0, language="en",
+                                                        mood="calm", text="Hello.")
+            tts_service.synthesize_speech(request)
+        finally:
+            restore()
+            tts_service.chatterbox_speech_service.speak_chatterbox = original
+    harness.check("every call copies the owner's recording", all(clip == recording for clip, _ in asked), str(asked))
+    harness.check("the default speed is 1.25, @1.0 with the language's 0.9 gives 0.9, and the model server's path 1.25",
+                  [speed for _, speed in asked] == [1.25, 0.9, 1.25], str(asked))
+    # defect: the owner chose his copied voice from a sample made with Chatterbox's English model, and the video spoke
+    # it with the Multilingual model, another sound; fix: the copied voice in English is spoken by the English model
+    harness.check("the owner's copied voice in English is spoken by Chatterbox's English model, as his sample was",
+                  english_model_list == [True, True, True], str(english_model_list))
+
+
+class _FakeChatterbox:
+    """Stands in for Chatterbox Multilingual: remembers whether it was loaded from a folder or downloaded."""
+
+    loaded_list: list[str] = []
+
+    @classmethod
+    def from_local(cls, ckpt_dir, device):
+        if not (Path(ckpt_dir) / "t3_mtl23ls_v2.safetensors").is_file():
+            raise FileNotFoundError(str(Path(ckpt_dir) / "t3_mtl23ls_v2.safetensors"))
+        cls.loaded_list.append(f"local {Path(ckpt_dir).name}")
+        return "model"
+
+    @classmethod
+    def from_pretrained(cls, device):
+        cls.loaded_list.append("download")
+        return "model"
+
+
+def _write_snapshot(cache_folder: Path,
+                    name: str,
+                    file_list: list[str]) -> None:
+
+    folder = cache_folder / chatterbox_speech_service.CHATTERBOX_CACHE_NAME / "snapshots" / name
+    folder.mkdir(parents=True)
+    for file_name in file_list:
+        (folder / file_name).write_bytes(b"x")
+
+
+def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
+    # defect: a voice server on another computer sat for minutes in the model hub's online check before every start,
+    # though every Chatterbox file was already on its disk, and no line was ever spoken
+    # fix: Chatterbox is loaded from the newest complete copy in the model cache, and downloaded only when none has
+    # every file this version reads
+    every_file = ["ve.pt", "s3gen.pt", "conds.pt", "t3_mtl23ls_v2.safetensors"]
+    with tempfile.TemporaryDirectory() as folder:
+        cache_folder = Path(folder)
+        _write_snapshot(cache_folder=cache_folder, name="complete", file_list=every_file)
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=cache_folder,
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
+        loaded_from_disk = list(_FakeChatterbox.loaded_list)
+    with tempfile.TemporaryDirectory() as folder:
+        cache_folder = Path(folder)
+        _write_snapshot(cache_folder=cache_folder, name="old-weights", file_list=every_file[:3])
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=cache_folder,
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
+        loaded_without_weights = list(_FakeChatterbox.loaded_list)
+    with tempfile.TemporaryDirectory() as folder:
+        _FakeChatterbox.loaded_list = []
+        chatterbox_speech_service._load_chatterbox_from(model_class=_FakeChatterbox, device="cpu",
+                                                        cache_folder=Path(folder),
+                                                        file_list=chatterbox_speech_service.MULTILINGUAL_CORE_FILES)
+        loaded_with_empty_cache = list(_FakeChatterbox.loaded_list)
+    harness.check("a complete copy on disk is loaded with no download", loaded_from_disk == ["local complete"],
+                  str(loaded_from_disk))
+    harness.check("a copy missing this version's weights file is downloaded", loaded_without_weights == ["download"],
+                  str(loaded_without_weights))
+    harness.check("an empty cache downloads", loaded_with_empty_cache == ["download"], str(loaded_with_empty_cache))
+
+
+def test_no_recording_set_is_said_by_name():
+    restore = _with_recording("")
+    try:
+        try:
+            tts_service._make_reference_clip("chatterbox-copy")
+            message = ""
+        except tts_service.NarrationUnavailable as unavailable:
+            message = str(unavailable)
+    finally:
+        restore()
+    harness.check("a missing recording names the setting to set", "cloneRecording" in message, message)

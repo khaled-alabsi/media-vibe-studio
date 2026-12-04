@@ -19,8 +19,8 @@ the style's.
 - The whole approved draft, with a picture of each kind of scene, is in `agent-context/styles/examples/hardware-speed-research/`.
 ## Voice
 
-- The narrator is Kokoro's Puck (`voice: "am_puck"`) with the neon radio effect, as in the owner's default benchmark
-  look.
+- The style's narrator, unchanged: the owner's own voice copied by Chatterbox (`chatterbox-copy`), at 1.25 speed,
+  no voice effect, a mood per sentence.
 
 ## Assembly
 

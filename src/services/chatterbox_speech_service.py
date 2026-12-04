@@ -36,6 +36,11 @@ WORD_CHANGE_LETTERS = 3         # letters added, lost or swapped in one place th
                                 # "Goodnight. Day." adds "day" (3); a misheard name, "Kiki" for "Kicky", changes 1
 UNSPACED_LANGUAGES = ("zh", "ja")  # words are not split by spaces, so the length of such a line is not judged
 FADE_OUT_S = 0.015              # every line ends on this fade, so a cut never clicks
+CHATTERBOX_CACHE_NAME = "models--ResembleAI--chatterbox"  # the model cache's folder for Chatterbox's weights
+MULTILINGUAL_CORE_FILES = ("ve.pt", "s3gen.pt", "conds.pt")  # files every Multilingual version reads; its t3 file's
+                                                             # name changes between versions, so from_local names it
+ENGLISH_CORE_FILES = ("ve.safetensors", "t3_cfg.safetensors",  # the files Chatterbox's English model reads
+                      "s3gen.safetensors", "tokenizer.json", "conds.pt")
 
 
 class DeliverySettings(NamedTuple):
@@ -160,14 +165,52 @@ def _find_device(torch) -> str:
     return "cpu"
 
 
-@lru_cache(maxsize=1)
-def _load_chatterbox():
+def _find_cached_chatterbox_folder(cache_folder: Path,
+                                   file_list: tuple[str, ...]) -> Path | None:
+    """Give me the newest downloaded copy of Chatterbox in the model cache that holds every file of `file_list`, or None."""
+
+    snapshot_list = sorted((cache_folder / CHATTERBOX_CACHE_NAME / "snapshots").glob("*"),
+                           key=lambda folder: folder.stat().st_mtime, reverse=True)
+    complete_list = [folder for folder in snapshot_list
+                     if all((folder / file_name).is_file() for file_name in file_list)]
+
+    return complete_list[0] if complete_list else None
+
+
+def _load_chatterbox_from(model_class,
+                          device: str,
+                          cache_folder: Path,
+                          file_list: tuple[str, ...]):
+    """Give me Chatterbox from the copy already on disk, and download it only when no copy holds every file."""
+
+    cached_folder = _find_cached_chatterbox_folder(cache_folder=cache_folder, file_list=file_list)
+    if cached_folder is not None:
+        try:
+            return model_class.from_local(ckpt_dir=cached_folder, device=device)
+        except FileNotFoundError:
+            # this version of Chatterbox reads a file the cached copy lacks (a newer weights file): download it below
+            pass
+
+    return model_class.from_pretrained(device=device)
+
+
+@lru_cache(maxsize=2)
+def _load_chatterbox(is_english_model: bool):
     # imported here, against the rule of imports at the top: importing Chatterbox and torch takes about 8 s, and every
     # run and test that speaks with Kokoro or Piper imports this module and would pay it for nothing
     torch = importlib.import_module("torch")
-    mtl_tts = importlib.import_module("chatterbox.mtl_tts")
+    hub_constants = importlib.import_module("huggingface_hub.constants")
+    if is_english_model:
+        model_class = importlib.import_module("chatterbox.tts").ChatterboxTTS
+        file_list = ENGLISH_CORE_FILES
+    else:
+        model_class = importlib.import_module("chatterbox.mtl_tts").ChatterboxMultilingualTTS
+        file_list = MULTILINGUAL_CORE_FILES
 
-    return mtl_tts.ChatterboxMultilingualTTS.from_pretrained(device=_find_device(torch=torch))
+    return _load_chatterbox_from(model_class=model_class,
+                                 device=_find_device(torch=torch),
+                                 cache_folder=Path(hub_constants.HF_HUB_CACHE),
+                                 file_list=file_list)
 
 
 @lru_cache(maxsize=1)
@@ -219,7 +262,7 @@ def release_chatterbox() -> None:
     spent drawing scenes, while another project waited to load its language model."""
 
     _load_line_reader.cache_clear()
-    if _load_chatterbox.cache_info().currsize == 0:
+    if _load_chatterbox.cache_info().currsize == 0:  # neither the Multilingual nor the English model is loaded
         return
     _load_chatterbox.cache_clear()
     gc.collect()
@@ -235,12 +278,15 @@ def speak_chatterbox(text: str,
                      reference_clip: Path | None,
                      speed: float,
                      language: str,
-                     delivery: DeliverySettings) -> tuple[np.ndarray, int]:
+                     delivery: DeliverySettings,
+                     is_english_model: bool = False) -> tuple[np.ndarray, int]:
     """Give me the animation spoken in `language`, in the voice of `reference_clip` (Chatterbox's own voice when None), with
-    the `delivery` set."""
+    the `delivery` set; `is_english_model` speaks it with Chatterbox's English model instead of the Multilingual one."""
 
-    model = _load_chatterbox()
+    model = _load_chatterbox(is_english_model=is_english_model)
     audio_prompt_path = str(reference_clip) if reference_clip else None
+    # the English model speaks only English and takes no language
+    language_argument_dict = {} if is_english_model else {"language_id": language}
     # Chatterbox sometimes stops while a word still sounds (a news video's "Good night." ended at full volume), and
     # after a short line it sometimes goes on with words of its own ("Thank you." became "Thank you, and sad days often
     # end here."). Words added inside the right length ("Thank you, Kicky." as "Thank you, Kiki. Well, thank you." in
@@ -250,8 +296,8 @@ def speak_chatterbox(text: str,
     try_count = SHORT_LINE_TRIES if is_short_line else SPEAK_TRIES
     best_samples, best_rank = None, None
     for _ in range(try_count):
-        wav = model.generate(text, language_id=language, audio_prompt_path=audio_prompt_path,
-                             exaggeration=delivery.exaggeration, cfg_weight=delivery.cfg_weight)
+        wav = model.generate(text, audio_prompt_path=audio_prompt_path, exaggeration=delivery.exaggeration,
+                             cfg_weight=delivery.cfg_weight, **language_argument_dict)
         samples = remove_long_pauses(samples=wav.squeeze(0).cpu().numpy().astype(np.float32),
                                      sample_rate=int(model.sr))
         end_peak = measure_end_peak(samples=samples, sample_rate=int(model.sr))

@@ -8,19 +8,26 @@
 export const POCKET_VOICES = [["pocket-jean", "Jean (Pocket TTS)"],
   ["pocket-copy", "Your voice (female-me)"]];
 
+// Chatterbox copying the owner's recording (female-me): the owner heard its sample at 1.25 with no effect and chose it for a
+// video ("use it without this extra effect ... exactly how you send it the sample").
+export const CHATTERBOX_COPY_VOICE = "chatterbox-copy";
+export const CHATTERBOX_VOICES = [[CHATTERBOX_COPY_VOICE, "Your voice (Chatterbox, female-me)"]];
+
 // How fast a Pocket TTS voice speaks, the pitch kept. A project keeps it inside its voice: `pocket-copy@1.3`. A voice with no
 // `@` speaks at its own default: the owner asked for his voice faster than the model's pace, twice, so it starts at 1.25
 // (the settings' `cloneSpeed`, src/config.py).
 export const VOICE_SPEEDS = [[1, "Normal"], [1.15, "A bit faster (1.15)"], [1.25, "Faster (1.25)"]];
-const DEFAULT_VOICE_SPEED = {"pocket-copy": 1.25};
+const DEFAULT_VOICE_SPEED = {"pocket-copy": 1.25, [CHATTERBOX_COPY_VOICE]: 1.25};
 
 // The owner's own voice speaks through "broadcast": he rejected the nine character effects on it, asked for effects that make
 // it more pleasant to hear, and chose this polish. Choosing the voice sets it; the Voice tab's effect menu can change it after.
 export const OWN_VOICE = "pocket-copy";
 export const OWN_VOICE_EFFECT = "broadcast";
 
-export function isPocketVoice(voice) {
-  return String(voice || "").startsWith("pocket-");
+// Does the voice take a speed of its own (a Pocket TTS voice, or the owner's voice copied by Chatterbox)?
+export function hasVoiceSpeed(voice) {
+  const base = String(voice || "").split("@")[0];
+  return base.startsWith("pocket-") || base === CHATTERBOX_COPY_VOICE;
 }
 
 // Give me a project's voice as its menu choice and its speed: "pocket-copy@1.3" is {voice: "pocket-copy", speed: 1.3}.
@@ -32,11 +39,11 @@ export function splitVoiceSpeed(voice) {
 
 // Give me the voice a project keeps for a menu choice and a speed; the voice's own default speed is kept as no `@` at all.
 export function joinVoiceSpeed(voice, speed) {
-  return !isPocketVoice(voice) || speed === (DEFAULT_VOICE_SPEED[voice] || 1) ? voice : `${voice}@${speed}`;
+  return !hasVoiceSpeed(voice) || speed === (DEFAULT_VOICE_SPEED[voice] || 1) ? voice : `${voice}@${speed}`;
 }
 
 export const ENGLISH_VOICES = [["", "The face's own voice"], ["owner-nano", "Owner's own voice (Nano, slow to make)"],
-  ...POCKET_VOICES,
+  ...POCKET_VOICES, ...CHATTERBOX_VOICES,
   ["am_adam", "Adam, American man"], ["am_echo", "Echo, American man"], ["am_eric", "Eric, American man"],
   ["am_fenrir", "Fenrir, American man"], ["am_liam", "Liam, American man"], ["am_michael", "Michael, American man"],
   ["am_onyx", "Onyx, American man"], ["am_puck", "Puck, American man"],

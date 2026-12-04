@@ -30,6 +30,8 @@ export const saveSceneTemplate = (folder, scene, name, hint, style, accent, pict
 export const useSceneTemplate =(folder, template, sceneId) => callApi("POST", "scene-templates/use", {folder, template, sceneId});
 export const listProjects = () => callApi("GET", "projects");
 export const createProject = (name, kind) => callApi("POST", "projects", {name, kind});
+// A new Short (tall) made from a project, keeping the scenes with these numbers (counted from 1) in this order; `name` is optional
+export const makeShort = (folder, scenes, name = "") => callApi("POST", `projects/${encodeURIComponent(folder)}/short`, {scenes, ...(name ? {name} : {})});
 export const loadProject = async (folder) => upgradeRetiredNames(await callApi("GET", `projects/${encodeURIComponent(folder)}`));   // a project saved with an old name still opens
 export const saveProject = (project) => callApi("PUT", `projects/${encodeURIComponent(project.folder)}`, project);
 // `folder` is the scene's project, so a picture the project keeps (made or uploaded) is drawn in the scene

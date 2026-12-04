@@ -481,6 +481,8 @@ whole video.
   what is left.
 - The disk is drawn as one bar at its real size (`bar`, `gb` 1000), with what the system and other programs already use in its
   own colour (`used_gb` 400, `used_label`), and the model's share on top of that; never as a disk that looks empty or full.
+  A part you keep free on purpose (a "Kept free" reserve) is not "already used": give its block `used_kind` `kept_free`, so
+  it is drawn as an empty dashed outline with its own legend entry instead of the grey hatch of Windows and other files.
 - The results scene is one card per model (the `breakdown` tool, `level_numbers` off): right at first, faults fixed, time. Each
   card appears while its model is spoken about. Not a table, and not small bars with tiny units.
 - The results scene gives the detail of each repair round per model: faults sent, fixed, partly fixed, and the new faults that came up after it (from the review notes of each round). A round that caused no new faults says nothing about new faults; never "zero new".

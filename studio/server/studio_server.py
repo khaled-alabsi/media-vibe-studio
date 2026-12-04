@@ -350,6 +350,18 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                                                  user_name=user_name)
             self._send_json(status=HTTPStatus.OK, body=project)
             return
+        if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "short" and method == "POST":
+            request = self._read_json()
+            scene_numbers = request.get("scenes")
+            if not isinstance(scene_numbers, list):
+                raise StudioRequestError("The request has no list of scene numbers to keep. Send {\"scenes\": [1, 2]}, and a \"name\" if you want one.")
+            short = project_store.make_short_from_project(projects_dir=self.projects_dir,
+                                                          folder_name=part_list[1],
+                                                          scene_number_list=scene_numbers,
+                                                          user_name=user_name,
+                                                          short_name=str(request.get("name") or ""))
+            self._send_json(status=HTTPStatus.CREATED, body=short)
+            return
         if len(part_list) == 3 and part_list[0] == "projects" and part_list[2] == "sharing" and method == "PUT":
             shared_with = [str(name) for name in self._read_json().get("sharedWith", [])]
             project = project_store.share_project(projects_dir=self.projects_dir,

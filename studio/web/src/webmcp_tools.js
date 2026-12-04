@@ -13,7 +13,7 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
-import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, isPocketVoice, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
@@ -235,6 +235,17 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         app.openProject(created, "");
         return sayProject(created);
       }),
+    defineTool("make_short_from_project",
+      "Make a new Short (tall, 1080 x 1920, for phones and YouTube Shorts) from the open project and open it on the page. `scenes` are the numbers of the scenes to keep, in the order the Short plays them; the Short gets their words, actions, content and looks, and every setting of the project. The open project is not changed. The answer says the Short's `estimatedSeconds`; a Short is at most 3 minutes (180 seconds) on YouTube, which the studio shows and never enforces. " + GUIDE_WORDS,
+      {scenes: {type: "array", items: {type: "integer", minimum: 1}, minItems: 1, description: "The scene numbers to keep, as the page shows them (Scene 1), in playing order."},
+       name: {type: "string", description: "The Short's name. Without one it is the project's name followed by (Short)."}},
+      ["scenes"], async ({scenes, name}) => {
+        const {app, editor} = readEditor(host);
+        await editor.saveNow();
+        const short = await api.makeShort(folderOf(editor), scenes, name === undefined ? "" : String(name).trim());
+        app.openProject(short, "");
+        return sayProject(short);
+      }),
     defineTool("open_project", "Open one of the person's projects on the page. The folder comes from list_projects.",
       {folder: {type: "string", description: "The project's folder name."}}, ["folder"], async ({folder}) => {
         const app = readApp(host);
@@ -250,8 +261,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
     defineTool("set_project_settings",
       "Change the project's name, the voice's language, the narrator's voice (English only), the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
       {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
-       voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me). An empty text gives back the face's own voice, or the usual narrator."},
-       voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy)."},
+       voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me), chatterbox-copy the owner's own voice copied by Chatterbox. An empty text gives back the face's own voice, or the usual narrator."},
+       voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice or chatterbox-copy speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy and chatterbox-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
        sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."},
        voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."}},
@@ -266,8 +277,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         // the speed lives inside the voice (`pocket-copy@1.3`); a voice given without a speed starts at its own default
         const voiceBase = voice !== undefined ? voice : splitVoiceSpeed(editor.project.voice).voice;
-        if (voice_speed !== undefined && (!isPocketVoice(voiceBase) || !(Number(voice_speed) > 0))) {
-          throw new Error("The speed is a number above 0 and is for the Pocket TTS voices (pocket-jean, pocket-copy): choose one with `voice` first.");
+        if (voice_speed !== undefined && (!hasVoiceSpeed(voiceBase) || !(Number(voice_speed) > 0))) {
+          throw new Error("The speed is a number above 0 and is for the voices that take a speed (pocket-jean, pocket-copy, chatterbox-copy): choose one with `voice` first.");
         }
         const nextVoice = voice_speed !== undefined ? joinVoiceSpeed(voiceBase, Number(voice_speed)) : voice;
         if (face !== undefined && !app.catalogue.faces.includes(face)) {

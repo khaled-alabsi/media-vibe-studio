@@ -6,9 +6,11 @@ import types
 import voice_server_service
 
 
-def _settings_with_no_voice_server():
+def _settings_with_no_voice_server(transcription_url: str = ""):
     speech = types.SimpleNamespace(url="")
-    return types.SimpleNamespace(settings=types.SimpleNamespace(providers=types.SimpleNamespace(speech=speech)))
+    transcription = types.SimpleNamespace(url=transcription_url)
+    providers = types.SimpleNamespace(speech=speech, transcription=transcription)
+    return types.SimpleNamespace(settings=types.SimpleNamespace(providers=providers))
 
 
 def test_a_studio_with_no_voice_server_named_starts_one_and_speaks_through_it_defect(tmp_path, monkeypatch):
@@ -30,7 +32,18 @@ def test_a_studio_with_no_voice_server_named_starts_one_and_speaks_through_it_de
     assert process is not None
     assert started[0][-3:] == ["serve-models", "--port", "8899"]
     assert config.settings.providers.speech.url == "http://127.0.0.1:8899/v1"
+    assert config.settings.providers.transcription.url == "http://127.0.0.1:8899/v1"
     assert "started the voice server on port 8899" in line
+
+
+def test_the_spoken_line_check_uses_the_studios_voice_server_unless_another_is_named_defect(tmp_path, monkeypatch):
+    # Defect: the full video skipped its spoken-line check ("no model server is named for transcription") though the
+    # voice server the studio started also writes down speech.
+    monkeypatch.setattr(voice_server_service, "is_port_answering", lambda port: True)
+    config = _settings_with_no_voice_server(transcription_url="http://pc:9000/v1")
+    voice_server_service.start_voice_server(config_module=config, endpoints=[], log_file=tmp_path / "v.log", port=8899)
+    assert config.settings.providers.transcription.url == "http://pc:9000/v1"
+    assert config.settings.providers.speech.url == "http://127.0.0.1:8899/v1"
 
 
 def test_a_voice_server_named_in_the_settings_or_already_running_is_used_and_nothing_starts(tmp_path, monkeypatch):

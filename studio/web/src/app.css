@@ -356,6 +356,8 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 .event-head { display: flex; gap: 6px; align-items: center; }
 .event-select { flex: 1; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* the scenes a Short can keep, one tick per row; a long video's list scrolls inside its own box */
+.short-scenes { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; padding: 4px 2px; }
 /* a formula's maths keys: each key shows its piece as drawn, in the board's maths font size */
 /* the formula drawn as it is typed: large enough to read a power or an index, scrolled sideways when it is wide */
 .formula-preview { margin-top: 6px; padding: 6px 8px; overflow-x: auto; font-size: 1.3rem; border-radius: var(--mantine-radius-sm);

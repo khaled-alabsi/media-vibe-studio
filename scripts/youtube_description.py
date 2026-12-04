@@ -91,6 +91,69 @@ def build(project: dict, timing: list[dict]) -> str:
     return HEAD.format(optional=optional) + "\n".join(lines) + "\n\n" + FIXED_FILE.read_text(encoding="utf-8")
 
 
+SPEED_TAGS = ["Qwen 3.8 Flash Next", "Qwen", "local LLM", "LLM speed", "quantization", "Q2_0", "IQ3_S", "UD-IQ4_XS",
+              "RTX 5060 Ti", "RTX 3070 Ti", "main memory", "tokens per second", "llama.cpp", "MoE"]  # the speed research video
+
+SPEED_TITLE = "Qwen 3.8 Flash Next on my PC: what really changes its speed (memory, quantization, cards, prompt)"
+
+SPEED_HEAD = """How fast does Qwen 3.8 Flash Next run on a home PC, and what changes its speed? I changed one thing at a time: the main memory, the quantization, a second graphics card and the length of the prompt. These numbers are for this model only.
+
+THE TEST
+- Reading speed: how many tokens a second the model reads of the prompt. Writing speed: how many tokens a second it writes back. A token is about three quarters of a word.
+- The prompt is one sentence repeated to 1,061, 8,068, 24,071 and about 250,000 tokens; the model writes a 600-token answer each time.
+- My PC: an RTX 5060 Ti with 16 GB, a second card for one test (RTX 3070 Ti, 8 GB), 16 GB or 48 GB of main memory. The model runs with HotRod, a fork of Strata.
+- Quantizations tested: Q2_0, IQ3_S and UD-IQ4_XS.
+
+WHAT I FOUND
+- Main memory moved the speed most: from 16 GB to 48 GB, writing got 50% to 108% faster (IQ3_S).
+- The smallest quantization won: with 48 GB, Q2_0 wrote 66.9 to 73.8 tokens a second, because its experts fit in main memory.
+- A second, slower card did not help: reading fell by up to 46%.
+- Each doubling of the prompt costs about 3.5% of writing speed; at 1,000,072 tokens the model still wrote 30.3 tokens a second.
+
+CHAPTERS
+"""
+
+SPEED_CHAPTERS = {  # scene title -> chapter name; a scene not listed belongs to the chapter before it
+    "": "Introduction: what I tested",
+    "My setup": "My setup",
+    "Level 1: main memory": "Level 1: main memory",
+    "Why memory matters": "Why main memory matters",
+    "Level 2: the quantization": "Level 2: the quantization",
+    "Why the small quantization wins": "Why the small quantization wins",
+    "Level 3: one card or two": "Level 3: one card or two",
+    "Why two cards read slower": "Why two cards read slower",
+    "Level 4: the prompt length": "Level 4: the prompt length",
+    "What moves the speed": "What moves the speed most",
+    "Rules of thumb": "Rules of thumb",
+    "Final score": "Final score and the best setup",
+}
+
+SPEED_CREDITS = """CREDITS AND RESOURCES
+- Music: "Cyberpunk synthwave loop", made for this project from plain notes, CC0 1.0 (no credit needed)
+- Sound effects: arcade bleeps made for this project, CC0 1.0
+- Voice: the author's own voice, copied by Chatterbox Multilingual (Resemble AI, MIT licence) and sped up to 1.25
+- Pixel effects: the pixelfx engine, MIT licence
+- Fonts: Press Start 2P and Inter, both under the SIL Open Font License 1.1
+- Made with Media Vibe Studio (AGPL-3.0)
+
+DISCLAIMER
+This video is an experiment and is provided "as is", for information only, with no warranty of any kind. The results come from tests on one computer and may not hold for other settings or hardware. The video and this description were made with the help of AI, which can make mistakes; nothing here is professional advice. The author is not responsible or liable for any loss, damage or decision that follows from using or relying on this video. Model names and products belong to their owners; no affiliation or endorsement is claimed.
+"""
+
+
+def build_speed(project: dict, durations: list[float]) -> str:
+    """The speed research video's description: its chapters start at the scenes SPEED_CHAPTERS names."""
+
+    lines = []
+    clock = 0.0
+    for scene, duration in zip(project["scenes"], durations):
+        title = scene.get("title") or ""
+        if title in SPEED_CHAPTERS:
+            lines.append(f"{stamp(clock)} {SPEED_CHAPTERS[title]}")
+        clock += duration
+
+    return SPEED_HEAD + "\n".join(lines) + "\n\n" + SPEED_CREDITS
+
 TWO_TITLE = "Qwen 3.8 Flash Next (HotRod, a fork of Strata) vs Qwen 3.8 27B: building the same app on my own PC"
 TWO_TAGS = ["HotRod", "Strata", "HotRod fork of Strata", "Qwen 3.8 Flash Next", "Qwen 3.8 27B", "Qwen", "local LLM", "LLM benchmark",
             "AI coding benchmark", "llama.cpp", "RTX 5060 Ti", "RTX 3070 Ti"]
@@ -198,6 +261,13 @@ def build_short(project: dict, timing: list[dict]) -> str:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "speed":  # speed <studio project.json> <durations.json: a list of seconds per scene> [<out.txt>]
+        project = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        durations = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+        out = Path(sys.argv[4]) if len(sys.argv) > 4 else Path(__file__).resolve().parent.parent / "temp" / "youtube" / "speed-description.txt"
+        out.write_text(build_speed(project, durations), encoding="utf-8")
+        print(f"wrote {out}")
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "two-short":
         project = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
         timing = json.loads((Path(sys.argv[3]) / "03_timing.json").read_text(encoding="utf-8"))["scenes"]

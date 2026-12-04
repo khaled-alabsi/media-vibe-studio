@@ -291,13 +291,13 @@ def test_a_chatterbox_line_cut_mid_word_is_spoken_again_and_never_ends_on_a_clic
     try:
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Good night."])
         cut_then_quiet = _FakeChatterbox(ending_list=["cut", "quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda: cut_then_quiet
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: cut_then_quiet
         samples, rate = chatterbox_speech_service.speak_chatterbox(text="Good night.", reference_clip=None, speed=1.0,
                                                                    language="en", delivery=delivery)
         harness.check("a line cut mid-word is spoken again until one ends quietly", cut_then_quiet.call_count == 2,
                       str(cut_then_quiet.call_count))
         always_cut = _FakeChatterbox(ending_list=["cut"])
-        chatterbox_speech_service._load_chatterbox = lambda: always_cut
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: always_cut
         samples, rate = chatterbox_speech_service.speak_chatterbox(text="Good night.", reference_clip=None, speed=1.0,
                                                                    language="en", delivery=delivery)
         harness.check("a short line still cut after every try is spoken six times, no more",
@@ -320,7 +320,7 @@ def test_a_short_chatterbox_line_that_goes_on_with_made_up_words_is_spoken_again
     try:
         talks_on_then_right = _FakeChatterbox(ending_list=["made-up words", "quiet"])
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Thank you."])
-        chatterbox_speech_service._load_chatterbox = lambda: talks_on_then_right
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: talks_on_then_right
         samples, rate = chatterbox_speech_service.speak_chatterbox(text="Thank you.", reference_clip=None, speed=1.0,
                                                                    language="en", delivery=delivery)
         harness.check("a short line that goes on talking is spoken again", talks_on_then_right.call_count == 2,
@@ -329,13 +329,13 @@ def test_a_short_chatterbox_line_that_goes_on_with_made_up_words_is_spoken_again
         long_line = " ".join(["word"] * 9)
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=[long_line])
         long_and_right = _FakeChatterbox(ending_list=["made-up words"])
-        chatterbox_speech_service._load_chatterbox = lambda: long_and_right
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: long_and_right
         chatterbox_speech_service.speak_chatterbox(text=long_line, reference_clip=None, speed=1.0, language="en",
                                                    delivery=delivery)
         harness.check("a nine-word line of 6 s is the right length and spoken once", long_and_right.call_count == 1,
                       str(long_and_right.call_count))
         unspaced = _FakeChatterbox(ending_list=["made-up words"])
-        chatterbox_speech_service._load_chatterbox = lambda: unspaced
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: unspaced
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["谢谢大家今天来到这里"])
         chatterbox_speech_service.speak_chatterbox(text="谢谢大家今天来到这里", reference_clip=None, speed=1.0,
                                                    language="zh", delivery=delivery)
@@ -358,7 +358,7 @@ def test_a_chatterbox_line_of_the_right_length_with_words_its_text_lacks_is_spok
         for text, wrong in (("Thank you, Kicky.", "Thank you, Kiki. Well, thank you."),
                             ("Good night.", "Goodnight. Day.")):
             speaker = _FakeChatterbox(ending_list=["quiet"])
-            chatterbox_speech_service._load_chatterbox = lambda: speaker
+            chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
             reader = _FakeLineReader(heard_list=[wrong, text])
             chatterbox_speech_service._load_line_reader = lambda: reader
             chatterbox_speech_service.speak_chatterbox(text=text, reference_clip=None, speed=1.0, language="en",
@@ -366,7 +366,7 @@ def test_a_chatterbox_line_of_the_right_length_with_words_its_text_lacks_is_spok
             harness.check(f"'{wrong}' for '{text}' is spoken again", speaker.call_count == 2, str(speaker.call_count))
 
         speaker = _FakeChatterbox(ending_list=["quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda: speaker
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Thank you, Kiki."])
         chatterbox_speech_service.speak_chatterbox(text="Thank you, Kicky.", reference_clip=None, speed=1.0,
                                                    language="en", delivery=delivery)
@@ -375,7 +375,7 @@ def test_a_chatterbox_line_of_the_right_length_with_words_its_text_lacks_is_spok
 
         long_line = "Back to you in the studio, Miss Muzzle."
         speaker = _FakeChatterbox(ending_list=["quiet"])
-        chatterbox_speech_service._load_chatterbox = lambda: speaker
+        chatterbox_speech_service._load_chatterbox = lambda is_english_model: speaker
         chatterbox_speech_service._load_line_reader = lambda: _FakeLineReader(heard_list=["Back to you in the studio."])
         chatterbox_speech_service.speak_chatterbox(text=long_line, reference_clip=None, speed=1.0, language="en",
                                                    delivery=delivery)

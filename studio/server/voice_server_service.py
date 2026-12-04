@@ -24,6 +24,16 @@ def is_port_answering(port: int) -> bool:
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
+def name_voice_server(config_module,
+                      url: str) -> None:
+    """Name the studio's voice server for speech, and for writing down what the voice said (`mvs serve-models` serves a
+    speech-to-text model too) unless the settings already name a server for that."""
+
+    config_module.settings.providers.speech.url = url
+    if not config_module.settings.providers.transcription.url:
+        config_module.settings.providers.transcription.url = url
+
+
 def start_voice_server(config_module,
                        endpoints: list,
                        log_file: Path,
@@ -36,7 +46,7 @@ def start_voice_server(config_module,
         return None, f"Voices: the server named in the settings, {endpoints[0].base_url}"
     url = f"http://127.0.0.1:{port}/v1"
     if is_port_answering(port):
-        config_module.settings.providers.speech.url = url
+        name_voice_server(config_module=config_module, url=url)
         return None, f"Voices: the server already running on port {port}"
     if importlib.util.find_spec(VOICE_PACKAGE) is None:
         return None, ("Voices: none. This computer has no voice package and the settings name no voice server, "
@@ -45,5 +55,5 @@ def start_voice_server(config_module,
     with log_file.open("ab") as log:
         process = subprocess.Popen([sys.executable, str(repo_paths.D2V_DIR / "main.py"), "serve-models", "--port", str(port)],
                                    cwd=repo_paths.D2V_DIR, stdout=log, stderr=subprocess.STDOUT)
-    config_module.settings.providers.speech.url = url
+    name_voice_server(config_module=config_module, url=url)
     return process, f"Voices: started the voice server on port {port} (its log: {log_file})"

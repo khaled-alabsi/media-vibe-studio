@@ -39,11 +39,14 @@ RUN_FOLDER_WORK_DIR = "06_assembly"                       # the program's assemb
 RUN_FOLDER_CLIP_DIR = "presenter"                         # inside it: the talking clips (`finalize_run_node.PRESENTER_DIR_NAME`)
 NO_AVATAR = "none"
 REASON_LINE_MARKERS = (" failed:", "refused by the checks")   # the build's own lines that say why it stopped
+HELP_LINK_PREFIX = "For further information visit"           # the settings checker's last line: a link, never the reason
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest full-video job's state
 THREAD_DICT: dict[str, threading.Thread] = {}             # project folder -> the thread of its newest job
 RUN_LOCK = threading.Lock()                               # one full video at a time: the voice, Chromium and FFmpeg share this Mac
+SPEECH_URL_VARIABLE = "PB_PROVIDERS__SPEECH__URL"           # the build reads its speech server from this variable
+TRANSCRIPTION_URL_VARIABLE = "PB_PROVIDERS__TRANSCRIPTION__URL"   # and the server that writes down what the voice said
 CHILD_DICT: dict[str, subprocess.Popen] = {}              # project folder -> the build running now (guarded by JOB_LOCK)
 KILL_TIMER_DICT: dict[str, threading.Timer] = {}          # project folder -> the timer that kills what a stop did not end (guarded by JOB_LOCK)
 
@@ -163,6 +166,21 @@ def read_progress(line_list: list[str],
     return {"phase": phase, "done": done, "total": total, "message": message}
 
 
+def build_environment(environment: dict[str, str],
+                      speech_url: str,
+                      transcription_url: str = "") -> dict[str, str]:
+    """Give me the build's environment: this one, its output unbuffered, and the studio's voice server named for speech
+    and for writing down what the voice said, so the full video speaks and checks its lines through the same server the
+    preview does; a server the environment already names is kept."""
+
+    built = {**environment, "PYTHONUNBUFFERED": "1"}
+    for variable, url in ((SPEECH_URL_VARIABLE, speech_url), (TRANSCRIPTION_URL_VARIABLE, transcription_url)):
+        if url and not built.get(variable):
+            built[variable] = url
+
+    return built
+
+
 def load_machine_name_dict(profile_name: str) -> dict[str, str]:
     """Give me each host's SSH destination with the name the build profile gives it, read from `playbook.<name>.json`
     and this machine's `playbook.<name>.local.json` on top; a host with no name is left out."""
@@ -184,6 +202,19 @@ def _say_machine(name: str) -> str:
     return MACHINE_NAME_DICT.get(name, name.replace("-", " "))
 
 
+def find_settings_error(line_list: list[str]) -> str:
+    """Give me a settings file's refused entry in plain words ("A settings file holds presenter.hosts, which the program
+    does not know: Extra inputs are not permitted"), read from the checker's own lines; "" when there is none."""
+
+    for index, line in enumerate(line_list):
+        if "validation error for Settings" in line and index + 2 < len(line_list):
+            key = line_list[index + 1].strip()
+            problem = line_list[index + 2].strip().split(" [type=")[0]
+            return f"a settings file holds {key}, which the program refuses: {problem}"
+
+    return ""
+
+
 def find_failure_reason(line_list: list[str],
                         exit_code: int) -> str:
     """Give me why the build failed, in the words of the last of its lines that says so; its last lines when none does."""
@@ -191,7 +222,10 @@ def find_failure_reason(line_list: list[str],
     reason_line = next((line.strip() for line in reversed(line_list)
                         if any(marker in line for marker in REASON_LINE_MARKERS)), "")
     if not reason_line:
-        reason_line = next((line.strip() for line in reversed(line_list) if line.strip()), "")
+        reason_line = find_settings_error(line_list)
+    if not reason_line:
+        reason_line = next((line.strip() for line in reversed(line_list)
+                            if line.strip() and not line.strip().startswith(HELP_LINK_PREFIX)), "")
     if not reason_line:
         return f"The build ended with code {exit_code} and printed nothing"
     reason = re.sub(r"^phase \d+ failed: ", "", reason_line)
@@ -247,7 +281,8 @@ def _run_build(job: dict,
     with JOB_LOCK:
         job.update({"startedAt": time.time(), "video": output_file.name})
     command = build_command(project_file=project_dir / "project.json", output_file=output_file)
-    environment = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    environment = build_environment(environment=dict(os.environ), speech_url=config.settings.providers.speech.url,
+                                    transcription_url=config.settings.providers.transcription.url)
     with log_path.open("a", encoding="utf-8") as log_file:
         child = subprocess.Popen(command, cwd=repo_paths.D2V_DIR, env=environment, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",

@@ -181,6 +181,24 @@ def test_the_old_screen_filter_draws_scanlines_and_darker_corners_over_a_flat_gr
     harness.check("the corners are darker than the middle", corner < centre - 8, f"corner {corner:.1f}, middle {centre:.1f}")
 
 
+def test_the_old_screen_filter_keeps_every_frame_in_order_when_the_frames_do_not_divide_among_its_pages():
+    ramp_frames = 11                                              # more than the filter's pages, and not a multiple of them
+    with tempfile.TemporaryDirectory() as folder:
+        video_path = Path(folder) / "ramp.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        f"color=c=black:s={FLAT_VIDEO_SIZE[0]}x{FLAT_VIDEO_SIZE[1]}:r={ramp_frames},geq=lum='30+N*18':cb=128:cr=128",
+                        "-frames:v", str(ramp_frames), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video_path)], check=True)
+        screen_filter_service.apply_filter(filter_name="old_screen", video_path=video_path, quality="preview")
+        width, height, frame_count = _read_video_shape(video_path)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video_path), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                             capture_output=True, check=True).stdout
+    frame_means = np.frombuffer(raw, dtype=np.uint8).reshape(-1, height, width).astype(float).mean(axis=(1, 2))
+    harness.check("the filtered ramp video keeps its size and all 11 frames", (width, height, frame_count) == (*FLAT_VIDEO_SIZE, ramp_frames),
+                  str((width, height, frame_count)))
+    harness.check("the frames come out in the order they went in: each is brighter than the one before", bool(np.all(np.diff(frame_means) > 0)),
+                  str(frame_means.round(1).tolist()))
+
+
 def test_a_filter_name_the_program_does_not_know_is_refused_and_no_filter_leaves_the_file_alone():
     with tempfile.TemporaryDirectory() as folder:
         video_path = _make_flat_video(Path(folder))

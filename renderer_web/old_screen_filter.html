@@ -23,6 +23,13 @@
   let sceneCanvas = null;
   let linePeriod = LINE_PERIOD_AT_1080_PX;
 
+  // The shader takes a second picture of only the light sources, and this filter has none. Given nothing, it makes a black one the
+  // size of the frame and uploads it every frame (more than half the drawing time); a 1 x 1 black picture reads as black everywhere,
+  // so the result is the same.
+  const noGlowCanvas = document.createElement("canvas");
+  noGlowCanvas.width = 1;
+  noGlowCanvas.height = 1;
+
   window.startFilter = (width, height) => {
     const screen = document.getElementById("screen");
     screen.width = width;
@@ -41,7 +48,15 @@
     picture.src = url;
     await picture.decode();
     sceneCanvas.getContext("2d").drawImage(picture, 0, 0, sceneCanvas.width, sceneCanvas.height);
-    post.render(sceneCanvas, null, frameNumber, null, {period: linePeriod});
+    post.render(sceneCanvas, noGlowCanvas, frameNumber, null, {period: linePeriod});
+  };
+
+  // Draws the frame and hands back the finished picture as JPEG text (base64), taken from the canvas in the same step, so the
+  // runner needs no screenshot (a screenshot waits for the browser's next display frame, which cost most of the time).
+  window.filterFrameAsJpeg = async (url, frameNumber, jpegQuality) => {
+    await window.filterFrame(url, frameNumber);
+
+    return document.getElementById("screen").toDataURL("image/jpeg", jpegQuality).split(",")[1];
   };
 </script>
 </body>

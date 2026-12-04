@@ -104,7 +104,9 @@ Follow the part written for you. Read the other parts to know what the rest of t
 
 ## Voice
 
-- A Kokoro voice, for a draft the owner can enhance or reject; the taste names which.
+- The narrator is the owner's own voice copied by Chatterbox (`voice: "chatterbox-copy"`), at 1.25 speed, with no
+  voice effect, each sentence spoken in its own mood; the owner chose this sound for the style. A taste changes it
+  only when the owner names another voice.
 
 ## Assembly
 

@@ -6,9 +6,11 @@ import datetime
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 
+import maker_service
 import repo_paths
 from studio_errors import StudioAccessError, StudioRequestError
 
@@ -30,7 +32,10 @@ DEFAULT_STYLE = "dark"                                    # d2v's default look
 OPENING_TEMPLATE = "chapter"                              # the first scene: a big title with a small label above it
 OPENING_LABEL = "Introduction"                            # the small line over the first scene's title
 OPENING_TITLE_CHARS = 32                                  # the chapter template's `title` holds at most this many
-FIRST_OWNER = "admin"                                     # a project made before logins existed belongs to the first user
+SHORT_NAME_SUFFIX = " (Short)"                            # a Short made from a video is named "<video's name> (Short)"
+SHORT_OWN_KEYS = ("folder", "name", "kind", "owner", "sharedWith", "resolution", "createdAt", "updatedAt", "revision")   # what a Short does not take from its video
+MEDIA_NAME_IN_TEXT = re.compile(r"[A-Za-z0-9-]+\.(?:wav|png|jpg|mp4)")   # a made file's name inside a project's text, checked against `maker_service.MEDIA_FILE_PATTERN`
+FIRST_OWNER = "admin"                                    # a project made before logins existed belongs to the first user
 
 
 def _read_clock() -> str:
@@ -133,6 +138,68 @@ def create_project(projects_dir: Path,
     _write_project(project_file=project_file, project=project)
 
     return project
+
+
+def _find_free_short_name(projects_dir: Path,
+                          long_name: str) -> str:
+    """The name of the Short made from a project: "<name> (Short)", then "<name> (Short 2)" and on while a folder has it."""
+
+    short_name = f"{long_name}{SHORT_NAME_SUFFIX}"
+    count = 1
+    while (projects_dir / make_folder_name(project_name=short_name) / PROJECT_FILE).exists():
+        count += 1
+        short_name = f"{long_name} (Short {count})"
+
+    return short_name
+
+
+def _copy_made_files(source_dir: Path,
+                     target_dir: Path,
+                     project: dict) -> None:
+    """Copy the made pictures, faces and recordings the project names from the source's media folder into the target's."""
+
+    name_set = {name for name in MEDIA_NAME_IN_TEXT.findall(json.dumps(project)) if maker_service.MEDIA_FILE_PATTERN.match(name)}
+    for name in sorted(name_set):
+        source_file = source_dir / maker_service.MEDIA_DIR_NAME / name
+        if source_file.is_file():
+            (target_dir / maker_service.MEDIA_DIR_NAME).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source_file, target_dir / maker_service.MEDIA_DIR_NAME / name)
+
+
+def make_short_from_project(projects_dir: Path,
+                            folder_name: str,
+                            scene_number_list: list[int],
+                            user_name: str,
+                            short_name: str = "") -> dict:
+    """Copy a project into a new Short (tall frame) that keeps only the scenes with these numbers (counted from 1), in the
+    order given, and give the new project back. Every setting of the project and each kept scene's words, actions, content,
+    look and pictures come along; the project it was made from is not changed."""
+
+    source_file, source = _read_project_for(projects_dir=projects_dir, folder_name=folder_name, user_name=user_name)
+    if not scene_number_list:
+        raise StudioRequestError("No scene was chosen for the Short. Choose at least one scene to keep.")
+    scene_count = len(source["scenes"])
+    for number in scene_number_list:
+        if isinstance(number, bool) or not isinstance(number, int) or not 1 <= number <= scene_count:
+            raise StudioRequestError(f"This video has {scene_count} scenes, so there is no scene \"{number}\". Choose scene numbers from 1 to {scene_count}.")
+    repeated_list = sorted({number for number in scene_number_list if scene_number_list.count(number) > 1})
+    if repeated_list:
+        raise StudioRequestError(f"Scene {repeated_list[0]} is in the list twice. Name each scene once.")
+    chosen_name = short_name.strip() or _find_free_short_name(projects_dir=projects_dir, long_name=source["name"])
+    new_folder = make_folder_name(project_name=chosen_name)
+    new_file = projects_dir / new_folder / PROJECT_FILE
+    if new_file.exists():
+        raise StudioRequestError(f"A project with the name \"{new_folder}\" exists already. Pick another name for the Short.")
+    created_at = _read_clock()
+    kept = json.loads(json.dumps({key: value for key, value in source.items() if key not in SHORT_OWN_KEYS}))
+    kept["scenes"] = [source["scenes"][number - 1] for number in scene_number_list]
+    short = json.loads(json.dumps({**kept, "folder": new_folder, "name": chosen_name, "kind": "short", "owner": user_name,
+                                   "sharedWith": [], "resolution": KIND_SETTINGS["short"]["resolution"],
+                                   "createdAt": created_at, "updatedAt": created_at}))
+    _copy_made_files(source_dir=source_file.parent, target_dir=new_file.parent, project=short)
+    _write_project(project_file=new_file, project=short)
+
+    return short
 
 
 def list_projects(projects_dir: Path,

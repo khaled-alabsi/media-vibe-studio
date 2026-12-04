@@ -51,6 +51,19 @@ same change that builds it, and each one names the test that covers it. The page
   1440 px with a mouse and an iPhone 13 with a finger: one press to an empty board, the other tool, the title card
   still there, no sideways scroll at 320, 390 and 1440 px).
 
+## Make a Short from a finished video
+
+- **What it does:** the Make menu's "Make a Short from this video" opens a list of the video's scenes, all ticked. A line
+  under it says how long the ticked scenes speak against the 3 minutes a Short may last on YouTube (red when over; it
+  never stops the person). "Make the Short" saves the video, copies it into a new tall project named "<name> (Short)"
+  (or the name typed) that keeps only the ticked scenes with their words, actions, content, looks, pictures and every
+  setting of the video, and opens it. The video it came from is not changed. An agent does the same with the tool
+  `make_short_from_project {scenes, name?}`.
+- **Involved components:** `web/src/ShortDialog.jsx`, `web/src/short_model.js`, `web/src/MakeMenu.jsx`,
+  `web/src/webmcp_tools.js`, `server/project_store.py` (`make_short_from_project`), `server/studio_server.py`
+  (`POST /api/projects/<folder>/short`).
+- **Tests:** `tests/test_short_from_long.py`, `tests/short_length.test.mjs`, `tests/webmcp_tools.test.mjs`.
+
 ## Open a project again
 
 - **What it does:** under New project the start screen lists every project as a card with a picture of its first scene,

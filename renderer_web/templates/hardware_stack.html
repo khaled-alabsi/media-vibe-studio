@@ -41,6 +41,8 @@
   .hs-seg.k-used, .hs-swatch.k-used { background: repeating-linear-gradient(135deg, var(--hs-used) 0 7px, color-mix(in srgb, var(--hs-used) 70%, #000) 7px 14px); }
   /* a part whose size was never measured: one hatched area in its own colour (the other way round from "already used"), never a number */
   .hs-seg.k-unknown, .hs-swatch.k-unknown { background: repeating-linear-gradient(45deg, var(--hs-unknown) 0 6px, color-mix(in srgb, var(--hs-unknown) 22%, #000) 6px 14px); }
+  /* memory the engine keeps free (`used_kind` "kept_free"): an empty dashed outline in the cell, nothing in it, so it never reads as files */
+  #stage .hs-seg.k-kept_free, #stage .hs-swatch.k-kept_free { background: transparent; box-shadow: none; border: 3px dashed var(--text); }
   .k-model { --seg-colour: var(--hs-model); }
   .k-context { --seg-colour: var(--hs-context); }
   .k-other { --seg-colour: var(--hs-other); }
@@ -86,6 +88,7 @@
   @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
   #stage.hs-arcade .hs-seg, #stage.hs-arcade .hs-swatch { border-radius: 0; box-shadow: inset 0 0 0 3px #000; }
   #stage.hs-arcade .hs-swatch { border: 3px solid #000; box-shadow: none; }
+  #stage.hs-arcade .hs-seg.k-kept_free, #stage.hs-arcade .hs-swatch.k-kept_free { background: transparent; box-shadow: none; border: 3px dashed var(--text); }
   #stage.hs-arcade .hs-chip { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; line-height: 1.3; }
   #stage.hs-arcade .hs-title, #stage.hs-arcade .hs-note, #stage.hs-arcade .hs-size, #stage.hs-arcade .hs-tag {
     font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0;
@@ -111,7 +114,10 @@
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="../kit/page_kit.js"></script>
 <script>
-  // data: {blocks: [{id, title, icon?, gb (one decimal), note?, hide_size?, bar?, used_gb? (one decimal), used_label?}],
+  // data: {blocks: [{id, title, icon?, gb (one decimal), note?, hide_size?, bar?, used_gb? (one decimal), used_label?, used_kind?}],
+  //        `used_kind` says what a block's `used_gb` is: already_used (default: other files, grey hatch), kept_free (memory the engine
+  //        keeps empty: a dashed outline) or model (layers of the model that sit there: the model's colour). Each kind has its own
+  //        colour-key item, shown only when a block draws it.
   //        file?: {id, title, gb}, parts?: [{id, title, kind: model|context|other, place: [{block, gb}]}], unit_gb? (1), arcade?, camera_zoom? (1: none)}
   //        A part with `measured: false` (its places have no `gb`, optionally a `share` of the block's free room) is drawn as one hatched
   //        area and named "not measured", never with a number.
@@ -163,11 +169,11 @@
   const BAR_INSET_PX = 4;                   // a bar's border
   const MIN_SLICE_PX = 3;                   // a share too small to see is still drawn this wide
   const MIN_BAR_SLICE_PX = 6;
-  const KIND_WORDS = {model: "Model", context: "Context", other: "Other", unknown: "Not measured"};
-  const KIND_ORDER = ["model", "context", "other", "unknown"];
+  const USED_KIND_NAMES = {already_used: "used", kept_free: "kept_free", model: "model"};   // `used_kind` -> the kind the slice is drawn as
+  const KIND_WORDS = {used: "Already used", kept_free: "Kept free", model: "Model", context: "Context", other: "Other", unknown: "Not measured"};
+  const KIND_ORDER = ["used", "kept_free", "model", "context", "other", "unknown"];
   const UNKNOWN_KIND = "unknown";           // the kind a part gets in the drawing when `measured` is false
   const NOT_MEASURED_WORDS = "not measured";
-  const USED_WORDS = "Already used";
   const FILL_EPSILON = 1e-6;
   const CAPACITY_SLACK_GB = 0.3;            // measured sizes are rounded to one decimal: what sits in a block may pass its size by this much (it is drawn to the block's edge)
   const DEFAULT_CAMERA_ZOOM = 1;            // no camera unless `camera_zoom` asks for one: the stack keeps its place while blocks come in
@@ -220,7 +226,11 @@
     blocks.forEach((block) => {
       const usedGb = Number(block.used_gb) || 0;
       if (usedGb > 0 && (isPartsMode || !block.bar)) {
-        segmentsOf.get(block.id).push({kind: "used", label: block.used_label || USED_WORDS, gb: usedGb, from: 0, to: usedGb, partId: null});
+        const usedKind = USED_KIND_NAMES[block.used_kind || "already_used"];
+        if (!usedKind) {
+          throw new Error(`block ${block.id} has used_kind ${block.used_kind}; it is one of ${Object.keys(USED_KIND_NAMES).join(", ")}`);
+        }
+        segmentsOf.get(block.id).push({kind: usedKind, label: block.used_label || KIND_WORDS[usedKind], gb: usedGb, from: 0, to: usedGb, partId: null});
       }
     });
     parts.forEach((part) => part.place.forEach((spot, placeIndex) => {
@@ -252,7 +262,7 @@
     });
     // a block whose cells hold an exact amount (something in it, or a size that is not whole) draws its last cell as narrow as the room left in it
     const isExactBlock = (block) => !block.bar && (segmentsOf.get(block.id).length > 0 || !Number.isInteger(block.gb));
-    const legendKindList = ["used", ...KIND_ORDER].filter((kind) => blocks.some((block) => segmentsOf.get(block.id).some((segment) => segment.kind === kind)));
+    const legendKindList = KIND_ORDER.filter((kind) => blocks.some((block) => segmentsOf.get(block.id).some((segment) => segment.kind === kind)));
     const fullStackWidth = hasBar ? Math.round(area.width * BAR_STACK_WIDTH_SHARE) : area.width;
     let reserveSidePx = 0;                               // room kept free at the right of the stack for labels that found no other place
     let maxStackWidth = fullStackWidth;                  // the widest the stack may be: what the labels' side room leaves of the full width
@@ -323,7 +333,7 @@
     };
     const wordsOfSegment = (segment) => (segment.isUnmeasured ? `${segment.label} ${NOT_MEASURED_WORDS}` : `${segment.label} ${fmtGb(segment.gb)} GB`);
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
-    const legendItems = legendKindList.map((kind) => ({kind, words: kind === "used" ? USED_WORDS : KIND_WORDS[kind]}));
+    const legendItems = legendKindList.map((kind) => ({kind, words: KIND_WORDS[kind]}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
     const fillHead = (element, block, sizes) => {
       element.innerHTML = `<div class="hs-head"><div class="hs-name"><span class="hs-icon"></span><span class="hs-title"></span><span class="hs-note"></span></div>
@@ -937,11 +947,14 @@
           masterTimeline.to(entry.element, {opacity: 1, duration: 0.3}, at);
           entry.cells.forEach((cell, cellIndex) => masterTimeline.to(cell, {opacity: 1, duration: 0.05}, at + 0.15 + (seconds - 0.2) * cellIndex / entry.cells.length));
           // what is already used in the block comes in after its cells, with its words
-          entry.usedList.forEach((item) => masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6));
-          if (entry.usedList.length > 0 && legendChipOf.has("used") && !revealedKindSet.has("used")) {
-            revealedKindSet.add("used");
-            masterTimeline.to(legendChipOf.get("used"), {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6);
-          }
+          entry.usedList.forEach((item) => {
+            masterTimeline.to(item.element, {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6);
+            // the colour-key item of the used part's kind (already used, kept free, model) comes in with the first one drawn
+            if (legendChipOf.has(item.segment.kind) && !revealedKindSet.has(item.segment.kind)) {
+              revealedKindSet.add(item.segment.kind);
+              masterTimeline.to(legendChipOf.get(item.segment.kind), {opacity: 1, duration: 0.2}, at + 0.15 + (seconds - 0.2) * 0.6);
+            }
+          });
         });
       } else if (event.action === "fill") {
         const seconds = kit.readEventSeconds(event, 2.5);
