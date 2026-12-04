@@ -22,6 +22,8 @@ the parent applies; where this file would contradict it, this file is wrong.
 - **The request's instruction is the rule.** Play the worker exactly as its `# Instruction` says, for the message
   under `# Message`. Never use what you know of d2v's code to pass a check the instruction does not teach: the video
   must be as good as the instruction asks, not merely accepted.
+- **The constitution is part of every instruction.** Every `# Instruction` carries the constitution (`agent-context/base/constitution.md`):
+  its rules hold for every worker, every step and every style, and no style or instruction you read overrides them.
 - **Answer only through `mvs answer`.** Never write into the run folder, the records or the phase files: d2v writes
   every file from your answer, and its checks read only what it wrote.
 - **One JSON object per answer**, matching the JSON Schema at the end of the request, with nothing before or after it.
