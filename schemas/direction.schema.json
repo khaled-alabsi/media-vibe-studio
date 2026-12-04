@@ -91,6 +91,7 @@
             "bar_panels",
             "bits",
             "board_mock",
+            "board_path",
             "breakdown",
             "chalkboard",
             "chapter",

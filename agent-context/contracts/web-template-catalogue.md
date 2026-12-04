@@ -152,6 +152,28 @@ Actions:
 {"template":"board_mock","header":"Board mock","web_data":{"columns":[{"id":"todo","title":"To approve","colour":"warning","cards":[{"id":"r1","title":"Laptop","note":"1,800 euros"},{"id":"r2","title":"Chairs","note":"600 euros"}]},{"id":"ok","title":"Approved","colour":"success","cards":[]},{"id":"no","title":"Rejected","colour":"danger","cards":[]}]},"animations":[{"animation":1,"events":[{"action":"show","targets":["todo","ok","no"]}]},{"animation":2,"events":[{"action":"drag","targets":["r1","ok"]},{"action":"note","targets":["ok"],"text":"a manager decides by dragging"}]}]}
 ```
 
+## `board_path`
+
+Use for: the steps of a process shown as a board-game path: numbered stops joined by a winding road, with one piece for each contender that walks from stop to stop (build, check, repair, score).
+
+`web_data` shape:
+
+```json
+{"required":["stops","pieces"],"properties":{"stops":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","label"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","minLength":1,"maxLength":14},"note":{"type":"string","maxLength":28}}}},"pieces":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["id","name"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"name":{"type":"string","minLength":1,"maxLength":14},"colour":{"type":"string","maxLength":9}}}},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Ids:
+- stop: stops[].id
+- piece: pieces[].id
+
+Actions:
+- `show` (targets: none): the road draws itself from the first stop to the last, the stops pop up along it and the pieces stand on the first stop; a scene with no show has every part there from its first frame Event settings, optional: `seconds` (how long it takes, 1.2 s without it).
+- `move` (targets: a piece id, then a stop id): the named piece walks along the road to the named stop; the stop lights when it arrives Event settings, optional: `seconds` (how long it takes, 1 s without it).
+
+```json
+{"template":"board_path","header":"Board path","web_data":{"stops":[{"id":"build","label":"Build","note":"the whole app"},{"id":"check","label":"Check","note":"14 requirements"},{"id":"repair","label":"Repair","note":"only the faults"},{"id":"score","label":"Score"}],"pieces":[{"id":"big","name":"27B","colour":"primary"},{"id":"small","name":"Inkling","colour":"warning"}]},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"move","targets":["big","check"]},{"action":"move","targets":["small","check"]}]}]}
+```
+
 ## `breakdown`
 
 Use for: one thing split into the parts it is made of: a task into what it tests, a product into its modules, a goal into its steps. The whole stands on top with an icon, a line runs down to each part, and each part is a card with its own icon, a name, a short note and up to three small points. Set `arcade` for the 8-bit look (pixel letters, square corners, hard shadows, a level number on each part), wide video only.

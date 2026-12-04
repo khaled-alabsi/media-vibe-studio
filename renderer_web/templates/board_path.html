@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>board_path</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  .bp-label { position: absolute; width: 360px; margin-left: -180px; text-align: center; font-size: calc(46px * var(--text-scale, 1));
+              font-weight: 700; color: var(--text); }
+  .bp-note { display: block; font-size: calc(30px * var(--text-scale, 1)); font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+  .bp-piece { position: absolute; width: 160px; height: 64px; margin: -32px 0 0 -80px; border-radius: 32px; color: #fff; font-size: 30px;
+              font-weight: 700; display: flex; align-items: center; justify-content: center; border: 6px solid #fff;
+              box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); text-align: center; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // A board-game path: numbered stops on a winding road, and one piece for every contender that walks along it.
+  // data: {stops: [{id, label, note?}], pieces: [{id, name, colour?}], text_size?}
+  // events: show  the road draws itself, the stops pop up, the pieces stand on the first stop
+  //         move  targets: [piece id, stop id]; the piece walks along the road to the stop, which lights on arrival
+  const PIECE_COLOURS = ["#2563eb", "#ea580c", "#16a34a"];
+  D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    const css = getComputedStyle(document.documentElement);
+    kit.applyTextScale(data.text_size ?? "normal");
+    const {width: W, height: H} = kit.frame();
+    const stage = document.getElementById("stage");
+    const svgNs = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("width", String(W));
+    svg.setAttribute("height", String(H));
+    svg.style.cssText = "position:absolute;left:0;top:0;";
+    stage.appendChild(svg);
+    const node = (name, attributes) => {
+      const element = document.createElementNS(svgNs, name);
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, String(value));
+      }
+      svg.appendChild(element);
+      return element;
+    };
+    const textColour = css.getPropertyValue("--text").trim();
+    const accent = css.getPropertyValue("--accent").trim();
+    const fallback = accent;
+    // the stops stand on a wave across the frame, the road runs through them
+    const count = data.stops.length;
+    const left = W * 0.1;
+    const span = W * 0.8;
+    const centreY = H * 0.5;
+    const swing = H * 0.16;
+    const points = data.stops.map((stop, index) => ({x: left + span * index / (count - 1), y: centreY + (index % 2 === 0 ? swing : -swing)}));
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let index = 1; index < count; index += 1) {
+      const a = points[index - 1];
+      const b = points[index];
+      d += ` C ${(a.x + b.x) / 2} ${a.y} ${(a.x + b.x) / 2} ${b.y} ${b.x} ${b.y}`;
+    }
+    node("path", {d, fill: "none", stroke: "rgba(0,0,0,0.18)", "stroke-width": 72, "stroke-linecap": "round", transform: "translate(0 8)"});
+    const road = node("path", {d, fill: "none", stroke: "#64748b", "stroke-width": 64, "stroke-linecap": "round"});
+    node("path", {d, fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-dasharray": "2 24", "stroke-linecap": "round"});
+    const length = road.getTotalLength();
+    // the distance along the road of every stop, found by walking the road once
+    const distances = points.map((point) => {
+      let best = 0;
+      let bestGap = Infinity;
+      for (let step = 0; step <= 400; step += 1) {
+        const at = length * step / 400;
+        const spot = road.getPointAtLength(at);
+        const gap = Math.hypot(spot.x - point.x, spot.y - point.y);
+        if (gap < bestGap) {
+          bestGap = gap;
+          best = at;
+        }
+      }
+      return best;
+    });
+    const stops = data.stops.map((stop, index) => {
+      const circle = node("circle", {cx: points[index].x, cy: points[index].y, r: 54, fill: "#fff", stroke: textColour, "stroke-width": 8});
+      const number = document.createElement("div");
+      number.className = "bp-label";
+      number.style.cssText = `left:${points[index].x}px;top:${points[index].y - 30}px;font-size:56px;`;
+      number.textContent = String(index + 1);
+      stage.appendChild(number);
+      const label = document.createElement("div");
+      label.className = "bp-label";
+      label.style.left = `${points[index].x}px`;
+      label.style.top = `${points[index].y + 84}px`;
+      label.innerHTML = `<span class="name"></span><span class="bp-note"></span>`;
+      label.querySelector(".name").textContent = stop.label;
+      label.querySelector(".bp-note").textContent = stop.note || "";
+      stage.appendChild(label);
+      kit.registerText(`stop:${stop.id}`, label);
+      return {stop, circle, number, label, along: distances[index]};
+    });
+    const pieces = data.pieces.map((piece, index) => {
+      const element = document.createElement("div");
+      element.className = "bp-piece";
+      element.style.background = piece.colour ? kit.resolveColour(piece.colour, fallback) : PIECE_COLOURS[index];
+      element.textContent = piece.name;
+      stage.appendChild(element);
+      kit.registerText(`piece:${piece.id}`, element);
+      const state = {along: 0};
+      const place = () => {
+        const spot = road.getPointAtLength(state.along);
+        // pieces on the same stop stand one above the other, never on top of each other
+        element.style.left = `${spot.x}px`;
+        element.style.top = `${spot.y - 90 - index * 72}px`;
+      };
+      place();
+      return {piece, element, state, place};
+    });
+    const showEvent = timeline.events.find((event) => event.action === "show");
+    if (showEvent) {
+      const at = kit.findEventStart(timeline, showEvent);
+      const seconds = kit.readEventSeconds(showEvent, 1.2);
+      road.style.strokeDasharray = String(length);
+      masterTimeline.fromTo(road, {strokeDashoffset: length}, {strokeDashoffset: 0, duration: seconds, ease: "none"}, at);
+      stops.forEach((place, index) => {
+        masterTimeline.fromTo([place.circle, place.number, place.label], {opacity: 0}, {opacity: 1, duration: 0.3}, at + seconds * index / count);
+      });
+      masterTimeline.fromTo(pieces.map((one) => one.element), {opacity: 0, scale: 0.2}, {opacity: 1, scale: 1, duration: 0.4, stagger: 0.1, ease: "back.out(2)"}, at + seconds);
+    }
+    const along = new Map(pieces.map((one) => [one.piece.id, 0]));
+    for (const event of timeline.events) {
+      if (event.action === "show") {
+        continue;
+      }
+      if (event.action !== "move") {
+        throw new Error(`the board path has no action ${event.action}; it knows show and move`);
+      }
+      const at = kit.findEventStart(timeline, event);
+      const seconds = kit.readEventSeconds(event, 1);
+      const one = pieces.find((candidate) => candidate.piece.id === event.targets[0]);
+      const target = stops.find((candidate) => candidate.stop.id === event.targets[1]);
+      masterTimeline.to(one.state, {along: target.along, duration: seconds, ease: "power1.inOut", onUpdate: one.place}, at);
+      masterTimeline.to(target.circle, {attr: {fill: accent}, duration: 0.3}, at + seconds);
+    }
+  });
+</script>
+</body>
+</html>
