@@ -29,6 +29,7 @@ from models import output_contract
 from models.attempt_request import AttemptRequest
 from models.job_retry_context import JobRetryContext, JobRetryOutcome
 from models.run_context import RunContext
+from services import animation_cue_check_service
 from services import call_log_service
 from services import chain_dispatch_service
 from services import character_face_service
@@ -56,7 +57,7 @@ WORK_ROLE = "storyboarder"
 # The scene files an attempt writes beside its record, kept in the attempt's own directory by the capture node.
 SCENE_ATTEMPT_FILES = ("timeline.json", "custom_scene.py", "render.log", scene_validator.COMPILE_REPORT_FILE,
                        scene_validator.RENDER_REPORT_FILE, scene_validator.LAYOUT_REPORT_FILE, scene_validator.REVIEW_FILE,
-                       scene_validator.EDIT_REPORT_FILE)
+                       scene_validator.EDIT_REPORT_FILE, animation_cue_check_service.TIMES_FILE)
 
 # An attempt after a refusal, with the scene's last spec on disk, asks for edits to that spec instead of a new one.
 REPAIR_KIND = "enhance"

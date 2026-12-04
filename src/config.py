@@ -170,6 +170,13 @@ class VideoSettings(_Overlayable):
     # a quiet effect on what the viewer sees happen (a scene arriving, a pin, something travelling), at most one per
     # animation; the owner asked for sound effects
     sound_effects: bool = True
+    # the finished video's sound is brought to one loudness: the narration with its music and effects is measured, then
+    # given the gain that makes it this loud overall (LUFS, the broadcast loudness unit), with a true peak no higher than
+    # the limit (dBTP). -14 LUFS and -1.5 dBTP are what YouTube, Spotify and the feeds play at; a narrated video gets it
+    # unless `normalise_loudness` is off
+    normalise_loudness: bool = True
+    loudness_target_lufs: float = -14.0
+    loudness_true_peak_db: float = -1.5
     # the shape a new video or animation takes when its command line gives no `--format` (an image is always wide);
     # playbook.default.json sets the owner's standing choice, the tall shape, so a wide video is the `--format
     # landscape` a run asks for
@@ -274,6 +281,20 @@ class MingSettings(_Overlayable):
     voices: dict[str, str] = Field(default_factory=dict)
 
 
+class VoiceLineCheckSettings(_Overlayable):
+    """The check that writes down each spoken line with the speech-to-text server (`providers.transcription.url`) and
+    speaks the line again when its words were skipped, repeated or garbled; `run --no-voice-check` switches it off."""
+
+    is_on: bool = True
+    # the share of the line's words that must be heard in order; the animation's `term`, a word of the pronunciation list
+    # and a name written with a capital inside a sentence are never counted missed, since speech-to-text writes them in
+    # many ways
+    min_match_share: float = Field(default=0.85, ge=0.0, le=1.0)
+    # the words heard beyond the line, as a share of its words; a line said twice is 1.0
+    max_extra_share: float = Field(default=0.4, ge=0.0)
+    max_respeak_count: int = Field(default=2, ge=0)           # how many times a line that failed is spoken again
+
+
 class NarrationSettings(_Overlayable):
     """Which local voice speaks each language, and the pauses around animations."""
 
@@ -311,6 +332,7 @@ class NarrationSettings(_Overlayable):
     # angry both at 0.95, and the owner heard the moods as one; a mood missing here is refused by name
     chatterbox_moods: dict[str, ChatterboxDeliverySettings] = Field(default_factory=dict)
     ming: MingSettings = Field(default_factory=MingSettings)
+    voice_line_check: VoiceLineCheckSettings = Field(default_factory=VoiceLineCheckSettings)
     # the pauses: at 0.25 s between animations, 0.6 s between scenes and none before the first word, the owner could not
     # tell which part he was in, a question ran into its answer, and the video "started too quickly"
     # at 0.6 s between animations and 1.3 s between scenes, with an animation's sentences read as one text (0.16 to
@@ -363,6 +385,9 @@ class RenderSettings(_Overlayable):
     is_review_on: bool = True                                 # the owner asked for the vision review in v1
     is_casting_on: bool = True                                # the owner asked for a casting agent that sees each picture
     min_text_px: float = 24.0                                 # a text line shorter than this at 1080p is too small
+    # an event may start this long before or after its cue, or end this long after its animation's narration, before the
+    # cue check refuses the scene; frame rounding alone is under half a frame (0.017 s at 30 fps)
+    cue_tolerance_s: float = 0.1
     allowed_templates: list[str] = Field(default_factory=lambda: list(TEMPLATE_NAMES))
     # the templates that draw whole inside the tall frame (checked by rendering each one's own example at 1080 x 1040
     # and reading where its texts stand); a tall run offers the planner and the director only these. A template is

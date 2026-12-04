@@ -443,10 +443,12 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
 def speak_animation(text: str,
                language: str,
                mood: str = "calm",
-               voice: str | None = None) -> Path:
+               voice: str | None = None,
+               speed_factor: float = 1.0) -> Path:
     """Give me the WAV of one animation spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
     edge silence; made once per distinct input. The model server of `providers.speech.url` speaks it; NarrationUnavailable
-    naming that setting when none is set."""
+    naming that setting when none is set. `speed_factor` times the language's pace makes a line that was misspoken sound
+    again, since a voice that answers the same request with the same sound would give the same mistake."""
 
     engine, narrator_voice = find_voice(language)
     voice = voice or narrator_voice
@@ -456,7 +458,7 @@ def speak_animation(text: str,
         recording = _find_single_word_recording(text=text, language=language, speaker=word_speaker)
         if recording is not None:
             return recording
-    speed = narration.language_speeds.get(language, narration.speed)
+    speed = narration.language_speeds.get(language, narration.speed) * speed_factor
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
     # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
@@ -548,11 +550,12 @@ def find_term_voice(language: str,
 def speak_lead_in(text: str,
                   language: str,
                   mood: str = "calm",
-                  voice: str | None = None) -> Path:
+                  voice: str | None = None,
+                  speed_factor: float = 1.0) -> Path:
     """Give me the WAV of the words leading to a new term, their last second or so slowed down with the pitch kept;
     made once per distinct input."""
 
-    spoken = speak_animation(text=text, language=language, mood=mood, voice=voice)
+    spoken = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor)
     info = soundfile.info(spoken)
     cut = max(0.0, info.duration - min(LEAD_IN_SLOW_S, info.duration * LEAD_IN_SLOW_SHARE))
     graph = (f"[0]atrim=0:{cut:.3f},asetpts=N/SR/TB[a];[0]atrim={cut:.3f},asetpts=N/SR/TB,atempo={LEAD_IN_TEMPO}[b];"
@@ -573,11 +576,12 @@ def speak_lead_in(text: str,
 def speak_term(text: str,
                language: str,
                mood: str = "calm",
-               voice: str | None = None) -> Path:
+               voice: str | None = None,
+               speed_factor: float = 1.0) -> Path:
     """Give me the WAV of a new technical term spoken like an animation, then said deeper, louder and with an echo, at the
     voice's own sample rate; made once per distinct input."""
 
-    spoken_term = speak_animation(text=text, language=language, mood=mood, voice=voice)
+    spoken_term = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor)
     sample_rate = soundfile.info(spoken_term).samplerate
     effect = TERM_EFFECT.format(rate=sample_rate)
     # the spoken term's file name already stands for everything that made its sound

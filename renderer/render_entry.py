@@ -1,4 +1,4 @@
-"""Render one compiled scene timeline to `video.mp4` and `layout-report.json` in the given folder.
+"""Render one compiled scene timeline to `video.mp4`, `layout-report.json` and `animation-times.json` in the given folder.
 
 Run as its own process by the program (`services/scene_render_service.py`), never imported by it:
     python renderer/render_entry.py --timeline <timeline.json> --output <scene folder>
@@ -57,7 +57,8 @@ TEMPLATE_SCENES = {                                           # template name ->
 }
 VIDEO_FILE = "video.mp4"                                      # the scene clip, silent, exactly the timeline's length
 LAYOUT_FILE = "layout-report.json"                            # every visible text's pixel box at each animation and event end
-MEDIA_DIR_NAME = "_manim"                                     # Manim's working folder, removed after the render
+TIMES_FILE = "animation-times.json"                           # each event's cue, real start and real end on the clock
+MEDIA_DIR_NAME = "_manim"                                    # Manim's working folder, removed after the render
 WEB_RENDERER_DIR = Path(__file__).resolve().parent.parent / "renderer_web"
 WEB_TEMPLATES = frozenset(page.stem for page in (WEB_RENDERER_DIR / "templates").glob("*.html"))
 WEB_STYLE_FILE = "web-style.json"                             # the look's colours, handed to the web page
@@ -103,10 +104,12 @@ def _render(scene_class, timeline: dict, output_dir: Path) -> Path:
         movie = Path(scene.renderer.file_writer.movie_file_path)
         snapshots = scene.layout_snapshots
         event_snapshots = scene.event_snapshots
+        animation_times = scene.animation_times
     target = output_dir / VIDEO_FILE
     shutil.move(str(movie), target)
     layout = {"snapshots": snapshots, "eventSnapshots": event_snapshots}
     (output_dir / LAYOUT_FILE).write_text(json.dumps(layout, indent=1), encoding="utf-8")
+    (output_dir / TIMES_FILE).write_text(json.dumps(animation_times, indent=1), encoding="utf-8")
     shutil.rmtree(media_dir, ignore_errors=True)
 
     return target

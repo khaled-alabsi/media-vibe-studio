@@ -4,10 +4,14 @@ voice and quieter still while a word is spoken, faded in and out."""
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 from pathlib import Path
 
 import config
+from models.bar_loop_spec import BarLoopSpec
+from models.music_mix_request import MusicMixRequest
+from services import music_tempo_service
 
 SOUND_DIR = config.PLAYBOOK_ROOT / "assets" / "sound"         # the library: music/, effects/ and index.json
 INDEX_FILE = SOUND_DIR / "index.json"
@@ -134,36 +138,91 @@ def find_music_settle_seconds(track_id: str) -> float:
     return float(entry.get("settle_fade_s", SETTLE_FADE_S))
 
 
-def build_music_mix(narration_file: Path,
-                    track_file: Path,
-                    seconds: float,
-                    output_file: Path,
-                    level_db: float = MUSIC_UNDER_SPEECH_DB,
-                    settle_db: float = 0.0,
-                    voice_effect: str = "",
-                    settle_seconds: float = SETTLE_FADE_S) -> Path:
-    """Give me the narration with the track under it, `seconds` long: the track loops, sits `level_db` below the
-    voice, is pushed further down while a word is spoken, and fades in and out. A `settle_db` below 0 lets it start at
-    `level_db` for SETTLE_AFTER_S seconds, then fade down over SETTLE_FADE_S seconds by that many dB and stay there.
-    A `voice_effect` (an id of VOICE_EFFECTS) puts its treatment on the voice only, before the track goes under it."""
+def find_music_bar_loop(track_id: str) -> BarLoopSpec | None:
+    """Give me where the library's track `track_id` repeats on a bar line, from the `bar_seconds` its index entry holds
+    (`scripts/tag_music_tempo.py` writes them), or None for a track that has none: it then repeats from its very end to
+    its very start."""
 
-    voice_filters = f"{find_voice_filters(voice_effect)}," if voice_effect else ""
+    sound_list = json.loads(INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
+    entry = next((sound for sound in sound_list if sound["id"] == track_id), {})
+    if not entry.get("bar_seconds"):
+        return None
+
+    return music_tempo_service.calculate_bar_loop(bar_seconds=entry["bar_seconds"], track_seconds=float(entry["seconds"]))
+
+
+def build_bar_loop_graph(bar_loop: BarLoopSpec,
+                         seconds: float) -> str:
+    """Give me the FFmpeg filter graph that turns input 1, the track, into the stream `[looped]` of at least `seconds`:
+    the track plays once from its start up to the loop's end, then the loop's bars repeat, each repeat starting on the
+    bar line where the one before ends. Each repeat is played the crossfade's length past its end, and the next one
+    fades in under that stretch, so the join is a bar line and not a cut."""
+
+    fade = bar_loop.crossfade_seconds
+    loop_seconds = bar_loop.end_seconds - bar_loop.start_seconds
+    repeat_count = 1 + max(1, math.ceil((seconds - bar_loop.end_seconds - fade) / loop_seconds))
+    end_second = bar_loop.end_seconds + fade
+    copy_names = [f"[copy{number}]" for number in range(repeat_count)]
+    source_names = "".join(f"[source{number}]" for number in range(repeat_count))
+    steps = [f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,asplit={repeat_count}{source_names}",
+             f"[source0]atrim=start=0:end={end_second:.3f},asetpts=PTS-STARTPTS{copy_names[0]}"]
+    for number in range(1, repeat_count):
+        steps.append(f"[source{number}]atrim=start={bar_loop.start_seconds:.3f}:end={end_second:.3f},"
+                     f"asetpts=PTS-STARTPTS{copy_names[number]}")
+    joined = copy_names[0]
+    for number in range(1, repeat_count):
+        is_last = number == repeat_count - 1
+        output_name = "[looped]" if is_last else f"[joined{number}]"
+        steps.append(f"{joined}{copy_names[number]}acrossfade=d={fade}:c1=qsin:c2=qsin{output_name}")
+        joined = output_name
+
+    return ";".join(steps)
+
+
+def build_music_mix_command(request: MusicMixRequest) -> list[str]:
+    """Give me the FFmpeg command that lays the track under the narration for the request's seconds; see
+    `build_music_bed`. A `bar_loop` that the video is long enough to need makes the track repeat on its bar lines
+    (`build_bar_loop_graph`); without one, or for a video shorter than the track's first pass, the track is simply read
+    round and round."""
+
+    seconds, bar_loop = request.seconds, request.bar_loop
+    level_db = MUSIC_UNDER_SPEECH_DB if request.level_db is None else request.level_db
+    settle_seconds = SETTLE_FADE_S if request.settle_seconds is None else request.settle_seconds
+    voice_filters = f"{find_voice_filters(request.voice_effect)}," if request.voice_effect else ""
     fade_out_start = max(0.0, seconds - FADE_OUT_S)
-    settle_gain = 10 ** (settle_db / 20)
-    settle_filter = ("" if not settle_db else
+    settle_gain = 10 ** (request.settle_db / 20)
+    settle_filter = ("" if not request.settle_db else
                      f"volume='if(lt(t,{SETTLE_AFTER_S}),1,if(lt(t,{SETTLE_AFTER_S + settle_seconds}),"
                      f"1-(1-{settle_gain:.4f})*(t-{SETTLE_AFTER_S})/{settle_seconds},{settle_gain:.4f}))':eval=frame,")
+    is_repeating_on_bars = bar_loop is not None and seconds > bar_loop.end_seconds + bar_loop.crossfade_seconds
+    music_source = (f"{build_bar_loop_graph(bar_loop=bar_loop, seconds=seconds)};[looped]" if is_repeating_on_bars
+                    else "[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,")
+    loop_options = [] if is_repeating_on_bars else ["-stream_loop", "-1"]
     graph = (f"[0:a]aformat=sample_fmts=fltp:channel_layouts=mono,{voice_filters}asplit=2[voice][key];"
-             f"[1:a]aformat=sample_fmts=fltp:channel_layouts=mono,atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
+             f"{music_source}atrim=0:{seconds:.3f},asetpts=N/SR/TB,"
              f"volume={level_db}dB,{settle_filter}afade=t=in:d={FADE_IN_S},"
              f"afade=t=out:st={fade_out_start:.3f}:d={FADE_OUT_S}[music];"
              f"[music][key]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:attack=20:release=400[ducked];"
              f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[out]")
-    completed = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(narration_file), "-stream_loop", "-1",
-                                "-i", str(track_file), "-filter_complex", graph, "-map", "[out]", "-t", f"{seconds:.3f}",
-                                str(output_file)], capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=FFMPEG_TIMEOUT_S)
+
+    return ["ffmpeg", "-v", "error", "-y", "-i", str(request.narration_file), *loop_options, "-i",
+            str(request.track_file), "-filter_complex", graph, "-map", "[out]", "-t", f"{seconds:.3f}",
+            str(request.output_file)]
+
+
+def build_music_bed(request: MusicMixRequest) -> Path:
+    """Give me the narration with the track under it, `request.seconds` long: the track loops, sits `level_db` below the
+    voice (MUSIC_UNDER_SPEECH_DB when the request gives none), is pushed further down while a word is spoken, and fades
+    in and out. A `settle_db` below 0 lets it start at `level_db` for SETTLE_AFTER_S seconds, then fade down over
+    SETTLE_FADE_S seconds (or the request's own) by that many dB and stay there. A `voice_effect` (an id of
+    VOICE_EFFECTS) puts its treatment on the voice only, before the track goes under it. A `bar_loop` (from
+    `find_music_bar_loop`) makes each repeat of the track start on a bar line."""
+
+    completed = subprocess.run(build_music_mix_command(request=request), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=FFMPEG_TIMEOUT_S)
     if completed.returncode != 0:
         raise RuntimeError(f"ffmpeg could not lay the music under the narration: {completed.stderr.strip()[:600]}")
 
-    return output_file
+    return request.output_file
+
+

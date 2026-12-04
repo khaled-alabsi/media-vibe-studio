@@ -217,15 +217,16 @@ def _join(clip_list: list[Path],
     soundfile.write(voice_path, track + hush, OUTPUT_SAMPLE_RATE, subtype="PCM_16")
     if music:
         # the project's music track from the sound library, laid under the voice the way the full video lays it
+        from models.music_mix_request import MusicMixRequest
         from services import music_bed_service
-        voice_path = music_bed_service.build_music_mix(narration_file=voice_path,
-                                                       track_file=music_bed_service.find_music_track(music),
-                                                       seconds=len(track) / OUTPUT_SAMPLE_RATE,
-                                                       level_db=music_bed_service.find_music_level(music),
-                                                       settle_db=music_bed_service.find_music_settle(music),
-                                                       voice_effect=voice_effect,
-                                                       settle_seconds=music_bed_service.find_music_settle_seconds(music),
-                                                       output_file=work_dir / "voice-music.wav")
+        mix_request = MusicMixRequest(narration_file=voice_path, track_file=music_bed_service.find_music_track(music),
+                                      seconds=len(track) / OUTPUT_SAMPLE_RATE, output_file=work_dir / "voice-music.wav",
+                                      level_db=music_bed_service.find_music_level(music),
+                                      settle_db=music_bed_service.find_music_settle(music),
+                                      settle_seconds=music_bed_service.find_music_settle_seconds(music),
+                                      voice_effect=voice_effect,
+                                      bar_loop=music_bed_service.find_music_bar_loop(music))
+        voice_path = music_bed_service.build_music_bed(request=mix_request)
     elif voice_effect:
         from services import music_bed_service
         voice_path = music_bed_service.apply_voice_effect(narration_file=voice_path, effect_id=voice_effect,

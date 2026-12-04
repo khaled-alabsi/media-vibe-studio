@@ -16,8 +16,11 @@ from models import output_contract
 from models import output_kind
 from models import video_format
 from models.assembly_settings import AssemblySettings
+from models.loudness_target_spec import LoudnessTargetSpec
+from models.music_mix_request import MusicMixRequest
 from services import live_compositor_service
 from services import live_layout_service
+from services import loudness_service
 from services import media_probe_service
 from services import music_bed_service
 from services import presenter_place_service
@@ -301,6 +304,7 @@ def assemble_video(scene_clips: list[dict],
     # number is its place in the list
     input_files = [joined]
     audio_options: list[str] = []
+    loudness_report: dict = {}                                # what the loudness step measured, for the report; none for a silent video
     if is_voiced:
         narration_file = work_dir / "narration.wav"
         voice_track = np.concatenate(narration)
@@ -327,16 +331,29 @@ def assemble_video(scene_clips: list[dict],
         voice_effect = str(direction.get("voiceEffect") or "")       # a treatment on the voice, set in the Studio's Voice tab
         if music_track:
             track_file = music_bed_service.find_music_track(music_track)
-            narration_file = music_bed_service.build_music_mix(narration_file=narration_file, track_file=track_file,
-                                                               seconds=offset,
-                                                               level_db=music_bed_service.find_music_level(music_track),
-                                                               settle_db=music_bed_service.find_music_settle(music_track),
-                                                               voice_effect=voice_effect,
-                                                               settle_seconds=music_bed_service.find_music_settle_seconds(music_track),
-                                                               output_file=work_dir / "narration-music.wav")
+            mix_request = MusicMixRequest(narration_file=narration_file, track_file=track_file, seconds=offset,
+                                          output_file=work_dir / "narration-music.wav",
+                                          level_db=music_bed_service.find_music_level(music_track),
+                                          settle_db=music_bed_service.find_music_settle(music_track),
+                                          settle_seconds=music_bed_service.find_music_settle_seconds(music_track),
+                                          voice_effect=voice_effect,
+                                          bar_loop=music_bed_service.find_music_bar_loop(music_track))
+            narration_file = music_bed_service.build_music_bed(request=mix_request)
         elif voice_effect:
             narration_file = music_bed_service.apply_voice_effect(narration_file=narration_file, effect_id=voice_effect,
                                                                   output_file=work_dir / "narration-effect.wav")
+        # one loudness for the whole sound, measured over the voice with its music and effects and set in a second pass;
+        # a voice effect's own levelling (the -16 LUFS in its filters) shapes the voice before the music goes under it
+        if video.normalise_loudness:
+            measured = loudness_service.normalise_loudness(
+                input_file=narration_file, output_file=work_dir / "narration-loud.wav",
+                target=LoudnessTargetSpec(target_lufs=video.loudness_target_lufs,
+                                          true_peak_db=video.loudness_true_peak_db, rate=video.audio_rate))
+            narration_file = work_dir / "narration-loud.wav"
+            is_silent = measured.integrated_lufs < loudness_service.SILENCE_LUFS      # a silent sound has no loudness to report
+            loudness_report = {"beforeLufs": None if is_silent else measured.integrated_lufs,
+                               "beforeTruePeakDb": None if is_silent else measured.true_peak_db,
+                               "targetLufs": video.loudness_target_lufs, "truePeakLimitDb": video.loudness_true_peak_db}
         audio_options = ["-map", f"{len(input_files)}:a", "-c:a", "aac", "-b:a", "160k", "-ar", str(video.audio_rate)]
         input_files.append(narration_file)
     subtitle_options = ["-map", f"{len(input_files)}:s", "-c:s", "mov_text", "-metadata:s:s:0",
@@ -395,5 +412,9 @@ def assemble_video(scene_clips: list[dict],
     if overlay is not None:
         overlay.unlink(missing_ok=True)           # the caption overlay is uncompressed (240 MB for 3 minutes): no use once the video exists
 
-    return {"scenes": placed, "totalSeconds": round(offset, 3), "cueCount": len(cues),
-            "video": str(output_file), "subtitles": str(subtitle_file)}
+    report = {"scenes": placed, "totalSeconds": round(offset, 3), "cueCount": len(cues),
+              "video": str(output_file), "subtitles": str(subtitle_file)}
+    if loudness_report:
+        report["loudness"] = loudness_report
+
+    return report

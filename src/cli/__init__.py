@@ -174,6 +174,12 @@ def build_parser() -> argparse.ArgumentParser:
                           "A resume that gives it changes the run's number")
     run.add_argument("--resume", dest="is_resuming", action="store_true",
                      help="continue the newest run of this output folder instead of starting a new one")
+    run.add_argument("--voice-check", dest="is_voice_check_on", action=argparse.BooleanOptionalAction, default=None,
+                     help="after each spoken line, have the transcription server (providers.transcription.url) write it "
+                          "down and compare its words with the script line, and speak again a line whose words were "
+                          "skipped, repeated or garbled; a server that does not answer is said in one line and the run "
+                          "goes on. Left out, the setting narration.voiceLineCheck.isOn decides (on in the code's "
+                          "defaults); --no-voice-check switches it off for this run")
 
     subparsers.add_parser("models", parents=[COMMON], help="what each role resolved to")
     subparsers.add_parser("probe", parents=[COMMON], help="are the configured model hosts reachable")

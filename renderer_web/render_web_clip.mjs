@@ -81,6 +81,20 @@ function calculateEventSnapshotTimes(timeline) {
   return timeList;
 }
 
+// What a viewer can read, as it changes: at each sample the ids of the texts on the screen, kept only when that set differs
+// from the sample before, so a whole scene is a few entries. The words of an id are the last ones it showed.
+function noteShownTexts(shownLog, time, shownTextList) {
+  const idList = shownTextList.map((shown) => shown.id).sort();
+  for (const shown of shownTextList) {
+    shownLog.words[shown.id] = shown.text;
+  }
+  const idKey = idList.join("\n");
+  if (idKey !== shownLog.lastIdKey) {
+    shownLog.lastIdKey = idKey;
+    shownLog.changes.push({time: Number(time.toFixed(3)), ids: idList});
+  }
+}
+
 async function main() {
   const startedAt = Date.now();
   const options = parseArguments();
@@ -157,10 +171,12 @@ async function main() {
   const crossingList = [];
   const seenCrossings = new Map();
   const lastSeenFrame = new Map();              // each crossing pair -> the frame of the last sample that saw it
+  const shownLog = {words: {}, changes: [], lastIdKey: null};   // the texts on the screen at each sample, for the reading time
   for (let frameIndex = 0; frameIndex < frameCount; frameIndex += isLayoutOnly ? CROSSING_STEP : 1) {
     const time = frameIndex / timeline.fps;
     await page.evaluate((seekTime) => window.D2V.seek(seekTime), time);
     if (frameIndex % CROSSING_STEP === 0) {
+      noteShownTexts(shownLog, time, await page.evaluate(() => window.D2V.listShownTexts()));
       // each pair once, with the first and the last moment it was seen and how long it lasted in all: a picture that
       // passes over a name for a moment hides nothing a viewer needs, one that sits on it does
       for (const crossing of await page.evaluate(() => window.D2V.findCrossings())) {
@@ -195,6 +211,11 @@ async function main() {
   }
   await writeFile(path.join(outputDir, "layout-report.json"),
                   JSON.stringify({snapshots: snapshotList, eventSnapshots: eventSnapshotList, crossings: crossingList,
+                                  // the texts on the screen, sampled every `stepSeconds`: `changes` lists the moments the set
+                                  // of shown ids changed, `words` what each id said last; the reading-time check reads them
+                                  shownTexts: {stepSeconds: Number((CROSSING_STEP / timeline.fps).toFixed(4)),
+                                               endSeconds: Number((frameCount / timeline.fps).toFixed(3)),
+                                               words: shownLog.words, changes: shownLog.changes},
                                   // each pen stroke written live, for the sound laid under the scene (chalkboard)
                                   penStrokes: await page.evaluate(() => window.D2V.listPenStrokes()),
                                   // every piece a chalkboard scene draws, live or already on the board, with its box

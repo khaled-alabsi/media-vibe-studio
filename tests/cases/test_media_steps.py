@@ -28,6 +28,7 @@ from models import output_contract
 from models import video_format
 from models.assembly_settings import AssemblySettings
 from models.model_endpoint_errors import ModelEndpointError
+from models.music_mix_request import MusicMixRequest
 from models.run_paths import RunPaths
 from models.scene_speaker_spec import SceneSpeakerSpec
 from models.term_split_result import TermSplitResult
@@ -524,9 +525,9 @@ def test_the_cyberpunk_voice_effect_changes_the_voice_and_keeps_its_length_and_a
     low_samples, low_rate = soundfile.read(lowered, dtype="float32")
     harness.check("the android voice keeps the voice's length though it is lowered", abs(len(low_samples) / low_rate - 3.0) < 0.15,
                   f"{len(low_samples) / low_rate:.2f} s")
-    mixed = music_bed_service.build_music_mix(narration_file=folder / "narration.wav",
-                                              track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
-                                              seconds=3.0, output_file=folder / "mixed.wav", voice_effect="cyberpunk")
+    mixed = music_bed_service.build_music_bed(request=MusicMixRequest(
+        narration_file=folder / "narration.wav", track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
+        seconds=3.0, output_file=folder / "mixed.wav", voice_effect="cyberpunk"))
     heard, heard_rate = soundfile.read(mixed, dtype="float32")
     harness.check("the treated voice with music is as long as the video", abs(len(heard) / heard_rate - 3.0) < 0.05,
                   f"{len(heard) / heard_rate:.2f} s")
@@ -543,8 +544,8 @@ def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
     voice = (0.3 * np.sin(2 * np.pi * 200 * np.arange(rate * 4) / rate)).astype(np.float32)
     soundfile.write(folder / "narration.wav", voice, rate)
     track = music_bed_service.find_music_track("calm-ambient-pad-loop")
-    mixed = music_bed_service.build_music_mix(narration_file=folder / "narration.wav", track_file=track, seconds=4.0,
-                                              output_file=folder / "mixed.wav")
+    mixed = music_bed_service.build_music_bed(request=MusicMixRequest(
+        narration_file=folder / "narration.wav", track_file=track, seconds=4.0, output_file=folder / "mixed.wav"))
     samples, mixed_rate = soundfile.read(mixed, dtype="float32")
     harness.check("exactly the video's length", abs(len(samples) / mixed_rate - 4.0) < 0.05,
                   f"{len(samples) / mixed_rate:.2f} s")
@@ -559,9 +560,9 @@ def test_music_is_laid_under_the_narration_quietly_for_exactly_its_length():
                       str(refused))
     silent_voice = np.zeros(rate * 24, dtype=np.float32)
     soundfile.write(folder / "silent.wav", silent_voice, rate)
-    settled = music_bed_service.build_music_mix(narration_file=folder / "silent.wav",
-                                                track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
-                                                seconds=24.0, output_file=folder / "settled.wav", level_db=-10, settle_db=-9)
+    settled = music_bed_service.build_music_bed(request=MusicMixRequest(
+        narration_file=folder / "silent.wav", track_file=music_bed_service.find_music_track("arcade-8-bit-loop"),
+        seconds=24.0, output_file=folder / "settled.wav", level_db=-10, settle_db=-9))
     heard, heard_rate = soundfile.read(settled, dtype="float32")
     early = float(np.sqrt(np.mean(heard[int(3 * heard_rate):int(6 * heard_rate)] ** 2)))
     late = float(np.sqrt(np.mean(heard[int(16 * heard_rate):int(19 * heard_rate)] ** 2)))
