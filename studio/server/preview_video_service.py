@@ -9,6 +9,7 @@ import dataclasses
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,8 @@ TIMELINE_FPS = 30                                         # the rate d2v compile
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
+SENTENCE_GAP_SECONDS = 0.55                               # the quiet between two sentences of one animation
+MAX_HOLD_SECONDS = 3.0                                    # an animation's hold, as the full video caps it
 VOICE_CHECK_FAILED = "failed"                             # a line's voice-check state (src/models/voice_line_check_result.py): words still missing
 VOICE_CHECK_NOT_RUN = "not_run"                           # ... the speech-to-text server could not be asked
 HUSH_AMPLITUDE =2.0 / 32768                              # 2 steps of a 16-bit sample: 84 dB under full scale, unheard
@@ -171,6 +174,12 @@ class Speaker:
         return self.config.settings.narration.lead_in_s
 
 
+def split_sentences(words: str) -> list[str]:
+    """Give me the sentences of an animation's words, each with its end mark; a number such as 3.5 is not split."""
+
+    return [sentence for sentence in re.split(r"(?<=[.!?])\s+", words.strip()) if sentence]
+
+
 def _find_speech_span(samples: np.ndarray) -> tuple[float, float]:
     """Give me the second the first word begins and the second the last one ends, in a sentence's samples."""
 
@@ -203,9 +212,22 @@ def speak_scene(scene: dict,
         if pause:
             piece_list.append(np.zeros(int(round(pause * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
             cursor += pause
+        check = None
         if words:
-            samples, rate = speak(words, animation.get("mood") or "calm", animation.get("speaker") or "narrator")
-            samples = _resample(samples=samples, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE)
+            # each sentence is spoken on its own, with a pause after it: a voice given three sentences at once runs them
+            # together as one (the owner: "it's like the whole text is one sentence")
+            sentence_samples_list = []
+            for sentence_index, sentence in enumerate(split_sentences(words)):
+                if sentence_index:
+                    sentence_samples_list.append(np.zeros(int(round(SENTENCE_GAP_SECONDS * OUTPUT_SAMPLE_RATE)),
+                                                          dtype=np.float32))
+                said, rate = speak(sentence, animation.get("mood") or "calm", animation.get("speaker") or "narrator")
+                sentence_samples_list.append(_resample(samples=said, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE))
+                sentence_check = read_check() if read_check is not None else None
+                # a sentence whose words were still not heard is the one the animation's record keeps
+                if sentence_check is not None and (check is None or sentence_check.get("state") == VOICE_CHECK_FAILED):
+                    check = sentence_check
+            samples = np.concatenate(sentence_samples_list)
         else:
             samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
         seconds = len(samples) / OUTPUT_SAMPLE_RATE
@@ -214,11 +236,15 @@ def speak_scene(scene: dict,
         speech_from, speech_to = _find_speech_span(samples=samples) if words else (0.0, seconds)
         animation_list.append({"index": index, "start": round(cursor + speech_from, 3), "end": round(cursor + speech_to, 3),
                           "words": len(words.split())})
-        check = read_check() if words and read_check is not None else None
         if check is not None:
             animation_list[-1]["voiceCheck"] = check
         piece_list.append(samples)
         cursor += seconds
+        # an animation's hold is quiet after its words, so what it showed stands before the next step, as the full video keeps it
+        hold = min(MAX_HOLD_SECONDS, max(0.0, float(animation.get("hold") or 0.0)))
+        if hold:
+            piece_list.append(np.zeros(int(round(hold * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
+            cursor += hold
         pause = question_gap if words.endswith("?") else animation_gap
     piece_list.append(np.zeros(int(round(tail * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
     track = np.concatenate(piece_list)
