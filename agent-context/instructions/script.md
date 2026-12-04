@@ -17,9 +17,10 @@ You have no tools. Everything you need is in the message.
   promise of what comes, a cliffhanger, a slogan, a clever count of the parts ("one task, one prompt, two models"). The
   first words of a video say what it is: its title, the thing it is about, and who or what it compares or teaches, in
   plain words, the way a person would say it at the start of a meeting. The same holds for every scene opening: say the
-  fact, then go on. They name the exact thing presented, never its field. Bad: "Which setting makes a huge language
-  model run fastest on a home PC?". Good: "How fast does Qwen3.8-Flash-Next run locally, on one home PC? I tested
-  three of its builds."
+  fact, then go on. They name the exact thing presented, never its field, and they are never a question. Bad: "Which
+  setting makes a huge language model run fastest on a home PC?", and "How fast does Qwen3.8-Flash-Next run
+  locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC, with my hardware setup: how fast it reads and writes, in three of its
+  builds."
 - **Open with an introduction of its own, in five animations, before any explaining.** The request gives the planner's
   introduction plan; say its four parts as the intro's first four animations, in your own spoken words, and what the viewer
   will take away as a fifth. The five animations share the intro's word budget, so each is one short sentence of about 8 to 12 words; when the

@@ -179,7 +179,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
-                soundEffects: catalogue.soundSets || [],
+                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
     defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
@@ -252,8 +252,9 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
        voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me). An empty text gives back the face's own voice, or the usual narrator."},
        voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
-       sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."}},
-      [], ({name, language, voice, voice_speed, face, look, sound_effects}) => {
+       sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."},
+       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."}},
+      [], ({name, language, voice, voice_speed, face, look, sound_effects, voice_effect}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
@@ -278,10 +279,15 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (sound_effects !== undefined && !soundSetIdList.includes(sound_effects)) {
           throw new Error(`The sound effects are one of: ${soundSetIdList.join(", ")}.`);
         }
+        const voiceEffectIdList = (app.catalogue.voiceEffects || []).map((effect) => effect.id);
+        if (voice_effect !== undefined && voice_effect !== "" && !voiceEffectIdList.includes(voice_effect)) {
+          throw new Error(`The voice effect is one of: ${voiceEffectIdList.join(", ")}, or an empty text.`);
+        }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
                       ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
                       ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
-                      ...(sound_effects !== undefined ? {soundSet: sound_effects} : {})};
+                      ...(sound_effects !== undefined ? {soundSet: sound_effects} : {}),
+                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;

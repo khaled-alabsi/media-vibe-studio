@@ -21,7 +21,8 @@ function readEntry(name) {
 
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
                    faces: ["kenji", "maria"],
-                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}]};
+                   soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}],
+                   voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}]};
 const ME = {user: "ahmed", otherUsers: []};
 
 // A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
@@ -343,6 +344,17 @@ test("an agent reading the project or changing its settings sees the voice's eff
   const own = await call("set_project_settings", {voice: "pocket-copy"});
   assert.equal(own.voiceEffect, "broadcast");
   assert.equal((await call("get_project")).voiceEffect, "broadcast");
+});
+
+test("an agent can set the voice's effect, as the page's menu does defect", async () => {
+  // Defect: the page's "Sound of the voice" menu had no agent tool, so a narrator with the megaphone effect could not
+  // be set through the agent tools. Fix: set_project_settings takes `voice_effect`, an effect id or "" for none
+  const {page, call} = buildPage();
+  const set = await call("set_project_settings", {voice: "bf_isabella", voice_effect: "megaphone"});
+  assert.deepEqual([page.project.voice, page.project.voiceEffect, set.voiceEffect], ["bf_isabella", "megaphone", "megaphone"]);
+  assert.match((await call("set_project_settings", {voice_effect: "robot"})).problem, /megaphone/);
+  await call("set_project_settings", {voice_effect: ""});
+  assert.equal(page.project.voiceEffect, "");
 });
 
 test("an agent chooses the project's sound effects and one scene's own look, and gives a scene back the project's look", async () => {

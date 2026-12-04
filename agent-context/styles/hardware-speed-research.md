@@ -43,8 +43,9 @@ Follow the part written for you. Read the other parts to know what the rest of t
   0. The opening: the model's name as a big title that fills the frame, then what was tested on it (the `pixel_fx`
      tool: a `glitch_wipe`, a `level_up` title in the taste's neon, an `achievement` badge naming the settings tested).
      Never a small line of text on an empty dark frame. The first words name the one model and its builds, never a
-     question about models in general. Bad: "Which setting makes a huge language model run fastest on a home PC?".
-     Good: "How fast does Qwen3.8-Flash-Next run locally, on one home PC? I tested three of its builds, then changed one thing
+     question at all. Bad: "Which setting makes a huge language model run fastest on a home PC?", and "How fast does
+     Qwen3.8-Flash-Next run locally?". Good: "Qwen3.8-Flash-Next, run locally on my PC, with my hardware setup: how fast it reads and
+     writes, in three of its builds." Then: "I changed one thing
      at a time: the main memory, the build, a second graphics card, and the length of the prompt. These numbers are
      for this model only."
   1. The test bench: the machine's real parts (the `hardware_stack` tool with `parts`: graphics card memory, main
