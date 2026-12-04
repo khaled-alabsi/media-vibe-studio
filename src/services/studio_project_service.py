@@ -165,12 +165,16 @@ def _build_direction(project: dict,
         direction = {"id": slug, "template": scene["template"], "shots": shot_list}
         if scene.get("style"):
             direction["style"] = scene["style"]             # this scene's own look, over the project's
+        if scene.get("screenFilter"):
+            direction["screen_filter"] = scene["screenFilter"]      # this scene's own filter, such as "old_screen"
         scene_list.append(direction)
 
     direction = {"schemaVersion": 1, "style": project.get("style") or "dark", "music": project.get("music") or "",
                  "cast": [], "scenes": scene_list}
     if project.get("styleColours"):
         direction["styleColours"] = project["styleColours"]         # the colours the project changed, such as its accent
+    if project.get("screenFilter"):
+        direction["screen_filter"] = project["screenFilter"]        # a filter over every scene, such as "old_screen"
     if project.get("voiceEffect"):
         direction["voiceEffect"] = project["voiceEffect"]           # a treatment on the voice, such as "cyberpunk"
     if project.get("soundSet"):

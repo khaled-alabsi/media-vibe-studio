@@ -10,6 +10,7 @@ from schemas.outline_record import VisualKind
 from schemas.visual_spec import NodeStyle
 
 CastShape = Literal["box", "round", "cylinder", "circle", "diamond"]  # the diagram shapes the parser draws
+ScreenFilter = Literal["", "old_screen", "off"]                        # what is laid over a scene's picture
 
 
 class CastMember(BaseModel):
@@ -43,6 +44,9 @@ class SceneDirection(BaseModel):
     id: str = Field(description="the scene id from the outline, unchanged")
     template: VisualKind = Field(description="the template that draws this scene")
     shots: list[Shot]
+    screen_filter: ScreenFilter = Field(default="", description="`old_screen` draws this scene on an old tube "
+                                                                "television, `off` keeps it plain, \"\" follows the "
+                                                                "video's own `screen_filter`")
 
 
 class DirectionRecord(BaseModel):
@@ -53,6 +57,9 @@ class DirectionRecord(BaseModel):
                                     "paper, marker lines), `chalkboard` (green slate, chalk lines), `blueprint` "
                                     "(deep blue grid paper, white lines) or `neon` (near-black blue, cyan and magenta "
                                     "lines, a retro arcade)")
+    screen_filter: ScreenFilter = Field(default="", description="`old_screen` draws every scene on an old tube "
+                                                                "television (scanlines, colour bleed, a fine grille, "
+                                                                "darker corners); `` draws them as they are")
     music: str = Field(default="", description="the id of the one music track laid under the narration, from the music "
                                                "list in the instruction, or \"\" for none")
     cast: list[CastMember]

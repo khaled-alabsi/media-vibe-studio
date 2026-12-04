@@ -32,6 +32,14 @@ The `callout` action of the `hardware_stack` template (renderer_web/templates/ha
 hologram-HUD code of the same project (styles/hologram-hud/demo/engine/hud.js, MIT): a leader line that runs from an anchor
 dot in two stretches to a framed label, corner brackets, scan lines. It is written again as HTML and SVG, not copied.
 
+The "Old screen" filter (renderer_web/old_screen_filter.mjs, the page renderer_web/old_screen_filter.html) runs a copy of the
+CRT and videotape shader of the same project (core/post/crt.js, MIT) in renderer_web/vendor/lemo-opuscar/. The folder keeps
+the copyright and permission notice (LICENSE) and says what was changed (NOTICE.md: only the scanline spacing). The `rpg_menu`
+skin of the `score_screen` template (renderer_web/templates/score_screen.html) takes its ideas and colours from the pixel-RPG
+demo's menu code (styles/pixel-rpg/demo/ui.js, MIT: framed windows, the status bar, the pointing hand, the dialogue box) and is
+written again as HTML and CSS, not copied; the colours are from the ENDESGA 32 palette, which its author lets anyone use.
+Lemo-Opuscar's Markdown style texts (CC BY-NC) are not used.
+
 The pixel-art effects of the `pixel_fx` template are drawn by a copy of part of pixelfx by Patch, https://github.com/patch-gg/pixelfx,
 under the MIT licence, in renderer_web/vendor/pixelfx/. It adapts MIT-licensed code of Hugo Duprez (Sprite Fusion) and of
 Hollow Crown. The folder keeps the licence (LICENSE) and the credits (NOTICE.md) with the code; pixelfx's own font is not

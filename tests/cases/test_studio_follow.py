@@ -120,6 +120,17 @@ def test_the_projects_set_of_sound_effects_reaches_the_runs_direction():
                   str(direction.get("soundSet")))
 
 
+def test_the_projects_old_screen_filter_and_a_scenes_own_choice_reach_the_runs_direction():
+    project = {**_make_project(), "screenFilter": "old_screen"}
+    project["scenes"][1] = {**project["scenes"][1], "screenFilter": "off"}
+    root, run_input = _start(_export_folder(project), [])
+    direction = _read_json(root / output_contract.DIRECTION_FILE)
+    harness.check("the filter chosen for the whole project is the direction's", direction.get("screen_filter") == "old_screen",
+                  str(direction.get("screen_filter")))
+    harness.check("the first scene follows the project, the second keeps its picture plain",
+                  [scene.get("screen_filter") for scene in direction["scenes"]] == [None, "off"], str(direction["scenes"]))
+
+
 def test_a_followed_outline_is_judged_without_the_introduction_and_summary_check_defect():
     # Defect: the outline check refused an outline with no introduction first and no summary last, so the agent had to
     # add two scenes to the owner's. Fix: a run that follows a studio project skips that one check; every other run

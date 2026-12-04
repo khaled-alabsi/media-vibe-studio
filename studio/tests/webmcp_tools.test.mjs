@@ -315,6 +315,21 @@ test("an agent chooses the project's sound effects and one scene's own look, and
   assert.match((await call("set_scene_look", {scene: 1, look: "neon"})).problem, /clean, sketch/);
 });
 
+test("an agent turns the old screen filter on for the project, keeps one scene plain, and turns it off again", async () => {
+  const {page, call} = buildPage();
+  await call("set_screen_filter", {filter: "old_screen"});
+  assert.equal(page.project.screenFilter, "old_screen");
+  await call("set_screen_filter", {scene: 1, filter: "off"});
+  assert.equal(page.project.scenes[0].screenFilter, "off");
+  await call("set_screen_filter", {scene: 1, filter: ""});
+  assert.equal(page.project.scenes[0].screenFilter, undefined);
+  await call("set_screen_filter", {scene: 1, filter: "old_screen"});
+  assert.equal(page.project.scenes[0].screenFilter, "old_screen");
+  await call("set_screen_filter", {filter: ""});
+  assert.equal(page.project.screenFilter, undefined);
+  assert.match((await call("set_screen_filter", {filter: "sepia"})).problem, /filter is one of/);
+});
+
 test("check_project lists every scene that d2v's compile checks refuse, never an empty list defect", async () => {
   // Defect: check_project answered [] for a project whose chapter title was over its 32-character limit, and the fast preview
   // then failed at that scene. The fix asks the compile checks for every scene, as check_scene does for one.

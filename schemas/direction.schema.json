@@ -158,6 +158,17 @@
           },
           "title": "Shots",
           "type": "array"
+        },
+        "screen_filter": {
+          "default": "",
+          "description": "`old_screen` draws this scene on an old tube television, `off` keeps it plain, \"\" follows the video's own `screen_filter`",
+          "enum": [
+            "",
+            "old_screen",
+            "off"
+          ],
+          "title": "Screen Filter",
+          "type": "string"
         }
       },
       "required": [
@@ -233,6 +244,17 @@
         "neon"
       ],
       "title": "Style",
+      "type": "string"
+    },
+    "screen_filter": {
+      "default": "",
+      "description": "`old_screen` draws every scene on an old tube television (scanlines, colour bleed, a fine grille, darker corners); `` draws them as they are",
+      "enum": [
+        "",
+        "old_screen",
+        "off"
+      ],
+      "title": "Screen Filter",
       "type": "string"
     },
     "music": {

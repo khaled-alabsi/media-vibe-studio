@@ -112,6 +112,52 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     assert drawn_list == ["scene-2"]               # scene 1 came from the cache; only the changed scene was drawn
 
 
+def test_the_old_screen_filter_reaches_the_scenes_it_is_chosen_for_and_draws_them_again(tmp_path, monkeypatch):
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    timeline_list = []
+
+    class FakeSpeaker:
+        def __init__(self, language, voice):
+            pass
+
+        speak = staticmethod(_fake_speak)
+        read_gaps = staticmethod(lambda: GAPS)
+        read_lead_in = staticmethod(lambda: 0.0)
+
+    def fake_render(timeline, style, clip_path, work_dir):
+        timeline_list.append(timeline)
+        clip_path.write_bytes(b"clip")
+
+    monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
+    monkeypatch.setattr(preview_video_service, "_render_clip", fake_render)
+    monkeypatch.setattr(preview_video_service, "_join", lambda **kwargs: kwargs["video_path"].write_bytes(b"mp4"))
+
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+    assert [timeline.get("screenFilter") for timeline in timeline_list] == [None, None]        # no filter chosen: nothing is added
+    timeline_list.clear()
+    project["screenFilter"] = "old_screen"
+    project["scenes"][1]["screenFilter"] = "off"
+    preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
+
+    assert [(timeline["scene"], timeline.get("screenFilter")) for timeline in timeline_list] == [("scene-1", "old_screen")], \
+        "the project's filter draws the first scene again with it, and the scene set to off keeps its cached plain clip"
+
+
+def test_a_scene_drawn_by_the_preview_runner_gets_the_filter_laid_over_its_clip(tmp_path, monkeypatch):
+    filtered_list = []
+    monkeypatch.setattr(preview_video_service.subprocess, "run",
+                        lambda *args, **kwargs: ((tmp_path / "scene.partial.mp4").write_bytes(b"clip"),
+                                                 subprocess.CompletedProcess(args=args, returncode=0, stdout="", stderr=""))[-1])
+    monkeypatch.setattr(preview_video_service.screen_filter_service, "apply_filter",
+                        lambda filter_name, video_path, quality: filtered_list.append((filter_name, video_path.name, quality)))
+
+    preview_video_service._render_clip(timeline={"scene": "scene-1", "screenFilter": "old_screen"}, style={}, clip_path=tmp_path / "scene.mp4",
+                                       work_dir=tmp_path / "work")
+
+    assert filtered_list == [("old_screen", "scene.partial.mp4", "preview")]
+    assert (tmp_path / "scene.mp4").is_file()
+
+
 def test_a_one_scene_preview_keeps_the_whole_videos_preview_and_the_page_plays_the_newest_defect(tmp_path, monkeypatch):
     # Defect: previewing one scene wrote over the whole video's preview file, so a draft already sent was lost on disk.
     # Fix: a one-scene preview has its own file; the page is served whichever preview was made last.

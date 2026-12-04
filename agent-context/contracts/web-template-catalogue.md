@@ -82,12 +82,12 @@ Actions:
 
 ## `bar_panels`
 
-Use for: one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, every measure on its own scale (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only.
+Use for: one set of cases measured in two or three ways, such as the speed of a model at four prompt sizes, reading and writing in the same diagram: one row per case with the reading bar over the writing bar, a legend with each measure's colour and unit, grown to their numbers, measures with the same unit on one shared scale (so 78 GB and 50 GB are drawn 78 to 50), measures with different units each on its own; an optional `note` says what was held the same (`grouped: false` gives one panel per measure instead). Set `arcade` for the 8-bit look, wide video only.
 
 `web_data` shape:
 
 ```json
-{"required":["series","cases"],"properties":{"series":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"unit":{"type":"string","maxLength":28},"colour":{"enum":["primary","success","warning","secondary"]}}}},"cases":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","title","values"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"values":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":0}}}}},"grouped":{"type":"boolean"},"arcade":{"type":"boolean"}}}
+{"required":["series","cases"],"properties":{"series":{"type":"array","minItems":2,"maxItems":3,"items":{"required":["id","title"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"unit":{"type":"string","maxLength":28},"colour":{"enum":["primary","success","warning","secondary"]}}}},"cases":{"type":"array","minItems":2,"maxItems":6,"items":{"required":["id","title","values"],"properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":16},"values":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":0}}}}},"grouped":{"type":"boolean"},"note":{"type":"string","maxLength":90},"arcade":{"type":"boolean"}}}
 ```
 
 Ids:

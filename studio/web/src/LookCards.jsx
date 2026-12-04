@@ -1,11 +1,13 @@
 // A scene's look, chosen from pictures: the scene drawn in each look, the chosen one marked with the primary colour's edge,
 // a button to use the chosen look for every scene, and the accent colour (the colour of what matters in the drawing), which
 // the project can change for all its looks.
-import {Button, ColorInput, Text, UnstyledButton} from "@mantine/core";
+import {Button, Checkbox, ColorInput, NativeSelect, Text, UnstyledButton} from "@mantine/core";
 import {Thumb} from "./Thumb.jsx";
 
 const LOOK_NAMES = {dark: "Night", blueprint: "Blueprint", chalkboard: "Chalkboard", whiteboard: "Whiteboard", neon: "Neon arcade"};   // "dark" is a look of the video, not the page's colour scheme
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
+const OLD_SCREEN = "old_screen";               // a scene or the project drawn on an old tube television
+const SCREEN_FILTER_OFF = "off";               // a scene that keeps its picture plain whatever the project says
 
 // Give me a look's name as the page says it.
 export function sayLookName(look) {
@@ -50,6 +52,15 @@ export function LookCards({project, scene, catalogue, onChange, onProjectChange}
           Back to the look's own accent
         </Button>
       )}
+      <Checkbox label="Old screen filter, for all scenes" aria-label="Old screen filter for all scenes" name="old-screen-all"
+                checked={project.screenFilter === OLD_SCREEN}
+                onChange={(event) => onProjectChange({...project, screenFilter: event.currentTarget.checked ? OLD_SCREEN : undefined})}
+                description="Draws the scenes as an old tube television shows them: faint lines across the picture, colours that bleed a little, a fine grille and darker corners. The live view shows the plain picture; the Fast preview and the Full video show the filter." />
+      <NativeSelect label="Old screen filter, this scene" aria-label="Old screen filter of this scene" name="old-screen-scene"
+                    value={scene.screenFilter || ""}
+                    data={[{value: "", label: project.screenFilter === OLD_SCREEN ? "Same as the project (on)" : "Same as the project (off)"},
+                           {value: OLD_SCREEN, label: "On"}, {value: SCREEN_FILTER_OFF, label: "Off"}]}
+                    onChange={(event) => onChange({...scene, screenFilter: event.currentTarget.value || undefined})} />
     </>
   );
 }

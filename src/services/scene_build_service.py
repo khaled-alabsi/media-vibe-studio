@@ -285,6 +285,7 @@ def _render_scene_from_record(ctx: RunContext,
     # 4. render it, and write how the render ended for the validator
     timeline["style"] = request.inputs.get("style") or "dark"     # the director's look for the whole video
     timeline["styleColours"] = _read_video_colours(ctx.paths.output_root)
+    timeline["screenFilter"] = request.inputs.get("screen_filter") or ""    # "old_screen" lays the old-screen filter over the clip
     timeline["language"] = language                                # how a web template writes numbers ("12,5" in tr)
     # the video's own name: a template that draws a surface (the chalkboard's real photo) varies it by this, so every
     # scene of one video shows the same surface and another video another one

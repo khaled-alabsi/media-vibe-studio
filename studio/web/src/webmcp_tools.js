@@ -16,6 +16,8 @@ import * as experience from "./experience_model.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
+const OLD_SCREEN = "old_screen";
+const SCREEN_FILTER_LIST = ["", OLD_SCREEN, "off"];
 const AVATAR_SHAPE_LIST = ["none", "circle"];
 const AVATAR_CORNER_LIST = ["top-right", "top-left", "bottom-right", "bottom-left"];
 const AVATAR_SIZE_LIST = ["small", "large"];
@@ -371,6 +373,23 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         changeScene(editor, index, {...editor.project.scenes[index], style: look || undefined}, "Look changed");
         return look ? `Scene ${scene} is drawn in the look ${look}.` : `Scene ${scene} is drawn in the project's look (${editor.project.style}).`;
+      }),
+    defineTool("set_screen_filter",
+      "Draw the scenes as an old tube television shows them (faint lines across the picture, colours that bleed a little, a fine grille, darker corners): the filter named \"old_screen\", for the whole project or, with `scene`, for one scene. For one scene, \"\" follows the project and \"off\" keeps it plain; for the project, \"\" or \"off\" turns it off. The live view shows the plain picture; the fast preview and the full video show the filter. Use it for a retro, arcade or old-game video, never for a lesson the viewer must read closely.",
+      {filter: {type: "string", enum: SCREEN_FILTER_LIST}, scene: {...sceneNumber, description: "Leave out to set the whole project."}},
+      ["filter"], ({filter, scene}) => {
+        const {editor} = readEditor(host);
+        if (!SCREEN_FILTER_LIST.includes(filter)) {
+          throw new Error(`The filter is one of: ${SCREEN_FILTER_LIST.map((name) => `"${name}"`).join(", ")}.`);
+        }
+        if (scene === undefined) {
+          editor.change("Screen filter changed", {...editor.project, screenFilter: filter === OLD_SCREEN ? OLD_SCREEN : undefined}, editor.selectedIndex);
+          return filter === OLD_SCREEN ? "Every scene is drawn on an old screen, unless a scene says off." : "The project has no screen filter.";
+        }
+        const index = readSceneIndex(editor.project, scene);
+        changeScene(editor, index, {...editor.project.scenes[index], screenFilter: filter || undefined}, "Screen filter changed");
+        return filter === OLD_SCREEN ? `Scene ${scene} is drawn on an old screen.` : filter === "off" ? `Scene ${scene} stays plain.`
+                                                                                                    : `Scene ${scene} follows the project's screen filter.`;
       }),
     defineTool("set_avatar",
       "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",
