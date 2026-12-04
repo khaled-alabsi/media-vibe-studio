@@ -11,7 +11,7 @@
                 padding: 0 56px; box-sizing: border-box; background: var(--text); color: var(--background); font-weight: 800;
                 font-size: calc(76px * var(--text-scale, 1)); line-height: 1.05; }
   .sb-block { position: absolute; left: 0; width: 100%; overflow: hidden; box-sizing: border-box; padding: 34px 56px; color: #fff;
-              display: flex; flex-direction: column; justify-content: space-between; }
+              display: flex; flex-direction: column; justify-content: center; gap: 40px; }
   .sb-label { font-size: calc(56px * var(--text-scale, 1)); font-weight: 700; line-height: 1.05; }
   .sb-numbers { display: flex; gap: 40px; align-items: flex-end; }
   .sb-number { flex: 1 1 0; min-width: 0; }
@@ -19,9 +19,9 @@
   .sb-numbers.has-three .sb-number:first-child { flex: 1 1 100%; }
   .sb-value { font-size: calc(190px * var(--text-scale, 1)); font-weight: 800; line-height: 1.2; letter-spacing: -2px; white-space: nowrap; }
   .sb-number.is-small .sb-value { font-size: calc(84px * var(--text-scale, 1)); letter-spacing: -1px; }
-  .sb-unit { font-size: calc(44px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(255, 255, 255, 0.92); }
+  .sb-unit { font-size: calc(50px * var(--text-scale, 1)); font-weight: 600; line-height: 1.1; margin-top: 10px; color: rgba(255, 255, 255, 0.92); }
   .sb-shade { position: absolute; inset: 0; pointer-events: none; }
-  .sb-star { position: absolute; right: 40px; top: 28px; padding: 6px 22px; background: #fff; font-size: 40px; font-weight: 800;
+  .sb-star { position: absolute; right: 56px; top: 34px; padding: 8px 26px; background: #fff; font-size: 52px; font-weight: 800;
              letter-spacing: 2px; opacity: 0; }
   #stage:not(.is-tall) .sb-heading { padding: 0 80px; }
   #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
@@ -139,6 +139,7 @@
         for (const place of blocks.filter((one) => wanted.includes(one.block.id))) {
           for (const entry of place.numbers.filter((one) => one.number.value !== undefined && one.number.text === undefined)) {
             entry.shown.value = 0;
+            masterTimeline.fromTo(entry.value.parentElement, {opacity: 0}, {opacity: 1, duration: 0.2}, at);
             masterTimeline.fromTo(entry.shown, {value: 0}, {value: entry.number.value, duration: seconds, ease: "power1.out", onUpdate: () => {
               entry.value.textContent = format(entry.shown.value, entry.decimals);
             }}, at);
@@ -147,7 +148,7 @@
       } else if (event.action === "highlight") {
         for (const place of blocks) {
           const isBest = event.targets.includes(place.block.id);
-          masterTimeline.to(place.element, {opacity: isBest ? 1 : 0.55, duration: 0.4}, at);
+          masterTimeline.to(place.element, {opacity: isBest ? 1 : 0.8, duration: 0.4}, at);
           masterTimeline.to(place.star, {opacity: isBest ? 1 : 0, duration: 0.3}, at);
         }
       } else {
@@ -159,6 +160,7 @@
       for (const entry of place.numbers) {
         if (timeline.events.some((event) => event.action === "count") && entry.number.value !== undefined && entry.number.text === undefined) {
           entry.value.textContent = format(0, entry.decimals);
+          entry.value.parentElement.style.opacity = "0";
         }
       }
     }

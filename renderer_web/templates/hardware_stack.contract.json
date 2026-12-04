@@ -54,7 +54,7 @@
                      "enum_titles": {"model": "The model", "context": "Its context", "other": "Something else"},
                      "hint": "Each kind has its own colour; the context is the memory the prompt takes"},
             "measured": {"title": "Size was measured", "type": "boolean", "default": true,
-                         "hint": "Set false when nobody measured how much it takes: it is drawn as one hatched area marked \"not measured\", with no number",
+                         "hint": "Set false when nobody measured how much it takes: it is drawn as one hatched area marked \"not measured\", with no number. A part of kind context is the exception: it is drawn as the plain coloured Context block over the room left, with no hatch and no words about measuring",
                          "description": "false draws the part hatched, in its own colour for unmeasured parts, over the room its block has left (or `share` of it), with the words \"not measured\" in the label and the colour key and no gigabytes; give its places no `gb`. Never invent a size for a part that was not measured"},
             "place": {
               "title": "Where it sits",

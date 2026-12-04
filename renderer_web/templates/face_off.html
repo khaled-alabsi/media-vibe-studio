@@ -156,7 +156,7 @@
       } else if (event.action === "highlight") {
         for (const place of sides) {
           const isWinner = event.targets.includes(place.side.id);
-          masterTimeline.to(place.column, {scale: isWinner ? 1.05 : 0.95, opacity: isWinner ? 1 : 0.55, duration: 0.4,
+          masterTimeline.to(place.column, {scale: isWinner ? 1.05 : 0.95, opacity: isWinner ? 1 : 0.8, duration: 0.4,
                                            transformOrigin: place === sides[0] ? "left top" : "right top"}, at);
           masterTimeline.to(place.ribbon, {opacity: isWinner ? 1 : 0, duration: 0.3}, at);
         }

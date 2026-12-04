@@ -240,12 +240,13 @@
       }
       const from = list.length > 0 ? list[list.length - 1].to : 0;
       if (part.measured === false) {
-        // never measured: it fills `share` (all, when left out) of the room the block has left, hatched, and names no number
+        // never measured: a context part is drawn as the plain coloured Context block (never hatched, never "not measured"); any other part
+        // is hatched. It fills `share` (all, when left out) of the room the block has left, hatched, and names no number
         const laterGb = parts.slice(parts.indexOf(part) + 1).filter((other) => other.measured !== false)
           .reduce((sum, other) => sum + other.place.filter((otherSpot) => otherSpot.block === spot.block).reduce((inner, otherSpot) => inner + (Number(otherSpot.gb) || 0), 0), 0);
         const free = Math.max(0, blocks.find((block) => block.id === spot.block).gb - from - laterGb);
         const share = Number.isFinite(spot.share) ? Math.min(1, Math.max(0, spot.share)) : 1;
-        list.push({kind: UNKNOWN_KIND, label: part.title, gb: free * share, from, to: from + free * share, partId: part.id, placeIndex, isUnmeasured: true});
+        list.push({kind: part.kind === "context" ? "context" : UNKNOWN_KIND, label: part.title, gb: free * share, from, to: from + free * share, partId: part.id, placeIndex, isUnmeasured: true});
         return;
       }
       if (!Number.isFinite(spot.gb)) {
@@ -331,7 +332,7 @@
 
       return {widest, natural, height};
     };
-    const wordsOfSegment = (segment) => (segment.isUnmeasured ? `${segment.label} ${NOT_MEASURED_WORDS}` : `${segment.label} ${fmtGb(segment.gb)} GB`);
+    const wordsOfSegment = (segment) => (segment.isUnmeasured ? (segment.kind === "context" ? segment.label : `${segment.label} ${NOT_MEASURED_WORDS}`) : `${segment.label} ${fmtGb(segment.gb)} GB`);
     const labelItemsOf = (block) => segmentsOf.get(block.id).map((segment) => ({kind: segment.kind, words: wordsOfSegment(segment)}));
     const legendItems = legendKindList.map((kind) => ({kind, words: KIND_WORDS[kind]}));
     // a block's head: the name (icon, title, note) and the size, in the font sizes of `sizes`
@@ -978,7 +979,7 @@
             [...held.chipList].sort(byPlace).forEach((item, index) => masterTimeline.to(item.element, {opacity: 1, duration: 0.25},
               partStart + 0.1 + (eachSeconds - 0.3) * index / Math.max(1, held.chipList.length)));
             const thisPart = parts.find((part) => part.id === id);
-            const kind = thisPart.measured === false ? UNKNOWN_KIND : thisPart.kind;
+            const kind = thisPart.measured === false && thisPart.kind !== "context" ? UNKNOWN_KIND : thisPart.kind;
             if (legendChipOf.has(kind) && !revealedKindSet.has(kind)) {
               revealedKindSet.add(kind);
               masterTimeline.to(legendChipOf.get(kind), {opacity: 1, duration: 0.25}, partStart + 0.1);

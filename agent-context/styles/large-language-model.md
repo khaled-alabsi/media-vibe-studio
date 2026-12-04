@@ -302,6 +302,22 @@ mistakes.
 - **A tall video uses the whole screen.** A scene that draws its own full-frame design (the face-off) fills the 1080 x 1920 frame edge
   to edge with no margin; every other tall scene keeps at most 40 px at its sides. A picture that leaves bands of empty screen
   at its top, bottom or sides is redone before it is sent.
+- **The Context block is always in the memory picture, and no unmeasured value is ever labelled.** A hardware scene always shows the
+  context as its own plain coloured block named Context, over the room the model file leaves on the cards (a part of kind
+  `context` with `measured` false is drawn that way: solid, with no hatch and no number). Never remove it, and never write "not
+  measured", "unknown" or "no data" anywhere in a scene or its words; any other value nobody measured is simply left out. This
+  replaces the earlier rule that drew the context hatched and marked "not measured".
+- **Say "the repair prompt", never "round 1" or "round 2".** What happens after a build is one follow-up prompt that repairs the
+  faults; there is no second round to count from. Bad wording: "Round 1", "after round one", "the first round of fixes", "round 1
+  faults", "round 2". Right wording: "after the repair prompt", "the repair prompt fixed 7 of 10 faults", "faults repaired",
+  "fixing the faults". Banners, labels, titles, words and the upload title all use it.
+- **Speed is shown for the context size the models were used with, one number pair per model, never a list of prompt sizes.** The
+  comparison scene gives each model its speed at the prompt size near its own context limit (reading and writing, tokens a second)
+  and the speed scene is merged with the working-time scene: per model, one block of speed and one of time (building the app, the
+  repair prompt).
+- **A video is shortened by merging and dropping, in this order.** (1) Two scenes that show the same result become one: a result
+  stands in one scene only (the opening states it, no closing score screen repeats it in a short). (2) Scenes about one subject with
+  the same kind of numbers become one scene. (3) A detail nobody needs to understand the result is dropped.
 - Every sentence of an animation is shown by that animation: before a scene is made, go through each animation's words
   and find the event that shows each thing the words say. A process the words walk through step by step (build, check,
   repair, score) is walked through by the pieces to its last step, never left standing on the second one while the words

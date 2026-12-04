@@ -198,8 +198,8 @@ COUNTED_THINGS = ("requirement", "fault", "token", "gigabyte", "megahertz", "min
                   "round", "repair", "check", "tests", "scene", "file", "terabyte", "pip", "time", "total", "price", "amount", "budget",
                   "limit", "reserved", "cost", "order", "request", "threshold", "euro", "dollar", "model", "build")
 NAMES_WITH_NUMBERS = re.compile(r"(Qwen ?3\.8(?:[- ]Flash[- ]Next|[- ]27B)?|Claude Haiku 5\.5|Haiku 5\.5|IQ3_S|IQ3|Unit 7|RTX \d+ ?\w*|"
-                                r"U D Q four K X L|UD-Q4_K_XL|Q4_K_XL|A4|M\.2|DDR4|(?:model|branch|step|scene|animation) (?:one|two|three|four|five))", re.I)
-COMPARISON = re.compile(r"(fixes more|fixed more|fix more|faster|slower|better|worse|far ahead|far faster|stronger|cleaner|more)", re.I)
+                                r"U D Q four K X L|UD-Q4_K_XL|Q4_K_XL|A4|M\.2|DDR4|\b(?:model|branch|step|scene|animation) (?:one|two|three|four|five))", re.I)
+COMPARISON = re.compile(r"\b(fixes more|fixed more|fix more|faster|slower|better|worse|far ahead|far faster|stronger|cleaner|more)\b", re.I)
 SPELLED_NUMBERS = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|sixteen|seventeen|twenty|thirty|forty|fifty|hundred|thousand)"
 
 
@@ -215,7 +215,7 @@ def check_f89(project: dict) -> tuple[bool, str]:
                 if not sentence:
                     continue
                 bare = NAMES_WITH_NUMBERS.sub(" ", sentence)
-                has_number = re.search(r"\d", bare) or re.search(rf"{SPELLED_NUMBERS}", bare, re.I)
+                has_number = re.search(r"\d", bare) or re.search(rf"\b{SPELLED_NUMBERS}\b", bare, re.I)
                 lowered = sentence.lower()
                 counts_something = any(thing in lowered for thing in COUNTED_THINGS)
                 if has_number and not counts_something:
@@ -231,6 +231,39 @@ def check_f21(project: dict) -> tuple[bool, str]:
     hits = [scene["title"] for scene in project["scenes"] if re.search(r"euro|€|\bEUR\b", read_scene_text(scene), re.I)]
 
     return not hits, f"euros in: {hits}" if hits else "no euro anywhere"
+
+
+def check_f107(project: dict) -> tuple[bool, str]:
+    said = [scene.get("title") or scene["template"] for scene in project["scenes"]
+            if re.search(r"not measured|unmeasured|unknown|no data", read_scene_text(scene), re.I)]
+    hardware = [scene for scene in project["scenes"] if scene["template"] == "hardware_stack"]
+    without_context = [scene.get("title") or "hardware" for scene in hardware
+                       if not any(part.get("kind") == "context" for part in scene["data"].get("parts", []))]
+    problems = [f"says what was not measured: {said}" if said else "", f"no Context block in: {without_context}" if without_context else ""]
+    text = "; ".join(item for item in problems if item)
+
+    return not text, text or "the Context block is shown and nothing says not measured"
+
+
+def check_f108(project: dict) -> tuple[bool, str]:
+    hits = [scene.get("title") or scene["template"] for scene in project["scenes"]
+            if re.search(r"\bround (?:\d|one|two|three)\b|first round", read_scene_text(scene), re.I)]
+
+    return not hits, f"says round 1 or round 2: {hits}" if hits else "no round numbers"
+
+
+def check_f109(project: dict) -> tuple[bool, str]:
+    hits = [scene.get("title") or scene["template"] for scene in project["scenes"]
+            if len(set(re.findall(r"\d{1,3},\d{3} tokens", " ".join(read_strings(scene.get("data", {})))))) > 2]
+
+    return not hits, f"lists several prompt sizes: {hits}" if hits else "one prompt size per model"
+
+
+def check_f110(project: dict) -> tuple[bool, str]:
+    repeated = [scene.get("title") or scene["template"] for scene in project["scenes"]
+                if scene["template"] in ("face_off", "score_screen") and re.search(r"\b13\b", read_scene_text(scene))]
+
+    return len(repeated) <= 1, f"the result 13 of 14 stands in {len(repeated)} scenes" if len(repeated) > 1 else "the result stands in one scene"
 
 
 def check_f23(project: dict) -> tuple[bool, str]:
@@ -325,7 +358,9 @@ def main() -> int:
               ("F07", check_f07), ("F08", check_f08), ("F09", check_f09), ("F10", check_f10), ("F11", check_f11),
               ("F12", check_f12), ("F13", check_f13), ("F15", check_f15), ("F16", check_f16), ("F19", check_f19),
               ("F20", check_f20), ("F21", check_f21), ("F89", check_f89), ("F23", check_f23), ("F25", check_f25), ("F26", check_f26),
-              ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32)]
+              ("F27", check_f27), ("F28", check_f28), ("F29", check_f29), ("F30", check_f30), ("F32", check_f32),
+              ("F107", check_f107), ("F108", check_f108),
+              ("F109", check_f109), ("F110", check_f110)]
     failed = 0
     for item_id, check in checks:
         if project.get("kind") == "short" and item_id in ONLY_FOR_THE_LONG_VIDEO:
