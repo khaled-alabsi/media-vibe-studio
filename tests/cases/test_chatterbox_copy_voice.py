@@ -140,6 +140,56 @@ def test_chatterbox_loads_from_the_copy_on_disk_without_asking_the_hub_defect():
     harness.check("an empty cache downloads", loaded_with_empty_cache == ["download"], str(loaded_with_empty_cache))
 
 
+class _FakeSpokenLine:
+    """Stands in for the tensor Chatterbox's `generate` gives back: two seconds of a steady tone that fades out."""
+
+    def __init__(self):
+        time_array = np.arange(48000) / 24000
+        self.samples = (0.3 * np.sin(2 * np.pi * 220 * time_array) * np.linspace(1, 0, 48000)).astype(np.float32)
+
+    def squeeze(self, axis):
+        return self
+
+    def cpu(self):
+        return self
+
+    def numpy(self):
+        return self.samples
+
+
+class _FakeEnglishChatterbox:
+    """Stands in for Chatterbox's English model: counts how often a line is spoken."""
+
+    sr = 24000
+
+    def __init__(self):
+        self.generate_count = 0
+
+    def generate(self, text, audio_prompt_path, exaggeration, cfg_weight):
+        self.generate_count += 1
+        return _FakeSpokenLine()
+
+
+def test_a_line_with_a_number_is_spoken_once_when_whisper_hears_it_right_defect():
+    # defect: Whisper writes "72.6" as "seventy-two point six", and the check compared that with "72.6", so a rightly
+    # spoken line with a number failed every try: a scene full of speeds was spoken three times a line, 15 times slower
+    # fix: the line is judged against its text with the numbers written as words
+    model = _FakeEnglishChatterbox()
+    original_load, original_read = chatterbox_speech_service._load_chatterbox, chatterbox_speech_service.read_back_line
+    chatterbox_speech_service._load_chatterbox = lambda is_english_model: model
+    chatterbox_speech_service.read_back_line = lambda samples, sample_rate, language: "It wrote seventy-two point six."
+    try:
+        chatterbox_speech_service.speak_chatterbox(text="It wrote 72.6.", reference_clip=None, speed=1.0, language="en",
+                                                   delivery=chatterbox_speech_service.DeliverySettings(
+                                                       exaggeration=0.5, cfg_weight=0.5),
+                                                   is_english_model=True)
+    finally:
+        chatterbox_speech_service._load_chatterbox = original_load
+        chatterbox_speech_service.read_back_line = original_read
+    harness.check("a line whose number Whisper wrote in words is spoken once", model.generate_count == 1,
+                  str(model.generate_count))
+
+
 def test_no_recording_set_is_said_by_name():
     restore = _with_recording("")
     try:
