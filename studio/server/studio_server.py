@@ -38,9 +38,13 @@ import template_catalogue_service
 import thumbnail_service
 import transcription_service
 import user_store
+import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
 from services import sound_effect_service  # noqa: E402  the sets of sound effects the Voice tab offers
+from services import model_endpoint_client  # noqa: E402  the voice server the settings name, if any
+import atexit  # noqa: E402
+import config  # noqa: E402  d2v's settings: the studio points its voices at the server it starts
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
@@ -657,6 +661,12 @@ def main() -> None:
     if not (repo_paths.PAGE_DIR / "index.html").is_file():
         raise SystemExit(f"the page is not built: {repo_paths.PAGE_DIR / 'index.html'} is missing; run `npm run build:studio`")
     args.projects_dir.mkdir(parents=True, exist_ok=True)
+    voice_process, voice_line = voice_server_service.start_voice_server(
+        config_module=config, endpoints=model_endpoint_client.find_endpoints(kind="speech"),
+        log_file=args.projects_dir / "voice-server.log")
+    if voice_process is not None:
+        atexit.register(voice_process.terminate)
+    print(voice_line, flush=True)
     server = start_server(host=args.host,
                           port=args.port,
                           projects_dir=args.projects_dir,

@@ -23,6 +23,13 @@ npm run build:studio                                       # makes studio/web/di
 Without `--users-file` the only user is `admin` with the password `admin`, the owner's placeholder until accounts are
 built; a users file is `{"name": "password"}`. The server refuses to start when `studio/web/dist/index.html` is missing.
 
+The voices come from a model server (the program runs no model itself). When the settings name none
+(`providers.speech.url`) and this computer has the voice package (`kokoro_onnx`, the host extras), the studio starts
+`mvs serve-models` on port 8791 beside itself, sends its voices there and stops it when it ends
+(`voice_server_service.py`; log `<projects-dir>/voice-server.log`). A program already listening on 8791 is taken for
+a voice server started by hand. Its first line says which of these it chose; with neither, the fast preview cannot
+speak.
+
 Every setting can also come from an environment variable, and the flag wins over the variable: `MVS_HOST` (default
 `0.0.0.0`), `MVS_PORT` (8790), `MVS_PROJECTS_DIR` (`output/studio-projects` under the repository), `MVS_USERS_FILE`
 (none) and `MVS_BASE_PATH` (`/`). No setting names a path of one machine, so a container needs only the environment and
