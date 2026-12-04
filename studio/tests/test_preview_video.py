@@ -1,11 +1,13 @@
 """Feature: way B, the fast preview: Kokoro's voice, the scenes drawn small, no avatar, joined into one MP4 with the
 real timing of the voice; unchanged scenes and sentences come from the cache."""
 
+import io
 import json
 import subprocess
 
 import numpy as np
 import pytest
+import soundfile
 
 import preview_video_service
 import project_store
@@ -74,6 +76,7 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
+        read_check = staticmethod(lambda: None)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
 
@@ -94,6 +97,7 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
+        read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):
         drawn_list.append(timeline["scene"])
@@ -123,6 +127,7 @@ def test_the_old_screen_filter_reaches_the_scenes_it_is_chosen_for_and_draws_the
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
+        read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):
         timeline_list.append(timeline)
@@ -192,6 +197,7 @@ def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
+        read_check = staticmethod(lambda: None)
 
     monkeypatch.setattr(preview_video_service, "Speaker", FakeSpeaker)
     preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
@@ -222,6 +228,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
+        read_check = staticmethod(lambda: None)
 
     def fake_render(timeline, style, clip_path, work_dir):
         drawn_list.append(timeline["scene"])
@@ -261,3 +268,76 @@ def test_a_real_preview_is_a_small_mp4_with_voice_and_picture_made_faster_than_i
     assert steps[0] == "voice" and steps[-1] == "join"
     assert 1.5 < outcome["videoSeconds"] < 8
     assert outcome["workPerVideoSecond"] < 5
+
+
+LINE = "The group averaged forty-nine and wrote fifty-one point six."
+SKIPPED_CLAUSE = "The group averaged forty-nine."                      # what the voice said when it skipped the last clause
+
+
+def _make_checked_speaker(monkeypatch, tmp_path, heard_by_speed):
+    """A real Speaker whose voice and speech-to-text server are fakes: the voice writes a WAV whose loudness tells the pace
+    it was asked for, and the server answers `heard_by_speed[pace]` for a WAV spoken at that pace. Give the speaker and the
+    list of paces the voice was asked for."""
+
+    from services import model_endpoint_client, transcription_wire_service, tts_service
+
+    pace_list = []
+
+    def fake_speak(engine, voice, text, language, mood="calm", speed_factor=1.0):
+        pace_list.append(speed_factor)
+        path = tmp_path / f"say-{len(pace_list)}.wav"
+        soundfile.write(path, np.full(RATE, speed_factor / 10, dtype=np.float32), RATE, subtype="FLOAT")
+
+        return path
+
+    def fake_transcribe(endpoint, audio_bytes, language):
+        samples, _ = soundfile.read(io.BytesIO(audio_bytes), dtype="float32")
+
+        return heard_by_speed[round(float(samples[0]) * 10, 2)]
+
+    monkeypatch.setattr(tts_service, "find_speaker_voices", lambda **kwargs: {})
+    monkeypatch.setattr(tts_service, "speak_with_engine", fake_speak)
+    monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: ["http://fake-transcription"])
+    monkeypatch.setattr(transcription_wire_service, "get_transcription", fake_transcribe)
+
+    return preview_video_service.Speaker(language="en", voice="af_heart"), pace_list
+
+
+def test_a_line_whose_words_were_skipped_is_spoken_again_and_the_preview_names_it_when_it_stays_wrong_defect(tmp_path, monkeypatch):
+    # Defect: the fast preview let a voice skip "and wrote fifty-one point six" and played the line as if it was whole.
+    # Fix: the preview writes each line down like the full video does, speaks it again at another pace, and names a line that stays wrong.
+    heard_by_speed = {1.0: SKIPPED_CLAUSE, 0.95: SKIPPED_CLAUSE, 1.05: LINE}
+    speaker, pace_list = _make_checked_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, heard_by_speed=heard_by_speed)
+
+    samples, rate = speaker.speak(LINE, "calm")
+
+    assert pace_list == [1.0, 0.95, 1.05]                                  # spoken again until the words were all heard
+    assert samples[0] == pytest.approx(0.105, abs=0.001)                  # the saying that matched is the sound kept
+    assert speaker.read_check()["state"] == "passed" and speaker.read_check()["attempts"] == 3
+
+    heard_by_speed[1.05] = SKIPPED_CLAUSE                                  # now no saying is right
+    pace_list.clear()
+    _, timing = preview_video_service.speak_scene(scene={"id": "s", "animations": [{"words": LINE}]}, speak=speaker.speak,
+                                                  gap_seconds=GAPS, read_check=speaker.read_check)
+    note_list = preview_video_service.build_voice_notes(scene_list=[{"title": "The averages"}], timing_list=[timing])
+
+    assert pace_list == [1.0, 0.95, 1.05]
+    assert len(note_list) == 1 and note_list[0].startswith("Scene 1 \"The averages\", animation 1: words not heard:")
+    assert "wrote" in note_list[0] and "said 3 times" in note_list[0]
+
+
+def test_a_voice_check_with_no_transcription_server_is_one_plain_line_and_the_preview_goes_on_defect(tmp_path, monkeypatch):
+    # Defect: the preview had no voice check at all, so it could not say when it could not hear the words.
+    # Fix: with no speech-to-text server named, the preview speaks each line once and says in one line that it was not checked.
+    from services import model_endpoint_client
+
+    speaker, pace_list = _make_checked_speaker(monkeypatch=monkeypatch, tmp_path=tmp_path, heard_by_speed={})
+    monkeypatch.setattr(model_endpoint_client, "find_endpoints", lambda kind: [])
+    scene = {"id": "s", "animations": [{"words": LINE}, {"words": "Second line here."}]}
+
+    _, timing = preview_video_service.speak_scene(scene=scene, speak=speaker.speak, gap_seconds=GAPS,
+                                                  read_check=speaker.read_check)
+    note_list = preview_video_service.build_voice_notes(scene_list=[{"title": "The averages"}], timing_list=[timing])
+
+    assert pace_list == [1.0, 1.0]                                          # each line spoken once, never again
+    assert len(note_list) == 1 and note_list[0].startswith("The spoken words were not checked:")

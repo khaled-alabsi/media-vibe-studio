@@ -561,17 +561,18 @@ def speak_with_engine(engine: str,
                       voice: str,
                       text: str,
                       language: str,
-                      mood: str = "calm") -> Path:
-    """Give me the WAV of `text` spoken by the named engine in `voice` at the language's speed, through the model server
-    of `providers.speech.url`: for a caller that picks the engine itself (the studio's fast voice, Kokoro). NarrationUnavailable
-    naming the setting when no server is named."""
+                      mood: str = "calm",
+                      speed_factor: float = 1.0) -> Path:
+    """Give me the WAV of `text` spoken by the named engine in `voice` at the language's speed times `speed_factor`, through
+    the model server of `providers.speech.url`: for a caller that picks the engine itself (the studio's fast voice, Kokoro).
+    NarrationUnavailable naming the setting when no server is named."""
 
     narration = config.settings.narration
     # the same respellings the video's own narration uses, so the studio's voice says "Ti" and the rest as the list says
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
 
     return _speak_through_speech_server(engine=engine, voice=voice,
-                                        speed=narration.language_speeds.get(language, narration.speed),
+                                        speed=narration.language_speeds.get(language, narration.speed) * speed_factor,
                                         language=language, mood=mood, text=spoken_text)
 
 

@@ -5,6 +5,7 @@ cache, so a small change redoes only what it touched."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import math
@@ -41,7 +42,9 @@ TIMELINE_FPS = 30                                         # the rate d2v compile
 KOKORO_ENGINE = "kokoro"
 KOKORO_LANGUAGE = "en"
 OUTPUT_SAMPLE_RATE = 24000                                # Kokoro's own rate; other voices are brought to it
-HUSH_AMPLITUDE = 2.0 / 32768                              # 2 steps of a 16-bit sample: 84 dB under full scale, unheard
+VOICE_CHECK_FAILED = "failed"                             # a line's voice-check state (src/models/voice_line_check_result.py): words still missing
+VOICE_CHECK_NOT_RUN = "not_run"                           # ... the speech-to-text server could not be asked
+HUSH_AMPLITUDE =2.0 / 32768                              # 2 steps of a 16-bit sample: 84 dB under full scale, unheard
 
 JOB_LOCK = threading.Lock()                               # guards JOB_DICT
 JOB_DICT: dict[str, dict] = {}                            # project folder -> its newest preview job's state
@@ -76,8 +79,16 @@ class Speaker:
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
 
+        from models import voice_line_check_result
+        from services import narration_service, voice_line_check_service
+
         self.config = config
+        self.voice_line_check_result = voice_line_check_result
         self.tts_service = tts_service
+        self.narration_service = narration_service
+        self.voice_line_check_service = voice_line_check_service
+        self.run_state = voice_line_check_result.VoiceCheckRunState()              # what the check learned about its server, shared by every line
+        self.last_check = None                                # the check of the sentence spoken last, None when it had none
         self.language = language
         self.voice = voice                                    # the project's chosen Kokoro voice, or "" for d2v's narrator
         # the voices of the people an animation may be given to besides the narrator: the next unused voice of their kind
@@ -88,14 +99,61 @@ class Speaker:
     def speak(self, text: str,
               mood: str,
               speaker: str = "narrator") -> tuple[np.ndarray, int]:
-        """Give me the samples and the rate of the sentence: Kokoro for English; the language's own voice else."""
+        """Give me the samples and the rate of the sentence: Kokoro for English; the language's own voice else. With the
+        voice-line check on, the sentence is written down by the speech-to-text server and spoken again at another pace
+        while words were skipped, as the full video does; the saying that matched (else the closest) is the one given."""
+
+        settings = self.config.settings.narration.voice_line_check
+        self.last_check = None
+        if not settings.is_on:
+            return self._read_saying(path=self._say(text=text, mood=mood, speaker=speaker, speed_factor=1.0))
+        best_score, best_result, best_path = None, None, None
+        for attempt in range(1, settings.max_respeak_count + 2):
+            respeak_list = self.narration_service.RESPEAK_SPEED_FACTOR_LIST
+            speed_factor = 1.0 if attempt == 1 else respeak_list[(attempt - 2) % len(respeak_list)]
+            path = self._say(text=text, mood=mood, speaker=speaker, speed_factor=speed_factor)
+            saying = self.voice_line_check_service.check_voice_line(audio_path=path, text=text, term="",
+                                                                    language=self.language, run_state=self.run_state)
+            result = dataclasses.replace(saying, attempt_count=attempt)
+            # a sentence that passed, or that nobody could check, keeps this saying
+            if result.state != self.voice_line_check_result.STATE_FAILED:
+                self.last_check = result
+
+                return self._read_saying(path=path)
+            score = result.match_share - result.extra_share
+            if best_score is None or score > best_score:
+                best_score, best_result, best_path = score, result, path
+
+        # every saying failed: the one that came closest is the sentence's sound, and the record says how often it was said
+        self.last_check = dataclasses.replace(best_result, attempt_count=attempt)
+
+        return self._read_saying(path=best_path)
+
+    def read_check(self) -> dict | None:
+        """Give me the check of the sentence spoken last, as the full video keeps it beside an animation; None for none."""
+
+        if self.last_check is None:
+            return None
+
+        return self.voice_line_check_service.build_result_dict(result=self.last_check)
+
+    def _say(self, text: str,
+             mood: str,
+             speaker: str,
+             speed_factor: float) -> Path:
+        """Give me the WAV of the sentence spoken at the voice's pace times `speed_factor`."""
 
         if self.language != KOKORO_LANGUAGE:
-            path = self.tts_service.speak_animation(text=text, language=self.language, mood=mood)
-        else:
-            voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
-            path = self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text,
-                                                      language=self.language, mood=mood)
+            return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor)
+        voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
+
+        return self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=self.language,
+                                                  mood=mood, speed_factor=speed_factor)
+
+    @staticmethod
+    def _read_saying(path: Path) -> tuple[np.ndarray, int]:
+        """Give me the samples (one channel) and the rate of a spoken WAV."""
+
         samples, rate = soundfile.read(path, dtype="float32")
 
         return (samples.mean(axis=1) if samples.ndim > 1 else samples), int(rate)
@@ -127,9 +185,11 @@ def _find_speech_span(samples: np.ndarray) -> tuple[float, float]:
 def speak_scene(scene: dict,
                 speak,
                 gap_seconds: tuple[float, float, float],
-                lead_in: float = 0.0) -> tuple[np.ndarray, dict]:
+                lead_in: float = 0.0,
+                read_check=None) -> tuple[np.ndarray, dict]:
     """Give me a scene's whole voice track and its timing: every animation's start and end second, measured from the
-    sound. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
+    sound. `read_check()` gives, right after a sentence was spoken, the voice-line check of it (a dict) or None; it is kept
+    in the animation's timing as `voiceCheck`. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
     the live view gives it; `lead_in` seconds of silence come before the first animation (the video's first scene). The
     track is at OUTPUT_SAMPLE_RATE."""
 
@@ -154,6 +214,9 @@ def speak_scene(scene: dict,
         speech_from, speech_to = _find_speech_span(samples=samples) if words else (0.0, seconds)
         animation_list.append({"index": index, "start": round(cursor + speech_from, 3), "end": round(cursor + speech_to, 3),
                           "words": len(words.split())})
+        check = read_check() if words and read_check is not None else None
+        if check is not None:
+            animation_list[-1]["voiceCheck"] = check
         piece_list.append(samples)
         cursor += seconds
         pause = question_gap if words.endswith("?") else animation_gap
@@ -161,6 +224,29 @@ def speak_scene(scene: dict,
     track = np.concatenate(piece_list)
 
     return track, {"slug": scene["id"], "duration": round(len(track) / OUTPUT_SAMPLE_RATE, 3), "animations": animation_list}
+
+
+def build_voice_notes(scene_list: list[dict],
+                      timing_list: list[dict]) -> list[str]:
+    """Give me one plain sentence for each animation whose words were still not heard right after every saying (its
+    scene, its animation and the words missing), and one for a check that could not run; none when every line passed."""
+
+    note_list = []
+    not_run_detail = ""
+    for number, (scene, timing) in enumerate(zip(scene_list, timing_list), start=1):
+        for animation in timing["animations"]:
+            record = animation.get("voiceCheck")
+            if record is None:
+                continue
+            if record["state"] == VOICE_CHECK_FAILED:
+                note_list.append(f"Scene {number} \"{scene['title']}\", animation {animation['index']}: {record['detail']} "
+                                 f"(said {record['attempts']} times)")
+            elif record["state"] == VOICE_CHECK_NOT_RUN and not not_run_detail:
+                not_run_detail = record["detail"]
+    if not_run_detail:
+        note_list.append(f"The spoken words were not checked: {not_run_detail}")
+
+    return note_list
 
 
 def _render_clip(timeline: dict,
@@ -285,11 +371,13 @@ def make_preview(project: dict,
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
     speaker = Speaker(language=language, voice=project.get("voice") or "")
-    track_list, timeline_list = [], []
+    track_list, timeline_list, timing_list = [], [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):
         track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps(),
-                                    lead_in=speaker.read_lead_in() if number == 1 else 0.0)
+                                    lead_in=speaker.read_lead_in() if number == 1 else 0.0,
+                                    read_check=speaker.read_check)
+        timing_list.append(timing)
         style_name = scene.get("style") or project.get("style") or "dark"
         timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,
                                                                               resolution=resolution,
@@ -352,7 +440,8 @@ def make_preview(project: dict,
     work_seconds = round(time.monotonic() - started, 2)
 
     return {"videoSeconds": video_seconds, "workSeconds": work_seconds,
-            "workPerVideoSecond": round(work_seconds / video_seconds, 3) if video_seconds else 0.0}
+            "workPerVideoSecond": round(work_seconds / video_seconds, 3) if video_seconds else 0.0,
+            "voiceNotes": build_voice_notes(scene_list=scene_list, timing_list=timing_list)}
 
 
 def _run_job(job: dict,
@@ -371,7 +460,10 @@ def _run_job(job: dict,
             outcome = make_preview(project=project, projects_dir=projects_dir, report=report,
                                    video_name=SCENE_VIDEO_FILE_NAME if job.get("sceneId") else VIDEO_FILE_NAME)
         with JOB_LOCK:
-            job.update({"status": "done", "phase": "done", "message": "The preview is ready", **outcome})
+            note_text = ""
+            for note in outcome.get("voiceNotes", []):
+                note_text += f" {note}."
+            job.update({"status": "done", "phase": "done", "message": f"The preview is ready.{note_text}", **outcome})
     except Exception as error:      # any failure is the owner's to read, never a silent hang of the page's progress
         with JOB_LOCK:
             job.update({"status": "failed", "message": str(error) or error.__class__.__name__})
