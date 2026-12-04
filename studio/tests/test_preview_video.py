@@ -23,7 +23,8 @@ def _no_old_jobs():
 
 
 def _fake_speak(text: str,
-                mood: str) -> tuple[np.ndarray, int]:
+                mood: str,
+                speaker: str = "narrator") -> tuple[np.ndarray, int]:
     """One second of sound per word, at Kokoro's rate."""
 
     return np.full(len(text.split()) * RATE, 0.1, dtype=np.float32), RATE
@@ -52,7 +53,7 @@ def test_the_first_scene_starts_with_the_lead_in_silence_defect():
 
 
 def test_a_voice_at_another_rate_is_brought_to_the_output_rate():
-    def piper_like(text, mood):
+    def piper_like(text, mood, speaker="narrator"):
         return np.full(22050, 0.1, dtype=np.float32), 22050                 # one second at 22.05 kHz
 
     track, timing = preview_video_service.speak_scene(scene={"id": "s", "animations": [{"words": "Hallo"}]},
@@ -109,6 +110,27 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     preview_video_service.make_preview(project=project, projects_dir=tmp_path, report=lambda *a: None)
 
     assert drawn_list == ["scene-2"]               # scene 1 came from the cache; only the changed scene was drawn
+
+
+def test_a_one_scene_preview_keeps_the_whole_videos_preview_and_the_page_plays_the_newest_defect(tmp_path, monkeypatch):
+    # Defect: previewing one scene wrote over the whole video's preview file, so a draft already sent was lost on disk.
+    # Fix: a one-scene preview has its own file; the page is served whichever preview was made last.
+    project = _make_two_scene_project(projects_dir=tmp_path)
+    monkeypatch.setattr(preview_video_service, "make_preview",
+                        lambda project, projects_dir, report, video_name: (
+                            (projects_dir / project["folder"] / "preview").mkdir(parents=True, exist_ok=True),
+                            (projects_dir / project["folder"] / "preview" / video_name).write_text(
+                                ",".join(scene["id"] for scene in project["scenes"])), {})[-1])
+    preview_video_service.start_preview(project=project, projects_dir=tmp_path)
+    preview_video_service.wait_for_job(project_folder=project["folder"])
+    whole = preview_video_service.find_video(project_folder=project["folder"], projects_dir=tmp_path)
+    assert whole.name == preview_video_service.VIDEO_FILE_NAME
+    preview_video_service.start_preview(project=project, projects_dir=tmp_path, scene_id="scene-2")
+    preview_video_service.wait_for_job(project_folder=project["folder"])
+    newest = preview_video_service.find_video(project_folder=project["folder"], projects_dir=tmp_path)
+
+    assert whole.read_text() == "scene-1,scene-2", "the whole video's preview is still the whole video"
+    assert newest.name == preview_video_service.SCENE_VIDEO_FILE_NAME and newest.read_text() == "scene-2"
 
 
 def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_defect(tmp_path, monkeypatch):

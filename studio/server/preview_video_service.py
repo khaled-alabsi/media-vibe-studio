@@ -27,6 +27,7 @@ from studio_errors import StudioRequestError
 
 PREVIEW_DIR_NAME = "preview"                              # under the project's folder: the cache and the finished video
 VIDEO_FILE_NAME = "preview.mp4"
+SCENE_VIDEO_FILE_NAME = "scene-preview.mp4"        # a one-scene preview, kept apart so the whole video's preview stays
 CLIP_CACHE_NAME = "clips"                                 # one silent clip per distinct scene at its spoken timing
 CLIP_SCRIPT = repo_paths.REPO_ROOT / "studio" / "server" / "preview_clip.mjs"
 CLIP_SCRIPT_VERSION = "1"                                 # changed with the script, so the cached clips are drawn again
@@ -258,9 +259,10 @@ def add_sound_effects(scene_list: list[dict],
 
 def make_preview(project: dict,
                  projects_dir: Path,
-                 report) -> dict:
-    """Make the project's fast preview and give back how it went: the video's path, its length, the seconds the work
-    took. `report(phase, done, total, message)` tells the page how far it is. A scene d2v's checks refuse stops the
+                 report,
+                 video_name: str = VIDEO_FILE_NAME) -> dict:
+    """Make the project's fast preview, written as `video_name` in its preview folder, and give back how it went: the
+    video's path, its length, the seconds the work took. `report(phase, done, total, message)` tells the page how far it is. A scene d2v's checks refuse stops the
     preview with the reason, never a guess."""
 
     started = time.monotonic()
@@ -331,7 +333,7 @@ def make_preview(project: dict,
 
     # 4. The clips and the voice joined into the one video.
     report("join", 0, 1, "Joining the video")
-    video_path = preview_dir / VIDEO_FILE_NAME
+    video_path = preview_dir / video_name
     _join(clip_list=clip_path_list, track=sound_track, video_path=video_path, work_dir=work_dir,
           music=str(project.get("music") or ""), voice_effect=str(project.get("voiceEffect") or ""))
     shutil.rmtree(work_dir, ignore_errors=True)
@@ -355,7 +357,8 @@ def _run_job(job: dict,
 
     try:
         with RUN_LOCK:
-            outcome = make_preview(project=project, projects_dir=projects_dir, report=report)
+            outcome = make_preview(project=project, projects_dir=projects_dir, report=report,
+                                   video_name=SCENE_VIDEO_FILE_NAME if job.get("sceneId") else VIDEO_FILE_NAME)
         with JOB_LOCK:
             job.update({"status": "done", "phase": "done", "message": "The preview is ready", **outcome})
     except Exception as error:      # any failure is the owner's to read, never a silent hang of the page's progress
@@ -406,7 +409,7 @@ def read_job(project_folder: str,
         job = JOB_DICT.get(project_folder)
         if job:
             return dict(job)
-    if (projects_dir / project_folder / PREVIEW_DIR_NAME / VIDEO_FILE_NAME).is_file():
+    if find_video(project_folder=project_folder, projects_dir=projects_dir) is not None:
         return {"status": "done", "phase": "done", "done": 1, "total": 1, "message": "The last preview"}
 
     return {"status": "idle", "phase": "", "done": 0, "total": 0, "message": ""}
@@ -414,8 +417,10 @@ def read_job(project_folder: str,
 
 def find_video(project_folder: str,
                projects_dir: Path) -> Path | None:
-    """Give me the project's finished preview video, or None when none was made."""
+    """Give me the project's newest finished preview video, the whole video's or one scene's, or None when none was
+    made: the page plays the preview it asked for last."""
 
-    path = projects_dir / project_folder / PREVIEW_DIR_NAME / VIDEO_FILE_NAME
+    preview_dir = projects_dir / project_folder / PREVIEW_DIR_NAME
+    made_list = [path for path in (preview_dir / VIDEO_FILE_NAME, preview_dir / SCENE_VIDEO_FILE_NAME) if path.is_file()]
 
-    return path if path.is_file() else None
+    return max(made_list, key=lambda path: path.stat().st_mtime) if made_list else None
