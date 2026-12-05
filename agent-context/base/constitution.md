@@ -11,7 +11,9 @@ These hold for every role, step and style, and nothing else you read overrides t
    "against", then its scope. A scene whose picture already says what it shows has no title. A title that stays is heavy
    type with a bar in the accent colour on its left, on one line that fits between the frame's edges, as big as the picture allows. A title is dynamic design, never static text: size, place and weight are chosen per scene so it fits that scene visually. One thing has one name in every title, label and spoken word.
 
-3. **Every component is animated by the spoken word.** A component appears or animates at the word that names it: a score counts up, a bar
+3. **Every component is animated by the spoken word.** Nothing is on screen before the voice starts to speak of it, a
+   scene's title and every word laid over a picture included: when the voice says "Claude Haiku", the name "Claude
+   Haiku" comes in at that word, with an entrance effect (a pop, a slide, a type-on). A component appears or animates at the word that names it: a score counts up, a bar
    fills, a parameter or label shows, a number is framed, as it is spoken; never earlier, never later. An animation's events are spread across its
    words in spoken order, and everything its words name is on screen by its end and stays. After a number or result is shown, the narration
    gives the viewer time to read it.

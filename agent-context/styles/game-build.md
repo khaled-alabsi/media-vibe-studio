@@ -51,8 +51,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - Show one game at a time. The introduction never lines every game up side by side; each game appears first in its own
   part. **Why:** the owner: "we don't have to show them all at once."
 - Plan these parts in order.
-  0. The introduction: the goal as a question to the viewer, said over the hardest game's film playing full size (one
-     film, never a lineup of all the games), with the model's name on screen.
+  0. The introduction: the goal as a question to the viewer, said over the games' own films, each full screen, one
+     after another, each sliding in from another side (left, right, up, down), never side by side; the model's name
+     and the question are laid over the films as words, each at the word that says it. **Why:** the owner: "the first
+     scene show a full screen recording for all video sliding left, right, up and down while the speaker are
+     introducing the video ... we can overlay text on it."
   1. The setup, one short scene (`process_path`, arcade look, at most 8 seconds): the stages the benchmark really has
      (for example "one prompt, then one follow-up"), each a card, said in one or two sentences.
   2. One part per game, in the order the benchmark ran them, each of the same shape:
