@@ -11,6 +11,8 @@
   const TALL_HEADER_MIN_PX = 40;          // the least a tall title shrinks to when its words are long
   const TALL_HEADER_SIZE_PX = 64;         // a tall frame's title, bold, readable on a phone
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
+  const PIXEL_LOOK = "arcade";            // the look whose titles are set in the pixel font (page_kit.css)
+  const PIXEL_HEADER_SIZE_PX = 30;        // the pixel font is as wide as it is high: 30 px letters are as wide as Inter's 48 px ones, in a wide or a tall frame
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
   const OPENING_PICTURE_SECONDS = 0.15;   // what the first sentence shows with its first word starts this early at the latest, when the voice starts later
@@ -138,10 +140,11 @@
     const header = document.createElement("h1");
     header.className = "d2v-header";
     header.textContent = title;
-    header.style.fontSize = `${HEADER_SIZE_PX}px`;
+    const isPixelTitle = document.body.dataset.style === PIXEL_LOOK;
+    header.style.fontSize = `${isPixelTitle ? PIXEL_HEADER_SIZE_PX : HEADER_SIZE_PX}px`;
     if (frameWidth < frameHeight * TALL_RATIO) {          // a tall frame's title: bold, with an accent bar, like the blocks of the pictures
       header.classList.add("is-tall-title");
-      header.style.fontSize = `${TALL_HEADER_SIZE_PX}px`;
+      header.style.fontSize = `${isPixelTitle ? PIXEL_HEADER_SIZE_PX : TALL_HEADER_SIZE_PX}px`;
     }
     if (titleLine) {
       const line = document.createElement("span");
@@ -151,7 +154,7 @@
       header.appendChild(line);
     }
     document.getElementById("stage").appendChild(header);
-    if (header.classList.contains("is-tall-title")) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge
+    if (header.classList.contains("is-tall-title") && !isPixelTitle) {       // one line that fits between the frame's edges: the type shrinks, it never touches the right edge; a pixel title wraps instead, its letters stay readable
       let size = TALL_HEADER_SIZE_PX;
       header.style.whiteSpace = "nowrap";
       while (size > TALL_HEADER_MIN_PX && header.scrollWidth > frameWidth - 40 - 40) {
@@ -731,6 +734,12 @@
       }
     }
     applyStyle(style);
+    if (style.NAME === PIXEL_LOOK) {
+      await document.fonts.load(`${PIXEL_HEADER_SIZE_PX}px "Press Start 2P"`);     // the title's own font loads only once its words are on the page
+      if (timeline.data && timeline.data.arcade === undefined) {
+        timeline.data.arcade = true;     // a tool with an arcade skin (square corners, black edges, hard shadows) draws it in this look, unless its scene says `arcade: false`
+      }
+    }
     await document.fonts.ready;
     const header = buildHeader(timeline.title, timeline.titleLine || "");
     if (timeline.titleLine) {      // the content starts under the line, never against it

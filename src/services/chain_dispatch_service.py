@@ -179,6 +179,10 @@ def _write_direction(request: AttemptRequest,
     payload = {"schemaVersion": 1, "style": parsed.get("style") or "dark", "music": parsed.get("music") or "",
                "cast": cast,
                "scenes": scenes}
+    if parsed.get("screen_filter"):
+        payload["screen_filter"] = parsed["screen_filter"]         # a filter over every scene, such as "old_screen"
+    if parsed.get("sound_set"):
+        payload["soundSet"] = parsed["sound_set"]                  # the video's sound effects, such as "game"; the assembly reads `soundSet`
 
     return phase_file_service.write_phase_file(request.paths, output_contract.PHASE_NUMBERS["direct"], payload)
 

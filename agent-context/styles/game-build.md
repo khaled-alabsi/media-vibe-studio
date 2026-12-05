@@ -103,11 +103,14 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
   "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
   mention it. And show it ... use with zoom in to make it full screen, which I prefer."
-- The look is a game world of its own, built from what the program offers. The base is `whiteboard` (the light look; the
-  owner dislikes dark looks and gold, so never `dark`, `neon` or a `gold` ramp), the accent is the arcade violet
-  `#5b3df5` for titles, card edges and frames, and arcade cards are on in every tool that has them: 8-bit letters (the
-  pixel font "Press Start 2P"), square corners, a thick black edge and a hard offset shadow. Model names and numbers
-  stay in the plain bold face, since the pixel font draws an 8 like an &.
+- The look is a game world of its own: `style` `arcade`, the program's light candy arcade look (the owner dislikes dark
+  looks and gold, so never `dark`, `neon` or a `gold` ramp). Its page is pale, its accent is the arcade violet
+  `#5b3df5` for titles, card edges and frames, and every tool that has arcade cards draws them by itself in this look:
+  8-bit letters (the pixel font "Press Start 2P"), square corners, a thick black edge and a hard offset shadow; the
+  scene titles are in pixel letters too. Model names and numbers stay in the plain bold face, since the pixel font draws
+  an 8 like an &.
+- The sound effects are the `game` set (`sound_set` `game`): the arcade bleeps on what moves, the level-up fanfare
+  (`arcade-level-up`) for a good result and the falling `arcade-bit-drop` for a bad one.
 - Each game has a candy colour of its own, in the order the benchmark ran them: `coral`, `sky`, `mint`, `tangerine`,
   `pink` (the `colour` of a card tool that has one); a `pixel_fx` scene takes the `candy` ramp.
 - A good result is drawn in the deep green `#0d664a` (the `good` tone of chips and stamps) with a `pixel_fx`
