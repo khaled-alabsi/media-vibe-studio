@@ -33,7 +33,7 @@ def _make_long(tmp_path) -> dict:
         (media_dir / name).write_bytes(name.encode("utf-8"))
     filled = {**long_project, "language": "de", "voice": "pocket-jean@1.2", "voiceEffect": "megaphone", "style": "blueprint",
               "face": f"made:{FACE}", "music": "calm-piano", "soundSet": "soft", "styleColours": {"accent": "#ff8800"},
-              "scenes": [_scene(1, "One two three.", PICTURE), _scene(2, "Four five."), _scene(3, "Six seven eight nine.", OTHER_PICTURE),
+              "personality": "iri", "scenes": [_scene(1, "One two three.", PICTURE), _scene(2, "Four five."), _scene(3, "Six seven eight nine.", OTHER_PICTURE),
                          _scene(4, "Ten.")]}
 
     return project_store.save_project(projects_dir=tmp_path, folder_name="visits-by-city", project=filled, user_name=OWNER)
@@ -49,7 +49,7 @@ def test_a_short_keeps_the_chosen_scenes_in_the_given_order_and_every_setting_in
     assert short["kind"] == "short" and short["resolution"] == [1080, 1920]
     assert [scene["id"] for scene in short["scenes"]] == ["scene-3", "scene-1"]
     assert short["scenes"][0] == long_project["scenes"][2], "words, actions, content, look and avatar come along unchanged"
-    for key in ("language", "voice", "voiceEffect", "style", "face", "music", "soundSet", "styleColours"):
+    for key in ("language", "voice", "voiceEffect", "style", "face", "music", "soundSet", "styleColours", "personality"):
         assert short[key] == long_project[key], key
     assert short["owner"] == OWNER and short["sharedWith"] == [] and "revision" not in short
     assert json.loads((tmp_path / "visits-by-city-short" / "project.json").read_text(encoding="utf-8")) == short

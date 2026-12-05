@@ -69,6 +69,22 @@ def test_each_kind_of_line_is_found_by_its_words_and_its_place_in_the_video():
         harness.check(f"{text!r} is {kind}", found == kind, found)
 
 
+def test_a_studio_projects_scenes_get_their_moods_by_rule_from_their_words_and_the_projects_scenes_are_not_changed():
+    scene_list = [{"id": "s1", "animations": [{"words": "[calm]Hi and welcome.", "mood": "calm"},
+                                              {"words": "Which game is the fastest?", "mood": "calm"}]},
+                  {"id": "s2", "animations": [{"words": "I chose this one.", "mood": "sad", "moodByHand": True},
+                                              {"words": "Thanks for watching, see you next time.", "mood": "calm"}]}]
+    chosen = mood_director_service.choose_project_moods_by_rule(scene_list=scene_list, personality="wren")
+    by_kind = voice_personality_service.load_personality(name="wren").mood_by_kind.model_dump(by_alias=True)
+    mood_list = [animation["mood"] for scene in chosen for animation in scene["animations"]]
+    harness.check("the greeting, the question and the goodbye get Wren's mood for them, the hand-set line stays sad",
+                  mood_list == [by_kind["greeting"], by_kind["question"], "sad", by_kind["goodbye"]], str(mood_list))
+    harness.check("the scenes the page holds are left as they were", scene_list[0]["animations"][0]["mood"] == "calm"
+                  and "mood" in scene_list[1]["animations"][0], str(scene_list))
+    harness.check("with no personality or Custom the scenes come back as they are",
+                  mood_director_service.choose_project_moods_by_rule(scene_list=scene_list, personality="custom") == scene_list)
+
+
 def test_without_an_answer_each_line_gets_the_mood_its_kind_has_in_the_personality_and_a_hand_set_mood_stays():
     script = mood_director_service.choose_moods_by_rule(script=_copy_script(), personality="wren")
     wren = voice_personality_service.load_personality(name="wren")

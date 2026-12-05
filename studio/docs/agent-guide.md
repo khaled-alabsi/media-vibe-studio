@@ -11,7 +11,8 @@ you see their projects and nothing else.
    a text card, ...). The tool decides what the scene's **content** looks like (its fields).
 3. A scene holds **animations**. One animation is one sentence the voice says, in a **mood**. The picture changes when the next animation
    starts. An animation can also hold **actions**: what the tool does while that sentence is spoken (show an item, highlight a slice,
-   draw an arrow). The words you write set how long an animation lasts, about 3 words a second.
+   draw an arrow). The actions of one animation start with its first words, in the order written, unless an action has its
+   own `at` (a share of the sentence from 0 to below 1). The words you write set how long an animation lasts, about 3 words a second.
 4. A scene can show the presenter's **avatar** (a face in a circle in a corner, or large). The voice speaks in the project's
    **language** (en, de, tr).
 
@@ -22,7 +23,12 @@ you see their projects and nothing else.
 3. **Tool.** Choose the tool that shows the idea best. Read the tool's contract first: its example and its actions. A new scene
    shows the tool's example, so it looks finished before it is yours.
 4. **Content.** Replace the example with your own content (labels, numbers, items). Check the scene is accepted.
-5. **Animations.** Write the sentence for each animation and choose its mood. Add actions so the picture follows the words.
+5. **Animations.** Write the sentence for each animation. With a personality chosen (`set_project_settings`, `personality`; the
+   names are in `get_options`), the personality gives the moods and you write no mood tags: a tag in the words is not spoken.
+   A mood you set on an animation (`mood`) stays, and `mood: ""` in `set_animation` gives it back to the personality. With
+   `custom`, which is also what a project that never chose one is, you write the moods yourself: set `mood` on each animation, or
+   put a tag in the words (`[excited]Twelve of twelve! [calm]Here is how.`) to change the mood inside one sentence. Add actions
+   so the picture follows the words.
 6. **Check.** List what still looks unfinished (a scene still showing the example, still named by the studio, or with an animation
    that has no words). Fix every line.
 7. **Fast preview.** A small video with the quick voice and no faces, in a few minutes. Watch it and fix what is wrong.
@@ -54,7 +60,9 @@ scene or move; the page keeps the last 30.
     the common tools; "All tools" opens the tool picker), the words of the chosen animation under it, the play buttons and the
     timeline of every scene. The scene's avatar can be dragged to a corner.
   - **Details (right).** Tabs: **Tool** (the tool's content form, then "Actions on each animation"; "Change tool" opens the tool
-    picker), **Voice** (one box and one mood per animation, **+ Animation**, a button that writes the words with a model, the language),
+    picker), **Voice** (one box and one mood per animation, with a button for each mood under the box that puts its tag in at the
+    cursor when no personality is chosen, **+ Animation**, a button that writes the words with a model, the language, the
+    speech model and the personality),
     **Picture** (a picture drawn by the picture model), **Avatar** (None or Circle, size, corner, face), **Scene** (the look, the accent
     colour, and the "Old screen filter" for all scenes or for this scene: faint lines, colour bleed, a fine grille and darker corners,
     shown by the Fast preview and the Full video, not by the live view).
@@ -77,7 +85,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene`, `add_recording` (an .mp4 of your own, fetched from an address the page reaches; its `source` goes in a tool's recording field) |
 | Write the animations | `set_animation`, `add_animation`, `remove_animation` |
-| Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_screen_filter` (the old tube-television filter, for the project or one scene), `set_project_settings` (its name, language, narrator voice, face, look, sound effects and the music under the voice; the voices and the music tracks are in `get_options`) |
+| Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_screen_filter` (the old tube-television filter, for the project or one scene), `set_project_settings` (its name, language, narrator voice, personality, face, look, sound effects and the music under the voice; the voices, the personalities and the music tracks are in `get_options`) |
 | Take a change back | `undo` |
 | Make the video | `start_fast_preview`, `get_fast_preview_status`, `start_full_video`, `get_full_video_status`, `stop_full_video`, `watch_video`, `export_project` |
 

@@ -51,6 +51,7 @@ from services import model_endpoint_client  # noqa: E402  the voice server the s
 import atexit  # noqa: E402
 import config  # noqa: E402  d2v's settings: the studio points its voices at the server it starts
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
+from services import voice_personality_service  # noqa: E402  the voice personalities the Voice tab's Personality menu offers
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
 DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
@@ -76,6 +77,14 @@ def load_mood_names() -> list[str]:
     playbook = json.loads(PLAYBOOK_FILE.read_text(encoding="utf-8"))
 
     return list(playbook["narration"]["chatterboxMoods"])
+
+
+def list_personalities() -> list[dict]:
+    """Give me the voice personalities the page's Personality menu offers, in the menu's order, each as {id, title, summary,
+    who}: its name, one sentence about it and who the speaker is."""
+
+    return [{"id": personality.id, "title": personality.title, "summary": personality.summary, "who": personality.who}
+            for personality in voice_personality_service.list_personalities()]
 
 
 def list_face_names() -> list[str]:
@@ -671,6 +680,7 @@ def build_catalogue() -> dict:
             "voiceEffects": music_bed_service.list_voice_effects(),
             "speechModels": voice_library_service.SPEECH_MODELS,       # the models the voice menu offers beside Kokoro
             "stockVoices": voice_library_service.list_stock_voices(),  # their voices, by model
+            "personalities": list_personalities(),         # the voice personalities, for the Personality menu
             "soundSets": sound_effect_service.list_sound_sets(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}

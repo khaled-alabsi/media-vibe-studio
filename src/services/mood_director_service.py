@@ -26,8 +26,8 @@ DIGIT = re.compile(r"\d")
 
 
 def find_line_kind(text: str,
-                       is_first: bool,
-                       is_last: bool) -> str:
+                   is_first: bool,
+                   is_last: bool) -> str:
     """Give me the kind of line `text` is, from its words and its place in the video: `greeting` (the first line, with a
     greeting word), `goodbye` (the last, with a goodbye word), `question`, `goodResult`, `badResult`, `number` (it holds a digit),
     or else `fact`."""
@@ -62,7 +62,7 @@ def _list_lines(script: dict) -> list[dict]:
 
 
 def choose_moods_by_rule(script: dict,
-                       personality: str) -> dict:
+                         personality: str) -> dict:
     """Give me a copy of the script where each line not set by hand has the mood its kind has in the voice personality."""
 
     moods_script = copy.deepcopy(script)
@@ -75,6 +75,26 @@ def choose_moods_by_rule(script: dict,
     return moods_script
 
 
+def choose_project_moods_by_rule(scene_list: list[dict],
+                                 personality: str) -> list[dict]:
+    """Give me a copy of a studio project's scenes (each animation holds `words` and `mood`) where each animation not set by
+    hand has the mood its kind has in the voice personality, found from its words without their mood tags; the Studio's fast
+    preview speaks these. With no personality, or `custom`, the scenes come back as they are."""
+
+    if not voice_personality_service.is_personality(name=personality):
+        return scene_list
+    script = {"scenes": [{"id": scene["id"], "animations": [
+        {"text": mood_tag_utils.strip_mood_tags(text=animation.get("words") or ""), "mood": animation.get("mood") or "calm",
+         BY_HAND_KEY: animation.get(BY_HAND_KEY)} for animation in scene["animations"]]} for scene in scene_list]}
+    moods_script = choose_moods_by_rule(script=script, personality=personality)
+    chosen_list = copy.deepcopy(scene_list)
+    for scene, moods_scene in zip(chosen_list, moods_script["scenes"]):
+        for animation, moods_animation in zip(scene["animations"], moods_scene["animations"]):
+            animation["mood"] = moods_animation["mood"]
+
+    return chosen_list
+
+
 def build_request_inputs(script: dict,
                          personality: str) -> dict:
     """Give me what the mood director is shown: the personality and each line not set by hand, with its id."""
@@ -85,7 +105,7 @@ def build_request_inputs(script: dict,
 
 
 def _call_mood_director(ctx,
-                       inputs: dict) -> dict[str, str]:
+                        inputs: dict) -> dict[str, str]:
     """Give me the mood the director named for each line id; none when it gave no answer."""
 
     request = AttemptRequest(job_kind=MOOD_KIND, attempt=1, repository=ctx.repository, module=ctx.module, paths=ctx.paths,
@@ -103,8 +123,8 @@ def _call_mood_director(ctx,
 
 
 def choose_moods(ctx,
-               script: dict,
-               personality: str) -> dict:
+                 script: dict,
+                 personality: str) -> dict:
     """Give me a copy of the script where each line not set by hand has the mood the voice personality says it in, as the mood
     director named it, and the mood of its kind in that personality when the director named none that exists. With no
     personality, or `custom`, nobody is asked and the script comes back as it is."""

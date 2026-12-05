@@ -81,14 +81,19 @@ class Speaker:
     for the same sentence, voice and speed."""
 
     def __init__(self, language: str,
-                 voice: str) -> None:
+                 voice: str,
+                 personality: str = "") -> None:
         sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
         import config                                         # d2v's settings, read once
         from services import tts_service                      # imported when the first preview starts, not at server start
 
         from models import voice_line_check_result
-        from services import narration_service, voice_line_check_service
+        from services import mood_director_service, narration_service, voice_line_check_service, voice_personality_service
 
+        self.mood_director_service = mood_director_service
+        # a real personality gives the moods and its own settings; none, or Custom, speaks the tags the person wrote
+        self.personality = personality if voice_personality_service.is_personality(name=personality) else ""
+        self.is_tag_written = not self.personality
         self.config = config
         self.voice_line_check_result = voice_line_check_result
         self.tts_service = tts_service
@@ -158,14 +163,22 @@ class Speaker:
         """Give me the WAV of the sentence spoken at the voice's pace times `speed_factor`; the narrator's is also slowed
         or quickened by `narrator_speed`, so the draft lasts as long as the final voice."""
 
+        personality_argument = {"personality": self.personality} if self.personality else {}
         if self.language != KOKORO_LANGUAGE:
-            return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor)
+            return self.tts_service.speak_animation(text=text, language=self.language, mood=mood, speed_factor=speed_factor,
+                                                    **personality_argument)
         voice = self.person_voices.get(speaker) or self.voice or self.config.settings.narration.voices.get(self.language, "af_heart")
         if speaker == NARRATOR:
             speed_factor = min(KOKORO_MAX_SPEED, max(KOKORO_MIN_SPEED, speed_factor * self.narrator_speed))
 
         return self.tts_service.speak_with_engine(engine=KOKORO_ENGINE, voice=voice, text=text, language=self.language,
-                                                  mood=mood, speed_factor=speed_factor)
+                                                  mood=mood, speed_factor=speed_factor, **personality_argument)
+
+    def choose_scene_moods(self, scene_list: list[dict]) -> list[dict]:
+        """Give me the project's scenes with the mood each animation not set by hand has in the personality (found by rule
+        from its words: the fast preview asks no worker); the scenes as they are when no personality is chosen."""
+
+        return self.mood_director_service.choose_project_moods_by_rule(scene_list=scene_list, personality=self.personality)
 
     @staticmethod
     def _read_saying(path: Path) -> tuple[np.ndarray, int]:
@@ -195,6 +208,25 @@ def split_sentences(words: str) -> list[str]:
     return [sentence for sentence in re.split(r"(?<=[.!?])\s+", words.strip()) if sentence]
 
 
+def list_spoken_parts(words: str,
+                      mood: str,
+                      is_tag_written: bool) -> list[dict]:
+    """Give me the words of an animation as the parts the voice says, each `{"text", "mood"}`. With no mood tag in `words`
+    that is one part in the animation's `mood`. With tags and `is_tag_written` (no personality, or Custom) each tag starts a
+    part in that tag's mood; with a personality chosen the tags are dropped and the whole of the words is one part in `mood`."""
+
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from utils import mood_tag_utils                          # the program's own reading of the tags, so both agree
+
+    if not mood_tag_utils.has_mood_tags(text=words):
+        return [{"text": words, "mood": mood}] if words else []
+    if is_tag_written:
+        return mood_tag_utils.split_mood_segments(text=words, first_mood=mood)
+    spoken = mood_tag_utils.strip_mood_tags(text=words)
+
+    return [{"text": spoken, "mood": mood}] if spoken else []
+
+
 def _find_speech_span(samples: np.ndarray) -> tuple[float, float]:
     """Give me the second the first word begins and the second the last one ends, in a sentence's samples."""
 
@@ -210,13 +242,15 @@ def speak_scene(scene: dict,
                 speak,
                 gap_seconds: tuple[float, float, float, float],
                 lead_in: float = 0.0,
-                read_check=None) -> tuple[np.ndarray, dict]:
+                read_check=None,
+                is_tag_written: bool = True) -> tuple[np.ndarray, dict]:
     """Give me a scene's whole voice track and its timing: every animation's start and end second, measured from the
     sound. `gap_seconds` is the pause between animations, after a question, at the scene's end and between two sentences
     of one animation (`Speaker.read_gaps`). `read_check()` gives, right after a sentence was spoken, the voice-line check of it (a dict) or None; it is kept
     in the animation's timing as `voiceCheck`. `speak(text, mood)` gives the samples and rate of one sentence; an animation with no words is silent for the time
     the live view gives it; `lead_in` seconds of silence come before the first animation (the video's first scene). The
-    track is at OUTPUT_SAMPLE_RATE."""
+    track is at OUTPUT_SAMPLE_RATE. A mood tag in the words (`[excited]`) is read by `list_spoken_parts`: `is_tag_written` says
+    whether it starts a part in its own mood (no personality, or Custom) or is dropped (a personality gives the moods)."""
 
     animation_gap, question_gap, tail, sentence_gap = gap_seconds
     piece_list: list[np.ndarray] = []
@@ -224,7 +258,9 @@ def speak_scene(scene: dict,
     cursor = 0.0
     pause = lead_in
     for index, animation in enumerate(scene["animations"], start=1):
-        words = (animation.get("words") or "").strip()
+        part_list = list_spoken_parts(words=(animation.get("words") or "").strip(), mood=animation.get("mood") or "calm",
+                                      is_tag_written=is_tag_written)
+        words = " ".join(part["text"] for part in part_list)      # the words that are heard: no tag
         if pause:
             piece_list.append(np.zeros(int(round(pause * OUTPUT_SAMPLE_RATE)), dtype=np.float32))
             cursor += pause
@@ -233,16 +269,17 @@ def speak_scene(scene: dict,
             # each sentence is spoken on its own, with a pause after it: a voice given three sentences at once runs them
             # together as one (the owner: "it's like the whole text is one sentence")
             sentence_samples_list = []
-            for sentence_index, sentence in enumerate(split_sentences(words)):
-                if sentence_index:
-                    sentence_samples_list.append(np.zeros(int(round(sentence_gap * OUTPUT_SAMPLE_RATE)),
-                                                          dtype=np.float32))
-                said, rate = speak(sentence, animation.get("mood") or "calm", animation.get("speaker") or "narrator")
-                sentence_samples_list.append(_resample(samples=said, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE))
-                sentence_check = read_check() if read_check is not None else None
-                # a sentence whose words were still not heard is the one the animation's record keeps
-                if sentence_check is not None and (check is None or sentence_check.get("state") == VOICE_CHECK_FAILED):
-                    check = sentence_check
+            for part in part_list:
+                for sentence in split_sentences(part["text"]):
+                    if sentence_samples_list:
+                        sentence_samples_list.append(np.zeros(int(round(sentence_gap * OUTPUT_SAMPLE_RATE)),
+                                                              dtype=np.float32))
+                    said, rate = speak(sentence, part["mood"], animation.get("speaker") or "narrator")
+                    sentence_samples_list.append(_resample(samples=said, from_rate=rate, to_rate=OUTPUT_SAMPLE_RATE))
+                    sentence_check = read_check() if read_check is not None else None
+                    # a sentence whose words were still not heard is the one the animation's record keeps
+                    if sentence_check is not None and (check is None or sentence_check.get("state") == VOICE_CHECK_FAILED):
+                        check = sentence_check
             samples = np.concatenate(sentence_samples_list)
         else:
             samples = np.zeros(int(round(animation_timing_service.EMPTY_ANIMATION_SECONDS * OUTPUT_SAMPLE_RATE)), dtype=np.float32)
@@ -412,13 +449,14 @@ def make_preview(project: dict,
 
     # 1. The voice of every scene, and with it every animation's real start and end.
     report("voice", 0, total, "Speaking the scenes")
-    speaker = Speaker(language=language, voice=project.get("voice") or "")
+    speaker = Speaker(language=language, voice=project.get("voice") or "", personality=project.get("personality") or "")
+    spoken_scene_list = speaker.choose_scene_moods(scene_list=scene_list)       # a personality's moods; the scenes drawn stay as they are
     track_list, timeline_list, timing_list = [], [], []
     picture_dir = projects_dir / project["folder"] / scene_preview_service.MEDIA_DIR_NAME   # its kept pictures
     for number, scene in enumerate(scene_list, start=1):
-        track, timing = speak_scene(scene=scene, speak=speaker.speak, gap_seconds=speaker.read_gaps(),
+        track, timing = speak_scene(scene=spoken_scene_list[number - 1], speak=speaker.speak, gap_seconds=speaker.read_gaps(),
                                     lead_in=speaker.read_lead_in() if number == 1 else 0.0,
-                                    read_check=speaker.read_check)
+                                    read_check=speaker.read_check, is_tag_written=speaker.is_tag_written)
         timing_list.append(timing)
         style_name = scene.get("style") or project.get("style") or "dark"
         timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing,

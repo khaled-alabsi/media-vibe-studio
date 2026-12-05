@@ -512,7 +512,10 @@ def make_voice(project_dir: Path,
     """Give me the animation `text` spoken by Kokoro in the project's chosen `voice`, else the face's own voice, as a WAV
     in the project's media folder; the same words and voice give the file made before."""
 
-    text = text.strip()
+    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))
+    from utils import mood_tag_utils                          # the program's own reading of a mood tag, imported at the first voice
+
+    text = mood_tag_utils.strip_mood_tags(text=text.strip())   # the fast voice has one mood: a tag is never read out
     if not text:
         raise StudioRequestError("There are no words to speak yet.")
     if language != "en":

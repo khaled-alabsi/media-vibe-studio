@@ -136,6 +136,42 @@ ZONOS3-Mini copies a sound with its speaker encoder, which is part of the 1.2 GB
 
 The Voice tab's "Language and narrator" section has a "The speech model" menu: the usual voices (Kokoro and Pocket TTS), Chatterbox, Qwen3-TTS and ZONOS3-Mini. A model other than the usual ones shows its own voices in "The narrator's voice", then the saved sounds as "Copy of <name>". For Chatterbox and ZONOS3-Mini, "Upload a sound to copy its voice" saves a sound under the name typed beside it, or under its file name, and chooses it. The sound is saved on the voice server, so the menu lists it the next time without another upload.
 
+## Voice personalities
+
+A voice personality says which mood each line is spoken in and how strong each mood sounds, and works with any voice and any speech model, so the same personality can speak with Kokoro, Chatterbox, Qwen3-TTS or ZONOS3-Mini.
+
+Five personalities come with the program, each a file in `assets/voice-personalities/`:
+
+| Personality | How it speaks |
+|---|---|
+| Iri | Level-headed and curious. Calm for facts, curious for questions, a lift only when a result is good or surprising. Counted from two real videos, whose lines are in `iri.md`. |
+| Sunny | Warm and happy, smiling through numbers too, and gentle when something goes wrong. |
+| Spark | Very excited, with big highs and a quick pace. A bad result is a shock, not a sigh. |
+| Anchor | Calm and serious like a news reader, with small swings between moods and a slightly slower pace. |
+| Wren | Very surprised and happy when a result is good, unsure and disappointed when it is not, calm for facts and numbers, warm to greet and to say goodbye. Counted from a game video, whose lines are in `wren.md`. |
+
+To add another, write a `.json` file of the same shape beside them: it appears in the Studio's menu and in `--personality`.
+
+### In the Studio
+
+The Voice tab's "Language and narrator" section has a "Personality" menu below "The speech model". With a personality chosen, you write no mood tags, and the mood menu of each animation starts at "Mood: by the personality". A mood you pick for one animation stays, whichever personality is chosen. Picking "by the personality" again hands that animation back.
+
+Choose "Custom: I write the mood tags" to give the moods yourself. A mood tag is a mood's name in square brackets, as in `[excited]Twelve of twelve! [calm]Here is how.`, and the voice says each part in its own mood. The buttons under the words box put a tag in at the place of the cursor. A project that never chose a personality is Custom.
+
+A tag is never read out and never counted in the animation's length. With a personality chosen, a tag you left in the words is also ignored, and the personality's moods speak instead.
+
+### In a run
+
+Pass `--personality iri` (or another name) to `run`. A run that follows a Studio project takes the personality that project chose.
+
+Before the narration is spoken, a mood step gives each line of the script its mood from the personality's rules. In a run that uses the program's own model, that model answers it. In a run played through an agent (skill mode), the agent answers it. When no answer comes, the program gives each line the mood of its kind: a greeting, a number, a question, a good result, a bad result, a goodbye or a plain fact. A video without a voice never asks for moods.
+
+The Studio's quick voice preview always gives the moods by the kind of line, so it can differ from the video a run makes.
+
+### For agents that drive the Studio
+
+`get_options` lists the personalities with a sentence about each, and `set_project_settings` takes `personality` (a name from that list, or `custom`). `set_animation` and `add_animation` take a `mood`: a mood sets it by hand, and an empty `mood` in `set_animation` hands the animation back to the personality.
+
 ## Other models
 
 Other models tested and not chosen: LuxTTS (about 10 seconds per 10 seconds on the processor, clones a voice, produced shorter audio from the same text), Maya-1 (no cloning: the voice comes from a written description; about 98 seconds per 10 seconds).

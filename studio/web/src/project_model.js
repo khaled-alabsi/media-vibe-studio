@@ -1,6 +1,7 @@
 // The project's scenes and animations changed by the editor's buttons. Every function takes a project or a scene and gives
 // back a new one, never changing what it was given, so the page can save and show each version.
 import {collectAnimationNumbers, isLoopWith, isRecord, isShownForRecord, readChoicePaths, readDataNumber, scaleToFrame} from "./schema_rules.js";
+import {stripMoodTags} from "./mood_tags.js";
 
 export const WORDS_PER_SECOND = 3.1;     // copy of studio/server/animation_timing_service.py: the voice's median pace
 export const ANIMATION_GAP_SECONDS = 0.63;    // copy of the same file: the pause between two animations
@@ -13,9 +14,9 @@ export function countWords(text) {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-// Give me an animation's spoken seconds, at the pace the voice speaks.
+// Give me an animation's spoken seconds, at the pace the voice speaks; a mood tag in its words is not spoken, so it is not counted.
 export function estimateAnimationSeconds(animation) {
-  const wordCount = countWords(animation.words);
+  const wordCount = countWords(stripMoodTags(animation.words));
   return wordCount ? wordCount / WORDS_PER_SECOND : EMPTY_ANIMATION_SECONDS;
 }
 

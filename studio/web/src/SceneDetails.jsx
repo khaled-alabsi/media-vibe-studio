@@ -1,7 +1,7 @@
 // The details panel on the right: the settings of the one part of the scene that is chosen. The tool (its title,
 // content and the actions on each animation), the words (what the voice says in each animation, and its mood), the avatar, or
 // the scene itself (its look and the problems d2v's checks found).
-import {Fragment, createContext, useContext, useState} from "react";
+import {Fragment, createContext, useContext, useLayoutEffect, useRef, useState} from "react";
 import {Button, NativeSelect, Tabs, Text, Textarea, TextInput} from "@mantine/core";
 import {ContentContext, ContentForm, SchemaField} from "./SchemaForm.jsx";
 import {makeFieldLabel} from "./form_problem.js";
@@ -16,6 +16,9 @@ import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, 
 import {useUndoMark} from "./undo_mark.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
 import {VoiceModelPicker} from "./VoiceModelPicker.jsx";
+import {InfoButton} from "./InfoButton.jsx";
+import {MOOD_NAMES, hasMoodTags, insertMoodTag} from "./mood_tags.js";
+import {changeAnimationMood, findMoodChoice, findPersonalityChoice, isPersonalityChosen, listMoodChoices, listPersonalities, sayPersonality} from "./personality_choices.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
@@ -32,6 +35,9 @@ const AVATAR_CORNERS = [["top-right", "Top right"], ["top-left", "Top left"], ["
                         ["bottom-left", "Bottom left"]];
 const AVATAR_SIZES = [["small", "Small"], ["large", "Large"]];
 const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   // the languages d2v has voices for
+const PERSONALITY_HELP = "A personality gives every line the mood it is said in, and how strong each mood sounds, with any voice or speech "
+  + "model. You write no mood tags: a mood you pick for one animation stays. Choose Custom to write the mood tags yourself, such as "
+  + "[excited], or put them in with the buttons under the words.";
 export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
                                ["scene", "Scene"]];
 
@@ -481,8 +487,24 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
   );
 }
 
-// What the voice says in one animation, and its mood.
-function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, isSelected, onSelect, onChange, onRemove}) {
+// What the voice says in one animation, and its mood. With a personality chosen, the personality gives the mood and tags in the words are
+// not spoken; with Custom, the buttons under the words put a mood tag in at the caret place.
+function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, personalityList, isSelected, onSelect, onChange, onRemove}) {
+  const wordsRef = useRef(null);
+  const caretAfterTagRef = useRef(null);
+  const isPersonalityGiving = isPersonalityChosen(project, personalityList);
+  useLayoutEffect(() => {     // a tag was inserted: the words box gets the focus back, with the caret right after the tag
+    if (caretAfterTagRef.current !== null && wordsRef.current) {
+      wordsRef.current.focus();
+      wordsRef.current.setSelectionRange(caretAfterTagRef.current, caretAfterTagRef.current);
+      caretAfterTagRef.current = null;
+    }
+  }, [animation.words]);
+  const insertTag = (mood) => {
+    const inserted = insertMoodTag(animation.words, wordsRef.current ? wordsRef.current.selectionStart : null, mood);
+    caretAfterTagRef.current = inserted.caret;
+    onChange({...animation, words: inserted.text});
+  };
   return (
     <div className={isSelected ? "animation selected" : "animation"} onFocus={onSelect}>
       <div className="animation-head">
@@ -491,15 +513,27 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
         <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
                       data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
                       onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
-        <NativeSelect className="mood-select" value={animation.mood} aria-label={`Mood of animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-mood`}
-                      data={toNames(moods)} onChange={(event) => onChange({...animation, mood: event.currentTarget.value})} />
+        <NativeSelect className="mood-select" value={findMoodChoice(animation, isPersonalityGiving)} aria-label={`Mood of animation ${animationIndex + 1}`}
+                      name={`animation-${animationIndex + 1}-mood`} data={listMoodChoices(moods, isPersonalityGiving)}
+                      onChange={(event) => onChange(changeAnimationMood(animation, event.currentTarget.value))} />
         {animationCount > 1 && (
           <RemoveButton label={`Remove animation ${animationIndex + 1}`} onClick={onRemove} />
         )}
       </div>
-      <Textarea autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
+      <Textarea ref={wordsRef} autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
                 aria-label={`What the voice says in animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
                 onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
+      {!isPersonalityGiving && (
+        <div className="mood-tag-row" role="group" aria-label={`Mood tags for animation ${animationIndex + 1}`}>
+          {MOOD_NAMES.map((mood) => (
+            <Button key={mood} size="compact-xs" variant="default" aria-label={`Insert mood tag ${mood} in animation ${animationIndex + 1}`}
+                    onMouseDown={(event) => event.preventDefault()} onClick={() => insertTag(mood)}>{mood}</Button>
+          ))}
+        </div>
+      )}
+      {isPersonalityGiving && hasMoodTags(animation.words) && (
+        <Text size="xs" c="dimmed">The personality gives the mood, so mood tags in the words are not spoken.</Text>
+      )}
       <VoiceMaker project={project} scene={scene} animation={animation} animationIndex={animationIndex} />
     </div>
   );
@@ -581,7 +615,7 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
         {scene.animations.map((animation, index) => (
           <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} animation={animation} animationIndex={index}
                      animationCount={scene.animations.length}
-                     moods={moods} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                     moods={moods} personalityList={catalogue.personalities} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
                      onChange={(next) => onChange(replaceAnimation(scene, index, next))}
                      onRemove={() => {
                        markUndo("Animation removed");
@@ -598,6 +632,13 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
         <NativeSelect label="The voice's language, for all scenes" aria-label="Language" name="language" value={project.language}
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
         <VoiceModelPicker project={project} catalogue={catalogue} onVoiceChange={(voice) => onProjectChange({...project, voice})} />
+        <NativeSelect label={<span>Personality, for all scenes <InfoButton name="Personality">{PERSONALITY_HELP}</InfoButton></span>}
+                      aria-label="Personality" name="personality" value={findPersonalityChoice(project, catalogue.personalities)}
+                      data={listPersonalities(catalogue.personalities)}
+                      onChange={(event) => onProjectChange({...project, personality: event.currentTarget.value})} />
+        {sayPersonality(project, catalogue.personalities) && (
+          <Text size="sm" c="dimmed" className="personality-summary">{sayPersonality(project, catalogue.personalities)}</Text>
+        )}
         {project.language === "en" && !findVoiceModel(project.voice, catalogue.speechModels) && (
           <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={splitVoiceSpeed(project.voice).voice}
                         data={listNarratorVoices(isFaceInAnyScene(project))} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value,

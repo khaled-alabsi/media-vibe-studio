@@ -32,6 +32,20 @@ def _fake_speak(text: str,
     return np.full(len(text.split()) * RATE, 0.1, dtype=np.float32), RATE
 
 
+class _BaseFakeSpeaker:
+    """What a preview asks of its speaker besides the voice itself: made for a language, a voice and a personality, it has chosen
+    each scene's moods (none here) and says whether a mood tag in the words speaks."""
+
+    is_tag_written = True
+
+    def __init__(self, language, voice, personality=""):
+        pass
+
+    @staticmethod
+    def choose_scene_moods(scene_list):
+        return scene_list
+
+
 def test_each_animations_time_comes_from_its_sound_with_the_pauses_between():
     scene = {"id": "s", "animations": [{"words": "One two three."}, {"words": "Is it four?"}, {"words": "Five six."},
                                   {"words": ""}]}
@@ -134,10 +148,7 @@ def test_a_scene_d2vs_checks_refuse_stops_the_preview_with_the_reason(tmp_path, 
     project = _make_two_scene_project(projects_dir=tmp_path)
     project["scenes"][1]["title"] = "x" * 60
 
-    class FakeSpeaker:
-        def __init__(self, language, voice):
-            pass
-
+    class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
@@ -155,10 +166,7 @@ def test_an_unchanged_scene_is_not_drawn_again(tmp_path, monkeypatch):
     project = _make_two_scene_project(projects_dir=tmp_path)
     drawn_list = []
 
-    class FakeSpeaker:
-        def __init__(self, language, voice):
-            pass
-
+    class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
@@ -185,10 +193,7 @@ def test_the_old_screen_filter_reaches_the_scenes_it_is_chosen_for_and_draws_the
     project = _make_two_scene_project(projects_dir=tmp_path)
     timeline_list = []
 
-    class FakeSpeaker:
-        def __init__(self, language, voice):
-            pass
-
+    class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
@@ -255,10 +260,7 @@ def test_a_second_preview_of_an_unchanged_project_is_made_from_the_cached_clips_
     # Fix: joining the clips makes that folder itself.
     project = _make_two_scene_project(projects_dir=tmp_path)
 
-    class FakeSpeaker:
-        def __init__(self, language, voice):
-            pass
-
+    class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
@@ -286,10 +288,7 @@ def test_a_fix_to_a_tools_page_draws_its_cached_scene_again_defect(tmp_path, mon
     (tmp_path / "kit" / "page_kit.js").write_text("kit one", encoding="utf-8")
     drawn_list = []
 
-    class FakeSpeaker:
-        def __init__(self, language, voice):
-            pass
-
+    class FakeSpeaker(_BaseFakeSpeaker):
         speak = staticmethod(_fake_speak)
         read_gaps = staticmethod(lambda: GAPS)
         read_lead_in = staticmethod(lambda: 0.0)
