@@ -139,6 +139,17 @@ function buildEvents(entry, scene, actionList) {
   return built;
 }
 
+// Give me a file's bytes as base64, as the server's own-recording route takes them; built in pieces, so a film of many
+// megabytes does not overflow the call stack.
+function encodeBytesAsBase64(byteArray) {
+  const pieceList = [];
+  for (let at = 0; at < byteArray.length; at += 0x8000) {
+    pieceList.push(String.fromCharCode(...byteArray.subarray(at, at + 0x8000)));
+  }
+
+  return btoa(pieceList.join(""));
+}
+
 // Give me the tools. `deps.now` gives the time in milliseconds (a new video has a new address, so a browser does not show an old one).
 export function buildTools({host, api, guideText, deps = {now: () => Date.now()}}) {
   const sceneNumber = {type: "integer", minimum: 1, description: "The scene's number as the scene list shows it (Scene 1, Scene 2, ...)."};
@@ -473,6 +484,27 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         changeScene(editor, index, {...editor.project.scenes[index], screenFilter: filter || undefined}, "Screen filter changed");
         return filter === OLD_SCREEN ? `Scene ${scene} is drawn on an old screen.` : filter === "off" ? `Scene ${scene} stays plain.`
                                                                                                     : `Scene ${scene} follows the project's screen filter.`;
+      }),
+    defineTool("add_recording",
+      "Add a screen recording (an .mp4) to the open project, as the Picture part's \"Add your own pictures and recordings\" button does, from an address the page can fetch (http or https, such as a file served on this computer). The answer's `source` goes in a tool's recording field (`src`). With `scene`, the recording also joins that scene's pictures.",
+      {url: {type: "string", minLength: 1, description: "Where the page fetches the .mp4 from."},
+       name: {type: "string", minLength: 1, description: "The file's name, ending in .mp4."}, scene: {...sceneNumber, description: "Leave out to add it to the project only."}},
+      ["url", "name"], async ({url, name, scene}) => {
+        const {editor} = readEditor(host);
+        if (!/\.mp4$/i.test(String(name))) {
+          throw new Error("A recording is an .mp4 file, so its name ends in .mp4.");
+        }
+        const index = scene === undefined ? -1 : readSceneIndex(editor.project, scene);
+        const fetched = await (deps.fetch || globalThis.fetch)(String(url));
+        if (!fetched.ok) {
+          throw new Error(`The page could not fetch ${url}: the address answered ${fetched.status}.`);
+        }
+        const kept = await api.keepOwnRecording(folderOf(editor), String(name), encodeBytesAsBase64(new Uint8Array(await fetched.arrayBuffer())));
+        const project = editor.project;
+        const added = {...project, pictures: [...(project.pictures || []), {file: kept.file, prompt: kept.prompt}],
+                       scenes: project.scenes.map((old, at) => (at === index ? {...old, pictures: [...(old.pictures || []), kept.file]} : old))};
+        editor.change("Recording added", added, index === -1 ? editor.selectedIndex : index);
+        return {source: `resource:${kept.file}`, ...(index === -1 ? {} : {scene})};
       }),
     defineTool("set_avatar",
       "Set the presenter's face in one scene: none, or a circle in a corner (small), or large. Leave out what stays.",

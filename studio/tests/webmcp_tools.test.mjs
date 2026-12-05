@@ -77,7 +77,11 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
     exportProject: async () => ({path: "/p/request", command: "mvs run --request /p/request", sceneCount: 2, missingPictures: []}),
   };
   const host = {getApp: () => (isLoggedIn ? app : null), getEditor: () => (isLoggedIn && isOpen ? editor : null)};
-  const toolList = buildTools({host, api, guideText: GUIDE_TEXT, deps: {now: () => 7}});
+  api.keepOwnRecording = async (folder, name, data) => { callList.push(`keepRecording:${folder}:${name}:${data}`); return {file: "recording-abc.mp4", prompt: name}; };
+  // the page's fetch: one film at a known address, every other address missing
+  const fetchFilm = async (url) => (url === "http://127.0.0.1:9/walk.mp4"
+    ? {ok: true, status: 200, arrayBuffer: async () => new Uint8Array([104, 105]).buffer} : {ok: false, status: 404});
+  const toolList = buildTools({host, api, guideText: GUIDE_TEXT, deps: {now: () => 7, fetch: fetchFilm}});
   const byName = Object.fromEntries(toolList.map((tool) => [tool.name, tool]));
   // Call a tool the way an agent does and give back its answer as the value (JSON text parsed) or the problem's text.
   const call = async (name, args = {}) => {
@@ -291,6 +295,19 @@ test("a tool changes the tool of a scene and keeps its words; create and open sh
   assert.equal((await call("open_project", {folder: "heart"})).folder, "heart");
   await call("close_project");
   assert.deepEqual(page.callList.filter((line) => /^(create|open|close)/.test(line)), ["create:The heart:long", "open:new-one:", "open:heart:", "close"]);
+});
+
+test("add_recording keeps a fetched film in the project and gives its source for a scene defect", async () => {
+  // Defect: an agent driving the page could add its own screen recordings only through the file chooser, which no page
+  // tool reaches. Fix: add_recording fetches the film from an address and keeps it as the upload button does.
+  const {page, call} = buildPage();
+  const answer = await call("add_recording", {url: "http://127.0.0.1:9/walk.mp4", name: "walk.mp4", scene: 2});
+  assert.deepEqual(answer, {source: "resource:recording-abc.mp4", scene: 2});
+  assert.ok(page.callList.includes("keepRecording:heart:walk.mp4:aGk="), JSON.stringify(page.callList));
+  assert.ok(page.project.pictures.some((picture) => picture.file === "recording-abc.mp4"));
+  assert.ok(page.project.scenes[1].pictures.includes("recording-abc.mp4"));
+  assert.match((await call("add_recording", {url: "http://127.0.0.1:9/none.mp4", name: "none.mp4"})).problem, /answered 404/);
+  assert.match((await call("add_recording", {url: "http://127.0.0.1:9/walk.mp4", name: "walk.png"})).problem, /ends in \.mp4/);
 });
 
 test("create_project with presenter false opens a project whose every scene has no face defect", async () => {

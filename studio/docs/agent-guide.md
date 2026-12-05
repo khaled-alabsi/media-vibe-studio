@@ -72,10 +72,10 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 
 | To do | Tools |
 |---|---|
-| Find or start a project | `list_projects`, `open_project`, `create_project`, `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is), `list_samples`, `start_from_sample` (the person's own new project from a sample, which stays as it was), `save_as_sample` (keep the open project as a sample for every user; its full video must be done, and keeping it again replaces the sample) |
+| Find or start a project | `list_projects`, `open_project`, `create_project` (`presenter: false` for a video with no face in any scene), `close_project`, `make_short_from_project` (a new tall Short that keeps the scenes you number, in your order, with the project's settings; the project stays as it is), `list_samples`, `start_from_sample` (the person's own new project from a sample, which stays as it was), `save_as_sample` (keep the open project as a sample for every user; its full video must be done, and keeping it again replaces the sample) |
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
-| Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene` |
+| Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene`, `add_recording` (an .mp4 of your own, fetched from an address the page reaches; its `source` goes in a tool's recording field) |
 | Write the animations | `set_animation`, `add_animation`, `remove_animation` |
 | Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_screen_filter` (the old tube-television filter, for the project or one scene), `set_project_settings` (its name, language, narrator voice, face, look and sound effects; the voices are in `get_options`) |
 | Take a change back | `undo` |
