@@ -18,6 +18,17 @@ export function isExampleContent(scene, entry, resolution) {
   return JSON.stringify(scene.data) === JSON.stringify(exampleData);
 }
 
+// Give me the names of the content fields of the scene that still hold exactly the tool's example value, in the example's order. A
+// chalkboard gives none: it has its own list of example things left (listExampleThingsLeft).
+export function listExampleFieldsLeft(scene, entry, resolution) {
+  if (entry.name === "chalkboard") {
+    return [];
+  }
+  const exampleData = copyExampleData(entry, resolution);
+  const data = scene.data || {};
+  return Object.keys(exampleData).filter((field) => field in data && JSON.stringify(data[field]) === JSON.stringify(exampleData[field]));
+}
+
 // Give me the scene with its name changed by the person: it is theirs now, so the video prints it.
 export function renameScene(scene, title) {
   const {titleIsDefault, ...rest} = scene;

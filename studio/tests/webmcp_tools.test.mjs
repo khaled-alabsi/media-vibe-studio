@@ -234,6 +234,24 @@ test("a content field given as null is taken away, defect", async () => {
   assert.equal("donut" in page.project.scenes[1].data, false);
 });
 
+test("add_scene and set_scene_content name the content fields that still hold the tool's example, defect", async () => {
+  // Defect: a scene added with add_scene starts with the tool's example; set_scene_content keeps every field left out, so
+  // example chips and marks with made-up numbers stayed in a scene and no answer said so. Fix: both answers list the fields
+  // still equal to the example in `example_left`, with a sentence saying how to set or take them away; nothing is refused.
+  const {page, call} = buildPage();
+  const added = await call("add_scene", {tool: "pie", title: "Traffic"});
+  assert.deepEqual(added.example_left, ["donut", "centre", "slices"]);
+  assert.match(added.note, /donut, centre and slices still hold the tool's example: set them, or give them as null to take them away\./);
+  const slices = [{id: "a", label: "A", value: 60}, {id: "b", label: "B", value: 40}];
+  const some = await call("set_scene_content", {scene: 3, content: {slices}});
+  assert.deepEqual(some.example_left, ["donut", "centre"]);
+  assert.match(some.note, /donut and centre still hold the tool's example.*Run check_scene/);
+  const rest = await call("set_scene_content", {scene: 3, content: {donut: null, centre: {value: "100", caption: "visits"}}});
+  assert.equal("example_left" in rest, false);
+  assert.doesNotMatch(rest.note, /example/);
+  assert.equal(page.project.scenes[2].data.slices[0].id, "a");
+});
+
 test("an agent sees and changes the line under a scene's title, defect", async () => {
   // Defect: the page's "Line under the title" was neither shown by get_scene nor settable by any tool, so an agent could
   // not see or take away a line ("Where HotRod runs") the owner never asked for. Fix: get_scene shows it as `line`, and

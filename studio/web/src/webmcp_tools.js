@@ -101,6 +101,18 @@ function saySceneShort(scene, index) {
           ...(scene.style ? {look: scene.style} : {})};
 }
 
+// Give me {fieldList, sentence} for the content fields of `scene` that still hold the tool's example, or null when none does.
+function sayExampleLeft(scene, entry, resolution) {
+  const fieldList = experience.listExampleFieldsLeft(scene, entry, resolution);
+  if (fieldList.length === 0) {
+    return null;
+  }
+  const isOne = fieldList.length === 1;
+  const names = isOne ? fieldList[0] : `${fieldList.slice(0, -1).join(", ")} and ${fieldList[fieldList.length - 1]}`;
+  const [verb, pronoun] = isOne ? ["holds", "it"] : ["hold", "them"];
+  return {fieldList, sentence: `${names} still ${verb} the tool's example: set ${pronoun}, or give ${pronoun} as null to take ${pronoun} away.`};
+}
+
 function sayProject(project) {
   return {folder: project.folder, name: project.name, kind: project.kind, owner: project.owner, frame: project.resolution,
           language: project.language, voice: project.voice || "", voiceEffect: project.voiceEffect || "",
@@ -397,7 +409,10 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const named = title === undefined ? added.project
           : model.replaceScene(added.project, added.index, experience.renameScene(added.project.scenes[added.index], String(title)));
         editor.change("Scene added", named, added.index);
-        return saySceneShort(readEditor(host).editor.project.scenes[added.index], added.index);
+        const saved = readEditor(host).editor.project.scenes[added.index];
+        const exampleLeft = sayExampleLeft(saved, entry, editor.project.resolution);
+        return exampleLeft ? {...saySceneShort(saved, added.index), example_left: exampleLeft.fieldList, note: exampleLeft.sentence}
+                           : saySceneShort(saved, added.index);
       }),
     defineTool("delete_scene", "Delete a scene. The last scene cannot be deleted. The person can undo it.",
       {scene: sceneNumber}, ["scene"], ({scene}) => {
@@ -461,7 +476,10 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         const entry = findEntry(app.catalogue, chosen.template);
         const merged = Object.fromEntries(Object.entries({...chosen.data, ...content}).filter(([, value]) => value !== null));
         changeScene(editor, index, model.changeSceneContent(entry, chosen, merged), "Content changed");
-        return {...saySceneShort(readEditor(host).editor.project.scenes[index], index), note: "Run check_scene to see what d2v refuses."};
+        const saved = readEditor(host).editor.project.scenes[index];
+        const exampleLeft = sayExampleLeft(saved, entry, editor.project.resolution);
+        return {...saySceneShort(saved, index), ...(exampleLeft ? {example_left: exampleLeft.fieldList} : {}),
+                note: `${exampleLeft ? `${exampleLeft.sentence} ` : ""}Run check_scene to see what d2v refuses.`};
       }),
     defineTool("set_scene_title",
       "Name a scene. The video prints the title in its top-left corner; a scene still named by the studio prints none. "
