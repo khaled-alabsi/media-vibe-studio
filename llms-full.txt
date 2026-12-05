@@ -1,0 +1,2234 @@
+# Media Vibe Studio
+
+> Narrated videos with animated diagrams, made from a topic or a Markdown document, by command line, a web studio, or a container.
+
+> Every document from https://khaled-alabsi.github.io/media-vibe-studio/llms.txt inlined in full, so no links need following.
+
+---
+
+## Media Vibe Studio
+
+Media Vibe Studio turns a topic, like "How Apache Kafka works", or a Markdown document into an MP4
+with spoken narration and animated diagrams.
+
+A language model writes the outline, the narration, the plan of the pictures, and one picture
+description per scene, and programs on your own computer make every pixel and every sound.
+
+### What you get
+
+- A tall 1080 x 1920 video by default, with a presenter, or a wide one on request
+- Narration in English, German, or Turkish, spoken by local voices
+- Diagrams laid out by Graphviz and animated by Manim or a web renderer, joined into one video by FFmpeg
+- Scenes you can approve one at a time, or a whole video from one command
+- A web Studio where you build the video scene by scene and watch each scene while you edit it
+
+### Make a video
+
+Every command runs from the repository root.
+
+```bash
+mvs --topic "How a coffee order flows" --about-duration 90 --language en --output output/coffee.mp4
+```
+
+[Installation](https://khaled-alabsi.github.io/media-vibe-studio/installation/) gets the program running, and [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/)
+shows every other way to start one. To build a video by clicking instead, open the
+[Studio](https://khaled-alabsi.github.io/media-vibe-studio/studio/). To run everything in Podman or Docker, see
+[Running in a container](https://khaled-alabsi.github.io/media-vibe-studio/container/).
+
+The code is on [GitHub](https://github.com/khaled-alabsi/media-vibe-studio#readme).
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/index.md
+
+---
+
+## Making a video through an agent
+
+An agent such as Claude Code can make a Media Vibe Studio video for you with the agent skill,
+with no language model set up for the program.
+
+The agent answers every question that the built-in model would answer, such as the outline, the
+narration, and the plan of each scene. The program still speaks the narration, draws the scenes, checks
+every answer, and joins the video.
+
+### When should I use it instead of the CLI?
+
+Use the skill when you have no local or remote model host for the language model, or when you want to work with the
+agent that you already use. Since the CLI makes the same video with its own model and works without
+an agent, use the CLI when a model host is ready. See [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/) for
+that way.
+
+The skill also makes a video step by step with you, and you read and approve each part before the
+agent goes on. The commands for that are in [Step by step](https://khaled-alabsi.github.io/media-vibe-studio/step-by-step/).
+
+### How do I start it?
+
+Ask the agent to make a video with the skill, like "make a video about how a TCP connection opens".
+The skill is the folder `skill/media-vibe-studio/` in the repository, with `SKILL.md` in it,
+and it calls itself `vibe2video` inside. Add the folder to your agent's skills, or point the agent at `SKILL.md`.
+
+The agent starts the run with the `harness` profile, which sends every worker's request to the
+agent. Every command runs from the repository root.
+
+```bash
+mvs run --profile harness --topic "How a TCP connection opens" --about-duration 60 --language en --output output/tcp.mp4
+```
+
+The run stops at each request and waits for the answer. The request is in `.harness/request.md`,
+and the agent sends its answer with `mvs answer`.
+
+```bash
+mvs answer --file .harness/answer.json --wait
+```
+
+With `--wait`, the command waits until the run asks for the next answer or ends. The program checks each
+answer like a model's answer and asks again with the faults when it refuses one.
+
+### What does the agent need?
+
+Before the run, the models must be on disk, because the agent only answers requests and the program speaks
+and draws on this machine. Skill mode needs one voice model, one picture model, and one presenter model,
+33.56 GB in the standard setup, and `mvs setup-skill-mode` downloads the setup you choose.
+See [Setting up skill mode](https://khaled-alabsi.github.io/media-vibe-studio/skill-mode-setup/) for the choices and [Installation](https://khaled-alabsi.github.io/media-vibe-studio/installation/)
+for the rest of the setup.
+
+As with the CLI, a video is tall with the presenter `young-woman`
+unless you ask for another shape or presenter. A request folder works too, and the agent starts it
+with `--request` in place of `--topic`. See [Request folders](https://khaled-alabsi.github.io/media-vibe-studio/request-folders/) for how to write one.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/index.md
+
+---
+
+## Running in a container
+
+A container runs the Studio with Podman or Docker, and keeps your models, settings, downloads, and videos on your own machine.
+
+Every command runs from the repository root.
+Since the image holds the program and its libraries only, it stays small and a new model needs no rebuild.
+No model runs inside it. The language model, the voices, the pictures, and the presenter stay on your machine
+and the container reaches them by address.
+
+### What is kept on your machine
+
+Compose creates these folders beside `compose.yaml` on the first start and mounts them into the container.
+
+| On your machine | In the container | Holds |
+| --- | --- | --- |
+| `playbook.local.json` | `/app/playbook.local.json` | Your settings, like the model servers' addresses |
+| `output/` | `/app/output` | Finished videos and their run folders |
+| `models/` | `/models` | Image, voice, and presenter model weights |
+| `assets/downloaded/` | `/app/assets/downloaded` | Fonts, voices, and pictures that the first start downloads, about 800 MB |
+| `projects/` | `/data/projects` | The Studio's saved projects |
+
+### Before you start
+
+Podman needs a compose program beside it, which its installer does not bring.
+Install one with `pip install podman-compose`, or install Docker Compose and use `docker` where this page says `podman`.
+
+On Windows, install Podman from podman.io, which needs WSL 2 (`wsl --install` as an administrator, once).
+Install Python first and open a new terminal, because `podman-compose` is a Python program.
+Then set Podman up once, and start its Linux machine before each session.
+
+```powershell
+winget install -e --id Python.Python.3.12 --scope user
+python -m pip install --user podman-compose
+$scripts = python -c "import sysconfig; print(sysconfig.get_path('scripts', 'nt_user'))"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$scripts", 'User')
+podman machine init
+podman machine set --user-mode-networking=true
+wsl --shutdown
+Set-Content .env "MVS_HOST_ADDRESS=192.168.127.254" -Encoding ascii
+podman machine start
+```
+
+Open a new terminal after the `Path` line, to let `podman compose` find `podman-compose`.
+The `--user-mode-networking` line lets the container reach the model servers on your PC,
+and the `.env` file next to `compose.yaml` names your PC's address in that network.
+
+When `podman machine start` stops with "route state is missing a default route", do what the message says and start it again.
+
+```powershell
+podman machine stop
+wsl --shutdown
+podman machine start
+```
+
+### Start the Studio
+
+Copy the example settings, set your model host's address in the copy as shown below, and start the Studio.
+
+```bash
+cp playbook.local.example.json playbook.local.json
+podman compose up --build
+```
+
+The [Studio](https://khaled-alabsi.github.io/media-vibe-studio/studio/) then answers at http://localhost:8790.
+Log in with the user name `admin` and the password `admin`.
+
+To give other people their own logins, save their names and passwords as `projects/users.json`,
+like `{"anna": "her-password"}`, add the line `MVS_USERS_FILE=/data/projects/users.json` to the `.env` file,
+and start the Studio again. The built-in `admin` login then stops working.
+
+To start the Studio again after every Windows restart, save this line as `media-vibe-studio.cmd` in your Startup folder
+(press Win+R and open `shell:startup`), with the path to your own folder:
+
+```bat
+cd /d "C:\path\to\media-vibe-studio" && podman machine start && podman compose up -d --no-build
+```
+
+### Use the published image
+
+Every push to `main` publishes an image for Apple-chip Macs and PCs as
+`ghcr.io/khaled-alabsi/media-vibe-studio:latest`. To run it without building, pull it and start it with the same mounts.
+
+```bash
+podman pull ghcr.io/khaled-alabsi/media-vibe-studio:latest
+podman tag ghcr.io/khaled-alabsi/media-vibe-studio:latest media-vibe-studio
+podman compose up --no-build
+```
+
+Pull again to get a newer version, and nothing else on your machine changes.
+
+To run a command in place of the Studio, use `compose run`.
+
+```bash
+podman compose run --rm studio mvs fetch-assets
+podman compose run --rm studio mvs run --profile harness --topic "How a heat pump works" --output output/heat-pump.mp4
+```
+
+### Which model servers does the container reach?
+
+Inside the container, your machine is `host.containers.internal` in Podman and `host.docker.internal` in Docker.
+Name it in `playbook.local.json` in place of `localhost`.
+
+```json
+{ "lmstudioBaseUrl": "http://host.containers.internal:1234/v1" }
+```
+
+Without a settings file, an environment variable of the container does the same.
+
+```bash
+podman run -e PB_LMSTUDIO_BASE_URL=http://host.containers.internal:1234/v1 ...
+docker run -e PB_LMSTUDIO_BASE_URL=http://host.docker.internal:1234/v1 ...
+```
+
+Pick a language model that reads pictures, since two workers send it still frames.
+With llama.cpp's `llama-server`, pass the model's vision file as well (`--mmproj mmproj-<model>.gguf`),
+or every picture request fails with "image input is not supported".
+Start LM Studio's server with `lms server start --bind 0.0.0.0` to make it listen on your network,
+and load the model with the context window you want before a run.
+
+The other models come in three groups.
+
+| Group | Where it runs | What you set |
+| --- | --- | --- |
+| Voices, voice-to-text, and pictures | A model server named by URL, like `mvs serve-models` on your machine | `providers.speech.url`, `providers.transcription.url`, `providers.image.url` |
+| The cut-out of a photo, about 4 MB | Inside the container, on the processor | Nothing |
+| The presenter | A video server on a computer with a graphics card, or fal.ai | `providers.presenter.urls` |
+
+Start `mvs serve-models` on your machine, then give the container one URL for each kind.
+Since a Linux container reaches your machine through the network, start the server with `--host 0.0.0.0`.
+The server has no login, and you should use that only on a network you trust.
+
+```bash
+mvs serve-models --host 0.0.0.0 --port 8791
+docker run -e PB_PROVIDERS__SPEECH__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__TRANSCRIPTION__URL=http://host.docker.internal:8791/v1 \
+           -e PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1 \
+           -e 'PB_PROVIDERS__PRESENTER__URLS=["http://host.docker.internal:8791/v1"]' ...
+```
+
+A hosted provider takes the same place. To make the presenter's clips on fal.ai,
+pass the key as an environment variable of the container and never write it into a file.
+
+```bash
+docker run -e FAL_KEY \
+           -e PB_PROVIDERS__PRESENTER__STYLE=fal \
+           -e PB_PROVIDERS__PRESENTER__API_KEY_ENV=FAL_KEY \
+           -e 'PB_PROVIDERS__PRESENTER__URLS=["https://queue.fal.run/heygen/avatar-6/turbo/image-to-video"]' ...
+```
+
+[Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/) lists the providers that answer each kind, with a settings example for each.
+
+### Graphics card
+
+The container uses an NVIDIA card only when you start it with access to the card,
+like `--device nvidia.com/gpu=all` in Podman.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/container/index.md
+
+---
+
+## Fixing a video
+
+You can continue a stopped run, make one scene again, or go back to an earlier phase,
+without paying for the whole video a second time.
+
+Every command runs from the repository root, and `--output` names the same file you gave the first time.
+The six phases are told in [How it works](https://khaled-alabsi.github.io/media-vibe-studio/how-it-works/).
+
+### Continue a stopped run
+
+Since a run without `--resume` starts a new run, pass `--resume` to continue the newest run of that
+output where it stopped.
+
+```bash
+mvs run --output output/kafka.mp4 --resume
+```
+
+### Make one scene again
+
+Pass the scene's slug, like `s03-partitions-scaling`, to `--item`.
+
+```bash
+mvs run --output output/kafka.mp4 --item s03-partitions-scaling
+```
+
+`run --item` makes the scene again but not the video, and you need to join the video again afterwards
+(see below). Give `--item` more than once to redo several scenes, and do not combine it with
+`--phase`, `--from`, or `--to`.
+
+To change one thing in a scene that is already accepted, add `--reason` with what should be different.
+The scene is then repaired with your words, instead of being designed again from nothing.
+
+```bash
+mvs run --output output/kafka.mp4 --item s03-partitions-scaling \
+  --reason "the cursor should stop at 3"
+```
+
+When you prefer to edit the scene yourself, change its spec file `items/<scene-slug>.json` in the run
+folder and render it again with `render-scene`. It calls no model, prints each finding with its fix,
+and exits 0 when the scene is accepted and 1 when it is refused. Add `--review` to let the reviewer
+look at it as well.
+
+```bash
+mvs render-scene --output output/kafka.mp4 --item s03-partitions-scaling
+```
+
+### Join the video again
+
+After `--item` or `render-scene`, run phase 6 to join the scenes into the video again.
+Clips that did not change are reused.
+
+```bash
+mvs run --output output/kafka.mp4 --phase 6
+```
+
+The same command adds, changes, or removes the presenter of a finished video when you give
+`--presenter` with it.
+
+### Go back to an earlier phase
+
+`reset-to N` removes every phase after phase `N` from a run folder, and `reset-to 0` removes all of
+them. Without `--yes`, it only lists what it would remove. Name the run folder, which is the output
+path without its ending, and continue with `--resume`.
+
+```bash
+mvs reset-to 2 --output output/kafka --yes
+mvs run --output output/kafka.mp4 --resume
+```
+
+To run only some phases, use `--phase N` for exactly one phase, `--from N` for phase `N` and every
+phase after it, and `--to N` to stop after phase `N`. The phases you skip are read from the run folder.
+
+### See what the models would be asked
+
+`--dry-run` writes every request the models would get and calls none, which makes it a safe way to
+check a command before a long run.
+
+```bash
+mvs run --output output/kafka.mp4 --resume --dry-run
+```
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/fixing-a-video/index.md
+
+---
+
+## How it works
+
+Media Vibe Studio makes a video in six phases, and you can stop, look, and continue after each one.
+
+A language model decides what to say and what to show, and local programs speak the words,
+draw every picture, and join the result. Each phase saves its result for the later phases in the
+run folder, which is the output path without its ending.
+
+### Which words does it use?
+
+- **Scene:** one part of the video with one picture and its own narration. A video usually has 4 to 12.
+- **Animation:** one or two sentences of a scene's narration, about 40 words at most, spoken and measured on
+  its own. A scene has 1 to 6.
+- **Cue:** the scriptwriter's short note with each animation, saying what the picture should show while
+  the animation is spoken.
+- **Cast:** every part the video draws, like a box, a column of a message chart, or a row of cells.
+  Each has one id, name, color, and shape for the whole video, and looks the same in every scene.
+- **Shot:** the director's plan for one animation, naming the cast members on screen when it ends and
+  what changes during it.
+- **Event:** one change to the picture at the start of an animation, like `show`, `hide`, `highlight`,
+  `cross_out`, `connect`, or `send`, and the template-specific ones such as `append` or `trace`.
+  [What a video can show](https://khaled-alabsi.github.io/media-vibe-studio/what-a-video-can-show/) lists the templates.
+- **Finding:** one problem a check found, with a code like `TEXT_OFF_FRAME`, a detail, and the fix
+  the model is shown. [Phase by phase](https://khaled-alabsi.github.io/media-vibe-studio/phase-by-phase/) lists the codes.
+
+### The six phases
+
+1. **Outline.** The planner chooses the scenes, usually 4 to 12, for the topic or document, each with a goal,
+   a picture kind, and a length. Each scene of a document names the numbered paragraphs it
+   teaches.
+2. **Script.** The scriptwriter writes the narration of every scene in short animations of one or two
+   sentences, with a note on what the picture should show during each animation. A critic reads the
+   script for wrong facts and unclear steps, and a major issue sends it back once.
+3. **Narrate.** Local voices speak every animation. Since a scene lasts exactly as long as its audio,
+   this phase decides the timing of the whole video, and a second run speaks only the animations whose
+   text changed.
+4. **Direct.** The director plans the pictures of the whole video before any scene is drawn.
+   It chooses the look (`dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon`, or `arcade`), the sound effects, the music, the parts that appear
+   in several scenes, the picture kind of each scene, and the presenter. A casting worker then checks how each part looks and
+   replaces a picture a viewer could not name.
+5. **Visualize.** Each scene is designed, drawn, and checked in turn. When a check refuses a
+   scene, it is repaired and drawn again, up to 6 attempts. A scene that fails all of them
+   becomes a plain text card of its narration, and the run goes on.
+6. **Assemble.** A final critic looks at every cut between two scenes, at the end of the video, and at the
+   middle of the longest scenes, and can send one scene back for a repair. Then FFmpeg joins the clips with the audio, adds the subtitles, and checks the
+   finished MP4.
+
+### What each phase leaves for you
+
+The console names every scene that became a text card, and you can open the video after phase 6.
+Redo such a scene with `run --item`, as [Fixing a video](https://khaled-alabsi.github.io/media-vibe-studio/fixing-a-video/) shows.
+
+A new video shows the presenter as a still portrait, and the last console line says
+`draft: the presenter is a still photo`. Run it again with `--resume --presenter-final` to animate her,
+which makes the last phase much slower. When no machine can make her clips, the video comes
+out without her, the run ends as not whole, and the last console line says `NOT WHOLE`.
+Continue with `--resume` to try again.
+
+### Other kinds of output
+
+The same six phases make the other kinds, which `--kind` chooses. A `silent` video has no voice,
+an `animation` is one scene as an MP4 or a looping GIF, and an `image` is one scene saved as a PNG.
+Without `--kind`, the ending of `--output` decides, then the words of the topic, then `video`.
+
+### Where to go next
+
+- [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/) shows how to start one.
+- [The Studio](https://khaled-alabsi.github.io/media-vibe-studio/studio/) builds the same video in a web page, scene by scene.
+- [Fixing a video](https://khaled-alabsi.github.io/media-vibe-studio/fixing-a-video/) shows how to continue or redo part of a run.
+- [What a video can show](https://khaled-alabsi.github.io/media-vibe-studio/what-a-video-can-show/) lists the picture kinds the director chooses from.
+- [Phase by phase](https://khaled-alabsi.github.io/media-vibe-studio/phase-by-phase/) tells what each phase refuses and measures.
+- [Template gallery](https://khaled-alabsi.github.io/media-vibe-studio/templates/) shows every web template.
+- [Technology choices](https://khaled-alabsi.github.io/media-vibe-studio/technology/) names the tools, their licenses, and the measurements behind the defaults.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/how-it-works/index.md
+
+---
+
+## Installation
+
+This page gets Media Vibe Studio running on macOS (Apple Silicon), Linux, or Windows and checks that it works.
+
+Every command runs from the repository root.
+The install adds the command `mvs` to the virtual environment. Activate the environment
+(`source .venv/bin/activate` on macOS and Linux, `.venv\Scripts\Activate.ps1` on Windows) so that your shell finds it.
+To use Podman or Docker instead of a local install, see [Running in a container](https://khaled-alabsi.github.io/media-vibe-studio/container/).
+
+### Install on macOS
+
+Install the system tools with Homebrew. Manim builds against Cairo and Pango,
+and LaTeX is only needed for the `equation` and `plot` templates (plot writes its axis numbers with it).
+
+```bash
+brew install python@3.12 ffmpeg graphviz cairo pango pkgconf node
+brew install --cask basictex
+```
+
+Then run the setup script. It makes one virtual environment at the repository root with the pinned packages,
+installs the web renderer's libraries and browsers, and downloads the fonts, voices and speech model (the image
+models are left out; see "Download the models and fonts" below). It names any system tool still missing, with the
+line that installs it, and the same command works on macOS, Windows and Linux. Run it again after a pull that changes
+what the program needs.
+
+```bash
+python3.12 scripts/setup_environment.py
+```
+
+On the computer that serves the models (`mvs serve-models`), install their packages as well.
+Chatterbox and mflux pin older packages than the other models need, and therefore come without their own dependencies.
+
+```bash
+.venv/bin/pip install -e ".[host]"
+.venv/bin/pip install --no-deps chatterbox-tts==0.1.7 mflux==0.24.0
+```
+
+If `pycairo` fails to build because pkg-config cannot find `bzip2`, write this file as
+`.venv/pkgconfig/bzip2.pc` and install again with `PKG_CONFIG_PATH=$PWD/.venv/pkgconfig`.
+
+```text
+prefix=/opt/homebrew/opt/bzip2
+libdir=${prefix}/lib
+includedir=${prefix}/include
+Name: bzip2
+Description: bzip2 compression library
+Version: 1.0.8
+Libs: -L${libdir} -lbz2
+Cflags: -I${includedir}
+```
+
+The setup script already installed the web renderer's libraries and its headless Chromium.
+
+### Install on Linux
+
+Linux is not tried yet. On Debian 12 or Ubuntu 24.04, which both ship Python 3.12, install the system tools with apt.
+Take Node.js 20 or newer from nodejs.org when your distribution's is older, and LaTeX is only needed for the
+`equation` and `plot` templates.
+
+```bash
+sudo apt-get install python3.12 python3.12-venv ffmpeg graphviz libcairo2-dev libpango1.0-dev pkg-config \
+    build-essential nodejs npm
+sudo apt-get install texlive-latex-base texlive-latex-extra
+```
+
+Then run the same setup script as on macOS, which also installs the libraries Chromium needs.
+
+```bash
+python3.12 scripts/setup_environment.py
+```
+
+On the computer that serves the models, install their packages as on macOS, without mflux.
+
+```bash
+.venv/bin/pip install -e ".[host]"
+.venv/bin/pip install --no-deps chatterbox-tts==0.1.7
+```
+
+### Install on Windows
+
+Install the current Microsoft Visual C++ Redistributable first, as an administrator, since with an older one
+Python crashes on `import onnxruntime` without a message.
+
+```powershell
+winget install -e --id Microsoft.VCRedist.2015+.x64
+```
+
+Install the system tools with winget. Python and FFmpeg install for your user alone.
+Install Graphviz and Node as an administrator, since they have no per-user installer,
+or unpack Node's zip from nodejs.org into `%LOCALAPPDATA%\Programs` and add that folder
+to your user `Path`. LaTeX (MiKTeX) is only needed for the `equation` and `plot` templates.
+
+```powershell
+winget install -e --id Python.Python.3.12 --scope user
+winget install -e --id Gyan.FFmpeg --scope user
+winget install -e --id Graphviz.Graphviz
+winget install -e --id OpenJS.NodeJS.LTS
+```
+
+Graphviz's installer does not add its folder to `Path`. The program finds `dot` in
+`C:\Program Files\Graphviz\bin` by itself; add that folder to your user `Path` to run `dot` yourself.
+
+If `ffmpeg` then answers "blocked by your organization's Device Guard policy",
+put the real folder of FFmpeg first in your user `Path`. It is
+`%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-<version>-full_build\bin`.
+Open a new terminal after each `Path` change.
+
+Run the same setup script as on macOS. It makes the virtual environment, installs the packages (the Apple-only
+ones are skipped on Windows, and torch runs on the CPU there), the web renderer and its browsers, and the fonts and
+voices.
+
+```powershell
+py -3.12 scripts\setup_environment.py
+```
+
+On the computer that serves the models, install their packages as well, from PyTorch's CUDA index so that torch
+runs on the NVIDIA card. Since mflux runs only on macOS, Windows installs Chatterbox alone without its dependencies.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[host]" --extra-index-url https://download.pytorch.org/whl/cu132
+.venv\Scripts\python.exe -m pip install --no-deps chatterbox-tts==0.1.7
+```
+
+### What depends on your machine
+
+- **macOS only:** custom scene code, the MLX image models, and the Apple-GPU presenter.
+- **NVIDIA card:** the talking presenter on Windows and Linux, as shown below.
+
+### The talking presenter on an NVIDIA card
+
+On Windows and Linux the presenter's clips come from SoulX-FlashHead, which runs in its own Python 3.10 environment
+beside the studio's. Download its code and make the environment in a folder of your choice, here
+`C:\flashhead` (on Linux, use the same steps with `python3.10 -m venv` and `venv/bin/python`):
+
+```powershell
+cd C:\flashhead
+curl.exe -L -o code.zip https://github.com/Soul-AILab/SoulX-FlashHead/archive/refs/heads/main.zip
+tar -xf code.zip
+py -3.10 -m venv venv
+venv\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+venv\Scripts\python.exe -m pip install diffusers==0.39.0 transformers==4.57.3 "tokenizers>=0.20.3" "accelerate>=1.8.1" tqdm imageio easydict ftfy imageio-ffmpeg scikit-image loguru pyloudnorm decord librosa opencv-python-headless einops huggingface_hub
+```
+
+Download its weights, about 8 GB, into the code's `models` folder:
+
+```powershell
+cd SoulX-FlashHead-main
+..\venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download as d; d('Soul-AILab/SoulX-FlashHead-1_3B', local_dir='models/SoulX-FlashHead-1_3B', allow_patterns=['Model_Lite/*', 'VAE_LTX/*', '*.json']); d('facebook/wav2vec2-base-960h', local_dir='models/wav2vec2-base-960h')"
+```
+
+Then point the model server at both folders in `playbook.local.json`:
+
+```json
+{"presenter": {"flashheadDir": "C:\\flashhead\\SoulX-FlashHead-main",
+               "flashheadPython": "C:\\flashhead\\venv\\Scripts\\python.exe"}}
+```
+
+### Download the models and fonts
+
+The setup script ran `fetch-assets --image-models none`. Run `fetch-assets` yourself to add the image models;
+it downloads the voices, the speech models, the cut-out model, the font, and the image models once. After it, a run needs the network only to reach the model host.
+
+```bash
+mvs fetch-assets
+```
+
+To make videos through the [agent skill](https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/), run `setup-skill-mode` in place of
+`fetch-assets`, which shows the download size of each setup first (see
+[Setting up skill mode](https://khaled-alabsi.github.io/media-vibe-studio/skill-mode-setup/)).
+
+The downloads go to `assets/downloaded/`. Set the environment variable `MVS_MODELS_DIR`
+to keep the speech models in another folder.
+
+The image models are many gigabytes. Name the ones you want, like `--image-models iris,klein`,
+or pass `--image-models none` to fetch none, which is the sensible choice on Windows.
+
+```powershell
+mvs fetch-assets --image-models none
+```
+
+### Point the program at the model servers
+
+Voices, pictures, voice-to-text, and the presenter are not part of the program, and each is a model server named
+by a URL in `playbook.local.json`. A kind with no URL stops the step that needs it, and the message names the
+setting to fill. `mvs serve-models` serves all four from the computer that holds the models,
+once you installed their packages there as shown above.
+
+```bash
+mvs serve-models
+```
+
+Leave it running, and copy the example settings in a second terminal.
+The copy names the server on `localhost`, port 8791, for every kind.
+
+```bash
+cp playbook.local.example.json playbook.local.json
+```
+
+On a computer without a large graphics card, English narration needs only Kokoro, which runs on the processor:
+install its one package instead of the `host` extra, and name Kokoro for English in `playbook.local.json`. The
+server then serves the voices and lists no image model, and a scene picture comes from the libraries and photo search.
+
+```bash
+.venv/bin/pip install kokoro-onnx==0.6.1      # Windows: .venv\Scripts\python.exe -m pip install kokoro-onnx==0.6.1
+```
+
+```json
+{"providers": {"speech": {"url": "http://localhost:8791/v1"}},
+ "narration": {"engines": {"en": "kokoro"}, "voices": {"en": "bf_emma"}}}
+```
+
+To serve the models to another computer, start the server with `--host 0.0.0.0`
+and replace `localhost` in that computer's `playbook.local.json` with the server's address.
+The server has no login, and you should use it only on a network you trust.
+[Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/) lists other providers that can take a kind's place.
+
+### Check that it works
+
+Media Vibe Studio needs a model host, and the default settings expect LM Studio on the same machine serving
+`qwen3.6-35b-a3b-mtp`. [Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/) lists the other hosts.
+
+`models` shows which model each role uses, and `probe` checks that every configured host answers.
+
+```bash
+mvs models && mvs probe
+```
+
+When both commands succeed, continue with [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/).
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/installation/index.md
+
+---
+
+## Limitations
+
+Check a video for what does not work yet before you publish it.
+
+### What the video says
+
+The narration's facts are not checked against a source. A critic reads the script for wrong facts,
+but it can miss them: one video said Kafka can "archive old partitions", when Kafka deletes old log
+segments. Read the script before you publish, fix a wrong sentence in `02_script.json`, and run
+`--from 3` to speak and draw it again.
+
+Above 8,000 words, a document is shortened to its headings and the first sentence of each other
+paragraph, and the planner and the scriptwriter see only that. Split a longer document into parts
+and make one video for each.
+
+### What the picture shows
+
+- **Diagrams:** only a subset of Mermaid and PlantUML works, namely flowcharts, state diagrams,
+  subgraphs, and sequence diagrams. Styling lines such as `classDef`, `style`, `click`, and notes
+  are skipped, and a diagram outside the subset is refused with the line that failed.
+- **Subgraph direction:** `direction TB` inside a subgraph of a left-to-right flowchart
+  is ignored, since Graphviz lays out a whole diagram in one direction. Offsets written as a column
+  inside a partition came out as a row beside it.
+- **Timing of changes:** the picture changes only when an animation starts, and never at a word in the
+  middle of an animation. End an animation where the picture should change.
+- **Layout check:** it finds cut, overlapping, and tiny text, but not an arrow crossing a label or
+  a box covering another box. The reviewer looks for those, and a scene that passes every other check
+  is never blocked by its judgement alone. Look at the frames of the finished video.
+- **Failed scenes:** a scene that fails 6 times becomes a text card of its narration, and the console
+  names it. Redo it with `run --item`, then join the video again with `run --phase 6`.
+
+### Voices and languages
+
+Narration is available in English, German, and Turkish only. English is spoken by Chatterbox,
+German by Piper, and Turkish by Pocket TTS, and Kokoro has no German voice. Another language is
+refused with the name of the setting to fill, `narration.engines.<language>`, and needs a Piper voice
+for that language.
+
+A scene can come out longer or shorter than planned with a voice or a `narration.speed` that has no
+measured pace, because the script check estimates the speaking time from a pace set for the default
+voices. That pace is 15.5 characters per second in English and Turkish and 16.7 in German.
+Give a voice with another pace its own number in `narration.charsPerSecond`.
+
+### Speed and machines
+
+- **Model calls:** they take most of the time, and rendering a scene takes seconds. On the default
+  model through LM Studio on an M1-class Mac, the first three scenes of one Kafka video took 7, 4, and
+  28 minutes, and the last one needed 4 attempts and wrote 30,000 tokens, most of them thinking.
+  A faster or hosted model for the scene designer shortens a run the most.
+- **One scene at a time:** each scene reads the previous accepted one to keep names and styles the
+  same, and only one render runs at a time, which makes a long video take long.
+- **Local hosts:** a request that forces a JSON answer is 25 to over 300 times slower on LM Studio,
+  and local hosts answer in plain text that the program checks instead. A reply that is not valid JSON costs
+  one more attempt.
+- **Custom scenes:** a `custom` scene runs only on macOS, because its sandbox uses `sandbox-exec`.
+  On another system, remove `custom` from `render.allowedTemplates`.
+- **Presenter:** her animated clips need a presenter model server and a graphics card, and they are slow
+  to make, as [How it works](https://khaled-alabsi.github.io/media-vibe-studio/how-it-works/) says. The draft with her still portrait needs neither.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/limitations/index.md
+
+---
+
+## Making a video
+
+One command turns a topic or a Markdown document into a narrated video.
+
+Every command runs from the repository root.
+
+### From a topic
+
+```bash
+mvs --topic "How a coffee order flows" --about-duration 90 --language en --output output/coffee.mp4
+```
+
+The video lands at the `--output` path, with its subtitles in `coffee.srt` beside it.
+Everything the run made is in the folder of the same name without the ending, `output/coffee/`.
+
+### From a document
+
+Pass `--document` instead of `--topic` to teach a Markdown or text file scene by scene.
+
+```bash
+mvs --document input/kafka.md --about-duration 120 --output output/kafka.mp4
+```
+
+### Choose what the run makes
+
+`--kind` picks what the run makes, and without it Media Vibe Studio reads the ending of `--output`,
+then the words of the topic, and falls back to a narrated video.
+The console prints a `kind` line with the choice and its reason before the first model call.
+
+| Kind | Output | Use it for |
+| --- | --- | --- |
+| `video` | An MP4 with narration, a soft subtitle track, and an `.srt` | The default. |
+| `silent` | An MP4 with no sound, each sentence burned on the picture as a caption | A feed that plays muted. |
+| `animation` | One scene as an MP4, or as a looping GIF when the output ends in `.gif` | A short clip to embed. |
+| `image` | The last frame of one scene as a 1920 x 1080 PNG | A single diagram. |
+
+A topic like "animation of a TCP handshake" or "create a diagram shows kafka used in system"
+picks the kind by itself, and an output ending in `.png` or `.gif` does the same.
+
+```bash
+mvs --topic "how DNS resolves a name" --kind silent --no-captions --output output/dns.mp4
+```
+
+`--no-captions` leaves the text off a silent video.
+To see only the plan of a picture before anything is drawn, add `--kind image --to 4`.
+
+### Shape and presenter
+
+Every new video is tall, 1080 x 1920, for Shorts, TikTok, and Reels.
+Pass `--format landscape` for a wide 1920 x 1080 video, though an image is always wide.
+
+A narrated video has a presenter, `young-woman` by default, a person who speaks the narration in a round frame.
+Pick another face with `--presenter older-woman`, `man`, `cartoon-woman`, or the path of a front-on photo
+of a real face, and leave her out with `--presenter none`.
+A silent video, an animation, and an image have no presenter.
+
+```bash
+mvs --topic "How a coffee order flows" --format landscape --presenter none --output output/coffee.mp4
+```
+
+A new video is a draft, in which she is a still portrait that needs no presenter model.
+The last line of the run says `draft: the presenter is a still photo`.
+To animate her, run the same command again with `--resume --presenter-final`.
+Her clips come from a presenter model server, and they make the last phase much slower.
+On a new run, `--presenter-final` skips the draft.
+
+```bash
+mvs run --output output/coffee.mp4 --resume --presenter-final
+```
+
+When the clips cannot be made, the run ends with `NOT WHOLE` and says why, and `--resume` tries again.
+
+To add, change, or remove the presenter of a finished video, run its last phase again with the flag,
+and leave out `--resume`, because a resume skips a finished phase.
+
+```bash
+mvs run --output output/coffee.mp4 --presenter man --phase 6
+```
+
+### Length
+
+`--about-duration 90` tells every worker the video should run about 90 seconds,
+and the video can come out longer or shorter.
+`--duration 90` is a hard length, and a plan or a script that is far off it is refused
+and writes it again, which can fail a short video many times.
+Prefer `--about-duration`, and never give both.
+
+Without either, a video or a silent video aims for about 90 seconds and an animation for about 12.
+An image has no length.
+
+### Language
+
+`--language` takes `en`, `de`, or `tr`, and sets the narration, the subtitles,
+and the words the video puts on screen.
+Without it, the language is English.
+
+### A scene that keeps failing
+
+Each scene is checked for cut or overlapping text and drawn again until it passes, up to 6 tries.
+A scene that fails all of them becomes a plain text card, and the rest of the video still comes out.
+`--max-attempts` changes the number of tries, and `--max-attempts 1` draws each scene once.
+
+### A run that stopped
+
+Add `--resume` to the same command to continue the newest run of that output where it stopped.
+
+```bash
+mvs run --output output/coffee.mp4 --resume
+```
+
+For more control over a video, write a [request folder](https://khaled-alabsi.github.io/media-vibe-studio/request-folders/)
+or make it [step by step](https://khaled-alabsi.github.io/media-vibe-studio/step-by-step/).
+To change a finished video, see [Fixing a video](https://khaled-alabsi.github.io/media-vibe-studio/fixing-a-video/).
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/index.md
+
+---
+
+## Phase by phase
+
+Read what each phase measures and refuses to understand a refusal in the console or a video that came
+out wrong.
+
+[How it works](https://khaled-alabsi.github.io/media-vibe-studio/how-it-works/) tells the six phases in short, and every phase reads the files of the
+earlier ones from the run folder. Any phase can run again alone with `--phase N`.
+A language model answers eight kinds of questions, and everything else is plain code.
+
+### What is saved before phase 1?
+
+`00_input.json` records what the run was asked to make. A document is split into numbered paragraphs
+(`p001`, `p002`, and so on), and the outline says which paragraphs each scene teaches.
+
+Every phase reads the kind of the run (`video`, `silent`, `animation`, or `image`) from there,
+and the same six phases run in the same order for every kind. An `image` or `animation` outline has
+exactly one `body` scene, and an `image` script has 1 to 3 animations.
+
+### Phase 1: outline
+
+The planner answers with scenes, usually 4 to 12, each with a slug like `s03-partitions`, a goal,
+a suggested template, and a target length. An outline is refused when its first scene is not an intro,
+its last scene is not a summary, or it cites a paragraph that does not exist. An `agenda` scene, when there is one,
+must come second and list 3 to 5 stops. With `--duration`, it is also refused when its scene lengths miss the duration by more than 15%.
+
+### Phase 2: script
+
+The scriptwriter writes the whole narration in one call, cut into animations that each carry a cue.
+A script is refused for markup, URLs, emoji, a digit written as a number, an animation with no words, a scene with more than 6 animations,
+an introduction with fewer than 4 animations, or text that is not in the asked language.
+With `--duration`, it is also refused when a scene misses its target by more than
+60% or the total misses by more than 10%, where Media Vibe Studio estimates a scene's speaking time from
+15.5 characters per second in English and Turkish or 16.7 in German, plus the pauses.
+
+The critic reads every animation for wrong facts and unclear or missing steps. A major issue sends the
+script back once per run, with the critic's fix, and after that the critic's word is only recorded
+in `02_fact_check.json`.
+
+A phase that is still refused on its last attempt fails, and its answer is renamed, like
+`02_script.refused.json`. Since a later `--phase 3` then finds no script, it never speaks a refused
+one. The outline and the director's plan are set aside the same way.
+
+### Phase 3: narrate
+
+Each animation is spoken on its own. English is spoken by Chatterbox, copying Kokoro's `bf_emma` in the
+mood of the animation, German by Piper, and Turkish by Pocket TTS, and the settings can choose Kokoro for
+English or `--profile tiny-voca`. The silence at both ends of each animation is cut, the animations of a scene
+are joined with 0.6 s gaps, or 1.1 s after a question, and 1.3 s of silence ends the scene.
+The video starts with 2 s of silence.
+
+The start and end of every animation are measured on the audio and written to `03_timing.json`, and a scene
+lasts exactly as long as its audio. A spoken animation is cached by its engine, voice, speed, and text.
+
+Only a `video` is spoken. For the other kinds the console says `phase 3: timing the animations without a
+voice`, no audio is written, and each animation's length comes from a rule, with the same pauses
+and `voice` set to `none` in `03_timing.json`. The gaps are 0.25 s and the scene ends with 0.6 s of silence:
+
+| Kind        | Length of an animation                                          | Example                                |
+| ----------- | --------------------------------------------------------- | -------------------------------------- |
+| `silent`    | Its characters divided by the language's pace, at least 1.5 s | 15.5 characters per second in English |
+| `animation` | The asked length split evenly, at least 1.0 s             | 10 s with 4 animations gives 2.16 s an animation  |
+| `image`     | A fixed 2.5 s, room for the animation's events to finish       | 3 animations make an 8.6 s clip             |
+
+The three times are the `outputKinds` setting. The timing check does not look for audio in a file
+with no voice and does not judge a speaking pace.
+
+### Phase 4: direct
+
+The director plans the whole video in one call, from the outline and the words, cue, and spoken length
+of every animation. It answers with the look, the cast, the template of each scene, and one shot per animation.
+A plan is refused when its scenes are not the outline's in order, or a scene lacks exactly one shot per
+animation. It is refused as well for a cast id used twice, a cast name over 28 characters, a template the
+run does not allow, a look other than `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon`, or `arcade`, a shot that names a
+part the cast lacks, more cast on screen than the template holds, or a shot's action of more than 15 words. A shot puts no cast on screen in a `title`, `bullets`,
+`equation`, or `plot` scene.
+
+**Casting.** After the plan is accepted, a casting worker looks at the picture of each character and object
+and asks whether a viewer with the sound off would name what it stands for. It answers `keep` or `recast` with a
+one-line critique. A recast names a new picture, like `object:` or `photo:` with words, and the new picture is shown
+in a second call. A `keep` takes it, and a second `recast` leaves the member with no picture. Both turns are saved
+in `04_casting.json`, and the scene designer draws each member with the look chosen. When a casting call gives no
+answer, the plan stays as the director wrote it.
+
+### Phase 5: visualize
+
+Phase 5 is the only loop, and each scene goes through these steps in turn:
+
+1. **Ask.** The storyboarder gets the scene's goal, the director's template, the cast on screen, each
+   animation's words, shot, and measured length, the previous accepted scene, and on a retry the findings
+   of the last attempt.
+2. **Compile.** A `diagram` is written as Mermaid or PlantUML, parsed by the program, and laid out by Graphviz.
+   A spec in another template than the director's is refused, and so is a spec that never draws a cast
+   member a shot puts on screen. Every event is checked: its targets must exist at that moment, and
+   `custom` code is checked for forbidden imports and calls before it runs.
+3. **Make the pictures.** Every picture name becomes a file: `object:`, `prop:`, and
+   `sticker:` from the program's libraries, `photo:` and `scenery:` searched, and `make:<1 to 4 words>` drawn
+   by an image model. An `object:` that matches no 3D object is made the same way. A `motion` scene
+   also shows each of its pictures to the casting worker, and a recast refuses the attempt with the
+   new `src` named.
+4. **Render.** Manim draws the timeline in its own process, with the events of an animation spread across its
+   measured time, and the clip is exactly as long as the scene's audio. An identical timeline is copied
+   from the render cache and never drawn twice.
+5. **Look.** One still is cut at the end of each animation, and the reviewer names what a viewer would
+   find unclear. A major problem refuses the attempt once, and on the next attempt it is only recorded.
+6. **Check.** The scene check refuses text cut by the frame edge, text first shown outside the picture,
+   two texts overlapping at the end of an animation or after an event inside it, text under 24 px at 1080p,
+   and a clip whose length differs from its audio by more than one frame.
+7. **Accept or repair.** An accepted scene is recorded in `05_scenes.json`. After a refusal, a repairer
+   gets the refused spec and the findings and answers with small edits, like replacing an animation's events
+   or a line of the diagram, and the same steps run again. When no spec was written yet, the scene is
+   asked whole again. After 6 attempts, the scene is recorded as blocked and the run goes on.
+
+Every attempt keeps its files in the run folder under `_runs/`, with the system prompt, the message sent,
+the model's thinking, the findings, and the scene's files before and after.
+
+**Pictures an image model draws.** The best image model that the server named in `providers.image.url` holds
+and that can draw the thing draws it, the program lifts it off its background, and it keeps the result by its words
+and model so the same words are never drawn twice. The credit on screen names the model and its license.
+When no image server is named, no image model is installed, or the cut-out keeps too little of the picture,
+the scene is refused as `PICTURE_NOT_MADE` with what to use instead.
+[Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/) shows how to name the server, and `mvs fetch-assets` fetches the cut-out model.
+
+### Phase 6: assemble
+
+Before anything is joined, the final critic sees every cut between two accepted scenes, the last still
+and closing words of one beside the first still and opening words of the next, plus the end of the video
+and the middle of the longest scenes, in at most 24 pictures. It says what jars,
+how badly, and which scene should change. The first major issue sends its scene back for one repair,
+once per run, and a refused repair puts the accepted scene back. A minor issue is only recorded in
+`06_final_review.json`.
+
+Each scene's clip is joined with its audio. A blocked scene gets a plain text card of its narration,
+and one warning line names it. The subtitles are at most two lines of 42 characters per cue, built from
+the measured animation times, and added as a soft track. With `video.burnSubtitles` they are drawn into the
+picture as well.
+
+The final check reads the finished MP4 and decodes it whole. It expects H.264, the configured size and
+frame rate, one AAC track, picture and sound within 0.1 s of each other, and a length equal to the sum
+of the scenes. `06_report.json` lists each scene's start, length, and whether it was a text card, and
+phase 6 can run alone after one scene was redone.
+
+| Kind        | What phase 6 does                                                                    |
+| ----------- | ------------------------------------------------------------------------------------ |
+| `video`     | Everything above.                                                                    |
+| `silent`    | Joins the clips with no sound track, and burns each animation's text as a caption unless you pass `--no-captions`. The critic reads the text at each cut as a caption. |
+| `animation` | Copies the one scene's clip into the MP4, or turns it into a GIF of 15 frames a second, 960 px wide, looping forever. |
+| `image`     | Saves the last animation's settled moment as a 1920 x 1080 PNG and refuses a blank one (`STILL_EMPTY`). |
+
+An `animation` or `image` run with no accepted clip fails phase 6, because a text card is not a picture.
+
+### Which check codes can the console show?
+
+| Raised by                                         | Codes                                                                 |
+| ------------------------------------------------- | --------------------------------------------------------------------- |
+| Any model call that ended badly                   | `CALL_LOG_MISSING`, `MODEL_CALL_FAILED`, `MODEL_NO_STRUCTURED_OUTPUT`, `RESPONSE_CUT_AT_LIMIT`, `RESPONSE_LOOPED`, `RESPONSE_THINKING_ONLY` |
+| Phase 1                                           | `OUTLINE_SCENE_COUNT`, `OUTLINE_DURATION`, `OUTLINE_ROLES`, `OUTLINE_SLIDES`, `OUTLINE_KIND`, `OUTLINE_SLUG`, `OUTLINE_SOURCE_REF`, `OUTLINE_AGENDA`, `OUTLINE_INTRO`, `OUTLINE_PRESENTER` |
+| Phase 2                                           | `SCRIPT_SCENES`, `SCRIPT_ANIMATIONS`, `SCRIPT_ANIMATION_LENGTH`, `SCRIPT_CUE`, `SCRIPT_SCENE_LENGTH`, `SCRIPT_TOTAL_LENGTH`, `SCRIPT_MARKUP`, `SCRIPT_LANGUAGE`, `SCRIPT_DIGITS`, `SCRIPT_INTRO`, `SCRIPT_SPEAKER`, `SCRIPT_FACE`, `SCRIPT_TERM`, `FACT_ISSUE` |
+| Phase 3                                           | `TIMING_SCENES`, `TIMING_ANIMATION`, `TIMING_ORDER`, `TIMING_PACE`          |
+| Phase 4                                           | `DIRECTION_SCENES`, `DIRECTION_CAST_ID`, `DIRECTION_CAST_LABEL`, `DIRECTION_TEMPLATE`, `DIRECTION_SHOTS`, `DIRECTION_SHOT_CAST`, `DIRECTION_SCENE_CAST`, `DIRECTION_ACTION`, `DIRECTION_ICON`, `DIRECTION_LOOK`, `DIRECTION_MUSIC`, `DIRECTION_LAYOUT` |
+| Phase 5, a repair's edits                         | `EDIT_EMPTY`, `EDIT_TARGET_UNKNOWN`, `EDIT_INVALID`                    |
+| Phase 5, compile                                  | `SPEC_SCHEMA`, `SPEC_TEMPLATE`, `SHOT_CAST_MISSING`, `DIAGRAM_SYNTAX`, `EVENT_TARGET_UNKNOWN`, `ANIMATION_MISSING`, `LABEL_TOO_LONG`, `TOO_MANY_ITEMS`, `PLOT_RANGE`, `CODE_FORBIDDEN`, `EVENT_TIME` |
+| Phase 5, the casting worker refusing a picture    | `CAST_REFUSED`, `PICTURE_NOT_MADE`, `MAKE_WORDS`                       |
+| Phase 5, render and look                          | `RENDER_FAILED`, `DURATION_MISMATCH`, `TEXT_OFF_FRAME`, `TEXT_OVERLAP`, `TEXT_TOO_SMALL`, `EFFECTS_OVERLAP`, `MOTION_CROSSES_TEXT`, `VISUAL_ISSUE` |
+| Phase 6, the final critic                         | `CUT_ISSUE`                                                            |
+| Phase 6, the finished file                        | `VIDEO_FORMAT`, `AUDIO_TRACK`, `AV_SYNC`, `VIDEO_LENGTH`, `VIDEO_DECODE`, and for an `image` run `STILL_SIZE`, `STILL_EMPTY` |
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/phase-by-phase/index.md
+
+---
+
+## Request folders
+
+A request folder lets you write what each worker should do before the video is made.
+
+Every command runs from the repository root.
+
+### Make the folder
+
+```bash
+mvs new-request input/coffee
+```
+
+The folder holds `request.md` and an empty `resources/` for your pictures.
+Running the command on a folder that has a `request.md` keeps your file.
+
+### Fill request.md
+
+`request.md` has one section for the video and one for each of the planner, the scriptwriter,
+the director, the scene designer, and your notes.
+Under each heading, write what you want in your own words, and what you write there
+comes before that worker's general rules.
+
+A worker reads its own section and the Notes section, which is the place for what every worker should know.
+Fill only the sections you care about, since one you leave empty changes nothing.
+
+The video section holds the idea, the audience, the length in seconds, and the language.
+Its length is a wish like `--about-duration`, and the length and language lines apply
+when you pass none of `--duration`, `--about-duration`, and `--language`.
+
+To use a picture, put the file in `resources/` and write `resource:<file name>`
+where a worker should use it, like `resource:cups.png`.
+
+A screen recording is an `.mp4` file in the same folder, used the same way, like `resource:checkout-2-pc.mp4`.
+A `motion` scene plays it inside the object's box, without sound, from its start (or from the object's `clip_start`
+second) for as long as the scene lasts, and keeps its last picture when the recording ends first. The scene designer is
+told each recording's size and length, so it sizes the box like a screenshot's.
+
+### Let Media Vibe Studio draft the folder
+
+`new-request --draft` plans the scenes, writes the words, and chooses each scene's look and cast,
+and draws nothing. It writes all of it into `request.md` as text, and copies the library pictures
+of the cast into `resources/`.
+
+```bash
+mvs new-request input/coffee --draft --topic "How a coffee order flows" --about-duration 60
+```
+
+`--language`, `--format`, and `--presenter` work as they do for a [video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/),
+and the last two, when you pass them, go into the run line at the top of `request.md`.
+Without `--topic`, the draft plans from the `request.md` already there,
+and keeps your old file as `request.before-draft.md`.
+
+A draft that stopped goes on when you give the same command again.
+Change only what you want in the result, then run the folder.
+
+### Run the folder
+
+```bash
+mvs run --request input/coffee --output output/coffee.mp4
+```
+
+`run --request` takes `--format`, `--presenter`, `--kind`, and `--resume` like any other run.
+For more examples, copy a filled folder from `examples/`,
+like `examples/inflation-and-money`, which comes with four pictures.
+
+To make a video with an approval at every stage, use [step by step](https://khaled-alabsi.github.io/media-vibe-studio/step-by-step/) instead.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/request-folders/index.md
+
+---
+
+## Settings
+
+Settings files let you choose the model hosts, the voices, and the image models that Media Vibe Studio uses on your machine.
+
+### Which file do I change?
+
+Media Vibe Studio reads `playbook.default.json`, which is kept in git and shared by every machine,
+and then `playbook.local.json` on top of it, key by key.
+Put your own choices in `playbook.local.json`, which exists on your machine only.
+A misspelled key is refused by name, and a secret never goes in either file.
+
+A file replaces only the keys it names. A local file that sets the English voice
+keeps the German and Turkish ones.
+
+Any key can also be set by an environment variable that starts with `PB_`,
+with `__` between the parts, like `PB_PROVIDERS__IMAGE__URL`. This is how a container takes its settings.
+`MVS_MODELS_DIR` names the folder that holds the speech models.
+
+### Which keys can I set?
+
+| Key | What it sets | Default |
+| --- | --- | --- |
+| `models.default` | The model every role uses unless the role has its own entry | LM Studio, `qwen3.6-35b-a3b-mtp` |
+| `models.<role>` | One role's model, like `reviewer` or `director` | The default entry |
+| `lmstudioBaseUrl`, `llamacppBaseUrl` | Where each local host listens | `localhost`, ports 1234, 8080 |
+| `video.defaultFormat` | The shape of a new video, `shorts` for tall or `landscape` for wide | `shorts` |
+| `video.burnSubtitles` | Draw the subtitles into the picture as well as the soft track | `false` |
+| `video.shortsBurnCaptions` | Write the narration on the picture of a tall video | `false` |
+| `presenter.defaultFace` | The face of a new narrated video | `young-woman` |
+| `presenter.defaultStage` | `draft` shows her as a still portrait, and `final` animates her | `draft` |
+| `presenter.flashheadDir`, `presenter.flashheadPython` | The presenter's code folder and its Python, on a computer with an NVIDIA card | Not set |
+| `providers.<kind>.url` | The model server of a kind, as shown below | Not set |
+| `narration.engines.en`, `narration.voices.en` | The English engine and voice | `chatterbox`, `bf_emma` |
+| `narration.voices.de` | The German voice | `de_DE-thorsten-medium` |
+| `narration.qwen3Tts.modelDir`, `narration.zonos3.modelDir`, `narration.zonos3.sourceDir` | Where Qwen3-TTS and ZONOS3-Mini keep their files on the model server's computer | Folders under `assets/downloaded/models/` |
+| `narration.savedVoicesDir` | The folder of the sounds uploaded to copy a voice from, on the model server's computer | `voices/` of the program |
+| `narration.speed` | Speaking speed, where 1.0 is the voice's own pace | 1.0 |
+| `render.isReviewOn` | Let a vision model look at each scene's still frames | `true` |
+| `render.allowedTemplates` | The picture templates the workers may choose from | All of them |
+| `budgets.maxAttempts` | Tries per scene before it becomes a plain text card | 6 |
+| `image.models` | The image models this machine may draw with | All in `image-models.json` |
+
+To speak English with Kokoro instead, set `narration.engines.en` to `kokoro`
+and `narration.voices.en` to `af_heart`.
+
+`mvs models` shows which model each role resolves to.
+
+### Which model does each role use?
+
+A model entry under `models` takes these keys:
+
+- `spec`, written as `provider:model`.
+- `temperature`, `topP`, and `sampling`, for extra fields such as `top_k`.
+- `maxTokens`, `numCtx`, and `requestTimeoutS`.
+- `reasoningEffort`, where `none` turns thinking off.
+- `baseUrl` and `apiKeyEnv`, the name of the environment variable that holds the key.
+- `structuredMethod`, which sets how the answer's JSON is obtained.
+
+The prefix of `spec` picks the model provider.
+
+| `spec` prefix | Host | Key |
+| --- | --- | --- |
+| `lmstudio:` | LM Studio | None |
+| `llamacpp:` | llama.cpp `llama-server` | None |
+| `openai-compatible:` | Any OpenAI-style URL in `baseUrl` | Optional, from `apiKeyEnv` |
+| `gemini:` | Google Gemini | `GEMINI_API_KEY` |
+| `openrouter:` | OpenRouter | `OPENROUTER_API_KEY` |
+| `harness:` | An agent outside the program, like Claude Code | None |
+
+Leave `structuredMethod` alone unless you have a reason, because the local hosts default to
+`prompted` since constrained decoding ran far slower on LM Studio.
+The `harness:` provider is what the [agent skill](https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/) uses.
+
+This `playbook.local.json` sends the vision review to Gemini, keeps everything else local,
+and points the program at an LM Studio on another machine.
+
+```json
+{
+  "lmstudioBaseUrl": "http://192.0.2.20:1234/v1",
+  "models": {"reviewer": {"spec": "gemini:gemini-2.5-flash", "apiKeyEnv": "GEMINI_API_KEY", "temperature": 0.2}}
+}
+```
+
+### How do I switch to a set of settings for one run?
+
+A profile is a file `playbook.NAME.json` that is read on top of the default and local files.
+Pass `--profile NAME` to a command to use it for that run.
+The repository holds, among others, `harness` (an agent answers every role),
+`tiny-voca` (English spoken by two fixed game-like voices), `glm`, `glm-mlx`, `qwen-mlx`, and `qwen27b`.
+
+```bash
+mvs run --profile tiny-voca --output output/coffee.mp4 --resume
+```
+
+### Which image models can draw pictures?
+
+`image-models.json` lists the image models the program can draw a picture with: `iris`, `klein`,
+`zimage`, and `sdxs`. The best model that fits the free GPU draws each picture,
+and `sdxs` is the only one that runs on the CPU.
+Name the ones this machine may use in `image.models`, and leave the key out to allow all of them.
+Download them with `fetch-assets`, as [Installation](https://khaled-alabsi.github.io/media-vibe-studio/installation/) shows.
+
+### Where do the voice, picture and presenter models run?
+
+The models fall into three groups, and each group has its own place.
+
+1. **Replaceable models, one URL each: the language model, voices, voice-to-text and pictures.** Each is a model
+   server that speaks the requests of the known hosted providers, which lets you swap one provider for another by
+   changing a URL. `mvs serve-models` is one such server, for the computer that holds the models; a hosted provider or
+   another local server is another.
+2. **The cut-out of a photo, inside the program.** A small model (U^2-Net `silueta`, about 4 MB) that lifts a photo's subject off its
+   background. It runs on the processor inside the program and inside the container image, with no setting. Its weights come
+   with `mvs fetch-assets` (the base kit). With no weights, a photo stays framed.
+3. **The presenter, a video model, one optional URL list.** "Portrait and speech in, a video of the face speaking out",
+   as a job: create it, ask until it is done, fetch the clip. `mvs serve-models` answers it on a computer with a
+   graphics card, and `providers.presenter.style = "fal"` sends it to fal.ai instead. With no URL, the video has no
+   presenter clips.
+
+The keys of the kinds in groups 1 and 3:
+
+- `providers.speech.url`, `providers.transcription.url` and `providers.image.url`, each as `http://<address>:8791/v1`.
+- `providers.presenter.urls`, a list of such addresses, tried in order, and `providers.presenter.style`: `"openai"` (the
+  default, the job above) or `"fal"` (fal.ai's queue, each URL being `https://queue.fal.run/<model-id>`).
+- `model`, the provider's own name for the model, where it differs from the program's name.
+- `apiKeyEnv`, the name of the environment variable that holds the server's key, for a server that needs one.
+- `timeoutS`, the seconds one request may take.
+
+A kind with no URL is refused by the name of its setting. In a container,
+`PB_PROVIDERS__IMAGE__URL=http://host.docker.internal:8791/v1` sets one.
+
+### Which providers answer each kind of model?
+
+Each provider below is listed because its own documentation (read when this page was written) shows it answering the
+request of that kind. "Not checked" marks what the documentation did not settle. Prices, model names and shutdown dates
+change: read the provider's page before you rely on one.
+
+**Language model** (`POST /v1/chat/completions`, set under `models`, not `providers`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| LM Studio | `http://localhost:1234/v1` | none by default | `{"spec": "lmstudio:<model>"}` |
+| Ollama | `http://localhost:11434/v1` | any text | `{"spec": "openai-compatible:<model>", "baseUrl": "http://localhost:11434/v1"}` |
+| vLLM | `http://localhost:8000/v1` | `--api-key` or `VLLM_API_KEY`, optional | `{"spec": "openai-compatible:<model>", "baseUrl": "http://localhost:8000/v1"}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY"}` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` | `{"spec": "openrouter:<model>"}` |
+| Groq | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY"}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"spec": "openai-compatible:<model>", "baseUrl": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY"}` |
+
+llama.cpp's `llama-server` is also a host (`llamacpp:`); its documentation calls its chat route OpenAI compatible but the
+page does not print the path, and that is not checked here.
+
+**Voices** (`POST /v1/audio/speech`, `providers.speech`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"speech": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| Kokoro-FastAPI | `http://localhost:8880/v1` | none by default | `{"providers": {"speech": {"url": "http://localhost:8880/v1", "model": "kokoro"}}}` |
+| Speaches | `http://localhost:8000/v1` | none | `{"providers": {"speech": {"url": "http://localhost:8000/v1", "model": "speaches-ai/Kokoro-82M-v1.0-ONNX"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"speech": {"url": "http://localhost:8080/v1"}}}` |
+| Ollama | `http://localhost:11434/v1` | any text | `{"providers": {"speech": {"url": "http://localhost:11434/v1"}}}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"providers": {"speech": {"url": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"speech": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "gpt-4o-mini-tts"}}}` |
+
+OpenAI lists `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` as deprecated, to shut down on 2027-01-06. vLLM's documentation
+lists no speech route: not checked.
+
+**Voice-to-text** (`POST /v1/audio/transcriptions`, `providers.transcription`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"transcription": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| Speaches | `http://localhost:8000/v1` | none | `{"providers": {"transcription": {"url": "http://localhost:8000/v1", "model": "Systran/faster-whisper-small"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"transcription": {"url": "http://localhost:8080/v1"}}}` |
+| Groq | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `{"providers": {"transcription": {"url": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY", "model": "whisper-large-v3-turbo"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"transcription": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "whisper-1"}}}` |
+| Ollama, vLLM, Together | their base URLs above | as above | each lists the route; set `url` the same way |
+
+Groq answers `json`, `verbose_json` and `text` only. llama.cpp's audio route and `faster-whisper-server` itself are not
+checked.
+
+**Pictures** (`POST /v1/images/generations`, `providers.image`)
+
+| Provider | Base URL | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` | `http://<address>:8791/v1` | none | `{"providers": {"image": {"url": "http://192.0.2.20:8791/v1"}}}` |
+| LocalAI | `http://localhost:8080/v1` | not stated | `{"providers": {"image": {"url": "http://localhost:8080/v1"}}}` |
+| Together | `https://api.together.ai/v1` | `TOGETHER_API_KEY` | `{"providers": {"image": {"url": "https://api.together.ai/v1", "apiKeyEnv": "TOGETHER_API_KEY", "model": "<model>"}}}` |
+| DeepInfra | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` | `{"providers": {"image": {"url": "https://api.deepinfra.com/v1/openai", "apiKeyEnv": "DEEPINFRA_API_KEY", "model": "<model>"}}}` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` | `{"providers": {"image": {"url": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "model": "gpt-image-1-mini"}}}` |
+
+The program asks for `response_format: "b64_json"` and adds three fields of its own (`seed`, `steps`, `guidance`) that a provider
+which does not know them should ignore. Whether each hosted provider above accepts those fields is not checked, and
+Together answers a picture as a URL unless it is asked for base64. Fireworks documents only chat on its inference
+address and is not listed. vLLM's picture route is not checked.
+
+**Presenter, a video from a portrait and a speech file** (`providers.presenter`)
+
+The program asks it the way OpenAI's video request is shaped: `POST /v1/videos` creates a job with the model, a prompt, the
+portrait as `input_reference` and the speech file as an extra `audio` part; `GET /v1/videos/{id}` is read until its
+`status` is `completed`; `GET /v1/videos/{id}/content` is the clip. OpenAI's own documentation of that request (read
+when this page was written) says its Sora models and Videos API were shut down on 2026-09-24, with no replacement, which means
+no hosted OpenAI model answers it any more.
+
+| Provider | Address | Key | Settings example |
+| --- | --- | --- | --- |
+| `mvs serve-models` (talking-face model, on a computer with a graphics card) | `http://<address>:8791/v1` | none | `{"providers": {"presenter": {"urls": ["http://192.0.2.20:8791/v1"]}}}` |
+| fal.ai, HeyGen Avatar 6 Turbo | `https://queue.fal.run/heygen/avatar-6/turbo/image-to-video` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/heygen/avatar-6/turbo/image-to-video"]}}}` |
+| fal.ai, Kling Avatar v2 standard | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard` | `FAL_KEY` | `{"providers": {"presenter": {"style": "fal", "apiKeyEnv": "FAL_KEY", "urls": ["https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/standard"]}}}` |
+| fal.ai, Kling Avatar v2 pro | `https://queue.fal.run/fal-ai/kling-video/ai-avatar/v2/pro` | `FAL_KEY` | the same with `.../ai-avatar/v2/pro` |
+
+With `style = "fal"`, the program sends `{"image_url", "audio_url"}` (the two files as `data:` URLs) to the model's queue address
+with `Authorization: Key <FAL_KEY>`, reads the status address the answer names until it says `COMPLETED`, reads the
+result's `video.url`, and downloads that file without the key. fal.ai's documentation says its three model pages accept
+base64 data URLs for files and warns that large files may be slow; its REST page does not discuss data URLs, and the
+audio and image size limits are not stated. HeyGen Avatar 6 Turbo is priced per second of video ($0.050 at 1080p),
+Kling Avatar's price is not stated. FlashTalk (`fal-ai/flashtalk`) takes the same two fields, but its page says it is
+no longer supported, and you should use it only if it answers again. A fal address needs the key in `FAL_KEY`; a key is never put
+in a settings file.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/settings/index.md
+
+---
+
+## Setting up skill mode
+
+One command, `setup-skill-mode`, lets you choose which models the [agent skill](https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/) gets
+and downloads them.
+
+### Which models does skill mode need?
+
+Skill mode needs three models and no language model, since the agent writes the outline, the
+narration, and the scene plans. Each model does one job, and the three together download 33.35 GB (each size below is rounded).
+
+| Model | What it does | Download |
+| --- | --- | --- |
+| Chatterbox Multilingual | Speaks the narration in every language, each animation in its mood. | 3.21 GB |
+| FLUX.2 klein 4B | Draws the pictures that no library holds, whole scenes included. | 5.48 GB |
+| AnyTalker 1.3B | Makes the presenter's face speak the narration. | 24.67 GB |
+
+AnyTalker's weights are not used by the presenter step yet: the talking clips of a final version come from
+FlashHead-Lite today, which `mvs serve-models` runs and which is set up apart from this wizard (see "The talking
+presenter on an NVIDIA card" in [Installation](https://khaled-alabsi.github.io/media-vibe-studio/installation/)). A draft, which is what a new video makes, shows the
+presenter as a still portrait and needs no presenter model, so a setup without the presenter (`voice-pictures` or
+smaller) is enough until you want the final version.
+
+A small base kit comes with every setup that speaks, 0.21 GB in all. It holds Kokoro, which makes
+the reference voice that Chatterbox copies, the fonts, the icon library, the cut-out model, and the
+rivers that the map draws. With it the standard setup downloads 33.56 GB.
+
+### Which setup should I choose?
+
+Pick the setup that fits your disk and your graphics card. Since the three models never run at the
+same time, a card needs the memory of the largest one.
+
+| Setup | What you get | Download |
+| --- | --- | --- |
+| `least` | English narration and pictures from the libraries and photo search. No presenter. | 0.21 GB |
+| `voice` | Narration in every language, pictures from the libraries and photo search. No presenter. | 3.42 GB |
+| `voice-pictures` | The voice and drawn pictures. No presenter. | 8.89 GB |
+| `standard` | The voice, drawn pictures, and the presenter. | 33.56 GB |
+| `small-nvidia` | The voice, small pictures, and the presenter, for an NVIDIA card of 6 or 8 GB. | 29.85 GB |
+| `second-machine` | Pictures and the presenter only, for a computer that works for another. | 30.14 GB |
+
+In `small-nvidia`, SDXS-512 (1.77 GB) draws one thing at a time in place of klein. A scene that
+needs a whole drawn picture then comes from a photo or from a second machine.
+
+### How do I run the wizard?
+
+Run `setup-skill-mode` from the repository root. It lists the setups with their download size, how
+much of it your machine still lacks, the graphics memory the setup needs, and the free disk, and then
+asks for a number or a name.
+
+```bash
+mvs setup-skill-mode
+```
+
+Before it downloads, the wizard shows what each model does and asks for a yes. It warns when the
+free disk is smaller than what is left to fetch, and it never downloads what your machine already
+holds. After the download it prints the lines to add to `playbook.local.json`, which make
+Chatterbox speak German and Turkish too.
+
+To skip the questions, name the setup and confirm it. `--list` only shows the table.
+
+```bash
+mvs setup-skill-mode --setup standard --yes
+```
+
+### Which languages does the voice speak?
+
+Chatterbox Multilingual speaks English, German, Turkish, and Arabic, and 19 other languages.
+Media Vibe Studio accepts English, German, and Turkish today, and Arabic follows when it accepts it. Piper
+(German) and Pocket TTS (Turkish) are smaller, but each speaks one language, and the lines that the
+wizard prints replace them with Chatterbox.
+
+### How much graphics memory does each model need?
+
+| Model | Graphics memory | Card that runs it |
+| --- | --- | --- |
+| Chatterbox Multilingual | 3.5 GB | 6 GB or 8 GB, or the processor |
+| FLUX.2 klein 4B | 8.4 GB | above 8 GB, or a Mac |
+| SDXS-512 | 2.2 GB | 6 GB or 8 GB, or the processor |
+| AnyTalker 1.3B | 7.96 GB | 8 GB only, 3.4 seconds of video at a time |
+
+The AnyTalker figure is the peak of one 3.4 second piece on an 8 GB NVIDIA card. A longer piece did
+not fit, and a 6 GB card was not measured.
+
+### How long does the presenter take?
+
+AnyTalker is slow. One minute of video takes about 3 hours on an 8 GB NVIDIA card, measured with a
+62 second video that took 3 hours 3 minutes. On a 4 GB NVIDIA laptop one minute of video takes about 4 days,
+estimated from one test in which 2 seconds of video took 3 hours 13 minutes.
+
+Media Vibe Studio makes the presenter's clips with FlashHead-Lite today, and a runner for AnyTalker is not in the
+program yet. The wizard downloads AnyTalker's weights for a copy that you run by hand.
+
+### Can a second machine do the heavy part?
+
+Yes, with the `second-machine` setup on the other computer, running `mvs serve-models`, and its
+address in `providers.image.url` and `providers.presenter.urls` of `playbook.local.json` on the
+computer that makes the video. [Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/) shows how to write that entry.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/skill-mode-setup/index.md
+
+---
+
+## Step by step
+
+The `step` commands make one video in five steps, and you approve each step before Media Vibe Studio makes the next.
+
+Every command runs from the repository root.
+
+### The five steps
+
+| Step | What Media Vibe Studio makes | What you read |
+| --- | --- | --- |
+| Content | The book the video is made from | `content.md` |
+| Plan | The scenes and their words | The video, planner, and scriptwriter sections of `request.md` |
+| Direction | Each scene's look and cast | The director and scene designer sections of `request.md` |
+| Scenes | Each scene, one at a time, as a clip to watch | The clip of the scene |
+| Finish | The whole video | The video |
+
+### Start a project
+
+```bash
+mvs step new input/coffee --topic "How a coffee order flows" --context "For new café staff"
+```
+
+`step new` makes the project folder, which is a [request folder](https://khaled-alabsi.github.io/media-vibe-studio/request-folders/) with
+`context.md` and `content.md`, and drafts the content.
+`--context` holds what the author must know, like the audience or facts that must be in,
+and you can extend `context.md` later.
+
+`step new` also takes `--language`, `--about-duration`, `--kind`, `--format`, `--presenter`,
+and `--output`, which work as they do for a [video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/).
+Without `--output`, the video lands in `output/` under the folder's name, here `coffee.mp4`.
+
+### Approve or change a step
+
+Read the file of the current step. When it is right, approve it, and it drafts the next step.
+
+```bash
+mvs step approve input/coffee
+```
+
+When it is not, say what to change, or edit the file yourself and run `change` with no words.
+`change` makes the current step again, and marks every later step you already made to be redone.
+
+```bash
+mvs step change input/coffee "the customer is a nurse after a night shift"
+```
+
+At the scenes step, add `--scene` with a number or a scene name to change one scene.
+
+### Go back
+
+```bash
+mvs step back input/coffee plan
+```
+
+`back` names an earlier step, one of `content`, `plan`, `direction`, `scenes`, and `finish`,
+and makes it the current one. Nothing is made until you run `change`.
+
+### See where a project stands
+
+```bash
+mvs step status input/coffee
+```
+
+`step status` prints the state of each step and each scene, the step you are on,
+and the file to read next.
+You can leave a project and come back to it in a new session.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/step-by-step/index.md
+
+---
+
+## The Studio
+
+The Studio is a web page where you build a video scene by scene and watch each scene while you edit it.
+
+It shows the scenes on the left, the live view of the chosen scene in the middle, and the scene's words,
+content, and settings on the right. On a phone these become tabs.
+
+### Start it
+
+Every command runs from the repository root. Build the page once, then start the server.
+
+```bash
+npm run build:studio
+.venv/bin/python studio/server/studio_server.py
+```
+
+The Studio then answers at http://localhost:8790.
+To run it in a container, see [Running in a container](https://khaled-alabsi.github.io/media-vibe-studio/container/).
+
+Log in with the user name `admin` and the password `admin`.
+To give other people their own logins, save their names and passwords in a JSON file,
+like `{"anna": "her-password"}`, and start the server with `--users-file` and that file's path.
+The `admin` login then stops working.
+
+| Option | Environment variable | Default |
+| --- | --- | --- |
+| `--host` | `MVS_HOST` | `127.0.0.1` |
+| `--port` | `MVS_PORT` | `8790` |
+| `--projects-dir` | `MVS_PROJECTS_DIR` | `output/studio-projects` |
+| `--users-file` | `MVS_USERS_FILE` | None, and only `admin` logs in |
+| `--base-path` | `MVS_BASE_PATH` | None, for a Studio served under an address like `/studio/` |
+
+### Make a project
+
+On the start screen, pick New project, name it, and choose its kind.
+A Short project is tall, 1080 x 1920, up to about 90 seconds, for phones.
+A Long project is wide, 1920 x 1080, and runs for minutes.
+
+The project opens with a title card and the avatar in a circle.
+Add a scene, pick its tool by subject or by search, and it plays with example content that you then change to your own.
+Each project belongs to you alone until you share it from the top bar with other users.
+Every change is saved as you type, and Undo takes back the last 30 changes.
+
+To let the language model plan the video, write what it is about on the start screen, or use Draft for me.
+It proposes a tool, a title, and the words of each scene, and you keep, change, or drop each row.
+This needs a model host that answers, set by `MVS_LM_URL`, `MVS_LM_MODEL`, and `MVS_LM_API_KEY`.
+Without them the Studio uses `lmstudioBaseUrl` from your [settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/).
+
+### Build a scene
+
+Each scene has a tool, which is one of the [scene templates](https://khaled-alabsi.github.io/media-vibe-studio/templates/), and its content.
+The content form changes with the tool. A table has cells, a chalkboard has handwriting and arrows,
+and a diagram has nodes.
+
+A scene's words are a list of animations. Each animation is one sentence the voice says,
+with a mood and with the actions that happen while it is spoken, and the picture changes when the next one starts.
+An empty animation is a pause.
+
+The voice tab's "The speech model" menu picks the model that speaks: the usual voices, Chatterbox, Qwen3-TTS or
+ZONOS3-Mini. Chatterbox and ZONOS3-Mini can copy a voice from a sound you upload, and the model server keeps it, so the
+menu lists it as "Copy of <name>" the next time. A model downloads its files the first time it speaks, which takes a few
+minutes.
+
+Each scene can also have its own look, and an avatar, which is a face in a circle or none.
+The face and the look can be set once for the whole project instead.
+
+### Make the video
+
+The Make menu holds three ways to a finished video.
+
+- **Fast preview:** a small MP4 with a quick English voice, no avatar, and no model.
+  It is the quickest way to check the timing, and it can preview the chosen scene alone.
+- **Full video:** the whole video at full size, with the avatar speaking in the shape and place you chose.
+  It runs on the Studio's computer, and you can close the dialog while it runs, open it again, and stop it.
+- **Export for the agent:** a request folder and the whole project, as a folder and as a zip,
+  for an agent that makes the video through the [agent skill](https://khaled-alabsi.github.io/media-vibe-studio/agent-skill/).
+  The same folder runs from the command line with `mvs run --request`.
+
+The Full video and the command line use the same programs. A finished project also builds from a terminal,
+without opening the Studio.
+
+```bash
+mvs build --project output/studio-projects/<project folder>/project.json --talking
+```
+
+Both the Fast preview and the Full video need the voice, and a Full video with a presenter needs the other
+[model servers](https://khaled-alabsi.github.io/media-vibe-studio/installation/) too.
+
+### Let an agent drive the Studio
+
+The Studio offers its tools to an AI agent that runs in your own browser (WebMCP).
+The agent works as you, in the project you have open, and you see each change appear.
+
+Chrome 146 or later has WebMCP behind the flag `chrome://flags/#enable-webmcp-testing`.
+Any other browser needs an extension that reads WebMCP tools, like the MCP-B extension.
+Then ask the agent to read the Studio's guide with `get_studio_guide` before it builds a video.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/studio/index.md
+
+---
+
+## Technology choices
+
+Check which projects and licenses Media Vibe Studio builds on, and which measurements set its defaults,
+before you reuse a tool or change a default.
+
+Media Vibe Studio lets a language model write data, an outline, a narration, and a picture description for each
+scene, and uses deterministic programs to turn that data into sound and pictures.
+
+### Which existing projects did it look at?
+
+| Project (license)                      | What it does                                               | Why it does not build on it                                          |
+| -------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| Code2Video, showlab (MIT)              | A planner, a coder that writes raw Manim code, and a critic that looks at frames | It needs hosted models and an icon API, and a local model fails often at raw Manim code. Media Vibe Studio kept the planner and critic split and the retry of one scene at a time. |
+| TheoremExplainAgent, TIGER-AI-Lab (MIT) | A model writes Manim code with retrieval over the Manim docs, retries on errors, and speaks with Kokoro | It takes the same raw-code approach on hosted models. It confirmed that Kokoro and Manim work together. |
+| manim-voiceover (MIT)                  | Bookmarks in the narration and word timing through Whisper | It has no local neural voice. Media Vibe Studio gets the same timing by speaking each animation on its own and measuring it. |
+
+None of them runs on local models alone or draws the picture deterministically, and Media Vibe Studio is built
+from scratch for that reason.
+
+### Which tools does it use?
+
+| Tool (license)                                                     | Use                                                                    |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| LangGraph, LangChain (MIT)                                         | The phase graph, the scene loop, retries, resume, and the clients for every model provider |
+| pydantic (MIT)                                                     | The schema of every model answer and of the settings                          |
+| Manim Community (MIT)                                              | Drawing and animating each Manim scene, in its own process                    |
+| Cairo, Pango (LGPL-2.1)                                            | Manim's drawing and text layout                                               |
+| Graphviz `dot` (EPL-1.0)                                           | The layout of every diagram, its node positions and edge paths                |
+| FFmpeg with libx264 (GPL, the Homebrew build includes x264)        | Joining clips and audio, the H.264 encode, subtitles, and probing             |
+| Chatterbox (MIT)                                                   | The English voice, copying Kokoro's `bf_emma`                                 |
+| Pocket TTS Turkish (CC-BY-4.0, credit wite-tech)                   | The Turkish voice, with an emotion tag for each animation                     |
+| Qwen3-TTS 1.7B CustomVoice, through mlx-audio (Apache-2.0)         | A voice the Studio can choose on a Mac, with nine speakers and a mood told as a sentence |
+| ZONOS3-Mini (Apache-2.0), Zyphra's MLX server                      | A voice the Studio can choose on a Mac, with 27 voices, voice copying and a mood given as numbers |
+| faster-whisper (MIT)                                               | Voice-to-text, on a model server                                              |
+| Kokoro-82M through kokoro-onnx (Apache-2.0 weights, MIT code)      | The English voices that the settings can choose, like `af_heart`, on onnxruntime without PyTorch |
+| espeak-ng (GPL-3.0, inside kokoro-onnx and Piper)                  | Turning text into phonemes                                                    |
+| Piper `piper-tts` (GPL-3.0)                                        | The German voice                                                              |
+| `de_DE-thorsten-medium` (per its model card)                       | The German voice model, which its card says was fine-tuned from the English `lessac` voice. Read the card before any commercial use |
+| Playwright (Apache-2.0)                                            | The headless Chromium that draws the web templates and the Studio's small pictures |
+| GSAP (its standard no-charge license)                              | The animation timeline of the web templates                                   |
+| three.js, cannon-es, matter-js, rough.js (MIT), D3 (ISC), ELK (EPL-2.0 or GPL-3.0+) | Libraries of the web templates, for 3D, physics, hand-drawn lines, charts, and graph layout |
+| React, Vite, Mantine (MIT)                                         | The Studio's web page                                                         |
+| Iris-3B, FLUX.2 klein 4B, Z-Image Turbo (Apache-2.0), SDXS-512 (OpenRAIL++) | The image models that draw what no library holds, on a model server   |
+| SoulX-FlashHead-Lite (license not checked here, read its model card) | The presenter's talking clips, on a model server                           |
+| Inter (SIL Open Font License)                                      | Every text in the picture, loaded from the asset folder without a system install |
+| LaTeX, BasicTeX or MacTeX (LPPL and others)                        | The `equation` and `plot` templates (plot writes its axis numbers with it)   |
+| Tabler Icons (MIT)                                                 | The 5,203 line icons of the `icon:` pictures                                  |
+| U^2-Net `silueta` weights, as rembg publishes them (Apache-2.0)    | Cutting a photo's subject out of its background on onnxruntime, without rembg itself |
+| Openverse API (no key, each photo keeps its own Creative Commons license) | The `picture` template and the objects of a moving scene, with the author and license shown under the photo |
+| Wikimedia Commons API (no key, only CC0, public domain, CC BY, and CC BY-SA photos) | The background of a moving scene (`scenery:`), searched first because Commons files photos under the place's own name |
+| Qwen3.6-35B-A3B GGUF (Apache-2.0 for the Qwen open models, and the card of the exact GGUF you download decides) | The default model for every role, which also reads images and can be the reviewer |
+| LM Studio (free to use, not open source)                           | The default local model host                                                  |
+| llama.cpp `llama-server` (MIT)                                     | The open-source model host for a run with no closed software                  |
+
+### Which measurements set the defaults?
+
+| Decision                                                                     | Measured                                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Local hosts get the answer's JSON Schema in the prompt, and the program parses and checks the reply (`prompted`) | On LM Studio with `qwen3.6-35b-a3b-mtp`, a plain reply ran at 43 tokens/s. The same outline with `tools` ran at 0.9 to 1.7 tokens/s, and with `json_schema` produced 72 tokens in 10 minutes. |
+| The reviewer runs with thinking off                                          | With thinking on, one review of two stills thought for 4.5 minutes and judged the wording of the cues instead of the picture. |
+| Timing comes from the measured audio of each animation                            | The model's own length estimates only check the script, and the clip is cut to the audio to the frame. |
+| A scene's length is estimated from characters per second plus pauses         | English and Turkish 15.5, German 16.7. German's two whole videos measured 17.7 and 15.77 characters per second, and the middle is the pace. Two English scripts had 5.04 and 5.73 characters per word, and one words-per-second rate misjudges one of them by 14%. |
+| Text sizes, overlaps, and frame edges are checked in code, not by the vision model | The renderer writes every text's pixel box at each animation's end, and a check on those boxes is exact and costs no model call. |
+| Rendering is cached by the timeline's content                                | Manim drew 10 s of 1080p30 with 3 boxes, 2 arrows, and a moving dot in 6.0 s using 0.94 GB of memory, and a scene redone with an unchanged timeline costs no render. |
+| Speech is cached per animation                                                    | Kokoro int8 spoke a 21-word animation, 7.9 s of speech, in 1.5 s after a 0.8 s load. |
+| A voice is handed a respelling of the words it misreads, from a list         | Kokoro said the g of "eigen" as a j ("eye-jen-vector"); the respelling "eyegunvector" gives the sounds of "eye-gen-vector". The subtitles keep the word as written. |
+| Kokoro int8 instead of the full model, and onnxruntime instead of PyTorch    | The development machine had 14 GB of free disk.                                |
+
+### Which other tools were looked at?
+
+| Tool (license)                              | What it could add                                         | Status                                                    |
+| ------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| ManimGL, 3Blue1Brown's own Manim (MIT)      | The original of the Manim Community fork that Media Vibe Studio uses    | Not needed, since the community fork is maintained and documented |
+| manim-dsa, manim-physics, manim-ml          | Ready-made data-structure, physics, and machine-learning pictures | Candidate, manim-dsa for queue and log scenes     |
+| D2 (open source)                            | Diagrams as code with several layout engines              | Candidate beside Mermaid, but its TALA layout engine is not open source |
+| Penrose (open source)                       | Diagrams written as mathematical notation                 | Candidate for math scenes                                 |
+| Motion Canvas, Revideo (MIT)                | TypeScript renderers, an open-source alternative to Remotion | Not needed while Manim draws every template            |
+| F5-TTS, XTTS v2                             | High-quality voices                                       | Ruled out, since their licenses are non-commercial        |
+
+The licenses in this table come from the projects' own descriptions as found by a web search.
+Read each project's license file before you add it as a dependency.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/technology/index.md
+
+---
+
+## Template gallery
+
+Pick a web template by what it is for, what its scenes can do, and how it looks in a tall frame and a wide one.
+
+Each still shows the example of the template's contract, drawn without the presenter.
+
+### `agenda`
+
+For: the agenda scene right after the intro, and only there: the video's stops drawn as a route, never a list. Choose the `look` that fits the subject, and vary it from video to video: `game_map` (a trail with checkpoint flags), `metro` (a line with stations), `road_trip` (a road with signposts), `puzzle` (pieces that fit together), `climb` (camps up a mountain, the summit last), `board_game` (squares and a game piece). With only two stops there is no route: the page draws the two parts as two big numbered cards (stacked in a tall video, side by side in a wide one) whatever the look, and a tall video gets no route strip on top. The program writes `stops` from the planner's agenda and sets `step` for the short returns at the start of each later stop; give `look` and the events.
+
+Actions: `show`, `light`.
+
+![agenda tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/agenda-tall.jpg) ![agenda wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/agenda-wide.jpg)
+
+### `app_screen`
+
+For: an app as its user sees it: a browser window or a phone where a form is filled in, a button clicked, a chat or a notice shown.
+
+Actions: `show`, `type`, `click`, `highlight`.
+
+![app_screen tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/app_screen-tall.jpg) ![app_screen wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/app_screen-wide.jpg)
+
+### `atom`
+
+For: an atom in the shell model: the nucleus of protons and neutrons, electrons circling on shells, and how an atom gains or loses an electron to become an ion.
+
+Actions: `show`, `highlight`, `add`, `remove`, `nucleus`.
+
+![atom tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/atom-tall.jpg) ![atom wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/atom-wide.jpg)
+
+### `bits`
+
+For: binary numbers and bits: a byte as a row of 0 and 1 cells with their place values and the number they make, bits flipped or set, a left or right shift.
+
+Actions: `show`, `flip`, `set`, `shift`, `highlight`.
+
+![bits tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/bits-tall.jpg) ![bits wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/bits-wide.jpg)
+
+### `chalkboard`
+
+For: a teacher writing on a real school chalkboard, stroke by stroke at a hand's pace: the scene's title, words (each alone, in a chalk box or circle, its meaning written small beneath), arrows between them and a sentence or two with a line under it, every piece in a chalk colour; the board carries over from scene to scene with what earlier scenes wrote already on it, and a scene writes only what it teaches; for a lesson's words and sentences, a grammar rule, a vocabulary set or a small chain of ideas; a cell may hold a hand-written formula (a fraction, a power, a root, a small matrix, a sum, an integral, a limit, a Greek letter, a comparison sign) for a maths lesson; the board may be several screens wide (`parts`), the camera gliding from one part to the next; a figure with angles and lengths built like a ruler and compass drawing (a triangle, a circle, Pythagoras) is the `geometry` template's.
+
+Actions: `write`, `arrow`, `erase`, `point`, `mark`, `go`.
+
+![chalkboard tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/chalkboard-tall.jpg) ![chalkboard wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/chalkboard-wide.jpg)
+
+### `chapter`
+
+For: a card between the parts of a video: a small label ("Part 2"), the part's name in big type, an optional line under it.
+
+Actions: `show`.
+
+![chapter tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/chapter-tall.jpg) ![chapter wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/chapter-wide.jpg)
+
+### `clock`
+
+For: time passing: a clock whose hands run from one time to another (a day in seconds), or a countdown or stopwatch ring that empties or fills with the time in the middle (a timeout, a time to live, a deadline); labels pop up at moments.
+
+Actions: `show`, `run`, `mark`, `highlight`.
+
+![clock tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/clock-tall.jpg) ![clock wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/clock-wide.jpg)
+
+### `conveyor`
+
+For: items flowing through stations on a belt, piling up in front of the slowest one: a bottleneck, a queue, a pipeline.
+
+Actions: `start`, `highlight`.
+
+![conveyor tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/conveyor-tall.jpg) ![conveyor wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/conveyor-wide.jpg)
+
+### `cycle`
+
+For: stages that repeat in a ring (the water cycle, a release cycle, plan-do-check-act, a product's life cycle): each stage joined to the next by an arrow and the last back to the first, a token travelling round and lighting the stage it reaches.
+
+Actions: `show`, `highlight`, `start`, `advance`, `spin`.
+
+![cycle tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/cycle-tall.jpg) ![cycle wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/cycle-wide.jpg)
+
+### `data_structure`
+
+For: an array, a stack or a queue and the steps an algorithm takes on it: a sort's swaps, a binary search's pointers and the half it drops, push and pop, and a counter of the looks or steps taken.
+
+Actions: `show`, `highlight`, `done`, `cross_out`, `compare`, `swap`, `set`, `point`, `count`, `push`, `pop`, `enqueue`, `dequeue`.
+
+![data_structure tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/data_structure-tall.jpg) ![data_structure wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/data_structure-wide.jpg)
+
+### `dialogue`
+
+For: people talking: one or two flat figures with speech or thought bubbles, waving, pointing, nodding.
+
+Actions: `enter`, `say`, `wave`, `point`, `nod`.
+
+![dialogue tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/dialogue-tall.jpg) ![dialogue wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/dialogue-wide.jpg)
+
+### `flowchart`
+
+For: steps, yes/no decisions and loops of a process, laid out top to bottom or left to right; arrows can be coloured (green for yes, red for no), dashed (a path that may not happen) or plain lines with no head, and the look of the chart (the lit step, the travelling dot, the line width, the space between the boxes) is set under `look`.
+
+Actions: `show`, `highlight`, `send`.
+
+![flowchart tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/flowchart-tall.jpg) ![flowchart wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/flowchart-wide.jpg)
+
+### `function_plot`
+
+For: a maths or science graph of one to four curves written as formulas in x (a polynomial, sin, cos, tan, exp, ln, a rule in parts) drawn on axes with a grid, then worked on by the teacher: a point running along a curve with its coordinates, the tangent and its slope (also sliding along the curve, to show the slope pass 0 at a top), the area under a curve with its value, the roots, tops and bottoms, a zoom into a part. Choose it for any lesson where the curve IS a formula: slope and derivative, area and integral, solving f(x) = 0, trigonometry (x ticks in multiples of pi), a loss or cost function, a physics graph such as position against time. Choose `scatter` instead for measured points with a fitted line (data, not a formula), `chalkboard` for the working written beside the graph (the derivative's steps), `plot` only when `function_plot` cannot draw the curve, and `physics` for a body moving in a world. Settings in `look` and `text_size` suit the lesson: a larger text and thicker curves for a phone, a different colour for the tangent so it is not mistaken for a curve, `show_numbers` false and the grid off for a quiet picture of a curve's shape, a dashed second curve for the derivative or a prediction.
+
+Actions: `draw`, `formula`, `trace`, `tangent`, `slide`, `area`, `roots`, `maxima`, `minima`, `zoom`, `reset_view`, `show_grid`, `hide_grid`, `clear`.
+
+No still yet.
+
+### `funnel`
+
+For: a funnel (people dropping out from stage to stage: visitors, sign-ups, buyers; each band as wide as its number against the first (600 of 6,000 is a tenth as wide); dots pouring through, the ones leaving turning red and falling out beside it) or a pyramid (levels stacked with the broadest at the bottom: a test pyramid, a hierarchy of needs, a food pyramid).
+
+Actions: `show`, `highlight`, `pour`.
+
+![funnel tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/funnel-tall.jpg) ![funnel wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/funnel-wide.jpg)
+
+### `gantt`
+
+For: a schedule (Gantt chart): tasks as bars over days or weeks, arrows from a task to the ones that wait on it, the critical path lit, a today line, how much of a task is done.
+
+Actions: `show`, `grow`, `highlight`, `today`, `progress`, `delay`.
+
+![gantt tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/gantt-tall.jpg) ![gantt wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/gantt-wide.jpg)
+
+### `gauge`
+
+For: a level on a meter: a dial whose needle moves through coloured zones (load, speed, a score), or progress bars that fill; a dial can be a speedometer (half circle), write its scale, and read 4.7 of 10 with a decimal; bars can each have a colour and a scale of their own and show their share in percent.
+
+Actions: `show`, `set`, `highlight`.
+
+![gauge tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/gauge-tall.jpg) ![gauge wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/gauge-wide.jpg)
+
+### `geometry`
+
+For: a maths teacher's construction on a plane: named points, segments, rays, lines, circles, arcs, angles that read their own degrees, triangles and polygons, squares on the sides, equal-length ticks, parallel marks, a perpendicular, bisectors, a midpoint, and a value written beside a part ('5 cm', 'α = 50°'); each part is drawn as with a ruler or a compass, then labelled, measured, shaded, moved (a point slides and every part tied to it follows, its angles and lengths changing live) or cleared. Choose it for triangles, the angle sum, Pythagoras, the circle (radius, chord, inscribed angle), midpoints and bisectors: a figure with measures or a point that moves. Choose `chalkboard` instead for handwriting: formulas, matrices, a word table or a worked line of text; choose `function_plot` for the graph of a function on axes and `number_line` for numbers on a line.
+
+Actions: `place`, `draw`, `label`, `measure`, `highlight`, `unhighlight`, `move`, `orbit`, `shade`, `equation`, `caption`, `clear`, `show_grid`, `hide_grid`.
+
+![geometry tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/geometry-tall.jpg) ![geometry wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/geometry-wide.jpg)
+
+### `git_history`
+
+For: a git history: commits on one or more branches, a branch made before its first commit, a branch splitting off and being merged back, a fast-forward that only moves a branch's name, a merge stopped by a conflict and the commit that resolves it, where HEAD points, which commit holds a fix or a release.
+
+Actions: `show`, `head`, `highlight`, `done`, `branch`, `fast_forward`, `conflict`.
+
+![git_history tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/git_history-tall.jpg) ![git_history wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/git_history-wide.jpg)
+
+### `globe`
+
+For: the earth from space: the globe turns to a place, arcs fly between cities.
+
+Actions: `turn`, `mark`, `arc`.
+
+![globe tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/globe-tall.jpg) ![globe wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/globe-wide.jpg)
+
+### `graph_walk`
+
+For: walking a graph as breadth-first or depth-first search does: the node visited now, the nodes already visited, and the queue or stack of nodes waiting their turn beside the graph.
+
+Actions: `show`, `visit`, `explore`, `frontier`, `done`.
+
+![graph_walk tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/graph_walk-tall.jpg) ![graph_walk wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/graph_walk-wide.jpg)
+
+### `hash_table`
+
+For: how a hash table stores and finds keys: a hash function sends a key to a bucket (an arrow shows which), keys in one bucket form a chain (a collision), a lookup reads the chain to its key or to its end (a missing key), and a full table grows (a resize moves the keys); a scene that goes on from the last one starts with its keys already in place (`start_shown`); `hash_name` renames the function's box for a video in another language, and `look` sets the colours of a found and a missing key and the arrows and turns the bucket numbers, the chain links and the rule on or off.
+
+Actions: `show`, `put`, `get`, `remove`, `highlight`, `resize`.
+
+![hash_table tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/hash_table-tall.jpg) ![hash_table wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/hash_table-wide.jpg)
+
+### `heat_map`
+
+For: a grid coloured by value (a heat map): busy hours by weekday, errors by service and day, temperature by month and city; a row, a column or one cell framed; the colours (blue to red for a temperature), the ends of the scale (0 to 100) and the legend can be set.
+
+Actions: `show`, `sweep`, `highlight`.
+
+![heat_map tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/heat_map-tall.jpg) ![heat_map wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/heat_map-wide.jpg)
+
+### `hosts`
+
+For: the video's two hosts, Ada (the host: short, a black bun with a yellow pencil through it, a blue top) and Milo (the curious learner: tall, copper curls, big round glasses, a mustard T-shirt), talking to each other and to the viewer in a dark studio with glowing rings; each animation's speaker moves the mouth with the real voice, and a host can raise a hand and open a glowing hologram that shows the point: a rocket launching, a booster landing, refuelling in orbit, the planets lining up, a ship on its way to Mars, a landing on Mars, Earth or Mars turning. Choose it when the request asks for hosts, presenters or a dialogue that explains, and the script gives the animations to the characters `ada` and `milo`; never for a scene of numbers, a diagram or a process the hologram shows do not cover.
+
+Actions: `show`, `hologram`, `hologram_move`, `hologram_off`.
+
+![hosts tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/hosts-tall.jpg) ![hosts wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/hosts-wide.jpg)
+
+### `isometric`
+
+For: a system in 3D: laptops, phones, routers, servers, databases and clouds on tiles, joined by links, a packet travelling, a device under attack; a person is never drawn here, their device stands for them ("Your laptop").
+
+Actions: `show`, `send`, `highlight`, `alert`, `recover`.
+
+![isometric tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/isometric-tall.jpg) ![isometric wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/isometric-wide.jpg)
+
+### `kinetic_text`
+
+For: the narration's key phrase on its own, word by word, the important words large in the accent colour.
+
+Actions: `say`.
+
+![kinetic_text tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/kinetic_text-tall.jpg) ![kinetic_text wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/kinetic_text-wide.jpg)
+
+### `layer_stack`
+
+For: layers stacked on one another (the OSI or TCP/IP model, a software stack, the layers of the Earth) and a packet passing through them: going down it gains one header per layer, going up it loses them; two stacks joined by a wire show a sender and a receiver.
+
+Actions: `show`, `highlight`, `down`, `up`, `send`.
+
+![layer_stack tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/layer_stack-tall.jpg) ![layer_stack wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/layer_stack-wide.jpg)
+
+### `linked_list`
+
+For: a linked list and how it changes: walking it node by node, inserting or removing a node and re-linking its neighbours, a head or current pointer; `kind` draws a singly linked list (every node points on), a doubly linked list (every node also points back) or a circular list (the last node points to the first), `end_marker_text` changes the word after the last node for a video in another language, and `look` sets the size of the nodes, the width and dashes of the arrows and a colour for each pointer's name (give head and current different colours so two pointers on one node can be told apart).
+
+Actions: `show`, `highlight`, `done`, `point`, `insert`, `remove`.
+
+![linked_list tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/linked_list-tall.jpg) ![linked_list wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/linked_list-wide.jpg)
+
+### `map`
+
+For: places on a flat world map: pins with names, routes drawn between them, countries shaded.
+
+Actions: `show`, `mark`, `route`, `shade`, `highlight`.
+
+![map tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/map-tall.jpg) ![map wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/map-wide.jpg)
+
+### `matrix`
+
+For: a 2 x 2 matrix: two axes, four named quadrants (urgent and important, effort and value, risk and impact) and items placed by where they score on both axes; an item can move to another quadrant. Not a matrix of numbers: a matrix that bends the plane (linear algebra) is `transform_plane`.
+
+Actions: `show`, `place`, `move`, `highlight`.
+
+![matrix tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/matrix-tall.jpg) ![matrix wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/matrix-wide.jpg)
+
+### `memory`
+
+For: how a program uses memory: stack frames of function calls with their variables, objects on the heap, pointers from variables to objects, a call returning, an object freed; colour the object two pointers share (aliasing) or an object that is leaked, set the names above the two areas for a video in another language, and under `areas` hide the stack for a lesson on objects only, or the heap for a lesson on calls only.
+
+Actions: `show`, `push`, `pop`, `point`, `free`, `highlight`.
+
+![memory tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/memory-tall.jpg) ![memory wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/memory-wide.jpg)
+
+### `mind_map`
+
+For: one idea in the centre with the parts it is made of around it, and each part's own ideas beyond it.
+
+Actions: `show`, `highlight`.
+
+![mind_map tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/mind_map-tall.jpg) ![mind_map wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/mind_map-wide.jpg)
+
+### `motion`
+
+For: objects that move about the frame, on a plain background or on photos of real places: pictures, drawn SVG pieces or cut-out people standing in a place (they usually just appear there) or walking along the ground when the story has them go, things travelling from one place to another, flying along a curve, saying or thinking a short word in a bubble, growing or pulsing when they are named; a story told by things moving (a trader carries goods across a border). Choose it over a word-only scene whenever the narration names who or what goes where. A moving picture never passes over a text (another object's label, the title): bend its path around it with `via`, or the scene is refused Movement is never an animation event: hop, move, say, appear, pulse, shake and the rest are `moves` in `web_data`, and an animation's events are only `show` and `highlight`. A picture whose last move ends on a text covers that text until the scene ends: end it at another place. The scene's title stands at the top left (x 81 to about 1000, y 40 to 100) and the photo credits along the bottom (below y 1000): keep every picture and its name inside x 100 to 1820 and y 150 to 960..
+
+Actions: `show`, `highlight`.
+
+No still yet.
+
+### `number_line`
+
+For: a number line for a maths lesson: a line with ticks and numbers over a range (whole numbers, negative numbers, decimals, fractions) on which the teacher marks points, jumps from number to number with an arc and its size (adding and taking away, +4 then -3), shades an interval with open or closed ends (x > 2, -1 <= x < 4), splits a unit into equal parts and takes some of them (3 of 4 parts is 3/4), compares two numbers (which is bigger, -3 < 2) and zooms in between two numbers to show the decimals between them (2 and 3, then 2.4 and 2.5). Choose it for arithmetic with signs, ordering numbers, inequalities and their solution sets, fractions and decimals as places on a line, and the idea that there is always another number between two numbers. In a tall frame the line stands upright and fills the frame. Choose `chalkboard` instead for a written sum or equation, `unit_chart` for counts of things, `function_plot` for a graph of a formula, and `bits` for a binary number. Settings suit the lesson: `denominator` for a fractions lesson, `step` 0.1 for decimals, `label_every` 2 or `show_numbers` false when the voice names the numbers, a larger `text_size` and `dot_size` for a phone.
+
+Actions: `show`, `mark`, `jump`, `shade`, `split`, `take`, `compare`, `zoom`, `clear`, `caption`.
+
+No still yet.
+
+### `physics`
+
+For: real motion: balls and boxes that fall, roll down ramps, collide and swing, worked out by a physics engine. Positions are pixels on a 1920 x 1080 world whose floor is at y 960; in a tall video the world is drawn as one tall panel, sky above and the ground at the bottom, and the bodies and ramps stand on that ground at the size the world's width allows: keep them close together and let them start high above the floor to use the sky.
+
+Actions: `release`, `push`, `highlight`.
+
+![physics tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/physics-tall.jpg) ![physics wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/physics-wide.jpg)
+
+### `pie`
+
+For: how a whole splits into shares, as a pie or a donut with a figure in its centre; the hole, the first slice's angle, the gaps, the order and what each label says (percent, number, name) can be set.
+
+Actions: `show`, `highlight`.
+
+![pie tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/pie-tall.jpg) ![pie wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/pie-wide.jpg)
+
+### `racing_bars`
+
+For: a ranking that changes over time (racing bars): one bar per item, largest first; the periods (years) run by, bars grow and shrink and overtake one another, the period's name large in the corner; all periods share one bar scale, and a value that falls is seen falling, and values keep the decimals the data gives (at most two).
+
+Actions: `show`, `play`, `highlight`.
+
+![racing_bars tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/racing_bars-tall.jpg) ![racing_bars wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/racing_bars-wide.jpg)
+
+### `request_response`
+
+For: messages between two to five parties over time, like a sequence chart (a client, a server, a database): each message is a card that travels from its sender to its receiver, and its answer comes back; with no list of parties, one call to an API between a client and a server.
+
+Actions: `send`, `reply`, `highlight`.
+
+![request_response tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/request_response-tall.jpg) ![request_response wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/request_response-wide.jpg)
+
+### `sankey`
+
+For: amounts that split and join (a Sankey diagram): where a budget goes, where energy is lost, where users come from; each band as thick as its amount, bands filling column by column, one path traced through.
+
+Actions: `show`, `flow`, `highlight`, `trace`.
+
+![sankey tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/sankey-tall.jpg) ![sankey wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/sankey-wide.jpg)
+
+### `scatter`
+
+For: how one quantity goes with another (dots on two axes, a trend line), or how values spread (a bell curve).
+
+Actions: `show`, `trend`, `curve`, `highlight`, `note`.
+
+![scatter tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/scatter-tall.jpg) ![scatter wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/scatter-wide.jpg)
+
+### `scene_3d`
+
+For: people doing everyday things in a 3D place: a street with cars and a zebra crossing, a park, a beach; up to six people from a ready-made cast, each walking, running, jumping, waving, nodding, shaking their head, sitting or reaching out at its animation, with cars that drive past and a camera that frames whom each shot names. Choose it when the narration tells a small story of people in a place (someone crosses a road, two friends meet, a child runs to a parent); never for a system, a diagram, numbers or a process with no people, and never for a person speaking: no one here laughs, cries, dances or talks; a feeling or a conversation goes to `motion` or `dialogue`.
+
+Actions: `show`, `highlight`.
+
+![scene_3d tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/scene_3d-tall.jpg) ![scene_3d wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/scene_3d-wide.jpg)
+
+### `state_machine`
+
+For: the states something can be in (an order, a connection, a traffic light) and the events that move it from one to the next; mark the state the machine begins in with `kind` start (a traffic light begins in Red) and a state it ends in with `kind` end, give a state another shape, colour or dash a move that is rare, and set the look of the chart under `look`.
+
+Actions: `show`, `enter`, `transition`.
+
+![state_machine tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/state_machine-tall.jpg) ![state_machine wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/state_machine-wide.jpg)
+
+### `terminal`
+
+For: a terminal session: a command typed letter by letter, then what it prints.
+
+Actions: `type`, `highlight`.
+
+![terminal tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/terminal-tall.jpg) ![terminal wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/terminal-wide.jpg)
+
+### `text_card`
+
+For: a card of words: a quote, a definition, a myth stamped and corrected, or a quiz question with its answer revealed.
+
+Actions: `show`, `author`, `meaning`, `example`, `stamp`, `fact`, `think`, `reveal`.
+
+![text_card tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/text_card-tall.jpg) ![text_card wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/text_card-wide.jpg)
+
+### `transform_plane`
+
+For: a linear algebra lesson where a matrix moves the whole plane (2 x 2) or space (3 x 3) and the viewer must SEE it: the grid stretches, squeezes, slants, turns, flips or is pressed flat; the two basis arrows î and ĵ land on the columns of the matrix; shapes and arrows drawn on the grid (the letter F, a square, a circle, one arrow, a fan of arrows) move with it; the unit square's area after the move is the determinant; steps pile up (B·A) and an undo runs the last step backwards and shows the inverse; and eigenvectors show as the arrows that stay on their own line while all the others turn, each with its eigenvalue (×3, ×0.5, ×-3). Choose it for: what a matrix does to a picture, stretch, shear, rotation, reflection and projection as matrices, the determinant as an area or a volume (det 0 means flat), the product of two matrices as one step after another, the inverse as the way back, and eigenvectors and eigenvalues (also the idea behind the axes of PCA in machine learning). Choose `chalkboard` instead to WRITE the matrix and its working (the entries, the product row by row, the determinant formula, solving A v = λ v by hand): a lesson usually shows the move here and the working there. Choose `matrix` only for a 2 x 2 table of items placed in four named quadrants (urgent and important), never for a matrix of numbers. Choose `function_plot` for the graph of a formula and `geometry` for a figure with angles and lengths. Settings by lesson: a first look at a matrix needs only `matrix` actions; the eigenvector lesson takes a `fan` shape, a quiet grid (`grid_colour` muted, `show_faint_grid` false) and the actions eigen, eigenvalues and equation; the determinant lesson takes a `polygon` shape and the determinant action; a lesson on a flip takes the F shape; the 3D lesson sets `dimension` to 3d with a `cube`..
+
+Actions: `show`, `hide`, `stretch`, `squeeze`, `shear`, `rotate`, `flip`, `project`, `matrix`, `undo`, `determinant`, `eigen`, `eigenvalues`, `equation`, `camera`.
+
+No still yet.
+
+### `tree`
+
+For: anything with a root and branches: an org chart, a file tree, a page's structure, a decision tree; a node can carry a second small line (a role under a name, a size under a file), and the look of the nodes, the branches and the space between them is set under `look` (plain words with no box suit a file tree).
+
+Actions: `show`, `highlight`, `walk`.
+
+![tree tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/tree-tall.jpg) ![tree wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/tree-wide.jpg)
+
+### `unit_chart`
+
+For: a count made visible as a grid of small dots or squares, some coloured: "1 in 3 people" (a person is never drawn as an icon, which makes people dots too); or a room of a few places that hold things, shown by their pictures, where one thing grows into more places and pushes another out: "room for about four things, and one big worry takes three".
+
+Actions: `show`, `fill`, `highlight`, `caption`, `put`, `grow`, `take_out`.
+
+![unit_chart tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/unit_chart-tall.jpg) ![unit_chart wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/unit_chart-wide.jpg)
+
+### `venn`
+
+For: two or three overlapping sets (a Venn diagram) and the things in each part: in one set only, in two, in all three; an overlap lit to say what two things share.
+
+Actions: `show`, `place`, `highlight`.
+
+![venn tall](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/venn-tall.jpg) ![venn wide](https://khaled-alabsi.github.io/media-vibe-studio/sources/assets/templates/venn-wide.jpg)
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/templates/index.md
+
+---
+
+## What a video can show
+
+This page lists the looks, scenes, pictures, sounds, voices, and presenters you can ask for in a video.
+
+You never pick these one by one. The workers choose them for the topic, and you can name a choice in
+the request folder to override them. See [Request folders](https://khaled-alabsi.github.io/media-vibe-studio/request-folders/) for where each
+choice goes.
+
+### Which look can a video have?
+
+Every scene of a video is drawn in one look, and the director picks it for the topic.
+
+- **`dark`:** navy background with bright lines.
+- **`whiteboard`:** cream paper with marker lines.
+- **`chalkboard`:** a chalkboard.
+- **`blueprint`:** a blueprint.
+- **`neon`:** a retro arcade at night, with cyan and magenta lines on near-black blue.
+- **`arcade`:** a light candy arcade for a video about games, with a pale page, violet for what matters, deep green for a good result and pixel titles.
+
+A `motion` scene has its own look, which is `clean`, `sticker` (a white outline and a shadow), or
+`paper` (faded print colors and stop-motion steps).
+
+### Which scene templates exist?
+
+There are 63 templates, 16 drawn by Manim and 47 web pages, and the planner and the director choose
+one for each scene. All of them work in the tall format, and you can name a template for a scene in
+the Planner or Scene designer section of a request folder.
+
+Pick from the groups below by what the scene must show.
+
+#### Words and numbers
+
+- `title`: the video's title and subtitle, with a photo behind them if you want.
+- `bullets`: a short list of points, up to 6.
+- `headline`: a few big phrases, one for each sentence.
+- `kinetic_text`: a key sentence word by word, with the important words large.
+- `text_card`: a quote, a definition, a myth stamped and corrected, or a quiz.
+- `number`: one striking number in large type, up to 12 characters.
+- `chapter`: a card between the parts of a video.
+- `agenda`: the video's stops as a route, right after the introduction only.
+
+#### Comparing and counting
+
+- `compare`: two things side by side, up to 3 points each.
+- `table`: up to 4 columns and 5 rows, with rows lit, crossed out, or flagged red.
+- `bars`: a bar chart of 2 to 6 amounts.
+- `racing_bars`: a ranking that changes over years.
+- `pie`: shares of one whole, as a pie or a donut.
+- `unit_chart`: a count as small figures, like "1 in 3 people".
+- `gauge`: a needle on a dial, or progress bars.
+- `heat_map`: a grid colored by value, like busy hours by weekday.
+- `scatter`: dots on two axes with a trend line, or a bell curve.
+- `plot`: curves on axes, with a point running along a curve.
+- `function_plot`: one to four curves written as formulas, with a running point, a tangent, the area under a curve, and the roots.
+- `number_line`: numbers on a line, with points marked, jumps between numbers, and shaded intervals.
+- `matrix`: a 2 x 2 matrix with items placed by two scores.
+- `venn`: two or three overlapping sets.
+- `sankey`: amounts that split and join, like where a budget goes.
+- `funnel`: people dropping out stage by stage, or a pyramid.
+
+#### Steps, time, and cause
+
+- `flowchart`: steps, yes/no decisions, and loops.
+- `cycle`: stages that repeat in a ring, like the water cycle.
+- `state_machine`: named states and the events between them.
+- `timeline`: 2 to 6 dated cards along a line.
+- `gantt`: a schedule of tasks, what waits on what, and a slipping task.
+- `clock`: a clock running from one time to another, or a countdown ring.
+- `conveyor`: items piling up on a belt before the slowest station.
+- `mind_map`: one idea in the center with its parts around it.
+- `tree`: a root and branches, like an org chart or a decision tree.
+
+#### Systems and software
+
+- `diagram`: boxes, groups, and arrows, with tokens travelling along them, up to 14 boxes.
+- `sequence`: messages between two to five parties over time, up to 9 messages.
+- `request_response`: one API call, the request going and the response coming back.
+- `app_screen`: an app as its user sees it, like a form being filled in or a chat.
+- `terminal`: a command typed and what it prints.
+- `code`: up to 12 lines of code, shown line by line.
+- `layer_stack`: layers like OSI, with a packet gaining and losing headers.
+- `isometric`: a system in 3D, like laptops, routers, and servers with a packet travelling.
+- `git_history`: commits on branches, merges, and conflicts.
+- `log`: rows of cells with writers, readers, and pointers, like a partitioned log.
+- `data_structure`: an array, stack, or queue with an algorithm running on it.
+- `linked_list`: nodes walked, inserted, and removed.
+- `hash_table`: keys hashed into buckets, with collisions and a resize.
+- `graph_walk`: a breadth-first or depth-first walk with its queue or stack.
+- `memory`: stack frames, heap objects, and pointers.
+- `bits`: a byte of 0 and 1 cells with bits flipped.
+- `equation`: a formula worked step by step, up to 5 steps, which needs LaTeX installed.
+
+#### Maths and handwriting
+
+- `chalkboard`: words, arrows, and formulas written stroke by stroke on a school chalkboard.
+- `geometry`: a ruler-and-compass figure of points, lines, circles, and angles that read their own degrees.
+- `transform_plane`: a matrix bending the plane, with its eigenvectors.
+
+#### Places and things
+
+- `picture`: a real photo of a thing found by search, with up to 3 points.
+- `map`: a flat world map with pins, routes, and shaded countries.
+- `globe`: the earth turning to a place, with arcs flying between cities.
+- `atom`: a nucleus, electron shells, and an ion forming.
+- `physics`: balls and boxes falling, rolling, colliding, and swinging.
+- `motion`: pictures moving about the frame or over a photo of a place, to tell a story of who goes
+  where.
+
+#### People talking
+
+- `dialogue`: one or two flat figures talking in speech bubbles.
+- `scene_3d`: up to six 3D people in a street, a park, or a beach, walking, waving, or crossing.
+- `hosts`: the two hosts Ada and Milo, described under [Who can appear on screen](#who-can-appear-on-screen).
+
+A last-resort `custom` template runs Manim code that a worker writes, and it fails more often than
+the others. The [template gallery](https://khaled-alabsi.github.io/media-vibe-studio/templates/) shows what each web template is for.
+
+### Where do the pictures come from?
+
+A scene names a picture with a prefix, like `object:chocolate bar`, and Media Vibe Studio looks for it in this
+order: its own libraries, then a photo search, then an image model.
+
+| Prefix                | What you get                                                              |
+| --------------------- | ------------------------------------------------------------------------- |
+| `object:`             | one of 1,625 everyday things as 3D pictures, plus 59 made food and goods |
+| `prop:`               | one of 40 props a figure can wear, like a crown or money bags             |
+| `sticker:`            | one of 167 animated emoji                                                 |
+| `scenery:`            | one of 4 whole-screen skies, or a photo of a place                        |
+| `icon:`               | one of 5,203 line icons                                                   |
+| `photo:`              | a photo found on Openverse, with its credit shown on screen               |
+| `make:`               | one thing drawn by an image model, 1 to 4 words, never a landscape        |
+| `scene:`              | a whole place drawn by an image model                                     |
+| `screen:`             | an ad, a shop page, a chat, or a receipt that the program draws in the video's language |
+| `resource:`           | a picture, or an `.mp4` screen recording a `motion` object plays, from the `resources/` folder of a request folder |
+
+A photo search needs the internet and allows about 20 searches a minute. A `photo:` search finds a
+place on Wikimedia Commons first, and it can cut one thing out of its background but never a place.
+
+Four image models draw the pictures no library holds: Iris-3B, FLUX.2 klein 4B, Z-Image Turbo, and
+SDXS-512. The best one that fits the free GPU draws, only SDXS runs on the CPU, and a model waits
+while another language model holds the GPU. A second worker checks the description before the model
+draws it. Run `mvs fetch-assets` once to download the models, the voices, and the font.
+
+### What does a video sound like?
+
+A narrated video has a voice for each language, and `--language` picks it.
+
+| Language | Voice                                                                       |
+| -------- | --------------------------------------------------------------------------- |
+| `en`     | Chatterbox, copying the British woman `bf_emma`, with a mood for each sentence |
+| `de`     | Piper, `de_DE-thorsten-medium`                                              |
+| `tr`     | Pocket TTS, `female_1`, with a mood for each sentence                       |
+
+English is the default, and `--language` takes `en`, `de`, or `tr`. A new hard term is said in a second
+voice after a short pause. The people of a script can speak in their own voices when you name them
+in the Scriptwriter section of a request folder, although German has no man's voice and he speaks
+in the narrator's.
+
+Under the narration, one of 10 music tracks plays looped and lowered, and quiet sound effects,
+like a whoosh or a pop, mark what happens on screen, at most one for each sentence.
+The director picks the track.
+Change the voices, their speed, and the sound in [Settings](https://khaled-alabsi.github.io/media-vibe-studio/settings/).
+
+### Who can appear on screen?
+
+A narrated video has a presenter, `young-woman` by default, who speaks each scene's narration in a
+round frame. In a tall video she opens large beside the title and then stays as a small round face at the top right,
+and in a wide video she stands beside the diagram. Pick another face with `--presenter older-woman`,
+`--presenter man`, or `--presenter cartoon-woman`, give the path of a front-on head-and-shoulders photo,
+or leave her out with `--presenter none`. A silent video, an animation, or an image has none.
+
+The faces that come with the program are `young-woman`, `older-woman`, `man`, `cartoon-woman`, `anime-man`,
+`anime-woman`, `donkey`, and eight young people with a name each. A face in `assets/presenters/` works by its file name.
+
+A new video shows her as a still portrait, and `--resume --presenter-final` animates her through a presenter model
+server, which makes the last phase much slower. Without a server, the final run says why it came out without her.
+To add, change, or remove her on a finished video, run it again with `--phase 6` and the new `--presenter`,
+but without `--resume`. See [Making a video](https://khaled-alabsi.github.io/media-vibe-studio/making-a-video/#shape-and-presenter).
+
+The hosts Ada and Milo are two 3D cartoon hosts who talk to each other and the viewer in a studio.
+Ask for hosts in the request folder. Hosts do not fit numbers or a diagram, since the nine holograms
+that a raised hand opens cover space topics only.
+
+See [Limitations](https://khaled-alabsi.github.io/media-vibe-studio/limitations/) for what a video cannot do yet.
+
+Source: https://khaled-alabsi.github.io/media-vibe-studio/what-a-video-can-show/index.md
