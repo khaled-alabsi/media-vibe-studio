@@ -42,6 +42,7 @@ import thumbnail_service
 import transcription_service
 import user_store
 import video_style_service
+import voice_library_service
 import voice_server_service
 from studio_errors import StudioAccessError, StudioHostError, StudioLoginError, StudioRequestError
 from services import music_bed_service  # noqa: E402  the voice treatments the Voice tab offers
@@ -316,6 +317,17 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json(status=HTTPStatus.OK, body=scene_template_service.use_scene_template(
                 projects_dir=self.projects_dir, project_folder=folder_name, template_folder=str(request.get("template") or ""),
                 scene_id=str(request.get("sceneId") or "")))
+            return
+
+        # 1c. The sounds saved to copy a voice from (kept by the voice server, never in git), and one more saved.
+        if method == "GET" and part_list == ["voices"]:
+            self._send_json(status=HTTPStatus.OK, body={"saved": voice_library_service.list_saved_voices()})
+            return
+        if method == "POST" and part_list == ["voices"]:
+            request = self._read_json()
+            self._send_json(status=HTTPStatus.OK, body=voice_library_service.save_sound(
+                name=str(request.get("name") or ""), file_name=str(request.get("fileName") or ""),
+                data_base64=str(request.get("data") or "")))
             return
 
         if method == "POST" and part_list == ["scene-templates", "save"]:
@@ -657,6 +669,8 @@ def build_catalogue() -> dict:
             "faceTitles": load_face_titles(),
             "music": list_music_tracks(),
             "voiceEffects": music_bed_service.list_voice_effects(),
+            "speechModels": voice_library_service.SPEECH_MODELS,       # the models the voice menu offers beside Kokoro
+            "stockVoices": voice_library_service.list_stock_voices(),  # their voices, by model
             "soundSets": sound_effect_service.list_sound_sets(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}

@@ -1,0 +1,72 @@
+{
+  "id": "sunny",
+  "title": "Sunny",
+  "place": 2,
+  "summary": "Warm and happy, a friend who smiles through everything, numbers included. Gentle when something goes wrong.",
+  "who": "Sunny is the friend who is glad you came. She smiles in her voice from the greeting to the goodbye, reads numbers as good news in a warm tone, and stays kind when a result is bad: a little unsure, never harsh. She is never flat and never shouts.",
+  "voiceNote": "Works with any voice. Her numbers are tuned for Chatterbox copying a voice; for Qwen3-TTS and ZONOS3-Mini she has her own sentences and emotion numbers.",
+  "speed": 1.0,
+  "moodByKind": {
+    "greeting": "happy",
+    "number": "warm",
+    "question": "curious",
+    "goodResult": "happy",
+    "badResult": "unsure",
+    "goodbye": "warm",
+    "fact": "warm"
+  },
+  "rules": [
+    "A greeting is happy, a goodbye is warm: she opens bright and leaves kind.",
+    "A number is warm: it is read with a smile, as good news to share.",
+    "A good result is happy.",
+    "A bad result is unsure, said gently, as if sorry to bring it: never serious and never sad for long.",
+    "A question is curious, and a plain fact is warm. Calm is for the quiet half-sentence before a reveal."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.4, "cfgWeight": 0.45},
+    "happy": {"exaggeration": 1.0, "cfgWeight": 0.3},
+    "surprised": {"exaggeration": 1.1, "cfgWeight": 0.3},
+    "sad": {"exaggeration": 0.4, "cfgWeight": 0.5},
+    "angry": {"exaggeration": 1.2, "cfgWeight": 0.2},
+    "warm": {"exaggeration": 0.75, "cfgWeight": 0.4},
+    "excited": {"exaggeration": 1.1, "cfgWeight": 0.3},
+    "serious": {"exaggeration": 0.6, "cfgWeight": 0.4},
+    "curious": {"exaggeration": 0.9, "cfgWeight": 0.3},
+    "unsure": {"exaggeration": 0.5, "cfgWeight": 0.55}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Soft and friendly, speaking gently with a small smile.",
+    "happy": "Bright and happy, smiling while speaking, with a warm voice.",
+    "surprised": "Pleasantly surprised and delighted, with a smile.",
+    "sad": "Gently sad and sorry, speaking softly and kindly.",
+    "angry": "Firm but kind, a little annoyed, never harsh.",
+    "warm": "Warm and friendly, smiling kindly as if talking to a friend.",
+    "excited": "Happy and excited, with a cheerful energy.",
+    "serious": "Calm and caring, speaking seriously but kindly.",
+    "curious": "Curious and cheerful, with a lifting, friendly question.",
+    "unsure": "A little unsure and gentle, speaking kindly as if sorry to say it."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 3, "emotions.content": 1},
+    "happy": {"emotions.happy": 4},
+    "surprised": {"emotions.surprised": 2, "emotions.happy": 2},
+    "sad": {"emotions.sad": 3},
+    "angry": {"emotions.angry": 2},
+    "warm": {"emotions.content": 4},
+    "excited": {"emotions.ecstatic": 2, "emotions.happy": 2},
+    "serious": {"mood.dominance": 1, "emotions.content": 2},
+    "curious": {"emotions.interested": 3, "emotions.happy": 1},
+    "unsure": {"emotions.confused": 1, "emotions.content": 2}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "happy", "text": "Hi, and welcome! I am so glad you are here."},
+    {"kind": "number", "mood": "warm", "text": "The model read 387 tokens a second, and wrote 51.6."},
+    {"kind": "goodResult", "mood": "happy", "text": "And all ten tests passed!"},
+    {"kind": "badResult", "mood": "unsure", "text": "This one did not quite work. The crate never arrived."},
+    {"kind": "question", "mood": "curious", "text": "So what changed between the two runs?"},
+    {"kind": "fact", "mood": "warm", "text": "The game is called Snail Sprint, and you tap fast to make your snail crawl."},
+    {"kind": "goodbye", "mood": "warm", "text": "Thank you for watching. See you next time."}
+  ]
+}

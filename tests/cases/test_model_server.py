@@ -4,11 +4,14 @@ that answers it over the program's own engines. Every engine here is a stand-in:
 
 from __future__ import annotations
 
+import base64
+import contextlib
 import io
 import json
 import tempfile
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import soundfile
@@ -25,12 +28,19 @@ from model_server import http_server
 from model_server.host_device import HostDevice
 from model_server.host_handles import HostHandles
 from models.model_endpoint import ModelEndpointSpec
+from models.model_endpoint import MultipartFileSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
 from models.speech_request_errors import SpeechRequestRefusedError
 from services import model_endpoint_client
+from services import model_fetch_service
+from services import qwen3_speech_service
+from services import saved_voice_service
 from services import speech_wire_service
+from services import stock_voice_service
 from services import tts_service
+from services import voice_catalogue_service
+from services import zonos3_speech_service
 
 
 class _StandInEngine:
@@ -325,3 +335,238 @@ def test_serve_models_is_a_command_that_serves_the_engines_it_knows_on_the_port_
     kind_set = {model["kind"] for model in listed["data"]}
     harness.check("it also lists the transcription and presenter models it serves, and no cut-out model",
                   {"speech", "transcription", "presenter"} <= kind_set and "cutout" not in kind_set, str(kind_set))
+    harness.check("qwen3-tts and zonos3 are among the speech models, beside kokoro and chatterbox",
+                  {"qwen3-tts", "zonos3", "kokoro", "chatterbox"} <= set(speech_id_list), str(speech_id_list))
+
+
+@contextlib.contextmanager
+def _narration_with(**update):
+    """The narration settings with `update` set (snake_case field names) for the length of the block."""
+
+    saved = config.settings.narration
+    config.settings.narration = saved.model_copy(update=update)
+    try:
+        yield
+    finally:
+        config.settings.narration = saved
+
+
+def _build_fake_qwen3_model(call_list: list[dict]) -> SimpleNamespace:
+    def generate_custom_voice(text: str, speaker: str, language: str, instruct: str | None):
+        call_list.append({"text": text, "speaker": speaker, "language": language, "instruct": instruct})
+        yield SimpleNamespace(audio=model_server_fakes.build_tone(seconds=0.25), sample_rate=model_server_fakes.SAMPLE_RATE)
+        yield SimpleNamespace(audio=model_server_fakes.build_tone(seconds=0.25), sample_rate=model_server_fakes.SAMPLE_RATE)
+
+    return SimpleNamespace(generate_custom_voice=generate_custom_voice)
+
+
+def test_every_mood_the_studio_offers_has_a_sentence_for_qwen3_tts_and_emotion_numbers_for_zonos3():
+    mood_list = list(config.settings.narration.chatterbox_moods)
+    harness.check("the studio's moods are the ten of chatterboxMoods", len(mood_list) == 10, str(mood_list))
+    for mood in mood_list:
+        sentence = qwen3_speech_service.find_instruct(mood=mood)
+        controls = zonos3_speech_service.find_controls(mood=mood)
+        harness.check(f"{mood}: Qwen3-TTS has a sentence and ZONOS3-Mini has numbers", bool(sentence) and bool(controls),
+                      str((sentence, controls)))
+    harness.check("neutral asks Qwen3-TTS for no sentence and ZONOS3-Mini for no numbers",
+                  qwen3_speech_service.find_instruct(mood="neutral") is None
+                  and zonos3_speech_service.find_controls(mood="neutral") == {})
+    harness.check("calm is the sentence and the number the voice test used",
+                  qwen3_speech_service.find_instruct(mood="calm") == "Calm and relaxed, speaking gently and evenly."
+                  and zonos3_speech_service.find_controls(mood="calm") == {"emotions.serene": 4})
+    for name, find_setting, key in (("Qwen3-TTS", qwen3_speech_service.find_instruct, "narration.qwen3Tts.moods.giddy"),
+                                    ("ZONOS3-Mini", zonos3_speech_service.find_controls, "narration.zonos3.moods.giddy")):
+        try:
+            find_setting(mood="giddy")
+            harness.check(f"{name} refuses a mood with no setting", False, "it was served")
+        except (qwen3_speech_service.Qwen3TtsUnavailable, zonos3_speech_service.Zonos3Unavailable) as refused:
+            harness.check(f"{name} refuses a mood with no setting and names the setting to fill", key in str(refused),
+                          str(refused))
+
+
+def test_qwen3_tts_speaks_a_speaker_in_the_sentence_of_the_mood_and_joins_the_pieces_the_model_gives():
+    call_list: list[dict] = []
+    saved_loader = qwen3_speech_service.load_model
+    qwen3_speech_service.load_model = lambda: _build_fake_qwen3_model(call_list)
+    try:
+        samples, rate = tts_service.synthesize_speech(SpeechRequest(engine="qwen3-tts", voice="ryan", text="Hello there.",
+                                                                    speed=1.0, language="en", mood="sad"))
+        try:
+            tts_service.synthesize_speech(SpeechRequest(engine="qwen3-tts", voice="Ryan", text="Merhaba.", speed=1.0,
+                                                        language="tr", mood="sad"))
+            harness.check("Turkish is refused", False, "it was spoken")
+        except tts_service.NarrationUnavailable as refused:
+            harness.check("Turkish is refused by name, since the model does not speak it", "'tr'" in str(refused), str(refused))
+        try:
+            tts_service.synthesize_speech(SpeechRequest(engine="qwen3-tts", voice="clone:mum", text="Hi.", speed=1.0,
+                                                        language="en", mood="sad"))
+            harness.check("a copied voice is refused", False, "it was spoken")
+        except tts_service.NarrationUnavailable as refused:
+            harness.check("a copied voice is refused, with the speakers named", "Ryan" in str(refused), str(refused))
+    finally:
+        qwen3_speech_service.load_model = saved_loader
+    harness.check("the model got the speaker's own spelling, the language's name and the sad sentence",
+                  call_list == [{"text": "Hello there.", "speaker": "Ryan", "language": "English",
+                                 "instruct": "Sad and low, speaking slowly and quietly."}], str(call_list))
+    harness.check("the two pieces of the model are one line at the model's rate",
+                  rate == model_server_fakes.SAMPLE_RATE and len(samples) == rate // 2, str((rate, len(samples))))
+
+
+def test_zonos3_is_asked_for_a_stock_voice_by_its_first_name_with_the_mood_as_emotion_numbers():
+    body = zonos3_speech_service.build_request_body(text="Hello there.", language="en", voice="Wyatt", mood="sad")
+    harness.check("the body names the text, the English text normaliser, the stock voice's id, WAV and the sad number",
+                  body == {"text": "Hello there.", "language": "en_us", "stream": False, "format": "wav", "seed": 7,
+                           "speaker_embedding_id": "default_34370fd91e3484ef", "controls": {"emotions.sad": 5}}, str(body))
+    neutral = zonos3_speech_service.build_request_body(text="Hi.", language="de", voice="default_09d206a5b067ae71",
+                                                       mood="neutral")
+    harness.check("neutral sends no controls, German goes on as `de`, and an id is taken as it is",
+                  "controls" not in neutral and neutral["language"] == "de"
+                  and neutral["speaker_embedding_id"] == "default_09d206a5b067ae71", str(neutral))
+    try:
+        zonos3_speech_service.build_request_body(text="Hi.", language="en", voice="Nobody", mood="calm")
+        harness.check("an unknown voice is refused", False, "it was served")
+    except zonos3_speech_service.Zonos3Unavailable as refused:
+        harness.check("an unknown voice is refused and the way to name one is said", "clone:<name>" in str(refused), str(refused))
+    harness.check("the stock lists hold the nine speakers of Qwen3-TTS and the 27 voices of ZONOS3-Mini",
+                  (len(stock_voice_service.list_stock_voices(engine="qwen3-tts")),
+                   len(stock_voice_service.list_stock_voices(engine="zonos3"))) == (9, 27))
+
+
+def test_zonos3_copies_a_saved_sound_by_its_speaker_and_speaks_through_zyphras_server():
+    saved_dir = Path(tempfile.mkdtemp())
+    server = model_server_fakes.StandInServer(status=200, content_type="audio/wav", body=_build_wav_with_silent_edges())
+    saved_server_finder = zonos3_speech_service.find_server_url
+    zonos3_speech_service.find_server_url = lambda: f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with _narration_with(saved_voices_dir=str(saved_dir)), model_server_fakes.serving(server):
+            voice = saved_voice_service.save_voice(name="Mum voice!", file_name="mum.mp3", content=b"sound-bytes")
+            samples, rate = tts_service.synthesize_speech(SpeechRequest(engine="zonos3", voice=voice, text="Hello.",
+                                                                        speed=1.0, language="en", mood="happy"))
+            try:
+                tts_service.synthesize_speech(SpeechRequest(engine="zonos3", voice="clone:nobody", text="Hello.", speed=1.0,
+                                                            language="en", mood="happy"))
+                harness.check("a sound never saved is refused", False, "it was spoken")
+            except tts_service.NarrationUnavailable as refused:
+                harness.check("a sound never saved is refused, saying to upload it", "upload it first" in str(refused), str(refused))
+    finally:
+        zonos3_speech_service.find_server_url = saved_server_finder
+    request = server.request_list[0]
+    body = json.loads(request.body)
+    harness.check("the voice's name is made safe and the saved file keeps its type", voice == "clone:Mum-voice"
+                  and [path.name for path in saved_dir.iterdir()] == ["Mum-voice.mp3"], str(voice))
+    harness.check("the request goes to /v2/generate of Zyphra's server", request.path == "/v2/generate", request.path)
+    harness.check("the body carries the saved sound as base64 and asks for the speaker's copy, with the happy number",
+                  base64.b64decode(body["speaker_audio_base64"]) == b"sound-bytes" and body["speaker_mode"] == "embedding"
+                  and body["controls"] == {"emotions.happy": 3} and "speaker_embedding_id" not in body, str(body)[:200])
+    harness.check("the answer's samples come back at the server's rate", rate == model_server_fakes.SAMPLE_RATE
+                  and len(samples) > rate, str((rate, len(samples))))
+
+
+def test_a_voice_that_names_its_engine_is_asked_of_that_engine_whatever_the_language_has_and_a_saved_sound_goes_with_it():
+    case_list = (("zonos3:Wyatt", "zonos3", "Wyatt"), ("qwen3-tts:Ryan", "qwen3-tts", "Ryan"), ("bf_emma", "", "bf_emma"),
+                 ("clone:mum", "", "clone:mum"), ("chatterbox:clone:mum@1.1", "chatterbox", "clone:mum@1.1"),
+                 ("pocket-jean@1.2", "", "pocket-jean@1.2"), ("stranger:voice", "", "stranger:voice"))
+    for voice, expected_engine, expected_rest in case_list:
+        found = tts_service.split_engine_voice(voice)
+        harness.check(f"{voice!r} is the engine {expected_engine!r} and the voice {expected_rest!r}",
+                      found == (expected_engine, expected_rest), str(found))
+    server = _build_wav_server()
+    seams = _Seams(engine_dict={"kokoro": _StandInEngine()}, language_engine="kokoro", speech_url=server.build_url())
+    try:
+        with model_server_fakes.serving(server):
+            tts_service.speak_animation(text="One.", language="en", mood="curious", voice="zonos3:Wyatt")
+            tts_service.speak_animation(text="Two.", language="en", mood="calm", voice="chatterbox:clone:mum")
+            harness.check("the narrator voice that names an engine is kept as it is, and names its engine",
+                          tts_service.find_narrator_voice(language="en", face_voice="qwen3-tts:Ryan") == "qwen3-tts:Ryan"
+                          and tts_service.find_final_engine(voice="zonos3:Wyatt", language="en") == "zonos3")
+    finally:
+        seams.restore()
+    first, second = (json.loads(request.body) for request in server.request_list)
+    harness.check("the server is asked as model zonos3 for the voice Wyatt with the mood as instructions",
+                  (first["model"], first["voice"], first["instructions"]) == ("zonos3", "Wyatt", "curious"), str(first))
+    harness.check("a Chatterbox copy of a saved sound is asked as model chatterbox, with its delivery",
+                  (second["model"], second["voice"], second.get("exaggeration")) == ("chatterbox", "clone:mum",
+                                                                                     config.settings.narration.chatterbox_moods["calm"].exaggeration),
+                  str(second))
+
+
+def test_a_sound_is_saved_through_the_server_listed_with_the_stock_voices_and_a_form_without_a_name_is_refused():
+    saved_dir = Path(tempfile.mkdtemp())
+    handles = HostHandles(speech_engine_name_list=["zonos3"], list_voices=voice_catalogue_service.list_voices,
+                          save_voice=saved_voice_service.save_voice)
+    server = http_server.build_model_server(host="127.0.0.1", port=0, handles=handles, device=HostDevice("cpu", "cpu"))
+    server.log = lambda line: None
+    with _narration_with(saved_voices_dir=str(saved_dir)), model_server_fakes.serving(server):
+        endpoint = ModelEndpointSpec(base_url=f"http://127.0.0.1:{server.server_address[1]}/v1", api_key_env="", timeout_s=10)
+        before = model_endpoint_client.get_json(endpoint=endpoint, path="voices")
+        saved = model_endpoint_client.send_multipart(endpoint=endpoint, path="voices", field_dict={"name": "mum"},
+                                                     file_dict={"file": MultipartFileSpec(file_name="mum.wav", content=b"abc",
+                                                                                          media_type="audio/wav")})
+        after = model_endpoint_client.get_json(endpoint=endpoint, path="voices")
+        try:
+            model_endpoint_client.send_multipart(endpoint=endpoint, path="voices", field_dict={"name": " ! "},
+                                                 file_dict={"file": MultipartFileSpec(file_name="x.wav", content=b"abc",
+                                                                                      media_type="audio/wav")})
+            harness.check("a form with no usable name is refused", False, "it was saved")
+        except ModelEndpointError as refused:
+            harness.check("a form with no usable name is refused with HTTP 400 and the reason",
+                          refused.status == 400 and "needs a name" in str(refused), str(refused))
+    saved_list = [voice for voice in after["data"] if voice["kind"] == "saved"]
+    harness.check("before the upload the list holds the 36 stock voices and no saved sound",
+                  len(before["data"]) == 36 and not [voice for voice in before["data"] if voice["kind"] == "saved"],
+                  str(len(before["data"])))
+    harness.check("the upload answers the voice clone:mum and the list then holds it, for chatterbox and zonos3",
+                  saved == {"id": "clone:mum"} and [(voice["id"], voice["engine_list"]) for voice in saved_list]
+                  == [("clone:mum", ["chatterbox", "zonos3"])], str((saved, saved_list)))
+    harness.check("the sound sits in the folder the settings name", (saved_dir / "mum.wav").read_bytes() == b"abc")
+
+
+def test_the_models_of_qwen3_tts_and_zonos3_are_fetched_on_first_use_and_never_again_once_they_are_there():
+    fetched_list: list[str] = []
+    archive_list: list[str] = []
+    saved_fetch, saved_archive, saved_list = (model_fetch_service.fetch_file, model_fetch_service.fetch_archive,
+                                              model_fetch_service.list_repository_file_names)
+
+    def fake_fetch_file(url: str, target_path: Path, header_argument_list: list[str]) -> None:
+        fetched_list.append(url.removeprefix("https://huggingface.co/"))
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_bytes(b"x")
+
+    def fake_fetch_archive(url: str, target_dir: Path) -> None:
+        archive_list.append(url)
+        (target_dir / "servers" / "mlx").mkdir(parents=True)
+
+    model_fetch_service.fetch_file = fake_fetch_file
+    model_fetch_service.fetch_archive = fake_fetch_archive
+    model_fetch_service.list_repository_file_names = lambda repository: ["config.json", "model.safetensors", "speech_tokenizer/a.json"]
+    root = Path(tempfile.mkdtemp())
+    try:
+        qwen_dir = root / "qwen"
+        qwen3_speech_service.fetch_model_if_missing(model_dir=qwen_dir)
+        qwen_first = list(fetched_list)
+        qwen3_speech_service.fetch_model_if_missing(model_dir=qwen_dir)
+        harness.check("Qwen3-TTS's three files come from its repository into the folder, once",
+                      qwen_first == ["mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit/resolve/main/config.json",
+                                     "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit/resolve/main/model.safetensors",
+                                     "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit/resolve/main/speech_tokenizer/a.json"]
+                      and fetched_list == qwen_first and (qwen_dir / "speech_tokenizer" / "a.json").is_file(), str(fetched_list))
+        fetched_list.clear()
+        with _narration_with(zonos3=config.Zonos3Settings(model_dir=str(root / "gguf"), source_dir=str(root / "src"))):
+            zonos3_speech_service.fetch_files_if_missing()
+            embedding_first = [name.rpartition("/")[2] for name in fetched_list]
+            fetched_list.clear()
+            zonos3_speech_service.fetch_files_if_missing()
+            harness.check("ZONOS3-Mini's four files go flat into the model folder, its server code is fetched, and a second call fetches nothing",
+                          embedding_first == ["backbone-ptq.gguf", "zac-keep2.gguf", "spk-encoder.gguf", "steer.gguf"]
+                          and fetched_list == [] and len(archive_list) == 1 and (root / "gguf" / "steer.gguf").is_file(),
+                          str((embedding_first, fetched_list, archive_list)))
+        fetched_list.clear()
+        with _narration_with(zonos3=config.Zonos3Settings(model_dir=str(root / "gguf"), source_dir=str(root / "src"),
+                                                          clone_mode="reference")):
+            zonos3_speech_service.fetch_files_if_missing()
+            harness.check("copying by reference fetches the two more files its encoder needs, and only those",
+                          [name.rpartition("/")[2] for name in fetched_list] == ["zac-encoder.gguf", "ssl-teacher.gguf"],
+                          str(fetched_list))
+    finally:
+        model_fetch_service.fetch_file, model_fetch_service.fetch_archive, model_fetch_service.list_repository_file_names = (
+            saved_fetch, saved_archive, saved_list)

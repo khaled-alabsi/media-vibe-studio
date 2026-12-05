@@ -24,3 +24,5 @@ class HostHandles:
     draw_picture: Callable[[PictureRequest], Image.Image] | None = None       # one picture for a request
     make_clip: Callable[[Path, Path, Path], None] | None = None                # face, narration and where the clip is written
     presenter_model_name: str = ""                                             # what `GET /v1/models` calls the presenter
+    list_voices: Callable[[], list[dict]] | None = None                        # the stock voices and the saved sounds
+    save_voice: Callable[[str, str, bytes], str] | None = None                 # name, file name and sound; gives `clone:<name>`

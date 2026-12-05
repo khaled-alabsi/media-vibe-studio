@@ -56,6 +56,11 @@ A scene's words are a list of animations. Each animation is one sentence the voi
 with a mood and with the actions that happen while it is spoken, and the picture changes when the next one starts.
 An empty animation is a pause.
 
+The voice tab's "The speech model" menu picks the model that speaks: the usual voices, Chatterbox, Qwen3-TTS or
+ZONOS3-Mini. Chatterbox and ZONOS3-Mini can copy a voice from a sound you upload, and the model server keeps it, so the
+menu lists it as "Copy of <name>" the next time. A model downloads its files the first time it speaks, which takes a few
+minutes.
+
 Each scene can also have its own look, and an avatar, which is a face in a circle or none.
 The face and the look can be set once for the whole project instead.
 

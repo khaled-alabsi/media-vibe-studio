@@ -15,3 +15,4 @@ class SpeechRequest:
     mood: str                                                 # an animation's mood, which an engine that acts moods follows
     exaggeration: float | None = None                         # Chatterbox's delivery; None: the mood's setting is used
     cfg_weight: float | None = None                           # Chatterbox's delivery; None: the mood's setting is used
+    personality: str = ""                                     # a voice personality (`iri`) whose settings speak the mood; "": the default table

@@ -1,6 +1,6 @@
 # Voice models for the Studio
 
-The Studio's default voice is Kokoro (voice Puck, with the neon-radio effect). Two more model families make narration in a cloned voice. Both were tested on the development PC (Windows, RTX A2000 with 4 GB of graphics memory, 32 GB of main memory); the numbers below are from those tests.
+The Studio's default voice is Kokoro (voice Puck, with the neon-radio effect). Two more model families make narration in a cloned voice; Qwen3-TTS and ZONOS3-Mini, two models of the Mac's model server, are described further down. Both were tested on the development PC (Windows, RTX A2000 with 4 GB of graphics memory, 32 GB of main memory); the numbers below are from those tests.
 
 | | Chatterbox | MOSS-TTS Nano |
 |---|---|---|
@@ -69,6 +69,72 @@ A small English voice that runs on the processor (about 2.4 times faster than re
 - **Copying needs a token.** Pocket TTS keeps the weights that copy a voice locked on Hugging Face (https://huggingface.co/kyutai/pocket-tts): accept its terms there, then start the voice server (`mvs serve-models`) with `HF_TOKEN` in its environment. Without it the built-in voices still speak, and a copy answers with one sentence: "This voice copies a recording; its model is locked on Hugging Face until your token may read gated models". A recording that changes under the same path is not re-spoken from the cache: delete the files in `.cache/tts/`.
 - **Install.** `pip install pocket-tts` (it is in `requirements-host.txt`); the first line it speaks downloads the weights: 0.42 GB for the model that copies a voice, and 0.48 GB for the one without cloning when the first is locked.
 - **Rejected voices.** The page never offers Pocket TTS's Alba or Marius (table above).
+
+## Qwen3-TTS and ZONOS3-Mini on the model server
+
+`mvs serve-models` speaks with two more models on a Mac with Apple silicon, and both take a mood. `GET /v1/models` lists them as `qwen3-tts` and `zonos3`, and the Studio's speech model menu offers them.
+
+| | Qwen3-TTS | ZONOS3-Mini |
+|---|---|---|
+| Model | Alibaba's Qwen3-TTS 1.7B CustomVoice in 4 bits (Apache-2.0), `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit` | Zyphra's ZONOS3-Mini (Apache-2.0), `Zyphra/ZONOS3-Mini`, run by Zyphra's own MLX server |
+| Voices | 9 speakers of its own: Ryan, Aiden, Vivian, Serena, Uncle_Fu, Dylan, Eric, Ono_Anna, Sohee | 27 stock voices, and a copy of any sound you upload |
+| Languages | English, German, French, Spanish, Italian, Portuguese, Russian, Japanese, Korean, Chinese | the model's own list; `en` is spoken as `en_us`, `fr` as `fr_fr`, `pt` as `pt_br` and `zh` as `cmn` |
+| Mood | one English sentence | emotion numbers |
+| First use downloads | 2.3 GB | 1.2 GB of model files and 58 MB of Zyphra's server code |
+| Work for 1 second of speech | about 0.51 s on an M1 Pro | about 0.32 s on an M1 Pro |
+
+Both fetch their files from Hugging Face the first time a line is asked for, with the token in `HF_TOKEN` when it is set, and a stalled download resumes. Qwen3-TTS runs inside the voice server's own process. ZONOS3-Mini runs as a second process that the server starts with the first line and ends when it ends; its log is `.cache/zonos3-server.log`. Both need the packages of `pip install -e ".[host]"`.
+
+Set `narration.qwen3Tts.modelDir`, `narration.zonos3.modelDir` and `narration.zonos3.sourceDir` in `playbook.local.json` to keep the files on another disk. They default to folders under `assets/downloaded/models/`.
+
+### Ask for a line
+
+Name the engine in `model` and a voice in `voice`; `instructions` takes the mood's name, and the model's own table below turns it into what that model understands.
+
+```bash
+curl -s http://localhost:8791/v1/audio/speech -H 'Content-Type: application/json' \
+  -d '{"model": "qwen3-tts", "voice": "Ryan", "instructions": "happy", "input": "The heart pumps blood around the body."}' \
+  -o line.wav
+
+curl -s http://localhost:8791/v1/audio/speech -H 'Content-Type: application/json' \
+  -d '{"model": "zonos3", "voice": "Wyatt", "instructions": "sad", "input": "The heart pumps blood around the body."}' \
+  -o line.wav
+```
+
+A project's voice names the engine in front, so any engine can be asked for one voice: `qwen3-tts:Ryan`, `zonos3:Wyatt`, `zonos3:clone:mum`. A voice with no engine in front is spoken by the language's engine.
+
+### Moods
+
+Eleven moods are offered: neutral, calm, happy, surprised, sad, angry, warm, excited, serious, curious and unsure. Neutral sends no mood to either model. The tables are `narration.qwen3Tts.moods` and `narration.zonos3.moods` in `playbook.default.json`.
+
+| Mood | Qwen3-TTS is told | ZONOS3-Mini gets |
+|---|---|---|
+| calm | Calm and relaxed, speaking gently and evenly. | `emotions.serene` 4 |
+| happy | Very happy and excited. | `emotions.happy` 3 |
+| surprised | Surprised and amazed, as if hearing this for the first time. | `emotions.surprised` 3 |
+| sad | Sad and low, speaking slowly and quietly. | `emotions.sad` 5 |
+| angry | Angry and forceful, speaking sharply. | `emotions.angry` 3 |
+| warm | Warm and friendly, speaking kindly. | `emotions.content` 3 |
+| excited | Excited and energetic, speaking with a lot of enthusiasm. | `emotions.ecstatic` 3 |
+| serious | Serious, firm and formal. | `mood.dominance` 3, `delivery.conversational` -3 |
+| curious | Curious and interested, with a lifting, questioning tone. | `emotions.interested` 3 |
+| unsure | Hesitant, unsure and reluctant. | `emotions.confused` 2, `disfluency.disfluent` 4 |
+
+### Voices and sounds to copy
+
+`GET /v1/voices` lists the stock voices of both models (`kind` is `stock`) and every saved sound (`kind` is `saved`, with `engine_list` naming the models that can copy it). `POST /v1/voices` saves a sound: a form with a `name` field and a `file` part answers `{"id": "clone:<name>"}`, and a name that is used again replaces the sound.
+
+```bash
+curl -s http://localhost:8791/v1/voices -F name=mum -F file=@mum.wav
+```
+
+ZONOS3-Mini and Chatterbox copy a saved sound, by naming `clone:<name>` as the voice. Qwen3-TTS's CustomVoice model copies no voice, and a request that names one answers with its nine speakers. The saved sounds live in the folder `voices/` of the computer that runs the model server, or in `narration.savedVoicesDir`, and git ignores `voices/`. A sound saved again under the same name is not spoken again from the cache: delete the files in `.cache/tts/`.
+
+ZONOS3-Mini copies a sound with its speaker encoder, which is part of the 1.2 GB. `narration.zonos3.cloneMode` set to `reference` copies more closely and fetches 5.5 GB more on the first copy; it is off by default.
+
+### In the Studio
+
+The Voice tab's "Language and narrator" section has a "The speech model" menu: the usual voices (Kokoro and Pocket TTS), Chatterbox, Qwen3-TTS and ZONOS3-Mini. A model other than the usual ones shows its own voices in "The narrator's voice", then the saved sounds as "Copy of <name>". For Chatterbox and ZONOS3-Mini, "Upload a sound to copy its voice" saves a sound under the name typed beside it, or under its file name, and chooses it. The sound is saved on the voice server, so the menu lists it the next time without another upload.
 
 ## Other models
 

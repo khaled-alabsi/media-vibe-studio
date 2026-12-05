@@ -1,0 +1,72 @@
+{
+  "id": "anchor",
+  "title": "Anchor",
+  "place": 4,
+  "summary": "Calm and serious, a news reader. Small swings between moods, a slightly slower pace, and a lift only at the very ends.",
+  "who": "Anchor reads the news. Her voice stays level and clear from the first line to the last. Moods only lean a little: a hint of warmth in a greeting, weight on a number, a faint lift for good news, a lower tone for bad news. She never exclaims.",
+  "voiceNote": "Works with any voice. She speaks about a twentieth slower than the voice's own pace. Her Chatterbox numbers keep every mood close to calm; Qwen3-TTS and ZONOS3-Mini get her own sentences and emotion numbers.",
+  "speed": 0.95,
+  "moodByKind": {
+    "greeting": "warm",
+    "number": "serious",
+    "question": "curious",
+    "goodResult": "happy",
+    "badResult": "serious",
+    "goodbye": "warm",
+    "fact": "calm"
+  },
+  "rules": [
+    "A plain fact is calm, the most common mood by far.",
+    "A number is serious: said with weight, never excited.",
+    "A good result is happy, but only a small lift.",
+    "A bad result is serious, a little lower.",
+    "A greeting and a goodbye are warm, kept short. A question is curious, with a gentle rise."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.25, "cfgWeight": 0.55},
+    "happy": {"exaggeration": 0.5, "cfgWeight": 0.45},
+    "surprised": {"exaggeration": 0.7, "cfgWeight": 0.4},
+    "sad": {"exaggeration": 0.4, "cfgWeight": 0.5},
+    "angry": {"exaggeration": 0.9, "cfgWeight": 0.3},
+    "warm": {"exaggeration": 0.45, "cfgWeight": 0.45},
+    "excited": {"exaggeration": 0.65, "cfgWeight": 0.4},
+    "serious": {"exaggeration": 0.55, "cfgWeight": 0.45},
+    "curious": {"exaggeration": 0.55, "cfgWeight": 0.4},
+    "unsure": {"exaggeration": 0.35, "cfgWeight": 0.6}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Calm, level and clear, like a news reader.",
+    "happy": "Calm with a slight, pleased lift, like a news reader giving good news.",
+    "surprised": "Level and composed, with a slight note of surprise, like a news reader.",
+    "sad": "Grave and low, speaking slowly like a news reader with sad news.",
+    "angry": "Stern and controlled, speaking firmly without raising the voice.",
+    "warm": "Calm and welcoming, with a slight smile, like a news reader.",
+    "excited": "Composed with a small rise in energy, like a news reader on a big story.",
+    "serious": "Serious, steady and formal, like a news reader.",
+    "curious": "Level with a gentle questioning rise, like a news reader asking a question.",
+    "unsure": "Careful and measured, speaking slowly like a news reader who is not certain."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 4, "mood.dominance": 1},
+    "happy": {"emotions.happy": 1, "emotions.serene": 2},
+    "surprised": {"emotions.surprised": 1, "emotions.serene": 2},
+    "sad": {"emotions.sad": 2, "emotions.serene": 1},
+    "angry": {"emotions.angry": 1, "mood.dominance": 3},
+    "warm": {"emotions.content": 2, "emotions.serene": 2},
+    "excited": {"emotions.ecstatic": 1, "emotions.serene": 2},
+    "serious": {"mood.dominance": 3, "delivery.conversational": -3, "emotions.serene": 1},
+    "curious": {"emotions.interested": 1, "emotions.serene": 2},
+    "unsure": {"emotions.confused": 1, "emotions.serene": 2}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "warm", "text": "Good evening, and welcome."},
+    {"kind": "fact", "mood": "calm", "text": "Claude Haiku 5.5 built three games, and each was filmed twice."},
+    {"kind": "number", "mood": "serious", "text": "The build took nineteen minutes. The fix took over five."},
+    {"kind": "goodResult", "mood": "happy", "text": "The two smaller games are playable after one round of fixes."},
+    {"kind": "badResult", "mood": "serious", "text": "The third game still cannot deliver a crate."},
+    {"kind": "question", "mood": "curious", "text": "What did the films show?"},
+    {"kind": "goodbye", "mood": "warm", "text": "That was the news. Thank you for watching."}
+  ]
+}

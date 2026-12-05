@@ -459,7 +459,7 @@ legend { padding: 0 6px 0 0; color: var(--mantine-color-dimmed); font-size: var(
 /* the makers: words, voice, picture and face made by a model */
 .maker { display: grid; gap: 8px; min-width: 0; justify-items: start; }
 .maker > * { max-width: 100%; }
-.maker .mantine-Textarea-root { justify-self: stretch; }
+.maker .mantine-Textarea-root, .maker .mantine-TextInput-root { justify-self: stretch; }
 .maker-draft { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
 .maker-draft ol { margin: 0; padding-left: 1.4rem; list-style: decimal; }
 .maker-draft li + li { margin-top: 6px; }

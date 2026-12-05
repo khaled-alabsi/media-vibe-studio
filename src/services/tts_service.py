@@ -28,9 +28,13 @@ from services import nano_speech_service
 from services import pocket_english_speech_service
 from services import pocket_speech_service
 from services import pronunciation_service
+from services import qwen3_speech_service
+from services import saved_voice_service
 from services import speech_wire_service
 from services import tiny_voca_speech_service
+from services import voice_personality_service
 from services import word_recording_service
+from services import zonos3_speech_service
 
 ASSET_DIR = config.PLAYBOOK_ROOT / "assets" / "downloaded"   # what `fetch-assets` downloads
 CACHE_DIR = config.PLAYBOOK_ROOT / ".cache" / "tts"          # one WAV per distinct (engine, voice, speed, text)
@@ -164,6 +168,9 @@ def find_final_engine(voice: str,
     """Give me the engine that speaks the narrator's `voice` in the full video: the owner's cloned voices have their own
     engine whatever the language has (as `_build_speech_request` sends them), every other voice is spoken by the language's."""
 
+    named_engine, voice = split_engine_voice(voice)
+    if named_engine:
+        return named_engine
     if nano_speech_service.is_nano_voice(voice):
         return nano_speech_service.NANO_ENGINE
     if pocket_english_speech_service.is_pocket_english_voice(voice):
@@ -210,6 +217,11 @@ def _make_reference_clip(voice: str) -> Path | None:
 
     if not voice:
         return None
+    if saved_voice_service.is_clone_voice(voice):
+        try:
+            return saved_voice_service.find_saved_voice_path(voice=voice)
+        except saved_voice_service.SavedVoiceError as missing:
+            raise NarrationUnavailable(str(missing)) from missing
     if voice == CHATTERBOX_COPY_VOICE:
         try:
             return Path(pocket_english_speech_service.find_voice_source(pocket_english_speech_service.COPY_VOICE))
@@ -227,16 +239,18 @@ def _make_reference_clip(voice: str) -> Path | None:
 
 def _should_use_english_model(base_voice: str,
                               language: str) -> bool:
-    """Tell me whether Chatterbox speaks this with its English model: the owner's copied voice in English, as the sample
-    he heard and chose was made; every other voice and language takes the Multilingual model."""
+    """Tell me whether Chatterbox speaks this with its English model: the owner's copied voice and a saved sound's copy in
+    English, as the sample he heard and chose was made; every other voice and language takes the Multilingual model."""
 
-    return base_voice == CHATTERBOX_COPY_VOICE and language == "en"
+    return (base_voice == CHATTERBOX_COPY_VOICE or saved_voice_service.is_clone_voice(base_voice)) and language == "en"
 
 
-def _find_chatterbox_delivery(mood: str) -> chatterbox_speech_service.DeliverySettings:
-    """Give me how Chatterbox speaks an animation in `mood`: that mood's own exaggeration and cfg_weight from the settings."""
+def _find_chatterbox_delivery(mood: str,
+                              personality: str = "") -> chatterbox_speech_service.DeliverySettings:
+    """Give me how Chatterbox speaks an animation in `mood`: that mood's own exaggeration and cfg_weight from the settings, or
+    from the voice personality `personality` for the moods it sets."""
 
-    mood_settings = config.settings.narration.chatterbox_moods.get(mood)
+    mood_settings = voice_personality_service.find_chatterbox_moods(personality=personality).get(mood)
     if mood_settings is None:
         raise NarrationUnavailable(f"Chatterbox has no delivery for the mood {mood!r}: set "
                                    f"`narration.chatterboxMoods.{mood}` in playbook.default.json")
@@ -353,11 +367,58 @@ def _speak_nano(text: str,
         raise NarrationUnavailable(str(unavailable)) from unavailable
 
 
+def _speak_qwen3(text: str,
+                 voice: str,
+                 speed: float,
+                 language: str,
+                 mood: str,
+                 personality: str = "") -> tuple[np.ndarray, int]:
+    # Qwen3-TTS speaks its nine own speakers, in the mood's sentence of `narration.qwen3Tts.moods` (or of the voice
+    # personality's own); it copies no voice
+    try:
+        return qwen3_speech_service.speak_qwen3(text=text, voice=voice, speed=speed, language=language, mood=mood,
+                                                personality=personality)
+    except qwen3_speech_service.Qwen3TtsUnavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+
+
+def _speak_zonos3(text: str,
+                  voice: str,
+                  speed: float,
+                  language: str,
+                  mood: str,
+                  personality: str = "") -> tuple[np.ndarray, int]:
+    # ZONOS3-Mini speaks its 27 stock voices or a saved sound's copy, in the emotion numbers of `narration.zonos3.moods` (or
+    # of the voice personality's own)
+    try:
+        return zonos3_speech_service.speak_zonos3(text=text, voice=voice, speed=speed, language=language, mood=mood,
+                                                  personality=personality)
+    except zonos3_speech_service.Zonos3Unavailable as unavailable:
+        raise NarrationUnavailable(str(unavailable)) from unavailable
+
+
 ENGINES = {"kokoro": _speak_kokoro, "piper": _speak_piper,    # engine name -> the function that speaks with it
            "chatterbox": _speak_chatterbox, "pocket": _speak_pocket,
            "tiny-voca": _speak_tiny_voca, "ming": _speak_ming, "nano": _speak_nano,
-           pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english}
-MOOD_ENGINES = {"chatterbox", "pocket"}                       # the engines whose sound changes with an animation's mood
+           pocket_english_speech_service.POCKET_ENGLISH_ENGINE: _speak_pocket_english,
+           qwen3_speech_service.QWEN3_ENGINE: _speak_qwen3, zonos3_speech_service.ZONOS3_ENGINE: _speak_zonos3}
+# the engines whose sound changes with an animation's mood
+MOOD_ENGINES = {"chatterbox", "pocket", qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE}
+CLONE_ENGINES = frozenset({"chatterbox", zonos3_speech_service.ZONOS3_ENGINE})   # the engines that copy a saved sound's voice
+# the engines a voice personality sets the moods of, besides Chatterbox (whose request carries the personality's numbers itself)
+PERSONALITY_ENGINES = frozenset({qwen3_speech_service.QWEN3_ENGINE, zonos3_speech_service.ZONOS3_ENGINE})
+
+
+def split_engine_voice(voice: str) -> tuple[str, str]:
+    """Give me the engine a project's voice names and the voice without it: `zonos3:default_34370fd91e3484ef` is the engine
+    `zonos3` and its voice, `qwen3-tts:Ryan` the engine `qwen3-tts` and Ryan; a voice with no engine in front of it
+    (`bf_emma`, `clone:mum`, `pocket-jean@1.2`) gives an empty engine, and the language's engine speaks it."""
+
+    engine, separator, rest = voice.partition(":")
+    if separator and engine in ENGINES:
+        return engine, rest
+
+    return "", voice
 
 
 def _trim_silence(samples: np.ndarray,
@@ -402,6 +463,8 @@ def find_narrator_voice(language: str,
     is English and its engine takes a Kokoro voice, else the language's narrator voice."""
 
     engine, language_voice = find_voice(language)
+    if split_engine_voice(face_voice)[0]:
+        return face_voice                                     # a voice the page chose with its own engine, in any language
     if nano_speech_service.is_nano_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
         return face_voice                                     # the owner's cloned voice, whichever engine the language has
     if pocket_english_speech_service.is_pocket_english_voice(face_voice) and language == FACE_VOICE_LANGUAGE:
@@ -491,13 +554,18 @@ def _build_speech_request(engine: str,
                           speed: float,
                           language: str,
                           mood: str,
-                          text: str) -> SpeechRequest:
+                          text: str,
+                          personality: str = "") -> SpeechRequest:
     """Give me the animation as a server is asked for it: the mood only for an engine that acts it, and Chatterbox's delivery
-    from the settings of that mood, so a server far from this machine's settings speaks it the same way. A Nano voice
+    from the settings of that mood (the voice personality's own when `personality` names one), so a server far from this
+    machine's settings speaks it the same way; Qwen3-TTS and ZONOS3-Mini are sent the personality's name. A Nano voice
     (`owner-nano`) is spoken by the Nano engine, and a Pocket TTS voice (`pocket-jean`) by English Pocket TTS, whatever engine
-    the language has."""
+    the language has. A voice that names its engine (`zonos3:...`) is spoken by that engine, sent without the name."""
 
-    if nano_speech_service.is_nano_voice(voice):
+    named_engine, voice = split_engine_voice(voice)
+    if named_engine:
+        engine = named_engine
+    elif nano_speech_service.is_nano_voice(voice):
         engine = nano_speech_service.NANO_ENGINE
     elif pocket_english_speech_service.is_pocket_english_voice(voice):
         engine = pocket_english_speech_service.POCKET_ENGLISH_ENGINE
@@ -507,13 +575,14 @@ def _build_speech_request(engine: str,
         # it says digits wrong, so it is given number words; a changed line is a new request, so no old sound is reused
         text = pocket_english_speech_service.build_spoken_text(text=text)
     if engine == "chatterbox":
-        delivery = _find_chatterbox_delivery(mood)
+        delivery = _find_chatterbox_delivery(mood, personality=personality)
 
         return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language, mood=mood,
                              exaggeration=delivery.exaggeration, cfg_weight=delivery.cfg_weight)
 
     return SpeechRequest(engine=engine, voice=voice, text=text, speed=speed, language=language,
-                         mood=mood if engine in MOOD_ENGINES else "")
+                         mood=mood if engine in MOOD_ENGINES else "",
+                         personality=personality if engine in PERSONALITY_ENGINES else "")
 
 
 def _speak_animation_through_server(endpoint: ModelEndpointSpec,
@@ -565,6 +634,11 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                                           is_english_model=_should_use_english_model(
                                                               base_voice=base_voice, language=request.language))
 
+    if request.engine in PERSONALITY_ENGINES and request.personality:
+        return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
+                                       language=request.language, mood=request.mood or "calm",
+                                       personality=request.personality)
+
     return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
                                    language=request.language, mood=request.mood or "calm")
 
@@ -573,11 +647,13 @@ def speak_animation(text: str,
                language: str,
                mood: str = "calm",
                voice: str | None = None,
-               speed_factor: float = 1.0) -> Path:
+               speed_factor: float = 1.0,
+               personality: str = "") -> Path:
     """Give me the WAV of one animation spoken in `language` and `mood`, in `voice` (the narrator's when None), trimmed of
     edge silence; made once per distinct input. The model server of `providers.speech.url` speaks it; NarrationUnavailable
     naming that setting when none is set. `speed_factor` times the language's pace makes a line that was misspoken sound
-    again, since a voice that answers the same request with the same sound would give the same mistake."""
+    again, since a voice that answers the same request with the same sound would give the same mistake. With a voice
+    personality, each mood is spoken with its settings and its speed times the voice's pace."""
 
     engine, narrator_voice = find_voice(language)
     voice = voice or narrator_voice
@@ -587,12 +663,13 @@ def speak_animation(text: str,
         recording = _find_single_word_recording(text=text, language=language, speaker=word_speaker)
         if recording is not None:
             return recording
-    speed = narration.language_speeds.get(language, narration.speed) * speed_factor
+    speed = (narration.language_speeds.get(language, narration.speed) * speed_factor
+             * voice_personality_service.find_speed(personality=personality))
     # the voice is given the pronunciation list's respelling of each word it misreads ("eigenvector" said "eyegunvector");
     # the caller keeps `text` as written for the subtitles, and the animation is cached under what the voice was given
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
     return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
-                                        text=spoken_text)
+                                        text=spoken_text, personality=personality)
 
 
 def _speak_through_speech_server(engine: str,
@@ -600,13 +677,15 @@ def _speak_through_speech_server(engine: str,
                                  speed: float,
                                  language: str,
                                  mood: str,
-                                 text: str) -> Path:
+                                 text: str,
+                                 personality: str = "") -> Path:
     speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
     if not speech_endpoint_list:
         raise NarrationUnavailable(model_endpoint_client.describe_missing_url(kind="speech"))
     sentence_list = split_sentences(text)
     path_list = [_speak_animation_through_server(endpoint=speech_endpoint_list[0], request=_build_speech_request(
-        engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=sentence)) for sentence in sentence_list]
+        engine=engine, voice=voice, speed=speed, language=language, mood=mood, text=sentence,
+        personality=personality)) for sentence in sentence_list]
 
     return path_list[0] if len(path_list) == 1 else _join_sentences(path_list=path_list)
 
@@ -651,18 +730,20 @@ def speak_with_engine(engine: str,
                       text: str,
                       language: str,
                       mood: str = "calm",
-                      speed_factor: float = 1.0) -> Path:
-    """Give me the WAV of `text` spoken by the named engine in `voice` at the language's speed times `speed_factor`, through
-    the model server of `providers.speech.url`: for a caller that picks the engine itself (the studio's fast voice, Kokoro).
-    NarrationUnavailable naming the setting when no server is named."""
+                      speed_factor: float = 1.0,
+                      personality: str = "") -> Path:
+    """Give me the WAV of `text` spoken by the named engine in `voice` at the language's speed times `speed_factor` (and the
+    voice personality's speed), through the model server of `providers.speech.url`: for a caller that picks the engine itself
+    (the studio's fast voice, Kokoro). NarrationUnavailable naming the setting when no server is named."""
 
     narration = config.settings.narration
     # the same respellings the video's own narration uses, so the studio's voice says "Ti" and the rest as the list says
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
+    speed = (narration.language_speeds.get(language, narration.speed) * speed_factor
+             * voice_personality_service.find_speed(personality=personality))
 
-    return _speak_through_speech_server(engine=engine, voice=voice,
-                                        speed=narration.language_speeds.get(language, narration.speed) * speed_factor,
-                                        language=language, mood=mood, text=spoken_text)
+    return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
+                                        text=spoken_text, personality=personality)
 
 
 def find_term_voice(language: str,
@@ -683,11 +764,13 @@ def speak_lead_in(text: str,
                   language: str,
                   mood: str = "calm",
                   voice: str | None = None,
-                  speed_factor: float = 1.0) -> Path:
+                  speed_factor: float = 1.0,
+                  personality: str = "") -> Path:
     """Give me the WAV of the words leading to a new term, their last second or so slowed down with the pitch kept;
     made once per distinct input."""
 
-    spoken = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor)
+    spoken = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor,
+                             personality=personality)
     info = soundfile.info(spoken)
     cut = max(0.0, info.duration - min(LEAD_IN_SLOW_S, info.duration * LEAD_IN_SLOW_SHARE))
     graph = (f"[0]atrim=0:{cut:.3f},asetpts=N/SR/TB[a];[0]atrim={cut:.3f},asetpts=N/SR/TB,atempo={LEAD_IN_TEMPO}[b];"
@@ -709,11 +792,13 @@ def speak_term(text: str,
                language: str,
                mood: str = "calm",
                voice: str | None = None,
-               speed_factor: float = 1.0) -> Path:
+               speed_factor: float = 1.0,
+               personality: str = "") -> Path:
     """Give me the WAV of a new technical term spoken like an animation, then said deeper, louder and with an echo, at the
     voice's own sample rate; made once per distinct input."""
 
-    spoken_term = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor)
+    spoken_term = speak_animation(text=text, language=language, mood=mood, voice=voice, speed_factor=speed_factor,
+                                  personality=personality)
     sample_rate = soundfile.info(spoken_term).samplerate
     effect = TERM_EFFECT.format(rate=sample_rate)
     # the spoken term's file name already stands for everything that made its sound

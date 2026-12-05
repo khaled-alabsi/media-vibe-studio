@@ -13,7 +13,7 @@
 //   - `guideText`: the guide an agent reads before it drives the studio (studio/docs/agent-guide.md).
 import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
-import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listModelVoices, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 
 export const GUIDE_TOOL_NAME = "get_studio_guide";
 const LANGUAGE_LIST = ["en", "de", "tr"];                       // the languages d2v has voices for (SceneDetails.jsx)
@@ -208,6 +208,10 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
+                // the voices of the other speech models, each written with its model in front (`zonos3:...`); a sound saved to copy
+                // a voice from is `<model>:clone:<name>`, for the models whose `copiesVoices` is true
+                speechModels: catalogue.speechModels || [],
+                modelVoices: Object.fromEntries((catalogue.speechModels || []).map((model) => [model.engine, listModelVoices(model.engine, catalogue.stockVoices, [])])),
                 soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [], music: catalogue.music || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
@@ -325,7 +329,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
         }
         const voiceList = listNarratorVoices(true).map((choice) => choice.value);
-        if (voice !== undefined && !voiceList.includes(voice)) {
+        if (voice !== undefined && !voiceList.includes(voice) && !findVoiceModel(voice, app.catalogue.speechModels)) {
           throw new Error(`The voice is one of: ${voiceList.filter(Boolean).join(", ")}, or an empty text.`);
         }
         // the speed lives inside the voice (`pocket-copy@1.3`); a voice given without a speed starts at its own default

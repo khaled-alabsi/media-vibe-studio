@@ -14,7 +14,8 @@ import {LookCards} from "./LookCards.jsx";
 import {shortUse} from "./ToolPicker.jsx";
 import {isExampleContent, isFaceInAnyScene, renameScene, takeFaceOffEveryScene, useFaceInEveryScene} from "./experience_model.js";
 import {useUndoMark} from "./undo_mark.js";
-import {OWN_VOICE, OWN_VOICE_EFFECT, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
+import {OWN_VOICE, OWN_VOICE_EFFECT, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listNarratorVoices, listVoiceSpeeds, splitVoiceSpeed} from "./voice_choices.js";
+import {VoiceModelPicker} from "./VoiceModelPicker.jsx";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
@@ -569,7 +570,7 @@ function ToolSettings({scene, entry, frame, knownNames, madePictures, animationI
   );
 }
 
-function WordsSettings({project, scene, moods, music, voiceEffects, soundSets, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
+function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, soundSets, animationIndex, onAnimationIndex, onChange, onProjectChange}) {
   const markUndo = useUndoMark();
   return (
     <>
@@ -596,7 +597,8 @@ function WordsSettings({project, scene, moods, music, voiceEffects, soundSets, a
       <Section title="Language and narrator" isOpen={false}>
         <NativeSelect label="The voice's language, for all scenes" aria-label="Language" name="language" value={project.language}
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />
-        {project.language === "en" && (
+        <VoiceModelPicker project={project} catalogue={catalogue} onVoiceChange={(voice) => onProjectChange({...project, voice})} />
+        {project.language === "en" && !findVoiceModel(project.voice, catalogue.speechModels) && (
           <NativeSelect label="The narrator's voice, for all scenes" aria-label="Narrator voice" name="voice" value={splitVoiceSpeed(project.voice).voice}
                         data={listNarratorVoices(isFaceInAnyScene(project))} onChange={(event) => onProjectChange({...project, voice: event.currentTarget.value,
                                                                 ...(event.currentTarget.value === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {})})} />
@@ -755,7 +757,7 @@ export function SceneDetails({project, scene, catalogue, findings, component, on
     tool: () => <ToolSettings scene={scene} entry={entry} frame={project.resolution} knownNames={catalogue.knownNames}
                               madePictures={{folder: project.folder, pictureList: project.pictures || []}} animationIndex={animationIndex} onAnimationIndex={onAnimationIndex}
                               onChange={onChange} onPickTool={onPickTool} />,
-    words: () => <WordsSettings project={project} scene={scene} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
+    words: () => <WordsSettings project={project} scene={scene} catalogue={catalogue} moods={catalogue.moods} music={catalogue.music} voiceEffects={catalogue.voiceEffects} soundSets={catalogue.soundSets} animationIndex={animationIndex}
                                 onAnimationIndex={onAnimationIndex} onChange={onChange} onProjectChange={onProjectChange} />,
     picture: () => <PictureSettings project={project} scene={scene} onChange={onChange} onProjectChange={onProjectChange} />,
     avatar: () => <AvatarSettings project={project} scene={scene} catalogue={catalogue} onChange={onChange}

@@ -63,7 +63,10 @@ export async function transcribeAudio(audio, language) {
   return answer;
 }
 export const makeVoice = (folder, text, face, language) => callApi("POST", "make/voice", {folder, text, face, language});
-export const makePicture = (folder, prompt) => callApi("POST", "make/picture", {folder, prompt});
+// the sounds saved to copy a voice from (kept by the voice server, listed again next time), and one more saved
+export const listSavedVoices = () => callApi("GET", "voices");
+export const saveVoiceSound = (name, fileName, data) => callApi("POST", "voices", {name, fileName, data});
+export const makePicture =(folder, prompt) => callApi("POST", "make/picture", {folder, prompt});
 export const makeFace = (folder, prompt) => callApi("POST", "make/face", {folder, prompt});
 // a picture of the owner's own (a screenshot): `data` is the file's bytes in base64, `name` the file's name on their computer
 export const keepOwnPicture = (folder, name, data) => callApi("POST", "make/own-picture", {folder, name, data});
