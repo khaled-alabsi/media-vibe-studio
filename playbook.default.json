@@ -34,7 +34,8 @@
       "warm": {"exaggeration": 0.7, "cfgWeight": 0.4},
       "excited": {"exaggeration": 1.1, "cfgWeight": 0.3},
       "serious": {"exaggeration": 0.8, "cfgWeight": 0.35},
-      "curious": {"exaggeration": 1.0, "cfgWeight": 0.3}
+      "curious": {"exaggeration": 1.0, "cfgWeight": 0.3},
+      "unsure": {"exaggeration": 0.45, "cfgWeight": 0.6}
     }
   },
   "models": {

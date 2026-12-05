@@ -583,8 +583,8 @@ clips today).
    outline is refused as `OUTLINE_SLIDES`; a word-only scene is planned only when its words are the point (a quote, a
    definition, code, an equation), and the summary brings back the video's pictures with a word or two each, never
    bullets. The tall check also fails a frame whose full-screen picture stops before the top or bottom edge. The scriptwriter gives every animation a `mood` (`warm` for a greeting or a thanks, `happy`, `excited`
-   for a big headline, `curious` for a question, `surprised`, `serious` for hard facts, `calm`, `sad`, `angry`), which
-   the voice speaks (the Turkish voice takes the nearest of its five emotions for warm, excited, serious and curious), and writes the mood into the words too: an English video is spoken by Chatterbox copying Kokoro's
+   for a big headline, `curious` for a question, `surprised`, `serious` for hard facts, `unsure` for a result reluctantly accepted, `calm`, `sad`, `angry`), which
+   the voice speaks (the Turkish voice takes the nearest of its five emotions for warm, excited, serious, curious and unsure), and writes the mood into the words too: an English video is spoken by Chatterbox copying Kokoro's
    `bf_emma`, each mood with its own setting (`narration.chatterboxMoods`), so a surprised or angry animation is heard as
    such; `playbook.local.json` with `narration.engines.en` `kokoro` and `narration.voices.en` `af_heart` speaks with
    Kokoro instead, one tone for every mood. For the doodle characters, tiny-voca speaks English in two fixed voices
