@@ -414,7 +414,7 @@ class RenderSettings(_Overlayable):
         "hash_table", "heat_map", "isometric", "linked_list", "map", "matrix", "memory", "mind_map", "pie",
         "racing_bars", "request_response", "sankey", "scatter", "scene_3d", "tree", "unit_chart", "venn", "log",
         "picture", "hosts", "chalkboard", "custom", "function_plot", "number_line", "geometry",
-        "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks"])
+        "transform_plane", "versus", "results_table", "screen_recording", "process_path", "breakdown", "hardware_stack", "bar_panels", "score_screen", "pixel_fx", "face_off", "stat_blocks", "game_cabinet"])
 
 
 class ImageSettings(_Overlayable):

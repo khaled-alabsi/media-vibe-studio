@@ -509,6 +509,37 @@ Actions:
 {"template":"funnel","header":"Funnel","web_data":{"shape":"funnel","levels":[{"id":"visit","name":"Visited","value":1000},{"id":"cart","name":"Added to cart","value":300},{"id":"paid","name":"Paid","value":90}],"value_suffix":" people"},"animations":[{"animation":1,"events":[{"action":"show"}]},{"animation":2,"events":[{"action":"pour"}]},{"animation":3,"events":[{"action":"highlight","targets":["cart"]}]}]}
 ```
 
+## `game_cabinet`
+
+Use for: showing a game (or any small browser app) that someone or an AI model built, in a playful way: an arcade cabinet with the game's name on its marquee and a screen recording of the game playing on its screen (`desktop`), and, beside it in a wide video or under it in a tall one, a phone with a second recording (`phone`); stat chips round the screen say the numbers of the build (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`), each one popping up on the words that name it; a verdict stamp lands on the screen with a face that fits the result: a good result is a very surprised, happy face with a burst of stars, a bad one an unsure, disappointed face that wobbles, droops and accepts it; `point` circles a place on a recording with a few words. Choose it for a video about games a model built, one game per scene, when the result of each should feel like a score. For two contenders face to face use `versus`, for several models in a row `lineup`; for a plain recording with zoom use `screen_recording`. Wide and tall video.
+
+`web_data` shape:
+
+```json
+{"required":["name","desktop"],"properties":{"name":{"type":"string","minLength":1,"maxLength":20},"desktop":{"required":["src"],"properties":{"src":{"type":"string","minLength":1},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4}}},"phone":{"required":["src"],"properties":{"src":{"type":"string","minLength":1},"clip_start":{"type":"number","minimum":0,"maximum":3600},"speed":{"type":"number","minimum":0.25,"maximum":4}}},"chips":{"type":"array","maxItems":6,"items":{"required":["id","label","value"],"properties":{"id":"<id>","label":{"type":"string","minLength":1,"maxLength":14},"value":{"type":"string","minLength":1,"maxLength":10},"tone":{"enum":["plain","good","bad"]}}}},"stamps":{"type":"array","maxItems":6,"items":{"required":["id","text","mood"],"properties":{"id":"<id>","text":{"type":"string","minLength":1,"maxLength":28},"mood":{"enum":["good","bad"]}}}},"marks":{"type":"array","maxItems":8,"items":{"required":["id","x","y","width","height"],"properties":{"id":"<id>","on":{"enum":["desktop","phone"]},"x":{"type":"number","minimum":0,"maximum":1},"y":{"type":"number","minimum":0,"maximum":1},"width":{"type":"number","minimum":0.01,"maximum":1},"height":{"type":"number","minimum":0.01,"maximum":1},"shape":{"enum":["circle","arrow"]},"kind":{"enum":["fault","strength"]},"label":{"type":"string","maxLength":32}}}},"look":{"enum":["light","video"]},"colour":{"enum":["coral","sky","mint","tangerine","pink"]},"text_size":{"enum":["small","normal","large"]}}}
+```
+
+Where the shape shows `"<name>"`, it stands for the part written here:
+
+- `<id>`: `{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24}`
+
+Ids:
+- chip: chips[].id
+- stamp: stamps[].id
+- mark: marks[].id
+
+Actions:
+- `show` (targets: chip ids, cabinet, phone; none for the cabinet, the phone and every chip in turn): brings the named parts in, one after another in the order named: the cabinet drops in with a bounce and its marquee lights blink, the phone slides in, a chip pops up like a sticker slapped on and presses one of the cabinet's buttons; a part no show names is there from the first frame, so a scene whose show names only chips has the cabinet and the phone standing at once and the chips coming on the words that name them Event settings, optional: `seconds` (how long a part takes, 0.5 s without it), `step` (gap between the parts, 0.25 s without it).
+- `play` (targets: the ids desktop and phone; none for every recording the scene has): plays the named recordings on from where they stand (the first play from their start second) until a pause or the scene's end; at its end a recording stays on its last picture
+- `pause` (targets: the ids desktop and phone; none for every recording the scene has): stops the named recordings on the picture they show
+- `point` (targets: mark ids): draws each named place's laser-pen circle or arrow on its recording, then its words; the places pointed at before go Event settings, optional: `seconds` (how long it takes, 0.7 s without it).
+- `clear` (targets: none): the circles, arrows and words go
+- `stamp` (targets: stamp ids): slaps each named verdict stamp on the cabinet's screen with its face: a good one pops in big and bright with a very surprised, happy face, hops twice and bursts into stars; a bad one sinks in slowly with an unsure, disappointed face, wobbles, sighs and settles tilted with a question mark; a stamp from before leaves and so do the pointed places; several named stamps come one after another
+
+```json
+{"template":"game_cabinet","header":"Game cabinet","web_data":{"name":"Snake Rush","desktop":{"src":"sample:screen-recording.mp4","clip_start":0,"speed":1},"phone":{"src":"sample:screen-recording.mp4","clip_start":2,"speed":1},"chips":[{"id":"build","label":"Build","value":"9 min"},{"id":"rounds","label":"Fix rounds","value":"1"},{"id":"tests","label":"Tests","value":"24/24","tone":"good"}],"stamps":[{"id":"wow","text":"Works first time","mood":"good"},{"id":"hmm","text":"Score stays at zero","mood":"bad"}],"marks":[{"id":"score","x":0.04,"y":0.04,"width":0.3,"height":0.12,"kind":"fault","label":"Score never moves"}],"colour":"coral"},"animations":[{"animation":1,"events":[{"action":"show","targets":["cabinet","phone"]},{"action":"play","targets":["desktop","phone"]}]},{"animation":2,"events":[{"action":"show","targets":["build","rounds","tests"],"step":0.4}]},{"animation":3,"events":[{"action":"point","targets":["score"]}]},{"animation":4,"events":[{"action":"stamp","targets":["hmm"]}]},{"animation":5,"events":[{"action":"stamp","targets":["wow"]}]}]}
+```
+
 ## `gantt`
 
 Use for: a schedule (Gantt chart): tasks as bars over days or weeks, arrows from a task to the ones that wait on it, the critical path lit, a today line, how much of a task is done.

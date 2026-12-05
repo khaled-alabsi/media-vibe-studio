@@ -1,0 +1,134 @@
+{
+  "template": "game_cabinet",
+  "hint": "A game on an arcade cabinet: its recording plays, stat chips pop up, a stamp gives the verdict",
+  "use_for": "showing a game (or any small browser app) that someone or an AI model built, in a playful way: an arcade cabinet with the game's name on its marquee and a screen recording of the game playing on its screen (`desktop`), and, beside it in a wide video or under it in a tall one, a phone with a second recording (`phone`); stat chips round the screen say the numbers of the build (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`), each one popping up on the words that name it; a verdict stamp lands on the screen with a face that fits the result: a good result is a very surprised, happy face with a burst of stars, a bad one an unsure, disappointed face that wobbles, droops and accepts it; `point` circles a place on a recording with a few words. Choose it for a video about games a model built, one game per scene, when the result of each should feel like a score. For two contenders face to face use `versus`, for several models in a row `lineup`; for a plain recording with zoom use `screen_recording`. Wide and tall video",
+  "data_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "desktop"],
+    "properties": {
+      "name": {"title": "Name of the game", "type": "string", "minLength": 1, "maxLength": 20,
+               "hint": "Written on the marquee at the top of the cabinet, in 8-bit letters"},
+      "desktop": {"title": "Recording on the cabinet's screen", "type": "object", "additionalProperties": false, "required": ["src"],
+                  "properties": {
+                    "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
+                            "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                               {"value": "sample:", "title": "The sample recording"}],
+                            "hint": "The game played on a computer, a 1280 x 800 film"},
+                    "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "maximum": 3600, "default": 0,
+                                   "hint": "Skip the part of the film before what the scene is about"},
+                    "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
+                  }},
+      "phone": {"title": "Recording on the phone", "type": "object", "additionalProperties": false, "required": ["src"],
+                "hint": "Left out: no phone beside the cabinet",
+                "properties": {
+                  "src": {"title": "The recording", "type": "string", "minLength": 1, "media": "recording",
+                          "prefix_choices": [{"value": "resource:", "title": "A recording you added"},
+                                             {"value": "sample:", "title": "The sample recording"}],
+                          "hint": "The game played on a phone, a 390 x 844 film"},
+                  "clip_start": {"title": "Second the recording starts at", "type": "number", "minimum": 0, "maximum": 3600, "default": 0},
+                  "speed": {"title": "Speed of the recording", "type": "number", "minimum": 0.25, "maximum": 4, "default": 1}
+                }},
+      "chips": {"title": "Stat chips round the screen", "type": "array", "maxItems": 6, "shown_text": "label",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "label", "value"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "label": {"title": "What it counts", "type": "string", "minLength": 1, "maxLength": 14,
+                                      "hint": "Build, Fix rounds, Tests"},
+                            "value": {"title": "The number", "type": "string", "minLength": 1, "maxLength": 10,
+                                      "hint": "9 min, 1, 24/24"},
+                            "tone": {"title": "Colour of the chip", "enum": ["plain", "good", "bad"], "default": "plain",
+                                     "enum_titles": {"plain": "A friendly colour of its own", "good": "Green: a good number", "bad": "Grey: a poor number"}}
+                          }}},
+      "stamps": {"title": "Verdict stamps", "type": "array", "maxItems": 6, "shown_text": "text",
+                 "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "mood"],
+                           "properties": {
+                             "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                             "text": {"title": "Words on the stamp", "type": "string", "minLength": 1, "maxLength": 28,
+                                      "hint": "The verdict in a few words: Works first time"},
+                             "mood": {"title": "How the result feels", "enum": ["good", "bad"],
+                                      "enum_titles": {"good": "Good: a happy face, a burst of stars",
+                                                      "bad": "Bad: an unsure face that wobbles"},
+                                      "hint": "Pick it by the result, not by the words"}
+                           }}},
+      "marks": {"title": "Places to point at", "type": "array", "maxItems": 8, "shown_text": "label",
+                "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y", "width", "height"],
+                          "properties": {
+                            "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},
+                            "on": {"title": "On which recording", "enum": ["desktop", "phone"], "default": "desktop",
+                                   "enum_titles": {"desktop": "The cabinet's screen", "phone": "The phone"}},
+                            "x": {"title": "Left edge", "type": "number", "minimum": 0, "maximum": 1,
+                                  "hint": "Share of the recording's width: 0 is its left edge, 1 its right"},
+                            "y": {"title": "Top edge", "type": "number", "minimum": 0, "maximum": 1,
+                                  "hint": "Share of the recording's height: 0 is its top edge, 1 its bottom"},
+                            "width": {"title": "Width", "type": "number", "minimum": 0.01, "maximum": 1,
+                                      "hint": "Share of the recording's width"},
+                            "height": {"title": "Height", "type": "number", "minimum": 0.01, "maximum": 1,
+                                       "hint": "Share of the recording's height"},
+                            "shape": {"title": "How it is pointed at", "enum": ["circle", "arrow"], "default": "circle",
+                                      "enum_titles": {"circle": "A circle round it", "arrow": "An arrow to it"}},
+                            "kind": {"title": "What it is", "enum": ["fault", "strength"], "default": "fault",
+                                     "enum_titles": {"fault": "A fault (red)", "strength": "A strength (green)"}},
+                            "label": {"title": "Words on the place", "type": "string", "maxLength": 32,
+                                      "hint": "What is pointed at, in a few words: Score stays at zero"}
+                          }}},
+      "look": {"title": "Colours", "enum": ["light", "video"], "default": "light",
+               "enum_titles": {"light": "Light and playful",
+                               "video": "The video's own look"},
+               "hint": "Light: a pale page, a candy-coloured cabinet; it suits every look"},
+      "colour": {"title": "Colour of the cabinet", "enum": ["coral", "sky", "mint", "tangerine", "pink"], "default": "coral",
+                 "enum_titles": {"coral": "Coral red", "sky": "Sky blue", "mint": "Mint green", "tangerine": "Tangerine orange", "pink": "Bubblegum pink"},
+                 "hint": "Used by the Light colours; give each game its own"},
+      "text_size": {"title": "Size of the words", "enum": ["small", "normal", "large"], "default": "normal"}
+    }
+  },
+  "ids": {"chip": "chips[].id", "stamp": "stamps[].id", "mark": "marks[].id"},
+  "actions": {
+    "show": {"targets": "chip ids, cabinet, phone; none for the cabinet, the phone and every chip in turn", "target_ids": "chip",
+             "fixed_targets": ["cabinet", "phone"],
+             "does": "brings the named parts in, one after another in the order named: the cabinet drops in with a bounce and its marquee lights blink, the phone slides in, a chip pops up like a sticker slapped on and presses one of the cabinet's buttons; a part no show names is there from the first frame, so a scene whose show names only chips has the cabinet and the phone standing at once and the chips coming on the words that name them",
+             "event_fields": {"seconds": {"title": "How long a part takes", "type": "number", "minimum": 0.1, "maximum": 3, "default": 0.5},
+                              "step": {"title": "Gap between the parts", "type": "number", "minimum": 0, "maximum": 2, "default": 0.25}}},
+    "play": {"targets": "the ids desktop and phone; none for every recording the scene has", "fixed_targets": ["desktop", "phone"],
+             "does": "plays the named recordings on from where they stand (the first play from their start second) until a pause or the scene's end; at its end a recording stays on its last picture",
+             "event_fields": {"jump_to": {"title": "Jump to second", "type": "number", "minimum": 0, "maximum": 3600}}},
+    "pause": {"targets": "the ids desktop and phone; none for every recording the scene has", "fixed_targets": ["desktop", "phone"],
+              "does": "stops the named recordings on the picture they show"},
+    "point": {"targets": "mark ids", "target_ids": "mark",
+              "does": "draws each named place's laser-pen circle or arrow on its recording, then its words; the places pointed at before go",
+              "event_fields": {"seconds": {"title": "How long it takes", "type": "number", "minimum": 0.2, "maximum": 3, "default": 0.7}}},
+    "clear": {"targets": "none", "does": "the circles, arrows and words go"},
+    "stamp": {"targets": "stamp ids", "target_ids": "stamp",
+              "does": "slaps each named verdict stamp on the cabinet's screen with its face: a good one pops in big and bright with a very surprised, happy face, hops twice and bursts into stars; a bad one sinks in slowly with an unsure, disappointed face, wobbles, sighs and settles tilted with a question mark; a stamp from before leaves and so do the pointed places; several named stamps come one after another"}
+  },
+  "design_notes": [
+    "One scene shows one game: `name` on the marquee, `desktop` always, `phone` when the game was also played on a phone. Give the film's start second in `clip_start` so the scene opens on the game, not on a blank page; the film plays only on a `play` and stands still on a `pause`, so put a `play` in the animation that says the game is shown.",
+    "Make a chip for each number the narration says (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`) with an id of its own, and name it in a `show` in the animation whose words say the number: it pops up while the number is spoken. At most six chips; a label of 14 characters and a value of 10 are the most the chip's box holds. `tone` `good` colours a chip green and `bad` grey; leave it out for the friendly colours.",
+    "End the scene with a stamp, one per result: `mood` follows the result, never the words. A game that works and does what was asked is `good` (the face is delighted and surprised, stars burst); a game that is broken, empty or only half there is `bad` (the face is unsure and disappointed and accepts it). A scene may hold two stamps one after the other (the first build bad, then the repaired one good): the new stamp replaces the old.",
+    "`point` circles a place on a recording for a fault (red) or a strength (green) and writes its words beside it; `marks` give the place as shares of the recording's width and height. Name only one or two places in a scene; a `stamp` or a `clear` takes them away. In a tall video the phone is small, so a place on the phone shows its circle and no words.",
+    "`look` `light` (the default) draws a pale page with a candy-coloured cabinet whatever the video's look is, and `colour` picks the cabinet's colour: give each game of a video its own. `look` `video` takes the page and the colours from the video's look, for the neon look's glowing arcade.",
+    "In a wide video the cabinet stands in the middle with the chips in a column beside it (round it when there is no phone) and the phone on the right; in a tall video the cabinet is on top and the phone with the chips under it."
+  ],
+  "example": {
+    "data": {
+      "name": "Snake Rush",
+      "desktop": {"src": "sample:screen-recording.mp4", "clip_start": 0, "speed": 1},
+      "phone": {"src": "sample:screen-recording.mp4", "clip_start": 2, "speed": 1},
+      "chips": [{"id": "build", "label": "Build", "value": "9 min"},
+                {"id": "rounds", "label": "Fix rounds", "value": "1"},
+                {"id": "tests", "label": "Tests", "value": "24/24", "tone": "good"}],
+      "stamps": [{"id": "wow", "text": "Works first time", "mood": "good"},
+                 {"id": "hmm", "text": "Score stays at zero", "mood": "bad"}],
+      "marks": [{"id": "score", "x": 0.04, "y": 0.04, "width": 0.3, "height": 0.12, "kind": "fault", "label": "Score never moves"}],
+      "colour": "coral"
+    },
+    "events": [
+      {"animation": 1, "action": "show", "targets": ["cabinet", "phone"]},
+      {"animation": 1, "action": "play", "targets": ["desktop", "phone"]},
+      {"animation": 2, "action": "show", "targets": ["build", "rounds", "tests"], "step": 0.4},
+      {"animation": 3, "action": "point", "targets": ["score"]},
+      {"animation": 4, "action": "stamp", "targets": ["hmm"]},
+      {"animation": 5, "action": "stamp", "targets": ["wow"]}
+    ]
+  }
+}

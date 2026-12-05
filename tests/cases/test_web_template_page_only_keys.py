@@ -269,7 +269,7 @@ def test_target_ids_name_a_kind_of_id_and_the_example_names_only_ids_of_that_kin
             continue
         own_list = [own_id for one_kind in kind_list for own_id in _list_ids_of_example(contract=contract, kind=one_kind)]
         wrong_list += [(template, action_name, target) for event in contract.example["events"] if event["action"] == action_name
-                       for target in event.get("targets", []) if target not in own_list
+                       for target in event.get("targets", []) if target not in own_list and target not in action.get("fixed_targets", [])
                        and not ("target_cells" in action and action["target_cells"]["join"] in str(target))]     # a cell is a row and a column joined
     harness.check("each target_ids is a kind of id the contract names, and the example's targets are ids of that kind", not wrong_list, str(wrong_list))
     typed_list = [(template, action_name, action["targets"]) for template, action_name, action in found_list if action["targets"].startswith("[")]
@@ -939,7 +939,8 @@ def test_prefix_choices_name_the_kinds_of_picture_a_box_starts_with_and_frame_ra
     harness.check("the motion's objects and its thought clouds, the unit chart's things, the screen recording and the versus "
                   "sides choose the kind of their picture",
                   sorted((template, name) for template, _, name, _ in prefix_list)
-                  == [("lineup", "src"), ("motion", "src"), ("motion", "src"), ("screen_recording", "src"), ("unit_chart", "src"),
+                  == [("game_cabinet", "src"), ("game_cabinet", "src"), ("lineup", "src"), ("motion", "src"), ("motion", "src"),
+                      ("screen_recording", "src"), ("unit_chart", "src"),
                       ("versus", "src")], str(prefix_list))
     wrong_list = []
     for template, _, name, field in prefix_list:

@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>game_cabinet</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A game on an arcade cabinet: the game's name on the marquee, its screen recording on the screen, a phone beside it
+     (wide) or under it (tall) with a second recording, stat chips popping up round it and verdict stamps with a happy or
+     a doubtful face landing on the screen. Everything is drawn from the stage's colour variables, set by the script. */
+  @font-face { font-family: "Press Start 2P"; src: url("../../assets/downloaded/fonts/PressStart2P-Regular.ttf"); }
+
+  .gc-pixel { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+
+  /* the cabinet: a candy-coloured body with a rounded top, a hard shadow, a stripe down each side */
+  .gc-cab {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: max-content;
+    padding: 18px 34px 24px;
+    background: var(--gc-body);
+    border: 6px solid var(--gc-ink);
+    border-radius: 44px 44px 12px 12px;
+    box-shadow: 12px 12px 0 var(--gc-ink);
+  }
+  .gc-cab::before, .gc-cab::after {
+    content: "";
+    position: absolute;
+    top: 130px;
+    bottom: 26px;
+    width: 12px;
+    background: var(--gc-body-deep);
+    border-radius: 6px;
+  }
+  .gc-cab::before { left: 9px; }
+  .gc-cab::after { right: 9px; }
+
+  /* the marquee: a white sign with the game's name in pixel letters and bulbs round its edge */
+  .gc-marquee {
+    position: relative;
+    box-sizing: border-box;
+    align-self: stretch;
+    width: 0;
+    min-width: 100%;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 40px;
+    background: var(--gc-panel);
+    border: 5px solid var(--gc-ink);
+    border-radius: 16px;
+  }
+  .gc-marquee-text {
+    font-size: calc(36px * var(--text-scale, 1));
+    line-height: 1.3;
+    text-align: center;
+    color: var(--gc-marquee-text);
+    text-shadow: 3px 3px 0 var(--gc-shade);
+  }
+  .gc-bulb {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    border: 2px solid var(--gc-ink);
+    box-sizing: border-box;
+  }
+
+  /* the screen: a dark bezel round the recording, with a faint glare across the glass */
+  .gc-bezel {
+    box-sizing: border-box;
+    align-self: center;
+    padding: 18px;
+    background: var(--gc-trim);
+    border: 5px solid var(--gc-ink);
+    border-radius: 22px;
+  }
+  .gc-screen {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .gc-screen video, .gc-phone-screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+  }
+  .gc-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.10) 14%, transparent 14.5%,
+                                transparent 20%, rgba(255, 255, 255, 0.06) 20.5%, rgba(255, 255, 255, 0.06) 25%, transparent 25.5%);
+  }
+
+  /* the control panel: a joystick, a coin slot and three buttons */
+  .gc-panel {
+    position: relative;
+    box-sizing: border-box;
+    align-self: stretch;
+    width: 0;
+    min-width: 100%;
+    height: 104px;
+    background: var(--gc-body-deep);
+    border: 5px solid var(--gc-ink);
+    border-radius: 14px;
+  }
+  .gc-stick-base {
+    position: absolute;
+    left: 12%;
+    top: 62%;
+    width: 54px;
+    height: 20px;
+    margin: -10px 0 0 -27px;
+    background: var(--gc-trim);
+    border: 4px solid var(--gc-ink);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .gc-stick {
+    position: absolute;
+    left: 12%;
+    top: 62%;
+    width: 12px;
+    height: 56px;
+    margin: -56px 0 0 -6px;
+    background: var(--gc-ink);
+    border-radius: 6px;
+    transform-origin: 50% 100%;
+  }
+  .gc-stick::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: -26px;
+    width: 40px;
+    height: 40px;
+    background: var(--gc-ball);
+    border: 4px solid var(--gc-ink);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .gc-slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 34px;
+    margin: -17px 0 0 -32px;
+    background: var(--gc-trim);
+    border: 4px solid var(--gc-ink);
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .gc-slot::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 11px;
+    height: 6px;
+    background: var(--gc-ink);
+    border-radius: 3px;
+  }
+  .gc-buttons {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    height: 0;
+    display: flex;
+    gap: 16px;
+    transform: translateY(-50%);
+  }
+  .gc-button {
+    width: 36px;
+    height: 36px;
+    border: 4px solid var(--gc-ink);
+    border-radius: 50%;
+    box-sizing: border-box;
+    box-shadow: 0 5px 0 var(--gc-ink);
+    transform: translateY(-18px);
+  }
+
+  /* the phone: a handheld with a speaker slot, a home button and two side keys */
+  .gc-phone {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 38px 16px 52px;
+    background: var(--gc-phone);
+    border: 6px solid var(--gc-ink);
+    border-radius: 40px;
+    box-shadow: 10px 10px 0 var(--gc-ink);
+  }
+  .gc-phone-screen {
+    position: relative;
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .gc-speaker {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 64px;
+    height: 10px;
+    margin-left: -32px;
+    background: var(--gc-ink);
+    border-radius: 5px;
+  }
+  .gc-home {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    background: var(--gc-panel);
+    border: 4px solid var(--gc-ink);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .gc-key {
+    position: absolute;
+    right: -12px;
+    width: 8px;
+    border: 4px solid var(--gc-ink);
+    border-radius: 4px;
+    background: var(--gc-ink);
+    box-sizing: content-box;
+  }
+
+  /* a stat chip: a sticker stuck on the page, slightly crooked */
+  .gc-chip {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 10px 16px 12px;
+    border: 5px solid var(--gc-ink);
+    border-radius: 18px;
+    background: var(--chip-fill);
+    color: var(--gc-ink);
+    box-shadow: 6px 6px 0 var(--gc-ink);
+  }
+  .gc-chip-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .gc-chip-label { font-size: calc(26px * var(--text-scale, 1)); font-weight: 700; line-height: 1.2; }
+  .gc-chip-value { font-size: calc(32px * var(--text-scale, 1)); line-height: 1.3; white-space: nowrap; }
+
+  /* a verdict stamp: a sticker with a face, on the cabinet's screen */
+  .gc-stamp { position: absolute; width: max-content; pointer-events: none; }
+  .gc-stamp-card {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 26px 14px 14px;
+    background: var(--stamp-fill);
+    color: var(--stamp-ink);
+    border: 6px solid var(--gc-ink);
+    border-radius: 24px;
+    box-shadow: 8px 8px 0 var(--gc-ink);
+  }
+  /* the face and the question mark are drawn on white: their ink stays dark in every look */
+  .gc-face { --gc-ink: #1b2233; flex: none; width: 112px; height: 112px; overflow: visible; }
+  .gc-stamp-text { font-size: calc(26px * var(--text-scale, 1)); line-height: 1.4; }
+  .gc-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .gc-star { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; overflow: visible; opacity: 0; }
+  .gc-ring {
+    position: absolute;
+    left: -90px;
+    top: -90px;
+    width: 180px;
+    height: 180px;
+    border: 8px solid var(--stamp-fill);
+    border-radius: 50%;
+    box-sizing: border-box;
+    opacity: 0;
+  }
+  .gc-qmark {
+    --gc-ink: #1b2233;
+    position: absolute;
+    right: -26px;
+    top: -58px;
+    box-sizing: border-box;
+    width: 82px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 6px solid var(--gc-ink);
+    border-radius: 50%;
+    box-shadow: 4px 4px 0 var(--gc-ink);
+    opacity: 0;
+  }
+  .gc-qmark svg { width: 30px; height: 42px; }
+
+  /* a pointed-at place: the laser-pen line on the recording, its words as a dark tag beside it */
+  .gc-marks { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  .gc-pen {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+  .gc-pen.is-fault { color: var(--gc-fault); stroke: var(--gc-fault); }
+  .gc-pen.is-strength { color: var(--gc-strength); stroke: var(--gc-strength); }
+  .gc-label {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: calc(26px * var(--text-scale, 1));
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    background: rgba(18, 22, 34, 0.9);
+    border: 3px solid var(--label-colour);
+    opacity: 0;
+  }
+
+  /* a tall video is read on a phone: every word is 44 px or more before the page is fitted */
+  #stage.gc-tall .gc-marquee { padding: 12px 20px; }
+  #stage.gc-tall .gc-marquee-text { font-size: calc(44px * var(--text-scale, 1)); }
+  #stage.gc-tall .gc-cab { padding: 14px 24px 20px; gap: 14px; }
+  #stage.gc-tall .gc-bezel { padding: 14px; }
+  #stage.gc-tall .gc-panel { height: 84px; }
+  #stage.gc-tall .gc-chip-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+  #stage.gc-tall .gc-chip-label { font-size: calc(44px * var(--text-scale, 1)); }
+  #stage.gc-tall .gc-chip-value { font-size: calc(44px * var(--text-scale, 1)); }
+  #stage.gc-tall .gc-chip { padding: 6px 14px 8px; }
+  #stage.gc-tall .gc-stamp-text { font-size: calc(44px * var(--text-scale, 1)); line-height: 1.3; }
+  #stage.gc-tall .gc-face { width: 100px; height: 100px; }
+  #stage.gc-tall .gc-stamp-card { gap: 14px; padding: 12px 20px 12px 12px; }
+  #stage.gc-tall .gc-label { font-size: calc(44px * var(--text-scale, 1)); }
+  #stage.gc-tall .gc-phone { padding: 30px 12px 40px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {name, desktop: {src, clip_start?, speed?}, phone?: {src, clip_start?, speed?}, chips?: [{id, label, value, tone?}],
+  // stamps?: [{id, text, mood}], marks?: [{id, on?, x, y, width, height, shape?, kind?, label?}], look?, colour?, text_size?}
+  // events: show brings the named parts in (chip ids, cabinet, phone; none: the cabinet, the phone, every chip); play and
+  // pause run and stop the named recordings (desktop, phone; none: every recording); point draws the named places on
+  // their recordings, the places pointed at before go; clear takes them away; stamp lands the named verdict stamps on the
+  // screen, the stamps and the places from before go.
+  const SEEK_LIMIT_MS = 4000;
+  const SEEK_STALL_MS = 600;                // a first seek Chromium leaves stalled is asked again after this (see screen_recording)
+  const LOAD_LIMIT_MS = 20000;
+  const LAST_FRAME_MARGIN_S = 0.25;
+  const SCREEN_MIN_WIDTH_PX = 320;          // the cabinet's screen never shrinks under this while the layout looks for room
+  const SEARCH_STEP_PX = 12;
+  const TALL_FIT_MARGIN_PX = 14;            // a tall group keeps this far in from its area's edge: tilted chips reach past a box by a few px, and a group even 1 px over is shrunk by the kit
+  const WIDE_GAP_PX = 40;                   // between the chip column, the cabinet and the phone
+  const WIDE_CHIP_WIDTH_PX = 300;
+  const CHIP_GAP_PX = 18;
+  const TALL_ROW_GAP_PX = 22;               // between the cabinet and the row of the phone and the chips under it
+  const TALL_PHONE_SCREEN_WIDTH_PX = 170;
+  const PHONE_CHROME_HEIGHT_PX = 98;        // a wide phone's frame above and under its screen (padding and borders)
+  const PHONE_HEIGHT_SHARE = 0.84;          // a wide phone is this share of the cabinet's height
+  const MARQUEE_MIN_PX = 20;
+  const PEN_CIRCLE_PADDING_SHARE = 0.18;
+  const PEN_POINT_COUNT = 64;
+  const ARROW_LENGTH_PX = 150;
+  const ARROW_HEAD_PX = 28;
+  const LABEL_GAP_PX = 14;
+  const STAR_COUNT = 14;
+  const STAMP_CABINET_SHARE = 0.94;         // a stamp is at most this share of the cabinet's width
+  const STAMP_HEIGHT_SHARE = 0.62;          // the stamp's middle stands this far down the screen
+  const CABINET_COLOURS = {                 // body, deeper body, the phone's colour: the candy colours of the light look
+    coral: ["#ff6b57", "#d9402c", "#8fd3ff"],
+    sky: ["#35a0ff", "#1a73c9", "#ffb4a8"],
+    mint: ["#22c9a0", "#12957a", "#ffc7dd"],
+    tangerine: ["#ff9340", "#d4670f", "#a9dcff"],
+    pink: ["#ff5fa8", "#d13a85", "#b7ecd5"],
+  };
+  const QUESTION_MARK_ROWS = ["01110", "10001", "00001", "00110", "00100", "00000", "00100"];
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  // the colour of the words that read best on a fill: dark on a light one, white on a dark one
+  function pickReadableInk(colour) {
+    const channelList = [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16) / 255)
+      .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    const luminance = 0.2126 * channelList[0] + 0.7152 * channelList[1] + 0.0722 * channelList[2];
+
+    return luminance > 0.4 ? "#1b2233" : "#ffffff";
+  }
+
+  // The second of a recording at each second of the scene: it stands at its start second until a play, runs at its speed
+  // while it plays, and stands while it is paused; a play may jump to a second first.
+  function buildRecordingClock(changeList, clipStart, speed) {
+    const pieceList = [];
+    let position = clipStart;
+    let playingSince = null;
+    for (const change of changeList) {
+      if (playingSince !== null) {
+        position += (change.start - playingSince) * speed;
+      }
+      if (change.action === "play") {
+        position = typeof change.jumpTo === "number" ? change.jumpTo : position;
+        playingSince = change.start;
+      } else {
+        playingSince = null;
+      }
+      pieceList.push({from: change.start, at: position, isPlaying: playingSince !== null});
+    }
+
+    return (sceneSecond) => {
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      if (!piece) {
+        return clipStart;
+      }
+      return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
+    };
+  }
+
+  // Move a video to its second; the answer comes once its picture of that second is there.
+  function seekVideo(video, goal) {
+    if (Math.abs(video.currentTime - goal) < 0.001) {
+      return undefined;
+    }
+    const arrived = (async () => {
+      try {
+        await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+      } catch (stalled) {
+        const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+        video.currentTime = goal;
+        await again;
+      }
+    })().catch(() => undefined);
+    video.currentTime = goal;
+    return arrived;
+  }
+
+  // A laser-pen loop round a box: a little more than one turn, a little uneven, as a hand draws it.
+  function buildCirclePath(box) {
+    const centreX = box.left + box.width / 2;
+    const centreY = box.top + box.height / 2;
+    const radiusX = box.width / 2 * (1 + PEN_CIRCLE_PADDING_SHARE) + 8;
+    const radiusY = box.height / 2 * (1 + PEN_CIRCLE_PADDING_SHARE) + 8;
+    const pointList = [];
+    for (let index = 0; index <= PEN_POINT_COUNT; index += 1) {
+      const angle = -2.2 + index / PEN_POINT_COUNT * (Math.PI * 2 + 0.55);
+      const wobble = 1 + 0.035 * Math.sin(angle * 3) + 0.05 * index / PEN_POINT_COUNT;
+      pointList.push(`${(centreX + Math.cos(angle) * radiusX * wobble).toFixed(1)},${(centreY + Math.sin(angle) * radiusY * wobble).toFixed(1)}`);
+    }
+
+    return {line: `M${pointList.join(" L")}`, head: null, tail: {x: centreX, y: centreY + radiusY * 1.05}};
+  }
+
+  // An arrow to a box from the side of the recording with more room: its tail out there, its tip on the box's edge.
+  function buildArrowPath(box, width, height) {
+    const centreX = box.left + box.width / 2;
+    const centreY = box.top + box.height / 2;
+    const directionX = centreX > width / 2 ? -1 : 1;
+    const directionY = centreY > height / 2 ? -1 : 1;
+    const tipX = centreX + directionX * box.width / 2;
+    const tipY = centreY + directionY * box.height / 2;
+    const tailX = Math.min(width - 16, Math.max(16, tipX + directionX * ARROW_LENGTH_PX * 0.8));
+    const tailY = Math.min(height - 16, Math.max(16, tipY + directionY * ARROW_LENGTH_PX * 0.6));
+    const angle = Math.atan2(tipY - tailY, tipX - tailX);
+    const headPoint = (turn) => `${(tipX - Math.cos(angle + turn) * ARROW_HEAD_PX).toFixed(1)},${(tipY - Math.sin(angle + turn) * ARROW_HEAD_PX).toFixed(1)}`;
+
+    return {line: `M${tailX.toFixed(1)},${tailY.toFixed(1)} L${tipX.toFixed(1)},${tipY.toFixed(1)}`,
+            head: `M${headPoint(0.45)} L${tipX.toFixed(1)},${tipY.toFixed(1)} L${headPoint(-0.45)}`,
+            tail: {x: tailX, y: tailY}};
+  }
+
+  // A five-point star as an svg path, centred on 0, 0 with the given outer radius.
+  function buildStarPoints(radius) {
+    return Array.from({length: 10}, (unused, index) => {
+      const length = index % 2 === 0 ? radius : radius * 0.45;
+      const angle = -Math.PI / 2 + index * Math.PI / 5;
+      return `${(Math.cos(angle) * length).toFixed(1)},${(Math.sin(angle) * length).toFixed(1)}`;
+    }).join(" ");
+  }
+
+  // The faces. A good one is wide-eyed and delighted: brows high, round eyes with a shine, an open smile, pink cheeks.
+  // A bad one is unsure and disappointed: worried brows, eyes looking away, a wobbly mouth that goes flat, a sweat drop.
+  const GOOD_FACE = `<svg class="gc-face" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="54" fill="#fff" stroke="var(--gc-ink)" stroke-width="6"/>
+    <ellipse cx="26" cy="74" rx="11" ry="7" fill="#ff8fb0"/><ellipse cx="94" cy="74" rx="11" ry="7" fill="#ff8fb0"/>
+    <g class="gf-brows" fill="none" stroke="var(--gc-ink)" stroke-width="5" stroke-linecap="round">
+      <path d="M24 36 Q38 18 52 33"/><path d="M68 33 Q82 18 96 36"/></g>
+    <g class="gf-eyes"><ellipse cx="41" cy="54" rx="11" ry="15" fill="var(--gc-ink)"/><ellipse cx="79" cy="54" rx="11" ry="15" fill="var(--gc-ink)"/>
+      <circle cx="45" cy="48" r="4.5" fill="#fff"/><circle cx="83" cy="48" r="4.5" fill="#fff"/></g>
+    <g class="gf-mouth"><path d="M32 76 Q60 118 88 76 Z" fill="var(--gc-ink)" stroke="var(--gc-ink)" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="94" rx="12" ry="6" fill="#ff7f9e"/></g>
+  </svg>`;
+  const BAD_FACE = `<svg class="gc-face" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="54" fill="#fff" stroke="var(--gc-ink)" stroke-width="6"/>
+    <g class="bf-brows" fill="none" stroke="var(--gc-ink)" stroke-width="5" stroke-linecap="round">
+      <path d="M24 48 Q38 40 52 33"/><path d="M70 36 Q82 28 96 38"/></g>
+    <g class="bf-eyes"><circle cx="40" cy="58" r="10" fill="#fff" stroke="var(--gc-ink)" stroke-width="4"/><circle cx="80" cy="58" r="10" fill="#fff" stroke="var(--gc-ink)" stroke-width="4"/>
+      <g class="bf-pupils"><circle cx="35" cy="60" r="5" fill="var(--gc-ink)"/><circle cx="75" cy="60" r="5" fill="var(--gc-ink)"/></g></g>
+    <path class="bf-mouth-wobble" d="M40 92 Q48 82 56 92 T72 92 T82 92" fill="none" stroke="var(--gc-ink)" stroke-width="5" stroke-linecap="round"/>
+    <path class="bf-mouth-flat" d="M44 90 L80 92" fill="none" stroke="var(--gc-ink)" stroke-width="5" stroke-linecap="round" opacity="0"/>
+    <path class="bf-drop" d="M102 22 Q112 38 102 46 Q92 38 102 22 Z" fill="#7ccbff" stroke="var(--gc-ink)" stroke-width="3" opacity="0"/>
+  </svg>`;
+
+  function buildQuestionMark() {
+    const cell = 10;
+    const rectList = [];
+    QUESTION_MARK_ROWS.forEach((row, rowIndex) => {
+      [...row].forEach((filled, columnIndex) => {
+        if (filled === "1") {
+          rectList.push(`<rect x="${columnIndex * cell}" y="${rowIndex * cell}" width="${cell}" height="${cell}"/>`);
+        }
+      });
+    });
+    return `<div class="gc-qmark"><svg viewBox="0 0 50 70" fill="var(--gc-ink)" shape-rendering="crispEdges">${rectList.join("")}</svg></div>`;
+  }
+
+  // The look: a pale page with a candy-coloured cabinet (the default, right in every look of the video), or the video's own
+  // background and strokes. Sets the colour variables every part of the page draws from.
+  function applyLook(data, stage, kit) {
+    const isLight = (data.look ?? "light") === "light";
+    const variableDict = {};
+    if (isLight) {
+      const [body, deep, phone] = CABINET_COLOURS[data.colour ?? "coral"];
+      Object.assign(variableDict, {
+        "--gc-paper": "#f4f8fc", "--gc-ink": "#1b2233", "--gc-panel": "#ffffff", "--gc-trim": "#2b3550",
+        "--gc-body": body, "--gc-body-deep": deep, "--gc-phone": phone, "--gc-shade": "#ffd9e6",
+        "--gc-marquee-text": deep, "--gc-ball": "#ff4f6d",
+        "--gc-chip-1": "#bfe7ff", "--gc-chip-2": "#c6f4e0", "--gc-chip-3": "#ffd5e5", "--gc-chip-4": "#ffe3c4",
+        "--gc-good": "#5cf08f", "--gc-bad": "#d3d8e2", "--gc-fault": "#e5383b", "--gc-strength": "#13b765",
+        "--gc-good-ink": "#1b2233", "--gc-bad-ink": "#1b2233",
+      });
+      const root = document.documentElement.style;
+      root.setProperty("--header", "#1b2233");
+      root.setProperty("--text", "#1b2233");
+      root.setProperty("--text-muted", "#46506a");
+      root.setProperty("--accent", body);               // the tall title's bar takes the cabinet's colour
+      root.setProperty("background", "#f4f8fc");
+      document.body.style.backgroundColor = "#f4f8fc";
+      document.body.style.backgroundImage = "radial-gradient(#dbe7f3 3px, transparent 3.5px)";
+      document.body.style.backgroundSize = "40px 40px";
+    } else {
+      const primary = kit.resolveColour("primary", "#38bdf8");
+      const secondary = kit.resolveColour("secondary", "#a78bfa");
+      const success = kit.resolveColour("success", "#4ade80");
+      const warning = kit.resolveColour("warning", "#fb923c");
+      const muted = kit.resolveColour("muted", "#64748b");
+      const tint = (colour) => `color-mix(in srgb, ${colour} 30%, var(--background))`;
+      Object.assign(variableDict, {
+        "--gc-paper": "var(--background)", "--gc-ink": "var(--text)", "--gc-panel": "var(--node-fill)",
+        "--gc-trim": "color-mix(in srgb, var(--background) 70%, #000)",
+        "--gc-body": primary, "--gc-body-deep": `color-mix(in srgb, ${primary} 70%, #000)`, "--gc-phone": secondary,
+        "--gc-shade": tint(primary), "--gc-marquee-text": primary, "--gc-ball": kit.resolveColour("danger", "#f87171"),
+        "--gc-chip-1": tint(primary), "--gc-chip-2": tint(success), "--gc-chip-3": tint(secondary), "--gc-chip-4": tint(warning),
+        "--gc-good": success, "--gc-bad": muted, "--gc-fault": "var(--cross-out)", "--gc-strength": success,
+        "--gc-good-ink": pickReadableInk(success), "--gc-bad-ink": pickReadableInk(muted),
+      });
+    }
+    for (const [name, value] of Object.entries(variableDict)) {
+      stage.style.setProperty(name, value);
+    }
+
+    return isLight;
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.applyTextScale(data.text_size ?? "normal");
+    const stage = document.getElementById("stage");
+    const area = kit.contentArea();
+    const isTall = area.isTall;
+    const content = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox) : area;
+    const contentWidth = content.right - content.left;
+    const contentHeight = content.bottom - content.top;
+    const roomWidth = isTall ? contentWidth - 2 * TALL_FIT_MARGIN_PX : contentWidth;
+    const roomHeight = isTall ? contentHeight - 2 * TALL_FIT_MARGIN_PX : contentHeight;
+    stage.classList.toggle("gc-tall", isTall);
+    applyLook(data, stage, kit);
+    await document.fonts.load('16px "Press Start 2P"');
+    const buildElement = (tag, className, parent) => {
+      const element = document.createElement(tag);
+      if (className) {
+        element.className = className;
+      }
+      if (parent) {
+        parent.appendChild(element);
+      }
+      return element;
+    };
+
+    // 1. The parts, with no place yet: the cabinet, the phone, the chips, the stamps.
+    const makeVideo = (source) => {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = toVideoAddress(source);
+      return video;
+    };
+    const cabinet = buildElement("div", "gc-cab", stage);
+    const marquee = buildElement("div", "gc-marquee", cabinet);
+    const marqueeText = buildElement("div", "gc-marquee-text gc-pixel", marquee);
+    marqueeText.textContent = data.name;
+    kit.registerText("name", marqueeText);
+    const bezel = buildElement("div", "gc-bezel", cabinet);
+    const screen = buildElement("div", "gc-screen", bezel);
+    const recordingDict = {desktop: {spec: data.desktop, video: makeVideo(data.desktop.src), screen}};
+    screen.appendChild(recordingDict.desktop.video);
+    buildElement("div", "gc-glare", screen);
+    const panel = buildElement("div", "gc-panel", cabinet);
+    buildElement("div", "gc-stick-base", panel);
+    const stick = buildElement("div", "gc-stick", panel);
+    buildElement("div", "gc-slot", panel);
+    const buttonRow = buildElement("div", "gc-buttons", panel);
+    const buttonList = ["#ff4f6d", "#35a0ff", "#5cf08f"].map((colour) => {
+      const button = buildElement("div", "gc-button", buttonRow);
+      button.style.background = colour;
+      return button;
+    });
+
+    let phone = null;
+    if (data.phone) {
+      phone = buildElement("div", "gc-phone", stage);
+      buildElement("div", "gc-speaker", phone);
+      const phoneScreen = buildElement("div", "gc-phone-screen", phone);
+      recordingDict.phone = {spec: data.phone, video: makeVideo(data.phone.src), screen: phoneScreen};
+      phoneScreen.appendChild(recordingDict.phone.video);
+      buildElement("div", "gc-home", phone);
+      const keyTop = buildElement("div", "gc-key", phone);
+      Object.assign(keyTop.style, {top: "90px", height: "40px"});
+      const keyLow = buildElement("div", "gc-key", phone);
+      Object.assign(keyLow.style, {top: "150px", height: "64px"});
+    }
+
+    const chipList = (data.chips ?? []).map((chip, index) => {
+      const element = buildElement("div", "gc-chip", stage);
+      const tone = chip.tone ?? "plain";
+      element.style.setProperty("--chip-fill", tone === "good" ? "var(--gc-good)" : tone === "bad" ? "var(--gc-bad)" : `var(--gc-chip-${(index % 4) + 1})`);
+      element.style.color = tone === "good" ? "var(--gc-good-ink)" : tone === "bad" ? "var(--gc-bad-ink)" : "var(--gc-ink)";
+      const text = buildElement("div", "gc-chip-text", element);
+      const label = buildElement("span", "gc-chip-label", text);
+      label.textContent = chip.label;
+      const value = buildElement("span", "gc-chip-value gc-pixel", text);
+      value.textContent = chip.value;
+      kit.registerText(`chip:${chip.id}`, text);
+      kit.markField(element, `chips.${index}`, `chips.${index}.label`);
+      return {chip, element, tilt: index % 2 === 0 ? -1.6 : 1.6};
+    });
+
+    const stampList = (data.stamps ?? []).map((stamp, index) => {
+      const isGood = stamp.mood === "good";
+      const wrapper = buildElement("div", "gc-stamp", stage);
+      wrapper.style.setProperty("--stamp-fill", isGood ? "var(--gc-good)" : "var(--gc-bad)");
+      wrapper.style.setProperty("--stamp-ink", isGood ? "var(--gc-good-ink)" : "var(--gc-bad-ink)");
+      const burst = buildElement("div", "gc-burst", wrapper);
+      const starList = [];
+      const ring = buildElement("div", "gc-ring", burst);
+      if (isGood) {
+        const starColourList = ["#ff4f9a", "#35a0ff", "#ffffff", "#5cf08f", "#ff9340"];
+        for (let number = 0; number < STAR_COUNT; number += 1) {
+          const star = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          star.setAttribute("class", "gc-star");
+          star.setAttribute("viewBox", "-22 -22 44 44");
+          star.innerHTML = `<polygon points="${buildStarPoints(20)}" fill="${starColourList[number % starColourList.length]}" stroke="var(--gc-ink)" stroke-width="3" stroke-linejoin="round"/>`;
+          burst.appendChild(star);
+          starList.push(star);
+        }
+      }
+      const card = buildElement("div", "gc-stamp-card", wrapper);
+      card.insertAdjacentHTML("beforeend", isGood ? GOOD_FACE : BAD_FACE);
+      const text = buildElement("div", "gc-stamp-text gc-pixel", card);
+      text.textContent = stamp.text;
+      kit.registerText(`stamp:${stamp.id}`, text);
+      let questionMark = null;
+      if (!isGood) {
+        card.insertAdjacentHTML("beforeend", buildQuestionMark());
+        questionMark = card.lastElementChild;
+      }
+      kit.markField(wrapper, `stamps.${index}`, `stamps.${index}.text`);
+      return {stamp, isGood, wrapper, card, text, ring, starList, questionMark};
+    });
+
+    await Promise.all(Object.entries(recordingDict).map(([name, item]) =>
+      waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS, `the ${name} recording ${item.spec.src} did not load`)));
+    const aspectOf = (name) => recordingDict[name].video.videoWidth / recordingDict[name].video.videoHeight;
+    const desktopAspect = Math.min(2.2, Math.max(1.2, aspectOf("desktop")));
+    const phoneAspect = phone ? Math.min(0.8, Math.max(0.35, aspectOf("phone"))) : 0;
+
+    // 2. The room: the largest cabinet screen that lets the cabinet, the chips and the phone stand in the free area.
+    const place = (element, left, top) => {
+      element.style.left = `${Math.round(left)}px`;
+      element.style.top = `${Math.round(top)}px`;
+    };
+    // the name on the marquee: one line that shrinks to fit in a wide video, wrapping at its full size in a tall one
+    marqueeText.style.whiteSpace = isTall ? "normal" : "nowrap";
+    const marqueeStyle = getComputedStyle(marquee);
+    const fitMarquee = () => {
+      marqueeText.style.fontSize = "";
+      if (isTall) {
+        return;
+      }
+      const base = parseFloat(getComputedStyle(marqueeText).fontSize);
+      const room = marquee.clientWidth - parseFloat(marqueeStyle.paddingLeft) - parseFloat(marqueeStyle.paddingRight);
+      let size = base;
+      while (marqueeText.scrollWidth > room && size > MARQUEE_MIN_PX) {
+        size -= 2;
+        marqueeText.style.fontSize = `${size}px`;
+      }
+    };
+    const chipHeights = (width) => chipList.map((item) => {
+      item.element.style.width = `${width}px`;
+      return item.element.offsetHeight;
+    });
+    const sumColumn = (heightList) => heightList.reduce((sum, height) => sum + height, 0) + CHIP_GAP_PX * Math.max(0, heightList.length - 1);
+
+    // what a screen width gives: every part's size and the whole group's width and height
+    const arrange = (screenWidth) => {
+      const screenHeight = screenWidth / desktopAspect;
+      Object.assign(screen.style, {width: `${screenWidth}px`, height: `${screenHeight}px`});
+      fitMarquee();
+      const cabinetWidth = cabinet.offsetWidth;
+      const cabinetHeight = cabinet.offsetHeight;
+      if (!isTall) {
+        let leftList = chipList;
+        let rightList = [];
+        if (!phone) {
+          leftList = chipList.filter((item, index) => index % 2 === 0);
+          rightList = chipList.filter((item, index) => index % 2 === 1);
+        }
+        chipHeights(WIDE_CHIP_WIDTH_PX);
+        const leftHeightList = leftList.map((item) => item.element.offsetHeight);
+        const rightHeightList = rightList.map((item) => item.element.offsetHeight);
+        let phoneWidth = 0;
+        let phoneHeight = 0;
+        if (phone) {
+          const phoneScreenHeight = Math.round(cabinetHeight * PHONE_HEIGHT_SHARE - PHONE_CHROME_HEIGHT_PX);
+          Object.assign(recordingDict.phone.screen.style, {width: `${phoneScreenHeight * phoneAspect}px`, height: `${phoneScreenHeight}px`});
+          phoneWidth = phone.offsetWidth;
+          phoneHeight = phone.offsetHeight;
+        }
+        const leftWidth = leftList.length ? WIDE_CHIP_WIDTH_PX + WIDE_GAP_PX : 0;
+        const rightWidth = phone ? WIDE_GAP_PX + phoneWidth : (rightList.length ? WIDE_GAP_PX + WIDE_CHIP_WIDTH_PX : 0);
+        return {cabinetWidth, cabinetHeight, leftList, rightList, leftHeightList, rightHeightList, phoneWidth, phoneHeight,
+                width: leftWidth + cabinetWidth + rightWidth,
+                height: Math.max(cabinetHeight, sumColumn(leftHeightList), sumColumn(rightHeightList))};
+      }
+      let rowHeight = 0;
+      let phoneWidth = 0;
+      let phoneHeight = 0;
+      let chipWidth = (roomWidth - CHIP_GAP_PX) / 2;
+      if (phone) {
+        Object.assign(recordingDict.phone.screen.style, {width: `${TALL_PHONE_SCREEN_WIDTH_PX}px`,
+                                                          height: `${TALL_PHONE_SCREEN_WIDTH_PX / phoneAspect}px`});
+        phoneWidth = phone.offsetWidth;
+        phoneHeight = phone.offsetHeight;
+        chipWidth = roomWidth - phoneWidth - 28;
+      }
+      const heightList = chipHeights(chipWidth);
+      const chipRowCount = phone ? heightList.length : Math.ceil(heightList.length / 2);
+      let chipsHeight = 0;
+      if (phone) {
+        chipsHeight = sumColumn(heightList);
+      } else {
+        const rowHeightList = Array.from({length: chipRowCount}, (unused, row) => Math.max(heightList[row * 2], heightList[row * 2 + 1] ?? 0));
+        chipsHeight = sumColumn(rowHeightList);
+      }
+      rowHeight = Math.max(phoneHeight, chipsHeight);
+      return {cabinetWidth, cabinetHeight, heightList, chipWidth, phoneWidth, phoneHeight, rowHeight, chipsHeight,
+              width: roomWidth,
+              height: cabinetHeight + (rowHeight > 0 ? TALL_ROW_GAP_PX + rowHeight : 0)};
+    };
+
+    const maxScreenWidth = isTall ? roomWidth - 100 : roomWidth;
+    let screenWidth = Math.round(maxScreenWidth);
+    let layout = arrange(screenWidth);
+    while ((layout.width > roomWidth || layout.height > roomHeight) && screenWidth > SCREEN_MIN_WIDTH_PX) {
+      screenWidth -= SEARCH_STEP_PX;
+      layout = arrange(screenWidth);
+    }
+    // the group stands in the middle of the free area; a tall one hangs under the title
+    const groupLeft = content.left + (contentWidth - layout.width) / 2;
+    const groupTop = content.top + (isTall ? Math.min(60, (contentHeight - layout.height) / 2) : (contentHeight - layout.height) / 2);
+    let cabinetLeft = groupLeft;
+    let cabinetTop = groupTop;
+    if (!isTall) {
+      cabinetLeft = groupLeft + (layout.leftList.length ? WIDE_CHIP_WIDTH_PX + WIDE_GAP_PX : 0);
+      cabinetTop = groupTop + (layout.height - layout.cabinetHeight) / 2;
+      place(cabinet, cabinetLeft, cabinetTop);
+      const placeColumn = (list, heightList, left) => {
+        let top = groupTop + (layout.height - sumColumn(heightList)) / 2;
+        list.forEach((item, index) => {
+          place(item.element, left, top);
+          top += heightList[index] + CHIP_GAP_PX;
+        });
+      };
+      placeColumn(layout.leftList, layout.leftHeightList, groupLeft);
+      placeColumn(layout.rightList, layout.rightHeightList, cabinetLeft + layout.cabinetWidth + WIDE_GAP_PX);
+      if (phone) {
+        place(phone, cabinetLeft + layout.cabinetWidth + WIDE_GAP_PX, cabinetTop + layout.cabinetHeight - layout.phoneHeight);
+      }
+    } else {
+      cabinetLeft = content.left + (contentWidth - layout.cabinetWidth) / 2;
+      place(cabinet, cabinetLeft, cabinetTop);
+      const rowTop = cabinetTop + layout.cabinetHeight + TALL_ROW_GAP_PX;
+      if (phone) {
+        place(phone, content.left, rowTop + (layout.rowHeight - layout.phoneHeight) / 2);
+        let top = rowTop + (layout.rowHeight - layout.chipsHeight) / 2;
+        chipList.forEach((item, index) => {
+          place(item.element, content.left + layout.phoneWidth + 28, top);
+          top += layout.heightList[index] + CHIP_GAP_PX;
+        });
+      } else {
+        let top = rowTop;
+        for (let row = 0; row * 2 < chipList.length; row += 1) {
+          const rowItems = chipList.slice(row * 2, row * 2 + 2);
+          const height = Math.max(...rowItems.map((item) => item.element.offsetHeight));
+          rowItems.forEach((item, column) => place(item.element, content.left + column * (layout.chipWidth + CHIP_GAP_PX), top));
+          top += height + CHIP_GAP_PX;
+        }
+      }
+    }
+    chipList.forEach((item) => gsap.set(item.element, {rotation: item.tilt}));
+
+    // 3. The places to point at: a pen layer over each recording, and the words as tags on the stage.
+    const stageBox = stage.getBoundingClientRect();
+    const hostDict = {};
+    for (const [name, item] of Object.entries(recordingDict)) {
+      const box = item.screen.getBoundingClientRect();
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "gc-marks");
+      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      item.screen.style.overflow = "visible";
+      item.screen.appendChild(svg);
+      hostDict[name] = {svg, left: box.left - stageBox.left, top: box.top - stageBox.top, width: box.width, height: box.height};
+    }
+    const markById = new Map();
+    for (const mark of data.marks ?? []) {
+      const host = hostDict[mark.on ?? "desktop"];
+      if (!host) {
+        throw new Error(`the place ${mark.id} is on the phone, and the scene has no phone recording`);
+      }
+      const kind = mark.kind ?? "fault";
+      const box = {left: mark.x * host.width, top: mark.y * host.height, width: mark.width * host.width, height: mark.height * host.height};
+      const shape = (mark.shape ?? "circle") === "arrow" ? buildArrowPath(box, host.width, host.height) : buildCirclePath(box);
+      const makePen = (pathText) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", `gc-pen is-${kind}`);
+        path.setAttribute("d", pathText);
+        host.svg.appendChild(path);
+        return path;
+      };
+      const line = makePen(shape.line);
+      const length = line.getTotalLength();
+      gsap.set(line, {strokeDasharray: length, strokeDashoffset: length, opacity: 0});
+      const head = shape.head ? makePen(shape.head) : null;
+      if (head) {
+        gsap.set(head, {opacity: 0});
+      }
+      let label = null;
+      if (mark.label && !(isTall && mark.on === "phone")) {
+        label = buildElement("div", "gc-label", stage);
+        label.textContent = mark.label;
+        label.style.setProperty("--label-colour", kind === "fault" ? "var(--gc-fault)" : "var(--gc-strength)");
+        label.style.maxWidth = `${Math.max(180, host.width - 24)}px`;
+        kit.registerText(`label:${mark.id}`, label);
+        const labelWidth = label.offsetWidth;
+        const labelHeight = label.offsetHeight;
+        const pointX = host.left + shape.tail.x;
+        const pointY = host.top + shape.tail.y;
+        const isAbove = pointY + LABEL_GAP_PX + labelHeight > host.top + host.height;
+        label.style.left = `${Math.min(host.left + host.width - labelWidth - 10, Math.max(host.left + 10, pointX - labelWidth / 2))}px`;
+        label.style.top = `${isAbove ? pointY - LABEL_GAP_PX - labelHeight - (mark.shape === "arrow" ? 0 : 2 * LABEL_GAP_PX) : pointY + LABEL_GAP_PX}px`;
+      }
+      markById.set(mark.id, {mark, line, length, head, label});
+    }
+    const findMark = (id) => {
+      const found = markById.get(id);
+      if (!found) {
+        throw new Error(`the cabinet has no place ${id}; its places are ${[...markById.keys()].join(", ") || "none"}`);
+      }
+      return found;
+    };
+
+    // 4. The stamps stand on the cabinet's screen, hidden until a stamp event lands them.
+    const screenCentreX = hostDict.desktop.left + hostDict.desktop.width / 2;
+    const screenStampY = hostDict.desktop.top + hostDict.desktop.height * STAMP_HEIGHT_SHARE;
+    for (const item of stampList) {
+      item.wrapper.style.maxWidth = `${layout.cabinetWidth * STAMP_CABINET_SHARE}px`;
+      place(item.wrapper, screenCentreX, screenStampY);
+      gsap.set(item.wrapper, {xPercent: -50, yPercent: -50, opacity: 0});
+    }
+
+    // 5. The parts a show names stand hidden until it names them; the rest is there from the first frame.
+    const partOf = (name) => {
+      if (name === "cabinet") {
+        return {kind: "cabinet", element: cabinet};
+      }
+      if (name === "phone") {
+        if (!phone) {
+          throw new Error("a show names the phone, and the scene has no phone recording");
+        }
+        return {kind: "phone", element: phone};
+      }
+      const found = chipList.find((item) => item.chip.id === name);
+      if (!found) {
+        throw new Error(`the cabinet has no part ${name}; its parts are cabinet, phone${chipList.map((item) => `, ${item.chip.id}`).join("")}`);
+      }
+      return {kind: "chip", element: found.element, tilt: found.tilt};
+    };
+    const defaultNameList = ["cabinet", ...(phone ? ["phone"] : []), ...chipList.map((item) => item.chip.id)];
+    const nameListOf = (event) => (event.targets ?? []).length ? event.targets : defaultNameList;
+    const hiddenSet = new Set();
+    for (const event of timeline.events.filter((candidate) => candidate.action === "show")) {
+      nameListOf(event).forEach((name) => hiddenSet.add(partOf(name).element));
+    }
+    gsap.set([...hiddenSet], {opacity: 0});
+
+    // 6. The events.
+    const recordingIdList = Object.keys(recordingDict);
+    const changeDict = Object.fromEntries(recordingIdList.map((id) => [id, []]));
+    let pointedList = [];
+    const takeMarksAway = (start) => {
+      pointedList.forEach((found) => {
+        [found.line, found.head, found.label].filter(Boolean)
+          .forEach((element) => masterTimeline.to(element, {opacity: 0, duration: 0.3}, start));
+      });
+      pointedList = [];
+    };
+    const pressButton = (index, start) => {
+      masterTimeline.fromTo(buttonList[index % buttonList.length], {y: -18}, {y: -11, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false}, start);
+    };
+    let shownStampList = [];
+    let chipShowCount = 0;
+    for (const event of timeline.events) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      if (event.action === "show") {
+        const seconds = kit.readEventSeconds(event, 0.5);
+        const step = kit.readEventStep(event, 0.25);
+        nameListOf(event).forEach((name, index) => {
+          const part = partOf(name);
+          const at = start + index * step;
+          if (part.kind === "cabinet") {
+            masterTimeline.fromTo(part.element, {opacity: 0, y: -170}, {opacity: 1, y: 0, duration: seconds * 1.3, ease: "bounce.out", immediateRender: false}, at);
+          } else if (part.kind === "phone") {
+            masterTimeline.fromTo(part.element, isTall ? {opacity: 0, y: 220} : {opacity: 0, x: 220},
+                                  {opacity: 1, x: 0, y: 0, duration: seconds, ease: "back.out(1.7)", immediateRender: false}, at);
+          } else {
+            masterTimeline.fromTo(part.element, {opacity: 0, scale: 0.2, rotation: part.tilt - 28, y: 24},
+                                  {opacity: 1, scale: 1, rotation: part.tilt, y: 0, duration: seconds * 1.2, ease: "back.out(2.6)", immediateRender: false}, at);
+            pressButton(chipShowCount, at);
+            chipShowCount += 1;
+          }
+        });
+      } else if (event.action === "play" || event.action === "pause") {
+        for (const id of targets.length ? targets : recordingIdList) {
+          if (!changeDict[id]) {
+            if (id !== "desktop" && id !== "phone") {
+              throw new Error(`${event.action} names ${id}; the recordings are desktop and phone`);
+            }
+            throw new Error(`${event.action} names the phone, and the scene has no phone recording`);
+          }
+          changeDict[id].push({start, action: event.action, jumpTo: event.jump_to});
+        }
+      } else if (event.action === "point") {
+        takeMarksAway(start);
+        const seconds = kit.readEventSeconds(event, 0.7);
+        pointedList = targets.map(findMark);
+        pointedList.forEach((found) => {
+          masterTimeline.set(found.line, {opacity: 1, strokeDashoffset: found.length}, start);
+          masterTimeline.to(found.line, {strokeDashoffset: 0, duration: seconds, ease: "power1.inOut"}, start);
+          if (found.head) {
+            masterTimeline.to(found.head, {opacity: 1, duration: 0.15}, start + seconds * 0.9);
+          }
+          if (found.label) {
+            masterTimeline.fromTo(found.label, {opacity: 0}, {opacity: 1, duration: 0.4, immediateRender: false}, start + seconds * 0.6);
+          }
+        });
+      } else if (event.action === "clear") {
+        takeMarksAway(start);
+      } else if (event.action === "stamp") {
+        takeMarksAway(start);
+        const random = kit.makeRandom(`game_cabinet:${timeline.slug ?? ""}:${start}`);
+        targets.forEach((id, index) => {
+          const item = stampList.find((candidate) => candidate.stamp.id === id);
+          if (!item) {
+            throw new Error(`the cabinet has no stamp ${id}; its stamps are ${stampList.map((candidate) => candidate.stamp.id).join(", ") || "none"}`);
+          }
+          const at = start + index * 0.9;
+          shownStampList.forEach((older) => {
+            masterTimeline.fromTo(older.wrapper, {opacity: 1}, {opacity: 0, duration: 0.25, immediateRender: false}, at);
+          });
+          shownStampList = [item];
+          masterTimeline.set(item.wrapper, {opacity: 1}, at);
+          if (item.isGood) {
+            playGoodStamp(masterTimeline, item, at, random);
+          } else {
+            playBadStamp(masterTimeline, item, at);
+          }
+        });
+      } else {
+        throw new Error(`game_cabinet has no action ${event.action}; it knows show, play, pause, point, clear and stamp`);
+      }
+    }
+
+    // 7. Life of its own while the scene runs: the joystick wags and the marquee's bulbs take turns to glow.
+    const lifeSeconds = Math.max(2, timeline.duration);
+    masterTimeline.fromTo(stick, {rotation: -16}, {rotation: 16, duration: 0.6, ease: "sine.inOut", repeat: Math.ceil(lifeSeconds / 0.6), yoyo: true, immediateRender: false}, 0);
+    const marqueeBox = {width: marquee.offsetWidth, height: marquee.offsetHeight};
+    const bulbGroupList = [[], []];
+    const bulbSpacing = 30;
+    const bulbCount = Math.floor((marqueeBox.width - 30) / bulbSpacing);
+    for (let number = 0; number < bulbCount; number += 1) {
+      const left = 15 + number * ((marqueeBox.width - 30) / (bulbCount - 1 || 1));
+      const colour = ["#ff4f6d", "#35a0ff", "#5cf08f", "#ff9340"][number % 4];
+      [-1, 1].forEach((side) => {
+        const bulb = buildElement("div", "gc-bulb", marquee);
+        bulb.style.background = colour;
+        bulb.style.left = `${left}px`;
+        bulb.style.top = side < 0 ? "5px" : `${marqueeBox.height - 11}px`;
+        bulbGroupList[number % 2].push(bulb);
+      });
+    }
+    bulbGroupList.forEach((group, index) => {
+      if (group.length) {
+        masterTimeline.fromTo(group, {opacity: index === 0 ? 1 : 0.25}, {opacity: index === 0 ? 0.25 : 1, duration: 0.5, ease: "sine.inOut",
+                                                                         repeat: Math.ceil(lifeSeconds / 0.5), yoyo: true, immediateRender: false}, 0);
+      }
+    });
+
+    // 8. On each seek every recording moves to its own second; the seek answers once their pictures are there.
+    const clockList = recordingIdList.map((id) => {
+      const item = recordingDict[id];
+      const changeList = changeDict[id].sort((first, second) => first.start - second.start);
+      const findSecond = buildRecordingClock(changeList, item.spec.clip_start ?? 0, item.spec.speed ?? 1);
+      const lastSecond = Math.max(0, item.video.duration - LAST_FRAME_MARGIN_S);
+      return (sceneSecond) => seekVideo(item.video, Math.min(lastSecond, Math.max(0, findSecond(sceneSecond))));
+    });
+    kit.onSeek((sceneSecond) => {
+      const waitList = clockList.map((seek) => seek(sceneSecond)).filter(Boolean);
+      return waitList.length ? Promise.all(waitList) : undefined;
+    });
+  });
+
+  // A good verdict: the stamp pops in big and tilted, settles with a spring, hops twice; the face is surprised and happy,
+  // a ring and a burst of stars fly out of it.
+  function playGoodStamp(timeline, item, at, random) {
+    const {card, ring, starList} = item;
+    timeline.fromTo(card, {opacity: 0, scale: 0, rotation: -26}, {opacity: 1, scale: 1.3, rotation: 7, duration: 0.22, ease: "power3.out", immediateRender: false}, at);
+    timeline.fromTo(card, {scale: 1.3, rotation: 7}, {scale: 1, rotation: -3, duration: 0.5, ease: "elastic.out(1.1, 0.45)", immediateRender: false}, at + 0.22);
+    [0.8, 1.3].forEach((hopAt) => {
+      timeline.fromTo(card, {y: 0}, {y: -26, duration: 0.17, ease: "power2.out", immediateRender: false}, at + hopAt);
+      timeline.fromTo(card, {y: -26}, {y: 0, duration: 0.3, ease: "bounce.out", immediateRender: false}, at + hopAt + 0.17);
+    });
+    const faceParts = (name) => card.querySelectorAll(name);
+    timeline.fromTo(faceParts(".gf-eyes"), {scale: 0.3, transformOrigin: "50% 50%"}, {scale: 1, duration: 0.45, ease: "back.out(4)", immediateRender: false}, at + 0.1);
+    timeline.fromTo(faceParts(".gf-brows"), {y: 10}, {y: -5, duration: 0.4, ease: "back.out(3)", immediateRender: false}, at + 0.1);
+    timeline.fromTo(faceParts(".gf-mouth"), {scale: 0.2, transformOrigin: "50% 40%"}, {scale: 1, duration: 0.5, ease: "back.out(3)", immediateRender: false}, at + 0.15);
+    timeline.fromTo(ring, {opacity: 0.9, scale: 0.3}, {opacity: 0, scale: 2.6, duration: 0.7, ease: "power2.out", immediateRender: false}, at + 0.05);
+    starList.forEach((star, number) => {
+      const angle = (number / starList.length) * Math.PI * 2 + random() * 0.3;
+      const distance = 150 + random() * 130;
+      const size = 0.7 + random() * 0.9;
+      const delay = at + 0.12 + random() * 0.12;
+      timeline.fromTo(star, {x: 0, y: 0, scale: 0, rotation: 0, opacity: 1},
+                      {x: Math.cos(angle) * distance, y: Math.sin(angle) * distance - 30, scale: size, rotation: (random() - 0.5) * 360,
+                       duration: 0.6, ease: "power2.out", immediateRender: false}, delay);
+      timeline.fromTo(star, {opacity: 1}, {opacity: 0, duration: 0.35, ease: "power1.in", immediateRender: false}, delay + 0.45);
+    });
+  }
+
+  // A bad verdict: the stamp sinks in slowly, wobbles less and less, sighs and settles tilted; the face is unsure, its eyes
+  // look away, its mouth wobbles and then goes flat, a sweat drop slides and a question mark floats up.
+  function playBadStamp(timeline, item, at) {
+    const {card, questionMark} = item;
+    timeline.fromTo(card, {opacity: 0, y: -40, scale: 1, rotation: 0}, {opacity: 1, y: 0, rotation: -2, duration: 0.9, ease: "power1.out", immediateRender: false}, at);
+    const wobbleList = [[4.5, 0.6], [-3.5, 0.65], [2.6, 0.65], [-1.4, 0.7], [5.5, 0.9]];
+    let wobbleAt = at + 0.9;
+    let rotationNow = -2;
+    wobbleList.forEach(([rotation, seconds]) => {
+      timeline.fromTo(card, {rotation: rotationNow}, {rotation, duration: seconds, ease: "sine.inOut", immediateRender: false}, wobbleAt);
+      rotationNow = rotation;
+      wobbleAt += seconds;
+    });
+    // the sigh: the stamp swells a little, then lets the air out and sinks a few pixels
+    timeline.fromTo(card, {scale: 1}, {scale: 1.04, duration: 0.7, ease: "sine.inOut", immediateRender: false}, at + 2.6);
+    timeline.fromTo(card, {scale: 1.04, y: 0}, {scale: 0.96, y: 8, duration: 1.0, ease: "power2.inOut", immediateRender: false}, at + 3.3);
+    const faceParts = (name) => card.querySelectorAll(name);
+    timeline.fromTo(faceParts(".bf-pupils"), {x: 0}, {x: 6, duration: 1.2, ease: "sine.inOut", immediateRender: false}, at + 0.8);
+    timeline.fromTo(faceParts(".bf-mouth-wobble"), {opacity: 1}, {opacity: 0, duration: 0.5, immediateRender: false}, at + 2.9);
+    timeline.fromTo(faceParts(".bf-mouth-flat"), {opacity: 0}, {opacity: 1, duration: 0.5, immediateRender: false}, at + 2.9);
+    timeline.fromTo(faceParts(".bf-drop"), {opacity: 0, y: 0}, {opacity: 1, y: 14, duration: 1.6, ease: "power1.in", immediateRender: false}, at + 1.2);
+    timeline.fromTo(questionMark, {opacity: 0, y: 14, rotation: 14}, {opacity: 1, y: -6, rotation: 14, duration: 0.8, ease: "power1.out", immediateRender: false}, at + 1.0);
+    timeline.fromTo(questionMark, {y: -6}, {y: 4, duration: 0.9, ease: "sine.inOut", repeat: 3, yoyo: true, immediateRender: false}, at + 1.8);
+  }
+</script>
+</body>
+</html>

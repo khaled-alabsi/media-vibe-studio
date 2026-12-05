@@ -1,0 +1,147 @@
+{
+ "name": "A game on an arcade cabinet, with its verdict",
+ "hint": "One game a model built: its recording on a cabinet screen, a phone beside it, stat chips, a pointed fault, and a stamp for the result.",
+ "hot": 5,
+ "scene": {
+  "title": "Snake Rush",
+  "template": "game_cabinet",
+  "data": {
+   "name": "Snake Rush",
+   "desktop": {
+    "src": "resource:recording-game-demo.mp4",
+    "clip_start": 0,
+    "speed": 1
+   },
+   "phone": {
+    "src": "resource:recording-game-demo.mp4",
+    "clip_start": 2,
+    "speed": 1
+   },
+   "chips": [
+    {
+     "id": "build",
+     "label": "Build",
+     "value": "9 min"
+    },
+    {
+     "id": "rounds",
+     "label": "Fix rounds",
+     "value": "1"
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "value": "24/24",
+     "tone": "good"
+    }
+   ],
+   "stamps": [
+    {
+     "id": "wow",
+     "text": "Works first time",
+     "mood": "good"
+    },
+    {
+     "id": "hmm",
+     "text": "Score stays at zero",
+     "mood": "bad"
+    }
+   ],
+   "marks": [
+    {
+     "id": "score",
+     "x": 0.04,
+     "y": 0.04,
+     "width": 0.3,
+     "height": 0.12,
+     "kind": "fault",
+     "label": "Score never moves"
+    }
+   ],
+   "colour": "coral"
+  },
+  "animations": [
+   {
+    "words": "Here is the game the model built: Snake Rush, on the desktop and on a phone.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "cabinet",
+       "phone"
+      ]
+     },
+     {
+      "action": "play",
+      "targets": [
+       "desktop",
+       "phone"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "It took 9 minutes, one round of fixes, and all 24 tests pass.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "show",
+      "targets": [
+       "build",
+       "rounds",
+       "tests"
+      ],
+      "step": 0.4
+     }
+    ]
+   },
+   {
+    "words": "But look at the score. It never moves.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "point",
+      "targets": [
+       "score"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "So the verdict: the score stays at zero.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "stamp",
+      "targets": [
+       "hmm"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Another model, same task: it works the first time.",
+    "mood": "calm",
+    "events": [
+     {
+      "action": "stamp",
+      "targets": [
+       "wow"
+      ]
+     }
+    ]
+   }
+  ],
+  "pictures": [
+   "recording-game-demo.mp4"
+  ],
+  "style": "whiteboard"
+ },
+ "pictures": [
+  {
+   "file": "recording-game-demo.mp4",
+   "prompt": "screen-recording.mp4"
+  }
+ ]
+}

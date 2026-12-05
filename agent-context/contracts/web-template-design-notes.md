@@ -31,6 +31,15 @@
 - Roots and tops and bottoms are found by sampling 4000 points over the view the animation starts in and narrowing in on each; a root at the very edge of the view is marked; a root where the curve only touches y = 0 and does not cross it is found only when a sample lands on it.
 - In a tall frame the plot stands in the free part with larger words and a plot up to 1.45 times as tall as wide; the area's value is written on two lines so it never reaches past the plot.
 
+## `game_cabinet`
+
+- One scene shows one game: `name` on the marquee, `desktop` always, `phone` when the game was also played on a phone. Give the film's start second in `clip_start` so the scene opens on the game, not on a blank page; the film plays only on a `play` and stands still on a `pause`, so put a `play` in the animation that says the game is shown.
+- Make a chip for each number the narration says (`Build 9 min`, `Fix rounds 1`, `Tests 24/24`) with an id of its own, and name it in a `show` in the animation whose words say the number: it pops up while the number is spoken. At most six chips; a label of 14 characters and a value of 10 are the most the chip's box holds. `tone` `good` colours a chip green and `bad` grey; leave it out for the friendly colours.
+- End the scene with a stamp, one per result: `mood` follows the result, never the words. A game that works and does what was asked is `good` (the face is delighted and surprised, stars burst); a game that is broken, empty or only half there is `bad` (the face is unsure and disappointed and accepts it). A scene may hold two stamps one after the other (the first build bad, then the repaired one good): the new stamp replaces the old.
+- `point` circles a place on a recording for a fault (red) or a strength (green) and writes its words beside it; `marks` give the place as shares of the recording's width and height. Name only one or two places in a scene; a `stamp` or a `clear` takes them away. In a tall video the phone is small, so a place on the phone shows its circle and no words.
+- `look` `light` (the default) draws a pale page with a candy-coloured cabinet whatever the video's look is, and `colour` picks the cabinet's colour: give each game of a video its own. `look` `video` takes the page and the colours from the video's look, for the neon look's glowing arcade.
+- In a wide video the cabinet stands in the middle with the chips in a column beside it (round it when there is no phone) and the phone on the right; in a tall video the cabinet is on top and the phone with the chips under it.
+
 ## `geometry`
 
 - One figure per scene, one event per sentence of the voice: place the points the sentence names, draw the parts, then label, measure, shade, and last write the equation or the caption. A scene holds at most 16 points and 24 parts; more belongs in the next scene.
