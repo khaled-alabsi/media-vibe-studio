@@ -146,7 +146,7 @@ export function carryAvatar(scene) {
 // named by its first tool takes the new tool's name (numbered among the scenes of `project` when it is given).
 export function changeSceneTemplate(scene, entry, resolution, project = null) {
   const eventsByAnimation = groupExampleEvents(entry);
-  const lastSpokenAnimationCount = scene.animations.findLastIndex((animation) => animation.words.trim() !== "") + 1;   // an old empty animation past the new tool's animations is dropped
+  const lastSpokenAnimationCount = scene.animations.reduce((found, animation, at) => (animation.words.trim() !== "" ? at : found), -1) + 1;   // an old empty animation past the new tool's animations is dropped
   const animationCount = Math.max(lastSpokenAnimationCount, eventsByAnimation.length);
   const animations = [];
   for (let index = 0; index < animationCount; index += 1) {

@@ -530,7 +530,7 @@
     }
 
     function placeCamera(time) {
-      const index = Math.max(0, shotList.findLastIndex((shot) => shot.start <= time));
+      const index = Math.max(0, shotList.reduce((found, shot, at) => (shot.start <= time ? at : found), -1));
       const current = calculateShotPose(shotList[index]);
       if (index > 0) {
         const glideSeconds = Math.min(SHOT_CHANGE_SECONDS, Math.max(0.3, sceneEnd - shotList[index].start));

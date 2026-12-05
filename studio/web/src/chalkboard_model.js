@@ -670,7 +670,7 @@ export function writeAddedDrawing(animationList, item, nearId) {
         return event;
       }
       const targetList = event.targets || [];
-      const after = targetList.findLastIndex((target) => isTargetOf(target, String(nearId))) + 1;
+      const after = targetList.reduce((found, target, at) => (isTargetOf(target, String(nearId)) ? at : found), -1) + 1;
       return {...event, targets: [...targetList.slice(0, after), item.id, ...targetList.slice(after)]};
     })};
   });

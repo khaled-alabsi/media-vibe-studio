@@ -459,7 +459,7 @@ export function poseBody(character, time) {
 function calculateFace(performance, time) {
   // The feeling at this time: each keyframe's face, blended in from the one before it.
   const keyList = performance.faces || [{at: 0, face: "neutral"}];
-  const index = keyList.findLastIndex((key) => key.at <= time);
+  const index = keyList.reduce((found, key, at) => (key.at <= time ? at : found), -1);
   if (index < 0) {
     return faceKit.buildFace(keyList[0].face);
   }
@@ -553,7 +553,7 @@ function calculateBlink(blinkTimeList, time) {
 function calculateLookPoint(performance, time, resolveTarget, followSeconds) {
   // Where the character looks at this time, moving from the previous target to the current one over followSeconds.
   const keyList = performance.look || [{at: 0, target: "camera"}];
-  const index = keyList.findLastIndex((key) => key.at <= time);
+  const index = keyList.reduce((found, key, at) => (key.at <= time ? at : found), -1);
   const current = resolveTarget(keyList[Math.max(0, index)].target);
   if (index <= 0) {
     return current;

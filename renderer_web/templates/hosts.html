@@ -1041,7 +1041,7 @@
     kit.registerText("hologram", label);
 
     const findPlaceAt = (hologram, time) => {
-      const index = Math.max(0, hologram.placeList.findLastIndex((entry) => entry.time <= time));
+      const index = Math.max(0, hologram.placeList.reduce((found, entry, at) => (entry.time <= time ? at : found), -1));
       return {current: hologram.placeList[index], previous: hologram.placeList[index - 1]};
     };
     const findHandWeight = (hostId, time) => {
@@ -1105,7 +1105,7 @@
     });
 
     function placeCamera(time) {
-      const shot = shotList.findLast((candidate) => candidate.start <= time) ?? shotList[0];
+      const shot = shotList[shotList.reduce((found, candidate, at) => (candidate.start <= time ? at : found), -1)] ?? shotList[0];
       const share = smoothStep((time - shot.start) / Math.max(0.5, shot.end - shot.start));
       const push = shot.lookAt.clone().sub(shot.position).multiplyScalar(SHOT_PUSH_SHARE * share);
       camera.position.copy(shot.position).add(push);
