@@ -548,6 +548,7 @@ whole video.
 10. Every number the voice says carries its unit in the same sentence (tokens a second, gigabytes, minutes, requirements), also in a shortened line. A model is named in full where its hardware or speed is shown, and a model's size is looked up in its published file listing, never remembered; the HotRod build of Qwen3.8-Flash-Next IQ3_S is 83.6 GB (54.8 GB of weights and a 28.8 GB table that can stay on the disk).
 11. The owner's feedback on a tall video is collected first; the remake starts only when the owner says so.
 12. Before it is sent, every frame is looked at next to the same scene of the normal video: it must read as the same scene in a taller frame. The owner's feedback on a tall video changes this step, and the step is iterated until it is right for any video.
+13. A Short is judged as the YouTube Shorts player shows it, not as the bare frame: the player covers the top 240 px (status bar, back arrow), the bottom 420 px (channel, title, share bar) and the lower right (like, comment, share). Every word, number and picture that matters stays in the safe frame (240 px from the top, 420 from the bottom, 120 from each side, of 1080 x 1920); a background colour runs to the edge. A scene with four blocks or cards is made smaller to fit, never moved under the player. Checked on every frame of the render with the safe frame drawn over it, and the owner's own phone screenshots (F122) are the proof of what the player covers.
 
 ## The tall short (from the owner's feedback)
 

@@ -31,14 +31,14 @@
   const TALL_FIT_PADDING = 1.05;
   const TALL_HANG_MAX_PX = 80;            // a tall frame's content starts at most this far under its content area's top
   const BESIDE_CIRCLE_MIN_GAIN = 1.04;  // the fit beside the presenter's circle is used when it shows the drawing this much larger
-  const TALL_CONTENT_SIDE_PX = 40;        // a tall frame's content reaches almost to the screen's sides (the owner: the screen was not used)
+  const TALL_CONTENT_SIDE_PX = 120;       // the Shorts player's like and share column covers the right edge: config.py shorts_safe_side_px
   const CONTENT_SIDE_PX = 99;             // the content region's sides, page_kit.css `.d2v-content`
-  // a tall frame is the whole 1080 x 1920 screen with the route strip over its top 150 px and the captions over its
-  // rows from 1690: its title stands at 220 px and its content between 300 px and 1650 px (theme.py's tall values; at
-  // 1500 every scene sat in the top half of the phone's screen)
-  const TALL_HEADER_TOP_PX = 90;
-  const TALL_CONTENT_TOP_PX = 210;
-  const TALL_CONTENT_BOTTOM_MARGIN_PX = 70;
+  // a tall frame is the whole 1080 x 1920 screen, shown by a Shorts player that covers its top 240 px (status bar, back
+  // arrow, search), its bottom 420 px (channel, title, share bar) and the lower right (like, comment, share): the title
+  // stands at 250 px and the content between 340 px and 1500 px, 120 px from the sides (theme.py's tall values)
+  const TALL_HEADER_TOP_PX = 250;       // under the player's status bar and back arrow: config.py shorts_safe_top_px is 240
+  const TALL_CONTENT_TOP_PX = 340;
+  const TALL_CONTENT_BOTTOM_MARGIN_PX = 420;   // the player's channel name and title cover the bottom: config.py shorts_safe_bottom_px
   const WIDE_CONTENT_TOP_PX = 142;        // the wide frame's content region, page_kit.css `.d2v-content`
   const WIDE_CONTENT_BOTTOM_MARGIN_PX = 115;
 
@@ -715,6 +715,8 @@
       document.documentElement.style.setProperty("--content-side", `${TALL_CONTENT_SIDE_PX}px`);
       document.documentElement.style.setProperty("--content-top", `${contentArea().top}px`);
       document.documentElement.style.setProperty("--content-bottom", `${TALL_CONTENT_BOTTOM_MARGIN_PX}px`);
+      // a title ends before the player's right-hand column of buttons, which covers the last 120 px
+      document.documentElement.style.setProperty("--header-max-width", `${frameWidth - TALL_CONTENT_SIDE_PX - TITLE_LEFT_PX}px`);
       if (scenePresenterFace) {                      // the title wraps before her face
         document.documentElement.style.setProperty("--header-max-width",
                                                    `${scenePresenterFace.titleRight - TITLE_LEFT_PX}px`);

@@ -29,6 +29,17 @@
   #stage.is-tight .sb-value { font-size: calc(150px * var(--text-scale, 1)); }
   #stage.is-tight .sb-unit { font-size: calc(42px * var(--text-scale, 1)); margin-top: 4px; }
   #stage.is-tight .sb-number.is-small .sb-value { font-size: calc(72px * var(--text-scale, 1)); }
+  /* four blocks inside the part the player leaves free are about 265 px high: smaller words, never under 34 px */
+  #stage.is-cramped .sb-block { padding-top: 14px; padding-bottom: 14px; gap: 8px; }
+  #stage.is-cramped .sb-label { font-size: calc(46px * var(--text-scale, 1)); }
+  #stage.is-cramped .sb-value { font-size: calc(104px * var(--text-scale, 1)); line-height: 1.05; }
+  #stage.is-cramped .sb-unit { font-size: calc(36px * var(--text-scale, 1)); margin-top: 0; }
+  #stage.is-cramped .sb-number.is-small .sb-value { font-size: calc(58px * var(--text-scale, 1)); }
+  /* a tall frame is shown under a Shorts player that covers its top 240 px, its bottom 420 px and 120 px of each side: the
+     colours still run edge to edge, the heading and the numbers stay in the part the player leaves free */
+  #stage.is-tall .sb-heading { padding-left: 120px; padding-right: 120px; box-sizing: border-box; }
+  #stage.is-tall .sb-block { padding-left: 120px; padding-right: 120px; }
+  #stage.is-tall .sb-star { right: 120px; }
   #stage:not(.is-tall) .sb-heading { padding: 0 80px; }
   #stage:not(.is-tall) .sb-block { padding: 28px 70px; }
 </style>
@@ -45,6 +56,8 @@
   //                    a white frame moves to it and the other numbers dim, so the viewer sees which one is spoken about
   //         highlight  targets: block ids; the named block grows a little and gets a BEST tag, the others dim
   const FALLBACK_COLOUR = "#2563eb";
+  const SAFE_TOP_PX = 240;                // config.py shorts_safe_top_px and shorts_safe_bottom_px
+  const SAFE_BOTTOM_PX = 420;
   const SHADES = [0, 0.14, 0.28, 0.4];
   D2V.defineTemplate(({timeline, masterTimeline, kit}) => {
     const data = timeline.data;
@@ -66,23 +79,32 @@
       return element;
     };
     const headingHeight = data.heading ? (isTall ? 200 : 130) : 0;
-    stage.style.setProperty("--sb-heading-h", `${headingHeight}px`);
+    const safeTop = isTall ? SAFE_TOP_PX : 0;                  // the player's top bar covers it: nothing is written there
+    const safeBottom = isTall ? SAFE_BOTTOM_PX : 0;            // the player's channel and title cover it
+    stage.style.setProperty("--sb-heading-h", `${headingHeight + safeTop}px`);
     const heading = data.heading ? make(stage, "div", "sb-heading", data.heading) : null;
     if (heading) {
+      heading.style.paddingTop = `${safeTop}px`;
       kit.registerText("heading", heading);
     }
     const colour = kit.resolveColour(data.colour, css.getPropertyValue("--accent").trim() || FALLBACK_COLOUR);
     const count = data.blocks.length;
-    const room = (isTall ? frameH : frameW) - (isTall ? headingHeight : 0);
+    const room = (isTall ? frameH - safeTop - safeBottom : frameW) - (isTall ? headingHeight : 0);
     const size = room / count;
     stage.classList.toggle("is-tight", isTall && size < 480);
+    stage.classList.toggle("is-cramped", isTall && size < 330);
     const format = (value, decimals) => Number(value).toLocaleString("en-US", {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
     const blocks = data.blocks.map((block, index) => {
       const element = make(stage, "div", "sb-block");
       element.style.background = block.colour ? kit.resolveColour(block.colour, colour) : colour;
       if (isTall) {
-        element.style.top = `${headingHeight + index * size}px`;
-        element.style.height = `${size}px`;
+        // the first block without a heading and the last block reach the screen's edge: their colour runs under the player's bars
+        const isFirstEdge = index === 0 && !data.heading;
+        const isLastEdge = index === count - 1;
+        element.style.top = `${safeTop + headingHeight + index * size - (isFirstEdge ? safeTop : 0)}px`;
+        element.style.height = `${size + (isFirstEdge ? safeTop : 0) + (isLastEdge ? safeBottom : 0)}px`;
+        element.style.paddingTop = isFirstEdge ? `${safeTop + 34}px` : "";
+        element.style.paddingBottom = isLastEdge ? `${safeBottom + 34}px` : "";
       } else {
         element.style.top = `${headingHeight}px`;
         element.style.height = `${frameH - headingHeight}px`;

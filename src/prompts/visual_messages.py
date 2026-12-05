@@ -44,7 +44,7 @@ EARLIER_PLACES_NOTE = (
 TALL_TITLE_CLEAR_Y = 300                                    # a tall scene's title stands under the route strip, to y 280
 # a tall Manim frame keeps 175 px a unit and its content between rows 330 (400 under the presenter's round face) and
 # 1650 (renderer/theme.py, set_frame)
-CUSTOM_TALL_PX_PER_UNIT, CUSTOM_TALL_CONTENT_TOP_PX, CUSTOM_TALL_CONTENT_BOTTOM_PX = 175.0, 330, 1650
+CUSTOM_TALL_PX_PER_UNIT, CUSTOM_TALL_CONTENT_TOP_PX, CUSTOM_TALL_CONTENT_BOTTOM_PX = 175.0, 340, 1500
 CUSTOM_SIDE_MARGIN = 0.6                                    # a custom scene's x stays this far inside the frame's edge
 MANIM_WIDE_FRAME_HEIGHT = 8.0                               # a wide Manim frame is 8 units high (renderer/theme.py)
 

@@ -85,7 +85,7 @@ STYLES = {
 
 
 CONTENT_SIDE_MARGIN = 0.51                                    # the wide frame's margin: content half width 6.6 of 7.11
-TALL_SIDE_MARGIN = 0.4                                        # a tall frame's margin, 70 px: 89 px left text in a narrow strip
+TALL_SIDE_MARGIN = 0.7                                        # a tall frame's margin, 122 px: the Shorts player's buttons cover the right edge
 TALL_FRAME_WIDTH = 11.0                                      # a frame narrower than this (in units) is a tall one
 WIDE_CONTENT_WIDTH = 13.2                                    # the wide frame's content width, 2 x 6.6
 WIDE_CONTENT_TOP, WIDE_CONTENT_BOTTOM, WIDE_HEADER_Y, WIDE_FRAME_HEIGHT = CONTENT_TOP, CONTENT_BOTTOM, HEADER_Y, FRAME_HEIGHT
@@ -94,9 +94,9 @@ WIDE_CONTENT_TOP, WIDE_CONTENT_BOTTOM, WIDE_HEADER_Y, WIDE_FRAME_HEIGHT = CONTEN
 # It keeps 175 px a unit, the scale the templates' text was tuned for: at Manim's usual 8 units a 1920 px frame gave
 # 240 px a unit, every text 37% larger in a frame 4.5 units wide, and a list wrapped one word a line
 TALL_PX_PER_UNIT = 175.0
-TALL_HEADER_CENTRE_PX = 250
-TALL_CONTENT_TOP_PX = 330
-TALL_CONTENT_BOTTOM_PX = 1650                                # down to the captions' row 1690: at 1500 scenes sat in the top half
+TALL_HEADER_CENTRE_PX = 290
+TALL_CONTENT_TOP_PX = 340
+TALL_CONTENT_BOTTOM_PX = 1500                                # the Shorts player's channel and title cover the bottom 420 px
 # the part of the frame the presenter stands over, as (left, right, top, bottom) in units; None in a scene without her
 PRESENTER_BOX: tuple[float, float, float, float] | None = None
 
