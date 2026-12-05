@@ -16,6 +16,7 @@ SHAPE_BRACKETS = (("([", "])", "round"), ("[(", ")]", "cylinder"), ("((", "))", 
                   ("{", "}", "diamond"), (">", "]", "box"))
 LINK = re.compile(r"\s*(?:--\s*(?P<text_a>[^->|]+?)\s*-->|-\.\s*(?P<text_b>[^.>|]+?)\s*\.->|"
                   r"(?P<arrow>-\.->|-->|==>|---|-\.-|===)(?:\|(?P<text_c>[^|]*)\|)?)\s*")       # every edge spelling
+STARTS_WITH_LINK = re.compile(r"^\S+\s+(?:-->|---|==>|-\.|--\s)")                                    # `note --> B`: a node named like a keyword
 LINE_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)                                            # Mermaid's in-label break
 STATE_EDGE = re.compile(r"^(\[\*\]|[A-Za-z_]\w*)\s*-->\s*(\[\*\]|[A-Za-z_]\w*)\s*(?::\s*(.+))?$")  # `A --> B : go`
 STATE_ALIAS = re.compile(r'^state\s+"([^"]+)"\s+as\s+([A-Za-z_]\w*)\s*$')                     # `state "Long" as A`
@@ -182,6 +183,23 @@ def _parse_state_line(statement: str,
     _add_edge(graph, GraphEdgeSpec(source=ends[0], target=ends[1], label=(edge.group(3) or "").strip()))
 
 
+def _split_statements(line: str) -> list[str]:
+    """The line's statements: cut at each `;` outside double quotes, and a `%%` comment line is one statement."""
+
+    if line.strip().startswith("%%"):
+        return [line]
+    statements, start, is_quoted = [], 0, False
+    for index, character in enumerate(line):
+        if character == '"':
+            is_quoted = not is_quoted
+        elif character == ";" and not is_quoted:
+            statements.append(line[start:index])
+            start = index + 1
+    statements.append(line[start:])
+
+    return statements
+
+
 def parse_mermaid(source: str) -> DiagramGraphSpec:
     """Give me the graph of a Mermaid `flowchart`/`graph` or `stateDiagram-v2` source; anything else raises by line."""
 
@@ -196,8 +214,10 @@ def parse_mermaid(source: str) -> DiagramGraphSpec:
     graph = DiagramGraphSpec(direction=("LR" if is_state else flowchart.group(1).upper().replace("TD", "TB")))
     group_stack: list[str] = []
     for line_number, line in enumerate(lines[1:], start=2):
-        for statement in (part.strip() for part in line.split(";")):
-            if not statement or statement.startswith("%%") or statement.startswith(IGNORED_PREFIXES):
+        for statement in (part.strip() for part in _split_statements(line)):
+            if not statement or statement.startswith("%%"):
+                continue
+            if statement.startswith(IGNORED_PREFIXES) and not STARTS_WITH_LINK.match(statement):   # styling only
                 continue
             current = group_stack[-1] if group_stack else None
             where = SourceLineSpec(number=line_number, text=line)
