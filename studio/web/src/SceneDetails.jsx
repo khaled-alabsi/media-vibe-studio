@@ -19,6 +19,8 @@ import {VoiceModelPicker} from "./VoiceModelPicker.jsx";
 import {InfoButton} from "./InfoButton.jsx";
 import {MOOD_NAMES, hasMoodTags, insertMoodTag} from "./mood_tags.js";
 import {changeAnimationMood, findMoodChoice, findPersonalityChoice, isPersonalityChosen, listMoodChoices, listPersonalities, sayPersonality} from "./personality_choices.js";
+import {NO_ANNOUNCER, changeLineKind, changeLineName, changeLineSpelling, findAnnouncerChoice, findLineChoice, listAnnouncerProblems, listAnnouncerStyles,
+  listKindChoices, sayAnnouncerStyle, setSceneAnnouncer} from "./announcer_choices.js";
 import {ItemIconButton, RemoveButton} from "./RemoveButton.jsx";
 import {isSectionOpen, writeSectionState} from "./section_memory.js";
 import {sayTargetChange} from "./undo_words.js";
@@ -38,6 +40,9 @@ const LANGUAGES = [["en", "English"], ["de", "German"], ["tr", "Turkish"]];   //
 const PERSONALITY_HELP = "A personality gives every line the mood it is said in, and how strong each mood sounds, with any voice or speech "
   + "model. You write no mood tags: a mood you pick for one animation stays. Choose Custom to write the mood tags yourself, such as "
   + "[excited], or put them in with the buttons under the words.";
+const ANNOUNCER_HELP = "An announcer style speaks this scene as an opening: each animation is one line of the announcer, in the style's own "
+  + "voice, with its sounds and music under it. Choose a kind for each line, and write a name to shout in the words, such as a model's "
+  + "name. The finished sound is made when you make the Full video; the Fast preview speaks the draft voice.";
 export const COMPONENT_TABS = [["tool", "Tool"], ["words", "Voice"], ["picture", "Picture"], ["avatar", "Avatar"],
                                ["scene", "Scene"]];
 
@@ -489,10 +494,14 @@ function AnimationActions({animation, animationIndex, animationCount, animationL
 
 // What the voice says in one animation, and its mood. With a personality chosen, the personality gives the mood and tags in the words are
 // not spoken; with Custom, the buttons under the words put a mood tag in at the caret place.
-function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, personalityList, isSelected, onSelect, onChange, onRemove}) {
+function AnimationWords({project, scene, animation, animationIndex, animationCount, moods, personalityList, announcerStyles, isSelected, onSelect, onChange, onRemove}) {
   const wordsRef = useRef(null);
   const caretAfterTagRef = useRef(null);
+  const isAnnouncer = findAnnouncerChoice(scene, announcerStyles) !== NO_ANNOUNCER;
   const isPersonalityGiving = isPersonalityChosen(project, personalityList);
+  const line = findLineChoice(animation);
+  const kindChoices = listKindChoices(scene, announcerStyles);
+  const problemList = isAnnouncer ? listAnnouncerProblems(scene, announcerStyles).filter((problem) => problem.animation === animationIndex + 1) : [];
   useLayoutEffect(() => {     // a tag was inserted: the words box gets the focus back, with the caret right after the tag
     if (caretAfterTagRef.current !== null && wordsRef.current) {
       wordsRef.current.focus();
@@ -510,12 +519,20 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
       <div className="animation-head">
         <strong>Animation {animationIndex + 1}</strong>
         <Text size="sm" c="dimmed">{estimateAnimationSeconds(animation).toFixed(1)} s{animation.words.trim() === "" ? " (empty: a pause)" : ""}</Text>
-        <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
-                      data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
-                      onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
-        <NativeSelect className="mood-select" value={findMoodChoice(animation, isPersonalityGiving)} aria-label={`Mood of animation ${animationIndex + 1}`}
-                      name={`animation-${animationIndex + 1}-mood`} data={listMoodChoices(moods, isPersonalityGiving)}
-                      onChange={(event) => onChange(changeAnimationMood(animation, event.currentTarget.value))} />
+        {isAnnouncer ? (
+          <NativeSelect className="mood-select" value={line.kind} aria-label={`Kind of line of animation ${animationIndex + 1}`}
+                        name={`animation-${animationIndex + 1}-kind`} data={[{value: "", label: "Choose a kind of line"}, ...kindChoices]}
+                        onChange={(event) => onChange(changeLineKind(animation, event.currentTarget.value))} />
+        ) : (
+          <>
+            <NativeSelect className="mood-select" value={animation.speaker || "narrator"} aria-label={`Who speaks animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-speaker`}
+                          data={[{value: "narrator", label: "Narrator"}, {value: "woman", label: "Woman"}, {value: "man", label: "Man"}]}
+                          onChange={(event) => onChange({...animation, speaker: event.currentTarget.value})} />
+            <NativeSelect className="mood-select" value={findMoodChoice(animation, isPersonalityGiving)} aria-label={`Mood of animation ${animationIndex + 1}`}
+                          name={`animation-${animationIndex + 1}-mood`} data={listMoodChoices(moods, isPersonalityGiving)}
+                          onChange={(event) => onChange(changeAnimationMood(animation, event.currentTarget.value))} />
+          </>
+        )}
         {animationCount > 1 && (
           <RemoveButton label={`Remove animation ${animationIndex + 1}`} onClick={onRemove} />
         )}
@@ -523,7 +540,21 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
       <Textarea ref={wordsRef} autosize minRows={2} maxRows={6} placeholder="What the voice says in this animation, one sentence" value={animation.words}
                 aria-label={`What the voice says in animation ${animationIndex + 1}`} name={`animation-${animationIndex + 1}-words`}
                 onChange={(event) => onChange({...animation, words: event.currentTarget.value})} />
-      {!isPersonalityGiving && (
+      {isAnnouncer && (
+        <div className="announcer-line-row">
+          <TextInput label="Name to shout" placeholder="A name written in the words" value={line.name} aria-label={`Name to shout in animation ${animationIndex + 1}`}
+                     name={`animation-${animationIndex + 1}-name`} onChange={(event) => onChange(changeLineName(animation, event.currentTarget.value))} />
+          {line.name && (
+            <TextInput label="How the voice should spell it" placeholder="Spoken as written" value={line.spelling}
+                       aria-label={`How the voice should spell the name in animation ${animationIndex + 1}`}
+                       name={`animation-${animationIndex + 1}-spelling`} onChange={(event) => onChange(changeLineSpelling(animation, event.currentTarget.value))} />
+          )}
+        </div>
+      )}
+      {problemList.map((problem) => (
+        <Text key={problem.text} size="xs" c="red" fw={700}>{problem.text}</Text>
+      ))}
+      {!isAnnouncer && !isPersonalityGiving && (
         <div className="mood-tag-row" role="group" aria-label={`Mood tags for animation ${animationIndex + 1}`}>
           {MOOD_NAMES.map((mood) => (
             <Button key={mood} size="compact-xs" variant="default" aria-label={`Insert mood tag ${mood} in animation ${animationIndex + 1}`}
@@ -531,10 +562,10 @@ function AnimationWords({project, scene, animation, animationIndex, animationCou
           ))}
         </div>
       )}
-      {isPersonalityGiving && hasMoodTags(animation.words) && (
+      {!isAnnouncer && isPersonalityGiving && hasMoodTags(animation.words) && (
         <Text size="xs" c="dimmed">The personality gives the mood, so mood tags in the words are not spoken.</Text>
       )}
-      <VoiceMaker project={project} scene={scene} animation={animation} animationIndex={animationIndex} />
+      {!isAnnouncer && <VoiceMaker project={project} scene={scene} animation={animation} animationIndex={animationIndex} />}
     </div>
   );
 }
@@ -615,7 +646,7 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
         {scene.animations.map((animation, index) => (
           <AnimationWords key={`${scene.id}-${index}`} project={project} scene={scene} animation={animation} animationIndex={index}
                      animationCount={scene.animations.length}
-                     moods={moods} personalityList={catalogue.personalities} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
+                     moods={moods} personalityList={catalogue.personalities} announcerStyles={catalogue.announcerStyles} isSelected={index === animationIndex} onSelect={() => onAnimationIndex(index)}
                      onChange={(next) => onChange(replaceAnimation(scene, index, next))}
                      onRemove={() => {
                        markUndo("Animation removed");
@@ -628,6 +659,17 @@ function WordsSettings({project, scene, catalogue, moods, music, voiceEffects, s
       <Section title="Write with the model" isOpen={false}>
         <WordsMaker project={project} scene={scene} onChange={onChange} />
       </Section>
+      {(catalogue.announcerStyles || []).length > 0 && (
+        <Section title="Announcer style" isOpen={findAnnouncerChoice(scene, catalogue.announcerStyles) !== NO_ANNOUNCER}>
+          <NativeSelect label={<span>Announcer style for this scene <InfoButton name="Announcer style">{ANNOUNCER_HELP}</InfoButton></span>}
+                        aria-label="Announcer style for this scene" name="announcer-style" value={findAnnouncerChoice(scene, catalogue.announcerStyles)}
+                        data={listAnnouncerStyles(catalogue.announcerStyles)}
+                        onChange={(event) => onChange(setSceneAnnouncer(scene, event.currentTarget.value, catalogue.announcerStyles))} />
+          {sayAnnouncerStyle(scene, catalogue.announcerStyles) && (
+            <Text size="sm" c="dimmed" className="personality-summary">{sayAnnouncerStyle(scene, catalogue.announcerStyles)}</Text>
+          )}
+        </Section>
+      )}
       <Section title="Language and narrator" isOpen={false}>
         <NativeSelect label="The voice's language, for all scenes" aria-label="Language" name="language" value={project.language}
                       data={toOptions(LANGUAGES)} onChange={(event) => onProjectChange({...project, language: event.currentTarget.value})} />

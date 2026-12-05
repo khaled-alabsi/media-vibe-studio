@@ -15,6 +15,7 @@ import * as model from "./project_model.js";
 import * as experience from "./experience_model.js";
 import {OWN_VOICE, OWN_VOICE_EFFECT, VOICE_SPEEDS, findVoiceModel, hasVoiceSpeed, joinVoiceSpeed, listModelVoices, listNarratorVoices, splitVoiceSpeed} from "./voice_choices.js";
 import {BY_HAND_KEY, BY_PERSONALITY_MOOD, CUSTOM_PERSONALITY, changeAnimationMood} from "./personality_choices.js";
+import * as announcer from "./announcer_choices.js";
 
 // What get_options says Custom is: the choice with no personality, where the words carry the mood tags.
 const CUSTOM_SUMMARY = "No personality: you write the mood tags, such as [excited], in the animation's words, and the voice speaks each part in that mood.";
@@ -92,12 +93,23 @@ function findEntry(catalogue, toolName) {
 // when its mood was set by hand, so no personality changes it.
 function sayAnimation(animation, index) {
   return {animation: index + 1, words: animation.words, mood: animation.mood, ...(animation[BY_HAND_KEY] ? {moodByHand: true} : {}),
+          ...(animation.announcerKind ? {announcerKind: animation.announcerKind} : {}),
+          ...(animation.announcerName ? {announcerName: animation.announcerName} : {}),
+          ...(animation.announcerSpelling ? {announcerSpelling: animation.announcerSpelling} : {}),
           actions: animation.events || []};
+}
+
+// Give me a scene's announcer in the words the page shows: its style ("" for none) and each line's number, kind, name and spelling.
+function sayAnnouncer(scene) {
+  return {announcer: scene.announcer || "",
+          lines: scene.animations.map((animation, at) => ({animation: at + 1, ...(animation.announcerKind ? {kind: animation.announcerKind} : {}),
+                                                           ...(animation.announcerName ? {name: animation.announcerName} : {}),
+                                                           ...(animation.announcerSpelling ? {spelling: animation.announcerSpelling} : {})}))};
 }
 
 function saySceneShort(scene, index) {
   return {scene: index + 1, id: scene.id, title: scene.title, ...(scene.titleLine ? {line: scene.titleLine} : {}),
-          tool: scene.template, animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
+          tool: scene.template, ...(scene.announcer ? {announcer: scene.announcer} : {}), animations: scene.animations.map(sayAnimation), avatar: scene.avatar,
           ...(scene.style ? {look: scene.style} : {})};
 }
 
@@ -221,7 +233,7 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                 example: entry.example};
       }, true),
     defineTool("get_options",
-      "List the choices the studio offers for moods, voice personalities, voice languages, looks, faces, sound effects, voice effects and background music.",
+      "List the choices the studio offers for moods, voice personalities, announcer styles (with each style's kinds of line), voice languages, looks, faces, sound effects, voice effects and background music.",
       {}, [], () => {
         const {catalogue} = readApp(host);
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
@@ -229,6 +241,8 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                 // `custom` is no personality: the words carry the tags
                 personalities: [...(catalogue.personalities || []).map(({id, title, summary}) => ({id, title, summary})),
                                 {id: CUSTOM_PERSONALITY, title: "Custom", summary: CUSTOM_SUMMARY}],
+                // an announcer style speaks a scene's animations as an opening; each style lists the kinds of line its animations take
+                announcerStyles: catalogue.announcerStyles || [],
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
                 // the voices of the other speech models, each written with its model in front (`zonos3:...`); a sound saved to copy
@@ -618,6 +632,35 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         }
         changeScene(editor, index, model.removeAnimation(chosen, animationIndex), "Animation removed");
         return `Animation ${animation} of scene ${scene} is removed.`;
+      }),
+    defineTool("set_announcer",
+      "Speak one scene as an opening by an announcer style (get_options `announcerStyles`): each animation is one line of the announcer, "
+      + "of a kind the style has, and the style's own voice, sounds and music play under the scene. `style` \"\" takes the announcer away. "
+      + "A name to shout (`name`) must be written in the animation's words; `spelling` is how the voice should say it. "
+      + "Leave out what stays. " + GUIDE_WORDS,
+      {scene: sceneNumber, style: {type: "string", description: "A style id from get_options `announcerStyles`, or \"\" for no announcer."},
+       lines: {type: "array", description: "What to set on animations: each {animation, kind, name, spelling}. Leave out what stays; name \"\" takes a name away.",
+               items: {type: "object", properties: {animation: animationNumber, kind: {type: "string"}, name: {type: "string"}, spelling: {type: "string"}},
+                       required: ["animation"], additionalProperties: false}}},
+      ["scene", "style"], ({scene, style, lines}) => {
+        const {app, editor} = readEditor(host);
+        const index = readSceneIndex(editor.project, scene);
+        const styles = app.catalogue.announcerStyles || [];
+        let next = announcer.setSceneAnnouncer(editor.project.scenes[index], style, styles);
+        for (const line of style === announcer.NO_ANNOUNCER ? [] : lines || []) {
+          const at = readAnimationIndex(next, line.animation);
+          let animation = next.animations[at];
+          animation = line.kind === undefined ? animation : announcer.changeLineKind(animation, line.kind);
+          animation = line.name === undefined ? animation : announcer.changeLineName(animation, line.name);
+          animation = line.spelling === undefined ? animation : announcer.changeLineSpelling(animation, line.spelling);
+          next = model.replaceAnimation(next, at, animation);
+        }
+        const problems = announcer.listAnnouncerProblems(next, styles);
+        if (problems.length) {
+          throw new Error(problems.map((problem) => problem.text).join(" "));
+        }
+        changeScene(editor, index, next, "Announcer changed");
+        return sayAnnouncer(readEditor(host).editor.project.scenes[index]);
       }),
     defineTool("undo", "Take back the last delete, tool change, removal, scene move, scene addition or other change made with these tools or the page's buttons, as the Undo button does.",
       {}, [], () => {

@@ -38,7 +38,12 @@ SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_
                            "verdict": {"good": "confirm-chime", "bad": "impact-soft"}},
               "arcade": ARCADE_SOUND_SET,
               "game": {**ARCADE_SOUND_SET, "title": "Game sounds: level-up and drop",
-                       "verdict": {"good": "arcade-level-up", "bad": "arcade-bit-drop"}}}
+                       "verdict": {"good": "arcade-level-up", "bad": "arcade-bit-drop"}},
+              # a model benchmark told as a title fight: the announcer library's ring bell opens each scene (each round), a cymbal
+              # crash sounds a round won and a slam a round lost
+              "fight": {**ARCADE_SOUND_SET, "title": "Title fight: ring bell, cymbal and slam", "arrival": "announcer-ring-bell-one",
+                        "verdict": {"good": "announcer-cymbal-crash", "bad": "announcer-slam"}}}
+EFFECT_SOUND_KINDS = ("effect", "announcer")                  # the kinds of the sound library an effect may be taken from
 EFFECT_LEAD_SECONDS = 0.15                                    # an arrival or verdict effect starts this long before the word or stamp it marks, so the voice does not cover it
 VERDICT_GAP_SECONDS = 0.6                                     # between the bright and the low sound of one result that has good and bad sides
 VERDICT_TONE_DEFAULT = "good"                                 # a lineup side that never chose a result kind (its form's default)
@@ -83,7 +88,7 @@ PEN_ROOM_WET = 0.35                                           # how much of the 
 
 def _find_effect_file(effect_id: str) -> Path:
     sound_list = json.loads(music_bed_service.INDEX_FILE.read_text(encoding="utf-8"))["sounds"]
-    entry = next(sound for sound in sound_list if sound["id"] == effect_id and sound["kind"] == "effect")
+    entry = next(sound for sound in sound_list if sound["id"] == effect_id and sound["kind"] in EFFECT_SOUND_KINDS)
 
     return music_bed_service.SOUND_DIR / entry["file"]
 
@@ -112,7 +117,7 @@ def _find_verdict_tone_list(timeline: dict,
 
     data = timeline.get("data") if isinstance(timeline.get("data"), dict) else {}
     named = [str(target) for target in event.get("targets") or []]
-    if timeline.get("template") == "lineup" and event.get("action") == "result":
+    if timeline.get("template") in ("lineup", "versus") and event.get("action") == "result":
         tone_list = [str(side.get("result_kind") or VERDICT_TONE_DEFAULT) for side in data.get("sides") or []
                      if not named or side.get("id") in named]
     elif timeline.get("template") == "game_cabinet" and event.get("action") == "stamp":

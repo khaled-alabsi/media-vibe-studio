@@ -14,12 +14,15 @@ import soundfile
 from support import announcer_fakes
 from support import harness
 
+from models.announcer_scene_target import AnnouncerSceneTargetSpec
 from models.announcer_style_errors import AnnouncerOpeningRefused
+from models.controlled_line_spec import ControlledLineSpec
 from models.announcer_style_errors import AnnouncerStyleUnknown
 from models.voice_line_check_result import VoiceCheckRunState
 from services import announcer_mix_service
 from services import announcer_opening_service
 from services import announcer_style_service
+from services import tts_service
 
 STYLE_ID = "arena-model-showdown"
 LINE_TEXT_LIST = ["Tonight, in the oldest hall in town.", "Two models enter. Only one leaves with the title.",
@@ -44,9 +47,10 @@ def _build_scene(**change: dict) -> dict:
 
 
 def _narrate(scene: dict, output_root: Path, lead_in_s: float = LEAD_IN_S) -> dict:
-    return announcer_opening_service.narrate_opening(scene=scene, language="en", output_root=output_root,
-                                                     scene_path=output_root / "03_audio" / scene["id"] / "scene.wav", rate=RATE,
-                                                     lead_in_s=lead_in_s, run_state=VoiceCheckRunState())
+    target = AnnouncerSceneTargetSpec(scene_path=output_root / "03_audio" / scene["id"] / "scene.wav", rate=RATE, lead_in_s=lead_in_s)
+
+    return announcer_opening_service.narrate_opening(scene=scene, language="en", output_root=output_root, target=target,
+                                                     run_state=VoiceCheckRunState())
 
 
 def test_each_line_is_spoken_with_its_kinds_numbers_and_seed_and_the_name_has_its_spelling_and_its_own_numbers():
@@ -67,6 +71,21 @@ def test_each_line_is_spoken_with_its_kinds_numbers_and_seed_and_the_name_has_it
                   len(span_list) == 1 and span_list[0]["controls"] == announcer_style_service.find_kind(style, "name").span_controls
                   and name_request.text[span_list[0]["start"]:span_list[0]["end"]] == "Qwhen", str(span_list))
     harness.check("a line with no name has no word numbers", all(request.control_spans is None for request in request_list[:4]))
+
+
+def test_one_line_is_asked_with_the_numbers_it_is_given_and_a_voice_that_is_not_zonos3_is_refused_by_name():
+    numbers = ControlledLineSpec(controls={"delivery.loud": 4.0}, seed=52, control_spans=[{"start": 0, "end": 4, "controls": {"delivery.loud": 6.0}}])
+    with _serving(answer_list=None) as (request_list, _):
+        tts_service.speak_controlled_line(text="Qwhen!", voice="Thaddeus", language="en", numbers=numbers)
+        try:
+            tts_service.speak_controlled_line(text="Qwhen!", voice="kokoro:af_heart", language="en", numbers=numbers)
+            refused_message = ""
+        except tts_service.NarrationUnavailable as refused:
+            refused_message = str(refused)
+    harness.check("the voice was asked once, with the controls, the seed and the word numbers",
+                  len(request_list) == 1 and request_list[0].controls == numbers.controls and request_list[0].seed == 52
+                  and request_list[0].control_spans == numbers.control_spans, str(request_list))
+    harness.check("another voice engine is refused and the refusal names ZONOS3-Mini", "ZONOS3-Mini" in refused_message, refused_message)
 
 
 def test_a_name_heard_wrong_is_spoken_again_with_the_next_seed_and_the_saying_that_was_heard_right_is_kept():

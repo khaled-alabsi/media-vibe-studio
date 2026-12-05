@@ -12,6 +12,7 @@ import scipy.signal
 import soundfile
 
 import config
+from models.announcer_scene_target import AnnouncerSceneTargetSpec
 from models.narration_pace import NarrationPaceSettings
 from models import voice_line_check_result
 from models.scene_speaker_spec import SceneSpeakerSpec
@@ -242,8 +243,8 @@ def _narrate_announcer_scene(scene: dict,
     rate = soundfile.info(tts_service.speak_animation(text=scene["animations"][0]["text"], language=language,
                                                       voice=narrator_voice)).samplerate
 
-    return announcer_opening_service.narrate_opening(scene=scene, language=language, output_root=output_root,
-                                                     scene_path=scene_path, rate=rate, lead_in_s=lead_in_s, run_state=run_state)
+    return announcer_opening_service.narrate_opening(scene=scene, language=language, output_root=output_root, run_state=run_state,
+                                                     target=AnnouncerSceneTargetSpec(scene_path=scene_path, rate=rate, lead_in_s=lead_in_s))
 
 
 def _narrate_checked_scene(scene: dict,

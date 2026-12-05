@@ -214,7 +214,8 @@ clips today).
    how a program, tool or skill works and how to start it, `chalkboard-lesson` for a maths or science idea worked step
    by step in chalk, `app-review` for a narrated review of an app from the reviewer's PC and phone screenshots and notes,
    `large-language-model` for a benchmark that ranks language models which each built the same app,
-   `game-build` for a benchmark of games a language model built, each played from its own films;
+   `game-build` for a benchmark of games a language model built, each played from its own films,
+   `title-fight` for a benchmark of two language models told as a title fight (an announcer opening, each test a round);
    `podcast`, two real people chatting at a table, is paused by
    the owner and never picked) is made from
    `agent-context/styles/<name>.md`: read it whole before the first answer, and play each worker by its part there
@@ -247,8 +248,9 @@ clips today).
    old tube television shows it: faint lines, colour bleed, a fine grille, darker corners, laid over each scene's finished
    video; for a retro, arcade or old-game video, never for a lesson with small words; a scene's own `screen_filter` is
    `old_screen` or `off`, and `""` follows the video), a `sound_set` (`standard`, `arcade` for retro bleeps, or `game`: the
-   bleeps with a level-up fanfare for a good result and a falling drop for a bad one, for a video about games; `""` keeps
-   the standard set), one `music`
+   bleeps with a level-up fanfare for a good result and a falling drop for a bad one, for a video about games, or `fight`: the
+   bleeps with a ring bell opening each scene, a cymbal crash for a won round and a slam for a lost one, for a title-fight
+   benchmark; `""` keeps the standard set), one `music`
    track from the list in its instruction (d2v lays it quietly under the voice and adds sound effects on what moves), and gives every cast
    member `""` as its `icon`: the owner wants no icons in any video, told to every worker and refused by no check (a
    thing is a 3D object, a photo, a `make:` drawing or a template that draws it; a person is a 3D person picture

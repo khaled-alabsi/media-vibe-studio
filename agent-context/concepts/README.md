@@ -58,7 +58,7 @@ designs so far; it is read first and kept up to date.
 - `review`: someone who checked a thing tells the viewer how good it is, with a verdict, the evidence, the good and the bad,
   and a score card; style `app-review`.
 - `benchmarking`: several contenders given the same task and checked the same way, ranked with the evidence for each,
-  ending on a ranking table; style `large-language-model`.
+  ending on a ranking table; styles `large-language-model` and `title-fight` (two models, each test a round).
 - `game-benchmarking`: games a language model built, each played from its own films, to find where the model's limit
   is; loud and alive from the first second, the tone following each result, a fun design and no jokes in the words;
   style `game-build`.

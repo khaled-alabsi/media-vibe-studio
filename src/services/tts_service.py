@@ -17,6 +17,7 @@ import numpy as np
 import soundfile
 
 import config
+from models.controlled_line_spec import ControlledLineSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
@@ -688,10 +689,8 @@ def speak_animation(text: str,
 def speak_controlled_line(text: str,
                           voice: str,
                           language: str,
-                          controls: dict[str, float],
-                          seed: int,
-                          control_spans: list[dict] | None = None) -> Path:
-    """Give me the WAV of one line ZONOS3-Mini speaks with its own voice numbers, `seed` and word spans, as one request to the
+                          numbers: ControlledLineSpec) -> Path:
+    """Give me the WAV of one line ZONOS3-Mini speaks with its own voice numbers, seed and word spans (`numbers`), as one request to the
     speech server (a line is never cut into sentences, since its spans are by character place), cached under the server's URL
     and the whole request. `voice` is a ZONOS3-Mini voice, with or without the `zonos3:` in front of it."""
 
@@ -703,7 +702,7 @@ def speak_controlled_line(text: str,
         raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed and word spans, not "
                                    f"{named_engine!r}: set the style's voice to a ZONOS3-Mini voice")
     request = SpeechRequest(engine=zonos3_speech_service.ZONOS3_ENGINE, voice=voice, text=text, speed=1.0,
-                            language=language, mood="", controls=controls, seed=seed, control_spans=control_spans)
+                            language=language, mood="", controls=numbers.controls, seed=numbers.seed, control_spans=numbers.control_spans)
 
     return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
 

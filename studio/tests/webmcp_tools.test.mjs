@@ -25,7 +25,11 @@ const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods:
                    music: [{id: "calm-piano", title: "Calm piano", mood: "calm; soft"}, {id: "bright-pop", title: "Bright pop", mood: "happy; upbeat"}],
                    voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}],
                    personalities: [{id: "iri", title: "Iri", summary: "Level-headed and curious."},
-                                   {id: "sunny", title: "Sunny", summary: "Warm and happy."}]};
+                                   {id: "sunny", title: "Sunny", summary: "Warm and happy."}],
+                   announcerStyles: [{id: "arena-model-showdown", title: "Arena model showdown", summary: "A boxing-ring announcer calls two models in.",
+                                      kinds: [{id: "hush", title: "Hush", useFor: "The quiet first line."},
+                                              {id: "rising", title: "Rising", useFor: "The line that builds."},
+                                              {id: "name", title: "Name", useFor: "A name shouted."}]}]};
 const ME = {user: "ahmed", otherUsers: []};
 
 // A page: the project it holds, the undo steps the way the page keeps them (a labelled change keeps the project as it was), and the
@@ -594,4 +598,59 @@ test("a tool called with a wrong argument name says which names it takes, never 
   const answer = await call("open_project", {name: "heart"});
   assert.match(answer.problem, /open_project needs folder and does not take name: it takes folder\./);
   assert.match((await call("close_project", {folder: "x"})).problem, /does not take folder: it takes nothing/);
+});
+
+test("an agent sees the announcer styles in get_options, and a scene's style in get_scene", async () => {
+  const {call} = buildPage();
+  const options = (await call("get_options")).announcerStyles;
+  assert.deepEqual(options.map((style) => style.id), ["arena-model-showdown"]);
+  assert.deepEqual(options[0].kinds.map((kind) => kind.id), ["hush", "rising", "name"]);
+  assert.equal(options[0].kinds[2].useFor, "A name shouted.");
+  assert.equal((await call("get_scene", {scene: 1})).announcer, undefined, "a scene with no announcer shows none");
+});
+
+test("set_announcer gives a scene a style, each line a kind, and the lines a name to shout; Undo takes it back", async () => {
+  const {page, call} = buildPage();
+  await call("set_animation", {scene: 1, animation: 1, words: "Tonight, two models enter the ring."});
+  await call("set_animation", {scene: 1, animation: 2, words: "In this corner, Claude Haiku!"});
+  assert.equal(page.project.scenes[0].animations.length, 3, "the scene has three animations to start with");
+  const set = await call("set_announcer", {scene: 1, style: "arena-model-showdown",
+                                           lines: [{animation: 2, kind: "name", name: "Claude Haiku", spelling: "Cloud Haiku"}]});
+  assert.equal(page.project.scenes[0].announcer, "arena-model-showdown", JSON.stringify(set));
+  assert.deepEqual(page.project.scenes[0].animations.map((animation) => animation.announcerKind), ["hush", "name", "name"],
+                   "the first animation got the style's first kind by its place, the second the kind the agent gave, the third the kind of its place");
+  assert.deepEqual([page.project.scenes[0].animations[1].announcerName, page.project.scenes[0].animations[1].announcerSpelling],
+                   ["Claude Haiku", "Cloud Haiku"]);
+  assert.equal(set.announcer, "arena-model-showdown");
+  assert.deepEqual(set.lines.map((line) => line.kind), ["hush", "name", "name"]);
+  assert.equal((await call("get_scene", {scene: 1})).announcer, "arena-model-showdown");
+  assert.equal((await call("get_scene", {scene: 1})).animations[1].announcerName, "Claude Haiku");
+  await call("undo");
+  assert.ok(!("announcer" in page.project.scenes[0]), "one Undo takes the whole announcer change back");
+  assert.ok(!("announcerKind" in page.project.scenes[0].animations[0]));
+});
+
+test("set_announcer with an empty style takes the announcer and every line's kind and name away, and keeps the words", async () => {
+  const {page, call} = buildPage();
+  await call("set_animation", {scene: 1, animation: 1, words: "Tonight, two models enter the ring."});
+  await call("set_announcer", {scene: 1, style: "arena-model-showdown"});
+  const cleared = await call("set_announcer", {scene: 1, style: ""});
+  assert.equal(cleared.announcer, "");
+  assert.ok(!("announcer" in page.project.scenes[0]));
+  assert.ok(!("announcerKind" in page.project.scenes[0].animations[0]));
+  assert.ok(page.project.scenes[0].animations[0].words.length > 0, "the words stay");
+});
+
+test("set_announcer refuses a style, a kind, a line or a name the studio or the words do not have, and changes nothing", async () => {
+  const {page, call} = buildPage();
+  const before = page.project;
+  assert.match((await call("set_announcer", {scene: 1, style: "no-such-style"})).problem, /no-such-style.*arena-model-showdown/);
+  assert.match((await call("set_announcer", {scene: 1, style: "arena-model-showdown", lines: [{animation: 1, kind: "shout"}]})).problem,
+               /"shout".*hush, rising, name/);
+  assert.match((await call("set_announcer", {scene: 1, style: "arena-model-showdown", lines: [{animation: 5, kind: "name"}]})).problem,
+               /Animation 5 does not exist/);
+  assert.match((await call("set_announcer", {scene: 1, style: "arena-model-showdown", lines: [{animation: 1, kind: "name", name: "Qwen"}]})).problem,
+               /"Qwen".*not in the words/);
+  assert.match((await call("set_announcer", {scene: 9, style: ""})).problem, /Scene 9 does not exist/);
+  assert.equal(page.project, before, "every refusal left the project as it was");
 });

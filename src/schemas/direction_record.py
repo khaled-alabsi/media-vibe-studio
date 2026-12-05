@@ -11,7 +11,7 @@ from schemas.visual_spec import NodeStyle
 
 CastShape = Literal["box", "round", "cylinder", "circle", "diamond"]  # the diagram shapes the parser draws
 ScreenFilter = Literal["", "old_screen", "off"]                        # what is laid over a scene's picture
-SoundSet = Literal["", "standard", "arcade", "game"]                   # the sets of sound_effect_service.SOUND_SETS, or none
+SoundSet = Literal["", "standard", "arcade", "game", "fight"]                  # the sets of sound_effect_service.SOUND_SETS, or none
 
 
 class CastMember(BaseModel):
@@ -62,7 +62,9 @@ class DirectionRecord(BaseModel):
     sound_set: SoundSet = Field(default="", description="the set of sound effects laid on what moves: `standard` (soft "
                                                         "whooshes and dings), `arcade` (retro bleeps) or `game` (the "
                                                         "bleeps, a level-up fanfare for a good result, a falling drop "
-                                                        "for a bad one); `` keeps the standard set")
+                                                        "for a bad one) or `fight` (the bleeps, a ring bell opening each "
+                                                        "scene, a cymbal crash for a won round, a slam for a lost one); "
+                                                        "`` keeps the standard set")
     screen_filter: ScreenFilter = Field(default="", description="`old_screen` draws every scene on an old tube "
                                                                 "television (scanlines, colour bleed, a fine grille, "
                                                                 "darker corners); `` draws them as they are")

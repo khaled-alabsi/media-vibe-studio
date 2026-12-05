@@ -22,10 +22,12 @@ import soundfile
 import config
 from models import voice_line_check_result
 from models.announcer_mix_result import AnnouncerMixResult
+from models.announcer_scene_target import AnnouncerSceneTargetSpec
 from models.announcer_spoken_line import AnnouncerSpokenLineSpec
 from models.announcer_style import AnnouncerKindSpec
 from models.announcer_style import AnnouncerStyleSpec
 from models.announcer_style_errors import AnnouncerOpeningRefused
+from models.controlled_line_spec import ControlledLineSpec
 from models.voice_line_check_result import VoiceCheckRunState
 from services import announcer_mix_service
 from services import announcer_style_service
@@ -156,8 +158,8 @@ def _speak_line(line: _OpeningLine,
     best_score, best = None, None
     for attempt in range(1, saying_total + 1):
         seed = line.kind.seed + SEED_STEP * (attempt - 1)
-        wav_path = tts_service.speak_controlled_line(text=line.spoken_text, voice=voice, language=language,
-                                                     controls=line.kind.controls, seed=seed, control_spans=line.span_list or None)
+        numbers = ControlledLineSpec(controls=line.kind.controls, seed=seed, control_spans=line.span_list or None)
+        wav_path = tts_service.speak_controlled_line(text=line.spoken_text, voice=voice, language=language, numbers=numbers)
         if not settings.is_on:
             return _SpokenOpeningLine(wav_path=wav_path, seed=seed, voice_check=None, name_check=None)
         check = voice_line_check_service.check_voice_line(audio_path=wav_path, text=line.text, term=line.name, language=language,
@@ -271,15 +273,14 @@ def check_scene(scene: dict) -> None:
 def narrate_opening(scene: dict,
                     language: str,
                     output_root: Path,
-                    scene_path: Path,
-                    rate: int,
-                    lead_in_s: float,
+                    target: AnnouncerSceneTargetSpec,
                     run_state: VoiceCheckRunState) -> dict:
     """Give me the timing of the scene `scene` (it names an announcer style, and each animation a kind of line, and a name to
-    shout when it has one) with its sound written to `scene_path` and each line's beside it, at `rate`, `lead_in_s` of quiet
-    before the opening. An opening already made with the same style, lines and server is not spoken again: its record says
+    shout when it has one) with its sound written where `target` says, each line's beside it, at the target's rate and with its
+    quiet before the opening. An opening already made with the same style, lines and server is not spoken again: its record says
     `fromCache`. The speech reader's results are in each line's `voiceCheck` and `nameCheck`, as phase 3's other lines'."""
 
+    rate, scene_path, lead_in_s = target.rate, target.scene_path, target.lead_in_s
     style = announcer_style_service.load_style(name=scene.get("announcer") or "")
     announcer_style_service.check_style_sounds(style=style)
     line_list = _read_lines(scene=scene, style=style)

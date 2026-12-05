@@ -1,0 +1,136 @@
+{
+ "name": "Opening: arena announcer",
+ "hint": "A title-fight opening: an announcer calls two models into the ring, with the sounds and the music of a boxing hall",
+ "hot": 8,
+ "scene": {
+  "title": "Benchmarking",
+  "template": "kinetic_text",
+  "announcer": "arena-model-showdown",
+  "data": {
+   "phrases": [
+    {
+     "id": "p1",
+     "text": "Two models. **One** test."
+    },
+    {
+     "id": "p2",
+     "text": "Who codes **better**?"
+    },
+    {
+     "id": "p3",
+     "text": "**Qwen** 3.6"
+    },
+    {
+     "id": "p4",
+     "text": "**Claude Haiku** 5.5"
+    }
+   ]
+  },
+  "animations": [
+   {
+    "words": "Do you hear that? That is the sound of two models... being tested.",
+    "mood": "calm",
+    "announcerKind": "hush",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p1"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Two prompts. Two games. One round to fix every bug.",
+    "mood": "calm",
+    "announcerKind": "rising",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p1"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Who codes better... and how many tokens a second?",
+    "mood": "calm",
+    "announcerKind": "louder",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p2"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "In this corner, with thirty-five billion parameters!",
+    "mood": "calm",
+    "announcerKind": "corner",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p2"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Qwen... three point six!",
+    "mood": "calm",
+    "announcerKind": "name",
+    "announcerName": "Qwen",
+    "announcerSpelling": "Qwhen",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p3"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "And in the other corner!",
+    "mood": "calm",
+    "announcerKind": "corner",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p3"
+      ]
+     }
+    ]
+   },
+   {
+    "words": "Claude Haiku... five point five!",
+    "mood": "calm",
+    "announcerKind": "name",
+    "announcerName": "Claude Haiku",
+    "events": [
+     {
+      "action": "say",
+      "targets": [
+       "p4"
+      ]
+     }
+    ]
+   }
+  ],
+  "avatar": {
+   "shape": "none",
+   "corner": "bottom-right",
+   "size": "small"
+  },
+  "pictures": [],
+  "titleLine": "Qwen against Claude Haiku",
+  "style": "arcade"
+ },
+ "pictures": [],
+ "accent": "#0d664a"
+}

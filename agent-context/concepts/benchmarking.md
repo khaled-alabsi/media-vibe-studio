@@ -24,5 +24,7 @@ Styles:
 
 - `large-language-model`: a benchmark of language models that were each given the same app to build, every model's
   app walked branch by branch in its PC and phone screen recordings, ranked in one table.
+- `title-fight`: a benchmark of two language models told as a title fight: an announcer calls both into the ring, each
+  test is a round with a bell and a result for each model, and a winner screen ends it.
 
 A benchmark of games a language model built is a world of its own, with its own concept: `game-benchmarking`.
