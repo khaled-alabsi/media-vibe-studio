@@ -93,6 +93,11 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   `game_cabinet` or any other frame. A wide video (1920 x 1080) plays the desktop film; a Short plays the phone film.
   The game's numbers and stamps come on their own card before or after its film. **Why:** the owner, on films shown in a
   cabinet: "Recording are always in full screen of the game ... no frame for recording."
+- The words say that every game was tested on a small screen and a big screen, since that is part of the benchmark. A
+  fault seen only on the other screen is said and shown: its recording zoomed in until it fills the video (a
+  `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
+  "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
+  mention it. And show it ... use with zoom in to make it full screen, which I prefer."
 - The look is `whiteboard` (the light look) with the benchmarking accent `#0d664a`, arcade cards on.
 - A good result gets the accent colour and a `pixel_fx` achievement or a happy stamp; a bad result the look's red, a
   droop stamp.

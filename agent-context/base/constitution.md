@@ -55,4 +55,6 @@ These hold for every role, step and style, and nothing else you read overrides t
 16. **A recording of a game or an app plays full screen, never inside a frame.** It fills the whole video, edge to edge:
     no cabinet, phone, browser window, device or border drawn round it, and no second film beside it. A wide video shows
     the desktop recording; a Short shows the phone recording. Words, a pointer or a stamp may lie over the recording, and
-    a card with numbers comes before or after it, never beside it.
+    a card with numbers comes before or after it, never beside it. The other screen's recording (the phone one in a wide
+    video, the desktop one in a Short) is shown only to show a fault seen on that screen, and then zoomed in until it
+    fills the video; only when a zoom would cut the fault away does it play whole.
