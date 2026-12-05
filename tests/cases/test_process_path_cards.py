@@ -160,6 +160,43 @@ def test_the_camera_zoomed_in_on_a_step_cuts_no_card_by_the_edge_of_its_view_def
         harness.check(f"with {count} steps at second {seek} no card is cut at the view's edge", result["cut"] == [], str(result))
 
 
+READ_SHOWN_CARDS = """
+const area = D2V.contentArea();
+const standsInView = (box) => box.right > area.left && box.left < area.right;       // a card wholly outside the view is not on the screen
+return {area: {left: area.left, right: area.right},
+        cards: [...document.querySelectorAll('.pp-card')].filter((card) => Number(getComputedStyle(card).opacity) > 0.5)
+               .map((card) => ({title: card.querySelector('.pp-title').textContent, ...card.getBoundingClientRect().toJSON()}))
+               .filter(standsInView)};
+"""
+FOUR_STEPS_ONE_AFTER_ANOTHER = [(1, {"action": "show", "targets": ["s0"]}), (2, {"action": "show", "targets": ["s1"]}),
+                                (2, {"action": "show", "targets": ["s2"]}), (3, {"action": "show", "targets": ["s3"]})]
+SECONDS_AT_REST = [(2.5, 1), (4.4, 2), (5.5, 3), (7.2, 3)]       # (second, how many cards stand in the view: at 7.2 the first has left it)
+CENTRE_TOLERANCE_PX = 40
+
+
+def test_the_zoomed_camera_keeps_the_cards_that_came_in_in_the_middle_of_the_frame_defect() -> None:
+    # The defect: with four steps and the camera zoomed in, the first step stood alone in the top left corner of an empty
+    # page, and the second step stood with the first in the left 60% of the frame, the right 40% empty, because the
+    # camera kept inside the room of all four cards, the three not yet shown included. The fix: the camera keeps inside the
+    # room of the cards that have come in, so what is shown stands in the middle of the frame (the first step alone in the
+    # middle, two steps side by side in the middle) and the last steps fill the frame to its right edge.
+    case_list = [page_probe.make_case(template="process_path", data=_make_steps(4), event_list=FOUR_STEPS_ONE_AFTER_ANOTHER,
+                                      script=READ_SHOWN_CARDS, time=seek) for seek, _count in SECONDS_AT_REST]
+
+    result_list = page_probe.probe(case_list)
+
+    for (seek, count), result in zip(SECONDS_AT_REST, result_list):
+        card_list = result["cards"]
+        area = result["area"]
+        harness.check(f"at second {seek} {count} cards stand in the view", len(card_list) == count, str(card_list))
+        shown_centre = (min(card["left"] for card in card_list) + max(card["right"] for card in card_list)) / 2
+        harness.check(f"at second {seek} the cards that came in stand in the middle of the frame (within {CENTRE_TOLERANCE_PX} px)",
+                      abs(shown_centre - (area["left"] + area["right"]) / 2) <= CENTRE_TOLERANCE_PX,
+                      f"middle of the cards {shown_centre}, middle of the frame {(area['left'] + area['right']) / 2}")
+        harness.check(f"at second {seek} no card is cut at the view's side",
+                      all(card["left"] >= area["left"] - 1 and card["right"] <= area["right"] + 1 for card in card_list), str(result))
+
+
 READ_TITLE = """
 const header = document.querySelector('.d2v-header');
 const look = getComputedStyle(header);

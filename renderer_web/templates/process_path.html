@@ -343,11 +343,12 @@
     const boxOfCard = (card) => ({left: parseFloat(card.style.left), top: parseFloat(card.style.top),
                                   right: parseFloat(card.style.left) + parseFloat(card.style.width),
                                   bottom: parseFloat(card.style.top) + parseFloat(card.style.height)});
-    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {
-      left: Math.min(...allCards.map((card) => boxOfCard(card).left)) - 20, top: Math.min(...allCards.map((card) => boxOfCard(card).top)) - 20,
-      right: Math.max(...allCards.map((card) => boxOfCard(card).right)) + 20, bottom: Math.max(...allCards.map((card) => boxOfCard(card).bottom)) + 20,
-    }, cameraZoom, {clipToArea: true}) : null;
-    const wholeBoxList = allCards.map(boxOfCard);        // the camera never shows one of these in part
+    const boxOfCardsWithMargin = (boxList) => ({left: Math.min(...boxList.map((box) => box.left)) - 20, top: Math.min(...boxList.map((box) => box.top)) - 20,
+                                                right: Math.max(...boxList.map((box) => box.right)) + 20, bottom: Math.max(...boxList.map((box) => box.bottom)) + 20});
+    const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, boxOfCardsWithMargin(allCards.map(boxOfCard)), cameraZoom, {clipToArea: true}) : null;
+    // the cards that have come in by the camera's moment: the view stays inside their box (with a margin) and never shows one
+    // of them in part, so it never opens onto the empty room of the cards still to come
+    const shownCardList = [];
     let lastFocusStart = -1;
     // a side path is looked at together with the step it leaves from, so the path from the step to it is in the picture
     const withParentStep = (id) => {
@@ -356,8 +357,10 @@
       return parent >= 0 ? [findEntry(id).card, stepCards[parent]] : [findEntry(id).card];
     };
     const lookAt = (cards, at) => {
+      cards.filter((card) => !shownCardList.includes(card)).forEach((card) => shownCardList.push(card));
       if (camera && at > lastFocusStart + 0.05) {
-        camera.focus(cards.map(boxOfCard), at, undefined, wholeBoxList);
+        const shownBoxList = shownCardList.map(boxOfCard);
+        camera.focus(cards.map(boxOfCard), at, undefined, shownBoxList, boxOfCardsWithMargin(shownBoxList));
         lastFocusStart = at;
       }
     };

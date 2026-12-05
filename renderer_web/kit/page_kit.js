@@ -897,15 +897,16 @@
 
     const unionOf = (boxList) => ({left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
                                    right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))});
-    // the view that has `box` in the middle of the area and fills `fitWidth` x `fitHeight` of it as far as the zoom limit allows
-    const viewOf = (box, fitWidth, fitHeight) => {
+    // the view that has `box` in the middle of the area and fills `fitWidth` x `fitHeight` of it as far as the zoom limit allows;
+    // it never goes past `limits`, and a `limits` box that fits inside the area stands in the middle of it
+    const viewOf = (box, fitWidth, fitHeight, limits) => {
       const zoom = Math.max(1, Math.min(maxZoom, fitWidth / (box.right - box.left), fitHeight / (box.bottom - box.top)));
       const centreX = (box.left + box.right) / 2;
       const centreY = (box.top + box.bottom) / 2;
 
       return {scale: zoom,
-              x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
-              y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
+              x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, limits.left, limits.right),
+              y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, limits.top, limits.bottom)};
     };
     // is `one` in the view's area in part: some of it shows and some does not
     const isShownInPart = (one, shown) => {
@@ -926,20 +927,22 @@
       // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows.
       // `wholeBoxList` (every box of the picture) keeps the view from ever showing a box in part: a box the view would cut
       // is looked at too, one after another, and the view zooms out as far as that needs.
-      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS, wholeBoxList = []) {
+      // `limitBox` (the camera's own bounds when left out) is the box the view stays inside: a template whose parts come in one
+      // by one gives the box of the parts shown so far, so the view never opens onto the empty room of parts still to come.
+      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS, wholeBoxList = [], limitBox = bounds) {
         let box = unionOf(boxList);
         let next;
         if (wholeBoxList.length === 0) {
-          next = viewOf(box, CAMERA_MAX_FILL * area.width, CAMERA_MAX_FILL * area.height);
+          next = viewOf(box, CAMERA_MAX_FILL * area.width, CAMERA_MAX_FILL * area.height, limitBox);
         } else {
-          next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX);
+          next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX, limitBox);
           for (let round = 0; round < wholeBoxList.length; round += 1) {
             const cut = wholeBoxList.find((one) => isShownInPart(one, next));
             if (!cut) {
               break;
             }
             box = unionOf([box, cut]);
-            next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX);
+            next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX, limitBox);
           }
         }
         moveTo(next, Math.max(at, lastAt), seconds);
