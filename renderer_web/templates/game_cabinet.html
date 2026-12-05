@@ -401,6 +401,10 @@
   const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(message)), limitMs);
     element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+    // an iPhone keeps a muted inline recording unloaded until it plays: one play and pause brings its first frame
+    if (eventName === "loadeddata" && element.readyState < 2 && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      element.play().then(() => element.pause()).catch(() => {});
+    }
   });
 
   // the colour of the words that read best on a fill: dark on a light one, white on a dark one
