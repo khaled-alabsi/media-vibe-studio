@@ -1,17 +1,17 @@
 {
   "template": "stat_blocks",
   "hint": "Full-screen colour blocks, each with a label and one to three huge numbers with their unit",
-  "use_for": "measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 4 groups of 1 to 3 numbers. Use it instead of a bar chart when the numbers matter more than the bars' lengths",
+  "use_for": "measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title stays readable in the heading band at the top, so the viewer knows what the numbers are for. Use it instead of a bar chart when the numbers matter more than the bars' lengths",
   "data_schema": {
     "type": "object",
     "additionalProperties": false,
     "required": ["blocks"],
     "properties": {
       "heading": {"title": "Heading band", "type": "string", "maxLength": 40,
-                  "hint": "What the screen shows, at the top: Speed of Qwen3.8 27B"},
+                  "hint": "At the top: Speed of Qwen3.8 27B. Left empty, the scene's title"},
       "colour": {"title": "Colour of the blocks", "type": "string", "maxLength": 9,
                  "hint": "A colour name (primary, success, danger, warning) or #rrggbb; each block gets a little darker than the one above"},
-      "blocks": {"title": "The blocks", "type": "array", "minItems": 2, "maxItems": 4, "shown_text": "label",
+      "blocks": {"title": "The blocks", "type": "array", "minItems": 2, "maxItems": 5, "shown_text": "label",
                  "items": {"type": "object", "additionalProperties": false, "required": ["id", "numbers"],
                            "properties": {
                              "id": {"title": "Name for the animations", "type": "string", "pattern": "^[a-z0-9_-]+$", "maxLength": 24},

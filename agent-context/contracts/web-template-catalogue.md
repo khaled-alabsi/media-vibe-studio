@@ -1424,12 +1424,12 @@ Actions:
 
 ## `stat_blocks`
 
-Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 4 groups of 1 to 3 numbers. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
+Use for: measured values that must be read on a phone: a few colour blocks fill the whole screen one above the other (side by side in a wide frame), each with its label and one to three huge numbers that count up, the unit written under every number, a heading band on top and a BEST tag on the block that wins: the speed of one model at three prompt sizes, the working time of two models, any 2 to 5 groups of 1 to 3 numbers (a wide frame fits five blocks with one number each best). The scene's title stays readable in the heading band at the top, so the viewer knows what the numbers are for. Use it instead of a bar chart when the numbers matter more than the bars' lengths.
 
 `web_data` shape:
 
 ```json
-{"required":["blocks"],"properties":{"heading":{"type":"string","maxLength":40},"colour":{"type":"string","maxLength":9},"blocks":{"type":"array","minItems":2,"maxItems":4,"items":{"required":["id","numbers"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":36},"colour":{"type":"string","maxLength":9},"numbers":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["unit"],"properties":{"value":{"type":"number"},"decimals":{"type":"integer","minimum":0,"maximum":3},"text":{"type":"string","maxLength":14},"unit":{"type":"string","minLength":1,"maxLength":34}}}}}}},"text_size":{"enum":["small","normal","large"]}}}
+{"required":["blocks"],"properties":{"heading":{"type":"string","maxLength":40},"colour":{"type":"string","maxLength":9},"blocks":{"type":"array","minItems":2,"maxItems":5,"items":{"required":["id","numbers"],"properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]+$","maxLength":24},"label":{"type":"string","maxLength":36},"colour":{"type":"string","maxLength":9},"numbers":{"type":"array","minItems":1,"maxItems":3,"items":{"required":["unit"],"properties":{"value":{"type":"number"},"decimals":{"type":"integer","minimum":0,"maximum":3},"text":{"type":"string","maxLength":14},"unit":{"type":"string","minLength":1,"maxLength":34}}}}}}},"text_size":{"enum":["small","normal","large"]}}}
 ```
 
 Ids:
