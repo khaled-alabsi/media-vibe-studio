@@ -78,12 +78,14 @@ def build_subtitle_overlay(cues: list[dict],
     Image.new("RGBA", (width, height), (0, 0, 0, 0)).save(blank)
     entries, cursor = [], 0.0
     for number, cue in enumerate(cues, start=1):
+        if cue["end"] <= cursor:                              # a cue inside the one before it, or with no length, shows nothing of its own
+            continue
         if cue["start"] > cursor:
             entries.append((blank, cue["start"] - cursor))
         picture = image_dir / f"cue-{number:03d}.png"
         _draw_cue(cue["text"], width, height, picture, **layout)
         entries.append((picture, cue["end"] - max(cue["start"], cursor)))
-        cursor = cue["end"]
+        cursor = max(cursor, cue["end"])
     entries.append((blank, max(0.04, total_seconds - cursor)))
     lines = ["ffconcat version 1.0"]
     for picture, seconds in entries:

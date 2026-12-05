@@ -100,8 +100,10 @@ def _describe(ctx: RunContext,
     drawn as they are). Raises PictureRefusedError."""
 
     record_path = _build_record_path(output_root=ctx.paths.output_root, draws=draws, words=words)
-    if record_path.is_file():
-        record = json_store_utils.read_json(record_path)
+    record = json_store_utils.read_json(record_path) if record_path.is_file() else None
+    # the file name keeps only a-z and 0-9 of the words, so two different words (köpek, kopek) can share one name: a record
+    # is used only when it was written for exactly these words and this kind of picture
+    if record is not None and record.get("words") == words and record.get("draws") == draws:
         if record["decision"] == "refuse":
             _raise_refusal(words=words, reason=record["reason"])
         return record["description"]

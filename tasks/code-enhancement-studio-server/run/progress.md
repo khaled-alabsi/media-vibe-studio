@@ -17,3 +17,4 @@
 - round 10: 20 findings (5 high, 8 medium, 7 low); fixed F2 F5; tests 27 failed (baseline subset)
 - round 11: 18 findings (2 high, 7 medium, 9 low); fixed F1 F2; tests 27 failed (baseline subset)
 - round 12: 20 findings (2 high, 10 medium, 8 low); fixed F1 F2 F12; tests 27 failed (baseline subset)
+- round 13: fixed picture prompt reuse check, subtitle cue overlap; tests 27 failed (baseline subset)
