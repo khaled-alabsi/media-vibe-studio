@@ -234,7 +234,7 @@
     }
 
     return (sceneSecond) => {
-      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).slice(-1)[0];
       if (!piece) {
         return clipStart;
       }

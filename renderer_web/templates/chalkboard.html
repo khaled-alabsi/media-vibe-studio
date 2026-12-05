@@ -2364,7 +2364,7 @@
           if (item.strokes.length) glideTo(item.part, clock, event);
           for (const stroke of item.strokes) {
             const begin = clock + (stroke.kind === "word" ? 0.09 : 0.2) / rate;
-            const end = begin + paceOf(stroke).cumT.at(-1) / rate;
+            const end = begin + paceOf(stroke).cumT.slice(-1)[0] / rate;
             timed.push({stroke, begin, end});
             clock = end + (stroke.lift + stroke.hold) / rate;
           }

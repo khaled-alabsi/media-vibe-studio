@@ -192,7 +192,7 @@
       const bar = document.createElement("div");
       bar.className = "legend-bar";
       // the bar shows the same colours as the cells: the middle colour too, at the place of the middle value
-      const barStops = middle ? `${low}, ${middle} ${(middleValue - scaleFrom) / (scaleTo - scaleFrom) * 100}%, ${high}` : `${low}, ${high}`;
+      const barStops = middle ? `${low}, ${middle} ${scaleTo > scaleFrom ? (middleValue - scaleFrom) / (scaleTo - scaleFrom) * 100 : 50}%, ${high}` : `${low}, ${high}`;
       bar.style.cssText += `left:${barLeft}px;top:${legendTop}px;width:${barWidth}px;`
                            + `background:linear-gradient(90deg, ${barStops});`;
       stage.appendChild(bar);
