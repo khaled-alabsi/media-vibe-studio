@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 from pathlib import Path
 
 import maker_service
@@ -101,12 +102,15 @@ def _read_project_for(projects_dir: Path,
     return project_file, project
 
 
+SAVE_LOCK = threading.Lock()                              # two windows saving at once read and write the revision one after the other
+
+
 def _write_project(project_file: Path,
                    project: dict) -> None:
     """Written to a side file and moved over the old one, so a kill mid-write never leaves half a project."""
 
     project_file.parent.mkdir(parents=True, exist_ok=True)
-    side_file = project_file.with_suffix(".json.writing")
+    side_file = project_file.with_suffix(f".json.{threading.get_ident()}.writing")   # one side file per thread: two saves never share one
     side_file.write_text(json.dumps(project, indent=1, ensure_ascii=False), encoding="utf-8")
     os.replace(side_file, project_file)
 
@@ -277,6 +281,16 @@ def save_project(projects_dir: Path,
                  user_name: str) -> dict:
     """Save the project the page sends, whole, and give it back with its time of change. Its owner and the users it
     is shared with stay as saved: only `share_project` changes them."""
+
+    with SAVE_LOCK:
+        return _save_project_locked(projects_dir=projects_dir, folder_name=folder_name, project=project, user_name=user_name)
+
+
+def _save_project_locked(projects_dir: Path,
+                         folder_name: str,
+                         project: dict,
+                         user_name: str) -> dict:
+    """The body of `save_project`, run by one request at a time."""
 
     project_file, saved = _read_project_for(projects_dir=projects_dir, folder_name=folder_name, user_name=user_name)
     if project.get("folder") != folder_name:

@@ -43,10 +43,10 @@ def _find_picture_dir(item: dict,
     item names no project. A name that is not one folder's name is no project."""
 
     template_name = str(item.get("sceneTemplate") or "")        # a ready-made scene keeps its files in its own folder
-    if template_name and Path(template_name).name == template_name:
+    if template_name and Path(template_name).name == template_name and template_name not in (".", ".."):
         return scene_template_service.TEMPLATES_FOLDER / template_name
     folder_name = str(item.get("folder") or "")
-    if not folder_name or Path(folder_name).name != folder_name:
+    if not folder_name or Path(folder_name).name != folder_name or folder_name in (".", ".."):
         return None
 
     return projects_dir.resolve() / folder_name / scene_preview_service.MEDIA_DIR_NAME

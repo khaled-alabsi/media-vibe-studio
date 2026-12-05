@@ -31,6 +31,7 @@ RENDER_FAILED_CODE = "RENDER_FAILED"                      # d2v's own code for a
 PAGE_ERROR_LINE = re.compile(r"(?:^|\s)[A-Za-z]*Error: (.+)$")   # "Error: ..." and "TypeError: ..." alike
 STACK_LINE = re.compile(r"^at\s")                         # a line of the error's stack, which says nothing to the person editing
 RENDER_LOCK = threading.Lock()                            # one drawing at a time: each one starts a browser
+CACHE_LOCK = threading.Lock()                             # the request threads read and change CACHE together
 CACHE: "OrderedDict[str, list[dict]]" = OrderedDict()
 
 
@@ -54,11 +55,13 @@ def check_scene(scene: dict,
     compile checks already refuse has nothing to draw: those findings come with the live view."""
 
     # the tool's page and the kit are in the key, so a fix to the page checks the scene again instead of giving old findings
-    page_print = preview_video_service.find_template_fingerprint(template=str(scene.get("tool", "")))
+    page_print = preview_video_service.find_template_fingerprint(template=str(scene.get("template", "")))
     key = hashlib.sha256(json.dumps([scene, list(resolution), style_name, page_print], sort_keys=True).encode("utf-8")).hexdigest()
-    if key in CACHE:
-        CACHE.move_to_end(key)
-        return CACHE[key]
+    with CACHE_LOCK:
+        cached_list = CACHE.get(key)
+        if cached_list is not None:
+            CACHE.move_to_end(key)
+            return cached_list
     animation_text_list = [animation.get("words", "") for animation in scene["animations"]]
     timing = estimate_scene_timing(slug=scene["id"], animation_text_list=animation_text_list)
     timeline, _ = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=resolution,
@@ -76,8 +79,9 @@ def check_scene(scene: dict,
             else:
                 report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
                 finding_list = report.as_dict()["findings"]
-    CACHE[key] = finding_list
-    while len(CACHE) > CACHE_SIZE:
-        CACHE.popitem(last=False)
+    with CACHE_LOCK:
+        CACHE[key] = finding_list
+        while len(CACHE) > CACHE_SIZE:
+            CACHE.popitem(last=False)
 
     return finding_list

@@ -19,6 +19,7 @@ import os
 import re
 import signal
 import sys
+import traceback
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -596,6 +597,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(status=HTTPStatus.SERVICE_UNAVAILABLE, body={"error": str(error)})
             except StudioAccessError as error:                # someone else's project
                 self._send_json(status=HTTPStatus.FORBIDDEN, body={"error": str(error)})
+            except Exception:                                 # a fault of the studio itself: print where, and tell the page
+                traceback.print_exc()
+                self._send_json(status=HTTPStatus.INTERNAL_SERVER_ERROR,
+                                body={"error": "The studio hit a fault it did not expect. Its window shows where."})
             return
         static_file = find_static_file(url_path=url_path) if method == "GET" else None
         if static_file is None:
