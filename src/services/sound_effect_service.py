@@ -28,9 +28,16 @@ ARCADE_ACTION_EFFECTS = {"mark": "arcade-select", "pin": "arcade-select", "route
                          "play": "arcade-hop", "pour": "arcade-bit-drop", "fill": "arcade-charge-up",
                          "highlight": "arcade-power-up"}
 # the sets of sound effects a video may choose (the Studio's "Sound effects" menu): its name on the page, the effect of a
-# scene's arrival and the effect of each action; "standard" is the set every video had before there was a choice
-SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_ARRIVAL_EFFECT, "actions": ACTION_EFFECTS},
-              "arcade": {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS}}
+# scene's arrival, the effect of each action, and the effects of a verdict (a good result sounds bright, a bad one low);
+# "standard" is the set every video had before there was a choice. The arcade library has no truly low effect: its
+# nearest to one is the falling "arcade-bit-drop".
+SOUND_SETS = {"standard": {"title": "Soft whooshes and dings", "arrival": SCENE_ARRIVAL_EFFECT, "actions": ACTION_EFFECTS,
+                           "verdict": {"good": "confirm-chime", "bad": "impact-soft"}},
+              "arcade": {"title": "Retro arcade bleeps", "arrival": "arcade-open", "actions": ARCADE_ACTION_EFFECTS,
+                         "verdict": {"good": "arcade-power-up", "bad": "arcade-bit-drop"}}}
+EFFECT_LEAD_SECONDS = 0.15                                    # an arrival or verdict effect starts this long before the word or stamp it marks, so the voice does not cover it
+VERDICT_GAP_SECONDS = 0.6                                     # between the bright and the low sound of one result that has good and bad sides
+VERDICT_TONE_DEFAULT = "good"                                 # a lineup side that never chose a result kind (its form's default)
 DEFAULT_SOUND_SET = "standard"
 # a fallback text card stays quiet; a chalkboard carries over from scene to scene and makes only its own pen sound
 NO_EFFECT_TEMPLATES = {"card", "chalkboard"}
@@ -93,22 +100,49 @@ def list_sound_sets() -> list[dict]:
     return [{"id": set_id, "title": sound_set["title"]} for set_id, sound_set in SOUND_SETS.items()]
 
 
+def _find_verdict_tone_list(timeline: dict,
+                            event: dict) -> list[str]:
+    """Give me the tones ("good", "bad") a verdict event sounds, each once in the order it first appears: a lineup's
+    `result` for the sides it names (every side when it names none), a game cabinet's `stamp` for the stamps it names;
+    nothing for any other event."""
+
+    data = timeline.get("data") if isinstance(timeline.get("data"), dict) else {}
+    named = [str(target) for target in event.get("targets") or []]
+    if timeline.get("template") == "lineup" and event.get("action") == "result":
+        tone_list = [str(side.get("result_kind") or VERDICT_TONE_DEFAULT) for side in data.get("sides") or []
+                     if not named or side.get("id") in named]
+    elif timeline.get("template") == "game_cabinet" and event.get("action") == "stamp":
+        tone_list = [str(stamp.get("mood")) for stamp in data.get("stamps") or [] if stamp.get("id") in named]
+    else:
+        return []
+
+    return [tone for index, tone in enumerate(tone_list) if tone in ("good", "bad") and tone not in tone_list[:index]]
+
+
 def build_effect_plan(scene_list: list[dict],
                       sound_set: str = DEFAULT_SOUND_SET) -> list[tuple[float, str]]:
     """Give me (time in the video, effect id) for every animation that shows a moment worth a sound: each scene's arrival,
-    then per later animation its first action that has an effect, in the effects of `sound_set` (an id of SOUND_SETS).
-    `scene_list` holds each scene's start in the video and its timeline."""
+    then per later animation its first action that has an effect, in the effects of `sound_set` (an id of SOUND_SETS),
+    and each verdict (a lineup's result, a game cabinet's stamp) as its set's bright effect for good and low one for bad.
+    An arrival or verdict effect starts EFFECT_LEAD_SECONDS before the word or stamp it marks, never before the scene
+    starts. `scene_list` holds each scene's start in the video and its timeline."""
 
     if sound_set not in SOUND_SETS:
         raise ValueError(f"no set of sound effects called {sound_set!r}; the sets are {', '.join(SOUND_SETS)}")
     arrival_effect = SOUND_SETS[sound_set]["arrival"]
     action_effects = SOUND_SETS[sound_set]["actions"]
+    verdict_effects = SOUND_SETS[sound_set]["verdict"]
     highlight_effect = action_effects["highlight"]            # the effect a video hears at most MAX_HIGHLIGHT_DINGS times
     planned, dings = [], 0
     for scene in scene_list:
         timeline = scene["timeline"]
         if timeline.get("template") in NO_EFFECT_TEMPLATES:
             continue
+        # a verdict sounds on its own, besides the animation's one effect, and is no highlight
+        for event in timeline.get("events", []):
+            for position, tone in enumerate(_find_verdict_tone_list(timeline=timeline, event=event)):
+                verdict_time = scene["start"] + float(event.get("start") or 0.0) + position * VERDICT_GAP_SECONDS
+                planned.append((max(scene["start"], verdict_time - EFFECT_LEAD_SECONDS), verdict_effects[tone]))
         start_by_animation = {animation["index"]: animation["start"] for animation in timeline.get("animations", [])}
         actions_by_animation: dict[int, list[str]] = {}
         for event in timeline.get("events", []):
@@ -118,7 +152,7 @@ def build_effect_plan(scene_list: list[dict],
         for animation_index in sorted(start_by_animation):
             time = scene["start"] + start_by_animation[animation_index]
             if animation_index == min(start_by_animation):
-                planned.append((time, arrival_effect))
+                planned.append((max(scene["start"], time - EFFECT_LEAD_SECONDS), arrival_effect))
                 continue
             effect = next((action_effects[action] for action in actions_by_animation.get(animation_index, [])
                            if action in action_effects), None)
