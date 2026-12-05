@@ -75,6 +75,23 @@
   #stage.pp-arcade .pp-card.is-branch .pp-title { font-size: 18px; }
   #stage.pp-arcade .pp-note { font-size: calc(13px * var(--pp-scale, 1)); line-height: 1.5; }
   #stage.pp-arcade .pp-label { font-size: 18px; border-radius: 0; border: 4px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 10px; }
+  /* the scene title in the arcade skin on another look: the arcade look's own title (page_kit.css), pixel letters in capitals */
+  .d2v-header.pp-arcade-title {
+    font-family: "Press Start 2P", monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--accent);
+    text-shadow: 3px 3px 0 #000;
+  }
+  .d2v-header.pp-arcade-title .d2v-header-line {
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    text-transform: none;
+    text-shadow: none;
+    color: var(--text-muted);
+  }
   #stage.pp-arcade::after {
     content: "";
     position: absolute;
@@ -102,17 +119,20 @@
   const ARROW_MIN_PX = 56;                  // the arrow between two steps is at least this long
   const BRANCH_GAP_PX = 24;                 // between two branch cards
   const DROP_PX = 120;                      // the arrow from a step down to its branch card
-  const TALL_STEP_HEIGHT_PX = 210;         // a tall video's step card, wide and low
-  const TALL_ARROW_MIN_PX = 40;
+  const TALL_STEP_HEIGHT_PX = 300;         // a tall video's step card, wide and low, at most; a column of few steps grows its cards up to this
+  const TALL_ARROW_WANTED_PX = 70;         // the cards of a tall column leave this much for each arrow, so a head has room
   const TALL_ARROW_MAX_PX = 90;
   const TALL_SIDE_MARGIN_PX = 60;
-  // a wide path with no side paths has the whole height to itself: its cards are taller and wider, their words larger
-  const BARE_STEP_WIDTH_PX = 360;
-  const BARE_STEP_HEIGHT_PX = 440;
-  const BARE_HEIGHT_SHARE = 0.6;            // of the content area's height, at most
-  const BARE_ARROW_MIN_PX = 44;
+  // a wide path with no side paths has the whole picture to itself: its cards grow until the row is as wide as the content
+  // area and up to three quarters as tall, and their words grow with them
+  const BARE_STEP_WIDTH_PX = 560;           // at most; a wider frame with few steps keeps its row in the middle
+  const BARE_STEP_MIN_HEIGHT_PX = 440;      // a card is at least this tall, as tall as the room allows
+  const BARE_HEIGHT_PER_WIDTH = 1.25;       // a card is this much taller than it is wide, unless the content area is not tall enough
+  const BARE_HEIGHT_SHARE = 0.75;           // of the content area's height, at most
+  const BARE_ARROW_MIN_PX = 52;
   const TEXT_SCALE_WIDTH_PX = 220;          // a card this wide holds the words at their usual size; wider cards scale them up
-  const MAX_TEXT_SCALE = 1.5;
+  const MAX_TEXT_SCALE = 2.2;
+  const ARCADE_TITLE_PX = 30;               // the arcade look's scene title, in pixel letters (page_kit.js PIXEL_HEADER_SIZE_PX)
   const KIND_COLOUR = {good: "success", warning: "warning", bad: "danger"};
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -127,6 +147,13 @@
     const area = kit.contentArea();
     const isTall = Boolean(area.isTall) && branches.length === 0;     // a tall video stands the steps one under the other
     stage.classList.toggle("pp-tall", isTall);
+    // the arcade skin on a look other than arcade: the scene title takes the arcade look's pixel letters and size too
+    const header = stage.querySelector(".d2v-header");
+    if (isArcade && header && document.body.dataset.style !== "arcade") {
+      header.classList.add("pp-arcade-title");
+      header.style.fontSize = `${ARCADE_TITLE_PX}px`;
+      header.style.whiteSpace = "normal";
+    }
     const frame = kit.frame();
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("width", String(frame.width));
@@ -186,10 +213,11 @@
     // the main row: the cards as wide as they may be, the arrows between them as long as the room left allows
     const stepCount = steps.length;
     const isBare = !isTall && branches.length === 0;
-    const wideStepHeight = isBare ? Math.max(STEP_HEIGHT_PX, Math.min(BARE_STEP_HEIGHT_PX, area.height * BARE_HEIGHT_SHARE)) : STEP_HEIGHT_PX;
-    const stepHeight = isTall ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_MIN_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
     const wideArrowMin = isBare ? BARE_ARROW_MIN_PX : ARROW_MIN_PX;
     const wideStepWidth = Math.min(isBare ? BARE_STEP_WIDTH_PX : STEP_WIDTH_PX, (area.width - wideArrowMin * (stepCount - 1)) / stepCount);
+    const bareStepHeight = Math.min(area.height * BARE_HEIGHT_SHARE, Math.max(BARE_STEP_MIN_HEIGHT_PX, wideStepWidth * BARE_HEIGHT_PER_WIDTH));
+    const wideStepHeight = isBare ? Math.max(STEP_HEIGHT_PX, bareStepHeight) : STEP_HEIGHT_PX;
+    const stepHeight = isTall ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_WANTED_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
     const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX : wideStepWidth;
     if (isBare) {
       stage.style.setProperty("--pp-scale", String(Math.min(MAX_TEXT_SCALE, Math.max(1, stepWidth / TEXT_SCALE_WIDTH_PX))));
@@ -318,7 +346,8 @@
     const camera = cameraZoom > 1 ? kit.createCamera(masterTimeline, {
       left: Math.min(...allCards.map((card) => boxOfCard(card).left)) - 20, top: Math.min(...allCards.map((card) => boxOfCard(card).top)) - 20,
       right: Math.max(...allCards.map((card) => boxOfCard(card).right)) + 20, bottom: Math.max(...allCards.map((card) => boxOfCard(card).bottom)) + 20,
-    }, cameraZoom) : null;
+    }, cameraZoom, {clipToArea: true}) : null;
+    const wholeBoxList = allCards.map(boxOfCard);        // the camera never shows one of these in part
     let lastFocusStart = -1;
     // a side path is looked at together with the step it leaves from, so the path from the step to it is in the picture
     const withParentStep = (id) => {
@@ -328,7 +357,7 @@
     };
     const lookAt = (cards, at) => {
       if (camera && at > lastFocusStart + 0.05) {
-        camera.focus(cards.map(boxOfCard), at);
+        camera.focus(cards.map(boxOfCard), at, undefined, wholeBoxList);
         lastFocusStart = at;
       }
     };

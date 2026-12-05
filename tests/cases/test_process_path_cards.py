@@ -11,6 +11,7 @@ PATH_WITHOUT_BRANCHES = {"steps": [{"id": step_id, "title": title, "note": note}
                          "camera_zoom": 0}
 PATH_WITH_BRANCH = {**PATH_WITHOUT_BRANCHES, "branches": [{"id": "no", "from": "plan", "title": "Rejected", "label": "no", "kind": "bad"}]}
 SHOW_EVERY_STEP = [(1, {"action": "show", "targets": [step_id for step_id, _title, _note in STEP_WORDS]})]
+SHOW_EVERY_STEP_OF_COUNT = {count: [(1, {"action": "show", "targets": [f"s{index}" for index in range(count)]})] for count in (3, 4, 6)}
 READ_PATH_CARDS = """
 const toBox = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom}; };
 return [...document.querySelectorAll('.pp-card:not(.is-branch)')].map((card) => {
@@ -75,3 +76,109 @@ def test_a_part_card_of_a_tall_breakdown_with_no_icon_starts_its_words_at_the_ca
     harness.check("no part card has an icon block", card_list is not None and all(card["iconCount"] == 0 for card in card_list), str(card_list))
     harness.check("the words start within 40 px of the card's left edge",
                   card_list is not None and len(card_list) == 3 and all(card["titleOffset"] <= 40 for card in card_list), str(card_list))
+
+
+def _make_steps(count: int) -> dict:
+    return {"steps": [{"id": f"s{index}", "title": f"Step {index}", "note": "a short note"} for index in range(count)], "arcade": True}
+
+
+READ_CARD_BOXES = """
+const area = D2V.contentArea();
+return {area: {left: area.left, right: area.right, top: area.top, bottom: area.bottom, height: area.height, width: area.width},
+        cards: [...document.querySelectorAll('.pp-card:not(.is-branch)')].map((card) => {
+  const box = card.getBoundingClientRect();
+  return {left: box.left, right: box.right, top: box.top, bottom: box.bottom, opacity: Number(getComputedStyle(card).opacity)};
+})};
+"""
+
+
+def test_a_path_of_few_steps_grows_its_cards_to_fill_the_picture_defect() -> None:
+    # The defect: a path of three steps drew cards of 360 x 440 px in a row 1320 px wide inside a content area 1722 px
+    # wide, and four steps drew cards 440 px tall in an area 823 px tall, so the zoomed-out end picture left a third of
+    # the width or half of the height empty. The fix: the cards grow until the row is as wide as the area (arrows 60 px
+    # long) and up to three quarters as tall as the area, centred up and down.
+    case_list = [page_probe.make_case(template="process_path", data=_make_steps(count), event_list=SHOW_EVERY_STEP_OF_COUNT[count],
+                                      script=READ_CARD_BOXES) for count in (3, 4, 6)]
+
+    three, four, six = page_probe.probe(case_list)
+
+    for name, picture in (("three", three), ("four", four), ("six", six)):
+        card_list = picture["cards"]
+        area = picture["area"]
+        row_width = max(card["right"] for card in card_list) - min(card["left"] for card in card_list)
+        harness.check(f"the end picture of {name} steps is as wide as the content area (at least 95%)", row_width >= 0.95 * area["width"],
+                      f"row {row_width} of {area['width']}")
+    for name, picture in (("three", three), ("four", four)):
+        card_list = picture["cards"]
+        area = picture["area"]
+        centre = (card_list[0]["top"] + card_list[0]["bottom"]) / 2
+        harness.check(f"the cards of {name} steps are at least 55% as tall as the content area", all(card["bottom"] - card["top"] >= 0.55 * area["height"] for card in card_list),
+                      str([card["bottom"] - card["top"] for card in card_list]))
+        harness.check(f"the cards of {name} steps are centred up and down in the content area", abs(centre - (area["top"] + area["bottom"]) / 2) <= 4,
+                      f"centre {centre}")
+
+
+def test_a_tall_path_of_few_steps_fills_the_content_height_defect() -> None:
+    # The defect: a tall video with three steps drew cards 210 px tall, a column 810 px high in a content area 1160 px
+    # high. The fix: the cards of a tall column grow (up to 300 px) until the column fills most of the area.
+    case = page_probe.make_case(template="process_path", data=_make_steps(3), event_list=SHOW_EVERY_STEP_OF_COUNT[3],
+                                script=READ_CARD_BOXES, resolution=page_probe.TALL)
+
+    picture, = page_probe.probe([case])
+
+    card_list = picture["cards"]
+    area = picture["area"]
+    column_height = card_list[-1]["bottom"] - card_list[0]["top"]
+    harness.check("the column of three steps is at least 80% as high as the content area", column_height >= 0.8 * area["height"],
+                  f"column {column_height} of {area['height']}")
+
+
+READ_CARD_CUTS = """
+const area = D2V.contentArea();
+const isCut = (card) => {
+  const box = card.getBoundingClientRect();
+  return [area.left, area.right].some((edge) => box.left < edge - 1 && box.right > edge + 1);
+};
+return {area: {left: area.left, right: area.right},
+        cut: [...document.querySelectorAll('.pp-card')].filter((card) => Number(getComputedStyle(card).opacity) > 0.01 && isCut(card))
+             .map((card) => card.querySelector('.pp-title').textContent)};
+"""
+ONE_STEP_PER_ANIMATION = [(1, {"action": "show", "targets": ["s0"]}), (2, {"action": "show", "targets": ["s1"]}), (3, {"action": "show", "targets": ["s2"]})]
+
+
+def test_the_camera_zoomed_in_on_a_step_cuts_no_card_by_the_edge_of_its_view_defect() -> None:
+    # The defect: with the camera zoomed in on the second of three steps, the first card stood half out of the frame at
+    # its left edge (and with four steps the last cards were cut the same way). The fix: the camera view shows the cards
+    # it looks at whole, with the steps next to them, zooming out as far as that needs, and its view ends at the content
+    # area's sides.
+    case_list = [page_probe.make_case(template="process_path", data=_make_steps(count), event_list=ONE_STEP_PER_ANIMATION, script=READ_CARD_CUTS, time=seek)
+                 for count in (3, 4, 6) for seek in (2.2, 5.2, 7.2)]
+
+    result_list = page_probe.probe(case_list)
+
+    for (count, seek), result in zip([(count, seek) for count in (3, 4, 6) for seek in (2.2, 5.2, 7.2)], result_list):
+        harness.check(f"with {count} steps at second {seek} no card is cut at the view's edge", result["cut"] == [], str(result))
+
+
+READ_TITLE = """
+const header = document.querySelector('.d2v-header');
+const look = getComputedStyle(header);
+return {font: look.fontFamily, size: parseFloat(look.fontSize), transform: look.textTransform};
+"""
+
+
+def test_the_arcade_path_draws_its_scene_title_in_the_pixel_letters_of_the_arcade_look_defect() -> None:
+    # The defect: a path asked to draw in the arcade skin on another look (the whiteboard) drew pixel cards under a
+    # plain 48 px bold title, so the title read as small and out of place beside them. The fix: the arcade skin sets the
+    # scene title in the pixel letters at the size the arcade look gives every title (30 px, capitals).
+    arcade_data = _make_steps(4)
+    plain_data = {**_make_steps(4), "arcade": False}
+    case_list = [page_probe.make_case(template="process_path", data=data, event_list=SHOW_EVERY_STEP_OF_COUNT[4], script=READ_TITLE)
+                 for data in (arcade_data, plain_data)]
+
+    arcade_title, plain_title = page_probe.probe(case_list)
+
+    harness.check("the arcade skin sets the title in the pixel font, 30 px, in capitals",
+                  "Press Start 2P" in arcade_title["font"] and arcade_title["size"] == 30 and arcade_title["transform"] == "uppercase", str(arcade_title))
+    harness.check("without the arcade skin the title keeps the plain 48 px type",
+                  "Press Start 2P" not in plain_title["font"] and plain_title["size"] == 48 and plain_title["transform"] == "none", str(plain_title))

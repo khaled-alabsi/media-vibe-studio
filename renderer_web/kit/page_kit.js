@@ -856,13 +856,19 @@
   const CAMERA_HOLD_SECONDS = 1.6;         // the whole picture stays this long after the zoom out, before the fade
   const CAMERA_MAX_FILL = 0.9;             // what is looked at fills at most this much of the area
 
-  function createCamera(masterTimeline, bounds, maxZoom) {
+  const WHOLE_BOX_PAD_PX = 40;             // a view that keeps its boxes whole leaves this much round the boxes it looks at (a glow, a lifted card, the arrow into a card)
+  const WHOLE_BOX_TOLERANCE_PX = 1;
+
+  // `options.clipToArea`: the view also ends at the content area's left and right sides, so a box beyond them is never
+  // seen in part at the frame's edge.
+  function createCamera(masterTimeline, bounds, maxZoom, options = {}) {
     const stage = document.getElementById("stage");
     const header = stage.querySelector(".d2v-header");
     const area = contentArea();
     const view = document.createElement("div");
     view.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;";
-    view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px 0 0 0)`;
+    const clipSide = options.clipToArea ? area.left : 0;
+    view.style.clipPath = `inset(${Math.max(0, area.top - 8)}px ${clipSide}px 0 ${clipSide}px)`;
     view.dataset.clipTop = String(Math.max(0, area.top - 8));     // the layout measure leaves out what this clip hides
     const inner = document.createElement("div");
     inner.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;";
@@ -889,19 +895,53 @@
       lastAt = Math.max(lastAt, at + seconds);
     };
 
+    const unionOf = (boxList) => ({left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
+                                   right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))});
+    // the view that has `box` in the middle of the area and fills `fitWidth` x `fitHeight` of it as far as the zoom limit allows
+    const viewOf = (box, fitWidth, fitHeight) => {
+      const zoom = Math.max(1, Math.min(maxZoom, fitWidth / (box.right - box.left), fitHeight / (box.bottom - box.top)));
+      const centreX = (box.left + box.right) / 2;
+      const centreY = (box.top + box.bottom) / 2;
+
+      return {scale: zoom,
+              x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
+              y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
+    };
+    // is `one` in the view's area in part: some of it shows and some does not
+    const isShownInPart = (one, shown) => {
+      const left = (area.left - shown.x) / shown.scale;
+      const right = (area.right - shown.x) / shown.scale;
+      const top = (area.top - shown.y) / shown.scale;
+      const bottom = (area.bottom - shown.y) / shown.scale;
+      const isTouching = one.right > left + WHOLE_BOX_TOLERANCE_PX && one.left < right - WHOLE_BOX_TOLERANCE_PX
+                         && one.bottom > top + WHOLE_BOX_TOLERANCE_PX && one.top < bottom - WHOLE_BOX_TOLERANCE_PX;
+      const isInside = one.left >= left - WHOLE_BOX_TOLERANCE_PX && one.right <= right + WHOLE_BOX_TOLERANCE_PX
+                       && one.top >= top - WHOLE_BOX_TOLERANCE_PX && one.bottom <= bottom + WHOLE_BOX_TOLERANCE_PX;
+
+      return isTouching && !isInside;
+    };
+
     return {
       layer: inner,                       // parts a template adds after the camera was made go in here, to move with it
-      // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows
-      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS) {
-        const box = {left: Math.min(...boxList.map((one) => one.left)), top: Math.min(...boxList.map((one) => one.top)),
-                     right: Math.max(...boxList.map((one) => one.right)), bottom: Math.max(...boxList.map((one) => one.bottom))};
-        const zoom = Math.max(1, Math.min(maxZoom, CAMERA_MAX_FILL * area.width / (box.right - box.left),
-                                          CAMERA_MAX_FILL * area.height / (box.bottom - box.top)));
-        const centreX = (box.left + box.right) / 2;
-        const centreY = (box.top + box.bottom) / 2;
-        const next = {scale: zoom,
-                      x: clampAxis(area.left + area.width / 2 - zoom * centreX, area.left, area.right, zoom, bounds.left, bounds.right),
-                      y: clampAxis(area.top + area.height / 2 - zoom * centreY, area.top, area.bottom, zoom, bounds.top, bounds.bottom)};
+      // look at the boxes ({left, top, right, bottom}) from `at`: they fill the area as far as the zoom limit allows.
+      // `wholeBoxList` (every box of the picture) keeps the view from ever showing a box in part: a box the view would cut
+      // is looked at too, one after another, and the view zooms out as far as that needs.
+      focus(boxList, at, seconds = CAMERA_MOVE_SECONDS, wholeBoxList = []) {
+        let box = unionOf(boxList);
+        let next;
+        if (wholeBoxList.length === 0) {
+          next = viewOf(box, CAMERA_MAX_FILL * area.width, CAMERA_MAX_FILL * area.height);
+        } else {
+          next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX);
+          for (let round = 0; round < wholeBoxList.length; round += 1) {
+            const cut = wholeBoxList.find((one) => isShownInPart(one, next));
+            if (!cut) {
+              break;
+            }
+            box = unionOf([box, cut]);
+            next = viewOf(box, area.width - 2 * WHOLE_BOX_PAD_PX, area.height - 2 * WHOLE_BOX_PAD_PX);
+          }
+        }
         moveTo(next, Math.max(at, lastAt), seconds);
       },
       // zoom out to the whole picture so that it is seen for CAMERA_HOLD_SECONDS before the scene's fade
