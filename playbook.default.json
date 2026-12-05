@@ -93,6 +93,18 @@
       "requestTimeoutS": 600,
       "structuredMethod": "prompted"
     },
+    "mood": {
+      "_comment": "The mood director reads short lines and a personality's rules and names one mood for each: no thinking is needed, so it runs with the reviewer's no-thinking set and a small answer limit.",
+      "spec": "lmstudio:qwen3.6-35b-a3b-mtp",
+      "numCtx": 65536,
+      "maxTokens": 8000,
+      "temperature": 0.7,
+      "topP": 0.8,
+      "sampling": {"top_k": 20, "min_p": 0},
+      "reasoningEffort": "none",
+      "requestTimeoutS": 600,
+      "structuredMethod": "prompted"
+    },
     "casting": {
       "_comment": "The casting agent judges pictures as the reviewer does, so it runs with the reviewer's settings: thinking off, the card's no-thinking set.",
       "spec": "lmstudio:qwen3.6-35b-a3b-mtp",

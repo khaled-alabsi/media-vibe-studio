@@ -14,6 +14,7 @@ from models import output_kind
 from models.run_context import RunContext
 from services import animation_timing_service
 from services import draft_pace_service
+from services import mood_director_service
 from services import narration_service
 from services import performance_log_service
 from services import phase_file_service
@@ -89,6 +90,9 @@ def narrate_node(state: RunState,
         # screen: the planner chose the face in phase 1
         face = presenter_service.read_video_face(output_root=ctx.paths.output_root, run_input=run_input)
         face_voice = run_input.get("studioVoice") or (presenter_service.find_face_voice_id(face) if face else "")
+        # a voice personality chosen: the mood director gives each line the mood that personality says it in (a line whose mood
+        # the person set by hand keeps it)
+        script = mood_director_service.choose_moods(ctx=ctx, script=script, personality=run_input.get("personality") or "")
         try:
             narrator_voice = tts_service.find_narrator_voice(language=run_input["language"], face_voice=face_voice)
             if face_voice and narrator_voice == face_voice:

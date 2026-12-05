@@ -23,3 +23,4 @@ class RunInputRequest:
     presenter: str = ""                                       # `--presenter` or the default face; "" for none
     is_presenter_given: bool = False                          # `--presenter` named it, so the planner may not change it
     presenter_stage: str = "final"                            # `draft`: her still portrait; `final`: her talking clips
+    personality: str = ""                                     # `--personality`: the voice personality that gives each line its mood; "" for none

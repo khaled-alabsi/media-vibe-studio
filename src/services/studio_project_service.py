@@ -152,6 +152,8 @@ def _build_script_animation(animation: dict,
     mood = animation.get("mood") if animation.get("mood") in MOODS else DEFAULT_MOOD
     script_animation = {"text": words, "cue": _build_cue(animation), "mood": mood, "speaker": _read_speaker(animation),
                         "term": "", "repeat": 1, "hold": 0.0}
+    if animation.get("moodByHand"):
+        script_animation["moodByHand"] = True               # the person chose this mood: no personality changes it
     written = str(animation["words"])
     if is_tag_written and mood_tag_utils.has_mood_tags(text=written):
         segment_list = mood_tag_utils.split_mood_segments(text=written, first_mood=mood)

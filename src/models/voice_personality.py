@@ -15,7 +15,7 @@ class _PersonalityFile(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
 
 
-class PersonalityMoodByKind(_PersonalityFile):
+class PersonalityKindMoodSettings(_PersonalityFile):
     """The mood a personality gives each kind of line."""
 
     greeting: str
@@ -27,7 +27,7 @@ class PersonalityMoodByKind(_PersonalityFile):
     fact: str
 
 
-class PersonalityDelivery(_PersonalityFile):
+class PersonalityDeliverySettings(_PersonalityFile):
     """How Chatterbox speaks one mood: `exaggeration` (higher is livelier) and `cfg_weight` (lower follows the voice's own
     pace)."""
 
@@ -35,7 +35,7 @@ class PersonalityDelivery(_PersonalityFile):
     cfg_weight: float
 
 
-class PersonalityExample(_PersonalityFile):
+class PersonalityExampleItem(_PersonalityFile):
     """One example line of a personality, with the kind of line it is and the mood it is said in."""
 
     kind: str
@@ -43,7 +43,7 @@ class PersonalityExample(_PersonalityFile):
     text: str
 
 
-class VoicePersonality(_PersonalityFile):
+class VoicePersonalitySpec(_PersonalityFile):
     """One voice personality."""
 
     id: str
@@ -53,9 +53,9 @@ class VoicePersonality(_PersonalityFile):
     who: str                                                  # who the speaker is, in plain words
     voice_note: str                                           # which voice it was made from and what else it works with
     speed: float = Field(gt=0)                                # times the voice's own pace
-    mood_by_kind: PersonalityMoodByKind
+    mood_by_kind: PersonalityKindMoodSettings
     rules: list[str]                                          # when each mood is used, as the people who write the lines read them
-    chatterbox: dict[str, PersonalityDelivery]                # per mood
+    chatterbox: dict[str, PersonalityDeliverySettings]              # per mood
     qwen3_tts: dict[str, str]                                 # per mood, the English sentence Qwen3-TTS is told ("" for none)
     zonos3: dict[str, dict[str, float]]                       # per mood, ZONOS3-Mini's emotion numbers
-    examples: list[PersonalityExample]
+    examples: list[PersonalityExampleItem]

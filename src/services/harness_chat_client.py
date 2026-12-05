@@ -37,10 +37,11 @@ WORKER_MARKERS = {                                            # the sentence eac
     "You watch the cuts of a finished narrated educational video": "final critic",
     "You write what an image model is told to draw": "picture writer",
     "You judge the description an image model will draw": "picture critic",
+    "You give the lines of a short video the moods their voice says them in": "mood director",
 }
 UNKNOWN_WORKER = "worker"                                     # an instruction no marker names
 WHOLE_VIDEO_WORKERS = {"author", "planner", "scriptwriter", "fact critic", "director",  # no one scene to name
-                       "final critic"}
+                       "final critic", "mood director"}
 SCENE_ID = re.compile(r"\b(s\d{2}-[a-z0-9-]+)")              # the first scene id the message names
 # the picture critic is shown the whole video before its picture, so its first scene id was always the video's first
 # scene ("picture critic s01-intro" for a background of scene 3); the line naming the picture's own scene wins

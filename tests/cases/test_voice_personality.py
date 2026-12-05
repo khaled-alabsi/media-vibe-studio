@@ -10,10 +10,13 @@ from pathlib import Path
 
 from support import harness
 
+import cli
 import config
+from cli import run_command
 from models import output_contract
+from models.run_input_request import RunInputRequest
 from models.speech_request import SpeechRequest
-from models.voice_personality import VoicePersonality
+from models.voice_personality import VoicePersonalitySpec
 from models.voice_personality_errors import VoicePersonalityUnknown
 from services import narration_service
 from services import qwen3_speech_service
@@ -38,7 +41,7 @@ def test_every_personality_names_a_mood_for_each_kind_of_line_and_settings_for_e
         personality = voice_personality_service.load_personality(name=personality_id)
         by_kind = personality.mood_by_kind.model_dump(by_alias=True)
         harness.check(f"{personality_id}: the file reads as a voice personality named like the file",
-                      isinstance(personality, VoicePersonality) and personality.id == personality_id, personality.id)
+                      isinstance(personality, VoicePersonalitySpec) and personality.id == personality_id, personality.id)
         harness.check(f"{personality_id}: a mood for each of the seven kinds of line", set(by_kind) == KIND_NAMES, str(by_kind))
         harness.check(f"{personality_id}: every kind's mood is a mood the voice speaks",
                       set(by_kind.values()) <= DEFAULT_MOODS, str(by_kind))
@@ -179,3 +182,37 @@ def test_a_studio_build_keeps_the_projects_personality_in_the_run_input():
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     harness.check("the run input names the personality", kept == "spark", str(kept))
+
+
+def test_a_run_takes_the_personality_the_command_line_names_or_the_followed_project_chose():
+    arguments = cli.build_parser().parse_args(["run", "--topic", "x", "--output", "x.mp4", "--personality", "wren"])
+    harness.check("--personality wren is read", run_command._choose_personality(args=arguments, studio_project=None) == "wren")
+    plain = cli.build_parser().parse_args(["run", "--topic", "x", "--output", "x.mp4"])
+    harness.check("no flag and no project: none", run_command._choose_personality(args=plain, studio_project=None) == "")
+    harness.check("a followed project's personality is taken",
+                  run_command._choose_personality(args=plain, studio_project={"personality": "anchor"}) == "anchor")
+    harness.check("the flag wins over the project's",
+                  run_command._choose_personality(args=arguments, studio_project={"personality": "anchor"}) == "wren")
+    harness.check("custom is no personality and is let through",
+                  run_command._choose_personality(args=plain, studio_project={"personality": "custom"}) == "custom")
+    unknown = cli.build_parser().parse_args(["run", "--topic", "x", "--output", "x.mp4", "--personality", "grumpy"])
+    try:
+        run_command._choose_personality(args=unknown, studio_project=None)
+    except VoicePersonalityUnknown as refused:
+        harness.check("an unknown personality is refused by name before the run starts", "grumpy" in str(refused), str(refused))
+        return
+    harness.check("an unknown personality is refused", False, "no error")
+
+
+def test_a_new_run_writes_its_personality_and_an_old_run_folder_reads_none():
+    folder = Path(tempfile.mkdtemp())
+    try:
+        request = RunInputRequest(topic="Games", document=None, duration_s=60.0, language="en", output_file=folder / "x.mp4",
+                                  personality="wren")
+        written = run_input_service.write_run_input(folder, request)
+        (folder / output_contract.INPUT_FILE).write_text('{"language": "en", "outputFile": "x.mp4"}', encoding="utf-8")
+        old = run_input_service.read_run_input(folder)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    harness.check("the new run's input names the personality", written["personality"] == "wren", str(written))
+    harness.check("a folder started before personalities has none", old["personality"] == "", str(old))

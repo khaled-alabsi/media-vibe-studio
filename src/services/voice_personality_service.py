@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import config
-from models.voice_personality import LINE_KINDS, VoicePersonality
+from models.voice_personality import LINE_KINDS, VoicePersonalitySpec
 from models.voice_personality_errors import VoicePersonalityUnknown
 
 PERSONALITY_DIR = config.PLAYBOOK_ROOT / "assets" / "voice-personalities"
@@ -25,15 +25,15 @@ __all__ = ["CUSTOM_PERSONALITY", "VoicePersonalityUnknown", "list_personality_id
 
 
 @lru_cache(maxsize=None)
-def _read_personality_file(path: Path) -> VoicePersonality:
-    return VoicePersonality.model_validate(json.loads(path.read_text(encoding="utf-8")))
+def _read_personality_file(path: Path) -> VoicePersonalitySpec:
+    return VoicePersonalitySpec.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
 def _find_personality_files() -> list[Path]:
     return sorted(PERSONALITY_DIR.glob("*.json"))
 
 
-def list_personalities() -> list[VoicePersonality]:
+def list_personalities() -> list[VoicePersonalitySpec]:
     """Give me every personality in the folder, in the order its menu shows them."""
 
     personality_list = [_read_personality_file(path) for path in _find_personality_files()]
@@ -53,7 +53,7 @@ def is_personality(name: str) -> bool:
     return name in list_personality_ids()
 
 
-def load_personality(name: str) -> VoicePersonality:
+def load_personality(name: str) -> VoicePersonalitySpec:
     """Give me the personality named `name`; one that is not in the folder is refused by name, with the ones there are."""
 
     path = PERSONALITY_DIR / f"{name}.json"
@@ -64,7 +64,7 @@ def load_personality(name: str) -> VoicePersonality:
     return _read_personality_file(path)
 
 
-def _find_active_personality(name: str) -> VoicePersonality | None:
+def _find_active_personality(name: str) -> VoicePersonalitySpec | None:
     """Give me the personality `name` names, or None for no personality or for `custom`."""
 
     if not name or name == CUSTOM_PERSONALITY:

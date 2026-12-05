@@ -50,6 +50,7 @@ from services import run_input_service
 from services import run_resume_service
 from services import run_store_service
 from services import studio_project_service
+from services import voice_personality_service
 from utils import display_path_utils
 from utils import output_kind_utils
 
@@ -184,7 +185,8 @@ def _resolve_run_input(paths: RunPaths,
                                   has_captions=args.has_captions, owner_request=stored_request,
                                   video_format=chosen_format, presenter=presenter,
                                   is_presenter_given=getattr(args, "presenter", None) is not None,
-                                  presenter_stage=_choose_presenter_stage(args))
+                                  presenter_stage=_choose_presenter_stage(args),
+                                  personality=_choose_personality(args=args, studio_project=studio_project))
         run_input = run_input_service.write_run_input(paths.output_root, request)
         run_input = run_input_service.write_profile(paths.output_root, getattr(args, "profile_name", "") or "")
         if studio_project:
@@ -277,6 +279,18 @@ def _choose_presenter(args: argparse.Namespace,
     presenter_service.find_face(presenter)
 
     return presenter
+
+
+def _choose_personality(args: argparse.Namespace,
+                        studio_project: dict | None) -> str:
+    """Give me the voice personality a run takes: the one `--personality` names, else the one a followed studio project
+    chose; "" for none. A name that is no personality of assets/voice-personalities/ is refused by name."""
+
+    personality = getattr(args, "personality", None) or (studio_project or {}).get("personality") or ""
+    if personality and personality != voice_personality_service.CUSTOM_PERSONALITY:
+        voice_personality_service.load_personality(name=personality)
+
+    return personality
 
 
 def _choose_presenter_stage(args: argparse.Namespace) -> str:

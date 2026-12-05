@@ -62,7 +62,8 @@ def write_run_input(output_root: Path,
                  "language": language, "outputKind": request.output_kind, "hasCaptions": request.has_captions,
                  "outputFile": str(output_file), "request": request.owner_request,
                  "videoFormat": request.video_format, "presenter": request.presenter,
-                 "isPresenterGiven": request.is_presenter_given, "presenterStage": request.presenter_stage}
+                 "isPresenterGiven": request.is_presenter_given, "presenterStage": request.presenter_stage,
+                 "personality": request.personality}
     json_store_utils.write_json(output_root / output_contract.INPUT_FILE, run_input)
 
     return run_input
@@ -101,6 +102,8 @@ def read_run_input(output_root: Path) -> dict:
     run_input.setdefault("studioAvatars", {})
     # a folder not made from a studio project is planned by workers, and every check of their plan applies to it
     run_input.setdefault("isStudioProject", False)
+    # a folder started before voice personalities spoke every mood with the default table
+    run_input.setdefault("personality", "")
 
     return run_input
 

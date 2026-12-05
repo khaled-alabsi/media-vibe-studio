@@ -3,7 +3,8 @@
   "models": {
     "default": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
     "reviewer": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
-    "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
+    "casting": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"},
+    "mood": {"spec": "harness:agent", "requestTimeoutS": 3600, "structuredMethod": "prompted"}
   },
   "narration": {"engines": {"en": "chatterbox"}, "voices": {"en": "bm_george"}}
 }

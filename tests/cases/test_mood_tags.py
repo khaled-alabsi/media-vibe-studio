@@ -81,6 +81,19 @@ def test_with_a_personality_a_tag_left_in_the_words_is_dropped_and_the_moods_are
     harness.check("the mood is the one the animation was given, not a tag's", animation["mood"] == "serious", animation["mood"])
 
 
+def test_a_mood_the_person_chose_by_hand_is_carried_to_the_script_as_set_by_hand():
+    project = _build_project(words="Plain words.", personality="spark", mood="sad")
+    project["scenes"][0]["animations"][0]["moodByHand"] = True
+    script = studio_project_service._build_script(project=project, slug_list=["s01-scene"])
+    animation = script["scenes"][0]["animations"][0]
+    harness.check("the animation keeps the mood and says the person set it", animation["mood"] == "sad"
+                  and animation.get("moodByHand") is True, str(animation))
+    plain = studio_project_service._build_script(project=_build_project(words="Plain words.", personality="spark"),
+                                                 slug_list=["s01-scene"])
+    harness.check("an animation whose mood nobody chose is not marked", "moodByHand" not in plain["scenes"][0]["animations"][0],
+                  str(plain))
+
+
 def test_words_with_no_tag_build_the_same_animation_as_before():
     script = studio_project_service._build_script(project=_build_project(words="Plain words, no tag.", personality=""),
                                                 slug_list=["s01-scene"])

@@ -62,7 +62,7 @@ KNOWLEDGE_SUBDIR = "knowledge"
 # outline, narration, fact check and picture critique, picture plan, picture looks, scene visuals, picture descriptions,
 # frame review, and the book a project made step by step starts from
 ROLES = ("planner", "scriptwriter", "critic", "director", "casting", "storyboarder", "illustrator", "reviewer",
-         "author")
+         "author", "mood")
 
 # The templates a scene can be drawn with: the Manim ones (renderer/templates/), then the web ones.
 MANIM_TEMPLATE_NAMES = ("title", "bullets", "diagram", "sequence", "log", "equation", "plot", "picture", "number",

@@ -34,6 +34,7 @@ from prompts import direction_messages
 from prompts import enhance_messages
 from prompts import fact_check_messages
 from prompts import final_review_messages
+from prompts import mood_messages
 from prompts import outline_messages
 from prompts import picture_messages
 from prompts import review_messages
@@ -44,6 +45,7 @@ from schemas import content_record
 from schemas import direction_record
 from schemas import fact_check_record
 from schemas import final_review_record
+from schemas import mood_record
 from schemas import outline_record
 from schemas import picture_critique_record
 from schemas import picture_prompt_record
@@ -220,6 +222,7 @@ MESSAGE_BUILDERS: dict[str, Callable[[AttemptRequest], list[BaseMessage]]] = {
     "content": content_messages.build_content_messages,
     "outline": outline_messages.build_outline_messages,
     "script": script_messages.build_script_messages,
+    "mood": mood_messages.build_mood_messages,
     "fact-check": fact_check_messages.build_fact_check_messages,
     "direct": direction_messages.build_direction_messages,
     "casting": casting_messages.build_casting_messages,
@@ -236,6 +239,7 @@ SCHEMAS: dict[str, type[BaseModel]] = {
     "content": content_record.ContentRecord,
     "outline": outline_record.OutlineRecord,
     "script": script_record.ScriptRecord,
+    "mood": mood_record.MoodRecord,
     "fact-check": fact_check_record.FactCheckRecord,
     "direct": direction_record.DirectionRecord,
     "casting": casting_record.CastingRecord,
@@ -250,10 +254,10 @@ SCHEMAS: dict[str, type[BaseModel]] = {
 # Kinds called inside another kind's post-call step, never as an attempt of their own: they have no record writer and
 # no validator, because the program writes their answer beside the calling kind's files and that kind's validator
 # reads it (the review's answer is read by the scene validator, the casting agent's by the director's phase and the
-# scene validator). The author's `content` is asked before any run, by a project made step by step, which writes its
-# answer as the project's `content.md` (`content_writer_service.py`).
+# scene validator, the mood director's by the narration phase). The author's `content` is asked before any run, by a
+# project made step by step, which writes its answer as the project's `content.md` (`content_writer_service.py`).
 SUB_CALL_KINDS = frozenset({"review", "fact-check", "final-review", "casting", "picture-prompt", "picture-critique",
-                            "content"})
+                            "content", "mood"})
 
 # kind -> (request, parsed) -> the file the PROGRAM wrote. No model is ever handed a path.
 RECORD_WRITERS: dict[str, Callable[[AttemptRequest, dict[str, Any]], Path]] = {
