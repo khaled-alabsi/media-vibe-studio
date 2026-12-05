@@ -47,7 +47,8 @@ These hold for every role, step and style, and nothing else you read overrides t
 13. **An icon shows the real thing it stands for**: a screen for a graphics card, a memory card for main memory, a disk for a disk; never a
     game controller or a puzzle piece. A graphics card and a memory stick have no emoji: the hardware tool draws them (`gpu`, `ram`). When no icon fits, the part has none.
 
-14. **A draft uses the fastest voice; only the final version gets the expensive one.** The draft voice speaks at the
-   final voice's pace, so both last as long. Each voice's pace is measured once, on its first final video, and saved;
-   only a new voice is measured. Tie every event to its words, never to a second, so the picture follows whichever
-   voice speaks.
+14. **A draft uses the fastest voice at the final voice's pace; only the final version gets the expensive one.** Tie every
+   event to its words, never to a second.
+
+15. **The final version:** a mood per sentence that fits its words, the owner's recording copied by Chatterbox ("Your voice
+   (Chatterbox)") with no effect, and the owner sees the video before any upload.
