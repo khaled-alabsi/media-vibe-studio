@@ -20,3 +20,4 @@
 - round 13: fixed picture prompt reuse check, subtitle cue overlap; tests 27 failed (baseline subset)
 - round 14: 6 findings (0 high, 2 medium, 4 low); fixed F3 F4 F6; wizard tests 66 passed
 - round 15: 6 findings (1 high, 4 medium, 1 low); fixed F1 F2 F3; tests 27 failed (baseline subset)
+- round 16: 8 findings (1 high, 4 medium, 3 low); fixed F1 F2 F3 F7; 4 new test failures from pulled work (prompt ceiling, sound_effect_service)

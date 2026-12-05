@@ -198,7 +198,8 @@ class DiagramScene(TimelineScene):
             if node.get("shape") == "diamond":
                 room = node["width"] / 2
             elif node.get("shape") == "circle":
-                room = max(0.5, (node["width"] ** 2 - (CIRCLE_LINE_HEIGHT * len(node["lines"])) ** 2) ** 0.5 - 0.1)
+                square_room = max(0.0, node["width"] ** 2 - (CIRCLE_LINE_HEIGHT * len(node["lines"])) ** 2)
+                room = max(0.5, square_room ** 0.5 - 0.1)
             label = text_factory.build_lines_text(node["lines"], f"node:{node['id']}", theme.LABEL_SIZE,
                                                   max_width=room)
             label.move_to(outline.get_center())

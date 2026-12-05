@@ -37,7 +37,7 @@ class BarsScene(TimelineScene):
         bars = data["bars"]
         chart_width = theme.fit_width(CHART_WIDTH)
         slot = chart_width / len(bars)
-        tallest = max(bar["amount"] for bar in bars)
+        tallest = max(max(bar["amount"] for bar in bars), 1e-9)
         baseline = Line([-chart_width / 2, BASELINE_Y, 0], [chart_width / 2, BASELINE_Y, 0], color=theme.EDGE,
                         stroke_width=3)
         self.add(baseline)

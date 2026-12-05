@@ -32,8 +32,9 @@ export const FORMULA_PIECE_LIST = [
 export function insertFormulaPiece(formula, start, end, piece) {
   const before = String(formula || "").slice(0, start);
   const value = `${before}${piece.text}${String(formula || "").slice(end)}`;
-  const holeAt = piece.hole ? piece.text.lastIndexOf(`{${piece.hole}`) + 1 || piece.text.indexOf(piece.hole) : -1;
-  const at = holeAt > 0 ? before.length + holeAt : -1;
+  const braceAt = piece.hole ? piece.text.lastIndexOf(`{${piece.hole}`) : -1;
+  const holeAt = piece.hole ? (braceAt >= 0 ? braceAt + 1 : piece.text.indexOf(piece.hole)) : -1;
+  const at = holeAt >= 0 ? before.length + holeAt : -1;
   return at >= 0 ? {value, selection: [at, at + piece.hole.length]} : {value, selection: [before.length + piece.text.length, before.length + piece.text.length]};
 }
 

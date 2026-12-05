@@ -88,6 +88,8 @@ class PlotScene(TimelineScene):
         _, samples = self.curves[event["function"]]
         low, high = sorted([event["x_from"], event["x_to"]])
         section_points = [self.axes.c2p(x, y) for x, y in samples if low <= x <= high]
+        if not section_points:
+            raise ValueError(f"the dot on `{event['function']}` has no sampled point between x {low} and x {high}")
         if event["x_from"] > event["x_to"]:
             section_points.reverse()
         path = VMobject()
