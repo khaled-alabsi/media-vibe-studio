@@ -15,7 +15,7 @@
         },
         "mood": {
           "default": "calm",
-          "description": "how the voice says it: calm, happy, surprised, sad, angry, warm, excited, serious or curious",
+          "description": "how the voice says it: calm, happy, surprised, sad, angry, warm, excited, serious, curious or unsure (hesitant, reluctantly accepting a result)",
           "enum": [
             "calm",
             "happy",
@@ -25,7 +25,8 @@
             "warm",
             "excited",
             "serious",
-            "curious"
+            "curious",
+            "unsure"
           ],
           "title": "Mood",
           "type": "string"

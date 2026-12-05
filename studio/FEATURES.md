@@ -580,7 +580,7 @@ same change that builds it, and each one names the test that covers it. The page
 ## Animations: words, mood and actions
 
 - **What it does:** each animation holds the sentence the voice says and its mood (calm, happy, surprised, sad, angry, warm,
-  excited, serious, curious), in the Voice settings, and the actions on screen while it is said, in the Tool settings:
+  excited, serious, curious, unsure), in the Voice settings, and the actions on screen while it is said, in the Tool settings:
   chosen from the tool's own actions, each with one line on what it does and the things it acts on as buttons to tick.
   Animations are added and removed. The title of the scene shows its length against the limit of 48 characters. An action
   whose targets are not ids of the content (a cell number, a count, a word, a key and a bucket, `null`) takes them as a

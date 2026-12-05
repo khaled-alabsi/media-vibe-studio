@@ -66,7 +66,7 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - A greeting and an introduction first, a goodbye last.
 - Every good result is said with surprise and joy, every bad one with unsure, reluctant acceptance; the facts stay the
   facts. No joke, in either tone.
-- Moods for the voice: `happy` or `surprised` for a good result, `serious` or `sad` for a bad one, `calm` for the setup,
+- Moods for the voice: `happy` or `surprised` for a good result, `unsure` (hesitant, reluctantly accepting) or `sad` for a bad one, `calm` for the setup,
   `curious` for what comes next. The draft voice says them all alike; the final voice acts them.
 
 ## Fact critic

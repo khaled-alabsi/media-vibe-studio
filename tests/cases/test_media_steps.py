@@ -144,10 +144,11 @@ def test_each_mood_speaks_with_its_own_chatterbox_setting_defect():
     # Defect: one dial (0.8) moved by a small offset per mood put surprised and angry both at 0.95 with one guidance
     # weight, so the owner could not hear them apart. Fix: each mood has its own exaggeration and cfg_weight in
     # playbook.default.json, the values the demo measured best.
-    # the last four are the news style's feelings, the values its video was spoken with
+    # warm, excited, serious and curious are the news style's feelings, the values its video was spoken with; unsure is
+    # the game-build style's reluctant tone, set quieter and slower than sad (not yet heard on a demo)
     measured = {"calm": (0.3, 0.5), "happy": (0.9, 0.3), "surprised": (1.3, 0.25), "sad": (0.5, 0.5),
                 "angry": (1.8, 0.15), "warm": (0.7, 0.4), "excited": (1.1, 0.3), "serious": (0.8, 0.35),
-                "curious": (1.0, 0.3)}
+                "curious": (1.0, 0.3), "unsure": (0.45, 0.6)}
     file_moods = json.loads(config.DEFAULT_CONFIG_FILE.read_text(encoding="utf-8"))["narration"]["chatterboxMoods"]
     harness.check("the settings file holds one setting per mood", set(file_moods) == set(measured), str(file_moods))
     for mood, (exaggeration, cfg_weight) in measured.items():
