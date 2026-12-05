@@ -104,10 +104,15 @@ def test_blitz_opens_and_closes_loud_and_says_a_good_result_surprised_and_a_bad_
     harness.check("a bad result is unsure, as with Wren", _read_moods(bad_script) == ["unsure"], str(_read_moods(bad_script)))
     blitz = voice_personality_service.load_personality(name="blitz")
     wren = voice_personality_service.load_personality(name="wren")
-    harness.check("his excited is louder than anyone's surprised in Wren's table, and his unsure is as quiet as hers",
-                  blitz.chatterbox["excited"].exaggeration > wren.chatterbox["surprised"].exaggeration
+    # Chatterbox drops and changes words past about 1.3 (measured: lines at 1.7 and 1.9 read back as
+    # "First they build SOC" for "First it built Sock Panic"), so his loud moods stay at or under 1.35.
+    loud = [blitz.chatterbox[mood].exaggeration for mood in ("excited", "surprised", "happy", "angry")]
+    harness.check("his excited is his loudest mood but stays at or under 1.35, where the words stay whole, "
+                  "and his unsure is as quiet as Wren's",
+                  blitz.chatterbox["excited"].exaggeration == max(loud) <= 1.35
+                  and blitz.chatterbox["excited"].exaggeration > blitz.chatterbox["calm"].exaggeration
                   and blitz.chatterbox["unsure"].exaggeration == wren.chatterbox["unsure"].exaggeration,
-                  f"{blitz.chatterbox['excited']} {wren.chatterbox['surprised']}")
+                  f"{blitz.chatterbox['excited']} {loud}")
 
 
 def test_the_director_gives_each_line_the_mood_it_answers_and_one_call_covers_the_whole_script():

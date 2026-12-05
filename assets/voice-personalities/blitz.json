@@ -4,7 +4,7 @@
   "place": 6,
   "summary": "A very alive game show host: loud and excited from the first line, very surprised and happy when a result is good, unsure and disappointed when it is not, calm only for a short setup.",
   "who": "Blitz opens a video like the host of a game show: loud, fast and already at the top, welcoming the crowd and asking the big question. A good result throws him off his feet: he is very surprised, then happy. A bad result he hardly wants to accept: his voice drops, unsure and disappointed, even reluctant, and the next line is quiet. Plain facts stay lively. He is calm only while a short setup is explained, and he is loud again for the goodbye.",
-  "voiceNote": "Made for the game benchmark video, a bigger sibling of Wren. Works with any voice. His excited is the loudest step of every engine, his unsure the quietest, so the two ends are far apart; he speaks about a twentieth faster than the voice's own pace.",
+  "voiceNote": "Made for the game benchmark video, a bigger sibling of Wren. Works with any voice. His excited is his loudest step and his unsure the quietest; in Chatterbox the loud moods stop at 1.35, since past about 1.3 Chatterbox drops and changes words; he speaks about a twentieth faster than the voice's own pace.",
   "speed": 1.05,
   "moodByKind": {
     "greeting": "excited",
@@ -25,12 +25,12 @@
   ],
   "chatterbox": {
     "calm": {"exaggeration": 0.4, "cfgWeight": 0.45},
-    "happy": {"exaggeration": 1.3, "cfgWeight": 0.25},
-    "surprised": {"exaggeration": 1.7, "cfgWeight": 0.2},
+    "happy": {"exaggeration": 1.15, "cfgWeight": 0.3},
+    "surprised": {"exaggeration": 1.3, "cfgWeight": 0.3},
     "sad": {"exaggeration": 0.6, "cfgWeight": 0.5},
-    "angry": {"exaggeration": 1.7, "cfgWeight": 0.2},
+    "angry": {"exaggeration": 1.3, "cfgWeight": 0.3},
     "warm": {"exaggeration": 1.0, "cfgWeight": 0.35},
-    "excited": {"exaggeration": 1.9, "cfgWeight": 0.15},
+    "excited": {"exaggeration": 1.35, "cfgWeight": 0.3},
     "serious": {"exaggeration": 0.8, "cfgWeight": 0.4},
     "curious": {"exaggeration": 1.2, "cfgWeight": 0.3},
     "unsure": {"exaggeration": 0.6, "cfgWeight": 0.55}
