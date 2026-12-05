@@ -202,13 +202,13 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
                 example: entry.example};
       }, true),
     defineTool("get_options",
-      "List the choices the studio offers for moods, voice languages, looks and faces.",
+      "List the choices the studio offers for moods, voice languages, looks, faces, sound effects, voice effects and background music.",
       {}, [], () => {
         const {catalogue} = readApp(host);
         return {moods: catalogue.moods, languages: LANGUAGE_LIST, looks: catalogue.styles, faces: catalogue.faces,
                 voiceSpeeds: VOICE_SPEEDS.map(([speed, label]) => ({value: speed, label})),
                 voices: listNarratorVoices(host.getEditor() ? experience.isFaceInAnyScene(host.getEditor().project) : true),
-                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [],
+                soundEffects: catalogue.soundSets || [], voiceEffects: catalogue.voiceEffects || [], music: catalogue.music || [],
                 avatar: {shapes: AVATAR_SHAPE_LIST, corners: AVATAR_CORNER_LIST, sizes: AVATAR_SIZE_LIST}};
       }, true),
     defineTool("get_project", "Give the open project: its settings and every scene with its tool, animations, words and avatar (not the content; use get_scene).",
@@ -311,14 +311,15 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         return "The project is closed.";
       }),
     defineTool("set_project_settings",
-      "Change the project's name, the voice's language, the narrator's voice (English only), the face used in every scene, the look of every scene, or the sound effects laid on what moves. Leave out what stays.",
+      "Change the project's name, the voice's language, the narrator's voice (English only), the face used in every scene, the look of every scene, the sound effects laid on what moves, the voice's sound, or the music under the voice. Leave out what stays.",
       {name: {type: "string", minLength: 1}, language: {type: "string", enum: LANGUAGE_LIST},
        voice: {type: "string", description: "The narrator's voice, a value from get_options `voices`: pocket-jean is Jean (Pocket TTS), pocket-copy is the owner's own voice (female-me), chatterbox-copy the owner's own voice copied by Chatterbox. An empty text gives back the face's own voice, or the usual narrator."},
        voice_speed: {type: "number", exclusiveMinimum: 0, description: "How fast a Pocket TTS voice or chatterbox-copy speaks, the pitch kept: 1 is normal, 1.15 a bit faster, 1.25 faster (the default of pocket-copy and chatterbox-copy)."},
        face: {type: "string", description: "A face from get_options."}, look: {type: "string", description: "A look from get_options."},
        sound_effects: {type: "string", description: "A set of sound effects from get_options, such as arcade."},
-       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."}},
-      [], ({name, language, voice, voice_speed, face, look, sound_effects, voice_effect}) => {
+       voice_effect: {type: "string", description: "The sound of the voice in every scene, an effect id from get_options `voiceEffects` (such as megaphone), or an empty text for the natural voice."},
+       music: {type: "string", description: "The music under the voice in every scene, a track id from get_options `music`, or an empty text for no music."}},
+      [], ({name, language, voice, voice_speed, face, look, sound_effects, voice_effect, music}) => {
         const {app, editor} = readEditor(host);
         if (language !== undefined && !LANGUAGE_LIST.includes(language)) {
           throw new Error(`The language is one of: ${LANGUAGE_LIST.join(", ")}.`);
@@ -347,15 +348,19 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
         if (voice_effect !== undefined && voice_effect !== "" && !voiceEffectIdList.includes(voice_effect)) {
           throw new Error(`The voice effect is one of: ${voiceEffectIdList.join(", ")}, or an empty text.`);
         }
+        const musicIdList = (app.catalogue.music || []).map((track) => track.id);
+        if (music !== undefined && music !== "" && !musicIdList.includes(music)) {
+          throw new Error(`The music is one of: ${musicIdList.join(", ")}, or an empty text.`);
+        }
         const next = {...editor.project, ...(name !== undefined ? {name: String(name)} : {}), ...(language !== undefined ? {language} : {}),
                       ...(nextVoice !== undefined ? {voice: nextVoice} : {}),
                       ...(voice === OWN_VOICE ? {voiceEffect: OWN_VOICE_EFFECT} : {}), ...(face !== undefined ? {face} : {}), ...(look !== undefined ? {style: look} : {}),
                       ...(sound_effects !== undefined ? {soundSet: sound_effects} : {}),
-                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {})};
+                      ...(voice_effect !== undefined ? {voiceEffect: voice_effect} : {}), ...(music !== undefined ? {music} : {})};
         editor.change("Project settings changed", next, editor.selectedIndex);
         // the settings alone: the whole project, scenes and words, is get_project's answer, and a one-word change needs none of it
         const saved = readEditor(host).editor.project;
-        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || ""};
+        return {name: saved.name, language: saved.language, voice: saved.voice || "", voiceSpeed: splitVoiceSpeed(saved.voice).speed, voiceEffect: saved.voiceEffect || "", face: saved.face, look: saved.style, soundEffects: saved.soundSet || "", music: saved.music || ""};
       }),
   ];
 

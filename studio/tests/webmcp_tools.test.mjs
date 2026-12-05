@@ -22,6 +22,7 @@ function readEntry(name) {
 const CATALOGUE = {templates: [readEntry("text_card"), readEntry("pie")], moods: ["calm", "happy", "serious"], styles: ["clean", "sketch"],
                    faces: ["kenji", "maria"],
                    soundSets: [{id: "standard", title: "Soft whooshes and dings"}, {id: "arcade", title: "Retro arcade bleeps"}],
+                   music: [{id: "calm-piano", title: "Calm piano", mood: "calm; soft"}, {id: "bright-pop", title: "Bright pop", mood: "happy; upbeat"}],
                    voiceEffects: [{id: "megaphone", title: "Megaphone"}, {id: "broadcast", title: "Broadcast"}]};
 const ME = {user: "ahmed", otherUsers: []};
 
@@ -483,6 +484,22 @@ test("an agent chooses the project's sound effects and one scene's own look, and
   await call("set_scene_look", {scene: 1, look: ""});
   assert.equal(page.project.scenes[0].style, undefined);
   assert.match((await call("set_scene_look", {scene: 1, look: "neon"})).problem, /clean, sketch/);
+});
+
+test("an agent chooses the project's background music from the tracks get_options lists, or none, never a missing choice defect", async () => {
+  // Defect: the page's Music menu under the voice had no agent tool, so an agent could not give a video background music.
+  // Fix: get_options lists the music tracks, and set_project_settings takes `music`, a track id or "" for none.
+  const {page, call} = buildPage();
+  const trackList = (await call("get_options")).music;
+  assert.deepEqual(trackList, CATALOGUE.music);
+  const set = await call("set_project_settings", {music: "calm-piano"});
+  assert.deepEqual([page.project.music, set.music], ["calm-piano", "calm-piano"]);
+  assert.match((await call("set_project_settings", {music: "polka"})).problem, /calm-piano, bright-pop/);
+  assert.equal(page.project.music, "calm-piano");
+  const cleared = await call("set_project_settings", {music: ""});
+  assert.deepEqual([page.project.music, cleared.music], ["", ""]);
+  const untouched = await call("set_project_settings", {name: "Heart 2"});
+  assert.equal(untouched.music, "");
 });
 
 test("an agent turns the old screen filter on for the project, keeps one scene plain, and turns it off again", async () => {
