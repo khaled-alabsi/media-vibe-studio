@@ -208,11 +208,11 @@
         if (token.text === "x") {
           return (x) => x;
         }
-        if (token.text in CONSTANT_LIST) {
+        if (Object.prototype.hasOwnProperty.call(CONSTANT_LIST, token.text)) {
           const value = CONSTANT_LIST[token.text];
           return () => value;
         }
-        if (token.text in FUNCTION_LIST) {
+        if (Object.prototype.hasOwnProperty.call(FUNCTION_LIST, token.text)) {
           if (peekText() !== "(") {
             fail(`Write ${token.text}(...) with brackets.`);
           }
@@ -1256,6 +1256,9 @@
       } else if (event.action === "zoom") {
         const xFrom = Number(targets[0]);
         const xTo = Number(targets[1]);
+        if (!(xFrom < xTo)) {
+          throw new Error(`zoom needs two x values, the first smaller than the second; got ${targets[0]} and ${targets[1]}`);
+        }
         const [yFrom, yTo] = fitYToCurves(xFrom, xTo, drawnList.length > 0 ? drawnList : curveList);
         moveView({x0: xFrom, x1: xTo, y0: yFrom, y1: yTo}, start, kit.readEventSeconds(event, Math.max(0.5, Math.min(1.8, span * 0.8))));
       } else if (event.action === "reset_view") {

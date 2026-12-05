@@ -34,3 +34,4 @@
 - round 27: 7 findings (0 high, 1 medium, 6 low); fixed F1 F2; tests unchanged
 - round 28: 5 findings (0 high, 3 medium, 2 low); fixed F1 F2; tests unchanged
 - round 29: 7 findings (1 high, 2 medium, 4 low); fixed F1 F2 F7; tests unchanged
+- round 30: 9 findings (1 high, 3 medium, 5 low); fixed F3 F4 F7 F9; tests unchanged

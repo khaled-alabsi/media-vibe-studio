@@ -979,7 +979,7 @@
       characterKit.setPerformance(character, {at: [character.place.x, 0], facing: character.place.facing, moves, faces,
                                               look, head, voice, talk, beat: data.dance_beat_seconds}, sceneEnd);
     }
-    const resolveTarget = (target, eyeDict) => (target === "camera" ? camera.position.clone() : eyeDict[target].clone());
+    const resolveTarget = (target, eyeDict) => (target === "camera" || !eyeDict[target] ? camera.position.clone() : eyeDict[target].clone());
 
     // 4. The studio's lights, and the holograms: when each opens, where it is held, when it closes.
     let studioOnAt = null;
