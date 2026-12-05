@@ -36,7 +36,7 @@ MEDIA_DIR_NAME = "media"                                  # a project's kept pic
 
 
 def _build_visual_spec(scene: dict) -> VisualSpec:
-    animation_event_list = [{"animation": index, "events": animation.get("events", [])}
+    animation_event_list = [{"animation": index, "events": studio_project_service.list_animation_events(animation=animation)}
                        for index, animation in enumerate(scene["animations"], start=1)]
 
     header = studio_project_service.find_scene_header(scene=scene)

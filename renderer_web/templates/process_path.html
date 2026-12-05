@@ -24,18 +24,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100px;
-    height: 100px;
-    font-size: 58px;
+    width: calc(100px * var(--pp-scale, 1));
+    height: calc(100px * var(--pp-scale, 1));
+    font-size: calc(58px * var(--pp-scale, 1));
     line-height: 1;
     border-radius: 50%;
     background: color-mix(in srgb, var(--part-colour, var(--accent)) 16%, var(--background));
     border: 4px solid var(--part-colour, var(--accent));
   }
   .pp-card.is-branch .pp-icon { width: 80px; height: 80px; font-size: 46px; }
-  .pp-title { margin-top: 12px; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .pp-title { margin-top: 12px; font-size: calc(36px * var(--pp-scale, 1)); font-weight: 700; line-height: 1.1; overflow-wrap: break-word; }
   .pp-card.is-branch .pp-title { font-size: 30px; }
-  .pp-note { margin-top: 6px; font-size: 25px; line-height: 1.2; color: var(--text-muted); }
+  .pp-note { margin-top: 6px; font-size: calc(25px * var(--pp-scale, 1)); line-height: 1.2; color: var(--text-muted); overflow-wrap: break-word; }
+  /* a card with no icon holds its words alone, in the middle of the card, with no room kept for an icon */
+  .pp-card.no-icon { justify-content: center; }
+  .pp-card.no-icon .pp-title { margin-top: 0; }
   .pp-label {
     position: absolute;
     padding: 4px 12px;
@@ -54,6 +57,7 @@
   #stage.pp-tall .pp-icon { width: 130px; height: 130px; font-size: 76px; }
   #stage.pp-tall .pp-title { margin-top: 0; font-size: 46px; }
   #stage.pp-tall .pp-note { margin-top: 10px; font-size: 32px; }
+  #stage.pp-tall .pp-card.no-icon { text-align: center; }
   #stage.pp-tall.pp-arcade .pp-title { font-size: 34px; line-height: 1.3; }
   #stage.pp-tall.pp-arcade .pp-note { font-size: 20px; line-height: 1.5; }
   /* the arcade look (wide videos): 8-bit letters, square corners, hard shadows */
@@ -67,9 +71,9 @@
   #stage.pp-arcade .pp-card { border-radius: 0; border-color: #000; border-width: 6px; box-shadow: 8px 8px 0 #000;
                               background: color-mix(in srgb, var(--part-colour, var(--accent)) 12%, var(--background)); }
   #stage.pp-arcade .pp-icon { border-radius: 0; border: 5px solid #000; box-shadow: 4px 4px 0 #000; background: var(--background); }
-  #stage.pp-arcade .pp-title { font-size: 20px; line-height: 1.35; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25); }
+  #stage.pp-arcade .pp-title { font-size: calc(20px * var(--pp-scale, 1)); line-height: 1.35; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25); }
   #stage.pp-arcade .pp-card.is-branch .pp-title { font-size: 18px; }
-  #stage.pp-arcade .pp-note { font-size: 13px; line-height: 1.5; }
+  #stage.pp-arcade .pp-note { font-size: calc(13px * var(--pp-scale, 1)); line-height: 1.5; }
   #stage.pp-arcade .pp-label { font-size: 18px; border-radius: 0; border: 4px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 10px; }
   #stage.pp-arcade::after {
     content: "";
@@ -102,6 +106,13 @@
   const TALL_ARROW_MIN_PX = 40;
   const TALL_ARROW_MAX_PX = 90;
   const TALL_SIDE_MARGIN_PX = 60;
+  // a wide path with no side paths has the whole height to itself: its cards are taller and wider, their words larger
+  const BARE_STEP_WIDTH_PX = 360;
+  const BARE_STEP_HEIGHT_PX = 440;
+  const BARE_HEIGHT_SHARE = 0.6;            // of the content area's height, at most
+  const BARE_ARROW_MIN_PX = 44;
+  const TEXT_SCALE_WIDTH_PX = 220;          // a card this wide holds the words at their usual size; wider cards scale them up
+  const MAX_TEXT_SCALE = 1.5;
   const KIND_COLOUR = {good: "success", warning: "warning", bad: "danger"};
 
   D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
@@ -127,7 +138,7 @@
 
     const buildCard = (item, field, isBranch, colour) => {
       const card = document.createElement("div");
-      card.className = isBranch ? "pp-card is-branch" : "pp-card";
+      card.className = `${isBranch ? "pp-card is-branch" : "pp-card"}${item.icon ? "" : " no-icon"}`;
       card.innerHTML = `${item.icon ? '<div class="pp-icon"></div>' : ""}<div class="pp-text"><div class="pp-title"></div>${item.note ? '<div class="pp-note"></div>' : ""}</div>`;
       if (item.icon) {
         card.querySelector(".pp-icon").textContent = item.icon;
@@ -174,9 +185,15 @@
 
     // the main row: the cards as wide as they may be, the arrows between them as long as the room left allows
     const stepCount = steps.length;
-    const stepHeight = isTall ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_MIN_PX * (stepCount - 1)) / stepCount) : STEP_HEIGHT_PX;
-    const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX
-                             : Math.min(STEP_WIDTH_PX, (area.width - ARROW_MIN_PX * (stepCount - 1)) / stepCount);
+    const isBare = !isTall && branches.length === 0;
+    const wideStepHeight = isBare ? Math.max(STEP_HEIGHT_PX, Math.min(BARE_STEP_HEIGHT_PX, area.height * BARE_HEIGHT_SHARE)) : STEP_HEIGHT_PX;
+    const stepHeight = isTall ? Math.min(TALL_STEP_HEIGHT_PX, (area.height - TALL_ARROW_MIN_PX * (stepCount - 1)) / stepCount) : wideStepHeight;
+    const wideArrowMin = isBare ? BARE_ARROW_MIN_PX : ARROW_MIN_PX;
+    const wideStepWidth = Math.min(isBare ? BARE_STEP_WIDTH_PX : STEP_WIDTH_PX, (area.width - wideArrowMin * (stepCount - 1)) / stepCount);
+    const stepWidth = isTall ? area.width - 2 * TALL_SIDE_MARGIN_PX : wideStepWidth;
+    if (isBare) {
+      stage.style.setProperty("--pp-scale", String(Math.min(MAX_TEXT_SCALE, Math.max(1, stepWidth / TEXT_SCALE_WIDTH_PX))));
+    }
     const arrowLength = isTall ? Math.min(TALL_ARROW_MAX_PX, (area.height - stepHeight * stepCount) / (stepCount - 1))
                                : Math.min(120, (area.width - stepWidth * stepCount) / (stepCount - 1));
     const columnHeight = stepHeight * stepCount + arrowLength * (stepCount - 1);

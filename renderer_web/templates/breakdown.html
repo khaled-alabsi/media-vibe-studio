@@ -46,6 +46,9 @@
   .bd-card.whole .bd-title { margin-top: 0; font-size: 48px; }
   .bd-note { margin-top: 8px; font-size: 28px; line-height: 1.2; color: var(--text-muted); }
   .bd-card.whole .bd-note { color: var(--background); opacity: 0.9; }
+  /* a card with no icon holds its words alone, in the middle of the card, with no room kept for an icon */
+  .bd-card.no-icon { justify-content: center; }
+  .bd-card.no-icon .bd-title { margin-top: 0; }
   .bd-level {
     display: none;
     margin-bottom: 12px;
@@ -68,6 +71,8 @@
                                         align-items: center; text-align: left; padding: 18px 28px; }
   #stage.bd-tall .bd-card:not(.whole) .bd-icon { grid-column: 1; grid-row: 1 / span 4; width: 128px; height: 128px; font-size: 74px; }
   #stage.bd-tall .bd-card:not(.whole) > :not(.bd-icon) { grid-column: 2; }
+  #stage.bd-tall .bd-card.no-icon:not(.whole) { grid-template-columns: 1fr; }
+  #stage.bd-tall .bd-card.no-icon:not(.whole) > :not(.bd-icon) { grid-column: 1; }
   #stage.bd-tall .bd-level { justify-self: start; }
   #stage.bd-tall .bd-title { margin-top: 0; font-size: 46px; }
   #stage.bd-tall .bd-card.whole .bd-title { font-size: 52px; }
@@ -152,7 +157,7 @@
 
     const buildCard = (item, field, index) => {
       const card = document.createElement("div");
-      card.className = index < 0 ? "bd-card whole" : "bd-card";
+      card.className = `${index < 0 ? "bd-card whole" : "bd-card"}${item.icon ? "" : " no-icon"}`;
       const icon = item.icon ? `<div class="bd-icon"></div>` : "";
       const level = index < 0 || timeline.data.level_numbers === false ? "" : `<div class="bd-level">LEVEL ${index + 1}</div>`;
       card.innerHTML = index < 0

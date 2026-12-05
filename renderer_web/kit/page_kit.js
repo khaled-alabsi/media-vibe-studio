@@ -13,6 +13,7 @@
   const HEADER_SIZE_PX = 48;             // Inter at 48 px matches the Manim header's measured 27 px per letter
   const DEFAULT_EVENT_SECONDS = 0.8;      // one event's motion when the spec gives none (theme.py)
   const TAIL_FADE_SECONDS = 0.5;          // the scene's closing fade-out, inside the audio tail (theme.py)
+  const OPENING_PICTURE_SECONDS = 0.15;   // what the first sentence shows with its first word starts this early at the latest, when the voice starts later
 
   const CREDIT_SIZE_PX = 20;              // 20 px type is 24 px of line height, the smallest the text check allows
   const CREDIT_SIDE_PX = 40;              // the credits' distance from the frame's left and right edges
@@ -238,9 +239,16 @@
   // animation's events spread across its speaking time in their order, or where an event's `at` puts it), the same way
   // Manim plays them. Each event used to start at its animation's start, so a step's picture came before its words.
   function findEventStart(timeline, event) {
-    findAnimation(timeline, event.animation);
+    const animation = findAnimation(timeline, event.animation);
     if (typeof event.start !== "number") {
       throw new Error(`an event of animation ${event.animation} has no start: render the timeline through render_entry.py`);
+    }
+    // the scene's opening picture: the voice may start late (the video's lead-in silence), and what the first sentence
+    // shows with its first word is on screen from the scene's first moments, never after seconds of an empty page
+    const isOpening = animation.index === Math.min(...timeline.animations.map((one) => one.index))
+                      && Math.abs(event.start - animation.start) < 0.001;
+    if (isOpening && animation.start > OPENING_PICTURE_SECONDS) {
+      return OPENING_PICTURE_SECONDS;
     }
 
     return event.start;
@@ -813,8 +821,21 @@
     return typeof event.seconds === "number" && event.seconds > 0 ? event.seconds : fallback;
   }
 
+  // An event that names several parts brings them in one after the other, and the last one is in at most
+  // ARRIVAL_WINDOW_SECONDS after the first: a sentence that names four cards shows all four while it is spoken, never the
+  // last one two seconds after its words. A `step` the teacher gave is kept as given.
+  const ARRIVAL_WINDOW_SECONDS = 0.6;
+
   function readEventStep(event, fallback) {
-    return typeof event.step === "number" && event.step >= 0 ? event.step : fallback;
+    if (typeof event.step === "number" && event.step >= 0) {
+      return event.step;
+    }
+    const partCount = Array.isArray(event.targets) ? event.targets.length : 0;
+    if (typeof fallback !== "number" || partCount < 2) {
+      return fallback;
+    }
+
+    return Math.min(fallback, ARRIVAL_WINDOW_SECONDS / (partCount - 1));
   }
 
   // A camera over a scene's picture: it zooms in on the step being shown, moves to each next block while staying

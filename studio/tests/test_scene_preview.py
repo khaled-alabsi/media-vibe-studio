@@ -108,3 +108,65 @@ def test_the_live_view_keeps_the_board_clear_of_the_face_where_the_video_shows_i
     scene["avatar"] = {"shape": avatar_look_service.NO_AVATAR}
     timeline = scene_preview_service.build_scene_preview(scene=scene, resolution=TALL, style_name="chalkboard")["timeline"]
     assert "presenterBox" not in timeline and "presenterFace" not in timeline, "a scene with no face keeps the whole board"
+
+
+def _build_recording_scene(event_list: list[dict]) -> tuple[dict, dict]:
+    """Give me a screen recording scene whose second animation (a 2.4 s sentence, from 3.0 s to 5.4 s) holds `event_list`,
+    and its timing."""
+
+    contract = json.loads((repo_paths.TEMPLATES_DIR / "screen_recording.contract.json").read_text(encoding="utf-8"))
+    scene = {"id": "scene-1", "title": "The play", "template": "screen_recording", "data": contract["example"]["data"],
+             "animations": [{"words": "Here I play it.", "mood": "calm", "events": [{"action": "play"}]},
+                            {"words": "The round ends with seven hundred points.", "mood": "calm", "events": event_list}]}
+    timing = {"slug": "scene-1", "duration": 7.0, "animations": [{"index": 1, "start": 0.0, "end": 2.0},
+                                                                 {"index": 2, "start": 3.0, "end": 5.4}]}
+
+    return scene, timing
+
+
+def test_the_actions_of_a_sentence_start_with_its_first_words_not_spread_over_the_sentence_defect():
+    # The defect: a sentence with four actions (clear, play, pause, point) started them a quarter of the sentence apart,
+    # so the circle round a place and its words came 1.8 s after the sentence began, near its end. The fix: the studio
+    # gives each action with no `at` a start in the sentence's first moments, in the order written.
+    scene, timing = _build_recording_scene(event_list=[{"action": "clear"}, {"action": "play", "jump_to": 5.0},
+                                                       {"action": "pause"}, {"action": "point", "targets": ["title-box"]}])
+
+    timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=(1920, 1080),
+                                                                          style_name="dark", fps=30)
+
+    assert finding_list == []
+    start_list = [event["start"] for event in timeline["events"] if event["animation"] == 2]
+    assert start_list == sorted(start_list), "the actions keep the order they were written in"
+    assert start_list[0] == 3.0, "the first action starts with the sentence's first word"
+    assert start_list[-1] - 3.0 <= 0.3, f"the circle is drawn within 0.3 s of the sentence's start, not at {start_list[-1]}"
+
+
+def test_an_action_with_its_own_at_keeps_it_and_the_ones_written_before_it_never_start_after_it():
+    scene, timing = _build_recording_scene(event_list=[{"action": "clear"}, {"action": "play"},
+                                                       {"action": "pause", "at": 0.01},
+                                                       {"action": "point", "targets": ["title-box"], "at": 0.5},
+                                                       {"action": "clear"}])
+
+    timeline, finding_list = scene_preview_service.compile_scene_timeline(scene=scene, timing=timing, resolution=(1920, 1080),
+                                                                          style_name="dark", fps=30)
+
+    assert finding_list == []
+    start_list = [event["start"] for event in timeline["events"] if event["animation"] == 2]
+    assert start_list[2] == 3.024 and start_list[3] == 4.2, "an `at` of the owner's places the action at that share"
+    assert start_list[:2] == [3.0, 3.024], "the actions before it come no later than it"
+    assert start_list[4] >= 4.2, "the action after it comes after it"
+
+
+def test_the_video_build_gets_the_same_start_for_every_action_as_the_preview_defect():
+    # The defect: the fast preview and the full video each handed the actions to d2v as written, which spreads them over
+    # the sentence; one rule has to reach both. The fix: both build the scene's actions with the one function.
+    from services import studio_project_service
+
+    scene, _timing = _build_recording_scene(event_list=[{"action": "clear"}, {"action": "caption", "text": "The end"},
+                                                        {"action": "point", "targets": ["title-box"]}])
+
+    spec = studio_project_service._build_scene_spec(scene=scene)
+
+    second_events = spec["animations"][1]["events"]
+    assert [event["at"] for event in second_events if event["action"] != "caption"] == [0.0, 0.04]
+    assert [event["at"] for event in second_events if event["action"] == "caption"] == [None], "a caption names the whole sentence"
