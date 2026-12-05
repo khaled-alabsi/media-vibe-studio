@@ -6,6 +6,7 @@ Plain code: the planning is the run's; this module reads its phase files and wri
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -36,6 +37,15 @@ NARRATOR = "narrator"                                         # the speaker an a
 
 __all__ = ["write_reading_timing", "copy_library_pictures", "keep_earlier_request", "write_draft_request",
            "build_plan_sections", "build_direction_sections", "write_request_sections"]
+
+
+def _write_whole(file: Path,
+                 text: str) -> None:
+    """Write the file beside itself and then replace it, so a killed run never leaves the owner's request half written."""
+
+    half_written = file.with_name(f"{file.name}.part")
+    half_written.write_text(text, encoding="utf-8")
+    os.replace(half_written, file)
 
 
 def _render_section(key: str,
@@ -309,7 +319,7 @@ def write_draft_request(folder: Path,
 
     # 3. the file
     request_file = folder / request_sections.REQUEST_FILE
-    request_file.write_text("\n".join(block_list), encoding="utf-8")
+    _write_whole(request_file, "\n".join(block_list))
 
     return request_file
 
@@ -354,6 +364,6 @@ def write_request_sections(folder: Path,
     kept_dict = request_markdown_utils.split_sections(text)
     block_list = [intro] + [_render_section(key, body_dict[key] if key in body_dict else kept_dict[key])
                             for key in request_sections.SECTION_HEADINGS]
-    request_file.write_text("\n".join(block_list), encoding="utf-8")
+    _write_whole(request_file, "\n".join(block_list))
 
     return request_file

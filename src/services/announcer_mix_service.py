@@ -99,6 +99,8 @@ def _trim_silence(samples: np.ndarray) -> np.ndarray:
 def _build_tempo_chain(tempo: float) -> str:
     """Give me FFmpeg's filter text for a speed change; one filter reaches only 0.5 to 2, so a bigger change is chained."""
 
+    if tempo <= 0:
+        raise ValueError(f"a speed change must be above 0, not {tempo}")
     factor_list, remaining = [], tempo
     while remaining < 0.5:
         factor_list.append(0.5)

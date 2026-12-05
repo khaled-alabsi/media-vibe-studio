@@ -283,8 +283,11 @@ def _copy_server_output(server: _RunningServer,
     try:
         with log_path.open(mode="w", encoding="utf-8") as log_file:
             for line in server.process.stdout:
-                log_file.write(line)
-                log_file.flush()
+                try:
+                    log_file.write(line)
+                    log_file.flush()
+                except OSError:
+                    pass                      # keep draining the pipe: a full pipe would freeze the server
                 if server.ready_line in line:
                     server.is_ready = True
                     server.settled_event.set()
