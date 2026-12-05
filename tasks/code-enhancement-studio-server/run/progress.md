@@ -6,3 +6,4 @@
 - State: round 1, critic running
 - Baseline: 62040 passed, 28 failed (list temp/enh-baseline-fails.txt), 242 s
 - round 1: 25 findings (5 high, 17 medium, 3 low); fixed F1 F2 F3 F4 F20; tests running
+- round 2: 20 findings (3 high, 14 medium, 3 low); fixed F2 F3 F7

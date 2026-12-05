@@ -500,7 +500,7 @@ def _build_scene_path(words: str,
     else:
         key = hashlib.sha256(f"{spec.name}|{spec.side_px}|{SEED}|{subject}".encode("utf-8")).hexdigest()[:12]
 
-    return CACHE_DIR / f"scene-{'-'.join(words.split()[:6])}-{spec.name}-{key}.png".replace("/", "-")
+    return CACHE_DIR / f"scene-{'-'.join(re.findall(r'[A-Za-z0-9]+', words)[:6])}-{spec.name}-{key}.png"
 
 
 def build_generated_scene(words: str) -> GeneratedPictureResult:

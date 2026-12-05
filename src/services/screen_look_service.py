@@ -359,7 +359,7 @@ def _draw_chat(spec: dict,
     y = header_y + 82
     for message, lines in zip(spec["messages"], wrapped_list):
         is_mine = message["from"] == "me"
-        width = int(max(font.getlength(line) for line in lines)) + 56
+        width = int(max((font.getlength(line) for line in lines), default=0)) + 56
         height = len(lines) * 46 + 44
         left = screen_right - 32 - width if is_mine else screen_left + 32
         bubble_fill = BUTTON_BLUE if is_mine else BUBBLE_GREY
