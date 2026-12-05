@@ -40,7 +40,11 @@ def cmd_answer(args: argparse.Namespace) -> int:
     """Send the answer to the waiting run: 0 when it took it, 2 for an answer that is not one JSON object, 1 when no
     run waits. With `--wait`, then print the next request's worker or the run's end; 3 when neither comes in time."""
 
-    answer_text = Path(args.answer_file).read_text(encoding="utf-8")
+    try:
+        answer_text = Path(args.answer_file).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as unreadable:
+        args.logger.error(f"{args.answer_file} cannot be read ({unreadable}); nothing was sent")
+        return 2
     try:
         answer = json.loads(answer_text)
     except json.JSONDecodeError as broken:

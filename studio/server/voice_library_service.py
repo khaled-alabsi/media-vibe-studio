@@ -28,7 +28,9 @@ SPEECH_MODELS = [
 
 
 def _import_program_services() -> None:
-    sys.path.insert(0, str(repo_paths.D2V_DIR / "src"))   # the program's services, imported at the first call, not at server start
+    services_path = str(repo_paths.D2V_DIR / "src")      # the program's services, imported at the first call, not at server start
+    if services_path not in sys.path:
+        sys.path.insert(0, services_path)
 
 
 def list_stock_voices() -> dict[str, list[dict]]:
@@ -58,8 +60,11 @@ def list_saved_voices() -> list[dict]:
     except ModelEndpointError:
         return []
 
-    return [{"id": voice["id"], "label": voice["label"], "engines": voice["engine_list"]}
-            for voice in answer.get("data", []) if voice.get("kind") == "saved"]
+    if not isinstance(answer, dict):
+        return []
+
+    return [{"id": voice["id"], "label": voice.get("label", voice["id"]), "engines": voice.get("engine_list", [])}
+            for voice in answer.get("data", []) if voice.get("kind") == "saved" and "id" in voice]
 
 
 def save_sound(name: str,
@@ -93,5 +98,8 @@ def save_sound(name: str,
                                                                                            media_type="audio/wav")})
     except ModelEndpointError as refused:
         raise StudioHostError(f"The sound was not saved: {refused.detail}.") from refused
+
+    if not isinstance(answer, dict) or "id" not in answer:
+        raise StudioHostError("The voice server saved the sound but did not say which voice it is. Reload the voice list before saving again.")
 
     return {"id": answer["id"]}

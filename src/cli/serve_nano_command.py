@@ -32,3 +32,6 @@ def cmd_serve_nano(args: argparse.Namespace) -> int:
         return subprocess.run(command, check=False).returncode
     except KeyboardInterrupt:
         return 0
+    except OSError as cannot_start:
+        args.logger.error(f"serve-nano: cannot start {args.python}: {cannot_start}")
+        return 1
