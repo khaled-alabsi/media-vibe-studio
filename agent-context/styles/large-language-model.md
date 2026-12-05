@@ -525,6 +525,13 @@ whole video.
 - The detail part after the optional card starts with the business logic of the process, taken whole from the long video (where such a process is needed, a request from an employee, the process), and only then the walkthroughs; the card says so.
 - Every number says what it counts ("13 of 14 requirements worked", "7 of 11 faults repaired", "19 minutes of work"), never "13 right at first". The first results scene says what a requirement is (one thing the app must do, checked in a browser: it works or it does not) and what a fault is (one thing the check found not working; one requirement can hold several).
 
+## Hardware and results scenes (from the owner's feedback)
+
+- The hardware scene names the real parts: card 16 GB, main memory 16 GB (XMP on, 3600 MHz), disk M.2 NVMe SSD. The model's size
+  is looked up from its source, never from old notes; the card fills first, then main memory, then the disk with what is left.
+- The results scene is bars in panels (first build, faults fixed, working time), not a table. Every animation must show
+  something, so the explanation of a fault is spoken with the first model's bars.
+
 ## The short version (from the owner's feedback)
 
 - The long video (about 18 minutes) has a short version beside it, its own project: wide, 3 to 4 minutes, the same look and voice, the focus on the setup and the results. It keeps the opening, the setup, the task, the results table and the score screen; of the walkthroughs it keeps at most one short pair (one scene per model) or none. Every register item still holds in it.
