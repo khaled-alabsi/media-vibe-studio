@@ -64,7 +64,9 @@
       kit.registerText(`state:${stateId}`, part.labelElement);
     }
     for (const [transitionId, part] of graph.edgeParts) {
-      kit.registerText(`transition:${transitionId}`, part.labelElement);
+      if (part.labelElement) {       // a move with a blank event has no label
+        kit.registerText(`transition:${transitionId}`, part.labelElement);
+      }
     }
     // the studio picks a thing by where it stands in the data: a state's shape and its name, a move's arrow and its event
     timeline.data.states.forEach((state, index) => {

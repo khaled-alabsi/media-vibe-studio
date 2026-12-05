@@ -49,7 +49,9 @@ export async function loadDescription(shared, characterId) {
 
 async function loadBodyModel(shared, file) {
   if (!shared.modelCache.has(file)) {
-    shared.modelCache.set(file, new GLTFLoader().loadAsync(shared.resourceBase + file));
+    const pending = new GLTFLoader().loadAsync(shared.resourceBase + file);
+    shared.modelCache.set(file, pending);
+    pending.catch(() => shared.modelCache.delete(file));      // a failed load is tried again, not kept for the whole page
   }
   return shared.modelCache.get(file);
 }

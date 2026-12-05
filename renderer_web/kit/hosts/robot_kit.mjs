@@ -31,7 +31,12 @@ function drawRoundedRectangle(context, centreX, centreY, width, height, radius) 
   const top = centreY - height / 2;
   const corner = Math.min(radius, width / 2, height / 2);
   context.beginPath();
-  context.roundRect(left, top, width, height, corner);
+  context.moveTo(left + corner, top);                // roundRect does not exist before iOS 16: the same shape from four arcs
+  context.arcTo(left + width, top, left + width, top + height, corner);
+  context.arcTo(left + width, top + height, left, top + height, corner);
+  context.arcTo(left, top + height, left, top, corner);
+  context.arcTo(left, top, left + width, top, corner);
+  context.closePath();
 }
 
 function buildRoundedPlaneGeometry(width, height, radius) {
