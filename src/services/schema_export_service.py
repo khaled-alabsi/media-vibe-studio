@@ -36,10 +36,11 @@ def export_schemas(target_dir: Path = SCHEMA_DIR) -> list[Path]:
     """Write every schema file and give me their paths."""
 
     target_dir.mkdir(parents=True, exist_ok=True)
+    schema_texts = {name: render_schema(contract) for name, contract in EXPORTED_SCHEMAS.items()}
     written = []
-    for name, contract in EXPORTED_SCHEMAS.items():
+    for name, schema_text in schema_texts.items():
         path = target_dir / name
-        path.write_text(render_schema(contract), encoding="utf-8")
+        path.write_text(schema_text, encoding="utf-8")
         written.append(path)
 
     return written

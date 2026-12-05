@@ -39,7 +39,7 @@ def _build_download_list(part_name: str,
         return tuple(download_list)
     image_spec_list = [spec for spec in image_model_catalogue_service.load_catalogue()
                        if spec.name == entry["imageModel"]]
-    if not image_spec_list or len(entry["downloads"]) != 1:
+    if not image_spec_list or len(entry.get("downloads", [])) != 1:
         raise ValueError(f"part `{part_name}` in {CATALOGUE_FILE.name} names the image model `{entry['imageModel']}`, "
                          f"which image-models.json does not list, or gives its size more than once")
     image_spec = image_spec_list[0]
@@ -159,6 +159,8 @@ def find_free_disk_bytes(folder: Path) -> int:
 
     existing = folder
     while not existing.exists():
+        if existing.parent == existing:
+            raise ValueError(f"no part of {folder} exists on this machine")
         existing = existing.parent
 
     return shutil.disk_usage(existing).free
