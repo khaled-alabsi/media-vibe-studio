@@ -55,6 +55,7 @@ function buildPage({isLoggedIn = true, isOpen = true} = {}) {
   const api = {
     listProjects: async () => [{folder: "heart", name: "Heart", kind: "short", owner: "ahmed", sceneCount: 2, updatedAt: "2026-01-01T00:00:00Z"}],
     createProject: async (name, kind) => { callList.push(`create:${name}:${kind}`); return {...page.project, name, kind, folder: "new-one"}; },
+    saveProject: async (project) => { page.savedProject = project; callList.push(`save:${project.folder}`); return {revision: 7}; },
     loadProject: async (folder) => ({...page.project, folder}),
     makeShort: async (folder, scenes, name) => {
       callList.push(`makeShort:${folder}:${scenes.join(",")}:${name}`);
@@ -290,6 +291,20 @@ test("a tool changes the tool of a scene and keeps its words; create and open sh
   assert.equal((await call("open_project", {folder: "heart"})).folder, "heart");
   await call("close_project");
   assert.deepEqual(page.callList.filter((line) => /^(create|open|close)/.test(line)), ["create:The heart:long", "open:new-one:", "open:heart:", "close"]);
+});
+
+test("create_project with presenter false opens a project whose every scene has no face defect", async () => {
+  // Defect: an agent making a video with no presenter could not say so when it made the project, as the start screen's
+  // Presenter choice can; every scene opened with a face it then had to take off one by one. Fix: `presenter: false`
+  // saves the new project with no face in any scene before it opens.
+  const {page, call, byName} = buildPage();
+  assert.equal(byName.create_project.inputSchema.properties.presenter.type, "boolean");
+  await call("create_project", {name: "Games", kind: "long", presenter: false});
+  assert.ok(page.savedProject.scenes.every((scene) => scene.avatar && scene.avatar.shape === "none"), JSON.stringify(page.savedProject.scenes));
+  assert.deepEqual(page.callList.filter((line) => /^(create|save|open)/.test(line)), ["create:Games:long", "save:new-one", "open:new-one:"]);
+  page.callList.length = 0;
+  await call("create_project", {name: "With face", kind: "long"});
+  assert.deepEqual(page.callList.filter((line) => /^(create|save|open)/.test(line)), ["create:With face:long", "open:new-one:"]);
 });
 
 test("make_short_from_project saves the project, asks for the chosen scenes in order, opens the new Short and answers with its summary", async () => {

@@ -244,11 +244,18 @@ export function buildTools({host, api, guideText, deps = {now: () => Date.now()}
 
   const projectTools = [
     defineTool("create_project",
-      "Make a new project and open it on the page. `kind` short is tall (1080 x 1920, for phones), long is wide (1920 x 1080). A new project has one opening scene. " + GUIDE_WORDS,
-      {name: {type: "string", minLength: 1, description: "The project's name."}, kind: {type: "string", enum: ["short", "long"]}},
-      ["name", "kind"], async ({name, kind}) => {
+      "Make a new project and open it on the page. `kind` short is tall (1080 x 1920, for phones), long is wide (1920 x 1080). A new project has one opening scene. `presenter` false makes a video with no face in any scene, as the start screen's Presenter choice None does; left out, the scenes show the project's face. " + GUIDE_WORDS,
+      {name: {type: "string", minLength: 1, description: "The project's name."}, kind: {type: "string", enum: ["short", "long"]},
+       presenter: {type: "boolean", description: "false: no scene shows a face. Left out: the project's face shows."}},
+      ["name", "kind"], async ({name, kind, presenter}) => {
         const app = readApp(host);
-        const created = await api.createProject(String(name).trim(), kind);
+        let created = await api.createProject(String(name).trim(), kind);
+        if (presenter === false) {
+          // saved before it opens, so the editor counts its saves from this copy, as the start screen does
+          const faceless = experience.takeFaceOffEveryScene(created);
+          const saved = await api.saveProject(faceless);
+          created = {...faceless, revision: saved.revision};
+        }
         app.openProject(created, "");
         return sayProject(created);
       }),
