@@ -31,8 +31,11 @@ def _calculate_accent(beat_accent_array: np.ndarray,
     average: the first beat is the one of `beats_per_bar` whose every-bar beats mark it most."""
 
     mean_accent = float(beat_accent_array.mean())
-    accent_by_phase = [float(beat_accent_array[phase::beats_per_bar].mean()) / mean_accent
-                       for phase in range(beats_per_bar)]
+    if mean_accent <= 0:
+        accent_by_phase = [1.0] * beats_per_bar        # a silent or flat track marks no bar start: every beat counts the same
+    else:
+        accent_by_phase = [float(beat_accent_array[phase::beats_per_bar].mean()) / mean_accent
+                           for phase in range(beats_per_bar)]
     first_beat = int(np.argmax(accent_by_phase))
 
     return first_beat, accent_by_phase[first_beat]
@@ -43,6 +46,8 @@ def _calculate_tempo_bpm(beat_array: np.ndarray) -> float:
     two beats), over the seconds between them."""
 
     gap_array = np.diff(beat_array)
+    if np.median(gap_array) <= 0 or beat_array[-1] <= beat_array[0]:
+        raise TooFewBeatsError("the beats stand on the same second, so there is no tempo to measure")
     beats_in_gap_array = np.maximum(np.round(gap_array / np.median(gap_array)), 1)
 
     return 60.0 * float(beats_in_gap_array.sum()) / float(beat_array[-1] - beat_array[0])

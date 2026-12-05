@@ -94,6 +94,8 @@ def speak_qwen3(text: str,
                                                    speaker=speaker,
                                                    language=LANGUAGE_NAME_DICT[language],
                                                    instruct=instruct))
+    if not result_list:
+        raise Qwen3TtsUnavailable(f"Qwen3-TTS produced no sound for {text!r}")
     sample_rate = int(result_list[0].sample_rate)
     samples = np.concatenate([np.array(result.audio) for result in result_list]).astype(np.float32)  # np.array makes the chip finish
     if speed != 1.0:

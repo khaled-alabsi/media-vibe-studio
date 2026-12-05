@@ -11,6 +11,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import os
 import re
 import tempfile
 from difflib import SequenceMatcher
@@ -219,7 +220,9 @@ def _make_opening(style: AnnouncerStyleSpec,
     record = {"totalSeconds": mix.total_seconds, "lineSpans": [list(span) for span in mix.line_span_list],
               "skippedCues": mix.skipped_cue_list, "loudnessBeforeLufs": mix.lufs_before,
               "lines": [{"seed": spoken.seed, "voiceCheck": spoken.voice_check, "nameCheck": spoken.name_check} for spoken in spoken_list]}
-    (CACHE_DIR / f"{key}.json").write_text(json.dumps(record, indent=1), encoding="utf-8")   # written last: its file says the opening is whole
+    half_written = CACHE_DIR / f"{key}.json.part"
+    half_written.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    os.replace(half_written, CACHE_DIR / f"{key}.json")        # written last and whole: its file says the opening is whole
 
 
 def _write_scene(scene: dict,

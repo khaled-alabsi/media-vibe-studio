@@ -338,7 +338,8 @@ def compute_graph_layout(graph: DiagramGraphSpec,
     names_by_gvid = {item["_gvid"]: item["name"] for item in objects}
     styles = node_styles or {}
     drawn_edge_id_set = {edge.edge_id for edge in graph.edges}
-    groups = [_build_group_entry(item, graph, transform) for item in objects if item["name"].startswith("cluster_")]
+    groups = [_build_group_entry(item, graph, transform) for item in objects
+              if item["name"].startswith("cluster_") and item["name"] not in graph.nodes]
     nodes = [_build_node_entry(item, graph, styles, transform) for item in objects if item["name"] in graph.nodes]
     edges = [_build_edge_entry(item, graph, names_by_gvid, transform) for item in laid_out.get("edges", [])
              if f"{names_by_gvid[item['tail']]}->{names_by_gvid[item['head']]}" in drawn_edge_id_set]

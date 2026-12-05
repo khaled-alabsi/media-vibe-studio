@@ -166,7 +166,7 @@ def record_pace_if_new(narrator_voice: str,
         return None
     try:
         entry = measure_entry(narrator_voice=narrator_voice, run_dir=run_dir, report=_ignore_line)
-    except (tts_service.NarrationUnavailable, ModelEndpointError, ImportError, OSError) as unavailable:
+    except (tts_service.NarrationUnavailable, ModelEndpointError, ImportError, OSError, KeyError, ValueError, RuntimeError) as unavailable:
         log.warning(f"  draft pace for {voice} not measured: {unavailable}")
 
         return None
