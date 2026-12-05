@@ -188,6 +188,17 @@ def test_a_pocket_tts_voice_is_asked_of_the_pocket_english_model_not_of_kokoro(t
     assert asked_list[-1]["model"] == "pocket_en" and asked_list[-1]["voice"] == "pocket-jean"
 
 
+def test_a_voice_with_its_speech_model_in_front_is_asked_of_that_model_and_a_saved_sound_goes_with_it(tmp_path, speech_host):
+    for chosen, model, voice in [("qwen3-tts:Ryan", "qwen3-tts", "Ryan"), ("zonos3:default_34370fd91e3484ef", "zonos3", "default_34370fd91e3484ef"),
+                                 ("zonos3:clone:mum", "zonos3", "clone:mum"), ("chatterbox:", "chatterbox", "")]:
+        made = maker_service.make_voice(project_dir=tmp_path / "heart", text="The heart pumps blood around the body.", face="",
+                                        voice=chosen, language="en")
+
+        assert made["voice"] == chosen
+        asked = [request for request in speech_host.request_list if request["path"].endswith("/audio/speech")][-1]
+        assert asked["model"] == model and asked["voice"] == voice, f"{chosen} is asked of {model} as {voice!r}"
+
+
 def test_a_locked_cloning_model_reaches_the_page_as_one_plain_sentence_with_no_url_and_no_trace(tmp_path, speech_host):
     # Defect guarded: the voice that copies a recording needs a model Hugging Face locks until the token accepted its terms;
     # the server's refusal came back as "http://...:8791/v1/audio/speech answered HTTP 500: NarrationUnavailable: ...", which
