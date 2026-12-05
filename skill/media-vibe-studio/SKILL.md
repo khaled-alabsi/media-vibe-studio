@@ -33,6 +33,10 @@ the parent applies; where this file would contradict it, this file is wrong.
   casting request and one picture critic subagent every picture critic request; the fact critic and the final critic
   each get a new one. Without
   subagents, judge the stills yourself after opening every image file.
+- **The mood worker is answered by you, never by a subagent.** A run made with `--personality <name>` (a file of
+  `assets/voice-personalities/`) asks it once before the narration is spoken: for each spoken line, its kind and the mood
+  that personality says it in, by the rules the request quotes. A run with no personality, or with no voice, never asks it,
+  and a line you leave out, or give a mood the request does not list, gets the mood of its kind by the program's own rule.
 - **Give your run its own request folder, so it never waits for another agent's run.** Before you start a run or a
   `--draft` with the `harness` profile, run `pgrep -fl "profile harness"` (Windows PowerShell:
   `Get-CimInstance Win32_Process | Where-Object CommandLine -like "*profile harness*"`). Every skill-mode run reads and writes
@@ -197,6 +201,7 @@ clips today).
    | "You check the narration of a short educational video" | fact critic | wrong facts and unclear or missing steps (a major one sends the script back with the minor ones beside it; minor ones alone send nothing back) |
    | "You plan the pictures of a whole narrated educational video" | director | the cast, a template per scene, a shot per animation |
    | "You cast the pictures of a short educational video" | casting | per picture `keep` or `recast`, a one-line critique and, for a recast, a new look, by looking at each picture |
+   | "You give the lines of a short video the moods their voice says them in" | mood | per spoken line its `kind` (greeting, number, question, goodResult, badResult, goodbye, fact) and the `mood` the personality says it in |
    | "You design the picture of ONE scene" | scene designer | one scene's visual spec |
    | "You repair the picture of ONE scene" | enhancer | small edits to the refused spec, by animation and line number |
    | "You write what an image model is told to draw" | picture writer | one picture's full description, from the designer's few words and the scene's narration and shots |
