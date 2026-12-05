@@ -140,7 +140,7 @@ The Voice tab's "Language and narrator" section has a "The speech model" menu: t
 
 A voice personality says which mood each line is spoken in and how strong each mood sounds, and works with any voice and any speech model, so the same personality can speak with Kokoro, Chatterbox, Qwen3-TTS or ZONOS3-Mini.
 
-Five personalities come with the program, each a file in `assets/voice-personalities/`:
+Six personalities come with the program, each a file in `assets/voice-personalities/`:
 
 | Personality | How it speaks |
 |---|---|
@@ -149,6 +149,7 @@ Five personalities come with the program, each a file in `assets/voice-personali
 | Spark | Very excited, with big highs and a quick pace. A bad result is a shock, not a sigh. |
 | Anchor | Calm and serious like a news reader, with small swings between moods and a slightly slower pace. |
 | Wren | Very surprised and happy when a result is good, unsure and disappointed when it is not, calm for facts and numbers, warm to greet and to say goodbye. Counted from a game video, whose lines are in `wren.md`. |
+| Blitz | A very alive game show host: loud and excited for the opening lines and the goodbye, very surprised and happy when a result is good, unsure and disappointed when it is not, calm only for a short setup. Made for the game benchmark video, as a louder sibling of Wren. |
 
 To add another, write a `.json` file of the same shape beside them: it appears in the Studio's menu and in `--personality`.
 

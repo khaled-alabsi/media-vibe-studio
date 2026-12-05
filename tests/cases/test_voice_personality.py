@@ -26,13 +26,13 @@ from services import tts_service
 from services import voice_personality_service
 from services import zonos3_speech_service
 
-PERSONALITY_IDS = ["iri", "sunny", "spark", "anchor", "wren"]       # the menu's order
+PERSONALITY_IDS = ["iri", "sunny", "spark", "anchor", "wren", "blitz"]       # the menu's order
 KIND_NAMES = {"greeting", "number", "question", "goodResult", "badResult", "goodbye", "fact"}
 DEFAULT_MOODS = set(config.settings.narration.chatterbox_moods)
 
 
-def test_the_menu_offers_iri_sunny_spark_anchor_and_wren_in_that_order():
-    harness.check("five personalities in the menu's order", voice_personality_service.list_personality_ids() == PERSONALITY_IDS,
+def test_the_menu_offers_iri_sunny_spark_anchor_wren_and_blitz_in_that_order():
+    harness.check("six personalities in the menu's order", voice_personality_service.list_personality_ids() == PERSONALITY_IDS,
                   str(voice_personality_service.list_personality_ids()))
 
 

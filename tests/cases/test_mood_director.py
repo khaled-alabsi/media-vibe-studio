@@ -94,6 +94,22 @@ def test_without_an_answer_each_line_gets_the_mood_its_kind_has_in_the_personali
                   _read_moods(script) == expected, f"{_read_moods(script)} {expected}")
 
 
+def test_blitz_opens_and_closes_loud_and_says_a_good_result_surprised_and_a_bad_one_unsure():
+    script = mood_director_service.choose_moods_by_rule(script=_copy_script(), personality="blitz")
+    harness.check("the greeting, the question, the good result and the goodbye are excited, excited, surprised, excited; "
+                  "the hand-set line stays sad", _read_moods(script) == ["excited", "excited", "surprised", "sad", "excited"],
+                  str(_read_moods(script)))
+    bad = {"id": "s", "animations": [{"text": "The third game crashed on the first level.", "mood": "calm"}]}
+    bad_script = mood_director_service.choose_moods_by_rule(script={"scenes": [bad]}, personality="blitz")
+    harness.check("a bad result is unsure, as with Wren", _read_moods(bad_script) == ["unsure"], str(_read_moods(bad_script)))
+    blitz = voice_personality_service.load_personality(name="blitz")
+    wren = voice_personality_service.load_personality(name="wren")
+    harness.check("his excited is louder than anyone's surprised in Wren's table, and his unsure is as quiet as hers",
+                  blitz.chatterbox["excited"].exaggeration > wren.chatterbox["surprised"].exaggeration
+                  and blitz.chatterbox["unsure"].exaggeration == wren.chatterbox["unsure"].exaggeration,
+                  f"{blitz.chatterbox['excited']} {wren.chatterbox['surprised']}")
+
+
 def test_the_director_gives_each_line_the_mood_it_answers_and_one_call_covers_the_whole_script():
     answer = {"moods": [{"id": "s01-start/1", "kind": "greeting", "mood": "warm"},
                         {"id": "s01-start/2", "kind": "question", "mood": "curious"},

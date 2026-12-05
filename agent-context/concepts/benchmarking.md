@@ -3,8 +3,8 @@
 Fits: a video in which several contenders were given the same task and checked in the same way, and the viewer learns
 which one did best, which did worst and why, without running the benchmark themselves: language models that each built
 an app, tools that each solved the same problem, machines that each ran the same job. Not for a review of one thing on
-its own (`review`), not for a lesson that teaches a skill (`teaching`), and not for a report on an event
-(`news-report`).
+its own (`review`), not for a lesson that teaches a skill (`teaching`), not for a report on an event
+(`news-report`), and not for a benchmark of games a language model built (`game-benchmarking`).
 
 Every video of this concept:
 
@@ -24,5 +24,5 @@ Styles:
 
 - `large-language-model`: a benchmark of language models that were each given the same app to build, every model's
   app walked branch by branch in its PC and phone screen recordings, ranked in one table.
-- `game-build`: a benchmark of games a language model built from a request, each game played in its phone and desktop
-  films, with what was easy and hard, the fix rounds and the time of each stage, in a fun design with no jokes.
+
+A benchmark of games a language model built is a world of its own, with its own concept: `game-benchmarking`.

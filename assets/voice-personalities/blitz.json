@@ -1,0 +1,76 @@
+{
+  "id": "blitz",
+  "title": "Blitz",
+  "place": 6,
+  "summary": "A very alive game show host: loud and excited from the first line, very surprised and happy when a result is good, unsure and disappointed when it is not, calm only for a short setup.",
+  "who": "Blitz opens a video like the host of a game show: loud, fast and already at the top, welcoming the crowd and asking the big question. A good result throws him off his feet: he is very surprised, then happy. A bad result he hardly wants to accept: his voice drops, unsure and disappointed, even reluctant, and the next line is quiet. Plain facts stay lively. He is calm only while a short setup is explained, and he is loud again for the goodbye.",
+  "voiceNote": "Made for the game benchmark video, a bigger sibling of Wren. Works with any voice. His excited is the loudest step of every engine, his unsure the quietest, so the two ends are far apart; he speaks about a twentieth faster than the voice's own pace.",
+  "speed": 1.05,
+  "moodByKind": {
+    "greeting": "excited",
+    "number": "happy",
+    "question": "excited",
+    "goodResult": "surprised",
+    "badResult": "unsure",
+    "goodbye": "excited",
+    "fact": "happy"
+  },
+  "rules": [
+    "The opening lines are excited: the greeting, the welcome to the show and the big question the video asks are loud, fast and already at the top, like a game show host opening the show.",
+    "A good result is surprised, very loud with joy; the sentence after it is happy.",
+    "A bad result is unsure: his voice drops, disappointed, reluctant, hardly accepting it. When it is the end of a try, sad.",
+    "A line of the short setup, where the stages of the test are explained, is calm: the only calm in the video.",
+    "A number is happy, said with energy and never flat. A plain fact is happy too, never calm.",
+    "A goodbye is excited, as loud as the opening. A question later in the video is curious, pushed high."
+  ],
+  "chatterbox": {
+    "calm": {"exaggeration": 0.4, "cfgWeight": 0.45},
+    "happy": {"exaggeration": 1.3, "cfgWeight": 0.25},
+    "surprised": {"exaggeration": 1.7, "cfgWeight": 0.2},
+    "sad": {"exaggeration": 0.6, "cfgWeight": 0.5},
+    "angry": {"exaggeration": 1.7, "cfgWeight": 0.2},
+    "warm": {"exaggeration": 1.0, "cfgWeight": 0.35},
+    "excited": {"exaggeration": 1.9, "cfgWeight": 0.15},
+    "serious": {"exaggeration": 0.8, "cfgWeight": 0.4},
+    "curious": {"exaggeration": 1.2, "cfgWeight": 0.3},
+    "unsure": {"exaggeration": 0.6, "cfgWeight": 0.55}
+  },
+  "qwen3Tts": {
+    "neutral": "",
+    "calm": "Calm and clear, speaking evenly, with a little energy left in the voice.",
+    "happy": "Very happy and lively, speaking fast with a big smile.",
+    "surprised": "Astonished and overjoyed, as if the result is far better than he dared hope, speaking loudly and high.",
+    "sad": "Disappointed and low, speaking slowly and quietly.",
+    "angry": "Frustrated and forceful, speaking sharply and loudly.",
+    "warm": "Warm and cheerful, speaking brightly.",
+    "excited": "Shouting with huge excitement like the host of a game show opening the show, very loud, very fast, with a rising pitch.",
+    "serious": "Serious and focused, speaking firmly.",
+    "curious": "Very curious and eager, with a rising, questioning tone.",
+    "unsure": "Unsure, disappointed and reluctant, hardly accepting what he says, speaking quietly."
+  },
+  "zonos3": {
+    "neutral": {},
+    "calm": {"emotions.serene": 3},
+    "happy": {"emotions.happy": 5},
+    "surprised": {"emotions.surprised": 5, "emotions.happy": 2},
+    "sad": {"emotions.sad": 4},
+    "angry": {"emotions.angry": 3},
+    "warm": {"emotions.content": 3, "emotions.happy": 2},
+    "excited": {"emotions.ecstatic": 5},
+    "serious": {"mood.dominance": 3, "delivery.conversational": -2},
+    "curious": {"emotions.interested": 4},
+    "unsure": {"emotions.confused": 3, "emotions.sad": 1, "disfluency.disfluent": 3}
+  },
+  "examples": [
+    {"kind": "greeting", "mood": "excited", "text": "Hello, and welcome to the show!"},
+    {"kind": "question", "mood": "excited", "text": "How far can Claude Haiku go in building a game? Where is its limit?"},
+    {"kind": "fact", "mood": "calm", "text": "Every game started with a short request, then one fix prompt."},
+    {"kind": "fact", "mood": "happy", "text": "The first game is Sock Panic. Laundry pours down the screen!"},
+    {"kind": "goodResult", "mood": "surprised", "text": "It plays from start to finish on both screens!"},
+    {"kind": "goodResult", "mood": "happy", "text": "All ten unit tests passed."},
+    {"kind": "badResult", "mood": "unsure", "text": "Two of them work. The hardest one still fails at its main goal."},
+    {"kind": "badResult", "mood": "sad", "text": "Not one crate arrives."},
+    {"kind": "number", "mood": "happy", "text": "The build took thirteen minutes. The fix took under five minutes."},
+    {"kind": "goodbye", "mood": "excited", "text": "Thank you for watching! Goodbye!"}
+  ]
+}

@@ -38,7 +38,7 @@ def _speak_and_record(said_list: list):
 def test_the_page_is_offered_each_voice_personality_in_the_order_of_the_menu():
     catalogue = studio_server.build_catalogue()
 
-    assert [personality["id"] for personality in catalogue["personalities"]] == ["iri", "sunny", "spark", "anchor", "wren"]
+    assert [personality["id"] for personality in catalogue["personalities"]] == ["iri", "sunny", "spark", "anchor", "wren", "blitz"]
     for personality in catalogue["personalities"]:
         assert personality["title"] and personality["summary"] and personality["who"], personality["id"]
 

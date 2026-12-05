@@ -5,7 +5,7 @@ played and learn what the model did well, what went wrong, what was hard and eas
 and how long each stage took, without opening any game. Not for a benchmark of one app built by several models
 (`large-language-model`), and not for a review of one game on its own (`app-review`).
 
-Concept: `benchmarking` (`agent-context/concepts/benchmarking.md`). Tastes: none yet.
+Concept: `game-benchmarking` (`agent-context/concepts/game-benchmarking.md`). Tastes: none yet.
 
 Follow the part written for you. Read the other parts to know what the rest of the team is doing, so your work fits
 theirs.
@@ -30,13 +30,12 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   That is a rule in the design."
 - A game is shown only by its own film, playing full screen: the desktop film (played with a mouse) in a wide video, the
   phone film (played by touch) in a Short. Never a drawing of the game, never a still in place of a film.
-- Every claim comes from the benchmark's files: the request, the plan, the decisions, the turn log, the test logs, the
-  review notes and the films. A fault, a number or a cause the files do not give is never said.
+- Every claim, number and unit comes from the benchmark's files, as the concept says: a fault, a number or a cause the
+  files do not give is never said, and nothing "unknown" is said.
 - The same words from first scene to last: each game's name as its request writes it, "plan", "build" and "fix round"
   for the three prompts, "fault" for a thing the review found not working.
-- Every number says what it counts and has its unit: "the build took 13 minutes", "18 of 36 checklist items ticked",
-  "42 of 42 browser tests passed".
-- Nothing unknown is said: no "not measured", no "we do not know".
+- A number says what it counts: "the build took 13 minutes", "18 of 36 checklist items ticked", "42 of 42 browser
+  tests passed".
 
 ## Planner
 
@@ -77,18 +76,21 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
 - First person, the reviewer speaking: "I gave Claude Haiku three games to build."
 - Short spoken sentences, one fact and at most one number each, a pause after every sentence. No colons, no lists in a
   sentence.
-- A greeting and an introduction first, a goodbye last. The introduction's second sentence asks the benchmark's goal
-  ("How far can Claude Haiku go in building a game? Where is its limit?"); the setup after it is one or two sentences.
-- Every good result is said with surprise and joy, every bad one with unsure, reluctant acceptance; the facts stay the
-  facts. No joke, in either tone.
-- Moods for the voice: `happy` or `surprised` for a good result, `unsure` (hesitant, reluctantly accepting) or `sad` for a bad one, `calm` for the setup,
-  `curious` for what comes next. Every voice of this style acts them, drafts included.
+- A greeting and an introduction first, a goodbye last. The greeting is one short sentence that ends with an exclamation
+  mark. The introduction's second sentence asks the benchmark's goal ("How far can Claude Haiku go in building a game?
+  Where is its limit?"); the setup after it is one or two sentences.
+- A good result is said with surprise and joy, a bad one with unsure, reluctant acceptance; the facts stay the facts.
+- Moods for the voice: `excited` (loud, a game show opening) for the greeting, the goal question and the goodbye;
+  `surprised` or `happy` for a good result; `unsure` or `sad` for a bad one; `calm` only for the short setup; `happy`
+  for every other line. Every voice of this style acts them, drafts included.
 
 ## Fact critic
 
 - Every claim, number and fault against the benchmark's files; a claim the files do not give is `major`.
 - A joke, a pun or a funny remark in any word of the video is `major`.
 - A good result said flatly, or a bad one said cheerfully, is `minor`: the tone follows the result.
+- An opening that is not `excited` (the greeting, the goal question), or a line other than the setup marked `calm`, is
+  `minor`: the video is loud and alive from its first second.
 
 ## Director and casting
 
@@ -101,19 +103,34 @@ part of the worker it concerns, as how to do it right, in the turn it is given.
   `screen_recording` with a `crop` round the app), whole only when a zoom would cut the fault away. **Why:** the owner:
   "we still need to mention that it also tested on small screen or big screen ... if there any issue, we need to
   mention it. And show it ... use with zoom in to make it full screen, which I prefer."
-- The look is `whiteboard` (the light look) with the benchmarking accent `#0d664a`, arcade cards on.
-- A good result gets the accent colour and a `pixel_fx` achievement or a happy stamp; a bad result the look's red, a
-  droop stamp.
+- The look is a game world of its own, built from what the program offers. The base is `whiteboard` (the light look; the
+  owner dislikes dark looks and gold, so never `dark`, `neon` or a `gold` ramp), the accent is the arcade violet
+  `#5b3df5` for titles, card edges and frames, and arcade cards are on in every tool that has them: 8-bit letters (the
+  pixel font "Press Start 2P"), square corners, a thick black edge and a hard offset shadow. Model names and numbers
+  stay in the plain bold face, since the pixel font draws an 8 like an &.
+- Each game has a candy colour of its own, in the order the benchmark ran them: `coral`, `sky`, `mint`, `tangerine`,
+  `pink` (the `colour` of a card tool that has one); a `pixel_fx` scene takes the `candy` ramp.
+- A good result is drawn in the deep green `#0d664a` (the `good` tone of chips and stamps) with a `pixel_fx`
+  `achievement` or `confetti` and a happy stamp; a bad result in the look's red or grey (the `bad` tone), a droop stamp
+  and no sparkles.
+- The setup scene takes `screen_filter` `old_screen` on its own, as an arcade screen; every scene with a film stays
+  plain, so the film is seen as it was recorded.
 - No face in any scene.
 
 ## Voice
 
-- Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `wren` (surprised and
-  happy for a good result, unsure and disappointed for a bad one): Qwen3-TTS or Chatterbox through the service
-  provider, never the flat draft voice. **Why:** the owner, on a draft in the flat voice: "this sound has no mood. I
-  thought we found a model that can do sound with mood and emotion and we choose character."
+- Every version, the drafts too, is spoken by a voice that acts the moods, with the personality `blitz` (loud and excited
+  for the greeting, the goal question and the goodbye like the opening of a game show; surprised and happy for a good
+  result, unsure and disappointed for a bad one; calm only for the short setup): Qwen3-TTS or Chatterbox through the
+  service provider, never the flat draft voice. **Why:** the owner, on a draft in the flat voice: "this sound has no
+  mood. I thought we found a model that can do sound with mood and emotion and we choose character." And on the game
+  world: "It should be very very alive character, like starting with very loud voices and excitement."
 
 ## Assembly
 
-- Music: the arcade or synthwave loop, low under the voice. Sound effects: the retro arcade set, a bright one on a good
-  stamp and a low one on a bad stamp.
+- Music: `arcade-8-bit-loop`, the library's 8-bit game loop (a square-wave tune, 150 beats a minute), under the whole
+  video; the library lays it 18 dB under the voice and settles it 12 dB lower. Never the synthwave loop: it is dark
+  and made for a cyberpunk video.
+- Sound effects: the `arcade` set ("Retro arcade bleeps", chosen in the Studio project's Sound effects menu): a scene
+  opens with `arcade-open`, a moving film or marker is `arcade-hop`, a highlight is `arcade-power-up`, a good stamp
+  sounds `arcade-power-up` and a bad stamp the falling `arcade-bit-drop` (the library has no lower effect).

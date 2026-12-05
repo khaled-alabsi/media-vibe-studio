@@ -115,7 +115,7 @@ for (const [screenName, options, isNarrow] of SCREENS) {
     test("a new project is Custom: the menu lists the five personalities and Custom, and the mood buttons are there", async () => {
       await openSection(page, "Language and narrator");
       const menu = page.getByLabel("Personality", {exact: true});
-      assert.deepEqual(await menu.locator("option").allTextContents(), ["Iri", "Sunny", "Spark", "Anchor", "Wren", "Custom: I write the mood tags"]);
+      assert.deepEqual(await menu.locator("option").allTextContents(), ["Iri", "Sunny", "Spark", "Anchor", "Wren", "Blitz", "Custom: I write the mood tags"]);
       assert.equal(await menu.inputValue(), "custom");
       assert.equal(await page.locator(".personality-summary").count(), 0, "Custom has no sentence about itself");
       const buttons = page.getByRole("group", {name: "Mood tags for animation 1"}).getByRole("button");
