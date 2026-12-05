@@ -157,7 +157,7 @@ def find_word_recording(language: str,
             return None
         mp3_bytes = _url_reader(_build_transcoded_url(found["file_url"]))
     # no network, or Commons refusing for now: the line is spoken by the voice, and the next video asks again
-    except urllib.error.URLError as error:
+    except (OSError, ValueError) as error:          # a refused connection, a timeout, a cut-off reply or an unreadable answer
         print(f"note: no recording of {speaker} saying {word!r} now ({error}); the voice says it")
         return None
 

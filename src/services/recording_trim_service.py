@@ -34,14 +34,22 @@ def trim_black_lead(source: Path,
     give me how many seconds were cut."""
 
     lead = find_black_lead_seconds(source)
-    if lead < BLACK_MIN_SECONDS or lead > BLACK_MAX_SECONDS:
-        target.write_bytes(source.read_bytes())
-        return 0.0
-    completed = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{lead:.3f}", "-i", str(source), "-an",
-                                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(target)],
-                               capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=TRIM_TIMEOUT_S)
-    if completed.returncode != 0:
-        raise RuntimeError(f"cutting the black start off {source.name} failed: {completed.stderr.strip()[-400:]}")
+    # written beside the target and moved onto it at the end: a failed or killed cut never leaves a half video that
+    # later builds take for the finished one (the caller skips a target that exists)
+    part_file = target.with_name(f"{target.name}.part")
+    try:
+        if lead < BLACK_MIN_SECONDS or lead > BLACK_MAX_SECONDS:
+            part_file.write_bytes(source.read_bytes())
+            lead = 0.0
+        else:
+            completed = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "mp4", "-ss", f"{lead:.3f}", "-i", str(source),
+                                        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(part_file)],
+                                       capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                       timeout=TRIM_TIMEOUT_S)
+            if completed.returncode != 0:
+                raise RuntimeError(f"cutting the black start off {source.name} failed: {completed.stderr.strip()[-400:]}")
+        part_file.replace(target)
+    finally:
+        part_file.unlink(missing_ok=True)
 
     return lead
