@@ -302,14 +302,14 @@ def speak_chatterbox(text: str,
     # that does not, then a try of the right length animations one too long, then the quietest ending wins.
     is_short_line = language not in UNSPACED_LANGUAGES and len(text.split()) <= SHORT_LINE_WORDS
     try_count = SHORT_LINE_TRIES if is_short_line else SPEAK_TRIES
-    # Whisper writes a number in words ("72.6" as "seventy-two point six") and the voice says it in four words, so the
-    # line is judged against its text with the numbers in words: against "72.6" a right line failed every try, and a
-    # sentence full of speeds was spoken three times
+    # an English line is spoken and judged with its numbers in words: given digits, Chatterbox said "72.6" as "seventy
+    # two six", "202.2" as "twenty two two" and "48" as "four eight"; and Whisper writes a number in words, so against
+    # "72.6" a right line failed every try
     checked_text = pocket_english_speech_service.build_spoken_text(text=text) if language == "en" else text
     best_samples, best_rank = None, None
     started = read_clock()
     for _ in range(try_count):
-        wav = model.generate(text, audio_prompt_path=audio_prompt_path, exaggeration=delivery.exaggeration,
+        wav = model.generate(checked_text, audio_prompt_path=audio_prompt_path, exaggeration=delivery.exaggeration,
                              cfg_weight=delivery.cfg_weight, **language_argument_dict)
         samples = remove_long_pauses(samples=wav.squeeze(0).cpu().numpy().astype(np.float32),
                                      sample_rate=int(model.sr))
