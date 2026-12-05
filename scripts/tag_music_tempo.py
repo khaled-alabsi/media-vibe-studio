@@ -9,6 +9,7 @@ It needs librosa, which the program that makes videos does not (it is in require
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -99,11 +100,16 @@ def main() -> int:
         except music_tempo_service.TooFewBeatsError as too_few:    # a track with no beat is left as it is, and loops as before
             print(f"{sound['id']}: left untagged ({too_few})")
             continue
+        except (OSError, ValueError, RuntimeError) as unreadable:  # a missing or damaged file leaves only its own track untagged
+            print(f"{sound['id']}: left untagged, its file could not be read ({unreadable})")
+            continue
         grid = grid_by_id[sound["id"]]
         print(f"{sound['id']}: {grid.tempo_bpm} bpm, {grid.beats_per_bar} beats a bar, {len(grid.bar_seconds)} bars, "
               f"first bar at {grid.bar_seconds[0]} s of {sound['seconds']} s")
-    index_file.write_text(music_tempo_service.add_tags_to_index_text(index_text=index_text, grid_by_id=grid_by_id),
-                          encoding="utf-8")
+    half_written = index_file.with_name(index_file.name + ".part")
+    half_written.write_text(music_tempo_service.add_tags_to_index_text(index_text=index_text, grid_by_id=grid_by_id),
+                            encoding="utf-8")
+    os.replace(half_written, index_file)        # the sound index is read by every video: it is never left half written
 
     return 0
 

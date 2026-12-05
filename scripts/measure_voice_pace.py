@@ -24,7 +24,7 @@ from services import draft_voice_file_service  # noqa: E402
 def _print_line(label: str,
                 final_seconds: float,
                 kokoro_seconds: float) -> None:
-    print(f"{label}: final {final_seconds:5.1f} s, kokoro {kokoro_seconds:5.1f} s, ratio {final_seconds / kokoro_seconds:4.2f}")
+    print(f"{label}: final {final_seconds:5.1f} s, kokoro {kokoro_seconds:5.1f} s, ratio {(final_seconds / kokoro_seconds if kokoro_seconds else float('nan')):4.2f}")
 
 
 def main() -> None:

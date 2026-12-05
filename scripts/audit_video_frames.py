@@ -26,8 +26,11 @@ BLACK_START_MIN = 20        # a frame whose mean brightness (0 to 255) is below 
 
 def read_frame(video: Path, second: float, folder: Path) -> Image.Image:
     target = folder / f"{video.parent.name}-{second}.png"
+    target.unlink(missing_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(second), "-i", str(video), "-frames:v", "1", str(target)],
                    check=True)
+    if not target.is_file():
+        raise RuntimeError(f"{video} has no frame at {second} s: the video is shorter")
 
     return Image.open(target).convert("RGB")
 
