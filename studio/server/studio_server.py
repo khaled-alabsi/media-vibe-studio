@@ -52,6 +52,7 @@ import atexit  # noqa: E402
 import config  # noqa: E402  d2v's settings: the studio points its voices at the server it starts
 from services import studio_project_service  # noqa: E402  d2v's service for a studio project; the path to d2v's services is set by scene_preview_service above
 from services import voice_personality_service  # noqa: E402  the voice personalities the Voice tab's Personality menu offers
+from services import announcer_style_service  # noqa: E402  the announcer styles a scene's Announcer style menu offers
 
 DEFAULT_HOST = "0.0.0.0"                                  # every machine on the home network, the owner's phone too
 DEFAULT_PORT = 8790                                       # a port no other program on this Mac listens on (8765 is taken)
@@ -681,6 +682,7 @@ def build_catalogue() -> dict:
             "speechModels": voice_library_service.SPEECH_MODELS,       # the models the voice menu offers beside Kokoro
             "stockVoices": voice_library_service.list_stock_voices(),  # their voices, by model
             "personalities": list_personalities(),         # the voice personalities, for the Personality menu
+            "announcerStyles": announcer_style_service.build_menu_entries(),   # the announcer styles, for a scene's Announcer style menu
             "soundSets": sound_effect_service.list_sound_sets(),
             "kinds": project_store.KIND_SETTINGS,
             "knownNames": known_names_service.load_known_names()}

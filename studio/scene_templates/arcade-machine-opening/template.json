@@ -1,0 +1,33 @@
+{
+ "name": "The opening on a big arcade machine: a menu of games, each one played on its screen",
+ "hint": "A big arcade machine with a game menu on its screen: each game is selected, its recording plays big, then the menu returns; at the end the screen shows who made the games.",
+ "hot": 5,
+ "scene": {
+  "title": "Game night",
+  "template": "arcade_machine",
+  "data": {
+   "marquee": "Game night",
+   "games": [
+    {"id": "snake", "name": "Snake Rush", "src": "resource:recording-game-demo.mp4", "clip_start": 0, "speed": 1},
+    {"id": "brick", "name": "Brick Smash", "src": "resource:recording-game-demo.mp4", "clip_start": 3, "speed": 1},
+    {"id": "moon", "name": "Moon Lander", "src": "resource:recording-game-demo.mp4", "clip_start": 6, "speed": 1}
+   ],
+   "credit": {"lines": ["Made by", "Claude Haiku 5.5"], "effect": "type"},
+   "colour": "orange"
+  },
+  "animations": [
+   {"words": "Tonight, three games, each one built by a model. Here is the menu.", "mood": "calm",
+    "events": [{"action": "show"}]},
+   {"words": "First, Snake Rush.", "mood": "calm", "events": [{"action": "select", "targets": ["snake"]}]},
+   {"words": "Next, Brick Smash.", "mood": "calm",
+    "events": [{"action": "back"}, {"action": "highlight", "targets": ["brick"]}]},
+   {"words": "Here is how it plays.", "mood": "calm", "events": [{"action": "select", "targets": ["brick"]}]},
+   {"words": "And the last one, Moon Lander.", "mood": "calm", "events": [{"action": "back"}]},
+   {"words": "It lands on the moon.", "mood": "calm", "events": [{"action": "select", "targets": ["moon"]}]},
+   {"words": "All three games were made by Claude Haiku 5.5.", "mood": "calm", "events": [{"action": "credits"}]}
+  ],
+  "pictures": ["recording-game-demo.mp4"],
+  "style": "arcade"
+ },
+ "pictures": [{"file": "recording-game-demo.mp4", "prompt": "screen-recording.mp4"}]
+}

@@ -310,7 +310,8 @@ out otherwise.
 Pick `sound_set` to say which sound effects d2v lays on what moves, or `""` to keep the standard set: `standard` (soft
 whooshes and dings), `arcade` (retro bleeps for a retro, arcade or old-game video) or `game` (the same bleeps, and a
 level-up fanfare when a result is good and a falling drop when it is bad; for a video about games, with the `arcade`
-look). Leave it `""` for every other video.
+look) or `fight` (the same bleeps, a ring bell as each scene opens, a cymbal crash when a round is won and a slam when it
+is lost; for a benchmark of two models told as a title fight). Leave it `""` for every other video.
 
 # The music
 
@@ -325,7 +326,7 @@ code walk-through):
 
 # What to return
 
-`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon` or `arcade`. `screen_filter`: `old_screen` or `""`. `sound_set`: `standard`, `arcade`, `game` or `""`. `music`: a track id from the list above, or `""`. `cast`:
+`style`: `dark`, `whiteboard`, `chalkboard`, `blueprint`, `neon` or `arcade`. `screen_filter`: `old_screen` or `""`. `sound_set`: `standard`, `arcade`, `game`, `fight` or `""`. `music`: a track id from the list above, or `""`. `cast`:
 every cast member once, each with `id`, `label`, `style`, `shape`, `stands_for` and `icon` (always `""`). `scenes`: one
 entry per outline scene, in outline order, each with its `id` copied unchanged, its `template` and its `shots`.
 

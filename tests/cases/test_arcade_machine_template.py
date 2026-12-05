@@ -1,0 +1,368 @@
+"""The `arcade_machine` web template: its contract and example hold together, every tool list knows it, every action of the
+contract has a branch in the page, the menu's words wait for their show, the highlight moves and a game's recording plays on
+its select and stops on a back, the camera zooms onto the screen, the credit lines come in on their event, and a render of the
+machine, wide and tall, keeps everything inside the frame with words a phone reads, and draws the menu, the film and the credit
+screen as three different pictures."""
+
+import json
+import re
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from support import harness
+from support import page_probe
+
+import config
+from schemas.visual_spec import VisualSpec
+from services import presenter_place_service
+from services import scene_render_service
+from services import timeline_compile_service
+from services import tool_index_service
+from services import web_template_contract_service
+from validators import scene_validator
+
+PAGE = config.PLAYBOOK_ROOT / "renderer_web" / "templates" / "arcade_machine.html"
+FRAME_SIZE = {"wide": (1920, 1080), "tall": (1080, 1920)}
+FPS = 15
+TALL_MIN_WORD_PX = 44                                         # the least a phone reads
+TOLERANCE_S = 0.4                                             # how far a recording's second may be from the second its events give
+EDGE_PX = 2                                                   # a box may stand this far outside the frame (anti-aliasing)
+ZOOMED_SCREEN_MIN_SHARE = 0.80                                # the screen fills at least this share of the frame's width once the camera is on it
+MACHINE_MIN_SHARE = 0.90                                      # the whole machine fills at least this share of a wide frame's height or a tall frame's width
+HIGHLIGHT_RGB = (255, 225, 77)                                # the colour of the chosen menu line (#ffe14d)
+COLOUR_DISTANCE = 60
+READ_SCRIPT = """
+const shown = (element) => { let value = 1; for (let node = element; node && node !== document.body; node = node.parentElement) { value *= parseFloat(getComputedStyle(node).opacity); } return value; };
+const rect = (element) => { const box = element.getBoundingClientRect(); return {left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height}; };
+const lineList = [...document.querySelectorAll(".am-line")];
+const bar = document.querySelector(".am-bar").getBoundingClientRect();
+const barMiddle = (bar.top + bar.bottom) / 2;
+const middles = lineList.map((line) => { const box = line.getBoundingClientRect(); return (box.top + box.bottom) / 2; });
+const nearest = middles.map((middle) => Math.abs(middle - barMiddle)).reduce((best, gap, index, list) => (gap < list[best] ? index : best), 0);
+return {lines: lineList.map(shown), lineText: lineList.map((line) => line.textContent), cursor: shown(document.querySelector(".am-bar")),
+        cursorLine: nearest, marquee: shown(document.querySelector(".am-sign-text")), machine: shown(document.querySelector(".am-machine")),
+        menu: shown(document.querySelector(".am-menu")), credits: shown(document.querySelector(".am-credits")),
+        creditLines: [...document.querySelectorAll(".am-credit-line")].map(shown),
+        creditText: [...document.querySelectorAll(".am-credit-line")].map((line) => line.textContent),
+        films: [...document.querySelectorAll(".am-film")].map(shown), videos: [...document.querySelectorAll("video")].map((video) => video.currentTime),
+        glass: rect(document.querySelector(".am-glass")), machineBox: rect(document.querySelector(".am-machine")),
+        width: innerWidth, height: innerHeight};
+"""
+
+
+def _read_contract() -> object:
+    return web_template_contract_service.load_web_template_contracts()["arcade_machine"]
+
+
+def _make_data() -> dict:
+    """Give me the contract example's data."""
+
+    return json.loads(json.dumps(_read_contract().example["data"]))
+
+
+def _event(animation: int,
+           action: str,
+           targets: list[str] | None = None,
+           **more: object) -> tuple[int, dict]:
+    return animation, {"action": action, **({"targets": targets} if targets is not None else {}), **more}
+
+
+def _read_page(event_list: list[tuple[int, dict]],
+               time: float,
+               format_name: str = "wide",
+               data: dict | None = None) -> dict | None:
+    """Open the page on a scene of `event_list` (animation, event), seek to `time` and give me what it drew."""
+
+    case = page_probe.make_case("arcade_machine", data or _make_data(), event_list, READ_SCRIPT, time=time, resolution=FRAME_SIZE[format_name])
+
+    return page_probe.probe([case])[0]
+
+
+def _is_inside(box: dict,
+               width: float,
+               height: float) -> bool:
+    return box["left"] >= -EDGE_PX and box["top"] >= -EDGE_PX and box["right"] <= width + EDGE_PX and box["bottom"] <= height + EDGE_PX
+
+
+def test_the_contract_is_registered_and_its_example_compiles():
+    contract = _read_contract()
+    harness.check("arcade_machine is a web template of the program", "arcade_machine" in config.WEB_TEMPLATE_NAMES)
+    harness.check("arcade_machine is offered in a tall video", "arcade_machine" in config.settings.render.tall_templates)
+    example = contract.example
+    game_id_list = [game["id"] for game in example["data"]["games"]]
+    harness.check("the example gives every game an id of its own", len(set(game_id_list)) == len(game_id_list), str(game_id_list))
+    targeted = {target for event in example["events"] for target in event.get("targets", [])}
+    harness.check("every game of the example is selected by an event", set(game_id_list) <= targeted, str(sorted(targeted)))
+    harness.check("the example uses every action of the contract but look",
+                  {event["action"] for event in example["events"]} == set(contract.actions) - {"look"},
+                  str(sorted({event["action"] for event in example["events"]})))
+    harness.check("the example has a credit screen and an event that shows it", "credit" in example["data"]
+                  and any(event["action"] == "credits" for event in example["events"]), str(example["data"].keys()))
+    number_list = sorted({event["animation"] for event in example["events"]})
+    spec = {"template": "arcade_machine", "header": "Game night", "web_data": example["data"],
+            "animations": [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                            for event in example["events"] if event["animation"] == number]}
+                           for number in number_list]}
+    scene = {"slug": "am-example", "duration": 4.0 * len(number_list) + 0.6,
+             "animations": [{"index": number, "start": 4.0 * index, "end": 4.0 * index + 3.4} for index, number in enumerate(number_list)]}
+    _, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                          resolution=FRAME_SIZE["wide"], fps=FPS)
+    harness.check("the contract's example compiles into a timeline", report.ok, report.render_summary())
+
+
+def test_every_action_of_the_contract_has_a_branch_in_the_page():
+    page_text = PAGE.read_text(encoding="utf-8")
+    missing = [action for action in _read_contract().actions if not re.search(rf'event\.action === "{action}"', page_text)]
+    harness.check("every action a scene can name is handled by the page", not missing, str(missing))
+
+
+def test_the_tool_is_the_home_of_a_use_case_and_the_index_links_it():
+    use_case_list = tool_index_service.load_use_cases()
+    homes = [use_case.use_case_id for use_case in use_case_list if "arcade_machine" in [tool.tool for tool in use_case.tool_list]]
+    harness.check("arcade_machine is the home of exactly one use case", len(homes) == 1, str(homes))
+    index_text = (config.PLAYBOOK_ROOT / "agent-context" / "base" / "tool-index.md").read_text(encoding="utf-8")
+    harness.check("the written tool index lists arcade_machine with its link", "- `arcade_machine`:" in index_text)
+
+
+def test_the_words_of_the_machine_wait_for_the_show_that_names_them():
+    # the menu's names, the sign's words and the machine itself are off until a show names them; a part no show names stands from the first frame
+    hold = _event(1, "look", ["machine"])                  # animation 1 must hold an event; looking at the machine changes nothing
+    event_list = [hold, _event(2, "show", ["machine", "marquee", "snake", "brick", "moon"])]
+    early = _read_page(event_list=event_list, time=2.5)
+    late = _read_page(event_list=event_list, time=8.7)
+    unnamed = _read_page(event_list=[hold, _event(2, "show", ["machine", "snake"])], time=8.7)
+    if not (early and late and unnamed):
+        return
+    harness.check("before the show the machine, the sign and every game name are off the screen",
+                  early["machine"] < 0.05 and early["marquee"] < 0.05 and all(value < 0.05 for value in early["lines"]), str(early))
+    harness.check("after the show the machine, the sign and the three game names are on the screen",
+                  late["machine"] > 0.95 and late["marquee"] > 0.95 and all(value > 0.95 for value in late["lines"]),
+                  f"{late['machine']} {late['marquee']} {late['lines']}")
+    harness.check("the sign's words are the marquee of the data", late["lineText"] == [game["name"] for game in _make_data()["games"]],
+                  str(late["lineText"]))
+    harness.check("a show that names only the machine and one game leaves the other names off the screen",
+                  unnamed["lines"][0] > 0.95 and unnamed["lines"][1] < 0.05 and unnamed["lines"][2] < 0.05, str(unnamed["lines"]))
+    still = _read_page(event_list=[hold, _event(2, "show", ["moon"])], time=2.5)
+    if still:
+        harness.check("a part no show names stands from the first frame: the machine and its sign are there, the names are not",
+                      still["machine"] > 0.95 and still["marquee"] > 0.95 and still["lines"][0] < 0.05 and still["lines"][2] < 0.05,
+                      str(still))
+
+
+def test_a_highlight_moves_the_cursor_to_the_named_game_and_leaves_the_menu_in_place():
+    event_list = [_event(1, "show"), _event(2, "highlight", ["brick"])]
+    before = _read_page(event_list=event_list, time=2.9)
+    after = _read_page(event_list=event_list, time=5.8)
+    if not (before and after):
+        return
+    harness.check("the cursor starts on the first game", before["cursorLine"] == 0, str(before["cursorLine"]))
+    harness.check("after the highlight the cursor stands on the second game", after["cursorLine"] == 1, str(after["cursorLine"]))
+    harness.check("the menu is still on the screen and no film is", after["menu"] > 0.95 and all(value < 0.05 for value in after["films"]),
+                  f"{after['menu']} {after['films']}")
+
+
+def _check_select_and_back(format_name: str) -> None:
+    # animation 1 shows the machine, 2 selects the first game (its film plays), 3 goes back to the menu
+    event_list = [_event(1, "show"), _event(2, "select", ["snake"]), _event(3, "back")]
+    menu = _read_page(event_list=event_list, time=2.9, format_name=format_name)
+    playing = _read_page(event_list=event_list, time=5.6, format_name=format_name)
+    early = _read_page(event_list=event_list, time=4.8, format_name=format_name)
+    back = _read_page(event_list=event_list, time=8.7, format_name=format_name)
+    if not (menu and playing and early and back):
+        return
+    width, height = menu["width"], menu["height"]
+    harness.check(f"{format_name}: before the select the menu shows, no film does, and the film waits at its first picture",
+                  menu["menu"] > 0.95 and all(value < 0.05 for value in menu["films"]) and abs(menu["videos"][0]) < 0.1, str(menu))
+    harness.check(f"{format_name}: after the select the first game's film is on the screen and the menu has given way",
+                  playing["films"][0] > 0.95 and playing["films"][1] < 0.05 and playing["menu"] < 0.05, f"{playing['films']} {playing['menu']}")
+    harness.check(f"{format_name}: the film runs at its own speed once selected", 0.3 < playing["videos"][0] and abs((playing["videos"][0] - early["videos"][0]) - 0.8) < TOLERANCE_S,
+                  f"{early['videos'][0]:.2f} s then {playing['videos'][0]:.2f} s")
+    harness.check(f"{format_name}: the other games' films stand at their first picture", abs(playing["videos"][1] - 3.0) < 0.1 and abs(playing["videos"][2] - 6.0) < 0.1,
+                  str(playing["videos"]))
+    zoomed = playing["glass"]["width"] / width
+    whole = menu["glass"]["width"] / width
+    harness.check(f"{format_name}: the camera is on the screen once a game plays: it fills at least {ZOOMED_SCREEN_MIN_SHARE:.0%} of the frame's width",
+                  zoomed >= ZOOMED_SCREEN_MIN_SHARE and _is_inside(playing["glass"], width, height), f"{zoomed:.2f}, {playing['glass']}")
+    harness.check(f"{format_name}: on the menu the screen is smaller than when the film plays", whole < zoomed - 0.1, f"{whole:.2f} then {zoomed:.2f}")
+    harness.check(f"{format_name}: a back brings the menu again, takes the film away and holds it where it stopped",
+                  back["menu"] > 0.95 and all(value < 0.05 for value in back["films"]) and back["videos"][0] < playing["videos"][0] + 1.0
+                  and back["videos"][0] > playing["videos"][0] - 0.2, f"{back['menu']} {back['films']} {back['videos']}")
+    harness.check(f"{format_name}: a back zooms the camera out to the whole machine", abs(back["glass"]["width"] - menu["glass"]["width"]) < 4,
+                  f"{back['glass']['width']:.0f} px then {menu['glass']['width']:.0f} px")
+
+
+def test_a_select_plays_the_game_on_the_zoomed_screen_and_a_back_returns_to_the_menu_in_a_wide_video():
+    _check_select_and_back(format_name="wide")
+
+
+def test_a_select_plays_the_game_on_the_zoomed_screen_and_a_back_returns_to_the_menu_in_a_tall_video():
+    _check_select_and_back(format_name="tall")
+
+
+def test_with_the_camera_set_to_still_a_select_leaves_the_machine_whole():
+    data = _make_data()
+    data["camera"] = "still"
+    result = _read_page(event_list=[_event(1, "show"), _event(2, "select", ["snake"])], time=5.6, data=data)
+    if not result:
+        return
+    harness.check("the film plays but the screen stays the size it has on the menu", result["films"][0] > 0.95 and result["glass"]["width"] / result["width"] < 0.5,
+                  f"{result['films']} {result['glass']['width']:.0f}")
+
+
+def test_a_look_moves_the_camera_onto_the_screen_and_back_out_to_the_machine():
+    on = _read_page(event_list=[_event(1, "show"), _event(2, "look", ["screen"])], time=5.6)
+    out = _read_page(event_list=[_event(1, "show"), _event(2, "look", ["screen"]), _event(3, "look", ["machine"])], time=8.7)
+    if not (on and out):
+        return
+    harness.check("a look at the screen fills the frame with it", on["glass"]["width"] / on["width"] >= ZOOMED_SCREEN_MIN_SHARE, str(on["glass"]))
+    harness.check("a look at the machine shows the whole machine again", out["glass"]["width"] / out["width"] < 0.6, str(out["glass"]))
+
+
+def test_the_credit_lines_wait_for_their_event_and_then_fill_the_screen_in_turn():
+    event_list = [_event(1, "show"), _event(2, "select", ["snake"]), _event(3, "credits")]
+    before = _read_page(event_list=event_list, time=5.6)
+    after = _read_page(event_list=event_list, time=8.7)
+    if not (before and after):
+        return
+    credit_lines = _make_data()["credit"]["lines"]
+    harness.check("before the credits event no credit line is on the screen", all(value < 0.05 for value in before["creditLines"]) and before["credits"] < 0.05,
+                  str(before["creditLines"]))
+    harness.check("after it every line of the credit is on the screen, in the words the data gave",
+                  after["credits"] > 0.95 and all(value > 0.95 for value in after["creditLines"]) and after["creditText"] == credit_lines,
+                  f"{after['creditLines']} {after['creditText']}")
+    harness.check("the film and the menu have given way to the credit screen", all(value < 0.05 for value in after["films"]) and after["menu"] < 0.05,
+                  f"{after['films']} {after['menu']}")
+
+
+def test_the_machine_fills_a_wide_frame_in_height_and_a_tall_frame_in_width():
+    wide = _read_page(event_list=[_event(1, "show")], time=2.9, format_name="wide")
+    tall = _read_page(event_list=[_event(1, "show")], time=2.9, format_name="tall")
+    if not (wide and tall):
+        return
+    visible_height = min(wide["machineBox"]["bottom"], wide["height"]) - max(wide["machineBox"]["top"], 0)
+    harness.check(f"wide: the machine fills at least {MACHINE_MIN_SHARE:.0%} of the frame's height", visible_height >= MACHINE_MIN_SHARE * wide["height"],
+                  f"{visible_height:.0f} of {wide['height']}")
+    harness.check(f"tall: the machine is at least {MACHINE_MIN_SHARE:.0%} of the frame's width", tall["machineBox"]["width"] >= MACHINE_MIN_SHARE * tall["width"],
+                  f"{tall['machineBox']['width']:.0f} of {tall['width']}")
+    harness.check("wide: the machine is not wider than the frame", _is_inside({**wide["machineBox"], "top": 0, "bottom": 0}, wide["width"], wide["height"]), str(wide["machineBox"]))
+
+
+@lru_cache(maxsize=2)
+def _render_example(format_name: str) -> Path:
+    """Render the contract's example through the program's own steps, with the keyframes and the layout report and no film, and give
+    me the scene's folder."""
+
+    example = _read_contract().example
+    number_list = sorted({event["animation"] for event in example["events"]})
+    spec = {"template": "arcade_machine", "header": "Game night", "web_data": example["data"],
+            "animations": [{"animation": number, "events": [{key: value for key, value in event.items() if key != "animation"}
+                                                            for event in example["events"] if event["animation"] == number]}
+                           for number in number_list]}
+    scene = {"slug": f"am-{format_name}", "duration": 3.0 * len(number_list) + 0.6,
+             "animations": [{"index": number, "start": 3.0 * index, "end": 3.0 * (index + 1)} for index, number in enumerate(number_list)]}
+    timeline, report = timeline_compile_service.compile_timeline(spec=VisualSpec.model_validate(spec), scene=scene,
+                                                                 resolution=FRAME_SIZE[format_name], fps=FPS)
+    harness.check(f"the {format_name} arcade machine scene compiles", report.ok, report.render_summary())
+    scene_dir = Path(tempfile.mkdtemp())
+    if not report.ok:
+        return scene_dir
+    if format_name == "tall":
+        timeline["presenterFace"] = presenter_place_service.find_scene_presenter_face(
+            presenter="young-woman", format_name="shorts", kind_name="video", template="agenda")
+    timeline["layoutOnly"] = True
+    (scene_dir / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+    rendered = scene_render_service.render_scene(timeline_path=scene_dir / "timeline.json", scene_dir=scene_dir)
+    harness.check(f"the {format_name} arcade machine scene renders", rendered["ok"], rendered["error"])
+
+    return scene_dir
+
+
+def _check_the_render(format_name: str) -> None:
+    scene_dir = _render_example(format_name=format_name)
+    keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
+    if not keyframe_list:
+        harness.check(f"the {format_name} arcade machine render left its keyframes", False, str(scene_dir))
+        return
+    animation_count = len({event["animation"] for event in _read_contract().example["events"]})
+    harness.check(f"{format_name}: the render keeps one picture per animation", len(keyframe_list) == animation_count,
+                  f"{len(keyframe_list)} of {animation_count}")
+    last = np.asarray(Image.open(keyframe_list[-1]).convert("RGB")).astype(int)
+    harness.check(f"{format_name}: the last picture is drawn, not an empty frame", float(last.std()) > 20.0, f"spread {last.std():.1f}")
+    layout_report = scene_validator.validate_layout_file(scene_dir, config.settings.render.min_text_px)
+    harness.check(f"{format_name}: the scene check finds no fault in the machine's layout", layout_report.ok,
+                  str([(finding.code, finding.detail) for finding in layout_report.findings])[:800])
+    text_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"][-1]["texts"]
+    width, height = FRAME_SIZE[format_name]
+    off_frame = [text["id"] for text in text_list if text["box"][3] > text["box"][1]
+                 and (text["box"][0] < -EDGE_PX or text["box"][1] < -EDGE_PX or text["box"][2] > width + EDGE_PX or text["box"][3] > height + EDGE_PX)]
+    harness.check(f"{format_name}: no word stands outside the frame", not off_frame, str(off_frame))
+    if format_name == "tall":
+        small_list = [f"{text['id']} {text['screenLineHeightPx'] / 1.2:.0f} px" for text in text_list
+                      if text["id"] not in ("header", "credits") and text["text"] and text["box"][3] > text["box"][1]
+                      and text["screenLineHeightPx"] / 1.2 < TALL_MIN_WORD_PX - 0.5]
+        harness.check("tall: every word of the machine is at least 44 px, as a phone reads", not small_list, str(small_list))
+
+
+def test_a_wide_render_keeps_everything_inside_the_frame_and_passes_the_layout_check():
+    _check_the_render(format_name="wide")
+
+
+def test_a_tall_render_keeps_everything_inside_the_frame_and_passes_the_layout_check():
+    _check_the_render(format_name="tall")
+
+
+def _count_pixels_near(pixels: np.ndarray,
+                       box: list[float],
+                       colour: tuple[int, int, int]) -> int:
+    """Give me how many pixels inside a box of a frame are drawn in `colour`."""
+
+    left, top, right, bottom = (int(round(value)) for value in box)
+    window = pixels[max(top, 0):bottom, max(left, 0):right]
+
+    return int((np.sqrt(((window - np.array(colour, dtype=float)) ** 2).sum(axis=2)) < COLOUR_DISTANCE).sum())
+
+
+def _check_the_stills(format_name: str) -> None:
+    # the example's animations: 1 shows the machine, 2 plays the first game, 3 goes back and highlights the second game, 4 plays it,
+    # 5 goes back, 6 plays the third, 7 shows the credit screen
+    scene_dir = _render_example(format_name=format_name)
+    keyframe_list = sorted((scene_dir / "keyframes").glob("t*.png"))
+    if len(keyframe_list) < 7:
+        harness.check(f"{format_name}: the render left a picture for each animation of the example", False, str(len(keyframe_list)))
+        return
+    picture_list = [np.asarray(Image.open(path).convert("RGB")).astype(float) for path in keyframe_list]
+    width, height = FRAME_SIZE[format_name]
+    middle = (slice(height // 5, height * 4 // 5), slice(width // 5, width * 4 // 5))
+    menu, film, credit = picture_list[2], picture_list[1], picture_list[6]
+    distance = lambda first, second: float(np.abs(first[middle] - second[middle]).mean())
+    harness.check(f"{format_name}: the menu, the film and the credit screen are three different pictures",
+                  distance(menu, film) > 12 and distance(menu, credit) > 12 and distance(film, credit) > 12,
+                  f"{distance(menu, film):.1f} {distance(menu, credit):.1f} {distance(film, credit):.1f}")
+    text_list = json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"][2]["texts"]
+    line_box = {text["id"]: text["box"] for text in text_list if text["id"].startswith("game:")}
+    harness.check(f"{format_name}: the menu's snapshot lists the three game names", sorted(line_box) == ["game:brick", "game:moon", "game:snake"], str(sorted(line_box)))
+    if len(line_box) != 3:
+        return
+    around = lambda box: [box[0] - 20, box[1] - 6, box[2] + 20, box[3] + 6]
+    chosen = _count_pixels_near(menu, around(line_box["game:brick"]), HIGHLIGHT_RGB)
+    other = _count_pixels_near(menu, around(line_box["game:snake"]), HIGHLIGHT_RGB)
+    harness.check(f"{format_name}: the second game's line is the one drawn in the highlight colour", chosen > 5 * max(other, 1) and chosen > 200,
+                  f"second line {chosen} px, first line {other} px")
+    film_pixels = film[middle]
+    harness.check(f"{format_name}: the film fills the middle of the frame with its own picture, not the dark menu", float(film_pixels.std()) > 25.0 and float(film_pixels.mean()) > 35.0,
+                  f"spread {film_pixels.std():.1f}, mean {film_pixels.mean():.1f}")
+    credit_text = {text["id"]: text["box"] for text in json.loads((scene_dir / scene_validator.LAYOUT_REPORT_FILE).read_text(encoding="utf-8"))["snapshots"][6]["texts"]
+                   if text["id"].startswith("credit:")}
+    harness.check(f"{format_name}: the credit screen's snapshot lists the credit lines", len(credit_text) == len(_make_data()["credit"]["lines"]), str(sorted(credit_text)))
+
+
+def test_a_wide_render_draws_the_menu_with_the_second_game_lit_the_film_and_the_credit_screen():
+    _check_the_stills(format_name="wide")
+
+
+def test_a_tall_render_draws_the_menu_with_the_second_game_lit_the_film_and_the_credit_screen():
+    _check_the_stills(format_name="tall")

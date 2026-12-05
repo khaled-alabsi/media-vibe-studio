@@ -87,6 +87,7 @@
             "custom",
             "agenda",
             "app_screen",
+            "arcade_machine",
             "atom",
             "bar_panels",
             "bits",
@@ -251,12 +252,13 @@
     },
     "sound_set": {
       "default": "",
-      "description": "the set of sound effects laid on what moves: `standard` (soft whooshes and dings), `arcade` (retro bleeps) or `game` (the bleeps, a level-up fanfare for a good result, a falling drop for a bad one); `` keeps the standard set",
+      "description": "the set of sound effects laid on what moves: `standard` (soft whooshes and dings), `arcade` (retro bleeps) or `game` (the bleeps, a level-up fanfare for a good result, a falling drop for a bad one) or `fight` (the bleeps, a ring bell opening each scene, a cymbal crash for a won round, a slam for a lost one); `` keeps the standard set",
       "enum": [
         "",
         "standard",
         "arcade",
-        "game"
+        "game",
+        "fight"
       ],
       "title": "Sound Set",
       "type": "string"

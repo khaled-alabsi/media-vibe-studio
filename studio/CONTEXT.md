@@ -148,7 +148,18 @@ The page's one `package.json` is the repository's root one. The sources are in `
   personalities, then "Custom: I write the mood tags", which is also what a project with no `personality` shows;
   `personality_choices.js`). With a personality chosen each animation's mood menu starts at "Mood: by the personality" and a
   mood picked by hand sets `moodByHand` on that animation; with Custom, a button per mood (`mood_tags.js`) under the words box
-  puts its tag in at the caret place.
+  puts its tag in at the caret place. A scene can instead be spoken by an announcer style (`announcer_choices.js`): the Voice
+  tab's "Announcer style" section, folded unless the scene has a style, holds a menu "Announcer style for this scene"
+  (None, then the server's styles) and the style's one-sentence summary; with a style chosen each animation is one line of
+  the opening, so its speaker and mood menus, mood buttons and "Make the voice" button are replaced by a menu "Kind of line"
+  (the style's kinds, the first kind given to the first animation, the next kinds to the next ones, the last kind repeating),
+  a box "Name to shout" and, once a name is typed, a box "How the voice should spell it"; a red line names each animation
+  with no kind, a kind the style lacks, or a name that is not among its words (the same refusals the server makes). The scene
+  keeps `announcer` (the style's id) and each animation `announcerKind`, `announcerName` and `announcerSpelling`; None takes
+  all four away. The page tool `set_announcer` (`webmcp_tools.js`) sets the same, and `get_options` lists `announcerStyles`.
+  The fast preview speaks such a scene in the draft voice; the full video makes the finished sound. The ready-made scene
+  "Opening: arena announcer" (`studio/scene_templates/intro-arena-announcer/`) is a `kinetic_text` scene with seven lines
+  and two names.
 - The stage's parts: `LiveView.jsx` is the stage (the frame on a dark backdrop, two stacked frames so the old picture stays
   until the new one is drawn, the avatar's drag and size handle, the scene stepper and swipe of a phone, the words strip and
   the transport row) with `Timeline.jsx` under it (`timeline_model.js` lays the scenes end to end from the builds' timing or
@@ -402,7 +413,8 @@ font; the d2v template pages in the frame are not restyled.
   `{user, otherUsers}`. These three are the only calls answered without a login; every other one answers 401.
 - `GET /api/templates`: the tools (name, what each is for, data schema, ids, actions, example), the looks, the voice's
   moods (from `narration.chatterboxMoods` in `playbook.default.json`), the voice personalities (`personalities`: id,
-  title, one-sentence summary and who it is, from `assets/voice-personalities/`), the avatar faces (the pictures in
+  title, one-sentence summary and who it is, from `assets/voice-personalities/`), the announcer styles (`announcerStyles`:
+  id, title, summary and each kind of line's id, title and what it is for, from `assets/announcer-styles/`), the avatar faces (the pictures in
   `assets/presenters/`) and the two kinds.
 - `GET /api/projects` (the user's own and those shared with them, each with its `owner`), `POST /api/projects` with
   `{name, kind}`, `GET /api/projects/<folder>`, `PUT /api/projects/<folder>` with the whole project, and

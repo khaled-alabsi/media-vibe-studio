@@ -17,6 +17,7 @@ import numpy as np
 import soundfile
 
 import config
+from models.controlled_line_spec import ControlledLineSpec
 from models.model_endpoint import ModelEndpointSpec
 from models.model_endpoint_errors import ModelEndpointError
 from models.speech_request import SpeechRequest
@@ -387,12 +388,16 @@ def _speak_zonos3(text: str,
                   speed: float,
                   language: str,
                   mood: str,
-                  personality: str = "") -> tuple[np.ndarray, int]:
+                  personality: str = "",
+                  controls: dict[str, float] | None = None,
+                  seed: int | None = None,
+                  control_spans: list[dict] | None = None) -> tuple[np.ndarray, int]:
     # ZONOS3-Mini speaks its 27 stock voices or a saved sound's copy, in the emotion numbers of `narration.zonos3.moods` (or
-    # of the voice personality's own)
+    # of the voice personality's own, or the line's own `controls`, `seed` and `control_spans`)
     try:
         return zonos3_speech_service.speak_zonos3(text=text, voice=voice, speed=speed, language=language, mood=mood,
-                                                  personality=personality)
+                                                  personality=personality, controls=controls, seed=seed,
+                                                  control_spans=control_spans)
     except zonos3_speech_service.Zonos3Unavailable as unavailable:
         raise NarrationUnavailable(str(unavailable)) from unavailable
 
@@ -634,6 +639,15 @@ def synthesize_speech(request: SpeechRequest) -> tuple[np.ndarray, int]:
                                                           is_english_model=_should_use_english_model(
                                                               base_voice=base_voice, language=request.language))
 
+    if request.controls is not None or request.seed is not None or request.control_spans is not None:
+        if request.engine != zonos3_speech_service.ZONOS3_ENGINE:
+            raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed and word spans, not "
+                                       f"{request.engine!r}: set the voice to a ZONOS3-Mini voice")
+
+        return _speak_zonos3(text=request.text, voice=request.voice, speed=request.speed, language=request.language,
+                             mood=request.mood or "calm", personality=request.personality, controls=request.controls,
+                             seed=request.seed, control_spans=request.control_spans)
+
     if request.engine in PERSONALITY_ENGINES and request.personality:
         return ENGINES[request.engine](text=request.text, voice=request.voice, speed=request.speed,
                                        language=request.language, mood=request.mood or "calm",
@@ -670,6 +684,27 @@ def speak_animation(text: str,
     spoken_text = pronunciation_service.build_voice_text(text=text, language=language)
     return _speak_through_speech_server(engine=engine, voice=voice, speed=speed, language=language, mood=mood,
                                         text=spoken_text, personality=personality)
+
+
+def speak_controlled_line(text: str,
+                          voice: str,
+                          language: str,
+                          numbers: ControlledLineSpec) -> Path:
+    """Give me the WAV of one line ZONOS3-Mini speaks with its own voice numbers, seed and word spans (`numbers`), as one request to the
+    speech server (a line is never cut into sentences, since its spans are by character place), cached under the server's URL
+    and the whole request. `voice` is a ZONOS3-Mini voice, with or without the `zonos3:` in front of it."""
+
+    speech_endpoint_list = model_endpoint_client.find_endpoints(kind="speech")
+    if not speech_endpoint_list:
+        raise NarrationUnavailable(model_endpoint_client.describe_missing_url(kind="speech"))
+    named_engine, voice = split_engine_voice(voice)
+    if named_engine and named_engine != zonos3_speech_service.ZONOS3_ENGINE:
+        raise NarrationUnavailable(f"only ZONOS3-Mini takes a line's own voice numbers, seed and word spans, not "
+                                   f"{named_engine!r}: set the style's voice to a ZONOS3-Mini voice")
+    request = SpeechRequest(engine=zonos3_speech_service.ZONOS3_ENGINE, voice=voice, text=text, speed=1.0,
+                            language=language, mood="", controls=numbers.controls, seed=numbers.seed, control_spans=numbers.control_spans)
+
+    return _speak_animation_through_server(endpoint=speech_endpoint_list[0], request=request)
 
 
 def _speak_through_speech_server(engine: str,

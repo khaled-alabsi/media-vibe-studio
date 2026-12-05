@@ -904,6 +904,23 @@ same change that builds it, and each one names the test that covers it. The page
 - **Tests:** `tests/webmcp_tools.test.mjs` ("an agent chooses Pocket TTS's Jean ...", "the speed of a Pocket TTS voice ..."),
   `tests/test_maker.py` ("a pocket tts voice is asked of the pocket english model ...", "a locked cloning model reaches the page ...").
 
+## An announcer opening
+
+- **What it does:** in the Voice tab, the "Announcer style" section chooses a saved announcer style for the scene (None, or
+  "Arena: a title fight announcer"). With a style, each animation is one line of the opening: a menu "Kind of line" (the
+  style's kinds), a box "Name to shout" (the name must be written in the words) and a box "How the voice should spell it".
+  The Full video speaks each line in the style's voice with the kind's numbers, checks with the speech reader that each
+  name was heard (a line not heard right is spoken again with another seed), lays the style's sounds and music, plays that
+  sound under the scene's pictures and keeps the finished sound while the style, words, kinds and names are unchanged. The
+  Fast preview speaks the scene in the draft voice. The ready-made scene "Opening: arena announcer" holds seven lines and
+  two names. The agent tool `set_announcer` sets the same; `get_options` lists `announcerStyles` with each style's kinds.
+- **Involved components:** `web/src/announcer_choices.js`, `web/src/SceneDetails.jsx`, `web/src/webmcp_tools.js`,
+  `server/studio_server.py` (the catalogue), `scene_templates/intro-arena-announcer/`, `src/services/announcer_style_service.py`,
+  `src/services/announcer_opening_service.py`, `src/services/announcer_mix_service.py`, `assets/announcer-styles/`.
+- **Tests:** `tests/announcer_choices.test.mjs`, `tests/webmcp_tools.test.mjs` ("set_announcer ..."),
+  `tests/test_announcer_studio.py`, `tests/announcer.e2e.test.mjs` (a browser walk on five screen sizes); the program's
+  `tests/cases/test_announcer_*.py`.
+
 ## Make a picture
 
 - **What it does:** the Picture part (also a chip in the component bar) has a prompt box and "Make a picture". The

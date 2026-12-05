@@ -84,7 +84,7 @@ ones the page shows (Scene 1, Animation 1). Start with `get_status`, then:
 | Learn what exists | `get_studio_guide` (this guide), `get_status`, `list_tools`, `get_tool`, `get_options` |
 | Read the project | `get_project`, `get_scene`, `check_project`, `check_scene` |
 | Build scenes | `add_scene`, `change_tool`, `set_scene_content`, `set_scene_title`, `delete_scene`, `duplicate_scene`, `move_scene`, `select_scene`, `add_recording` (an .mp4 of your own, fetched from an address the page reaches; its `source` goes in a tool's recording field) |
-| Write the animations | `set_animation`, `add_animation`, `remove_animation` |
+| Write the animations | `set_animation`, `add_animation`, `remove_animation`, `set_announcer` (speak a scene as an opening by an announcer style: each animation one line of a kind the style has, a name to shout written in its words; the styles and their kinds are in `get_options`) |
 | Faces, looks and settings | `set_avatar`, `set_scene_look`, `set_screen_filter` (the old tube-television filter, for the project or one scene), `set_project_settings` (its name, language, narrator voice, personality, face, look, sound effects and the music under the voice; the voices, the personalities and the music tracks are in `get_options`) |
 | Take a change back | `undo` |
 | Make the video | `start_fast_preview`, `get_fast_preview_status`, `start_full_video`, `get_full_video_status`, `stop_full_video`, `watch_video`, `export_project` |

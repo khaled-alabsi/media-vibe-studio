@@ -16,3 +16,6 @@ class SpeechRequest:
     exaggeration: float | None = None                         # Chatterbox's delivery; None: the mood's setting is used
     cfg_weight: float | None = None                           # Chatterbox's delivery; None: the mood's setting is used
     personality: str = ""                                     # a voice personality (`iri`) whose settings speak the mood; "": the default table
+    controls: dict[str, float] | None = None                  # ZONOS3-Mini's numbers for this line, in place of its mood's; None: the mood's
+    seed: int | None = None                                   # ZONOS3-Mini's seed for this line; None: the program's own
+    control_spans: list[dict] | None = None                   # ZONOS3-Mini's numbers on some words: [{start, end, controls}] by character place

@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>arcade_machine</title>
+<link rel="stylesheet" href="../kit/page_kit.css">
+<style>
+  /* A big upright arcade machine of the early 80s that fills the video: a lit sign on top, a curved CRT screen in a coloured
+     bezel, a control panel with a joystick and buttons, a coin door and a stripe down each side, standing in a dark room. The
+     screen is a game menu in pixel letters; a select plays that game's recording on the glass while the camera zooms in, a back
+     returns to the menu, and the credits show who made the games. Every size is a number of design units (the machine is 1000
+     units wide) times --u, the pixels one unit takes in this frame; --am-main, --am-light, --am-deep and --am-glow are the colour. */
+  .d2v-header { display: none; }                                       /* the machine's sign is this scene's title */
+
+  .am-camera { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+  .am-machine { position: absolute; width: calc(1000 * var(--u)); height: calc(var(--mh) * var(--u)); }
+  .am-machine, .am-neighbour { font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+
+  .am-shadow {
+    position: absolute; left: calc(-60 * var(--u)); right: calc(-60 * var(--u)); bottom: calc(-34 * var(--u)); height: calc(80 * var(--u));
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0, rgba(0, 0, 0, 0) 70%);
+  }
+  .am-body {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #060608 0, #17171f 7%, #0f0f15 30%, #0d0d12 70%, #17171f 93%, #060608 100%);
+    clip-path: polygon(4% 0, 96% 0, 100% 3.6%, 100% 100%, 0 100%, 0 3.6%);
+  }
+  .am-stripe { position: absolute; width: calc(16 * var(--u)); top: calc(210 * var(--u)); bottom: calc(26 * var(--u)); background: var(--am-main);
+               box-shadow: 0 0 calc(18 * var(--u)) var(--am-glow); border-radius: calc(6 * var(--u)); }
+  .am-stripe.is-thin { width: calc(7 * var(--u)); background: var(--am-light); }
+  .am-stripe.is-left { left: calc(22 * var(--u)); }
+  .am-stripe.is-left.is-thin { left: calc(46 * var(--u)); }
+  .am-stripe.is-right { right: calc(22 * var(--u)); }
+  .am-stripe.is-right.is-thin { right: calc(46 * var(--u)); }
+  .am-edge { position: absolute; top: calc(36 * var(--u)); width: calc(8 * var(--u)); bottom: 0; background: var(--am-deep); }
+  .am-edge.is-left { left: 0; }
+  .am-edge.is-right { right: 0; }
+
+  /* the sign: a dark box with the video's words lit in the colour, bulbs round its border */
+  .am-sign {
+    position: absolute; left: calc(46 * var(--u)); top: calc(24 * var(--u)); width: calc(908 * var(--u)); height: calc(170 * var(--u));
+    box-sizing: border-box; background: #0b0706; border: calc(8 * var(--u)) solid var(--am-deep); border-radius: calc(20 * var(--u));
+    box-shadow: 0 0 calc(40 * var(--u)) var(--am-glow), inset 0 0 calc(30 * var(--u)) rgba(0, 0, 0, 0.9);
+  }
+  .am-sign-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at center, var(--am-glow) 0, rgba(0, 0, 0, 0) 75%); }
+  .am-sign-lamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 calc(34 * var(--u)); }
+  .am-sign-text {
+    max-width: 100%; text-align: center; line-height: 1.3; font-size: calc(var(--sign-font) * var(--u)); color: var(--am-light);
+    text-shadow: 0 0 calc(8 * var(--u)) var(--am-main), 0 0 calc(26 * var(--u)) var(--am-main), 0 calc(5 * var(--u)) 0 var(--am-deep);
+  }
+  .am-bulbs { position: absolute; inset: 0; }
+  .am-bulb { position: absolute; width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin: calc(-6 * var(--u)) 0 0 calc(-6 * var(--u));
+             border-radius: 50%; background: var(--am-light); box-shadow: 0 0 calc(12 * var(--u)) var(--am-main); }
+
+  /* the bezel round the glass, and the glass: a curved CRT with a vignette, scanlines and a glare */
+  .am-bezel {
+    position: absolute; left: calc(60 * var(--u)); top: calc(214 * var(--u)); width: calc(880 * var(--u)); height: calc(var(--bezel-h) * var(--u));
+    box-sizing: border-box; background: linear-gradient(180deg, var(--am-main) 0, var(--am-deep) 100%); border-radius: calc(46 * var(--u));
+    box-shadow: 0 0 calc(70 * var(--u)) var(--am-glow), inset 0 calc(6 * var(--u)) 0 rgba(255, 255, 255, 0.28), inset 0 calc(-10 * var(--u)) 0 rgba(0, 0, 0, 0.35);
+  }
+  .am-glass {
+    position: absolute; left: calc(50 * var(--u)); top: calc(50 * var(--u)); width: calc(780 * var(--u)); height: calc(var(--gh) * var(--u));
+    background: #03050a; overflow: hidden; border-radius: calc(58 * var(--u)) / calc(50 * var(--u));
+    box-shadow: 0 0 0 calc(12 * var(--u)) #050507, 0 0 calc(40 * var(--u)) rgba(0, 0, 0, 0.9);
+  }
+  .am-crt { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .am-films, .am-menu, .am-credits, .am-flash, .am-scan, .am-vignette, .am-glare, .am-roll { position: absolute; inset: 0; }
+  .am-film { position: absolute; inset: 0; opacity: 0; background: #000; }
+  .am-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .am-scan { z-index: 6; pointer-events: none;
+             background: repeating-linear-gradient(180deg, rgba(0, 0, 0, var(--scan-a)) 0, rgba(0, 0, 0, var(--scan-a)) calc(var(--scan) / 2), rgba(0, 0, 0, 0) calc(var(--scan) / 2), rgba(0, 0, 0, 0) var(--scan)); }
+  .am-vignette { z-index: 7; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, var(--vig)) 100%); }
+  .am-glare { z-index: 8; pointer-events: none;
+              background: linear-gradient(118deg, rgba(255, 255, 255, 0.11) 0, rgba(255, 255, 255, 0.11) 11%, rgba(255, 255, 255, 0) 11.5%, rgba(255, 255, 255, 0) 17%, rgba(255, 255, 255, 0.05) 17.5%, rgba(255, 255, 255, 0.05) 21%, rgba(255, 255, 255, 0) 21.5%); }
+  .am-roll { z-index: 6; pointer-events: none; height: 10%; bottom: auto; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0)); }
+  .am-flash { z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* the menu: one row for each game, a pixel picture and its name; the chosen row is lit by a bright bar with a blinking arrow */
+  .am-menu { z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: calc(24 * var(--u)) calc(26 * var(--u));
+             background: radial-gradient(ellipse at center, #0c1a2a 0, #04070d 80%); }
+  .am-orn { display: flex; justify-content: center; gap: calc(22 * var(--u)); height: calc(22 * var(--u)); margin: 0 0 calc(10 * var(--u)); }
+  .am-orn.is-bottom { margin: calc(10 * var(--u)) 0 0; }
+  .am-dot { width: calc(14 * var(--u)); height: calc(14 * var(--u)); background: var(--am-main); opacity: 0.8; box-shadow: 0 0 calc(10 * var(--u)) var(--am-main); }
+  .am-list { position: relative; }
+  .am-bar { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--row) * var(--u)); z-index: 1; background: #ffe14d;
+            box-shadow: 0 0 calc(24 * var(--u)) rgba(255, 225, 77, 0.55), inset 0 calc(-5 * var(--u)) 0 rgba(0, 0, 0, 0.16); }
+  .am-arrow { position: absolute; left: calc(12 * var(--u)); top: 50%; width: 0; height: 0; margin-top: calc(-14 * var(--u));
+              border-left: calc(20 * var(--u)) solid #1b0f2e; border-top: calc(14 * var(--u)) solid transparent; border-bottom: calc(14 * var(--u)) solid transparent; }
+  .am-line { position: relative; z-index: 2; display: flex; align-items: center; gap: calc(18 * var(--u)); height: calc(var(--row) * var(--u));
+             padding-left: calc(44 * var(--u)); color: #8ff3ff; font-size: calc(var(--menu-font) * var(--u)); line-height: 1; white-space: nowrap; }
+  .am-icon { flex: none; width: calc(var(--menu-font) * var(--u)); height: calc(var(--menu-font) * var(--u)); fill: currentColor; shape-rendering: crispEdges; }
+  .am-name { text-shadow: 0 0 calc(10 * var(--u)) currentColor; }
+  .am-rest { color: transparent; text-shadow: none; }
+
+  /* the credit screen */
+  .am-credits { z-index: 3; opacity: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(26 * var(--u));
+                padding: calc(46 * var(--u)) calc(52 * var(--u)); text-align: center;
+                background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0, rgba(255, 255, 255, 0.07) calc(24 * var(--u)), rgba(255, 255, 255, 0) calc(24 * var(--u)), rgba(255, 255, 255, 0) calc(48 * var(--u))),
+                            radial-gradient(ellipse at center, var(--am-main) 0, var(--am-deep) 85%); }
+  .am-credits::before { content: ""; position: absolute; inset: calc(20 * var(--u)); border: calc(8 * var(--u)) double #fff; }
+  .am-credit-line { position: relative; max-width: 100%; text-wrap: balance; font-size: calc(var(--credit-font) * var(--u)); line-height: 1.35; color: #fff;
+                    text-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 #000, calc(-3 * var(--u)) calc(-3 * var(--u)) 0 #000, calc(4 * var(--u)) calc(-3 * var(--u)) 0 #000, calc(-3 * var(--u)) calc(4 * var(--u)) 0 #000; opacity: 0; }
+  .am-credit-line.is-last { color: #ffe14d; }
+  .am-spark { position: absolute; left: 50%; top: 50%; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: calc(-9 * var(--u)) 0 0 calc(-9 * var(--u)); opacity: 0; z-index: 4; }
+
+  /* the control panel: a joystick, buttons, a coin door under it */
+  .am-deck {
+    position: absolute; left: calc(-24 * var(--u)); top: calc(var(--deck-top) * var(--u)); width: calc(1048 * var(--u)); height: calc(170 * var(--u));
+    background: linear-gradient(180deg, #34343f 0, #17171d 22%, #0f0f14 100%); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+    box-shadow: inset 0 calc(8 * var(--u)) 0 var(--am-main);
+  }
+  .am-stick-base { position: absolute; left: 20%; top: 60%; width: calc(84 * var(--u)); height: calc(30 * var(--u)); margin: calc(-15 * var(--u)) 0 0 calc(-42 * var(--u));
+                   background: #2a2a35; border: calc(5 * var(--u)) solid #050507; border-radius: 50%; box-sizing: border-box; }
+  .am-stick { position: absolute; left: 20%; top: 60%; width: calc(14 * var(--u)); height: calc(66 * var(--u)); margin: calc(-66 * var(--u)) 0 0 calc(-7 * var(--u));
+              background: #c9c9d4; border-radius: calc(7 * var(--u)); transform-origin: 50% 100%; }
+  .am-stick::before { content: ""; position: absolute; left: calc(-24 * var(--u)); top: calc(-40 * var(--u)); width: calc(62 * var(--u)); height: calc(62 * var(--u));
+                      background: radial-gradient(circle at 35% 30%, #ff8a8a 0, #e0182d 60%, #8a0a18 100%); border-radius: 50%; }
+  .am-buttons { position: absolute; right: 14%; top: 56%; display: flex; gap: calc(30 * var(--u)); height: 0; }
+  .am-button { width: calc(58 * var(--u)); height: calc(58 * var(--u)); margin-top: calc(-29 * var(--u)); border-radius: 50%; border: calc(5 * var(--u)) solid #050507;
+               box-sizing: border-box; box-shadow: 0 calc(8 * var(--u)) 0 #050507; }
+  .am-start { position: absolute; left: 47%; top: 52%; width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; background: var(--am-main);
+              border: calc(4 * var(--u)) solid #050507; box-sizing: border-box; box-shadow: calc(54 * var(--u)) 0 0 -2px var(--am-light); }
+  .am-lower { position: absolute; left: calc(70 * var(--u)); right: calc(70 * var(--u)); top: calc(var(--lower-top) * var(--u)); bottom: calc(30 * var(--u));
+              background: linear-gradient(180deg, #14141b 0, #0b0b10 100%); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 calc(30 * var(--u)) rgba(0, 0, 0, 0.8); }
+  .am-coin { position: absolute; left: 50%; top: calc(46 * var(--u)); width: calc(250 * var(--u)); height: calc(210 * var(--u)); margin-left: calc(-125 * var(--u));
+             background: #1e1e27; border: calc(6 * var(--u)) solid #050507; border-radius: calc(12 * var(--u)); box-sizing: border-box; }
+  .am-slot { position: absolute; top: calc(34 * var(--u)); width: calc(62 * var(--u)); height: calc(96 * var(--u)); background: #0a0a0e; border: calc(5 * var(--u)) solid #3a3a46; box-sizing: border-box; }
+  .am-slot.is-a { left: calc(34 * var(--u)); }
+  .am-slot.is-b { right: calc(34 * var(--u)); }
+  .am-slot::before { content: ""; position: absolute; left: 40%; top: 18%; width: 20%; height: 60%; background: #ff3b3b; box-shadow: 0 0 calc(14 * var(--u)) #ff3b3b; }
+  .am-return { position: absolute; left: 50%; bottom: calc(26 * var(--u)); width: calc(60 * var(--u)); height: calc(30 * var(--u)); margin-left: calc(-30 * var(--u)); background: #2d2d38; border: calc(4 * var(--u)) solid #050507; box-sizing: border-box; }
+  .am-kick { position: absolute; left: calc(40 * var(--u)); right: calc(40 * var(--u)); bottom: calc(26 * var(--u)); height: calc(60 * var(--u)); background: linear-gradient(180deg, var(--am-deep), #1a0d02); border-radius: calc(6 * var(--u)); }
+
+  /* the room: neighbouring machines, dim, with nobody playing */
+  .am-neighbour { position: absolute; background: linear-gradient(90deg, #040406, #101016 12%, #0b0b10 88%, #040406); clip-path: polygon(4% 0, 96% 0, 100% 3%, 100% 100%, 0 100%, 0 3%); }
+  .am-neighbour-sign { position: absolute; left: 6%; right: 6%; top: 1.6%; height: 10%; border-radius: 14px; opacity: 0.3; }
+  .am-neighbour-glass { position: absolute; left: 11%; right: 11%; top: 15%; height: 33%; border-radius: 30px / 24px; opacity: 0.35; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../kit/page_kit.js"></script>
+<script>
+  // data: {marquee, games: [{id, name, src, clip_start?, speed?}], credit?: {lines, effect?}, colour?, camera?, text_size?}
+  // events: show brings the named parts in (machine, marquee, game ids; none: all of them in turn); highlight hops the cursor to a
+  // game; select hops to a game, flashes, plays its recording on the glass and zooms the camera onto it; back stops the recording
+  // and shows the menu again; look moves the camera onto the screen or out to the machine; credits shows the credit lines.
+  const SEEK_LIMIT_MS = 4000;
+  const SEEK_STALL_MS = 600;                // a first seek Chromium leaves stalled is asked again after this (see screen_recording)
+  const LOAD_LIMIT_MS = 20000;
+  const LAST_FRAME_MARGIN_S = 0.25;
+  const MACHINE_WIDTH_U = 1000;
+  const GLASS_WIDTH_U = 780;
+  const BEZEL_TOP_U = 214;
+  const BEZEL_PADDING_U = 50;
+  const DECK_GAP_U = 40;
+  const DECK_HEIGHT_U = 170;
+  const LOWER_HEIGHT_U = 470;
+  const SIGN_WIDTH_U = 908;
+  const SIGN_HEIGHT_U = 170;
+  const SIGN_BORDER_U = 8;
+  const SIGN_FONT_U = 60;                   // the sign's letters start this big and shrink until the words fit on one line
+  const SIGN_MIN_FONT_U = 46;               // then they wrap on two lines at this size
+  const MENU_FONT_U = 48;
+  const MENU_MIN_FONT_U = 22;
+  const MENU_ROW_SHARE = 1.9;               // a menu row is this many font sizes high
+  const MENU_PADDING_U = 24;
+  const MENU_SIDE_ROOM_U = 2 * 26 + 44 + 18;      // the glass's own side padding, the row's left padding and the gap after the picture
+  const CREDIT_FONT_U = 48;
+  const CREDIT_MIN_FONT_U = 22;
+  const SPARK_COUNT = 20;
+  const TYPE_SECONDS_PER_LETTER = 0.04;
+  const TYPE_LONGEST_SECONDS = 1.2;
+  const CAMERA_FILL_WIDTH = 0.94;           // the screen fills at most this share of the view's width
+  const CAMERA_FILL_HEIGHT = 0.96;
+  const MACHINE_FRAME_SHARE = 0.98;         // the machine is at most this share of the frame's height
+  const TALL_WIDTH_SHARE = 0.93;            // and of a tall frame's width
+  const PULL_BACK_SECONDS = 0.8;
+  const PULL_BACK_END_BEFORE_FADE_S = 0.8;
+  const SCAN_PERIOD_PX = 5;
+  const SIGN_VIEW_MARGIN_PX = 24;           // the sign's words stay lit on the zoomed screen when they stand this far inside the frame
+  const SCAN_ALPHA_WHOLE = 0.2;
+  const SCAN_ALPHA_ZOOMED = 0.08;
+  const VIGNETTE_WHOLE = 0.62;
+  const VIGNETTE_ZOOMED = 0.3;
+  const LINE_INK = "#8ff3ff";
+  const BAR_COLOUR = "#ffe14d";
+  const BAR_INK = "#1b0f2e";
+  const PALETTES = {
+    orange: {main: "#ff8a1f", light: "#ffc88a", deep: "#9a4300", glow: "rgba(255, 138, 31, 0.5)"},
+    cyan: {main: "#27d7ff", light: "#b4f3ff", deep: "#00708f", glow: "rgba(39, 215, 255, 0.5)"},
+    magenta: {main: "#ff3fd0", light: "#ffb0ee", deep: "#80006a", glow: "rgba(255, 63, 208, 0.5)"},
+    green: {main: "#3dff7a", light: "#b5ffcd", deep: "#00702a", glow: "rgba(61, 255, 122, 0.5)"},
+    yellow: {main: "#ffd62e", light: "#fff2a8", deep: "#7d6200", glow: "rgba(255, 214, 46, 0.5)"},
+  };
+  const SPARK_COLOURS = ["#ffe14d", "#8ff3ff", "#ffffff", "#ff7bd5", "#7dff9b"];
+  const SPRITES = [                          // 8 x 8 pictures, one for each game in turn
+    ["00111100", "01111110", "11011011", "11111111", "01111110", "00100100", "01000010", "10000001"],
+    ["00111100", "01111110", "11011011", "11111111", "11111111", "11111111", "11111111", "11011011"],
+    ["00011000", "00011000", "00111100", "01111110", "11111111", "11111111", "11100111", "11000011"],
+    ["01100110", "11111111", "11111111", "11111111", "01111110", "00111100", "00011000", "00000000"],
+    ["00011000", "00011000", "11111111", "01111110", "00111100", "01111110", "01100110", "11000011"],
+    ["00111100", "01111110", "11011011", "11111111", "11111111", "00111100", "00111100", "00111100"],
+  ];
+
+  const toVideoAddress = (source) => (source.startsWith("/") && location.protocol === "file:" ? `file://${source}` : source);
+
+  const waitForEvent = (element, eventName, limitMs, message) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), limitMs);
+    element.addEventListener(eventName, () => { clearTimeout(timer); resolve(); }, {once: true});
+  });
+
+  // The second of a recording at each second of the scene: it stands at its start second until a play, runs at its speed
+  // while it plays, and stands while it is paused.
+  function buildRecordingClock(changeList, clipStart, speed) {
+    const pieceList = [];
+    let position = clipStart;
+    let playingSince = null;
+    for (const change of changeList) {
+      if (playingSince !== null) {
+        position += (change.start - playingSince) * speed;
+      }
+      if (change.action === "play") {
+        playingSince = change.start;
+      } else {
+        playingSince = null;
+      }
+      pieceList.push({from: change.start, at: position, isPlaying: playingSince !== null});
+    }
+
+    return (sceneSecond) => {
+      const piece = pieceList.filter((candidate) => candidate.from <= sceneSecond).at(-1);
+      if (!piece) {
+        return clipStart;
+      }
+      return piece.isPlaying ? piece.at + (sceneSecond - piece.from) * speed : piece.at;
+    };
+  }
+
+  // Move a video to its second; the answer comes once its picture of that second is there.
+  function seekVideo(video, goal) {
+    if (Math.abs(video.currentTime - goal) < 0.001) {
+      return undefined;
+    }
+    const arrived = (async () => {
+      try {
+        await waitForEvent(video, "seeked", SEEK_STALL_MS, "");
+      } catch (stalled) {
+        const again = waitForEvent(video, "seeked", SEEK_LIMIT_MS, "");
+        video.currentTime = goal;
+        await again;
+      }
+    })().catch(() => undefined);
+    video.currentTime = goal;
+    return arrived;
+  }
+
+  const buildElement = (tag, className, parent) => {
+    const element = document.createElement(tag);
+    if (className) {
+      element.className = className;
+    }
+    if (parent) {
+      parent.appendChild(element);
+    }
+    return element;
+  };
+
+  // An 8 x 8 picture as an svg of squares, drawn in the colour of the words beside it.
+  function buildSprite(rowList) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "am-icon");
+    svg.setAttribute("viewBox", "0 0 8 8");
+    rowList.forEach((row, rowIndex) => {
+      [...row].forEach((filled, columnIndex) => {
+        if (filled === "1") {
+          const square = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          square.setAttribute("x", String(columnIndex));
+          square.setAttribute("y", String(rowIndex));
+          square.setAttribute("width", "1");
+          square.setAttribute("height", "1");
+          svg.appendChild(square);
+        }
+      });
+    });
+    return svg;
+  }
+
+  // A words element that types itself: the letters not typed yet stand there invisible, so the box is the full words' from
+  // the first frame and the element's text is always the whole words.
+  function buildTypedText(element, words) {
+    const typed = buildElement("span", "am-typed", element);
+    const rest = buildElement("span", "am-rest", element);
+    typed.textContent = words;
+    rest.textContent = "";
+
+    return {typed, rest, words, start: null, perLetter: TYPE_SECONDS_PER_LETTER, shown: -1};
+  }
+
+  function drawTyped(typer, second) {
+    if (typer.start === null) {
+      return;
+    }
+    const count = Math.max(0, Math.min(typer.words.length, Math.floor((second - typer.start) / typer.perLetter) + (second >= typer.start ? 1 : 0)));
+    if (count !== typer.shown) {
+      typer.typed.textContent = typer.words.slice(0, count);
+      typer.rest.textContent = typer.words.slice(count);
+      typer.shown = count;
+    }
+  }
+
+  D2V.defineTemplate(async ({timeline, masterTimeline, kit}) => {
+    const data = timeline.data;
+    kit.keepWholeFrame();
+    const textScale = kit.applyTextScale(data.text_size ?? "normal");
+    await document.fonts.load('16px "Press Start 2P"');
+    const stage = document.getElementById("stage");
+    const frameWidth = window.innerWidth;
+    const frameHeight = window.innerHeight;
+    const area = kit.contentArea();
+    const isTall = area.isTall;
+    const palette = PALETTES[data.colour ?? "orange"];
+    const isCameraStill = (data.camera ?? "follow") === "still";
+    const gameList = data.games;
+    const effectName = data.credit?.effect ?? "type";
+
+    // 1. The parts of the machine, with no place yet.
+    const camera = buildElement("div", "am-camera", stage);
+    const machine = buildElement("div", "am-machine", camera);
+    for (const [name, value] of Object.entries({"--am-main": palette.main, "--am-light": palette.light, "--am-deep": palette.deep, "--am-glow": palette.glow})) {
+      document.documentElement.style.setProperty(name, value);
+    }
+    buildElement("div", "am-shadow", machine);
+    buildElement("div", "am-body", machine);
+    buildElement("div", "am-edge is-left", machine);
+    buildElement("div", "am-edge is-right", machine);
+    ["is-left", "is-right"].forEach((side) => {
+      buildElement("div", `am-stripe ${side}`, machine);
+      buildElement("div", `am-stripe is-thin ${side}`, machine);
+    });
+
+    const sign = buildElement("div", "am-sign", machine);
+    const signGlow = buildElement("div", "am-sign-glow", sign);
+    const bulbBox = buildElement("div", "am-bulbs", sign);
+    const signLamp = buildElement("div", "am-sign-lamp", sign);
+    const signText = buildElement("div", "am-sign-text", signLamp);
+    signText.textContent = data.marquee;
+    kit.registerText("title", signText);
+    kit.markField(sign, "marquee", "marquee");
+
+    const bezel = buildElement("div", "am-bezel", machine);
+    const glass = buildElement("div", "am-glass", bezel);
+    const crt = buildElement("div", "am-crt", glass);
+    const filmBox = buildElement("div", "am-films", crt);
+    const videoList = gameList.map((game) => {
+      const film = buildElement("div", "am-film", filmBox);
+      const video = buildElement("video", "", film);
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = toVideoAddress(game.src);
+      return {film, video};
+    });
+    const menu = buildElement("div", "am-menu", crt);
+    const topOrnament = buildElement("div", "am-orn", menu);
+    const list = buildElement("div", "am-list", menu);
+    const bottomOrnament = buildElement("div", "am-orn is-bottom", menu);
+    for (const row of [topOrnament, bottomOrnament]) {
+      for (let number = 0; number < 9; number += 1) {
+        buildElement("div", "am-dot", row);
+      }
+    }
+    const bar = buildElement("div", "am-bar", list);
+    const arrow = buildElement("div", "am-arrow", bar);
+    const typerList = [];
+    const lineList = gameList.map((game, index) => {
+      const line = buildElement("div", "am-line", list);
+      line.appendChild(buildSprite(SPRITES[index % SPRITES.length]));
+      const name = buildElement("span", "am-name", line);
+      const typer = buildTypedText(name, game.name);
+      typerList.push(typer);
+      kit.registerText(`game:${game.id}`, name);
+      kit.markField(line, `games.${index}`, `games.${index}.name`);
+      return {line, name, typer};
+    });
+    const credits = buildElement("div", "am-credits", crt);
+    const creditLineList = (data.credit?.lines ?? []).map((words, index, all) => {
+      const element = buildElement("div", `am-credit-line${index === all.length - 1 && all.length > 1 ? " is-last" : ""}`, credits);
+      const typer = buildTypedText(element, words);
+      kit.registerText(`credit:${index}`, element);
+      kit.markField(element, "credit", "credit.lines");
+      return {element, typer, words};
+    });
+    const sparkList = Array.from({length: SPARK_COUNT}, (unused, index) => {
+      const spark = buildElement("div", "am-spark", credits);
+      spark.style.background = SPARK_COLOURS[index % SPARK_COLOURS.length];
+      return spark;
+    });
+    const flash = buildElement("div", "am-flash", crt);
+    buildElement("div", "am-scan", crt);
+    const roll = buildElement("div", "am-roll", crt);
+    buildElement("div", "am-vignette", crt);
+    buildElement("div", "am-glare", crt);
+
+    const deck = buildElement("div", "am-deck", machine);
+    buildElement("div", "am-stick-base", deck);
+    const stick = buildElement("div", "am-stick", deck);
+    buildElement("div", "am-start", deck);
+    const buttonRow = buildElement("div", "am-buttons", deck);
+    const buttonList = ["#ff3b3b", "#35a0ff", "#5cf08f"].map((colour) => {
+      const button = buildElement("div", "am-button", buttonRow);
+      button.style.background = `radial-gradient(circle at 35% 30%, #fff 0, ${colour} 40%, ${colour} 100%)`;
+      return button;
+    });
+    const lower = buildElement("div", "am-lower", machine);
+    const coin = buildElement("div", "am-coin", lower);
+    buildElement("div", "am-slot is-a", coin);
+    buildElement("div", "am-slot is-b", coin);
+    buildElement("div", "am-return", coin);
+    buildElement("div", "am-kick", lower);
+
+    await Promise.all(videoList.map((item, index) =>
+      waitForEvent(item.video, "loadeddata", LOAD_LIMIT_MS, `the recording ${gameList[index].src} of the game ${gameList[index].id} did not load`)));
+    const glassAspect = Math.min(1.8, Math.max(1.25, videoList[0].video.videoWidth / videoList[0].video.videoHeight));
+
+    // 2. The place: the machine stands as big as the frame lets it, in the middle of the part of the frame the presenter leaves free.
+    const glassHeightU = GLASS_WIDTH_U / glassAspect;
+    const bezelHeightU = glassHeightU + 2 * BEZEL_PADDING_U;
+    const deckTopU = BEZEL_TOP_U + bezelHeightU + DECK_GAP_U;
+    const machineHeightU = deckTopU + DECK_HEIGHT_U + LOWER_HEIGHT_U;
+    const region = timeline.presenterBox ? kit.findLargestFreeArea(timeline.presenterBox)
+                                         : {left: 0, top: 0, right: frameWidth, bottom: frameHeight};
+    const regionWidth = region.right - region.left;
+    const regionHeight = region.bottom - region.top;
+    const unit = Math.min(regionWidth * (isTall ? TALL_WIDTH_SHARE : 0.9) / MACHINE_WIDTH_U, regionHeight * MACHINE_FRAME_SHARE / machineHeightU);
+    const machineWidth = MACHINE_WIDTH_U * unit;
+    const machineHeight = machineHeightU * unit;
+    const machineLeft = region.left + (regionWidth - machineWidth) / 2;
+    const machineTop = isTall && !timeline.presenterBox ? Math.min(Math.max(area.top - 150, 40), frameHeight - machineHeight - 40)
+                                                         : region.top + (regionHeight - machineHeight) / 2;
+    const rootStyle = machine.style;
+    Object.assign(rootStyle, {left: `${machineLeft}px`, top: `${machineTop}px`});
+    for (const [name, value] of Object.entries({"--u": `${unit}px`, "--mh": machineHeightU, "--gh": glassHeightU, "--bezel-h": bezelHeightU,
+                                                "--deck-top": deckTopU, "--lower-top": deckTopU + DECK_HEIGHT_U, "--scan": `${SCAN_PERIOD_PX}px`,
+                                                "--scan-a": SCAN_ALPHA_WHOLE, "--vig": VIGNETTE_WHOLE})) {
+      rootStyle.setProperty(name, String(value));
+    }
+
+    // the sign's letters: as big as lets the words stand on one line, else on two lines
+    const fitSign = () => {
+      let size = SIGN_FONT_U * textScale;
+      const signRoom = (SIGN_WIDTH_U - 2 * SIGN_BORDER_U - 2 * 34) * unit;
+      signText.style.whiteSpace = "nowrap";
+      machine.style.setProperty("--sign-font", String(size));
+      while (signText.scrollWidth > signRoom && size > SIGN_MIN_FONT_U) {
+        size -= 2;
+        machine.style.setProperty("--sign-font", String(size));
+      }
+      if (signText.scrollWidth > signRoom) {
+        signText.style.whiteSpace = "normal";
+      }
+    };
+    fitSign();
+
+    // the menu's rows and letters: every name on one row, as big as the glass's width and height let it be
+    const longestName = Math.max(...gameList.map((game) => game.name.length));
+    const menuRoomWidthU = GLASS_WIDTH_U - MENU_SIDE_ROOM_U;
+    const menuRoomHeightU = glassHeightU - 2 * MENU_PADDING_U - 2 * 32 - 22;
+    // the picture is as wide as a letter and a name stands beside it: the room holds the name's letters and one more
+    const menuFont = Math.max(MENU_MIN_FONT_U, Math.min(MENU_FONT_U * textScale, menuRoomWidthU / (longestName + 1),
+                                                         menuRoomHeightU / gameList.length / MENU_ROW_SHARE));
+    const rowU = Math.min(menuFont * MENU_ROW_SHARE, menuRoomHeightU / gameList.length);
+    machine.style.setProperty("--menu-font", String(menuFont));
+    machine.style.setProperty("--row", String(rowU));
+
+    // the credit lines: wrapping on a space, shrinking only for a word that is wider than the glass
+    let creditFont = CREDIT_FONT_U * textScale;
+    machine.style.setProperty("--credit-font", String(creditFont));
+    while (creditFont > CREDIT_MIN_FONT_U && creditLineList.some((item) => item.element.scrollWidth > item.element.clientWidth + 1)) {
+      creditFont -= 2;
+      machine.style.setProperty("--credit-font", String(creditFont));
+    }
+
+    // the sign's bulbs, along its top and bottom borders
+    const bulbGroupList = [[], []];
+    const bulbCount = 20;
+    for (let number = 0; number < bulbCount; number += 1) {
+      const left = (number + 0.5) / bulbCount * 100;
+      [4, 96].forEach((topShare) => {
+        const bulb = buildElement("div", "am-bulb", bulbBox);
+        bulb.style.left = `${left}%`;
+        bulb.style.top = `${topShare}%`;
+        bulbGroupList[number % 2].push(bulb);
+      });
+    }
+
+    // the room: a floor, a glow of the colour, two neighbouring machines nobody plays
+    const floorTop = machineTop + machineHeight - 70 * unit;
+    document.body.style.background = `linear-gradient(180deg, rgba(0,0,0,0) ${floorTop}px, #0e0a18 ${floorTop}px, #05030a 100%), `
+      + `repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0) ${Math.round(60 * unit)}px, rgba(255,255,255,0.025) ${Math.round(60 * unit)}px, rgba(255,255,255,0.025) ${Math.round(62 * unit)}px), `
+      + `radial-gradient(ellipse at 50% 38%, ${palette.glow} 0, rgba(0,0,0,0) 62%), #07060d`;
+    const neighbourColourList = ["#ff3fd0", "#3dff7a"];
+    [-1, 1].forEach((side, index) => {
+      const neighbour = buildElement("div", "am-neighbour", camera);
+      camera.insertBefore(neighbour, machine);
+      const width = machineWidth * 0.86;
+      const height = machineHeight * 0.9;
+      Object.assign(neighbour.style, {width: `${width}px`, height: `${height}px`, top: `${machineTop + machineHeight - height}px`,
+                                      left: `${machineLeft + (side < 0 ? -width - 70 * unit : machineWidth + 70 * unit)}px`});
+      const neighbourSign = buildElement("div", "am-neighbour-sign", neighbour);
+      neighbourSign.style.background = neighbourColourList[index];
+      neighbourSign.style.boxShadow = `0 0 40px ${neighbourColourList[index]}`;
+      const neighbourGlass = buildElement("div", "am-neighbour-glass", neighbour);
+      neighbourGlass.style.background = `radial-gradient(ellipse at center, ${neighbourColourList[index]} 0, #02030a 90%)`;
+    });
+
+    // where each menu row stands inside the list: the bar hops between these
+    const rowTopList = lineList.map((item) => item.line.offsetTop);
+    gsap.set(bar, {y: rowTopList[0]});
+    lineList.forEach((item, index) => { item.line.style.color = index === 0 ? BAR_INK : LINE_INK; });
+
+    // 3. The camera: the whole machine, or the glass filling the view.
+    gsap.set(camera, {transformOrigin: "0 0", x: 0, y: 0, scale: 1});
+    const glassBox = glass.getBoundingClientRect();
+    const view = isTall ? {left: 0, right: frameWidth, top: area.top, bottom: area.bottom}
+                        : (timeline.presenterBox ? region : {left: 0, right: frameWidth, top: 0, bottom: frameHeight});
+    const zoom = Math.min(CAMERA_FILL_WIDTH * (view.right - view.left) / glassBox.width, CAMERA_FILL_HEIGHT * (view.bottom - view.top) / glassBox.height);
+    const poseDict = {
+      whole: {x: 0, y: 0, scale: 1},
+      screen: {x: (view.left + view.right) / 2 - zoom * (glassBox.left + glassBox.width / 2), y: (view.top + view.bottom) / 2 - zoom * (glassBox.top + glassBox.height / 2), scale: zoom},
+    };
+    let cameraMode = "whole";
+    // the sign's words stay lit when the camera on the screen still shows all of them (a tall frame), else they go dark
+    const signBox = signText.getBoundingClientRect();
+    const signZoomed = {left: poseDict.screen.x + zoom * signBox.left, right: poseDict.screen.x + zoom * signBox.right,
+                        top: poseDict.screen.y + zoom * signBox.top, bottom: poseDict.screen.y + zoom * signBox.bottom};
+    const isSignInViewOnScreen = signZoomed.left >= SIGN_VIEW_MARGIN_PX && signZoomed.right <= frameWidth - SIGN_VIEW_MARGIN_PX
+                                 && signZoomed.top >= SIGN_VIEW_MARGIN_PX && signZoomed.bottom <= frameHeight - SIGN_VIEW_MARGIN_PX;
+    const moveCamera = (at, mode, seconds) => {
+      if (cameraMode === mode) {
+        return;
+      }
+      const from = poseDict[cameraMode];
+      const to = poseDict[mode];
+      masterTimeline.fromTo(camera, {x: from.x, y: from.y, scale: from.scale},
+                            {x: to.x, y: to.y, scale: to.scale, duration: seconds, ease: "power2.inOut", immediateRender: false}, at);
+      // the scanlines stay as fine on the screen as they are on the whole machine, and lighter while a film plays big
+      const lookOf = (mode) => (mode === "screen" ? {"--scan": `${SCAN_PERIOD_PX / zoom}px`, "--scan-a": SCAN_ALPHA_ZOOMED, "--vig": VIGNETTE_ZOOMED}
+                                                  : {"--scan": `${SCAN_PERIOD_PX}px`, "--scan-a": SCAN_ALPHA_WHOLE, "--vig": VIGNETTE_WHOLE});
+      masterTimeline.fromTo(machine, lookOf(cameraMode), {...lookOf(mode), duration: seconds, ease: "power2.inOut", immediateRender: false}, at);
+      // the sign's letters go dark while the camera is on the screen and the sign is out of the frame, and light again as it pulls back
+      if (!isSignInViewOnScreen && mode === "screen") {
+        masterTimeline.fromTo(signLamp, {opacity: 1}, {opacity: 0, duration: 0.25, immediateRender: false}, at + seconds * 0.15);
+      } else if (!isSignInViewOnScreen) {
+        masterTimeline.fromTo(signLamp, {opacity: 0}, {opacity: 1, duration: 0.3, immediateRender: false}, at + seconds * 0.65);
+      }
+      cameraMode = mode;
+    };
+    const eventSeconds = (event, fallback) => kit.readEventSeconds(event, fallback);
+
+    // 4. The parts a show names stand hidden until it names them; the rest is there from the first frame.
+    const partOf = (name) => {
+      if (name === "machine" || name === "marquee") {
+        return {kind: name};
+      }
+      const index = gameList.findIndex((game) => game.id === name);
+      if (index < 0) {
+        throw new Error(`the arcade machine has no part ${name}; its parts are machine, marquee${gameList.map((game) => `, ${game.id}`).join("")}`);
+      }
+      return {kind: "game", index};
+    };
+    const defaultNameList = ["machine", "marquee", ...gameList.map((game) => game.id)];
+    const nameListOf = (event) => ((event.targets ?? []).length ? event.targets : defaultNameList);
+    const showEventList = timeline.events.filter((event) => event.action === "show");
+    const namedSet = new Set(showEventList.flatMap((event) => nameListOf(event)));
+    namedSet.forEach((name) => partOf(name));
+    if (namedSet.has("machine")) {
+      gsap.set(machine, {opacity: 0});
+      gsap.set(crt, {opacity: 0, scaleY: 0.02});
+    }
+    if (namedSet.has("marquee")) {
+      gsap.set([signText, signGlow, bulbBox], {opacity: 0});
+    }
+    const hasShow = showEventList.length > 0;
+    if (hasShow) {
+      lineList.forEach((item) => gsap.set(item.line, {opacity: 0}));
+    }
+    const isBarHidden = hasShow;
+    if (isBarHidden) {
+      gsap.set(bar, {opacity: 0});
+    }
+    gsap.set([credits, ...videoList.map((item) => item.film)], {opacity: 0});
+    gsap.set(creditLineList.map((item) => item.element), {opacity: 0});
+    gsap.set(sparkList, {opacity: 0});
+
+    // 5. The events, in the order they start.
+    const eventList = [...timeline.events].sort((first, second) => kit.findEventStart(timeline, first) - kit.findEventStart(timeline, second));
+    const changeList = gameList.map(() => []);
+    const layerOpacity = new Map([[menu, 1], [credits, 0], ...videoList.map((item) => [item.film, 0])]);
+    const inkList = lineList.map((item, index) => (index === 0 ? BAR_INK : LINE_INK));
+    let cursor = 0;
+    let lastChosen = -1;
+    let playing = -1;
+    let buttonCount = 0;
+    let lastStart = 0;
+
+    const setLayer = (at, layer, opacity) => {
+      if (layerOpacity.get(layer) === opacity) {
+        return;
+      }
+      masterTimeline.fromTo(layer, {opacity: layerOpacity.get(layer)}, {opacity, duration: 0.02, immediateRender: false}, at);
+      layerOpacity.set(layer, opacity);
+    };
+    // the screen changes channel: a white flash and the picture squashed to a line and back, the layers swapped in the middle
+    const changeChannel = (at, next) => {
+      masterTimeline.fromTo(flash, {opacity: 0}, {opacity: 0.9, duration: 0.08, ease: "none", immediateRender: false}, at);
+      masterTimeline.fromTo(flash, {opacity: 0.9}, {opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false}, at + 0.08);
+      masterTimeline.fromTo(crt, {scaleY: 1}, {scaleY: 0.05, duration: 0.1, ease: "power2.in", immediateRender: false}, at);
+      masterTimeline.fromTo(crt, {scaleY: 0.05}, {scaleY: 1, duration: 0.22, ease: "back.out(2)", immediateRender: false}, at + 0.1);
+      const swapAt = at + 0.1;
+      setLayer(swapAt, menu, next === "menu" ? 1 : 0);
+      setLayer(swapAt, credits, next === "credits" ? 1 : 0);
+      videoList.forEach((item, index) => setLayer(swapAt, item.film, next === `film:${index}` ? 1 : 0));
+
+      return swapAt;
+    };
+    const setInk = (index, at, ink, seconds = 0.06) => {
+      if (inkList[index] === ink) {
+        return;
+      }
+      masterTimeline.fromTo(lineList[index].line, {color: inkList[index]}, {color: ink, duration: seconds, immediateRender: false}, at);
+      inkList[index] = ink;
+    };
+    const hopCursor = (at, index, seconds) => {
+      if (index === cursor) {
+        return;
+      }
+      masterTimeline.fromTo(bar, {y: rowTopList[cursor]}, {y: rowTopList[index], duration: seconds, ease: "back.out(1.5)", immediateRender: false}, at);
+      setInk(cursor, at + seconds * 0.3, LINE_INK);
+      setInk(index, at + seconds * 0.3, BAR_INK);
+      cursor = index;
+    };
+    const pressButton = (at) => {
+      const button = buttonList[buttonCount % buttonList.length];
+      buttonCount += 1;
+      masterTimeline.fromTo(button, {y: 0}, {y: 8, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: false}, at);
+    };
+    const findGame = (name) => {
+      const index = gameList.findIndex((game) => game.id === name);
+      if (index < 0) {
+        throw new Error(`the arcade machine has no game ${name}; its games are ${gameList.map((game) => game.id).join(", ")}`);
+      }
+      return index;
+    };
+    const stopFilm = (at) => {
+      if (playing >= 0) {
+        changeList[playing].push({start: at, action: "pause"});
+        playing = -1;
+      }
+    };
+
+    for (const event of eventList) {
+      const start = kit.findEventStart(timeline, event);
+      const targets = event.targets ?? [];
+      lastStart = Math.max(lastStart, start);
+      if (event.action === "show") {
+        const seconds = eventSeconds(event, 0.5);
+        const step = kit.readEventStep(event, 0.25);
+        nameListOf(event).forEach((name, order) => {
+          const part = partOf(name);
+          const at = start + order * step;
+          if (part.kind === "machine") {
+            masterTimeline.fromTo(machine, {opacity: 0}, {opacity: 1, duration: 0.2, immediateRender: false}, at);
+            masterTimeline.fromTo(machine, {y: -170 * unit}, {y: 0, duration: seconds * 1.3, ease: "bounce.out", immediateRender: false}, at);
+            masterTimeline.fromTo(crt, {opacity: 0, scaleY: 0.02}, {opacity: 1, scaleY: 1, duration: 0.45, ease: "power3.out", immediateRender: false}, at + seconds * 1.1);
+          } else if (part.kind === "marquee") {
+            const flickerList = [[0, 1, 0.05], [1, 0.2, 0.06], [0.2, 1, 0.05], [1, 0.45, 0.06], [0.45, 1, 0.2]];
+            let flickerAt = at;
+            flickerList.forEach(([from, to, length]) => {
+              masterTimeline.fromTo([signText, signGlow], {opacity: from}, {opacity: to, duration: length, immediateRender: false}, flickerAt);
+              flickerAt += length;
+            });
+            masterTimeline.fromTo(bulbBox, {opacity: 0}, {opacity: 1, duration: 0.3, immediateRender: false}, at + 0.1);
+          } else {
+            const item = lineList[part.index];
+            masterTimeline.fromTo(item.line, {opacity: 0}, {opacity: 1, duration: 0.05, immediateRender: false}, at);
+            item.typer.start = at;
+            item.typer.perLetter = Math.max(0.02, Math.min(seconds / Math.max(1, item.typer.words.length), TYPE_SECONDS_PER_LETTER));
+            if (part.index === 0 && isBarHidden) {
+              masterTimeline.fromTo(bar, {opacity: 0}, {opacity: 1, duration: 0.05, immediateRender: false}, at);
+            }
+          }
+        });
+      } else if (event.action === "highlight") {
+        if (targets.length !== 1) {
+          throw new Error("a highlight names one game");
+        }
+        hopCursor(start, findGame(targets[0]), eventSeconds(event, 0.5));
+      } else if (event.action === "select") {
+        const seconds = eventSeconds(event, 1.2);
+        const index = targets.length ? findGame(targets[0]) : (lastChosen + 1) % gameList.length;
+        stopFilm(start);
+        hopCursor(start, index, seconds * 0.3);
+        for (let blink = 0; blink < 3; blink += 1) {
+          const blinkAt = start + seconds * 0.3 + blink * seconds * 0.1;
+          masterTimeline.fromTo(bar, {opacity: 1}, {opacity: 0.15, duration: 0.04, immediateRender: false}, blinkAt);
+          masterTimeline.fromTo(bar, {opacity: 0.15}, {opacity: 1, duration: 0.04, immediateRender: false}, blinkAt + seconds * 0.05);
+        }
+        const changeAt = start + seconds * 0.62;
+        const swapAt = changeChannel(changeAt, `film:${index}`);
+        changeList[index].push({start: swapAt, action: "play"});
+        playing = index;
+        lastChosen = index;
+        pressButton(start + seconds * 0.6);
+        if (!isCameraStill) {
+          moveCamera(start + seconds * 0.45, "screen", Math.max(0.6, seconds * 0.8));
+        }
+      } else if (event.action === "back") {
+        const seconds = eventSeconds(event, 0.9);
+        stopFilm(start);
+        changeChannel(start + 0.05, "menu");
+        pressButton(start);
+        if (!isCameraStill) {
+          moveCamera(start, "whole", seconds);
+        }
+      } else if (event.action === "look") {
+        const seconds = eventSeconds(event, 0.9);
+        const goal = targets[0] ?? "screen";
+        if (goal !== "screen" && goal !== "machine") {
+          throw new Error(`a look names screen or machine, not ${goal}`);
+        }
+        moveCamera(start, goal === "screen" ? "screen" : "whole", seconds);
+      } else if (event.action === "credits") {
+        if (!creditLineList.length) {
+          throw new Error("a credits event needs the credit of the scene's data, and it has none");
+        }
+        const seconds = eventSeconds(event, 0.8);
+        const step = kit.readEventStep(event, 0.4);
+        stopFilm(start);
+        changeChannel(start + 0.05, "credits");
+        pressButton(start);
+        if (!isCameraStill) {
+          moveCamera(start, "screen", Math.max(0.6, seconds));
+        }
+        let lineAt = start + 0.05 + 0.1 + Math.min(seconds, 0.3);
+        creditLineList.forEach((item, index) => {
+          let length = 0.35;
+          if (effectName === "type") {
+            item.typer.start = lineAt;
+            item.typer.perLetter = Math.min(TYPE_SECONDS_PER_LETTER, TYPE_LONGEST_SECONDS / Math.max(1, item.words.length));
+            length = item.typer.perLetter * item.words.length;
+            masterTimeline.fromTo(item.element, {opacity: 0}, {opacity: 1, duration: 0.03, immediateRender: false}, lineAt);
+          } else if (effectName === "pop") {
+            masterTimeline.fromTo(item.element, {opacity: 0, scale: 0.2}, {opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)", immediateRender: false}, lineAt);
+          } else {
+            masterTimeline.fromTo(item.element, {opacity: 0, x: (index % 2 === 0 ? -1 : 1) * GLASS_WIDTH_U * unit * 0.6},
+                                  {opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false}, lineAt);
+            length = 0.45;
+          }
+          lineAt += length + step;
+        });
+        const random = kit.makeRandom(`arcade_machine:${timeline.slug ?? ""}:${start}`);
+        const burstAt = lineAt - step + 0.1;
+        sparkList.forEach((spark, index) => {
+          const angle = index / sparkList.length * Math.PI * 2 + random() * 0.3;
+          const distance = (150 + random() * 150) * unit;
+          masterTimeline.fromTo(spark, {x: 0, y: 0, opacity: 1, rotation: 0, scale: 1},
+                                {x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, opacity: 0, rotation: (random() - 0.5) * 360, scale: 0.4 + random(),
+                                 duration: 0.9, ease: "power2.out", immediateRender: false}, burstAt + random() * 0.1);
+        });
+      } else {
+        throw new Error(`arcade_machine has no action ${event.action}; it knows show, highlight, select, back, look and credits`);
+      }
+    }
+
+    // the scene's last seconds: the camera pulls back to the whole machine, as every scene's end does
+    const pullStart = Math.max(lastStart + 0.5, timeline.duration - PULL_BACK_END_BEFORE_FADE_S - PULL_BACK_SECONDS);
+    moveCamera(pullStart, "whole", PULL_BACK_SECONDS);
+
+    // 6. Life of its own while the scene runs: the sign's bulbs chase, the arrow blinks, the joystick wags, a band rolls up the glass.
+    const lifeSeconds = Math.max(2, timeline.duration);
+    bulbGroupList.forEach((group, index) => {
+      masterTimeline.fromTo(group, {opacity: index === 0 ? 1 : 0.2}, {opacity: index === 0 ? 0.2 : 1, duration: 0.4, ease: "steps(1)",
+                                                                       repeat: Math.ceil(lifeSeconds / 0.4), yoyo: true, immediateRender: false}, 0);
+    });
+    masterTimeline.fromTo(arrow, {opacity: 1}, {opacity: 0.1, duration: 0.4, ease: "steps(1)", repeat: Math.ceil(lifeSeconds / 0.4), yoyo: true, immediateRender: false}, 0);
+    masterTimeline.fromTo(stick, {rotation: -12}, {rotation: 12, duration: 0.7, ease: "sine.inOut", repeat: Math.ceil(lifeSeconds / 0.7), yoyo: true, immediateRender: false}, 0);
+    masterTimeline.fromTo(roll, {yPercent: -100}, {yPercent: 900, duration: 4.5, ease: "none", repeat: Math.ceil(lifeSeconds / 4.5), immediateRender: false}, 0);
+
+    // 7. On each seek the words type themselves and every recording moves to its own second; the seek answers once their pictures are there.
+    const clockList = videoList.map((item, index) => {
+      const sorted = changeList[index].sort((first, second) => first.start - second.start);
+      const findSecond = buildRecordingClock(sorted, gameList[index].clip_start ?? 0, gameList[index].speed ?? 1);
+      const lastSecond = Math.max(0, item.video.duration - LAST_FRAME_MARGIN_S);
+      return (sceneSecond) => seekVideo(item.video, Math.min(lastSecond, Math.max(0, findSecond(sceneSecond))));
+    });
+    const typedList = [...lineList.map((item) => item.typer), ...creditLineList.map((item) => item.typer)];
+    kit.onSeek((sceneSecond) => {
+      typedList.forEach((typer) => drawTyped(typer, sceneSecond));
+      const waitList = clockList.map((seek) => seek(sceneSecond)).filter(Boolean);
+      return waitList.length ? Promise.all(waitList) : undefined;
+    });
+  });
+</script>
+</body>
+</html>

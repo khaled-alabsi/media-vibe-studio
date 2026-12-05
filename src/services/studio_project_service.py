@@ -17,10 +17,13 @@ from models import output_kind
 from models import presenter_stage
 from models import request_sections
 from models import video_format
+from models.announcer_style_errors import AnnouncerOpeningRefused
+from models.announcer_style_errors import AnnouncerStyleUnknown
 from models.run_errors import BadTarget
 from models.run_input_request import RunInputRequest
 from schemas.script_record import AnimationMood
 from schemas.visual_spec import VisualSpec
+from services import announcer_opening_service
 from services import avatar_look_service
 from services import recording_trim_service
 from services import run_input_service
@@ -39,7 +42,8 @@ OPENING_ROLE, BODY_ROLE, SUMMARY_ROLE = "intro", "body", "summary"
 STUDIO_PROJECT_FILE = "studio-project.json"                   # the whole project, beside request.md in an export
 CAPTION_ACTION = "caption"                                    # a caption without `at` starts with its animation
 OPENING_STEP_SHARE = 0.04                                     # the next action starts this share of the sentence after the one before it: 0.1 s in a 2.5 s sentence
-MAX_OPENING_SHARE = 0.9                                       # an action with no `at` never starts past this share, where an `at` must stay below 1
+ANNOUNCER_ANIMATION_FIELDS = ("announcerKind", "announcerName", "announcerSpelling")   # what an announcer opening's animation holds beside its words
+MAX_OPENING_SHARE = 0.9                                      # an action with no `at` never starts past this share, where an `at` must stay below 1
 
 
 def read_project(project_file: Path) -> dict:
@@ -81,6 +85,21 @@ def _check_scenes(project: dict) -> None:
         for number, animation in enumerate(scene["animations"], start=1):
             if not mood_tag_utils.strip_mood_tags(text=str(animation.get("words") or "")).strip():
                 raise BadTarget(f"{label}, animation {number} has no words: the voice has nothing to say there")
+        if scene.get("announcer"):
+            _check_announcer_scene(scene=scene, label=label)
+
+
+def _check_announcer_scene(scene: dict,
+                           label: str) -> None:
+    """Refuse by name an announcer scene that cannot be spoken as an opening, before any voice is asked."""
+
+    opening = {"id": label, "announcer": scene["announcer"],
+               "animations": [{"text": words, **{field: animation[field] for field in ANNOUNCER_ANIMATION_FIELDS if animation.get(field)}}
+                              for words, animation in zip(_list_animation_words(scene), scene["animations"])]}
+    try:
+        announcer_opening_service.check_scene(scene=opening)
+    except (AnnouncerOpeningRefused, AnnouncerStyleUnknown) as refused:
+        raise BadTarget(f"{label}: {refused}") from refused
 
 
 def _list_animation_words(scene: dict) -> list[str]:
@@ -159,6 +178,9 @@ def _build_script_animation(animation: dict,
         segment_list = mood_tag_utils.split_mood_segments(text=written, first_mood=mood)
         script_animation["moodSegments"] = segment_list
         script_animation["mood"] = segment_list[0]["mood"]
+    for field in ANNOUNCER_ANIMATION_FIELDS:                # a line of an announcer opening: its kind, the name to shout, how it is spelled
+        if animation.get(field):
+            script_animation[field] = animation[field]
 
     return script_animation
 
@@ -171,7 +193,10 @@ def _build_script(project: dict,
     for slug, scene in zip(slug_list, project["scenes"]):
         animation_list = [_build_script_animation(animation=animation, words=words, is_tag_written=is_tag_written)
                           for words, animation in zip(_list_animation_words(scene), scene["animations"])]
-        scene_list.append({"id": slug, "animations": animation_list})
+        script_scene = {"id": slug, "animations": animation_list}
+        if scene.get("announcer"):
+            script_scene["announcer"] = scene["announcer"]       # its animations are the lines of an announcer opening
+        scene_list.append(script_scene)
     used = {animation["speaker"] for scene in scene_list for animation in scene["animations"]}
     character_list = [{"id": name, "name": name.capitalize(), "voice": kind, "language": "", "face": ""}
                       for name, kind in SPEAKER_KINDS.items() if name in used]
