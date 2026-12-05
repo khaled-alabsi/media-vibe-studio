@@ -1031,6 +1031,18 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
           {addHintList.map((hint) => <Text key={hint} size="xs" c="dimmed" className="board-add-hint">{hint}</Text>)}
         </div>
       )}
+      <div className="animation-bar">
+        <Button size="md" variant="default" leftSection={<Icon name={isPlaying ? "stop" : "play"} />} onClick={isPlaying ? stop : play}
+                disabled={!timeline}>
+          {isPlaying ? "Stop" : "Play"}
+        </Button>
+        <Button size="md" variant={isPlayingAll ? "filled" : "default"} leftSection={<Icon name={isPlayingAll ? "stop" : "playAll"} />}
+                onClick={isPlayingAll ? stop : onPlayAll} disabled={!timeline}>
+          {isPlayingAll ? "Stop all" : "Play all"}
+        </Button>
+        <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />
+        <Text className="animation-count" size="sm">Animation {animationIndex + 1} of {animationCount}</Text>
+      </div>
       <div className="scene-nav" role="group" aria-label="Scenes">
         <ActionIcon className="scene-nav-step" variant="default" size="lg" aria-label="Previous scene" disabled={sceneIndex === 0}
                     onClick={() => onStepScene(-1)}><Icon name="left" /></ActionIcon>
@@ -1044,18 +1056,6 @@ export function LiveView({project, scene, entry, preview, isBuilding, animationI
                       aria-label="The words of this animation" onClick={() => onEditWords(animationIndex)}>
         {animationWords || <Text span c="dimmed">No words yet: tap to write what the voice says</Text>}
       </UnstyledButton>
-      <div className="animation-bar">
-        <Button size="compact-md" variant="default" leftSection={<Icon name={isPlaying ? "stop" : "play"} />} onClick={isPlaying ? stop : play}
-                disabled={!timeline}>
-          {isPlaying ? "Stop" : "Play"}
-        </Button>
-        <Button size="compact-md" variant={isPlayingAll ? "filled" : "default"} leftSection={<Icon name={isPlayingAll ? "stop" : "playAll"} />}
-                onClick={isPlayingAll ? stop : onPlayAll} disabled={!timeline}>
-          {isPlayingAll ? "Stop all" : "Play all"}
-        </Button>
-        <PlayTime timeline={wholeTimeline} sceneIndex={sceneIndex} />
-        <Text className="animation-count" size="sm">Animation {animationIndex + 1} of {animationCount}</Text>
-      </div>
       <Timeline project={project} timeline={wholeTimeline} selectedIndex={sceneIndex} animationIndex={animationIndex} isPlaying={isPlaying}
                 onSeek={(sceneNumber, animationNumber) => { if (isPlaying) { stop(); } onSeek(sceneNumber, animationNumber); }}
                 onMoveScene={onMoveScene} />
