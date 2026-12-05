@@ -19,9 +19,9 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: 12px;
     width: max-content;
-    padding: 18px 34px 24px;
+    padding: 14px 30px 18px;
     background: var(--gc-body);
     border: 6px solid var(--gc-ink);
     border-radius: 44px 44px 12px 12px;
@@ -30,8 +30,8 @@
   .gc-cab::before, .gc-cab::after {
     content: "";
     position: absolute;
-    top: 130px;
-    bottom: 26px;
+    top: 100px;
+    bottom: 20px;
     width: 12px;
     background: var(--gc-body-deep);
     border-radius: 6px;
@@ -46,11 +46,11 @@
     align-self: stretch;
     width: 0;
     min-width: 100%;
-    min-height: 92px;
+    min-height: 82px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 40px;
+    padding: 8px 32px;
     background: var(--gc-panel);
     border: 5px solid var(--gc-ink);
     border-radius: 16px;
@@ -76,7 +76,7 @@
   .gc-bezel {
     box-sizing: border-box;
     align-self: center;
-    padding: 18px;
+    padding: 12px;
     background: var(--gc-trim);
     border: 5px solid var(--gc-ink);
     border-radius: 22px;
@@ -110,7 +110,7 @@
     align-self: stretch;
     width: 0;
     min-width: 100%;
-    height: 104px;
+    height: 80px;
     background: var(--gc-body-deep);
     border: 5px solid var(--gc-ink);
     border-radius: 14px;
@@ -132,8 +132,8 @@
     left: 12%;
     top: 62%;
     width: 12px;
-    height: 56px;
-    margin: -56px 0 0 -6px;
+    height: 40px;
+    margin: -40px 0 0 -6px;
     background: var(--gc-ink);
     border-radius: 6px;
     transform-origin: 50% 100%;
@@ -142,7 +142,7 @@
     content: "";
     position: absolute;
     left: -14px;
-    top: -26px;
+    top: -22px;
     width: 40px;
     height: 40px;
     background: var(--gc-ball);
@@ -251,8 +251,8 @@
     box-shadow: 6px 6px 0 var(--gc-ink);
   }
   .gc-chip-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .gc-chip-label { font-size: calc(26px * var(--text-scale, 1)); font-weight: 700; line-height: 1.2; }
-  .gc-chip-value { font-size: calc(32px * var(--text-scale, 1)); line-height: 1.3; white-space: nowrap; }
+  .gc-chip-label { font-size: calc(28px * var(--text-scale, 1)); font-weight: 700; line-height: 1.2; }
+  .gc-chip-value { font-size: calc(34px * var(--text-scale, 1)); line-height: 1.3; white-space: nowrap; }
 
   /* a verdict stamp: a sticker with a face, on the cabinet's screen */
   .gc-stamp { position: absolute; width: max-content; pointer-events: none; }
@@ -330,11 +330,14 @@
   }
 
   /* a tall video is read on a phone: every word is 44 px or more before the page is fitted */
-  #stage.gc-tall .gc-marquee { padding: 12px 20px; }
+  #stage.gc-tall .gc-marquee { padding: 8px 16px; min-height: 0; }
   #stage.gc-tall .gc-marquee-text { font-size: calc(44px * var(--text-scale, 1)); }
-  #stage.gc-tall .gc-cab { padding: 14px 24px 20px; gap: 14px; }
-  #stage.gc-tall .gc-bezel { padding: 14px; }
-  #stage.gc-tall .gc-panel { height: 84px; }
+  #stage.gc-tall .gc-cab { padding: 10px 18px 14px; gap: 10px; }
+  #stage.gc-tall .gc-bezel { padding: 10px; }
+  #stage.gc-tall .gc-panel { height: 64px; }
+  #stage.gc-tall .gc-stick-base { top: 66%; }
+  #stage.gc-tall .gc-stick { top: 66%; height: 32px; margin-top: -32px; }
+  #stage.gc-tall .gc-stick::before { top: -20px; }
   #stage.gc-tall .gc-chip-text { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
   #stage.gc-tall .gc-chip-label { font-size: calc(44px * var(--text-scale, 1)); }
   #stage.gc-tall .gc-chip-value { font-size: calc(44px * var(--text-scale, 1)); }
@@ -364,11 +367,14 @@
   const SCREEN_MIN_WIDTH_PX = 320;          // the cabinet's screen never shrinks under this while the layout looks for room
   const SEARCH_STEP_PX = 12;
   const TALL_FIT_MARGIN_PX = 14;            // a tall group keeps this far in from its area's edge: tilted chips reach past a box by a few px, and a group even 1 px over is shrunk by the kit
-  const WIDE_GAP_PX = 40;                   // between the chip column, the cabinet and the phone
+  const WIDE_GAP_PX = 32;                  // between the chip column, the cabinet and the phone
   const WIDE_CHIP_WIDTH_PX = 300;
   const CHIP_GAP_PX = 18;
   const TALL_ROW_GAP_PX = 22;               // between the cabinet and the row of the phone and the chips under it
-  const TALL_PHONE_SCREEN_WIDTH_PX = 170;
+  const TALL_PHONE_SCREEN_WIDTH_PX = 170;   // a tall phone's screen starts this wide and grows while the frame has height left
+  const TALL_PHONE_SCREEN_MAX_PX = 300;
+  const TALL_PHONE_STEP_PX = 10;
+  const TALL_CHIP_MIN_WIDTH_PX = 300;       // the chips beside a tall phone stay at least this wide
   const PHONE_CHROME_HEIGHT_PX = 98;        // a wide phone's frame above and under its screen (padding and borders)
   const PHONE_HEIGHT_SHARE = 0.84;          // a wide phone is this share of the cabinet's height
   const MARQUEE_MIN_PX = 20;
@@ -729,7 +735,7 @@
     const sumColumn = (heightList) => heightList.reduce((sum, height) => sum + height, 0) + CHIP_GAP_PX * Math.max(0, heightList.length - 1);
 
     // what a screen width gives: every part's size and the whole group's width and height
-    const arrange = (screenWidth) => {
+    const arrange = (screenWidth, tallPhoneScreenWidth = TALL_PHONE_SCREEN_WIDTH_PX) => {
       const screenHeight = screenWidth / desktopAspect;
       Object.assign(screen.style, {width: `${screenWidth}px`, height: `${screenHeight}px`});
       fitMarquee();
@@ -764,8 +770,8 @@
       let phoneHeight = 0;
       let chipWidth = (roomWidth - CHIP_GAP_PX) / 2;
       if (phone) {
-        Object.assign(recordingDict.phone.screen.style, {width: `${TALL_PHONE_SCREEN_WIDTH_PX}px`,
-                                                          height: `${TALL_PHONE_SCREEN_WIDTH_PX / phoneAspect}px`});
+        Object.assign(recordingDict.phone.screen.style, {width: `${tallPhoneScreenWidth}px`,
+                                                          height: `${tallPhoneScreenWidth / phoneAspect}px`});
         phoneWidth = phone.offsetWidth;
         phoneHeight = phone.offsetHeight;
         chipWidth = roomWidth - phoneWidth - 28;
@@ -785,12 +791,26 @@
               height: cabinetHeight + (rowHeight > 0 ? TALL_ROW_GAP_PX + rowHeight : 0)};
     };
 
-    const maxScreenWidth = isTall ? roomWidth - 100 : roomWidth;
+    // a tall cabinet is as wide as the free area: its screen is the area less the cabinet's own frame, measured here
+    const cabinetFrameWidth = arrange(SCREEN_MIN_WIDTH_PX).cabinetWidth - SCREEN_MIN_WIDTH_PX;
+    const maxScreenWidth = isTall ? roomWidth - cabinetFrameWidth : roomWidth;
     let screenWidth = Math.round(maxScreenWidth);
     let layout = arrange(screenWidth);
     while ((layout.width > roomWidth || layout.height > roomHeight) && screenWidth > SCREEN_MIN_WIDTH_PX) {
       screenWidth -= SEARCH_STEP_PX;
       layout = arrange(screenWidth);
+    }
+    // a tall phone grows into the height the cabinet leaves, while its chips keep their width
+    if (isTall && phone) {
+      let phoneScreenWidth = TALL_PHONE_SCREEN_WIDTH_PX;
+      while (phoneScreenWidth + TALL_PHONE_STEP_PX <= TALL_PHONE_SCREEN_MAX_PX) {
+        const bigger = arrange(screenWidth, phoneScreenWidth + TALL_PHONE_STEP_PX);
+        if (bigger.height > roomHeight || bigger.chipWidth < TALL_CHIP_MIN_WIDTH_PX) {
+          break;
+        }
+        phoneScreenWidth += TALL_PHONE_STEP_PX;
+      }
+      layout = arrange(screenWidth, phoneScreenWidth);
     }
     // the group stands in the middle of the free area; a tall one hangs under the title
     const groupLeft = content.left + (contentWidth - layout.width) / 2;
