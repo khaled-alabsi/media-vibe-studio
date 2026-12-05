@@ -4,6 +4,7 @@ and write the MP4."""
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -410,9 +411,14 @@ def assemble_video(scene_clips: list[dict],
             input_files.append(overlay)
         picture_options = ["-filter_complex", ";".join(steps), "-map", f"[{last}]", *encode_options]
     input_options = _build_input_options(input_files=input_files, input_prefix=input_prefix)
-    _run_ffmpeg([*input_options, *picture_options, *audio_options, *subtitle_options, str(output_file)])
-    if overlay is not None:
-        overlay.unlink(missing_ok=True)           # the caption overlay is uncompressed (240 MB for 3 minutes): no use once the video exists
+    part_file = output_file.with_name(f"{output_file.stem}.part{output_file.suffix}")   # a failed run never leaves a half video at the final name
+    try:
+        _run_ffmpeg([*input_options, *picture_options, *audio_options, *subtitle_options, str(part_file)])
+        os.replace(part_file, output_file)
+    finally:
+        part_file.unlink(missing_ok=True)
+        if overlay is not None:
+            overlay.unlink(missing_ok=True)       # the caption overlay is uncompressed (240 MB for 3 minutes): no use once the video exists, or once the run failed
 
     report = {"scenes": placed, "totalSeconds": round(offset, 3), "cueCount": len(cues),
               "video": str(output_file), "subtitles": str(subtitle_file)}

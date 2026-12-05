@@ -67,7 +67,10 @@ def render_scene(timeline_path: Path,
                                    timeout=timeout_s,
                                    env=environment)
     except subprocess.TimeoutExpired as expired:
-        output = f"{expired.stdout or ''}\n{expired.stderr or ''}"
+        # on a timeout the streams come back as bytes, or None when the render printed nothing
+        stream_texts = [stream.decode("utf-8", errors="replace") if isinstance(stream, bytes) else (stream or "")
+                        for stream in (expired.stdout, expired.stderr)]
+        output = "\n".join(stream_texts)
         (scene_dir / RENDER_LOG_FILE).write_text(output, encoding="utf-8")
         return {"ok": False, "exitCode": None, "seconds": round(time.monotonic() - started, 1),
                 "error": f"the render ran past its {timeout_s} s limit"}
