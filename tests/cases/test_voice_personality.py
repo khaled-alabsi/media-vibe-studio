@@ -13,6 +13,8 @@ from support import harness
 import config
 from models import output_contract
 from models.speech_request import SpeechRequest
+from models.voice_personality import VoicePersonality
+from models.voice_personality_errors import VoicePersonalityUnknown
 from services import narration_service
 from services import qwen3_speech_service
 from services import run_input_service
@@ -35,6 +37,8 @@ def test_every_personality_names_a_mood_for_each_kind_of_line_and_settings_for_e
     for personality_id in PERSONALITY_IDS:
         personality = voice_personality_service.load_personality(name=personality_id)
         by_kind = personality.mood_by_kind.model_dump(by_alias=True)
+        harness.check(f"{personality_id}: the file reads as a voice personality named like the file",
+                      isinstance(personality, VoicePersonality) and personality.id == personality_id, personality.id)
         harness.check(f"{personality_id}: a mood for each of the seven kinds of line", set(by_kind) == KIND_NAMES, str(by_kind))
         harness.check(f"{personality_id}: every kind's mood is a mood the voice speaks",
                       set(by_kind.values()) <= DEFAULT_MOODS, str(by_kind))
@@ -138,7 +142,7 @@ def test_a_personalitys_speed_times_the_languages_pace():
 def test_a_personality_that_is_not_in_the_folder_is_refused_by_name():
     try:
         voice_personality_service.load_personality(name="grumpy")
-    except voice_personality_service.VoicePersonalityUnknown as unknown:
+    except VoicePersonalityUnknown as unknown:
         harness.check("the refusal names the personality and the ones there are", "grumpy" in str(unknown)
                       and "iri" in str(unknown), str(unknown))
         return
