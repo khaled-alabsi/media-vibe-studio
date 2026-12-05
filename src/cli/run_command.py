@@ -549,6 +549,10 @@ def cmd_run(args: argparse.Namespace,
             performance_log_service.record_run(ctx, session, "interrupted")
 
             return 130
+        except Exception:                                 # any other fault: the run folder and the performance record say it failed
+            store.set_status("failed")
+            performance_log_service.record_run(ctx, session, "failed")
+            raise
 
         # STEP 6: report what came out, record the status the exit code reports, and what the session cost
         code = _report_run(ctx, store, final)
